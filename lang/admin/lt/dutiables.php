@@ -4,6 +4,7 @@ return [
     'cadence_ordinal' => ':number-:ending kadencija',
     'nesting' => [
         'chosen_from' => 'Renkama iš',
+        'merge_base_conflict' => 'Prieš sujungdamas pareigybes, lauke „:field“ pasirink tą pačią pagrindinę pareigybę.',
         'no_base' => 'Be pagrindinės pareigybės',
         'invalid_base' => 'Pasirink tinkamą pagrindinę pareigybę iš tos pačios institucijos.',
         'move_base' => 'Prieš perkeldamas pareigybę panaikink jos ryšius su iš jos renkamomis pareigybėmis.',
@@ -16,6 +17,7 @@ return [
     'next_holders' => 'Nuo :date – :names',
 
     'fold' => [
+        'exemption_removes_access' => 'Sujungus šias pareigybes esami arba būsimi nariai netektų prieigos.',
         'access_changed' => 'Šias pareigybes gali sujungti tik super administratorius, nes pasikeistų narių teisės.',
     ],
 

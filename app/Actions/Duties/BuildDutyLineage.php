@@ -8,7 +8,6 @@ use App\Models\DutyName;
 use App\Models\Pivots\DutySuccession;
 use App\Models\User;
 use App\Services\Duties\DutyPanelPresenter;
-use App\Services\DutyAccessService;
 use App\Services\UserPresenter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -26,10 +25,9 @@ class BuildDutyLineage
      */
     public static function execute(Duty $duty, ?User $viewer = null): array
     {
-        $institutionDuties = LoadDutyCadenceHistory::duties($duty);
         $links = LoadDutyCadenceHistory::predecessorLinks();
         $terms = self::predecessorTerms($duty, $links, $viewer);
-        $history = LoadDutyCadenceHistory::execute($duty, collect($terms)->pluck('id')->unique(), $links, $institutionDuties);
+        $history = LoadDutyCadenceHistory::execute($duty, collect($terms)->pluck('id')->unique(), $viewer, $links);
         $cadenceIds = collect();
         foreach ($terms as &$term) {
             $term['cadences'] = $history['terms'][$term['pivot']['id']] ?? [];
@@ -102,11 +100,8 @@ class BuildDutyLineage
     private static function predecessorTerms(Duty $origin, Collection $links, ?User $viewer): array
     {
         $boundaries = LoadDutyCadenceHistory::predecessorBoundaries($origin->id, $links, maxDepth: self::MAX_DEPTH);
-        $query = Duty::whereKey(array_keys($boundaries));
-        if ($viewer !== null) {
-            app(DutyAccessService::class)->visibleDuties($query, $viewer);
-        }
-        $predecessors = $query->with(['users', 'formerNames'])->get()->keyBy('id');
+        $predecessors = LoadDutyCadenceHistory::visiblePredecessors(array_keys($boundaries), $viewer)
+            ->with(['users', 'formerNames'])->get()->keyBy('id');
 
         $terms = collect();
         foreach ($predecessors as $id => $predecessor) {

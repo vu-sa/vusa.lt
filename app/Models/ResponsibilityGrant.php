@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -201,6 +202,27 @@ class ResponsibilityGrant extends Model implements LockedByArchive
         return $direct
             ->union(self::withoutExemptedDuties($viaType, 'duty_duty_type.duty_id'))
             ->union(self::withoutExemptedDuties($viaInstitution, 'duties.id'));
+    }
+
+    /**
+     * @param  list<string>  $grantIds
+     * @return Collection<string, int>
+     */
+    public static function institutionDutyCounts(array $grantIds): Collection
+    {
+        if ($grantIds === []) {
+            return collect();
+        }
+
+        $duties = DB::table('duties')
+            ->join('responsibility_grants as grants', 'grants.grantee_id', '=', 'duties.institution_id')
+            ->where('grants.grantee_type', MorphMap::alias(Institution::class))
+            ->whereIn('grants.id', $grantIds)
+            ->whereNull('duties.deleted_at')
+            ->selectRaw('grants.id, count(*) as duties_count')
+            ->groupBy('grants.id');
+
+        return self::withoutExemptedDuties($duties, 'duties.id')->pluck('duties_count', 'id');
     }
 
     private static function withoutExemptedDuties(QueryBuilder $query, string $dutyColumn): QueryBuilder

@@ -1495,8 +1495,16 @@ test('keeps the base relationship through trash and restore', function (): void 
     expect($nested->fresh()->base_duty_id)->toBe($base->id)
         ->and($nested->fresh()->baseDuty)->toBeNull();
 
+    asUser($this->dutyManager)->get(route('duties.show', $nested))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('duty.base_duty.name', $base->name)
+            ->where('duty.base_duty.can_view', false));
+
     $base->restore();
     expect($nested->fresh()->baseDuty->is($base))->toBeTrue();
+
+    asUser($this->dutyManager)->get(route('duties.show', $nested))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('duty.base_duty.can_view', true));
 
     $base->forceDelete();
     expect($nested->fresh()->base_duty_id)->toBeNull();
@@ -1527,4 +1535,29 @@ test('the delegated duty form sends only that unit’s current members', functio
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->where("duty.nested_marks.{$local->id}.0.duty_id", $duty->id)
             ->missing("duty.nested_marks.{$foreign->id}"));
+});
+
+test('cadence ordinals exclude hidden predecessors and keep terms in the viewed institution', function (): void {
+    $this->travelTo(Carbon::parse('2026-03-01'));
+    $institution = $this->dutyManagerDuty->institution;
+    [$duty, $sibling] = Duty::factory()->count(2)->for($institution)->create()->all();
+    $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $hidden = Duty::factory()->for(Institution::factory()->for($otherTenant))->create();
+    $duty->predecessors()->attach($hidden, ['effective_on' => '2026-01-01']);
+
+    foreach ([2024 => $hidden, 2025 => $sibling, 2026 => $duty] as $year => $position) {
+        $cadence = Cadence::factory()->create([
+            'institution_id' => null, 'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
+        ]);
+        Dutiable::factory()->forDuty($position)->forUser($this->regularUser)->create([
+            'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
+        ]);
+    }
+
+    expect($this->dutyManager->can('view', $hidden))->toBeFalse();
+    asUser($this->dutyManager)->get(route('duties.show', $duty))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('duty.users.0.cadences', [['id' => $cadence->id, 'ordinal' => 2]])
+            ->loadDeferredProps('dutyPanels', fn (AssertableInertia $panels) => $panels
+                ->has('lineage.predecessorTerms', 0)));
 });

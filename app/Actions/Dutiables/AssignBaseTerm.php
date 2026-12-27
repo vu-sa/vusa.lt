@@ -2,6 +2,7 @@
 
 namespace App\Actions\Dutiables;
 
+use App\Actions\Responsibilities\AuthorizeDutyAssignment;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
@@ -18,16 +19,20 @@ final class AssignBaseTerm
     /** @return array{base_term_missing: array{duty_id: string, name: string}|null, can_add_base_term: bool} */
     public static function preview(Duty $duty, ?User $member, User $actor, string $start, ?string $end): array
     {
-        $base = $duty->base_duty_id === null ? null : $duty->baseDuty()->withTrashed()->first();
-        $terms = self::overlappingTerms($base, $member, $start, $end);
+        $base = $duty->base_duty_id === null ? null : $duty->baseDuty()->first();
+        if ($base === null || ! $actor->can('view', $base)) {
+            return ['base_term_missing' => null, 'can_add_base_term' => false];
+        }
 
-        if ($base === null || self::covers($terms, $start, $end)) {
+        $terms = self::overlappingTerms($base, $member, $start, $end);
+        if (self::covers($terms, $start, $end)) {
             return ['base_term_missing' => null, 'can_add_base_term' => false];
         }
 
         return [
             'base_term_missing' => ['duty_id' => $base->id, 'name' => (string) $base->name],
-            'can_add_base_term' => $terms->isEmpty() && self::mayAssign($duty, $base, $actor, $member),
+            'can_add_base_term' => $terms->isEmpty() && self::mayAssign($duty, $base, $actor, $member)
+                && AuthorizeDutyAssignment::allows($actor, $base, $member?->id),
         ];
     }
 
@@ -35,6 +40,8 @@ final class AssignBaseTerm
     public static function execute(Duty $duty, User $member, User $actor, array $dates, bool $newMember): void
     {
         $base = $duty->baseDuty()->withTrashed()->lockForUpdate()->first();
+        abort_if($base !== null && ! $actor->can('view', $base), 403);
+
         $start = $dates['start_date'];
         $end = $dates['end_date'] ?? null;
         $terms = self::overlappingTerms($base, $member, $start, $end, lock: true);

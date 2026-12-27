@@ -8,16 +8,35 @@ use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\DutySuccession;
 use App\Models\User;
+use App\Services\DutyAccessService;
 use App\Support\Dutiables\ServedCadences;
 use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 final class LoadDutyCadenceHistory
 {
     /** @return Collection<string, Duty> */
-    public static function duties(Duty $origin): Collection
+    public static function duties(Duty $origin, ?User $viewer): Collection
     {
-        return Duty::withTrashed()->where('institution_id', $origin->institution_id)->get(['id', 'institution_id'])->keyBy('id');
+        $query = Duty::withTrashed()->where('institution_id', $origin->institution_id);
+        if ($viewer !== null) {
+            app(DutyAccessService::class)->visibleDuties($query, $viewer);
+        }
+
+        // Whoever opened the duty may read its own history, whatever the list shows them.
+        return $query->get(['id', 'institution_id'])->keyBy('id')->put($origin->id, $origin);
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return Builder<Duty>
+     */
+    public static function visiblePredecessors(array $ids, ?User $viewer): Builder
+    {
+        $query = Duty::whereKey($ids);
+
+        return $viewer === null ? $query : app(DutyAccessService::class)->visibleDuties($query, $viewer);
     }
 
     /** @return Collection<array-key, Collection<int, DutySuccession>> keyed by successor duty ID */
@@ -31,10 +50,11 @@ final class LoadDutyCadenceHistory
     public static function predecessorBoundaries(string $root, Collection $links, int $maxDepth = PHP_INT_MAX): array
     {
         $boundaries = [];
+        $expanded = [];
         $queue = [[$root, null, 0]];
         while ($queue !== []) {
             [$node, $boundary, $depth] = array_shift($queue);
-            if ($depth >= $maxDepth) {
+            if ($depth >= $maxDepth || (isset($expanded[$node]) && $expanded[$node] >= $boundary)) {
                 continue;
             }
 
@@ -42,13 +62,16 @@ final class LoadDutyCadenceHistory
             if ($node !== $root && $incoming->contains('predecessor_id', $root)) {
                 continue;
             }
+            $expanded[$node] = $boundary;
 
-            foreach ($incoming->groupBy('predecessor_id') as $id => $edges) {
-                if ($id === $root || isset($boundaries[$id])) {
+            foreach ($incoming as $edge) {
+                $id = $edge->predecessor_id;
+                if ($id === $root) {
                     continue;
                 }
-                $date = $edges->max(fn (DutySuccession $edge) => $edge->effective_on->toDateString());
-                $boundaries[$id] = $date;
+
+                $date = $edge->effective_on->toDateString();
+                $boundaries[$id] = max($date, $boundaries[$id] ?? $date);
                 $queue[] = [$id, $date, $depth + 1];
             }
         }
@@ -57,13 +80,13 @@ final class LoadDutyCadenceHistory
     }
 
     /** @return array{terms: array<string, list<array{id: string, ordinal: int}>>, cadences: Collection<int, Cadence>} */
-    public static function execute(Duty $origin, Collection $userIds, ?Collection $links = null, ?Collection $institutionDuties = null): array
+    public static function execute(Duty $origin, Collection $userIds, ?User $viewer, ?Collection $links = null): array
     {
         if ($userIds->isEmpty()) {
             return ['terms' => [], 'cadences' => collect()];
         }
 
-        $institutionDuties ??= self::duties($origin);
+        $institutionDuties = self::duties($origin, $viewer);
         $links ??= self::predecessorLinks();
 
         $boundaries = [];
@@ -73,8 +96,8 @@ final class LoadDutyCadenceHistory
             }
         }
 
-        $predecessors = Duty::withTrashed()->whereKey(array_values(array_diff(array_keys($boundaries), $institutionDuties->keys()->all())))
-            ->get(['id', 'institution_id']);
+        $predecessorIds = array_values(array_diff(array_keys($boundaries), $institutionDuties->keys()->all()));
+        $predecessors = self::visiblePredecessors($predecessorIds, $viewer)->get(['id', 'institution_id']);
         $pools = ResolveCadenceForDuty::applicableForDuties($institutionDuties->values()->concat($predecessors));
         $today = today()->toDateString();
         $terms = Dutiable::whereIn('duty_id', array_keys($pools))->whereIn('dutiable_id', $userIds)

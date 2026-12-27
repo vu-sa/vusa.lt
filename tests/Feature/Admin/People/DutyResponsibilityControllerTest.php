@@ -308,3 +308,36 @@ test('an archived duty locks both exemption actions', function (): void {
     asUser($admin)->delete(route('duties.responsibilities.unexempt', $this->duty), $data)->assertForbidden();
     $this->assertModelExists($exemption);
 });
+
+test('reapplying a responsibility requires reach over every inherited scope', function (): void {
+    ResponsibilityGrant::factory()->forDuty($this->editor->duties()->firstOrFail())->forTenant($this->tenant)->create();
+    ResponsibilityGrant::factory()->forWholeInstitution($this->duty->institution)->forOwnTenant()->create();
+    $outside = ResponsibilityGrant::factory()->forWholeInstitution($this->duty->institution)->forTenant($this->otherTenant)->create();
+    $data = ['role_id' => $this->coordination->id];
+
+    asUser($this->editor)->post(route('duties.responsibilities.exempt', $this->duty), $data)
+        ->assertSessionHasNoErrors();
+
+    asUserWithInertia($this->editor)->get(route('duties.show', $this->duty))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $deferred) => $deferred
+            ->has('responsibilities.items', 2)
+            ->where('responsibilities.items.0.can_exempt', false)
+            ->where('responsibilities.items.1.can_exempt', false)));
+
+    $undo = route('duties.responsibilities.unexempt', $this->duty);
+    asUser($this->editor)->delete($undo, $data)->assertForbidden();
+    expect($this->duty->responsibilityExemptions()->exists())->toBeTrue()
+        ->and($this->duty->roles()->whereKey($this->coordination->id)->exists())->toBeFalse();
+
+    asUser(makeAdminUser($this->tenant))->delete(route('responsibilities.grants.destroy', [$this->coordination, $outside]))
+        ->assertSessionHasNoErrors();
+
+    asUserWithInertia($this->editor)->get(route('duties.show', $this->duty))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $deferred) => $deferred
+            ->has('responsibilities.items', 1)
+            ->where('responsibilities.items.0.can_exempt', true)));
+
+    asUser($this->editor)->delete($undo, $data)->assertSessionHasNoErrors();
+    expect($this->duty->responsibilityExemptions()->exists())->toBeFalse()
+        ->and($this->duty->roles()->whereKey($this->coordination->id)->exists())->toBeTrue();
+});

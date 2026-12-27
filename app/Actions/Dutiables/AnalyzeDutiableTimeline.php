@@ -26,14 +26,21 @@ class AnalyzeDutiableTimeline
      * @param  array<string, array{start_date: string, end_date: string|null}>  $overrides
      *                                                                                      projected state, so the preview can diff "before" against "after"
      * @param  list<string>  $includeNestedOf
+     * @param  Collection<int, Dutiable>|null  $relatedBaseRows
      * @return list<array<string, mixed>>
      */
-    public static function execute(Collection $rows, Collection $cadences, array $overrides = [], array $includeNestedOf = [], ?User $viewer = null): array
-    {
+    public static function execute(
+        Collection $rows,
+        Collection $cadences,
+        array $overrides = [],
+        array $includeNestedOf = [],
+        ?User $viewer = null,
+        ?Collection $relatedBaseRows = null,
+    ): array {
         $periods = self::periods($rows, $overrides);
 
         $findings = [
-            ...self::outsideBaseTerm($rows, $overrides, $includeNestedOf, $viewer),
+            ...self::outsideBaseTerm($rows, $overrides, $rows->whereIn('id', $includeNestedOf)->concat($relatedBaseRows ?? []), $viewer),
             ...self::inverted($rows, $periods),
             ...self::overlapsAndBoundaries($rows, $periods),
             ...self::openEndedStale($rows, $periods, $cadences),
@@ -47,11 +54,11 @@ class AnalyzeDutiableTimeline
     }
 
     /** @return list<DutiableDiagnostic> */
-    private static function outsideBaseTerm(Collection $rows, array $overrides, array $includeNestedOf, ?User $viewer): array
+    private static function outsideBaseTerm(Collection $rows, array $overrides, Collection $changedBases, ?User $viewer): array
     {
         (new EloquentCollection($rows->all()))->loadMissing('duty');
         $nested = $rows->filter(fn (Dutiable $row) => $row->duty?->base_duty_id !== null)
-            ->concat(self::relatedNestedTerms($rows->whereIn('id', $includeNestedOf), $viewer))->unique('id');
+            ->concat(self::relatedNestedTerms($changedBases, $viewer))->unique('id');
         if ($nested->isEmpty()) {
             return [];
         }
@@ -61,6 +68,7 @@ class AnalyzeDutiableTimeline
         $baseTerms = Dutiable::whereIn('duty_id', $nested->pluck('duty.base_duty_id')->unique())
             ->whereIn('dutiable_id', $nested->pluck('dutiable_id')->unique())
             ->get(['id', 'duty_id', 'dutiable_id', 'dutiable_type', 'start_date', 'end_date']);
+        $baseTerms = $baseTerms->concat($changedBases->whereIn('id', array_keys($overrides)))->unique('id');
         $grouped = $baseTerms->groupBy(fn (Dutiable $row) => $key($row, $row->duty_id));
         $basePeriods = self::periods($baseTerms, $overrides);
         $findings = [];

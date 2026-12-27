@@ -73,6 +73,12 @@ class MergeDuties
                     Duty::query()->with('institution')->whereKey([...$sourceIds, $kept->id])->get()->each(ArchiveLock::authorize(...));
                 }
 
+                if (self::hasDifferentBases([$kept->id, ...$sourceIds], forUpdate: true)) {
+                    throw ValidationException::withMessages([
+                        'source_duty_ids' => __('dutiables.nesting.merge_base_conflict', ['field' => __('dutiables.nesting.chosen_from')]),
+                    ]);
+                }
+
                 if (self::bypassesExemptions([$kept->id, ...$sourceIds])) {
                     throw ValidationException::withMessages([
                         'source_duty_ids' => __('responsibilities.validation.merge_exemption_conflict'),
@@ -142,6 +148,13 @@ class MergeDuties
         });
 
         return $actor === null ? DutyAssignmentActor::system($merge) : DutyAssignmentActor::as($actor, $merge);
+    }
+
+    /** @param list<string> $dutyIds */
+    public static function hasDifferentBases(array $dutyIds, bool $forUpdate = false): bool
+    {
+        return Duty::withTrashed()->whereKey($dutyIds)->whereNotNull('base_duty_id')
+            ->orderBy('id')->lock($forUpdate ?: null)->pluck('base_duty_id')->unique()->count() > 1;
     }
 
     /** @param list<string> $dutyIds */

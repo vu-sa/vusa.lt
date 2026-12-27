@@ -3,6 +3,7 @@
 use App\Actions\Duties\BuildDutyLineage;
 use App\Actions\Duties\FoldPredecessorIntoRename;
 use App\Actions\MergeDuties;
+use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\DutyName;
 use App\Models\DutyType;
@@ -201,6 +202,30 @@ describe('predecessors', function (): void {
         expect(lineageTermNames($this->combined))->toBe(['Akademinis A', 'Socialinis A']);
     });
 
+    test('a shared predecessor counts through its later handover even when the path cycles', function (): void {
+        $otherInstitution = Institution::factory()->for($this->tenant)->create();
+        [$shared, $earlier, $later] = Duty::factory()->count(3)->for($otherInstitution)->create()->all();
+        $holder = User::factory()->create(['name' => 'Vėlesnė narė']);
+        holdDuty($shared, $holder, '2024-06-01', '2024-12-31');
+        holdDuty($this->duty, $holder, '2026-01-01', '2026-12-31');
+        Cadence::factory()->for($otherInstitution)->create(['start_date' => '2024-01-01', 'end_date' => '2024-12-31']);
+        $currentCadence = Cadence::factory()->for($this->institution)->create(['start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
+        holdDuty($shared, User::factory()->create(['name' => 'Po perdavimo']), '2025-01-02', '2025-06-30');
+
+        linkPredecessor($this->duty, $earlier, '2026-01-01');
+        linkPredecessor($this->duty, $later, '2026-01-01');
+        linkPredecessor($earlier, $shared, '2024-01-01');
+        linkPredecessor($later, $shared, '2025-01-01');
+        linkPredecessor($shared, $earlier, '2024-01-01');
+
+        asUserWithInertia($this->admin)->get(route('duties.show', $this->duty))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('duty.users.0.cadences', [['id' => $currentCadence->id, 'ordinal' => 2]])
+                ->loadDeferredProps('dutyPanels', fn (Assert $reload) => $reload
+                    ->has('lineage.predecessorTerms', 1)
+                    ->where('lineage.predecessorTerms.0.name', 'Vėlesnė narė')));
+    });
+
     test('a duty split back into its earlier parts gets the merged terms, not its partner\'s', function (): void {
         $academic = Duty::factory()->for($this->institution)->create();
         holdDuty($this->duty, User::factory()->create(['name' => 'Socialinis Pirmas']), '2017-07-01', '2019-06-30');
@@ -292,6 +317,25 @@ describe('folding a link into a rename', function (): void {
         expect($this->duty->responsibilityExemptions()->sole()->role_id)->toBe($role->id)
             ->and($this->duty->roles()->whereKey($role->id)->exists())->toBeFalse();
     });
+
+    test('blocks a fold when carrying over an exemption would revoke the successor’s access', function (bool $upcoming): void {
+        $role = Role::factory()->create();
+        ResponsibilityGrant::factory()->forWholeInstitution($this->institution)->of($role)->create();
+        ResponsibilityExemption::factory()->for($this->oldName, 'duty')->for($role)->create();
+        holdDuty($this->duty, $this->admin, ($upcoming ? today()->addWeek() : today()->subWeek())->toDateString());
+        $reason = __('dutiables.fold.exemption_removes_access');
+
+        asUserWithInertia($this->admin)->get(route('duties.show', $this->duty))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $reload) => $reload
+                ->where('lineage.events.0.duties.0.can_fold', true)
+                ->where('lineage.events.0.duties.0.fold_blocked_reason', $reason)));
+
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasErrors(['succession' => $reason]);
+        $this->assertModelExists($this->oldName);
+        expect($this->duty->roles()->whereKey($role->id)->exists())->toBeTrue()
+            ->and($this->duty->responsibilityExemptions()->exists())->toBeFalse();
+    })->with(['current' => false, 'upcoming' => true]);
 
     test('keeps the old duty\'s change history on the duty', function (): void {
         activity()->performedOn($this->oldName)->event('updated')->log('updated');

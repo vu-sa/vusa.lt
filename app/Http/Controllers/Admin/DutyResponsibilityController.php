@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\ProjectDutyResponsibilities;
 use App\Actions\Responsibilities\GrantableResponsibilities;
 use App\Enums\ResponsibilityPurpose;
 use App\Enums\ResponsibilityScope;
@@ -16,7 +17,6 @@ use App\Services\DutyResponsibilityPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -41,11 +41,11 @@ class DutyResponsibilityController extends AdminController
     public function store(StoreDutyResponsibilityRequest $request, Duty $duty): RedirectResponse
     {
         $scopeType = $request->scopeType();
-        $duty->responsibilityGrants()->firstOrCreate([
-            'role_id' => $request->validated('role_id'),
+        ProjectDutyResponsibilities::withRoleLock($request->validated('role_id'), fn (Role $role) => $duty->responsibilityGrants()->firstOrCreate([
+            'role_id' => $role->id,
             'scope_type' => $scopeType?->value,
             'scope_id' => $scopeType ? (string) $request->validated('scope_id') : null,
-        ]);
+        ]));
 
         return back()->with('success', __('responsibilities.messages.added'));
     }
@@ -53,26 +53,25 @@ class DutyResponsibilityController extends AdminController
     #[Authorize('update', 'duty')]
     public function destroy(Duty $duty, string $grant, Request $request): RedirectResponse
     {
-        // Resolved through the duty so a crafted id cannot reach another duty's grant.
-        $responsibilityGrant = $duty->responsibilityGrants()->with('role')->find($grant);
+        $roleId = $duty->responsibilityGrants()->whereKey($grant)->value('role_id');
+        abort_if($roleId === null, 404);
 
-        abort_if(! $responsibilityGrant instanceof ResponsibilityGrant, 404);
-        abort_unless(GrantableResponsibilities::allows($request->user(), $responsibilityGrant->role), 403);
+        return ProjectDutyResponsibilities::withRoleLock($roleId, function (Role $role) use ($duty, $grant, $request): RedirectResponse {
+            $responsibilityGrant = $duty->responsibilityGrants()->where('role_id', $role->id)->findOrFail($grant);
+            abort_unless(GrantableResponsibilities::allows($request->user(), $role), 403);
 
-        if ($warning = $this->guardSelfLockout($request->user(), $this->holds($request->user(), $duty), $request, fn () => $responsibilityGrant->delete())) {
-            return $warning;
-        }
+            $warning = $this->guardSelfLockout($request->user(), $this->holds($request->user(), $duty), $request, fn () => $responsibilityGrant->delete());
 
-        return back()->with('success', __('responsibilities.messages.removed'));
+            return $warning ?? back()->with('success', __('responsibilities.messages.removed'));
+        });
     }
 
     #[Authorize('update', 'duty')]
     public function exempt(DutyResponsibilityExemptionRequest $request, Duty $duty): RedirectResponse
     {
-        return DB::transaction(function () use ($request, $duty): RedirectResponse {
+        return ProjectDutyResponsibilities::withRoleLock($request->validated('role_id'), function (Role $role) use ($request, $duty): RedirectResponse {
             $duty = Duty::query()->lockForUpdate()->findOrFail($duty->id);
             Gate::forUser($request->user())->authorize('update', $duty);
-            $role = Role::query()->findOrFail($request->validated('role_id'));
             abort_unless(GrantableResponsibilities::allows($request->user(), $role), 403);
 
             if (! ResponsibilityGrant::inheritedBy($duty)->where('role_id', $role->id)->exists()) {
@@ -89,12 +88,16 @@ class DutyResponsibilityController extends AdminController
     #[Authorize('update', 'duty')]
     public function unexempt(DutyResponsibilityExemptionRequest $request, Duty $duty): RedirectResponse
     {
-        return DB::transaction(function () use ($request, $duty): RedirectResponse {
+        return ProjectDutyResponsibilities::withRoleLock($request->validated('role_id'), function (Role $role) use ($request, $duty): RedirectResponse {
             $duty = Duty::query()->lockForUpdate()->findOrFail($duty->id);
             Gate::forUser($request->user())->authorize('update', $duty);
-            $exemption = $duty->responsibilityExemptions()->with('role')
-                ->where('role_id', $request->validated('role_id'))->firstOrFail();
-            abort_unless($exemption->role !== null && GrantableResponsibilities::allows($request->user(), $exemption->role), 403);
+            $exemption = $duty->responsibilityExemptions()->where('role_id', $role->id)->firstOrFail();
+            abort_unless(GrantableResponsibilities::allows($request->user(), $role), 403);
+
+            $inherited = ResponsibilityGrant::inheritedBy($duty)->where('role_id', $role->id)
+                ->get()->each(fn (ResponsibilityGrant $grant) => $grant->setRelation('role', $role));
+            abort_unless(GrantableResponsibilities::allowsInheritedScopes($request->user(), $duty, $inherited), 403);
+
             $exemption->delete();
 
             return back()->with('success', __('access_change.applied'));

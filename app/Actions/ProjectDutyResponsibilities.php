@@ -7,8 +7,10 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\MorphMap;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\PermissionRegistrar;
@@ -20,6 +22,17 @@ use Spatie\Permission\PermissionRegistrar;
 class ProjectDutyResponsibilities
 {
     private const int CHUNK = 500;
+
+    /**
+     * @template T
+     *
+     * @param  Closure(Role): T  $mutation
+     * @return T
+     */
+    public static function withRoleLock(string $roleId, Closure $mutation): mixed
+    {
+        return DB::transaction(fn () => $mutation(Role::query()->lockForUpdate()->findOrFail($roleId)));
+    }
 
     /**
      * @param  iterable<string>  $dutyIds

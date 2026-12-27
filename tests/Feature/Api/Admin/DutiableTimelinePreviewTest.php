@@ -185,3 +185,45 @@ test('warns about a nested term until a staged base change joins adjacent terms'
         ->and(collect($response->json('data.diagnostics_after'))->pluck('code'))->not->toContain('outside_base_term')
         ->and($second->fresh()->start_date->toDateString())->toBe('2024-09-04');
 });
+
+test('shortening an ex-officio base term warns about the nested term in the preview', function (): void {
+    $base = Duty::factory()->for($this->duty->institution)->create();
+    $nested = Duty::factory()->for($this->duty->institution)->create(['base_duty_id' => $base->id]);
+    $this->duty->exOfficioTargetDuties()->attach($base);
+    $seat = Dutiable::factory()->forDuty($base)->forUser($this->holder)->create([
+        'via_dutiable_id' => $this->row->id, 'start_date' => '2024-05-18', 'end_date' => '2025-05-17',
+    ]);
+    $term = Dutiable::factory()->forDuty($nested)->forUser($this->holder)->create([
+        'start_date' => '2024-05-18', 'end_date' => '2025-05-17',
+    ]);
+
+    $response = previewTimeline([[
+        'type' => 'set_dates', 'row_ids' => [$this->row->id], 'end_date' => '2025-03-31',
+    ]])->assertOk()
+        ->assertJsonPath('data.changes.0.derived.0.id', $seat->id)
+        ->assertJsonPath('data.changes.0.derived.0.end_date', '2025-03-31');
+
+    expect(collect($response->json('data.diagnostics_before'))->pluck('code'))->not->toContain('outside_base_term')
+        ->and(collect($response->json('data.diagnostics_after'))->firstWhere('code', 'outside_base_term')['row_ids'])->toBe([$term->id])
+        ->and($seat->fresh()->end_date->toDateString())->toBe('2025-05-17');
+});
+
+test('a projected new ex-officio base term can cover a nested term', function (): void {
+    $start = today()->subWeek()->toDateString();
+    $end = today()->addMonth()->toDateString();
+    $this->row->update(['start_date' => today()->toDateString(), 'end_date' => $end]);
+    $base = Duty::factory()->for($this->duty->institution)->create();
+    $nested = Duty::factory()->for($this->duty->institution)->create(['base_duty_id' => $base->id]);
+    $this->duty->exOfficioTargetDuties()->attach($base);
+    $term = Dutiable::factory()->forDuty($nested)->forUser($this->holder)->create([
+        'start_date' => $start, 'end_date' => $end,
+    ]);
+
+    $response = previewTimeline([[
+        'type' => 'set_dates', 'row_ids' => [$this->row->id], 'start_date' => $start,
+    ]])->assertOk()->assertJsonPath('data.changes.0.derived.0.id', "new:{$this->row->id}:{$base->id}");
+
+    expect(collect($response->json('data.diagnostics_before'))->firstWhere('code', 'outside_base_term')['row_ids'])->toBe([$term->id])
+        ->and(collect($response->json('data.diagnostics_after'))->pluck('code'))->not->toContain('outside_base_term')
+        ->and($base->dutiables()->exists())->toBeFalse();
+});

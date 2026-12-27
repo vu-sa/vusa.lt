@@ -4,6 +4,9 @@ use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\MergeUsers;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Models\ResponsibilityExemption;
+use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Grammars\SQLiteGrammar;
@@ -77,3 +80,24 @@ test('ex officio reconciliation locks institutions before target duties and deri
         ->and($locks[2] ?? '')->toContain('from dutiables')
         ->and($target->dutiables()->where('via_dutiable_id', $source->id)->exists())->toBeTrue();
 });
+
+test('removing the last inherited grant and undoing its exemption lock the same role first', function (bool $undoFirst): void {
+    $duty = Duty::factory()->create();
+    $actor = makeAdminUser($duty->institution->tenant);
+    $role = Role::factory()->create();
+    $grant = ResponsibilityGrant::factory()->forWholeInstitution($duty->institution)->of($role)->create();
+    ResponsibilityExemption::factory()->for($duty)->for($role)->create();
+
+    $undo = fn () => asUser($actor)->delete(route('duties.responsibilities.unexempt', $duty), ['role_id' => $role->id])
+        ->assertSessionHasNoErrors();
+    $remove = fn () => asUser($actor)->delete(route('responsibilities.grants.destroy', [$role, $grant]))
+        ->assertSessionHasNoErrors();
+
+    foreach ($undoFirst ? [$undo, $remove] : [$remove, $undo] as $change) {
+        $locks = dutyAssignmentLockQueries($change);
+        expect($locks[0] ?? '')->toContain('from roles', 'roles.id = ?');
+    }
+
+    expect($duty->responsibilityExemptions()->exists())->toBeFalse()
+        ->and($duty->roles()->whereKey($role->id)->exists())->toBeFalse();
+})->with([true, false]);

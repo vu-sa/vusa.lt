@@ -4,6 +4,7 @@ return [
     'cadence_ordinal' => ':number:ending cadence',
     'nesting' => [
         'chosen_from' => 'Chosen from',
+        'merge_base_conflict' => 'Set the same duty in “:field” on both duties before combining them.',
         'no_base' => 'No base duty',
         'invalid_base' => 'Choose an eligible base duty from the same institution.',
         'move_base' => 'Remove the links to the duties chosen from this one before moving it.',
@@ -16,6 +17,7 @@ return [
     'next_holders' => 'From :date – :names',
 
     'fold' => [
+        'exemption_removes_access' => 'Combining these duties would remove access from current or upcoming members.',
         'access_changed' => 'Only a super admin can combine these duties because it would change who has access.',
     ],
 

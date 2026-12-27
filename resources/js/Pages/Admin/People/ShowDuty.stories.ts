@@ -42,7 +42,7 @@ const cadences = [
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
-    states: { vacant: 'Vacant', occupied: 'Occupied', nested: 'Chosen from another duty', history: 'With history', archived: 'Archived' },
+    states: { vacant: 'Vacant', occupied: 'Occupied', nested: 'Chosen from another duty', unlinkedBase: 'Base duty without a link', history: 'With history', archived: 'Archived' },
     props: (args, title) => {
       const withHistory = args.state === 'history';
 
@@ -51,7 +51,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           id: 'duty-1',
           name: title('Komunikacijos koordinatorius'),
           email: 'komunikacija@vusa.lt',
-          base_duty: args.state === 'nested' ? { id: 'duty-9', name: 'Tarybos narys' } : null,
+          base_duty: ['nested', 'unlinkedBase'].includes(args.state)
+            ? { id: 'duty-9', name: 'Tarybos narys', can_view: args.state === 'nested' }
+            : null,
           nested_marks: withHistory
             ? { 'user-1': [{ duty_id: 'duty-7', name: 'Pirmininkas', use_original_duty_name: false, duty_pronouns: { lt: '', en: '' } }] }
             : {},
@@ -130,6 +132,8 @@ export const WithHistory = meta.story({ args: { state: 'history' } });
 
 /** A duty held by someone chosen from another duty's members. */
 export const ChosenFromAnotherDuty = meta.story({ args: { state: 'nested' } });
+
+export const BaseDutyWithoutLink = meta.story({ args: { state: 'unlinkedBase' } });
 
 export const Archived = meta.story({ args: { state: 'archived' } });
 

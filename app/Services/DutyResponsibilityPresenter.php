@@ -33,10 +33,15 @@ class DutyResponsibilityPresenter
         $exemptions = $duty->responsibilityExemptions()->pluck('role_id')->flip();
         $grantable = $actor?->can('update', $duty) ? GrantableResponsibilities::for($actor)->pluck('id')->flip() : collect();
 
+        $inheritedByRole = $grants->where('grantee_type', '!=', $direct)->groupBy('role_id');
+        $canReapply = $inheritedByRole->map(fn ($inherited, string $roleId): bool => $actor !== null
+            && $exemptions->has($roleId) && $grantable->has($roleId)
+            && GrantableResponsibilities::allowsInheritedScopes($actor, $duty, $inherited));
+
         return [
             'items' => $grants
                 ->sortBy(fn (ResponsibilityGrant $grant): string => ($grant->role->purpose === null ? '1' : '0').$grant->role->displayTitle())
-                ->map(function (ResponsibilityGrant $grant) use ($duty, $direct, $exemptions, $grantable, $gaps): array {
+                ->map(function (ResponsibilityGrant $grant) use ($duty, $direct, $exemptions, $grantable, $canReapply, $gaps): array {
                     $inherited = $grant->grantee_type !== $direct;
                     $exempt = $inherited && $exemptions->has($grant->role_id);
 
@@ -52,7 +57,7 @@ class DutyResponsibilityPresenter
                         'scope_type' => $grant->coversOwnTenant() ? ResponsibilityGrant::OWN_TENANT : $grant->coverage(),
                         'scope_name' => $grant->scopePayload()['scope_name'],
                         'exempt' => $exempt,
-                        'can_exempt' => $inherited && $grantable->has($grant->role_id),
+                        'can_exempt' => $inherited && ($exempt ? $canReapply->get($grant->role_id, false) : $grantable->has($grant->role_id)),
                         'missing_permissions' => ! $exempt && $grant->role->purpose ? $gaps->missingFor($duty, $grant->role->purpose) : [],
                     ];
                 })

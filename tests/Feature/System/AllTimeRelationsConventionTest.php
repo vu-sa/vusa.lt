@@ -95,8 +95,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/Reservations/ReservationMergeSelection.php' => ['->users' => 3, "'users'" => 1],
     // Task assignees come from task_user.
     'app/Actions/ResolveTaskAudience.php' => ['->users' => 1, "'users'" => 1],
-    // Direct role users and role duties intersected with the actor's current duties.
-    'app/Actions/Responsibilities/GrantableResponsibilities.php' => ["'users'" => 1, "'duties" => 3],
+    // Direct role users, role duties intersected with the actor's current duties, and ModelAuthorizer's tenants for a duty permission.
+    'app/Actions/Responsibilities/GrantableResponsibilities.php' => ["'users'" => 1, "'duties" => 4, '->tenants' => 1],
     // Loads the saved agenda roster and writes dated gap-task assignees through task_user.
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1, "'users'" => 1],
     // Eager-loads explicit task assignees from task_user.
@@ -160,8 +160,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/StoreDutiableRequest.php' => ["'users'" => 2, "'duties" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and duty and user table validation.
     'app/Http/Requests/StoreDutyRequest.php' => ['->tenants' => 1, "'users'" => 1, "'duties" => 3],
-    // Duty permission keys for the responsibility's authorized scope.
-    'app/Http/Requests/StoreDutyResponsibilityRequest.php' => ["'duties" => 2],
     // Duty table used to validate the role grant target.
     'app/Http/Requests/StoreRoleGrantRequest.php' => ["'duties" => 2],
     // User table used to validate the people involved in a support request.

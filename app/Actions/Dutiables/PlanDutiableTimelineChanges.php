@@ -8,6 +8,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\Dutiables\CadenceMatcher;
+use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutiableTimelineChange;
 use App\Support\Dutiables\DutiableTimelinePlan;
 use App\Support\Dutiables\ExOfficioSeatDates;
@@ -213,12 +214,20 @@ class PlanDutiableTimelineChanges
     ): DutiableTimelinePlan {
         $changes = [];
         $unchanged = [];
+        /** @var Collection<int, Dutiable> $projectedSeats */
+        $projectedSeats = collect();
 
         foreach ($rows as $id => $row) {
             if ($state[$id] === $original[$id]) {
                 $unchanged[] = $id;
 
                 continue;
+            }
+
+            $blocked = self::blockReason($row, $state[$id]);
+            $derived = self::projectDerived($row, $state[$id]);
+            if ($blocked === null) {
+                $projectedSeats->push(...self::changedDerivedSeats($row, $derived)->all());
             }
 
             $changes[] = new DutiableTimelineChange(
@@ -231,33 +240,60 @@ class PlanDutiableTimelineChanges
                 before: $original[$id],
                 after: $state[$id],
                 reasons: array_values(array_unique($reasons[$id])),
-                derived: self::projectDerived($row, $state[$id]),
-                blocked: self::blockReason($row, $state[$id]),
+                derived: array_map(function (array $seat): array {
+                    unset($seat['target_duty_id']);
+
+                    return $seat;
+                }, $derived),
+                blocked: $blocked,
             );
         }
 
-        // The point of the delta is the headline the diff sheet leads with: whether the
-        // batch actually removed the drift it was for. Measured over the same rows both
-        // times, so the two counts are comparable.
         $writable = array_filter(
             $state,
             fn (array $dates, string $rowId) => ($rows->get($rowId)?->via_dutiable_id) === null,
             ARRAY_FILTER_USE_BOTH,
         );
 
-        // `$rows` is keyed by id for the applier; the analyzer only ever iterates, so it
-        // takes the list form.
         $analyzable = $rows->values();
-
         $changed = array_keys(array_filter($reasons));
+        $projectedDates = $projectedSeats->mapWithKeys(fn (Dutiable $seat): array => [$seat->id => DutiablePeriods::dates($seat)]);
 
         return new DutiableTimelinePlan(
             $changes,
             $unchanged,
             $rows,
-            AnalyzeDutiableTimeline::execute($analyzable, $cadences, includeNestedOf: $changed, viewer: $viewer),
-            AnalyzeDutiableTimeline::execute($analyzable, $cadences, $writable, includeNestedOf: $changed, viewer: $viewer),
+            AnalyzeDutiableTimeline::execute($analyzable, $cadences, includeNestedOf: $changed, viewer: $viewer, relatedBaseRows: $projectedSeats),
+            AnalyzeDutiableTimeline::execute($analyzable, $cadences, $writable + $projectedDates->all(), $changed, $viewer, $projectedSeats),
         );
+    }
+
+    /**
+     * @param  list<array{id: string, target_duty_id: string, start_date: string, end_date: string|null}>  $derived
+     * @return Collection<int, Dutiable>
+     */
+    private static function changedDerivedSeats(Dutiable $source, array $derived): Collection
+    {
+        $stored = $source->derivedDutiables->keyBy('id');
+        $changed = collect();
+
+        foreach ($derived as $seat) {
+            $dates = ['start_date' => $seat['start_date'], 'end_date' => $seat['end_date']];
+            $existing = $stored->get($seat['id']);
+            if ($existing !== null && DutiablePeriods::dates($existing) === $dates) {
+                continue;
+            }
+
+            $changed->push(new Dutiable()->forceFill([
+                ...$dates,
+                'id' => $seat['id'],
+                'duty_id' => $seat['target_duty_id'],
+                'dutiable_id' => $source->dutiable_id,
+                'dutiable_type' => $source->dutiable_type,
+            ]));
+        }
+
+        return $changed;
     }
 
     /**
@@ -302,7 +338,7 @@ class PlanDutiableTimelineChanges
      * Uses the reconciler's planner so the preview respects link windows and closure history.
      *
      * @param  array{start_date: string, end_date: string|null}  $after
-     * @return list<array{id: string, duty_name: string|null, use_original_duty_name: bool, start_date: string, end_date: string|null}>
+     * @return list<array{id: string, target_duty_id: string, duty_name: string|null, use_original_duty_name: bool, start_date: string, end_date: string|null}>
      */
     private static function projectDerived(Dutiable $row, array $after): array
     {
@@ -332,13 +368,14 @@ class PlanDutiableTimelineChanges
         }
 
         $existing = $row->derivedDutiables->map(fn (Dutiable $derived) => [
-            'id' => $derived->id, 'duty_name' => $derived->duty?->name,
+            'id' => $derived->id, 'target_duty_id' => $derived->duty_id, 'duty_name' => $derived->duty?->name,
             'use_original_duty_name' => (bool) $derived->use_original_duty_name,
             'start_date' => $updates->get($derived->id)['start_date'] ?? $derived->start_date->toDateString(),
             'end_date' => $updates->has($derived->id) ? $updates[$derived->id]['end_date'] : $derived->end_date?->toDateString(),
         ]);
         $created = $creates->map(fn (array $period) => [
             'id' => 'new:'.$row->id.':'.$period['target_duty_id'],
+            'target_duty_id' => $period['target_duty_id'],
             'duty_name' => $targets->firstWhere('id', $period['target_duty_id'])?->name,
             'use_original_duty_name' => false,
             'start_date' => $period['start_date'], 'end_date' => $period['end_date'],

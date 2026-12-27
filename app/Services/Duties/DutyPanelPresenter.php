@@ -86,9 +86,9 @@ class DutyPanelPresenter
     }
 
     /** @return array<string, list<array{id: string, ordinal: int}>> */
-    public static function servedCadences(Duty $duty): array
+    public static function servedCadences(Duty $duty, User $viewer): array
     {
-        return LoadDutyCadenceHistory::execute($duty, $duty->users->pluck('id')->unique())['terms'];
+        return LoadDutyCadenceHistory::execute($duty, $duty->users->pluck('id')->unique(), $viewer)['terms'];
     }
 
     /** @return list<array{id: string, label: string, start_date: string, end_date: string}> */

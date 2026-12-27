@@ -586,3 +586,60 @@ describe('assigning a nested duty', function (): void {
             ->and($base->dutiables()->count())->toBe((int) $assignable);
     })->with(['base quota is full' => true, 'base is outside the delegation' => false]);
 });
+
+test('assignment preview hides base coverage and identity from a delegate who cannot view the base', function (): void {
+    $host = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $institution = Institution::factory()->for($host)->create();
+    $base = Duty::factory()->for($institution)->create();
+    $nested = Duty::factory()->for($institution)->create(['base_duty_id' => $base->id]);
+    $nested->assignableTenants()->attach($this->tenant);
+    Dutiable::factory()->forDuty($base)->forUser($this->regularUser)->create([
+        'start_date' => '2026-01-01', 'end_date' => '2026-06-30',
+    ]);
+
+    expect($this->dutyManager->can('view', $base))->toBeFalse();
+    foreach (['2026-06-01', '2026-07-01'] as $date) {
+        $payload = [
+            'duty_id' => $nested->id, 'user_id' => $this->regularUser->id,
+            'start_date' => $date, 'end_date' => $date,
+        ];
+        $preview = asUser($this->dutyManager)->postJson(route('dutiables.store'), $payload, [
+            'Precognition' => 'true', 'Precognition-Validate-Only' => 'user_id,start_date,end_date',
+        ])->assertNoContent();
+
+        expect(json_decode($preview->headers->get('Duty-Assignment-Options'), true))->toBe([
+            'base_term_missing' => null, 'can_add_base_term' => false,
+        ]);
+
+        asUser($this->dutyManager)->postJson(route('dutiables.store'), [...$payload, 'add_base_term' => true])
+            ->assertForbidden();
+    }
+});
+
+test('assignment preview offers the base only if the actor can assign its responsibilities', function (): void {
+    $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+    $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+    $role = Role::factory()->create();
+    $role->givePermissionTo('news.update.*');
+    $base->assignRole($role);
+    $payload = [
+        'duty_id' => $nested->id, 'user_id' => $this->regularUser->id,
+        'start_date' => today()->toDateString(),
+    ];
+
+    $preview = asUser($this->dutyManager)->postJson(route('dutiables.store'), $payload, [
+        'Precognition' => 'true', 'Precognition-Validate-Only' => 'user_id,start_date,end_date',
+    ])->assertNoContent();
+    expect(json_decode($preview->headers->get('Duty-Assignment-Options'), true))->toBe([
+        'base_term_missing' => ['duty_id' => $base->id, 'name' => $base->name],
+        'can_add_base_term' => false,
+    ]);
+
+    asUser($this->dutyManager)->postJson(route('dutiables.store'), [...$payload, 'add_base_term' => true])
+        ->assertUnprocessable()->assertJsonValidationErrors('user_id');
+    expect($nested->dutiables()->exists())->toBeFalse()
+        ->and($base->dutiables()->exists())->toBeFalse();
+
+    asUser($this->dutyManager)->post(route('dutiables.store'), $payload)->assertSessionHasNoErrors();
+    expect($nested->dutiables()->exists())->toBeTrue();
+});

@@ -531,7 +531,7 @@ interface DutyRecordAttributes {
   deleted_at: string | null;
   institution: DutyInstitution | null;
   users: DutyHolder[];
-  base_duty?: { id: string; name: string } | null;
+  base_duty?: { id: string; name: string; can_view: boolean } | null;
   nested_marks?: Record<string, { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[]>;
   types: DutyType[];
   former_names: DutyFormerName[];
@@ -772,7 +772,9 @@ const recordFacts = computed<RecordFact[]>(() => {
       size: 'long',
       label: $t('dutiables.nesting.chosen_from'),
       detail: `${$t('dutiables.nesting.chosen_from')}: ${props.duty.base_duty.name}`,
-      detailLink: { text: props.duty.base_duty.name, href: route('duties.show', props.duty.base_duty.id) },
+      detailLink: props.duty.base_duty.can_view
+        ? { text: props.duty.base_duty.name, href: route('duties.show', props.duty.base_duty.id) }
+        : null,
     });
   }
 
