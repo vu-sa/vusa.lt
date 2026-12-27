@@ -16,7 +16,9 @@ The outage runs from the `scp deployment/maintenance.php` in deploy-common.yml t
 - `queue:restart`/`reverb:restart` must come **after** `optimize`: `optimize:clear` runs `cache:clear`, which would wipe the restart signal. Without them, workers run stale code until `--max-time=3600` recycles them and Reverb never restarts at all.
 - **Never enable `clean-untracked` for production.** Its repo root holds ~1 GB of untracked directories (two copies of the old LimeSurvey install) that `git clean -fd` would delete silently.
 - `DeploymentResume` derives step order from `DeploymentRun::STEPS`. Do not restate the order anywhere.
+- A failed `backup`, `assets`, `migrate` or `permissions` leaves the site in maintenance mode: new code on the old schema would write wrong data. `deployment:resume` retries behind the page and brings the site up; if that fails too, someone runs the commands `deployment:run` printed.
 - `staging:refresh-database` drops every table in the database it points at. Its `APP_ENV=staging` guard is deliberately not overridable — no `--force`, no prompt.
+- It also keeps staging down from the drop until the scrub, so a failed import never serves unscrubbed production data. Its schedule entry needs `evenInMaintenanceMode()` for the next night to repair it.
 
 ## Heavy data backfills are started by hand, never by a migration
 A backfill that moves files or rebuilds images ships as an artisan command and is run manually after deploy: on staging first, where it can be inspected, then on production. Migrations stay schema-only and never dispatch it. The command must be predictable:
