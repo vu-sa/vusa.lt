@@ -56,10 +56,10 @@ describe('FormBlockDisplay', () => {
     const plain = render({ resolved: resolved('open') });
     plain.getComponent(RegistrationForm).vm.$emit('sent');
     await plain.vm.$nextTick();
-    expect(plain.find('h3').exists()).toBe(false);
+    expect(plain.find('h2, h3').exists()).toBe(false);
 
     const titled = render({ resolved: resolved('open'), element: { json_content: {}, options: { formId: 'f1', showTitle: true } } });
-    expect(titled.get('h3').text()).toBe('Atsiliepimai');
+    expect(titled.get('h2').text()).toBe('Atsiliepimai');
   });
 
   it('tells only the editor about an unavailable form', () => {

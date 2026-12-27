@@ -140,6 +140,7 @@ import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { EyebrowLabel, MediaFrame, ReadingSizeControl, ShareButton, TagChip } from '@/Components/Public/Base';
+import { providePageHeading } from '@/Composables/usePageHeading';
 import type { ImageData } from '@/Types/media';
 import { formatDate, parseDate } from '@/Utils/dateTime';
 
@@ -178,6 +179,8 @@ interface RelatedArticle {
   publish_time: string | null;
   url: string;
 }
+
+providePageHeading();
 
 const props = withDefaults(defineProps<{
   article: Article;

@@ -41,7 +41,7 @@ describe('ShowStudentReps', () => {
   it('groups bodies by type and gathers single bodies in one section', () => {
     const wrapper = mountPage();
 
-    expect(wrapper.findAll('h2').map(heading => heading.text())).toEqual(['Tarybos2', 'Kitos institucijos1']);
+    expect(wrapper.findAll('h2').map(heading => heading.text())).toEqual(['Tarybos 2', 'Kitos institucijos 1']);
     expect(names(wrapper)).toHaveLength(3);
   });
 

@@ -66,6 +66,7 @@ import type { BandResolution } from '../bandLayout';
 // section marker, which never reaches this branch at all.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
 
+import { provideSectionLevel } from '@/Composables/usePageHeading';
 import SectionHeader from '@/Components/RichContent/SectionHeader.vue';
 import { EyebrowLabel } from '@/Components/Public/Base';
 import { latinizeId } from '@/Utils/String';
@@ -108,6 +109,8 @@ const resolvedLevel = computed<SectionHeadingLevel>(() => {
   const level = Number(headingLevel.value);
   return level === 3 || level === 4 ? level : 2;
 });
+
+provideSectionLevel(() => (title.value ? resolvedLevel.value : null));
 
 const headingId = computed(() => (title.value ? latinizeId(title.value) : undefined));
 

@@ -4,8 +4,8 @@
     data-slot="section-heading"
   >
     <component :is="as" class="u-display min-w-0 text-balance text-xl text-foreground sm:text-2xl">
-      <slot>{{ title }}</slot>
-      <span v-if="count !== undefined" class="ml-2 align-baseline text-sm font-normal tabular-nums tracking-normal text-muted-foreground">{{ count }}</span>
+      <!-- An explicit space: the compiler drops line breaks, and "Posėdžiai185" is read as one word. -->
+      <slot>{{ title }}</slot>{{ ' ' }}<span v-if="count !== undefined" class="ml-2 align-baseline text-sm font-normal tabular-nums tracking-normal text-muted-foreground">{{ count }}</span>
     </component>
     <div v-if="$slots.trailing" class="text-sm">
       <slot name="trailing" />
