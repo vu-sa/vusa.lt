@@ -1,9 +1,13 @@
 <template>
   <span class="inline-flex max-w-full min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
     <InflectedDutyName :name="duty.name" :holder :use-original-duty-name class="font-medium" />
-    <span v-if="duty.institution?.name" class="min-w-0 text-xs break-words text-muted-foreground">
-      {{ duty.institution.name }}
-    </span>
+    <InstitutionName
+      v-if="duty.institution?.name"
+      :name="duty.institution.name"
+      :archived="duty.institution.is_active === false || duty.institution.is_active === 0"
+      class="text-xs break-words text-muted-foreground"
+      native-title
+    />
     <Badge v-if="duty.institution?.tenant?.shortname" variant="secondary" class="shrink-0">
       {{ duty.institution.tenant.shortname }}
     </Badge>
@@ -12,6 +16,7 @@
 
 <script setup lang="ts">
 
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { Badge } from '@/Components/ui/badge';
 import type { DutyNameHolder } from '@/Utils/String';
 
@@ -22,6 +27,7 @@ export interface DutyLabelDuty {
   name: string;
   institution?: {
     name: string;
+    is_active?: boolean | number | null;
     tenant?: { shortname?: string | null } | null;
   } | null;
 }

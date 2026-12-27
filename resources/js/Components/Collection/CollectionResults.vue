@@ -26,7 +26,7 @@
           @update:model-value="emit('sort', $event)"
         />
 
-        <DropdownMenu v-if="view === 'table' && hideableColumns.length > 0">
+        <DropdownMenu v-if="view === 'table' && (hideableColumns.length > 0 || (tableFixed && hasCustomWidths))">
           <DropdownMenuTrigger as-child>
             <button type="button" :class="controlVariants({ size: 'sm', voice: 'sentence' })">
               <Columns3 class="size-4" aria-hidden="true" />
@@ -43,6 +43,10 @@
             >
               {{ capitalize(column.label) }}
             </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator v-if="tableFixed && hasCustomWidths && hideableColumns.length" />
+            <DropdownMenuItem v-if="tableFixed && hasCustomWidths" @select="table.resetColumnSizing(true)">
+              {{ $t('common.reset_column_widths') }}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -78,7 +82,7 @@
     >
       <div class="min-w-0">
         <TableFrame v-if="view === 'table'" ref="tableFrame" data-slot="collection-table">
-          <Table :class="tableFixed ? 'table-fixed' : undefined" :style="tableFixed ? { minWidth } : undefined">
+          <Table :class="tableFixed ? 'table-fixed' : undefined" :style="tableFixed ? tableStyle : undefined">
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                 <TableHead
@@ -87,9 +91,11 @@
                   :class="[
                     header.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(header.id)?.class,
                     header.id === ACTIONS_COLUMN_ID ? [headClass(), !tableFixed && 'w-px'] : 'whitespace-nowrap',
+                    tableFixed && columnOf(header.id) && 'group/resize relative',
                   ]"
-                  :style="header.id === ACTIONS_COLUMN_ID && tableFixed ? { width: actionsWidth } : undefined"
+                  :style="headerStyle(header.id)"
                   :aria-sort="ariaSort(header.column.getIsSorted())"
+                  :aria-labelledby="tableFixed && columnOf(header.id) ? headerLabelId(header.id) : undefined"
                 >
                   <template v-if="header.id === SELECT_COLUMN_ID">
                     <div class="flex items-center">
@@ -105,16 +111,40 @@
                     v-else-if="header.column.getCanSort()"
                     type="button"
                     class="-mx-1 inline-flex items-center gap-1.5 px-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    :class="tableFixed && columnWidths[header.id] !== undefined ? 'max-w-full [&>svg]:shrink-0' : undefined"
                     @click="header.column.toggleSorting(header.column.getIsSorted() === 'asc')"
                   >
-                    {{ header.column.columnDef.header }}
+                    <span :id="headerLabelId(header.id)" :class="tableFixed && columnWidths[header.id] !== undefined ? 'truncate' : undefined">{{ header.column.columnDef.header }}</span>
                     <ArrowUp v-if="header.column.getIsSorted() === 'asc'" class="size-3.5 text-brand" aria-hidden="true" />
                     <ArrowDown v-else-if="header.column.getIsSorted() === 'desc'" class="size-3.5 text-brand" aria-hidden="true" />
                     <ArrowUpDown v-else class="size-3.5 opacity-50" aria-hidden="true" />
                   </button>
-                  <template v-else>
+                  <span v-else :id="headerLabelId(header.id)" :class="tableFixed && columnWidths[header.id] !== undefined ? 'block truncate' : undefined">
                     {{ header.column.columnDef.header }}
-                  </template>
+                  </span>
+                  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- a focusable separator is a widget -->
+                  <div
+                    v-if="tableFixed && columnOf(header.id)"
+                    class="absolute inset-y-0 right-0 z-1 flex w-3 cursor-col-resize touch-none select-none justify-center outline-none pointer-coarse:w-6"
+                    role="separator"
+                    tabindex="0"
+                    aria-orientation="vertical"
+                    :aria-labelledby="headerLabelId(header.id)"
+                    :aria-valuemin="MIN_COLUMN_WIDTH"
+                    :aria-valuemax="Math.max(4096, focusedWidth?.width ?? 0, header.column.getSize())"
+                    :aria-valuenow="Math.round(focusedWidth?.id === header.id ? focusedWidth.width : header.column.getSize())"
+                    @focus="focusedWidth = { id: header.id, width: renderedWidth($event) }"
+                    @blur="focusedWidth = null"
+                    @pointerdown.stop="startResize($event, header.id)"
+                    @pointermove="moveResize"
+                    @lostpointercapture="drag = null"
+                    @click.stop
+                    @dblclick.stop="resetWidth($event, header.id)"
+                    @keydown.left.prevent.stop="resizeWithKey($event, header.id, -16)"
+                    @keydown.right.prevent.stop="resizeWithKey($event, header.id, 16)"
+                  >
+                    <span class="my-1 w-px bg-current opacity-0 group-hover/resize:opacity-70 group-focus-within/resize:opacity-70 pointer-coarse:opacity-70" aria-hidden="true" />
+                  </div>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -236,7 +266,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { useEventListener } from '@vueuse/core';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
-import { computed, nextTick, ref, toRef, watch, useTemplateRef } from 'vue';
+import { computed, nextTick, ref, toRef, watch, useId, useTemplateRef } from 'vue';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { CollectionSkeleton, EmptyState, RecordAlert, TopProgressBar } from '@/Components/Patterns';
@@ -247,6 +277,8 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
@@ -261,7 +293,7 @@ import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSortSelect from './CollectionSortSelect.vue';
 import { ROW_ITEM_CLASS, ROW_LIST_PANEL_CLASS, ROW_MUTED_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
 import TableFrame from './TableFrame.vue';
-import { tableMinWidth } from './tableWidth';
+import { fixedColumnWidthRem, MIN_COLUMN_WIDTH, tableMinWidth } from './tableWidth';
 import { useActionsColumn } from './useActionsColumn';
 
 const props = withDefaults(defineProps<{
@@ -331,7 +363,7 @@ const allItems = computed<readonly T[]>(() => [...pinnedList.value, ...props.ite
 
 const hasRowActions = computed(() => allItems.value.some(item => props.canShowTableAction?.(item) || (props.rowActions?.(item).length ?? 0) > 0));
 
-const { table, hideableColumns, toggleRow } = useCollectionTable<T>({
+const { table, hideableColumns, columnWidths, toggleRow } = useCollectionTable<T>({
   collection: props.collection,
   items: allItems,
   itemKey: props.itemKey,
@@ -354,6 +386,8 @@ const rememberShift = (event: MouseEvent) => {
   shiftHeld = event.shiftKey;
 };
 
+const headerIdPrefix = useId();
+const headerLabelId = (id: string) => `${headerIdPrefix}-${id}`;
 const columnOf = (id: string) => props.columns.find(column => column.key === id);
 
 const allSelectedState = computed<boolean | 'indeterminate'>(() => {
@@ -383,10 +417,81 @@ const tableEl = computed(() => tableFrame.value?.scroller ?? null);
 
 const { actionGroups, actionsWidth, measureScroll, headClass, cellClass } = useActionsColumn(tableEl);
 
-const minWidth = computed(() => tableMinWidth(
-  props.columns.filter(column => table.getColumn(column.key)?.getIsVisible() ?? true),
-  { selectable: props.selectable, actionsWidth: hasRowActions.value ? actionsWidth.value : undefined },
-));
+const hasCustomWidths = computed(() => Object.keys(columnWidths.value).length > 0);
+const tableStyle = computed(() => {
+  const visible = props.columns.filter(column => table.getColumn(column.key)?.getIsVisible() ?? true);
+  const widths = columnWidths.value;
+  const minWidth = tableMinWidth(visible, {
+    selectable: props.selectable,
+    actionsWidth: hasRowActions.value ? actionsWidth.value : undefined,
+    widths,
+  });
+  const allSized = visible.some(column => widths[column.key] !== undefined)
+    && visible.every(column => widths[column.key] !== undefined || fixedColumnWidthRem(column.class) !== undefined);
+
+  return { minWidth, width: allSized ? minWidth : undefined };
+});
+
+function headerStyle(id: string): { width: string } | undefined {
+  if (!props.tableFixed) return;
+  if (id === ACTIONS_COLUMN_ID) return { width: actionsWidth.value };
+  const width = columnWidths.value[id];
+  return width === undefined ? undefined : { width: `${width}px` };
+}
+
+const focusedWidth = ref<{ id: string; width: number } | null>(null);
+let drag: { id: string; pointer: number; x: number; width: number } | null = null;
+
+function renderedWidth(event: Event): number {
+  return Math.max(MIN_COLUMN_WIDTH, (event.currentTarget as HTMLElement).parentElement?.getBoundingClientRect().width ?? 0);
+}
+
+function resizeColumn(id: string, width: number): void {
+  width = Math.max(MIN_COLUMN_WIDTH, Math.round(width));
+  if (focusedWidth.value?.id === id) focusedWidth.value.width = width;
+  table.setColumnSizing(current => ({ ...current, [id]: width }));
+}
+
+/** A column without its own width absorbs every change, so the dragged edge would trail the pointer. */
+function holdFlexibleColumns(event: Event): void {
+  const heads = (event.currentTarget as HTMLElement).closest('tr')?.children;
+  const flexible = table.getVisibleLeafColumns().flatMap((column, index) => {
+    const config = columnOf(column.id);
+    const isFlexible = config && columnWidths.value[column.id] === undefined && fixedColumnWidthRem(config.class) === undefined;
+
+    return isFlexible && heads?.[index] ? [[column.id, Math.round(heads[index].getBoundingClientRect().width)] as const] : [];
+  });
+
+  if (flexible.length > 0) table.setColumnSizing(current => ({ ...Object.fromEntries(flexible), ...current }));
+}
+
+function startResize(event: PointerEvent, id: string): void {
+  if (!event.isPrimary || event.button !== 0) return;
+  const handle = event.currentTarget as HTMLElement;
+  handle.setPointerCapture(event.pointerId);
+  drag = { id, pointer: event.pointerId, x: event.clientX, width: renderedWidth(event) };
+}
+
+function moveResize(event: PointerEvent): void {
+  if (!drag || drag.pointer !== event.pointerId || (drag.x === event.clientX && columnWidths.value[drag.id] === undefined)) return;
+  holdFlexibleColumns(event);
+  resizeColumn(drag.id, drag.width + event.clientX - drag.x);
+}
+
+function resizeWithKey(event: KeyboardEvent, id: string, delta: number): void {
+  const width = columnWidths.value[id] ?? renderedWidth(event);
+  holdFlexibleColumns(event);
+  resizeColumn(id, width + delta);
+}
+
+async function resetWidth(event: MouseEvent, id: string): Promise<void> {
+  const head = (event.currentTarget as HTMLElement).parentElement;
+  table.getColumn(id)?.resetSize();
+  await nextTick();
+  if (focusedWidth.value?.id === id && head) {
+    focusedWidth.value.width = head.getBoundingClientRect().width;
+  }
+}
 
 watch(allItems, () => nextTick(measureScroll));
 

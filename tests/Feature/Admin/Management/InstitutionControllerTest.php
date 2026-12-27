@@ -1316,18 +1316,27 @@ describe('padalinys, deletion and trash', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create();
         $institution->delete();
 
-        asUser($this->admin)->patch(route('institutions.restore', $institution))->assertRedirect(route('institutions.show', $institution));
+        $trash = route('institutions.index', ['showDeleted' => 'true']);
+        $url = route('institutions.show', $institution, absolute: false);
+
+        asUser($this->admin)->from($trash)->patch(route('institutions.restore', $institution))
+            ->assertRedirect($trash)
+            ->assertSessionHas('toast_action', ['url' => $url]);
+
+        asUserWithInertia($this->admin)->get($trash)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('flash.toast_action.url', $url));
 
         expect($institution->fresh()->trashed())->toBeFalse();
     });
 
-    test('restoring an untitled legacy institution opens an identifiable record without changing its title', function (): void {
+    test('restoring an untitled legacy institution returns to its record when restored from there', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create();
         $institution->delete();
         DB::table('institutions')->where('id', $institution->id)->update(['name' => null, 'short_name' => null]);
         $institution = $institution->fresh();
 
-        asUser($this->admin)->from(route('institutions.index', ['showDeleted' => true]))
+        asUser($this->admin)->from(route('institutions.show', $institution))
             ->patch(route('institutions.restore', $institution))
             ->assertRedirect(route('institutions.show', $institution))->assertSessionHas('success');
 

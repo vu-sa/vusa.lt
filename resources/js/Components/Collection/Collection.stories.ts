@@ -286,6 +286,27 @@ export const WideTable = meta.story({
   },
 });
 
+export const ResizeColumns = WideTable.extend({
+  tags: ['variant'],
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole('separator', { name: 'Posėdis' });
+    await userEvent.dblClick(handle);
+    handle.focus();
+    const before = Number(handle.getAttribute('aria-valuenow'));
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(handle).toHaveAttribute('aria-valuenow', String(before + 16));
+    const head = handle.closest('th')!;
+    await expect(head).toHaveStyle({ width: `${before + 16}px` });
+
+    await userEvent.dblClick(handle);
+    await expect(head.style.width).toBe('');
+  },
+});
+
 export const MeetingRowsDarkCheck = MeetingRows.extend({
   tags: ['dark-check'],
   globals: { theme: 'dark' },

@@ -83,6 +83,7 @@ return [
     'stop_animation' => 'Stop animation',
     'full_screen' => 'Full screen',
     'graph_controls' => 'Graph controls',
+    'reset_column_widths' => 'Reset column widths',
     'reset_view' => 'Reset view',
     'form_input_lost' => 'What you entered in the form will not be saved.',
     'stay_on_page' => 'Stay on the page',

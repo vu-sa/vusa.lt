@@ -23,7 +23,6 @@ interface RecordActionOptions<T extends { id: string | number } = { id: string |
   canUnarchive?: (item: T) => boolean;
   canDelete?: (item: T) => boolean;
   canRestore?: (item: T) => boolean;
-  restoreOpensRecord?: boolean;
   canForceDelete?: (item: T) => boolean;
   onMutated?: (id: string) => void;
   /** The model has no trash that people can open. */
@@ -100,12 +99,10 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     const name = rest.join(':');
 
     if (kind === 'restore') {
-      router.patch(route(`${options.routePrefix}.restore`, id), {}, options.restoreOpensRecord
-        ? { preserveScroll: false }
-        : withOptimisticRollback(options.source.hideItems([id]), {
-            preserveScroll: true,
-            onSuccess: () => options.source.refresh(),
-          }, () => options.source.refresh()));
+      router.patch(route(`${options.routePrefix}.restore`, id), {}, withOptimisticRollback(options.source.hideItems([id]), {
+        preserveScroll: true,
+        onSuccess: () => options.source.refresh(),
+      }, () => options.source.refresh()));
     }
     else if (kind === 'archiveTrashed') {
       router.post(route('trash.bulkArchive', options.routePrefix), { ids: [id] }, { preserveScroll: true, onSuccess: () => options.source.refresh() });

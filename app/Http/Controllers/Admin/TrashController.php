@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Archive\ArchiveTrashedRecord;
 use App\Actions\Trash\ForceDeleteRecord;
+use App\Actions\Trash\ResolveRestoredRecordUrl;
 use App\Actions\Trash\RestoreRecord;
 use App\Contracts\Archivable;
 use App\Http\Controllers\AdminController;
@@ -23,7 +24,26 @@ class TrashController extends AdminController
     // Authorized in BulkRestoreRequest: every picked record.
     public function bulkRestore(BulkRestoreRequest $request): RedirectResponse
     {
-        return $this->runForEach($request->records(), RestoreRecord::execute(...), 'trash.bulk_restored');
+        /** @var Collection<int, Model> $restored */
+        $restored = new Collection;
+        $response = $this->runForEach($request->records(), function (Model $record) use ($restored): ?string {
+            if (! RestoreRecord::isTrashed($record)) {
+                return null;
+            }
+
+            $reason = RestoreRecord::execute($record);
+            if ($reason === null) {
+                $restored->push($record);
+            }
+
+            return $reason;
+        }, 'trash.bulk_restored');
+
+        if ($restored->count() === 1 && ($url = ResolveRestoredRecordUrl::execute($restored->sole(), $request->user())) !== null) {
+            $response->with('toast_action', ['url' => $url]);
+        }
+
+        return $response;
     }
 
     // Authorized in BulkArchiveRequest: every picked record.

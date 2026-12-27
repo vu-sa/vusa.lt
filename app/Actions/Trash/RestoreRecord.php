@@ -7,6 +7,11 @@ use Illuminate\Database\QueryException;
 
 class RestoreRecord
 {
+    public static function isTrashed(Model $record): bool
+    {
+        return method_exists($record, 'trashed') && $record->trashed();
+    }
+
     /**
      * Restore a trashed record; a live one is left alone, so a double submit is harmless.
      *
@@ -14,12 +19,12 @@ class RestoreRecord
      */
     public static function execute(Model $record): ?string
     {
-        if (! method_exists($record, 'trashed') || ! $record->trashed()) {
+        if (! self::isTrashed($record) || ! method_exists($record, 'restore')) {
             return null;
         }
 
         try {
-            $record->restore(); // @phpstan-ignore method.notFound
+            $record->restore();
         } catch (QueryException $exception) {
             // A unique value the record used to own may have been taken while it was in the trash.
             report($exception);

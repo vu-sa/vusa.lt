@@ -244,6 +244,29 @@ describe('authorized access', function (): void {
             ->and($items->firstWhere('id', $pastOnly->id)['current_users_count'])->toBe(0);
     });
 
+    test('the duty collection counts each member once across their terms', function (string $routeName, string $itemsPath): void {
+        $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $former = User::factory()->create();
+        Dutiable::factory()->forDuty($duty)->forUser($former)->ended()->create([
+            'start_date' => today()->subYears(3),
+            'end_date' => today()->subYears(2),
+        ]);
+        Dutiable::factory()->forDuty($duty)->forUser($former)->ended()->create([
+            'start_date' => today()->subYear(),
+            'end_date' => today()->subMonth(),
+        ]);
+        Dutiable::factory()->forDuty($duty)->active()->create();
+
+        $response = asUserWithInertia($this->dutyManager)
+            ->getJson(route($routeName, ['per_page' => 100]))->assertOk();
+
+        $row = collect($response->json($itemsPath))->firstWhere('id', $duty->id);
+        expect($row)->toMatchArray(['current_users_count' => 1, 'members_total' => 2]);
+    })->with([
+        'page' => ['duties.index', 'props.duties.data'],
+        'API' => ['api.v1.admin.duties.index', 'data.items'],
+    ]);
+
     test('index rows link an institution only where the viewer may open it', function (): void {
         $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first();
         $viewer = makeUser($this->tenant);

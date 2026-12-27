@@ -183,6 +183,7 @@ class InstitutionController extends AdminController
         $overviewMeetings = fn () => once(fn () => ! $showsMeetings() ? collect() : $loadMeetings($meetingQuery()->where('start_time', '<=', now())->limit(3)));
         $canViewActivityRequests = app(GetInstitutionActivityRequestHistory::class)->visible($institution, $request->user());
 
+        $forManagers = fn (\Closure $value, ?array $otherwise = []): ?array => $request->user()->can('update', $institution) ? $value() : $otherwise;
         $hasPassRules = app(PendingAgendaItems::class)->hasRules([$institution->id]);
 
         return Inertia::render('Admin/People/ShowInstitution', [
@@ -206,11 +207,9 @@ class InstitutionController extends AdminController
             'relationKinds' => fn () => InstitutionPresenter::relationKinds($request->user()->can('create', InstitutionLink::class)),
             'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($request->user()->can('create', InstitutionLink::class)),
             'can' => fn () => InstitutionPresenter::abilities($institution, $request->user(), $readOnly()),
-            'management' => Inertia::optional(fn () => $request->user()->can('update', $institution)
-                ? InstitutionPresenter::management($institution) : null),
-            'assignmentTerms' => Inertia::optional(fn () => $request->user()->can('update', $institution) ? InstitutionPresenter::assignmentTerms($institution) : []),
-            'assignmentPicker' => Inertia::optional(fn () => $request->user()->can('update', $institution)
-                ? InstitutionPresenter::assignmentPicker($institution, $request->user()) : []),
+            'management' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::management($institution), null)),
+            'assignmentTerms' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentTerms($institution))),
+            'assignmentPicker' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentPicker($institution, $request->user()))),
             'subscription' => fn () => InstitutionPresenter::subscription($institution, $request->user()),
             'isOwn' => fn (): bool => in_array($institution->id, GetInstitutionIdsUserServes::execute($request->user()), true),
         ]);
@@ -286,14 +285,7 @@ class InstitutionController extends AdminController
     #[Authorize('restore', 'institution')]
     public function restore(Institution $institution): RedirectResponse
     {
-        $response = $this->restoreModel($institution, $this->entityMessage('restored', 'institution'));
-        $institution->refresh();
-
-        if ($institution->trashed() || ! request()->user()->can('viewSummary', $institution)) {
-            return $response;
-        }
-
-        return redirect()->route('institutions.show', $institution);
+        return $this->restoreModel($institution, $this->entityMessage('restored', 'institution'));
     }
 
     /**

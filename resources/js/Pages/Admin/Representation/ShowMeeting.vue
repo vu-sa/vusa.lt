@@ -37,7 +37,7 @@
     </template>
 
     <template v-if="soleInstitution && !soleInstitution.is_active" #subtitle>
-      <ArchivedInstitutionBadge :active="false" />
+      <StatusBadge :status="archivedStatus" voice="sentence" />
     </template>
 
     <template v-if="abilities.update && primaryAction?.key !== 'edit'" #actions>
@@ -76,9 +76,12 @@
         <component :is="institutionIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <span v-for="institution in meeting.institutions" :key="institution.id" class="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-            <span v-if="readOnly" class="min-w-0">{{ institution.name }}</span>
-            <Link v-else :href="route('institutions.show', institution.id)" :class="['relative min-w-0 before:absolute before:-inset-y-3 before:inset-x-0', INSTITUTION_LINK_CLASS]">{{ institution.name }}</Link>
-            <ArchivedInstitutionBadge :active="institution.is_active" class="shrink-0" />
+            <InstitutionName
+              :name="institution.name"
+              :archived="institution.is_active === false"
+              :href="readOnly ? undefined : route('institutions.show', institution.id)"
+              :class="readOnly ? undefined : ['relative before:absolute before:-inset-y-3 before:inset-x-0', INSTITUTION_LINK_CLASS]"
+            />
           </span>
         </span>
       </span>
@@ -258,7 +261,9 @@ import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
+import { archivedStatus } from '@/Constants/statusIcons';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useToasts } from '@/Composables/useToasts';

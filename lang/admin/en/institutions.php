@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'archived_institution' => 'Archived institution',
     'merge' => [
         'confirm' => 'Choose the institution to keep. Its profile, types and images are kept. Linked records move to it and the other institutions and their profile images are permanently deleted.',
         'no_match' => 'No eligible institution found.',

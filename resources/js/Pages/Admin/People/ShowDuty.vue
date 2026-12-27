@@ -23,13 +23,12 @@
       <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
         <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-          <Link
+          <InstitutionName
+            :name="duty.institution.name ?? '—'"
+            :archived="duty.institution.is_active === false || duty.institution.is_active === 0"
             :href="route('institutions.show', duty.institution.id)"
-            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-          >
-            {{ duty.institution.name }}
-          </Link>
-          <ArchivedInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+            class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          />
         </div>
       </div>
     </template>
@@ -354,7 +353,7 @@ import {
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import { ArchivedRecordAlert, ArchiveRecordDialog, DeleteOrArchiveDialog } from '@/Components/Archive';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
@@ -464,7 +463,7 @@ interface DutyInstitutionAttributes {
   facebook_url: string | null;
   instagram_url: string | null;
   tenant_id: number | null;
-  is_active: number;
+  is_active: boolean | number;
   meeting_periodicity_days: number;
   created_at: string;
   updated_at: string;

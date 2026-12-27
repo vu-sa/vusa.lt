@@ -102,10 +102,9 @@
               class="w-full"
             >
               <span class="truncate" :class="{ 'text-muted-foreground': !selectedInstitution }">
-                {{ selectedInstitution?.name ?? $t('Pasirinkti instituciją…') }}
+                <InstitutionName :name="getTranslatedValue(selectedInstitution?.name) || $t('Pasirinkti instituciją…')" :archived="selectedInstitution?.is_active === false" native-title />
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <ArchivedInstitutionBadge :active="selectedInstitution?.is_active" />
                 <span
                   v-if="selectedInstitution?.tenant?.shortname"
                   class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
@@ -292,7 +291,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, ChevronsUpDown, Hash, History, SlidersHorizontal, Users } from '@lucide/vue';
 
 import { ArchivableDangerZone } from '@/Components/Archive';
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormFillActions, FormPanel, type FormFillAction } from '@/Components/Patterns';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';

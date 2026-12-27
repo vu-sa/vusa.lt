@@ -1,6 +1,7 @@
 import { watch } from 'vue';
-import { usePage } from '@inertiajs/vue3';
-import { toast } from 'vue-sonner';
+import { router, usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { toast, type ExternalToast } from 'vue-sonner';
 
 /**
  * Unified toast notification composable
@@ -8,38 +9,29 @@ import { toast } from 'vue-sonner';
  */
 type ToastType = 'success' | 'info' | 'warning' | 'error';
 
+type ToastOptions = Pick<ExternalToast, 'duration' | 'description' | 'action'>;
+
 const recentToasts = new Set<string>();
 
 export function useToasts() {
   /**
    * Show toast with deduplication and optional custom duration/description
    */
-  const showToast = (type: ToastType, message: string, options?: { duration?: number; description?: string }) => {
+  const showToast = (type: ToastType, message: string, options?: ToastOptions) => {
     // Prevent duplicate toasts within 1 second
     const key = `${type}:${message}`;
-    if (recentToasts.has(key)) return;
-
-    recentToasts.add(key);
-
-    // Build toast options
-    const toastOptions: { duration?: number; description?: string } = {};
-    if (options?.duration) {
-      toastOptions.duration = options.duration;
-    }
-    if (options?.description) {
-      toastOptions.description = options.description;
+    if (!options?.action) {
+      if (recentToasts.has(key)) return;
+      recentToasts.add(key);
+      setTimeout(() => recentToasts.delete(key), 1000);
     }
 
-    // Use custom options if provided, otherwise use vue-sonner defaults
-    if (Object.keys(toastOptions).length > 0) {
-      toast[type](message, toastOptions);
+    if (options && Object.keys(options).length > 0) {
+      toast[type](message, options);
     }
     else {
       toast[type](message);
     }
-
-    // Clean up after 1 second
-    setTimeout(() => recentToasts.delete(key), 1000);
   };
 
   /**
@@ -53,7 +45,7 @@ export function useToasts() {
       types.forEach((type) => {
         if (flash[type] && flash[type] !== oldFlash?.[type]) {
           // Check for custom options
-          const options: { duration?: number; description?: string } = {};
+          const options: ToastOptions = {};
 
           if (flash.toast_duration) {
             options.duration = flash.toast_duration;
@@ -63,12 +55,21 @@ export function useToasts() {
             options.description = flash.toast_description;
           }
 
-          showToast(type, flash[type], Object.keys(options).length > 0 ? options : undefined);
+          const action = flash.toast_action;
+          if (action && type === (flash.success ? 'success' : 'warning')) {
+            options.action = { label: $t('common.open'), onClick: () => router.visit(action.url) };
+            flash.toast_action = null;
+          }
+
+          showToast(type, flash[type], options);
           flash[type] = null;
         }
       });
 
       // Clear toast options after use
+      if (flash.toast_action) {
+        flash.toast_action = null;
+      }
       if (flash.toast_duration) {
         flash.toast_duration = null;
       }

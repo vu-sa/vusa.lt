@@ -3,19 +3,23 @@
 namespace App\Services;
 
 use App\Enums\TenantType;
+use App\Models\Institution;
 use App\Models\Tenant;
 use App\Models\User;
 
 class TenantPresenter
 {
     /**
-     * @return list<array{id: int, fullname: string, shortname: string, alias: string, type: TenantType|null, created_at: string|null, updated_at: string|null, primary_institution: array{id: string, name: string, is_active: bool, tenant: array{id: int, shortname: string}|null}|null, can: array{update: bool, delete: bool}}>
+     * @return list<array{id: int, fullname: string, shortname: string, alias: string, type: TenantType|null, created_at: string|null, updated_at: string|null, primary_institution: array{id: string, name: string, is_active: bool, tenant: array{id: int, shortname: string}|null}|null, can_view_primary_institution: bool, can: array{update: bool, delete: bool}}>
      */
     public static function rows(User $actor): array
     {
         $tenants = Tenant::query()->orderBy('fullname')
             ->with(['primary_institution:id,name,tenant_id,archived_at,is_public', 'primary_institution.tenant:id,shortname'])
             ->get(['id', 'fullname', 'shortname', 'alias', 'type', 'primary_institution_id', 'created_at', 'updated_at']);
+
+        $openableInstitutions = $tenants->pluck('primary_institution')->filter()->unique('id')
+            ->filter(fn (Institution $institution): bool => $actor->can('viewSummary', $institution))->keyBy('id');
 
         $rows = [];
         foreach ($tenants as $tenant) {
@@ -28,6 +32,7 @@ class TenantPresenter
                 'created_at' => $tenant->created_at?->toJSON(),
                 'updated_at' => $tenant->updated_at?->toJSON(),
                 'primary_institution' => self::primaryInstitution($tenant),
+                'can_view_primary_institution' => $openableInstitutions->has($tenant->primary_institution_id),
                 'can' => ['update' => $actor->can('update', $tenant), 'delete' => $actor->can('delete', $tenant)],
             ];
         }

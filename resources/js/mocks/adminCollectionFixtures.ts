@@ -999,6 +999,7 @@ export const dutyRows = (editable = true) => [
     deleted_at: null,
     dutiables_count: 2,
     current_users_count: 2,
+    members_total: 3,
     can_update: editable,
     can_delete: editable,
     can_view_institution: true,

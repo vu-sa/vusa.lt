@@ -199,6 +199,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'warning' => fn () => $request->session()->get('warning'),
                 'error' => fn () => $request->session()->get('error'),
+                'toast_action' => fn () => $request->session()->get('toast_action'),
                 'toast_duration' => fn () => $request->session()->get('toast_duration'),
                 'toast_description' => fn () => $request->session()->get('toast_description'),
                 'access_change_warning' => fn () => $request->session()->get('access_change_warning'),

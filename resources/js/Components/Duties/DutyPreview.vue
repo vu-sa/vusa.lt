@@ -4,14 +4,13 @@
     :eyebrow="$t('Pareigybė')"
     :title="duty.name"
     :href="showHref"
-    :subtitle="duty.institution?.name"
   >
     <template #title>
       <InflectedDutyName :name="duty.name" />
     </template>
 
-    <template #badges>
-      <ArchivedInstitutionBadge :active="duty.institution?.isActive" />
+    <template v-if="duty.institution" #subtitle>
+      <InstitutionName :name="duty.institution.name" :archived="duty.institution.isActive === false" />
     </template>
 
     <template v-if="$slots.status" #status>
@@ -39,10 +38,10 @@
     <PreviewFacts>
       <PreviewFact v-if="duty.institution" :label="$t('Institucija')">
         <PreviewLink v-if="duty.institution.id" :href="route('institutions.show', duty.institution.id)" class="hover:text-brand">
-          {{ duty.institution.name }}
+          <InstitutionName :name="duty.institution.name" :archived="duty.institution.isActive === false" native-title />
         </PreviewLink>
         <template v-else>
-          {{ duty.institution.name }}
+          <InstitutionName :name="duty.institution.name" :archived="duty.institution.isActive === false" native-title />
         </template>
       </PreviewFact>
       <PreviewFact v-if="duty.tenantShortname" :label="$t('forms.fields.tenant')" :value="duty.tenantShortname" />
@@ -71,7 +70,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Building2 } from '@lucide/vue';
 import { computed } from 'vue';
 
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';

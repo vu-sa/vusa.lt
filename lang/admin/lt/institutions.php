@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'archived_institution' => 'Archyvuota institucija',
     'merge' => [
         'confirm' => 'Pasirink, kurią instituciją paliksi. Išliks jos informacija, tipai ir nuotraukos. Susieti įrašai bus perkelti į ją, o kitos institucijos ir jų nuotraukos bus ištrintos visam laikui.',
         'no_match' => 'Nerasta tinkamų institucijų.',

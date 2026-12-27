@@ -17,7 +17,7 @@ const columns: CollectionColumn[] = [
   { key: 'status', label: 'Būsena', pinned: true },
 ];
 
-function makeTable(options: { selectable?: boolean; sortBy?: string; rows?: Row[] } = {}) {
+function makeTable(options: { selectable?: boolean; sortBy?: string; rows?: Row[]; columns?: CollectionColumn[] } = {}) {
   const selection = ref<string[]>([]);
   const setSortBy = vi.fn();
   const items = ref<Row[]>(options.rows ?? [{ id: 'a', title: 'A' }, { id: 'b', title: 'B', locked: true }]);
@@ -26,7 +26,7 @@ function makeTable(options: { selectable?: boolean; sortBy?: string; rows?: Row[
     collection: 'test-rows',
     items,
     itemKey: row => row.id,
-    columns: ref(columns),
+    columns: ref(options.columns ?? columns),
     selectable: ref(options.selectable ?? false),
     hasRowActions: ref(true),
     actionsLabel: 'Veiksmai',
@@ -98,6 +98,40 @@ describe('useCollectionTable', () => {
     await nextTick();
 
     expect(JSON.parse(localStorage.getItem('admin-collection-columns:test-rows') ?? '{}')).toEqual({ date: false });
+  });
+
+  it('remembers when a column hidden by default is shown', async () => {
+    const options = { columns: [...columns, { key: 'types', label: 'Tipai', defaultHidden: true }] };
+    const { table } = makeTable(options);
+    expect(table.getVisibleLeafColumns().map(column => column.id)).not.toContain('types');
+
+    table.getColumn('types')!.toggleVisibility(true);
+    await nextTick();
+
+    const key = 'admin-collection-columns:test-rows';
+    expect(JSON.parse(localStorage.getItem(key) ?? '{}')).toMatchObject({ types: true });
+    const reopened = makeTable(options);
+    expect(reopened.table.getHeaderGroups().flatMap(group => group.headers.map(header => header.id))).toContain('types');
+  });
+
+  it('restores valid column widths, clamps them, and keeps them separate from visibility', async () => {
+    const key = 'admin-collection-widths:test-rows';
+    localStorage.setItem(key, JSON.stringify({ title: 280, date: 5, stale: 240, [ACTIONS_COLUMN_ID]: 300 }));
+    const { table, columnWidths } = makeTable({ selectable: true });
+    expect(columnWidths.value).toEqual({ title: 280, date: 64 });
+
+    table.setColumnSizing(current => ({ ...current, date: 180, [SELECT_COLUMN_ID]: 100 }));
+    await nextTick();
+    expect(JSON.parse(localStorage.getItem(key) ?? '{}')).toEqual({ title: 280, date: 180 });
+
+    table.getColumn('title')?.resetSize();
+    await nextTick();
+    expect(JSON.parse(localStorage.getItem(key) ?? '{}')).toEqual({ date: 180 });
+
+    table.resetColumnSizing(true);
+    await nextTick();
+    expect(JSON.parse(localStorage.getItem(key) ?? '{}')).toEqual({});
+    expect(JSON.parse(localStorage.getItem('admin-collection-columns:test-rows') ?? '{}')).toEqual({});
   });
 
   describe('shift-click range selection', () => {

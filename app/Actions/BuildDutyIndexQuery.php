@@ -21,7 +21,10 @@ final class BuildDutyIndexQuery
             'institution:id,name,short_name,tenant_id,archived_at,is_public',
             'institution.tenant',
             'types:id,title',
-        ])->withCount('current_users');
+        ])->withCount([
+            'current_users',
+            'users as members_total' => fn (Builder $users) => $users->select(DB::raw('COUNT(DISTINCT users.id)')),
+        ])->withCasts(['members_total' => 'integer']);
 
         if ($request->getShowDeleted()) {
             $query->withCount('dutiables');

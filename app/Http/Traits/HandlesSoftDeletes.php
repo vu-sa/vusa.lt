@@ -3,6 +3,7 @@
 namespace App\Http\Traits;
 
 use App\Actions\Trash\ForceDeleteRecord;
+use App\Actions\Trash\ResolveRestoredRecordUrl;
 use App\Actions\Trash\RestoreRecord;
 use App\Contracts\GuardsForceDelete;
 use Illuminate\Database\Eloquent\Model;
@@ -44,11 +45,20 @@ trait HandlesSoftDeletes
     {
         $this->assertSoftDeletable($model);
 
+        $wasTrashed = RestoreRecord::isTrashed($model);
+
         if (($reason = RestoreRecord::execute($model)) !== null) {
             return back()->with('error', $reason);
         }
 
-        return back()->with('success', $message ?? __('trash.restored'));
+        $response = back()->with('success', $message ?? __('trash.restored'));
+
+        if ($wasTrashed && ! RestoreRecord::isTrashed($model)
+            && ($url = ResolveRestoredRecordUrl::execute($model, request()->user())) !== null) {
+            $response->with('toast_action', ['url' => $url]);
+        }
+
+        return $response;
     }
 
     /**
@@ -68,7 +78,7 @@ trait HandlesSoftDeletes
     {
         $this->assertSoftDeletable($model);
 
-        abort_unless($model->trashed(), 403, __('trash.must_be_deleted_first')); // @phpstan-ignore method.notFound
+        abort_unless(RestoreRecord::isTrashed($model), 403, __('trash.must_be_deleted_first'));
 
         if (($reason = ForceDeleteRecord::execute($model)) !== null) {
             return back()->with('error', $reason);
