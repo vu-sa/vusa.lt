@@ -327,11 +327,13 @@ laukiančiųjų dingsta pats. Į kitos institucijos posėdį jau įtrauktas klau
 
 ## Veiksmai
 
-### Rezultato žymėjimas
+### Rezultato žymėjimas {#rezultatas}
 
 Klausimo puslapyje rezultatas žymimas **vienu paspaudimu** – redagavimo režimo nėra, pakeitimai
 išsaugomi automatiškai. Pažymėtas atsakymas susitraukia; jį galima pakeisti arba grąžinti į
 „nefiksuota“. Pavadinimą, aprašymą, laiką ir studentų poziciją keisk mygtuku **Redaguoti punktą**.
+Kai tą patį klausimą pildo keli žmonės, kolegos atsakymai puslapyje atsiranda patys, o viršuje trumpai
+parodoma, kas juos pakeitė. Tavo dar neišsaugoti pakeitimai lieka.
 Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti visą darbotvarkę arba rodyklėmis pereiti prie ankstesnio ir kito klausimo; po pavadinimu pateikiamos nuorodos į instituciją ir posėdį.
 
 ### Klausimų pridėjimas ir tvarka

@@ -30,8 +30,9 @@
       />
     </template>
 
-    <template v-if="canUpdate && form.type && !isRedacted" #eyebrow-action>
+    <template v-if="!readOnly && !isRedacted" #eyebrow-action>
       <button
+        v-if="canUpdate && form.type"
         type="button"
         :class="inlineIconButtonClass"
         :aria-label="$t('meetings.item.change_type')"
@@ -41,6 +42,7 @@
       >
         <PenLine class="size-3.5" aria-hidden="true" />
       </button>
+      <LiveUpdateMark :change :waiting />
     </template>
 
     <template #subtitle>
@@ -424,6 +426,8 @@ import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { BadgeCheck, Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
+import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
+import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
@@ -641,7 +645,13 @@ if (initialForm.template && initialForm.type === 'voting' && initialForm.votes.l
 const form = useForm<AgendaItemFormData>(initialForm);
 
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
-const { saveStatus, saveThen } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
+const { saveStatus, saveThen, adoptServer } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
+
+const { change, waiting } = useLiveChanges(() => `records.agendaItem.${props.agendaItem.id}`);
+// A save in flight brings the newest item back itself.
+watch([() => props.agendaItem, () => form.processing], ([item, processing]) => {
+  if (!processing) adoptServer(item);
+});
 
 /** What the item may use: the body's templates, and its own even after the body's type drops it. */
 const offeredSchemas = computed<AgendaTemplateSchema[]>(() => {

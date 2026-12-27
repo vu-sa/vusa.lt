@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
+use App\Events\RecordUpdated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditAgendaItemRequest;
 use App\Http\Requests\ReorderAgendaItemsRequest;
@@ -24,7 +25,10 @@ use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Support\Experiments\GoalsExperiment;
+use App\Support\LiveRecords;
 use App\Tasks\Subscribers\MeetingTaskSubscriber;
+use Closure;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +36,7 @@ use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use Inertia\LiveProp;
 use Inertia\Response as InertiaResponse;
 
 class AgendaItemController extends AdminController
@@ -148,13 +153,18 @@ class AgendaItemController extends AdminController
                 ])
             ->values();
 
+        $channel = new PrivateChannel(LiveRecords::channel('agendaItem', $agendaItem->id));
+        $live = fn (Closure $prop): Closure|LiveProp => $readOnly
+            ? $prop
+            : Inertia::live($prop, on: RecordUpdated::class, channel: $channel, throttle: LiveRecords::THROTTLE);
+
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
             ...($readOnly ? [] : [
-                'handoff' => fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user()),
-                'confirmation' => fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService),
+                'handoff' => $live(fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user())),
+                'confirmation' => $live(fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService)),
             ]),
-            'agendaItem' => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly),
-            'siblingAgendaItems' => $siblingAgendaItems,
+            'agendaItem' => $live(fn () => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly)),
+            'siblingAgendaItems' => $live(fn () => $siblingAgendaItems),
             'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),
             'problems' => ProblemSummaryResource::collection(
                 $agendaItem->problems()->with(['tenant:id,shortname', 'responsibleUser:id,name'])->orderByDesc('occurred_at')->get()
@@ -246,7 +256,7 @@ class AgendaItemController extends AdminController
             }
             $ignored = $request->ignoredTemplateFields($agendaItem->template?->definition());
 
-            $agendaItem->fill($validated->except(['template', 'votes', ...$ignored]));
+            $agendaItem->fill($validated->except(['template', 'votes', 'known_vote_ids', ...$ignored]));
 
             if (! $validated->has('votes')) {
                 $agendaItem->save();
@@ -257,7 +267,7 @@ class AgendaItemController extends AdminController
             $ids = [];
             AgendaItem::withoutTouching(function () use ($validated, $agendaItem, &$ids): void {
                 $agendaItem->touch();
-                $ids = $this->syncVotes($agendaItem, $validated['votes'] ?? []);
+                $ids = $this->syncVotes($agendaItem, $validated['votes'] ?? [], $validated['known_vote_ids'] ?? null);
             });
             app(MeetingTaskSubscriber::class)->refreshAgendaProgress($agendaItem->meeting);
 
@@ -271,11 +281,12 @@ class AgendaItemController extends AdminController
     }
 
     /**
-     * Sync votes for an agenda item.
+     * Sync votes for an agenda item. With `$knownVoteIds`, a vote the editor never saw is kept.
      *
+     * @param  list<string>|null  $knownVoteIds
      * @return list<string> the saved vote ids, in payload order
      */
-    protected function syncVotes(AgendaItem $agendaItem, array $votes): array
+    protected function syncVotes(AgendaItem $agendaItem, array $votes, ?array $knownVoteIds = null): array
     {
         $existingVoteIds = $agendaItem->votes()->pluck('id')->toArray();
         $updatedVoteIds = [];
@@ -316,7 +327,8 @@ class AgendaItemController extends AdminController
         }
 
         // Delete votes that were removed
-        $votesToDelete = array_diff($existingVoteIds, $updatedVoteIds);
+        $removable = $knownVoteIds === null ? $existingVoteIds : array_intersect($existingVoteIds, $knownVoteIds);
+        $votesToDelete = array_diff($removable, $updatedVoteIds);
         // One model at a time, so each removal is logged in the meeting's history.
         if (! empty($votesToDelete)) {
             $agendaItem->votes()->whereKey($votesToDelete)->get()->each->delete();

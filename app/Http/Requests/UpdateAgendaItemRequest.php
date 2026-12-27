@@ -79,6 +79,9 @@ class UpdateAgendaItemRequest extends FormRequest
             ],
             // Votes validation
             'votes' => 'nullable|array',
+            // The votes the editor had loaded, so a colleague's newer one is not taken for removed.
+            'known_vote_ids' => 'sometimes|array',
+            'known_vote_ids.*' => 'string',
             'votes.*.id' => 'nullable|string',
             'votes.*.is_main' => 'nullable|boolean',
             'votes.*.is_consensus' => 'nullable|boolean',

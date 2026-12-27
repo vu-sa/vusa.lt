@@ -56,6 +56,8 @@ final class LiveRecordObserver
             return;
         }
 
+        $this->recordAgendaItem($model);
+
         if ($model instanceof Task) {
             if ($model->completed_at === null) {
                 $this->recordMeetingTask($model, $model->taskable_type, $model->taskable_id);
@@ -75,6 +77,20 @@ final class LiveRecordObserver
 
         if ($type !== null && $id !== null) {
             $this->changes->record($type, $id, $model->getConnection());
+        }
+    }
+
+    /** Whoever has the item open; a new item has no readers yet. */
+    private function recordAgendaItem(Model $model): void
+    {
+        $id = match (true) {
+            $model instanceof AgendaItem => $model->wasRecentlyCreated ? null : $model->id,
+            $model instanceof Vote => $model->agenda_item_id,
+            default => null,
+        };
+
+        if ($id !== null) {
+            $this->changes->record('agendaItem', $id, $model->getConnection());
         }
     }
 

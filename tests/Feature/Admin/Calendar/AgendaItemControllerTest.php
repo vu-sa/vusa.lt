@@ -177,7 +177,8 @@ describe('agenda items controller', function (): void {
         $response->assertStatus(302);
         $response->assertSessionHas('success');
 
-        Event::assertDispatchedOnce(RecordUpdated::class);
+        Event::assertDispatchedTimes(RecordUpdated::class, 2);
+        Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.agendaItem.{$agendaItem->id}");
         Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.meeting.{$this->meeting->id}"
             && $event->broadcastAs() === 'record.updated'
             && $event->socket === '123.456'

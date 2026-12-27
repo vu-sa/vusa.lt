@@ -1,12 +1,14 @@
 <?php
 
 use App\Enums\AgendaItemType;
+use App\Events\RecordUpdated;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\Vote;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 
 pest()->use(RefreshDatabase::class);
 
@@ -77,4 +79,31 @@ test('a save hands back the vote ids in payload order, so the editor stops recre
     $created = $this->agendaItem->votes()->whereKeyNot($existing->id)->sole();
 
     $response->assertSessionHas('data', ['voteIds' => [$existing->id, $created->id]]);
+});
+
+test('a save from an outdated tab keeps a vote and a text it never saw', function (): void {
+    $seen = Vote::factory()->for($this->agendaItem, 'agendaItem')->create(['order' => 0]);
+    $removed = Vote::factory()->for($this->agendaItem, 'agendaItem')->create(['order' => 1]);
+    $newer = Vote::factory()->for($this->agendaItem, 'agendaItem')->create(['order' => 2]);
+    $this->agendaItem->update(['description' => ['lt' => 'Kolegos aprašymas']]);
+
+    asUser($this->admin)->patch(route('agendaItems.update', $this->agendaItem), [
+        'votes' => [['id' => $seen->id, 'decision' => 'positive', 'order' => 0]],
+        'known_vote_ids' => [$seen->id, $removed->id],
+    ])->assertSessionHasNoErrors();
+
+    $item = $this->agendaItem->fresh();
+
+    expect($item->votes->modelKeys())->toEqualCanonicalizing([$seen->id, $newer->id])
+        ->and($item->getTranslation('description', 'lt'))->toBe('Kolegos aprašymas')
+        ->and($item->type)->toBe(AgendaItemType::Voting);
+});
+
+test('deleting an open item tells its readers instead of refreshing their page', function (): void {
+    Event::fake([RecordUpdated::class]);
+
+    asUser($this->admin)->delete(route('agendaItems.destroy', $this->agendaItem));
+
+    Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event): bool => $event->broadcastOn()->name === "private-records.agendaItem.{$this->agendaItem->id}"
+        && $event->broadcastWith()['deleted']);
 });

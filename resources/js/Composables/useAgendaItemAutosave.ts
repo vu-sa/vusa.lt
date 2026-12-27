@@ -2,6 +2,8 @@ import { computed, ref } from 'vue';
 import { watchDebounced } from '@vueuse/core';
 import type { InertiaForm } from '@inertiajs/vue3';
 
+import { mergeAgendaItem, sameValue } from './mergeAgendaItem';
+
 export type VoteValue = 'positive' | 'negative' | 'neutral' | null;
 
 /**
@@ -148,17 +150,6 @@ function adoptCreatedVoteIds(baseline: AgendaItemFormData, sentVotes: EditableVo
   });
 }
 
-/** Changing the template makes the server replace the title and privacy; the form must not post the old ones back. */
-function adoptServerTitle(form: InertiaForm<AgendaItemFormData>, baseline: AgendaItemFormData, item: unknown, agendaItemId: string): void {
-  if (typeof item !== 'object' || item === null || (item as { id?: unknown }).id !== agendaItemId) {
-    return;
-  }
-
-  const { title, public_title, is_private } = agendaItemFormData(item as EditableAgendaItemSource);
-  Object.assign(baseline, { title, public_title, is_private });
-  Object.assign(form, { title: { ...title }, public_title: { ...public_title }, is_private });
-}
-
 /**
  * Debounced auto-save for the agenda item editor.
  *
@@ -176,9 +167,52 @@ export function useAgendaItemAutosave(
   /** Callbacks waiting for the save in flight (and any edits made during it) to land. */
   const pending: Array<() => void> = [];
 
-  const snapshot = () => JSON.stringify(form.data());
-  let savedTemplate = form.template;
-  let savedTemplateData = JSON.stringify(form.template_data ?? null);
+  const copy = (data: AgendaItemFormData) => JSON.parse(JSON.stringify(data)) as AgendaItemFormData;
+  /** What the server is known to hold; every save sends only what differs from it. */
+  let saved = copy(form.data());
+
+  const differs = (from: AgendaItemFormData) => {
+    const data = form.data();
+
+    return (Object.keys(data) as Array<keyof AgendaItemFormData>).some(key => !sameValue(data[key], from[key]));
+  };
+
+  const payload = (data: AgendaItemFormData): Record<string, unknown> => {
+    const changed = Object.fromEntries(Object.entries(data).filter(([key, value]) => !sameValue(value, saved[key as keyof AgendaItemFormData])));
+
+    // The end time is validated against the start.
+    if ('start_time' in changed || 'end_time' in changed) {
+      Object.assign(changed, { start_time: data.start_time, end_time: data.end_time });
+    }
+    if ('votes' in changed) {
+      changed.votes = data.votes.map((vote, index) => ({ ...vote, order: index }));
+      changed.known_vote_ids = saved.votes.flatMap(vote => vote.id ?? []);
+    }
+    if (data.template) {
+      // The server builds a templated title.
+      delete changed.title;
+      if ('template' in changed) {
+        changed.template_data = data.template_data;
+      }
+    }
+    else {
+      delete changed.template_data;
+    }
+
+    return changed;
+  };
+
+  /** Takes in the item as the server now has it, keeping edits made here. */
+  const adoptServer = (item: unknown) => {
+    if (typeof item !== 'object' || item === null || (item as { id?: unknown }).id !== agendaItemId) {
+      return;
+    }
+
+    const merged = mergeAgendaItem(saved, form.data(), agendaItemFormData(item as EditableAgendaItemSource));
+    saved = copy(merged.baseline);
+    form.defaults(copy(merged.baseline));
+    Object.assign(form, merged.form);
+  };
 
   const submit = (onSaved?: () => void) => {
     if (onSaved) {
@@ -191,51 +225,35 @@ export function useAgendaItemAutosave(
 
     // Edits made while the request is in flight must stay dirty, so the saved
     // snapshot — not the form as it is on success — becomes the new baseline.
-    let sent = snapshot();
+    const sent = copy(form.data());
     const sentVotes = [...form.votes];
-    let saved = false;
-
-    const sentTemplate = form.template;
-    const sentTemplateData = JSON.stringify(form.template_data ?? null);
+    let succeeded = false;
 
     form
-      .transform(({ template, template_data, title, ...data }) => ({
-        ...data,
-        // The server builds a templated title; a stale copy would bring back a name another editor removed.
-        ...(template ? {} : { title }),
-        votes: data.votes.map((vote, index) => ({ ...vote, order: index })),
-        // Sent only on a change: an unrelated save from a stale tab must not undo another editor's conversion.
-        ...(template === savedTemplate ? {} : { template }),
-        // Sent only on a change: data an older version of the template accepted must not block a vote.
-        ...(template && (template !== savedTemplate || sentTemplateData !== savedTemplateData) ? { template_data } : {}),
-      }))
+      .transform(payload)
       .patch(route('agendaItems.update', agendaItemId), {
         preserveScroll: true,
         preserveState: true,
         except,
         onSuccess: (page) => {
-          saved = true;
-          const baseline = JSON.parse(sent) as AgendaItemFormData;
-          if (sentTemplate !== savedTemplate) {
-            adoptServerTitle(form, baseline, page.props.agendaItem, agendaItemId);
-          }
-          savedTemplate = sentTemplate;
-          savedTemplateData = sentTemplateData;
+          succeeded = true;
           const flashData = page.props.flash?.data;
           if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {
-            adoptCreatedVoteIds(baseline, sentVotes, flashData.voteIds);
+            adoptCreatedVoteIds(sent, sentVotes, flashData.voteIds);
           }
-          sent = JSON.stringify(baseline);
-          form.defaults(baseline);
+          saved = sent;
+          form.defaults(copy(sent));
+          // A conversion makes the server replace the title and privacy; a colleague may have changed the rest.
+          adoptServer(page.props.agendaItem);
           lastSavedAt.value = new Date();
         },
         onFinish: () => {
-          if (!saved) {
+          if (!succeeded) {
             // A rejected save stays on screen with its errors; never navigate away from it.
             pending.length = 0;
             return;
           }
-          if (snapshot() !== sent) {
+          if (differs(saved)) {
             submit();
             return;
           }
@@ -287,5 +305,5 @@ export function useAgendaItemAutosave(
     return 'idle';
   });
 
-  return { lastSavedAt, saveStatus, submit, flush, saveThen };
+  return { lastSavedAt, saveStatus, submit, flush, saveThen, adoptServer };
 }
