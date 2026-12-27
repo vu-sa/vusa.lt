@@ -173,7 +173,7 @@ class ReservationReviewTaskSynchronizer
                 name: $name,
                 taskable: $item->reservation,
                 users: $users,
-                dueDate: $days ? now()->addDays($days)->toDateTimeString() : null,
+                dueDate: $days ? now()->addDays($days)->toDateString() : null,
                 actionType: ActionType::Approval,
                 metadata: ['reservation_resource_id' => $item->id, 'approval_step' => $step],
             ));

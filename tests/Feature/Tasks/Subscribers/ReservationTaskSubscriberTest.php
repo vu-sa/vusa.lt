@@ -32,18 +32,19 @@ beforeEach(function (): void {
     config(['queue.default' => 'sync']);
 });
 
-test('repopulating reservation tasks preserves the pickup and return times', function (): void {
+test('repopulating reservation tasks uses the latest pickup time and preserves the return time', function (): void {
+    $this->travelTo('2026-12-27 08:00:00');
     $tenant = Tenant::query()->firstOrFail();
     $reservation = Reservation::factory()->create([
         'start_time' => today()->addDays(3)->setTime(10, 30),
         'end_time' => today()->addDays(5)->setTime(16, 45),
     ]);
     $reservation->users()->attach(User::factory()->create());
-    foreach ([Reserved::$name, Lent::$name] as $state) {
+    foreach ([[Reserved::$name, 0], [Reserved::$name, 2], [Lent::$name, 0]] as [$state, $pickupHoursLater]) {
         $resource = Resource::factory()->for($tenant)->create();
         $reservation->resources()->attach($resource, [
             'quantity' => 1,
-            'start_time' => $reservation->start_time,
+            'start_time' => $reservation->start_time->copy()->addHours($pickupHoursLater),
             'end_time' => $reservation->end_time,
             'state' => $state,
         ]);
@@ -52,7 +53,7 @@ test('repopulating reservation tasks preserves the pickup and return times', fun
     $this->artisan('tasks:repopulate', ['model' => 'reservation'])->assertSuccessful();
 
     expect($reservation->tasks()->where('action_type', ActionType::Pickup)->sole()->due_date->toDateTimeString())
-        ->toBe($reservation->start_time->toDateTimeString())
+        ->toBe('2026-12-30 12:30:00')
         ->and($reservation->tasks()->where('action_type', ActionType::Return)->sole()->due_date->toDateTimeString())
         ->toBe($reservation->end_time->toDateTimeString());
 });
@@ -331,7 +332,7 @@ describe('ReservationTaskSubscriber', function (): void {
         });
     });
 
-    test('live sync uses latest pickup start_time while repopulation uses earliest start_time', function (): void {
+    test('live sync and repopulation both use the latest pickup start_time', function (): void {
         $tenant = Tenant::query()->firstOrFail();
         $user = User::factory()->create();
         $earlierStart = today()->addDays(2)->setTime(9, 0);
@@ -373,7 +374,7 @@ describe('ReservationTaskSubscriber', function (): void {
         $this->artisan('tasks:repopulate', ['model' => 'reservation'])->assertSuccessful();
 
         $repopPickup = $repopReservation->tasks()->where('action_type', ActionType::Pickup)->sole();
-        expect($repopPickup->due_date->toDateTimeString())->toBe($earlierStart->toDateTimeString())
+        expect($repopPickup->due_date->toDateTimeString())->toBe($laterStart->toDateTimeString())
             ->and($repopPickup->metadata['items_total'])->toBe(2);
     });
 

@@ -8,6 +8,7 @@ use App\Enums\ResponsibilityPurpose;
 use App\Events\ApprovalRequested;
 use App\Jobs\ReconcileReservationReviews;
 use App\Models\Approval;
+use App\Models\ApprovalFlow;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\Pivots\ReservationResource;
@@ -57,6 +58,22 @@ function reservationReviewTask(ReservationResource $item): Task
     return Task::query()->where('action_type', ActionType::Approval)
         ->where('metadata->reservation_resource_id', $item->id)->whereNull('completed_at')->firstOrFail();
 }
+
+test('a reservation review deadline stays open through its due day', function (): void {
+    $this->travelTo('2026-12-27 15:30:00');
+    ApprovalFlow::factory()->create([
+        'flowable_type' => (new ReservationResource)->getMorphClass(),
+        'steps' => [['permission' => 'resources.update.padalinys', 'required_count' => 1, 'deadline_days' => 2]],
+    ]);
+    $this->reservation->tasks()->where('action_type', ActionType::Approval)->update(['completed_at' => now()]);
+
+    $this->sync->reconcile($this->reservation, false);
+    $task = reservationReviewTask($this->item);
+    $this->travelTo('2026-12-29 23:59:59');
+
+    expect($task->due_date->toDateTimeString())->toBe('2026-12-29 00:00:00')
+        ->and($task->isOverdue())->toBeFalse();
+});
 
 test('contacts and requests use the purpose, while decisions still require permissions', function (): void {
     $permissionOnly = makeTenantUserWithPermissions(ResponsibilitySeeder::permissions(ResponsibilitySeeder::RESERVATIONS), $this->tenant);

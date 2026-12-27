@@ -200,6 +200,24 @@ describe('task reminders', function (): void {
 });
 
 describe('task reminder intervals', function (): void {
+    test('a catch-up sweep uses the shorter selected interval when both cover the deadline', function (): void {
+        $this->travelTo('2026-12-27 08:00:00');
+        $both = User::factory()->create(['notification_preferences' => ['reminder_settings' => ['task_reminder_days' => [3, 1]]]]);
+        $threeOnly = User::factory()->create(['notification_preferences' => ['reminder_settings' => ['task_reminder_days' => [3]]]]);
+        $task = Task::factory()->create(['taskable_type' => 'user', 'taskable_id' => $both->id, 'due_date' => today()->addDay()]);
+        $task->users()->attach([$both->id, $threeOnly->id]);
+
+        TaskNotifier::notifyDaysLeft(3);
+
+        Notification::assertNotSentTo($both, TaskReminderNotification::class);
+        Notification::assertSentToTimes($threeOnly, TaskReminderNotification::class, 1);
+
+        TaskNotifier::notifyDaysLeft(1);
+
+        Notification::assertSentToTimes($both, TaskReminderNotification::class, 1);
+        Notification::assertSentToTimes($threeOnly, TaskReminderNotification::class, 1);
+    });
+
     test('catches a missed one-day reminder and does not repeat it in the next sweep', function (): void {
         $this->travelTo(now()->setTime(8, 0));
         $user = User::factory()->create(['notification_preferences' => ['reminder_settings' => ['task_reminder_days' => [1]]]]);

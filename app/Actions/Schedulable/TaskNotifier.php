@@ -29,11 +29,14 @@ class TaskNotifier
             ->get();
 
         foreach ($tasks as $task) {
-            $recipients = $task->notifiableUsers()
-                ->filter(fn (User $user): bool => in_array($daysLeft, $user->getTaskReminderDays(), true));
-
             $deadline = $task->due_date->toDateString();
             $remainingDays = (int) $today->diffInDays($task->due_date->copy()->startOfDay());
+            $recipients = $task->notifiableUsers()->filter(function (User $user) use ($daysLeft, $remainingDays): bool {
+                $intervals = $user->getTaskReminderDays();
+
+                return in_array($daysLeft, $intervals, true)
+                    && ! array_any($intervals, fn (int $interval): bool => $interval < $daysLeft && $remainingDays <= $interval);
+            });
 
             RecordNotificationDelivery::each($recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
                 "task-reminder:{$task->id}:{$deadline}:{$daysLeft}:{$user->id}",
