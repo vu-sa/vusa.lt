@@ -92,10 +92,14 @@
   }
 }
 
-/* The last cell of a table row. It is already positioned when it holds the sticky actions. */
+/* The last cell of a table row. It is already positioned when it holds the sticky actions.
+   Used behind `:has()`, so never style its children with `> *`: the browser would then restyle the whole page
+   on every inserted element. */
 @utility u-pending-cell {
   &:not(.sticky) {
     position: relative;
+    animation: pending-hide 1ms both;
+    animation-delay: 150ms !important;
   }
 
   /* Scrolled columns show through the sticky cell, so it goes opaque under the ring. */
@@ -103,7 +107,7 @@
     background: color-mix(in oklab, var(--foreground) 9%, var(--background));
   }
 
-  & > * {
+  &.sticky > [data-slot='collection-actions-group'] {
     animation: pending-hide 1ms both;
     animation-delay: 150ms !important;
   }
@@ -116,6 +120,7 @@
     inline-size: 1rem;
     block-size: 1rem;
     border-radius: 50%;
+    visibility: visible;
     pointer-events: none;
     animation: pending-ring 1ms both, spin 0.7s linear infinite;
     animation-delay: 150ms !important;

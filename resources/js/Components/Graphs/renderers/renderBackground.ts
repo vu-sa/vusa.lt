@@ -80,12 +80,12 @@ export function renderBackground(ctx: BackgroundRenderContext): void {
       return d.i % 2 === 0 ? colors.zebraEven : colors.zebraOdd;
     })
     .attr('class', 'transition-colors duration-150')
-    .on('mouseenter', function (event, d: any) {
+    .on('mouseenter', function (event, d) {
       if (!isHeader(d.r)) {
         d3.select(this).attr('fill', colors.rowHover);
       }
     })
-    .on('mouseleave', function (event, d: any) {
+    .on('mouseleave', function (event, d) {
       if (!isHeader(d.r)) {
         d3.select(this).attr('fill', d.i % 2 === 0 ? colors.zebraEven : colors.zebraOdd);
       }
@@ -102,28 +102,28 @@ export function renderBackground(ctx: BackgroundRenderContext): void {
     && day.getMonth() !== 0
     && !vacationPeriods.some(period => period.start <= day && day <= period.end);
 
-  const dayBands: Array<{ day: Date; row: LayoutRow; kind: 'sunday' | 'month-start' }> = [];
+  // One path per kind: a rect per day and row would be half of the chart's elements, rebuilt on every scroll redraw.
+  const marks = { 'sunday': '', 'month-start': '' };
   for (const day of days) {
     const kind = isMonthStartMark(day) ? 'month-start' : (showAllSundays && day.getDay() === 0 ? 'sunday' : null);
     if (!kind) {
       continue;
     }
+    const left = x(day);
+    const width = x(d3.timeDay.offset(day, 1)) - left;
     for (const row of institutionRows) {
-      dayBands.push({ day, row, kind });
+      marks[kind] += `M${left},${rowTop(row.key)}h${width}v${rowHeightFor(row.key)}h${-width}z`;
     }
   }
 
   g.append('g')
     .attr('class', 'day-marks')
-    .selectAll('rect')
-    .data(dayBands)
+    .selectAll('path')
+    .data(Object.entries(marks).filter(([, path]) => path !== ''))
     .enter()
-    .append('rect')
-    .attr('class', d => `${d.kind}-mark`)
-    .attr('x', d => x(d.day))
-    .attr('y', d => rowTop(d.row.key))
-    .attr('width', d => x(d3.timeDay.offset(d.day, 1)) - x(d.day))
-    .attr('height', d => rowHeightFor(d.row.key))
+    .append('path')
+    .attr('class', ([kind]) => `${kind}-mark`)
+    .attr('d', ([, path]) => path)
     .attr('fill', colors.sundayMark);
 
   // Year markers (vertical dashed lines at Jan 1)

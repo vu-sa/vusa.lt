@@ -151,13 +151,14 @@ describe('WorkspacePicker', () => {
       expect(innerPages(wrapper)).toHaveLength(0);
     });
 
-    it('gives each workspace a pane of its own instead of moving one', async () => {
+    it('keeps one pane open while switching workspaces', async () => {
       const wrapper = mountPicker();
       await hover(wrapper, 'atstovavimas');
       const first = wrapper.get('[data-slot="workspace-pages"]').element;
 
       await hover(wrapper, 'rezervacijos');
-      expect(wrapper.get('[data-slot="workspace-pages"]').element).not.toBe(first);
+      expect(wrapper.get('[data-slot="workspace-pages"]').element).toBe(first);
+      expect(wrapper.get('[data-slot="workspace-pages"]').attributes('aria-label')).toBe('shell.workspaces.rezervacijos.title');
     });
 
     it('switches only after the pointer rests on a workspace', async () => {

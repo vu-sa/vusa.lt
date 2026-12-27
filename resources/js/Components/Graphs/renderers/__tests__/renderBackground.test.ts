@@ -30,7 +30,7 @@ function setup(overrides: Partial<BackgroundRenderContext> = {}) {
     ...overrides,
   });
 
-  const marks = (cls: string) => Array.from(container.querySelectorAll(`.${cls}`)).map(el => Number(el.getAttribute('x')));
+  const marks = (cls: string) => Array.from(container.querySelector(`.${cls}`)?.getAttribute('d')?.matchAll(/M([^,]+),/g) ?? [], match => Number(match[1]));
 
   return { x, marks };
 }
