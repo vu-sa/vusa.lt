@@ -107,7 +107,7 @@ const updateActiveId = () => {
   activeId.value = currentActiveId;
 };
 
-useEventListener(window, 'scroll', useThrottleFn(updateActiveId, 100), { passive: true });
+useEventListener('scroll', useThrottleFn(updateActiveId, 100), { passive: true });
 
 onMounted(() => {
   updateActiveId();
