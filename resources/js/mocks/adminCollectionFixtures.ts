@@ -825,7 +825,7 @@ const folderFiles = [
   ...row,
   institution: { id: institutionContext.institution_id, name: institutionContext.institution_name_lt, tenant_shortname: tenant.shortname },
   sharepoint_institution_label: institutionContext.institution_name_lt,
-  sharepoint_web_url: null,
+  sharepoint_web_url: `/mock/sharepoint/${row.id}`,
   sharepoint_modified_at: stamps.updated_at,
   removed_from_sharepoint_at: null,
   sync_status: row.status === 'published' ? 'success' : 'imported',
@@ -833,12 +833,12 @@ const folderFiles = [
   can: { update: true, edit_title: true },
 }));
 
-export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed' | 'titleConflict'): ApiRoutes {
+export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed' | 'titleConflict' | 'titlesReadOnly'): ApiRoutes {
   const endpoint = '/mock/api.v1.admin.documents.folder';
   if (state === 'pending') return { [endpoint]: 'pending' };
 
   const removed = { ...folderFiles[2]!, removed_from_sharepoint_at: at(-3) };
-  const rows = folderFiles.filter(row => state !== 'removed' || row.id !== removed.id).map(row => ({ ...row }));
+  const rows = folderFiles.filter(row => state !== 'removed' || row.id !== removed.id).map(row => ({ ...row, can: { ...row.can, edit_title: state !== 'titlesReadOnly' } }));
 
   return {
     '/mock/api.v1.admin.documents.editTitle': () => ({ data: { title: rows[0]!.title, version: 'version-1' } }),

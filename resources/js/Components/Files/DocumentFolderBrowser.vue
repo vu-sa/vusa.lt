@@ -61,6 +61,11 @@
       <div data-slot="document-status-filter">
         <CollectionQuickFilters :filters="statusFilters" @toggle="toggleStatus" />
       </div>
+
+      <p v-if="titlesReadOnly" class="flex items-start gap-2 text-xs text-muted-foreground" data-slot="document-titles-read-only">
+        <Info class="mt-px size-3.5 shrink-0" aria-hidden="true" />
+        {{ $t('files.ui.titles_read_only') }}
+      </p>
     </section>
 
     <p v-if="error" class="border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm text-status-danger" role="alert">
@@ -357,7 +362,7 @@ import { toast } from 'vue-sonner';
 import { Head, router } from '@inertiajs/vue3';
 import { refDebounced, useElementSize, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Trash2, TriangleAlert } from '@lucide/vue';
+import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, Info, List, Trash2, TriangleAlert } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -412,6 +417,8 @@ const props = defineProps<{
   refreshKey?: string | null;
   /** Counts (`pending`, `removed`) a finished check just changed. */
   changedCounts?: ReadonlySet<string>;
+  /** This environment may not write to the SharePoint archive, so no row offers the title pencil. */
+  titlesReadOnly?: boolean;
 }>();
 
 defineSlots<{

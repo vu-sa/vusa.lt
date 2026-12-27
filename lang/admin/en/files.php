@@ -12,6 +12,7 @@ return [
     ],
     'ui' => [
         'edit_document_title' => 'Edit title',
+        'titles_read_only' => 'SharePoint is read-only here, so document titles cannot be changed.',
         'lead' => 'Browse, upload and organise public and internal website files.',
         'actions_for' => 'Actions for “:name”',
         'add_folder_in' => 'The new folder will be created in “:folder”.',

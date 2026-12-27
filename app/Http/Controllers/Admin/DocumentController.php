@@ -18,6 +18,7 @@ use App\Services\ModelAuthorizer as Authorizer;
 use App\Settings\DocumentDiscoverySettings;
 use App\Settings\DocumentSettings;
 use App\Support\LiveRecords;
+use App\Support\StagingProtection;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Inertia\Inertia;
@@ -58,6 +59,7 @@ class DocumentController extends AdminController
                     'removed' => $manageable()->whereNotNull('removed_from_sharepoint_at')->count(),
                 ],
             ], on: RecordUpdated::class, channel: new PrivateChannel(LiveRecords::DOCUMENT_DISCOVERY), throttle: LiveRecords::THROTTLE) : null,
+            'titlesReadOnly' => StagingProtection::sharepointIsReadOnly(driveId: config('filesystems.sharepoint.archive_drive_id')),
             'abilities' => [
                 'create' => $canCreate,
                 'update' => $updateScope->granted || $ownInstitutionIds !== [],

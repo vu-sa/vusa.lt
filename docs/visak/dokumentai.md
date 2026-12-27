@@ -101,10 +101,12 @@ pakilti aukščiau. Failus galima atrinkti pagal būseną (**Visi**, **Laukia**,
 Pasirinkimas išlieka perjungiant tarp sąrašo ir aplankų. Iš pradžių rodoma 100 failų, kitus atveria
 **Rodyti daugiau**.
 
-Failo meniu **⋯ → Keisti pavadinimą** pakeičia dokumento pavadinimą ir čia, ir SharePoint. Paties failo
+Prie failo esantis mygtukas **SharePoint** atveria jį SharePoint, o pieštukas (**Keisti pavadinimą**;
+siauresniame ekrane – meniu **⋯**) pakeičia dokumento pavadinimą ir čia, ir SharePoint. Paties failo
 vardas nesikeičia; jei jis skiriasi nuo pavadinimo, rodomas po juo. Jei failas tuo metu pasikeitė
 SharePoint, pavadinimas neišsaugomas ir prašoma formą atverti iš naujo. Pašalintų ir nesėkmingai
-sinchronizuotų failų pavadinimo keisti negalima.
+sinchronizuotų failų pavadinimo keisti negalima. Bandomojoje ir vietinėje aplinkoje pieštuko nėra, nes
+ten SharePoint archyvas tik skaitomas.
 
 Failo būsena keičiama ją paspaudus (**Paskelbtas** arba **Paslėptas**); pažymėjus kelis failus,
 veiksmai pasiekiami apačioje. **Pašalinti iš SharePoint** rodo visus iš archyvo pašalintus failus.

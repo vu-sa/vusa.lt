@@ -14,23 +14,38 @@ const file = {
 };
 
 describe('DocumentFileActions', () => {
-  it.each([true, false])('offers editing only to managers and keeps SharePoint in the menu (%s)', (allowed) => {
-    const wrapper = mount(DocumentFileActions, { props: { file: { ...file, can: { update: allowed } } } as never });
-    expect(wrapper.find('[data-action="edit"]').exists()).toBe(allowed);
+  const actionsOf = (overrides: object) => {
+    const wrapper = mount(DocumentFileActions, { props: { file: { ...file, ...overrides } } as never });
     const actions = wrapper.findComponent({ name: 'CollectionRowActions' }).props('actions');
-    expect(actions.find(action => action.key === 'sharepoint')?.role).toBeUndefined();
-    expect(actions.some(action => action.key === 'edit')).toBe(allowed);
-    if (allowed) expect(actions.find(action => action.key === 'edit')?.primary).toBe(true);
-    expect(actions.find(action => action.key === 'public')).toMatchObject({ role: allowed ? undefined : 'open', primary: !allowed });
+    return { wrapper, find: (key: string) => actions.find(action => action.key === key) };
+  };
+
+  it('leads managers to SharePoint and gives the title its own pencil', async () => {
+    const { wrapper, find } = actionsOf({ can: { update: true, edit_title: true } });
+    expect(find('sharepoint')).toMatchObject({ role: 'open', primary: true, external: true, href: file.sharepoint_web_url });
+    expect(find('public')).toMatchObject({ role: undefined, primary: false });
+    await wrapper.get('button[data-action="title"]').trigger('click');
+    expect(wrapper.emitted('title')).toHaveLength(1);
     wrapper.unmount();
   });
 
-  it('keeps editing primary when a public link is unavailable', () => {
-    const wrapper = mount(DocumentFileActions, { props: { file: { ...file, public_url: null } } as never });
-    const actions = wrapper.findComponent({ name: 'CollectionRowActions' }).props('actions');
-    expect(actions.find(action => action.key === 'sharepoint')?.role).toBeUndefined();
-    expect(actions.find(action => action.key === 'edit')).toMatchObject({ role: 'edit', primary: true, href: route('documents.edit', file.id) });
+  it('offers no pencil when the title cannot be changed', () => {
+    const { wrapper, find } = actionsOf({ can: { update: true, edit_title: false } });
+    expect(find('title')).toBeUndefined();
+    expect(wrapper.find('[data-action="sharepoint"]').exists()).toBe(true);
     wrapper.unmount();
+  });
+
+  it('leads readers to the public link, or to SharePoint without one', () => {
+    const reader = { can: { update: false } };
+    const published = actionsOf(reader);
+    expect(published.find('public')).toMatchObject({ role: 'open', primary: true });
+    expect(published.find('sharepoint')).toMatchObject({ role: undefined, primary: false });
+    published.wrapper.unmount();
+
+    const unpublished = actionsOf({ ...reader, public_url: null });
+    expect(unpublished.find('sharepoint')).toMatchObject({ role: 'open', primary: true });
+    unpublished.wrapper.unmount();
   });
 
   it('labels cleanup deletion and emits the file', async () => {

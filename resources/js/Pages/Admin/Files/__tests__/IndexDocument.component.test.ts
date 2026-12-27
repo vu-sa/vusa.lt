@@ -37,6 +37,7 @@ function actionsFor(anonymousUrl: string | null, allowed = true): AdminRecordAct
     props: {
       importantContentTypes: [],
       defaultTenantShortnames: [],
+      titlesReadOnly: false,
       discovery: null,
       abilities: { create: false, update: allowed, updateTenantShortnames: ['MIF'], updateInstitutionIds: [] },
     },
@@ -52,9 +53,9 @@ function actionsFor(anonymousUrl: string | null, allowed = true): AdminRecordAct
 }
 
 describe('document collection actions', () => {
-  it('labels editing when a permitted document has no public URL', () => {
+  it('opens SharePoint when a permitted document has no public URL', () => {
     expect(actionsFor(null)).toEqual([
-      expect.objectContaining({ key: 'edit', role: 'edit', primary: true, href: route('documents.edit', 'd1') }),
+      expect.objectContaining({ key: 'sharepoint', role: 'open', primary: true, external: true, href: route('documents.edit', 'd1') }),
       expect.objectContaining({ key: 'refresh' }),
       expect.objectContaining({ key: 'hide' }),
     ]);
@@ -63,7 +64,7 @@ describe('document collection actions', () => {
   it('keeps the file in the menu beside the SharePoint editor', () => {
     const actions = actionsFor('https://example.com/file');
 
-    expect(actions[0]).toMatchObject({ key: 'edit', role: 'edit', primary: true });
+    expect(actions[0]).toMatchObject({ key: 'sharepoint', role: 'open', primary: true });
     expect(actions[1]).toMatchObject({ key: 'open', menuOnly: true, external: true, href: 'https://example.com/file' });
     expect(actions[2]).toMatchObject({ key: 'refresh' });
   });
@@ -73,6 +74,7 @@ describe('document collection actions', () => {
       props: {
         importantContentTypes: ['Protokolas'],
         defaultTenantShortnames: [],
+        titlesReadOnly: false,
         discovery: null,
         abilities: { create: false, update: false, updateTenantShortnames: [], updateInstitutionIds: [] },
       },
@@ -99,6 +101,7 @@ describe('SharePoint check', () => {
       props: {
         importantContentTypes: [],
         defaultTenantShortnames: [],
+        titlesReadOnly: false,
         discovery: { lastRunAt: null, counts: { pending: 1, removed: 0 } },
         abilities: { create: true, update: true, updateTenantShortnames: [], updateInstitutionIds: [] },
       },
