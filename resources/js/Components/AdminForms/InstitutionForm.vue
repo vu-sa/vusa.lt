@@ -131,10 +131,14 @@
           :error="form.errors.is_active"
           :hint="$t('forms.helpers.institution_active_hint')"
         />
-        <Alert v-if="isEditing && institution.is_active && !isActive && deactivation" data-testid="institution-deactivation-warning">
+        <Alert
+          v-if="isEditing && institution.is_active && !isActive && deactivation"
+          variant="attention"
+          data-testid="institution-deactivation-warning"
+        >
+          <AlertTitle>{{ $t('forms.helpers.institution_deactivation_title', { count: deactivation.endingCount }) }}</AlertTitle>
           <AlertDescription class="space-y-2">
-            <p>{{ $t('forms.helpers.institution_deactivation_consequence', { count: deactivation.endingCount, date: formatDate(deactivation.effectiveEndDate) }) }}</p>
-            <p>{{ $t('forms.helpers.institution_reactivation_hint') }}</p>
+            <p>{{ $t('forms.helpers.institution_deactivation_detail', { date: formatDate(deactivation.effectiveEndDate) }) }}</p>
             <template v-if="deactivation.blockers.length">
               <p>{{ $t('forms.helpers.institution_deactivation_blocked') }}</p>
               <ul class="list-disc pl-4">
@@ -248,17 +252,18 @@
     </template>
 
     <template #advanced>
-      <div v-if="isEditing && aliasBaseUrl" class="flex flex-col gap-2">
+      <div v-if="aliasBaseUrl" class="flex flex-col gap-2">
         <PermalinkField
           id="institution-alias"
           v-model:keep-old-url="form.keep_old_url"
           :permalink="form.alias"
           :base-url="aliasBaseUrl"
-          :view-url="publicUrl"
-          :disabled="aliasPinned"
-          :explanation="$t('Padalinio ir centrinio biuro nuorodos nekeičiamos.')"
-          :changed="aliasChanged"
-          :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šią instituciją')"
+          :view-url="isEditing ? publicUrl : undefined"
+          :disabled="isEditing && aliasPinned"
+          :explanation="isEditing ? $t('Padalinio ir centrinio biuro nuorodos nekeičiamos.') : undefined"
+          :hint="isEditing ? undefined : $t('Mažosios raidės, skaičiai ir brūkšneliai. Palik tuščią – sukursime iš pavadinimo.')"
+          :changed="isEditing && aliasChanged"
+          :keep-old-url-label="isEditing ? $t('Sena nuoroda ir toliau nukreips į šią instituciją') : undefined"
           :invalid="Boolean(form.errors.alias)"
           @update:permalink="form.alias = $event"
         />
@@ -266,11 +271,12 @@
           {{ form.errors.alias }}
         </p>
         <PermalinkPreviewHint
-          v-if="renamedWithUntouchedAlias"
+          v-if="(!isEditing && !form.alias) || renamedWithUntouchedAlias"
           :preview="aliasPreview.preview.value"
           :is-checking="aliasPreview.isChecking.value"
         />
         <PublicUrlHistoryCard
+          v-if="isEditing"
           :urls="publicUrls"
           :destroy-route="(id) => route('institutions.publicUrls.destroy', [institution.id, id])"
         />
@@ -344,7 +350,7 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
-import { Alert, AlertDescription } from '@/Components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Input, InputWithIcon } from '@/Components/ui/input';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';
@@ -380,6 +386,8 @@ const props = defineProps<{
   institution: App.Entities.Institution;
   institutionTypes: App.Entities.InstitutionType[];
   assignableTenants: Array<App.Entities.Tenant>;
+  /** Public base address per permitted tenant id, used on create so the alias follows the chosen padalinys. */
+  aliasBaseUrls?: Record<number, string>;
   deactivation?: InstitutionDeactivationSummary;
   /** In their display order; reordering itself lives on the record. */
   duties?: InstitutionDutyName[];
@@ -468,7 +476,23 @@ const savedName = computed(() => asTranslated(saved.value.name).lt);
 const publicUrl = computed(() => (saved.value.public_url ?? undefined) as string | undefined);
 const publicUrls = computed(() => (saved.value.public_urls ?? []) as Array<{ id: number; url: string; locale: string }>);
 const aliasPinned = Boolean(source.alias_pinned);
-const aliasBaseUrl = computed(() => (publicUrl.value && savedAlias.value ? publicUrl.value.slice(0, publicUrl.value.lastIndexOf('/')) : ''));
+const aliasBaseUrl = computed(() => {
+  if (isEditing.value) {
+    return publicUrl.value && savedAlias.value
+      ? publicUrl.value.slice(0, publicUrl.value.lastIndexOf('/'))
+      : '';
+  }
+
+  if (form.tenant_id != null && props.aliasBaseUrls?.[form.tenant_id]) {
+    return props.aliasBaseUrls[form.tenant_id];
+  }
+
+  const firstTenantId = props.assignableTenants[0]?.id;
+
+  return (firstTenantId != null ? props.aliasBaseUrls?.[firstTenantId] : undefined)
+    ?? Object.values(props.aliasBaseUrls ?? {})[0]
+    ?? '';
+});
 
 // Mirrors UpdateInstitutionRequest: a rename carries an untouched alias along with it.
 const renamedWithUntouchedAlias = computed(() =>

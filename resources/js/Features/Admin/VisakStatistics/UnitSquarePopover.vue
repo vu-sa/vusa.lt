@@ -66,12 +66,14 @@
             <li v-for="rep in institution.representatives" :key="rep.id" class="inline-flex items-center gap-1.5">
               <UserAvatar :user="rep" size="xxs" />
               <Link
-                :href="route('representatives.show', rep.id)"
+                v-if="rep.can_view"
+                :href="route('users.show', rep.id)"
                 class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 @click="emit('close')"
               >
                 {{ rep.name }}
               </Link>
+              <span v-else class="text-muted-foreground">{{ rep.name }}</span>
             </li>
           </ul>
         </li>

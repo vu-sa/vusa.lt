@@ -234,16 +234,96 @@ describe('authorized access', function (): void {
                 ->missing('roles'));
     });
 
-    test('member pages never send when someone last signed in', function (): void {
+    test('member pages never send when someone last signed in to tenant admins', function (): void {
         $user = makeUser($this->tenant);
         $user->forceFill(['last_action' => now()->subDays(10)])->save();
 
         asUser($this->admin)->get(route('users.index'))->assertOk()->assertInertia(fn ($page) => $page
             ->where('users.data', fn ($rows): bool => collect(collect($rows)->firstWhere('id', $user->id))->keys()->intersect(['last_action', 'login_recency'])->isEmpty()));
+        asUser($this->admin)->getJson(route('api.v1.admin.users.index'))->assertOk()
+            ->assertJsonMissingPath('data.items.0.last_action');
         asUser($this->admin)->get(route('users.show', $user))->assertOk()->assertInertia(fn ($page) => $page
             ->missing('user.login_recency')->missing('user.last_action'));
         asUserWithInertia($this->admin)->get(route('users.edit', $user))->assertOk()->assertInertia(fn ($page) => $page
             ->missing('user.login_recency')->missing('user.last_action'));
+    });
+
+    test('super admins receive last_action on the members list and API, while tenant admins do not', function (string $routeName, string $itemsPath): void {
+        $lastAction = now()->subDays(2)->startOfSecond();
+        $user = makeUser($this->tenant);
+        $user->forceFill(['last_action' => $lastAction])->save();
+        $superAdmin = makeAdminUser($this->tenant);
+
+        $superRows = collect(asUserWithInertia($superAdmin)->getJson(route($routeName))->assertOk()->json($itemsPath));
+        $superRow = $superRows->firstWhere('id', $user->id);
+
+        expect($superRow)->toHaveKey('last_action', $lastAction->toISOString());
+
+        $tenantRows = collect(asUserWithInertia($this->admin)->getJson(route($routeName))->assertOk()->json($itemsPath));
+        $tenantRow = $tenantRows->firstWhere('id', $user->id);
+
+        expect($tenantRow)->not->toHaveKey('last_action');
+    })->with([
+        'page' => ['users.index', 'props.users.data'],
+        'API' => ['api.v1.admin.users.index', 'data.items'],
+    ]);
+
+    test('only super admins can sort the members list by last_action', function (): void {
+        $older = makeUser($this->tenant);
+        $older->forceFill(['name' => 'Adomas Senas', 'last_action' => now()->subDays(10)])->save();
+        $newer = makeUser($this->tenant);
+        $newer->forceFill(['name' => 'Zita Nauja', 'last_action' => now()->subHour()])->save();
+
+        $sorting = json_encode([['id' => 'last_action', 'desc' => true]]);
+
+        $superIds = collect(asUser(makeAdminUser($this->tenant))
+            ->getJson(route('api.v1.admin.users.index', ['sorting' => $sorting]))
+            ->assertOk()
+            ->json('data.items'))
+            ->pluck('id')
+            ->filter(fn (string $id): bool => in_array($id, [$older->id, $newer->id], true))
+            ->values()
+            ->all();
+
+        $tenantIds = collect(asUser($this->admin)
+            ->getJson(route('api.v1.admin.users.index', ['sorting' => $sorting]))
+            ->assertOk()
+            ->json('data.items'))
+            ->pluck('id')
+            ->filter(fn (string $id): bool => in_array($id, [$older->id, $newer->id], true))
+            ->values()
+            ->all();
+
+        expect($superIds)->toBe([$newer->id, $older->id])
+            ->and($tenantIds)->toBe([$older->id, $newer->id]);
+    });
+
+    test('duplicate matches on edit include a photo only when unmasked', function (): void {
+        $otherTenant = Tenant::factory()->create();
+        $person = makeUser($this->tenant);
+        $person->update(['name' => 'Ieva Dublikaitė']);
+
+        $sameTenantMatch = makeUser($this->tenant);
+        $sameTenantMatch->update(['name' => 'Ieva Dublikaitė', 'profile_photo_path' => '/photos/same.jpg']);
+
+        $foreignMatch = makeUser($otherTenant);
+        $foreignMatch->update(['name' => 'Ieva Dublikaitė', 'profile_photo_path' => '/photos/foreign.jpg']);
+
+        asUserWithInertia($this->admin)->get(route('users.edit', $person))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->loadDeferredProps(function ($deferred) use ($sameTenantMatch, $foreignMatch): void {
+                    $deferred->where('duplicates', function ($matches) use ($sameTenantMatch, $foreignMatch): bool {
+                        $byId = collect($matches)->keyBy('id');
+
+                        expect($byId[$sameTenantMatch->id]['email'])->toBe($sameTenantMatch->email)
+                            ->and($byId[$sameTenantMatch->id]['profile_photo_path'])->toBe('/photos/same.jpg')
+                            ->and($byId[$foreignMatch->id]['email'])->toBeNull()
+                            ->and($byId[$foreignMatch->id]['profile_photo_path'])->toBeNull();
+
+                        return true;
+                    });
+                }));
     });
 
     test('show and edit pages never send the password or remember token', function (): void {

@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import MemberTermsSummary from '@/Components/Users/MemberTermsSummary.vue';
 
 const stubs = {
@@ -78,5 +79,22 @@ describe('MemberTermsSummary.vue', () => {
     });
 
     expect(wrapper.get('[data-testid="member-terms-summary"]').text()).not.toContain('dabar');
+  });
+
+  it('renders an avatar per line when user data is supplied', () => {
+    const wrapper = mount(MemberTermsSummary, {
+      props: {
+        duties: [{
+          label: 'Ieva Petrauskaitė',
+          user: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: '/photos/ieva.jpg' },
+          pivot: { start_date: '2026-07-01', end_date: null },
+        }],
+        currentCount: 1,
+        totalCount: 1,
+      },
+      global: { stubs },
+    });
+
+    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({ id: 'u1', profile_photo_path: '/photos/ieva.jpg' });
   });
 });

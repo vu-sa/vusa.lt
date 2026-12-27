@@ -92,6 +92,8 @@ return [
         'is_anonymous' => 'Neišsaugoma, kas atsakė, net jei žmogus prisijungęs.',
         'more_duties' => 'Dar :count',
         'institution_active_hint' => 'Išsaugojus nebeveikiančios būseną, institucija neberodoma viešai, o dabartinės narių pareigos užbaigiamos.',
+        'institution_deactivation_title' => 'Bus užbaigti laikotarpiai: :count',
+        'institution_deactivation_detail' => 'Paskutinė diena – :date. Prieiga iš šių pareigų baigsis iškart.',
         'institution_deactivation_consequence' => 'Išsaugojus bus užbaigti pareigybių laikotarpiai (:count). Paskutinė pareigų diena – :date. Iš šių pareigų gaunama prieiga baigsis iškart.',
         'institution_deactivation_blocked' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius. Tada galėsi pažymėti instituciją nebeveikiančia.',
         'institution_assignment_closed' => 'Nebeveikiančiai institucijai galima įrašyti tik buvusias pareigas. Užbaigto laikotarpio neatverk iš naujo – veikiančioje institucijoje sukurk naują laikotarpį.',
@@ -109,6 +111,7 @@ return [
         'duty_name_inflected_hint' => 'Pareigybės pavadinimo galūnė yra keičiama automatiškai pagal ją užimančio asmens įvardį — todėl atskiros moteriškos/vyriškos giminės pareigybės kurti nereikia.',
         'duty_name_inflected_tooltip' => 'Pareigybės pavadinimas rodomas pagal asmens įvardį arba vardą.',
         'duty_name_gender_pair' => ':masculine arba :feminine',
+        'former_name_until' => 'iki :date',
     ],
     'options' => [
         'tenant_type_pkp' => 'PKP',

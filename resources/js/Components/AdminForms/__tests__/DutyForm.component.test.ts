@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref, type Component } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import DutyForm from '@/Components/AdminForms/DutyForm.vue';
 import type { DutySimilarityMatches } from '@/Components/AdminForms/DuplicateDutyWarning.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -73,6 +74,7 @@ const emptyDuty = (overrides: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
   vi.mocked(usePage).mockReturnValue(createMockPage({ app: { url: 'https://vusa.test' }, auth: { user: { isSuperAdmin: true } } }));
   useDuplicateDutyCheckMock.mockClear();
   duplicateMatches.value = { same_institution: [], other_institution: [], other_institution_count: 0 };
@@ -469,10 +471,50 @@ describe('DutyForm.vue — duty history', () => {
     const kept = (await submittedForm(wrapper)).former_names as { name: { lt: string } }[];
     expect(kept.map(former => former.name.lt)).toEqual(['Komunikacijos koordinatorius']);
 
-    await wrapper.find('[data-testid="former-name-remove"]').trigger('click');
+    wrapper.findComponent(CollectionRow).vm.$emit('select', 'remove');
     await nextTick();
 
     expect((await submittedForm(wrapper)).former_names).toEqual([]);
+  });
+
+  it('shows former names as compact rows, edits one row at a time, and opens rows with validation errors automatically', async () => {
+    const wrapper = mountForm(emptyDuty({
+      id: 'duty-1',
+      name: { lt: 'Studentų atstovas', en: 'Student representative' },
+      former_names: [
+        { name: { lt: 'Tarybos narys', en: 'Council member' }, used_until: '2024-06-30' },
+        { name: { lt: 'Atstovas', en: 'Representative' }, used_until: '2021-06-30' },
+      ],
+    }));
+
+    const summaries = wrapper.findAll('[data-testid="former-name-summary"]');
+    expect(summaries).toHaveLength(2);
+    expect(summaries[0]?.text()).toContain('Tarybos narys · Council member · forms.helpers.former_name_until');
+    expect(wrapper.findAll('[data-testid="former-name-editor"]')).toHaveLength(0);
+
+    // Edit row 0, then switch to row 1: only one row is open at a time.
+    wrapper.findAllComponents(CollectionRow)[0]!.vm.$emit('select', 'edit');
+    await nextTick();
+    expect(wrapper.findAll('[data-testid="former-name-editor"]')).toHaveLength(1);
+    expect(wrapper.find('input#former-name-lt-0').exists()).toBe(true);
+
+    wrapper.findAllComponents(CollectionRow)[0]!.vm.$emit('select', 'edit');
+    await nextTick();
+    expect(wrapper.findAll('[data-testid="former-name-editor"]')).toHaveLength(1);
+    expect(wrapper.find('input#former-name-lt-1').exists()).toBe(true);
+
+    // Adding opens the newly appended row.
+    await wrapper.get('[data-testid="former-name-add"]').trigger('click');
+    await nextTick();
+    expect(wrapper.findAll('[data-testid="former-name-editor"]')).toHaveLength(1);
+    expect(wrapper.find('input#former-name-lt-2').exists()).toBe(true);
+
+    // A validation error on row 0 opens row 0 automatically.
+    const form = (await submittedForm(wrapper)) as unknown as { errors: Record<string, string> };
+    form.errors['former_names.0.name.lt'] = 'Privaloma';
+    await nextTick();
+    expect(wrapper.find('input#former-name-lt-0').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Privaloma');
   });
 
   it('offers adding a former name at the end of the form only while there is none', async () => {
@@ -482,6 +524,7 @@ describe('DutyForm.vue — duty history', () => {
     await nextTick();
 
     expect(wrapper.findAll('[data-testid="former-name-row"]')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="former-name-editor"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="form-fill-former-names"]').exists()).toBe(false);
     expect(mountForm(emptyDuty()).find('[data-testid="form-fill-former-names"]').exists()).toBe(false);
   });
@@ -535,11 +578,11 @@ describe('DutyForm.vue — delegated types', () => {
 });
 
 describe('DutyForm informational seat count', () => {
-  it.each([null, undefined])('offers an add button for an unset reference of %s', async (places) => {
+  it.each([null, undefined])('offers a FormFillActions entry in the main column for an unset reference of %s', async (places) => {
     const wrapper = mountForm(emptyDuty({ places_to_occupy: places }));
     expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);
-    const add = wrapper.get('[data-testid="duty-seats-add"]');
-    expect(add.element.closest('[data-slot="form-panel"]')?.textContent).toContain('Papildomi nustatymai');
+    const add = wrapper.get('[data-testid="form-fill-seat-count"]');
+    expect(add.element.closest('[data-testid="duty-extras-panel"]')).toBeNull();
     await add.trigger('click');
     expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
@@ -549,7 +592,7 @@ describe('DutyForm informational seat count', () => {
 
   it('lets an entered reference be cleared manually', async () => {
     const wrapper = mountForm();
-    await wrapper.get('[data-testid="duty-seats-add"]').trigger('click');
+    await wrapper.get('[data-testid="form-fill-seat-count"]').trigger('click');
     const input = wrapper.find('input#places_to_occupy');
 
     await input.setValue('38');
@@ -567,14 +610,14 @@ describe('DutyForm informational seat count', () => {
   it('shows an existing value and clears it back to the add button', async () => {
     const wrapper = mountForm(emptyDuty({ id: 'duty-1', places_to_occupy: 38 }));
     expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('38');
-    expect(wrapper.find('[data-testid="duty-seats-add"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="form-fill-seat-count"]').exists()).toBe(false);
     await wrapper.get('[data-testid="duty-seats-clear"]').trigger('click');
     expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="duty-seats-add"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="form-fill-seat-count"]').exists()).toBe(true);
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
     expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy).toBeNull();
-    await wrapper.get('[data-testid="duty-seats-add"]').trigger('click');
+    await wrapper.get('[data-testid="form-fill-seat-count"]').trigger('click');
     expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
   });
 
@@ -599,7 +642,7 @@ describe('DutyForm informational seat count', () => {
   it('hides seat editing controls from delegated editors', () => {
     const wrapper = mountForm(emptyDuty({ places_to_occupy: 38 }), { canEditDuty: false });
     expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="duty-seats-add"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="form-fill-seat-count"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="duty-seats-clear"]').exists()).toBe(false);
   });
 
@@ -621,6 +664,6 @@ describe('DutyForm informational seat count', () => {
     await wrapper.get('[data-testid="duty-seats-clear"]').trigger('click');
     expect(form.clearErrors).toHaveBeenCalledWith('places_to_occupy');
     expect(form.errors.places_to_occupy).toBeUndefined();
-    expect(wrapper.find('[data-testid="duty-seats-add"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="form-fill-seat-count"]').exists()).toBe(true);
   });
 });

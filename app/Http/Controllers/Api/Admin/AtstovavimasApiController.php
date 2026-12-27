@@ -75,7 +75,7 @@ class AtstovavimasApiController extends ApiController
         }
 
         $data = match ($group) {
-            'coverage' => TenantStatisticsPresenter::coverage($statistics),
+            'coverage' => TenantStatisticsPresenter::coverage($statistics, $user),
             'meetings' => TenantStatisticsPresenter::meetings($statistics),
         };
 

@@ -77,7 +77,9 @@ describe('InstitutionForm.vue', () => {
     await wrapper.vm.$nextTick();
 
     const warning = wrapper.get('[data-testid="institution-deactivation-warning"]');
-    expect(warning.text()).toContain('forms.helpers.institution_deactivation_consequence');
+    expect(warning.text()).toContain('forms.helpers.institution_deactivation_title');
+    expect(warning.text()).toContain('forms.helpers.institution_deactivation_detail');
+    expect(warning.text()).not.toContain('forms.helpers.institution_reactivation_hint');
     expect(warning.text()).toContain('Būsimas koordinatorius');
     expect(warning.find('a').attributes('href')).toContain('institutions.show');
 
@@ -233,6 +235,30 @@ describe('InstitutionForm.vue', () => {
       expect(field.props('permalink')).toBe('ff-taryba');
       expect(field.props('disabled')).toBe(false);
       expect(wrapper.getComponent(PublicUrlHistoryCard).props('urls')).toEqual(withAddress.public_urls);
+    });
+
+    it('uses PermalinkField on create and follows the chosen padalinys', async () => {
+      const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
+      vi.mocked(useForm).mockImplementationOnce(actual.useForm);
+      wrapper = mountForm({
+        rememberKey: 'CreateInstitution',
+        institution: { ...institution, id: undefined, alias: '', tenant_id: 1 },
+        assignableTenants: [
+          { id: 1, shortname: 'Centrinis biuras' },
+          { id: 2, shortname: 'FF' },
+        ],
+        aliasBaseUrls: {
+          1: 'https://www.vusa.lt/lt/kontaktai',
+          2: 'https://ff.vusa.lt/lt/kontaktai',
+        },
+      });
+
+      const field = wrapper.getComponent(PermalinkField);
+      expect(field.props('baseUrl')).toBe('https://www.vusa.lt/lt/kontaktai');
+      expect(wrapper.findComponent(PublicUrlHistoryCard).exists()).toBe(false);
+
+      await wrapper.get('select#institution-tenant').setValue('2');
+      expect(wrapper.getComponent(PermalinkField).props('baseUrl')).toBe('https://ff.vusa.lt/lt/kontaktai');
     });
 
     it('locks a pinned alias', () => {

@@ -9,6 +9,7 @@ use App\Enums\TenantType;
 use App\Models\Cadence;
 use App\Models\InstitutionType;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Settings\AtstovavimasSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -109,16 +110,32 @@ class TenantStatisticsPresenter
      *         institutions: list<InstitutionRow>, representatives: Activity, duties_total: int, duties_vacant: int}>
      * }
      */
-    public static function coverage(array $statistics): array
+    public static function coverage(array $statistics, ?User $viewer = null): array
     {
+        $canViewById = self::representativeViewAbilities($statistics['tenants'], $viewer);
+
         $tenants = [];
         foreach ($statistics['tenants'] as $tenant) {
+            $institutions = array_map(
+                fn (array $institution): array => [
+                    ...$institution,
+                    'representatives' => array_map(
+                        fn (array $rep): array => [
+                            ...$rep,
+                            'can_view' => $canViewById[$rep['id']] ?? false,
+                        ],
+                        $institution['representatives'],
+                    ),
+                ],
+                $tenant['institutions'],
+            );
+
             $tenants[] = [
                 'id' => $tenant['id'],
                 'shortname' => $tenant['shortname'],
                 'meetings_count' => $tenant['meetings_count'],
                 'cells' => self::cells($tenant['cells']),
-                'institutions' => $tenant['institutions'],
+                'institutions' => $institutions,
                 'representatives' => $tenant['representatives'],
                 'duties_total' => $tenant['duties_total'],
                 'duties_vacant' => $tenant['duties_vacant'],
@@ -130,6 +147,40 @@ class TenantStatisticsPresenter
             'totals' => $statistics['totals'],
             'tenants' => $tenants,
         ];
+    }
+
+    /**
+     * Computed per viewer outside the shared statistics cache so representative names only link to
+     * users.show for people this viewer may open under UserPolicy::view().
+     *
+     * @param  list<array{institutions: list<InstitutionRow>}>  $tenants
+     * @return array<string, bool>
+     */
+    private static function representativeViewAbilities(array $tenants, ?User $viewer): array
+    {
+        if ($viewer === null) {
+            return [];
+        }
+
+        $repIds = [];
+        foreach ($tenants as $tenant) {
+            foreach ($tenant['institutions'] as $institution) {
+                foreach ($institution['representatives'] as $rep) {
+                    $repIds[$rep['id']] = true;
+                }
+            }
+        }
+
+        if ($repIds === []) {
+            return [];
+        }
+
+        return User::query()
+            ->whereIn('id', array_keys($repIds))
+            ->with('tenants:tenants.id')
+            ->get(['id'])
+            ->mapWithKeys(fn (User $rep): array => [(string) $rep->id => $viewer->can('view', $rep)])
+            ->all();
     }
 
     /**

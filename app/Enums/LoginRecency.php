@@ -5,7 +5,8 @@ namespace App\Enums;
 use Carbon\CarbonInterface;
 
 /**
- * How recently someone used Mano VU SA, in bands: the exact `users.last_action` is never shown to others.
+ * How recently someone used Mano VU SA, in bands, for tenant-level representative summaries.
+ * Raw `users.last_action` is only sent to super admins on the members list.
  */
 enum LoginRecency: string
 {

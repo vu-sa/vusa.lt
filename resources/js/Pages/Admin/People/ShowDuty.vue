@@ -10,35 +10,10 @@
     :facts="recordFacts"
     :sections="tabs"
     :primary-action
+    :fill-actions
     :overflow-actions
     @action="handleRecordAction"
   >
-    <template v-if="vacancyHint" #status>
-      <div class="flex items-center gap-2">
-        <UserX class="size-4 shrink-0 text-status-attention" aria-hidden="true" />
-        <span class="font-semibold text-status-attention">{{ $t('Neužimta') }}</span>
-        <Popover :open="vacancyHelpOpen" @update:open="vacancyHelp.onOpenChange">
-          <PopoverTrigger as-child>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              voice="sentence"
-              class="-my-1.5 pointer-coarse:min-w-11"
-              :aria-label="$t('Būsena')"
-              data-testid="duty-vacancy-help"
-              v-on="vacancyHelp.triggerListeners"
-            >
-              <CircleHelp class="size-4" aria-hidden="true" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent class="w-72 max-w-[calc(100vw-2rem)] text-sm" align="start" v-on="vacancyHelp.contentListeners">
-            {{ vacancyHint }}
-          </PopoverContent>
-        </Popover>
-      </div>
-    </template>
-
     <template #fact-institution>
       <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
         <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -80,70 +55,107 @@
     </template>
 
     <template #members>
-      <div class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
-        <div class="flex min-w-0 flex-col gap-10">
-          <OverviewSection variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
-            <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
-            <div v-else>
+      <div class="flex min-w-0 flex-col gap-10">
+        <OverviewSection variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
+          <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
+          <CollectionRowList
+            v-else
+            frame="panel"
+            :items="currentHolders"
+            :item-key="user => `${user.id}-${user.pivot?.id}`"
+            :row-hover="() => false"
+          >
+            <template #default="{ item: user }">
               <MemberTermRow
-                v-for="user in currentHolders"
-                :key="`${user.id}-${user.pivot?.id}`"
                 :user
                 :can-manage="canAssignMembers"
                 :quota-tenant-name="user.pivot?.tenant?.shortname"
                 @edit="openAssignSheet(user.pivot, user)"
                 @end="endTenureTarget = user"
               />
-            </div>
-          </OverviewSection>
+            </template>
+          </CollectionRowList>
+        </OverviewSection>
 
-          <OverviewSection
-            v-if="upcomingHolders.length > 0"
-            variant="home"
-            :title="$t('Būsimi nariai')"
-            :icon="CalendarClock"
-            :count="upcomingHolders.length"
+        <OverviewSection
+          v-if="upcomingHolders.length > 0"
+          variant="home"
+          :title="$t('Būsimi nariai')"
+          :icon="CalendarClock"
+          :count="upcomingHolders.length"
+        >
+          <CollectionRowList
+            frame="panel"
+            :items="upcomingHolders"
+            :item-key="user => `${user.id}-${user.pivot?.id}`"
+            :row-hover="() => false"
           >
-            <div>
+            <template #default="{ item: user }">
               <MemberTermRow
-                v-for="user in upcomingHolders"
-                :key="`${user.id}-${user.pivot?.id}`"
                 :user
                 :can-manage="canAssignMembers"
                 :quota-tenant-name="user.pivot?.tenant?.shortname"
                 @edit="openAssignSheet(user.pivot, user)"
               />
-            </div>
-          </OverviewSection>
-        </div>
-
-        <OverviewSection
-          v-if="historicalHolders.length + predecessorTerms.length > 0"
-          variant="home"
-          :title="$t('Laikotarpių istorija')"
-          :icon="History"
-          :count="historicalHolders.length + predecessorTerms.length"
-        >
-          <div>
-            <MemberTermRow
-              v-for="user in historicalHolders"
-              :key="`${user.id}-${user.pivot?.id}`"
-              :user
-              :can-manage="canAssignMembers"
-              :quota-tenant-name="user.pivot?.tenant?.shortname"
-              :duty-name="formerNameDuring(user.pivot)"
-              @edit="openAssignSheet(user.pivot, user)"
-            />
-            <MemberTermRow
-              v-for="term in predecessorTerms"
-              :key="`predecessor-${term.id}-${term.pivot?.id}`"
-              :user="term"
-              :can-manage="false"
-              :duty-name="term.duty_name"
-              data-testid="predecessor-term"
-            />
-          </div>
+            </template>
+          </CollectionRowList>
         </OverviewSection>
+
+        <Deferred :data="['cadences', 'lineage']">
+          <template #fallback>
+            <CollectionSkeleton v-if="historicalHolders.length > 0" :rows="3" />
+          </template>
+
+          <OverviewSection
+            v-if="formerTimelineGroups.length > 0"
+            variant="home"
+            :title="$t('Laikotarpių istorija')"
+            :icon="History"
+            :count="historicalHolders.length + predecessorTerms.length"
+          >
+            <ol class="space-y-6" data-slot="former-members-timeline">
+              <li
+                v-for="group in formerTimelineGroups"
+                :key="group.key"
+                class="group/cadence relative grid grid-cols-1 gap-2 md:grid-cols-[8rem_minmax(0,1fr)] md:gap-10"
+                :data-cadence-group="group.key"
+              >
+                <!-- One line through every cadence, with a dot at each; the gap between groups is bridged. -->
+                <span class="absolute top-0 -bottom-6 left-[9.25rem] hidden w-px bg-border group-last/cadence:bottom-0 md:block" aria-hidden="true" />
+                <span class="absolute top-5 left-[9.25rem] hidden size-2 -translate-x-1/2 rounded-xl bg-muted-foreground md:block" aria-hidden="true" />
+                <div class="min-w-0 md:pt-3">
+                  <p class="text-sm font-semibold text-foreground tabular-nums">
+                    {{ group.cadence ? group.cadence.label : $t('dutiables.other_dates') }}
+                  </p>
+                  <p v-if="group.cadence" class="text-xs text-muted-foreground tabular-nums">
+                    {{ group.cadence.start_date.slice(0, 7) }} – {{ group.cadence.end_date.slice(0, 7) }}
+                  </p>
+                </div>
+                <div class="min-w-0">
+                  <CollectionRowList
+                    frame="panel"
+                    :items="group.items"
+                    :item-key="entry => entry.key"
+                    :row-hover="() => false"
+                    :row-muted="() => true"
+                  >
+                    <template #default="{ item: entry }">
+                      <MemberTermRow
+                        :user="entry.user"
+                        :can-manage="entry.canManage"
+                        :quota-tenant-name="entry.quotaTenantName"
+                        :duty-name="entry.dutyName"
+                        hide-contacts
+                        :data-testid="entry.isPredecessor ? 'predecessor-term' : undefined"
+                        @edit="entry.holder && openAssignSheet(entry.holder.pivot, entry.holder)"
+                      />
+                    </template>
+                  </CollectionRowList>
+                </div>
+              </li>
+            </ol>
+          </OverviewSection>
+        </Deferred>
       </div>
     </template>
 
@@ -255,8 +267,8 @@
       />
     </template>
 
-    <template #activity>
-      <RecordActivity commentable-type="duty" :commentable-id="duty.id" />
+    <template v-if="showComments" #activity>
+      <RecordActivity commentable-type="duty" :commentable-id="duty.id" @cancel-empty="hideComments" />
     </template>
   </RecordPage>
 
@@ -312,7 +324,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
@@ -321,13 +333,13 @@ import {
   CalendarRange,
   ListChecks,
   ChevronRight,
-  CircleHelp,
   Edit3,
   FileText,
   GitBranch,
   History,
   Landmark,
   Mail,
+  MessageSquare,
   Plus,
   Tags,
   Trash2,
@@ -336,14 +348,14 @@ import {
   UserX,
 } from '@lucide/vue';
 
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import { useHoverPopover } from '@/Components/Avatars/useHoverPopover';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import DutyLineageTimeline, { type LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
@@ -352,11 +364,21 @@ import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordA
 import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { operatingStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioReviewSheet.vue';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
-import { AssignDutyUserSheet, DutyPredecessorDialogs, MemberTermRow, dutyNameOn, groupByTerm, type QuotaTenant } from '@/Features/Admin/Occupancy';
+import {
+  AssignDutyUserSheet,
+  DutyPredecessorDialogs,
+  MemberTermRow,
+  dutyNameOn,
+  groupByTerm,
+  groupFormerTermsByCadence,
+  type DutyCadence,
+  type QuotaTenant,
+} from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
 import { FileableFilesPanel } from '@/Components/Files';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -365,6 +387,9 @@ import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import CollectionSkeleton from '@/Components/Patterns/Skeletons/CollectionSkeleton.vue';
+
+import type { RecordNextAction } from '@/Components/Patterns';
 
 interface DutyTerm {
   duty_id: string;
@@ -595,10 +620,12 @@ interface DutyResponsibilityOptions {
 
 const props = defineProps<{
   duty: DutyRecord;
+  commentsCount?: number;
   can: { update: boolean; managePeople: boolean; assignQuota: boolean; reviewExOfficio: boolean };
   otherDuties?: DutySibling[];
   studyPrograms?: DutyStudyProgram[];
   lineage?: DutyLineage;
+  cadences?: DutyCadence[];
   quotaTenants?: QuotaTenant[];
   delegatedSeatTenants?: Record<string, number> | null;
   responsibilities?: DutyResponsibilitiesPayload;
@@ -651,6 +678,42 @@ const formerNameDuring = (term?: { start_date?: string | null } | null) => {
   return then === current ? null : then;
 };
 
+interface FormerTimelineEntry {
+  key: string;
+  user: DutyHolder | PredecessorTerm;
+  holder?: DutyHolder;
+  pivot: { start_date?: string | null; end_date?: string | null };
+  canManage: boolean;
+  quotaTenantName?: string | null;
+  dutyName?: string | null;
+  isPredecessor: boolean;
+}
+
+const formerTimelineGroups = computed(() => {
+  const entries: FormerTimelineEntry[] = [
+    ...historicalHolders.value.map(user => ({
+      key: `${user.id}-${user.pivot?.id}`,
+      user,
+      holder: user,
+      pivot: user.pivot,
+      canManage: canAssignMembers.value,
+      quotaTenantName: user.pivot?.tenant?.shortname,
+      dutyName: formerNameDuring(user.pivot),
+      isPredecessor: false,
+    })),
+    ...predecessorTerms.value.map(term => ({
+      key: `predecessor-${term.id}-${term.pivot?.id}`,
+      user: term,
+      pivot: term.pivot,
+      canManage: false,
+      dutyName: term.duty_name,
+      isPredecessor: true,
+    })),
+  ];
+
+  return groupFormerTermsByCadence(entries, props.cadences ?? []);
+});
+
 const dutyTitle = computed(() => getTranslatedValue(props.duty.name));
 
 // The healthy state (occupied) gets no badge — only what needs attention is painted.
@@ -668,11 +731,20 @@ const hasFiles = computed(() => !!props.duty.sharepointPath);
 
 const dutyDescriptionHtml = computed(() => props.duty.description);
 
-const vacancyHelpOpen = ref(false);
-const vacancyHelp = useHoverPopover(vacancyHelpOpen);
-const vacancyHint = computed(() => (isActive.value && isVacant.value
-  ? (canAssignMembers.value ? $t('Šiuo metu šių pareigų niekas neina. Priskirk narį, kad atnaujintum sudėtį.') : $t('Šiuo metu šių pareigų niekas neina.'))
-  : null));
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
+
+watch(() => props.duty.id, () => {
+  hideComments();
+});
+
+const fillActions = computed<RecordNextAction[]>(() => !showComments.value
+  ? [{
+      key: 'comment',
+      label: entityText('add', 'comment'),
+      icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
+      run: revealComments,
+    }]
+  : []);
 
 const recordFacts = computed<RecordFact[]>(() => {
   const facts: RecordFact[] = [];

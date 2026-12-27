@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Actions\Cadences\ResolveCadenceForDuty;
 use App\Actions\Duties\BuildDutyLineage;
 use App\Enums\StudyLanguage;
+use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Pivots\Dutiable;
@@ -79,6 +81,21 @@ class DutyPanelPresenter
         }
 
         return $payload;
+    }
+
+    /** @return list<array{id: string, label: string, start_date: string, end_date: string}> */
+    public static function cadences(Duty $duty): array
+    {
+        return ResolveCadenceForDuty::applicableFor($duty)
+            ->sortByDesc('start_date')
+            ->map(fn (Cadence $cadence): array => [
+                'id' => $cadence->id,
+                'label' => $cadence->label,
+                'start_date' => $cadence->start_date->toDateString(),
+                'end_date' => $cadence->end_date->toDateString(),
+            ])
+            ->values()
+            ->all();
     }
 
     /** @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>, suggestedLinkDate: string} */

@@ -2,6 +2,7 @@
   <InstitutionForm
     remember-key="CreateInstitution"
     :assignable-tenants
+    :alias-base-urls
     :institution
     :institution-types
     :committee-type-ids
@@ -17,6 +18,7 @@ import InstitutionForm, { type InstitutionStudyProgram } from '@/Components/Admi
 
 defineProps<{
   assignableTenants: Array<App.Entities.Tenant>;
+  aliasBaseUrls: Record<number, string>;
   institutionTypes: App.Entities.InstitutionType[];
   committeeTypeIds: number[];
   studyPrograms: InstitutionStudyProgram[];

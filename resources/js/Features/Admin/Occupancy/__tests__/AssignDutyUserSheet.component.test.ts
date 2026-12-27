@@ -24,9 +24,9 @@ const stubs = {
   SheetTitle: { template: '<h2><slot /></h2>' },
   SheetDescription: { template: '<p><slot /></p>' },
   SheetForm: {
-    props: ['title', 'saveLabel', 'processing', 'dirty'],
+    props: ['title', 'saveLabel', 'processing', 'dirty', 'size'],
     emits: ['submit'],
-    template: '<form @submit.prevent="$emit(\'submit\')"><h2>{{ title }}</h2><slot /><slot name="danger-zone" /><button type="submit">{{ saveLabel }}</button></form>',
+    template: '<form :data-size="size" @submit.prevent="$emit(\'submit\')"><h2>{{ title }}</h2><slot /><slot name="danger-zone" /><button type="submit">{{ saveLabel }}</button></form>',
   },
   ConfirmDialog: ConfirmStub,
   DatePicker: { props: ['modelValue', 'disabled'], template: '<input class="date" :value="modelValue" :disabled="disabled" />' },
@@ -60,12 +60,6 @@ const mountSheet = (props: Record<string, unknown> = {}, realDatePickers = false
     props: { open: true, duty, ...props },
     global: { stubs: { ...stubs, DatePicker: realDatePickers ? false : stubs.DatePicker } },
   });
-
-async function openExtras(wrapper: ReturnType<typeof mountSheet>) {
-  const extras = wrapper.get<HTMLDetailsElement>('[data-testid="assign-extras"]');
-  extras.element.open = true;
-  await extras.trigger('toggle');
-}
 
 const lastForm = () => vi.mocked(useForm).mock.results.at(-1)!.value as FormMock;
 
@@ -311,52 +305,118 @@ describe('AssignDutyUserSheet.vue', () => {
     });
   });
 
-  describe('extras', () => {
-    const programmes = [{ id: 1, name: 'Ekonomika', tenant_id: 5 }];
+  describe('public fields and live preview', () => {
+    const programmes = [{ id: '1', name: 'Ekonomika', tenant_id: 5, languages: ['lt', 'en'] }];
 
-    it('shows the original duty title option outside extras without opening them', () => {
+    it('renders the wide sheet with a visible public section and no disclosure', () => {
       const wrapper = mountSheet({
         dutiable: { id: 'd-1', duty_id: 'duty-1', start_date: '2026-01-01', use_original_duty_name: true, duty },
         duty: null,
       });
-      const checkbox = wrapper.find('#use_original_duty_name');
-      const extras = wrapper.find('[data-testid="assign-extras"]');
 
-      expect(checkbox.exists()).toBe(true);
+      expect(wrapper.get('form').attributes('data-size')).toBe('wide');
+      expect(wrapper.find('[data-testid="assign-extras"]').exists()).toBe(false);
+      expect(wrapper.find('details').exists()).toBe(false);
+
+      const publicSection = wrapper.get('[data-testid="assign-public-section"]');
+      expect(publicSection.text()).toContain('dutiables.assign.public_section');
+      const checkbox = publicSection.get('#use_original_duty_name');
       expect(checkbox.attributes('aria-checked')).toBe('true');
-      expect(extras.find('#use_original_duty_name').exists()).toBe(false);
-      expect(extras.attributes('open')).toBeUndefined();
     });
 
-    it('keeps the extra settings folded away for a plain term', () => {
-      const wrapper = mountSheet();
+    it('orders non-curator public fields as photo, email, description and hides curator-only fields', () => {
+      const wrapper = mountSheet({ duty: { ...duty, types: [{ id: 6 }] }, studyPrograms: programmes });
+      const section = wrapper.get('[data-testid="assign-public-section"]');
+      const fields = section.findAll('label[for]').map(el => el.attributes('for'));
 
-      expect(wrapper.find('[data-testid="assign-extras"]').attributes('open')).toBeUndefined();
+      expect(fields).toEqual(['photo_media', 'additional_email', 'term-description', 'use_original_duty_name']);
+      expect(section.find('[data-testid="assign-study-program"]').exists()).toBe(false);
+      expect(section.find('[data-testid="assign-languages"]').exists()).toBe(false);
+      expect(section.find('#study_program_note').exists()).toBe(false);
     });
 
-    it('opens them when the term already carries something', () => {
+    it('orders curator public fields as programmes, language, photo, note, description, then email', () => {
       const wrapper = mountSheet({
-        dutiable: { id: 'd-1', duty_id: 'duty-1', start_date: '2026-01-01', additional_email: 'pirm@vusa.lt', duty },
-        duty: null,
+        duty: { ...duty, types: [{ id: 8 }] },
+        dutiable: { id: 'term-1', dutiable_id: 'user-1', study_programs: [{ id: '1', name: 'Ekonomika' }], languages: ['lt', 'en'] },
+        studyPrograms: programmes,
+      });
+      const section = wrapper.get('[data-testid="assign-public-section"]');
+      const fields = section.findAll('label[for]').map(el => el.attributes('for'));
+
+      expect(fields).toEqual([
+        'study_programs',
+        'assign-languages',
+        'photo_media',
+        'study_program_note',
+        'term-description',
+        'additional_email',
+        'use_original_duty_name',
+      ]);
+    });
+
+    it('renders the real public contact card inert inside data-surface="public" and updates live', async () => {
+      const wrapper = mountSheet({
+        duty: {
+          ...duty,
+          name: { lt: 'Studentų atstovas', en: 'Student representative' },
+          email: 'duty@vusa.lt',
+          description: '<p>Pareigybės aprašymas</p>',
+          types: [{ id: 8 }],
+        },
+        dutiable: {
+          id: 'term-1',
+          duty_id: 'duty-1',
+          dutiable_id: 'user-1',
+          start_date: '2026-07-01',
+          user: { id: 'user-1', name: 'Ieva Petrauskaitė', email: 'ieva.stud@vu.lt' },
+          study_programs: [{ id: '1', name: 'Ekonomika' }],
+          study_program_note: { lt: '1 grupė', en: 'Group 1' },
+          languages: ['lt', 'en'],
+          description: { lt: '', en: '' },
+        },
+        studyPrograms: programmes,
       });
 
-      expect(wrapper.find('[data-testid="assign-extras"]').attributes('open')).toBeDefined();
+      const preview = wrapper.get('[data-testid="assign-public-preview"]');
+      expect(preview.text()).toContain('dutiables.assign.preview_title');
+
+      const publicWrapper = preview.get('[data-surface="public"]');
+      expect(publicWrapper.attributes('inert')).toBeDefined();
+      expect(publicWrapper.find('[data-slot="public-contact-card"]').exists()).toBe(true);
+      expect(publicWrapper.text()).toContain('Ieva Petrauskaitė');
+      expect(publicWrapper.text()).toContain('Studentų atstovė');
+      expect(publicWrapper.text()).toContain('Ekonomika, 1 grupė');
+      expect(publicWrapper.text()).toContain('lt / en');
+      expect(publicWrapper.text()).toContain('duty@vusa.lt');
+      expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain('Pareigybės aprašymas');
+
+      await wrapper.get('#additional_email').setValue('ieva@vusa.lt');
+      expect(publicWrapper.text()).toContain('ieva@vusa.lt');
+
+      await wrapper.get('#use_original_duty_name').trigger('click');
+      expect(publicWrapper.text()).toContain('Studentų atstovas');
     });
 
-    it('opens them when the term has its own photo', () => {
-      const wrapper = mountSheet({
-        dutiable: { id: 'd-1', duty_id: 'duty-1', start_date: '2026-01-01', additional_photo: '/uploads/media/3/conversions/photo-thumb.webp', duty },
-        duty: null,
-      });
+    it('fills missing duty email and description in the preview from the cadences response meta', async () => {
+      globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({
+        success: true,
+        data: cadences,
+        meta: { duty: { email: 'meta@vusa.lt', description: { lt: '<p>Iš serverio</p>', en: '' } } },
+      }), { headers: { 'Content-Type': 'application/json' } }));
 
-      expect(wrapper.find('[data-testid="assign-extras"]').attributes('open')).toBeDefined();
+      const wrapper = mountSheet({ duty: null, user: { id: 'user-9', name: 'Ona' } });
+      await wrapper.find('[data-testid="duty-search"]').trigger('click');
+      await flushPromises();
+
+      const preview = wrapper.get('[data-testid="assign-public-preview"]');
+      expect(preview.text()).toContain('meta@vusa.lt');
+      expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain('Iš serverio');
     });
 
-    it('offers a study programme only on a curator duty', async () => {
+    it('offers a study programme only on a curator duty', () => {
       const plain = mountSheet({ duty: { ...duty, types: [{ id: 6 }] }, studyPrograms: programmes });
       const curator = mountSheet({ duty: { ...duty, types: [{ id: 8 }] }, studyPrograms: programmes });
-      await openExtras(plain);
-      await openExtras(curator);
 
       expect(plain.find('[data-testid="assign-study-program"]').exists()).toBe(false);
       expect(curator.find('[data-testid="assign-study-program"]').exists()).toBe(true);
@@ -374,9 +434,6 @@ describe('AssignDutyUserSheet.vue', () => {
         dutiable: { id: 'term-1', dutiable_id: 'user-1', study_programs: [{ id: 'program-en', name: 'Medicina' }, { id: 'program-pl', name: 'Polonistika' }] },
         studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['lt', 'en'] }, { id: 'program-pl', name: 'Polonistika', languages: ['other'] }],
       });
-      await openExtras(plain);
-      await openExtras(single);
-      await openExtras(wrapper);
 
       expect(single.find('[data-testid="assign-languages"]').exists()).toBe(false);
 
@@ -392,12 +449,11 @@ describe('AssignDutyUserSheet.vue', () => {
     });
   });
 
-  it('assigns several programmes and a whole level', async () => {
+  it('assigns several programmes and a whole level', () => {
     const wrapper = mountSheet({
       duty: { ...duty, types: [{ id: 8 }] },
       studyPrograms: [{ id: 'a', name: 'Chemija', degree: 'BA' }, { id: 'b', name: 'Chemija', degree: 'MA' }],
     });
-    await openExtras(wrapper);
     const select = wrapper.getComponent(MultiSelect);
     const { options } = select.props() as unknown as { options: { key: string }[] };
     expect(options.map(option => option.key)).toEqual(['level:BA', 'level:MA', 'program:a', 'program:b']);
@@ -444,7 +500,6 @@ describe('AssignDutyUserSheet.vue', () => {
 
       await wrapper.find('[data-testid="duty-search"]').trigger('click');
 
-      await openExtras(wrapper);
       const studyProgram = wrapper.get('[data-testid="assign-study-program"]');
       expect(studyProgram.getComponent(StudyScopeSelect).props('programs').map(program => program.name)).toEqual(['Ekonomika']);
     });

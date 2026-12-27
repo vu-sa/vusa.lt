@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Cadence;
+use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\DutyName;
 use App\Models\DutyType;
@@ -153,6 +155,22 @@ describe('authorized access', function (): void {
         $response = asUser($this->dutyManager)->get(route('duties.index'));
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page->component('Admin/People/IndexDuty'));
+    });
+
+    test('show sends commentsCount and deferred cadences resolved for the duty', function (): void {
+        $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $cadence = Cadence::factory()->forYear(2025)->for($duty->institution)->create();
+        Comment::factory()->for($this->dutyManager)->for($duty, 'commentable')->create();
+
+        asUserWithInertia($this->dutyManager)->get(route('duties.show', $duty))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Admin/People/ShowDuty')
+                ->where('commentsCount', 1)
+                ->missing('cadences')
+                ->loadDeferredProps('dutyPanels', fn (AssertableInertia $panels) => $panels
+                    ->where('cadences.0.id', $cadence->id)
+                    ->where('cadences.0.label', $cadence->label)));
     });
 
     test('index query count stays constant as more duty rows are returned', function (string $routeName, string $itemsPath): void {

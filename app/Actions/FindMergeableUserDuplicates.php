@@ -17,7 +17,7 @@ class FindMergeableUserDuplicates
     /**
      * Shaped like UserSearchApiController::similar() so DuplicateUserWarning renders both.
      *
-     * @return list<array{id: string, name: string, reason: string, tenants: list<string>, duties_count: int, email_masked: string, can_manage: bool, can_update_identity: bool, email: string|null, keepable_ids: list<string>, blocked_reason: string|null}>
+     * @return list<array{id: string, name: string, reason: string, tenants: list<string>, duties_count: int, email_masked: string, can_manage: bool, can_update_identity: bool, email: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null, keepable_ids: list<string>, blocked_reason: string|null}>
      */
     public function execute(User $actor, User $user): array
     {
@@ -33,6 +33,8 @@ class FindMergeableUserDuplicates
                     $reason = __('users.merge.outside_scope');
                 }
 
+                $unmasked = $keepableIds !== [];
+
                 return [
                     'id' => (string) $other->id,
                     'name' => (string) $other->name,
@@ -42,8 +44,10 @@ class FindMergeableUserDuplicates
                     'email_masked' => UserSimilarityFinder::maskEmail($other->email),
                     'can_manage' => $actor->can('update', $other),
                     'can_update_identity' => $actor->can('updateIdentity', $other),
-                    // The full address only for someone who may merge — they pick the login among them.
-                    'email' => $keepableIds === [] ? null : (string) $other->email,
+                    // Full email and photo only when unmasked (the admin may merge these records).
+                    'email' => $unmasked ? (string) $other->email : null,
+                    'profile_photo_path' => $unmasked ? $other->profile_photo_path : null,
+                    'profile_photo_focal_point' => $unmasked ? $other->profile_photo_focal_point : null,
                     'keepable_ids' => $keepableIds,
                     'blocked_reason' => $reason,
                 ];

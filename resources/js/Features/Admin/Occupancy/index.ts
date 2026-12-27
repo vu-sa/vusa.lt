@@ -1,6 +1,7 @@
 export { default as AssignDutyUserSheet, type QuotaTenant } from './AssignDutyUserSheet.vue';
 export { default as DutyPredecessorDialogs } from './DutyPredecessorDialogs.vue';
 export { default as DutySearchField, type DutyHit } from './DutySearchField.vue';
+export { groupFormerTermsByCadence, type CadenceFormerGroup, type DutyCadence } from './formerTermsByCadence';
 export { default as MemberTermRow } from './MemberTermRow.vue';
 export { default as MemberTermsSummary } from '@/Components/Users/MemberTermsSummary.vue';
 export { default as UserTermRow } from './UserTermRow.vue';

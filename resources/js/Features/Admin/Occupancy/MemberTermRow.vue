@@ -1,49 +1,42 @@
 <template>
-  <div class="@container/term">
-    <div class="flex flex-col gap-3 py-4 @lg/term:flex-row @lg/term:items-center @lg/term:justify-between" data-slot="member-term-row">
-      <div class="flex min-w-0 items-start gap-3">
-        <UserPopover :user :photo-override="assignmentPhoto" :size="40" class="shrink-0" />
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <component
-              :is="href ? Link : 'span'"
-              :href
-              class="truncate text-sm font-semibold text-foreground"
-              :class="href && 'hover:underline'"
-            >
-              {{ user.name }}
-            </component>
-            <span v-if="user.pivot?.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
-            <span v-if="user.pivot?.tenant_id" :class="chipClass">{{ quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota') }}</span>
-          </div>
-          <p v-if="user.pivot?.additional_email || user.email" class="truncate text-xs text-muted-foreground">
-            {{ user.pivot?.additional_email || user.email }}
-          </p>
-          <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <Calendar class="size-3 shrink-0" />
-            <span>{{ tenure }}</span>
-          </p>
-          <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
-            {{ studyScope }}
-          </p>
-          <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
-            {{ $t('Kaip') }}: <InflectedDutyName :name="dutyName" />
-          </p>
-        </div>
-      </div>
+  <CollectionRow
+    :actions="rowActions"
+    :class="ROW_PADDING_CLASS"
+    data-slot="member-term-row"
+    @select="onSelect"
+  >
+    <template #lead>
+      <UserPopover :user :photo-override="assignmentPhoto" :size="40" class="shrink-0" />
+    </template>
 
-      <div v-if="canManage" class="flex shrink-0 items-center gap-2">
-        <Button variant="ghost" size="sm" class="u-touch" data-testid="member-term-edit" @click="emit('edit')">
-          <Edit3 class="size-3.5" />
-          {{ $t('common.edit') }}
-        </Button>
-        <Button v-if="canEnd" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
-          <CalendarCheck class="size-3.5" />
-          {{ $t('Užbaigti pareigas') }}
-        </Button>
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <component
+          :is="href ? Link : 'span'"
+          :href
+          class="truncate text-sm font-semibold text-foreground"
+          :class="href && 'hover:underline'"
+        >
+          {{ user.name }}
+        </component>
+        <span v-if="user.pivot?.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
+        <span v-if="user.pivot?.tenant_id" :class="chipClass">{{ quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota') }}</span>
       </div>
+      <p v-if="contactEmail" class="truncate text-xs text-muted-foreground">
+        {{ contactEmail }}
+      </p>
+      <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+        <Calendar class="size-3 shrink-0" aria-hidden="true" />
+        <span>{{ tenure }}</span>
+      </p>
+      <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
+        {{ studyScope }}
+      </p>
+      <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
+        {{ $t('Kaip') }}: <InflectedDutyName :name="dutyName" />
+      </p>
     </div>
-  </div>
+  </CollectionRow>
 </template>
 
 <script setup lang="ts">
@@ -54,8 +47,10 @@ import { computed } from 'vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useUserLink } from '@/Components/Avatars/useUserLink';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { termStatus } from '@/Utils/occupancy';
 import { studyScopeLabel } from '@/Utils/studyLevels';
@@ -86,6 +81,8 @@ const props = defineProps<{
   dutyName?: string | null;
   /** The padalinys whose quota a delegated seat counts toward. */
   quotaTenantName?: string | null;
+  /** Ended terms never display contacts in the list, even when the editor payload carries them. */
+  hideContacts?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -108,8 +105,34 @@ const studyScope = computed(() => studyScopeLabel(props.user.pivot));
 
 const status = computed(() => termStatus(props.user.pivot ?? {}));
 
+const contactEmail = computed(() => (props.hideContacts || status.value === 'ended'
+  ? null
+  : (props.user.pivot?.additional_email || props.user.email || null)));
+
 // Ex-officio terms follow their source, and a term that is over has nothing left to end.
 const canEnd = computed(() => status.value === 'current' && !props.user.pivot?.via_dutiable_id);
+
+const rowActions = computed<CollectionRowAction[]>(() => {
+  if (!props.canManage) {
+    return [];
+  }
+
+  return [
+    { key: 'edit', label: $t('common.edit'), icon: Edit3, role: 'edit' },
+    ...(canEnd.value ? [{ key: 'end', label: $t('Užbaigti pareigas'), icon: CalendarCheck, menuOnly: true }] : []),
+  ];
+});
+
+const onSelect = (key: string) => {
+  if (key === 'end') {
+    emit('end');
+    return;
+  }
+
+  if (key === 'edit') {
+    emit('edit');
+  }
+};
 
 const tenure = computed(() => {
   const start = props.user.pivot?.start_date;

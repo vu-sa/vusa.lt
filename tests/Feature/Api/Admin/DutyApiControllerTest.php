@@ -142,3 +142,44 @@ test('serializes live row mutation decisions on both initial visits and api refr
     $row = collect($rows)->firstWhere('id', $duty->id);
     expect($row)->toMatchArray(['can_update' => true, 'can_delete' => true]);
 });
+
+test('memberTerms returns current and past holders with avatars and enforces duty view policy', function (): void {
+    $duty = Duty::factory()->for($this->manager->duties()->first()->institution)->create();
+    $current = makeUser($this->tenant);
+    $current->update(['name' => 'Ieva Dabartinė', 'profile_photo_path' => '/photos/ieva.jpg']);
+    $former = makeUser($this->tenant);
+    $former->update(['name' => 'Jonas Buvęs', 'profile_photo_path' => null]);
+
+    $duty->users()->attach($current, ['start_date' => today()->subMonth()->toDateString(), 'end_date' => null]);
+    $duty->users()->attach($former, ['start_date' => '2023-07-01', 'end_date' => '2024-06-30']);
+
+    $response = asUser($this->manager)
+        ->getJson(route('api.v1.admin.duties.memberTerms', $duty))
+        ->assertOk()
+        ->assertJsonPath('success', true);
+
+    $byId = collect($response->json('data'))->keyBy('id');
+    expect($byId[$current->id])->toMatchArray([
+        'id' => (string) $current->id,
+        'name' => 'Ieva Dabartinė',
+        'profile_photo_path' => '/photos/ieva.jpg',
+        'end_date' => null,
+    ])->and($byId[$former->id])->toMatchArray([
+        'id' => (string) $former->id,
+        'name' => 'Jonas Buvęs',
+        'profile_photo_path' => null,
+        'start_date' => '2023-07-01',
+        'end_date' => '2024-06-30',
+    ]);
+
+    asUser($this->plainUser)
+        ->getJson(route('api.v1.admin.duties.memberTerms', $duty))
+        ->assertForbidden();
+
+    $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $foreignDuty = Duty::factory()->for(Institution::factory()->for($otherTenant)->create())->create();
+
+    asUser($this->manager)
+        ->getJson(route('api.v1.admin.duties.memberTerms', $foreignDuty))
+        ->assertForbidden();
+});

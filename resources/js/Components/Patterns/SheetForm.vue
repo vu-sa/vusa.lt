@@ -114,10 +114,13 @@ const props = withDefaults(defineProps<{
   dirty?: boolean;
   /** Id of the field to focus on open, instead of the first tabbable element. */
   initialFocus?: string;
+  /** Sheet width on desktop; `wide` gives room for a side-by-side live preview from `lg`. */
+  size?: 'default' | 'narrow' | 'wide';
   /** Opt-in, as on `FormPage`: bind `v-model:locale` and bind fields to `form.x[locale]`. */
   availableLocales?: Array<'lt' | 'en'>;
   missingLocaleCounts?: Record<string, number>;
 }>(), {
+  size: 'default',
   availableLocales: () => [],
   missingLocaleCounts: () => ({}),
   description: undefined,
@@ -136,7 +139,7 @@ const emit = defineEmits<{
 
 const locale = defineModel<'lt' | 'en'>('locale', { default: 'lt' });
 
-const { side, sizeClasses } = useSheetSide();
+const { side, sizeClasses } = useSheetSide(props.size);
 const discardOpen = ref(false);
 
 const focusInitialField = (event: Event) => {

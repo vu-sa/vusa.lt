@@ -15,7 +15,11 @@ return [
     'name_locked' => 'Vardą ir pavardę gali keisti tik sistemos administratoriai.',
     'identity_locked_tenants' => 'El. pašto keisti negali: šis asmuo priklauso ir kitiems padaliniams (:tenants). Kreipkis į vusa.lt pagalbą.',
     'identity_locked_protected' => 'El. pašto keisti negali: šios paskyros atsakomybė priskirta tiesiogiai. Kreipkis į centrinio biuro administratorius.',
-    'identity_locked_hint' => 'El. paštas naudojamas prisijungimui, todėl jį gali keisti tik administratoriai, kuriems priklauso visi šio asmens padaliniai.',
+    'identity_locked_hint' => 'Šiuo el. paštu prisijungiama, todėl jį keičia tik administratorius, galintis tvarkyti visus šio nario padalinius.',
+    'last_action' => [
+        'column' => 'Paskutinis veiksmas',
+        'never' => 'Niekada',
+    ],
     'duty_outside_tenant' => 'Negali priskirti ar pašalinti pareigybių, kurios priklauso kitiems padaliniams: :duties.',
     'cannot_delete_self' => 'Savo paskyros ištrinti negali.',
     'access' => [

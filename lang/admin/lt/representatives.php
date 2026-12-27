@@ -1,21 +1,7 @@
 <?php
 
 return [
-    'attention' => [
-        'title' => 'Kam reikia tavo dėmesio',
-        'empty' => 'Šiuo metu nė vienam atstovui tavo dėmesio nereikia.',
-        'more' => 'Visi, kuriems reikia dėmesio (:count)',
-        'write' => 'Parašyti',
-        'reasons' => [
-            'never_logged_in' => 'Dar nė karto neprisijungė',
-            'institution_overdue' => ':institution vėluoja užfiksuoti posėdį',
-            'essentials_not_started' => 'Nepradėjo būtinų Mokymosi kelio žingsnių',
-            'inactive' => 'Neprisijungė daugiau nei 30 d.',
-        ],
-    ],
     'activity' => [
-        'title' => 'Aktyvumas',
-        'caption' => 'Kada atstovai paskutinį kartą naudojosi Mano VU SA. Tai ne atstovavimo kokybės matas.',
         'week' => 'Per 7 d.',
         'month' => 'Per 30 d.',
         'stale' => 'Seniau',
@@ -23,46 +9,5 @@ return [
     ],
     'metrics' => [
         'title' => 'Atstovavimo rodikliai',
-    ],
-    'list' => [
-        'search' => 'Paieška',
-        'search_placeholder' => 'Vardas arba institucija',
-        'institution' => 'Institucija',
-        'activity' => 'Aktyvumas',
-        'any_activity' => 'Bet koks',
-        'attention' => 'Reikia dėmesio',
-        'incoming' => 'Būsimi',
-        'empty' => 'Pasirinktuose padaliniuose atstovų nėra.',
-        'no_results' => 'Pagal filtrus atstovų nerasta.',
-        'found' => 'Rasta: :count',
-        'login' => [
-            'week' => 'Prisijungė per 7 d.',
-            'month' => 'Prisijungė per 30 d.',
-            'stale' => 'Neprisijungė daugiau nei 30 d.',
-            'never' => 'Niekada neprisijungė',
-        ],
-        'recorded' => 'Užfiksavo :recorded iš :held posėdžių',
-        'essentials' => 'Būtini :done/:total',
-        'starts' => 'Kadencija prasidės :date',
-    ],
-    'rep' => [
-        'eyebrow' => 'Atstovas',
-        'write' => 'Parašyti',
-        'open_member' => 'Atidaryti nario įrašą',
-        'overview' => 'Apžvalga',
-        'path' => 'Mokymosi kelias',
-        'term' => 'Kadencija nuo',
-        'last_login' => 'Prisijungimas',
-        'essentials' => 'Būtini žingsniai',
-        'tasks' => 'Atviros užduotys',
-        'tasks_overdue' => ':count vėluoja',
-        'meetings' => 'Posėdžiai per 90 d.',
-        'meetings_value' => ':recorded iš :held',
-        'meetings_detail' => 'Užfiksavo pats atstovas',
-        'institutions' => 'Institucijos',
-        'last_meeting' => 'Paskutinis posėdis :date',
-        'next_meeting' => 'Kitas posėdis :date',
-        'no_meetings' => 'Posėdžių dar neužfiksuota',
-        'path_progress' => 'Būtini :essentialDone/:essentialTotal · Iš viso :allDone/:allTotal',
     ],
 ];

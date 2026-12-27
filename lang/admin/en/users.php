@@ -15,7 +15,11 @@ return [
     'name_locked' => 'Only super administrators can change a person\'s name.',
     'identity_locked_tenants' => 'You cannot change the email: this person also belongs to other tenants (:tenants). Contact those tenants\' or the central office administrators.',
     'identity_locked_protected' => 'You cannot change the email: this account has a directly assigned responsibility. Contact the central office administrators.',
-    'identity_locked_hint' => 'The email address is used to sign in, so only administrators who cover all of this person\'s tenants can change it.',
+    'identity_locked_hint' => 'This email is used to sign in, so only an administrator who manages all of this member\'s tenants can change it.',
+    'last_action' => [
+        'column' => 'Last activity',
+        'never' => 'Never',
+    ],
     'duty_outside_tenant' => 'You cannot assign or remove duties belonging to other tenants: :duties.',
     'cannot_delete_self' => 'You cannot delete your own account.',
     'access' => [

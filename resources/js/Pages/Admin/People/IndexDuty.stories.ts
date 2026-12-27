@@ -44,10 +44,18 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       dutyTypes: dutyTypeOptions,
       mergePreset: null,
     }),
-    routes: state => databaseCollection('duties', rows(state), row => ({
-      is_active: row.is_active ? '1' : '0',
-      duty_type_id: row.types?.map(type => String(type.id)) ?? ['none'],
-    })),
+    routes: state => ({
+      ...databaseCollection('duties', rows(state), row => ({
+        is_active: row.is_active ? '1' : '0',
+        duty_type_id: row.types?.map(type => String(type.id)) ?? ['none'],
+      })),
+      '/mock/api.v1.admin.duties.memberTerms': () => ({
+        data: [
+          { id: 'user-1', name: 'Ieva Petrauskaitė', profile_photo_path: null, profile_photo_focal_point: null, start_date: '2026-07-01', end_date: null },
+          { id: 'user-2', name: 'Jonas Kazlauskas', profile_photo_path: null, profile_photo_focal_point: null, start_date: '2024-07-01', end_date: '2025-06-30' },
+        ],
+      }),
+    }),
   }),
   title: 'Admin/People/Duty list',
   component: IndexDuty as Component,

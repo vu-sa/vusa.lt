@@ -92,6 +92,8 @@ return [
         'is_anonymous' => 'Who answered is not saved, even when they are signed in.',
         'more_duties' => ':count more',
         'institution_active_hint' => 'Saving the not-operating status hides the institution publicly and ends its members’ current duty assignments.',
+        'institution_deactivation_title' => 'Duty periods ending: :count',
+        'institution_deactivation_detail' => 'Last active day: :date. Access from these duties ends immediately.',
         'institution_deactivation_consequence' => 'Saving will end duty assignments (:count). Their last active day will be :date. Access granted by these assignments will end immediately.',
         'institution_deactivation_blocked' => 'First cancel, move or correct duty assignments starting today or later. You can then mark the institution as not operating.',
         'institution_assignment_closed' => 'Only historical assignments can be recorded for institutions that no longer operate. Do not reopen a closed period; create a new period in an operating institution.',
@@ -109,6 +111,7 @@ return [
         'duty_name_inflected_hint' => 'The duty name\'s ending is changed automatically based on the holder\'s pronouns — so there is no need to create a separate masculine/feminine duty.',
         'duty_name_inflected_tooltip' => 'The duty name is shown according to the person\'s pronouns or name.',
         'duty_name_gender_pair' => ':masculine or :feminine',
+        'former_name_until' => 'until :date',
     ],
     'options' => [
         'tenant_type_pkp' => 'PKP',

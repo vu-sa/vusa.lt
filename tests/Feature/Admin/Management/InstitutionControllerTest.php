@@ -761,6 +761,7 @@ describe('authorized access', function (): void {
         $response->assertStatus(200)
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/People/CreateInstitution')
+                ->where("aliasBaseUrls.{$this->tenant->id}", Institution::publicBaseUrl($this->tenant))
             );
     });
 

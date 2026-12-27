@@ -17,6 +17,7 @@ export interface InstitutionRep {
   name: string;
   profile_photo_path: string | null;
   profile_photo_focal_point?: string | null;
+  can_view?: boolean;
 }
 
 export interface StatisticsType {

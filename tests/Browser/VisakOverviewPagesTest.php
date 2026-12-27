@@ -143,11 +143,6 @@ it('fits the Padaliniai representative indicators on phone, tablet and desktop',
     waitForInertiaRender($page, '[data-slot=tenant-rep-metrics] details');
     docsScreenshot($page, 'visak-atstovu-rodikliai');
 
-    $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
-    $page->navigate(route('representatives.show', $representative, absolute: false));
-    waitForInertiaRender($page, '[data-slot=record-facts]');
-    docsScreenshot($page, 'visak-atstovas');
-
     $page->assertNoJavaScriptErrors();
 });
 

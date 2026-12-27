@@ -1,10 +1,12 @@
 <template>
-  <div
-    :class="['flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between', status === 'ended' && ROW_MUTED_CLASS, nested && 'ml-3 border-l border-border pl-3 sm:ml-6 sm:pl-4']"
+  <CollectionRow
+    :actions="rowActions"
+    :class="[ROW_PADDING_CLASS, nested && 'ml-3 border-l border-border pl-3 sm:ml-6 sm:pl-4']"
     data-slot="user-term-row"
     :data-nested="nested || undefined"
+    @select="onSelect"
   >
-    <div class="min-w-0 flex-1 space-y-1">
+    <div class="min-w-0 space-y-1">
       <div class="flex flex-wrap items-center gap-2">
         <Link :href="route('duties.show', duty.id)" class="max-w-full min-w-0 hover:underline">
           <DutyLabel :duty="{ name: nameDuringTerm, institution: duty.institution }" :holder :use-original-duty-name="Boolean(term.use_original_duty_name)" />
@@ -32,18 +34,7 @@
         {{ $t('Ši pareigybė grupuoja kontaktus pagal studijų programą, bet priskyrimui ji nenurodyta.') }}
       </p>
     </div>
-
-    <div v-if="canManage" class="flex shrink-0 items-center gap-2">
-      <Button voice="sentence" variant="ghost" size="sm" class="u-touch" @click="emit('edit')">
-        <Edit3 class="size-3.5" aria-hidden="true" />
-        {{ $t('common.edit') }}
-      </Button>
-      <Button v-if="canEnd" voice="sentence" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
-        <CalendarCheck class="size-3.5" aria-hidden="true" />
-        {{ $t('Užbaigti pareigas') }}
-      </Button>
-    </div>
-  </div>
+  </CollectionRow>
 </template>
 
 <script setup lang="ts">
@@ -52,10 +43,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Calendar, CalendarCheck, Edit3, TriangleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
-import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import DutyLabel, { type DutyLabelHolder } from '@/Components/Duties/DutyLabel.vue';
-import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { dutyNameOn, termStatus, type FormerDutyName } from '@/Utils/occupancy';
 import { studyScopeLabel } from '@/Utils/studyLevels';
@@ -104,6 +96,28 @@ const nameDuringTerm = computed(() => dutyNameOn(props.duty.name, props.duty.for
 
 // Ex-officio terms follow their source, and a term that is over has nothing left to end.
 const canEnd = computed(() => status.value === 'current' && !term.value.via_dutiable_id);
+
+const rowActions = computed<CollectionRowAction[]>(() => {
+  if (!props.canManage) {
+    return [];
+  }
+
+  return [
+    { key: 'edit', label: $t('common.edit'), icon: Edit3, role: 'edit', menuOnly: true },
+    ...(canEnd.value ? [{ key: 'end', label: $t('Užbaigti pareigas'), icon: CalendarCheck, menuOnly: true }] : []),
+  ];
+});
+
+const onSelect = (key: string) => {
+  if (key === 'end') {
+    emit('end');
+    return;
+  }
+
+  if (key === 'edit') {
+    emit('edit');
+  }
+};
 
 // A duty that groups its public contacts by programme has nothing to group this term under.
 const missingStudyProgram = computed(() =>

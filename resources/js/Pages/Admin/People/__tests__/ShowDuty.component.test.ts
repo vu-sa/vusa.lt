@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import ShowDuty from '@/Pages/Admin/People/ShowDuty.vue';
 import { commonStubs } from '@/tests/stubs';
 
@@ -14,7 +15,7 @@ const ConfirmStub = {
 const stubs = {
   ...commonStubs,
   RecordPage: {
-    props: ['title', 'status', 'facts', 'sections', 'primaryAction', 'overflowActions'],
+    props: ['title', 'status', 'facts', 'sections', 'primaryAction', 'fillActions', 'overflowActions'],
     emits: ['action'],
     template: `
       <div>
@@ -24,6 +25,7 @@ const stubs = {
         <div v-for="f in facts" :key="f.key" :data-testid="'fact-' + f.key" :data-status="f.status?.label">{{ f.value ?? f.detail }}</div>
         <div data-testid="tabs">{{ sections.map(s => s.label + ':' + (s.count ?? '')).join('|') }}</div>
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
+        <button v-for="a in fillActions ?? []" :key="a.key" :data-testid="'fill-' + a.key" @click="a.run?.()">{{ a.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
         <slot name="alert" />
         <slot name="members" />
@@ -215,22 +217,12 @@ describe('ShowDuty.vue', () => {
     expect(wrapper.find('[data-testid="duty-vacancy-alert"]').exists()).toBe(false);
   });
 
-  it('shows the vacancy hint on demand for someone who can assign a member', async () => {
+  it('marks a vacant duty with its status without a vacancy sentence popover', () => {
     const wrapper = mountPage({ duty: { ...baseDuty, users: [] } });
 
     expect(wrapper.find('[data-testid="status"]').text()).toBe('Neužimta');
-    expect(wrapper.find('[data-testid="vacancy-hint"]').exists()).toBe(false);
-    await wrapper.get('[data-testid="duty-vacancy-help"]').trigger('click');
-    expect(wrapper.get('[data-testid="vacancy-hint"]').text()).toContain('Priskirk narį');
+    expect(wrapper.find('[data-testid="duty-vacancy-help"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="fact-members"]').exists()).toBe(false);
-  });
-
-  it('does not ask a reader to assign a member to a vacant duty', async () => {
-    const wrapper = mountPage({ duty: { ...baseDuty, users: [] }, can: { managePeople: false } });
-
-    expect(wrapper.find('[data-testid="status"]').text()).toBe('Neužimta');
-    await wrapper.get('[data-testid="duty-vacancy-help"]').trigger('click');
-    expect(wrapper.get('[data-testid="vacancy-hint"]').text()).toBe('Šiuo metu šių pareigų niekas neina.');
   });
 
   it('marks an inactive duty instead of calling it vacant', () => {
@@ -238,7 +230,30 @@ describe('ShowDuty.vue', () => {
 
     expect(wrapper.find('[data-testid="status"]').text()).toBe('Nebeveikianti');
     expect(wrapper.get('[data-testid="tabs"]').text()).toContain('Nariai:0');
-    expect(wrapper.find('[data-testid="duty-vacancy-help"]').exists()).toBe(false);
+  });
+
+  it('groups former members into cadences newest first, hides ended contacts and falls back to other dates', () => {
+    const wrapper = mountPage({
+      duty: {
+        ...baseDuty,
+        users: [
+          holder('old', 'Senas Narys', { start_date: '2020-07-01', end_date: '2021-06-30', additional_email: 'old@vusa.lt' }),
+          holder('recent', 'Naujesnis Narys', { start_date: '2025-07-01', end_date: '2026-06-30', additional_email: 'recent@vusa.lt' }),
+        ],
+      },
+      cadences: [
+        { id: 'c-2025', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30' },
+      ],
+    });
+
+    const groups = wrapper.findAll('[data-cadence-group]');
+    expect(groups.map(group => group.attributes('data-cadence-group'))).toEqual(['c-2025', 'other']);
+    expect(groups[0]?.text()).toContain('2025–2026');
+    expect(groups[0]?.text()).toContain('Naujesnis Narys');
+    expect(groups[0]?.text()).not.toContain('recent@vusa.lt');
+    expect(groups[1]?.text()).toContain('dutiables.other_dates');
+    expect(groups[1]?.text()).toContain('Senas Narys');
+    expect(groups[1]?.text()).not.toContain('old@vusa.lt');
   });
 
   it('labels an old term with the name the duty had then', () => {
@@ -384,14 +399,14 @@ describe('ShowDuty.vue', () => {
 
     expect(wrapper.find('[data-testid="primary"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(false);
-    expect(wrapper.findAll('button').some(b => b.text().includes('Užbaigti pareigas'))).toBe(false);
-    expect(wrapper.findAll('button').some(b => b.text().includes('common.edit'))).toBe(false);
+    expect(wrapper.findComponent(CollectionRow).props('actions')).toEqual([]);
   });
 
   it('ends a tenure only after a confirmation, with the Vilnius date', async () => {
     const wrapper = mountPage();
 
-    await wrapper.findAll('button').find(b => b.text().includes('Užbaigti pareigas'))!.trigger('click');
+    wrapper.findComponent(CollectionRow).vm.$emit('select', 'end');
+    await wrapper.vm.$nextTick();
     expect(router.patch).not.toHaveBeenCalled();
 
     await wrapper.find('[data-testid="confirm-Užbaigti pareigas"] [data-testid="confirm-yes"]').trigger('click');
@@ -407,7 +422,8 @@ describe('ShowDuty.vue', () => {
       duty: { ...baseDuty, users: [holder('derived', 'Ex Officio', { start_date: '2026-01-01', via_dutiable_id: 'src' })] },
     });
 
-    expect(wrapper.findAll('button').some(b => b.text().includes('Užbaigti pareigas'))).toBe(false);
+    const keys = (wrapper.findComponent(CollectionRow).props('actions') as Array<{ key: string }>).map(action => action.key);
+    expect(keys).toEqual(['edit']);
     expect(wrapper.text()).toContain('Ex-officio');
   });
 
@@ -430,8 +446,19 @@ describe('ShowDuty.vue', () => {
     expect(wrapper.text()).toContain('Sekretorius');
   });
 
-  it('renders the activity feed', () => {
-    expect(mountPage().find('[data-testid="record-activity"]').exists()).toBe(true);
+  it('hides comments until revealed when there are none, and shows them when comments exist', async () => {
+    const empty = mountPage({ commentsCount: 0 });
+    expect(empty.find('[data-testid="record-activity"]').exists()).toBe(false);
+
+    await empty.get('[data-testid="fill-comment"]').trigger('click');
+    expect(empty.find('[data-testid="record-activity"]').exists()).toBe(true);
+    expect(empty.find('[data-testid="fill-comment"]').exists()).toBe(false);
+    empty.unmount();
+
+    const withComments = mountPage({ commentsCount: 2 });
+    expect(withComments.find('[data-testid="record-activity"]').exists()).toBe(true);
+    expect(withComments.find('[data-testid="fill-comment"]').exists()).toBe(false);
+    withComments.unmount();
   });
 });
 

@@ -22,6 +22,7 @@ class UserRowResource extends JsonResource
                 'created_problems_with_trashed_count',
             ])->toArray(),
             'can_update_identity' => (bool) $request->user()?->can('updateIdentity', $this->resource),
+            ...($request->user()?->isSuperAdmin() ? ['last_action' => $this->resource->last_action?->toISOString()] : []),
         ];
     }
 }

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\InstitutionSecretaryController;
 use App\Http\Resources\InstitutionMeetingResource;
 use App\Http\Resources\ProblemSummaryResource;
 use App\Models\Duty;
+use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
@@ -179,15 +180,15 @@ class InstitutionPresenter
         return $term;
     }
 
-    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>}> */
+    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, types: list<array{id: int}>, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>}> */
     public static function duties(Institution $institution, ?int $limit = null): array
     {
         if ($institution->relationLoaded('duties')) {
             $ordered = $institution->duties->sortBy('order');
             $selected = $limit === null || $limit < 0 ? $ordered : $ordered->take($limit);
-            $selected = $selected->values()->loadMissing(self::DUTY_HOLDERS);
+            $selected = $selected->values()->loadMissing([self::DUTY_HOLDERS, 'types:id']);
         } else {
-            $selected = $institution->duties()->with(self::DUTY_HOLDERS)->orderBy('order')
+            $selected = $institution->duties()->with([self::DUTY_HOLDERS, 'types:id'])->orderBy('order')
                 ->when($limit !== null, fn ($query) => $query->limit($limit))->get();
         }
 
@@ -214,6 +215,7 @@ class InstitutionPresenter
                 'contacts_grouping' => $attributes['contacts_grouping'],
                 'places_to_occupy' => $attributes['places_to_occupy'],
                 'is_active' => $attributes['is_active'],
+                'types' => $duty->types->map(fn (DutyType $type): array => ['id' => $type->id])->values()->all(),
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
                 'deleted_at' => $attributes['deleted_at'],

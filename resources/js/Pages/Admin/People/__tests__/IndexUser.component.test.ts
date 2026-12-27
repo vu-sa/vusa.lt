@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils';
+import { usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 import IndexUser from '../IndexUser.vue';
@@ -17,12 +19,13 @@ const state = vi.hoisted(() => ({
   trash: false,
   initialFilters: {} as Record<string, unknown>,
   setFilter: vi.fn(),
+  items: [] as Record<string, unknown>[],
 }));
 
 vi.mock('@/Composables/useCollectionSource', () => ({
   isTrashView: () => state.trash,
   useDatabaseCollectionSource: () => ({
-    items: ref([]),
+    items: ref(state.items),
     filters: ref(state.initialFilters),
     setFilter: state.setFilter,
     refresh: vi.fn(),
@@ -34,9 +37,9 @@ vi.mock('@/Composables/useAdminNavigation', () => ({
 }));
 
 const CollectionPage = {
-  props: ['quickFilters', 'source', 'rowActions'],
+  props: ['quickFilters', 'source', 'rowActions', 'columns'],
   emits: ['quickFilter'],
-  template: '<div />',
+  template: '<div><slot name="cell" :item="source.items.value[0]" :column="{ key: \'last_action\' }" /></div>',
 };
 
 const render = () => mount(IndexUser, {
@@ -82,6 +85,12 @@ describe('IndexUser duplicate filter', () => {
 beforeEach(() => {
   rowAbilityState.update = false;
   rowAbilityState.delete = false;
+  state.items = [{ id: 'u1', name: 'Narys', last_action: null }];
+  vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { isSuperAdmin: false } } }) as never);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 it.each([true, false])('uses the full user update policy, independently of identity edits (%s)', (allowed) => {
@@ -93,4 +102,36 @@ it.each([true, false])('uses the full user update policy, independently of ident
   expect(actions.find(action => action.role === 'open')).toMatchObject({ primary: true, href: route('users.show', 'u1') });
   if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
   wrapper.unmount();
+});
+
+describe('IndexUser last_action column', () => {
+  it('exposes the hidden sortable last_action column only to super admins', () => {
+    const regular = render();
+    expect(regular.findComponent(CollectionPage).props('columns').some((c: { key: string }) => c.key === 'last_action')).toBe(false);
+    regular.unmount();
+
+    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { isSuperAdmin: true } } }) as never);
+    const superAdmin = render();
+    const col = superAdmin.findComponent(CollectionPage).props('columns').find((c: { key: string }) => c.key === 'last_action');
+    expect(col).toMatchObject({ key: 'last_action', sortField: 'last_action', defaultHidden: true });
+    superAdmin.unmount();
+  });
+
+  it('renders relative time with exact date-time title, or never when empty', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-27T12:00:00Z'));
+    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { isSuperAdmin: true } } }) as never);
+
+    state.items = [{ id: 'u1', name: 'Narys', last_action: '2026-12-25T10:30:00Z' }];
+    const withTime = render();
+    const span = withTime.get('span');
+    expect(span.text()).toContain('prieš 2 d.');
+    expect(span.attributes('title')).toBe('2026-12-25 12:30');
+    withTime.unmount();
+
+    state.items = [{ id: 'u2', name: 'Narys', last_action: null }];
+    const empty = render();
+    expect(empty.text()).toContain('users.last_action.never');
+    empty.unmount();
+  });
 });

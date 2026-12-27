@@ -1,6 +1,7 @@
 <template>
   <PreviewPane
     entity-type="user"
+    media-position="before"
     :eyebrow="$t('Narys')"
     :title="user.name || $t('Be pavadinimo')"
     :href="user.isDeleted ? undefined : showHref"
