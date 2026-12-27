@@ -34,7 +34,9 @@ class CommentResource extends JsonResource
             'title' => $this->title,
             'author_duty' => $this->authorDutiable === null ? null : ResolveCommentAuthorDuty::data($this->authorDutiable),
             'images' => $this->getMedia(Comment::IMAGES)->sortBy('order_column')
-                ->map(fn (Media $media): array => ImageData::fromMedia($media))->values()->all(),
+                ->map(fn (Media $media): array => ImageData::fromMedia($media, fn (string $conversion): string => route(
+                    'comments.image', array_filter([$this->id, $media->id, $conversion]),
+                )))->values()->all(),
             // A placeholder: nothing of the comment or its author remains to show.
             'is_erased' => $isErased,
             'metadata' => $this->metadata,

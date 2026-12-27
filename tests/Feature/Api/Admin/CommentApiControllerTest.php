@@ -37,6 +37,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 pest()->use(RefreshDatabase::class);
 
@@ -917,6 +918,8 @@ describe('author duty', function (): void {
 });
 
 describe('comment images', function (): void {
+    beforeEach(fn () => Storage::fake(Comment::IMAGES_DISK));
+
     test('own pending images attach in order keep their files and are erased with the comment', function (): void {
         Storage::fake('spatieMediaLibrary');
         $pending = PendingUpload::create(['user_id' => $this->viewer->id]);
@@ -934,14 +937,69 @@ describe('comment images', function (): void {
         expect($comment->getMedia(Comment::IMAGES)->pluck('id')->all())->toBe([$second->id, $first->id]);
         $this->assertModelMissing($pending);
         $this->assertModelMissing($secondPending);
-        Storage::disk('spatieMediaLibrary')->assertExists($paths);
+        Storage::disk('spatieMediaLibrary')->assertMissing($paths);
+        Storage::disk(Comment::IMAGES_DISK)->assertExists($paths);
         asUser($this->viewer)->getJson($this->indexUrl)->assertOk()->assertJsonCount(2, 'data.0.images');
 
         asUser($this->viewer)->deleteJson(route('api.v1.admin.comments.destroy', $comment))
             ->assertOk()->assertJsonPath('data.images', []);
 
         expect($comment->fresh()->media()->count())->toBe(0);
-        Storage::disk('spatieMediaLibrary')->assertMissing($paths);
+        Storage::disk(Comment::IMAGES_DISK)->assertMissing($paths);
+    });
+
+    test('images are private and open only to those who may view the record', function (): void {
+        Storage::fake('spatieMediaLibrary');
+        $pending = PendingUpload::create(['user_id' => $this->viewer->id]);
+        $media = app(AddImageMedia::class)->execute($pending, UploadedFile::fake()->image('screenshot.png', 40, 20), PendingUpload::COLLECTION);
+        expect($media->getUrl())->not->toContain("/{$media->id}/");
+
+        $url = asUser($this->viewer)->postJson($this->storeUrl, ['body' => '<p>Images</p>', 'image_ids' => [$media->id]])
+            ->assertCreated()->json('data.images.0.url');
+
+        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe([])
+            ->and(Storage::disk(Comment::IMAGES_DISK)->allFiles())->not->toBeEmpty();
+
+        $response = asUser($this->viewer)->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        expect($response->headers->get('Cache-Control'))->toContain('no-store')
+            ->and($response->streamedContent())->toStartWith('RIFF');
+        asUser($this->viewer)->get("{$url}/thumb")->assertOk();
+        asUser($this->outsider)->get($url)->assertForbidden();
+        auth()->logout();
+        $this->get($url)->assertRedirect(route('login'));
+    });
+
+    test('an image is not served through another comment', function (): void {
+        $this->actingAs($this->viewer);
+        $owner = $this->agendaItem->comment('<p>One</p>', null, []);
+        $other = $this->agendaItem->comment('<p>Two</p>', null, []);
+        $media = app(AddImageMedia::class)->execute($owner, UploadedFile::fake()->image('one.png'), Comment::IMAGES);
+
+        asUser($this->viewer)->get(route('comments.image', [$other, $media->id]))->assertNotFound();
+    });
+
+    test('older public images move to the private disk once', function (): void {
+        Storage::fake('spatieMediaLibrary');
+        $this->actingAs($this->viewer);
+        $comment = $this->agendaItem->comment('<p>Old</p>', null, []);
+        $media = app(AddImageMedia::class)->execute($comment, UploadedFile::fake()->image('old.png'), Comment::IMAGES);
+        $files = Storage::disk(Comment::IMAGES_DISK)->allFiles();
+        foreach ($files as $path) {
+            Storage::disk('spatieMediaLibrary')->put($path, Storage::disk(Comment::IMAGES_DISK)->get($path));
+        }
+        Storage::disk(Comment::IMAGES_DISK)->deleteDirectory((string) $media->id);
+        Media::query()->whereKey($media->id)->update(['disk' => 'spatieMediaLibrary', 'conversions_disk' => 'spatieMediaLibrary']);
+
+        $this->artisan('comments:move-images')->assertSuccessful();
+        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe($files);
+
+        foreach (range(1, 2) as $run) {
+            $this->artisan('comments:move-images', ['--apply' => true])->assertSuccessful();
+            expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe([])
+                ->and(Storage::disk(Comment::IMAGES_DISK)->allFiles())->toBe($files);
+        }
+
+        asUser($this->viewer)->get(route('comments.image', [$comment, $media->id]))->assertOk();
     });
 
     test('foreign pending images return 403 and create nothing or send notifications', function (): void {
@@ -987,6 +1045,7 @@ test('author duty labels use the current locale, the full institution name and i
 });
 
 test('reply images appear under their thread and attached images cannot be claimed again', function (): void {
+    Storage::fake(Comment::IMAGES_DISK);
     Storage::fake('spatieMediaLibrary');
     $root = Comment::factory()->topic()->for($this->agendaItem, 'commentable')->for($this->viewer)->create();
     $pending = PendingUpload::create(['user_id' => $this->viewer->id]);

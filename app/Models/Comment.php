@@ -74,6 +74,9 @@ class Comment extends Model implements ImageMediaOwner
 
     public const string IMAGES = 'images';
 
+    /** Private: shown only through CommentImageController, to whoever may view the comment. */
+    public const string IMAGES_DISK = 'commentImages';
+
     /**
      * The emoji a user may react to a comment with.
      */
@@ -145,7 +148,9 @@ class Comment extends Model implements ImageMediaOwner
 
     public function registerMediaCollections(): void
     {
-        $this->registerImageCollection(self::IMAGES, single: false);
+        $this->registerImageCollection(self::IMAGES, single: false)
+            ->useDisk(self::IMAGES_DISK)
+            ->storeConversionsOnDisk(self::IMAGES_DISK);
     }
 
     public function parent(): BelongsTo
