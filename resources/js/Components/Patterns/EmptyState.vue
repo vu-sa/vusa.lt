@@ -21,10 +21,7 @@
       </div>
 
       <!-- Default mascot for empty state -->
-      <TurtleMascot
-        v-else
-        class="h-14 text-muted-foreground opacity-70"
-      />
+      <TurtleMascot v-else />
     </div>
 
     <!-- Title -->

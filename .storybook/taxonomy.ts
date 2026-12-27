@@ -7,7 +7,7 @@ export interface StoryGroup {
 
 export const taxonomy: Record<string, Record<string, StoryGroup>> = {
   'Shared': {
-    Brand: { icon: 'StarHollowIcon', entries: ['Display heading', 'Media image', 'Ruled grid'] },
+    Brand: { icon: 'StarHollowIcon', entries: ['Display heading', 'Media image', 'Ruled grid', 'Turtle loader'] },
     Controls: { icon: 'ButtonIcon', entries: ['Facet popover', 'Active filter chips', 'Load more button', 'Info popover', 'Photo lightbox', 'Accessibility settings', 'Dark mode button', 'Locale flag', 'StartFM player'] },
   },
 
@@ -18,7 +18,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Actions and status': { icon: 'LightningIcon', entries: ['Buttons and badges', 'Status badge', 'Segmented toggle', 'Avatars'] },
     'Overlays': { icon: 'BrowserIcon', entries: ['Dialog', 'Confirm dialog', 'Bottom sheet', 'Menus and popovers', 'Menu rows', 'Preview', 'Spotlight popover'] },
     'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Image gallery', 'Content list'] },
-    'Page layouts': { icon: 'GridIcon', entries: ['Overview page', 'Collection page', 'Page form', 'Sheet form', 'Focus mode frame', 'Form panel', 'Cards and tabs', 'Unsaved changes', 'Empty state'] },
+    'Page layouts': { icon: 'GridIcon', entries: ['Overview page', 'Collection page', 'Page form', 'Sheet form', 'Focus mode frame', 'Form panel', 'Cards and tabs', 'Unsaved changes', 'Empty state', 'Empty state turtle'] },
     'Lists and tables': { icon: 'ListUnorderedIcon', entries: ['Collection parts', 'Collection row', 'Pending links', 'Table cells'] },
     'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Action menu'] },
     'Text editors': { icon: 'ParagraphIcon', entries: ['Fields and blocks', 'Elements', 'Full-screen editor', 'Full-screen text block', 'Block picker', 'Comment', 'Meeting notes', 'Meeting notes outdated'] },
@@ -48,7 +48,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Settings': { icon: 'CogIcon', entries: ['Settings page', 'Site', 'Representation', 'Meetings', 'Cadences', 'Documents', 'Forms', 'Season', 'Key expiry', 'System purposes'] },
     'System': { icon: 'WrenchIcon', entries: ['Organisation overview', 'System overview', 'Administration', 'Access denied', 'Support request', 'Support request form'] },
     'Processes': { icon: 'BranchIcon', entries: ['Agenda item handoff'] },
-    'Seasons': { icon: 'StarIcon', entries: ['Tree page', 'Eglutė', 'Ornaments', 'Countdown', 'Decoration', 'Phone home card', 'Account menu', 'Turtle loader'] },
+    'Seasons': { icon: 'StarIcon', entries: ['Tree page', 'Eglutė', 'Ornaments', 'Countdown', 'Decoration', 'Phone home card', 'Account menu'] },
   },
 
   'Public': {

@@ -23,64 +23,89 @@
 <div class="turtle-loader" aria-hidden="true">
     {{-- width/height attributes give the SVG its intrinsic size before any CSS applies —
          without them a browser defaults an unsized SVG to 300x150. --}}
-    <svg class="turtle-loader__svg" viewBox="0 0 64 37" width="28" height="16.2" fill="currentColor" focusable="false">
-        {{-- One leg, drawn around its own hip at (0,0), so each instance only says where that hip
-             sits and how big the leg is. It runs 6 units *above* the hip, and every leg is painted
-             before the body: that overhang stays buried under the shell at both ends of the swing
-             instead of a corner swinging clear of the silhouette. Safe to define an id here —
-             unlike the Vue mascot, this markup renders exactly once per page. --}}
+    <svg class="turtle-loader__svg" viewBox="0 0 64 37" width="40" height="23.1" focusable="false">
+        {{-- Leg and foot are drawn around their own joints at (0,0), so CSS can swing them there. The leg
+             runs 6 units above the hip to stay buried under the shell through the whole step. Ids are safe:
+             this markup renders once per page. --}}
         <defs>
             <path id="turtle-loader-leg"
-                d="M3.8 -6 C4.4 -1 4.3 3.2 3.6 5.2 C3.3 6.3 2.1 6.9 0.2 6.9 L-2.4 6.9
-                   C-3.4 6.7 -3.9 6 -3.9 5 C-4 2.5 -4 -1 -3.6 -6 Z" />
+                d="M-4 -6 L4 -6 C4.2 -2 3.8 1.6 3.1 4.8 C1.6 5.8 -1.6 5.8 -2.9 4.8 C-3.7 1.6 -4.2 -2 -4 -6 Z" />
+            <g id="turtle-loader-foot">
+                <path d="M-2.9 -1.2 C-3.9 .2 -5 1 -5 1.8 C-5 2.4 -4.6 2.6 -4 2.6 L2.4 2.6 C3.2 2.6 3.4 1.8 3.2 .4 C3 -.6 2.6 -1.2 2.2 -1.4 Z" />
+                <path class="turtle-loader__stripe" d="M-1.4 -2.2 C-1.5 -1.2 -1.9 -.4 -2.6 .4" />
+                <path class="turtle-loader__claws" d="M-4.5 2.4 L-4.2 1.6 M-2.7 2.4 L-2.4 1.5" />
+            </g>
         </defs>
 
-        <ellipse class="turtle-loader__shadow" cx="35" cy="35.4" rx="14" ry="1.3" />
+        <ellipse class="turtle-loader__shadow" cx="36" cy="34.9" rx="20" ry="1.4" />
 
-        {{-- Far-side legs: a shoulder-width inboard of their near-side partners and a little
-             smaller, so they read as the far side of the same two pairs rather than a second
-             pair in the middle. --}}
-        <g class="turtle-loader__leg turtle-loader__leg--far-front">
-            <use href="#turtle-loader-leg" transform="translate(26.75 28) scale(0.88)" />
+        <g transform="translate(29.6 27.9) scale(0.92)">
+            <g class="turtle-loader__leg turtle-loader__leg--far-front">
+                <use href="#turtle-loader-leg" />
+                <g transform="translate(0 4.4)">
+                    <use class="turtle-loader__foot" href="#turtle-loader-foot" />
+                </g>
+            </g>
         </g>
-        <g class="turtle-loader__leg turtle-loader__leg--far-hind">
-            <use href="#turtle-loader-leg" transform="translate(42.75 28) scale(0.88)" />
+        <g transform="translate(43 27.9) scale(0.92)">
+            <g class="turtle-loader__leg turtle-loader__leg--far-hind">
+                <use href="#turtle-loader-leg" />
+                <g transform="translate(0 4.4)">
+                    <use class="turtle-loader__foot" href="#turtle-loader-foot" />
+                </g>
+            </g>
         </g>
-
-        <g class="turtle-loader__leg turtle-loader__leg--front">
-            <use href="#turtle-loader-leg" transform="translate(23.25 27.5)" />
+        <g transform="translate(24.8 27.5)">
+            <g class="turtle-loader__leg turtle-loader__leg--front">
+                <use href="#turtle-loader-leg" />
+                <g transform="translate(0 4.4)">
+                    <use class="turtle-loader__foot" href="#turtle-loader-foot" />
+                </g>
+            </g>
         </g>
-        <g class="turtle-loader__leg turtle-loader__leg--hind">
-            <use href="#turtle-loader-leg" transform="translate(47 27.5) scale(1.05)" />
+        <g transform="translate(48 27.5)">
+            <g class="turtle-loader__leg turtle-loader__leg--hind">
+                <use href="#turtle-loader-leg" />
+                <g transform="translate(0 4.4)">
+                    <use class="turtle-loader__foot" href="#turtle-loader-foot" />
+                </g>
+            </g>
         </g>
 
         <g class="turtle-loader__body">
-            <path class="turtle-loader__tail" d="M47 25.4 C51.5 25.2 56.4 25.6 60.6 26.7 C55.6 28.4 51 28.9 47 28.4 Z" />
+            <path class="turtle-loader__tail" d="M50 25 C53.6 25.4 57 26.6 59.6 28.9 C56 29.7 53 29.4 50 28.8 Z" />
 
-            {{-- Head barely taller than the neck it sits on, and overlapping it by a third of
-                 its width: any more difference and the throat reads as a seam. --}}
             <g class="turtle-loader__head">
                 <g transform="rotate(12 22 23.5)">
-                    <rect x="10" y="19" width="15" height="8" rx="4" />
-                    <ellipse cx="9" cy="21.5" rx="5.5" ry="4.6" />
-                    <circle class="turtle-loader__eye" cx="6.6" cy="20.3" r="1.05" />
+                    <path d="M24 18.6 C20.5 19 18 18 16.2 16 C14.2 13.6 11.3 12.6 8.5 13 C4.6 13.5 1.9 16.6 1.9 20.2 C1.9 23.9 4.7 26.2 8.6 26.5 C11.2 26.7 13.4 26.2 15.4 26 C18.4 25.8 21 27.2 24 28.4 Z" />
+                    <path class="turtle-loader__stripe" d="M10.4 23.2 C13 22.9 16 23.6 20 24.4 M11.6 15.7 C14 16.1 16.4 17.6 19.6 19" />
+                    <path class="turtle-loader__ear" d="M10.7 18.7 C12.6 17.4 15.8 18.3 18.4 20.4 C15.6 21.6 12.2 21.3 10.7 20.1 C10.2 19.6 10.2 19.1 10.7 18.7 Z" />
+                    <path class="turtle-loader__mouth" d="M3.7 22.8 C4.9 24.2 6.9 24.3 8.3 23.1" />
+                    <circle class="turtle-loader__eye" cx="7.4" cy="19.2" r="2.3" />
+                    <circle class="turtle-loader__glint" cx="6.6" cy="18.3" r=".85" />
+                    <g class="turtle-loader__eyelid">
+                        <circle cx="7.4" cy="19.2" r="2.5" />
+                        <path class="turtle-loader__mouth" d="M5.5 19.9 C6.6 21 8.2 21 9.3 19.9" />
+                    </g>
                     {{-- Winter hat, shown only in season (html[data-season-loader]). --}}
                     <g class="turtle-loader__hat">
-                        <path class="turtle-loader__hat-cap" d="M4.2 16.4 C4.6 11.6 7.4 8.4 11.2 8.1 C13.6 7.9 15.6 9 16.6 10.9 C14.6 10.6 13.4 12.2 13.9 16.4 Z" />
-                        <rect class="turtle-loader__hat-trim" x="3.6" y="15.3" width="11" height="2.6" rx="1.3" />
-                        <circle class="turtle-loader__hat-trim" cx="17" cy="11.4" r="1.9" />
+                        <path class="turtle-loader__hat-cap" d="M4.3 13.8 C4.6 8.6 8 5.3 12.2 5.5 C15.4 5.6 17.6 6.8 19 9 C17 9.8 16 11.6 15.8 14.6 C11.6 12.2 7.6 12.2 4.3 13.8 Z" />
+                        <path class="turtle-loader__hat-shade" d="M19 9 C17 9.8 16 11.6 15.8 14.6 L12.8 13.2 C12.8 10.4 14.8 8.4 19 9 Z" />
+                        <path class="turtle-loader__stripe" d="M7.2 10.6 C7.8 9.2 8.8 8.2 10.2 7.7" />
+                        <path class="turtle-loader__hat-brim" d="M4 15 C7.4 12.9 11.9 12.9 15.6 15.2" />
+                        <path class="turtle-loader__hat-rib" d="M6.6 13.4 L6.8 14.5 M9.7 12.9 L9.7 14 M12.8 13.4 L12.6 14.5" />
+                        <circle class="turtle-loader__hat-pompom" cx="19.2" cy="8.8" r="2" />
                     </g>
                 </g>
             </g>
 
-            <path class="turtle-loader__plastron" d="M19 23 C18.5 27.2 25 29 35 29 C44 29 48 27 47 23 Z" />
-            <path class="turtle-loader__shell" d="M13 25 A22 16 0 0 1 57 25 C48.5 27.6 21.5 27.6 13 25 Z" />
-
-            {{-- A rim line and two seams: enough to read as a shell, quiet enough at 36px. --}}
-            <path class="turtle-loader__scutes" fill="none" stroke-width="1.1" stroke-linecap="round"
-                d="M15.5 23.2 C24 19.5 46 19.5 54.5 23.2
-                   M28 12.8 C27.3 16 27.1 19 27.3 21.2
-                   M42 12.8 C42.7 16 42.9 19 42.7 21.2" />
+            <path class="turtle-loader__plastron" d="M21 25.6 C21.4 29.1 27 30.5 36 30.5 C45 30.5 50 29.1 50.4 25.6 Z" />
+            <ellipse class="turtle-loader__blotch" cx="29" cy="28.95" rx="1.9" ry=".6" /><ellipse class="turtle-loader__blotch" cx="36" cy="29.35" rx="1.9" ry=".6" /><ellipse class="turtle-loader__blotch" cx="43" cy="28.95" rx="1.9" ry=".6" />
+            <path class="turtle-loader__shell" d="M16 25 C16.6 14.6 24.6 7.4 36 7.4 C47.4 7.4 55.6 14.4 57.4 24.6 C57.7 26 56.8 26.7 55.6 26.9 C43 28.7 30 28.7 17.4 27.1 C16.2 26.9 15.9 26.1 16 25 Z" />
+            <path class="turtle-loader__shell-light" d="M20.8 15.4 C24.4 10.6 29.6 8 36 8 C42.6 8 48 10.6 52 15.2 L48 14.4 L42 15.6 L36 14.4 L30 15.6 L24.2 14.4 Z" />
+            <path class="turtle-loader__rim" d="M16.4 22.2 C27 24.9 46 24.9 56.8 22 C57 22.8 57.2 23.7 57.4 24.6 C57.7 26 56.8 26.7 55.6 26.9 C43 28.7 30 28.7 17.4 27.1 C16.2 26.9 15.9 26.1 16 25 C16 24 16.2 23.1 16.4 22.2 Z" />
+            <path class="turtle-loader__pattern" d="M25.4 17.4 C24.7 19 24.4 20.5 24.5 21.8 M36 17.2 L36 22.2 M46.8 17.3 C47.5 19 47.8 20.4 47.7 21.6 M22 25.4 L22 26 M29 26.1 L29 26.7 M36 26.3 L36 26.9 M43 26.1 L43 26.7 M50 25.3 L50.1 25.9" />
+            <path class="turtle-loader__seam" d="M20.8 15.7 L24.2 14.4 L30 15.6 L36 14.4 L42 15.6 L48 14.4 L51.8 15.7 M30 15.6 L29.1 24 M42 15.6 L43 24 M36 14.4 L36 8.6" />
         </g>
     </svg>
 </div>

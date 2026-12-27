@@ -44,7 +44,7 @@ Start from this set and skip what doesn't apply: `Default`, `Empty`, `Loading`, 
 - Titles are `<root>/<group>/<entry>` in sentence case. Entries ending in `list` or `form` get that icon. At most 12 entries per group and 12 visible stories per file; split a group by subject, never with a third level.
 - `Admin/Processes` holds work that crosses people or pages, one collection per process: it composes the real pages from their own stories (`meta.input.render`) with one shared fixture and the `@/mocks/processStep` strip, main path only.
 - Statistics stories use `@/mocks/statisticsFixtures`.
-- The Surface select shows on `Shared/` stories only, so pin the surface in every other meta. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
+- The Surface select shows on `Shared/` stories only, so pin the surface in every other meta. A single story may override it to show the other surface (RuledGrid's admin story).
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
 
