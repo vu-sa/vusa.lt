@@ -113,6 +113,7 @@ const RUNTIME_TRANSLATION_KEYS = [
     'season\.tree\.tier_(?:everyone|padalinys|personal)' => 'resources/js/Features/Admin/Seasons/tree/panel/tierText.ts',
     'season\.tree\.tier_(?:padalinys_tasks|personal_tasks)' => 'resources/js/Features/Admin/Seasons/tree/panel/TierTasksLink.vue',
     'settings\.atstovavimas_settings\.counted_scopes\.(?:international|national|vu|vusa)' => 'resources/js/Pages/Admin/Settings/EditAtstovavimasSettings.vue',
+    'settings\.key_expiry\.(?:microsoft_login|sharepoint)_hint' => 'resources/js/Pages/Admin/Settings/EditKeyExpirySettings.vue',
     'settings\.purposes\.duty_types\.(?:coordinator\.drives|coordinator\.label|curator\.drives|curator\.label)' => 'app/Enums/SystemDutyType.php',
     'shell\.palette\.personal_(?:assigned|duty|followed)' => 'resources/js/Components/CommandPalette/PaletteResults.vue',
     'sistema\.maintenance\.actions\.[^.]+\.(?:label|description)' => 'resources/js/Pages/Admin/SystemStatus.vue',

@@ -17,6 +17,7 @@ return [
             'scheduler' => 'Scheduler',
             'digest' => 'Digest emails',
             'mail' => 'Mail',
+            'key_expiry' => 'Key expiry',
         ],
         'statuses' => [
             'warning' => 'warning',
@@ -27,6 +28,15 @@ return [
     ],
     'status' => [
         'database_check_failed' => 'The database health check failed.',
+    ],
+    'key_expiry' => [
+        'expired' => 'At least one key has expired.',
+        'expiring' => 'At least one key is about to expire.',
+        'missing' => 'A key has no expiry date set.',
+        'days_left' => ':date (:days d. left)',
+        'expired_on' => ':date (expired)',
+        'no_date' => 'no date set',
+        'manage' => 'Manage dates',
     ],
     'maintenance' => [
         'title' => 'Maintenance',

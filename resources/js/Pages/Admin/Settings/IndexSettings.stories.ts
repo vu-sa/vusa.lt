@@ -15,6 +15,7 @@ const meta = preview.meta({
   title: 'Admin/Settings/Settings page',
   component: IndexSettings as Component,
   globals: { surface: 'admin' },
+  args: { canManageKeys: true },
 });
 
 export default meta;

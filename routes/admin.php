@@ -360,6 +360,8 @@ Route::delete('fileableFiles/{fileableFile}', [FileableFileController::class, 'd
 
 // Settings routes
 Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+Route::get('settings/keys', [SettingsController::class, 'editKeyExpiry'])->name('settings.keys.edit');
+Route::post('settings/keys', [SettingsController::class, 'updateKeyExpiry'])->name('settings.keys.update');
 Route::get('settings/forms', [SettingsController::class, 'editFormSettings'])->name('settings.forms.edit');
 Route::post('settings/forms', [SettingsController::class, 'updateFormSettings'])->name('settings.forms.update');
 Route::get('settings/meetings', [SettingsController::class, 'editMeetingSettings'])->name('settings.meetings.edit');

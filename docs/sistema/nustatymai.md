@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Nustatymai
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/Season/SeasonTest.php
   - tests/Feature/Season/SeasonCountdownTest.php
@@ -17,6 +17,7 @@ tests:
   - tests/Feature/Api/Admin/RepMetricCadenceTest.php
   - tests/Feature/Admin/Core/SiteSettingsTest.php
   - tests/Feature/Admin/Core/DocumentSettingsTest.php
+  - tests/Feature/Admin/Settings/KeyExpirySettingsTest.php
   - tests/Feature/Search/SearchExperienceTest.php
   - tests/Browser/SearchExperienceTest.php
   - tests/Feature/Public/PublicMeetingVisibilityTest.php
@@ -217,17 +218,43 @@ paslėpti sveikinimai į laišką nepatenka.
 2. Pakeisk laukų reikšmes ir paspausk **Išsaugoti**.
 3. Jei forma rodo klaidas, pataisyk nurodytus laukus ir išsaugok dar kartą.
 
+### Raktų galiojimas {#raktai}
+
+<ChangelogNote date="2026-12-27" title="Raktų galiojimas">
+
+Superadministratorius nurodo, iki kada galioja Microsoft ir kiti prieigos raktai, o sistema įspėja prieš
+jiems pasibaigiant.
+
+</ChangelogNote>
+
+Adresas: `/mano/settings/keys`. Kortelę ir puslapį mato tik superadministratorius. Čia saugomos tik datos
+ir pavadinimai, pačių raktų įrašyti nereikia.
+
+- **Microsoft prisijungimas** ir **SharePoint** rodomi visada. Jų datas rasi Entra administravimo
+  centre, programos skiltyje *Certificates & secrets*.
+- **Kiti raktai** – savo sąrašas. Kiekvienam nurodomas pavadinimas ir data, iki kada raktas galioja.
+
+Kada įspėjama, aprašyta [Sistemos būsenoje](/sistema/sistemos-busena#raktu-galiojimas).
+
+**Pakeitus raktą:**
+
+1. Entra administravimo centre sukurk naują raktą.
+2. Įrašyk jį serverio `.env` faile (`MICROSOFT_CLIENT_SECRET` arba `SHAREPOINT_CLIENT_SECRET`).
+3. Serveryje atnaujink konfigūracijos talpyklą ir perkrauk eilės procesus.
+4. Nustatymuose įrašyk naują datą ir paspausk **Išsaugoti**.
+
 ## Kas ką gali {#teises}
 
 | Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|
 | Peržiūrėti nustatymų puslapius | – | ✓ | ✓ |
 | Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | – | – | ✓ |
+| Matyti ir keisti raktų galiojimo datas | – | – | ✓ |
 | Kurti ir keisti bendras VU SA kadencijas | – | – | ✓ |
 | Kurti ir keisti institucijų kadencijas | ✓, savo padalinyje | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓ |
 
 Nustatymus ir bendras kadencijas taip pat gali keisti narys, kurio atsakomybei atskirai suteikta
-teisė **Nustatymai · redaguoti · visur**.
+teisė **Nustatymai · redaguoti · visur**. Raktų galiojimo datoms jos nepakanka.
 
 Superadministratorius gali tvarkyti visus nustatymus. Institucijų kadencijoms kurti pakanka
 teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.

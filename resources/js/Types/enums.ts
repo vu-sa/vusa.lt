@@ -114,6 +114,13 @@ export enum DegreeEnum {
     PROFESSIONAL_PEDAGOGY = 'PROFESSIONAL_PEDAGOGY',
     OTHER = 'OTHER',
 }
+export enum DocumentContentStatus {
+    Extracted = 'extracted',
+    NoText = 'no_text',
+    Unsupported = 'unsupported',
+    TooLarge = 'too_large',
+    Failed = 'failed',
+}
 export enum DocumentStatus {
     Pending = 'pending',
     Published = 'published',
@@ -341,6 +348,7 @@ export enum NotificationType {
     SupportRequestAssigned = 'support_request_assigned',
     SupportRequestInvolved = 'support_request_involved',
     SupportRequestStatusChanged = 'support_request_status_changed',
+    KeyExpiring = 'key_expiring',
     SeasonGreeting = 'season_greeting',
     Welcome = 'welcome',
     TestPush = 'test_push',
@@ -394,6 +402,11 @@ export enum SharepointConfigEnum {
     MAX_RETRIES = 'MAX_RETRIES',
     RETRY_DELAY_MS = 'RETRY_DELAY_MS',
     DEFAULT_BATCH_SIZE = 'DEFAULT_BATCH_SIZE',
+}
+export enum SharepointDownloadResult {
+    Downloaded = 'downloaded',
+    TooLarge = 'too_large',
+    Empty = 'empty',
 }
 export enum SharepointFieldEnum {
     PADALINYS = 'PADALINYS',

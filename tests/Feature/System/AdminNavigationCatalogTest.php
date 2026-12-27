@@ -561,6 +561,7 @@ describe('route resolution', function (): void {
         'occupancy edit' => ['dutiables.edit', 'organizacija', 'pareigybes'],
         'the duty wizard beats the duties wildcard' => ['duties.updateUsersWizard', 'organizacija', 'pareigybiu_atnaujinimas'],
         'a settings page' => ['settings.site.edit', 'sistema', 'nustatymai'],
+        'key expiry settings' => ['settings.keys.edit', 'sistema', 'nustatymai'],
         'my support requests list' => ['mySupportRequests.index', 'pradzia', 'mano_uzklausos'],
         'new support request form' => ['mySupportRequests.create', 'pradzia', 'mano_uzklausos'],
         'support request record' => ['supportRequests.show', 'sistema', 'pagalbos_uzklausos'],

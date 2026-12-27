@@ -12,6 +12,10 @@ return [
 
     // Settings pages
     'pages' => [
+        'keys' => [
+            'title' => 'Key expiry',
+            'description' => 'Expiry dates of Microsoft and other access keys.',
+        ],
         'season' => [
             'title' => 'Winter holidays',
             'description' => 'Dates for holiday decorations and the winter tree',
@@ -44,6 +48,22 @@ return [
             'title' => 'System purposes',
             'description' => 'Choose which responsibility and which duty types fulfil the parts the system relies on.',
         ],
+    ],
+
+    // Key expiry page
+    'key_expiry' => [
+        'microsoft_login' => 'Microsoft sign-in',
+        'microsoft_login_hint' => 'MICROSOFT_CLIENT_SECRET. Once it expires, signing in with a Microsoft account stops working.',
+        'sharepoint' => 'SharePoint',
+        'sharepoint_hint' => 'SHAREPOINT_CLIENT_SECRET. Once it expires, documents and files from SharePoint stop working.',
+        'microsoft_description' => 'Find the dates in the Entra admin centre, under the app’s “Certificates & secrets”. Do not enter the keys themselves here.',
+        'other_title' => 'Other keys',
+        'name' => 'Name',
+        'name_placeholder' => 'e.g. Mailgun API key',
+        'expires_on' => 'Valid until',
+        'add' => 'Add key',
+        'remove' => 'Remove key “:name”',
+        'remove_unnamed' => 'Remove key',
     ],
 
     // Form settings page

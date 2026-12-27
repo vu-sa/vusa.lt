@@ -29,12 +29,14 @@ class MailQueueController extends AdminController
     #[Authorize('viewAny', Role::class)]
     public function index(IndexMailQueueRequest $request, BuildMailQueuePage $builder): Response
     {
+        $queue = NotificationDigestQueue::query()->visibleTo($request->user());
+
         return Inertia::render('Admin/MailQueue', [
             'recipients' => $builder->execute($request),
             'canManage' => Auth::user()->isSuperAdmin(),
             'totals' => [
-                'items' => NotificationDigestQueue::query()->count(),
-                'recipients' => NotificationDigestQueue::query()->distinct('user_id')->count('user_id'),
+                'items' => $queue->count(),
+                'recipients' => $queue->distinct('user_id')->count('user_id'),
             ],
         ]);
     }
@@ -42,7 +44,8 @@ class MailQueueController extends AdminController
     #[Authorize('viewAny', Role::class)]
     public function previewForUser(RenderMailPreviewRequest $request, User $user, BuildNotificationDigest $builder, MailPreviewRenderer $renderer): \Illuminate\Http\Response
     {
-        $items = NotificationDigestQueue::query()->where('user_id', $user->id)->orderBy('created_at')->orderBy('id')->get();
+        $items = NotificationDigestQueue::query()->visibleTo($request->user())
+            ->where('user_id', $user->id)->orderBy('created_at')->orderBy('id')->get();
         abort_if($items->isEmpty(), 404);
 
         return $renderer->response($renderer->safely(

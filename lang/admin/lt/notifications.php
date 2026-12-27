@@ -127,6 +127,12 @@ return [
     'access_changed_body' => 'Pasikeitė tavo pareigybės. Pažiūrėk, ką dabar gali daryti.',
     'duty_expiring_body' => 'Paskutinė tavo kadencijos diena – :date. Pasiruošk perduoti patirtį.',
 
+    'key_expiring_title' => 'Baigiasi raktas: :key',
+    'key_expired_title' => 'Raktas nebegalioja: :key',
+    'key_expiring_body' => 'Raktas galioja iki :date. Sukurk naują, įrašyk jį serveryje ir atnaujink datą nustatymuose.',
+    'key_expired_body' => 'Rakto galiojimas baigėsi :date, todėl su juo susijusios funkcijos gali neveikti. Sukurk naują, įrašyk jį serveryje ir atnaujink datą nustatymuose.',
+    'action_update_key_date' => 'Atnaujinti datą',
+
     // System notifications
     'welcome_title' => 'Sveiki atvykę į Mano VU SA! 🎉',
     'welcome_body' => 'Puiku, :name! Baigei pirmą pažintį su Mano VU SA. Smagaus naudojimosi!',
@@ -286,6 +292,10 @@ return [
         'support_request_status_changed' => [
             'label' => 'Pagalbos užklausos būsena',
             'description' => 'Kai pasikeičia tavo pateiktos ar su tavimi susijusios pagalbos užklausos būsena.',
+        ],
+        'key_expiring' => [
+            'label' => 'Baigiasi rakto galiojimas',
+            'description' => 'Likus 30 ir 7 dienoms iki sistemos rakto galiojimo pabaigos ir pabaigos dieną.',
         ],
         'season_greeting' => [
             'label' => 'Kalėdinis sveikinimas',

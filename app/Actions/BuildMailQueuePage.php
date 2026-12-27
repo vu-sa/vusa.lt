@@ -13,6 +13,7 @@ class BuildMailQueuePage
     public function execute(IndexMailQueueRequest $request): LengthAwarePaginator
     {
         $query = NotificationDigestQueue::query()
+            ->visibleTo($request->user())
             ->select('user_id')
             ->selectRaw('count(*) as items_count')
             ->selectRaw('min(created_at) as oldest_at')
@@ -36,6 +37,7 @@ class BuildMailQueuePage
         $recipientPage = $query->paginate($request->getPerPage())->withQueryString();
 
         $itemsByUser = NotificationDigestQueue::query()
+            ->visibleTo($request->user())
             ->with('user:id,name,email,profile_photo_path')
             ->whereIn('user_id', $recipientPage->getCollection()->pluck('user_id'))
             ->orderByDesc('created_at')

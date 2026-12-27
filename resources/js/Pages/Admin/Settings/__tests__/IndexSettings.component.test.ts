@@ -26,6 +26,12 @@ describe('IndexSettings', () => {
     ]);
   });
 
+  it('offers key expiry only to those who may manage it', () => {
+    const wrapper = mount(IndexSettings, { props: { canManageKeys: true } });
+
+    expect(tileHrefs(wrapper, 'general')).toContain('/mocked-route/settings.keys.edit');
+  });
+
   it('gives every tile a label and a description', () => {
     const wrapper = createWrapper();
 

@@ -12,10 +12,12 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { Building2, CalendarRange, Compass, FileText, Globe, ListChecks, TreePine, Users } from '@lucide/vue';
+import { Building2, CalendarRange, Compass, FileText, Globe, KeyRound, ListChecks, TreePine, Users } from '@lucide/vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { NavigationTiles, OverviewSection, type NavigationTileItem } from '@/Components/Patterns';
+
+const props = defineProps<{ canManageKeys?: boolean }>();
 
 const generalItems = computed<NavigationTileItem[]>(() => [
   {
@@ -74,5 +76,14 @@ const generalItems = computed<NavigationTileItem[]>(() => [
     icon: TreePine,
     href: route('settings.season.edit'),
   },
+  ...(props.canManageKeys
+    ? [{
+        key: 'keys',
+        label: $t('settings.pages.keys.title'),
+        description: $t('settings.pages.keys.description'),
+        icon: KeyRound,
+        href: route('settings.keys.edit'),
+      }]
+    : []),
 ]);
 </script>

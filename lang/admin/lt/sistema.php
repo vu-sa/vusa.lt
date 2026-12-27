@@ -17,6 +17,7 @@ return [
             'scheduler' => 'Planuoklis',
             'digest' => 'Suvestinių laiškai',
             'mail' => 'Paštas',
+            'key_expiry' => 'Raktų galiojimas',
         ],
         'statuses' => [
             'warning' => 'įspėjimas',
@@ -27,6 +28,15 @@ return [
     ],
     'status' => [
         'database_check_failed' => 'Nepavyko patikrinti duomenų bazės būsenos.',
+    ],
+    'key_expiry' => [
+        'expired' => 'Bent vienas raktas nebegalioja.',
+        'expiring' => 'Bent vieno rakto galiojimas baigiasi.',
+        'missing' => 'Nenurodyta, iki kada galioja raktas.',
+        'days_left' => ':date (liko :days d.)',
+        'expired_on' => ':date (nebegalioja)',
+        'no_date' => 'data nenurodyta',
+        'manage' => 'Tvarkyti datas',
     ],
     'maintenance' => [
         'title' => 'Priežiūra',

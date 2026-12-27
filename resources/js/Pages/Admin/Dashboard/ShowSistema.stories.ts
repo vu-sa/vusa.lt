@@ -42,6 +42,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
           problems: [
             { check: 'mail', status: 'warning' },
             { check: 'typesense', status: 'error' },
+            { check: 'key_expiry', status: 'warning' },
           ],
         },
   }),
