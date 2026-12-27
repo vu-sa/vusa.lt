@@ -183,21 +183,19 @@ export function getTaskStatus(task: Pick<TaskDisplayData, 'cancelled_at' | 'comp
     return 'overdue';
   }
 
-  return getDueDateUrgencyClasses(task) ? 'due_soon' : null;
+  return isTaskDueSoon(task) ? 'due_soon' : null;
 }
 
-/** Attention status for a due date landing within three days; nothing once it is already overdue. */
-export function getDueDateUrgencyClasses(task: Pick<TaskDisplayData, 'due_date' | 'is_overdue'>): string {
+/** Whether an open task's due date lands within three days; false once it is already overdue. */
+export function isTaskDueSoon(task: Pick<TaskDisplayData, 'due_date' | 'is_overdue'>): boolean {
   if (!task.due_date || task.is_overdue) {
-    return '';
+    return false;
   }
 
   const today = todayIso();
   const dueDay = formatDate(task.due_date, { format: 'iso' });
 
-  return dueDay >= today && dueDay <= addDaysIso(today, 3)
-    ? 'bg-status-attention-surface text-status-attention'
-    : '';
+  return dueDay >= today && dueDay <= addDaysIso(today, 3);
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

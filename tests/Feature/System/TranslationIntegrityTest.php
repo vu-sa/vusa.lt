@@ -292,7 +292,7 @@ test('every text key used in resources/js/ has a translation', function (): void
 });
 
 /** Legacy sentence keys per area, lt + en together. Lower a number when keys move to short ones; never raise it. */
-const SENTENCE_KEY_CEILINGS = ['admin' => 1434, 'public' => 80, 'shared' => 334];
+const SENTENCE_KEY_CEILINGS = ['admin' => 1429, 'public' => 80, 'shared' => 334];
 
 test('sentence keys only decrease', function (string $area, int $ceiling): void {
     $keys = [];

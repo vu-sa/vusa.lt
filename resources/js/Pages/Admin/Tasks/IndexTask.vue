@@ -68,9 +68,11 @@
 
       <div v-else-if="column.key === 'due_date'" class="flex flex-col gap-0.5 text-sm tabular-nums">
         <StatusText v-if="item.is_overdue && !item.completed_at" :status="taskStatuses.overdue" class="text-xs font-medium" />
-        <span :class="getDueDateUrgencyClasses(item)">
-          {{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}
-        </span>
+        <StatusText
+          v-if="item.due_date && isTaskDueSoon(item)"
+          :status="{ ...taskStatuses.due_soon, label: formatTaskDueDate(item.due_date, dateLocale) }"
+        />
+        <span v-else>{{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}</span>
       </div>
     </template>
 
@@ -123,7 +125,6 @@ import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Colle
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import { ConfirmDialog, EmptyState, StatusText } from '@/Components/Patterns';
-import { taskStatuses } from '@/Constants/statusIcons';
 import { Button } from '@/Components/ui/button';
 import { TaskIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
@@ -132,11 +133,12 @@ import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import {
   canCompleteByHand,
   formatTaskDueDate,
-  getDueDateUrgencyClasses,
   getTaskableUrl,
   isOrphanedTask,
+  isTaskDueSoon,
   type TaskDisplayData as TaskPresentationData,
 } from '@/Composables/useTaskPresentation';
+import { taskStatuses } from '@/Constants/statusIcons';
 import { getTaskActions, getTaskRowActions, type TaskAction, type TaskActionKey } from '@/Features/Admin/TaskManager/taskActions';
 import TaskCompletionControl from '@/Features/Admin/TaskManager/TaskCompletionControl.vue';
 import TaskPreview from '@/Features/Admin/TaskManager/TaskPreview.vue';

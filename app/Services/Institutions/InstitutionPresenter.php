@@ -47,7 +47,7 @@ class InstitutionPresenter
 
     public const string DUTY_HOLDERS = 'current_users:id,name,profile_photo_path,profile_photo_focal_point,pronouns';
 
-    /** @return array{id: string, name: string, is_active: bool, description: string|null, tenant: array{id: int, shortname: string}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>, has_public_meetings: bool, governance_scope: InstitutionScope, duties_count: int, meetings_count: int, problems_count: int, related_institutions_count: int, has_files: bool, managers: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null} */
+    /** @return array{id: string, name: string, is_active: bool, description: string|null, tenant: array{id: int, shortname: string}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>, has_public_meetings: bool, governance_scope: InstitutionScope, duties_count: int, meetings_count: int, problems_count: int, related_institutions_count: int, has_files: bool, files_count: int, managers: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null} */
     public static function forShow(Institution $institution, bool $readOnly): array
     {
         $types = [];
@@ -58,6 +58,7 @@ class InstitutionPresenter
         foreach ($institution->managers() as $manager) {
             $managers[] = self::member($manager);
         }
+        $filesCount = $readOnly ? 0 : $institution->availableFiles()->count();
 
         return [
             'id' => $institution->id,
@@ -73,7 +74,8 @@ class InstitutionPresenter
             'problems_count' => (int) $institution->getAttribute('problems_count'),
             'related_institutions_count' => app(InstitutionRelationService::class)->relatedTo($institution->id)->count(),
             // Without files, the Failai tab gives way to an "add" action.
-            'has_files' => ! $readOnly && $institution->availableFiles()->exists(),
+            'has_files' => $filesCount > 0,
+            'files_count' => $filesCount,
             'managers' => $managers,
             'secretaries' => $readOnly ? [] : InstitutionSecretaryController::usersPayload(GetInstitutionSecretaries::execute($institution)),
             'sharepointPath' => $readOnly ? null : SharepointFileService::pathOrNull($institution),

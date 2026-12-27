@@ -93,6 +93,29 @@ describe('FileableFilesPanel', () => {
     expect(wrapper.find('[data-action="revoke"]').exists()).toBe(false);
   });
 
+  it('uses FileDropEmptyState when empty, offering protocol upload on meetings and passing dropped files to initialFiles', async () => {
+    const meetingPanel = mountPanel({ files: [] });
+    const dropState = meetingPanel.findComponent({ name: 'FileDropEmptyState' });
+    expect(dropState.exists()).toBe(true);
+    expect(dropState.props('actions').map((action: { label: string }) => action.label)).toEqual([
+      'files.record.upload_protocol',
+      'files.record.upload_other',
+    ]);
+
+    dropState.vm.$emit('action', 'protocol');
+    await meetingPanel.vm.$nextTick();
+    expect(meetingPanel.find('[data-testid="upload-sheet"]').attributes('data-open')).toBe('true');
+    expect(meetingPanel.find('[data-testid="upload-sheet"]').attributes('data-preset')).toBe('Protokolai');
+
+    const dropped = [new File(['pdf'], 'protokolas.pdf', { type: 'application/pdf' })];
+    dropState.vm.$emit('files', dropped);
+    await meetingPanel.vm.$nextTick();
+    expect(meetingPanel.findComponent({ name: 'FileableUploadSheet' }).props('initialFiles')).toEqual(dropped);
+
+    const institutionPanel = mountPanel({ fileable: { id: 'i1', type: 'Institution' }, files: [], primaryTypes: [] });
+    expect(institutionPanel.findComponent({ name: 'FileDropEmptyState' }).props('actions').map((action: { label: string }) => action.label)).toEqual(['Įkelti failus']);
+  });
+
   it('always says files are never shown on vusa.lt and links the folder when one is given', () => {
     const reader = mountPanel({ canUpload: false });
     expect(reader.find('[data-slot="fileable-files-privacy"]').text()).toContain('files.record.privacy_note');

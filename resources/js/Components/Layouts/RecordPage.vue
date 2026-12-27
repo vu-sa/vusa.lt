@@ -173,8 +173,8 @@
         </template>
       </RecordFactStrip>
 
-      <div v-if="actionsPlacement === 'below' && !inlineBodyActions()" :class="[hasInlineCompactFacts() ? 'mt-5' : 'mt-3', 'empty:hidden']" data-slot="record-next-actions">
-        <RecordNextActions layout="strip" :actions="nextActions" :fill="fillActions">
+      <div v-if="(actionsPlacement === 'below' && !inlineBodyActions()) || (actionsPlacement === 'content' && (nextActions.length || $slots['next-actions']))" :class="[hasInlineCompactFacts() ? 'mt-5' : 'mt-3', 'empty:hidden']" data-slot="record-next-actions">
+        <RecordNextActions layout="strip" :only="actionsPlacement === 'content' ? 'steps' : undefined" :actions="nextActions" :fill="actionsPlacement === 'content' ? [] : fillActions">
           <template v-if="$slots['next-actions']" #default>
             <slot name="next-actions" />
           </template>

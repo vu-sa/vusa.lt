@@ -7,7 +7,7 @@ import InstitutionOverviewSection from '../InstitutionOverviewSection.vue';
 // compiled) by the section, so this also acts as a compile smoke-test.
 const stubs = {
   UsersAvatarGroup: true,
-  InstitutionDutiesSection: { props: ['duties'], template: '<div data-testid="duties">{{ duties.length }}</div>' },
+  InstitutionDutiesSection: { props: ['duties', 'canCreate'], template: '<div data-testid="duties" :data-can-create="canCreate">{{ duties.length }}</div>' },
 };
 
 type InstitutionProp = InstanceType<typeof InstitutionOverviewSection>['$props']['institution'];
@@ -87,16 +87,34 @@ describe('InstitutionOverviewSection', () => {
     expect(wrapper.text()).not.toContain('Fiksuoti veiklą');
   });
 
-  it('shows an empty meetings message without another action button', () => {
-    const wrapper = mount(InstitutionOverviewSection, {
-      props: { institution: makeInstitution(), overview: makeOverview() },
+  it('shows a framed empty state for meetings and offers recording only when permitted', async () => {
+    const reader = mount(InstitutionOverviewSection, {
+      props: { institution: makeInstitution(), overview: makeOverview(), canRecordMeeting: false },
       global: { stubs },
     });
 
-    // An empty section is one line (visual budget), with no second way to plan a meeting.
-    expect(wrapper.text()).toContain('Šiai institucijai dar nėra suplanuota susitikimų.');
-    expect(wrapper.find('[data-slot="institution-recent-meetings"]').exists()).toBe(false);
-    expect(wrapper.text()).not.toContain('Suplanuoti susitikimą');
+    expect(reader.get('[data-testid="institution-meetings-empty"]').text()).toContain('entity_actions.none:meeting');
+    expect(reader.get('[data-testid="institution-meetings-empty"]').text()).toContain('meetings.institution.empty_description');
+    expect(reader.find('[data-slot="institution-recent-meetings"]').exists()).toBe(false);
+    expect(reader.find('[data-testid="institution-meetings-empty"] button').exists()).toBe(false);
+
+    const recorder = mount(InstitutionOverviewSection, {
+      props: { institution: makeInstitution(), overview: makeOverview(), canRecordMeeting: true },
+      global: { stubs },
+    });
+    const recordBtn = recorder.get('[data-testid="institution-meetings-empty"] button');
+    expect(recordBtn.text()).toContain('Fiksuoti posėdį');
+    await recordBtn.trigger('click');
+    expect(recorder.emitted('record-meeting')).toHaveLength(1);
+  });
+
+  it('passes canCreateDuty to InstitutionDutiesSection', () => {
+    const wrapper = mount(InstitutionOverviewSection, {
+      props: { institution: makeInstitution(), overview: makeOverview(), duties: [], canCreateDuty: true },
+      global: { stubs },
+    });
+
+    expect(wrapper.get('[data-testid="duties"]').attributes('data-can-create')).toBe('true');
   });
 
   it('puts the duties before the meetings', () => {

@@ -50,7 +50,7 @@
             : $t('agenda_confirmation.completes') }}
           {{ $t('agenda_confirmation.change_later') }}
         </p>
-        <Button variant="brand" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
+        <Button :variant="quiet ? 'outline' : 'brand'" :voice="quiet ? 'sentence' : undefined" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
           <Loader2 v-if="processing" class="size-4 animate-spin" aria-hidden="true" />
           <BadgeCheck v-else class="size-4" aria-hidden="true" />
           {{ $t(confirmation.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
@@ -87,6 +87,8 @@ const props = defineProps<{
   /** What to look over before confirming, in the order it stands on the page. */
   checks: ConfirmationCheck[];
   editable?: boolean;
+  /** The top alert already carries the brand confirm button, so this one stays outlined. */
+  quiet?: boolean;
   processing?: boolean;
 }>();
 

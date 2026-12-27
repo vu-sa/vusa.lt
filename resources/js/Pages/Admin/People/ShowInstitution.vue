@@ -72,10 +72,13 @@
         :duties="overviewDuties ?? []"
         :study-programs="committeePrograms"
         :can-manage="can.update"
+        :can-create-duty="can.createDuty"
+        :can-record-meeting="can.recordMeeting"
         :meetings-tab="tabs.some(tab => tab.value === 'meetings')"
         @navigate-tab="currentSection = $event"
         @assign="openAssignSheet"
         @edit-term="openTermSheet"
+        @record-meeting="openMeetingWindow()"
       />
     </template>
 
@@ -378,7 +381,9 @@ const tabs = computed<RecordPageSection[]>(() => {
     ...((props.institution.related_institutions_count > 0 || visitedOptionalSections.value.has('related'))
       ? [{ value: 'related', label: $t('Ryšiai'), count: props.institution.related_institutions_count, icon: entityIcon(ModelEnum.RELATIONSHIP) }]
       : []),
-    ...((props.institution.has_files || canUploadFiles.value || visitedOptionalSections.value.has('files')) ? [{ value: 'files', label: $t('Failai'), icon: entityIcon(ModelEnum.FILE) }] : []),
+    ...((props.institution.has_files || canUploadFiles.value || visitedOptionalSections.value.has('files'))
+      ? [{ value: 'files', label: $t('Failai'), count: props.files === undefined ? (props.institution.files_count ?? 0) : props.files.length, icon: entityIcon(ModelEnum.FILE) }]
+      : []),
     ...activityRequests,
     ...(props.can.update ? [{ value: 'terms', label: $t('Kadencijos ir sekretoriai'), icon: CalendarRange }] : []),
     { value: 'comments', label: $t('Komentarai'), icon: MessageSquare },

@@ -6,6 +6,9 @@ return [
         'open_in_sharepoint' => 'Atidaryti aplanką SharePoint (reikia VU SA Microsoft paskyros)',
         'revoke_title' => 'Atšaukti nuorodą?',
         'revoke_description' => 'Visi, kuriems siuntei šią nuorodą, nebegalės atverti failo. Kitą kartą atvėrus failą bus sukurta nauja nuoroda.',
+        'upload_protocol' => 'Įkelti protokolą',
+        'upload_other' => 'Įkelti kitą failą',
+        'drop_hint' => 'Nutempk failus čia arba pasirink mygtuku.',
     ],
     'ui' => [
         'lead' => 'Viešų ir vidinių svetainės failų naršymas, įkėlimas ir tvarkymas.',

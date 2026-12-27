@@ -12,15 +12,26 @@
     <CollectionPrimaryCell :title-lines="2" clickable @open="emit('open')">
       <span :class="task.completed_at && 'line-through'">{{ task.name }}</span>
       <template #sub>
-        {{ subject }}<template v-if="task.cancelled_at">
-          · {{ $t('tasks.cancelled') }}
-        </template><template v-else-if="task.is_overdue && !task.completed_at">
-          · <StatusText :status="taskStatuses.overdue" class="align-bottom font-medium" /><template v-if="task.due_date">
-            · {{ formatTaskDueDate(task.due_date, dateLocale) }}
+        <span class="flex items-center gap-1">
+          <span class="min-w-0 truncate">{{ subject }}</span>
+          <template v-if="task.cancelled_at">
+            <span aria-hidden="true" class="shrink-0">·</span>
+            <span class="shrink-0">{{ $t('tasks.cancelled') }}</span>
           </template>
-        </template><template v-else-if="task.due_date">
-          · <span :class="getDueDateUrgencyClasses(task)">{{ formatTaskDueDate(task.due_date, dateLocale) }}</span>
-        </template>
+          <template v-else-if="task.is_overdue && !task.completed_at">
+            <span aria-hidden="true" class="shrink-0">·</span>
+            <StatusText :status="taskStatuses.overdue" class="shrink-0 font-medium" />
+            <template v-if="task.due_date">
+              <span aria-hidden="true" class="shrink-0">·</span>
+              <span class="shrink-0">{{ dueDateLabel }}</span>
+            </template>
+          </template>
+          <template v-else-if="task.due_date">
+            <span aria-hidden="true" class="shrink-0">·</span>
+            <StatusText v-if="dueSoonStatus" :status="dueSoonStatus" class="shrink-0" />
+            <span v-else class="shrink-0">{{ dueDateLabel }}</span>
+          </template>
+        </span>
       </template>
     </CollectionPrimaryCell>
   </CollectionRow>
@@ -36,13 +47,13 @@ import type { CollectionRowAction } from '@/Components/Collection/CollectionRowA
 import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import { StatusText } from '@/Components/Patterns';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
-import { taskStatuses } from '@/Constants/statusIcons';
 import {
   formatTaskDueDate,
-  getDueDateUrgencyClasses,
   isOrphanedTask,
+  isTaskDueSoon,
   type TaskDisplayData,
 } from '@/Composables/useTaskPresentation';
+import { taskStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 
 import TaskCompletionControl from './TaskCompletionControl.vue';
 import { getTaskRowActions, type TaskActionKey } from './taskActions';
@@ -69,4 +80,9 @@ const { locale: dateLocale } = useDateFormatter();
 const subject = computed(() => (isOrphanedTask(props.task)
   ? $t('tasks.orphaned')
   : props.task.taskable?.name ?? props.task.taskable_type));
+
+const dueDateLabel = computed(() => formatTaskDueDate(props.task.due_date, dateLocale.value));
+const dueSoonStatus = computed<StatusPresentation | null>(() => (isTaskDueSoon(props.task)
+  ? { ...taskStatuses.due_soon, label: dueDateLabel.value }
+  : null));
 </script>

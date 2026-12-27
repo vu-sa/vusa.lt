@@ -145,4 +145,17 @@ describe('quick filters', () => {
     await wrapper.get('[data-filter-id="auto"]').trigger('click');
     expect(rowIds()).toEqual(['task-3']);
   });
+
+  it('uses a framed EmptyState when empty and switches to no-results when a filter chip hides all tasks', async () => {
+    const empty = mountManager({ tasks: [] });
+    expect(empty.get('[data-slot="empty-state"]').text()).toContain('tasks.manager.all_done');
+
+    const filtered = mountManager({ tasks: [task] });
+    await filtered.get('[data-filter-id="overdue"]').trigger('click');
+    const noResults = filtered.get('[data-slot="empty-state"]');
+    expect(noResults.text()).toContain('common.nothing_found');
+
+    await noResults.get('button').trigger('click');
+    expect(filtered.findAllComponents({ name: 'TaskRow' })).toHaveLength(1);
+  });
 });

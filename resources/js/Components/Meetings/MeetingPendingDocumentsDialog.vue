@@ -8,11 +8,10 @@
     @confirm="hits => $emit('confirm', hits.map(hit => Number(hit.recordId)))"
   >
     <template #trigger>
-      <Button type="button" variant="outline" size="sm" voice="sentence" data-slot="meeting-pending-trigger">
-        <FileClock class="mr-1.5 size-3.5" />
+      <SectionHeaderAction tone="muted" :icon="FileClock" data-slot="meeting-pending-trigger">
         {{ $t('Laukia SharePoint') }}
-        <span class="ml-1.5 tabular-nums text-muted-foreground">{{ suggestions.length }}{{ suggestions.length >= SUGGESTION_COUNT ? '+' : '' }}</span>
-      </Button>
+        <span class="tabular-nums text-muted-foreground">· {{ suggestions.length }}{{ suggestions.length >= SUGGESTION_COUNT ? '+' : '' }}</span>
+      </SectionHeaderAction>
     </template>
 
     <template #default="{ selectedIds, toggle }">
@@ -50,8 +49,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { FileClock } from '@lucide/vue';
 
 import type { DocumentFolderRow } from '@/Components/Files';
+import { SectionHeaderAction } from '@/Components/Patterns';
 import SearchField from '@/Components/Shared/SearchField.vue';
-import { Button } from '@/Components/ui/button';
 import { useApi } from '@/Composables/useApi';
 import SearchResultList from '@/Components/Search/SearchResultList.vue';
 import SearchSelectDialog from '@/Components/Pickers/SearchSelectDialog.vue';

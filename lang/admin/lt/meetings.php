@@ -82,10 +82,11 @@ return [
         'mode_label' => 'Kaip pridėsi?',
         'mode_lines' => 'Po vieną',
         'mode_paste' => 'Įklijuoti',
-        'mode_previous' => 'Iš ankstesnio posėdžio',
+        'mode_previous' => 'Ankstesnis',
         'paste_label' => 'Darbotvarkės tekstas',
         'paste_hint' => 'Viena eilutė – vienas punktas. Numeracija ir laikas (pvz., „10.00–10.30“) atpažįstami patys.',
         'paste_preview' => 'Bus pridėta punktų: :count',
+        'paste_private' => 'Visus įklijuotus klausimus rodyti tik ViSAK',
         'previous_hint' => 'Pasirink posėdį – jo punktai atsiras sąraše, kurį galėsi pataisyti.',
         'previous_empty' => 'Ankstesnių šios institucijos posėdžių su darbotvarke nėra.',
         'previous_items' => 'Punktų: :count',
@@ -144,6 +145,8 @@ return [
         'other_meetings' => 'Kiti institucijos posėdžiai',
     ],
     'item' => [
+        'tab_item' => 'Klausimas',
+        'tab_context' => 'Kontekstas',
         'edit' => 'Redaguoti punktą',
         'type' => 'Klausimo tipas',
         'outcome' => 'Rezultatas',
@@ -196,6 +199,9 @@ return [
         'no_agenda' => 'Be darbotvarkės',
         'upcoming' => 'Būsimas',
         'fallback_title' => 'Posėdis',
+    ],
+    'institution' => [
+        'empty_description' => 'Šiai institucijai dar nėra užfiksuota posėdžių.',
     ],
     'delete_notes' => [
         'discard' => 'Jis tuščias ir ką tik sukurtas.',

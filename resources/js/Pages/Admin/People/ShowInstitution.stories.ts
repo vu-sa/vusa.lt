@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { multiSearchRoutes } from '@/mocks/apiFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
@@ -200,7 +201,20 @@ const scenarios: Record<string, Scenario> = {
   },
   one_manager: { label: 'One coordinator', institution: { managers: managers(1) } },
   no_managers: { label: 'No coordinators', institution: { managers: [] } },
-  no_meetings: { label: 'No meetings yet', institution: { meetings_count: 0 }, overview: { recentMeetings: [] } },
+  no_meetings: {
+    label: 'No meetings yet',
+    institution: { meetings_count: 0 },
+    overview: {
+      recentMeetings: [],
+      activity_status: activity(InstitutionActivityStatus.NoActivity, {
+        requires_action: true,
+        last_activity_type: null,
+        last_activity_at: null,
+        last_meeting_at: null,
+        effective_days_since_activity: null,
+      }),
+    },
+  },
   one_meeting: { label: 'One meeting', institution: { meetings_count: 1 }, overview: { recentMeetings: recentMeetings.slice(0, 1) } },
   no_duties: { label: 'No duties', institution: { duties_count: 0 }, page: { duties: [], overviewDuties: [] } },
   many_duties: {
@@ -210,7 +224,7 @@ const scenarios: Record<string, Scenario> = {
   },
   connected: {
     label: 'Links, files and problems',
-    institution: { related_institutions_count: 3, problems_count: 3, has_files: true },
+    institution: { related_institutions_count: 3, problems_count: 3, has_files: true, files_count: 3 },
     page: { relatedInstitutions, institutionLinks, problems: problems as ShowInstitutionPageProps['problems'], files: filesOf({ type: 'Institution', id: ID }) },
   },
   waiting: {
@@ -229,6 +243,26 @@ const scenarios: Record<string, Scenario> = {
   members_only: { label: 'May only record activity', page: { can: { update: false, delete: false, recordMeeting: true, reportActivity: true, askAboutActivity: false, createProblem: true, createDuty: false, manageLinks: false } } },
 };
 
+const searchableMeetings = recentMeetings.map(entry => ({
+  id: entry.id,
+  title: entry.title,
+  start_time: Math.floor(Date.parse(entry.start_time) / 1000),
+  type: entry.type,
+  institution_ids: [ID],
+  institution_names: ['VU FsF Taryba'],
+  institution_name_lt: 'VU FsF Taryba',
+  tenant_shortname: 'VU SA FsF',
+  tenant_shortnames: ['VU SA FsF'],
+  year: entry.start_time.slice(0, 4),
+  completion_status: entry.incomplete_vote_data ? 'incomplete' : 'complete',
+  vote_alignment_status: entry.vote_mismatches ? 'mixed' : 'all_match',
+  agenda_items_count: entry.agenda_items_count,
+  outcome_aligned: entry.vote_matches,
+  outcome_misaligned: entry.vote_mismatches,
+  has_protocol: entry.has_protocol,
+  has_report: entry.has_report,
+}));
+
 /**
  * Staff and representatives open this admin record to review one institution's meetings, duties, work and relationships.
  * Use the public institution page for published contacts and meetings.
@@ -236,7 +270,10 @@ const scenarios: Record<string, Scenario> = {
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowInstitution, {
     states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
-    tabs: ['duties', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms'],
+    tabs: ['duties', 'meetings', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms'],
+    apiRoutes: args => multiSearchRoutes({
+      meetings: scenarios[args.state]?.institution?.meetings_count === 0 ? [] : searchableMeetings,
+    }),
     props: (args, title) => {
       const scenario = scenarios[args.state] ?? { label: '' };
       const editor = isEditor(args);
@@ -255,6 +292,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           sharepointPath: '/Institucijos/1',
           sharepointFolderUrl: null,
           has_files: false,
+          files_count: 0,
           has_public_meetings: true,
           governance_scope: InstitutionScope.University,
           duties_count: allDuties.length,

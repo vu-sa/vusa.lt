@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import * as i18n from 'laravel-vue-i18n';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowAgendaItem from '@/Pages/Admin/Representation/ShowAgendaItem.vue';
@@ -133,6 +134,34 @@ describe('ShowAgendaItem.vue', () => {
       expect(checks[2]!.text()).toContain('agenda_confirmation.check_empty');
     });
 
+    it('shows a top RecordAlert with the one brand confirm action and demotes header edit to outline when ready to confirm', async () => {
+      vi.mocked(router.post).mockClear();
+      const transSpy = vi.spyOn(i18n, 'trans');
+      try {
+        const wrapper = createWrapper({ confirmation: ready });
+        const alert = wrapper.get('[data-testid="agenda-item-confirm-alert"]');
+        const topConfirm = wrapper.get('[data-testid="agenda-item-confirm-top"]');
+
+        expect(alert.text()).toContain('agenda_confirmation.item_alert_pass_title');
+        expect(alert.text()).toContain('agenda_confirmation.item_alert_pass_body');
+        expect(transSpy).toHaveBeenCalledWith('agenda_confirmation.item_alert_pass_body', { institutions: 'Centrinė komisija' });
+        expect(topConfirm.classes()).toContain('bg-brand-fill');
+        expect(topConfirm.classes()).toContain('max-sm:w-full');
+        expect(wrapper.get('[data-testid="agenda-item-edit"]').classes()).not.toContain('bg-brand-fill');
+        expect(wrapper.get('[data-testid="agenda-item-confirm"]').classes()).not.toContain('bg-brand-fill');
+
+        await topConfirm.trigger('click');
+        expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.store'), {}, expect.objectContaining({ except: ['goalLinks'] }));
+
+        const withoutPass = createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm-alert"]');
+        expect(withoutPass.text()).toContain('agenda_confirmation.item_alert_title');
+        expect(withoutPass.text()).not.toContain('agenda_confirmation.item_alert_pass_body');
+      }
+      finally {
+        transSpy.mockRestore();
+      }
+    });
+
     it('says who confirmed it and lets only an editor undo that', async () => {
       const confirmation = { ready: true, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė', passes_to: [] };
       const reader = createWrapper({ confirmation, abilities: { update: false, delete: false } });
@@ -245,11 +274,11 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="record-add-menu"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="record-actions"] [data-testid^="record-fill-action-"]').exists()).toBe(false);
     expect(actions.map(button => button.text())).toEqual([
-      'entity_actions.add:comment',
-      'meetings.item.description_add',
-      'meetings.item.student_position_add',
       'Susieti problemą',
       'goals.agenda_item.link',
+      'entity_actions.add:comment',
+      'meetings.item.student_position_add',
+      'meetings.item.description_add',
     ]);
     expect(wrapper.find('[data-fact="time"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
@@ -283,7 +312,7 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.findComponent({ name: 'AgendaItemGoalsPanel' }).findComponent({ name: 'SheetForm' }).props('open')).toBe(true);
   });
 
-  it('keeps the steps above the item and names the additions after its last part', () => {
+  it('keeps the steps above the tabs and names the additions after the item content', () => {
     const wrapper = createWrapper({
       agendaItem: { ...baseAgendaItem, type: null, votes: [] },
       problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
@@ -292,10 +321,62 @@ describe('ShowAgendaItem.vue', () => {
     const typeStep = wrapper.get('[data-testid="record-next-action-change-type"]').element;
     const comment = wrapper.get('[data-testid="record-fill-action-comment"]').element;
 
-    expect(wrapper.find('[data-slot="record-next-actions"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="record-next-actions"]').exists()).toBe(true);
     expect(follows(typeStep, wrapper.get('[data-testid="agenda-item-description"]').element)).toBe(true);
-    expect(follows(wrapper.get('[data-testid="agenda-item-problems"]').element, comment)).toBe(true);
+    expect(follows(wrapper.get('[data-testid="agenda-item-description"]').element, comment)).toBe(true);
     expect(typeStep.closest('ul')).not.toBe(comment.closest('ul'));
+  });
+
+  describe('context tab and deep links', () => {
+    it('hides the tab strip when there is no context and shows Kontekstas with its part count once context exists', () => {
+      expect(createWrapper().findAll('[role="tab"]')).toHaveLength(0);
+
+      const withContext = createWrapper({
+        problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
+        handoff: {
+          from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', url: null },
+          to: [{ institution: 'Centrinė', status: 'waiting', meeting_date: null, decision: null, url: null }],
+        },
+        goalsExperiment: true,
+        goalLinks: { goals: [{ id: 'g1', title: 'Tikslas', status: 'in_progress', tenant: 'VU SA', can_update: true }], options: [] },
+      });
+      const tabs = withContext.findAll('[role="tab"]');
+      expect(tabs).toHaveLength(2);
+      expect(tabs[0]!.text()).toContain('meetings.item.tab_item');
+      expect(tabs[1]!.text()).toContain('meetings.item.tab_context');
+      expect(tabs[1]!.text()).toContain('4');
+    });
+
+    it('opens Kontekstas after linking the first problem', async () => {
+      const wrapper = createWrapper({ problems: [] });
+      expect(wrapper.findAll('[role="tab"]')).toHaveLength(0);
+
+      await wrapper.get('[data-testid="record-fill-action-problem"]').trigger('click');
+      await wrapper.setProps({ problems: [{ id: 'p1', title: 'Nauja problema', status: 'open' }] });
+
+      expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('context');
+    });
+
+    it.each([
+      ['?focus=problems', 'context'],
+      ['?focus=handoff', 'context'],
+      ['#agenda-item-problems', 'context'],
+      ['?focus=votes', 'item'],
+      ['?focus=confirm', 'item'],
+    ])('opens the right tab for deep link %s', async (target, expectedTab) => {
+      window.history.replaceState({}, '', `/mano/agendaItems/item-2${target}`);
+      const wrapper = createWrapper({
+        problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
+        handoff: {
+          from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', url: null },
+          to: [],
+        },
+      });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe(expectedTab);
+      wrapper.unmount();
+    });
   });
 
   it('shows comments immediately when the item already has comments', () => {

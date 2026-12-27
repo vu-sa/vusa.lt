@@ -45,7 +45,7 @@
     <ul v-if="rows.length" class="divide-y divide-border border-y border-border" data-slot="fileable-upload-rows">
       <li v-for="(row, index) in rows" :key="row.key" class="space-y-2 py-3">
         <div class="flex items-center gap-2">
-          <FileText class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <component :is="getFileIcon(row.file.name)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
             v-model="row.name"
             size="sm"
@@ -88,7 +88,7 @@ import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useDropZone } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { FileText, Upload, X } from '@lucide/vue';
+import { Upload, X } from '@lucide/vue';
 
 import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -102,6 +102,7 @@ import {
   fileTypeLabel,
   guessFileType,
 } from '@/Constants/fileTypes';
+import { getFileIcon } from '@/Utils/fileIcons';
 import { splitFileNameAndExtension } from '@/Utils/String';
 
 interface UploadRow {
