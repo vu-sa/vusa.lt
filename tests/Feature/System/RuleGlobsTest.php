@@ -142,3 +142,46 @@ test('the rules index has one row per scoped rule, with the same globs', functio
 
     expect($drift)->toBeEmpty(implode("\n", $drift));
 });
+
+/**
+ * What an agent reads before editing one file: the matching rules plus the CLAUDE.md of each folder above it.
+ *
+ * @return array<string, int> repo-relative doc => bytes
+ */
+function ruleTextLoadedFor(string $file): array
+{
+    $docs = collect(ruleGlobSources())
+        ->reject(fn (array $globs, string $source): bool => str_starts_with($source, '.ai/rules/index.md'))
+        ->filter(fn (array $globs): bool => collect($globs)->flatMap(ruleGlobAlternatives(...))
+            ->contains(fn (string $glob): bool => preg_match(ruleGlobRegex($glob), $file) === 1))
+        ->keys();
+
+    for ($directory = dirname($file); $directory !== '.'; $directory = dirname($directory)) {
+        if (is_file(base_path("{$directory}/CLAUDE.md"))) {
+            $docs->push("{$directory}/CLAUDE.md");
+        }
+    }
+
+    return $docs->mapWithKeys(fn (string $doc): array => [$doc => (int) filesize(base_path($doc))])->sortDesc()->all();
+}
+
+test('the rules loaded for a typical file stay within budget', function (string $file, int $kilobytes): void {
+    expect(base_path($file))->toBeFile();
+
+    $docs = ruleTextLoadedFor($file);
+    $list = collect($docs)->map(fn (int $bytes, string $doc): string => "{$doc}: {$bytes}")->implode("\n");
+
+    expect(array_sum($docs))->toBeLessThanOrEqual(
+        $kilobytes * 1024,
+        "Editing {$file} loads more than {$kilobytes} KB of rules. Shorten a rule, narrow its globs or let a test enforce it:\n{$list}",
+    );
+})->with([
+    'admin list page' => ['resources/js/Pages/Admin/Content/IndexPages.vue', 40],
+    'admin record page' => ['resources/js/Pages/Admin/Representation/ShowMeeting.vue', 41],
+    'admin form' => ['resources/js/Components/AdminForms/DutyForm.vue', 50],
+    'public page' => ['resources/js/Pages/Public/NewsArchive.vue', 29],
+    'model' => ['app/Models/Meeting.php', 22],
+    'admin controller' => ['app/Http/Controllers/Admin/MeetingController.php', 23],
+    'service' => ['app/Services/MeetingCompletionService.php', 18],
+    'notification' => ['app/Notifications/AccessChangedNotification.php', 19],
+]);
