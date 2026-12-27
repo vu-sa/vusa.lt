@@ -330,8 +330,8 @@ Institucijos narys gali pridėti ir peržiūrėti pranešimus, jei jo pareigų l
 - Jei vėliau užregistruojamas posėdis, patenkantis į pranešimo laikotarpį, pranešimas
   **sutrumpinamas** iki dienos prieš posėdį. Jei posėdis yra pranešimo pradžios dieną ar anksčiau,
   pranešimas **ištrinamas**.
-- Galiojančius pranešimus galima panaikinti. Narys panaikina tik savo pranešimą, koordinatorius ir
-  institucijos redaguotojas – visus.
+- Galiojančius pranešimus galima panaikinti ir paskutinę jų galiojimo dieną. Narys panaikina tik
+  savo pranešimą, koordinatorius ir institucijos redaguotojas – visus.
 
 ### Paklausti atstovų, ar vyko posėdis {#paklausti}
 
