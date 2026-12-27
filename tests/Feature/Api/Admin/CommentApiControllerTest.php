@@ -999,6 +999,14 @@ describe('comment images', function (): void {
                 ->and(Storage::disk(Comment::IMAGES_DISK)->allFiles())->toBe($files);
         }
 
+        // An interrupted move left the public copy, and a late conversion exists only there.
+        Storage::disk('spatieMediaLibrary')->put($files[0], 'left behind');
+        Storage::disk('spatieMediaLibrary')->put("{$media->id}/conversions/late.webp", 'late');
+        $this->artisan('comments:move-images', ['--apply' => true])->assertSuccessful();
+        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe([])
+            ->and(Storage::disk(Comment::IMAGES_DISK)->get("{$media->id}/conversions/late.webp"))->toBe('late')
+            ->and(Storage::disk(Comment::IMAGES_DISK)->get($files[0]))->not->toBe('left behind');
+
         asUser($this->viewer)->get(route('comments.image', [$comment, $media->id]))->assertOk();
     });
 

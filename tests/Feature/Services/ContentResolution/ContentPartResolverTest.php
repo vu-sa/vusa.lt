@@ -461,7 +461,9 @@ describe('NewsBlockResolver / CalendarBlockResolver bridges', function (): void 
         $resolved = $this->resolver->resolveAll(collect([$part->id => $part]), $this->context);
 
         $ids = collect($resolved[$part->id]['items'])->pluck('id')->all();
-        expect($ids)->toContain($event->id);
+        expect($ids)->toContain($event->id)
+            ->and($resolved[$part->id]['items'][0])->toHaveKeys(['title', 'date', 'location', 'event_type', 'public_url'])
+            ->not->toHaveKeys(['meeting_id', 'registration_form_id', 'media', 'is_draft']);
     });
 
     test('calendar bridge tenantScope "current" restricts to the viewing tenant', function (): void {

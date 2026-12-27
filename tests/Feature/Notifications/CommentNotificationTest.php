@@ -323,6 +323,23 @@ test('erasing a comment removes its copies', function (): void {
         ->and(NotificationDigestQueue::query()->where('user_id', $this->rep->id)->get()->pluck('data.comment_id')->all())->toBe([(string) $kept->id]);
 });
 
+test('erasing a topic removes its title from notices of its replies', function (): void {
+    $this->actingAs($this->author);
+    $topic = $this->meeting->comment('<p>Opening</p>', attributes: ['kind' => CommentKind::Topic, 'title' => 'Withdrawn title']);
+    $reply = $this->meeting->comment('<p>Reply</p>', $topic->id);
+    $notification = new CommentPostedNotification(
+        $reply->body, ['modelClass' => 'Meeting', 'name' => 'M', 'url' => '/m', 'id' => $this->meeting->id], ['modelClass' => 'User', 'name' => 'A'],
+        topicTitle: 'Withdrawn title',
+    )->forComment($reply);
+    $this->rep->notifications()->create(['id' => Str::uuid(), 'type' => $notification::class, 'data' => $notification->toArray($this->rep)]);
+
+    $topic->erase();
+
+    expect($this->rep->notifications()->count())->toBe(0)
+        ->and($notification->shouldSend($this->rep, 'database'))->toBeTrue()
+        ->and($notification->excerpt($this->rep))->toBe('Reply');
+});
+
 test('a waiting comment is dropped once it is gone or the reader lost access', function (string $change): void {
     $this->actingAs($this->author);
     $comment = $this->meeting->comment('<p>Waiting</p>');

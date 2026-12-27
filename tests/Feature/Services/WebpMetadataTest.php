@@ -128,3 +128,11 @@ test('stored files are reported first and stripped only on request', function ()
 
     $this->artisan('media:strip-metadata', ['--apply' => true])->expectsOutputToContain('Clean: 1')->assertSuccessful();
 });
+
+test('a WebP header without a picture is not taken for an image', function (): void {
+    $vp8x = 'VP8X'.pack('V', 10).str_repeat("\0", 4).substr(pack('V', 99), 0, 3).substr(pack('V', 99), 0, 3);
+    $empty = 'RIFF'.pack('V', 4 + strlen($vp8x)).'WEBP'.$vp8x;
+
+    expect(WebpMetadata::inspect($empty))->toBeNull()
+        ->and(fn () => app(ImageUploadService::class)->normalize($empty))->toThrow(Exception::class);
+});

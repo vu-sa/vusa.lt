@@ -193,7 +193,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('minute|'.$request->ip()),
             Limit::perHour(30)->by('hour|'.$request->ip()),
         ]);
-        RateLimiter::for('microsoftCallback', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('microsoftCallback', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
 
         RateLimiter::for('publicRegistrations', fn (Request $request) => $request->isAttemptingPrecognition()
             ? Limit::perMinute(60)->by('validation|'.$request->ip())

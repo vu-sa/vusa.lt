@@ -18,12 +18,14 @@ class MoveCommentImagesToPrivateDisk extends Command
 
     public function handle(MoveMediaToDisk $move): int
     {
-        $query = Media::query()
+        $media = Media::query()
             ->where('model_type', MorphMap::alias(Comment::class))
             ->where('collection_name', Comment::IMAGES)
-            ->where(fn ($query) => $query->where('disk', '!=', Comment::IMAGES_DISK)->orWhere('conversions_disk', '!=', Comment::IMAGES_DISK));
+            ->lazyById()
+            ->filter(fn (Media $media): bool => $move->isNeeded($media, Comment::IMAGES_DISK))
+            ->collect();
 
-        $total = $query->count();
+        $total = $media->count();
 
         if (! $this->option('apply')) {
             $this->info("{$total} comment images are on a public disk. Run with --apply to move them.");
@@ -37,14 +39,14 @@ class MoveCommentImagesToPrivateDisk extends Command
         $failed = 0;
         $bar = $this->output->createProgressBar($total);
 
-        foreach ($query->lazyById() as $media) {
+        foreach ($media as $image) {
             try {
-                $move->execute($media, Comment::IMAGES_DISK);
+                $move->execute($image, Comment::IMAGES_DISK);
             } catch (Throwable $exception) {
                 $failed++;
                 report($exception);
                 $this->newLine();
-                $this->error("Media {$media->id}: {$exception->getMessage()}");
+                $this->error("Media {$image->id}: {$exception->getMessage()}");
             }
 
             $bar->advance();

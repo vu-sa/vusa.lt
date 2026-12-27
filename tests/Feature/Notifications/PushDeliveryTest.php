@@ -3,6 +3,7 @@
 use App\Listeners\PruneRejectedPushSubscription;
 use App\Models\Duty;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Notifications\CommentPostedNotification;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -137,3 +138,12 @@ test('only browser push services are accepted', function (string $endpoint, bool
     'user part' => ['https://fcm.googleapis.com@127.0.0.1/x', false],
     'lookalike' => ['https://fcm.googleapis.com.example.org/x', false],
 ]);
+
+test('subscriptions saved for an unknown address are not delivered to', function (): void {
+    $user = User::factory()->create();
+    foreach (['https://fcm.googleapis.com/fcm/send/abc', 'https://internal.example/x'] as $endpoint) {
+        $user->updatePushSubscription($endpoint, 'key', 'token');
+    }
+
+    expect($user->fresh()->routeNotificationForWebPush()->pluck('endpoint')->all())->toBe(['https://fcm.googleapis.com/fcm/send/abc']);
+});

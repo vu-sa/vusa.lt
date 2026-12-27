@@ -23,11 +23,20 @@ class CommentPostedNotification extends BaseNotification
     #[\Override]
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        return parent::shouldSend($notifiable, $channel)
-            && ($this->commentId === null || app(NotificationRecordAccess::class)->commentIsDeliverable(
-                Comment::query()->find($this->commentId),
-                $notifiable instanceof User ? $notifiable : null,
-            ));
+        if (! parent::shouldSend($notifiable, $channel)) {
+            return false;
+        }
+
+        if ($this->commentId === null) {
+            return true;
+        }
+
+        $comment = Comment::query()->find($this->commentId);
+        if ($comment?->threadRoot?->erased_at !== null) {
+            $this->topicTitle = null;
+        }
+
+        return app(NotificationRecordAccess::class)->commentIsDeliverable($comment, $notifiable instanceof User ? $notifiable : null);
     }
 
     #[\Override]

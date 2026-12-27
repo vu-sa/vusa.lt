@@ -16,16 +16,15 @@ class MoveMediaToDisk
 {
     public function execute(Media $media, string $disk): void
     {
-        if ($media->disk === $disk && $media->conversions_disk === $disk) {
-            return;
-        }
-
-        $directory = rtrim(PathGeneratorFactory::create($media)->getPath($media), '/');
-        $sources = array_values(array_unique(array_diff([$media->disk, $media->conversions_disk ?: $media->disk], [$disk])));
+        $directory = $this->directory($media);
+        $sources = $this->sources($media, $disk);
+        $alreadyMoved = $media->disk === $disk && $media->conversions_disk === $disk;
 
         foreach ($sources as $source) {
             foreach (Storage::disk($source)->allFiles($directory) as $path) {
-                $this->copy($source, $disk, $path);
+                if (! $alreadyMoved || ! Storage::disk($disk)->exists($path)) {
+                    $this->copy($source, $disk, $path);
+                }
             }
         }
 
@@ -38,10 +37,34 @@ class MoveMediaToDisk
 
             DB::afterCommit(function () use ($sources, $directory): void {
                 foreach ($sources as $source) {
-                    Storage::disk($source)->deleteDirectory($directory);
+                    if (! Storage::disk($source)->deleteDirectory($directory) || Storage::disk($source)->allFiles($directory) !== []) {
+                        throw new RuntimeException("Could not remove {$directory} from {$source}.");
+                    }
                 }
             });
         });
+    }
+
+    /** Also true when an interrupted move, or a conversion finished during it, left files behind. */
+    public function isNeeded(Media $media, string $disk): bool
+    {
+        return $media->disk !== $disk || $media->conversions_disk !== $disk || $this->sources($media, $disk) !== [];
+    }
+
+    /** @return list<string> */
+    private function sources(Media $media, string $disk): array
+    {
+        $candidates = array_unique([$media->disk, $media->conversions_disk ?: $media->disk, config('media-library.disk_name')]);
+
+        return array_values(array_filter(
+            array_diff($candidates, [$disk]),
+            fn (string $source): bool => Storage::disk($source)->allFiles($this->directory($media)) !== [],
+        ));
+    }
+
+    private function directory(Media $media): string
+    {
+        return rtrim(PathGeneratorFactory::create($media)->getPath($media), '/');
     }
 
     private function copy(string $from, string $to, string $path): void

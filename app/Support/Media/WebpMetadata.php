@@ -40,7 +40,10 @@ final class WebpMetadata
             $chunks[] = ['type' => $type, 'offset' => $offset, 'size' => $size, 'length' => $chunkLength];
         }
 
-        return @getimagesizefromstring($contents) !== false ? new self($contents, $chunks) : null;
+        // A bare VP8X header has dimensions but no picture.
+        $hasPicture = array_intersect(array_column($chunks, 'type'), ['VP8 ', 'VP8L', 'ANMF']) !== [];
+
+        return $hasPicture && @getimagesizefromstring($contents) !== false ? new self($contents, $chunks) : null;
     }
 
     public function withoutMetadata(): string
