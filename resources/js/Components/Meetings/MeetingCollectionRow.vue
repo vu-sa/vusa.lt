@@ -59,7 +59,7 @@ const emit = defineEmits<{ select: [key: string] }>();
 
 const isEmail = computed(() => props.meeting.type === MeetingType.Email);
 
-// Not every meeting is a posėdis (.ai/rules/lang.md): an e-mail one is a decision.
+// Not every meeting is a posėdis (.ai/rules/lang-glossary.md): an e-mail one is a decision.
 const formatLabel = computed(() => {
   if (isEmail.value) {
     return $t('Sprendimas el. paštu');
