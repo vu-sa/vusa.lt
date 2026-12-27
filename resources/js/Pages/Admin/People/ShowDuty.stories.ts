@@ -133,7 +133,7 @@ export const WithHistory = meta.story({ args: { state: 'history' } });
 /** A duty held by someone chosen from another duty's members. */
 export const ChosenFromAnotherDuty = meta.story({ args: { state: 'nested' } });
 
-export const BaseDutyWithoutLink = meta.story({ args: { state: 'unlinkedBase' } });
+export const BaseDutyWithoutLink = meta.story({ tags: ['variant'], args: { state: 'unlinkedBase' } });
 
 export const Archived = meta.story({ args: { state: 'archived' } });
 
