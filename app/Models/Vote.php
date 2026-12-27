@@ -45,7 +45,6 @@ use Illuminate\Support\Facades\DB;
  * @property-read AgendaItem $agendaItem
  * @property-read mixed $decision_label
  * @property-read array $translatable_columns_from
- * @property-read mixed $is_complete
  * @property-read mixed $student_benefit_label
  * @property-read mixed $student_vote_label
  * @property-read mixed $translations
@@ -158,16 +157,6 @@ class Vote extends Model
     public function agendaItem(): BelongsTo
     {
         return $this->belongsTo(AgendaItem::class, 'agenda_item_id', 'id');
-    }
-
-    /**
-     * Check if this vote is complete (all three fields filled).
-     */
-    protected function isComplete(): Attribute
-    {
-        return Attribute::make(get: fn () => ! empty($this->student_vote)
-            && ! empty($this->decision)
-            && ! empty($this->student_benefit));
     }
 
     /**

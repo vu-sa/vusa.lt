@@ -4,7 +4,7 @@ return [
     'table' => [
         'compared_with' => ':term m. kadencija',
         'details' => 'Kaip skaičiuojama',
-        'agenda_definition' => 'Klausimas užpildytas, kai nurodytas jo tipas, o balsavimo klausimui užpildytas pagrindinis balsavimas. VU valdymo organuose taip pat būtinas studentų atstovo balsas ir naudos studentams įvertinimas.',
+        'agenda_definition' => 'Klausimas užpildytas, kai nurodytas jo tipas, o balsavimo klausimui užpildytas pagrindinis balsavimas. VU valdymo organuose taip pat būtinas studentų atstovo balsas.',
         'task_definition' => 'Skaičiuojamos tik institucijų ir posėdžių užduotys; rezervacijų užduotys neįtraukiamos.',
 
         'current_cadence' => 'Dabartinė kadencija',

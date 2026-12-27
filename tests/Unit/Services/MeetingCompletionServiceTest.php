@@ -57,8 +57,23 @@ describe('MeetingCompletionService', function (): void {
             expect($this->service->calculate($meeting))->toBe('incomplete')
                 ->and($this->service->missingActions($meeting)[0])->toMatchArray([
                     'type' => 'agenda_item_vote_missing',
-                    'missing_fields' => ['decision', 'student_benefit'],
+                    'missing_fields' => ['decision'],
                 ]);
+        });
+
+        test('a vote without a student benefit is complete', function (): void {
+            $meeting = Meeting::factory()->create();
+            $item = AgendaItem::factory()->voting()->create(['meeting_id' => $meeting->id]);
+            Vote::factory()->create([
+                'agenda_item_id' => $item->id,
+                'is_main' => true,
+                'student_vote' => 'negative',
+                'decision' => 'positive',
+                'student_benefit' => null,
+            ]);
+
+            expect($this->service->calculate($meeting))->toBe('complete')
+                ->and($this->service->missingActions($meeting))->toBe([]);
         });
 
         test('an item without a type stays incomplete even with a complete vote', function (): void {
@@ -80,11 +95,11 @@ describe('MeetingCompletionService', function (): void {
             $item = AgendaItem::factory()->create(['meeting_id' => $meeting->id, 'type' => AgendaItemType::Voting]);
             $complete = ['is_main' => false, 'student_vote' => 'positive', 'decision' => 'positive', 'student_benefit' => 'positive'];
             Vote::factory()->create(['agenda_item_id' => $item->id, ...$complete]);
-            $partial = Vote::factory()->create(['agenda_item_id' => $item->id, ...$complete, 'student_benefit' => null]);
+            $partial = Vote::factory()->create(['agenda_item_id' => $item->id, ...$complete, 'student_vote' => null]);
 
             expect($this->service->calculate($meeting))->toBe('incomplete');
 
-            $partial->update(['student_benefit' => 'negative']);
+            $partial->update(['student_vote' => 'negative']);
 
             expect($this->service->calculate($meeting->fresh()))->toBe('complete');
         });
@@ -181,7 +196,7 @@ describe('MeetingCompletionService', function (): void {
             ]);
 
             expect($this->service->missingActions($meeting)[0]['missing_fields'])
-                ->toBe(['student_vote', 'student_benefit']);
+                ->toBe(['student_vote']);
         });
 
         test('does not ask for votes on vote-free items', function (): void {

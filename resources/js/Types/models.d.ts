@@ -3168,7 +3168,6 @@ declare global {
       title?: Array<unknown> | null
       note?: Array<unknown> | null
       // mutators
-      is_complete: unknown
       vote_matches: unknown
       vote_alignment_status: unknown
       decision_label: unknown
