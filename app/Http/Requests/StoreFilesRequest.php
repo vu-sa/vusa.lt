@@ -9,6 +9,7 @@ use App\Services\ModelAuthorizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 
 class StoreFilesRequest extends FormRequest
@@ -26,9 +27,22 @@ class StoreFilesRequest extends FormRequest
                 'max:'.self::MAX_SIZE_KB,
                 'mimes:'.implode(',', self::getAllowedExtensions()),
                 'extensions:'.implode(',', self::getAllowedExtensions()),
+                $this->imageContentRule(),
             ],
             'path' => ['required', 'string'],
         ];
+    }
+
+    /** `mimes` and `extensions` are checked apart, so a text file named photo.jpg passes both. */
+    private function imageContentRule(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if ($value instanceof UploadedFile
+                && in_array(strtolower($value->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
+                && ! str_starts_with((string) $value->getMimeType(), 'image/')) {
+                $fail(trans('files.validation.file_mimes'));
+            }
+        };
     }
 
     public function uploadDirectory(FileStorageService $storage, ModelAuthorizer $authorizer): string

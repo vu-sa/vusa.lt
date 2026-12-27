@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Gate;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
+Broadcast::channel('App.Models.User.{id}', fn (User $user, string $id): bool => $user->id === $id);
 
 Broadcast::channel('records.{type}.{id}', function (User $user, string $type, string $id): bool {
     $record = LiveRecords::resolve($type, $id);

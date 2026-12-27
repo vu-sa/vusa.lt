@@ -23,6 +23,7 @@ use App\Support\LocalizedRouteSlugs;
 use App\Support\PublicCacheTags;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -32,6 +33,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PublicPageController extends PublicController
 {
+    /** Listed, never the whole model: `meetingBehind()` loads internal meeting data onto the event. */
+    private const array EVENT_PAGE_FIELDS = [
+        'id', 'title', 'description', 'date', 'end_date', 'is_all_day', 'is_remote', 'location', 'organizer',
+        'cto_url', 'facebook_url', 'hero_style', 'main_image_url', 'main_image_media', 'main_image_focal_point',
+        'tenant', 'event_type',
+    ];
+
     public function home()
     {
         // Get shared data (these are cached internally)
@@ -723,7 +731,7 @@ class PublicPageController extends PublicController
 
         return Inertia::render('Public/CalendarEvent', [
             'event' => [
-                ...$calendar->toArray(),
+                ...Arr::only($calendar->toArray(), self::EVENT_PAGE_FIELDS),
                 'images' => $calendar->getMedia('images'),
                 'images_media' => $calendar->imageGallery('images'),
             ],

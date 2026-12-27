@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Actions\GetInstitutionManagers;
 use App\Actions\Notifications\RecordNotificationDelivery;
+use App\Actions\Notifications\SendRegistrationConfirmation;
 use App\Events\StudentRepRegistrationCreated;
 use App\Helpers\AddressivizeHelper;
 use App\Mail\ConfirmStudentRepRegistration;
@@ -12,7 +13,6 @@ use App\Models\User;
 use App\Notifications\StudentRepRegistrationNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class SendStudentRepRegistrationNotification implements ShouldQueue
@@ -81,13 +81,14 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
         $primaryManager = $managers->first();
 
         $registrationKey = "student-rep-registration:{$event->registration->id}";
-        RecordNotificationDelivery::execute(
-            "{$registrationKey}:confirmation",
-            fn () => Mail::to($emailResponse->getValue())->send(new ConfirmStudentRepRegistration(
+        SendRegistrationConfirmation::execute(
+            $registrationKey,
+            (string) $emailResponse->getValue(),
+            new ConfirmStudentRepRegistration(
                 AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
                 $institution,
                 $primaryManager,
-            )),
+            ),
         );
 
         $sent = RecordNotificationDelivery::each($managers->map(fn (User $manager) => fn (): bool => RecordNotificationDelivery::execute(

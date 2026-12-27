@@ -441,6 +441,21 @@ describe('batch upload', function (): void {
         Storage::assertMissing('public/files/padaliniai/vusaother/sneaky.pdf');
     });
 
+    test('a file named as an image must contain one', function (string $contents): void {
+        $file = UploadedFile::fake()->createWithContent('photo.jpg', $contents);
+        // The fake guesses its type from the name; a real upload is sniffed.
+        $upload = new UploadedFile($file->getRealPath(), 'photo.jpg', 'image/jpeg', null, true);
+
+        asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
+            'files' => [['file' => $upload]],
+            'path' => $this->allowedPath,
+        ])->assertUnprocessable()->assertJsonValidationErrors('files.0.file');
+    })->with([
+        'a path on the server' => ['images/photos/vusa.jpg'],
+        'a PDF' => ["%PDF-1.4\n1 0 obj\n<<>>\nendobj\n"],
+        'an encoded SVG' => ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4='],
+    ]);
+
     test('a disallowed extension is rejected', function (): void {
         asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
             'path' => $this->allowedPath,

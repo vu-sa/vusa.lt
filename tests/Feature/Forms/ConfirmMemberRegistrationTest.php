@@ -23,6 +23,17 @@ beforeEach(function (): void {
 
 describe('ConfirmMemberRegistration Mail', function (): void {
 
+    it('never turns a name into a link', function (string $name): void {
+        $html = (string) new ConfirmMemberRegistration($name, $this->institution, $this->duty)->render();
+
+        expect($html)->not->toContain('href="https://example.com')
+            ->and($html)->toContain('href="mailto:duty@example.com"');
+    })->with([
+        'markdown link' => ['[Patvirtink](https://example.com/x)'],
+        'autolink' => ['<https://example.com/x>'],
+        'image' => ['![x](https://example.com/x)'],
+    ]);
+
     it('sets contact name from duty user when available', function (): void {
         $mail = new ConfirmMemberRegistration(
             'Jonas Petraitis',

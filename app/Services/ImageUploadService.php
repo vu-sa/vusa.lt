@@ -38,7 +38,7 @@ class ImageUploadService
         if (ImageConversions::isArtwork($contents)) {
             $opts['quality'] = 100;
         }
-        $image = Image::decode($contents);
+        $image = $this->decode($contents);
         $image = $image->scaleDown(width: $opts['maxWidth'], height: $opts['maxWidth']);
 
         if ($opts['format'] === 'webp') {
@@ -70,13 +70,26 @@ class ImageUploadService
             return ['contents' => $contents, 'width' => $size[0], 'height' => $size[1]];
         }
 
-        $image = Image::decode($contents)->scaleDown(width: $maxEdge, height: $maxEdge);
+        $image = $this->decode($contents)->scaleDown(width: $maxEdge, height: $maxEdge);
 
         return [
             'contents' => (string) $image->encodeUsingFormat(Format::WEBP, quality: $lossless ? 100 : ImageConversions::MASTER_QUALITY),
             'width' => $image->width(),
             'height' => $image->height(),
         ];
+    }
+
+    /**
+     * Never `Image::decode()`: it also accepts a path, so an upload's text could name a file on the
+     * server. The type check keeps PDF, SVG and text away from ImageMagick.
+     */
+    private function decode(string $contents): ImageInterface
+    {
+        if (! in_array(new \finfo(FILEINFO_MIME_TYPE)->buffer($contents), ImageConversions::MIME_TYPES, true)) {
+            throw new \InvalidArgumentException('Not a JPEG, PNG or WebP image');
+        }
+
+        return Image::decodeBinary($contents);
     }
 
     /** @return array{url: string, name: string, path: string, renamed: bool, originalSize: int, compressedSize: int, compressionRatio: int} */

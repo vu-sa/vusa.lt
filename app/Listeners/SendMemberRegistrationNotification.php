@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Actions\Notifications\RecordNotificationDelivery;
+use App\Actions\Notifications\SendRegistrationConfirmation;
 use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MemberRegistrationCreated;
@@ -16,7 +17,6 @@ use App\Notifications\MemberRegistrationNotification;
 use App\Services\ResponsibilityResolver;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class SendMemberRegistrationNotification implements ShouldQueue
@@ -88,13 +88,14 @@ class SendMemberRegistrationNotification implements ShouldQueue
         }
 
         $registrationKey = "member-registration:{$event->registration->id}";
-        RecordNotificationDelivery::execute(
-            "{$registrationKey}:confirmation",
-            fn () => Mail::to($emailResponse->getValue())->send(new ConfirmMemberRegistration(
+        SendRegistrationConfirmation::execute(
+            $registrationKey,
+            (string) $emailResponse->getValue(),
+            new ConfirmMemberRegistration(
                 AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
                 $institution,
                 $dutyContact,
-            )),
+            ),
         );
 
         RecordNotificationDelivery::each($mailableDuties->map(fn (Duty $mailableDuty) => fn (): bool => RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $nameResponse, $institution, $mailableDuty, $form): void {
