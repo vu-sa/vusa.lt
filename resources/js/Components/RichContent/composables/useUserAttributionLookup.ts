@@ -17,7 +17,7 @@ export interface UserAttributionResponse {
  * differently (a `defineModel` object vs. an immutable `update:element` emit).
  */
 export function useUserAttributionLookup() {
-  const userId = ref<number | null>(null);
+  const userId = ref<string | null>(null);
   const url = computed(() => (userId.value ? route('api.v1.admin.users.attributions', userId.value) : ''));
 
   const { data, execute } = useApi<UserAttributionResponse>(url, {

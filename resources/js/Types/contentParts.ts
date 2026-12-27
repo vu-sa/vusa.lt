@@ -562,7 +562,7 @@ export interface PersonQuote {
   json_content: {
     quote: Tiptap['json_content'];
     snapshot: {
-      userId?: number;
+      userId?: string;
       name: string;
       photoUrl?: string;
       attribution?: string;

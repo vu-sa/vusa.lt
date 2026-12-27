@@ -8,7 +8,6 @@ use App\Models\News;
 use App\Models\Page;
 use App\Rules\ContentEmbedUrl;
 use App\Rules\SafeUrl;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -87,7 +86,8 @@ trait ValidatesContentParts
             // person-quote
             'content.parts.*.options.align' => ['nullable', 'string', Rule::in(['start', 'center'])],
             'content.parts.*.options.showAvatar' => 'nullable|boolean',
-            'content.parts.*.json_content.snapshot.userId' => ['nullable', 'integer', SoftDeleteRules::existsLive('users')],
+            // Not checked for existence: the quote is a copy and outlives the member's record.
+            'content.parts.*.json_content.snapshot.userId' => ['nullable', 'ulid'],
             'content.parts.*.json_content.snapshot.name' => 'nullable|string|max:255',
             'content.parts.*.json_content.snapshot.photoUrl' => 'nullable|string|max:2048',
             'content.parts.*.json_content.snapshot.attribution' => 'nullable|string|max:255',
