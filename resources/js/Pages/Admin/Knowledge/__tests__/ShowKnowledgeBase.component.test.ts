@@ -30,9 +30,9 @@ const entry = (id: string, title: string, overrides: Partial<WikiIndexEntry> = {
 });
 // The server sends sections in order.
 const sections = [
-  { id: 'first', title: 'Pirmas', description: 'Mokymų medžiaga', date: null, order: 1 },
-  { id: 'second', title: 'Antras', description: '', date: null, order: 2 },
-  { id: 'empty', title: 'Tuščias', description: '', date: null, order: 3 },
+  { id: 'first', title: 'Pirmas', description: 'Mokymų medžiaga', order: 1 },
+  { id: 'second', title: 'Antras', description: '', order: 2 },
+  { id: 'empty', title: 'Tuščias', description: '', order: 3 },
 ];
 const index = [
   entry('akreditacija', 'Akreditacija', { sectionId: 'first', order: 1, summary: 'Leidimas vykdyti studijas.', updatedAt: '2026-11-01T00:00:00Z' }),

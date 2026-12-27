@@ -26,6 +26,7 @@ use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
 use App\Models\Tenant;
+use App\Models\Training;
 use App\Models\User;
 use App\Models\Vote;
 
@@ -74,6 +75,7 @@ class ActivityFields
         KnowledgeItem::class => ['summary' => 'diff', 'description' => 'diff'],
         KnowledgeSection::class => ['description' => 'diff'],
         LearningStep::class => ['description' => 'diff'],
+        Training::class => ['description' => 'diff', 'links' => 'json'],
         StudyProgram::class => ['degree' => 'enum', 'languages' => 'enum'],
         StudySet::class => ['description' => 'diff'],
         StudySetCourse::class => ['semester' => 'enum'],
@@ -103,6 +105,7 @@ class ActivityFields
         Form::class => ['description'],
         KnowledgeItem::class => ['summary', 'description'],
         LearningStep::class => ['description'],
+        Training::class => ['description'],
         FormField::class => ['description'],
     ];
 

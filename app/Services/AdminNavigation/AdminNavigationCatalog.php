@@ -34,6 +34,7 @@ use App\Models\SupportRequest;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\Tenant;
+use App\Models\Training;
 use App\Models\User;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\FormSettings;
@@ -290,6 +291,7 @@ class AdminNavigationCatalog
                 [
                     'wiki',
                     'kelias',
+                    'mokymai',
                     'rodykle',
                 ],
                 [
@@ -299,12 +301,14 @@ class AdminNavigationCatalog
             sections: [
                 new Section('wiki', 'shell.sections.wiki', 'knowledgeBase.show', [], null, Visibility::always(), matches: ['knowledgeBase.show', 'knowledgeSections.show'], descriptionKey: 'shell.section_descriptions.wiki'),
                 new Section('kelias', 'shell.sections.kelias', 'learningPath.show', [], null, Visibility::always(), matches: ['learningPath.*', 'learningSteps.show'], descriptionKey: 'shell.section_descriptions.kelias'),
+                new Section('mokymai', 'shell.sections.mokymai', 'trainings.index', [], null, Visibility::can('viewAny', Training::class), matches: ['trainings.*'], descriptionKey: 'shell.section_descriptions.mokymai'),
                 new Section('rodykle', 'shell.sections.rodykle', 'knowledgeItems.alphabet', [], null, Visibility::always(), matches: ['knowledgeItems.alphabet', 'knowledgeItems.show'], descriptionKey: 'shell.section_descriptions.rodykle'),
                 new Section('wiki_biblioteka', 'shell.sections.wiki_biblioteka', 'knowledgeItems.index', [], 'knowledge_item', Visibility::can('manage', KnowledgeItem::class), matches: ['knowledgeItems.index', 'knowledgeItems.create', 'knowledgeItems.edit'], descriptionKey: 'shell.section_descriptions.wiki_biblioteka'),
                 new Section('kelio_zingsniai', 'shell.sections.kelio_zingsniai', 'learningSteps.index', [], 'learning_step', Visibility::can('manage', LearningStep::class), matches: ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'], descriptionKey: 'shell.section_descriptions.kelio_zingsniai'),
             ],
             createActions: [
                 CreateAction::route('new_knowledge_item', 'shell.actions.new_knowledge_item.title', 'shell.actions.new_knowledge_item.description', 'knowledge_item', 'knowledgeItems.create', Visibility::can('create', KnowledgeItem::class)),
+                CreateAction::route('new_training', 'shell.actions.new_training.title', 'shell.actions.new_training.description', null, 'trainings.index', Visibility::can('create', Training::class), routeParams: ['create' => '1']),
                 CreateAction::route('new_learning_step', 'shell.actions.new_learning_step.title', 'shell.actions.new_learning_step.description', 'learning_step', 'learningSteps.create', Visibility::can('create', LearningStep::class)),
             ],
         );

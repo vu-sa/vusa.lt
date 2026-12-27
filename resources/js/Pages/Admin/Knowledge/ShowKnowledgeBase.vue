@@ -34,7 +34,6 @@
                   {{ section.title }}
                 </template>
               </h3>
-              <time v-if="section.date" :datetime="section.date" class="text-sm text-muted-foreground">{{ formatDate(section.date) }}</time>
               <p v-if="section.description" class="mt-1 text-sm text-muted-foreground">
                 {{ section.description }}
               </p>
@@ -126,7 +125,7 @@ const portals = computed(() => [
     ...section,
     pages: props.index.filter(entry => entry.sectionId === section.id).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
   })),
-  { id: 'other', title: $t('learning.wiki.unsorted'), description: '', date: null, pages: props.index.filter(entry => !entry.sectionId) },
+  { id: 'other', title: $t('learning.wiki.unsorted'), description: '', pages: props.index.filter(entry => !entry.sectionId) },
 ].filter(section => section.pages.length));
 const visiblePages = (section: { id: string; pages: WikiIndexEntry[] }) => expanded.value.has(section.id) ? section.pages : section.pages.slice(0, SECTION_PREVIEW);
 function expand(id: string): void {

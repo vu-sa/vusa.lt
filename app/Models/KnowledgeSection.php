@@ -17,7 +17,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $id
  * @property array|string $title
  * @property array|string|null $description
- * @property Carbon|null $date
  * @property int $order
  * @property int|null $tenant_id
  * @property string|null $created_by
@@ -41,7 +40,7 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['title', 'description', 'date', 'order', 'tenant_id', 'created_by'])]
+#[Fillable(['title', 'description', 'order', 'tenant_id', 'created_by'])]
 class KnowledgeSection extends Model
 {
     use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
@@ -68,6 +67,6 @@ class KnowledgeSection extends Model
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'order' => 'integer'];
+        return ['order' => 'integer'];
     }
 }

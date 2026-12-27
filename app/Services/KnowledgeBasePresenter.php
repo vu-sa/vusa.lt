@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @phpstan-type SelfLearnedPayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, description: string, audienceLabel: string, section: array{id: string, title: string}|null, source: array{type: 'document'|'url', url: string|null, documentId: int|null, documentStatus: DocumentStatus|null, title: string|null, private: bool, thumbnailUrl: string|null}|null, state: string, autoCompleted: bool, completedAt: string|null, skippable: bool, insightsCount: int, reviewedAt: string|null, importance: null}
  * @phpstan-type PageSummary array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null}
  * @phpstan-type IndexEntry array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null, sectionId: string|null, order: int, updatedAt: string|null}
- * @phpstan-type SectionPayload array{id: string, title: string, description: string, date: string|null, order: int}
+ * @phpstan-type SectionPayload array{id: string, title: string, description: string, order: int}
  * @phpstan-type MaterialPayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null, tenant: string|null, mine: bool}
  */
 class KnowledgeBasePresenter
@@ -167,7 +167,7 @@ class KnowledgeBasePresenter
         return [
             'id' => $section->id, 'title' => (string) $section->getTranslation('title', $locale),
             'description' => (string) $section->getTranslation('description', $locale),
-            'date' => $section->date?->toDateString(), 'order' => $section->order,
+            'order' => $section->order,
         ];
     }
 

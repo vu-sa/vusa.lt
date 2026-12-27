@@ -47,6 +47,7 @@ export enum AllowedFileablesEnum {
     DUTY = 'Duty',
     INSTITUTION = 'Institution',
     MEETING = 'Meeting',
+    TRAINING = 'Training',
 }
 export enum AppBackground {
     AUTO = 'auto',

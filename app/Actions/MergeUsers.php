@@ -43,6 +43,7 @@ class MergeUsers
         ['learning_steps', 'created_by'],
         ['knowledge_items', 'created_by'],
         ['knowledge_sections', 'created_by'],
+        ['trainings', 'created_by'],
         ['mailing_list_exclusions', 'created_by'],
         ['mailing_list_exclusions', 'user_id'],
         ['mailing_list_members', 'user_id'],

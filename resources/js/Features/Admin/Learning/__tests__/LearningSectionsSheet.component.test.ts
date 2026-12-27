@@ -20,7 +20,6 @@ const stubs = {
 };
 const section: LearningSectionOption = {
   id: 'section-1',
-  date: null,
   title: { lt: 'Mokymai', en: 'Training' },
   description: { lt: 'Medžiaga', en: 'Reading' },
   order: 2,

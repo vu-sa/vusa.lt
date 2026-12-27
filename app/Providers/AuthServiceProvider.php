@@ -10,11 +10,13 @@ use App\Models\InstitutionCheckIn;
 use App\Models\KnowledgeItem;
 use App\Models\KnowledgeSection;
 use App\Models\LearningStep;
+use App\Models\Training;
 use App\Models\User;
 use App\Policies\FileableFilePolicy;
 use App\Policies\InstitutionCheckInPolicy;
 use App\Policies\KnowledgeItemPolicy;
 use App\Policies\KnowledgeSectionPolicy;
+use App\Policies\TrainingPolicy;
 use App\Settings\SettingsSettings;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -31,6 +33,7 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         KnowledgeItem::class => KnowledgeItemPolicy::class,
         KnowledgeSection::class => KnowledgeSectionPolicy::class,
+        Training::class => TrainingPolicy::class,
         // explicit policies that are not inferred from model names
         InstitutionCheckIn::class => InstitutionCheckInPolicy::class,
         FileableFile::class => FileableFilePolicy::class,

@@ -15,6 +15,7 @@ export interface TrailCrumb {
 interface Trail {
   learningStep?: TrailCrumb;
   knowledge?: TrailCrumb;
+  training?: TrailCrumb;
   institution?: TrailCrumb;
   meeting?: TrailCrumb & { institutionIds: string[] };
   agendaItem?: TrailCrumb & { meetingId: string; position: number };
@@ -31,11 +32,13 @@ export const TRAIL_PAGES = new Set([
   'Admin/Representation/ShowAgendaItem',
   'Admin/Learning/ShowLearningStep',
   'Admin/Knowledge/ShowKnowledgeItem',
+  'Admin/Trainings/ShowTraining',
 ]);
 
 /** Catalog section key → the trail record that section's tab stands in for. */
 const SECTION_RECORDS: Record<string, keyof Trail> = {
   kelias: 'learningStep',
+  mokymai: 'training',
   rodykle: 'knowledge',
   institucijos: 'institution',
   posedziai: 'meeting',
@@ -47,6 +50,10 @@ const trail = ref<Trail>({});
 /** A wiki article stands in for the Rodyklė tab. */
 export function enterKnowledgeRecord(record: { id: string; title: string; href: string }): void {
   trail.value = { knowledge: { id: record.id, href: record.href, label: record.title, title: record.title } };
+}
+
+export function enterTraining(training: { id: string; title: string }): void {
+  trail.value = { training: { id: training.id, href: route('trainings.show', training.id), label: training.title, title: training.title } };
 }
 
 export function enterLearningStep(step: { id: string | number; title: string }): void {

@@ -37,9 +37,6 @@
                 {{ descriptionOf(section) }}
               </p>
               <p class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                <template v-if="section.date">
-                  <span>{{ section.date }}</span><span aria-hidden="true">·</span>
-                </template>
                 <span class="tabular-nums">{{ transChoice('learning_library.section_manager.articles', section.itemsCount ?? 0, { count: String(section.itemsCount ?? 0) }) }}</span>
                 <template v-if="section.tenant">
                   <span aria-hidden="true">·</span><span>{{ section.tenant.shortname }}</span>
@@ -87,9 +84,6 @@
       <FormFieldWrapper id="section-description" :label="$t('learning_library.section_manager.description_label')" :hint="$t('learning_library.section_manager.description_hint')" :error="form.errors[`description.${editLocale}`]">
         <Textarea id="section-description" v-model="form.description[editLocale]" rows="3" data-testid="section-description" />
       </FormFieldWrapper>
-      <FormFieldWrapper id="section-date" :label="$t('learning_library.section_manager.date')" :hint="$t('learning_library.section_manager.date_hint')" :error="form.errors.date">
-        <DatePicker :model-value="form.date" clearable data-testid="section-date" @update:model-value="(value?: Date) => form.date = isoDate(value)" />
-      </FormFieldWrapper>
       <TenantSelectField v-if="!scope.canTargetEverywhere" id="section-tenant" v-model="form.tenant_id" :tenants="scope.tenants" :error="form.errors.tenant_id" />
       <Button v-if="!editOnly" type="button" variant="ghost" voice="sentence" class="-ml-3" @click="view = 'list'">
         {{ $t('learning_library.section_manager.back') }}
@@ -113,7 +107,6 @@ import { ConfirmDialog, SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import { DatePicker } from '@/Components/ui/date-picker';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
@@ -139,8 +132,7 @@ const deleting = ref<LearningSectionOption | null>(null);
 const confirmOpen = ref(false);
 const draft = ref<LearningSectionOption[]>([]);
 const saving = ref(false);
-const form = useForm({ date: null as string | null, title: { lt: '', en: '' }, description: { lt: '', en: '' }, tenant_id: null as number | null });
-const isoDate = (value?: Date) => value ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}` : null;
+const form = useForm({ title: { lt: '', en: '' }, description: { lt: '', en: '' }, tenant_id: null as number | null });
 
 const titleOf = (section: LearningSectionOption) => section.title[props.locale] || section.title.lt || section.title.en || '';
 const descriptionOf = (section: LearningSectionOption) => section.description[props.locale] || section.description.lt || '';
@@ -160,7 +152,6 @@ watch(open, (value) => {
 
 function edit(section: LearningSectionOption | null): void {
   editingId.value = section?.id ?? null;
-  form.date = section?.date ?? null;
   form.title = { lt: section?.title.lt ?? '', en: section?.title.en ?? '' };
   form.description = { lt: section?.description.lt ?? '', en: section?.description.en ?? '' };
   form.tenant_id = section ? section.tenant_id : (!scope.value.canTargetEverywhere && scope.value.tenants.length === 1 ? scope.value.tenants[0]!.id : null);

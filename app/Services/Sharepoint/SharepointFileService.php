@@ -7,6 +7,7 @@ use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Training;
 use App\Models\Traits\HasSharepointFiles;
 use App\Support\StagingProtection;
 use Illuminate\Database\Eloquent\Model;
@@ -75,6 +76,12 @@ class SharepointFileService
             $path .= '/'.$tenant->shortname;
             $path .= '/'.Str::plural(class_basename($institution)).'/'.$institution->getTranslation('name', 'lt');
             $path .= '/'.Str::plural(class_basename($fileable)).'/'.$formattedDatetime;
+        }
+
+        if ($fileable instanceof Training) {
+            $tenant = $fileable->loadMissing('tenant')->tenant;
+            $path .= $tenant === null ? '' : '/'.SharepointFolderEnum::PADALINIAI->label().'/'.$tenant->shortname;
+            $path .= '/'.SharepointFolderEnum::TRAININGS->label().'/'.$fileable->folderName();
         }
 
         if ($fileable instanceof Duty) {

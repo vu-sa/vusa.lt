@@ -1277,6 +1277,18 @@
           ]
         },
         {
+          "key": "mokymai",
+          "label": "shell.sections.mokymai",
+          "routeName": "trainings.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.mokymai",
+          "collectionActions": [],
+          "matches": [
+            "trainings.*"
+          ]
+        },
+        {
           "key": "rodykle",
           "label": "shell.sections.rodykle",
           "routeName": "knowledgeItems.alphabet",
@@ -1335,6 +1347,15 @@
           "featured": false,
           "sections": [
             "kelias"
+          ]
+        },
+        {
+          "key": "mokymai",
+          "label": "shell.sections.mokymai",
+          "startsGroup": false,
+          "featured": false,
+          "sections": [
+            "mokymai"
           ]
         },
         {

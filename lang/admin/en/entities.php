@@ -25,6 +25,12 @@ return [
         'structure' => 'place in the structure',
     ],
     'knowledgeSection' => ['model' => 'section|sections', 'gender' => 'm'],
+    'training' => [
+        'model' => 'training|trainings',
+        'gender' => 'm',
+        'date' => 'date',
+        'links' => 'links',
+    ],
     'learningStep' => [
         'model' => 'learning step|learning steps',
         'gender' => 'm',

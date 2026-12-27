@@ -114,6 +114,7 @@ return [
 
     'sections' => [
         'kelias' => 'Mokymosi kelias',
+        'mokymai' => 'Mokymai',
         'wiki' => 'Wiki',
         'rodykle' => 'Rodyklė A–Ž',
         'wiki_biblioteka' => 'Biblioteka',
@@ -172,6 +173,7 @@ return [
 
     'section_descriptions' => [
         'kelias' => 'Kadencijos žingsniai ir ką perskaityti',
+        'mokymai' => 'Mokymų skaidrės, įrašai ir nuorodos',
         'wiki' => 'Kas yra kas VU SA ir universitete – ir kaip viskas susiję',
         'rodykle' => 'Visi įrašai pagal abėcėlę',
         'wiki_biblioteka' => 'Visi įrašai, jų auditorijos ir būsena',
@@ -247,6 +249,7 @@ return [
         'new_mailing_list' => ['title' => 'Nauja konferencija'],
         'new_tenant' => ['title' => 'Naujas padalinys'],
         'new_role' => ['title' => 'Nauja atsakomybė'],
+        'new_training' => ['title' => 'Nauji mokymai', 'description' => 'Data, failai ir nuorodos vienoje vietoje'],
         'new_learning_step' => ['title' => 'Naujas kelio žingsnis', 'description' => 'Veiksmas ar pasiruošimas posėdžiui'],
         'new_knowledge_item' => ['title' => 'Naujas Wiki įrašas', 'description' => 'Sąvoka, dokumentas ar paaiškinimas atstovams'],
         'new_institution_type' => ['title' => 'Naujas institucijos tipas', 'description' => 'Institucijų grupavimas, atstovavimas ir ryšiai'],

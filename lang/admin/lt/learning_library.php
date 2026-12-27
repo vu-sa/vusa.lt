@@ -20,8 +20,6 @@ return [
         'articles' => '{0} Įrašų nėra|{1} :count įrašas|[2,9] :count įrašai|[10,*] :count įrašų',
         'back' => 'Atgal į skyrius',
         'delete_description' => 'Medžiaga liks, tik nebebus priskirta šiam skyriui.',
-        'date' => 'Data',
-        'date_hint' => 'Mokymų ar renginio data, jei ji aktuali šiam skyriui.',
     ],
     'library' => [
         'new_step' => 'Naujas žingsnis',

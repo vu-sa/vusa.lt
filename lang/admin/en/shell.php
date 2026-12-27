@@ -114,6 +114,7 @@ return [
 
     'sections' => [
         'kelias' => 'Learning path',
+        'mokymai' => 'Trainings',
         'wiki' => 'Wiki',
         'rodykle' => 'A–Z index',
         'wiki_biblioteka' => 'Library',
@@ -172,6 +173,7 @@ return [
 
     'section_descriptions' => [
         'kelias' => 'Steps for your cadence and what to read',
+        'mokymai' => 'Slides, recordings and links from trainings',
         'wiki' => 'Who is who at VU SR and the university – and how it all connects',
         'rodykle' => 'Every entry from A to Z',
         'wiki_biblioteka' => 'Every entry, its audiences and status',
@@ -247,6 +249,7 @@ return [
         'new_mailing_list' => ['title' => 'New mailing list'],
         'new_tenant' => ['title' => 'New tenant'],
         'new_role' => ['title' => 'New responsibility'],
+        'new_training' => ['title' => 'New training', 'description' => 'The date, files and links in one place'],
         'new_learning_step' => ['title' => 'New path step', 'description' => 'An action or meeting preparation'],
         'new_knowledge_item' => ['title' => 'New Wiki entry', 'description' => 'A term, document or explanation for reps'],
         'new_institution_type' => ['title' => 'New institution type', 'description' => 'Institution grouping, representation and relationships'],

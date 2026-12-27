@@ -20,8 +20,6 @@ return [
         'articles' => '{0} No entries|{1} :count entry|[2,*] :count entries',
         'back' => 'Back to sections',
         'delete_description' => 'Entries will remain without this section.',
-        'date' => 'Date',
-        'date_hint' => 'The date of the training or event, if relevant to this section.',
     ],
     'library' => [
         'new_step' => 'New step',
