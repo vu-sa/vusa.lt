@@ -6,7 +6,7 @@
     :aria-pressed="indicator === 'check' ? String(!!selected) : undefined"
     :aria-current="indicator === 'chevron' && selected ? 'true' : undefined"
     :class="cn(
-      'group relative flex w-full items-center justify-between gap-3.5 border p-3.5 sm:p-4 text-left min-h-14 transition-colors duration-150',
+      'group relative flex w-full items-center justify-between gap-3.5 rounded-lg border p-3.5 sm:p-4 text-left min-h-14 transition-colors duration-150',
       'border-border bg-card hover:border-brand/60 hover:bg-secondary/40 dark:border-border/50 dark:bg-secondary/20 dark:hover:bg-secondary/40',
       'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
       'disabled:pointer-events-none disabled:opacity-50',
@@ -16,7 +16,7 @@
   >
     <span
       v-if="icon"
-      :class="cn('flex size-10 shrink-0 items-center justify-center border transition-colors duration-150', toneClasses[tone])"
+      :class="cn('flex size-10 shrink-0 items-center justify-center rounded-md border transition-colors duration-150', toneClasses[tone])"
       aria-hidden="true"
     >
       <component :is="icon" class="size-5" :stroke-width="1.75" />
@@ -36,7 +36,7 @@
 
     <span
       v-if="indicator === 'check'"
-      class="flex size-6 shrink-0 items-center justify-center border transition-colors"
+      class="flex size-6 shrink-0 items-center justify-center rounded-sm border transition-colors"
       :class="selected
         ? 'border-brand bg-brand-fill text-brand-foreground'
         : 'border-border bg-background text-transparent group-hover:border-brand/80'"

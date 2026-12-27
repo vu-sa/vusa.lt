@@ -239,6 +239,14 @@ describe('ShowMeeting.vue', () => {
     expect(triggers.map(t => t.text()).join(' ')).not.toContain('Dokumentai');
   });
 
+  it('shows the files count from filesCount before files load and from files.length once loaded', () => {
+    const unloaded = createWrapper({ files: undefined, filesCount: 4 });
+    expect(unloaded.get('[role="tab"][data-section="files"]').text()).toContain('4');
+
+    const loaded = createWrapper({ files: [{ id: 'f1' } as never, { id: 'f2' } as never], filesCount: 4 });
+    expect(loaded.get('[role="tab"][data-section="files"]').text()).toContain('2');
+  });
+
   it('adds the documents tab only for a VU SA body', () => {
     const triggers = createWrapper({ governanceScope: 'vusa' }).findAll('[role="tab"]');
 

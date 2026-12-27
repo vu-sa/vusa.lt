@@ -18,10 +18,29 @@
       />
       <Button
         type="button"
+        data-action="toggle-private"
+        :variant="isPrivate(index) ? 'outline' : 'ghost'"
+        size="icon"
+        :class="[
+          'shrink-0',
+          isPrivate(index)
+            ? 'border-status-attention-border bg-status-attention-surface text-status-attention hover:border-status-attention'
+            : 'text-muted-foreground hover:text-foreground',
+        ]"
+        :aria-pressed="isPrivate(index)"
+        :aria-label="isPrivate(index) ? $t('meetings.privacy.mark_public') : $t('meetings.privacy.mark_private')"
+        :title="isPrivate(index) ? $t('meetings.privacy.internal_only') : $t('meetings.privacy.mark_private')"
+        @click="togglePrivate(index)"
+      >
+        <Lock v-if="isPrivate(index)" class="size-4" aria-hidden="true" />
+        <LockOpen v-else class="size-4" aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
         data-action="remove-agenda-item"
         variant="ghost"
         size="icon"
-        class="size-9 shrink-0 text-muted-foreground hover:text-destructive"
+        class="shrink-0 text-muted-foreground hover:text-destructive"
         :aria-label="$t('action_window.meeting.agenda.remove')"
         :disabled="items.length === 1 && !item"
         @click="remove(index)"
@@ -42,7 +61,7 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
-import { Plus, X } from '@lucide/vue';
+import { Lock, LockOpen, Plus, X } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -63,6 +82,12 @@ const setInputRef = (el: unknown, index: number) => {
 };
 
 const focus = (index: number) => nextTick(() => inputs.value[index]?.focus());
+
+const isPrivate = (index: number) => Boolean(privateFlags.value[index]);
+
+const togglePrivate = (index: number) => {
+  privateFlags.value = items.value.map((_, i) => (i === index ? !isPrivate(i) : isPrivate(i)));
+};
 
 const update = (index: number, value: string) => {
   items.value = items.value.map((item, i) => (i === index ? value : item));

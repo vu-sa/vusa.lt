@@ -117,7 +117,7 @@ const scenarios = {
     agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', 'positive', null)] }],
     completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] }] },
   },
-  complete: { label: 'Complete', page: { publicVisibility: PUBLIC } },
+  complete: { label: 'Complete', page: { publicVisibility: PUBLIC, files: filesOf({ type: 'Meeting', id: STORY_MEETING_ID }) } },
   mixed: {
     label: 'Every outcome',
     agenda: [
@@ -214,6 +214,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         completion: editor ? completion : { ...completion, missingActions: [] },
         publicVisibility: editor ? { mode: 'internal', url: null } : PUBLIC,
         files: [],
+        filesCount: editor ? ((page.files as unknown[] | undefined)?.length ?? 0) : 0,
         tasks: editor && args.tab === 'tasks' ? tasksOf(taskable) : [],
         documents: [],
         pendingDocuments: [],
@@ -222,7 +223,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         readOnly: !editor,
         ...page,
         recordNavigation: editor ? recordNavigation : null,
-        ...(!editor ? { files: [], documents: [], pendingDocuments: [] } : {}),
+        ...(!editor ? { files: [], filesCount: 0, documents: [], pendingDocuments: [] } : {}),
       };
     },
   }),

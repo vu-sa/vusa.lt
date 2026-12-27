@@ -24,9 +24,9 @@
         <EmptyState
           mode="empty"
           :icon="MeetingIcon"
-          :title="$t('Nėra susitikimų')"
-          :description="$t('Šiai institucijai dar nėra suplanuota susitikimų.')"
-          :action-label="canRecordMeeting ? $t('Suplanuoti susitikimą') : undefined"
+          :title="entityText('none', 'meeting')"
+          :description="$t('meetings.institution.empty_description')"
+          :action-label="canRecordMeeting ? $t('Fiksuoti posėdį') : undefined"
           @action="emit('record')"
         />
       </template>

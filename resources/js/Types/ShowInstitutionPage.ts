@@ -83,6 +83,7 @@ export interface InstitutionPageData {
   related_institutions_count: number;
   /** Own files exist; without them the Failai tab gives way to an "add" action. */
   has_files: boolean;
+  files_count?: number;
   managers: InstitutionMember[];
   secretaries: InstitutionSecretary[];
   sharepointPath: string | null;

@@ -6,7 +6,7 @@ import MeetingAgendaScreen from '@/Components/ActionWindow/screens/MeetingAgenda
 import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
 import { apiRequest } from '@/Composables/useApi';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
-import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -92,15 +92,30 @@ describe('MeetingAgendaScreen.vue', () => {
     expect(wrapper.find('[data-slot="agenda-items-editor"]').exists()).toBe(false);
   });
 
-  it('explains later privacy editing without visibility controls during creation', async () => {
+  it('lets a rep mark a row private during creation via its lock button', async () => {
     const { wrapper, window } = mountScreen();
     await choices(wrapper)[0]!.trigger('click');
     await wrapper.find('[data-slot="agenda-items-editor"] input').setValue('Vidaus klausimas');
     expect(wrapper.find('[role="switch"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('meetings.privacy.creation_hint');
     expect(wrapper.find('#agenda-item-public-title').exists()).toBe(false);
+    await wrapper.find('[data-action="toggle-private"]').trigger('click');
     await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
-    expect(window.draft.agendaItems).toEqual([{ title: 'Vidaus klausimas', description: '', order: 1, is_private: false }]);
+    expect(window.draft.agendaItems).toEqual([{ title: 'Vidaus klausimas', description: '', order: 1, is_private: true }]);
+  });
+
+  it('carries row privacy on non-always-private templates', async () => {
+    answer({ ok: true, data: [publicTemplate] });
+    const { wrapper, window } = mountScreen();
+    await choices(wrapper)[0]!.trigger('click');
+    await flushPromises();
+
+    await wrapper.find('[data-testid="agenda-template-budget"]').trigger('click');
+    await wrapper.find('[data-field="year"]').setValue('2027');
+    await wrapper.find('[data-action="toggle-private"]').trigger('click');
+    await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
+
+    expect(window.draft.agendaItems).toMatchObject([{ template: 'budget', is_private: true }]);
   });
 
   it('offers listing the questions, pasting them later, and skipping', () => {

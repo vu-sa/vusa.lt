@@ -1,10 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
 import { describe, expect, it, vi } from 'vitest';
-
 import { toast } from 'vue-sonner';
 
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 import MeetingDocumentsPanel from '../MeetingDocumentsPanel.vue';
 
@@ -23,7 +24,6 @@ const stubs = {
   CollectionSelectDialog: dialogStub,
   FilePicker: { name: 'FilePicker', template: '<div />', emits: ['pick'] },
   MeetingPendingDocumentsDialog: { name: 'MeetingPendingDocumentsDialog', props: ['meetingId', 'suggestions'], emits: ['confirm'], template: '<div />' },
-  SectionCard: { template: '<section><slot name="action" /><slot name="empty" /><slot /></section>' },
 };
 
 const factory = (props: Record<string, unknown> = {}) =>
@@ -164,7 +164,11 @@ describe('MeetingDocumentsPanel', () => {
 
     expect(dialog(wrapper).exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'FilePicker' }).exists()).toBe(false);
-    expect(wrapper.findAll('button')).toHaveLength(1);
+    const rows = wrapper.findAllComponents(CollectionRow);
+    expect(rows).toHaveLength(2);
+    expect((rows[0]!.props('actions') as AdminRecordAction[]).map(action => action.key)).toEqual(['unlink']);
+    expect(rows[1]!.props('actions')).toEqual([]);
+    expect(wrapper.find('[data-slot="collection-row-list"]').exists()).toBe(true);
   });
 
   describe('SharePoint file picker', () => {

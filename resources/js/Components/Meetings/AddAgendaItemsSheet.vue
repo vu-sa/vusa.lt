@@ -54,6 +54,21 @@
       />
     </FormFieldWrapper>
 
+    <label
+      v-if="mode === 'paste' && !pasteSchema?.always_private"
+      for="agenda-paste-private"
+      class="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-foreground pointer-coarse:min-h-11"
+    >
+      <Checkbox
+        id="agenda-paste-private"
+        :model-value="pastePrivate"
+        data-testid="agenda-paste-private"
+        @update:model-value="pastePrivate = $event === true"
+      />
+      <Lock class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span>{{ $t('meetings.agenda.paste_private') }}</span>
+    </label>
+
     <div v-if="mode === 'previous'" class="space-y-3">
       <p class="text-sm text-muted-foreground">
         {{ $t('meetings.agenda.previous_hint') }}
@@ -64,11 +79,11 @@
       <p v-else-if="!recentAgendas?.length" class="border-y border-border py-4 text-sm text-muted-foreground">
         {{ $t('meetings.agenda.previous_empty') }}
       </p>
-      <ul v-else class="divide-y divide-border border-y border-border">
-        <li v-for="recent in recentAgendas" :key="recent.id">
+      <CollectionRowList v-else :items="recentAgendas" frame="panel" :item-key="recent => recent.id">
+        <template #default="{ item: recent }">
           <button
             type="button"
-            class="flex w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-accent/60 pointer-coarse:min-h-11"
+            :class="[ROW_LINK_CLASS, 'items-center justify-between']"
             @click="applyRecent(recent)"
           >
             <span class="min-w-0">
@@ -79,8 +94,8 @@
               {{ $t('meetings.agenda.previous_items', { count: String(recent.agenda_items.length) }) }}
             </span>
           </button>
-        </li>
-      </ul>
+        </template>
+      </CollectionRowList>
     </div>
 
     <p v-if="mode === 'paste' && items.length" class="text-sm font-medium text-foreground">
@@ -95,9 +110,6 @@
         </span>
       </li>
     </ol>
-    <p v-if="mode !== 'lines' && !pasteSchema" class="text-xs text-muted-foreground">
-      {{ $t('meetings.privacy.creation_hint') }}
-    </p>
   </SheetForm>
 </template>
 
@@ -105,14 +117,17 @@
 import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { ClipboardPaste, History, ListPlus } from '@lucide/vue';
+import { ClipboardPaste, History, ListPlus, Lock } from '@lucide/vue';
 
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import { agendaRowFromLine, agendaRowFromPending, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Textarea } from '@/Components/ui/textarea';
@@ -151,6 +166,7 @@ const mode = ref<AddAgendaMode>(props.initialMode ?? 'lines');
 const lines = ref<string[]>(['']);
 const privateFlags = ref<boolean[]>([]);
 const pasted = ref('');
+const pastePrivate = ref(false);
 const templatedRows = ref<TemplatedAgendaRow[]>([]);
 const PLAIN = 'plain';
 const pasteAs = ref<string>();
@@ -224,7 +240,7 @@ watch([mode, () => props.open], ([current, open]) => {
 }, { immediate: true });
 
 const items = computed<Array<ParsedAgendaLine & { is_private: boolean }>>(() => (mode.value === 'paste'
-  ? parseAgendaText(pasted.value).map(item => ({ ...item, is_private: false }))
+  ? parseAgendaText(pasted.value).map(item => ({ ...item, is_private: pastePrivate.value }))
   : lines.value
       .map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]), startTime: null, endTime: null }))
       .filter(item => item.title !== '')));
@@ -241,8 +257,24 @@ const formatRecentDate = (value: string | null) => formatDate(value, { format: '
 
 /** A template is a starting point: it lands in the editable list, not straight on the agenda. */
 const applyRecent = (recent: RecentAgenda) => {
-  lines.value = recent.agenda_items.length ? recent.agenda_items.map(item => typeof item === 'string' ? item : item.title) : [''];
-  privateFlags.value = recent.agenda_items.map(item => typeof item === 'string' ? false : item.is_private);
+  const recentItems = recent.agenda_items.map(item => (typeof item === 'string'
+    ? { title: item, is_private: false }
+    : { title: item.title, is_private: Boolean(item.is_private) }));
+
+  if (props.agendaTemplateSchemas?.length || props.pending?.items.length) {
+    templatedRows.value = recentItems.map((item, index) => ({
+      key: `recent-${recent.id}-${index}`,
+      kind: 'other',
+      title: item.title,
+      is_private: item.is_private,
+    }));
+    lines.value = [''];
+    privateFlags.value = [];
+  }
+  else {
+    lines.value = recentItems.length ? recentItems.map(item => item.title) : [''];
+    privateFlags.value = recentItems.map(item => item.is_private);
+  }
   mode.value = 'lines';
 };
 
@@ -250,6 +282,7 @@ const reset = () => {
   lines.value = [''];
   privateFlags.value = [];
   pasted.value = '';
+  pastePrivate.value = false;
   templatedRows.value = [];
   errors.value = {};
 };
@@ -272,8 +305,9 @@ const submit = () => {
   // A template's required fields are rarely all in the pasted line, so the rows are checked before they are added.
   const schema = pasteSchema.value;
   if (schema) {
-    templatedRows.value = [...filledTemplatedRows(templatedRows.value), ...items.value.map(item => agendaRowFromLine(schema, item))];
+    templatedRows.value = [...filledTemplatedRows(templatedRows.value), ...items.value.map(item => agendaRowFromLine(schema, item, item.is_private))];
     pasted.value = '';
+    pastePrivate.value = false;
     mode.value = 'lines';
     return;
   }

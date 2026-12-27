@@ -10,6 +10,7 @@
         :total-count="institution.duties_count"
         preview
         :institution-id="institution.id"
+        :can-create="canCreateDuty"
         :can-manage="false"
         @view-all="$emit('navigate-tab', 'duties')"
         @assign="$emit('assign', $event)"
@@ -43,8 +44,6 @@
       :title="upcomingMeeting ? $t('Posėdžiai') : $t('Paskutiniai posėdžiai')"
       :icon="CalendarIcon"
       content-ruled
-      :empty="noMeetings"
-      :empty-text="$t('Šiai institucijai dar nėra suplanuota susitikimų.')"
     >
       <template v-if="displayMeetings.length > 0 && meetingsTab" #actions>
         <SectionHeaderAction :label="entityText('all', 'meeting')" trailing-chevron @click="$emit('navigate-tab', 'meetings')" />
@@ -69,6 +68,15 @@
         :description="hiddenMeetingsDescription"
         :icon="Lock"
         data-testid="institution-meetings-hidden"
+      />
+      <EmptyState
+        v-else
+        :icon="CalendarIcon"
+        :title="entityText('none', 'meeting')"
+        :description="$t('meetings.institution.empty_description')"
+        :action-label="canRecordMeeting ? $t('Fiksuoti posėdį') : undefined"
+        data-testid="institution-meetings-empty"
+        @action="$emit('record-meeting')"
       />
     </OverviewSection>
   </div>
@@ -97,6 +105,8 @@ const props = defineProps<{
   /** Programmes a study programme committee looks after. */
   studyPrograms?: { id: string; name: string; degree: string; can_update: boolean }[];
   canManage?: boolean;
+  canCreateDuty?: boolean;
+  canRecordMeeting?: boolean;
   /** Whether a Posėdžiai tab exists for "Visi posėdžiai" to open. */
   meetingsTab?: boolean;
   upcomingMeeting?: import('@/Types/InstitutionPage').InstitutionPageMeeting | null;
@@ -106,6 +116,7 @@ defineEmits<{
   'navigate-tab': [tab: string];
   'assign': [duty: DutyWithUsers];
   'edit-term': [duty: DutyWithUsers, user: UserWithPivot];
+  'record-meeting': [];
 }>();
 
 const secretaries = computed(() => props.institution.secretaries ?? []);
@@ -121,6 +132,4 @@ const displayMeetings = computed(() => [
   ...(props.upcomingMeeting ? [props.upcomingMeeting] : []),
   ...recentMeetings.value.slice(0, props.upcomingMeeting ? 2 : 3),
 ]);
-
-const noMeetings = computed(() => displayMeetings.value.length === 0 && !props.overview.meetings_hidden);
 </script>

@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3';
 
 import AddAgendaItemsSheet from '@/Components/Meetings/AddAgendaItemsSheet.vue';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
-import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -37,21 +37,53 @@ describe('AddAgendaItemsSheet', () => {
     }), expect.anything());
   });
 
-  it('adds a pasted timetable with its times', async () => {
+  it('preserves privacy when using an earlier agenda on a meeting with waiting items', async () => {
+    const wrapper = mountSheet({
+      initialMode: 'previous',
+      pending: pendingForCentral(),
+      recentAgendas: [{ id: 'old', start_time: '2026-05-01T10:00:00Z', institution_name: 'VU Senatas', agenda_items: [{ title: 'Vidaus klausimas', is_private: true }, { title: 'Viešas klausimas', is_private: false }] }],
+    });
+    await wrapper.findAll('button').find(button => button.text().includes('VU Senatas'))!.trigger('click');
+    await wrapper.find('form').trigger('submit');
+    expect(router.post).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      agendaItemTitles: ['Vidaus klausimas', 'Viešas klausimas'],
+      privateFlags: [true, false],
+    }), expect.anything());
+  });
+
+  it('adds a pasted timetable with its times and optional paste-all privacy checkbox', async () => {
     const wrapper = mountSheet({ initialMode: 'paste' });
 
     expect(wrapper.find('[role="switch"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('meetings.privacy.creation_hint');
     await wrapper.find('#agenda-paste').setValue('1. 10.00–10.30 Studijų tvarka\n2. Kiti klausimai');
+    await wrapper.find('[data-testid="agenda-paste-private"]').trigger('click');
     await wrapper.find('form').trigger('submit');
 
     expect(router.post).toHaveBeenCalledWith(expect.stringContaining('agendaItems.store'), {
       meeting_id: 'm1',
       agendaItemTitles: ['Studijų tvarka', 'Kiti klausimai'],
-      privateFlags: [false, false],
+      privateFlags: [true, true],
       startTimes: ['10:00', null],
       endTimes: ['10:30', null],
     }, expect.anything());
+  });
+
+  it('sends aligned privateFlags for mixed templated and plain rows', async () => {
+    const wrapper = mountSheet({ agendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] });
+
+    await wrapper.find('[data-testid="agenda-template-budget"]').trigger('click');
+    await wrapper.find('[data-testid="agenda-template-plain"]').trigger('click');
+    const rows = wrapper.findAll('[data-testid="templated-agenda-row"]');
+    await rows[0]!.find('[data-field="year"]').setValue('2027');
+    await rows[0]!.find('[data-action="toggle-private"]').trigger('click');
+    await rows[1]!.find('input').setValue('Viešas klausimas');
+    await wrapper.find('form').trigger('submit');
+
+    expect(router.post).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      agendaItemTitles: [null, 'Viešas klausimas'],
+      templates: ['budget', null],
+      privateFlags: [true, false],
+    }), expect.anything());
   });
 
   it('turns pasted lines into template rows to check, never straight into public titles', async () => {

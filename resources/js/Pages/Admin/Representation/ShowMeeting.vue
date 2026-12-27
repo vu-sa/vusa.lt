@@ -317,6 +317,7 @@ const props = withDefaults(defineProps<{
   /** Deferred; absent when no other body passes items on to this meeting's. */
   pendingAgendaItems?: PendingAgendaItems;
   files?: MeetingFile[];
+  filesCount?: number;
   incompleteTasksCount: number;
   commentsCount?: number;
   /** A public meeting outside the user's reach: its agenda only (MeetingPolicy::viewSummary). */
@@ -343,6 +344,7 @@ const props = withDefaults(defineProps<{
   recentAgendas: undefined,
   pendingAgendaItems: undefined,
   files: undefined,
+  filesCount: 0,
   commentsCount: 0,
 });
 
@@ -464,7 +466,7 @@ const panelTabs = computed(() => [
   ...(isInternalBody.value
     ? [{ value: 'documents', label: $t('Dokumentai'), count: props.documents?.length }]
     : []),
-  { value: 'files', label: $t('Failai') },
+  { value: 'files', label: $t('Failai'), count: props.files === undefined ? props.filesCount : props.files.length },
   // Outstanding only: a finished task is not something the reader still has to act on.
   { value: 'tasks', label: $t('Užduotys'), count: props.tasks === undefined ? props.incompleteTasksCount : countIncompleteTasks(props.tasks) },
 ]);

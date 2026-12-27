@@ -6,6 +6,9 @@ return [
         'open_in_sharepoint' => 'Open the folder in SharePoint (needs a VU SR Microsoft account)',
         'revoke_title' => 'Revoke the link?',
         'revoke_description' => 'Anyone you sent this link to will no longer be able to open the file. Opening the file next time creates a new link.',
+        'upload_protocol' => 'Upload minutes',
+        'upload_other' => 'Upload another file',
+        'drop_hint' => 'Drop files here or use a button below.',
     ],
     'ui' => [
         'lead' => 'Browse, upload and organise public and internal website files.',

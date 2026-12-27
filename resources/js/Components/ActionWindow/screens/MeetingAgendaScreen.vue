@@ -155,7 +155,7 @@ watch(schemasReady, (ready) => {
   templatedRows.value = draft.agendaItems.map((item, index) => {
     const schema = schemaFor(item.template);
     return schema
-      ? { key: `draft-${index}`, kind: 'template' as const, template: schema.key, data: item.origin_item_id ? { ...item.template_data } : templateDataFor(schema, item.template_data), originItemId: item.origin_item_id, originName: pending.value?.items.find(({ id }) => id === item.origin_item_id)?.origin.name }
+      ? { key: `draft-${index}`, kind: 'template' as const, template: schema.key, data: item.origin_item_id ? { ...item.template_data } : templateDataFor(schema, item.template_data), originItemId: item.origin_item_id, originName: pending.value?.items.find(({ id }) => id === item.origin_item_id)?.origin.name, is_private: schema.always_private || Boolean(item.is_private) }
       : { key: `draft-${index}`, kind: 'other' as const, title: item.title, is_private: Boolean(item.is_private) };
   });
 }, { immediate: true });
@@ -197,7 +197,7 @@ const submitTemplated = () => {
   if (showIncomplete.value) return;
 
   setAgendaItems(rows.map((row, index) => (row.kind === 'template'
-    ? { title: '', template: row.template, template_data: trimmed(row.data), origin_item_id: row.originItemId, is_private: schemaFor(row.template)?.always_private ?? true, order: index + 1 }
+    ? { title: '', template: row.template, template_data: trimmed(row.data), origin_item_id: row.originItemId, is_private: schemaFor(row.template)?.always_private ? true : Boolean(row.is_private), order: index + 1 }
     : { title: row.title.trim(), is_private: Boolean(row.is_private), description: '', order: index + 1 })));
   updateMeeting({ open_bulk_agenda: false });
   advance('meeting.review');

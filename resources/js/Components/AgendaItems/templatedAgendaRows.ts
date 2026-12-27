@@ -4,9 +4,9 @@ import type { ParsedAgendaLine } from '@/Utils/parseAgendaText';
 import { templateDataFor, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from './agendaTemplates';
 
 /** One row of an agenda whose body offers templates: filled in through one of them, or a plain title. */
-export type TemplatedAgendaRow = { key: string; startTime?: string | null; endTime?: string | null } & (
+export type TemplatedAgendaRow = { key: string; startTime?: string | null; endTime?: string | null; is_private?: boolean } & (
   | { kind: 'template'; template: string; data: AgendaTemplateData; originItemId?: string; originName?: string }
-  | { kind: 'other'; title: string; is_private?: boolean }
+  | { kind: 'other'; title: string }
 );
 
 let seed = 0;
@@ -16,12 +16,12 @@ export function newAgendaRow(schema: AgendaTemplateSchema | null): TemplatedAgen
   const key = `row-new-${seed++}`;
 
   return schema
-    ? { key, kind: 'template', template: schema.key, data: templateDataFor(schema, null) }
-    : { key, kind: 'other', title: '' };
+    ? { key, kind: 'template', template: schema.key, data: templateDataFor(schema, null), is_private: Boolean(schema.always_private) }
+    : { key, kind: 'other', title: '', is_private: false };
 }
 
 /** A pasted line as a row to check: options it names are chosen, the rest goes to the first text field. */
-export function agendaRowFromLine(schema: AgendaTemplateSchema, line: ParsedAgendaLine): TemplatedAgendaRow {
+export function agendaRowFromLine(schema: AgendaTemplateSchema, line: ParsedAgendaLine, isPrivate = false): TemplatedAgendaRow {
   const data = templateDataFor(schema, null);
   const { identity } = templateFieldGroups(schema);
   let rest = line.title;
@@ -47,7 +47,7 @@ export function agendaRowFromLine(schema: AgendaTemplateSchema, line: ParsedAgen
     data[text.key] = rest.replace(/^[\s,;:()–—-]+|[\s,;:()–—-]+$/g, '') || null;
   }
 
-  return { key: `row-new-${seed++}`, kind: 'template', template: schema.key, data, startTime: line.startTime, endTime: line.endTime };
+  return { key: `row-new-${seed++}`, kind: 'template', template: schema.key, data, startTime: line.startTime, endTime: line.endTime, is_private: Boolean(schema.always_private) || isPrivate };
 }
 
 /** An item another body passed on, linked to the earlier one. Only its carried fields: the server refuses any other key. */
@@ -59,6 +59,7 @@ export function agendaRowFromPending(schema: AgendaTemplateSchema, item: Pending
     data: { ...item.template_data },
     originItemId: item.id,
     originName: item.origin.name,
+    is_private: Boolean(schema.always_private),
   };
 }
 
@@ -70,7 +71,7 @@ export function filledTemplatedRows(rows: TemplatedAgendaRow[]): TemplatedAgenda
 }
 
 /** The `agendaItems.store` payload: parallel arrays where a templated row has no title and a plain row no data. */
-export function templatedRowsPayload(rows: TemplatedAgendaRow[]): { agendaItemTitles: Array<string | null>; templates: Array<string | null>; templateData: Array<AgendaTemplateData | null>; originItemIds: Array<string | null>; startTimes: Array<string | null>; endTimes: Array<string | null> } {
+export function templatedRowsPayload(rows: TemplatedAgendaRow[]): { agendaItemTitles: Array<string | null>; templates: Array<string | null>; templateData: Array<AgendaTemplateData | null>; originItemIds: Array<string | null>; privateFlags: boolean[]; startTimes: Array<string | null>; endTimes: Array<string | null> } {
   const filled = filledTemplatedRows(rows);
 
   return {
@@ -78,6 +79,7 @@ export function templatedRowsPayload(rows: TemplatedAgendaRow[]): { agendaItemTi
     templates: filled.map(row => (row.kind === 'template' ? row.template : null)),
     templateData: filled.map(row => (row.kind === 'template' ? trimmed(row.data) : null)),
     originItemIds: filled.map(row => (row.kind === 'template' ? row.originItemId ?? null : null)),
+    privateFlags: filled.map(row => Boolean(row.is_private)),
     startTimes: filled.map(row => row.startTime ?? null),
     endTimes: filled.map(row => row.endTime ?? null),
   };

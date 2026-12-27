@@ -1,6 +1,6 @@
 <template>
   <div v-if="part === 'from' ? handoff.from : handoff.to.length" data-slot="agenda-item-handoff">
-    <OverviewSection v-if="part === 'from' && handoff.from" variant="home" content-ruled :title="$t('pending_agenda.previous')" :icon="CornerDownRight" data-testid="agenda-item-handoff-from">
+    <OverviewSection v-if="part === 'from' && handoff.from" id="agenda-item-handoff-from" variant="home" content-ruled :title="$t('pending_agenda.previous')" :icon="CornerDownRight" data-testid="agenda-item-handoff-from">
       <CollectionRowList :items="[handoff.from]" frame="panel" :row-hover="() => Boolean(handoff.from?.url)">
         <template #default="{ item }">
           <div :class="['flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5', ROW_PADDING_CLASS]">
@@ -24,7 +24,7 @@
       </CollectionRowList>
     </OverviewSection>
 
-    <OverviewSection v-else variant="home" content-ruled :title="$t('pending_agenda.next')" :icon="CornerUpRight" data-testid="agenda-item-handoff-to">
+    <OverviewSection v-else id="agenda-item-handoff-to" variant="home" content-ruled :title="$t('pending_agenda.next')" :icon="CornerUpRight" data-testid="agenda-item-handoff-to">
       <CollectionRowList :items="handoff.to" frame="panel" :item-key="item => item.institution" :row-hover="item => Boolean(item.url)">
         <template #default="{ item }">
           <div :class="['flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5', ROW_PADDING_CLASS]">

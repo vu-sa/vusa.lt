@@ -48,8 +48,8 @@ const stubs = {
   },
   InstitutionOverviewSection: {
     name: 'InstitutionOverviewSection',
-    props: ['institution', 'overview', 'duties', 'canManage', 'meetingsTab'],
-    emits: ['navigate-tab', 'assign', 'edit-term'],
+    props: ['institution', 'overview', 'duties', 'canManage', 'canCreateDuty', 'canRecordMeeting', 'meetingsTab'],
+    emits: ['navigate-tab', 'assign', 'edit-term', 'record-meeting'],
     template: '<button data-testid="goto-duties" @click="$emit(\'navigate-tab\', \'duties\')" />',
   },
   InstitutionDutiesSection: {
@@ -319,6 +319,23 @@ describe('ShowInstitution.vue', () => {
     const wrapper = createWrapper({ has_files: false, sharepointPath, can: { update } });
 
     expect(tabs(wrapper).includes('files')).toBe(shown);
+  });
+
+  it('shows the files count on the Failai tab from institution.files_count or loaded files', () => {
+    const before = createWrapper({ has_files: true, files_count: 3 });
+    const filesSection = (wrapper: ReturnType<typeof createWrapper>) =>
+      (wrapper.findComponent({ name: 'RecordPage' }).props('sections') as Array<{ value: string; count?: number }>)
+        .find(section => section.value === 'files');
+
+    expect(filesSection(before)?.count).toBe(3);
+  });
+
+  it('forwards createDuty and recordMeeting permissions to the overview section', () => {
+    const overview = createWrapper({ can: { createDuty: true, recordMeeting: false } })
+      .findComponent({ name: 'InstitutionOverviewSection' });
+
+    expect(overview.props('canCreateDuty')).toBe(true);
+    expect(overview.props('canRecordMeeting')).toBe(false);
   });
 
   it('offers editing beside the title, only to those who can', () => {
