@@ -183,7 +183,7 @@
                     <div class="flex-1 min-w-0">
                       <p class="font-semibold text-sm sm:text-base text-foreground group-hover:text-brand transition-colors truncate">
                         {{ institution.name }}
-                        <InactiveInstitutionBadge :active="institution.is_active" />
+                        <ArchivedInstitutionBadge :active="institution.is_active" />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
                         <Badge v-if="institution.tenant?.shortname" variant="secondary">
@@ -233,7 +233,7 @@
                     <div class="flex-1 min-w-0">
                       <p class="font-semibold text-sm sm:text-base text-foreground group-hover:text-brand transition-colors truncate">
                         {{ institution.name }}
-                        <InactiveInstitutionBadge :active="institution.is_active" />
+                        <ArchivedInstitutionBadge :active="institution.is_active" />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
                         <Badge v-if="institution.tenant?.shortname" variant="secondary">
@@ -295,7 +295,7 @@ import {
   Loader2,
 } from '@lucide/vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';

@@ -32,13 +32,14 @@ class RecordAbilitiesApiController extends ApiController
             if ($model instanceof Institution) {
                 $abilities = InstitutionPresenter::abilities($model, $user, readOnly: ! $canView);
 
-                if (! $canView && ! $abilities['update'] && ! $abilities['delete']) {
+                if (! $canView && ! $abilities['update'] && ! $abilities['delete'] && ! $abilities['unarchive']) {
                     continue;
                 }
 
                 $data[(string) $model->getKey()] = [
                     'update' => $abilities['update'],
                     'delete' => $abilities['delete'],
+                    'unarchive' => $abilities['unarchive'],
                     'recordMeeting' => $abilities['recordMeeting'],
                     'reportActivity' => $abilities['reportActivity'],
                     'isInternal' => $model->governance_scope === InstitutionScope::Vusa,

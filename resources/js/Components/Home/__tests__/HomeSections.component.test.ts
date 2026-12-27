@@ -190,7 +190,7 @@ describe('FollowedInstitutionsList', () => {
 
     const rows = wrapper.findAll('li');
     expect(rows[0]!.find('[data-slot="status-text"]').exists()).toBe(false);
-    expect(rows[1]!.get('[data-slot="status-text"]').text()).toContain('Nebeveikianti institucija');
+    expect(rows[1]!.get('[data-slot="status-text"]').text()).toContain('common.archive.status');
     expect(rows[2]!.get('[data-slot="status-text"]').attributes('data-status-role')).toBe('danger');
   });
 });

@@ -1,5 +1,6 @@
 import type { LucideIcon } from '@lucide/vue';
 import {
+  Archive,
   Ban,
   BookOpen,
   CalendarCheck,
@@ -210,7 +211,7 @@ export const learningCuratorFlags = {
   updated_document: withIcon(data.learningCuratorFlags.updated_document, RefreshCw),
 };
 
-export const inactiveInstitutionStatus = withIcon(data.inactiveInstitutionStatus, CircleSlash);
+export const archivedStatus = withIcon(data.archivedStatus, Archive);
 
 export const notReservableStatus = withIcon(data.notReservableStatus, Ban);
 export const resourceAvailabilityDiscrepancyStatus = withIcon(data.resourceAvailabilityDiscrepancyStatus, Clock3);

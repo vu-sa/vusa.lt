@@ -3,8 +3,6 @@
 return [
     'merge' => [
         'confirm' => 'Choose the institution to keep. Its profile, types and images are kept. Linked records move to it and the other institutions and their profile images are permanently deleted.',
-        'active' => 'Active',
-        'inactive_status' => 'Inactive',
         'no_match' => 'No eligible institution found.',
         'search_failed' => 'Could not search for institutions. Try again.',
         'invalid' => 'Select distinct institutions that still exist outside the trash.',

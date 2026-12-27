@@ -269,7 +269,10 @@ class DutyController extends AdminController
     {
         $action->execute($duty, $request->user());
 
-        return back()->with('success', $this->entityMessage('archived', 'duty'));
+        // The edit form is closed to an archived record, so it leads to the record page.
+        $target = url()->previous() === route('duties.edit', $duty) ? to_route('duties.show', $duty) : back();
+
+        return $target->with('success', $this->entityMessage('archived', 'duty'));
     }
 
     #[Authorize('unarchive', 'duty')]

@@ -21,7 +21,7 @@
             <span :class="[ROW_TITLE_CLASS, 'line-clamp-2']">{{ institution.name }}</span>
             <StatusText
               v-if="institution.is_active === false || institution.activity_status"
-              :status="institution.is_active === false ? inactiveInstitutionStatus : institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
+              :status="institution.is_active === false ? archivedStatus : institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
               class="mt-0.5 flex text-xs"
             />
           </span>
@@ -41,7 +41,7 @@ import { ROW_LINK_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList
 import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { StatusText } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
+import { archivedStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
 import { cn } from '@/Utils/Shadcn/utils';
 import type { InstitutionActivityStatus } from '@/Types/enums';
 

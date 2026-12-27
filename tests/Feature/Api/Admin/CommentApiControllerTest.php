@@ -762,7 +762,7 @@ describe('topics and capabilities', function (): void {
         asUser($user)->getJson(route('api.v1.admin.comments.index', ['commentableType' => $alias, 'commentableId' => $record->id]))
             ->assertOk()->assertJsonPath('meta', [
                 'capabilities' => ['layout' => $layout, 'topics' => $topics, 'polls' => $topics, 'images' => true],
-                'me' => ['duties' => [], 'default_dutiable_id' => null, 'can_moderate' => false],
+                'me' => ['duties' => [], 'default_dutiable_id' => null, 'can_comment' => true, 'can_moderate' => false],
             ]);
     })->with([['supportRequest', 'conversation', false], ['knowledgeItem', 'topics', true]]);
 });

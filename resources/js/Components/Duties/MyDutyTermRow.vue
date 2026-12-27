@@ -27,7 +27,7 @@
               <InflectedDutyName :name="term.dutyName" :holder :use-original-duty-name="term.useOriginalDutyName" />
             </span>
 
-            <InactiveInstitutionBadge :active="term.institutionIsActive ?? undefined" />
+            <ArchivedInstitutionBadge :active="term.institutionIsActive ?? undefined" />
 
             <Badge v-if="term.isExOfficio" variant="outline">
               {{ $t('access.term.ex_officio') }}
@@ -106,7 +106,7 @@ import { ChevronDown } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { changeDutyNameEndings } from '@/Utils/String';

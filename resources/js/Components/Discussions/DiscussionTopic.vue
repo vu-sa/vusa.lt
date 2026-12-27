@@ -75,8 +75,8 @@
         @toggle-reaction="(id, emoji) => $emit('toggle-reaction', id, emoji)"
       />
 
-      <div class="flex flex-wrap items-center gap-1 border-t border-border/70 pt-3">
-        <Button v-if="!closed && !thread?.replyOpen" type="button" variant="outline" size="sm" data-testid="topic-reply" @click="thread?.openReply()">
+      <div v-if="closed || !readOnly" class="flex flex-wrap items-center gap-1 border-t border-border/70 pt-3">
+        <Button v-if="!closed && !readOnly && !thread?.replyOpen" type="button" variant="outline" size="sm" data-testid="topic-reply" @click="thread?.openReply()">
           <CornerDownRight />
           {{ $t('discussions.topic.reply') }}
         </Button>
@@ -101,13 +101,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from 'vue';
+import { computed, inject, ref, useId, useTemplateRef, watch } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ChevronDown, CircleCheck, CornerDownRight, MessageSquare, MessagesSquare, RotateCcw } from '@lucide/vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CommentItem from '@/Components/Discussions/CommentItem.vue';
 import CommentThread from '@/Components/Discussions/CommentThread.vue';
+import { DISCUSSION_READ_ONLY } from '@/Components/Discussions/readOnly';
 import { StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { discussionTopicStatuses } from '@/Constants/statusIcons';
@@ -130,6 +131,8 @@ const props = withDefaults(defineProps<{
   duties: () => [],
   defaultDutiableId: null,
 });
+
+const readOnly = inject(DISCUSSION_READ_ONLY, computed(() => false));
 
 defineEmits<{
   'reply': [parentId: string, draft: CommentDraft];

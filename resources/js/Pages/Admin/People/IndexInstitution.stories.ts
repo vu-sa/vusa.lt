@@ -52,7 +52,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     props: state => ({
       defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
-      statusUpdateScope: { all: state !== 'reader', tenantIds: [] },
       deletedCount: institutionTrash.length,
       followedInstitutionIds: state === 'followedEmpty' ? [] : [institutionRows[1]!.id],
       ownInstitutionIds: state === 'mineEmpty' ? [] : [institutionRows[2]!.id],

@@ -37,7 +37,7 @@
     </template>
 
     <template v-if="soleInstitution && !soleInstitution.is_active" #subtitle>
-      <InactiveInstitutionBadge :active="false" />
+      <ArchivedInstitutionBadge :active="false" />
     </template>
 
     <template v-if="abilities.update && primaryAction?.key !== 'edit'" #actions>
@@ -78,7 +78,7 @@
           <span v-for="institution in meeting.institutions" :key="institution.id" class="inline-flex min-w-0 flex-wrap items-center gap-1.5">
             <span v-if="readOnly" class="min-w-0">{{ institution.name }}</span>
             <Link v-else :href="route('institutions.show', institution.id)" :class="['relative min-w-0 before:absolute before:-inset-y-3 before:inset-x-0', INSTITUTION_LINK_CLASS]">{{ institution.name }}</Link>
-            <InactiveInstitutionBadge :active="institution.is_active" class="shrink-0" />
+            <ArchivedInstitutionBadge :active="institution.is_active" class="shrink-0" />
           </span>
         </span>
       </span>
@@ -258,7 +258,7 @@ import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useToasts } from '@/Composables/useToasts';

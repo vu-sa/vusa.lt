@@ -3,8 +3,6 @@
 return [
     'merge' => [
         'confirm' => 'Pasirink, kurią instituciją paliksi. Išliks jos informacija, tipai ir nuotraukos. Susieti įrašai bus perkelti į ją, o kitos institucijos ir jų nuotraukos bus ištrintos visam laikui.',
-        'active' => 'Veikianti',
-        'inactive_status' => 'Neveikianti',
         'no_match' => 'Nerasta tinkamų institucijų.',
         'search_failed' => 'Nepavyko ieškoti institucijų. Bandyk dar kartą.',
         'invalid' => 'Pasirink skirtingas institucijas, kurių nėra šiukšliadėžėje.',

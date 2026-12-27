@@ -11,8 +11,8 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState plain
-      v-else-if="visible.length === 0 && !canSearchAll"
+    <EmptyState v-else-if="visible.length === 0 && !canSearchAll"
+      plain
       :title="emptyTitle"
       :description="emptyDescription"
     >
@@ -34,7 +34,7 @@
       >
         <template #description>
           {{ contextLine(institution) }}
-          <InactiveInstitutionBadge :active="institution.is_active" />
+          <ArchivedInstitutionBadge :active="institution.is_active" />
         </template>
       </ActionChoiceButton>
 
@@ -56,7 +56,7 @@ import { computed, onMounted } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark, Search as SearchIcon } from '@lucide/vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData, type ActionWindowInstitution } from '@/Composables/useActionWindowData';
 import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';

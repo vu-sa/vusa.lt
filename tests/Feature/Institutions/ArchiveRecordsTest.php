@@ -156,6 +156,8 @@ test('payload operations refuse archived parents even for a historical term', fu
         'taskable_id' => $archived->id, 'taskable_type' => $archived->getMorphClass(),
         'name' => 'Užduotis', 'due_date' => now()->addDay()->getTimestampMs(),
     ])->assertForbidden();
+    asUser($actor)->getJson(route('api.v1.admin.comments.index', ['commentableType' => 'institution', 'commentableId' => $archived->id]))
+        ->assertOk()->assertJsonPath('meta.me.can_comment', false);
     asUser($actor)->postJson(route('api.v1.admin.comments.store', ['commentableType' => 'institution', 'commentableId' => $archived->id]),
         ['body' => '<p>Pastaba</p>'])->assertForbidden();
     asUser($actor)->post(route('fileableFiles.store', ['type' => 'Institution', 'id' => $archived->id]),

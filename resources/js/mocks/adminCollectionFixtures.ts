@@ -422,6 +422,7 @@ export const institutionRows = institutionNames.map(([name_lt, activity_status],
     type_ids: [1],
     institution_ids: [id],
     is_active: true,
+    is_archived: false,
     members_total: index + 2,
     current_user_names: [],
     duty_names: ['Studentų atstovas'],
@@ -429,7 +430,7 @@ export const institutionRows = institutionNames.map(([name_lt, activity_status],
 });
 
 export const institutionTrash = [{
-  ...trashed({ ...institutionRows[0], id: 'institution-8', name_lt: 'Laikinoji skaityklų komisija', is_active: false }),
+  ...trashed({ ...institutionRows[0], id: 'institution-8', name_lt: 'Laikinoji skaityklų komisija', is_active: false, is_archived: true }),
   activity_status: null,
   force_delete_blocked_reason: 'Pirmiausia pašalink su šia institucija susietus pasitikrinimus.',
 }];

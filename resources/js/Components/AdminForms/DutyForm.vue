@@ -22,10 +22,6 @@
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
   >
-    <template v-if="isEditing" #title-status>
-      <StatusBadge :status="operatingStatuses[(duty.is_active ?? true) ? 'active' : 'inactive']" />
-    </template>
-
     <template #title>
       <InflectedDutyName :name="dutyTitle" :locale="activeLocale" />
     </template>
@@ -109,7 +105,7 @@
                 {{ selectedInstitution?.name ?? $t('Pasirinkti instituciją…') }}
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <InactiveInstitutionBadge :active="selectedInstitution?.is_active" />
+                <ArchivedInstitutionBadge :active="selectedInstitution?.is_active" />
                 <span
                   v-if="selectedInstitution?.tenant?.shortname"
                   class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
@@ -180,15 +176,6 @@
         :title="$t('Nustatymai')"
         :icon="Building2"
       >
-        <ActivityStatusField
-          v-if="isEditing"
-          id="duty-active"
-          v-model="form.is_active"
-          :error="form.errors.is_active"
-          :hint="$t('Nebeveikianti pareigybė lieka su istorija, bet nebesiūloma priskiriant narius.')"
-          data-testid="toggle-duty-active"
-        />
-
         <FormFieldWrapper
           v-if="dutyTypes && dutyTypes.length > 0"
           id="duty-types"
@@ -286,6 +273,7 @@
 
     <!-- Danger Zone Slot -->
     <template v-if="isEditing && canEditDuty" #danger-zone>
+      <ArchiveRecordButton v-if="duty.id" entity="duties" :record-id="duty.id" :name="dutyTitle" />
       <FormDangerZone
         entity="duty"
         :name="dutyTitle"
@@ -301,9 +289,8 @@ import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, ChevronsUpDown, Hash, History, SlidersHorizontal, Users } from '@lucide/vue';
 
-import { operatingStatuses } from '@/Constants/statusIcons';
-import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { ArchiveRecordButton } from '@/Components/Archive';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, FormFillActions, FormPanel, type FormFillAction } from '@/Components/Patterns';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -326,7 +313,6 @@ import { formatDate, todayIso } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
 
-import ActivityStatusField from './ActivityStatusField.vue';
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';
 import DutyFormerNamesField from './Duty/DutyFormerNamesField.vue';
 import { visibleAssignableTenantRows, type AssignableTenantRow, type FormerNameRow } from './Duty/dutyFormRows';
@@ -427,7 +413,6 @@ const form = useForm({
   institution_id: props.duty?.institution_id ?? null,
   places_to_occupy: props.duty?.places_to_occupy ?? null,
   contacts_grouping: props.duty?.contacts_grouping ?? 'none',
-  is_active: props.duty?.is_active ?? true,
   former_names: (props.duty?.former_names ?? []).map(former => ({
     name: { lt: former.name?.lt ?? '', en: former.name?.en ?? '' },
     used_until: String(former.used_until).slice(0, 10),

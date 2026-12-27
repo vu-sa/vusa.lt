@@ -11,7 +11,7 @@
         <Link :href="route('duties.show', duty.id)" class="max-w-full min-w-0 hover:underline">
           <DutyLabel :duty="{ name: nameDuringTerm, institution: duty.institution }" :holder :use-original-duty-name="Boolean(term.use_original_duty_name)" />
         </Link>
-        <InactiveInstitutionBadge :active="duty.institution?.is_active" />
+        <ArchivedInstitutionBadge :active="duty.institution?.is_active" />
         <span v-if="term.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
         <span v-if="term.tenant_id" :class="chipClass">{{ $t('Deleguota') }}</span>
         <span v-if="status === 'upcoming'" :class="chipClass">{{ $t('Būsima') }}</span>
@@ -46,7 +46,7 @@ import { computed } from 'vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import DutyLabel, { type DutyLabelHolder } from '@/Components/Duties/DutyLabel.vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { dutyNameOn, termStatus, type FormerDutyName } from '@/Utils/occupancy';

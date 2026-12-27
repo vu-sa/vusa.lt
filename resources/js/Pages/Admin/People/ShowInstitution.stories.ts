@@ -189,7 +189,15 @@ const scenarios: Record<string, Scenario> = {
     page: { upcomingMeeting: upcoming },
   },
   recent_check_in: status('Recent check-in', InstitutionActivityStatus.RecentCheckIn, { last_activity_type: 'check_in', last_completed_check_in_at: at(-5) }),
-  inactive: { label: 'Inactive', institution: { is_active: false, managers: [] } },
+  archived: {
+    label: 'Archived',
+    institution: { is_active: false, archived_at: at(-120), managers: [] },
+    page: {
+      duties: duties.map(item => ({ ...item, is_active: false, current_users: [], upcoming_users: [] })),
+      can: { update: false, delete: false, unarchive: true, recordMeeting: false, reportActivity: false, askAboutActivity: false, createProblem: false, createDuty: false, manageLinks: false },
+    },
+  },
+  not_public: { label: 'Not shown publicly', institution: { is_public: false } },
   withheld: { label: 'Status withheld', overview: { activity_status: null, recentMeetings: [], meetings_hidden: true }, institution: { has_public_meetings: false } },
   vusa: { label: 'VU SA body', institution: { name: 'VU SA Parlamentas', governance_scope: InstitutionScope.Vusa, types: [] } },
   national: { label: 'National body', institution: { name: 'Studentų sąjungų taryba', governance_scope: InstitutionScope.National } },
@@ -254,7 +262,7 @@ const scenarios: Record<string, Scenario> = {
   other: { label: 'Someone else\'s institution, may edit', page: { isOwn: false } },
   no_type: { label: 'No type', institution: { types: [] } },
   many_managers: { label: 'Six coordinators', institution: { managers: managers(6) } },
-  members_only: { label: 'May only record activity', page: { can: { update: false, delete: false, recordMeeting: true, reportActivity: true, askAboutActivity: false, createProblem: true, createDuty: false, manageLinks: false } } },
+  members_only: { label: 'May only record activity', page: { can: { update: false, delete: false, unarchive: false, recordMeeting: true, reportActivity: true, askAboutActivity: false, createProblem: true, createDuty: false, manageLinks: false } } },
 };
 
 const searchableMeetings = recentMeetings.map(entry => ({
@@ -299,6 +307,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           id: ID,
           name: title('VU FsF Taryba'),
           is_active: true,
+          archived_at: null,
+          is_public: true,
           description: null,
           types: [{ id: 1, title: 'Taryba' }],
           managers: managers(2),
@@ -339,8 +349,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         subscription: { is_followed: false, is_duty_based: false },
         ...scenario.page,
         can: editor
-          ? (scenario.page?.can ?? { update: true, delete: true, recordMeeting: true, reportActivity: true, askAboutActivity: true, createProblem: true, createDuty: true, manageLinks: true })
-          : { update: false, delete: false, recordMeeting: false, reportActivity: false, askAboutActivity: false, createProblem: false, createDuty: false, manageLinks: false },
+          ? (scenario.page?.can ?? { update: true, delete: true, unarchive: false, recordMeeting: true, reportActivity: true, askAboutActivity: true, createProblem: true, createDuty: true, manageLinks: true })
+          : { update: false, delete: false, unarchive: false, recordMeeting: false, reportActivity: false, askAboutActivity: false, createProblem: false, createDuty: false, manageLinks: false },
         readOnly: !editor,
         isOwn: editor && (scenario.page?.isOwn ?? true),
       };
@@ -376,7 +386,12 @@ export const UpcomingAndCheckIn = meta.story({ tags: ['variant'], args: { state:
 
 export const RecentCheckIn = meta.story({ tags: ['variant'], args: { state: 'recent_check_in' } });
 
-export const Inactive = meta.story({ tags: ['variant'], args: { state: 'inactive' } });
+/** Read-only until someone brings it back. */
+export const Archived = meta.story({ tags: ['variant'], args: { state: 'archived' } });
+
+export const ArchivedPhone = meta.story({ args: { state: 'archived' }, ...phoneStory, tags: ['variant'] });
+
+export const NotShownPublicly = meta.story({ tags: ['variant'], args: { state: 'not_public' } });
 
 export const StatusWithheld = meta.story({ tags: ['variant'], args: { state: 'withheld', access: 'reader' } });
 

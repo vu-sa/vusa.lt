@@ -27,7 +27,7 @@
                 {{ link.kind_label }} · {{ directionLabel(link) }}<template v-if="link.scope && link.scope !== InstitutionTypeLinkScope.SameTenant"> · {{ link.scope_label }}</template>
               </span>
             </span>
-            <InactiveInstitutionBadge v-if="subject === 'institution'" :active="link.other.is_active" />
+            <ArchivedInstitutionBadge v-if="subject === 'institution'" :active="link.other.is_active" />
             <template v-if="canManage">
               <Button variant="ghost" size="sm" voice="sentence" data-testid="relationship-link-edit" @click="openEdit(link)">
                 {{ $t('common.edit') }}
@@ -82,7 +82,7 @@ import { ArrowLeft, ArrowLeftRight, ArrowRight, Link2, Plus } from '@lucide/vue'
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { ConfirmDialog, EmptyState, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { InstitutionTypeLinkScope } from '@/Types/enums';

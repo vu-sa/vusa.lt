@@ -42,7 +42,7 @@ const cadences = [
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
-    states: { vacant: 'Vacant', occupied: 'Occupied', history: 'With history', inactive: 'Inactive' },
+    states: { vacant: 'Vacant', occupied: 'Occupied', history: 'With history', archived: 'Archived' },
     props: (args, title) => {
       const withHistory = args.state === 'history';
 
@@ -56,7 +56,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           institution_id: 'institution-1',
           order: 0,
           contacts_grouping: 'none',
-          is_active: args.state !== 'inactive',
+          is_active: args.state !== 'archived',
+          archived_at: args.state === 'archived' ? '2026-08-31T10:00:00Z' : null,
           former_names: withHistory
             ? [{ id: 'fn-1', duty_id: 'duty-1', name: 'Viešųjų ryšių koordinatorius', used_until: '2024-06-30', created_at: null, updated_at: null }]
             : [],
@@ -77,7 +78,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           types: [{ id: 1, title: 'Koordinatoriai' }],
         },
         commentsCount: 0,
-        can: { update: isEditor(args), managePeople: isEditor(args), assignQuota: false, reviewExOfficio: false },
+        can: { update: isEditor(args) && args.state !== 'archived', unarchive: isEditor(args) && args.state === 'archived', managePeople: isEditor(args) && args.state !== 'archived', assignQuota: false, reviewExOfficio: false },
         otherDuties: [],
         studyPrograms: [],
         quotaTenants: [],
@@ -122,6 +123,6 @@ export const NoFormerMembers = meta.story({ args: { state: 'occupied' } });
 /** Former members grouped into cadences, with a renamed duty and a predecessor. */
 export const WithHistory = meta.story({ args: { state: 'history' } });
 
-export const Inactive = meta.story({ tags: ['variant'], args: { state: 'inactive' } });
+export const Archived = meta.story({ args: { state: 'archived' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });

@@ -22,10 +22,6 @@
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
   >
-    <template v-if="isEditing" #title-status>
-      <StatusBadge :status="institutionStatus" />
-    </template>
-
     <div class="space-y-6">
       <FormFieldWrapper
         id="institution-name"
@@ -126,37 +122,11 @@
     </div>
 
     <template #aside>
-      <FormPanel :title="$t('Padalinys ir tipas')" :icon="Building2">
-        <ActivityStatusField
-          id="institution-active"
-          v-model="isActive"
-          :error="form.errors.is_active"
-          :hint="$t('forms.helpers.institution_active_hint')"
-        />
-        <Alert
-          v-if="isEditing && institution.is_active && !isActive && deactivation"
-          variant="attention"
-          data-testid="institution-deactivation-warning"
-        >
-          <AlertTitle>{{ $t('forms.helpers.institution_deactivation_title', { count: deactivation.endingCount }) }}</AlertTitle>
-          <AlertDescription class="space-y-2">
-            <p>{{ $t('forms.helpers.institution_deactivation_detail', { date: formatDate(deactivation.effectiveEndDate) }) }}</p>
-            <template v-if="deactivation.blockers.length">
-              <p>{{ $t('forms.helpers.institution_deactivation_blocked') }}</p>
-              <ul class="list-disc pl-4">
-                <li v-for="(blocker, index) in deactivation.blockers" :key="index">
-                  {{ blocker.duty }} · {{ formatDate(blocker.startDate) }}
-                </li>
-              </ul>
-              <Button as-child variant="link" size="sm">
-                <Link :href="route('institutions.show', institution.id)">
-                  {{ $t('forms.helpers.institution_resolve_terms') }}
-                </Link>
-              </Button>
-            </template>
-          </AlertDescription>
-        </Alert>
+      <FormPanel :title="$t('forms.fields.public_page')" :icon="Globe" flush>
+        <FormCheckboxRow id="institution-public" v-model="form.is_public" :label="$t('forms.fields.shown_publicly')" :hint="$t('forms.helpers.shown_publicly')" />
+      </FormPanel>
 
+      <FormPanel :title="$t('Padalinys ir tipas')" :icon="Building2">
         <TenantSelectField
           id="institution-tenant"
           v-model="form.tenant_id"
@@ -321,6 +291,7 @@
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
+      <ArchiveRecordButton entity="institutions" :record-id="institution.id" :name="institutionTitle" />
       <FormDangerZone
         entity="institution"
         :name="institutionTitle"
@@ -332,13 +303,12 @@
 </template>
 
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Briefcase, Building2, Clock, Contact, ExternalLink, Globe, Mail, MapPin, Phone } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
-import { operatingStatuses } from '@/Constants/statusIcons';
-import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
+import { ArchiveRecordButton } from '@/Components/Archive';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
@@ -349,12 +319,11 @@ import InstitutionScopeBadge from '@/Components/Institutions/InstitutionScopeBad
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
+import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import { Button } from '@/Components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Input, InputWithIcon } from '@/Components/ui/input';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';
@@ -363,25 +332,16 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { UserWithPivot } from '@/Types/DutyAssignment';
 import type { ImageData } from '@/Types/media';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
 
-import ActivityStatusField from './ActivityStatusField.vue';
-
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
 interface Translated { lt: string; en: string }
-
-export interface InstitutionDeactivationSummary {
-  endingCount: number;
-  blockers: Array<{ duty: string; startDate: string }>;
-  effectiveEndDate: string;
-}
 
 export interface InstitutionStudyProgram { id: string; name: string; degree: string; tenant_id: number; tenant: string }
 
@@ -393,7 +353,6 @@ const props = defineProps<{
   assignableTenants: Array<App.Entities.Tenant>;
   /** Public base address per permitted tenant id, used on create so the alias follows the chosen padalinys. */
   aliasBaseUrls?: Record<number, string>;
-  deactivation?: InstitutionDeactivationSummary;
   /** In their display order; reordering itself lives on the record. */
   duties?: InstitutionDutyName[];
   /** Types whose institutions look after study programmes, subtypes included (AtstovavimasSettings). */
@@ -413,7 +372,6 @@ const isEditing = computed(() => !props.rememberKey);
 
 const DUTY_PREVIEW_LIMIT = 5;
 const canReorderDuties = computed(() => (props.duties?.length ?? 0) > 1);
-const { formatDate } = useDateFormatter();
 const activeLocale = ref<'lt' | 'en'>('lt');
 
 // A never-set translatable arrives as null (or `[]` for an empty JSON object).
@@ -436,7 +394,7 @@ const initial = () => ({
   address: asTranslated(source.address),
   working_hours: asTranslated(source.working_hours),
   tenant_id: (source.tenant_id ?? null) as number | null,
-  is_active: source.is_active === undefined ? 1 : (source.is_active ? 1 : 0),
+  is_public: source.is_public !== false && source.is_public !== 0,
   types: (Array.isArray(source.types) ? source.types : []) as number[],
   study_program_ids: (Array.isArray(source.study_program_ids) ? source.study_program_ids : []) as string[],
   image_media: (source.image_media ?? null) as ImageData | null,
@@ -570,16 +528,6 @@ const missingLocaleCounts = computed(() => ({
   lt: form.name.lt.trim() === '' ? 1 : 0,
   en: form.name.en.trim() === '' ? 1 : 0,
 }));
-
-// The database stores is_active as tinyint 0/1.
-const isActive = computed({
-  get: () => Boolean(form.is_active),
-  set: (value: boolean) => {
-    form.is_active = value ? 1 : 0;
-  },
-});
-
-const institutionStatus = computed(() => operatingStatuses[props.institution.is_active ? 'active' : 'inactive']);
 
 /**
  * Mirrors InstitutionScopeResolver: the nearest type in the parent chain that declares a

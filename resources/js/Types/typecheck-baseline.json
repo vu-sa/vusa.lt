@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1396,
+  "total": 1393,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -29,7 +29,6 @@
     "resources/js/Components/AdminForms/DutyForm.vue | TS2322 | Type 'Institution[]' is not assignable to type 'InstitutionOption[]'.": 1,
     "resources/js/Components/AdminForms/DutyForm.vue | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/AdminForms/InstitutionForm.vue | TS2322 | Type 'number | null' is not assignable to type 'string | number | undefined'.": 1,
-    "resources/js/Components/AdminForms/InstitutionForm.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,
     "resources/js/Components/AdminForms/InstitutionForm.vue | TS2339 | Property 'governance_scope' does not exist on type 'unknown[]'.": 1,
     "resources/js/Components/AdminForms/NewsForm.vue | TS2322 | Type 'PublicUrl[]' is not assignable to type 'PublicUrlRow[]'.": 1,
     "resources/js/Components/AdminForms/PageForm.vue | TS2322 | Type 'PublicUrl[]' is not assignable to type 'PublicUrlRow[]'.": 1,
@@ -98,7 +97,6 @@
     "resources/js/Components/AdminForms/UserForm.vue | TS2322 | Type 'string | null' is not assignable to type 'string | number | undefined'.": 2,
     "resources/js/Components/AdminForms/UserForm.vue | TS2322 | Type 'unknown[] | null | undefined' is not assignable to type 'string'.": 1,
     "resources/js/Components/AdminForms/UserForm.vue | TS2339 | Property 'pivot' does not exist on type 'Duty'.": 1,
-    "resources/js/Components/AdminForms/__tests__/ActivityStatusField.component.test.ts | TS2345 | Argument of type '\"options\"' is not assignable to parameter of type 'never'.": 1,
     "resources/js/Components/AdminForms/__tests__/CalendarForm.component.test.ts | TS2322 | Type 'null' is not assignable to type 'number'.": 2,
     "resources/js/Components/AdminForms/__tests__/CalendarForm.component.test.ts | TS2322 | Type 'null' is not assignable to type 'string'.": 2,
     "resources/js/Components/AdminForms/__tests__/CalendarForm.component.test.ts | TS2339 | Property 'exists' does not exist on type 'Omit<DOMWrapper<Element>, \"exists\">'.": 1,
@@ -136,7 +134,6 @@
     "resources/js/Components/Cadences/__tests__/CadenceRowForm.component.test.ts | TS18048 | 'startInput' is possibly 'undefined'.": 2,
     "resources/js/Components/Cadences/__tests__/CadenceRowForm.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
     "resources/js/Components/Cadences/__tests__/useCadenceCrud.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
-    "resources/js/Components/Collection/CollectionActivityStatus.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,
     "resources/js/Components/Collection/CollectionFilterBar.vue | TS2322 | Type 'CollectionQuickFilter[] | undefined' is not assignable to type 'CollectionQuickFilter[]'.": 1,
     "resources/js/Components/Collection/CollectionRowActions.vue | TS7006 | Parameter 'event' implicitly has an 'any' type.": 1,
     "resources/js/Components/Collection/__tests__/CollectionControls.component.test.ts | TS2322 | Type '(item: { id: string; }) => string' is not assignable to type '(item: unknown) => string'.": 1,
