@@ -12,6 +12,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Throwable;
 
 /**
  * The Pradžia band and access history read the same effective dates as these notices (U14).
@@ -38,19 +39,23 @@ class SendAccessChangeNotices extends Command
         $sent = 0;
 
         User::query()->whereIn('id', $userIds)->each(function (User $user) use ($today, $lookbackDays, &$sent): void {
-            $changesByDate = collect(GetRecentAccessChanges::execute($user, $lookbackDays, $today))->groupBy('effectiveOn');
+            try {
+                $changesByDate = collect(GetRecentAccessChanges::execute($user, $lookbackDays, $today))->groupBy('effectiveOn');
 
-            foreach ($changesByDate as $date => $changes) {
-                $key = AccessChangedNotification::key($date);
+                foreach ($changesByDate as $date => $changes) {
+                    $key = AccessChangedNotification::key($date);
 
-                if ($user->notifications()->where('data->object->id', $key)->exists()) {
-                    continue;
+                    if ($user->notifications()->where('data->object->id', $key)->exists()) {
+                        continue;
+                    }
+
+                    $sent += RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
+                        "{$key}:{$user->id}",
+                        fn () => $user->notify(new AccessChangedNotification($changes->all(), $date)),
+                    )], rethrow: false);
                 }
-
-                $sent += RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
-                    "{$key}:{$user->id}",
-                    fn () => $user->notify(new AccessChangedNotification($changes->all(), $date)),
-                )], rethrow: false);
+            } catch (Throwable $exception) {
+                report($exception);
             }
         });
 

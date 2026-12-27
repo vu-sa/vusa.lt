@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Runs hourly: daily digests follow the chosen local hour; four-hour digests use queue age.
@@ -58,57 +59,51 @@ class ProcessNotificationDigests extends Command
         $failedCount = 0;
 
         foreach ($pendingByUser as $userId => $digestItems) {
-            $user = $users->get($userId);
-
-            $digestEmails = $user !== null && ($user->is_active ?? true) ? $user->notificationEmails() : [];
-
-            if ($user === null || $digestEmails === []) {
-                NotificationDigestQueue::whereKey($digestItems->pluck('id'))->delete();
-
-                continue;
-            }
-
-            // Check if it's time to send digest based on user's frequency setting
-            if (! $this->shouldSendDigest($user, $digestItems)) {
-                $skippedCount++;
-
-                continue;
-            }
-
-            $digestItems = $this->filterDeliverableItems($digestItems, $user);
-            $digestItems = $this->refreshActivityRequests($digestItems, $user, $eligibility);
-
-            if ($digestItems->isEmpty()) {
-                continue;
-            }
-
-            // sendNow surfaces transport failures before removing the queued items.
             try {
-                Mail::to($digestEmails)->sendNow($builder->execute($user, $digestItems));
+                $user = $users->get($userId);
+                $digestEmails = $user !== null && ($user->is_active ?? true) ? $user->notificationEmails() : [];
+                $itemIds = $digestItems->pluck('id');
 
-                // Delete processed items
-                NotificationDigestQueue::where('user_id', $userId)
-                    ->whereIn('id', $digestItems->pluck('id'))
-                    ->delete();
+                if ($user === null || $digestEmails === []) {
+                    NotificationDigestQueue::whereKey($itemIds)->delete();
 
-                $sentCount++;
-                $this->info('Sent digest to '.implode(', ', $digestEmails)." with {$digestItems->count()} notifications.");
-            } catch (\Exception $e) {
+                    continue;
+                }
+
+                if (! $this->shouldSendDigest($user, $digestItems)) {
+                    $skippedCount++;
+
+                    continue;
+                }
+
+                $deliverable = $this->refreshActivityRequests($this->filterDeliverableItems($digestItems, $user), $user, $eligibility);
+
+                if ($deliverable->isNotEmpty()) {
+                    // sendNow surfaces transport failures before removing the queued items.
+                    Mail::to($digestEmails)->sendNow($builder->execute($user, $deliverable));
+                }
+
+                NotificationDigestQueue::whereKey($itemIds)->delete();
+
+                if ($deliverable->isNotEmpty()) {
+                    $sentCount++;
+                    $this->info('Sent digest to '.implode(', ', $digestEmails)." with {$deliverable->count()} notifications.");
+                }
+            } catch (Throwable $exception) {
                 $failedCount++;
-                $this->error("Failed to send digest to {$user->email}: {$e->getMessage()}");
+                $this->error("Failed to process digest for user {$userId}: {$exception->getMessage()}");
 
-                // The command runs from cron, where console output goes nowhere.
                 Log::error('Failed to send notification digest', [
                     'user_id' => $userId,
                     'items' => $digestItems->count(),
-                    'error' => $e->getMessage(),
+                    'exception' => $exception,
                 ]);
             }
         }
 
         $this->info("Processed digests: {$sentCount} sent, {$skippedCount} skipped (not time yet), {$failedCount} failed.");
 
-        return self::SUCCESS;
+        return $failedCount === 0 ? self::SUCCESS : self::FAILURE;
     }
 
     /**
@@ -118,7 +113,7 @@ class ProcessNotificationDigests extends Command
     private function filterDeliverableItems(SupportCollection $items, User $user): SupportCollection
     {
         $muted = $user->isGloballyMuted();
-        [$deliverable, $discarded] = $items->partition(function (NotificationDigestQueue $item) use ($user, $muted): bool {
+        return $items->filter(function (NotificationDigestQueue $item) use ($user, $muted): bool {
             $type = NotificationType::tryFrom($item->data['type'] ?? '')
                 ?? ($item->notification_class === InstitutionActivityNotification::class ? NotificationType::InstitutionActivity : null);
 
@@ -126,12 +121,6 @@ class ProcessNotificationDigests extends Command
                 && ($type === null || ! $type->isSuperAdminOnly() || $user->isSuperAdmin())
                 && ($type === null || $user->emailDeliveryFor($type) === EmailDelivery::Digest);
         });
-
-        if ($discarded->isNotEmpty()) {
-            NotificationDigestQueue::whereKey($discarded->pluck('id'))->delete();
-        }
-
-        return $deliverable;
     }
 
     /**
@@ -164,8 +153,6 @@ class ProcessNotificationDigests extends Command
             }
             $requests = $activityRequests->only($item->data['activity_request_ids'])->values()->filter($eligibility->shouldDeliver(...));
             if ($requests->isEmpty()) {
-                $item->delete();
-
                 return false;
             }
             $item->data = new InstitutionActivityNotification(new Collection($requests->all()))->toDigestItem($user);

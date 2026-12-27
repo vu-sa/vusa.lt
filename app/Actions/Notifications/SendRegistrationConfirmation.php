@@ -17,11 +17,11 @@ class SendRegistrationConfirmation
 {
     public const int MAX_PER_DAY = 3;
 
-    public static function execute(string $deliveryKey, string $email, Mailable $mail): void
+    public static function execute(string $deliveryKey, string $email, Mailable $mail): bool
     {
         $email = trim($email);
 
-        RecordNotificationDelivery::execute("{$deliveryKey}:confirmation", function () use ($deliveryKey, $email, $mail): void {
+        return RecordNotificationDelivery::execute("{$deliveryKey}:confirmation", function () use ($deliveryKey, $email, $mail): void {
             $limit = 'registration-confirmation:'.hash('sha256', Str::lower($email));
 
             // Counted before sending, so two workers cannot both take the last one.

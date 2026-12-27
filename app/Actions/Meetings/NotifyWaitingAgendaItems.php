@@ -70,7 +70,7 @@ final readonly class NotifyWaitingAgendaItems
                 ->except([0]);
 
             foreach ($byCount as $count => $audience) {
-                DB::afterCommit(fn () => Notification::send($audience, new AgendaItemsWaitingNotification($receiver, $origin, $count)));
+                Notification::send($audience, new AgendaItemsWaitingNotification($receiver, $origin, $count)->beforeCommit());
             }
 
             return $byCount->isNotEmpty();

@@ -452,6 +452,10 @@ describe('digest frequency settings', function (): void {
         ]);
         $item->forceFill(['created_at' => now()->subHours(5)])->saveQuietly();
 
+        $discarded = $item->replicate();
+        $discarded->data = ['type' => NotificationType::TestPush->value];
+        $discarded->forceFill(['created_at' => now()->subHours(6)])->save();
+
         // Model the real asymmetry between the two send paths: send() merely enqueues
         // a ShouldQueue mailable and returns successfully even when SMTP is broken,
         // whereas sendNow() delivers inline and therefore surfaces the failure.
@@ -460,11 +464,32 @@ describe('digest frequency settings', function (): void {
         Mail::shouldReceive('sendNow')
             ->andThrow(new TransportException('535 Authentication failed'));
 
-        Artisan::call('notifications:send-digests');
+        $this->artisan('notifications:send-digests')->assertFailed();
 
         // The items must still be there. Deleting them on a failed delivery destroys
         // the notifications with no way to recover them — which is what send() did.
-        expect($this->getDigestQueueCountForUser($user))->toBe(1);
+        expect($this->getDigestQueueCountForUser($user))->toBe(2);
+    });
+
+    test('a malformed digest item fails only its recipient and leaves that queue intact', function (): void {
+        Mail::fake();
+        $first = $this->createUserWithPreferences(['digest_frequency_hours' => 4]);
+        $second = $this->createUserWithPreferences(['digest_frequency_hours' => 4]);
+
+        foreach ([$first, $second] as $user) {
+            NotificationDigestQueue::create([
+                'user_id' => $user->id,
+                'notification_class' => CommentPostedNotification::class,
+                'category' => 'comment',
+                'data' => $user->is($first) ? ['type' => []] : ['title' => 'Ready', 'body' => 'Body'],
+            ])->forceFill(['created_at' => now()->subHours($user->is($first) ? 6 : 5)])->saveQuietly();
+        }
+
+        $this->artisan('notifications:send-digests')->assertFailed();
+
+        Mail::assertSentTimes(NotificationDigest::class, 1);
+        expect($this->getDigestQueueCountForUser($first))->toBe(1)
+            ->and($this->getDigestQueueCountForUser($second))->toBe(0);
     });
 });
 

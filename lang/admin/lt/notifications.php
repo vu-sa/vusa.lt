@@ -97,6 +97,7 @@ return [
     'meeting_reminder_title' => 'Artėja posėdis: :meeting',
     'meeting_reminder_soon_title' => 'Posėdis netrukus: :meeting',
     'meeting_reminder_body' => ':meeting prasidės po :hours val.',
+    'meeting_reminder_body_duration' => ':meeting prasidės po :duration.',
     'meeting_reminder_body_one_hour' => ':meeting prasidės po valandos.',
     'meeting_created_title' => 'Naujas posėdis: :institution',
     'meeting_created_body' => ':meeting vyks :date.',
@@ -206,7 +207,7 @@ return [
         ],
         'task_overdue' => [
             'label' => 'Vėluojančios užduotys',
-            'description' => 'Pirmadienio suvestinėje, jei per savaitę atsirado naujai vėluojančių užduočių. Jei niekas nepasikeitė – ne dažniau kaip kas 4 savaites.',
+            'description' => 'Pirmadienio suvestinėje, jei nuo paskutinės suvestinės atsirado naujai vėluojančių užduočių. Jei naujų nėra, ne dažniau kaip kas 4 savaites.',
         ],
         'task_auto_completed' => [
             'label' => 'Užduotis atlikta automatiškai',
@@ -214,7 +215,7 @@ return [
         ],
         'meeting_reminder' => [
             'label' => 'Artėjantis posėdis',
-            'description' => 'Pasirinktą valandų skaičių iki posėdžio institucijoje, kurioje turi pareigas.',
+            'description' => 'Pasirinktą valandų skaičių iki posėdžio institucijoje, kurioje turi pareigas. Jei pasirinkai bent 24 valandas, priminimas gali vėluoti iki 3 valandų.',
         ],
         'institution_activity' => [
             'label' => 'Ar institucija posėdžiavo?',

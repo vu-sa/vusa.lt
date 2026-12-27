@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 class ReservationReviewTaskSynchronizer
 {
@@ -64,7 +65,13 @@ class ReservationReviewTaskSynchronizer
             ->where(fn (Builder $query) => $query
                 ->whereHas('resources', fn (Builder $resources) => $resources->where('reservation_resource.state', 'created'))
                 ->orWhereHas('tasks', fn (Builder $tasks) => $tasks->where('action_type', ActionType::Approval)->whereNull('completed_at')))
-            ->eachById(fn (Reservation $reservation) => $this->reconcile($reservation, $notify), 100);
+            ->eachById(function (Reservation $reservation) use ($notify): void {
+                try {
+                    $this->reconcile($reservation, $notify);
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+            }, 100);
     }
 
     public function reconcile(Reservation $reservation, bool $notify = true, bool $merged = false): void
@@ -204,7 +211,7 @@ class ReservationReviewTaskSynchronizer
 
         if ($notify) {
             $added = $users->reject(fn (User $user): bool => $previous->contains($user->id) || $user->is(auth()->user()));
-            DB::afterCommit(fn () => Notification::send($added, new ApprovalRequestedNotification($item, $step)));
+            Notification::send($added, new ApprovalRequestedNotification($item, $step)->beforeCommit());
         }
 
         return $task;

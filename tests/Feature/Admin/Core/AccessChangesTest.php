@@ -11,7 +11,10 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\AccessChangedNotification;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -244,4 +247,25 @@ test('own duty summaries and history retain the original name override', functio
 
     expect($summary['current'][0]['useOriginalDutyName'])->toBeTrue()
         ->and($summary['history'][0]['useOriginalDutyName'])->toBeTrue();
+});
+
+test('an error reading one user’s access history leaves the next user eligible', function (): void {
+    Notification::fake();
+    Exceptions::fake();
+    $later = User::factory()->create();
+    giveTerm($this->user, $this->tenant, '2026-09-20');
+    giveTerm($later, $this->tenant, '2026-09-20');
+    $failure = new RuntimeException('Access history unavailable');
+    $failedUserId = $this->user->id;
+    DB::listen(function (QueryExecuted $query) use ($failedUserId, $failure): void {
+        if (str_contains($query->sql, 'dutiables') && in_array($failedUserId, $query->bindings, true)) {
+            throw $failure;
+        }
+    });
+
+    $this->artisan('notifications:access-changes')->assertSuccessful();
+
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception === $failure);
+    Notification::assertNotSentTo($this->user, AccessChangedNotification::class);
+    Notification::assertSentToTimes($later, AccessChangedNotification::class, 1);
 });

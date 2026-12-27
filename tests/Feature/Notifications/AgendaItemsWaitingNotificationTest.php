@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Meetings\ConfirmAgendaItems;
+use App\Actions\Meetings\NotifyWaitingAgendaItems;
 use App\Enums\EmailDelivery;
 use App\Enums\NotificationType;
 use App\Enums\ResponsibilityPurpose;
@@ -138,3 +139,19 @@ test('every notice rendering omits the candidate and respects the email preferen
     'LT genitive' => ['lt', 11, 'VU MIF PAK perdavė 11 klausimų'],
     'English' => ['en', 2, 'VU MIF committee passed on 2 items'],
 ]);
+
+test('a failed queue dispatch leaves the waiting item eligible for the next sweep', function (): void {
+    Notification::fake();
+    $item = makeWaitingNoticeItems($this->origin, 1)->sole();
+    ConfirmAgendaItems::execute($item->meeting, [$item->id], User::factory()->create());
+    $rep = makeWaitingNoticeRepresentative($this->receiver);
+
+    Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('Queue unavailable'));
+    $notify = app(NotifyWaitingAgendaItems::class);
+    expect(fn () => $notify->execute())->toThrow(RuntimeException::class, 'Queue unavailable')
+        ->and(AgendaItemHandoff::query()->whereNotNull('notified_at')->exists())->toBeFalse();
+
+    Notification::fake();
+    expect($notify->execute())->toBe(1);
+    Notification::assertSentToTimes($rep, AgendaItemsWaitingNotification::class, 1);
+});

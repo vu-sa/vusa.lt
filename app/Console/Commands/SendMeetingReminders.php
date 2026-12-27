@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\GetInstitutionMembers;
 use App\Actions\GetInstitutionSecretaries;
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Models\Meeting;
 use App\Models\User;
 use App\Notifications\MeetingReminderNotification;
@@ -11,8 +12,6 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -58,20 +57,20 @@ class SendMeetingReminders extends Command
 
     private function dispatchReminder(Meeting $meeting, User $user, int $hoursAhead): bool
     {
-        $startTimestamp = $meeting->start_time->getTimestamp();
-        $key = "meeting-reminder-sent:{$meeting->id}:{$user->id}:{$hoursAhead}:{$startTimestamp}";
+        $start = $meeting->start_time;
+        if ($meeting->created_at?->gt($start->copy()->subHours($hoursAhead)->addMinutes(30))) {
+            return false;
+        }
+
+        $key = "meeting-reminder:{$meeting->id}:{$start->getTimestamp()}:{$hoursAhead}:{$user->id}";
 
         try {
-            return Cache::lock($key.':lock', 300)->get(function () use ($key, $meeting, $user, $hoursAhead): bool {
-                if (Cache::has($key)) {
-                    return false;
-                }
+            $minutesUntil = (int) round(now()->diffInMinutes($start));
 
-                DB::transaction(fn () => $user->notify(new MeetingReminderNotification($meeting, $hoursAhead)));
-                Cache::put($key, true, now()->addHours(2));
-
-                return true;
-            });
+            return RecordNotificationDelivery::execute(
+                $key,
+                fn () => $user->notify(new MeetingReminderNotification($meeting, $hoursAhead, $minutesUntil)),
+            );
         } catch (Throwable $exception) {
             Log::error('Failed to dispatch meeting reminder', [
                 'meeting_id' => $meeting->id,
@@ -92,10 +91,11 @@ class SendMeetingReminders extends Command
     protected function getMeetingsInTimeWindow(int $hoursAhead): \Illuminate\Database\Eloquent\Collection
     {
         $targetTime = now()->addHours($hoursAhead);
+        $catchUpMinutes = $hoursAhead >= 24 ? 180 : 60;
 
         return Meeting::query()
             ->with(['institutions'])
-            ->where('start_time', '>', $targetTime->copy()->subMinutes(60))
+            ->where('start_time', '>', $targetTime->copy()->subMinutes($catchUpMinutes))
             ->where('start_time', '<=', $targetTime)
             ->get();
     }

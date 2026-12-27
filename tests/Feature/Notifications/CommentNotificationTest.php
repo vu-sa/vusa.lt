@@ -3,6 +3,9 @@
 use App\Enums\AgendaItemTemplate;
 use App\Enums\CommentKind;
 use App\Enums\MeetingType;
+use App\Enums\NotificationType;
+use App\Events\CommentPosted;
+use App\Listeners\NotifyUsersOfComment;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
@@ -13,6 +16,7 @@ use App\Notifications\CommentPostedNotification;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Markdown;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 
 pest()->use(RefreshDatabase::class);
@@ -243,4 +247,33 @@ test('topic reply notifications cite the root topic title', function (): void {
 
         return true;
     });
+});
+
+test('retrying a comment sends only the audience notification that failed to queue', function (): void {
+    $this->actingAs($this->author);
+    $listener = app(NotifyUsersOfComment::class);
+    $body = '<p>Hey <span data-id="'.$this->rep->id.'">@rep</span></p>';
+    $comment = Event::fakeFor(fn () => $this->agendaItem->comment($body), [CommentPosted::class]);
+
+    $fail = true;
+    $deliveries = [];
+    Notification::shouldReceive('send')->andReturnUsing(function ($recipients, CommentPostedNotification $notice) use (&$fail, &$deliveries): void {
+        foreach (is_iterable($recipients) ? $recipients : [$recipients] as $recipient) {
+            if ($fail && $recipient->is($this->bystander)) {
+                $fail = false;
+                throw new RuntimeException('Queue unavailable');
+            }
+
+            $deliveries[] = [$recipient->id, $notice->type()];
+        }
+    });
+
+    $event = new CommentPosted($comment);
+    expect(fn () => $listener->handle($event))->toThrow(RuntimeException::class, 'Queue unavailable');
+    $listener->handle($event);
+
+    expect($deliveries)->toBe([
+        [$this->rep->id, NotificationType::CommentMention],
+        [$this->bystander->id, NotificationType::CommentActivity],
+    ]);
 });
