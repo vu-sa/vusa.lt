@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Goals;
 
 use App\Models\Goal;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,6 +16,8 @@ class LinkAgendaItemGoalRequest extends FormRequest
     public function authorize(): bool
     {
         $item = $this->route('agendaItem');
+        ArchiveLock::authorize($item);
+
         if (! $this->user()->can($item->is_private ? 'view' : 'viewSummary', $item)) {
             return false;
         }

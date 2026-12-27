@@ -14,9 +14,9 @@ class GetAssignableExOfficioDuties
      */
     public static function execute(User $actor, ModelAuthorizer $authorizer, ?Duty $duty = null): Collection
     {
-        $query = Duty::select('id', 'name', 'institution_id', 'is_active')
-            ->with(['institution:id,name,short_name,tenant_id,is_active', 'institution.tenant:id,shortname'])
-            ->orderBy('name');
+        $query = Duty::select('id', 'name', 'institution_id', 'archived_at')
+            ->with(['institution:id,name,short_name,tenant_id,archived_at,is_public', 'institution.tenant:id,shortname'])
+            ->notArchived()->orderBy('name');
 
         if ($duty) {
             $query->where('id', '!=', $duty->id);

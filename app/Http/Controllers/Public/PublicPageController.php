@@ -117,7 +117,7 @@ class PublicPageController extends PublicController
         $publicUrls ??= app(PublicUrlService::class);
 
         // Old PKP pages live on as contacts pages.
-        if (Institution::query()->pkpAlias($this->permalink())->exists()) {
+        if (Institution::query()->publiclyVisible()->pkpAlias($this->permalink())->exists()) {
             return redirect()->route('contacts.alias', ['subdomain' => $this->subdomain, 'lang' => app()->getLocale(), 'institution' => $this->permalink()]);
         }
 

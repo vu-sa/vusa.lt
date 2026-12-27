@@ -41,7 +41,7 @@ class ResolveActivityRequestEligibility
 
     public function skipReason(Institution $institution, ?CarbonInterface $tenureStart = null, ?CarbonInterface $at = null, bool $manual = false): ?ActivityRequestSkipReason
     {
-        if (! $institution->is_active) {
+        if ($institution->isArchived()) {
             return ActivityRequestSkipReason::InactiveInstitution;
         }
 
@@ -62,7 +62,7 @@ class ResolveActivityRequestEligibility
     public function shouldDeliver(InstitutionActivityRequest $request): bool
     {
         $institution = $request->institution;
-        if (! $request->isOpen() || $institution === null || ! $institution->is_active || $request->recipient === null) {
+        if (! $request->isOpen() || $institution === null || $institution->isArchived() || $request->recipient === null) {
             return false;
         }
         if ($request->campaign_type === InstitutionActivityCampaign::MissingMeetings) {

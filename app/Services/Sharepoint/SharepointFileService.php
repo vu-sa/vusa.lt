@@ -201,8 +201,9 @@ class SharepointFileService
 
         $graph = $this->graph();
 
-        $permission = $graph->getDriveItemPublicLink($file->sharepoint_id)
-            ?? $graph->createPublicPermission($graph->siteId, $file->sharepoint_id, false);
+        $permission = $graph->getDriveItemPublicLink($file->sharepoint_id);
+
+        $permission ??= $graph->createPublicPermission($graph->siteId, $file->sharepoint_id, false);
 
         $url = $permission->getLink()?->getWebUrl();
 

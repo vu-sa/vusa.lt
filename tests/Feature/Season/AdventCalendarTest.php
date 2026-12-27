@@ -204,7 +204,7 @@ describe('earned looks', function (): void {
         $active = Institution::factory()->for($tenant)->create();
         $inactive = Institution::factory()->for($tenant)->create();
         $user = adventRep($active, $inactive);
-        $inactive->updateQuietly(['is_active' => false]);
+        $inactive->forceFill(['archived_at' => now()])->saveQuietly();
         makeGreen($active);
 
         expect($user->current_duties()->pluck('institution_id'))->toContain($inactive->id);
@@ -244,7 +244,7 @@ describe('earned looks', function (): void {
             'action_type' => ActionType::PeriodicityGap,
             ...$attributes,
         ])->users()->attach($user);
-        $institution->updateQuietly(['is_active' => $counted]);
+        $institution->forceFill(['archived_at' => $counted ? null : now()])->saveQuietly();
 
         asUser($user)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
             ->where('rewards.tasks', ['mine' => $expected, 'padalinys' => false]));

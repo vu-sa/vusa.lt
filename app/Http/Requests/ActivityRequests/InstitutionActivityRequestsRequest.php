@@ -5,6 +5,7 @@ namespace App\Http\Requests\ActivityRequests;
 use App\Enums\InstitutionActivityCampaign;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use App\Rules\SoftDeleteRules;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,7 +34,7 @@ abstract class InstitutionActivityRequestsRequest extends FormRequest
         return [
             'campaign_type' => ['required', Rule::enum(InstitutionActivityCampaign::class)],
             'institution_ids' => ['required', 'array', 'min:1', 'max:'.self::MAX_INSTITUTIONS],
-            'institution_ids.*' => ['string', 'distinct', 'exists:institutions,id'],
+            'institution_ids.*' => ['string', 'distinct', SoftDeleteRules::existsOpen('institutions')],
             'recipients' => ['nullable', 'array', 'max:500'],
             'recipients.*' => ['array:institution_id,user_id'],
             'recipients.*.institution_id' => ['required', 'string', Rule::in((array) $this->input('institution_ids', []))],

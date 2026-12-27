@@ -95,7 +95,7 @@ describe('wizard page access', function (): void {
     test('wizard retains the retired programme of a listed duty holder', function (): void {
         $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
         $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-        $this->duty->update(['is_active' => true]);
+        $this->duty->forceFill(['archived_at' => null])->save();
         Dutiable::factory()->active()->forDuty($this->duty)->withStudyProgram($assigned)->create();
 
         asUserWithInertia($this->dutyManager)->get(route('duties.updateUsersWizard'))

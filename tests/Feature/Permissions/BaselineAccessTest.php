@@ -43,7 +43,7 @@ test('every baseline line is written out in both languages', function (): void {
 });
 
 test('sees the institution list, their own institution in full and others as their public side', function (): void {
-    $other = Institution::factory()->for($this->otherTenant)->create(['is_active' => true]);
+    $other = Institution::factory()->for($this->otherTenant)->create();
 
     asUser($this->member)->get(route('institutions.index'))->assertOk();
     asUser($this->member)->get(route('institutions.show', $this->institution))
@@ -67,8 +67,8 @@ test('sees and edits their institution\'s meetings of their term, and those meet
 });
 
 test('reads an institution that their own institution links to, and not one that links to theirs', function (): void {
-    $target = Institution::factory()->for($this->otherTenant)->create(['is_active' => true]);
-    $source = Institution::factory()->for($this->otherTenant)->create(['is_active' => true]);
+    $target = Institution::factory()->for($this->otherTenant)->create();
+    $source = Institution::factory()->for($this->otherTenant)->create();
     InstitutionLink::factory()->create(['source_institution_id' => $this->institution->id, 'target_institution_id' => $target->id]);
     InstitutionLink::factory()->create(['source_institution_id' => $source->id, 'target_institution_id' => $this->institution->id]);
 
@@ -77,7 +77,7 @@ test('reads an institution that their own institution links to, and not one that
 });
 
 test('a secretary sees the nominated institution in full and all its meetings and agenda items without editing rights', function (): void {
-    $secretaried = Institution::factory()->for($this->otherTenant)->create(['is_active' => false]);
+    $secretaried = Institution::factory()->for($this->otherTenant)->archived()->create();
     $cadence = Cadence::factory()->current()->create(['institution_id' => $secretaried->id]);
     InstitutionSecretary::create(['institution_id' => $secretaried->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
     $meeting = Meeting::factory()->hasAttached($secretaried)->create(['start_time' => '2021-03-01 10:00:00']);
@@ -95,7 +95,7 @@ test('a secretary sees the nominated institution in full and all its meetings an
 
 test('a secretary loses the institution after the cadence, but still reads the meetings held in it', function (): void {
     $this->travelTo('2027-06-30 12:00');
-    $body = Institution::factory()->for($this->otherTenant)->create(['is_active' => false]);
+    $body = Institution::factory()->for($this->otherTenant)->archived()->create();
     $cadence = Cadence::factory()->forYear(2026)->create(['institution_id' => $body->id]);
     InstitutionSecretary::create(['institution_id' => $body->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
     $meetings = collect(['2026-06-30 23:00', '2026-07-01 10:00', '2027-06-30 23:00', '2027-07-01 10:00'])

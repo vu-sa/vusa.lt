@@ -135,7 +135,10 @@ class MeetingPanelPresenter
             $institutions[] = [
                 'id' => $institution->id,
                 'name' => $institution->name,
-                'is_active' => (bool) $institution->is_active,
+                'is_active' => ! $institution->isArchived(),
+                'is_archived' => $institution->isArchived(),
+                'archived_at' => $institution->archived_at?->toJSON(),
+                'is_public' => $institution->is_public,
                 'tenant_shortname' => $institution->tenant?->shortname,
             ];
         }

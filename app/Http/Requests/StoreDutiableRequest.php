@@ -13,6 +13,7 @@ use App\Policies\DutyPolicy;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiableQuotaPeriods;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -35,6 +36,8 @@ class StoreDutiableRequest extends FormRequest
         if ($duty === null || is_array($this->input('user_id'))) {
             return false;
         }
+
+        ArchiveLock::authorize($duty);
 
         // A person created here belongs to no tenant yet, so only the duty side can be checked.
         if ($this->isCreatingMember()) {
@@ -76,7 +79,7 @@ class StoreDutiableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'duty_id' => ['required', 'ulid', SoftDeleteRules::existsLive('duties')],
+            'duty_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('duties')],
             'user_id' => ['required_without:new_user', 'nullable', 'ulid', SoftDeleteRules::existsLive('users')],
             'new_user' => ['nullable', 'array'],
             'new_user.name' => ['required_with:new_user', 'string', 'max:255'],

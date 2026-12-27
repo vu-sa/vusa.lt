@@ -43,7 +43,10 @@ class GetFollowedInstitutions
                 'id' => (string) $institution->id,
                 'name' => $institution->name,
                 'governance_scope' => $institution->governance_scope,
-                'is_active' => (bool) $institution->is_active,
+                'is_active' => ! $institution->isArchived(),
+                'is_archived' => $institution->isArchived(),
+                'archived_at' => $institution->archived_at?->toJSON(),
+                'is_public' => $institution->is_public,
                 'activity_status' => RepStatisticsScope::counts($institution)
                     ? $activityStatusService->resolve($institution)->status->value
                     : null,

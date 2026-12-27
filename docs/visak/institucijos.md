@@ -79,7 +79,7 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 ### Institucijų sujungimas {#sujungimas}
 
-Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše atverk eilutės meniu ir spausk **Sujungti**, arba pažymėk kelias institucijas ir pasirink **Sujungti**. Pasirink, kuri institucija liks.
+Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše atverk eilutės meniu ir spausk **Sujungti**, arba pažymėk kelias institucijas ir pasirink **Sujungti**. Pasirink, kuri institucija liks. Archyvuotų institucijų sujungti negalima, todėl pirmiau grąžink jas iš archyvo.
 
 Pareigybės, posėdžiai, dokumentai ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
 

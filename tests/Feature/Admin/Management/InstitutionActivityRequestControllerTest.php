@@ -531,7 +531,7 @@ test('activity requests exclude upcoming meetings and inactive institutions', fu
     if ($condition === 'upcoming') {
         app(RecordMeeting::class)->execute($this->institution, now()->addWeek());
     } else {
-        $this->institution->update(['is_active' => false]);
+        $this->institution->forceFill(['archived_at' => now()])->save();
     }
     $sender = app(SendInstitutionActivityRequests::class);
     $result = $sender->send([$this->institution], $this->coordinator);

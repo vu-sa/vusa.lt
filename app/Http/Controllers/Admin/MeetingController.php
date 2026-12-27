@@ -37,8 +37,10 @@ use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\SeasonRewards;
 use App\Services\Typesense\MeetingSearchLock;
+use App\Support\Archive\ArchiveLock;
 use App\Support\LiveRecords;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -86,6 +88,8 @@ class MeetingController extends AdminController
         DB::beginTransaction();
 
         try {
+            $institution = Institution::query()->lockForUpdate()->findOrFail($validatedData['institution_id']);
+            ArchiveLock::authorize($institution);
             CreateAgendaItems::lockOrigins($selections);
             $destinations = CreateAgendaItems::destinations([$validatedData['institution_id']], $selections, $request->user());
             $meetingType = $validatedData['type'] ?? null;
@@ -122,12 +126,9 @@ class MeetingController extends AdminController
             $meeting->attachAudited('institutions', $validatedData['institution_id']);
 
             // Adjust any overlapping check-ins for this institution
-            $institution = Institution::find($validatedData['institution_id']);
-            if ($institution) {
-                $meetingDate = Carbon::parse($validatedData['start_time']);
-                $this->checkInService->adjustForMeeting($institution, $meetingDate);
-                SeasonRewards::forgetTenant($institution->tenant_id);
-            }
+            $meetingDate = Carbon::parse($validatedData['start_time']);
+            $this->checkInService->adjustForMeeting($institution, $meetingDate);
+            SeasonRewards::forgetTenant($institution->tenant_id);
 
             $rows = [];
             foreach ($validatedData['agendaItems'] ?? [] as $index => $agendaItemData) {
@@ -165,7 +166,7 @@ class MeetingController extends AdminController
 
             return redirect()->route('meetings.show', $parameters)->with(['success' => $this->entityMessage('created', 'meeting')]);
 
-        } catch (ValidationException $e) {
+        } catch (ValidationException|AuthorizationException $e) {
             DB::rollBack();
 
             throw $e;
@@ -216,7 +217,7 @@ class MeetingController extends AdminController
         $agendaItemAbilities = fn () => once(function () use ($loadMeeting, $readOnly) {
             $m = $loadMeeting();
             $meetingTenants = $m->institutions->pluck('tenant')->filter()->unique('id')->values();
-            $m->agendaItems->each(fn (AgendaItem $item) => $item->setRelation('tenants', $meetingTenants));
+            $m->agendaItems->each(fn (AgendaItem $item) => $item->setRelation('tenants', $meetingTenants)->setRelation('meeting', $m));
 
             return $m->agendaItems->mapWithKeys(fn (AgendaItem $item): array => [
                 (string) $item->getKey() => [
@@ -445,12 +446,13 @@ class MeetingController extends AdminController
     {
         $validated = $request->validated();
 
-        DB::transaction(fn () => $meeting->attachAudited('institutions', $validated['institution_id']));
-
-        $institution = Institution::find($validated['institution_id']);
-        if ($institution) {
+        DB::transaction(function () use ($validated, $meeting): void {
+            $institution = Institution::query()->lockForUpdate()->findOrFail($validated['institution_id']);
+            ArchiveLock::authorize($institution);
+            ArchiveLock::authorize($meeting->refresh());
+            $meeting->attachAudited('institutions', $institution->id);
             SeasonRewards::forgetTenant($institution->tenant_id);
-        }
+        });
 
         return back()->with('success', __('messages.linked'));
     }

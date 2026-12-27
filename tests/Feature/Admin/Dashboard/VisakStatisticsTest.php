@@ -401,7 +401,7 @@ test('statistics counts vacancies by current holder presence and exports the sam
 
     $emptyDuty = Duty::factory()->for($noInfo)->create();
     grantPurpose($emptyDuty, ResponsibilityPurpose::StudentRepresentation);
-    $inactiveDuty = Duty::factory()->for($met)->create(['is_active' => false]);
+    $inactiveDuty = Duty::factory()->for($met)->archived()->create();
     grantPurpose($inactiveDuty, ResponsibilityPurpose::StudentRepresentation);
     Duty::factory()->for($noInfo)->create();
 

@@ -26,6 +26,7 @@ use App\Models\User;
 use App\Services\Permissions\PermissionMatrixPresenter;
 use App\Services\Permissions\ResponsibilityPermissionGaps;
 use App\Services\PostCreateRedirect;
+use App\Support\Archive\ArchiveLock;
 use App\Support\MorphMap;
 use App\Support\Permissions\PermissionCatalog;
 use App\Support\Permissions\TypeGrantablePermissions;
@@ -237,6 +238,7 @@ class ResponsibilityController extends AdminController
         $responsibilityGrant = $role->grants()->find($grant);
 
         abort_if(! $responsibilityGrant instanceof ResponsibilityGrant, 404);
+        ArchiveLock::authorize($responsibilityGrant);
 
         if ($warning = $this->guardSelfLockout($request->user(), $this->reachesActor($request->user(), $responsibilityGrant), $request, fn () => $responsibilityGrant->delete())) {
             return $warning;
@@ -423,7 +425,7 @@ class ResponsibilityController extends AdminController
     private function grantOptions(): array
     {
         return [
-            'institutions' => Institution::query()->where('is_active', true)->with('tenant:id,shortname')->get(['id', 'name', 'tenant_id'])
+            'institutions' => Institution::query()->notArchived()->with('tenant:id,shortname')->get(['id', 'name', 'tenant_id'])
                 ->map(fn (Institution $institution): array => [
                     'id' => $institution->id,
                     'name' => trim((string) $institution->getTranslation('name', app()->getLocale()).' · '.__((string) $institution->tenant?->shortname), ' ·'),

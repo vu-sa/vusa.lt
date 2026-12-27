@@ -7,6 +7,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutiableQuotaPeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
@@ -37,8 +38,9 @@ class DutyAssignmentService
         $source->refresh();
 
         return ! $source->ended_by_institution_deactivation
-            && (bool) $institutions->firstWhere('id', $sourceInstitutionId)?->is_active
-            && (bool) $institutions->firstWhere('id', $target->institution_id)?->is_active;
+            && $target->archived_at === null
+            && $institutions->firstWhere('id', $sourceInstitutionId)?->isArchived() === false
+            && $institutions->firstWhere('id', $target->institution_id)?->isArchived() === false;
     }
 
     /** @return Builder<Dutiable> */
@@ -67,6 +69,10 @@ class DutyAssignmentService
             if (! Duty::query()->whereKey($duty->id)->exists()) {
                 throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.duty_deleted')]);
             }
+            if ($actor !== null) {
+                ArchiveLock::authorize($duty->refresh());
+            }
+
             unset($attributes['assignment_origin']);
             $attributes['start_date'] = isset($attributes['start_date'])
                 ? Carbon::parse($attributes['start_date'])->toDateString()

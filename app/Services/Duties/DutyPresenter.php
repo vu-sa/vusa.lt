@@ -41,12 +41,13 @@ class DutyPresenter
     public static function forShow(Duty $duty, User $viewer): array
     {
         $attributes = $duty->attributesToArray();
+        $archived = $duty->isArchived();
         $canUpdate = $viewer->can('update', $duty);
         $users = [];
         foreach ($duty->users as $user) {
             /** @var Dutiable $term */
             $term = $user->getRelation('pivot');
-            $users[] = self::holder($user, $canUpdate || $viewer->can('manageDutiable', $term));
+            $users[] = self::holder($user, ! $archived && ($canUpdate || $viewer->can('manageDutiable', $term)));
         }
         $types = [];
         foreach ($duty->types as $type) {
@@ -67,6 +68,8 @@ class DutyPresenter
             'contacts_grouping' => $attributes['contacts_grouping'],
             'places_to_occupy' => $attributes['places_to_occupy'],
             'is_active' => $attributes['is_active'],
+            'is_archived' => $attributes['is_archived'],
+            'archived_at' => $attributes['archived_at'],
             'created_at' => $attributes['created_at'],
             'updated_at' => $attributes['updated_at'],
             'deleted_at' => $attributes['deleted_at'],
@@ -225,6 +228,9 @@ class DutyPresenter
             'instagram_url' => $attributes['instagram_url'],
             'tenant_id' => $attributes['tenant_id'],
             'is_active' => $attributes['is_active'],
+            'is_archived' => $attributes['is_archived'],
+            'archived_at' => $attributes['archived_at'],
+            'is_public' => $attributes['is_public'],
             'meeting_periodicity_days' => $attributes['meeting_periodicity_days'],
             'created_at' => $attributes['created_at'],
             'updated_at' => $attributes['updated_at'],

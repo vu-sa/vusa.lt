@@ -20,7 +20,7 @@ class GetUserCoordinators
     public static function execute(User $user): array
     {
         // Queried afresh: ModelAuthorizer caches these duties with a name-less `institution:id,tenant_id`.
-        $institutions = Institution::query()->with('types')
+        $institutions = Institution::query()->notArchived()->with('types')
             ->whereIn('id', $user->current_or_upcoming_duties->pluck('institution_id')->filter()->unique())
             ->get();
 

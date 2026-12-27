@@ -62,18 +62,3 @@ test('a live check of a term reports reversed dates and changes nothing', functi
 
     expect($term->fresh()->getRawOriginal())->toBe($before);
 });
-
-test('a live check of an institution leaves the deactivation check for saving', function (): void {
-    $institution = $this->duty->institution;
-    $institution->update(['is_active' => true]);
-    Dutiable::factory()->forDuty($this->duty)->forUser(User::factory()->create())
-        ->create(['start_date' => today()->addMonth(), 'end_date' => null]);
-    $payload = [
-        'name' => ['lt' => 'Naujas pavadinimas'], 'alias' => $institution->alias, 'tenant_id' => $institution->tenant_id, 'is_active' => false,
-    ];
-
-    ($this->check)('PATCH', route('institutions.update', $institution), $payload, 'name.lt')->assertNoContent();
-
-    test()->flushHeaders();
-    asUser($this->admin)->patchJson(route('institutions.update', $institution), $payload)->assertJsonValidationErrors('is_active');
-});

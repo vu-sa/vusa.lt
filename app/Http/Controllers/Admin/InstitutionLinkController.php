@@ -15,7 +15,7 @@ use Illuminate\Routing\Attributes\Controllers\Authorize;
  */
 class InstitutionLinkController extends AdminController
 {
-    #[Authorize('create', InstitutionLink::class)]
+    #[Authorize('create', [InstitutionLink::class, 'institution'])]
     public function store(StoreInstitutionLinkRequest $request, Institution $institution): RedirectResponse
     {
         InstitutionLink::create($request->linkAttributes());

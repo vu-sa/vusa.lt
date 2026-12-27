@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Duties\CreateDuty;
+use App\Actions\Institutions\MergeInstitutions;
 use App\Models\Cadence;
 use App\Models\Document;
 use App\Models\Duty;
@@ -20,8 +21,8 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->firstOrFail();
     $this->admin = makeAdminUser($this->tenant);
-    $this->target = Institution::factory()->for($this->tenant)->create(['alias' => 'kept-council', 'is_active' => true]);
-    $this->source = Institution::factory()->for($this->tenant)->create(['alias' => 'former-council', 'is_active' => true]);
+    $this->target = Institution::factory()->for($this->tenant)->create(['alias' => 'kept-council']);
+    $this->source = Institution::factory()->for($this->tenant)->create(['alias' => 'former-council']);
     $this->payload = ['target_institution_id' => $this->target->id, 'source_institution_ids' => [$this->source->id]];
 });
 
@@ -118,17 +119,18 @@ test('rejects duplicate ids, self merges and trashed institutions', function ():
     asUser($this->admin)->post($url, $this->payload)->assertSessionHasErrors('source_institution_ids.0');
 });
 
-test('rejects moving an assigned duty into an inactive institution', function (): void {
-    $this->target->update(['is_active' => false]);
-    $duty = Duty::factory()->for($this->source)->create();
-    Dutiable::factory()->forDuty($duty)->active()->create();
+test('rejects an archived institution on either side', function (string $side): void {
+    $this->{$side}->forceFill(['archived_at' => now()])->saveQuietly();
+    $duty = Duty::factory()->for($this->source)->createQuietly();
 
     asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
-        ->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.inactive')]);
+        ->assertSessionHasErrors($side === 'target' ? 'target_institution_id' : 'source_institution_ids.0');
+    expect(fn () => MergeInstitutions::execute($this->target->id, [$this->source->id], $this->admin))
+        ->toThrow(ValidationException::class, __('institutions.merge.archived'));
 
     expect($duty->fresh()->institution_id)->toBe($this->source->id)
         ->and($this->source->fresh())->not->toBeNull();
-});
+})->with(['target', 'source']);
 
 test('rejects conflicting access links and rolls back preceding changes', function (): void {
     $third = Institution::factory()->for($this->tenant)->create();

@@ -32,8 +32,8 @@ class QueueMailingListSync
     public function updated(Model $model): void
     {
         $fields = match (true) {
-            $model instanceof Duty => ['email', 'name', 'is_active', 'institution_id'],
-            $model instanceof Institution => ['is_active', 'tenant_id'],
+            $model instanceof Duty => ['email', 'name', 'archived_at', 'institution_id'],
+            $model instanceof Institution => ['archived_at', 'tenant_id'],
             $model instanceof User => ['email', 'name'],
             $model instanceof DutyType, $model instanceof InstitutionType => ['parent_id'],
             $model instanceof ResponsibilityGrant => ['role_id', 'scope_type', 'scope_id'],

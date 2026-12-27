@@ -308,8 +308,8 @@ class PlanDutiableTimelineChanges
         $projection = clone $row;
         $projection->fill($after);
         $targets = $row->duty->exOfficioTargetDuties()->with('institution')->get()
-            ->filter(fn ($target): bool => (bool) $target->institution?->is_active);
-        if (! $row->duty->institution?->is_active || $row->ended_by_institution_deactivation) {
+            ->filter(fn ($target): bool => ! $target->isArchived() && $target->institution !== null);
+        if ($row->duty->isArchived() || $row->duty->institution === null || $row->ended_by_institution_deactivation) {
             $targets = collect();
         }
         $updates = collect();

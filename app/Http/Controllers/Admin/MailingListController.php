@@ -407,7 +407,7 @@ class MailingListController extends AdminController
                 ->map(fn (InstitutionType $type) => ['id' => $type->id, 'title' => $type->title, 'parent_id' => $type->parent_id]),
             'dutyTypes' => DutyType::query()->orderBy('id')->get(['id', 'title', 'parent_id'])
                 ->map(fn (DutyType $type) => ['id' => $type->id, 'title' => $type->title, 'parent_id' => $type->parent_id]),
-            'institutions' => Institution::query()->whereIn('tenant_id', $tenantIds)->with('tenant:id,shortname')->where('is_active', true)->orderBy('tenant_id')->get(['id', 'name', 'tenant_id'])
+            'institutions' => Institution::query()->whereIn('tenant_id', $tenantIds)->with('tenant:id,shortname')->notArchived()->orderBy('tenant_id')->get(['id', 'name', 'tenant_id'])
                 ->map(fn (Institution $institution) => ['id' => $institution->id, 'name' => trim(($institution->tenant?->shortname ? $institution->tenant->shortname.' · ' : '').$institution->name)]),
             'mailingLists' => MailingList::query()->whereIn('tenant_id', $tenantIds)->whereKeyNot($mailingList->id)->orderBy('address')->get(['id', 'address'])
                 ->map->only(['id', 'address']),

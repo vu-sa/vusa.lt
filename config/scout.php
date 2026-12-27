@@ -563,7 +563,10 @@ $settings = [
                         ['name' => 'activity_status', 'type' => 'string', 'facet' => true, 'optional' => true],
                         ['name' => 'members_total', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'updated_at', 'type' => 'int64', 'optional' => true, 'sort' => true],
+                        // Transitional(archive): remove is_active fields when the admin search client uses is_archived.
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'is_archived', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'is_public', 'type' => 'bool', 'facet' => true],
                         ['name' => 'type_ids', 'type' => 'int32[]', 'optional' => true],
                         // Linked members and duties for discoverability
                         ['name' => 'current_user_names', 'type' => 'string[]', 'optional' => true],
@@ -787,8 +790,11 @@ $settings = [
                         ['name' => 'name_en', 'type' => 'string', 'infix' => true, 'sort' => true, 'optional' => true],
                         ['name' => 'email', 'type' => 'string', 'optional' => true],
                         // Inactive duties keep their history but are not offered for new assignments.
+                        // Transitional(archive): remove is_active fields when the admin search client uses is_archived.
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true, 'optional' => true],
                         ['name' => 'institution_is_active', 'type' => 'bool', 'optional' => true],
+                        ['name' => 'is_archived', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'institution_is_archived', 'type' => 'bool', 'facet' => true],
                         ['name' => 'former_names', 'type' => 'string[]', 'infix' => true, 'optional' => true],
 
                         // Tenant filtering (CRITICAL for scoped API keys)

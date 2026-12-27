@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -54,7 +56,7 @@ use Illuminate\Support\Carbon;
 #[Unguarded]
 #[Appends(['formatted_size'])]
 #[Hidden(['public_link_permission_id'])]
-class FileableFile extends Model
+class FileableFile extends Model implements LockedByArchive
 {
     use HasFactory, HasUlids;
 
@@ -191,5 +193,10 @@ class FileableFile extends Model
 
             return self::fileTypes()[$this->file_type] ?? $this->file_type;
         });
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::morphParent($this, 'fileable')];
     }
 }

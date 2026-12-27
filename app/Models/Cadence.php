@@ -6,7 +6,9 @@ use App\Actions\Cadences\CarrySecretariesIntoOverride;
 use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
 use App\Actions\ForgetUserAccess;
 use App\Actions\ResyncTaskAssigneesForCadence;
+use App\Contracts\LockedByArchive;
 use App\Services\Meetings\GanttTimelineBounds;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,7 +52,7 @@ use Illuminate\Support\Collection;
  */
 #[Appends(['label'])]
 #[Unguarded]
-class Cadence extends Model
+class Cadence extends Model implements LockedByArchive
 {
     use HasFactory, HasUlids;
 
@@ -228,5 +230,10 @@ class Cadence extends Model
         $day = $date->toDateString();
 
         return $this->start_date->toDateString() <= $day && $day <= $this->end_date->toDateString();
+    }
+
+    public function archiveParents(): iterable
+    {
+        return $this->institution_id === null ? [] : [ArchiveLock::parent($this, 'institution')];
     }
 }

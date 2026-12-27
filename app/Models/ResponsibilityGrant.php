@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Actions\ProjectDutyResponsibilities;
+use App\Contracts\LockedByArchive;
 use App\Enums\ResponsibilityScope;
 use App\Services\ResponsibilityResolver;
+use App\Support\Archive\ArchiveLock;
 use App\Support\MorphMap;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,7 +45,7 @@ use Illuminate\Support\Facades\DB;
  * @mixin \Eloquent
  */
 #[Fillable(['role_id', 'grantee_type', 'grantee_id', 'scope_type', 'scope_id'])]
-class ResponsibilityGrant extends Model
+class ResponsibilityGrant extends Model implements LockedByArchive
 {
     use HasFactory, HasUlids;
 
@@ -198,5 +200,10 @@ class ResponsibilityGrant extends Model
         };
 
         ProjectDutyResponsibilities::forDuties($dutyIds);
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::morphParent($this, 'grantee')];
     }
 }

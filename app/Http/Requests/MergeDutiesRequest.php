@@ -14,9 +14,9 @@ class MergeDutiesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'target_duty_id' => ['required', 'ulid', SoftDeleteRules::existsLive('duties')],
+            'target_duty_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('duties')],
             'source_duty_ids' => ['required', 'array', 'min:1'],
-            'source_duty_ids.*' => ['required', 'ulid', 'distinct', SoftDeleteRules::existsLive('duties'), 'different:target_duty_id'],
+            'source_duty_ids.*' => ['required', 'ulid', 'distinct', SoftDeleteRules::existsOpen('duties'), 'different:target_duty_id'],
         ];
     }
 

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Casts\DateOnly;
+use App\Contracts\LockedByArchive;
 use App\Enums\InstitutionActivityAnswer;
 use App\Enums\InstitutionActivityCampaign;
 use App\Services\MeetingCompletionService;
+use App\Support\Archive\ArchiveLock;
 use Carbon\CarbonInterface;
 use Database\Factories\InstitutionActivityRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -61,7 +63,7 @@ use Illuminate\Support\Facades\URL;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class InstitutionActivityRequest extends Model
+class InstitutionActivityRequest extends Model implements LockedByArchive
 {
     /** @use HasFactory<InstitutionActivityRequestFactory> */
     use HasFactory, HasUlids;
@@ -237,5 +239,10 @@ class InstitutionActivityRequest extends Model
     public function submitUrl(): string
     {
         return URL::temporarySignedRoute('activityAnswers.store', $this->expires_at, ['activityRequest' => $this->id]);
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::parent($this, 'institution')];
     }
 }

@@ -211,15 +211,15 @@ it('serves a complete head for every public page', function (Closure $arrange): 
         $settings->coordinator_type_id = $type->id;
         $settings->save();
         app(SystemDutyTypes::class)->flush();
-        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'alias' => 'mif', 'is_active' => true]);
+        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'alias' => 'mif']);
 
         return [LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => 'mif', 'type' => 'koordinatoriai'], 'lt'), 'VU SA MIF'];
     },
     'board' => function (): array {
         $type = InstitutionType::factory()->create();
         app(DutyTypeSettings::class)->fill(['board_institution_type_id' => $type->id])->save();
-        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'alias' => 'mif', 'is_active' => true]);
-        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'is_active' => true])->types()->attach($type);
+        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id, 'alias' => 'mif']);
+        Institution::factory()->create(['tenant_id' => seoTenant('mif')->id])->types()->attach($type);
 
         return [LocalizedRouteSlugs::route('contacts.board', ['subdomain' => 'mif'], 'lt'), 'VU SA MIF'];
     },

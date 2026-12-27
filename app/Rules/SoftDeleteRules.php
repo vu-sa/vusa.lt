@@ -2,6 +2,8 @@
 
 namespace App\Rules;
 
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -21,5 +23,18 @@ class SoftDeleteRules
     public static function existsLive(string $table, string $column = 'id'): Exists
     {
         return Rule::exists($table, $column)->whereNull('deleted_at');
+    }
+
+    /** @param 'institutions'|'duties' $table */
+    public static function existsOpen(string $table, string $column = 'id'): Exists
+    {
+        $rule = self::existsLive($table, $column)->whereNull('archived_at');
+
+        if ($table === 'duties') {
+            $rule->where(fn (Builder $duties) => $duties->whereNotIn('institution_id', DB::table('institutions')
+                ->whereNotNull('archived_at')->select('id')));
+        }
+
+        return $rule;
     }
 }

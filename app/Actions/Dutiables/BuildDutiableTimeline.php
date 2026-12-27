@@ -62,7 +62,7 @@ class BuildDutiableTimeline
             ->where('ended_by_institution_deactivation', false)
             ->whereHas('duty.exOfficioTargetDuties', fn ($query) => $query->whereKey($rows->pluck('duty_id')))
             ->get()->filter(fn (Dutiable $source) => $actor->can('manageDutiable', $source)
-                && $source->duty->institution?->is_active);
+                && ! $source->duty->isArchived() && $source->duty->institution !== null);
         $cadences = self::cadences($duties);
         ['primary' => $cadenceByRow, 'spanned' => $cadenceIdsByRow] = self::cadenceByRow($rows, $cadences);
 

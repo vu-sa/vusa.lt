@@ -43,7 +43,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Explicit task assignees and the actor's task-read tenant scope.
     'app/Actions/BuildTaskIndexQuery.php' => ['->tenants' => 1, "'users'" => 3],
     // Member history includes past units and terms, with date filters for current and scheduled terms.
-    'app/Actions/BuildUserIndexQuery.php' => ['->tenants' => 1, "'tenants'" => 1, "'duties" => 12],
+    'app/Actions/BuildUserIndexQuery.php' => ['->tenants' => 1, "'tenants'" => 1, "'duties" => 10],
     // Cache key for ex officio integrity findings.
     'app/Actions/Dutiables/CheckExOfficioIntegrity.php' => ["'duties" => 1],
     // Duty table aliases for the source and target of an ex officio term.
@@ -106,7 +106,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Keys of the counted totals.
     'app/Actions/Visak/CalculateStatisticsRates.php' => ["'duties" => 3, "'tenants'" => 1],
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
-    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
+    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 16, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
     'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 3, "'duties" => 5, '->tenants' => 1],
     // Admin list names, not relations.
@@ -163,7 +163,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty permission keys for the responsibility's authorized scope.
     'app/Http/Requests/StoreDutyResponsibilityRequest.php' => ["'duties" => 2],
     // Duty table used to validate the role grant target.
-    'app/Http/Requests/StoreRoleGrantRequest.php' => ["'duties" => 1],
+    'app/Http/Requests/StoreRoleGrantRequest.php' => ["'duties" => 2],
     // User table used to validate the people involved in a support request.
     'app/Http/Requests/StoreSupportRequestRequest.php' => ["'users'" => 1],
     // User table validation for task assignees.

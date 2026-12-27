@@ -33,7 +33,10 @@ class MeetingPresenter
             $institutions[] = [
                 'id' => $institution->id,
                 'name' => $institution->getRawOriginal('name') === null ? null : (string) $institution->name,
-                'is_active' => (bool) $institution->is_active,
+                'is_active' => ! $institution->isArchived(),
+                'is_archived' => $institution->isArchived(),
+                'archived_at' => $institution->archived_at?->toJSON(),
+                'is_public' => $institution->is_public,
                 'tenant_id' => $institution->tenant_id,
                 'tenant' => $institution->tenant === null ? null : ['shortname' => $institution->tenant->shortname],
             ];

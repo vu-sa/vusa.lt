@@ -42,7 +42,7 @@ test('institution activity updates preserve attributes and type assignments', fu
     expect($this->institution->fresh()->getTranslations('name'))->toBe($name)
         ->and($this->institution->types()->pluck('institution_types.id')->all())->toBe([$type->id])
         ->and($term->fresh()->end_date->toDateString())->toBe('2026-10-24')
-        ->and($duty->fresh()->is_active)->toBeTrue();
+        ->and($duty->fresh()->archived_at)->toBeNull();
 
     asUser($this->actor)->patchJson(route('api.v1.admin.institutions.status.update', $this->institution), ['is_active' => true])
         ->assertOk()->assertJsonPath('data.is_active', true);
@@ -54,8 +54,8 @@ test('institution deactivation rejects same-day and future assignments atomicall
     $term = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => $start]);
 
     asUser($this->actor)->patchJson(route('api.v1.admin.institutions.status.update', $this->institution), ['is_active' => false])
-        ->assertUnprocessable()->assertJsonValidationErrors('is_active');
-    expect($this->institution->fresh()->is_active)->toBe(1)->and($term->fresh()->end_date)->toBeNull();
+        ->assertUnprocessable()->assertJsonValidationErrors('archived_at');
+    expect($this->institution->fresh()->is_active)->toBeTrue()->and($term->fresh()->end_date)->toBeNull();
 })->with(['2026-10-25', '2026-11-01']);
 
 test('status endpoints authorize the owning record and validate the activity flag', function (string $entity): void {
@@ -80,12 +80,12 @@ test('duty status changes preserve its relations and reject occupied duties', fu
         ->and($duty->exOfficioTargetDuties()->pluck('duties.id')->all())->toBe([$target->id]);
     asUser($this->actor)->patchJson($url, ['is_active' => true])->assertOk();
     Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-01-01']);
-    asUser($this->actor)->patchJson($url, ['is_active' => false])->assertUnprocessable()->assertJsonValidationErrors('is_active');
+    asUser($this->actor)->patchJson($url, ['is_active' => false])->assertUnprocessable()->assertJsonValidationErrors('archived_at');
     expect($duty->fresh()->is_active)->toBeTrue();
 });
 
 test('inactive institutions are excluded from query and in-memory statistics and timeline loaders', function (): void {
-    $inactive = Institution::factory()->for($this->tenant)->create(['is_active' => false]);
+    $inactive = Institution::factory()->for($this->tenant)->archived()->create();
     $ids = collect([$this->institution->id, $inactive->id]);
     expect(RepStatisticsScope::institutions([$this->tenant->id])->pluck('institutions.id'))->toContain($this->institution->id)->not->toContain($inactive->id)
         ->and(RepStatisticsScope::counts($this->institution))->toBeTrue()
@@ -94,13 +94,13 @@ test('inactive institutions are excluded from query and in-memory statistics and
 
     $access = app(AtstovavimasDashboardService::class)->ganttInstitutionAccess(makeAdminUser(), [$this->tenant->id]);
     expect($access->keys())->toContain($this->institution->id)->not->toContain($inactive->id);
-    $inactive->update(['is_active' => true]);
+    $inactive->forceFill(['archived_at' => null])->save();
     expect(RepStatisticsScope::counts($inactive->fresh()))->toBeTrue()
         ->and(InstitutionQueries::getTimelineInstitutions($ids)->modelKeys())->toContain($inactive->id);
 });
 
 test('current statistics exclude meetings belonging only to inactive institutions', function (): void {
-    $inactive = Institution::factory()->for($this->tenant)->create(['is_active' => false]);
+    $inactive = Institution::factory()->for($this->tenant)->archived()->create();
     $meeting = Meeting::factory()->create(['start_time' => '2026-10-20 10:00:00']);
     $meeting->institutions()->attach($inactive);
     $countedMeetings = fn () => Meeting::query()->whereHas('institutions', fn ($query) => $query->whereIn('institutions.id', RepStatisticsScope::institutions()->select('institutions.id')))->pluck('id');
@@ -114,14 +114,14 @@ test('closed historical snapshots survive deactivation while current statistics 
     $service->capture(today()->subDay(), today()->subDay(), reconstructed: false);
     $snapshot = InstitutionStatusSnapshot::query()->where('tenant_id', $this->tenant->id)->whereDate('taken_on', today()->subDay())->sole();
     $before = $snapshot->getAttributes();
-    $this->institution->update(['is_active' => false]);
+    $this->institution->forceFill(['archived_at' => now()])->save();
     $service->capture(today()->subDay(), today()->subDay(), reconstructed: false);
     expect($snapshot->fresh()->getAttributes())->toEqual($before)
         ->and(RepStatisticsScope::counts($this->institution->fresh()))->toBeFalse();
 });
 
 test('related inactive institutions remain tagged in admin but never enter the Gantt', function (): void {
-    $inactive = Institution::factory()->for($this->tenant)->create(['is_active' => false]);
+    $inactive = Institution::factory()->for($this->tenant)->archived()->create();
     InstitutionLink::factory()->create(['source_institution_id' => $this->institution->id, 'target_institution_id' => $inactive->id]);
     $relations = app(InstitutionRelationService::class);
     expect(collect($relations->summaryFor($this->institution))->firstWhere('id', $inactive->id))
@@ -132,15 +132,15 @@ test('related inactive institutions remain tagged in admin but never enter the G
 });
 
 test('search payloads carry institution activity independently of duty and meeting statuses', function (): void {
-    $inactive = Institution::factory()->for($this->tenant)->create(['is_active' => false]);
+    $inactive = Institution::factory()->for($this->tenant)->archived()->create();
     $duty = Duty::factory()->for($inactive)->create();
     $meeting = Meeting::factory()->create();
     $meeting->institutions()->attach($inactive);
     $item = AgendaItem::factory()->for($meeting)->create();
-    expect($duty->toSearchableArray())->toMatchArray(['is_active' => true, 'institution_is_active' => false])
+    expect($duty->toSearchableArray())->toMatchArray(['is_archived' => true, 'institution_is_archived' => true])
         ->and($meeting->toSearchableArray()['inactive_institution_ids'])->toBe([$inactive->id])
         ->and($item->toSearchableArray()['inactive_institution_ids'])->toBe([$inactive->id]);
-    $inactive->update(['is_active' => true]);
+    $inactive->forceFill(['archived_at' => null])->save();
     expect($duty->fresh()->toSearchableArray()['institution_is_active'])->toBeTrue()
         ->and($meeting->fresh()->toSearchableArray()['inactive_institution_ids'])->toBeEmpty();
 });

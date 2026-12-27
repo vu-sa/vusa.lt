@@ -168,7 +168,7 @@ class DashboardController extends AdminController
                 ->where(fn ($query) => $query->whereNull('dutiables.end_date')
                     ->orWhereDate('dutiables.end_date', '>=', $today))
                 ->select(DB::raw('count(distinct users.id)')),
-        ])->get(['id', 'name', 'tenant_id', 'is_active']);
+        ])->get(['id', 'name', 'tenant_id', 'archived_at', 'is_public']);
 
         $relations = app(InstitutionRelationService::class);
         $graphs = Cache::remember('dashboard:institution-graphs:'.app()->getLocale().':'.InstitutionRelationService::version(), now()->addDay(), fn () => [
@@ -220,7 +220,10 @@ class DashboardController extends AdminController
                     'id' => (string) $institution->id,
                     'name' => $institution->name,
                     'governance_scope' => $institution->governance_scope,
-                    'is_active' => (bool) $institution->is_active,
+                    'is_active' => ! $institution->isArchived(),
+                    'is_archived' => $institution->isArchived(),
+                    'archived_at' => $institution->archived_at?->toJSON(),
+                    'is_public' => $institution->is_public,
                     'can_record' => false,
                     'is_followed' => false,
                     'activity_request' => [
@@ -333,7 +336,10 @@ class DashboardController extends AdminController
                     'id' => (string) $institution->id,
                     'name' => $institution->name,
                     'governance_scope' => $institution->governance_scope,
-                    'is_active' => (bool) $institution->is_active,
+                    'is_active' => ! $institution->isArchived(),
+                    'is_archived' => $institution->isArchived(),
+                    'archived_at' => $institution->archived_at?->toJSON(),
+                    'is_public' => $institution->is_public,
                     'tracks_periodicity' => true,
                     'can_record' => true,
                     'is_followed' => $followedLookup->has((string) $institution->id),
@@ -372,7 +378,10 @@ class DashboardController extends AdminController
                     'id' => (string) $institution->id,
                     'name' => $institution->name,
                     'governance_scope' => $institution->governance_scope,
-                    'is_active' => (bool) $institution->is_active,
+                    'is_active' => ! $institution->isArchived(),
+                    'is_archived' => $institution->isArchived(),
+                    'archived_at' => $institution->archived_at?->toJSON(),
+                    'is_public' => $institution->is_public,
                     'tracks_periodicity' => $counted,
                     'can_record' => false,
                     'is_followed' => true,

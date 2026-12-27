@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Traits\LogsModelActivity;
 use App\Services\HtmlSanitizerService;
+use App\Support\Archive\ArchiveLock;
 use Database\Factories\AgendaItemNoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -41,7 +43,7 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 #[Hidden(['yjs_state'])]
 #[Unguarded]
-class AgendaItemNote extends Model
+class AgendaItemNote extends Model implements LockedByArchive
 {
     /** @use HasFactory<AgendaItemNoteFactory> */
     use HasFactory, HasUlids, LogsModelActivity;
@@ -110,5 +112,10 @@ class AgendaItemNote extends Model
     public function editor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::parent($this, 'agendaItem')];
     }
 }

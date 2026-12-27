@@ -930,7 +930,7 @@ test('an empty home duty list leaves delegated seats untouched', function (): vo
 });
 
 test('the user form places a closed institution assignment error on the duties field', function (): void {
-    $duty = Duty::factory()->for(Institution::factory()->for($this->tenant)->state(['is_active' => false]))->create();
+    $duty = Duty::factory()->for(Institution::factory()->for($this->tenant)->archived())->create();
     $user = User::factory()->create();
 
     asUser(makeAdminUser($this->tenant))->patch(route('users.update', $user), [

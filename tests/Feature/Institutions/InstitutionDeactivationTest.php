@@ -1,11 +1,12 @@
 <?php
 
+use App\Actions\Archive\ArchiveRecord;
+use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\CollapseOverlappingDutiables;
 use App\Actions\Dutiables\MergeDutiables;
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\GetUserAccessSummary;
 use App\Actions\MergeDuties;
-use App\Actions\UpdateInstitution;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
@@ -15,7 +16,6 @@ use App\Services\Duties\DutyAssignmentService;
 use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\ModelAuthorizer;
 use Database\Seeders\ResponsibilitySeeder;
-use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -31,7 +31,7 @@ beforeEach(function (): void {
 function closeInstitutionMemberships(Institution $institution): User
 {
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
-    app(UpdateInstitution::class)->execute($institution, ['is_active' => false], $actor);
+    app(ArchiveRecord::class)->execute($institution, $actor);
 
     return $actor;
 }
@@ -53,13 +53,13 @@ test('deactivation closes current and delegated terms without changing past term
         expect($term->fresh()->end_date->toDateString())->toBe('2026-10-15')
             ->and($term->fresh()->ended_by_institution_deactivation)->toBeTrue();
     }
-    expect($institution->fresh()->is_active)->toBe(0)
-        ->and($duty->fresh()->is_active)->toBeTrue()
+    expect($institution->fresh()->is_active)->toBeFalse()
+        ->and($duty->fresh()->archived_at)->toBeNull()
         ->and($past->fresh()->end_date->toDateString())->toBe('2026-05-01')
         ->and($past->fresh()->ended_by_institution_deactivation)->toBeFalse()
         ->and($unrelated->fresh()->end_date)->toBeNull()
         ->and($holder->fresh()->hasRole(ResponsibilitySeeder::RESERVATIONS))->toBeTrue();
-    $audit = Activity::forSubject($institution)->where('description', 'institution_deactivated')->sole();
+    $audit = Activity::forSubject($institution)->where('description', 'record_archived')->sole();
     expect($audit->causer_id)->toBe($actor->id)
         ->and($audit->properties['dutiable_ids'])->toEqualCanonicalizing([$current->id, $scheduledEnd->id, $delegated->id]);
 });
@@ -71,13 +71,10 @@ test('same-day and future terms block the whole update without altering assignme
     $blocker = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => $start]);
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
 
-    asUser($actor)->patch(route('institutions.update', $institution), [
-        'name' => ['lt' => 'Institucija', 'en' => 'Institution'],
-        'tenant_id' => $institution->tenant_id,
-        'is_active' => false,
-    ])->assertSessionHasErrors(['is_active' => __('forms.helpers.institution_deactivation_blocked')]);
+    asUser($actor)->patch(route('institutions.archive', $institution))
+        ->assertSessionHasErrors(['archived_at' => __('common.archive.upcoming_terms')]);
 
-    expect($institution->fresh()->is_active)->toBe(1)
+    expect($institution->fresh()->is_active)->toBeTrue()
         ->and($current->fresh()->end_date)->toBeNull()
         ->and($blocker->fresh()->end_date)->toBeNull();
 })->with(['today' => '2026-10-16', 'future' => '2026-11-01']);
@@ -89,7 +86,7 @@ test('the transactional action rechecks blockers added after form validation', f
     Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-11-01']);
 
     expect(fn () => closeInstitutionMemberships($institution))->toThrow(ValidationException::class)
-        ->and($institution->fresh()->is_active)->toBe(1);
+        ->and($institution->fresh()->is_active)->toBeTrue();
 });
 
 test('unauthorized deactivation leaves assignments current', function (): void {
@@ -97,11 +94,9 @@ test('unauthorized deactivation leaves assignments current', function (): void {
     $duty = Duty::factory()->for($institution)->create();
     $term = Dutiable::factory()->forDuty($duty)->active()->create();
 
-    asUser(makeUser(Tenant::main()))->patch(route('institutions.update', $institution), [
-        'name' => ['lt' => 'Institucija', 'en' => 'Institution'], 'tenant_id' => $institution->tenant_id, 'is_active' => false,
-    ])->assertForbidden();
+    asUser(makeUser(Tenant::main()))->patch(route('institutions.archive', $institution))->assertForbidden();
 
-    expect($institution->fresh()->is_active)->toBe(1)->and($term->fresh()->end_date)->toBeNull();
+    expect($institution->fresh()->is_active)->toBeTrue()->and($term->fresh()->end_date)->toBeNull();
 });
 
 test('incoming and outgoing ex officio seats close while unrelated source terms remain current', function (): void {
@@ -118,7 +113,7 @@ test('incoming and outgoing ex officio seats close while unrelated source terms 
     $outgoing = Dutiable::where('via_dutiable_id', $ownSource->id)->sole();
 
     $actor = closeInstitutionMemberships($institution);
-    app(UpdateInstitution::class)->execute($institution, ['is_active' => true], $actor);
+    app(UnarchiveRecord::class)->execute($institution, $actor);
     $incomingSource->save();
     $ownSource->fresh()->save();
     ReconcileExOfficioSeats::forDuty($externalSource);
@@ -132,7 +127,7 @@ test('incoming and outgoing ex officio seats close while unrelated source terms 
 
 test('ex officio sync and backfill skip inactive target institutions', function (): void {
     config(['queue.default' => 'sync']);
-    $inactive = Institution::factory()->create(['is_active' => false]);
+    $inactive = Institution::factory()->archived()->create();
     $sourceDuty = Duty::factory()->create();
     $targetDuty = Duty::factory()->for($inactive)->create();
     $sourceDuty->exOfficioTargetDuties()->attach($targetDuty);
@@ -148,7 +143,7 @@ test('automatic seats are not created from legacy memberships in an inactive ins
     $sourceDuty = Duty::factory()->for($institution)->create();
     $targetDuty = Duty::factory()->create();
     $source = Dutiable::factory()->forDuty($sourceDuty)->active()->create(['start_date' => '2026-01-01']);
-    $institution->update(['is_active' => false]);
+    $institution->forceFill(['archived_at' => now()])->save();
     $sourceDuty->exOfficioTargetDuties()->attach($targetDuty);
 
     ReconcileExOfficioSeats::forDuty($sourceDuty);
@@ -165,18 +160,18 @@ test('reactivation and repeated saves preserve ended periods and returning membe
     $term = Dutiable::factory()->forDuty($duty)->forUser($user)->active()->create(['start_date' => '2026-01-01']);
     $actor = closeInstitutionMemberships($institution);
 
-    app(UpdateInstitution::class)->execute($institution, ['is_active' => false], $actor);
-    app(UpdateInstitution::class)->execute($institution, ['is_active' => true], $actor);
+    app(ArchiveRecord::class)->execute($institution, $actor);
+    app(UnarchiveRecord::class)->execute($institution, $actor);
     app(DutyAssignmentService::class)->syncRepresentatives($duty, [$user->id]);
 
     expect($term->fresh()->end_date->toDateString())->toBe('2026-10-15')
         ->and($duty->dutiables()->notEnded()->sole()->id)->not->toBe($term->id)
         ->and($duty->dutiables()->notEnded()->sole()->start_date->toDateString())->toBe('2026-10-16')
-        ->and(Activity::forSubject($institution)->where('description', 'institution_deactivated')->count())->toBe(1);
+        ->and(Activity::forSubject($institution)->where('description', 'record_archived')->count())->toBe(1);
 });
 
 test('inactive institutions permit historical records but reject new current or future terms', function (string $start, ?string $end, bool $allowed): void {
-    $institution = Institution::factory()->create(['is_active' => false]);
+    $institution = Institution::factory()->archived()->create();
     $duty = Duty::factory()->for($institution)->create();
     $create = fn () => Dutiable::factory()->forDuty($duty)->create(['start_date' => $start, 'end_date' => $end]);
 
@@ -199,7 +194,7 @@ test('stale models and timeline edits cannot reopen a closed period after reacti
     $term = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-01-01']);
     $stale = $term->fresh();
     $actor = closeInstitutionMemberships($institution);
-    app(UpdateInstitution::class)->execute($institution, ['is_active' => true], $actor);
+    app(UnarchiveRecord::class)->execute($institution, $actor);
 
     $stale->update(['additional_email' => 'updated@example.com']);
     expect($stale->fresh()->end_date->toDateString())->toBe('2026-10-15')
@@ -216,9 +211,11 @@ test('a failure after terms close rolls back the institution and assignments tog
     $term = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-01-01']);
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
 
-    expect(fn () => app(UpdateInstitution::class)->execute($institution, ['is_active' => false, 'types' => [999999]], $actor))
-        ->toThrow(QueryException::class)
-        ->and($institution->fresh()->is_active)->toBe(1)
+    Institution::updated(fn () => throw new RuntimeException('Archiving failed.'));
+
+    expect(fn () => app(ArchiveRecord::class)->execute($institution, $actor))
+        ->toThrow(RuntimeException::class)
+        ->and($institution->fresh()->is_active)->toBeTrue()
         ->and($term->fresh()->end_date)->toBeNull()
         ->and($term->fresh()->ended_by_institution_deactivation)->toBeFalse();
 });
@@ -260,7 +257,7 @@ test('deactivation immediately invalidates warmed permissions even with a queued
 test('moving an occupied duty into an inactive institution is rejected', function (): void {
     $duty = Duty::factory()->create();
     Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-01-01']);
-    $inactive = Institution::factory()->create(['is_active' => false]);
+    $inactive = Institution::factory()->archived()->create();
     $originalId = $duty->institution_id;
 
     expect(fn () => $duty->update(['institution_id' => $inactive->id]))->toThrow(ValidationException::class)
@@ -270,7 +267,7 @@ test('moving an occupied duty into an inactive institution is rejected', functio
 test('merging duties cannot move current assignments into an inactive institution', function (): void {
     $source = Duty::factory()->create();
     $term = Dutiable::factory()->forDuty($source)->active()->create(['start_date' => '2026-01-01']);
-    $inactive = Institution::factory()->create(['is_active' => false]);
+    $inactive = Institution::factory()->archived()->create();
     $target = Duty::factory()->for($inactive)->create();
 
     expect(fn () => MergeDuties::execute($target, collect([$source])))->toThrow(ValidationException::class)

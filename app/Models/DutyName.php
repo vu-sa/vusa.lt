@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
 use App\Models\Traits\HasTranslations;
+use App\Support\Archive\ArchiveLock;
 use Database\Factories\DutyNameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -37,7 +39,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Fillable(['duty_id', 'name', 'used_until'])]
-class DutyName extends Model
+class DutyName extends Model implements LockedByArchive
 {
     /** @use HasFactory<DutyNameFactory> */
     use HasFactory, HasTranslations, HasUlids;
@@ -58,5 +60,10 @@ class DutyName extends Model
     public function duty(): BelongsTo
     {
         return $this->belongsTo(Duty::class);
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::parent($this, 'duty')];
     }
 }

@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\Archive\ArchiveRecord;
+use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\BuildDutyIndexQuery;
 use App\Actions\Duties\CreateDuty;
-use App\Actions\SetDutyActive;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\UpdateRecordActivityRequest;
 use App\Http\Requests\IndexDutyRequest;
@@ -25,11 +26,12 @@ class DutyApiController extends ApiController
 
     public function __construct(private TanstackTableService $tableService) {}
 
-    public function updateStatus(UpdateRecordActivityRequest $request, Duty $duty, SetDutyActive $update): JsonResponse
+    // Transitional(archive): remove when the admin client uses archive and unarchive.
+    public function updateStatus(UpdateRecordActivityRequest $request, Duty $duty, ArchiveRecord $archive, UnarchiveRecord $unarchive): JsonResponse
     {
-        $update->execute($duty, $request->boolean('is_active'));
+        ($request->boolean('is_active') ? $unarchive : $archive)->execute($duty, $request->user());
 
-        return $this->jsonSuccess(['is_active' => $duty->fresh()->is_active], $this->entityMessage('updated', 'duty'));
+        return $this->jsonSuccess($duty->only(['is_active', 'is_archived', 'archived_at']), $this->entityMessage('updated', 'duty'));
     }
 
     #[Authorize('viewAny', Duty::class)]

@@ -90,8 +90,8 @@ test('the parent lifecycle keeps its public mirror in the index', function (Clos
         fn (Page $page) => $page->update(['is_active' => false]),
     ],
     'institution' => [
-        fn () => Institution::factory()->create(['is_active' => true]),
-        fn (Institution $institution) => $institution->update(['is_active' => false]),
+        fn () => Institution::factory()->create(),
+        fn (Institution $institution) => $institution->forceFill(['archived_at' => now()])->save(),
     ],
     'meeting' => [
         function () {

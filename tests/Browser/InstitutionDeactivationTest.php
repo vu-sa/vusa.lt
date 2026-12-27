@@ -38,7 +38,7 @@ it('explains closure before saving and preserves the ended assignment after the 
     $page->click('[data-testid=form-page-save]');
     waitForInertiaRender($page, '[data-testid=form-page-bar] [data-save-state=saved]');
     $page->assertNotPresent('[data-testid=institution-deactivation-warning]');
-    expect($institution->fresh()->is_active)->toBe(0)
+    expect($institution->fresh()->is_active)->toBeFalse()
         ->and($term->fresh()->end_date->toDateString())->toBe(today()->subDay()->toDateString())
         ->and($term->fresh()->ended_by_institution_deactivation)->toBeTrue();
     $page->assertNoJavaScriptErrors();
@@ -60,7 +60,7 @@ it('applies list status changes and retains inactive institution tags across nav
     $page->assertVisible('[data-slot=confirm-dialog-action]');
     $page->click('[data-slot=confirm-dialog-action]');
     waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu] [data-status-role=neutral]');
-    expect($institution->fresh()->is_active)->toBe(0);
+    expect($institution->fresh()->is_active)->toBeFalse();
 
     $page->navigate('/mano/duties?view=preview');
     waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu]');

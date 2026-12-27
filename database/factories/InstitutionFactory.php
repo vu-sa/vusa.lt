@@ -37,4 +37,9 @@ class InstitutionFactory extends Factory
             $institution->types()->attach(InstitutionType::query()->inRandomOrder()->first());
         });
     }
+
+    public function archived(): static
+    {
+        return $this->state(fn () => ['archived_at' => now()]);
+    }
 }

@@ -168,7 +168,7 @@ class ResponsibilityResolver
      */
     public function gaps(ResponsibilityPurpose $purpose): Collection
     {
-        $staffed = Duty::query()
+        $staffed = Duty::query()->notArchived()
             ->whereIn('id', $this->assignments($purpose)->pluck('duty_ids')->flatten()->all())
             ->whereHas('current_users')
             ->pluck('id')

@@ -14,7 +14,7 @@ class TenantPresenter
     public static function rows(User $actor): array
     {
         $tenants = Tenant::query()->orderBy('fullname')
-            ->with(['primary_institution:id,name,tenant_id,is_active', 'primary_institution.tenant:id,shortname'])
+            ->with(['primary_institution:id,name,tenant_id,archived_at,is_public', 'primary_institution.tenant:id,shortname'])
             ->get(['id', 'fullname', 'shortname', 'alias', 'type', 'primary_institution_id', 'created_at', 'updated_at']);
 
         $rows = [];
@@ -66,7 +66,10 @@ class TenantPresenter
         return [
             'id' => $institution->id,
             'name' => (string) $institution->name,
-            'is_active' => (bool) $institution->is_active,
+            'is_active' => ! $institution->isArchived(),
+            'is_archived' => $institution->isArchived(),
+            'archived_at' => $institution->archived_at?->toJSON(),
+            'is_public' => $institution->is_public,
             'tenant' => $institution->tenant === null ? null : [
                 'id' => $institution->tenant->id,
                 'shortname' => $institution->tenant->shortname,

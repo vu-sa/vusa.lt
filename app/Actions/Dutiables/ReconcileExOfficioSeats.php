@@ -62,7 +62,7 @@ class ReconcileExOfficioSeats
         $sourceDuty = $source->duty;
         $assignments = app(DutyAssignmentService::class);
         $institutions = $assignments->lockDuty($sourceDuty);
-        if (! $institutions->get($sourceDuty->institution_id)?->is_active) {
+        if ($sourceDuty->archived_at !== null || $institutions->get($sourceDuty->institution_id)?->isArchived() !== false) {
             return [];
         }
 
@@ -74,7 +74,7 @@ class ReconcileExOfficioSeats
         $targets = $sourceDuty->exOfficioTargetDuties()->with('assignableTenants')->orderBy('duties.id')
             ->when($targetId !== null, fn ($query) => $query->whereKey($targetId))->get();
         $seats = $source->derivedDutiables()->with(['media', 'studyPrograms'])->orderBy('id')->lockForUpdate()->get();
-        $targets = $targets->filter(fn (Duty $target): bool => (bool) $institutions->get($target->institution_id)?->is_active);
+        $targets = $targets->filter(fn (Duty $target): bool => $target->archived_at === null && $institutions->get($target->institution_id)?->isArchived() === false);
         if ($targets->isEmpty()) {
             return [];
         }

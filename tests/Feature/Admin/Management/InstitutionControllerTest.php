@@ -116,7 +116,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('reads an active institution outside their reach as its public face only', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $institution = Institution::factory()->for(Tenant::factory())->create();
         $institution->tasks()->create(['name' => 'Internal task']);
         FileableFile::factory()->create(['fileable_type' => MorphMap::alias(Institution::class), 'fileable_id' => $institution->id]);
         $duty = Duty::factory()->for($institution)->create();
@@ -163,7 +163,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('says the meetings exist but are hidden when they are not public', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $institution = Institution::factory()->for(Tenant::factory())->create();
         Meeting::factory()->hasAttached($institution)->create();
 
         asUserWithInertia($this->user)->get(route('institutions.show', $institution))
@@ -178,7 +178,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('the public face keeps public meeting summaries typed in both loads', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $institution = Institution::factory()->for(Tenant::factory())->create();
         $type = InstitutionType::factory()->create();
         $institution->types()->attach($type);
         $settings = app(MeetingSettings::class);
@@ -205,7 +205,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('cannot open an inactive institution outside their reach', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 0]);
+        $institution = Institution::factory()->for(Tenant::factory())->archived()->create();
 
         asUser($this->user)->get(route('institutions.show', $institution))->assertForbidden();
     });
@@ -292,7 +292,7 @@ describe('authorized access', function (): void {
     });
 
     test('only someone who can edit the institution sees who takes a duty over next', function (): void {
-        $institution = Institution::factory()->for($this->tenant)->create(['is_active' => 1]);
+        $institution = Institution::factory()->for($this->tenant)->create();
         $duty = Duty::factory()->for($institution)->create();
         [$current, $next] = User::factory()->count(2)->create();
         $duty->users()->attach($current, ['start_date' => today()->subYear(), 'end_date' => today()]);
@@ -367,7 +367,7 @@ describe('authorized access', function (): void {
         usesTypesense();
         config(['scout.queue' => false]);
         $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
-        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'is_active' => true]);
+        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         $institution->types()->attach($vusaType);
         $institution->fresh()->searchable();
         $indexedStatus = fn () => new Client(config('scout.typesense.client-settings'))
@@ -885,18 +885,15 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('can deactivate an institution and keep managing its admin record', function (): void {
-        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'is_active' => true]);
+    test('can archive an institution, which stays readable but not editable', function (): void {
+        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
-        asUser($this->admin)->put(route('institutions.update', $institution), [
-            'name' => ['lt' => 'Neaktyvi institucija', 'en' => 'Inactive institution'],
-            'tenant_id' => $this->tenant->id,
-            'is_active' => false,
-        ])->assertRedirect()->assertSessionHasNoErrors();
+        asUser($this->admin)->patch(route('institutions.archive', $institution))
+            ->assertRedirect()->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('institutions', ['id' => $institution->id, 'is_active' => false]);
+        expect($institution->fresh()->isArchived())->toBeTrue();
         asUser($this->admin)->get(route('institutions.show', $institution))->assertOk();
-        asUser($this->admin)->get(route('institutions.edit', $institution))->assertOk();
+        asUser($this->admin)->get(route('institutions.edit', $institution))->assertForbidden();
     });
 
     test('can delete institution', function (): void {

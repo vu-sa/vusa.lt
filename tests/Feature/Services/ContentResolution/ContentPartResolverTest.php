@@ -561,10 +561,10 @@ describe('InstitutionListResolver', function (): void {
         $pkpType = InstitutionType::factory()->create(['slug' => 'pkp', 'title' => ['lt' => 'PKP', 'en' => 'PKP']]);
         $otherType = InstitutionType::factory()->create(['slug' => 'other', 'title' => ['lt' => 'Other', 'en' => 'Other']]);
 
-        $pkpInstitution = Institution::factory()->for($this->tenant)->create(['is_active' => true, 'name' => ['lt' => 'PKP Club', 'en' => 'PKP Club']]);
+        $pkpInstitution = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'PKP Club', 'en' => 'PKP Club']]);
         $pkpInstitution->types()->attach($pkpType);
 
-        $otherInstitution = Institution::factory()->for($this->tenant)->create(['is_active' => true, 'name' => ['lt' => 'Other Org', 'en' => 'Other Org']]);
+        $otherInstitution = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Other Org', 'en' => 'Other Org']]);
         $otherInstitution->types()->attach($otherType);
 
         $part = makeResolvablePart('institution-list', ['title' => ''], ['typeSlug' => 'pkp']);
@@ -580,10 +580,10 @@ describe('InstitutionListResolver', function (): void {
         $otherTenant = Tenant::factory()->create(['alias' => 'othertenant']);
         $type = InstitutionType::factory()->create(['slug' => 'pkp', 'title' => ['lt' => 'PKP', 'en' => 'PKP']]);
 
-        $currentInst = Institution::factory()->for($this->tenant)->create(['is_active' => true, 'name' => ['lt' => 'Current Inst', 'en' => 'Current Inst']]);
+        $currentInst = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Current Inst', 'en' => 'Current Inst']]);
         $currentInst->types()->attach($type);
 
-        $otherInst = Institution::factory()->for($otherTenant)->create(['is_active' => true, 'name' => ['lt' => 'Other Inst', 'en' => 'Other Inst']]);
+        $otherInst = Institution::factory()->for($otherTenant)->create(['name' => ['lt' => 'Other Inst', 'en' => 'Other Inst']]);
         $otherInst->types()->attach($type);
 
         // tenantScope: current
@@ -604,10 +604,10 @@ describe('InstitutionListResolver', function (): void {
     test('excludes inactive institutions', function (): void {
         $type = InstitutionType::factory()->create(['slug' => 'pkp', 'title' => ['lt' => 'PKP', 'en' => 'PKP']]);
 
-        $active = Institution::factory()->for($this->tenant)->create(['is_active' => true, 'name' => ['lt' => 'Active', 'en' => 'Active']]);
+        $active = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Active', 'en' => 'Active']]);
         $active->types()->attach($type);
 
-        $inactive = Institution::factory()->for($this->tenant)->create(['is_active' => false, 'name' => ['lt' => 'Inactive', 'en' => 'Inactive']]);
+        $inactive = Institution::factory()->for($this->tenant)->archived()->create(['name' => ['lt' => 'Inactive', 'en' => 'Inactive']]);
         $inactive->types()->attach($type);
 
         $part = makeResolvablePart('institution-list', ['title' => ''], ['typeSlug' => 'pkp']);
@@ -622,7 +622,7 @@ describe('InstitutionListResolver', function (): void {
         $type = InstitutionType::factory()->create(['slug' => 'pkp', 'title' => ['lt' => 'PKP', 'en' => 'PKP']]);
 
         for ($i = 0; $i < 5; $i++) {
-            $inst = Institution::factory()->for($this->tenant)->create(['is_active' => true, 'name' => ['lt' => "Inst {$i}", 'en' => "Inst {$i}"]]);
+            $inst = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => "Inst {$i}", 'en' => "Inst {$i}"]]);
             $inst->types()->attach($type);
         }
 

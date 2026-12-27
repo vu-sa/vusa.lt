@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Contracts\ImageMediaOwner;
+use App\Contracts\LockedByArchive;
 use App\Enums\CommentKind;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\HasImageMedia;
 use App\Notifications\CommentPostedNotification;
 use App\Services\HtmlSanitizerService;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Touches;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,7 +71,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 #[Touches(['commentable'])]
 #[Unguarded]
-class Comment extends Model implements ImageMediaOwner
+class Comment extends Model implements ImageMediaOwner, LockedByArchive
 {
     use HasFactory, HasImageMedia, HasUlids;
 
@@ -357,5 +359,10 @@ class Comment extends Model implements ImageMediaOwner
         }
 
         return array_values(array_unique($matches[1]));
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::morphParent($this, 'commentable')];
     }
 }

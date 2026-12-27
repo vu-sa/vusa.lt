@@ -7,6 +7,7 @@ use App\Models\Cadence;
 use App\Models\Meeting;
 use App\Policies\CadencePolicy;
 use App\Policies\MeetingPolicy;
+use App\Rules\SoftDeleteRules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,7 +75,7 @@ abstract class CadenceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'institution_id' => ['nullable', 'ulid', Rule::exists('institutions', 'id')->whereNull('deleted_at')],
+            'institution_id' => ['nullable', 'ulid', SoftDeleteRules::existsOpen('institutions')],
             'start_meeting_id' => ['nullable', 'ulid', $this->anchorRule('start_meeting_id')],
             'end_meeting_id' => ['nullable', 'ulid', $this->anchorRule('end_meeting_id')],
             'start_date' => ['required', 'date', $this->uniqueStartRule()],

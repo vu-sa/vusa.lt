@@ -75,7 +75,7 @@ final class MergeInstitutions
 
             $sources = $records->except([$targetId]);
             foreach ($sources as $source) {
-                if (($reason = self::incompatibility($target, $source, lockTerms: true)) !== null) {
+                if (($reason = self::incompatibility($target, $source)) !== null) {
                     self::reject($reason);
                 }
             }
@@ -149,20 +149,19 @@ final class MergeInstitutions
         }, 3);
     }
 
-    public static function incompatibility(Institution $target, Institution $source, bool $lockTerms = false): ?string
+    public static function incompatibility(Institution $target, Institution $source): ?string
     {
+        if ($target->isArchived() || $source->isArchived()) {
+            return 'archived';
+        }
+
         if ($target->tenant_id !== $source->tenant_id) {
             return 'tenant';
         }
 
-        if ($target->governance_scope !== $source->governance_scope || $target->has_public_meetings !== $source->has_public_meetings) {
+        if ($target->governance_scope !== $source->governance_scope || $target->has_public_meetings !== $source->has_public_meetings
+            || $target->is_public !== $source->is_public) {
             return 'visibility';
-        }
-
-        if (! $target->is_active && Dutiable::query()->notEnded()->whereIn('duty_id', Duty::withTrashed()
-            ->whereIn('institution_id', [$target->id, $source->id])->select('id'))
-            ->when($lockTerms, fn ($query) => $query->lockForUpdate())->first(['id']) !== null) {
-            return 'inactive';
         }
 
         return null;
@@ -286,7 +285,7 @@ final class MergeInstitutions
         $message = match ($reason) {
             'tenant' => __('institutions.merge.tenant'),
             'visibility' => __('institutions.merge.visibility'),
-            'inactive' => __('institutions.merge.inactive'),
+            'archived' => __('institutions.merge.archived'),
             'cadences' => __('institutions.merge.cadences'),
             'links' => __('institutions.merge.links'),
             'handoffs' => __('institutions.merge.handoffs'),

@@ -18,6 +18,7 @@ use App\Policies\KnowledgeItemPolicy;
 use App\Policies\KnowledgeSectionPolicy;
 use App\Policies\TrainingPolicy;
 use App\Settings\SettingsSettings;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -50,7 +51,12 @@ class AuthServiceProvider extends ServiceProvider
 
         // Implicitly grant "Super Admin" role all permissions
         // This works in the app by using gate-related functions like auth()->user->can() and @can()
-        Gate::before(function (User $user, $ability, array $arguments) {
+        Gate::before(function (User $user, string $ability, array $arguments) {
+            if (! str_starts_with($ability, 'view') && ! in_array($ability, ['follow', 'unarchive', 'restore', 'forceDelete'], true)
+                && array_any($arguments, ArchiveLock::blocks(...))) {
+                return ArchiveLock::denial();
+            }
+
             // These policies enforce invariants even for super admins.
             if (($arguments[0] ?? null) === Goal::class || ($arguments[0] ?? null) instanceof Goal
                 || ($arguments[0] ?? null) instanceof LearningStep) {
@@ -67,7 +73,8 @@ class AuthServiceProvider extends ServiceProvider
             $denied = $result instanceof Response ? $result->denied() : $result === false;
 
             if ($denied) {
-                request()->attributes->set('denied_ability', ResolveForbiddenExplanation::permissionFor($ability, $arguments));
+                $archived = $result instanceof Response && $result->code() === ArchiveLock::CODE;
+                request()->attributes->set('denied_ability', $archived ? null : ResolveForbiddenExplanation::permissionFor($ability, $arguments));
             }
         });
 

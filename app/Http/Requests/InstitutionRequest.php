@@ -53,7 +53,7 @@ class InstitutionRequest extends FormRequest
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope($this->tenantScopePermission)],
             'facebook_url' => ['nullable', 'string', new SafeUrl],
             'instagram_url' => ['nullable', 'string', new SafeUrl],
-            'is_active' => 'boolean',
+            'is_public' => 'sometimes|boolean',
             'types' => 'nullable|array',
             'types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('institution_types')],
             'study_program_ids' => 'sometimes|array',
