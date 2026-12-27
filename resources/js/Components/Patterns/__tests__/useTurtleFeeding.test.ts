@@ -28,7 +28,7 @@ describe('useTurtleFeeding', () => {
     expect(reached()).toBe(true);
   };
 
-  it('eats every leaf and is home, facing left again', async () => {
+  it('eats every leaf and is home, facing the way it walked back', async () => {
     void turtle.feed(-100, EDGE);
     void turtle.feed(110, EDGE);
     void turtle.feed(-80, EDGE);
@@ -38,6 +38,15 @@ describe('useTurtleFeeding', () => {
 
     expect(turtle.position.value).toBe(0);
     expect(turtle.facing.value).toBe('left');
+  });
+
+  it('stays facing right after coming home from the left', async () => {
+    void turtle.feed(-110, EDGE);
+    await waitUntil(() => turtle.errand.value !== undefined);
+    await waitUntil(() => turtle.errand.value === undefined);
+
+    expect(turtle.position.value).toBe(0);
+    expect(turtle.facing.value).toBe('right');
   });
 
   it('takes no more than three leaves at a time', () => {

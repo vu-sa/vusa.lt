@@ -25,10 +25,13 @@
       </g>
     </g>
 
-    <g v-if="mood === 'asleep'" class="snore">
-      <path d="M8 9.5 h2.6 l-2.6 3 h2.6" />
-      <path d="M12.5 3.5 h3.4 l-3.4 4 h3.4" />
-    </g>
+    <Transition name="snore">
+      <g v-if="mood === 'asleep'" class="snore">
+        <!-- Turned back in the mirrored drawing, where a z would read as an s. -->
+        <g :transform="mirrored ? 'translate(18.6 0) scale(-1 1)' : undefined"><path d="M8 9.5 h2.6 l-2.6 3 h2.6" /></g>
+        <g :transform="mirrored ? 'translate(28.4 0) scale(-1 1)' : undefined"><path d="M12.5 3.5 h3.4 l-3.4 4 h3.4" /></g>
+      </g>
+    </Transition>
 
     <g class="posture">
       <g class="body">
@@ -88,11 +91,12 @@
 <script setup lang="ts">
 import { useEventListener, useTimeoutFn } from '@vueuse/core';
 import type { HTMLAttributes } from 'vue';
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { cn } from '@/Utils/Shadcn/utils';
 
+import { easeFromCurrent } from './easeFromCurrent';
 import type { TurtleErrand, TurtleMood } from './turtle';
 
 /**
@@ -107,6 +111,8 @@ const props = withDefaults(defineProps<{
   mood?: TurtleMood;
   /** Out for a leaf: neither the pointer nor a press on the shell interrupts it. */
   busy?: TurtleErrand;
+  /** Drawn facing right, by a flip on the outside. */
+  mirrored?: boolean;
 }>(), {
   class: undefined,
   mood: 'awake',
@@ -219,7 +225,7 @@ useEventListener('pointermove', (event: PointerEvent) => {
   if (!box?.width) return;
 
   const scale = 64 / box.width;
-  const dx = (event.clientX - box.left) * scale - SNOUT.x;
+  const dx = (props.mirrored ? box.right - event.clientX : event.clientX - box.left) * scale - SNOUT.x;
   const dy = (event.clientY - box.top) * scale - SNOUT.y;
 
   // Past the cheek the pointer is over the shell, where the head cannot turn.
@@ -236,6 +242,34 @@ useEventListener('pointermove', (event: PointerEvent) => {
 }, { passive: true });
 
 useEventListener(() => document.documentElement, 'pointerleave', lookAway);
+
+const parts = (selector: string) => turtle.value?.querySelectorAll(selector) ?? [];
+
+/** A leaf rarely lies a whole number of steps away, so the legs ease out of mid-step, and into it. */
+watch(() => props.busy === 'walking', async () => {
+  if (isReducedMotion.value) return;
+
+  const settle = easeFromCurrent(parts('.leg, .foot'), 'transform');
+  await nextTick();
+  settle({ duration: 320 });
+});
+
+/** Waking, the eyes open before the head comes out; falling asleep, they close once it is in. */
+watch(() => props.mood, async (mood, before) => {
+  if (isReducedMotion.value || ![mood, before].includes('asleep')) return;
+
+  const waking = before === 'asleep';
+  const head = easeFromCurrent(parts('.head'), 'transform');
+  const stance = easeFromCurrent(parts('.posture, .leg'), 'transform');
+  const breath = easeFromCurrent(parts('.body'), 'transform');
+  const eyelids = easeFromCurrent(parts('.eyelid'), 'opacity');
+  await nextTick();
+
+  eyelids({ duration: 500, delay: waking ? 450 : 1100 });
+  head({ duration: 1200, delay: waking ? 900 : 0 });
+  stance({ duration: 900, delay: waking ? 900 : 300 });
+  breath({ duration: 900 });
+});
 
 const state = computed(() => {
   if (hidden.value) return 'hidden';
@@ -368,7 +402,9 @@ const state = computed(() => {
   animation: snore 5s ease-out infinite;
 }
 
-.snore path + path { animation-delay: 0.9s; }
+.snore g + g path { animation-delay: 0.9s; }
+.snore-leave-active { transition: opacity 400ms ease; }
+.snore-leave-to { opacity: 0; }
 :is([data-busy], [data-state='hidden']) .snore { display: none; }
 
 /* Into the shell at once; out again slowly, legs first and the head last. */
