@@ -20,10 +20,10 @@
           <slot :item :index />
         </div>
         <div class="flex shrink-0 items-center self-center pr-1">
-          <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === 0" :aria-label="$t('Perkelti aukščiau')" :title="labelOf(item)" @click="move(index, -1)">
+          <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === 0" :aria-label="$t('Perkelti aukščiau')" :title="labelOf(item)" data-testid="move-up" @click="move(index, -1)">
             <ArrowUp class="size-4" aria-hidden="true" />
           </Button>
-          <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === items.length - 1" :aria-label="$t('Perkelti žemiau')" :title="labelOf(item)" @click="move(index, 1)">
+          <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === items.length - 1" :aria-label="$t('Perkelti žemiau')" :title="labelOf(item)" data-testid="move-down" @click="move(index, 1)">
             <ArrowDown class="size-4" aria-hidden="true" />
           </Button>
         </div>
