@@ -159,7 +159,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty and user table validation.
     'app/Http/Requests/StoreDutiableRequest.php' => ["'users'" => 2, "'duties" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and duty and user table validation.
-    'app/Http/Requests/StoreDutyRequest.php' => ['->tenants' => 2, "'users'" => 1, "'duties" => 4],
+    'app/Http/Requests/StoreDutyRequest.php' => ['->tenants' => 1, "'users'" => 1, "'duties" => 3],
     // Duty permission keys for the responsibility's authorized scope.
     'app/Http/Requests/StoreDutyResponsibilityRequest.php' => ["'duties" => 2],
     // Duty table used to validate the role grant target.
