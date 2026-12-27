@@ -41,7 +41,7 @@ class NewsController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/Content/IndexNews', [
-            'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys', 'own'])
+            'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys'])
                 ->contains(fn (string $scope): bool => $this->authorizer->allows($request->user(), "news.{$ability}.{$scope}"))),
             'deletedCount' => $this->scopedTrashedCount(News::query(), 'tenant', 'news.read.padalinys'),
         ]);

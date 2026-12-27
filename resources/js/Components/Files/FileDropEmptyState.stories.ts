@@ -35,9 +35,15 @@ export const Uploadable = meta.story({
 
     target.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: transfer }));
     await waitFor(() => expect(target).toHaveAttribute('data-drag-over', 'true'));
+    const parent = target.parentElement!;
+    const onParentDrop = fn();
+    parent.addEventListener('drop', onParentDrop);
     target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    parent.removeEventListener('drop', onParentDrop);
     await waitFor(() => expect(target).not.toHaveAttribute('data-drag-over'));
     await expect(args.onFiles).toHaveBeenCalledWith([file]);
+    await expect(args.onFiles).toHaveBeenCalledTimes(1);
+    await expect(onParentDrop).not.toHaveBeenCalled();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Įkelti failus' }));
     await expect(args.onAction).toHaveBeenCalledWith('upload');

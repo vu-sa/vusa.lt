@@ -62,7 +62,11 @@ const meta = preview.meta({
   title: 'Admin/Meetings/Meeting live changes',
   component: ShowMeeting as Component,
   globals: { surface: 'admin' },
-  parameters: { layout: 'fullscreen', controls: { disable: true } },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: { story: { inline: false, height: '720px' } },
+  },
   tags: ['record-page'],
   render: (_args, context) => {
     type RenderParameters = Parameters<NonNullable<typeof meetingPage.input.render>>;

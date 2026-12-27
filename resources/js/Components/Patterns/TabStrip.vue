@@ -43,17 +43,17 @@
       </div>
       <div
         v-if="canScrollBack"
-        class="pointer-events-none absolute inset-y-0 left-0 hidden items-center bg-linear-to-r from-popover via-popover/90 to-transparent pr-3 pointer-fine:flex"
+        class="pointer-events-none absolute inset-y-0 left-0 flex w-4 items-center bg-linear-to-r from-popover via-popover/90 to-transparent pointer-fine:w-9"
       >
-        <Button type="button" variant="ghost" size="icon-xs" class="pointer-events-auto" tabindex="-1" :aria-label="$t('shell.tabs.previous')" @mousedown.prevent @click="scrollTabs(-1)">
+        <Button type="button" variant="ghost" size="icon-xs" class="pointer-events-auto hidden pointer-fine:inline-flex" tabindex="-1" :aria-label="$t('shell.tabs.previous')" @mousedown.prevent @click="scrollTabs(-1)">
           <ChevronLeft class="size-4" aria-hidden="true" />
         </Button>
       </div>
       <div
         v-if="canScrollForward"
-        class="pointer-events-none absolute inset-y-0 right-0 hidden items-center bg-linear-to-l from-popover via-popover/90 to-transparent pl-3 pointer-fine:flex"
+        class="pointer-events-none absolute inset-y-0 right-0 flex w-4 items-center justify-end bg-linear-to-l from-popover via-popover/90 to-transparent pointer-fine:w-9"
       >
-        <Button type="button" variant="ghost" size="icon-xs" class="pointer-events-auto" tabindex="-1" :aria-label="$t('shell.tabs.next')" @mousedown.prevent @click="scrollTabs(1)">
+        <Button type="button" variant="ghost" size="icon-xs" class="pointer-events-auto hidden pointer-fine:inline-flex" tabindex="-1" :aria-label="$t('shell.tabs.next')" @mousedown.prevent @click="scrollTabs(1)">
           <ChevronRight class="size-4" aria-hidden="true" />
         </Button>
       </div>

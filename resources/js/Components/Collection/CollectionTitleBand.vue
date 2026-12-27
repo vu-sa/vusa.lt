@@ -5,7 +5,7 @@
     </p>
 
     <div :class="['grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:items-end sm:gap-2', eyebrow && 'mt-2 sm:mt-3', !createAction && 'sm:justify-between']">
-      <div class="min-w-0 flex-1" :class="(createAction || $slots.actions) && 'sm:mr-3'">
+      <div class="min-w-0 flex-1 sm:[&:has(~[data-slot=collection-secondary-actions]>*)]:mr-3" :class="createAction && 'sm:mr-3'">
         <h1 class="u-display text-balance wrap-anywhere text-3xl leading-[1.08] text-foreground sm:text-4xl lg:text-5xl">
           {{ title }}
         </h1>
@@ -21,15 +21,22 @@
         v-if="createAction"
         :href="createAction.href"
         :type="createAction.href ? undefined : 'button'"
-        :class="buttonVariants({ variant: 'brand' })"
-        class="max-sm:size-11 max-sm:p-0 sm:order-last"
+        :class="[
+          buttonVariants({ variant: 'brand' }),
+          'sm:order-last',
+          createAction.showLabelOnPhone ? 'max-sm:h-auto max-sm:min-h-11 max-sm:max-w-44 max-sm:whitespace-normal max-sm:py-2' : 'max-sm:size-11 max-sm:p-0',
+        ]"
         data-slot="collection-create-action"
         @click="createAction.onClick?.()"
       >
-        <Plus aria-hidden="true" />
-        <span class="max-sm:sr-only">{{ createAction.label }}</span>
+        <component :is="createAction.icon ?? Plus" aria-hidden="true" />
+        <span :class="!createAction.showLabelOnPhone && 'max-sm:sr-only'">{{ createAction.label }}</span>
       </component>
-      <div v-if="$slots.actions" class="col-span-full flex shrink-0 flex-wrap items-center gap-2">
+      <div
+        v-if="$slots.actions"
+        class="col-span-full flex shrink-0 flex-wrap items-center gap-2 [&:not(:has(>*))]:hidden"
+        data-slot="collection-secondary-actions"
+      >
         <slot name="actions" />
       </div>
     </div>
@@ -39,6 +46,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
+import type { Component } from 'vue';
 
 import { buttonVariants } from '@/Components/ui/button';
 
@@ -46,6 +54,8 @@ export interface CollectionCreateAction {
   label: string;
   href?: string;
   onClick?: () => void;
+  icon?: Component;
+  showLabelOnPhone?: boolean;
 }
 
 defineProps<{

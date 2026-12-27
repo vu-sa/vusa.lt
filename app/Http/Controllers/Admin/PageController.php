@@ -40,7 +40,7 @@ class PageController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/Content/IndexPages', [
-            'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys', 'own'])
+            'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys'])
                 ->contains(fn (string $scope): bool => $this->authorizer->allows($request->user(), "pages.{$ability}.{$scope}"))),
             'deletedCount' => $this->scopedTrashedCount(Page::query(), 'tenant', 'pages.read.padalinys'),
             // The permission TenantPolicy::updateMainPage() checks; PKP units have no homepage of their own.

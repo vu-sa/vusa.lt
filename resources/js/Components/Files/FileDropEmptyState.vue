@@ -13,13 +13,14 @@
     data-slot="file-drop-empty-state"
     :data-drag-over="isOverDropZone || undefined"
     @click="openDefault"
+    @drop.stop
   >
     <template v-if="actions.length" #action>
       <Button
         v-for="action in actions"
         :key="action.key"
         type="button"
-        :variant="action.primary ? 'brand' : 'outline'"
+        :variant="action.primary && !quiet ? 'brand' : 'outline'"
         size="sm"
         @click.stop="emit('action', action.key)"
       >
@@ -34,9 +35,10 @@
 <script setup lang="ts">
 import { Upload } from '@lucide/vue';
 import { useDropZone } from '@vueuse/core';
-import { computed, useTemplateRef, type Component } from 'vue';
+import { computed, inject, ref, useTemplateRef, type Component } from 'vue';
 
 import { EmptyState } from '@/Components/Patterns';
+import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
 import { Button } from '@/Components/ui/button';
 
 export interface FileDropAction {
@@ -58,6 +60,7 @@ const emit = defineEmits<{
   files: [files: File[]];
 }>();
 
+const quiet = inject(QUIET_EMPTY_STATE_KEY, ref(false));
 const dropTarget = useTemplateRef<InstanceType<typeof EmptyState>>('dropTarget');
 const dropElement = computed(() => dropTarget.value?.$el as HTMLElement | undefined);
 const defaultAction = computed(() => props.actions.find(action => action.primary) ?? props.actions[0]);
