@@ -144,10 +144,6 @@ return [
         'not_assignable_to_duty' => 'Šios atsakomybės pareigybėms suteikti negalima.',
     ],
 
-    'study_program' => [
-        'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams). Kam ji priskirta, matysi programos redagavimo puslapyje.',
-    ],
-
     'task' => [
         'automatic_not_markable' => 'Ši užduotis užsibaigia automatiškai ir negali būti pažymėta rankiniu būdu.',
         'cannot_reopen_without_subject' => 'Negalima grąžinti užduoties į neatliktas, nes jos įrašas ištrintas.',

@@ -139,11 +139,8 @@ class StudyProgramController extends AdminController
     #[Authorize('delete', 'studyProgram')]
     public function destroy(StudyProgram $studyProgram)
     {
-        // Check if the study program is being used by any dutiables
-        $dutiablesCount = $studyProgram->dutiables()->count();
-
-        if ($dutiablesCount > 0) {
-            return back()->with('error', __('messages.study_program.in_use', ['count' => $dutiablesCount]));
+        if ($refusal = $this->refuseDeletingHistory($studyProgram)) {
+            return $refusal;
         }
 
         $studyProgram->delete();

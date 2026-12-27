@@ -9,6 +9,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/js/Pages/Admin/ShowAdminHome.vue, resources/js/Components/Home/** | .ai/rules/admin-home.md |
 | app/Enums/ModelEnum.php, app/Support/MorphMap.php, app/Services/AdminNavigation/AdminNavigationCatalog.php, app/Policies/ModelPolicy.php | .ai/rules/admin-section.md |
 | app/**, tests/Feature/System/DutiableDetachConventionTest.php | .ai/rules/app.md |
+| app/Contracts/{Archivable,LockedByArchive,KeepsHistory}.php, app/Models/Traits/HasArchive.php, app/Support/Archive/**, app/Actions/Archive/**, app/Http/Traits/ArchivesRecords.php, resources/js/Components/Archive/** | .ai/rules/archiving.md |
 | app/Actions/GetInstitution*.php, app/Actions/{GetMeetingOverseers,ResolveMeetingNotificationAudience,ResolveMailingListMembers,ResolveTaskAssignees,ResolveTaskAudience}.php, app/Services/{MeetingRepresentative,Responsibility,CommentRecipient}Resolver.php, app/Tasks/Subscribers/**, app/Models/InstitutionSecretary.php, app/Services/CommentableMentionResolver.php, app/Console/Commands/SendMeetingReminders.php, app/Notifications/** | .ai/rules/audiences.md |
 | app/Actions/**, app/Services/**, app/Support/**, app/ValueObjects/**, app/Helpers/** | .ai/rules/backend-layout.md |
 | resources/js/Components/**/*.vue, resources/js/Pages/**/*.vue | .ai/rules/base.md |

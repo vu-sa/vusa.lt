@@ -11,6 +11,7 @@ use App\Models\Resource;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Institutions\InstitutionDeactivationService;
+use App\Support\MorphMap;
 use App\Tasks\Handlers\ManualTaskHandler;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,10 @@ final class ArchiveRecord
     private function ensureUnused(Model $record): void
     {
         $reason = match (true) {
-            $record instanceof Duty => $record->dutiables()->notEnded()->lockForUpdate()->first(['id']) === null
+            $record instanceof Duty => $record->dutiables()->notEnded()
+                // Terms of deleted people are invisible to the admin, so they must not block.
+                ->where('dutiable_type', MorphMap::alias(User::class))->whereIn('dutiable_id', User::query()->select('id'))
+                ->lockForUpdate()->first(['id']) === null
                 ? null : __('dutiables.assign.finish_terms_before_retiring'),
             $record instanceof Resource => $record->active_reservations()->exists()
                 ? __('archive.unfinished_reservations') : null,

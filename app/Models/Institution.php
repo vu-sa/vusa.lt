@@ -4,10 +4,10 @@ namespace App\Models;
 
 use App\Actions\ForgetUserAccess;
 use App\Actions\GetInstitutionManagers;
-use App\Contracts\Archivable;
 use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
+use App\Contracts\KeepsHistory;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
@@ -144,7 +144,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class Institution extends Model implements Archivable, Commentable, GuardsForceDelete, ImageMediaOwner, SharepointFileableContract
+class Institution extends Model implements Commentable, GuardsForceDelete, ImageMediaOwner, KeepsHistory, SharepointFileableContract
 {
     use GuardsForceDeleteWhenReferenced, HasActiveFlag, HasArchive, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
@@ -699,6 +699,15 @@ class Institution extends Model implements Archivable, Commentable, GuardsForceD
             // 3) Default to 30 days
             return 30;
         });
+    }
+
+    /** @return array<string, int> */
+    public function historyCounts(): array
+    {
+        return [
+            'entities.meeting.model' => $this->meetings()->count(),
+            'entities.dutiable.model' => Dutiable::query()->whereIn('duty_id', $this->duties()->withTrashed()->select('id'))->count(),
+        ];
     }
 
     /**

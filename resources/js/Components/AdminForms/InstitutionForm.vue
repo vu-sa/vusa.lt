@@ -291,12 +291,13 @@
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
-      <ArchiveRecordButton entity="institutions" :record-id="institution.id" :name="institutionTitle" />
-      <FormDangerZone
-        entity="institution"
+      <ArchivableDangerZone
+        entity="institutions"
+        noun="institution"
+        :record-id="institution.id"
         :name="institutionTitle"
         :note="$t('forms.delete_notes.institution')"
-        @confirm="emit('delete')"
+        @delete="emit('delete')"
       />
     </template>
   </FormPage>
@@ -308,7 +309,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Briefcase, Building2, Clock, Contact, ExternalLink, Globe, Mail, MapPin, Phone } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
-import { ArchiveRecordButton } from '@/Components/Archive';
+import { ArchivableDangerZone } from '@/Components/Archive';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
@@ -320,7 +321,6 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
-import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';

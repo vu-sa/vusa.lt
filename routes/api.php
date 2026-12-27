@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\KeepsHistory;
 use App\Http\Controllers\Api\Admin\AcademicCalendarApiController;
 use App\Http\Controllers\Api\Admin\ActionWindowApiController;
 use App\Http\Controllers\Api\Admin\ActivityLogApiController;
@@ -168,6 +169,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('trash/{collection}/abilities', [TrashApiController::class, 'abilities'])
             ->whereIn('collection', array_keys(TrashCollections::MODELS))
             ->name('trash.abilities');
+        Route::get('trash/{collection}/{id}/history', [TrashApiController::class, 'history'])
+            ->whereIn('collection', TrashCollections::implementing(KeepsHistory::class))
+            ->name('trash.history');
 
         // Tasks
         Route::get('tasks', [TaskApiController::class, 'index'])->name('tasks.index');

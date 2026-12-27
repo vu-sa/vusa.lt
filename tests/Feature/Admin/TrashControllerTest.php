@@ -172,7 +172,7 @@ describe('abilities', function (): void {
             ->getJson(route('api.v1.admin.trash.abilities', ['collection' => 'banners', 'ids' => [$own->id, $foreign->id, $live->id]]))
             ->assertOk()
             ->assertExactJsonStructure(['success', 'data' => [$own->id]])
-            ->assertJsonPath("data.{$own->id}", ['restore' => true, 'forceDelete' => false]);
+            ->assertJsonPath("data.{$own->id}", ['restore' => true, 'forceDelete' => false, 'archive' => false]);
     });
 
     test('a blocked record can only be restored', function (): void {
@@ -182,7 +182,7 @@ describe('abilities', function (): void {
 
         asUser(makeAdminUser($this->tenant))
             ->getJson(route('api.v1.admin.trash.abilities', ['collection' => 'eventTypes', 'ids' => [$used->id]]))
-            ->assertJsonPath("data.{$used->id}", ['restore' => true, 'forceDelete' => false]);
+            ->assertJsonPath("data.{$used->id}", ['restore' => true, 'forceDelete' => false, 'archive' => false]);
     });
 
     test('needs access to the collection', function (): void {

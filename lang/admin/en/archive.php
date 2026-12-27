@@ -15,4 +15,6 @@ return [
     'unfinished_reservations' => 'The resource still has reservations. Finish or cancel them first.',
     'system_purpose' => 'The type is used in system purposes: :parts. Choose another one first.',
     'live' => 'Not archived',
+    'has_history' => 'This can’t be deleted, because it would hide its history: :history. You can archive it instead.',
+    'move_to_archive' => 'Move to archive',
 ];

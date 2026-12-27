@@ -7,6 +7,9 @@
     :confirm-disabled="blocked || loading || pending"
     @confirm="archive"
   >
+    <p v-if="history" class="text-sm" data-testid="archive-history">
+      {{ $t('archive.has_history', { history }) }}
+    </p>
     <Skeleton v-if="loading" class="h-10" />
     <div v-else-if="error" role="alert" class="space-y-2 text-sm">
       <p class="text-destructive">
@@ -59,6 +62,8 @@ const props = defineProps<{
   entity: ArchivableEntity;
   recordId: string | number;
   name: string;
+  /** What the record holds, when deleting it was asked for and refused. */
+  history?: string;
 }>();
 const emit = defineEmits<{ archived: [] }>();
 const open = defineModel<boolean>('open', { required: true });

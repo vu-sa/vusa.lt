@@ -132,9 +132,11 @@
         v-if="trash?.active"
         :selected-count="selection.length"
         :restore-count="trashActions.restorable.value.length"
+        :archive-count="trashActions.archivable.value.length"
         :delete-count="trashActions.deletable.value.length"
         :pending="trashActions.isPending.value"
         @restore="trashActions.restore"
+        @archive="trashActions.archive"
         @delete="trashActions.askDelete"
       />
       <slot v-else name="bulk-actions" :selected="selectedItems" :clear="() => { selection = []; }" />

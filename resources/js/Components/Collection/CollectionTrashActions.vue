@@ -16,6 +16,18 @@
       {{ label($t('common.restore'), restoreCount) }}
     </Button>
     <Button
+      v-if="archiveCount > 0"
+      variant="outline"
+      size="sm"
+      voice="sentence"
+      :disabled="pending || overLimit"
+      data-slot="collection-trash-archive"
+      @click="emit('archive')"
+    >
+      <Archive aria-hidden="true" />
+      {{ label($t('archive.move_to_archive'), archiveCount) }}
+    </Button>
+    <Button
       v-if="deleteCount > 0"
       variant="destructive"
       size="sm"
@@ -32,21 +44,23 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { RotateCcw, Trash2 } from '@lucide/vue';
+import { Archive, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { TRASH_BATCH_LIMIT } from '@/Components/Collection/useTrashBulkActions';
 import { Button } from '@/Components/ui/button';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   selectedCount: number;
   restoreCount: number;
+  archiveCount?: number;
   deleteCount: number;
   pending?: boolean;
-}>();
+}>(), { archiveCount: 0 });
 
 const emit = defineEmits<{
   restore: [];
+  archive: [];
   delete: [];
 }>();
 

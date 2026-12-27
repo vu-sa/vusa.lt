@@ -215,9 +215,9 @@ return [
         ],
     ],
     'delete_notes' => [
-        'institution' => 'Pareigybės ir posėdžiai liks.',
+        'institution' => 'Pareigybės liks.',
+        'user' => 'Trink tik per klaidą sukurtus ar pasikartojančius narius. Buvusių narių trinti nereikia.',
         'form' => 'Visi atsakymai bus išsaugoti.',
         'form_forever' => 'Kartu bus ištrinti ir visi formos atsakymai.',
-        'resource' => 'Esamos rezervacijos liks istorijoje.',
     ],
 ];

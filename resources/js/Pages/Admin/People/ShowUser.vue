@@ -184,7 +184,7 @@
   />
   <ConfirmDialog
     v-model:open="deleteUserOpen"
-    v-bind="deleteDialog(user.name)"
+    v-bind="deleteDialog(user.name, { note: $t('forms.delete_notes.user') })"
     @confirm="deleteUser"
   />
 

@@ -313,11 +313,7 @@
     @confirm="endTenure"
   />
 
-  <ConfirmDialog
-    v-model:open="deleteDutyOpen"
-    v-bind="deleteDialog(dutyTitle)"
-    @confirm="deleteDuty"
-  />
+  <DeleteOrArchiveDialog v-model:open="deleteDutyOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" @delete="deleteDuty" />
 
   <ArchiveRecordDialog v-if="canManageDuty" v-model:open="archiveOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" />
 
@@ -360,7 +356,7 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
-import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
+import { ArchivedRecordAlert, ArchiveRecordDialog, DeleteOrArchiveDialog } from '@/Components/Archive';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
@@ -396,7 +392,6 @@ import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/T
 import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
-import { deleteDialog } from '@/Utils/deleteDialog';
 import CollectionSkeleton from '@/Components/Patterns/Skeletons/CollectionSkeleton.vue';
 import type { RecordNextAction } from '@/Components/Patterns';
 

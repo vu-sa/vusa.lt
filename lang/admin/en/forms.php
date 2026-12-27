@@ -215,9 +215,9 @@ return [
         ],
     ],
     'delete_notes' => [
-        'institution' => 'Its duties and meetings will stay.',
+        'institution' => 'Its duties will remain.',
+        'user' => 'Delete only members created by mistake or twice. Former members don’t need deleting.',
         'form' => 'All of its responses will be kept.',
         'form_forever' => 'All of the form’s responses will be deleted too.',
-        'resource' => 'Existing reservations will stay in the history.',
     ],
 ];

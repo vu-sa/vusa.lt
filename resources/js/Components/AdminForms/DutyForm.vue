@@ -273,11 +273,13 @@
 
     <!-- Danger Zone Slot -->
     <template v-if="isEditing && canEditDuty" #danger-zone>
-      <ArchiveRecordButton v-if="duty.id" entity="duties" :record-id="duty.id" :name="dutyTitle" />
-      <FormDangerZone
-        entity="duty"
+      <ArchivableDangerZone
+        v-if="duty.id"
+        entity="duties"
+        noun="duty"
+        :record-id="duty.id"
         :name="dutyTitle"
-        @confirm="emit('delete')"
+        @delete="emit('delete')"
       />
     </template>
   </FormPage>
@@ -289,10 +291,10 @@ import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, ChevronsUpDown, Hash, History, SlidersHorizontal, Users } from '@lucide/vue';
 
-import { ArchiveRecordButton } from '@/Components/Archive';
+import { ArchivableDangerZone } from '@/Components/Archive';
 import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormFillActions, FormPanel, type FormFillAction } from '@/Components/Patterns';
+import { FormFillActions, FormPanel, type FormFillAction } from '@/Components/Patterns';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';

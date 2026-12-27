@@ -271,6 +271,10 @@ class InstitutionController extends AdminController
             return back()->with('error', __('messages.institution.cannot_delete_own'));
         }
 
+        if ($refusal = $this->refuseDeletingHistory($institution)) {
+            return $refusal;
+        }
+
         $institution->delete();
 
         return redirect()->route('institutions.index')->with('info', $this->entityMessage('deleted', 'institution'));

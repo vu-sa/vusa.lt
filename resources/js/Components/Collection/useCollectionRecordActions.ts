@@ -4,7 +4,8 @@ import { Archive, ArchiveRestore, Copy, Pencil, RotateCcw, Trash2 } from '@lucid
 import { computed, ref } from 'vue';
 
 import { useUnarchive } from '@/Components/Archive/useUnarchive';
-import type { ArchivableEntity } from '@/Components/Archive/types';
+import { ARCHIVABLE_ENTITIES, HISTORY_KEEPING_ENTITIES, type ArchivableEntity } from '@/Components/Archive/types';
+import type { CollectionDialog } from '@/Components/Collection/types';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
@@ -27,6 +28,8 @@ interface RecordActionOptions<T extends { id: string | number } = { id: string |
   onMutated?: (id: string) => void;
   /** The model has no trash that people can open. */
   deletePermanently?: boolean;
+  /** Said before moving a record to the trash. */
+  deleteNote?: () => string;
   /** What else goes with a record deleted for good, beyond the record itself. */
   forceDeleteNote?: () => string;
   /** Set when the record has its own page: Atidaryti then leads. */
@@ -53,6 +56,8 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
   const archiving = ref<{ id: string; name: string } | null>(null);
   const archiveOpen = ref(false);
   const unarchive = useUnarchive(() => options.routePrefix as ArchivableEntity, id => archiveChanged(String(id), false));
+  const isArchivable = ARCHIVABLE_ENTITIES.some(entity => entity === options.routePrefix);
+  const historyKeeping = HISTORY_KEEPING_ENTITIES.find(entity => entity === options.routePrefix);
   const allowed = (check: ((item: T) => boolean) | undefined, item: T) => check?.(item) ?? true;
 
   function rowActions(item: T, name: string, isTrash: boolean): CollectionRowAction[] {
@@ -61,6 +66,7 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     if (isTrash) {
       return [
         ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}`, label: $t('common.restore'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
+        ...(isArchivable && allowed(options.canRestore, item) ? [{ key: `archiveTrashed:${id}`, group: 'change' as const, label: $t('archive.move_to_archive'), icon: Archive }] : []),
         ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('trash.delete_forever'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
       ];
     }
@@ -101,6 +107,9 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
             onSuccess: () => options.source.refresh(),
           }, () => options.source.refresh()));
     }
+    else if (kind === 'archiveTrashed') {
+      router.post(route('trash.bulkArchive', options.routePrefix), { ids: [id] }, { preserveScroll: true, onSuccess: () => options.source.refresh() });
+    }
     else if (kind === 'duplicate') {
       // The redirect may land on this same list, whose source reads its rows and sort only on mount.
       router.post(route(`${options.routePrefix}.duplicate`, id), {}, { preserveState: 'errors' });
@@ -139,7 +148,7 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     }, () => options.source.refresh()));
   }
 
-  const dialog = computed(() => {
+  const dialog = computed<CollectionDialog | null>(() => {
     const action = pending.value;
 
     if (!action) {
@@ -151,7 +160,10 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
 
     return action.kind === 'forceDelete'
       ? deleteDialog(action.name, { forever: true, note: options.forceDeleteNote?.() })
-      : deleteDialog(action.name, { irreversible: options.deletePermanently });
+      : {
+          ...deleteDialog(action.name, { irreversible: options.deletePermanently, note: options.deleteNote?.() }),
+          ...(historyKeeping ? { keepsHistory: { entity: historyKeeping, id: action.id, name: action.name, onArchived: () => archiveChanged(action.id, true) } } : {}),
+        };
   });
 
   return { archiving, archiveOpen, archived: (id: string) => archiveChanged(id, true), archiveActions, pending, rowActions, select, confirm, dialog };

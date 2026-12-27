@@ -4,9 +4,9 @@ namespace App\Models;
 
 use App\Actions\GetResourceManagers;
 use App\Collections\ReservationCollection;
-use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
+use App\Contracts\KeepsHistory;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasArchive;
@@ -80,7 +80,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'name', 'description', 'identifier', 'location', 'capacity', 'is_reservable',
     'tenant_id', 'resource_category_id', 'media',
 ])]
-class Resource extends Model implements Archivable, GuardsForceDelete, ImageMediaOwner
+class Resource extends Model implements GuardsForceDelete, ImageMediaOwner, KeepsHistory
 {
     use GuardsForceDeleteWhenReferenced, HasArchive, HasFactory, HasImageMedia, HasTranslations, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
 
@@ -349,6 +349,12 @@ class Resource extends Model implements Archivable, GuardsForceDelete, ImageMedi
         $calculator = new ResourceCapacityCalculator($this);
 
         return $calculator->findLowestCapacity($capacityTimeline);
+    }
+
+    /** @return array<string, int> */
+    public function historyCounts(): array
+    {
+        return ['entities.reservation.model' => $this->reservations()->count()];
     }
 
     /**
