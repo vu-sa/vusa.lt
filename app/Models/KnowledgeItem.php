@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -82,6 +83,12 @@ class KnowledgeItem extends Model implements Commentable
     }
 
     public $translatable = ['title', 'abbreviation', 'summary', 'description'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)->logExcept(['order', 'reviewed_at']);
+    }
 
     /** Match the column defaults, so a freshly created article reads the same as a reloaded one. */
     #[\Override]

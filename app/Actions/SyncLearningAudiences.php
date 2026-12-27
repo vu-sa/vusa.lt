@@ -4,11 +4,31 @@ namespace App\Actions;
 
 use App\Enums\LearningAudienceType;
 use App\Models\KnowledgeItem;
+use App\Models\LearningAudience;
 use App\Models\LearningStep;
+use App\Support\Activity\RelationLog;
 
 class SyncLearningAudiences
 {
     public static function execute(LearningStep|KnowledgeItem $step, array $audiences): void
+    {
+        RelationLog::around($step, 'audiences', fn (): array => self::labels($step), fn () => self::sync($step, $audiences));
+    }
+
+    /** @return list<string> */
+    private static function labels(LearningStep|KnowledgeItem $step): array
+    {
+        $locale = app()->getLocale();
+
+        return $step->audiences()->with(LearningAudience::LABEL_RELATIONS)->get()
+            ->map(fn (LearningAudience $audience): string => implode(' · ', array_filter([
+                $audience->label($locale),
+                (string) __("learning.importance.{$audience->importance->value}", [], $locale),
+                $audience->stage === null ? null : (string) __("learning.stages.{$audience->stage->value}", [], $locale),
+            ])))->values()->all();
+    }
+
+    private static function sync(LearningStep|KnowledgeItem $step, array $audiences): void
     {
         $kept = [];
         foreach ($audiences as $data) {

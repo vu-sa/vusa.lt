@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -65,6 +66,12 @@ class LearningStep extends Model
     }
 
     public $translatable = ['title', 'description', 'action_label', 'action_url'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)->logExcept(['order', 'reviewed_at']);
+    }
 
     /** @return list<string> */
     protected function sanitizedHtmlTranslations(): array

@@ -76,6 +76,8 @@ return [
         ],
     ],
     'wiki' => [
+        'changed_by' => 'Updated by :name · :date',
+        'changed_on' => 'Updated :date',
         'progress_assigned' => 'Entries for you',
         'learned' => 'Learned',
         'self_learned' => 'On your own',

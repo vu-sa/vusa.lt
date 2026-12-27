@@ -14,6 +14,9 @@ use App\Models\FormField;
 use App\Models\Goal;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\KnowledgeItem;
+use App\Models\KnowledgeSection;
+use App\Models\LearningStep;
 use App\Models\LecturerReview;
 use App\Models\MailingList;
 use App\Models\MailingListExclusion;
@@ -78,6 +81,9 @@ class Auditables
         'study_set' => StudySet::class,
         'form' => Form::class,
         'agendaItem' => AgendaItem::class,
+        'knowledgeItem' => KnowledgeItem::class,
+        'knowledgeSection' => KnowledgeSection::class,
+        'learningStep' => LearningStep::class,
     ];
 
     /**

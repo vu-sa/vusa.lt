@@ -30,7 +30,7 @@
     <template v-if="sourceHref || actions.length" #actions>
       <div class="flex flex-wrap items-center gap-2" data-slot="step-actions">
         <LearningStepAction v-if="sourceHref" :step="viewerItem" />
-        <RecordActionMenu :actions trigger-size="compact" />
+        <RecordActionMenu :actions trigger-size="compact" @select="onAction" />
       </div>
     </template>
 
@@ -137,8 +137,8 @@
           </WikiLinkPreview>
         </section>
 
-        <p class="text-xs text-muted-foreground">
-          {{ item.reviewedAt ? $t('learning.path.reviewed_on', { date: formatDate(item.reviewedAt) }) : $t('learning.path.not_reviewed') }}
+        <p v-if="lastChange" class="text-xs text-muted-foreground" data-slot="article-last-change">
+          {{ lastChange.name ? $t('learning.wiki.changed_by', { name: lastChange.name, date: formatDate(lastChange.date) }) : $t('learning.wiki.changed_on', { date: formatDate(lastChange.date) }) }}
         </p>
       </aside>
 
@@ -158,6 +158,7 @@
       :terms="subjectOptions.terms"
       :kind="item.kind"
     />
+    <ActivityLogSheet v-if="canUpdate" :key="item.id" v-model:open="historyOpen" subject-type="knowledgeItem" :subject-id="item.id" hide-trigger />
   </OverviewPage>
 </template>
 
@@ -165,8 +166,9 @@
 import { computed, onMounted, ref, toRef, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, Pencil } from '@lucide/vue';
+import { ArrowUpRight, History, Pencil } from '@lucide/vue';
 
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { entityText } from '@/Utils/entityText';
@@ -198,6 +200,8 @@ const props = withDefaults(defineProps<{
   /** Any active article can be ticked as learned, on your path or not. */
   canTrack?: boolean;
   canUpdate: boolean;
+  /** Who last changed the article; no name for changes older than the log. */
+  lastChange?: { name: string | null; date: string } | null;
   linkedPages?: Record<string, WikiPageSummary>;
   related?: WikiPageSummary[];
   doneIds?: string[];
@@ -222,9 +226,14 @@ const done = computed(() => new Set(props.doneIds ?? []));
 const relatedPages = computed(() => Object.fromEntries(props.related.map(page => [page.id, page])));
 const { checked, saving, failed } = useStepProgress(toRef(props, 'item'), readonly);
 const subjectsOpen = ref(false);
+const historyOpen = ref(false);
 const actions = computed<AdminRecordAction[]>(() => props.canUpdate
-  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) }]
+  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) },
+      { key: 'history', group: 'view', label: $t('activity.title'), icon: History }]
   : []);
+function onAction(key: string): void {
+  if (key === 'history') historyOpen.value = true;
+}
 const { formatDate } = useDateFormatter();
 const viewerItem = computed(() => props.inPath ? props.item : { ...props.item, importance: null });
 

@@ -11,6 +11,9 @@ use App\Models\EventType;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
+use App\Models\KnowledgeItem;
+use App\Models\KnowledgeSection;
+use App\Models\LearningStep;
 use App\Models\LecturerReview;
 use App\Models\Meeting;
 use App\Models\News;
@@ -68,6 +71,9 @@ class ActivityFields
         ],
         Vote::class => ['student_vote' => 'enum', 'decision' => 'enum', 'student_benefit' => 'enum'],
         Resource::class => ['description' => 'diff'],
+        KnowledgeItem::class => ['summary' => 'diff', 'description' => 'diff'],
+        KnowledgeSection::class => ['description' => 'diff'],
+        LearningStep::class => ['description' => 'diff'],
         StudyProgram::class => ['degree' => 'enum', 'languages' => 'enum'],
         StudySet::class => ['description' => 'diff'],
         StudySetCourse::class => ['semester' => 'enum'],
@@ -95,6 +101,8 @@ class ActivityFields
         Problem::class => ['description', 'solution', 'steps_taken'],
         Calendar::class => ['description'],
         Form::class => ['description'],
+        KnowledgeItem::class => ['summary', 'description'],
+        LearningStep::class => ['description'],
         FormField::class => ['description'],
     ];
 
@@ -124,6 +132,9 @@ class ActivityFields
         Calendar::class => [
             'event_type_id' => [EventType::class, 'name'],
             'meeting_id' => [Meeting::class, 'title'],
+        ],
+        KnowledgeItem::class => [
+            'knowledge_section_id' => [KnowledgeSection::class, 'title'],
         ],
         Resource::class => [
             'resource_category_id' => [ResourceCategory::class, 'name'],
