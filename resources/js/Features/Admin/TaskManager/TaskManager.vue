@@ -18,7 +18,6 @@
     <EmptyState
       v-else
       :mode="activeFilters.size > 0 ? 'no-results' : 'empty'"
-      :icon="activeFilters.size > 0 ? undefined : CheckCircleIcon"
       :title="activeFilters.size > 0 ? undefined : $t('tasks.manager.all_done')"
       :description="activeFilters.size > 0 ? undefined : entityText('not_found', 'task')"
       @clear="activeFilters = new Set()"
@@ -60,7 +59,6 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { CheckCircleIcon } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';

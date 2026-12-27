@@ -73,8 +73,10 @@
     >
       <EmptyState
         v-if="visibleRows.length === 0"
+        mode="no-results"
         :title="$t('dutiables.timeline.filters.empty_title')"
         :description="$t('dutiables.timeline.filters.empty_description')"
+        @clear="clearFilters"
       />
 
       <DutiableGantt
@@ -316,6 +318,11 @@ const visibleRows = computed(() => rows.value.filter((row) => {
     || cadenceKeysOf(row).some(key => cadenceFilter.value.includes(key)))
   && (tenantFilter.value.length === 0 || tenantFilter.value.includes(tenantKey));
 }));
+
+function clearFilters() {
+  cadenceFilter.value = [];
+  tenantFilter.value = [];
+}
 
 /**
  * The bands are one ladder, never two: the payload carries the global ladder *and* every

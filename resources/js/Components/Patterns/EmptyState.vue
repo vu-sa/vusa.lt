@@ -9,7 +9,7 @@
     )"
   >
     <!-- Icon or mascot -->
-    <div v-if="!compact" class="mb-5 flex items-center justify-center">
+    <div v-if="!compact" class="mb-5 flex w-full items-center justify-center">
       <div
         v-if="$slots.icon || shownIcon"
         class="flex size-12 items-center justify-center u-panel text-muted-foreground"
@@ -21,7 +21,8 @@
       </div>
 
       <!-- Default mascot for empty state -->
-      <TurtleMascot v-else />
+      <!-- The lamp hangs from the top edge, so the scene takes the box's top padding with it. -->
+      <TurtleTerrarium v-else class="-mt-12 pt-12 sm:-mt-16 sm:pt-16" />
     </div>
 
     <!-- Title -->
@@ -121,7 +122,7 @@ import { Link } from '@inertiajs/vue3';
 import { ExternalLink, Plus, SearchX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
+import TurtleTerrarium from '@/Components/Patterns/TurtleTerrarium.vue';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
 

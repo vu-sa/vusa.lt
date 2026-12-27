@@ -57,7 +57,6 @@
       />
       <EmptyState
         v-if="!steps.length"
-        :icon="ListChecks"
         :title="entityText('empty', 'step')"
         :description="$t('goals.steps.empty_description')"
         :action-label="can.update ? entityText('add', 'step') : undefined"
@@ -152,7 +151,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Briefcase, CalendarRange, ClipboardCheck, ExternalLink, Eye, EyeOff, FileText, Landmark, ListChecks, Pencil, Plus, Target, Trash2 } from '@lucide/vue';
+import { Briefcase, CalendarRange, ClipboardCheck, ExternalLink, Eye, EyeOff, FileText, Landmark, Pencil, Plus, Target, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';

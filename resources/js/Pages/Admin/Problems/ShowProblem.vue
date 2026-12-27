@@ -60,7 +60,6 @@
         <div v-if="hasStepsTaken" class="prose prose-zinc dark:prose-invert max-w-none text-sm" v-html="localizedStepsTaken" />
         <EmptyState
           v-else
-          :icon="List"
           :title="$t('problems.show.no_steps_title')"
           :description="$t('problems.show.no_steps_description')"
           :action-icon="Edit"
@@ -161,7 +160,6 @@ import {
   ChevronRight,
   Edit,
   Lightbulb,
-  List,
   Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';

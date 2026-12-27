@@ -78,7 +78,6 @@
     <template #empty>
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
-        :icon="ReservationIcon"
         :title="entityText('empty', 'reservation')"
         :description="$t('reservations.resource.reservations_empty')"
         :action-label="canCreate ? entityText('new', 'reservation') : undefined"
@@ -171,7 +170,6 @@ import { useReservationCart } from '@/Components/Reservations/useReservationCart
 import ReservationPeriod from '@/Components/Reservations/ReservationPeriod.vue';
 import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
 import { Button } from '@/Components/ui/button';
-import { ReservationIcon } from '@/Components/icons';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { formatEventDateSpan } from '@/Utils/dateTime';

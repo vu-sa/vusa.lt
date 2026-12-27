@@ -23,7 +23,8 @@
         </h2>
         <WikiPageList :pages="group.pages" :done-ids="done" class="mt-3 sm:mt-0" />
       </section>
-      <EmptyState v-if="!groups.length" :title="query ? $t('learning.wiki.no_results', { query }) : $t('learning_library.knowledge.empty_title')" />
+      <EmptyState v-if="!groups.length && query" mode="no-results" :title="$t('learning.wiki.no_results', { query })" @clear="query = ''" />
+      <EmptyState v-else-if="!groups.length" :title="$t('learning_library.knowledge.empty_title')" />
     </div>
   </OverviewPage>
 </template>

@@ -83,7 +83,6 @@
     <template #empty>
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
-        :icon="TaskIcon"
         :title="$t('tasks.collection.empty_title')"
         :description="scope === 'tenant' ? $t('tasks.collection.empty_description_tenant') : $t('tasks.collection.empty_description_mine')"
       />
@@ -126,7 +125,6 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import { ConfirmDialog, EmptyState, StatusText } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { TaskIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';

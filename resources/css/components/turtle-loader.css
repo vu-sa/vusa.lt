@@ -19,6 +19,9 @@
   --turtle-ear: oklch(0.62 0.19 32);
   --turtle-glint: oklch(0.99 0 0);
   --turtle-wool: oklch(0.9 0.05 90);
+  --turtle-lamp: oklch(0.89 0.11 88);
+  --turtle-leaf: oklch(0.74 0.17 132);
+  --turtle-leaf-vein: oklch(0.88 0.12 128);
   --turtle-eye: oklch(0.2 0.02 150);
 }
 

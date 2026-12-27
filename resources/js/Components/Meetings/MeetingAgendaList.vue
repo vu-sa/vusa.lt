@@ -1,7 +1,6 @@
 <template>
   <EmptyState
     v-if="sortedItems.length === 0"
-    :icon="ListOrdered"
     :title="entityText('none', 'agendaItem')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
   >

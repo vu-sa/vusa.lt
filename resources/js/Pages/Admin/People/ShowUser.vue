@@ -94,7 +94,6 @@
         v-else
         :title="$t('Pareigų nėra')"
         :description="$t('Šiam nariui dar nėra priskirta pareigybių.')"
-        :icon="Briefcase"
         :action-icon="Briefcase"
         :action-label="can?.update ? entityText('add', 'duty') : undefined"
         @action="openAssignSheet"

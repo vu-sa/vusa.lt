@@ -36,7 +36,7 @@
               {{ $t(preview.label) }}
             </button>
           </section>
-          <EmptyState v-if="groups.size === 0" plain :title="$t('mail_previews.no_results')" />
+          <EmptyState v-if="groups.size === 0" mode="no-results" plain :title="$t('mail_previews.no_results')" @clear="search = ''" />
         </div>
       </aside>
       <section class="min-w-0 py-4 lg:pl-5" :aria-label="$t('mail_previews.preview')">

@@ -79,6 +79,7 @@ A switch between views of the same content is `ui/control/SegmentedToggle`.
 - One brand-filled action per region.
 - Structure comes from hairlines and whitespace: no shadows, gradients or cards in cards. A bordered box means "an object you act on". Titled panels are `SectionCard`. `rounded-full` only for `TaskCountBadge`.
 - `Patterns/EmptyState` frames itself. `compact` is a section's one-line text, `plain` drops the frame inside a card, sheet, dialog or pane. Don't hand-write an empty text.
+- `EmptyState` without an `icon` shows the turtle. Leave the icon out where nothing exists yet or everything is done and it is the screen's only one; pass an icon for trash, errors, no access and a preview section, and `mode="no-results"` for a search or filter.
 - Distinctness comes from a record's identity mark, a stated location (the eyebrow names the workspace only; tab title "X · Posėdis · VU SA") and the page type, never from per-workspace colours. Editing sits on the tinted canvas with a "REDAGUOJI" eyebrow. At most one ink band per screen.
 - Design widths are 390 · 820 · 1180 · 1440, light and dark. Touch targets ≥44px via `pointer-coarse:`. Nothing hover-only. Sheet forms and filters are bottom sheets below `md`.
 - Code kept only for backward compatibility carries `@deprecated` naming its replacement.

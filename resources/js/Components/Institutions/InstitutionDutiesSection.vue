@@ -23,7 +23,7 @@
       v-if="duties.length === 0"
       :title="entityText('none', 'duty')"
       :description="$t('Šiai institucijai dar nėra priskirta pareigybių.')"
-      :icon="Briefcase"
+      :icon="preview ? Briefcase : undefined"
       :action-label="canCreate ? $t('Sukurti pirmą pareigybę') : undefined"
       :action-href="canCreate ? route('duties.create', { institution_id: institutionId }) : undefined"
     />

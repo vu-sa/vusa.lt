@@ -23,7 +23,6 @@
       <template #empty>
         <EmptyState
           mode="empty"
-          :icon="MeetingIcon"
           :title="entityText('none', 'meeting')"
           :description="$t('meetings.institution.empty_description')"
           :action-label="canRecordMeeting ? $t('Fiksuoti posėdį') : undefined"
@@ -43,7 +42,6 @@ import { computed } from 'vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import EmbeddedCollection from '@/Components/Collection/EmbeddedCollection.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
-import { MeetingIcon } from '@/Components/icons';
 import MeetingCollectionCell from '@/Components/Meetings/MeetingCollectionCell.vue';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
 import { meetingColumns, meetingKey, meetingValueLabel, useMeetingRowActions } from '@/Components/Meetings/meetingCollection';
