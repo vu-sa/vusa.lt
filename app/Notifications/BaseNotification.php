@@ -224,7 +224,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
 
     private function allowsExternalDelivery(User $user, string $channel): bool
     {
-        if ($user->trashed() || ! ($user->is_active ?? true)) {
+        if ($user->trashed()) {
             return false;
         }
 

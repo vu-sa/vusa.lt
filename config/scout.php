@@ -864,6 +864,7 @@ $settings = [
                         ['name' => 'previous_duty_ids', 'type' => 'string[]', 'index' => false, 'optional' => true],
                         ['name' => 'term_start_dates', 'type' => 'string[]', 'index' => false, 'optional' => true],
                         ['name' => 'term_end_dates', 'type' => 'string[]', 'index' => false, 'optional' => true],
+                        ['name' => 'last_term_day', 'type' => 'int64', 'optional' => true],
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true],
 
                         ['name' => 'created_at', 'type' => 'int64', 'sort' => true],

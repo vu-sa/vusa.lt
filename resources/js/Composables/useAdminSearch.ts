@@ -224,7 +224,7 @@ export const useAdminSearch = () => {
    */
   const multiSearch = async <Collection extends string>(
     query: string,
-    collections: readonly { id: Collection; limit: number }[],
+    collections: readonly { id: Collection; limit: number; filterBy?: string }[],
   ): Promise<MultiSearchResults<Collection>> => {
     const request: { controller?: AbortController } = {};
     let searchOrder: Collection[] = [];
@@ -235,7 +235,7 @@ export const useAdminSearch = () => {
 
         const searches: Array<Record<string, unknown>> = [];
         searchOrder = [];
-        for (const { id, limit } of collections) {
+        for (const { id, limit, filterBy } of collections) {
           const entry = requestConfig.collections[id];
           const profile = requestConfig.searchProfiles?.[id];
           if (!entry?.hasAccess || !entry.key || !profile) continue;
@@ -244,6 +244,7 @@ export const useAdminSearch = () => {
             ...buildProfileParams(profile, { q: query || '*' }, requestConfig.searchLocale),
             'collection': entry.name,
             'per_page': limit,
+            ...(filterBy && { filter_by: filterBy }),
             'x-typesense-api-key': entry.key,
           });
           searchOrder.push(id);

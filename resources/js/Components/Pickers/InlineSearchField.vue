@@ -71,9 +71,9 @@
           @keydown.enter.prevent="loadMore"
         >
           <Loader2 v-if="loadingMore" class="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
-          {{ $t('Rodyti daugiau (:shown iš :total)', { shown: hits.length, total }) }}
+          {{ moreLabel ?? $t('Rodyti daugiau (:shown iš :total)', { shown: hits.length, total }) }}
         </li>
-        <li v-if="hits.length === 0 && (searching || !hideEmpty)" class="px-3 py-4 text-center text-sm text-muted-foreground">
+        <li v-if="hits.length === 0 && !hasMore && (searching || !hideEmpty)" class="px-3 py-4 text-center text-sm text-muted-foreground">
           {{ searching ? $t('Ieškoma…') : emptyMessage }}
         </li>
         <slot name="after-hits" />
@@ -109,6 +109,8 @@ const props = defineProps<{
   searching?: boolean;
   loadingMore?: boolean;
   hasMore?: boolean;
+  /** Replaces the shown/total label when the extra row reveals something other than the next page. */
+  moreLabel?: string;
   total?: number;
   emptyMessage?: string;
   hideEmpty?: boolean;

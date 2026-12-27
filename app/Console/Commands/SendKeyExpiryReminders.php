@@ -23,7 +23,7 @@ class SendKeyExpiryReminders extends Command
         $failed = false;
 
         if ($keys !== []) {
-            $recipients = User::query()->superAdmins()->where('is_active', true)->get();
+            $recipients = User::query()->superAdmins()->get();
             $progress = $this->output->createProgressBar(count($keys));
             $progress->start();
 

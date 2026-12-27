@@ -59,6 +59,10 @@ return [
         'permanent' => 'The merged records will be deleted permanently.',
     ],
     'no_tenant' => 'No tenant',
+    'former' => [
+        'show' => 'Show former · :count',
+        'show_all' => 'Show former',
+    ],
     'filters' => [
         'duplicates_group' => 'Duplicates',
         'possible' => 'Possible',

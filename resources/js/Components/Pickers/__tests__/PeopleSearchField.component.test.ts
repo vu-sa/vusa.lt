@@ -10,6 +10,7 @@ const urls: string[] = [];
 vi.mock('@/Composables/useApi', () => ({
   useApi: (url: { value: string }) => ({
     data,
+    response: ref(null),
     isFetching: ref(false),
     execute: () => urls.push(url.value),
   }),

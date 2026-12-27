@@ -476,8 +476,15 @@ export const peopleRoutes: ApiRoutes = {
       meeting('meeting-3', 'VU SA konferencija', '2026-05-16 10:00', 'Ataskaitinė-rinkiminė konferencija', { institution_id: 'inst-conference' }),
     ],
   }),
-  'users.search': (_request: unknown, url: URL) => ({
-    data: people.filter(({ name }) => name.toLocaleLowerCase('lt').includes((url.searchParams.get('search') ?? '').toLocaleLowerCase('lt'))),
-  }),
+  'users.search': (_request: unknown, url: URL) => {
+    const matching = <T extends { name: string }>(rows: T[]) =>
+      rows.filter(({ name }) => name.toLocaleLowerCase('lt').includes((url.searchParams.get('search') ?? '').toLocaleLowerCase('lt')));
+    const former = matching([{ id: 'user-former', name: 'Ieva Buvusi', profile_photo_path: null, is_former: true, last_term_year: 2024 }]);
+
+    return {
+      data: [...matching(people), ...(url.searchParams.has('include_former') ? former : [])],
+      meta: { former_count: former.length },
+    };
+  },
   'duties.cadences': { data: cadences.map((cadence, index) => ({ ...cadence, is_current: index === 0 })) },
 };

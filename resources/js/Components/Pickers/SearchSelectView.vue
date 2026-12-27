@@ -14,6 +14,8 @@
         @toggle-filters="toggleFilters"
       />
 
+      <slot name="quick-filters" />
+
       <CollectionFilterBar
         :facets="source.facets.value"
         :open="filtersOpen"

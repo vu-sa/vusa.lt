@@ -133,6 +133,8 @@ describe('authorized access', function (): void {
         $current = makeUser($this->tenant);
         $former = makeUser($this->tenant);
         $former->dutiables()->update(['start_date' => '2019-07-01', 'end_date' => '2020-06-30']);
+        $upcoming = makeUser($this->tenant);
+        $upcoming->dutiables()->update(['start_date' => today()->addMonth(), 'end_date' => null]);
 
         $listed = fn (string $membership) => collect(asUser($this->admin)
             ->getJson(route('api.v1.admin.users.index', ['membership' => $membership]))
@@ -140,8 +142,9 @@ describe('authorized access', function (): void {
             ->json('data.items'))->keyBy('id');
 
         expect($listed('current')->keys())->toContain($current->id)->not->toContain($former->id)
-            ->and($listed('former')->keys())->toContain($former->id)->not->toContain($current->id)
-            ->and($listed('former')[$former->id]['is_current'])->toBeFalse()
+            ->and($listed('former')->keys())->toContain($former->id)->not->toContain($current->id)->not->toContain($upcoming->id)
+            ->and($listed('former')[$former->id]['is_former'])->toBeTrue()
+            ->and($listed('current')[$current->id]['is_former'])->toBeFalse()
             ->and(substr($listed('former')[$former->id]['last_term_end'], 0, 10))->toBe('2020-06-30')
             ->and($listed('current')[$current->id]['current_duties_count'])->toBe(1)
             // The row's quick list names where each term was held.

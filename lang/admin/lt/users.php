@@ -59,6 +59,10 @@ return [
         'permanent' => 'Sujungti įrašai bus ištrinti visam laikui.',
     ],
     'no_tenant' => 'Be padalinio',
+    'former' => [
+        'show' => 'Rodyti buvusius · :count',
+        'show_all' => 'Rodyti buvusius',
+    ],
     'filters' => [
         'duplicates_group' => 'Dublikatai',
         'possible' => 'Galimi',

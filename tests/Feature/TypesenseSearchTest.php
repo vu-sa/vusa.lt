@@ -215,3 +215,18 @@ test('user search array carries current and previous duties with aligned ids', f
         ->and($array['term_start_dates'])->toEqualCanonicalizing([now()->subMonth()->toDateString(), now()->subYear()->toDateString()])
         ->and($array['term_end_dates'])->toEqualCanonicalizing(['', now()->subMonth()->toDateString()]);
 });
+
+test('user search array dates the last term only once every term has an end', function (): void {
+    $user = User::factory()->create();
+    $lastTermDay = fn (): int => $user->fresh()->toSearchableArray()['last_term_day'];
+    $farFuture = 253402214400;
+
+    expect($lastTermDay())->toBe($farFuture);
+
+    $user->duties()->attach(Duty::factory()->create()->id, ['start_date' => '2019-07-01', 'end_date' => '2020-06-30']);
+    $user->duties()->attach(Duty::factory()->create()->id, ['start_date' => '2018-07-01', 'end_date' => '2019-06-30']);
+    expect(gmdate('Y-m-d H:i', $lastTermDay()))->toBe('2020-06-30 00:00');
+
+    $user->duties()->attach(Duty::factory()->create()->id, ['start_date' => '2021-07-01', 'end_date' => null]);
+    expect($lastTermDay())->toBe($farFuture);
+});

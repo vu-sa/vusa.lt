@@ -57,7 +57,6 @@ class KeyExpiringNotification extends BaseNotification
     {
         return $notifiable instanceof User
             && ! $notifiable->trashed()
-            && $notifiable->is_active
             && $notifiable->isSuperAdmin()
             && parent::shouldSend($notifiable, $channel);
     }
