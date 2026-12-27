@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\DateOnly;
 use App\Contracts\LockedByArchive;
 use App\Services\SeasonRewards;
+use App\Support\Archive\ArchiveLock;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -103,6 +104,6 @@ class InstitutionCheckIn extends Model implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('institution')->institution];
+        return [ArchiveLock::parent($this, 'institution')];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\LockedByArchive;
 use App\Models\Pivots\AgendaItem;
+use App\Support\Archive\ArchiveLock;
 use Database\Factories\AgendaItemHandoffFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -76,6 +77,6 @@ class AgendaItemHandoff extends Model implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('institution')->institution];
+        return [ArchiveLock::parent($this, 'institution')];
     }
 }

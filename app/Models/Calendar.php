@@ -13,6 +13,7 @@ use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\IcalendarService;
 use App\Services\PublicUrlService;
 use App\Services\Typesense\SearchText;
+use App\Support\Archive\ArchiveLock;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\Media\ImageData;
 use App\Support\MeetingTitle;
@@ -637,6 +638,6 @@ class Calendar extends Model implements ImageMediaOwner, LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return $this->meeting_id === null ? [] : [$this->loadMissing('meeting')->meeting];
+        return $this->meeting_id === null ? [] : [ArchiveLock::parent($this, 'meeting')];
     }
 }

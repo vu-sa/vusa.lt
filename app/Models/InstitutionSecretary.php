@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Actions\ForgetUserAccess;
 use App\Contracts\LockedByArchive;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
@@ -80,6 +81,6 @@ class InstitutionSecretary extends Pivot implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('institution')->institution];
+        return [ArchiveLock::parent($this, 'institution')];
     }
 }

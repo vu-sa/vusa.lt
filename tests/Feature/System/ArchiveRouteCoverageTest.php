@@ -45,6 +45,7 @@ const ARCHIVE_ROUTE_EXEMPTIONS = [
     'api.v1.admin.institutions.unfollow' => 'People may always stop following.',
     'api.v1.admin.institutions.follow' => 'Following is an allowed per-user action.',
     'meetings.calendarEvent.store' => 'Refuses a meeting that already has an event before authorizing; ArchiveRecordsTest covers one without.',
+    'fileableFiles.publicLink' => 'Files stay readable, and reading one may need a new link.',
     'news.publicUrls.destroy' => 'This URL belongs to news.',
     'pages.publicUrls.destroy' => 'This URL belongs to a page.',
 ];

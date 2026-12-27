@@ -27,6 +27,7 @@ use App\Services\Typesense\MeetingSearchLock;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Meetings\AgendaItemSearchContext;
 use Database\Factories\AgendaItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -557,6 +558,6 @@ class AgendaItem extends Pivot implements Commentable, LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('meeting')->meeting];
+        return [ArchiveLock::parent($this, 'meeting')];
     }
 }

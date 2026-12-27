@@ -70,7 +70,7 @@ class DutySimilarityFinder
             ->whereHas('institution', fn (Builder $query) => $query->where('tenant_id', $tenantId))
             ->when($institutionId, fn ($query) => $query->where('institution_id', '!=', $institutionId))
             ->when($excludeDutyId, fn ($query) => $query->where('id', '!=', $excludeDutyId))
-            ->with(['institution:id,name,tenant_id', 'institution.tenant:id,shortname', 'current_users:id,name', 'formerNames'])
+            ->with(['institution:id,name,tenant_id,archived_at', 'institution.tenant:id,shortname', 'current_users:id,name', 'formerNames'])
             ->get()
             ->map(function (Duty $duty) use ($normalized) {
                 if ($this->matchesCurrentName($duty, $normalized)) {

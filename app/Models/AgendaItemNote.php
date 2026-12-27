@@ -6,6 +6,7 @@ use App\Contracts\LockedByArchive;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Traits\LogsModelActivity;
 use App\Services\HtmlSanitizerService;
+use App\Support\Archive\ArchiveLock;
 use Database\Factories\AgendaItemNoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -115,6 +116,6 @@ class AgendaItemNote extends Model implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('agendaItem')->agendaItem];
+        return [ArchiveLock::parent($this, 'agendaItem')];
     }
 }

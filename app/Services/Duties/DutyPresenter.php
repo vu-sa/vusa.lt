@@ -41,12 +41,13 @@ class DutyPresenter
     public static function forShow(Duty $duty, User $viewer): array
     {
         $attributes = $duty->attributesToArray();
+        $archived = $duty->isArchived();
         $canUpdate = $viewer->can('update', $duty);
         $users = [];
         foreach ($duty->users as $user) {
             /** @var Dutiable $term */
             $term = $user->getRelation('pivot');
-            $users[] = self::holder($user, $canUpdate || $viewer->can('manageDutiable', $term));
+            $users[] = self::holder($user, ! $archived && ($canUpdate || $viewer->can('manageDutiable', $term)));
         }
         $types = [];
         foreach ($duty->types as $type) {

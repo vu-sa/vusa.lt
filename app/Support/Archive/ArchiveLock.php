@@ -6,7 +6,9 @@ use App\Contracts\Archivable;
 use App\Contracts\LockedByArchive;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 final class ArchiveLock
 {
@@ -60,6 +62,23 @@ final class ArchiveLock
             return null;
         }
 
-        return $record->loadMissing($relation)->getRelation($relation);
+        return self::parent($record, $relation);
+    }
+
+    /** A trashed parent keeps its lock, so one the plain relation hides is looked up again. */
+    public static function parent(Model $record, string $relation): ?Model
+    {
+        $parent = $record->loadMissing($relation)->getRelation($relation);
+
+        if ($parent !== null) {
+            return $parent;
+        }
+
+        $parent = $record->load([
+            $relation => fn (Relation $query) => $query instanceof MorphTo ? $query->withTrashed() : $query->withoutGlobalScope(SoftDeletingScope::class),
+        ])->getRelation($relation);
+        $record->setRelation($relation, null);
+
+        return $parent;
     }
 }

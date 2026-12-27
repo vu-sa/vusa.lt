@@ -9,7 +9,6 @@ use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Training;
 use App\Models\Traits\HasSharepointFiles;
-use App\Support\Archive\ArchiveLock;
 use App\Support\StagingProtection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -194,7 +193,7 @@ class SharepointFileService
      * The anonymous view link readers open the file with — they hold no VU SA tenant account,
      * so SharePoint's own webUrl is useless to them. Reuses an existing link before minting one.
      */
-    public function publicLinkFor(FileableFile $file, bool $allowCreate = true): string
+    public function publicLinkFor(FileableFile $file): string
     {
         if ($file->public_link && ! $file->hasExpiredPublicLink()) {
             return $file->public_link;
@@ -204,20 +203,12 @@ class SharepointFileService
 
         $permission = $graph->getDriveItemPublicLink($file->sharepoint_id);
 
-        if ($permission === null && ! $allowCreate) {
-            ArchiveLock::denial()->authorize();
-        }
-
         $permission ??= $graph->createPublicPermission($graph->siteId, $file->sharepoint_id, false);
 
         $url = $permission->getLink()?->getWebUrl();
 
         if ($url === null) {
             throw new \RuntimeException('SharePoint returned a sharing link without a URL.');
-        }
-
-        if (! $allowCreate) {
-            return $url;
         }
 
         $file->update([

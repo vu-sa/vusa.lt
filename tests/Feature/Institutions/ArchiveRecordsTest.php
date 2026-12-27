@@ -1,19 +1,25 @@
 <?php
 
+use App\Actions\ActivityRequests\AnswerInstitutionActivityRequest;
+use App\Actions\MergeDuties;
+use App\Enums\InstitutionActivityAnswer;
 use App\Models\Cadence;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Goal;
 use App\Models\Institution;
+use App\Models\InstitutionActivityRequest;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
+use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Archive\ArchiveLock;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -187,4 +193,51 @@ test('a record loaded without its archive columns is still recognised as archive
     expect(Institution::query()->select('id', 'name')->findOrFail($institution->id)->isArchived())->toBeTrue()
         ->and(Duty::query()->select('id', 'name')->findOrFail($duty->id)->isArchived())->toBeTrue()
         ->and(Institution::query()->select('id', 'name')->findOrFail($institution->id)->toArray())->not->toHaveKeys(['is_active', 'is_archived']);
+});
+
+test('an emailed activity question cannot write to an archived institution', function (): void {
+    $institution = Institution::factory()->create();
+    $question = InstitutionActivityRequest::factory()->create([
+        'institution_id' => $institution->id, 'recipient_id' => User::factory()->create()->id, 'period_start' => today()->subMonth(),
+    ]);
+    $institution->forceFill(['archived_at' => now()])->save();
+
+    $this->get($question->answerUrl())->assertOk()->assertViewIs('activity-answers.unavailable');
+    app(AnswerInstitutionActivityRequest::class)->execute($question, InstitutionActivityAnswer::NotMet);
+
+    expect($question->fresh()->answered_at)->toBeNull()
+        ->and($institution->checkIns()->exists())->toBeFalse();
+});
+
+test('an archived institution cannot be added to or taken out of a type', function (): void {
+    $archived = Institution::factory()->archived()->create();
+    $open = Institution::factory()->create();
+    $type = InstitutionType::factory()->create();
+    $type->institutions()->attach($archived);
+    $sync = fn (InstitutionType $type, array $ids) => asUser(makeAdminUser())->put(route('institutionTypes.models.sync', $type), ['models' => $ids]);
+
+    $sync($type, [])->assertForbidden();
+    $sync(InstitutionType::factory()->create(), [$archived->id])->assertForbidden();
+    $sync($type, [$archived->id, $open->id])->assertSessionHasNoErrors();
+
+    expect($type->institutions()->pluck('institutions.id')->all())->toEqualCanonicalizing([$archived->id, $open->id]);
+});
+
+test('a trashed parent still locks what belongs to it', function (): void {
+    $institution = Institution::factory()->archived()->create();
+    $task = Task::factory()->for($institution, 'taskable')->completed()->create();
+    $checkIn = InstitutionCheckIn::factory()->for($institution)->create();
+    $institution->delete();
+
+    expect(ArchiveLock::blocks($task->fresh()))->toBeTrue()
+        ->and(ArchiveLock::blocks($checkIn->fresh()))->toBeTrue();
+});
+
+test('a merge stops when a duty was archived after the request was checked', function (): void {
+    $kept = Duty::factory()->create();
+    $source = Duty::factory()->create();
+    Duty::query()->whereKey($source->id)->update(['archived_at' => now()]);
+
+    expect(fn () => MergeDuties::execute($kept, collect([$source]), makeAdminUser()))->toThrow(AuthorizationException::class)
+        ->and(Duty::query()->whereKey($source->id)->exists())->toBeTrue();
 });

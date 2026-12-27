@@ -35,7 +35,7 @@ class DutyTypeSettings extends Settings
 
         return Institution::query()
             ->where('tenant_id', $tenant->id)
-            ->notArchived()
+            ->publiclyVisible()
             ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $type->getDescendantsAndSelf()->pluck('id')))
             ->orderBy('alias')
             ->first();

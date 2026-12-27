@@ -7,6 +7,7 @@ use App\Contracts\LockedByArchive;
 use App\Enums\InstitutionActivityAnswer;
 use App\Enums\InstitutionActivityCampaign;
 use App\Services\MeetingCompletionService;
+use App\Support\Archive\ArchiveLock;
 use Carbon\CarbonInterface;
 use Database\Factories\InstitutionActivityRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -242,6 +243,6 @@ class InstitutionActivityRequest extends Model implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('institution')->institution];
+        return [ArchiveLock::parent($this, 'institution')];
     }
 }

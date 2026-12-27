@@ -88,8 +88,16 @@ return new class extends Migration
             });
     }
 
+    /** Ended terms stay ended: their former end dates are not kept. */
     public function down(): void
     {
+        foreach (['institutions', 'duties'] as $table) {
+            DB::table($table)->whereNotNull('archived_at')->update(['is_active' => false, 'updated_at' => DB::raw('updated_at')]);
+            DB::table($table)->whereNull('archived_at')
+                ->when($table === 'institutions', fn (Builder $rows) => $rows->where('is_public', true))
+                ->update(['is_active' => true, 'updated_at' => DB::raw('updated_at')]);
+        }
+
         Schema::table('duties', fn (Blueprint $table) => $table->dropColumn('archived_at'));
         Schema::table('institutions', fn (Blueprint $table) => $table->dropColumn(['archived_at', 'is_public']));
     }

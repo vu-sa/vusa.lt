@@ -10,6 +10,7 @@ use App\Models\MailingListSource;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
@@ -61,6 +62,11 @@ class MergeDuties
                 $sourceIds = $sources->pluck('id')->all();
                 $incoming = Duty::query()->whereHas('exOfficioTargetDuties', fn ($query) => $query->whereKey([...$sourceIds, $kept->id]))->get();
                 app(DutyAssignmentService::class)->lockDuties($sources->concat($incoming)->push($kept));
+
+                if ($actor !== null) {
+                    // One may have been archived while the merge waited for the locks.
+                    Duty::query()->with('institution')->whereKey([...$sourceIds, $kept->id])->get()->each(ArchiveLock::authorize(...));
+                }
 
                 $movedAssignments = Dutiable::query()->whereIn('duty_id', $sourceIds)->count();
                 // Model saves retain assignment events while reconciliation is paused. The callers authorize

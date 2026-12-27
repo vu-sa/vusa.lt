@@ -43,7 +43,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Explicit task assignees and the actor's task-read tenant scope.
     'app/Actions/BuildTaskIndexQuery.php' => ['->tenants' => 1, "'users'" => 3],
     // Member history includes past units and terms, with date filters for current and scheduled terms.
-    'app/Actions/BuildUserIndexQuery.php' => ['->tenants' => 1, "'tenants'" => 1, "'duties" => 12],
+    'app/Actions/BuildUserIndexQuery.php' => ['->tenants' => 1, "'tenants'" => 1, "'duties" => 10],
     // Cache key for ex officio integrity findings.
     'app/Actions/Dutiables/CheckExOfficioIntegrity.php' => ["'duties" => 1],
     // Duty table aliases for the source and target of an ex officio term.

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\LockedByArchive;
 use App\Models\Traits\HasTranslations;
+use App\Support\Archive\ArchiveLock;
 use Database\Factories\DutyNameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -63,6 +64,6 @@ class DutyName extends Model implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('duty')->duty];
+        return [ArchiveLock::parent($this, 'duty')];
     }
 }

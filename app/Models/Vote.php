@@ -8,6 +8,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use App\Services\Typesense\MeetingSearchLock;
+use App\Support\Archive\ArchiveLock;
 use App\Tasks\Subscribers\MeetingTaskSubscriber;
 use Closure;
 use Database\Factories\VoteFactory;
@@ -276,6 +277,6 @@ class Vote extends Model implements LockedByArchive
 
     public function archiveParents(): iterable
     {
-        return [$this->loadMissing('agendaItem')->agendaItem];
+        return [ArchiveLock::parent($this, 'agendaItem')];
     }
 }
