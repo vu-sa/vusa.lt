@@ -6,7 +6,7 @@
     :sizes="srcset ? sizes : undefined"
     :width="image?.width ?? undefined"
     :height="image?.height ?? undefined"
-    :alt="alt || image?.alt || ''"
+    :alt="alt ?? image?.alt ?? ''"
     :loading="eager ? 'eager' : 'lazy'"
     :fetchpriority="eager ? 'high' : undefined"
     decoding="async"

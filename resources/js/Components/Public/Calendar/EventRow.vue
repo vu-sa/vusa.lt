@@ -16,7 +16,7 @@
         <div class="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground @xl/event-row:flex-row @xl/event-row:items-center @xl/event-row:gap-4">
           <span class="flex shrink-0 items-center gap-1.5">
             <IFluentCalendarLtr20Regular class="size-3.5 shrink-0" aria-hidden="true" />
-            {{ dateLabel }}
+            <EventDateLabel :start="date" :end="endDate" :label="dateLabel" :locale="page.props.app?.locale" date-only />
           </span>
           <span v-if="location" class="flex min-w-0 items-center gap-1.5">
             <IFluentLocation20Regular class="size-3.5 shrink-0" aria-hidden="true" />
@@ -40,6 +40,8 @@ import { computed } from 'vue';
 import DatePlate from '@/Components/Brand/DatePlate.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { formatEventDateSpan } from '@/Utils/dateTime';
+
+import EventDateLabel from './EventDateLabel.vue';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 import IFluentCalendarLtr20Regular from '~icons/fluent/calendar-ltr-20-regular';

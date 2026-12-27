@@ -16,15 +16,15 @@
 
     <!-- Main Content -->
     <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div v-if="institutions.length > 0" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <NewInstitutionCard
-          v-for="institution in institutions"
-          :key="institution.id"
-          :institution
-          :omit-type-slugs="[type.slug]"
-          heading-tag="h2"
-        />
-      </div>
+      <ul v-if="institutions.length > 0" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <li v-for="institution in institutions" :key="institution.id">
+          <NewInstitutionCard
+            :institution
+            :omit-type-slugs="[type.slug]"
+            heading-tag="h2"
+          />
+        </li>
+      </ul>
 
       <PublicEmptyState
         v-else

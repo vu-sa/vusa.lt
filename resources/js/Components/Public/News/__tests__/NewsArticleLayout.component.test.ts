@@ -78,7 +78,7 @@ describe('NewsArticleLayout', () => {
     const wrapper = render();
 
     expect(wrapper.text()).toContain('news.reading_time');
-    expect(wrapper.text()).toContain('Vardenė Pavardenė');
+    expect(wrapper.get('figure > figcaption').text()).toBe('Vardenė Pavardenė');
 
     const bare = render({ article: { ...article, reading_time: null, image_author: null } });
     expect(bare.text()).not.toContain('news.reading_time');
@@ -123,6 +123,6 @@ describe('NewsArticleLayout', () => {
     });
 
     expect(related.text()).toContain('news.other_news');
-    expect(related.findAll('[data-slot="news-card"]')).toHaveLength(1);
+    expect(related.findAll('article + section ul > li [data-slot="news-card"]')).toHaveLength(1);
   });
 });

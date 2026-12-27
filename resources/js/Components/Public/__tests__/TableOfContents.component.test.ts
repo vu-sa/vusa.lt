@@ -17,7 +17,7 @@ describe('TableOfContents', () => {
   it('renders the desktop nav with every link and no mobile Sheet/button', () => {
     const wrapper = mount(TableOfContents, { props: { links } });
 
-    const nav = wrapper.find('nav[aria-label="Table of contents"]');
+    const nav = wrapper.find('nav[aria-label="Turinys"]');
     expect(nav.exists()).toBe(true);
     expect(nav.classes()).toContain('hidden');
     expect(nav.classes()).toContain('lg:block');
@@ -25,6 +25,9 @@ describe('TableOfContents', () => {
     expect(wrapper.text()).toContain('Section one');
     expect(wrapper.text()).toContain('Sub one');
     expect(wrapper.text()).toContain('Section two');
+
+    expect(wrapper.findAll('nav > ul > li')).toHaveLength(2);
+    expect(wrapper.get('nav > ul > li > ul > li').text()).toBe('Sub one');
 
     // No floating button / bottom sheet anywhere in the output.
     expect(wrapper.find('.fixed').exists()).toBe(false);

@@ -17,9 +17,9 @@
           {{ $t('Data') }}
         </dt>
         <dd class="mt-0.5 text-sm font-semibold text-foreground">
-          {{ dateSpan.primary }}
+          <EventDateLabel :start="event.date" :end="event.end_date" :label="dateSpan.primary" :locale :date-only="event.is_all_day" />
         </dd>
-        <dd v-if="dateSpan.secondary" class="mt-0.5 text-xs text-muted-foreground">
+        <dd v-if="dateSpan.secondary" :aria-hidden="hasTimedRange || undefined" class="mt-0.5 text-xs text-muted-foreground">
           {{ dateSpan.secondary }}
         </dd>
       </div>
@@ -148,10 +148,12 @@ import { usePage } from '@inertiajs/vue3';
 
 import PublicMeetingDocuments, { type PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
 import Button from '@/Components/ui/button/Button.vue';
-import { formatEventDateSpan } from '@/Utils/dateTime';
+import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 import { useEventStatus } from '@/Composables/useEventStatus';
 import { LocaleEnum } from '@/Types/enums';
 import { safeHref } from '@/Utils/safeHref';
+
+import EventDateLabel from './EventDateLabel.vue';
 
 import IFluentCalendarLtr20Regular from '~icons/fluent/calendar-ltr-20-regular';
 import IFluentCalendarAdd20Regular from '~icons/fluent/calendar-add-20-regular';
@@ -187,6 +189,12 @@ const dateSpan = computed(() =>
     allDay: props.event.is_all_day,
     locale: locale.value,
   }));
+
+const hasTimedRange = computed(() => {
+  const start = parseDate(props.event.date);
+  const end = parseDate(props.event.end_date);
+  return !props.event.is_all_day && !!start && !!end && end > start;
+});
 
 const googleMapsUrl = computed(
   () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.value)}`,

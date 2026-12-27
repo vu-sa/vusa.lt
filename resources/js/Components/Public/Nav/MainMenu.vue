@@ -8,7 +8,7 @@
        between triggers does not re-animate each time. -->
   <NavigationMenu
     v-model="activeMenuItem"
-    as="div"
+    :aria-label="$t('accessibility.main_navigation')"
     class="static"
     :delay-duration="0"
     :skip-delay-duration="200"
@@ -31,6 +31,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import {
   NavigationMenu,

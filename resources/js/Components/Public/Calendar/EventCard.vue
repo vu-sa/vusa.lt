@@ -4,32 +4,32 @@
     data-slot="event-card"
   >
     <!-- 16:10 fixed-ratio image frame per v0 design -->
-    <component :is="useInertia ? Link : 'a'"
-      :href="eventHref"
-      class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary"
-    >
-      <img
-        v-if="imageUrl && !imageLoadError"
-        class="size-full object-cover transition-transform duration-400 group-hover:scale-103"
-        :class="{ 'opacity-75': variant === 'past' }"
-        :src="imageUrl"
-        :srcset="mainImageSrcset"
-        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-        :alt="eventTitle"
-        :style="{ objectPosition: event.main_image_focal_point ?? '50% 30%' }"
-        loading="lazy"
-        @error="imageLoadError = true"
-        @load="imageLoadError = false"
-      >
-      <div
-        v-else
-        class="flex size-full items-center justify-center bg-secondary text-muted-foreground/40"
-      >
-        <IFluentCalendarLtr24Regular class="size-10" />
-      </div>
+    <div class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary">
+      <component :is="useInertia ? Link : 'a'" :href="eventHref" tabindex="-1" aria-hidden="true" class="block size-full">
+        <img
+          v-if="imageUrl && !imageLoadError"
+          class="size-full object-cover transition-transform duration-400 group-hover:scale-103"
+          :class="{ 'opacity-75': variant === 'past' }"
+          :src="imageUrl"
+          :srcset="mainImageSrcset"
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          alt=""
+          :style="{ objectPosition: event.main_image_focal_point ?? '50% 30%' }"
+          loading="lazy"
+          @error="imageLoadError = true"
+          @load="imageLoadError = false"
+        >
+        <div
+          v-else
+          class="flex size-full items-center justify-center bg-secondary text-muted-foreground/40"
+        >
+          <IFluentCalendarLtr24Regular class="size-10" />
+        </div>
+      </component>
 
       <!-- Date plate (top-left) -->
       <DatePlate
+        v-if="eventDateObj"
         :date="eventDateObj"
         class="absolute left-0 top-0 border-b border-r border-brand"
       />
@@ -58,7 +58,7 @@
           {{ tenantShortname }}
         </span>
       </div>
-    </component>
+    </div>
 
     <!-- Content -->
     <div class="flex flex-1 flex-col pt-4">
@@ -75,7 +75,7 @@
       <div class="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
         <span class="flex items-center gap-1.5">
           <IFluentCalendarLtr20Regular class="size-3.5 shrink-0 text-brand" />
-          <span>{{ formattedDateTime }}</span>
+          <EventDateLabel :start="eventDateObj" :end="eventEndDate" :label="formattedDateTime" :locale="page.props.app.locale" :date-only="event.is_all_day" />
         </span>
 
         <span v-if="event.is_remote" class="flex items-center gap-1.5">
@@ -114,6 +114,8 @@ import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 import { getCalendarEvent2Route } from '@/Utils/Route';
 import { imageFromSearch } from '@/Types/media';
 import type { ImageData } from '@/Types/media';
+
+import EventDateLabel from './EventDateLabel.vue';
 
 import IFluentCalendarLtr20Regular from '~icons/fluent/calendar-ltr-20-regular';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
@@ -198,22 +200,14 @@ const imageUrl = computed(() => {
 
 const mainImageSrcset = computed(() => ((props.event as CalendarEventLike).main_image_media ?? imageFromSearch(props.event as unknown as Record<string, unknown>, 'main_image'))?.srcset ?? undefined);
 
-const normalizeDate = (d: number | Date | string | undefined | null): Date => {
-  if (!d) return new Date();
-  if (typeof d === 'number') {
-    // UNIX timestamp in seconds
-    return new Date(d < 10000000000 ? d * 1000 : d);
-  }
-  return parseDate(d) ?? new Date();
-};
+const normalizeDate = (value: CalendarEventLike['date'] | null | undefined) =>
+  parseDate(typeof value === 'number' && value < 10000000000 ? value * 1000 : value);
 
 const eventDateObj = computed(() => normalizeDate(props.event.date));
+const eventEndDate = computed(() => normalizeDate(props.event.end_date));
 
 const formattedDateTime = computed(() => {
-  const startDate = normalizeDate(props.event.date);
-  const endDate = props.event.end_date ? normalizeDate(props.event.end_date) : null;
-
-  const span = formatEventDateSpan(startDate, endDate, {
+  const span = formatEventDateSpan(eventDateObj.value, eventEndDate.value, {
     allDay: props.event.is_all_day,
     locale: page.props.app.locale,
   });

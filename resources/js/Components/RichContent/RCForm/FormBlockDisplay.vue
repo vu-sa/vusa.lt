@@ -4,9 +4,9 @@
     :aria-label="name"
     data-testid="form-block"
   >
-    <h3 v-if="element.options?.showTitle" class="mb-6 text-xl font-bold tracking-tight text-foreground">
+    <component :is="titleTag" v-if="element.options?.showTitle" class="mb-6 text-xl font-bold leading-normal tracking-tight text-foreground">
       {{ name }}
-    </h3>
+    </component>
 
     <p v-if="closed" class="border border-border bg-secondary/40 p-4 text-sm text-muted-foreground">
       {{ closed.closed_message || $t('rich-content.form_closed') }}
@@ -45,6 +45,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Check } from '@lucide/vue';
 
 import RegistrationForm from '@/Components/Public/Registrations/RegistrationForm.vue';
+import { useBlockTitleTag } from '@/Composables/usePageHeading';
 import type { FormBlock, FormBlockResolved } from '@/Types/contentParts';
 
 const props = defineProps<{
@@ -56,6 +57,8 @@ const props = defineProps<{
   blockKey?: string;
   activeInlineField?: string | null;
 }>();
+
+const titleTag = useBlockTitleTag();
 
 const form = computed(() => (props.resolved?.status === 'open' ? props.resolved.form : null));
 const closed = computed(() => (props.resolved?.status === 'closed' ? props.resolved.form : null));

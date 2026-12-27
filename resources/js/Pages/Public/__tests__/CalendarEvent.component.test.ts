@@ -190,7 +190,8 @@ describe('Public/CalendarEvent.vue', () => {
     });
 
     expect(wrapper.find('.photo-gallery-grid-stub').attributes('data-columns')).toBe('3');
-    expect(wrapper.find('img[alt="Related event"]').attributes('src')).toBe('https://example.com/related.jpg');
+    expect(wrapper.get('ul > li img[src="https://example.com/related.jpg"]').attributes('alt')).toBe('');
+    expect(wrapper.get('ul > li time').attributes('datetime')).toBe('2030-01-02');
   });
 
   /**

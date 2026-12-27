@@ -11,6 +11,7 @@ use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\ContentResolution\ResolutionContext;
 use App\Services\ContentResolution\Resolvers\FormBlockResolver;
 use App\Settings\FormSettings;
+use App\Support\HeadingOutline;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -26,10 +27,11 @@ trait ResolvesPublicContent
     protected function resolveContentParts(?Content $content): array
     {
         if ($content !== null) {
-            $normalized = app(ContentHeadingAnchors::class)->normalize($content->parts->map(fn (ContentPart $part) => [
+            $normalized = HeadingOutline::normalize(app(ContentHeadingAnchors::class)->normalize($content->parts->map(fn (ContentPart $part) => [
+                'type' => $part->type,
                 'json_content' => $part->json_content->toArray(),
                 'options' => $part->options?->toArray(),
-            ])->all());
+            ])->all()));
             foreach ($content->parts as $index => $part) {
                 $part->json_content = $normalized[$index]['json_content'];
                 $part->options = $normalized[$index]['options'];

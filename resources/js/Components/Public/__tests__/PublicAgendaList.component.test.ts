@@ -40,6 +40,7 @@ describe('PublicAgendaList', () => {
 
     expect(wrapper.text()).toContain('Dėl studijų programos atnaujinimo');
     expect(wrapper.text()).toContain('Kitas klausimas');
+    expect(wrapper.findAll('ol > li')).toHaveLength(2);
     expect(wrapper.findAll('[data-slot], details, div.grid').length).toBeGreaterThan(0);
   });
 

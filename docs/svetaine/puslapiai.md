@@ -149,6 +149,8 @@ Platesnis gali būti atskiras blokas – jo plotis parenkamas prie paties bloko:
 
 Ne kiekvienas blokas gali būti bet kokio pločio, todėl siūlomi tik jam tinkantys.
 
+Turinio lentelė seka svetainėje rodomų antraščių lygius. Jei tekste praleistas lygis, svetainė jį pakoreguoja, išlaikydama antraštės išvaizdą ir nuorodą.
+
 ## Neišsaugoti pakeitimai {#atkurimas}
 
 <ChangelogNote date="2026-12-25" title="Neišsaugoti pakeitimai grįžta patys">

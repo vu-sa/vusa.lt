@@ -1,5 +1,6 @@
 <template>
   <HairlineRow
+    as="li"
     :href
     :target="isExternal ? '_blank' : undefined"
     :rel="isExternal ? 'noopener' : undefined"
@@ -11,7 +12,7 @@
         <img
           v-if="thumbnailUrl && !imageFailed"
           :src="thumbnailUrl"
-          :alt="title"
+          alt=""
           class="size-full object-cover"
           @error="imageFailed = true"
         >
@@ -28,7 +29,7 @@
         <SearchMatch :match="subtitleMatch" :title="subtitle" /><template v-if="formattedDate">
           ·
         </template>
-      </template>{{ formattedDate }}
+      </template><time v-if="formattedDate" :datetime="isoDate">{{ formattedDate }}</time>
     </template>
 
     <template #trailing>
@@ -51,7 +52,7 @@ import HairlineRow from '@/Components/Public/Base/HairlineRow.vue';
 import { getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import type { SearchCollectionId } from '@/Composables/usePublicMultiSearch';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
-import { formatDateWith } from '@/Utils/dateTime';
+import { formatDate, formatDateWith, parseDate } from '@/Utils/dateTime';
 import { stripHtml } from '@/Utils/html';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
@@ -131,9 +132,13 @@ const timestamp = computed<number | null>(() => {
   return typeof raw === 'number' ? raw : null;
 });
 
+const date = computed(() => timestamp.value === null ? null : parseDate(timestamp.value * 1000));
+const isoDate = computed(() => props.collection === 'calendar' || props.collection === 'news'
+  ? date.value?.toISOString()
+  : formatDate(date.value));
+
 const formattedDate = computed(() => {
-  if (!timestamp.value) return '';
-  return formatDateWith(timestamp.value * 1000, { year: 'numeric', month: 'short', day: 'numeric' }, {
+  return formatDateWith(date.value, { year: 'numeric', month: 'short', day: 'numeric' }, {
     locale: locale.value === 'en' ? 'en-GB' : 'lt-LT',
   });
 });

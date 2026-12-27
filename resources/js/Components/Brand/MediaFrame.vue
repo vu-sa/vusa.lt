@@ -1,5 +1,6 @@
 <template>
-  <figure
+  <component
+    :is="as"
     :class="cn('relative w-full overflow-hidden bg-secondary', !hasImage && 'border border-border', ratioClass, props.class)"
     data-slot="media-frame"
   >
@@ -15,7 +16,7 @@
     <div v-if="$slots.default" class="absolute inset-0">
       <slot />
     </div>
-  </figure>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -30,6 +31,7 @@ import MediaImage from './MediaImage.vue';
 const props = withDefaults(defineProps<{
   /** Preferred over `src`: adds srcset and carries its own focal point. */
   image?: ImageData | null;
+  as?: 'figure' | 'div';
   sizes?: string;
   src?: string;
   alt?: string;
@@ -39,7 +41,7 @@ const props = withDefaults(defineProps<{
   hoverZoom?: boolean;
   focalPoint?: string | null;
   class?: HTMLAttributes['class'];
-}>(), { image: null, sizes: '100vw', src: undefined, alt: '', ratio: '16/10', focalPoint: null, class: undefined });
+}>(), { as: 'figure', image: null, sizes: '100vw', src: undefined, alt: undefined, ratio: '16/10', focalPoint: null, class: undefined });
 
 const hasImage = computed(() => !!(props.image?.url || props.src));
 

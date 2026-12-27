@@ -40,9 +40,11 @@
         </SmartLink>
       </div>
 
-      <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        <NewsCard v-for="article in news" :key="article.id" :news="article" size="sm" show-excerpt />
-      </div>
+      <ul class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <li v-for="article in news" :key="article.id">
+          <NewsCard :news="article" size="sm" show-excerpt class="h-full" />
+        </li>
+      </ul>
     </SectionBand>
 
     <SectionBand v-if="events.length > 0" spacing="tight">

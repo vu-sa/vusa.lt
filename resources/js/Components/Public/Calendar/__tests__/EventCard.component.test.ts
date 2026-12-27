@@ -56,8 +56,12 @@ describe('Calendar/EventCard.vue', () => {
   it('renders event type and tenant badges by default', () => {
     const wrapper = mountCard();
 
+    const imageLink = wrapper.get('a[tabindex="-1"]');
+    expect(imageLink.attributes('aria-hidden')).toBe('true');
+    expect(imageLink.text()).not.toContain('Konferencija');
     expect(wrapper.text()).toContain('Konferencija');
     expect(wrapper.text()).toContain('VU SA');
+    expect(wrapper.get('time').attributes('datetime')).toBe('2099-01-01T18:00:00.000Z');
   });
 
   it('hides badges when showBadges is false', () => {
