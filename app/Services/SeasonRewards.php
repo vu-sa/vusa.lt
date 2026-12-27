@@ -48,7 +48,7 @@ class SeasonRewards
             ->with('tenant:id,shortname')->get()->keyBy('tier');
         $dutyTable = (new Duty)->getTable();
         $duties = $user->current_duties()
-            ->where("{$dutyTable}.is_active", true)
+            ->notArchived()
             ->get(["{$dutyTable}.id", "{$dutyTable}.institution_id"]);
         $institutionIds = $duties->pluck('institution_id')->filter()->unique()->values()->all();
         $quotaTenantIds = $duties->pluck('pivot.tenant_id')->filter()->unique()->values()->all();

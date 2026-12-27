@@ -16,6 +16,7 @@ use App\Models\Comment;
 use App\Models\Reservation;
 use App\Policies\CommentPolicy;
 use App\Services\CommentableMentionResolver;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Commentables;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -85,6 +86,8 @@ class CommentApiController extends ApiController
     {
         $commentable = $this->resolveCommentable($commentableType, $commentableId);
         $this->authorize('view', $commentable);
+
+        ArchiveLock::authorize($commentable);
 
         $kind = CommentKind::from($request->validated('kind') ?? CommentKind::Comment->value);
         $capabilities = Commentables::capabilitiesFor($commentableType);

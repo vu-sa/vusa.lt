@@ -101,7 +101,7 @@ return [
         'institution_deactivation_detail' => 'Paskutinė diena – :date. Prieiga iš šių pareigų baigsis iškart.',
         'institution_deactivation_consequence' => 'Išsaugojus bus užbaigti pareigybių laikotarpiai (:count). Paskutinė pareigų diena – :date. Iš šių pareigų gaunama prieiga baigsis iškart.',
         'institution_deactivation_blocked' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius. Tada galėsi pažymėti instituciją nebeveikiančia.',
-        'institution_assignment_closed' => 'Nebeveikiančiai institucijai galima įrašyti tik buvusias pareigas. Užbaigto laikotarpio neatverk iš naujo – veikiančioje institucijoje sukurk naują laikotarpį.',
+        'institution_assignment_closed' => 'Pareigybė arba jos institucija archyvuota. Kad galėtum keisti narius, pirmiau grąžink ją iš archyvo.',
         'institution_reactivation_hint' => 'Vėl pažymėjus instituciją veikiančia, užbaigtos pareigos neatnaujinamos. Nariams reikės naujų pareigybių laikotarpių.',
         'institution_resolve_terms' => 'Tvarkyti pareigybių laikotarpius',
         'registrations_count' => 'Registracijų skaičius: :count',

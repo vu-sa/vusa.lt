@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Archive\ArchiveRecord;
+use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\BuildDutyIndexQuery;
 use App\Actions\Dutiables\EnsureTermsUnchanged;
 use App\Actions\Duties\CreateDuty;
@@ -262,6 +264,22 @@ class DutyController extends AdminController
     /**
      * Update the specified resource in storage.
      */
+    #[Authorize('archive', 'duty')]
+    public function archive(Request $request, Duty $duty, ArchiveRecord $action): RedirectResponse
+    {
+        $action->execute($duty, $request->user());
+
+        return back()->with('success', $this->entityMessage('archived', 'duty'));
+    }
+
+    #[Authorize('unarchive', 'duty')]
+    public function unarchive(Request $request, Duty $duty, UnarchiveRecord $action): RedirectResponse
+    {
+        $action->execute($duty, $request->user());
+
+        return back()->with('success', $this->entityMessage('unarchived', 'duty'));
+    }
+
     #[Authorize('update', 'duty')]
     public function update(UpdateDutyRequest $request, Duty $duty, UpdateDuty $updateDuty): RedirectResponse
     {
@@ -389,7 +407,7 @@ class DutyController extends AdminController
         $institutions = InstitutionQueries::getInstitutionsForUpserts($actor, $this->authorizer)
             // Inactive duties keep their history but are not staffed any more.
             ->load(['duties' => function ($query) use ($currentUsersLoad): void {
-                $query->where('is_active', true)->with($currentUsersLoad);
+                $query->notArchived()->with($currentUsersLoad);
             }, 'tenant:id,shortname']);
 
         // Also surface cross-tenant duties the user's tenant may assign reps to.
@@ -407,13 +425,13 @@ class DutyController extends AdminController
                     ->withPivot('start_date', 'end_date', 'tenant_id');
             }];
 
-            $crossTenantInstitutions = Institution::select('id', 'name', 'alias', 'tenant_id', 'is_active')
+            $crossTenantInstitutions = Institution::select('id', 'name', 'alias', 'tenant_id', 'archived_at', 'is_public')
                 ->whereHas('duties.assignableTenants', fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds))
                 ->whereNotIn('id', $institutions->pluck('id'))
                 ->with([
                     'tenant:id,shortname',
                     'duties' => function ($query) use ($tenantScopedCurrentUsers, $adminReadTenantIds): void {
-                        $query->where('is_active', true)
+                        $query->notArchived()
                             ->whereHas('assignableTenants', fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds))
                             ->with($tenantScopedCurrentUsers);
                     },

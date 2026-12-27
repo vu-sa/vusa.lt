@@ -64,7 +64,7 @@ class StoreMeetingRequest extends FormRequest
             'bail',
             'required',
             'ulid',
-            SoftDeleteRules::existsLive('institutions'),
+            SoftDeleteRules::existsOpen('institutions'),
             function (string $attribute, mixed $value, Closure $fail): void {
                 $institution = $this->selectedInstitution();
 

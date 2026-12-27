@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\ImageMediaOwner;
+use App\Contracts\LockedByArchive;
 use App\Enums\CalendarHeroStyleEnum;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
@@ -104,7 +105,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[Appends(['main_image_url', 'main_image_media'])]
 #[Guarded(['id', 'created_at', 'updated_at'])]
 #[Table(name: 'calendar')]
-class Calendar extends Model implements ImageMediaOwner
+class Calendar extends Model implements ImageMediaOwner, LockedByArchive
 {
     use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
 
@@ -632,5 +633,10 @@ class Calendar extends Model implements ImageMediaOwner
                 ? EventAttendanceMode::Online
                 : EventAttendanceMode::Offline
         );
+    }
+
+    public function archiveParents(): iterable
+    {
+        return $this->meeting_id === null ? [] : [$this->loadMissing('meeting')->meeting];
     }
 }

@@ -127,8 +127,8 @@ class ContactDirectoryPresenter
     private static function activeBodiesByRoot(): array
     {
         $types = InstitutionType::query()
-            ->whereHas('institutions', fn ($query) => $query->where('is_active', true))
-            ->withCount(['institutions as active_institutions_count' => fn ($query) => $query->where('is_active', true)])
+            ->whereHas('institutions', fn ($query) => $query->publiclyVisible())
+            ->withCount(['institutions as active_institutions_count' => fn ($query) => $query->publiclyVisible()])
             ->with('recursiveParent')
             ->orderBy('id')
             ->get();

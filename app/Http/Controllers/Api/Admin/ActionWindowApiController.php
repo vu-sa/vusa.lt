@@ -121,7 +121,10 @@ class ActionWindowApiController extends ApiController
                 return [
                     'id' => (string) $institution->id,
                     'name' => $this->localized($institution->name),
-                    'is_active' => (bool) $institution->is_active,
+                    'is_active' => ! $institution->isArchived(),
+                    'is_archived' => $institution->isArchived(),
+                    'archived_at' => $institution->archived_at?->toJSON(),
+                    'is_public' => $institution->is_public,
                     'tracks_periodicity' => $tracked,
                     'tenant_shortname' => $institution->tenant?->shortname,
                     // Decides whether the window may offer to announce the meeting publicly.

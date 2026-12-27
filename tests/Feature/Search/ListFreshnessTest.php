@@ -40,7 +40,7 @@ function meetingWithAgendaItem(): array
 }
 
 test('a new member shows in the institution list straight away', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
 
     Dutiable::factory()->forDuty($duty)->forUser(User::factory()->create(['name' => 'Fresh Member']))->create([
@@ -56,7 +56,7 @@ test('a new member shows in the institution list straight away', function (): vo
 
 test('audited joint meeting edits refresh the institutions activity documents', function (): void {
     [$meeting] = meetingWithAgendaItem();
-    $institution = Institution::factory()->for(Tenant::query()->where('type', 'padalinys')->firstOrFail())->create(['is_active' => true]);
+    $institution = Institution::factory()->for(Tenant::query()->where('type', 'padalinys')->firstOrFail())->create();
     $institution->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create());
     $institution->fresh()->searchable();
     $meeting->update(['start_time' => now()->addWeek()]);

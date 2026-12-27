@@ -231,7 +231,7 @@ return [
         'self_responsibility' => 'You can assign yourself only to duties whose responsibilities you can grant.',
         'already_assigned' => 'This member already holds this duty during that period.',
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
-        'finish_terms_before_retiring' => 'End the members’ duty periods before marking the duty inactive.',
+        'finish_terms_before_retiring' => 'End the members’ duty periods before archiving the duty.',
         'no_manual_term' => 'This member has no duty period to end here. An ex officio seat ends with its source duty.',
         'term_changed' => 'The duty details of :name have just changed, so nothing was saved. Reload the page and hand the duty over again.',
         'members_updated' => 'Duty members updated.',

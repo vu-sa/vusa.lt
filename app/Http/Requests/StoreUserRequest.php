@@ -31,8 +31,15 @@ class StoreUserRequest extends FormRequest
             'pronouns.lt' => ['nullable', 'string', 'max:50'],
             'pronouns.en' => ['nullable', 'string', 'max:50'],
             'show_pronouns' => ['nullable', 'boolean'],
-            'current_duties' => ['required', 'array', 'min:1'],
-            'current_duties.*' => ['string', SoftDeleteRules::existsLive('duties')],
+            'current_duties' => ['required', 'array', 'min:1', SoftDeleteRules::existsOpen('duties')],
+            'current_duties.*' => ['string'],
         ];
+    }
+
+    /** @return array<string, string> */
+    #[\Override]
+    public function messages(): array
+    {
+        return ['current_duties.exists' => __('forms.helpers.institution_assignment_closed')];
     }
 }

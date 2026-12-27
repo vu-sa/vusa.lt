@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
 use App\Enums\InstitutionRelationKind;
 use App\Models\Traits\LogsModelActivity;
 use App\Services\InstitutionRelationService;
@@ -36,7 +37,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class InstitutionLink extends Model
+class InstitutionLink extends Model implements LockedByArchive
 {
     use HasFactory, LogsModelActivity;
 
@@ -72,5 +73,10 @@ class InstitutionLink extends Model
     public function target(): BelongsTo
     {
         return $this->belongsTo(Institution::class, 'target_institution_id');
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [$this->loadMissing(['source', 'target'])->source, $this->target];
     }
 }

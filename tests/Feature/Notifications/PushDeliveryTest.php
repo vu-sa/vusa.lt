@@ -109,7 +109,7 @@ test('a queued mention keeps the bell but skips external delivery after a recipi
 
 test('external notification delivery skips an inactive duty inbox', function (): void {
     Event::fake([NotificationSent::class]);
-    $duty = Duty::factory()->create(['is_active' => false, 'email' => 'inactive@vusa.lt']);
+    $duty = Duty::factory()->archived()->create(['email' => 'inactive@vusa.lt']);
 
     $duty->notifyNow(new CommentPostedNotification(
         'Test comment',

@@ -6,6 +6,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\StoreFileableFilesRequest;
 use App\Models\FileableFile;
 use App\Services\Sharepoint\SharepointFileService;
+use App\Support\Archive\ArchiveLock;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
@@ -76,7 +78,9 @@ class FileableFileController extends AdminController
     public function open(FileableFile $fileableFile): RedirectResponse
     {
         try {
-            return redirect()->away($this->files->publicLinkFor($fileableFile));
+            return redirect()->away($this->files->publicLinkFor($fileableFile, allowCreate: ! ArchiveLock::blocks($fileableFile)));
+        } catch (AuthorizationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             return back()->with('error', $this->linkFailureMessage($fileableFile, $e));
         }
@@ -85,6 +89,8 @@ class FileableFileController extends AdminController
     #[Authorize('view', 'fileableFile')]
     public function publicLink(FileableFile $fileableFile): JsonResponse
     {
+        ArchiveLock::authorize($fileableFile);
+
         try {
             return response()->json(['url' => $this->files->publicLinkFor($fileableFile)]);
         } catch (\Throwable $e) {

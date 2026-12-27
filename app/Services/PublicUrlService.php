@@ -171,7 +171,7 @@ class PublicUrlService
             $model instanceof Calendar => ! $model->is_draft,
             $model instanceof News => $model->isPubliclyVisible(),
             $model instanceof Page => $model->is_active,
-            $model instanceof Institution => (bool) $model->is_active && ! $model->trashed(),
+            $model instanceof Institution => $model->isPubliclyVisible(),
             $model instanceof Document => $model->isPublished() && filled($model->anonymous_url),
             $model instanceof Tag => $model->is_topic,
             default => false,

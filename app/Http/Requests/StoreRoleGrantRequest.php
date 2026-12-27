@@ -56,7 +56,11 @@ class StoreRoleGrantRequest extends FormRequest
 
         return [
             'grantee_type' => ['required', Rule::in(array_map(MorphMap::alias(...), [Duty::class, DutyType::class, Institution::class]))],
-            'grantee_id' => ['required', 'string', 'max:26', ...($granteeTable ? [SoftDeleteRules::existsLive($granteeTable)] : []), $this->grantableToType(...)],
+            'grantee_id' => ['required', 'string', 'max:26', ...(match ($granteeTable) {
+                'duties', 'institutions' => [SoftDeleteRules::existsOpen($granteeTable)],
+                'duty_types' => [SoftDeleteRules::existsLive($granteeTable)],
+                default => [],
+            }), $this->grantableToType(...)],
             'scope_type' => $scopes === []
                 ? ['prohibited']
                 : ['required', Rule::in($scopes)],

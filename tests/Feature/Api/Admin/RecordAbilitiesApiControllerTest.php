@@ -54,7 +54,7 @@ test('a read-only member receives no resource mutation abilities', function (): 
 });
 
 test('unreadable institutions are omitted from the response', function (): void {
-    $institution = Institution::factory()->create(['is_active' => false]);
+    $institution = Institution::factory()->archived()->create();
 
     asUser(User::factory()->create())->getJson(route('api.v1.admin.recordAbilities', [
         'type' => 'institutions', 'ids' => [$institution->id, 'missing'],

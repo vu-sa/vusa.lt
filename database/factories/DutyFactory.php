@@ -38,4 +38,9 @@ class DutyFactory extends Factory
             $duty->types()->attach(DutyType::query()->inRandomOrder()->first());
         });
     }
+
+    public function archived(): static
+    {
+        return $this->state(fn () => ['archived_at' => now()]);
+    }
 }

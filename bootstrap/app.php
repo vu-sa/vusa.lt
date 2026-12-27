@@ -15,6 +15,7 @@ use App\Http\Middleware\StagingBasicAuth;
 use App\Http\Middleware\StagingEnvironmentWarnings;
 use App\Http\Middleware\StagingReadOnlyMode;
 use App\Http\Middleware\UpdateLastAction;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Media\ResizableImage;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
@@ -137,7 +138,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Handle 403 errors with redirect and flash message for Inertia requests.
             // Direct visits get the full 403 error page.
             if ($e instanceof HttpException && $e->getStatusCode() === 403
-                && $request->header('X-Inertia')) {
+                && $request->header('X-Inertia') && ! $request->is('api/*')) {
                 return back()->with([
                     'error' => __($e->getMessage() ?: 'This action is unauthorized.'),
                 ]);
@@ -150,11 +151,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 && ! $request->expectsJson() && $request->user()) {
                 $refused = $e->getPrevious() instanceof AuthorizationException;
 
+                $archived = $refused && $e->getPrevious()->response()?->code() === ArchiveLock::CODE;
+
                 return Inertia::render('Admin/AccessDenied', [
                     ...ResolveForbiddenExplanation::execute(
                         $refused ? $request->attributes->get('denied_ability') : null,
                     ),
-                    'message' => $refused || ! $e->getMessage() ? null : __($e->getMessage()),
+                    'message' => ($refused && ! $archived) || ! $e->getMessage() ? null : __($e->getMessage()),
                 ])->toResponse($request)->setStatusCode(403);
             }
 

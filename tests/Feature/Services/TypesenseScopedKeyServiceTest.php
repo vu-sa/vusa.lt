@@ -229,7 +229,7 @@ describe('public records in every scoped key', function (): void {
 
         expect(scopedKeyFilter($collections['meetings']['key']))->toBe('('.$publicTypes.' || institution_ids:=[`'.$institutionId.'`])')
             ->and(scopedKeyFilter($collections['agenda_items']['key']))->toBe('(institution_ids:=[`'.$institutionId.'`] || ('.$publicTypes.' && is_private:=false))')
-            ->and(scopedKeyFilter($collections['institutions']['key']))->toBe('(is_active:=true || institution_ids:=[`'.$institutionId.'`])');
+            ->and(scopedKeyFilter($collections['institutions']['key']))->toBe('((is_archived:=false && is_public:=true) || institution_ids:=[`'.$institutionId.'`])');
     });
 
     test('a representative finds their institutions without a separate own read grant', function (): void {

@@ -23,7 +23,7 @@ class GetInstitutionCoordinators
     public static function execute(iterable $institutions, ?User $except = null, bool $firstPerInstitution = false): array
     {
         $resolver = app(ResponsibilityResolver::class);
-        $institutions = new Collection($institutions);
+        $institutions = (new Collection($institutions))->reject(fn (Institution $institution) => $institution->isArchived());
         $purpose = ResponsibilityPurpose::StudentRepCoordination;
         $resolver->loadForInstitutions($purpose, $institutions);
 

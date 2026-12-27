@@ -36,8 +36,8 @@ class UpdateUserRequest extends FormRequest
             'pronouns.lt' => ['nullable', 'string', 'max:50'],
             'pronouns.en' => ['nullable', 'string', 'max:50'],
             'show_pronouns' => ['nullable', 'boolean'],
-            'current_duties' => ['nullable', 'array'],
-            'current_duties.*' => [SoftDeleteRules::existsLive('duties')],
+            'current_duties' => ['nullable', 'array', SoftDeleteRules::existsOpen('duties')],
+            'current_duties.*' => ['string'],
         ];
     }
 
@@ -93,6 +93,7 @@ class UpdateUserRequest extends FormRequest
             'name.required' => __('validation.required', ['attribute' => __('validation.attributes.name')]),
             'email.required' => __('validation.required', ['attribute' => __('validation.attributes.email')]),
             'email.email' => __('validation.email', ['attribute' => __('validation.attributes.email')]),
+            'current_duties.exists' => __('forms.helpers.institution_assignment_closed'),
             'email.unique' => __('validation.unique', ['attribute' => __('validation.attributes.email')]),
         ];
     }

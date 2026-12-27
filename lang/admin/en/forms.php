@@ -101,7 +101,7 @@ return [
         'institution_deactivation_detail' => 'Last active day: :date. Access from these duties ends immediately.',
         'institution_deactivation_consequence' => 'Saving will end duty assignments (:count). Their last active day will be :date. Access granted by these assignments will end immediately.',
         'institution_deactivation_blocked' => 'First cancel, move or correct duty assignments starting today or later. You can then mark the institution as not operating.',
-        'institution_assignment_closed' => 'Only historical assignments can be recorded for institutions that no longer operate. Do not reopen a closed period; create a new period in an operating institution.',
+        'institution_assignment_closed' => 'The duty or its institution is archived. Unarchive it before changing its members.',
         'institution_reactivation_hint' => 'Reactivating the institution does not restore ended assignments. Members will need new duty assignment periods.',
         'institution_resolve_terms' => 'Manage duty assignment periods',
         'registrations_count' => 'Number of registrations: :count',

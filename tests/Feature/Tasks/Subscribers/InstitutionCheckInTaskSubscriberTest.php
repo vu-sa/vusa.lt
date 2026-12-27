@@ -70,7 +70,7 @@ describe('InstitutionCheckInTaskSubscriber', function (): void {
     });
 
     test('completing the task closes its questions only once their whole period is reported', function (string $from, bool $closed): void {
-        $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create(['is_active' => true]);
+        $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
         $user = User::factory()->create();
         $task = app(PeriodicityGapTaskHandler::class)->findOrCreate(institution: $institution, users: collect([$user]), dueDate: now()->addDays(7));
         $question = InstitutionActivityRequest::factory()->create([
@@ -112,8 +112,8 @@ describe('InstitutionCheckInTaskSubscriber', function (): void {
         $tenant = Tenant::query()->first()
             ?? Tenant::factory()->create();
 
-        $institution1 = Institution::factory()->for($tenant)->create(['is_active' => true]);
-        $institution2 = Institution::factory()->for($tenant)->create(['is_active' => true]);
+        $institution1 = Institution::factory()->for($tenant)->create();
+        $institution2 = Institution::factory()->for($tenant)->create();
 
         foreach ([$institution1, $institution2] as $institution) {
             $duty = Duty::factory()->for($institution)->create();

@@ -25,6 +25,14 @@ return [
         'f' => ':Model restored successfully.',
         'm' => ':Model restored successfully.',
     ],
+    'archived' => [
+        'f' => ':Model archived.',
+        'm' => ':Model archived.',
+    ],
+    'unarchived' => [
+        'f' => ':Model unarchived.',
+        'm' => ':Model unarchived.',
+    ],
     'order_updated' => 'Order updated.',
     'merged' => 'Records merged.',
     'linked' => 'Record linked.',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Archive\ArchiveRecord;
 use App\Models\Cadence;
 use App\Models\Comment;
 use App\Models\Duty;
@@ -21,6 +22,7 @@ use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use Spatie\Activitylog\Models\Activity;
 
@@ -245,8 +247,8 @@ describe('authorized access', function (): void {
     test('index rows link an institution only where the viewer may open it', function (): void {
         $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first();
         $viewer = makeUser($this->tenant);
-        $inactive = Duty::factory()->for(Institution::factory()->for($otherTenant)->create(['is_active' => false]))->create();
-        $active = Duty::factory()->for(Institution::factory()->for($otherTenant)->create(['is_active' => true]))->create();
+        $inactive = Duty::factory()->for(Institution::factory()->for($otherTenant)->archived()->create())->create();
+        $active = Duty::factory()->for(Institution::factory()->for($otherTenant)->create())->create();
 
         expect(DutyPresenter::forIndex($inactive->load('institution'), $viewer)['can_view_institution'])->toBeFalse()
             ->and(DutyPresenter::forIndex($active->load('institution'), $viewer)['can_view_institution'])->toBeTrue();
@@ -1286,41 +1288,15 @@ test('the wizard logs one member change when a former holder returns and a curre
         ->and(collect($activity->properties->get('detached'))->pluck('id')->all())->toBe([$current->dutiable_id]);
 });
 
-test('a duty cannot be retired and given a holder in the same update', function (bool $sharedSeat): void {
-    $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create(['is_active' => true]);
+test('archiving is refused while a term exists that the form did not show', function (): void {
+    $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
     $member = $this->regularUser;
-    $holders = $sharedSeat
-        ? ['assignable_tenants' => [['tenant_id' => $this->tenant->id, 'quota' => 1, 'user_ids' => [$member->id]]]]
-        : ['current_users' => [$member->id]];
+    $stale = Duty::query()->findOrFail($duty->id);
+    $term = Dutiable::factory()->forDuty($duty)->forUser($member)->active()->create();
 
-    asUser($this->dutyManager)->patch(route('duties.update', $duty), [
-        'name' => $duty->getTranslations('name'),
-        'institution_id' => $duty->institution_id,
-        'contacts_grouping' => 'tenant',
-        'is_active' => false,
-        ...$holders,
-    ])->assertSessionHasErrors('is_active');
-
-    expect($duty->fresh()->is_active)->toBeTrue()->and($duty->dutiables()->exists())->toBeFalse();
-})->with(['home holder' => false, 'quota holder' => true]);
-
-test('retirement is rolled back if a term appears during the update', function (): void {
-    $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create(['is_active' => true]);
-    $member = $this->regularUser;
-    Duty::updated(function (Duty $updated) use ($duty, $member): void {
-        if ($updated->is($duty) && $updated->wasChanged('is_active')) {
-            Dutiable::factory()->forDuty($updated)->forUser($member)->active()->create();
-        }
-    });
-
-    asUser($this->dutyManager)->patch(route('duties.update', $duty), [
-        'name' => $duty->getTranslations('name'),
-        'institution_id' => $duty->institution_id,
-        'contacts_grouping' => 'tenant',
-        'is_active' => false,
-    ])->assertSessionHasErrors('is_active');
-
-    expect($duty->fresh()->is_active)->toBeTrue()->and($duty->dutiables()->exists())->toBeFalse();
+    expect(fn () => app(ArchiveRecord::class)->execute($stale, $this->dutyManager))->toThrow(ValidationException::class)
+        ->and($duty->fresh()->isArchived())->toBeFalse()
+        ->and($term->fresh()->end_date)->toBeNull();
 });
 
 /** @return array{0: User, 1: User} */

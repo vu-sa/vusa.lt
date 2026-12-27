@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Archive\ArchiveRecord;
+use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\CollapseOverlappingDutiables;
 use App\Actions\Dutiables\ApplyExOfficioReview;
 use App\Actions\Dutiables\PlanExOfficioReview;
@@ -8,7 +10,6 @@ use App\Actions\Dutiables\SyncExOfficioTargets;
 use App\Actions\Duties\SyncUserDuties;
 use App\Actions\MergeDuties;
 use App\Actions\UpdateDuty;
-use App\Actions\UpdateInstitution;
 use App\Events\DutiableChanged;
 use App\Events\SearchRelationChanged;
 use App\Models\Duty;
@@ -52,10 +53,10 @@ test('reopened target resumes today and preserves the closed seat exactly', func
     $source = reconcilerSource();
     $closed = $source->derivedDutiables()->sole();
     $actor = makeAdminUser($this->tenant);
-    app(UpdateInstitution::class)->execute($targetInstitution, ['is_active' => false], $actor);
+    app(ArchiveRecord::class)->execute($targetInstitution, $actor);
     $snapshot = $closed->fresh()->getAttributes();
     $this->travelTo(today()->addDays(5));
-    app(UpdateInstitution::class)->execute($targetInstitution, ['is_active' => true], $actor);
+    app(UnarchiveRecord::class)->execute($targetInstitution, $actor);
 
     expect($closed->fresh()->getAttributes())->toBe($snapshot)
         ->and($source->derivedDutiables()->notEnded()->sole()->start_date->toDateString())->toBe('2026-11-04');
@@ -67,14 +68,14 @@ test('reopening an institution checks the explicit actor before recreating a pro
     $this->sourceDuty->exOfficioTargetDuties()->attach($this->targetDuty->id);
     $source = reconcilerSource();
     $administrator = makeAdminUser($this->tenant);
-    app(UpdateInstitution::class)->execute($targetInstitution, ['is_active' => false], $administrator);
+    app(ArchiveRecord::class)->execute($targetInstitution, $administrator);
     $role = Role::factory()->create();
     $role->givePermissionTo('news.read.*');
     $this->targetDuty->assignRole($role);
     $this->actingAs($administrator);
     $actor = makeUser($this->tenant);
 
-    expect(fn () => app(UpdateInstitution::class)->execute($targetInstitution, ['is_active' => true], $actor))
+    expect(fn () => app(UnarchiveRecord::class)->execute($targetInstitution, $actor))
         ->toThrow(ValidationException::class, __('dutiables.assign.global_responsibility'))
         ->and($targetInstitution->fresh()->is_active)->toBeFalsy()
         ->and($source->derivedDutiables()->notEnded()->exists())->toBeFalse();

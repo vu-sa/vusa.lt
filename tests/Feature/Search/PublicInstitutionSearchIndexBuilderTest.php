@@ -134,7 +134,7 @@ test('AtstovavimasSettings can configure custom student rep root type', function
 
 test('PublicInstitutionSearchIndexBuilder ranks key institutions ahead of the rest', function (TenantType $tenantType, bool $isPrimary, bool $isFeatured, int $expected, ?string $alias = null): void {
     $tenant = Tenant::factory()->create(['type' => $tenantType]);
-    $institution = Institution::factory()->create(['is_active' => true, 'tenant_id' => $tenant->id]);
+    $institution = Institution::factory()->create(['tenant_id' => $tenant->id]);
     if ($alias !== null) {
         $institution->forceFill(['alias' => $alias])->saveQuietly();
     }

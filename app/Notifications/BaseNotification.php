@@ -217,7 +217,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
 
         return match (true) {
             $notifiable instanceof User => $this->allowsExternalDelivery($notifiable, $channel),
-            $notifiable instanceof Duty => ! $notifiable->trashed() && ($notifiable->is_active ?? true),
+            $notifiable instanceof Duty => ! $notifiable->trashed() && ! $notifiable->isArchived(),
             default => true,
         };
     }

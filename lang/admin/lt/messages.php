@@ -27,6 +27,14 @@ return [
         'f' => ':Model sėkmingai atkurta.',
         'm' => ':Model sėkmingai atkurtas.',
     ],
+    'archived' => [
+        'f' => ':Model archyvuota.',
+        'm' => ':Model archyvuotas.',
+    ],
+    'unarchived' => [
+        'f' => ':Model grąžinta iš archyvo.',
+        'm' => ':Model grąžintas iš archyvo.',
+    ],
     'order_updated' => 'Tvarka atnaujinta.',
     'merged' => 'Įrašai sujungti.',
     'linked' => 'Įrašas susietas.',

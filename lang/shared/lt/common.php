@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'archive' => [
+        'locked' => 'Įrašas archyvuotas. Kad galėtum keisti, grąžink jį iš archyvo.',
+        'upcoming_terms' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius.',
+        'upcoming_meetings' => 'Pirmiau perkelk arba atšauk būsimus posėdžius.',
+        'unarchive_institution' => 'Pirmiau grąžink instituciją iš archyvo.',
+    ],
     'insert' => 'Įterpti',
     'cancel' => 'Atšaukti',
     'change_selection' => 'Keisti pasirinkimą',

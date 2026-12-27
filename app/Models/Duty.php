@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\ProjectDutyResponsibilities;
+use App\Contracts\Archivable;
 use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\SharepointFileableContract;
@@ -12,6 +13,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\DutyDutyType;
 use App\Models\Pivots\DutySuccession;
+use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasSharepointFiles;
 use App\Models\Traits\HasTranslations;
@@ -54,7 +56,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $email Commonly the @vusa.lt email address, which is used as the OAuth login. Personal mail is stored in users.email.
  * @property string $contacts_grouping
  * @property int|null $places_to_occupy Manually maintained informational seat count
- * @property bool $is_active
+ * @property-read bool $is_active
+ * @property-read bool $is_archived
+ * @property Carbon|null $archived_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
@@ -127,12 +131,16 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @mixin \Eloquent
  */
 #[Fillable([
-    'name', 'description', 'email', 'phone', 'order', 'is_active', 'institution_id', 'contacts_grouping', 'places_to_occupy',
+    'name', 'description', 'email', 'phone', 'order', 'institution_id', 'contacts_grouping', 'places_to_occupy',
 ])]
 #[Unguarded]
-class Duty extends Model implements AuthorizableContract, Commentable, GuardsForceDelete, SharepointFileableContract
+class Duty extends Model implements Archivable, AuthorizableContract, Commentable, GuardsForceDelete, SharepointFileableContract
 {
     use Authorizable, HasComments, HasFactory, HasRelationships, HasRoles, HasSharepointFiles, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, Notifiable, Searchable, SoftDeletes;
+    use HasArchive {
+        scopeArchived as private scopeOwnArchived;
+        scopeNotArchived as private scopeOwnNotArchived;
+    }
 
     // Note: types are NOT auto-loaded to prevent N+1 in collections.
     // Load explicitly where needed: ->with('duties.types') or ->load('types').
@@ -162,12 +170,33 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
         return app(EngineManager::class)->engine('typesense');
     }
 
-    #[\Override]
-    protected function casts(): array
+    public function isArchived(): bool
     {
-        return [
-            'is_active' => 'boolean',
-        ];
+        $this->loadMissingColumn('archived_at');
+        $this->loadMissingColumn('institution_id');
+
+        return $this->archived_at !== null
+            || $this->archiveInstitutionModel()?->isArchived() === true;
+    }
+
+    protected function serializedArchiveState(): bool
+    {
+        return $this->archived_at !== null
+            || (($this->relationLoaded('institution') || $this->relationLoaded('archiveInstitution')) && $this->isArchived());
+    }
+
+    public function scopeArchived(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $this->scopeOwnArchived($query);
+            $query->orWhereHas('archiveInstitution', fn (Builder $institution) => $institution->whereNotNull('institutions.archived_at'));
+        });
+    }
+
+    public function scopeNotArchived(Builder $query): void
+    {
+        $this->scopeOwnNotArchived($query);
+        $query->whereDoesntHave('archiveInstitution', fn (Builder $institution) => $institution->whereNotNull('institutions.archived_at'));
     }
 
     #[Scope]
@@ -226,7 +255,9 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             'name_lt' => $this->getTranslation('name', 'lt') ?? '',
             'name_en' => $this->getTranslation('name', 'en'),
             'email' => $this->email,
-            'is_active' => (bool) ($this->is_active ?? true),
+            // Transitional(archive): remove when the admin search client uses is_archived.
+            'is_active' => ! $this->isArchived(),
+            'is_archived' => $this->isArchived(),
             'former_names' => $this->formerNames
                 ->flatMap(fn (DutyName $former) => [$former->getTranslation('name', 'lt'), $former->getTranslation('name', 'en')])
                 ->filter()
@@ -239,7 +270,9 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             'institution_id' => $this->institution_id ? (string) $this->institution_id : null,
             'institution_name_lt' => $this->institution?->getTranslation('name', 'lt'),
             'institution_name_en' => $this->institution?->getTranslation('name', 'en'),
-            'institution_is_active' => (bool) $this->institution?->is_active,
+            // Transitional(archive): remove when the admin search client uses institution_is_archived.
+            'institution_is_active' => $this->archiveInstitutionModel()?->isArchived() === false,
+            'institution_is_archived' => $this->archiveInstitutionModel()?->isArchived() ?? false,
             'type_titles_lt' => $this->types
                 ->map(fn (DutyType $type) => (string) $type->getTranslation('title', 'lt'))
                 ->values()
@@ -408,7 +441,7 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     #[Scope]
     protected function vacant(Builder $query): void
     {
-        $query->where('duties.is_active', true)->whereDoesntHave('current_users');
+        $query->notArchived()->whereDoesntHave('current_users');
     }
 
     private function afterGrantsChanged(): static
@@ -429,6 +462,21 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     public function institution(): BelongsTo
     {
         return $this->belongsTo(Institution::class);
+    }
+
+    /** @return BelongsTo<Institution, $this> */
+    public function archiveInstitution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class, 'institution_id')->withTrashed();
+    }
+
+    private function archiveInstitutionModel(): ?Institution
+    {
+        if ($this->relationLoaded('institution') && $this->institution !== null) {
+            return $this->institution;
+        }
+
+        return $this->loadMissing('archiveInstitution')->archiveInstitution;
     }
 
     // it has only one tenant all times, but it's better to have this method with this name
@@ -551,7 +599,7 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     {
         static::saving(function (Duty $duty): void {
             if ($duty->exists && $duty->isDirty('institution_id') && $duty->dutiables()->notEnded()->exists()
-                && ! Institution::withTrashed()->find($duty->institution_id)?->is_active) {
+                && ! Institution::withTrashed()->notArchived()->whereKey($duty->institution_id)->exists()) {
                 throw ValidationException::withMessages([
                     'institution_id' => __('forms.helpers.institution_assignment_closed'),
                 ]);

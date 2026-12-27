@@ -2,13 +2,15 @@
 
 namespace App\Http\Requests\Api\Admin;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class UpdateRecordActivityRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return $this->user()->can('update', $this->route('institution') ?? $this->route('duty'));
+        return Gate::forUser($this->user())->inspect($this->boolean('is_active') ? 'unarchive' : 'archive', $this->route('institution') ?? $this->route('duty'));
     }
 
     public function rules(): array

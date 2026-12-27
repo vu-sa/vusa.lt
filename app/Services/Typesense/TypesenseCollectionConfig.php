@@ -77,7 +77,7 @@ class TypesenseCollectionConfig
      * `meeting_types` (a public institution type, per current MeetingSettings) or `active`.
      * Built from indexed facts when the key is made, so a settings change needs no reindex.
      *
-     * @var array<string, array{model: class-string, permission: string|null, description: string, skip_tenant_filter?: bool, baseline_own?: true, public_rows?: 'meeting_types'|'active'}>
+     * @var array<string, array{model: class-string, permission: string|null, description: string, skip_tenant_filter?: bool, baseline_own?: true, public_rows?: 'meeting_types'|'institution_visibility'}>
      */
     protected const ADMIN_COLLECTIONS = [
         'meetings' => [
@@ -116,7 +116,7 @@ class TypesenseCollectionConfig
             'model' => Institution::class,
             'permission' => 'institutions.read.padalinys',
             'baseline_own' => true,
-            'public_rows' => 'active',
+            'public_rows' => 'institution_visibility',
             'description' => 'Institutions: active ones for everyone, plus tenant-based or self-referential access',
         ],
         'documents' => [
@@ -213,7 +213,7 @@ class TypesenseCollectionConfig
     /**
      * Get full admin collection config
      *
-     * @return array<string, array{model: class-string, permission: string|null, description: string, skip_tenant_filter?: bool, baseline_own?: true, public_rows?: 'meeting_types'|'active'}>
+     * @return array<string, array{model: class-string, permission: string|null, description: string, skip_tenant_filter?: bool, baseline_own?: true, public_rows?: 'meeting_types'|'institution_visibility'}>
      */
     public static function getAdminCollections(): array
     {

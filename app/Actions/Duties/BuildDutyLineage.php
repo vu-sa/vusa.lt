@@ -179,7 +179,9 @@ class BuildDutyLineage
             'id' => $linked->id,
             'link_id' => $link->id,
             'name' => self::localized($linked->getTranslations('name')),
-            'is_active' => $linked->is_active,
+            'is_active' => ! $linked->isArchived(),
+            'is_archived' => $linked->isArchived(),
+            'archived_at' => $linked->archived_at?->toJSON(),
             'institution_name' => self::localized($linked->institution?->short_name ?: $linked->institution?->name),
         ];
     }

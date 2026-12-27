@@ -52,7 +52,7 @@ function createSearchableFixtures(string $modelClass, int $count): array
 
     return collect(range(1, $count))->map(fn (): string|int => match ($modelClass) {
         Institution::class, PublicInstitution::class => (function () use ($tenant, $institutionType): string {
-            $institution = Institution::factory()->for($tenant)->create(['is_active' => 1]);
+            $institution = Institution::factory()->for($tenant)->create();
             $institution->types()->attach($institutionType);
 
             $duty = Duty::factory()->for($institution)->create();

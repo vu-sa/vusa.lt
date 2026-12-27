@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\DateOnly;
+use App\Contracts\LockedByArchive;
 use App\Services\SeasonRewards;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -33,7 +34,7 @@ use Laravel\Scout\Searchable;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class InstitutionCheckIn extends Model
+class InstitutionCheckIn extends Model implements LockedByArchive
 {
     use HasFactory, HasUlids, Searchable;
 
@@ -98,5 +99,10 @@ class InstitutionCheckIn extends Model
             'start_date' => $this->start_date->toDateString(),
             'end_date' => $this->end_date->toDateString(),
         ];
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [$this->loadMissing('institution')->institution];
     }
 }

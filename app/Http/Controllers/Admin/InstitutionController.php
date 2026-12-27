@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetInstitutionActivityRequestHistory;
+use App\Actions\Archive\ArchiveRecord;
+use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\GenerateInstitutionAlias;
 use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetTenantsForUpserts;
@@ -259,6 +261,22 @@ class InstitutionController extends AdminController
     /**
      * Update the specified resource in storage.
      */
+    #[Authorize('archive', 'institution')]
+    public function archive(Request $request, Institution $institution, ArchiveRecord $action): RedirectResponse
+    {
+        $action->execute($institution, $request->user());
+
+        return back()->with('success', $this->entityMessage('archived', 'institution'));
+    }
+
+    #[Authorize('unarchive', 'institution')]
+    public function unarchive(Request $request, Institution $institution, UnarchiveRecord $action): RedirectResponse
+    {
+        $action->execute($institution, $request->user());
+
+        return back()->with('success', $this->entityMessage('unarchived', 'institution'));
+    }
+
     #[Authorize('update', 'institution')]
     public function update(UpdateInstitutionRequest $request, Institution $institution, UpdateInstitution $update)
     {

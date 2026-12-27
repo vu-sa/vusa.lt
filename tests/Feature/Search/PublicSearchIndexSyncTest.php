@@ -87,7 +87,7 @@ test('search:sync-public removes a news article whose publish_time was pushed in
 });
 
 test('search:sync-public updates public institution when an assignment starts or expires', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create(['name' => 'Expiring Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([

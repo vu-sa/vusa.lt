@@ -33,7 +33,7 @@ function indexedContactDocument(Duty|PublicInstitution|User $model): array
 }
 
 test('assignment changes refresh names and contacts in the public institution index', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create(['name' => 'Index Assignment Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -71,7 +71,7 @@ test('assignment changes refresh names and contacts in the public institution in
 test('a collapsed assignment republishes its inherited photo only after commit', function (): void {
     Storage::fake('spatieMediaLibrary');
     Queue::fake([PerformConversionsJob::class]);
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create();
     $survivor = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -99,7 +99,7 @@ test('a collapsed assignment republishes its inherited photo only after commit',
 });
 
 test('editing a user or duty refreshes their copied search data', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Senas vaidmuo', 'en' => 'Old role']]);
     $user = User::factory()->create(['name' => 'Old Index Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -124,7 +124,7 @@ test('editing a user or duty refreshes their copied search data', function (): v
 });
 
 test('changing only a user email refreshes the fallback address in the public institution index', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create(['email' => null]);
     $user = User::factory()->create(['email' => 'old-address@example.com']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -143,8 +143,8 @@ test('changing only a user email refreshes the fallback address in the public in
 });
 
 test('moving a duty refreshes both institution documents', function (): void {
-    $oldInstitution = Institution::factory()->create(['is_active' => true]);
-    $newInstitution = Institution::factory()->create(['is_active' => true]);
+    $oldInstitution = Institution::factory()->create();
+    $newInstitution = Institution::factory()->create();
     $duty = Duty::factory()->for($oldInstitution)->create();
     $user = User::factory()->create(['name' => 'Moved Index Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -162,7 +162,7 @@ test('moving a duty refreshes both institution documents', function (): void {
 });
 
 test('deleting a user removes their name from related contact search documents', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create(['name' => 'Deleted Index Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -179,7 +179,7 @@ test('deleting a user removes their name from related contact search documents',
 });
 
 test('future assignment is not exposed in public institution contacts or current user names', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create(['name' => 'Future Index Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -199,7 +199,7 @@ test('future assignment is not exposed in public institution contacts or current
 });
 
 test('synchronizer unsearches an institution from public index when it is inactive', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create(['name' => 'Active Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -211,7 +211,7 @@ test('synchronizer unsearches an institution from public index when it is inacti
     expect(indexedContactDocument(PublicInstitution::findOrFail($institution->id))['current_user_names'])
         ->toContain('Active Member');
 
-    $institution->update(['is_active' => false]);
+    $institution->forceFill(['archived_at' => now()])->save();
     app(ContactSearchIndexSynchronizer::class)->refreshInstitution($duty);
 
     $client = new Client(config('scout.typesense.client-settings'));
@@ -220,15 +220,15 @@ test('synchronizer unsearches an institution from public index when it is inacti
 });
 
 test('saving an institution removes and restores its public search document with its active status', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $publicInstitution = PublicInstitution::findOrFail($institution->id);
 
     expect(indexedContactDocument($publicInstitution)['id'])->toBe((string) $institution->id);
 
-    $institution->update(['is_active' => false]);
+    $institution->forceFill(['archived_at' => now()])->save();
     expect(fn () => indexedContactDocument($publicInstitution))->toThrow(ObjectNotFound::class);
 
-    $institution->update(['is_active' => true]);
+    $institution->forceFill(['archived_at' => null])->save();
     expect(indexedContactDocument($publicInstitution)['id'])->toBe((string) $institution->id);
 });
 

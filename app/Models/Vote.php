@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
 use App\Enums\VoteValue;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Traits\HasTranslations;
@@ -68,7 +69,7 @@ use Illuminate\Support\Facades\DB;
 #[Table(name: 'votes')]
 #[Touches(['agendaItem'])]
 #[Unguarded]
-class Vote extends Model
+class Vote extends Model implements LockedByArchive
 {
     use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
 
@@ -271,5 +272,10 @@ class Vote extends Model
                 $vote->order = $maxOrder + 1;
             }
         });
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [$this->loadMissing('agendaItem')->agendaItem];
     }
 }

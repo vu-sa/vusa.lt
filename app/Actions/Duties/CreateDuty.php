@@ -6,6 +6,7 @@ use App\Actions\Dutiables\SyncExOfficioTargets;
 use App\Models\Duty;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutyAssignmentActor;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class CreateDuty
             if ($institution === null || $institution->trashed()) {
                 throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.field_models.institution')])]);
             }
+            ArchiveLock::authorize($institution);
 
             $duty = new Duty;
             $duty->fill(Arr::except($data, ['types', 'current_users', 'ex_officio_target_duty_ids', 'assignable_tenants']))->save();

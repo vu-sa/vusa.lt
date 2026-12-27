@@ -41,7 +41,7 @@ test('applies the collection data-quality filter', function (): void {
 
 test('filters duties by operating status and sorts by the record dates', function (): void {
     $institution = $this->manager->duties()->first()->institution;
-    $stopped = Duty::factory()->for($institution)->create(['is_active' => false]);
+    $stopped = Duty::factory()->for($institution)->archived()->create();
 
     $response = asUser($this->manager)
         ->getJson(route('api.v1.admin.duties.index', ['filters' => json_encode(['is_active' => '0'])]))
@@ -108,9 +108,9 @@ test('filters duties by type or no type on initial visits and refreshes', functi
 test('counts duty type facets using the same filters as the results', function (): void {
     $institution = $this->manager->duties()->first()->institution;
     $type = DutyType::factory()->create();
-    Duty::factory()->for($institution)->hasAttached($type, [], 'types')->create(['is_active' => false]);
-    Duty::factory()->for($institution)->create(['is_active' => false]);
-    Duty::factory()->for($institution)->hasAttached($type, [], 'types')->create(['is_active' => true]);
+    Duty::factory()->for($institution)->hasAttached($type, [], 'types')->archived()->create();
+    Duty::factory()->for($institution)->archived()->create();
+    Duty::factory()->for($institution)->hasAttached($type, [], 'types')->create();
 
     asUser($this->manager)->getJson(route('api.v1.admin.duties.index', [
         'filters' => json_encode(['data_quality' => 'inactive', 'duty_type_id' => 'none']),

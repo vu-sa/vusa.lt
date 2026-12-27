@@ -6,6 +6,7 @@ use App\Actions\AnnounceMeetingInCalendar;
 use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
 use App\Actions\GetInstitutionMembers;
 use App\Contracts\Commentable;
+use App\Contracts\LockedByArchive;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
@@ -102,7 +103,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class Meeting extends Model implements Commentable, SharepointFileableContract
+class Meeting extends Model implements Commentable, LockedByArchive, SharepointFileableContract
 {
     use HasComments, HasFactory, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, Searchable, SoftDeletes;
 
@@ -362,7 +363,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             'institution_name_en' => $this->institutions->first()?->getTranslation('name', 'en'),
 
             'institution_ids' => $this->institutions->pluck('id')->toArray(),
-            'inactive_institution_ids' => $this->institutions->filter(fn (Institution $institution) => ! $institution->is_active)->pluck('id')->values()->all(),
+            'inactive_institution_ids' => $this->institutions->filter(fn (Institution $institution) => $institution->isArchived())->pluck('id')->values()->all(),
             'institution_names' => $this->institutions->map(fn ($i) => $i->getTranslation('name', 'lt'))->toArray(),
 
             'institution_type_id' => $this->institutions->first()?->types->first()?->id,
@@ -701,5 +702,10 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
 
         // Model events refresh calendar caches and the public search index.
         $event->save();
+    }
+
+    public function archiveParents(): iterable
+    {
+        return $this->loadMissing('institutions')->institutions;
     }
 }

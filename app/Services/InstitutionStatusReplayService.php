@@ -30,7 +30,7 @@ class InstitutionStatusReplayService
         return $this->prepare(
             RepStatisticsScope::institutions($tenantIds)
                 ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
-                ->get(['id', 'tenant_id', 'is_active', 'meeting_periodicity_days'])
+                ->get(['id', 'tenant_id', 'archived_at', 'is_public', 'meeting_periodicity_days'])
         );
     }
 

@@ -17,7 +17,7 @@ namespace App\Http\Traits;
 trait TranslatesEntityMessages
 {
     /**
-     * @param  'created'|'updated'|'deleted'|'restored'  $action
+     * @param  'created'|'updated'|'deleted'|'restored'|'archived'|'unarchived'  $action
      * @param  string  $entity  A key in lang/admin/{locale}/entities.php, e.g. 'news'
      */
     protected function entityMessage(string $action, string $entity): string

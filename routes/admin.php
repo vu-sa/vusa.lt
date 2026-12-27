@@ -267,6 +267,8 @@ Route::get('duties/merge', fn () => to_route('duties.index')->with('info', __('s
 Route::post('duties/merge', [DutyController::class, 'mergeDuties'])->name('duties.mergeDuties');
 Route::get('duties/{duty}/ex-officio-review', [DutyExOfficioReviewController::class, 'preview'])->name('duties.exOfficioReview.preview');
 Route::post('duties/{duty}/ex-officio-review', [DutyExOfficioReviewController::class, 'apply'])->name('duties.exOfficioReview.apply');
+Route::patch('duties/{duty}/archive', [DutyController::class, 'archive'])->name('duties.archive');
+Route::patch('duties/{duty}/unarchive', [DutyController::class, 'unarchive'])->name('duties.unarchive');
 Route::resource('duties', DutyController::class);
 Route::get('duties-update-users', [DutyController::class, 'updateUsersWizard'])->name('duties.updateUsersWizard');
 Route::post('duties/{duty}/batch-update-users', [DutyController::class, 'batchUpdateUsers'])->name('duties.batchUpdateUsers');
@@ -296,6 +298,8 @@ Route::resource('studyPrograms', StudyProgramController::class)->except(['show']
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');
 Route::post('institutions/merge', [InstitutionController::class, 'mergeInstitutions'])->name('institutions.mergeInstitutions');
+Route::patch('institutions/{institution}/archive', [InstitutionController::class, 'archive'])->name('institutions.archive');
+Route::patch('institutions/{institution}/unarchive', [InstitutionController::class, 'unarchive'])->name('institutions.unarchive');
 Route::resource('institutions', InstitutionController::class)
     ->middleware(HandlePrecognitiveRequests::class);
 

@@ -146,7 +146,7 @@ test('the public pages index excludes inactive pages', function (): void {
 });
 
 test('inactive institutions emit no public search payload for an upsert', function (): void {
-    $institution = Institution::factory()->create(['is_active' => false]);
+    $institution = Institution::factory()->archived()->create();
 
     expect(PublicInstitution::findOrFail($institution->id)->toSearchableArray())->toBe([]);
 });

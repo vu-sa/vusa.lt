@@ -34,7 +34,7 @@ class InstitutionQueries
             ? collect()
             : $authorizer->tenants($actor, 'duties.create.padalinys')->pluck('id');
 
-        return Institution::select('id', 'name', 'alias', 'tenant_id', 'is_active')
+        return Institution::select('id', 'name', 'alias', 'tenant_id', 'archived_at', 'is_public')
             ->when(! $hasGlobalAccess, function ($query) use ($tenantIds): void {
                 // Only show institutions from tenants where user has permission
                 $query->whereIn('tenant_id', $tenantIds);
@@ -56,7 +56,7 @@ class InstitutionQueries
             ->filter()
             ->unique();
 
-        return Institution::select('id', 'name', 'alias', 'tenant_id', 'is_active')->active()
+        return Institution::select('id', 'name', 'alias', 'tenant_id', 'archived_at', 'is_public')->notArchived()
             ->when($visibleTenantIds->isNotEmpty(), function ($query) use ($visibleTenantIds, $userInstitutionIds): void {
                 $query->where(function ($q) use ($visibleTenantIds, $userInstitutionIds): void {
                     $q->whereIn('tenant_id', $visibleTenantIds);
@@ -97,7 +97,7 @@ class InstitutionQueries
     public static function getUserInstitutionsForDashboard(User $actor, bool $activeOnly = false, ?CarbonInterface $meetingsFrom = null): EloquentCollection
     {
         return self::assignedInstitutions($actor, self::buildInstitutionQuery($meetingsFrom)
-            ->when($activeOnly, fn ($query) => $query->active()));
+            ->when($activeOnly, fn ($query) => $query->notArchived()));
     }
 
     /** @return EloquentCollection<int, Institution> */
@@ -105,7 +105,7 @@ class InstitutionQueries
     {
         $query = $withSummary ? self::representativeDashboardQuery() : Institution::select('id');
 
-        return self::assignedInstitutions($actor, $query->active()
+        return self::assignedInstitutions($actor, $query->notArchived()
             ->whereHas('tenant', fn ($tenant) => $tenant->whereIn('type', TenantType::representationalValues())));
     }
 
@@ -143,7 +143,7 @@ class InstitutionQueries
 
         $query = $withSummary ? self::representativeDashboardQuery() : Institution::select('id');
 
-        return $query->active()->whereKey(array_keys($picked))->get()
+        return $query->notArchived()->whereKey(array_keys($picked))->get()
             ->sortByDesc(fn (Institution $institution) => $picked[$institution->id]['authorized'])
             ->values()
             ->each(function (Institution $institution) use ($picked): void {
@@ -191,7 +191,7 @@ class InstitutionQueries
     /** @return Builder<Institution> */
     private static function representativeDashboardQuery(): Builder
     {
-        $query = Institution::select('id', 'name', 'short_name', 'tenant_id', 'is_active', 'meeting_periodicity_days');
+        $query = Institution::select('id', 'name', 'short_name', 'tenant_id', 'archived_at', 'is_public', 'meeting_periodicity_days');
 
         return self::withActivitySummary($query)
             ->with([
@@ -224,7 +224,7 @@ class InstitutionQueries
             return collect();
         }
 
-        return self::buildInstitutionQuery()->active()
+        return self::buildInstitutionQuery()->notArchived()
             ->whereIn('tenant_id', $accessibleTenantIds)
             ->get();
     }
@@ -252,7 +252,7 @@ class InstitutionQueries
             return collect();
         }
 
-        return self::timelineInstitutionsQuery()->active()
+        return self::timelineInstitutionsQuery()->notArchived()
             ->whereIn('tenant_id', $accessibleTenantIds)
             ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
             ->get();
@@ -271,7 +271,7 @@ class InstitutionQueries
             return new EloquentCollection;
         }
 
-        return self::timelineInstitutionsQuery()->active()
+        return self::timelineInstitutionsQuery()->notArchived()
             ->whereIn('institutions.id', $institutionIds)
             ->get();
     }
@@ -286,7 +286,7 @@ class InstitutionQueries
             return new EloquentCollection;
         }
 
-        return Institution::select(['id', 'tenant_id'])->active()
+        return Institution::select(['id', 'tenant_id'])->notArchived()
             ->whereKey($institutionIds)
             ->whereHas('tenant', fn (Builder $query) => $query->whereIn('type', TenantType::representationalValues()))
             ->tap(fn (Builder $query) => self::withMembershipPeriods($query, withActivity: true))
@@ -298,7 +298,7 @@ class InstitutionQueries
      */
     private static function timelineInstitutionsQuery(): Builder
     {
-        $query = Institution::select('id', 'name', 'tenant_id', 'is_active', 'meeting_periodicity_days')
+        $query = Institution::select('id', 'name', 'tenant_id', 'archived_at', 'is_public', 'meeting_periodicity_days')
             ->whereHas('tenant', function ($query): void {
                 $query->whereIn('type', TenantType::representationalValues());
             });
@@ -350,7 +350,7 @@ class InstitutionQueries
     /** @return Builder<Institution> */
     private static function buildInstitutionQuery(?CarbonInterface $meetingsFrom = null)
     {
-        return Institution::select('id', 'name', 'alias', 'tenant_id', 'is_active', 'meeting_periodicity_days')
+        return Institution::select('id', 'name', 'alias', 'tenant_id', 'archived_at', 'is_public', 'meeting_periodicity_days')
             ->whereHas('tenant', function ($query): void {
                 $query->whereIn('type', TenantType::representationalValues());
             })

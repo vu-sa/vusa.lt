@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\ForgetUserAccess;
+use App\Contracts\LockedByArchive;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
@@ -38,7 +39,7 @@ use Illuminate\Support\Carbon;
 #[Table(name: 'institution_secretaries', keyType: 'string')]
 #[WithoutIncrementing]
 #[Fillable(['id', 'institution_id', 'cadence_id', 'user_id'])]
-class InstitutionSecretary extends Pivot
+class InstitutionSecretary extends Pivot implements LockedByArchive
 {
     use HasFactory, HasUlids;
 
@@ -75,5 +76,10 @@ class InstitutionSecretary extends Pivot
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [$this->loadMissing('institution')->institution];
     }
 }

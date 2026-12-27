@@ -69,7 +69,7 @@ class ContactController extends PublicController
      */
     private function institutionTypeTree(): array
     {
-        $types = InstitutionType::query()->whereHas('institutions')->with('recursiveParent')->get();
+        $types = InstitutionType::query()->whereHas('institutions', fn ($query) => $query->publiclyVisible())->with('recursiveParent')->get();
 
         return $types
             ->flatMap(function (InstitutionType $type): array {
@@ -133,9 +133,9 @@ class ContactController extends PublicController
         $types = $dutyType->getDescendantsAndSelf();
 
         if ($this->tenant->isMain()) {
-            $institution = Institution::where('alias', '=', GenerateInstitutionAlias::CENTRAL_OFFICE_ALIAS)->firstOrFail();
+            $institution = Institution::query()->publiclyVisible()->where('alias', '=', GenerateInstitutionAlias::CENTRAL_OFFICE_ALIAS)->firstOrFail();
         } else {
-            $institution = Institution::where('alias', '=', $this->tenant->alias)->firstOrFail();
+            $institution = Institution::query()->publiclyVisible()->where('alias', '=', $this->tenant->alias)->firstOrFail();
         }
 
         // Load types for breadcrumb navigation
@@ -167,7 +167,7 @@ class ContactController extends PublicController
         $this->getTenantLinks();
         $this->shareOtherLangURL('contacts.board', $this->subdomain);
 
-        $institution = Institution::query()->where('alias', $this->tenant->alias)->firstOrFail();
+        $institution = Institution::query()->publiclyVisible()->where('alias', $this->tenant->alias)->firstOrFail();
         $institution->load('types');
 
         $duties = $board->duties()->with(['current_users', 'types'])->get();
@@ -228,7 +228,7 @@ class ContactController extends PublicController
         ?Institution $board = null,
         ?array $curatorSections = null,
     ) {
-        abort_unless($institution->is_active === 1, 404);
+        abort_unless($institution->isPubliclyVisible(), 404);
 
         $institution->loadMissing('tenant');
 
@@ -407,7 +407,7 @@ class ContactController extends PublicController
             $isPkp = $type->slug === 'pkp';
 
             $institutions = $type->load(['institutions' => function ($query) use ($isPkp): void {
-                $query->where('is_active', true)->orderBy('name')->with(['tenant' => function ($query) use ($isPkp): void {
+                $query->publiclyVisible()->orderBy('name')->with(['tenant' => function ($query) use ($isPkp): void {
                     $query->unless($isPkp, fn ($query) => $query->where('type', TenantType::Padalinys));
                 }, 'types', 'media']);
             }])->institutions;
@@ -468,9 +468,9 @@ class ContactController extends PublicController
 
         $types->load(['institutions' => function ($query) use ($unit): void {
             $query
-                ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
+                ->with(['duties' => fn ($duties) => $duties->notArchived()->with('current_users:id,name,email,profile_photo_path,profile_photo_focal_point')])
                 ->with(['tenant:id,alias,shortname,type', 'types'])
-                ->where('is_active', true)
+                ->publiclyVisible()
                 ->when($unit !== null, fn ($query) => $query->where('tenant_id', $unit?->id))
                 // Central-office institutions first, then by name.
                 ->orderByRaw(

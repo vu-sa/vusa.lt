@@ -55,25 +55,23 @@ function holdDuty(Duty $duty, User $user, string $start, ?string $end = null): D
     ]);
 }
 
-describe('active flag', function (): void {
-    test('an empty duty can be marked inactive', function (): void {
-        asUser($this->admin)->patch(route('duties.update', $this->duty), updateDutyPayload($this->duty, ['is_active' => false]))
-            ->assertSessionHasNoErrors();
+describe('archiving', function (): void {
+    test('an empty duty can be archived', function (): void {
+        asUser($this->admin)->patch(route('duties.archive', $this->duty))->assertSessionHasNoErrors();
 
         expect($this->duty->fresh()->is_active)->toBeFalse();
     });
 
-    test('a duty someone still holds cannot be marked inactive', function (): void {
+    test('a duty someone still holds cannot be archived', function (): void {
         holdDuty($this->duty, User::factory()->create(), now()->subMonth()->toDateString());
 
-        asUser($this->admin)->patch(route('duties.update', $this->duty), updateDutyPayload($this->duty, ['is_active' => false]))
-            ->assertSessionHasErrors('is_active');
+        asUser($this->admin)->patch(route('duties.archive', $this->duty))->assertSessionHasErrors('archived_at');
 
         expect($this->duty->fresh()->is_active)->toBeTrue();
     });
 
     test('the member wizard no longer offers an inactive duty', function (): void {
-        $this->duty->update(['is_active' => false]);
+        $this->duty->forceFill(['archived_at' => now()])->save();
         $active = Duty::factory()->for($this->institution)->create();
 
         asUserWithInertia($this->admin)->get(route('duties.updateUsersWizard'))
@@ -85,7 +83,7 @@ describe('active flag', function (): void {
     });
 
     test('an inactive duty is not reported as vacant', function (): void {
-        $this->duty->update(['is_active' => false]);
+        $this->duty->forceFill(['archived_at' => now()])->save();
 
         $response = asUser($this->admin)->getJson(route('api.v1.admin.duties.index', ['filters' => json_encode(['data_quality' => 'vacant'])]))->assertOk();
 
@@ -138,7 +136,7 @@ describe('predecessors', function (): void {
     beforeEach(function (): void {
         $this->combined = Duty::factory()->for($this->institution)->create([
             'name' => ['lt' => 'Socialinis-akademinis koordinatorius', 'en' => 'Social-academic coordinator'],
-            'is_active' => false,
+            'archived_at' => now(),
         ]);
     });
 
@@ -260,7 +258,6 @@ describe('folding a link into a rename', function (): void {
     beforeEach(function (): void {
         $this->oldName = Duty::factory()->for($this->institution)->create([
             'name' => ['lt' => 'Informacijos koordinatorius', 'en' => 'Information Coordinator'],
-            'is_active' => false,
         ]);
         $this->term = holdDuty($this->oldName, User::factory()->create(), '2018-07-01', '2020-06-30');
         linkPredecessor($this->duty, $this->oldName, '2020-07-01');
@@ -331,8 +328,19 @@ describe('folding a link into a rename', function (): void {
         expect($grant->fresh()->grantee_id)->toBe($this->oldName->id);
     });
 
+    test('waits until an archived predecessor is unarchived', function (): void {
+        $this->oldName->forceFill(['archived_at' => now()])->save();
+
+        asUserWithInertia($this->admin)->get(route('duties.show', $this->duty))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $reload) => $reload
+                ->where('lineage.events.0.duties.0.can_fold', false)));
+        asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]));
+
+        expect($this->oldName->fresh())->not->toBeNull()
+            ->and($this->term->fresh()->duty_id)->toBe($this->oldName->id);
+    });
+
     test('a scheduled predecessor holder cannot gain a role from the successor', function (): void {
-        $this->oldName->update(['is_active' => true]);
         $term = holdDuty($this->oldName, User::factory()->create(), now()->addMonth()->toDateString());
         $role = Role::factory()->create();
         $role->givePermissionTo(Permission::findOrCreate('news.update.padalinys', 'web'));
@@ -438,17 +446,16 @@ describe('history filter', function (): void {
     });
 });
 
-test('an upcoming term blocks retirement from the record and the duty form', function (bool $api): void {
+test('an upcoming term blocks archiving a duty', function (bool $api): void {
     $row = holdDuty($this->duty, User::factory()->create(), today()->addDay()->toDateString());
 
     if ($api) {
         asUser($this->admin)->patchJson(route('api.v1.admin.duties.status.update', $this->duty), ['is_active' => false])
-            ->assertUnprocessable()->assertJsonValidationErrors('is_active');
+            ->assertUnprocessable()->assertJsonValidationErrors('archived_at');
     } else {
-        asUser($this->admin)->patch(route('duties.update', $this->duty), updateDutyPayload($this->duty, ['is_active' => false]))
-            ->assertSessionHasErrors('is_active');
+        asUser($this->admin)->patch(route('duties.archive', $this->duty))->assertSessionHasErrors('archived_at');
     }
 
     expect($this->duty->fresh()->is_active)->toBeTrue()
         ->and($row->fresh()->end_date)->toBeNull();
-})->with(['record status' => true, 'duty form' => false]);
+})->with(['status endpoint' => true, 'archive action' => false]);

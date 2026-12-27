@@ -88,7 +88,8 @@ class CheckExOfficioIntegrity
 
     private static function institutionsActive(Dutiable $source, ?Duty $target): bool
     {
-        return (bool) $source->duty?->institution?->is_active && (bool) $target?->institution?->is_active;
+        return $source->duty?->isArchived() === false && $source->duty->institution !== null
+            && $target?->isArchived() === false && $target->institution !== null;
     }
 
     private static function seatDrifts(Dutiable $source, Dutiable $seat, Duty $target, array $update): bool

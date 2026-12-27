@@ -5,6 +5,7 @@ namespace App\Http\Requests\InstitutionLinks;
 use App\Enums\InstitutionRelationKind;
 use App\Models\Institution;
 use App\Models\InstitutionLink;
+use App\Rules\SoftDeleteRules;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -19,7 +20,7 @@ class StoreInstitutionLinkRequest extends InstitutionPassesRequest
         $institution = $this->route('institution');
 
         return [
-            'other_institution_id' => ['required', 'string', Rule::exists('institutions', 'id')->withoutTrashed(), Rule::notIn([$institution->id])],
+            'other_institution_id' => ['required', 'string', SoftDeleteRules::existsOpen('institutions'), Rule::notIn([$institution->id])],
             'direction' => ['required', Rule::in(['outgoing', 'incoming'])],
             ...$this->passRules(),
             'kind' => ['required', Rule::enum(InstitutionRelationKind::class)],
