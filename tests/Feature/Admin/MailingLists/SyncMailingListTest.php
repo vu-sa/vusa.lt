@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 
 pest()->use(RefreshDatabase::class);
 
@@ -71,13 +72,13 @@ function mailingListEmailSource(MailingList $list, string $email): void
 test('an assignment edit reaches Mailman through the queued sync', function (string $change): void {
     $duty = Duty::factory()->for(Institution::factory()->for(Tenant::main()))->create();
     $user = User::factory()->create(['email' => 'old@vusa.lt']);
-    $assignment = Dutiable::factory()->create([
+    $assignment = Dutiable::withoutEvents(fn () => Dutiable::factory()->create([
         'duty_id' => $duty->id,
         'dutiable_id' => $user->id,
         'start_date' => today()->subMonth(),
         'end_date' => null,
         'additional_email' => null,
-    ]);
+    ]));
     $this->list->sources()->create(['type' => MailingListSourceType::Duty, 'source_id' => $duty->id]);
     mailingListEmailSource($this->list, 'stays@vusa.lt');
     fakeMailman(['stays@vusa.lt', 'old@vusa.lt']);
@@ -169,6 +170,16 @@ test('restores the list settings when a change fails part-way', function (): voi
     Http::assertSent(fn (Request $request) => $request->method() === 'PATCH'
         && $request->data() === ['send_welcome_message' => true, 'send_goodbye_message' => true]);
     expect($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Failed);
+});
+
+test('throttling stops the sync instead of trying every address', function (): void {
+    fakeMailman([], subscribeStatus: 429);
+    mailingListEmailSource($this->list, 'first@vusa.lt');
+    mailingListEmailSource($this->list, 'second@vusa.lt');
+
+    expect(fn () => app(SyncMailingList::class)->apply($this->list))->toThrow(MailmanException::class);
+
+    expect(Http::recorded(fn (Request $request) => $request->method() === 'POST'))->toHaveCount(1);
 });
 
 test('a later sync restores delivery settings even when membership already matches', function (): void {
@@ -347,7 +358,7 @@ test('a failed activation preserves manual mode and the actual roster', function
 
     expect(fn () => $sync->apply($this->list, $token, $user, activate: true))->toThrow(MailmanException::class)
         ->and($this->list->fresh()->isManaged())->toBeFalse()
-        ->and($this->list->fresh()->last_sync_status)->toBeNull()
+        ->and($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Failed)
         ->and($this->list->members()->pluck('email')->all())->toBe(['existing@vusa.lt']);
 });
 
@@ -389,4 +400,51 @@ test('restores notification settings even when disabling them fails', function (
     expect(fn () => app(SyncMailingList::class)->apply($this->list))->toThrow(MailmanException::class);
     Http::assertSent(fn (Request $request) => $request->method() === 'PATCH' && $request['send_welcome_message'] === true);
     Http::assertNotSent(fn (Request $request) => $request->method() === 'POST');
+});
+
+test('one rejected address does not hold back the others', function (): void {
+    $member = fn (string $email): array => ['email' => $email, 'display_name' => null, 'member_id' => md5($email)];
+    $roster = [$member('old@vusa.lt'), $member('stays@vusa.lt')];
+    Http::fake(function (Request $request) use (&$roster, $member) {
+        if (str_contains($request->url(), '/roster/member')) {
+            return Http::response(['entries' => $roster, 'total_size' => count($roster)]);
+        }
+        if (str_ends_with($request->url(), '/config')) {
+            return $request->method() === 'GET'
+                ? Http::response(['send_welcome_message' => true, 'send_goodbye_message' => true])
+                : Http::response(null, 204);
+        }
+        if ($request->method() === 'DELETE') {
+            $roster = [$member('stays@vusa.lt')];
+
+            return Http::response(null, 204);
+        }
+        if ($request['subscriber'] === 'bad@vusa.lt') {
+            return Http::response('Invalid address', 400);
+        }
+        $roster[] = $member($request['subscriber']);
+
+        return Http::response(null, 201);
+    });
+    mailingListEmailSource($this->list, 'stays@vusa.lt');
+    mailingListEmailSource($this->list, 'bad@vusa.lt');
+    mailingListEmailSource($this->list, 'good@vusa.lt');
+
+    expect(fn () => app()->call([new SyncManagedMailingLists($this->list->id), 'handle']))
+        ->toThrow(MailmanException::class);
+
+    $activity = Activity::forSubject($this->list)->where('event', 'members_synced')->sole();
+    expect($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Failed)
+        ->and($this->list->members()->pluck('email')->all())->toBe(['good@vusa.lt', 'stays@vusa.lt'])
+        ->and($activity->getProperty('added'))->toBe(['good@vusa.lt'])
+        ->and($activity->getProperty('removed'))->toBe(['old@vusa.lt']);
+});
+
+test('a stale approval marks the list for review instead of failing the job', function (): void {
+    fakeMailman(['old@vusa.lt']);
+
+    app()->call([new SyncManagedMailingLists($this->list->id, 'stale-token'), 'handle']);
+
+    expect($this->list->fresh()->last_sync_status)->toBe(MailingListSyncStatus::NeedsReview);
+    Http::assertNotSent(fn (Request $request) => $request->method() !== 'GET');
 });

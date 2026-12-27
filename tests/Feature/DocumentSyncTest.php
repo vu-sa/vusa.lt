@@ -1,18 +1,22 @@
 <?php
 
 use App\Enums\DocumentStatus;
+use App\Exceptions\SharepointItemNotFoundException;
 use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Jobs\SyncStaleDocumentsJob;
 use App\Models\Document;
 use App\Models\User;
 use App\Services\Sharepoint\DocumentSharepointSyncService;
 use App\Services\Sharepoint\SharepointGraphService;
+use Http\Promise\RejectedPromise;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Microsoft\Graph\Generated\Models\DriveItem;
 use Microsoft\Graph\Generated\Models\FieldValueSet;
 use Microsoft\Graph\Generated\Models\Folder;
+use Microsoft\Graph\Generated\Models\ODataErrors\ODataError;
+use Microsoft\Graph\GraphServiceClient;
 use Microsoft\Kiota\Abstractions\ApiException;
 
 pest()->use(RefreshDatabase::class);
@@ -72,6 +76,8 @@ describe('Document Sync Jobs', function (): void {
         'only two recent failures' => ['failed', 2, 1],
         'successful status does not cool down' => ['success', 3, 1],
         'pending status does not cool down' => ['pending', 3, 1],
+        'given up on a week ago' => ['failed', 7, 168],
+        'stuck syncing for over an hour' => ['syncing', 1, 2],
     ]);
 
     test('individual sync job can be created and has correct properties', function (): void {
@@ -436,7 +442,7 @@ describe('SharePoint Sync Failures', function (): void {
 
         $graph = Mockery::mock(SharepointGraphService::class);
         $graph->shouldReceive('getListItem')->once()
-            ->andThrow(new RuntimeException("SharePoint list item {$document->sharepoint_id} not found or inaccessible"));
+            ->andThrow(new SharepointItemNotFoundException('Missing'));
 
         $service = Mockery::mock(DocumentSharepointSyncService::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $service->shouldReceive('makeGraphService')->once()->andReturn($graph);
@@ -505,3 +511,18 @@ describe('Document Sync Status', function (): void {
             ->assertJsonFragment(['id' => $document->id, 'sync_status' => 'success']);
     });
 });
+
+test('only a SharePoint 404 counts as a missing item', function (int $status, string $exception): void {
+    $error = new ODataError;
+    $error->setResponseStatusCode($status);
+    $client = Mockery::mock(GraphServiceClient::class);
+    $client->shouldReceive('sites->bySiteId->lists->byListId->items->byListItemId->fields->get')->andReturn(new RejectedPromise($error));
+    $service = new ReflectionClass(SharepointGraphService::class)->newInstanceWithoutConstructor();
+    new ReflectionProperty($service, 'graph')->setValue($service, $client);
+
+    expect(fn () => $service->getListItem('site', 'list', 'item'))->toThrow($exception);
+})->with([
+    'missing' => [404, SharepointItemNotFoundException::class],
+    'throttled' => [429, ODataError::class],
+    'unavailable' => [503, ODataError::class],
+]);

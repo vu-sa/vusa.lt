@@ -227,18 +227,19 @@ class ExtractDocumentText extends Command
         $this->info("Queued {$total} document(s) in batch {$batch->id} on long-running.");
 
         if (! $this->option('detach')) {
-            $this->followBatch($batch);
+            return $this->followBatch($batch) ? self::SUCCESS : self::FAILURE;
         }
 
         return self::SUCCESS;
     }
 
-    private function followBatch(Batch $batch): void
+    /** @return bool whether every document was processed */
+    private function followBatch(Batch $batch): bool
     {
         $current = Bus::findBatch($batch->id);
 
         if ($current === null || $current->finished()) {
-            return;
+            return ! $current?->hasFailures();
         }
 
         $bar = $this->output->createProgressBar($current->totalJobs);
@@ -260,6 +261,8 @@ class ExtractDocumentText extends Command
         if ($current !== null) {
             $this->info("Batch finished: {$current->processedJobs()}/{$current->totalJobs} processed, {$current->failedJobs} failed.");
         }
+
+        return ! $current?->hasFailures();
     }
 
     /**

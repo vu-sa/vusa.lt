@@ -2,13 +2,13 @@
 
 use App\Enums\SystemMaintenanceAction;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Jobs\ReindexSearchJob;
 use App\Models\Activity;
 use App\Models\DailyListMetric;
 use App\Models\Tenant;
 use App\Services\Monitoring\TaskRunLog;
 use App\Services\SystemMonitorService;
 use App\Settings\KeyExpirySettings;
-use Illuminate\Foundation\Console\QueuedCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
@@ -269,7 +269,7 @@ describe('SystemStatus: Maintenance actions', function (): void {
         asUser($this->user)->post(route('systemStatus.maintenance'), ['action' => 'reindex-search'])
             ->assertSessionHas('success', __('messages.system_maintenance.queued'));
 
-        Queue::assertPushed(QueuedCommand::class, fn (QueuedCommand $job) => $job->displayName() === 'search:reindex');
+        Queue::assertPushed(ReindexSearchJob::class, fn (ReindexSearchJob $job) => $job->connection === 'long-running');
     });
 });
 

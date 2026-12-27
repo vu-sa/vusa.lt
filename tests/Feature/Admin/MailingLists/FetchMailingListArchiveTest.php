@@ -222,3 +222,15 @@ test('a missing archive is a failure when the list had one, or when the answer i
     'archive disappeared' => ['OLD', ['detail' => 'Not found.']],
     'proxy error page' => [null, '<html>404</html>'],
 ]);
+
+test('the command fails for an unreadable list, not for messages waiting for a retry', function (): void {
+    $this->list->update(['archive_head_hash' => 'OLD', 'archive_backfilled_at' => now()]);
+    $this->list->messages()->create(['message_id_hash' => 'OLD']);
+    fakeArchivePages([archivedEmail('BROKEN', '2026-10-15'), archivedEmail('OLD', '2026-10-01')], 'BROKEN', 503);
+
+    $this->artisan('mailing-lists:fetch-archives')->assertSuccessful();
+    expect($this->list->fresh()->archive_pending_messages)->not->toBeNull();
+
+    $this->mock(FetchMailingListArchive::class)->shouldReceive('execute')->andThrow(new MailmanException('Unreadable'));
+    $this->artisan('mailing-lists:fetch-archives')->assertFailed();
+});

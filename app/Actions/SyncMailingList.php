@@ -238,7 +238,8 @@ class SyncMailingList
 
             return null;
         } catch (MailmanException $exception) {
-            if ($exception->getCode() < 400 || $exception->getCode() >= 500) {
+            // Refused access and throttling concern every address, not this one.
+            if ($exception->getCode() < 400 || $exception->getCode() >= 500 || in_array($exception->getCode(), [401, 403, 408, 429], true)) {
                 throw $exception;
             }
 

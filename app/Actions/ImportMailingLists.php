@@ -22,12 +22,13 @@ class ImportMailingLists
     ) {}
 
     /**
-     * @return array{created: int, updated: int}
+     * @return array{created: int, updated: int, failed: int}
      */
     public function execute(): array
     {
         $created = 0;
         $updated = 0;
+        $failed = 0;
         $mainTenantId = Tenant::main()?->id;
         if ($mainTenantId === null) {
             throw new \RuntimeException('The central tenant must exist before importing mailing lists.');
@@ -66,11 +67,12 @@ class ImportMailingLists
                 continue;
             } catch (Throwable $exception) {
                 report($exception);
+                $failed++;
             }
         }
 
         QueueMailingListSync::queueSync();
 
-        return ['created' => $created, 'updated' => $updated];
+        return ['created' => $created, 'updated' => $updated, 'failed' => $failed];
     }
 }

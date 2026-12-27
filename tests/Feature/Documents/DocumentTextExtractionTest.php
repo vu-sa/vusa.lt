@@ -30,6 +30,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
@@ -744,6 +745,21 @@ describe('documents:extract-text command', function (): void {
                 && $batch->allowsFailures()
                 && $ids === [$waitingB->id, $failedDoc->id];
         });
+    });
+
+    test('stops waiting once only failed jobs are left', function (): void {
+        Queue::fake();
+        Sleep::fake();
+        Document::factory()->for($this->institution)->create(['name' => 'broken.pdf', 'sharepoint_drive_item_id' => 'drive-broken']);
+
+        $waits = 0;
+        Sleep::whenFakingSleep(function () use (&$waits): void {
+            throw_if(++$waits > 3, new RuntimeException('Still waiting for a failed job'));
+            Bus::findBatch(DB::table('job_batches')->value('id'))->recordFailedJob('job-1', new RuntimeException('Unreadable'));
+        });
+
+        $this->artisan('documents:extract-text')->expectsOutputToContain('1 failed')->assertFailed();
+        expect($waits)->toBe(1);
     });
 
     test('runs synchronously with --sync', function (): void {

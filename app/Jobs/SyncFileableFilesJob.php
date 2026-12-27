@@ -130,10 +130,10 @@ class SyncFileableFilesJob implements ShouldBeUnique, ShouldQueue
     {
         $limit = max(self::MAX_MARKED_DELETED, $checkedCount * self::MAX_MARKED_DELETED_SHARE);
 
-        if (count($missing) > $limit) {
-            report(new \RuntimeException('SharePoint attachment sync refused to mark '.count($missing)." files as deleted (limit {$limit})."));
+        $everyFile = count($missing) > 1 && count($missing) === $checkedCount;
 
-            return 0;
+        if ($everyFile || count($missing) > $limit) {
+            throw new \RuntimeException('SharePoint attachment sync refused to mark '.count($missing)." of {$checkedCount} files as deleted.");
         }
 
         foreach ($missing as $file) {

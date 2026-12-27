@@ -15,7 +15,8 @@ class TypesenseServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Client::class, function (): Client {
             $settings = config('scout.typesense.client-settings');
-            $settings['client'] = new HttpClient(['connect_timeout' => 2, 'timeout' => 30]);
+            // With one retry this stays under the 60 s a default queue worker allows a job.
+            $settings['client'] = new HttpClient(['connect_timeout' => 2, 'timeout' => 25]);
 
             return new Client($settings);
         });
@@ -28,7 +29,7 @@ class TypesenseServiceProvider extends ServiceProvider
 
     public static function registerScoutDriver(EngineManager $manager): void
     {
-        $manager->extend('typesense', static function ($app): TypesenseEngine {
+        $manager->extend('typesense', function ($app): TypesenseEngine {
             $config = config('scout.typesense');
 
             return new TypesenseEngine($app->make(Client::class), $config['max_total_results'] ?? 1000, $config);
