@@ -7,19 +7,24 @@ paths:
 # Shell
 
 ## Admin navigation is one server-side catalog
-- `AdminNavigationCatalog` registers every workspace, section and create action once. The shell tabs, workspace picker, mobile Meniu, command palette, Veiksmai (ActionWindow; icon-only on mobile) and Visi skyriai all read it; never hand-write a second menu list.
-- A section shows on `viewAny`, a create action on `create`. Hidden, never disabled.
-- Nothing is reachable only through the palette, a tour or a hover.
-- URLs don't change; the workspace is derived from the route via the catalog. A new admin index route must be registered, or deliberately excluded in the route-coverage test (`AdminNavigationCatalogTest`).
-- The seven workspaces are Mano (`pradzia`), ViSAK, Rezervacijos, Svetainė, Organizacija, Sistema and Wiki, which is last and tagged experimental. The workspace picker is the only workspace switcher; it opens as a plain list of workspaces, and the pages of one fly out level with it only once it is hovered, focused or first tapped, and describes only Mano and ViSAK. Each workspace gets a pane of its own, which fades in while the last one fades out where it stood; a pane never moves. An entry with several pages opens them the same way in a third pane, or under the entry where a third pane does not fit. Below `md` a context bar (current workspace · section, opening a section switcher, plus search) replaces the top bar and section tabs; the bottom bar keeps Mano, Užduotys, Veiksmai (icon-only), Pranešimai and Meniu. A focused form still gets the top bar on phones — it hosts the form's editor bar.
-- A page a notification or email links to must let the user finish the job there, on a phone.
-- ViSAK is what happens in representation; Organizacija is who and what exists. Institucijos and Dokumentai sit in two workspaces, and the shell stays in the one the user came from.
-- `Workspace::$menu` groups the sections into `MenuItem` entries and separators, and every shell menu reads it through `menuItems()`, so the section tabs and the workspace picker always list the same entries. A helper page (categories, types, a graph) joins the entry it helps; a new top-level entry needs a reason. An entry keeps its name in the tab on every page, its pages open on hover or from the chevron, lined up with the tab, and phones list them indented. Visi skyriai and the palette still list every section. Icons in the tabs and the workspace picker are neutral, brand only when current or open; the palette alone tints pages with their record family's colour (`sectionFamily`).
-- One menu name never means two pages (`AdminNavigationCatalogTest`).
-- Mokymosi kelias is a plain Pradžia section, including the rep-facing step record; step management lives in Wiki → Turinio tvarkymas, beside the article library. Wiki articles appear as a crumb in the Rodyklė tab; its chevron links back to Rodyklė A–Ž. Article creation and editing belong to Wiki → Biblioteka.
+- `AdminNavigationCatalog` registers every workspace, section and create action once. Every menu reads it (tabs, workspace picker, mobile Meniu, palette, Veiksmai, Visi skyriai); never hand-write a second list.
+- A section shows on `viewAny`, a create action on `create`. Hidden, never disabled. Nothing is reachable only through the palette, a tour or a hover.
+- URLs don't change; the workspace is derived from the route. A new admin index route is registered or deliberately excluded, and one menu name never means two pages (`AdminNavigationCatalogTest`).
+- `Workspace::$menu` groups sections into `MenuItem` entries, read through `menuItems()` by every shell menu. A helper page (categories, types, a graph) joins the entry it helps; a new top-level entry needs a reason. An entry keeps its name in the tab on every page.
 
-## Phone and desktop offer the same things, and controls answer alike
-- The task count shows on the phone bottom bar and Meniu only; the workspace picker and section tabs stay without it, since Pradžia lists the tasks.
-- What the account menu offers (links, language, theme, accessibility, tour) comes from `useShellAccountActions`, which the phone Meniu reads too; Meniu also links to Visi skyriai. Add an item there, not in one menu.
-- `AdminShell`'s `shell-chrome` paints the bars, which have no ground of their own: `u-shell-chrome` (`admin/surface.css`): the page's own solid colour, and glass only over the winter sky. Panel glass drops text far under 4.5:1 there, so it is denser. The ground never changes on scroll, which reads as flicker.
-- The open workspace, tab and bottom-bar item are brand-coloured, also on hover (the workspace picker in its icon only, on a neutral button), and the current link carries `aria-current`. Every control has a visible focus outline, and a menu opened by keyboard returns focus to its trigger.
+## Workspaces
+- The seven are Mano (`pradzia`), ViSAK, Rezervacijos, Svetainė, Organizacija, Sistema and Wiki, which is last and tagged experimental. ViSAK is what happens in representation; Organizacija is who and what exists.
+- Institucijos and Dokumentai sit in two workspaces, and the shell stays in the one the user came from.
+- Mokymosi kelias is a Wiki section, the rep's step record included. Step management belongs to Wiki → Turinio tvarkymas, articles to Wiki → Biblioteka; an open article is a crumb in the Rodyklė tab, a training in Mokymai.
+- The workspace picker is the only switcher. It opens as a plain list, describes only Mano and ViSAK, and shows a workspace's pages once it is hovered, focused or first tapped. The pane stays open between workspaces and glides to the hovered one, resizing to its pages (`usePaneGlide`). An entry with several pages opens a third pane, or opens under itself where that does not fit.
+
+## Phone and desktop offer the same things
+- Below `md` a context bar (workspace · section, plus search) replaces the top bar and tabs; the bottom bar keeps Mano, Užduotys, Veiksmai (icon-only), Pranešimai and Meniu. A focused form keeps the top bar, which hosts its editor bar.
+- A page a notification or email links to must let the user finish the job there, on a phone.
+- The task count shows on the phone bottom bar and Meniu only, since Pradžia lists the tasks.
+- Account items (links, language, theme, accessibility, tour, impersonation, staging details) come from `useShellAccountActions`, which the phone Meniu reads too. Add an item there, not in one menu. Meniu also links to Visi skyriai. While impersonating, both entry points are marked amber.
+
+## Look
+- `shell-chrome` paints the bars with `u-shell-chrome` (`admin/surface.css`): the page's own colour, and denser glass only over the winter sky, where panel glass drops text under 4.5:1. The ground never changes on scroll.
+- The open workspace, tab and bottom-bar item are brand-coloured, also on hover (in the picker, the icon only), and the current link carries `aria-current`. Other icons are neutral; only the palette tints pages by family (`sectionFamily`).
+- Every control has a visible focus outline, and a menu opened by keyboard returns focus to its trigger.

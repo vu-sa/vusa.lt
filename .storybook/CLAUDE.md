@@ -44,13 +44,11 @@ Start from this set and skip what doesn't apply: `Default`, `Empty`, `Loading`, 
 - Titles are `<root>/<group>/<entry>` in sentence case. Entries ending in `list` or `form` get that icon. At most 12 entries per group and 12 visible stories per file; split a group by subject, never with a third level.
 - `Admin/Processes` holds work that crosses people or pages, one collection per process: it composes the real pages from their own stories (`meta.input.render`) with one shared fixture and the `@/mocks/processStep` strip, main path only.
 - Statistics stories use `@/mocks/statisticsFixtures`.
-- The Surface select shows on `Shared/` stories only, so pin the surface in every other meta. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
+- The Surface select shows on `Shared/` stories only, so pin the surface in every other meta. A single story may override it to show the other surface (RuledGrid's admin story).
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
 
 The two `Design tokens` entries are read from the CSS, so a new token appears by itself; give a new group its purpose line in `Shared/DesignTokens.vue`.
-
-**`--brand`, not `--accent`.** `--accent` is shadcn's hover/muted surface. The VU SA brand colour (red on light, amber on dark) is `--brand` / `--brand-fill` / `--brand-foreground` (`text-brand`, `bg-brand-fill`).
 
 ## Story format (Storybook 11 CSF Factories)
 
@@ -76,13 +74,13 @@ export const Default = meta.story();
 
 Rules for Docs and Controls:
 
-- **`autodocs` is enabled globally** in `.storybook/preview.ts` (`docs.toc` and `docs.codePanel` are on). Docs previews share one `<html>`, so full-screen page harnesses (`recordPageMeta`, `ShowSeasonTree`) and stories that write state to it (Turtle loader) opt out with `tags: ['!autodocs']`.
+- **`autodocs` is enabled globally** in `.storybook/preview.ts` (`docs.toc` and `docs.codePanel` are on). Full-page previews use framed Docs so each gets its own `<html>`. Record pages show about six representative stories. `ShowSeasonTree` and Turtle loader opt out with `tags: ['!autodocs']`.
 - **Set `component:`** whenever the story shows a Vue component (token sheets and Blade markup have none), and `subcomponents:` for multi-part groups, so Storybook 11's server-side `vue-component-meta` docgen generates accurate Props, Events, and Slots tables.
 - **Bind `args` instead of hardcoding `render: () => ...`.** Prefer default rendering (no `render` needed) or `render: args => ({ ... })` with layout wrappers in `decorators` so Controls update the story live.
 - **The winter background is a toolbar switch** (`background` global: `plain`, `winter`, `snow`, `rain`) on every admin story, drawn by `resources/js/mocks/WinterBackdrop.ts`. Don't add it to a story; pin `globals: { background: 'plain' }` where a story draws its own sky.
 - **Narrow the controls with `parameters.controls.include`** to what a person would turn: selects or radios for variants, booleans for switches, text for labels. Callbacks, icons and raw data stay out. A story that keeps its own copy of an arg needs `useArgs`, as in `SegmentedToggle.stories.ts`, or its control does nothing.
-- **Tag secondary stories `tags: ['variant']`**, written out in the story itself: the sidebar index doesn't see tags that come from a spread. They leave the sidebar until the filter menu turns them on, and CI still runs them.
-- **Don't duplicate stories just for dark mode.** Humans switch dark mode via the Theme toolbar. If a story needs an automated dark-mode axe contrast check in `npm run test:storybook`, tag it `tags: ['dark-check']` (hidden from sidebar and Docs, still executed by Vitest).
+- **Tag secondary stories `tags: ['variant']`**, written out in the story itself: the sidebar index doesn't see tags that come from a spread. They stay out of Docs and the default sidebar, and CI still runs them.
+- **Don't duplicate stories just for dark mode**; the Theme toolbar switches it. For an automated dark contrast check, tag the story `tags: ['dark-check']`.
 - **Tag seasonal stories `tags: ['seasonal']`.** `.storybook/main.ts` excludes `seasonal` from the default sidebar filter so Advent stories stay tested and one click away without crowding daily work.
 - **Use the project viewports** (`phone`, `tablet`, `laptop`, `desktop` — 390 / 820 / 1180 / 1440px): `globals: { viewport: { value: 'phone', isRotated: false } }`, never the deprecated `parameters.viewport.defaultViewport`. For a phone story spread `...phoneStory` from `@/mocks/phoneStory`: Docs pages ignore the viewport, so it renders there in a phone-wide iframe.
 
@@ -136,7 +134,6 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 
 ## Common gotchas
 
-- **Checkbox**: see `.ai/rules/frontend.md`.
 - **Top-level `await` in components**: stalls the story. Accept data as a prop with a fallback fetch in `onMounted`.
 - **Static indexer fields**: declare `title` and `tags` literally in the factory annotations. A helper spread can supply a runtime `play`, while the indexer needs an explicit annotation to infer the `play-fn` tag.
 - **Browser tests not running**: install Playwright browsers inside the Sail container once with `./dev/storybook-setup.sh`.

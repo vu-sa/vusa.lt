@@ -62,7 +62,7 @@
         rel="noopener"
         variant="ghost"
         size="icon"
-        class="shrink-0 pointer-coarse:size-11"
+        class="shrink-0"
         :aria-label="$t('svetaine.tags.open_topic')"
         :title="$t('svetaine.tags.open_topic')"
         data-testid="tag-topic-link"

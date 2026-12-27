@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { completedTask, taskRow, taskRows } from '@/mocks/adminToolFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
@@ -38,9 +39,16 @@ export const Playground = meta.story({
 export const States = meta.story({
   parameters: { controls: { disable: true } },
   render: () => ({
-    components: { TaskRow },
+    components: { CollectionRowList, TaskRow },
     setup: () => ({ tasks: Object.values(states) }),
-    template: '<div class="max-w-2xl divide-y divide-border border border-border"><TaskRow v-for="task in tasks" :key="task.id" :task /></div>',
+    template: `
+      <div class="max-w-2xl">
+        <CollectionRowList :items="tasks" frame="panel" :item-key="task => task.id">
+          <template #default="{ item }">
+            <TaskRow :task="item" />
+          </template>
+        </CollectionRowList>
+      </div>`,
   }),
 });
 

@@ -11,6 +11,9 @@ use App\Models\EventType;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Institution;
+use App\Models\KnowledgeItem;
+use App\Models\KnowledgeSection;
+use App\Models\LearningStep;
 use App\Models\LecturerReview;
 use App\Models\Meeting;
 use App\Models\News;
@@ -23,6 +26,7 @@ use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
 use App\Models\Tenant;
+use App\Models\Training;
 use App\Models\User;
 use App\Models\Vote;
 
@@ -68,6 +72,10 @@ class ActivityFields
         ],
         Vote::class => ['student_vote' => 'enum', 'decision' => 'enum', 'student_benefit' => 'enum'],
         Resource::class => ['description' => 'diff'],
+        KnowledgeItem::class => ['summary' => 'diff', 'description' => 'diff'],
+        KnowledgeSection::class => ['description' => 'diff'],
+        LearningStep::class => ['description' => 'diff'],
+        Training::class => ['description' => 'diff', 'links' => 'json'],
         StudyProgram::class => ['degree' => 'enum', 'languages' => 'enum'],
         StudySet::class => ['description' => 'diff'],
         StudySetCourse::class => ['semester' => 'enum'],
@@ -83,7 +91,7 @@ class ActivityFields
 
     /**
      * 'diff' fields whose stored value is HTML and therefore needs the
-     * HTML-to-plain-text pipeline (ActivityChangeFormatter::diffDisplay())
+     * HTML-to-plain-text pipeline (Activity\ActivityValue::diffPlainText())
      * before diffing -- entity decoding, block-tag-to-space, strip_tags().
      * ContentPart::content_summary is deliberately absent: it is already
      * plain text via getSearchableContent(), and running entity-decoding
@@ -95,6 +103,9 @@ class ActivityFields
         Problem::class => ['description', 'solution', 'steps_taken'],
         Calendar::class => ['description'],
         Form::class => ['description'],
+        KnowledgeItem::class => ['summary', 'description'],
+        LearningStep::class => ['description'],
+        Training::class => ['description'],
         FormField::class => ['description'],
     ];
 
@@ -124,6 +135,9 @@ class ActivityFields
         Calendar::class => [
             'event_type_id' => [EventType::class, 'name'],
             'meeting_id' => [Meeting::class, 'title'],
+        ],
+        KnowledgeItem::class => [
+            'knowledge_section_id' => [KnowledgeSection::class, 'title'],
         ],
         Resource::class => [
             'resource_category_id' => [ResourceCategory::class, 'name'],

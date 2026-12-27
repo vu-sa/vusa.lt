@@ -6,6 +6,11 @@
  * relabelling — the label itself lives only here.
  */
 return [
+    'tabs' => [
+        'previous' => 'Ankstesni skirtukai',
+        'next' => 'Tolesni skirtukai',
+    ],
+
     'merge' => [
         'redirect' => 'Įrašų sujungimą dabar rasi sąrašo veiksmuose.',
     ],
@@ -72,7 +77,7 @@ return [
     ],
 
     'account' => [
-        'appearance' => 'Išvaizda', 'light' => 'Šviesi tema', 'dark' => 'Tamsi tema', 'language' => 'Kalba: :language',
+        'appearance' => 'Išvaizda', 'light' => 'Šviesi tema', 'dark' => 'Tamsi tema', 'language' => 'Switch to English',
         'help' => 'Pagalba', 'docs' => 'Dokumentacija', 'tour' => 'Parodyk, kaip veikia', 'report_problem' => 'Pranešti apie vusa.lt problemą',
         'roles' => 'Mano atsakomybės ir pareigybės', 'notifications' => 'Pranešimų nustatymai', 'whats_new' => 'Atnaujinimai', 'start_fm' => 'Klausyti START FM', 'about' => 'Apie',
     ],
@@ -109,9 +114,8 @@ return [
 
     'sections' => [
         'kelias' => 'Mokymosi kelias',
+        'mokymai' => 'Mokymai',
         'wiki' => 'Wiki',
-        'wiki_graph' => 'Sąvokų žemėlapis',
-        'wiki_mine' => 'Tau skirti įrašai',
         'rodykle' => 'Rodyklė A–Ž',
         'wiki_biblioteka' => 'Biblioteka',
         'apzvalga' => 'Apžvalga',
@@ -168,10 +172,9 @@ return [
     ],
 
     'section_descriptions' => [
-        'kelias' => 'Tavo kadencijos žingsniai ir pasiruošimas posėdžiams.',
+        'kelias' => 'Kadencijos žingsniai ir ką perskaityti',
+        'mokymai' => 'Mokymų skaidrės, įrašai ir nuorodos',
         'wiki' => 'Kas yra kas VU SA ir universitete – ir kaip viskas susiję',
-        'wiki_graph' => 'Kaip Wiki sąvokos susijusios tarpusavyje',
-        'wiki_mine' => 'Tavo pareigoms skirti įrašai ir mokymosi pažanga',
         'rodykle' => 'Visi įrašai pagal abėcėlę',
         'wiki_biblioteka' => 'Visi įrašai, jų auditorijos ir būsena',
         'uzduotys' => 'Tau priskirti darbai ir terminai',
@@ -246,6 +249,7 @@ return [
         'new_mailing_list' => ['title' => 'Nauja konferencija'],
         'new_tenant' => ['title' => 'Naujas padalinys'],
         'new_role' => ['title' => 'Nauja atsakomybė'],
+        'new_training' => ['title' => 'Nauji mokymai', 'description' => 'Data, failai ir nuorodos vienoje vietoje'],
         'new_learning_step' => ['title' => 'Naujas kelio žingsnis', 'description' => 'Veiksmas ar pasiruošimas posėdžiui'],
         'new_knowledge_item' => ['title' => 'Naujas Wiki įrašas', 'description' => 'Sąvoka, dokumentas ar paaiškinimas atstovams'],
         'new_institution_type' => ['title' => 'Naujas institucijos tipas', 'description' => 'Institucijų grupavimas, atstovavimas ir ryšiai'],

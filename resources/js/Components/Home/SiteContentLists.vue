@@ -7,7 +7,7 @@
   >
     <!-- Native links throughout: these open the public site, outside the admin's Inertia app. -->
     <OverviewSection v-if="events.length" :title="$t('Renginiai')" class="min-w-0">
-      <CollectionRowList :items="events" frame="rules" :item-key="event => event.id" :row-hover="event => Boolean(event.public_url)">
+      <CollectionRowList :items="events" frame="panel" :item-key="event => event.id" :row-hover="event => Boolean(event.public_url)">
         <template #default="{ item: event }">
           <component
             :is="linkFor(event.public_url) ? 'a' : 'div'"
@@ -26,7 +26,7 @@
     </OverviewSection>
 
     <OverviewSection v-if="newsRows.length" :title="$t('Naujienos')" class="min-w-0">
-      <CollectionRowList :items="newsRows" frame="rules" :item-key="article => article.id" :row-hover="article => Boolean(article.public_url)">
+      <CollectionRowList :items="newsRows" frame="panel" :item-key="article => article.id" :row-hover="article => Boolean(article.public_url)">
         <template #default="{ item: article }">
           <component
             :is="linkFor(article.public_url) ? 'a' : 'div'"
@@ -35,7 +35,7 @@
             :data-lead="article.isLead || undefined"
             data-slot="site-content-news"
           >
-            <span v-if="article.isLead" class="block aspect-video w-full shrink-0 overflow-hidden rounded-sm bg-secondary sm:w-1/2">
+            <span v-if="article.isLead" class="block aspect-video w-full shrink-0 overflow-hidden rounded-md bg-secondary sm:w-1/2">
               <MediaImage
                 :image="article.image"
                 sizes="(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw"

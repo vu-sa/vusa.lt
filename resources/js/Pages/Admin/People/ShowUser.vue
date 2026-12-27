@@ -46,7 +46,7 @@
       <RecordAlert v-if="generatedPassword" :title="$t('Sugeneruotas slaptažodis:')" data-testid="generated-password">
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
-          <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
+          <Button type="button" variant="outline" size="sm" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
             {{ hasCopied ? $t('Nukopijuota!') : $t('common.copy') }}
           </Button>
@@ -58,21 +58,25 @@
     </template>
 
     <template #duties>
-      <div v-if="allDuties.length" class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
-        <div v-for="column in dutyColumns" :key="column.key" class="flex min-w-0 flex-col gap-10">
-          <OverviewSection
-            v-for="group in column.groups"
-            :key="group.key"
-            variant="home"
-            :title="group.title"
-            :icon="group.icon"
-            :count="group.duties.length"
-            :data-group="group.key"
+      <div v-if="allDuties.length" class="flex min-w-0 flex-col gap-8">
+        <OverviewSection
+          v-for="group in dutyGroups"
+          :key="group.key"
+          variant="home"
+          :title="group.title"
+          :icon="group.icon"
+          :count="group.duties.length"
+          :data-group="group.key"
+        >
+          <CollectionRowList
+            frame="panel"
+            :items="group.rows"
+            :item-key="row => `${row.duty.id}-${row.duty.pivot?.id}`"
+            :row-hover="() => false"
+            :row-muted="() => group.key === 'previous'"
           >
-            <div class="divide-y divide-border">
+            <template #default="{ item: { duty, nested, sourceLabel } }">
               <UserTermRow
-                v-for="{ duty, nested, sourceLabel } in group.rows"
-                :key="`${duty.id}-${duty.pivot?.id}`"
                 :duty
                 :nested
                 :source-label
@@ -81,23 +85,23 @@
                 @edit="openTermSheet(duty)"
                 @end="openTermSheet(duty)"
               />
-            </div>
-          </OverviewSection>
-        </div>
+            </template>
+          </CollectionRowList>
+        </OverviewSection>
       </div>
 
       <EmptyState
         v-else
         :title="$t('Pareigų nėra')"
         :description="$t('Šiam nariui dar nėra priskirta pareigybių.')"
-        :icon="Briefcase"
+        :action-icon="Briefcase"
         :action-label="can?.update ? entityText('add', 'duty') : undefined"
         @action="openAssignSheet"
       />
     </template>
 
     <template #access>
-      <OverviewSection variant="home" :title="$t('users.access.title')" :icon="Shield" class="max-w-2xl">
+      <OverviewSection variant="home" content-ruled :title="$t('users.access.title')" :icon="Shield" class="max-w-2xl">
         <div class="border-y border-border">
           <FormToggleRow
             :model-value="isSuperAdmin"
@@ -204,6 +208,7 @@ import { Briefcase, CalendarClock, CalendarRange, Copy, Edit3, History, KeyRound
 
 import UserActivityRequestHistory, { type UserActivityRequestHistory as RequestHistory } from '@/Components/Institutions/UserActivityRequestHistory.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AssignmentTerm } from '@/Types/DutyAssignment';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
@@ -298,12 +303,6 @@ const dutyGroups = computed(() => {
     rows: termRows(group.duties, group.key === 'previous'),
   }));
 });
-
-/** What is held now (and next) leads; the record of past terms sits beside it on wide screens. */
-const dutyColumns = computed(() => [
-  { key: 'active', groups: dutyGroups.value.filter(group => group.key !== 'previous') },
-  { key: 'previous', groups: dutyGroups.value.filter(group => group.key === 'previous') },
-].filter(column => column.groups.length > 0));
 
 const currentDuties = computed(() => dutyGroups.value.find(group => group.key === 'current')?.duties ?? []);
 const yearSpan = computed(() => termYearSpan(allTerms.value.map(duty => duty.pivot ?? {}), $t('dabar')));

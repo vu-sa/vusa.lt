@@ -27,6 +27,16 @@ describe('RegistrationPage.vue', () => {
     capturedBreadcrumbs.length = 0;
   });
 
+  it('shows the closing message instead of a closed form', () => {
+    const wrapper = mount(RegistrationPage, {
+      props: { form: { id: 1, name: 'Stovykla', is_closed: true, closed_message: 'Vietų nebėra', form_fields: [] } },
+      global: { stubs: { ...commonStubs, PageTitleBand: true, PublicBreadcrumbs: true, RegistrationForm: true } },
+    });
+
+    expect(wrapper.get('[data-testid="form-closed"]').text()).toBe('Vietų nebėra');
+    expect(wrapper.findComponent({ name: 'RegistrationForm' }).exists()).toBe(false);
+  });
+
   it('renders user-entered form name verbatim without passing it through the translator', () => {
     const wrapper = mount(RegistrationPage, {
       props: {

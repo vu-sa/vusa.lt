@@ -47,7 +47,6 @@ use App\Http\Controllers\Api\Admin\SeasonTreeApiController;
 use App\Http\Controllers\Api\Admin\SupportRequestCollectionApiController;
 use App\Http\Controllers\Api\Admin\TagApiController;
 use App\Http\Controllers\Api\Admin\TaskApiController;
-use App\Http\Controllers\Api\Admin\TextBoxSubmissionApiController;
 use App\Http\Controllers\Api\Admin\TrashApiController;
 use App\Http\Controllers\Api\Admin\TutorialApiController;
 use App\Http\Controllers\Api\Admin\UserApiController;
@@ -59,7 +58,6 @@ use App\Http\Controllers\Api\Admin\WeatherApiController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\NewsController;
-use App\Http\Controllers\Api\TextBoxSubmissionController;
 use App\Http\Middleware\KeepFlashForNextPage;
 use App\Services\Typesense\TypesenseManager;
 use App\Support\TrashCollections;
@@ -103,11 +101,6 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
     // Typesense configuration for frontend search
     Route::get('typesense/config', fn () => response()->json(TypesenseManager::getFrontendConfig()))->name('typesense.config');
-
-    // Text box submissions (public) - 'web' middleware needed to read session for optional user association
-    Route::post('text-box-submissions', [TextBoxSubmissionController::class, 'store'])
-        ->middleware(['web', 'throttle:textBoxSubmissions'])
-        ->name('text-box-submissions.store');
 
     // Tenant-specific public content
     Route::prefix('tenants/{tenant:alias}')->name('tenants.')->group(function (): void {
@@ -153,16 +146,20 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('reservations', [ReservationApiController::class, 'index'])->name('reservations.index');
         Route::get('tags/{tag}/usage', [TagApiController::class, 'usage'])->name('tags.usage');
         Route::get('duties', [DutyApiController::class, 'index'])->name('duties.index');
+        Route::get('duties/{duty}/member-terms', [DutyApiController::class, 'memberTerms'])->name('duties.memberTerms');
         Route::post('duties', [DutyApiController::class, 'store'])->name('duties.store');
         Route::post('institutions', [InstitutionApiController::class, 'store'])->name('institutions.store');
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');
         Route::get('forms', [FormApiController::class, 'index'])->name('forms.index');
+        Route::post('forms', [FormApiController::class, 'store'])->name('forms.store');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
         Route::get('calendar', [CalendarApiController::class, 'index'])->name('calendar.index');
         // Unpublished SharePoint files: the documents search index only holds published ones.
         Route::get('documents/folder', [DocumentFolderApiController::class, 'index'])->name('documents.folder');
         Route::delete('documents', [DocumentFolderApiController::class, 'destroy'])->name('documents.destroyRemoved');
         Route::post('documents/status', [DocumentFolderApiController::class, 'updateStatus'])->name('documents.status');
+        Route::get('documents/{document}/title', [DocumentFolderApiController::class, 'editTitle'])->name('documents.editTitle');
+        Route::patch('documents/{document}/title', [DocumentFolderApiController::class, 'updateTitle'])->name('documents.title');
         Route::post('documents/{document}/refresh', [DocumentFolderApiController::class, 'refresh'])->name('documents.refresh');
         // Trash of the Typesense-backed collections: the index holds no deleted rows.
         Route::get('trash/{collection}', [TrashApiController::class, 'index'])
@@ -199,7 +196,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // ViSAK tenant timeline, Gantt rows and windowed meetings, and paginated representative activity
         Route::get('visak/statistics/{group}', [AtstovavimasApiController::class, 'statistics'])
-            ->whereIn('group', ['overview', 'coverage', 'meetings', 'records', 'comparison', 'templates'])->name('visak.statistics');
+            ->whereIn('group', ['coverage', 'meetings', 'records', 'comparison', 'templates'])->name('visak.statistics');
         Route::get('visak/timeline', [AtstovavimasApiController::class, 'timeline'])->name('visak.timeline');
         Route::get('visak/timeline/history', [AtstovavimasApiController::class, 'statusHistory'])->name('visak.timeline.history');
         Route::get('visak/rep-metrics', [AtstovavimasApiController::class, 'repMetrics'])->name('visak.repMetrics');
@@ -380,11 +377,5 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('start', [ImpersonateApiController::class, 'start'])->name('start');
             Route::post('stop', [ImpersonateApiController::class, 'stop'])->name('stop');
         });
-
-        // Text box submissions
-        Route::get('text-box-submissions', [TextBoxSubmissionApiController::class, 'index'])->name('text-box-submissions.index');
-        Route::get('text-box-submissions/export', [TextBoxSubmissionApiController::class, 'export'])->name('text-box-submissions.export');
-        Route::delete('text-box-submissions/{submission}', [TextBoxSubmissionApiController::class, 'destroy'])->name('text-box-submissions.destroy');
-        Route::delete('text-box-submissions', [TextBoxSubmissionApiController::class, 'destroyAll'])->name('text-box-submissions.destroyAll');
     });
 });

@@ -10,6 +10,9 @@ import { usePage } from '@/mocks/inertia.storybook';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { withPageProps } from '@/mocks/withPageProps';
 
+import SeasonSettingsButton from './SeasonSettingsButton.vue';
+import { useSeasonSettings } from './useSeasonSettings';
+
 import type { ActiveSeason } from '@/Types';
 
 const defaults = usePage().props;
@@ -31,7 +34,7 @@ async function openAppearanceMenu(canvasElement: HTMLElement) {
   return body;
 }
 
-/** Advent season settings inside the admin account menu's appearance submenu. */
+/** The account menu's appearance submenu opens the same season settings dialog as the fir button beside it. */
 const meta = preview.meta({
   title: 'Admin/Seasons/Account menu',
   component: ShellAccountMenu,
@@ -43,19 +46,22 @@ const meta = preview.meta({
     a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
   },
   render: () => ({
-    components: { ShellAccountMenu },
+    components: { SeasonSettingsButton, ShellAccountMenu },
     setup() {
       const fetchSpy = stubApi({});
       createUIPreferencesProvider();
-      onBeforeUnmount(() => fetchSpy.mockRestore());
+      onBeforeUnmount(() => {
+        useSeasonSettings().settingsOpen.value = false;
+        fetchSpy.mockRestore();
+      });
     },
-    template: '<div class="flex h-[30rem] justify-end bg-background p-4 text-foreground"><ShellAccountMenu /></div>',
+    template: '<div class="flex h-[30rem] items-start justify-end gap-2 bg-background p-4 text-foreground"><SeasonSettingsButton /><ShellAccountMenu /></div>',
   }),
 });
 
 export default meta;
 
-/** In season: decorations switch and link to the tree. */
+/** In season: the menu leads to the dialog with the decorations switch and the tree. */
 export const InSeason = meta.story({
   decorators: [withPageProps({ ...defaults, season, seasonArchive: null })],
   play: async ({ canvasElement }) => {
@@ -64,12 +70,20 @@ export const InSeason = meta.story({
     }
 
     const body = await openAppearanceMenu(canvasElement);
-    const decorations = await findVisible(body, decorationsSwitch);
     await findVisible(body, appearanceLink);
-    await findVisible(body, '[data-slot="season-tree-link"]');
-    await expect(decorations).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(await findVisible(body, '[data-slot="season-settings-menu-item"]'));
+    const dialog = await findVisible(body, '[data-slot="season-settings-dialog"]');
+    await waitFor(() => expect(dialog.contains(body.ownerDocument.activeElement)).toBe(true));
+    await findVisible(dialog, '[data-slot="season-settings-tree-link"]');
+    const decorations = await findVisible(dialog, decorationsSwitch);
+    await expect(decorations).toBeChecked();
     await userEvent.click(decorations);
-    await waitFor(() => expect(body.querySelector(decorationsSwitch)).toHaveAttribute('aria-checked', 'false'));
+    await waitFor(() => expect(dialog.querySelector(decorationsSwitch)).not.toBeChecked());
+    // While the menu fades out it still takes Escape for itself.
+    await waitFor(() => expect(body.querySelector('[role="menu"]')).toBeNull());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.querySelector('[data-slot="season-settings-dialog"]')).toBeNull());
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-settings-open"]')).toHaveFocus());
   },
 });
 

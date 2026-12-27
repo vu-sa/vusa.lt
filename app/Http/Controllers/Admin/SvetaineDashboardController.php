@@ -57,25 +57,23 @@ class SvetaineDashboardController extends AdminController
     }
 
     /**
-     * Content counts for the selected tenant, each one the total a filtered list under the same
-     * tenant would show. A count the user may not open is null, so the page never offers a number
-     * that leads to a 403.
+     * Draft counts for the selected tenant, each matching the filtered list under the same
+     * tenant. A count the user may not open is null, so the page never offers a link that
+     * leads to a 403.
      *
-     * @return array{newsDrafts: int|null, calendarDrafts: int|null, news: int|null, pages: int|null}
+     * @return array{newsDrafts: int|null, calendarDrafts: int|null}
      */
     private function counts(?Tenant $tenant): array
     {
         $user = request()->user();
 
-        $forTenant = fn (string $model, array $where = []): ?int => $tenant !== null && $user->can('viewAny', $model)
+        $forTenant = fn (string $model, array $where): ?int => $tenant !== null && $user->can('viewAny', $model)
             ? $model::query()->where('tenant_id', $tenant->id)->where($where)->count()
             : null;
 
         return [
             'newsDrafts' => $forTenant(News::class, where: ['draft' => true]),
             'calendarDrafts' => $forTenant(Calendar::class, where: ['is_draft' => true]),
-            'news' => $forTenant(News::class),
-            'pages' => $forTenant(Page::class),
         ];
     }
 }

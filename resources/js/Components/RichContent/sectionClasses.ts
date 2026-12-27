@@ -50,9 +50,10 @@ export const BAND_GROUND_CLASS: Record<BandTint, string> = {
   emphasis: 'bg-brand-fill text-brand-foreground border-y border-brand-fill',
 };
 
+/** The canvas columns' widths plus the side padding inside them, so content ends where the column does. */
 export const INNER_CLASS: Record<SectionInner, string> = {
-  prose: 'max-w-2xl',
-  content: 'max-w-4xl',
-  wide: 'max-w-7xl',
+  prose: 'max-w-[calc(44rem+2*var(--rc-inset,1rem))]',
+  content: 'max-w-[calc(56rem+2*var(--rc-inset,1rem))]',
+  wide: 'max-w-[calc(76rem+2*var(--rc-inset,1rem))]',
   full: 'max-w-none',
 };

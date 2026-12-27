@@ -45,12 +45,12 @@ const PLAIN_TEXT_COLUMNS = [
     'emblems.name' => 'plain ornament label',
     'event_types.description' => 'MultiLocaleInput textarea',
     'fileable_files.description' => 'plain input',
+    'forms.closed_message' => 'plain input in FormForm',
     'goals.expected_result' => 'plain input; description and evaluation are the Tiptap fields',
     'institution_activity_requests.answer' => 'InstitutionActivityAnswer value',
     'institution_activity_requests.note' => 'plain input',
     'institution_check_ins.note' => 'plain input',
     'knowledge_sections.description' => 'plain input',
-    'learning_audiences.description' => 'Textarea in LearningAudienceSheet',
     'lecturer_reviews.comment' => 'plain input',
     'mailing_list_exclusions.note' => 'plain input',
     'mailing_list_messages.body_text' => 'plain-text part of a received email',
@@ -70,6 +70,7 @@ const PLAIN_TEXT_COLUMNS = [
     'support_requests.description' => 'plain input',
     'support_requests.selected_text' => 'text the reporter selected on the page',
     'tasks.description' => 'plain input',
+    // Transitional(text-box): remove when no text-box parts remain and production has run this migration.
     'text_box_submissions.text' => 'plain input',
     'votes.note' => 'plain input',
 ];

@@ -6,7 +6,7 @@
 
     <div
       :class="[
-        'flex min-h-11 items-stretch overflow-hidden rounded-md border border-border bg-field text-sm transition-[color,background-color,border-color,box-shadow]',
+        'flex min-h-10 items-stretch overflow-hidden pointer-coarse:min-h-11 rounded-md border border-border bg-field text-sm transition-[color,background-color,border-color,box-shadow]',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         inputValidationClass,
       ]"

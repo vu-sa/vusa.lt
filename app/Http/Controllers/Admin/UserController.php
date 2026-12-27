@@ -155,10 +155,13 @@ class UserController extends AdminController
         $loadUser = fn () => once(function () use ($user) {
             $user->loadMissing([
                 'current_duties.institution.tenant',
+                'current_duties.types:id',
                 'current_duties.current_users:id,name,profile_photo_path',
                 'upcoming_duties.institution.tenant',
+                'upcoming_duties.types:id',
                 'upcoming_duties' => fn ($query) => $query->withPivot('created_at', 'updated_at'),
                 'previous_duties.institution.tenant',
+                'previous_duties.types:id',
                 'previous_duties.formerNames',
             ]);
             $user->append('has_password');

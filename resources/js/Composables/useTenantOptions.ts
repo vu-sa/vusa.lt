@@ -84,7 +84,7 @@ export function useTenantOptions(prependOptions?: TenantOption[]) {
     if (page.props.tenant?.alias === 'vusa') {
       return $t(mainTenantLabel ?? 'Padaliniai');
     }
-    return $t(page.props.tenant?.shortname.split(' ').pop() ?? 'Padaliniai');
+    return $t(page.props.tenant?.shortname?.split(' ').pop() ?? 'Padaliniai');
   });
 
   return {

@@ -295,6 +295,8 @@ Route::post('tenants/{tenant}/main-page', [TenantController::class, 'updateMainP
 Route::resource('tenants', TenantController::class)->except(['show']);
 
 Route::get('forms/{form}/export', [FormController::class, 'export'])->name('forms.export');
+Route::delete('forms/{form}/registrations/{registration}', [FormController::class, 'destroyRegistration'])
+    ->scopeBindings()->name('forms.registrations.destroy');
 Route::resource('forms', FormController::class);
 
 Route::patch('problems/{problem}/status', [ProblemController::class, 'updateStatus'])->name('problems.updateStatus');
@@ -358,6 +360,8 @@ Route::delete('fileableFiles/{fileableFile}', [FileableFileController::class, 'd
 
 // Settings routes
 Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+Route::get('settings/keys', [SettingsController::class, 'editKeyExpiry'])->name('settings.keys.edit');
+Route::post('settings/keys', [SettingsController::class, 'updateKeyExpiry'])->name('settings.keys.update');
 Route::get('settings/forms', [SettingsController::class, 'editFormSettings'])->name('settings.forms.edit');
 Route::post('settings/forms', [SettingsController::class, 'updateFormSettings'])->name('settings.forms.update');
 Route::get('settings/meetings', [SettingsController::class, 'editMeetingSettings'])->name('settings.meetings.edit');
@@ -388,14 +392,14 @@ Route::put('institutionTypes/{type}/models', [InstitutionTypeController::class, 
 Route::put('dutyTypes/{type}/models', [DutyTypeController::class, 'syncModels'])->name('dutyTypes.models.sync');
 
 Route::get('knowledge', [KnowledgeBaseController::class, 'show'])->name('knowledgeBase.show');
-Route::get('knowledge/for-you', [KnowledgeBaseController::class, 'mine'])->name('knowledgeBase.mine');
+Route::get('knowledge/for-you', fn () => redirect()->route('learningPath.show', status: 301))->name('knowledgeBase.mine');
 Route::get('knowledge/library', [KnowledgeItemController::class, 'index'])->name('knowledgeItems.index');
 Route::get('knowledge/documents/search', [KnowledgeItemController::class, 'searchDocuments'])->name('knowledgeItems.documentSearch');
 Route::post('knowledge/items/{knowledgeItem}/progress', [KnowledgeItemProgressController::class, 'store'])->name('knowledgeItems.progress');
 Route::get('knowledge/items/{knowledgeItem}/thumbnail', [KnowledgeItemController::class, 'thumbnail'])->name('knowledgeItems.thumbnail');
 Route::get('knowledge/items/{knowledgeItem}/open', [KnowledgeItemController::class, 'openSource'])->name('knowledgeItems.openSource');
 Route::get('knowledge/a-z', [KnowledgeBaseController::class, 'alphabet'])->name('knowledgeItems.alphabet');
-Route::get('knowledge/graph', [KnowledgeBaseController::class, 'graph'])->name('knowledgeBase.graph');
+Route::resource('knowledge/trainings', TrainingController::class)->names('trainings')->except(['create', 'edit']);
 Route::get('knowledge/link-options', [KnowledgeItemController::class, 'linkOptions'])->name('knowledgeItems.linkOptions');
 Route::put('knowledge/items/{knowledgeItem}/subjects', [KnowledgeItemController::class, 'syncSubjects'])->name('knowledgeItems.subjects.sync');
 Route::post('knowledge/sections/reorder', [KnowledgeSectionController::class, 'reorder'])->name('knowledgeSections.reorder');
@@ -404,9 +408,11 @@ Route::resource('knowledge/sections', KnowledgeSectionController::class)->parame
 Route::resource('knowledge/items', KnowledgeItemController::class)->parameters(['items' => 'knowledgeItem'])->names('knowledgeItems')->except('index');
 Route::get('learning', [LearningPathController::class, 'show'])->name('learningPath.show');
 Route::get('eglute/{year?}', [SeasonTreeController::class, 'show'])->whereNumber('year')->name('seasonTree.show');
+Route::get('knowledge/graph', fn () => redirect()->route('knowledgeItems.alphabet', status: 301))->name('knowledgeBase.graph');
 // Keep bookmarks to the former learning-path overview and individual representative records.
 Route::get('learning/reps', fn () => redirect()->route('dashboard.atstovavimas.padaliniai', status: 301));
-Route::get('learning/reps/{user}', fn (string $user) => redirect()->route('representatives.show', $user, 301));
+Route::get('learning/reps/{user}', [RepresentativesController::class, 'show']);
 Route::get('learning/library', [LearningStepController::class, 'index'])->name('learningSteps.index');
 Route::post('learning/steps/{learningStep}/progress', [LearningStepProgressController::class, 'store'])->name('learningSteps.progress');
+Route::post('learning/steps/reorder', [LearningStepController::class, 'reorder'])->name('learningSteps.reorder');
 Route::resource('learning/steps', LearningStepController::class)->parameters(['steps' => 'learningStep'])->names('learningSteps')->except('index');

@@ -25,7 +25,7 @@ class LearningAudienceFactory extends Factory
     {
         return ['audienceable_type' => MorphMap::alias(LearningStep::class), 'audienceable_id' => LearningStep::factory()->withoutAudiences(), 'type' => LearningAudienceType::Everyone,
             'importance' => LearningImportance::Recommended, 'stage' => LearningStage::BeforeStart,
-            'description' => ['lt' => '', 'en' => ''], 'order' => 0];
+            'order' => 0];
     }
 
     public function everyone(): static

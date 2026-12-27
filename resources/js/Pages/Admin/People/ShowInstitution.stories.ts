@@ -1,4 +1,8 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
+import { multiSearchRoutes } from '@/mocks/apiFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
@@ -200,9 +204,33 @@ const scenarios: Record<string, Scenario> = {
   },
   one_manager: { label: 'One coordinator', institution: { managers: managers(1) } },
   no_managers: { label: 'No coordinators', institution: { managers: [] } },
-  no_meetings: { label: 'No meetings yet', institution: { meetings_count: 0 }, overview: { recentMeetings: [] } },
+  no_meetings: {
+    label: 'No meetings yet',
+    institution: { meetings_count: 0 },
+    overview: {
+      recentMeetings: [],
+      activity_status: activity(InstitutionActivityStatus.NoActivity, {
+        requires_action: true,
+        last_activity_type: null,
+        last_activity_at: null,
+        last_meeting_at: null,
+        effective_days_since_activity: null,
+      }),
+    },
+  },
   one_meeting: { label: 'One meeting', institution: { meetings_count: 1 }, overview: { recentMeetings: recentMeetings.slice(0, 1) } },
   no_duties: { label: 'No duties', institution: { duties_count: 0 }, page: { duties: [], overviewDuties: [] } },
+  handover: {
+    label: 'Next holders are already assigned',
+    page: {
+      duties: duties.map((item, index) => ({
+        ...item,
+        upcoming_users: index === 0 || index === 3
+          ? people(index + 1).slice(-1).map(person => ({ ...person, pivot: { id: `next-${person.id}`, start_date: dayAt(20), end_date: null } }))
+          : [],
+      })),
+    },
+  },
   many_duties: {
     label: 'More duties than the overview shows',
     institution: { duties_count: 9 },
@@ -210,7 +238,7 @@ const scenarios: Record<string, Scenario> = {
   },
   connected: {
     label: 'Links, files and problems',
-    institution: { related_institutions_count: 3, problems_count: 3, has_files: true },
+    institution: { related_institutions_count: 3, problems_count: 3, has_files: true, files_count: 3 },
     page: { relatedInstitutions, institutionLinks, problems: problems as ShowInstitutionPageProps['problems'], files: filesOf({ type: 'Institution', id: ID }) },
   },
   waiting: {
@@ -229,6 +257,26 @@ const scenarios: Record<string, Scenario> = {
   members_only: { label: 'May only record activity', page: { can: { update: false, delete: false, recordMeeting: true, reportActivity: true, askAboutActivity: false, createProblem: true, createDuty: false, manageLinks: false } } },
 };
 
+const searchableMeetings = recentMeetings.map(entry => ({
+  id: entry.id,
+  title: entry.title,
+  start_time: Math.floor(Date.parse(entry.start_time) / 1000),
+  type: entry.type,
+  institution_ids: [ID],
+  institution_names: ['VU FsF Taryba'],
+  institution_name_lt: 'VU FsF Taryba',
+  tenant_shortname: 'VU SA FsF',
+  tenant_shortnames: ['VU SA FsF'],
+  year: entry.start_time.slice(0, 4),
+  completion_status: entry.incomplete_vote_data ? 'incomplete' : 'complete',
+  vote_alignment_status: entry.vote_mismatches ? 'mixed' : 'all_match',
+  agenda_items_count: entry.agenda_items_count,
+  outcome_aligned: entry.vote_matches,
+  outcome_misaligned: entry.vote_mismatches,
+  has_protocol: entry.has_protocol,
+  has_report: entry.has_report,
+}));
+
 /**
  * Staff and representatives open this admin record to review one institution's meetings, duties, work and relationships.
  * Use the public institution page for published contacts and meetings.
@@ -236,7 +284,10 @@ const scenarios: Record<string, Scenario> = {
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowInstitution, {
     states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
-    tabs: ['duties', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms'],
+    tabs: ['duties', 'meetings', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms', 'comments'],
+    apiRoutes: args => multiSearchRoutes({
+      meetings: scenarios[args.state]?.institution?.meetings_count === 0 ? [] : searchableMeetings,
+    }),
     props: (args, title) => {
       const scenario = scenarios[args.state] ?? { label: '' };
       const editor = isEditor(args);
@@ -255,6 +306,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           sharepointPath: '/Institucijos/1',
           sharepointFolderUrl: null,
           has_files: false,
+          files_count: 0,
           has_public_meetings: true,
           governance_scope: InstitutionScope.University,
           duties_count: allDuties.length,
@@ -296,7 +348,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/Institutions/Institution',
   component: ShowInstitution,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -311,7 +363,7 @@ export const ActiveTablet = meta.story({ tags: ['variant'], globals: TABLET });
 
 export const Approaching = meta.story({ tags: ['variant'], args: { state: 'approaching' } });
 
-export const Overdue = meta.story({ tags: ['variant'], args: { state: 'overdue' } });
+export const Overdue = meta.story({ args: { state: 'overdue' } });
 
 export const NoActivity = meta.story({ tags: ['variant'], args: { state: 'no_activity' } });
 
@@ -344,19 +396,23 @@ export const ManyCoordinators = meta.story({ tags: ['variant'], args: { state: '
 
 export const NoCoordinators = meta.story({ tags: ['variant'], args: { state: 'no_managers' } });
 
-export const NoMeetings = meta.story({ args: { state: 'no_meetings' } });
+export const NoMeetings = meta.story({ tags: ['variant'], args: { state: 'no_meetings' } });
 
 export const OneMeeting = meta.story({ tags: ['variant'], args: { state: 'one_meeting' } });
 
-export const NoDuties = meta.story({ args: { state: 'no_duties' } });
+export const NoDuties = meta.story({ tags: ['variant'], args: { state: 'no_duties' } });
+
+export const Handover = meta.story({ tags: ['variant'], args: { state: 'handover' } });
+
+export const HandoverPhone = meta.story({ args: { state: 'handover' }, ...phoneStory, tags: ['variant'] });
 
 export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_duties' } });
 
 /** No "+ Pridėti ryšį": the tab is there once links are. */
-export const Connected = meta.story({ args: { state: 'connected' } });
+export const Connected = meta.story({ tags: ['variant'], args: { state: 'connected' } });
 
 /** Items a faculty commission accepted, waiting for this body's next meeting. */
-export const WaitingAgendaItems = meta.story({ args: { state: 'waiting' } });
+export const WaitingAgendaItems = meta.story({ tags: ['variant'], args: { state: 'waiting' } });
 
 export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, ...phoneStory, tags: ['variant'] });
 
@@ -373,11 +429,11 @@ export const NoType = meta.story({ tags: ['variant'], args: { state: 'no_type' }
 /** Records activity but may not edit, so there is no Edit button or empty Failai. */
 export const MayOnlyRecord = meta.story({ tags: ['variant'], args: { state: 'members_only' } });
 
-export const DutiesTab = meta.story({ args: { state: 'many_duties', tab: 'duties' } });
+export const DutiesTab = meta.story({ tags: ['variant'], args: { state: 'many_duties', tab: 'duties' } });
 
 export const DutiesTabPhone = meta.story({ args: { state: 'many_duties', tab: 'duties' }, ...phoneStory, tags: ['variant'] });
 
-export const TasksTab = meta.story({ args: { tab: 'tasks' } });
+export const TasksTab = meta.story({ tags: ['variant'], args: { tab: 'tasks' } });
 
 export const ProblemsTab = meta.story({ tags: ['variant'], args: { state: 'connected', tab: 'problems' } });
 
@@ -394,10 +450,23 @@ export const ActivityRequestsTab = meta.story({ tags: ['variant'], args: { state
 
 export const NoActivityRequestsTab = meta.story({ tags: ['variant'], args: { state: 'no_requests', tab: 'activityRequests' } });
 
-export const TermsTab = meta.story({ args: { state: 'described', tab: 'terms' } });
+export const TermsTab = meta.story({ tags: ['variant'], args: { state: 'described', tab: 'terms' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
 
 export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
 export const LongTitlePhone = meta.story({ args: { longTitle: true }, ...phoneStory, tags: ['variant'] });
+
+export const CommentsTab = meta.story({
+  tags: ['variant'],
+  args: { tab: 'comments' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const add = await canvas.findByRole('button', { name: /pridėti komentarą/i });
+    await userEvent.click(add);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible());
+  },
+});

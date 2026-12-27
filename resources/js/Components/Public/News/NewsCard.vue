@@ -13,7 +13,7 @@
       :image="news.image_media"
       :sizes="imageSizes"
       :src="news.image ?? undefined"
-      :alt="news.title"
+      alt=""
       ratio="16/9"
       :eager
       hover-zoom
@@ -29,9 +29,9 @@
       size === 'featured' ? 'flex flex-col justify-center' : 'flex flex-1 flex-col',
       size === 'compact' ? 'min-w-0 justify-center gap-1' : 'mt-4',
     ]">
-      <span v-if="news.publish_time" class="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {{ longDate(news.publish_time) }}
-      </span>
+      <time v-if="publishDate" :datetime="publishDate.toISOString()" class="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        {{ formatDate(publishDate, { format: 'full', locale: page.props.app.locale }) }}
+      </time>
       <component :is="headingTag" :class="[
         'text-pretty font-bold text-foreground transition-colors group-hover:text-brand',
         size === 'featured' ? 'mt-3 text-3xl leading-tight sm:text-4xl' :
@@ -65,7 +65,7 @@ import { descriptionMatch, matchTitle } from '@/Search/core/matches';
 import MediaFrame from '@/Components/Brand/MediaFrame.vue';
 import type { ImageData } from '@/Types/media';
 import type { NewsItem } from '@/Types/contentParts';
-import { formatDate } from '@/Utils/dateTime';
+import { formatDate, parseDate } from '@/Utils/dateTime';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
 import { unwrapLinks } from '@/Utils/String';
 
@@ -125,10 +125,12 @@ const useInertia = computed(() => {
   return new URL(href.value, window.location.href).origin === window.location.origin;
 });
 
-const longDate = (time: string | number | Date) => formatDate(
-  typeof time === 'number' || (typeof time === 'string' && /^\d+$/.test(time))
-    ? Number(time) * (Number(time) < 10000000000 ? 1000 : 1)
-    : time,
-  { format: 'full', locale: page.props.app.locale },
-);
+const publishDate = computed(() => {
+  const time = props.news.publish_time;
+  const timestamp = typeof time === 'number' || (typeof time === 'string' && /^\d+$/.test(time))
+    ? Number(time)
+    : null;
+
+  return parseDate(timestamp === null ? time : timestamp * (timestamp < 10000000000 ? 1000 : 1));
+});
 </script>

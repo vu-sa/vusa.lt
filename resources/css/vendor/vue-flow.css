@@ -16,7 +16,6 @@
   --xy-controls-button-color-hover: var(--brand);
   --xy-controls-button-border-color: transparent;
   --xy-controls-box-shadow: none;
-  --xy-attribution-background-color: transparent;
 
   border-color: var(--flow-border);
   color: var(--foreground);
@@ -62,10 +61,6 @@
 /* The button inside carries the padding. */
 .basic-flow .vue-flow__node-default {
   padding: 0;
-}
-
-.basic-flow .vue-flow__attribution a {
-  color: var(--muted-foreground);
 }
 
 /* A group frames its members on a tint, so nested groups read as layers. */

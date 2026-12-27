@@ -512,7 +512,7 @@ const watcherGapClass = (index: number) => {
   if (current?.alias && previous?.alias) {
     return '-ml-3.5';
   }
-  return '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background';
+  return '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background';
 };
 
 const emit = defineEmits<{

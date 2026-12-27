@@ -159,7 +159,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty and user table validation.
     'app/Http/Requests/StoreDutiableRequest.php' => ["'users'" => 2, "'duties" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and duty and user table validation.
-    'app/Http/Requests/StoreDutyRequest.php' => ['->tenants' => 2, "'users'" => 1, "'duties" => 4],
+    'app/Http/Requests/StoreDutyRequest.php' => ['->tenants' => 1, "'users'" => 1, "'duties" => 3],
     // Duty permission keys for the responsibility's authorized scope.
     'app/Http/Requests/StoreDutyResponsibilityRequest.php' => ["'duties" => 2],
     // Duty table used to validate the role grant target.
@@ -248,8 +248,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Institutions/InstitutionQueries.php' => ['->tenants' => 1, "'duties" => 9, "'users'" => 1, '->duties' => 1, '->users' => 1],
     // Tenant options come from the section's upsert permission.
     'app/Services/KnowledgeSectionOptions.php' => ["'tenants'" => 1],
+    'app/Services/LearningAudienceOptions.php' => ["'tenants'" => 1],
     // Chair duties load current holders for learning contacts.
-    'app/Services/LearningInstitutionContactsPresenter.php' => ['->duties' => 1, "'duties" => 1],
     // Meeting tenants, permission-scoped duties and historical terms bounded to meeting dates.
     'app/Services/MeetingAccessService.php' => ['->tenants' => 1, '->duties' => 2, "'duties" => 1],
     // Tenants of the meeting an item was decided in, not of a person.
@@ -289,8 +289,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Typesense/TypesenseCollectionConfig.php' => ["'users'" => 1, "'duties" => 2],
     // Includes past holders in key invalidation and uses scoped tenants for search.
     'app/Services/Typesense/TypesenseScopedKeyService.php' => ['->tenants' => 1, "'duties" => 1],
-    // duties_* and tenants payload keys, not relations.
-    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 12, "'tenants'" => 4],
+    // duties_* and tenants payload keys, plus the all-term tenants UserPolicy::view() compares, loaded once per page.
+    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 8, "'tenants'" => 3],
     // Duplicate candidates count terms across the whole record.
     'app/Services/UserSimilarityFinder.php' => ["'duties" => 1],
     // Task assignees come from task_user.

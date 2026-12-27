@@ -7,7 +7,7 @@
       :variant="choice.key ? 'outline' : 'ghost'"
       voice="sentence"
       size="sm"
-      class="h-auto min-h-8 max-w-full gap-1.5 whitespace-normal text-left pointer-coarse:min-h-11"
+      class="h-auto min-h-8 max-w-full gap-1.5 whitespace-normal text-left"
       :data-testid="`agenda-template-${choice.key ?? 'plain'}`"
       @click="emit('choose', choice.key)"
     >

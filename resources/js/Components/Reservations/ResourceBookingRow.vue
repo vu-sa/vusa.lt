@@ -1,5 +1,5 @@
 <template>
-  <li class="flex flex-wrap items-center justify-between gap-3 py-3" data-slot="resource-booking-row" :data-overdue="booking.overdue || undefined">
+  <div :class="[ROW_PADDING_CLASS, 'flex flex-wrap items-center justify-between gap-3']" data-slot="resource-booking-row" :data-overdue="booking.overdue || undefined">
     <div class="min-w-0">
       <Link v-if="booking.href" :href="booking.href" class="block truncate text-sm font-medium hover:text-brand">
         {{ booking.name }}
@@ -13,13 +13,15 @@
       <span class="text-sm tabular-nums">{{ $t('reservations.resource.units', { count: String(booking.quantity) }) }}</span>
       <StatusBadge v-if="statusOf(booking.state)" :status="statusOf(booking.state)!" />
     </div>
-  </li>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import type { DashboardReservation } from '@/Utils/ReservationStatus';
 import { StatusBadge } from '@/Components/Patterns';
 import { reservationResourceStatuses, type ReservationResourceStatus } from '@/Constants/statusIcons';
 
@@ -36,6 +38,7 @@ export interface ResourceBooking {
   start_time: number | null;
   end_time: number | null;
   overdue: boolean;
+  reservation?: DashboardReservation;
 }
 
 defineProps<{

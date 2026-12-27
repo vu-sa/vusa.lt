@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { dutyTypes, institutionTypes, responsibilities, tenants, text } from '@/mocks/formFixtures';
+import { dutyTypes, institutionTypes, responsibilities, tenants } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { overlayStory } from '@/mocks/overlayStory';
 import { LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
@@ -22,6 +22,7 @@ const meta = preview.meta({
     dutyTypes,
     responsibilities,
     kind: LearningStepKind.Action,
+    hasStage: true,
     audience: null,
   },
 });
@@ -32,6 +33,6 @@ export const Add = meta.story();
 
 export const Edit = meta.story({
   args: {
-    audience: { id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: LearningStage.BeforeStart, description: text(), order: 0, label: 'Pareigybės tipas: Studentų atstovai' },
+    audience: { id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: LearningStage.BeforeStart, order: 0, label: 'Pareigybės tipas: Studentų atstovai' },
   },
 });

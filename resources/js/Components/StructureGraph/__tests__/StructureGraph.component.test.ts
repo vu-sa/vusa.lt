@@ -66,4 +66,21 @@ describe('StructureGraph focus', () => {
     expect(faded(flow().props('nodes'))).toEqual([]);
     expect(marked(flow().props('nodes'), 'is-focused')).toEqual([]);
   });
+
+  it('always hides Vue Flow attribution', () => {
+    const FlowStub = defineComponent({
+      props: ['proOptions'],
+      template: '<div />',
+    });
+    const wrapper = mount(StructureGraph, {
+      props: { nodes: [node('a')], edges: [] },
+      global: { stubs: { VueFlow: FlowStub } },
+    });
+    try {
+      expect(wrapper.getComponent(FlowStub).props('proOptions')).toEqual({ hideAttribution: true });
+    }
+    finally {
+      wrapper.unmount();
+    }
+  });
 });

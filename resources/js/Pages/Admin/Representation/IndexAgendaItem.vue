@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, ArrowUpRight } from '@lucide/vue';
+import { Trash2, Pencil } from '@lucide/vue';
 
 import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -87,7 +87,7 @@ const columns: CollectionColumn[] = [
 ];
 
 const openActions = (item: AgendaItemSearchResult) => [
-  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: route('agendaItems.show', item.id), role: 'open' as const, primary: true },
+  { key: 'open', label: $t('common.open'), href: route('agendaItems.show', item.id), role: 'open' as const, primary: true },
   collectionCopyLinkAction(route('agendaItems.show', item.id)),
   ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('agendaItems.edit', { agendaItem: item.id, action: 'edit' }) }] : []),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),

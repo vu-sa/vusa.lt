@@ -59,7 +59,7 @@ it('opens scoped responsibility grants from a type across widths and themes', fu
         }
     }
 
-    $page->click('[data-testid="type-grant-row"]:first-child a');
+    $page->click('li:first-child [data-testid="type-grant-row"] a');
     waitForInertiaRender($page, '[data-slot=permission-matrix]');
     $page->assertPathIs('/mano/responsibilities/'.$coordination->id);
     $page->click('button[role="tab"]:has-text("Kam suteikta")');

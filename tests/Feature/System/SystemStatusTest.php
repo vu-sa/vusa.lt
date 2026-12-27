@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\DailyListMetric;
 use App\Models\Tenant;
 use App\Services\SystemMonitorService;
+use App\Settings\KeyExpirySettings;
 use Illuminate\Foundation\Console\QueuedCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -44,6 +45,15 @@ describe('SystemStatus: Page Content', function (): void {
             ->and($props['status'])->toHaveKeys(['redis', 'database', 'cache', 'integrations', 'system'])
             ->and($props['deviceMetrics'])->toHaveKeys(['records', 'summary'])
             ->and($props['listMetrics'])->toHaveKeys(['days', 'total', 'records']);
+    });
+
+    test('a super admin sees expired keys in the status snapshot', function (): void {
+        app(KeyExpirySettings::class)->fill(['microsoft_login_expires_on' => '2024-01-01'])->save();
+
+        asUserWithInertia($this->user)->get(route('systemStatus'))->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('status.key_expiry.status', 'error')
+                ->where('status.key_expiry.details.0.key', __('settings.key_expiry.microsoft_login')));
     });
 
     test('system status page includes aggregated list usage metrics', function (): void {
@@ -267,11 +277,13 @@ test('a member without role-reading permission cannot open system status', funct
 });
 
 test('a non-super-admin role reader sees the snapshot but cannot run maintenance', function (): void {
+    app(KeyExpirySettings::class)->fill(['microsoft_login_expires_on' => '2024-01-01'])->save();
     $reader = makeUser($this->tenant);
     $reader->givePermissionTo('roles.read.*');
 
     asUser($reader)->get(route('systemStatus'))->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('status')->has('deviceMetrics')->has('listMetrics')->has('maintenanceActions', 0));
+            ->has('status')->missing('status.key_expiry')
+            ->has('deviceMetrics')->has('listMetrics')->has('maintenanceActions', 0));
     asUser($reader)->post(route('systemStatus.maintenance'), ['action' => 'refresh-public-content'])->assertForbidden();
 });

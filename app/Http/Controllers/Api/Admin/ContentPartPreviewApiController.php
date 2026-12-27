@@ -4,19 +4,12 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\PreviewContentPartsRequest;
+use App\Models\ContentPart;
 use App\Models\Tenant;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\ContentResolution\ResolutionContext;
 use Illuminate\Http\JsonResponse;
 
-/**
- * Batch-resolves unsaved rich-content blocks for the admin editor's live preview
- * (ContentEditorFactory's per-block preview, RichContentEditor's "preview all"). Runs
- * every block through `ContentPartResolver::resolveOne()` — the identical code path
- * public rendering uses — so preview and production can never diverge into two
- * implementations. Batched by design: the editor's "preview all" toggle would
- * otherwise fire one request per resolvable block every time it's switched on.
- */
 class ContentPartPreviewApiController extends ApiController
 {
     public function __invoke(PreviewContentPartsRequest $request, ContentPartResolver $resolver): JsonResponse
@@ -27,16 +20,26 @@ class ContentPartPreviewApiController extends ApiController
             locale: $request->validated('locale') ?? app()->getLocale(),
             subdomain: $tenant->subdomain(),
             isPreview: true,
+            previewUser: $request->user(),
         );
 
+        $parts = [];
+        $keys = [];
+        foreach ($request->validated('parts') as $data) {
+            $part = new ContentPart([
+                'type' => $data['type'],
+                'json_content' => (array) $data['json_content'],
+                'options' => $data['options'] ?? null,
+            ]);
+            $part->id = count($parts);
+            $parts[] = $part;
+            $keys[] = $data['key'];
+        }
+
+        $payloads = $resolver->resolveAll($parts, $context);
         $resolved = [];
-        foreach ($request->validated('parts') as $part) {
-            $resolved[$part['key']] = $resolver->resolveOne(
-                $part['type'],
-                (array) $part['json_content'],
-                $part['options'] ?? null,
-                $context,
-            );
+        foreach ($keys as $index => $key) {
+            $resolved[$key] = $payloads[$index] ?? null;
         }
 
         return $this->jsonSuccess(['resolved' => (object) $resolved]);

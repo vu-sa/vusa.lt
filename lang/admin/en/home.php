@@ -20,4 +20,5 @@ return [
     ],
     'overdue_by' => ':daysd late',
     'overdue' => 'late',
+    'pending_requests_waiting' => ':count request waiting|:count requests waiting',
 ];

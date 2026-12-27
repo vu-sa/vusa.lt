@@ -20,7 +20,7 @@
       </Select>
     </Field>
 
-    <RCSectionOptions v-model="options" />
+    <RCSectionOptions v-model="options" :separator-default="separatorDefault('process-steps')" />
 
     <DynamicListInput
       v-model="content"
@@ -67,6 +67,8 @@ import { Field, FieldLabel } from '@/Components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
+
+import { separatorDefault } from './display';
 
 const content = defineModel<ProcessSteps['json_content']>();
 const options = defineModel<ProcessSteps['options']>('options');

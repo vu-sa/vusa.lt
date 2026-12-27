@@ -25,7 +25,8 @@
     </template>
 
     <template #title>
-      {{ titleParts.before }}
+      <!-- On a phone the plate beside it already gives the date, and the name needs the room. -->
+      <span :class="titleParts.institution && 'max-sm:sr-only'">{{ titleParts.before }}</span>
       <Link v-if="titleParts.institution && !readOnly" :href="route('institutions.show', titleParts.institution.id)" :class="INSTITUTION_LINK_CLASS">
         {{ titleParts.institution.name }}
       </Link>
@@ -117,10 +118,9 @@
       <MeetingPublicVisibilityDialog v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" />
     </template>
 
-    <template #agenda="{ tabbed }">
+    <template #agenda>
       <MeetingAgendaPanel
         :meeting
-        :tabbed
         :can-add="abilities.createAgendaItems"
         :can-reorder="abilities.reorderAgendaItems"
         :requires-student-perspective="!isInternalBody"
@@ -192,7 +192,7 @@
     </template>
 
     <template v-if="showActivity" #activity>
-      <RecordActivity subject-type="meeting" :subject-id="meeting.id" commentable-type="meeting" :commentable-id="meeting.id" @cancel-empty="commentsRevealed = false" />
+      <RecordActivity subject-type="meeting" :subject-id="meeting.id" commentable-type="meeting" :commentable-id="meeting.id" @cancel-empty="hideComments" />
     </template>
 
     <!-- Modals -->
@@ -252,7 +252,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
@@ -260,6 +260,7 @@ import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, E
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useToasts } from '@/Composables/useToasts';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
@@ -317,6 +318,7 @@ const props = withDefaults(defineProps<{
   /** Deferred; absent when no other body passes items on to this meeting's. */
   pendingAgendaItems?: PendingAgendaItems;
   files?: MeetingFile[];
+  filesCount?: number;
   incompleteTasksCount: number;
   commentsCount?: number;
   /** A public meeting outside the user's reach: its agenda only (MeetingPolicy::viewSummary). */
@@ -343,6 +345,7 @@ const props = withDefaults(defineProps<{
   recentAgendas: undefined,
   pendingAgendaItems: undefined,
   files: undefined,
+  filesCount: 0,
   commentsCount: 0,
 });
 
@@ -464,7 +467,7 @@ const panelTabs = computed(() => [
   ...(isInternalBody.value
     ? [{ value: 'documents', label: $t('Dokumentai'), count: props.documents?.length }]
     : []),
-  { value: 'files', label: $t('Failai') },
+  { value: 'files', label: $t('Failai'), count: props.files === undefined ? props.filesCount : props.files.length },
   // Outstanding only: a finished task is not something the reader still has to act on.
   { value: 'tasks', label: $t('Užduotys'), count: props.tasks === undefined ? props.incompleteTasksCount : countIncompleteTasks(props.tasks) },
 ]);
@@ -567,20 +570,11 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 });
 
 // Without comments the thread waits behind „Pridėti komentarą“, as on an agenda item.
-const commentsRevealed = ref(false);
-const showActivity = computed(() => !props.readOnly && (props.commentsCount > 0 || commentsRevealed.value));
-
-const revealComments = () => {
-  commentsRevealed.value = true;
-  void nextTick(() => {
-    const activity = document.querySelector<HTMLElement>('[data-slot="record-activity"]');
-    activity?.scrollIntoView?.({ block: 'nearest' });
-    activity?.querySelector<HTMLElement>('[data-testid="composer-launcher"]')?.focus();
-  });
-};
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount);
+const showActivity = computed(() => !props.readOnly && showComments.value);
 
 watch(() => props.meeting.id, () => {
-  commentsRevealed.value = false;
+  hideComments();
 });
 
 const fillActions = computed<RecordNextAction[]>(() => [

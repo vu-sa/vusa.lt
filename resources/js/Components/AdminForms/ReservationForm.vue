@@ -51,20 +51,14 @@
       />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
-      id="reservation-period"
-      :label="$t('reservations.cart.period_label')"
+    <ReservationPeriodFields
+      id-prefix="reservation"
       required
-      :hint="$t('reservations.cart.period_hint')"
-    >
-      <ReservationPeriodFields
-        id-prefix="reservation"
-        :model-value="period"
-        :start-error="form.errors.start_time"
-        :end-error="form.errors.end_time"
-        @update:model-value="onPeriodChange"
-      />
-    </FormFieldWrapper>
+      :model-value="period"
+      :start-error="form.errors.start_time"
+      :end-error="form.errors.end_time"
+      @update:model-value="onPeriodChange"
+    />
 
     <FormFieldWrapper
       id="reservation-resources"
@@ -86,9 +80,7 @@
           </p>
         </div>
 
-        <p v-if="items.length === 0" class="border border-dashed border-border p-4 text-sm text-muted-foreground">
-          {{ $t('reservations.cart.empty_checkout') }}
-        </p>
+        <EmptyState v-if="items.length === 0" compact :title="$t('reservations.cart.empty_checkout')" />
         <ul v-else class="divide-y divide-border rounded-md border border-border bg-field px-3" data-testid="selected-resources">
           <ReservationCartItemRow v-for="item in items" :key="item.resource_id" :item />
         </ul>
@@ -188,6 +180,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { CloudCheck, ExternalLink, Info, Loader2, Plus, Save, Search, Send } from '@lucide/vue';
 import { capitalize, computed, onMounted, ref, watch } from 'vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ReservationCartItemRow from '@/Components/Reservations/ReservationCartItemRow.vue';
@@ -242,6 +235,8 @@ const form = useForm({
 const fieldIds = {
   name: 'reservation-name',
   description: 'reservation-description',
+  start_time: 'reservation-start',
+  end_time: 'reservation-end',
 };
 
 const textsChanged = () => (form.name || null) !== (props.cart?.name ?? null)

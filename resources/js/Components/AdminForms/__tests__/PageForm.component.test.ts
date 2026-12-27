@@ -28,7 +28,6 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     tenant_id: 1,
     is_active: true,
     aside: null,
-    layout: 'default',
     show_table_of_contents: true,
     show_title: true,
     show_breadcrumbs: true,
@@ -41,7 +40,7 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
   const createWrapper = (props = {}) => {
     return mount(PageForm, {
       props: {
-        page: defaultPage,
+        page: defaultPage as never,
         submitUrl: '/test',
         submitMethod: 'patch' as const,
         ...props,

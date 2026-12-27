@@ -5,128 +5,65 @@
     </p>
 
     <OverviewSection
-      v-if="isSuperAdmin || grants.users.length"
+      v-for="group in groups"
+      :key="group.key"
       variant="home"
-      :title="$t('responsibilities.grants.users')"
-      :icon="UserRound"
-      :count="grants.users.length"
-      data-testid="grant-users"
+      content-ruled
+      :title="$t(group.title)"
+      :icon="group.icon"
+      :count="group.items.length"
+      :data-testid="group.key === 'user' ? 'grant-users' : undefined"
     >
-      <p class="text-xs text-muted-foreground">
-        {{ $t(isSuperAdmin ? 'responsibilities.grants.users_super_admin_hint' : 'responsibilities.grants.users_hint') }}
+      <template v-if="group.add && canUpdate" #actions>
+        <SectionHeaderAction
+          :icon="Plus"
+          :label="$t(group.add.label)"
+          :data-testid="group.add.kind === DUTY ? 'grant-add' : undefined"
+          @click="group.add && openSheet(group.add.kind)"
+        />
+      </template>
+      <p v-if="group.hint" class="text-xs text-muted-foreground">
+        {{ $t(group.hint) }}
       </p>
-      <ul v-if="grants.users.length" class="divide-y divide-border">
-        <li v-for="holder in grants.users" :key="holder.id" class="flex min-h-14 items-center justify-between gap-3 py-2.5" data-testid="grant-user">
-          <span class="flex min-w-0 items-center gap-3">
-            <UserAvatar :user="(holder as unknown as App.Entities.User)" :size="32" />
-            <span class="min-w-0">
-              <Link :href="route('users.show', holder.id)" class="block text-sm font-medium text-foreground hover:underline">{{ holder.name }}</Link>
-              <span v-if="!isSuperAdmin" class="block text-xs text-muted-foreground">
-                <template v-if="holder.tenants.length">{{ $t('responsibilities.grants.applies_in') }} {{ holder.tenants.join(', ') }}</template>
-                <template v-else>{{ $t('responsibilities.grants.no_current_duties') }}</template>
+      <CollectionRowList v-if="group.items.length" :items="group.items" :item-key="row => row.id" frame="panel">
+        <template #default="{ item: row }">
+          <CollectionRow :class="ROW_PADDING_CLASS" :data-testid="`grant-${group.key}`">
+            <template v-if="row.user" #lead>
+              <UserAvatar :user="row.user" :size="32" />
+            </template>
+            <Link :href="row.href" class="flex min-h-11 min-w-0 flex-col justify-center rounded-xs focus-visible:outline-2 focus-visible:outline-ring">
+              <span class="text-sm font-medium hover:underline">
+                <InflectedDutyName v-if="group.key === 'duty'" :name="row.label" />
+                <template v-else>{{ row.label }}</template>
               </span>
-            </span>
-          </span>
-          <Button
-            v-if="canRemoveUsers && !isSuperAdmin"
-            variant="ghost"
-            size="sm"
-            voice="sentence"
-            class="shrink-0 pointer-coarse:h-11"
-            @click="removeTarget = { kind: 'user', id: holder.id, label: holder.name }"
-          >
-            {{ $t('responsibilities.grants.remove') }}
-          </Button>
-        </li>
-      </ul>
-    </OverviewSection>
-
-    <OverviewSection v-if="!isSuperAdmin" variant="home" :title="$t('responsibilities.grants.duties')" :icon="Briefcase" :count="grants.duties.length">
-      <template v-if="canUpdate" #actions>
-        <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.grants.add')" data-testid="grant-add" @click="openSheet(DUTY)" />
-      </template>
-      <ul v-if="grants.duties.length" class="divide-y divide-border">
-        <li v-for="grant in grants.duties" :key="grant.id" class="flex min-h-14 items-start justify-between gap-3 py-2.5" data-testid="grant-duty">
-          <span class="min-w-0">
-            <Link :href="route('duties.show', grant.duty.id)" class="block text-sm font-medium text-foreground hover:underline">
-              <InflectedDutyName :name="grant.duty.name" />
+              <span v-if="row.detail || row.scope" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                {{ row.detail }}
+                <Badge v-if="row.scope" variant="outline" class="sm:hidden">{{ row.scope }}</Badge>
+              </span>
             </Link>
-            <span class="block text-xs text-muted-foreground">
-              {{ [grant.institution?.name, grant.tenant].filter(Boolean).join(' · ') }}
-              · {{ $tChoice('responsibilities.grants.holders', grant.holders_count, { count: grant.holders_count }) }}
-            </span>
-            <Badge v-if="grant.scope_name" variant="outline" class="mt-1">
-              {{ $t(`responsibilities.scopes.${grant.scope_type}`) }} · {{ grant.scope_name }}
-            </Badge>
-            <span v-if="grant.missing_permissions.length" class="mt-1 flex items-start gap-1.5 text-xs text-status-attention">
+            <span v-if="row.warning" class="flex items-start gap-1.5 text-xs text-status-attention" :data-testid="row.needsScope ? 'grant-needs-scope' : undefined">
               <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />
-              {{ $t('responsibilities.grants.missing', { permissions: grant.missing_permissions.map(permissionLabel).join(', ') }) }}
+              {{ row.warning }}
             </span>
-          </span>
-          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.duty.name }">
-            {{ $t('responsibilities.grants.remove') }}
-          </Button>
-        </li>
-      </ul>
-      <p v-else class="text-sm text-muted-foreground">
-        {{ $t('responsibilities.grants.duties_empty') }}
-      </p>
-    </OverviewSection>
-
-    <OverviewSection v-if="!isSuperAdmin" variant="home" :title="$t('responsibilities.grants.duty_types')" :icon="Tags" :count="grants.dutyTypes.length">
-      <template v-if="canUpdate" #actions>
-        <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.grants.add_type')" @click="openSheet(DUTY_TYPE)" />
-      </template>
-      <p class="text-xs text-muted-foreground">
-        {{ $t('responsibilities.grants.duty_types_hint') }}
-      </p>
-      <ul v-if="grants.dutyTypes.length" class="divide-y divide-border">
-        <li v-for="grant in grants.dutyTypes" :key="grant.id" class="flex min-h-12 items-center justify-between gap-3 py-2" data-testid="grant-duty-type">
-          <span class="min-w-0">
-            <Link :href="route('dutyTypes.show', grant.type.id)" class="block text-sm font-medium text-foreground hover:underline">{{ grant.type.title }}</Link>
-            <span class="block text-xs text-muted-foreground">
-              {{ $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }) }}<template v-if="scopeLabel(grant)"> · {{ scopeLabel(grant) }}</template>
-            </span>
-            <span v-if="grant.needs_scope" class="mt-1 block text-xs text-status-attention" data-testid="grant-needs-scope">
-              {{ $t('types.grant_needs_scope') }}
-            </span>
-          </span>
-          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.type.title }">
-            {{ $t('responsibilities.grants.remove') }}
-          </Button>
-        </li>
-      </ul>
-      <p v-else class="text-sm text-muted-foreground">
-        {{ $t('responsibilities.grants.duty_types_empty') }}
-      </p>
-    </OverviewSection>
-
-    <OverviewSection
-      v-if="!isSuperAdmin && (grants.institutions.length || canUpdate)"
-      variant="home"
-      :title="$t('responsibilities.grants.institutions')"
-      :icon="Landmark"
-      :count="grants.institutions.length"
-    >
-      <template v-if="canUpdate" #actions>
-        <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.grants.add_institution')" @click="openSheet(INSTITUTION)" />
-      </template>
-      <p class="text-xs text-muted-foreground">
-        {{ $t('responsibilities.grants.institutions_hint') }}
-      </p>
-      <ul v-if="grants.institutions.length" class="divide-y divide-border">
-        <li v-for="grant in grants.institutions" :key="grant.id" class="flex min-h-12 items-center justify-between gap-3 py-2" data-testid="grant-institution">
-          <span class="min-w-0">
-            <Link :href="route('institutions.show', grant.institution.id)" class="block text-sm font-medium text-foreground hover:underline">{{ grant.institution.name }}</Link>
-            <span class="block text-xs text-muted-foreground">
-              {{ $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }) }}<template v-if="scopeLabel(grant)"> · {{ scopeLabel(grant) }}</template>
-            </span>
-          </span>
-          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.institution.name }">
-            {{ $t('responsibilities.grants.remove') }}
-          </Button>
-        </li>
-      </ul>
+            <template #trailing>
+              <Badge v-if="row.scope" variant="outline" class="hidden sm:inline-flex">
+                {{ row.scope }}
+              </Badge>
+              <Button
+                v-if="group.key === 'user' ? canRemoveUsers && !isSuperAdmin : canUpdate"
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                class="u-touch shrink-0"
+                @click="removeTarget = { kind: group.key === 'user' ? 'user' : 'grant', id: row.id, label: row.label }"
+              >
+                {{ $t('responsibilities.grants.remove') }}
+              </Button>
+            </template>
+          </CollectionRow>
+        </template>
+      </CollectionRowList>
+      <EmptyState v-else-if="group.empty" compact :title="$t(group.empty)" />
     </OverviewSection>
 
     <SheetForm
@@ -252,11 +189,14 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Briefcase, Landmark, Plus, Tags, TriangleAlert, UserRound } from '@lucide/vue';
 
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { ConfirmDialog, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import { ConfirmDialog, EmptyState, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { Badge } from '@/Components/ui/badge';
@@ -290,6 +230,94 @@ const props = withDefaults(defineProps<{
 }>(), {
   typeGrantBlockedBy: () => [],
   options: undefined,
+});
+
+interface GrantRow {
+  id: string;
+  label: string;
+  href: string;
+  detail: string;
+  scope?: string | null;
+  warning?: string;
+  needsScope?: boolean;
+  user?: App.Entities.User;
+}
+
+const groups = computed(() => {
+  const { grants, isSuperAdmin } = props;
+
+  return [
+    {
+      key: 'user',
+      title: 'responsibilities.grants.users',
+      icon: UserRound,
+      visible: isSuperAdmin || grants.users.length,
+      hint: isSuperAdmin ? 'responsibilities.grants.users_super_admin_hint' : 'responsibilities.grants.users_hint',
+      items: grants.users.map((holder): GrantRow => ({
+        id: holder.id,
+        label: holder.name,
+        href: route('users.show', holder.id),
+        detail: isSuperAdmin
+          ? ''
+          : holder.tenants.length
+            ? `${$t('responsibilities.grants.applies_in')} ${holder.tenants.join(', ')}`
+            : $t('responsibilities.grants.no_current_duties'),
+        user: holder as unknown as App.Entities.User,
+      })),
+    },
+    {
+      key: 'duty',
+      title: 'responsibilities.grants.duties',
+      icon: Briefcase,
+      visible: !isSuperAdmin,
+      add: { kind: DUTY, label: 'responsibilities.grants.add' } as const,
+      empty: 'responsibilities.grants.duties_empty',
+      items: grants.duties.map((grant): GrantRow => ({
+        id: grant.id,
+        label: grant.duty.name,
+        href: route('duties.show', grant.duty.id),
+        detail: [grant.institution?.name, grant.tenant, $tChoice('responsibilities.grants.holders', grant.holders_count, { count: grant.holders_count })].filter(Boolean).join(' · '),
+        scope: grant.scope_name ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ${grant.scope_name}` : null,
+        warning: grant.missing_permissions.length
+          ? $t('responsibilities.grants.missing', { permissions: grant.missing_permissions.map(permissionLabel).join(', ') })
+          : undefined,
+      })),
+    },
+    {
+      key: 'duty-type',
+      title: 'responsibilities.grants.duty_types',
+      icon: Tags,
+      visible: !isSuperAdmin,
+      add: { kind: DUTY_TYPE, label: 'responsibilities.grants.add_type' } as const,
+      empty: 'responsibilities.grants.duty_types_empty',
+      hint: 'responsibilities.grants.duty_types_hint',
+      items: grants.dutyTypes.map((grant): GrantRow => ({
+        id: grant.id,
+        label: grant.type.title,
+        href: route('dutyTypes.show', grant.type.id),
+        detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }),
+        scope: scopeLabel(grant),
+        needsScope: grant.needs_scope,
+        warning: grant.needs_scope ? $t('types.grant_needs_scope') : undefined,
+      })),
+    },
+    {
+      key: 'institution',
+      title: 'responsibilities.grants.institutions',
+      icon: Landmark,
+      visible: !isSuperAdmin && (grants.institutions.length || props.canUpdate),
+      add: { kind: INSTITUTION, label: 'responsibilities.grants.add_institution' } as const,
+      empty: 'responsibilities.grants.institutions_empty',
+      hint: 'responsibilities.grants.institutions_hint',
+      items: grants.institutions.map((grant): GrantRow => ({
+        id: grant.id,
+        label: grant.institution.name,
+        href: route('institutions.show', grant.institution.id),
+        detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }),
+        scope: scopeLabel(grant),
+      })),
+    },
+  ].filter(group => group.visible);
 });
 
 const { report: accessWarningReport, open: accessWarningOpen, guardedSubmit, confirm: accessWarningConfirm, cancel: accessWarningCancel } = useAccessChangeGuard();

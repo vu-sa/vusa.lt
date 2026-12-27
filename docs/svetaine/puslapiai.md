@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -13,6 +13,11 @@ tests:
   - tests/Browser/RichContentFullscreenEditorTest.php
   - tests/Browser/ContentEditorImageSaveTest.php
   - tests/Feature/Admin/Content/PageControllerTest.php
+  - tests/Feature/Admin/Content/FormBlockTest.php
+  - tests/Feature/Services/ContentResolution/FormBlockResolverTest.php
+  - resources/js/Components/RichContent/RCForm/__tests__/FormBlockFields.component.test.ts
+  - resources/js/Components/RichContent/__tests__/bandLayout.test.ts
+  - resources/js/Pages/Public/__tests__/ContentPage.component.test.ts
   - resources/js/Components/TipTap/__tests__/slashMenu.test.ts
   - resources/js/Components/TipTap/__tests__/typographyRules.test.ts
 title: Puslapiai
@@ -87,8 +92,28 @@ siaurinti paieška arba pagal grupę, o klaviatūra – judėti rodyklėmis ir p
 Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
 tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
-tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
-ištrinti.
+tvarkaraščio nekeičia).
+
+### Formos blokas {#formos-blokas}
+
+<ChangelogNote date="2026-12-27" title="Forma tiesiai svetainės turinyje">
+
+Lankytojai gali užpildyti formą puslapyje, naujienoje arba padalinio pagrindiniame puslapyje.
+
+</ChangelogNote>
+
+Turinio redaktoriuje spausk **Įterpti** ir pasirink **Forma**. Blokas siūlomas, jei gali peržiūrėti formas.
+
+- **Pasirinkti formą** – pasirink vieną iš formų, kurias gali peržiūrėti. Narių ir studentų atstovų registracijos formų įterpti negalima.
+- **Greitas klausimas** – jei gali kurti formas šio turinio padalinyje, užpildyk lauką **Klausimas**, pasirink **Ilgas atsakymas** arba **Trumpas atsakymas** ir spausk **Pridėti formą**. **Anoniminiai atsakymai** pažymėti iš anksto. Forma iškart atsiranda formų sąraše, net jei turinio neišsaugosi.
+
+Formos pavadinimas lankytojams nerodomas. Jei jo reikia, bloko nustatymuose įjunk **Rodyti formos pavadinimą**.
+
+Tą pačią formą gali įterpti į kelis puslapius, pavyzdžiui, į lietuvišką ir anglišką versiją. Viename puslapyje ją galima įterpti vieną kartą. Visų versijų atsakymai pateks į tos pačios formos atsakymų sąrašą.
+
+Kiekvienas, kas gali redaguoti turinį, gali perkelti esamą bloką, pakeisti jo plotį, pašalinti jį ir išsaugoti turinį. Pašalinus bloką forma ir atsakymai lieka. Įterpus formą, prieiga prie jos nustatymų ir atsakymų nesikeičia.
+
+Jei turi prieigą prie formos, jos atsakymus rasi atvėręs ją sąraše **Formos**. Formos nustatymai, naudojimo vietos ir atsakymų tvarkymas aprašyti [Formų ir registracijų gide](/organizacija/formos-ir-registracijos).
 
 ### Teksto rašymas {#teksto-rasymas}
 
@@ -113,8 +138,18 @@ Skiltyje **Svarbiausi punktai** galima įrašyti iki trijų trumpų minčių, ku
 
 ### Išdėstymas {#isdestymas}
 
-- **Standartinis:** siauresnė teksto skiltis; šone gali būti rodoma turinio lentelė.
-- **Platus:** platesnė teksto skiltis be turinio lentelės. Tinka puslapiams su nuotraukomis ir kortelėmis.
+Visų puslapių tekstas vienodo pločio. **Rodyti turinio lentelę** puslapio nustatymuose šone parodo skyrių sąrašą; tada tekstas lygiuojamas kairėje. Puslapiams iš nuotraukų ir kortelių sąrašo dažniausiai nereikia.
+
+Platesnis gali būti atskiras blokas – jo plotis parenkamas prie paties bloko:
+
+- **Teksto plotis** – kaip puslapio tekstas.
+- **Turinio plotis** – kiek platesnis už tekstą.
+- **Platus** – iki puslapio antraštės kraštų.
+- **Per visą plotį** – nuo vieno lango krašto iki kito. Tik tokie skyriai gauna foną ir linijas viršuje bei apačioje; fonas kaitaliojasi savaime. Išskleidžiamo sąrašo punktai ir čia lieka teksto pločio.
+
+Ne kiekvienas blokas gali būti bet kokio pločio, todėl siūlomi tik jam tinkantys.
+
+Turinio lentelė seka svetainėje rodomų antraščių lygius. Jei tekste praleistas lygis, svetainė jį pakoreguoja, išlaikydama antraštės išvaizdą ir nuorodą.
 
 ## Neišsaugoti pakeitimai {#atkurimas}
 

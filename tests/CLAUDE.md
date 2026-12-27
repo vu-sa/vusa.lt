@@ -12,6 +12,8 @@ For test commands, environment setup, the directory tree, and authorization-stat
 - Component tests live in `resources/js/Components/**/__tests__/`, composable tests in `resources/js/Composables/__tests__/`, search service tests in `resources/js/Search/<area>/__tests__/`.
 - **Real browser tests** (Playwright via `pestphp/pest-plugin-browser`) live in `tests/Browser/` — run explicitly with `vendor/bin/sail pest tests/Browser --parallel` after `sail npm run build` (not part of the default suite). Read `.ai/rules/browser.md` and [Browser/README.md](Browser/README.md) before writing one, especially the subdomain-routing/SmartLink gotcha and the `visitPublicSubdomain()` helper.
 
+For behaviour over time or across features (handovers, long reservation histories), copy a scenario, random run or walkthrough: [README.md](README.md#simulations).
+
 ## Controller test pattern
 
 **Always** put new admin controller tests under `tests/Feature/Admin/{Area}/`. Don't add to legacy `Other/` etc.
@@ -133,23 +135,13 @@ beforeEach(function () {
 
 ## JavaScript patterns
 
-```typescript
-// Composable test
-vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('vue-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-
-// Component test
-import { mount } from '@vue/test-utils';
-let wrapper: ReturnType<typeof mount>;
-```
-
-Frontend conventions (stubs, mock forms, fake timers) are documented in [resources/js/CLAUDE.md](../resources/js/CLAUDE.md). Don't redefine Dialog/Tooltip stubs in every file — use `commonStubs` from `@/tests/stubs`.
+See [resources/js/CLAUDE.md](../resources/js/CLAUDE.md) and `.ai/rules/js.md`.
 
 ## Do's and don'ts
 
-**Do**: cover unauthorized + authorized + tenant isolation; use `makeTenantUserWithRole`; assert `403` for forbidden direct requests; use factories with full translation arrays; mirror `app/` structure for domain tests.
+**Do** mirror the `app/` structure for domain tests and cover the security cases first.
 
-**Don't**: test framework behavior; mix `assertStatus(403)` with `assertRedirect()` (a 403 doesn't redirect); use `followRedirects()` when expecting business-logic failure; create overly complex setups; skip security cases.
+**Don't** test framework behaviour, mix `assertStatus(403)` with `assertRedirect()`, or use `followRedirects()` when expecting a business-logic failure. Don't delete tests without approval.
 
 ## Running backend tests
 
@@ -183,10 +175,6 @@ thought to name.
 | Local / Sail | TIA on, recording its own local graph. |
 | CI (pull requests and `main`) | **Full run**, `--ci --shard=N/4`. `--ci` switches `locally()` TIA off. |
 
-CI dropped TIA on pull requests: with `--coverage`, Pest skips TIA whenever the graph is
-missing or its fingerprint drifted (`composer.lock`, `package-lock.json`, `vite.config.*`), which
-was most PRs, and the one run it did narrow (440 files) took 712s against ~300s for a full run.
-
 | Command | When |
 |---|---|
 | `sail artisan test --parallel` | Default. TIA reruns affected tests, replays the rest. |
@@ -198,24 +186,16 @@ ParaTest rejects them (`The "--no-tia" option does not exist`). `sail bin pest` 
 
 Use `--filter=testName` when iterating on one failing test, not as the default.
 
-## Notes
-
-- Don't delete tests without approval — they're part of the application contract.
-
 ## Test performance patterns
 
-These come from real profiling of this suite. Follow them to keep it fast.
+**No real `sleep()`/`usleep()` in code paths tests invoke.** Space out dispatched jobs with `->delay()` (`SyncStaleDocumentsJob`), or take the sleep as a constructor parameter. A test that holds a cache lock until the code under test times out calls `Sleep::fake(syncWithCarbon: true)` first, since `Lock::block()` really waits.
 
-**No real `sleep()`/`usleep()` in code paths tests invoke.** A job that throttles API calls spaces out the jobs it dispatches with `->delay()` instead of sleeping (see `SyncStaleDocumentsJob`), so it finishes in seconds and tests need no zeroed-out delays. Where a sleep is unavoidable, take it as a constructor parameter with a production default, so tests can pass zero. A test that holds a cache lock so the code under test times out calls `Sleep::fake(syncWithCarbon: true)` first: `Lock::block()` sleeps through the `Sleep` facade, so each request otherwise really waits out the block (see the sync-lock test in `MailingListControllerTest`).
+**No network in a full-page render.** `TestingServiceProvider` swaps `@googlefonts` for a plain `<link>`. When a test is unexpectedly slow, look for `curl_exec` in an Xdebug trace first.
 
-**No network in a full-page render.** `TestingServiceProvider` swaps `@googlefonts` for the plain Google `<link>`: the package caches its download on the `public` disk, so with `Storage::fake('public')` every non-Inertia page render fetched the fonts again (19 requests, ~1.6s per test). When a test is unexpectedly slow, look for `curl_exec` in an Xdebug trace before blaming the code under test.
+**Search indexing is nulled by default; opt in with `usesTypesense()`.** ~14 models hardcode the Typesense engine, so `SCOUT_DRIVER=database` never applies to them, and `TestingServiceProvider` gives every test Scout's `NullEngine`. Call `usesTypesense()` in `beforeEach()` only when the test asserts on search results or index state. It needs a real Typesense (Sail and CI provide one) and isolates collections by prefix per process.
 
-**Search indexing is nulled by default — opt in with `usesTypesense()`.** ~14 models hardcode the Typesense engine in `searchableUsing()`, so `SCOUT_DRIVER=database` in phpunit.xml never applies to them; with `scout.queue` on the sync connection, every `create()` for one of those models used to pay a real, synchronous HTTP round trip. Measured: `makeUser()` (User+Duty+Institution) dropped from **35ms to 6ms**; `News`/`Page` creates from **~16ms to ~3ms**. `TestingServiceProvider` now defaults every test to Scout's `NullEngine` — factories still run, but nothing is indexed and no Typesense connection is required. Call `usesTypesense()` (`tests/Pest.php`) in `beforeEach()` only when the test actually asserts on search results or index state (`::search()->raw()`, `->searchable()`, `TypesenseTestIsolationTest`-style checks) — most tests that merely create searchable models don't need it. Once opted in, the same prefix isolation as before applies (`testing_{token}_` per process under `--parallel`, `testing_sequential_` otherwise), stale collections are cleared once per process, and a real Typesense connection is required (Sail provides one locally, CI starts one).
+**Clearing leftovers**: `sail artisan typesense:prune-test-collections` drops every `testing_*` / `test_*` collection (`--dry-run` to preview), needed after a run with fewer processes than the last. `sail artisan search:reindex` refreshes the real collections; `--fresh` recreates them.
 
-**Clearing leftovers**: `sail artisan typesense:prune-test-collections` drops every `testing_*` / `test_*` collection (`--dry-run` to preview). Needed when a run uses fewer parallel processes than the last one, which strands the higher tokens' collections. To refresh the real collections from the database, use `sail artisan search:reindex`. To force recreation, add `--fresh`.
+**`RefreshDatabase` already caches migrations** per process. Don't build "seed once" abstractions or clean tables by hand. Model *events*, not SQL, are what make fixtures slow, so profile the PHP first.
 
-**`RefreshDatabase` already caches migrations** per process — the first test pays migrate+seed (measured: ~0.4s + ~0.2s), the rest run in rolled-back transactions (~0.03ms per query). Don't build "seed once" abstractions on top of it, and don't clean tables manually (`Model::query()->delete()` in a test is wasted work). **The database is not the bottleneck here — model *events* are** (Scout syncing, activity logging, observers): before the null-engine default above, a `makeUser()` fixture issued 36 queries totalling ~1ms of SQL against ~35ms of wall time — the other 34ms was the synchronous Typesense HTTP call, not the database. If a test or fixture feels slow, profile the PHP first, not the DB.
-
-**Fixture cost, post-null-engine** (use the smallest fixture that exercises the branch under test): `makeUser()` ≈ 6ms, a bare `News`/`Page`/`Institution` create ≈ 3-4ms. Reuse a seeded tenant (`Tenant::query()->first()` — `TestSeeder` already inserts all 16) rather than `Tenant::factory()->create()`, create the fewest users the assertion needs, and never `->count(N)` a factory past the smallest N that actually exercises the code path (e.g. a pagination test only needs one page-size boundary crossed, not an arbitrary round number).
-
-**Scout queueing** is globally disabled in `phpunit.xml` (`SCOUT_QUEUE=false`) — inert while the null engine is active, and only takes effect once a test calls `usesTypesense()`, at which point indexing happens synchronously instead of through the sync queue connection. A handful of files still set `config(['scout.queue' => false])` in their own `beforeEach`; that's now redundant but harmless, so no need to remove it on sight.
+**Use the smallest fixture that exercises the branch.** Reuse a seeded tenant (`Tenant::query()->first()`; `TestSeeder` inserts all 16) instead of creating one, create the fewest users the assertion needs, and never `->count(N)` past the smallest N that matters.

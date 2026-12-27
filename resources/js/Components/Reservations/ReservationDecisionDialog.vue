@@ -21,7 +21,7 @@
                 <!-- One run of text, so a long name and its reservation wrap together. -->
                 <span class="min-w-0 break-words">
                   {{ item.name }}
-                  <span v-if="item.quantity > 1" class="text-muted-foreground">×{{ item.quantity }}</span>
+                  <span v-if="item.quantity > 1" class="mr-1 text-muted-foreground">×{{ item.quantity }}</span>
                   <span class="text-xs text-muted-foreground">· {{ item.reservation }}</span>
                 </span>
               </li>
@@ -49,12 +49,11 @@
         </div>
 
         <div class="flex justify-end gap-2">
-          <Button variant="ghost" voice="sentence" class="pointer-coarse:h-11" @click="emit('update:open', false)">
+          <Button variant="ghost" voice="sentence" @click="emit('update:open', false)">
             {{ $t('reservations.actions.cancel') }}
           </Button>
           <Button
             :variant="isDestructive ? 'destructive' : 'brand'"
-            class="pointer-coarse:h-11"
             :disabled="processing || pivotIds.length === 0"
             @click="submit"
           >
@@ -87,19 +86,16 @@ import { Textarea } from '@/Components/ui/textarea';
 import { reservationResourceStatuses } from '@/Constants/statusIcons';
 import {
   getActionablePivotIds,
-  getBacktrackAction,
-  getCancellablePivotIds,
-  getLendablePivotIds,
   getPrimaryAction,
   getPrimaryActionLabelKey,
   getRejectablePivotIds,
-  getUncollectedPivotIds,
   type DashboardReservation,
   type ReservationPrimaryAction,
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
 
 import type { ReservationDecision } from './types';
+import { decisionPivotIds } from './useReservationResourceSelection';
 
 const props = defineProps<{
   open: boolean;
@@ -129,29 +125,7 @@ function approvalOf(reservation: DashboardReservation): ReservationPrimaryAction
   return primary?.decision === 'approved' ? primary : null;
 }
 
-/**
- * Which pivots the decision submits. Never reservation ids — the approval endpoint operates on
- * reservation_resource rows, and a selected reservation may hold items this user cannot touch.
- */
-function pivotIdsFor(reservation: DashboardReservation): string[] {
-  switch (props.decision) {
-    case 'approved':
-      return approvalOf(reservation)?.pivotIds ?? [];
-    case 'lent':
-      return getLendablePivotIds(reservation);
-    case 'rejected':
-      return getRejectablePivotIds(reservation);
-    case 'not_collected':
-      return getUncollectedPivotIds(reservation);
-    // Fully resolving takes every item still in flight, whatever step it is on.
-    case 'resolved':
-      return getActionablePivotIds(reservation);
-    case 'backtracked':
-      return getBacktrackAction(reservation)?.pivotIds ?? [];
-    default:
-      return getCancellablePivotIds(reservation);
-  }
-}
+const pivotIdsFor = (reservation: DashboardReservation) => decisionPivotIds(reservation, props.decision);
 
 const pivotIds = computed(() => props.targets.flatMap(pivotIdsFor));
 
@@ -358,7 +332,8 @@ function submit(): void {
 
   router.post(url, payload, {
     preserveScroll: true,
-    onSuccess: () => {
+    onSuccess: (page) => {
+      if ((page.props.flash as { error?: string } | undefined)?.error) return;
       emit('update:open', false);
       emit('done');
     },

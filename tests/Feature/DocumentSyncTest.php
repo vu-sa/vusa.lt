@@ -5,9 +5,15 @@ use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Jobs\SyncStaleDocumentsJob;
 use App\Models\Document;
 use App\Models\User;
+use App\Services\Sharepoint\DocumentSharepointSyncService;
+use App\Services\Sharepoint\SharepointGraphService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Microsoft\Graph\Generated\Models\DriveItem;
+use Microsoft\Graph\Generated\Models\FieldValueSet;
+use Microsoft\Graph\Generated\Models\Folder;
+use Microsoft\Kiota\Abstractions\ApiException;
 
 pest()->use(RefreshDatabase::class);
 
@@ -398,6 +404,81 @@ describe('Document Sync Command', function (): void {
             ->assertExitCode(0);
 
         Queue::assertNothingPushed();
+    });
+});
+
+describe('SharePoint Sync Failures', function (): void {
+    test('throws and marks the document failed when SharePoint returns a folder', function (): void {
+        $document = Document::factory()->create();
+
+        $fields = new FieldValueSet;
+        $fields->setAdditionalData(['@odata.etag' => 'new-etag']);
+        $driveItem = new DriveItem;
+        $driveItem->setId('drive-1');
+        $driveItem->setName('Archive');
+        $driveItem->setFolder(new Folder);
+
+        $graph = Mockery::mock(SharepointGraphService::class);
+        $graph->shouldReceive('getListItem')->once()->andReturn($fields);
+        $graph->shouldReceive('getDriveItemByListItem')->once()->andReturn($driveItem);
+
+        $service = Mockery::mock(DocumentSharepointSyncService::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $service->shouldReceive('makeGraphService')->once()->andReturn($graph);
+
+        expect(fn () => $service->sync($document, force: true))
+            ->toThrow(Exception::class, "SharePoint returned folder 'Archive' instead of file for list item {$document->sharepoint_id}");
+
+        expect($document->fresh())->sync_status->toBe('failed');
+    });
+
+    test('returns null and records a friendly failure when the SharePoint item is missing', function (): void {
+        $document = Document::factory()->create();
+
+        $graph = Mockery::mock(SharepointGraphService::class);
+        $graph->shouldReceive('getListItem')->once()
+            ->andThrow(new RuntimeException("SharePoint list item {$document->sharepoint_id} not found or inaccessible"));
+
+        $service = Mockery::mock(DocumentSharepointSyncService::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $service->shouldReceive('makeGraphService')->once()->andReturn($graph);
+
+        expect($service->sync($document))->toBeNull();
+
+        expect($document->fresh())
+            ->sync_status->toBe('failed')
+            ->sync_error_message->toBe('SharePoint item not found (may have been deleted)');
+    });
+
+    test('rethrows a createLink failure and clears the stored public URL', function (): void {
+        $document = Document::factory()->create([
+            'name' => 'protokolas.pdf',
+            'anonymous_url' => 'https://sharepoint.example.com/stale-link',
+        ]);
+
+        $fields = new FieldValueSet;
+        $fields->setAdditionalData(['@odata.etag' => 'new-etag']);
+        $driveItem = new DriveItem;
+        $driveItem->setId('drive-1');
+        $exception = new ApiException('Graph createLink failed');
+
+        $graph = Mockery::mock(SharepointGraphService::class);
+        $graph->shouldReceive('getListItem')->once()->andReturn($fields);
+        $graph->shouldReceive('getDriveItemByListItem')->once()->andReturn($driveItem);
+        $graph->shouldReceive('getDriveItemPublicLink')->once()->andReturnNull();
+        $graph->shouldReceive('createPublicPermission')->once()->with($document->sharepoint_site_id, 'drive-1', false)
+            ->andThrow($exception);
+
+        $service = Mockery::mock(DocumentSharepointSyncService::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $service->shouldReceive('makeGraphService')->once()->andReturn($graph);
+
+        expect(fn () => $service->sync($document, force: true))
+            ->toThrow(function (ApiException $error) use ($exception): void {
+                expect($error)->toBe($exception);
+            });
+
+        expect($document->fresh())
+            ->sync_status->toBe('failed')
+            ->sync_error_message->toBe('Graph createLink failed')
+            ->anonymous_url->toBeNull();
     });
 });
 

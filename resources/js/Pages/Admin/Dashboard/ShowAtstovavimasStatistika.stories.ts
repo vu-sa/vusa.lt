@@ -17,7 +17,7 @@ const insideShell = () => ({
     <div data-slot="admin-scroll-area" tabindex="0" class="fixed inset-0 overflow-auto [--shell-chrome-height:64px]">
       <div class="u-shell-chrome fixed inset-x-0 top-0 z-40 h-16 border-b border-(--border-opaque)" />
       <div class="pt-(--shell-chrome-height)">
-        <div class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 md:pt-6 md:pb-32 lg:px-8"><story /></div>
+        <div class="mx-auto w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 md:pt-6 md:pb-32 lg:px-12"><story /></div>
       </div>
     </div>`,
 });
@@ -43,7 +43,7 @@ export const ThreeUnits = meta.story(forUnits([5, 6, 12]));
 /** Most coordinators: one unit is all they may see. */
 export const OneUnit = meta.story(forUnits([oneUnitId], [oneUnitId]));
 
-/** Picking a type that offers an agenda template adds that template's own chart under the main numbers. */
+/** Picking a type that offers an agenda template adds that template's own chart to the overview. */
 export const TemplatedType = meta.story({
   args: { ...statisticsPageProps(), selectedTypeIds: [templatedTypeId] },
   parameters: { apiRoutes: statisticsRoutes(undefined, [templatedTypeId]) },
@@ -61,7 +61,7 @@ export const EmptyPeriod = meta.story({ parameters: { apiRoutes: statisticsRoute
 export const NoAccess = meta.story({ args: { ...statisticsPageProps([], []), canViewStatistics: false } });
 
 export const FailedToLoad = meta.story({
-  parameters: { apiRoutes: { 'visak.statistics?group=overview': 'failed', 'visak.statistics?group=coverage': 'failed', 'visak.statistics?group=meetings': 'failed' } },
+  parameters: { apiRoutes: { 'visak.statistics?group=coverage': 'failed', 'visak.statistics?group=meetings': 'failed' } },
 });
 
 export const OneUnitPhone = meta.story({

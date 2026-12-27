@@ -50,7 +50,7 @@
           <Button variant="outline" voice="sentence" @click="cancel">
             {{ $t('common.cancel') }}
           </Button>
-          <Button variant="brand" :disabled="!allowEmpty && selectedCount === 0" @click="confirm">
+          <Button variant="brand" voice="sentence" :disabled="!allowEmpty && selectedCount === 0" @click="confirm">
             {{ confirmLabel ?? $t('Pridėti pasirinktus') }}
           </Button>
         </div>

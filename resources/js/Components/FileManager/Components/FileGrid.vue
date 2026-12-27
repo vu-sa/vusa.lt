@@ -37,6 +37,7 @@
 
       <EmptyState
         v-if="files.length === 0"
+        plain
         :mode="filtered ? 'no-results' : 'empty'"
         :icon="filtered ? undefined : FolderOpen"
         :title="emptyTitle"
@@ -72,7 +73,7 @@
 
         <div v-else class="overflow-hidden rounded-md border border-border">
           <table class="w-full table-fixed text-left text-sm">
-            <thead class="border-b border-border bg-(--inset) text-2xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <thead class="border-b border-border text-xs font-semibold text-muted-foreground">
               <tr>
                 <th v-if="!selectionMode" scope="col" class="w-11 px-3 py-2">
                   <Checkbox

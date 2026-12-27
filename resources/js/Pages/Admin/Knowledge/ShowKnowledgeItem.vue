@@ -30,7 +30,7 @@
     <template v-if="sourceHref || actions.length" #actions>
       <div class="flex flex-wrap items-center gap-2" data-slot="step-actions">
         <LearningStepAction v-if="sourceHref" :step="viewerItem" />
-        <RecordActionMenu :actions trigger-size="compact" />
+        <RecordActionMenu :actions trigger-size="compact" @select="onAction" />
       </div>
     </template>
 
@@ -38,8 +38,8 @@
          shared between them, so opening a thread shrank the first row and lifted Įžvalgos. -->
     <div :class="['grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr] lg:gap-x-14', canTrack && 'sm:pl-14']" data-slot="step-body">
       <article class="min-w-0 max-w-prose space-y-8 lg:col-start-1 lg:row-start-1">
+        <WikiContents v-if="hasContents" :headings disclosure class="lg:hidden" />
         <WikiProse v-if="articleHtml" :html="articleHtml" :pages="linkedPages" />
-        <LearningAudienceNotes v-if="inPath" :notes="item.audienceNotes" />
         <section v-if="placements.length" aria-labelledby="article-structure" class="space-y-6" data-slot="article-structure">
           <h2 id="article-structure" class="text-xl font-semibold leading-tight text-foreground">
             {{ $t('learning.wiki.structure') }}
@@ -67,6 +67,7 @@
         <h2 id="step-about-title" class="sr-only">
           {{ $t('learning.path.about_item') }}
         </h2>
+        <WikiContents v-if="hasContents" :key="item.id" :headings class="hidden lg:block" />
         <div v-if="sourceLabel && thumbnailUrl" class="space-y-2" data-slot="source-preview">
           <p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ $t('learning.path.source') }}
@@ -138,13 +139,14 @@
           </WikiLinkPreview>
         </section>
 
-        <p class="text-xs text-muted-foreground">
-          {{ item.reviewedAt ? $t('learning.path.reviewed_on', { date: formatDate(item.reviewedAt) }) : $t('learning.path.not_reviewed') }}
+        <p v-if="lastChange" class="text-xs text-muted-foreground" data-slot="article-last-change">
+          {{ lastChange.name ? $t('learning.wiki.changed_by', { name: lastChange.name, date: formatDate(lastChange.date) }) : $t('learning.wiki.changed_on', { date: formatDate(lastChange.date) }) }}
         </p>
       </aside>
 
-      <div id="insights" class="min-w-0 scroll-mt-24 self-start border-t border-border pt-6 lg:col-start-1 lg:row-start-2">
-        <DiscussionPanel :key="item.id" commentable-type="knowledgeItem" :commentable-id="item.id" :title="$t('learning.path.insights')" :initial-count="item.insightsCount" />
+      <div id="insights" data-slot="record-activity" class="min-w-0 scroll-mt-24 self-start lg:col-start-1 lg:row-start-2">
+        <DiscussionPanel v-if="showComments" :key="item.id" commentable-type="knowledgeItem" :commentable-id="item.id" :title="$t('learning.path.insights')" :initial-count="item.insightsCount" @cancel-empty="hideComments" />
+        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
       </div>
     </div>
 
@@ -158,6 +160,7 @@
       :terms="subjectOptions.terms"
       :kind="item.kind"
     />
+    <ActivityLogSheet v-if="canUpdate" :key="item.id" v-model:open="historyOpen" subject-type="knowledgeItem" :subject-id="item.id" hide-trigger />
   </OverviewPage>
 </template>
 
@@ -165,14 +168,20 @@
 import { computed, onMounted, ref, toRef, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, Pencil } from '@lucide/vue';
+import { ArrowUpRight, History, Pencil } from '@lucide/vue';
 
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
+import { entityText } from '@/Utils/entityText';
 import DiscussionPanel from '@/Components/Discussions/DiscussionPanel.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { RecordActionMenu } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { enterKnowledgeRecord } from '@/Composables/useRecordTrail';
+import WikiContents from '@/Features/Admin/Knowledge/WikiContents.vue';
+import { articleHeadings } from '@/Features/Admin/Knowledge/articleHeadings';
 import WikiProse from '@/Features/Admin/Knowledge/WikiProse.vue';
 import WikiPageList from '@/Features/Admin/Knowledge/WikiPageList.vue';
 import WikiLinkPreview from '@/Features/Admin/Knowledge/WikiLinkPreview.vue';
@@ -181,22 +190,22 @@ import WikiSubjectsSheet from '@/Features/Admin/Knowledge/WikiSubjectsSheet.vue'
 import FlowGraph from '@/Components/StructureGraph/FlowGraph.vue';
 import { findGraph } from '@/Components/StructureGraph/registry';
 import LearningCompletionControl from '@/Features/Admin/Learning/LearningCompletionControl.vue';
-import LearningAudienceNotes from '@/Features/Admin/Learning/LearningAudienceNotes.vue';
 import LearningStepAction from '@/Features/Admin/Learning/LearningStepAction.vue';
 import { useStepProgress } from '@/Features/Admin/Learning/composables/useStepProgress';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 import { stripHtmlTags } from '@/Utils/String';
-import type { KnowledgeItemData, LearningCoordinator, LearningInstitutionContacts, LearningTypeOption, WikiMaterial, WikiPageSummary, WikiStructurePlacement, WikiSubject } from '@/Types/learning';
+import type { KnowledgeItemData, LearningTypeOption, WikiMaterial, WikiPageSummary, WikiStructurePlacement, WikiSubject } from '@/Types/learning';
 
 const props = withDefaults(defineProps<{
   item: KnowledgeItemData;
+  commentsCount?: number;
   inPath: boolean;
   /** Any active article can be ticked as learned, on your path or not. */
   canTrack?: boolean;
-  coordinators: LearningCoordinator[];
-  institutionContacts: LearningInstitutionContacts[];
   canUpdate: boolean;
+  /** Who last changed the article; no name for changes older than the log. */
+  lastChange?: { name: string | null; date: string } | null;
   linkedPages?: Record<string, WikiPageSummary>;
   related?: WikiPageSummary[];
   doneIds?: string[];
@@ -208,6 +217,9 @@ const props = withDefaults(defineProps<{
   subjectOptions?: { institutionTypes: LearningTypeOption[]; dutyTypes: LearningTypeOption[]; terms: { id: string; title: string }[] };
 }>(), { linkedPages: () => ({}), related: () => [], subjects: () => [], materials: () => [], structures: () => [], subjectOptions: () => ({ institutionTypes: [], dutyTypes: [], terms: [] }) });
 
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? props.item.insightsCount);
+watch(() => props.item.id, hideComments);
+
 const readonly = computed(() => !props.canTrack);
 const locale = computed(() => (getActiveLanguage() === 'en' ? 'en' : 'lt'));
 const placements = computed(() => props.structures.flatMap((place) => {
@@ -218,9 +230,16 @@ const done = computed(() => new Set(props.doneIds ?? []));
 const relatedPages = computed(() => Object.fromEntries(props.related.map(page => [page.id, page])));
 const { checked, saving, failed } = useStepProgress(toRef(props, 'item'), readonly);
 const subjectsOpen = ref(false);
+const historyOpen = ref(false);
 const actions = computed<AdminRecordAction[]>(() => props.canUpdate
-  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) }]
+  ? [
+      { key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) },
+      { key: 'history', group: 'view', label: $t('activity.title'), icon: History },
+    ]
   : []);
+function onAction(key: string): void {
+  if (key === 'history') historyOpen.value = true;
+}
 const { formatDate } = useDateFormatter();
 const viewerItem = computed(() => props.inPath ? props.item : { ...props.item, importance: null });
 
@@ -240,6 +259,9 @@ const thumbnailUrl = computed(() => thumbnailFailed.value ? null : props.item.so
 const hasBody = computed(() => stripHtmlTags(props.item.description).trim() !== '');
 // The summary opens the article in the same voice as the rest, its bold title included, not as a separate lead.
 const articleHtml = computed(() => (props.item.summaryHtml ? `<p data-slot="article-summary">${props.item.summaryHtml}</p>` : '') + (hasBody.value ? props.item.description : ''));
+// Fewer than three headings are in view anyway.
+const headings = computed(() => articleHeadings(articleHtml.value));
+const hasContents = computed(() => headings.value.length >= 3);
 const enterTrail = () => enterKnowledgeRecord({ id: props.item.id, title: props.item.title, href: route('knowledgeItems.show', props.item.id) });
 onMounted(enterTrail);
 watch(() => props.item.id, () => {

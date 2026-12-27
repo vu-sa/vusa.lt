@@ -28,7 +28,7 @@ it('opens ordering from a quick link menu and saves only its language group', fu
 
     $page->select('#reorder-language', 'lt')->assertSeeIn('[data-testid=reorder-list]', 'Lietuviška nuoroda');
     $page->select('#reorder-language', 'en')->assertSeeIn('[data-testid=reorder-list]', 'English second');
-    $page->click('[data-testid=reorder-item]:nth-child(2) [data-testid=move-up]')
+    $page->click('[data-testid=reorder-list] li:nth-child(2) [data-testid=move-up]')
         ->click('button:has-text("Išsaugoti tvarką")')
         ->assertMissing('#reorder-language')
         ->assertNoJavaScriptErrors();

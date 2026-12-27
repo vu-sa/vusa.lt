@@ -1,5 +1,5 @@
 /* Colours of the winter season and the app backgrounds: the tree, the sky, snow and rain, the decorations and
-   the seasonal turtle loader; muted so they sit on the paper, and deep in dark mode so the lights carry it. */
+   the turtle loader's hat; muted so they sit on the paper, and deep in dark mode so the lights carry it. */
 @theme inline {
   --color-season-straw: var(--season-straw);
 }
@@ -30,7 +30,6 @@
   --season-cloud-shade: oklch(0.8 0.022 245);
   --season-light: oklch(0.88 0.12 85);
   --season-light-glow: oklch(0.82 0.15 72);
-  --season-loader: oklch(0.5 0.1 155);
   --season-hat: oklch(0.55 0.19 27);
 }
 
@@ -58,6 +57,5 @@
   --season-cloud-shade: oklch(0.24 0.02 258);
   --season-light: oklch(0.9 0.12 85);
   --season-light-glow: oklch(0.8 0.16 70);
-  --season-loader: oklch(0.7 0.12 152);
   --season-hat: oklch(0.64 0.18 27);
 }

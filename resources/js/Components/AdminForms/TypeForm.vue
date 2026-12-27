@@ -43,6 +43,7 @@
         <Input
           id="short_name"
           v-model="form.short_name[activeLocale]"
+          class="max-w-48"
           placeholder="SPK"
         />
       </FormFieldWrapper>
@@ -56,6 +57,79 @@
       </FormFieldWrapper>
     </div>
 
+    <FormSection
+      v-if="typeKind === 'institutionType'"
+      :title="$t('forms.sections.institution_settings')"
+    >
+      <FormFieldWrapper
+        id="governance_scope"
+        :label="$t('forms.fields.governance_scope')"
+        :hint="$t('forms.helpers.governance_scope_hint')"
+      >
+        <NativeSelect
+          id="governance_scope"
+          v-model="governanceScope"
+          :options="governanceScopeOptions"
+        />
+      </FormFieldWrapper>
+
+      <FormFieldWrapper
+        id="meeting_kind"
+        :label="$t('forms.fields.meeting_kind')"
+        :hint="$t('forms.helpers.meeting_kind_hint')"
+      >
+        <NativeSelect
+          id="meeting_kind"
+          v-model="meetingKind"
+          :options="meetingKindOptions()"
+        />
+      </FormFieldWrapper>
+
+      <FormFieldWrapper
+        id="meeting_periodicity_days"
+        :label="$t('forms.fields.meeting_periodicity_days')"
+        :hint="$t('forms.helpers.meeting_periodicity_hint')"
+      >
+        <NumberField v-model="extraAttributesPeriodicityDays" :min="1" :max="365" />
+      </FormFieldWrapper>
+
+      <FormFieldWrapper
+        v-if="agendaTemplates.length"
+        id="agenda_templates"
+        :label="$t('agenda_templates.ui.type_field')"
+        :hint="$t('agenda_templates.ui.type_hint')"
+        :error="agendaTemplatesError"
+      >
+        <div id="agenda_templates" role="group" :aria-label="$t('agenda_templates.ui.type_field')">
+          <CollectionRowList :items="agendaTemplates" :item-key="template => template.key" frame="panel">
+            <template #default="{ item: template }">
+              <div class="flex items-center">
+                <FormCheckboxRow
+                  class="min-w-0 flex-1 border-b-0"
+                  :label="template.label"
+                  :model-value="selectedTemplates.includes(template.key)"
+                  :data-testid="`agenda-template-row-${template.key}`"
+                  @update:model-value="toggleTemplate(template.key, $event)"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  class="mr-1 shrink-0"
+                  :aria-label="`${$t('agenda_templates.ui.view')}: ${template.label}`"
+                  :title="$t('agenda_templates.ui.view')"
+                  :data-testid="`agenda-template-view-${template.key}`"
+                  @click="viewTemplate(template)"
+                >
+                  <Eye class="size-4" />
+                </Button>
+              </div>
+            </template>
+          </CollectionRowList>
+        </div>
+      </FormFieldWrapper>
+    </FormSection>
+
     <template #aside>
       <FormPanel :title="$t('forms.sections.type_parameters')" :icon="SlidersHorizontal">
         <FormFieldWrapper id="parent_id" :label="$t('forms.fields.parent_type')" :error="form.errors.parent_id">
@@ -67,82 +141,6 @@
             :placeholder="$t('Nėra')"
             placeholder-selectable
           />
-        </FormFieldWrapper>
-      </FormPanel>
-
-      <FormPanel
-        v-if="typeKind === 'institutionType'"
-        :title="$t('forms.sections.institution_settings')"
-        :icon="Building2"
-      >
-        <FormFieldWrapper
-          id="governance_scope"
-          :label="$t('forms.fields.governance_scope')"
-          :hint="$t('forms.helpers.governance_scope_hint')"
-        >
-          <FormSegmentedControl
-            id="governance_scope"
-            v-model="governanceScope"
-            tabindex="-1"
-            stack-when-narrow
-            :label="$t('forms.fields.governance_scope')"
-            :options="governanceScopeOptions"
-          />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          id="meeting_kind"
-          :label="$t('forms.fields.meeting_kind')"
-          :hint="$t('forms.helpers.meeting_kind_hint')"
-        >
-          <FormSegmentedControl
-            id="meeting_kind"
-            v-model="meetingKind"
-            tabindex="-1"
-            stack-when-narrow
-            :label="$t('forms.fields.meeting_kind')"
-            :options="meetingKindOptions()"
-          />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          id="meeting_periodicity_days"
-          :label="$t('forms.fields.meeting_periodicity_days')"
-          :hint="$t('forms.helpers.meeting_periodicity_hint')"
-        >
-          <NumberField v-model="extraAttributesPeriodicityDays" :min="1" :max="365" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          v-if="agendaTemplates.length"
-          id="agenda_templates"
-          :label="$t('agenda_templates.ui.type_field')"
-          :hint="$t('agenda_templates.ui.type_hint')"
-          :error="agendaTemplatesError"
-        >
-          <div id="agenda_templates" role="group" :aria-label="$t('agenda_templates.ui.type_field')" class="divide-y divide-border border border-border">
-            <div v-for="template in agendaTemplates" :key="template.key" class="flex items-center">
-              <FormCheckboxRow
-                class="min-w-0 flex-1 border-b-0"
-                :label="template.label"
-                :model-value="selectedTemplates.includes(template.key)"
-                :data-testid="`agenda-template-row-${template.key}`"
-                @update:model-value="toggleTemplate(template.key, $event)"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                class="mr-1 size-9 shrink-0 pointer-coarse:size-11"
-                :aria-label="`${$t('agenda_templates.ui.view')}: ${template.label}`"
-                :title="$t('agenda_templates.ui.view')"
-                :data-testid="`agenda-template-view-${template.key}`"
-                @click="viewTemplate(template)"
-              >
-                <Eye class="size-4" />
-              </Button>
-            </div>
-          </div>
         </FormFieldWrapper>
       </FormPanel>
     </template>
@@ -164,7 +162,7 @@
 <script setup lang="ts">
 import { useForm, usePage } from '@inertiajs/vue3';
 import { isLoaded, loadLanguageAsync, trans as $t } from 'laravel-vue-i18n';
-import { Building2, Eye, SlidersHorizontal } from '@lucide/vue';
+import { Eye, SlidersHorizontal } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 
 import AgendaTemplateSheet from '@/Components/AgendaItems/AgendaTemplateSheet.vue';
@@ -173,7 +171,9 @@ import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
-import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import FormSection from '@/Components/Patterns/FormSection.vue';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { NumberField } from '@/Components/ui/number-field';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';

@@ -98,6 +98,7 @@ it('excludes public chrome from snippets while keeping page content available', 
   for (const selector of ['header', 'footer', '[data-testid="partners"]', '[data-testid="consent"]']) {
     expect(wrapper.get(selector).element.closest('div[data-nosnippet]')).not.toBeNull();
   }
+  expect(wrapper.get('[data-testid="partners"]').element.closest('main')).toBeNull();
   expect(wrapper.get('main h1').element.closest('[data-nosnippet]')).toBeNull();
   expect(wrapper.get('main p').element.closest('[data-nosnippet]')).toBeNull();
   wrapper.unmount();

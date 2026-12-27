@@ -15,9 +15,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="editHref">
+          <PreviewLink action :href="editHref">
             {{ entityText('edit', 'calendar') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -32,10 +32,10 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';

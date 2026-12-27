@@ -25,13 +25,22 @@ test('lists the global terms newest first and marks the current one', function (
     Cadence::factory()->forYear(2025)->create();
     Cadence::factory()->forYear(2026)->create();
 
+    $this->duty->update([
+        'email' => 'atstovas@vusa.lt',
+        'description' => ['lt' => '<p>Atstovauja studentams.</p>', 'en' => '<p>Represents students.</p>'],
+    ]);
+
     $response = asUser($this->admin)
         ->getJson(route('api.v1.admin.duties.cadences', $this->duty))
         ->assertOk();
 
     expect($response->json('data.*.start_date'))->toBe(['2026-07-01', '2025-07-01'])
         ->and($response->json('data.*.is_current'))->toBe([true, false])
-        ->and($response->json('data.0.label'))->toBe('2026–2027');
+        ->and($response->json('data.0.label'))->toBe('2026–2027')
+        ->and($response->json('meta.duty'))->toBe([
+            'email' => 'atstovas@vusa.lt',
+            'description' => ['lt' => '<p>Atstovauja studentams.</p>', 'en' => '<p>Represents students.</p>'],
+        ]);
 });
 
 test('an institution with its own terms does not get the global ladder', function (): void {

@@ -86,71 +86,91 @@
     </div>
 
     <!-- Slaptažodžio keitimas -->
-    <FormSection
-      v-if="user.has_password"
-      :title="$t('Slaptažodžio keitimas')"
-    >
-      <FormFieldWrapper
-        id="current-password"
-        :label="$t('Dabartinis slaptažodis')"
-        required
-        :error="passwordForm.errors.current_password"
+    <div v-if="user.has_password" ref="passwordSection" data-slot="profile-password">
+      <FillActionButton
+        v-if="!passwordOpen"
+        :label="$t('Keisti slaptažodį')"
+        :icon="Lock"
+        data-slot="password-reveal-button"
+        @click="openPasswordSection"
+      />
+
+      <FormSection
+        v-else
+        :title="$t('Slaptažodžio keitimas')"
       >
-        <Input
+        <FormFieldWrapper
           id="current-password"
-          v-model="passwordForm.current_password"
-          type="password"
-          autocomplete="current-password"
-          @keydown.enter.prevent="handlePasswordUpdate"
-        />
-      </FormFieldWrapper>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormFieldWrapper
-          id="new-password"
-          :label="$t('Naujas slaptažodis')"
+          :label="$t('Dabartinis slaptažodis')"
           required
-          :error="passwordForm.errors.password"
+          :error="passwordForm.errors.current_password"
         >
           <Input
+            id="current-password"
+            v-model="passwordForm.current_password"
+            type="password"
+            autocomplete="current-password"
+            @keydown.enter.prevent="handlePasswordUpdate"
+          />
+        </FormFieldWrapper>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormFieldWrapper
             id="new-password"
-            v-model="passwordForm.password"
-            type="password"
-            autocomplete="new-password"
-            @keydown.enter.prevent="handlePasswordUpdate"
-          />
-        </FormFieldWrapper>
+            :label="$t('Naujas slaptažodis')"
+            required
+            :error="passwordForm.errors.password"
+          >
+            <Input
+              id="new-password"
+              v-model="passwordForm.password"
+              type="password"
+              autocomplete="new-password"
+              @keydown.enter.prevent="handlePasswordUpdate"
+            />
+          </FormFieldWrapper>
 
-        <FormFieldWrapper
-          id="password-confirmation"
-          :label="$t('Pakartok naują slaptažodį')"
-          required
-          :error="passwordForm.errors.password_confirmation"
-        >
-          <Input
+          <FormFieldWrapper
             id="password-confirmation"
-            v-model="passwordForm.password_confirmation"
-            type="password"
-            autocomplete="new-password"
-            @keydown.enter.prevent="handlePasswordUpdate"
-          />
-        </FormFieldWrapper>
-      </div>
+            :label="$t('Pakartok naują slaptažodį')"
+            required
+            :error="passwordForm.errors.password_confirmation"
+          >
+            <Input
+              id="password-confirmation"
+              v-model="passwordForm.password_confirmation"
+              type="password"
+              autocomplete="new-password"
+              @keydown.enter.prevent="handlePasswordUpdate"
+            />
+          </FormFieldWrapper>
+        </div>
 
-      <div class="pt-2">
-        <Button
-          type="button"
-          :disabled="passwordForm.processing"
-          variant="outline"
-          voice="sentence"
-          @click="handlePasswordUpdate"
-        >
-          <Loader2 v-if="passwordForm.processing" class="size-4 mr-1.5 animate-spin" />
-          <Lock v-else class="size-4 mr-1.5" />
-          {{ $t('Keisti slaptažodį') }}
-        </Button>
-      </div>
-    </FormSection>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <Button
+            type="button"
+            :disabled="passwordForm.processing"
+            variant="outline"
+            voice="sentence"
+            data-slot="password-submit-button"
+            @click="handlePasswordUpdate"
+          >
+            <Loader2 v-if="passwordForm.processing" class="size-4 mr-1.5 animate-spin" />
+            <Lock v-else class="size-4 mr-1.5" />
+            {{ $t('Keisti slaptažodį') }}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            voice="sentence"
+            @click="closePasswordSection"
+          >
+            {{ $t('common.cancel') }}
+          </Button>
+        </div>
+      </FormSection>
+    </div>
 
     <template #aside>
       <!-- Įvardžiai ir kreipinys -->
@@ -224,17 +244,6 @@
         </DialogContent>
       </Dialog>
 
-      <!-- Išvaizda -->
-      <FormPanel :title="$t('appearance.title')" :icon="Palette">
-        <Button as-child variant="outline" size="sm" voice="sentence" class="self-start">
-          <Link :href="route('profile.appearance')" data-slot="profile-appearance-link">
-            <Palette class="size-3.5 mr-1.5" />
-            {{ $t('appearance.manage') }}
-          </Link>
-        </Button>
-        <SeasonProfileFields />
-      </FormPanel>
-
       <!-- Vadovų nustatymai -->
       <FormPanel
         :title="$t('Vadovų nustatymai')"
@@ -264,36 +273,28 @@
 
       <!-- Susiję puslapiai -->
       <FormPanel :title="$t('Susiję puslapiai')" :icon="Settings" flush>
-        <div class="divide-y divide-border">
-          <Link
-            :href="route('profile.notifications')"
-            class="group flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-secondary/40"
-          >
-            <span class="flex items-center gap-2.5 font-medium text-foreground group-hover:text-brand">
-              <Bell class="size-4 text-muted-foreground transition-colors group-hover:text-brand" />
-              <span>{{ $t('shell.account.notifications') }}</span>
-            </span>
-            <ChevronRight class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-          </Link>
-
-          <Link
-            :href="route('profile.roles')"
-            class="group flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-secondary/40"
-          >
-            <span class="flex items-center gap-2.5 font-medium text-foreground group-hover:text-brand">
-              <ShieldCheck class="size-4 text-muted-foreground transition-colors group-hover:text-brand" />
-              <span>{{ $t('shell.account.roles') }}</span>
-            </span>
-            <ChevronRight class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
+        <CollectionRowList :items="relatedPages" frame="flush" :item-key="item => item.href">
+          <template #default="{ item }">
+            <Link
+              :href="item.href"
+              :class="cn(ROW_LINK_CLASS, 'group items-center justify-between text-sm')"
+              :data-slot="item.slot"
+            >
+              <span class="flex items-center gap-2.5 font-medium text-foreground group-hover:text-brand">
+                <component :is="item.icon" class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </span>
+              <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-loading:invisible" aria-hidden="true" />
+            </Link>
+          </template>
+        </CollectionRowList>
       </FormPanel>
     </template>
   </FormPage>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
@@ -311,8 +312,10 @@ import {
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormPanel, FormSection } from '@/Components/Patterns';
+import { FillActionButton, FormPanel, FormSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
@@ -322,9 +325,9 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { useApiMutation } from '@/Composables/useApi';
-import { SeasonProfileFields } from '@/Features/Admin/Seasons';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
 import { ModelEnum } from '@/Types/enums';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
   user: App.Entities.User;
@@ -336,6 +339,13 @@ const userHeadTitle = computed(() => (props.user.name ? `${props.user.name} · $
 const tutorialResetLoading = ref(false);
 const tutorialResetSuccess = ref(false);
 const accessibilityOpen = ref(false);
+const passwordSection = useTemplateRef<HTMLElement>('passwordSection');
+
+const relatedPages = computed(() => [
+  { href: route('profile.appearance'), label: $t('appearance.title'), icon: Palette, slot: 'profile-appearance-link' },
+  { href: route('profile.notifications'), label: $t('shell.account.notifications'), icon: Bell, slot: 'profile-notifications-link' },
+  { href: route('profile.roles'), label: $t('shell.account.roles'), icon: ShieldCheck, slot: 'profile-roles-link' },
+]);
 
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,
@@ -352,6 +362,27 @@ const passwordForm = useForm({
   password: '',
   password_confirmation: '',
 });
+
+const hasPasswordErrors = computed(() => Object.keys(passwordForm.errors).length > 0);
+const passwordOpen = ref(hasPasswordErrors.value);
+
+watch(hasPasswordErrors, (hasErrors) => {
+  if (hasErrors) {
+    passwordOpen.value = true;
+  }
+});
+
+const openPasswordSection = async () => {
+  passwordOpen.value = true;
+  await nextTick();
+  passwordSection.value?.querySelector<HTMLInputElement>('#current-password')?.focus();
+};
+
+const closePasswordSection = () => {
+  passwordForm.reset();
+  passwordForm.clearErrors();
+  passwordOpen.value = false;
+};
 
 const fieldIds = {
   phone: 'user-phone',
@@ -380,6 +411,7 @@ const handlePasswordUpdate = () => {
     preserveScroll: true,
     onSuccess: () => {
       passwordForm.reset();
+      passwordOpen.value = false;
     },
   });
 };

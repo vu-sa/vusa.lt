@@ -4,7 +4,7 @@
       <div data-slot="link-field">
         <div class="flex gap-1.5">
           <Input :id :model-value="url ?? ''" type="text" inputmode="url" placeholder="https://" v-bind="controlAttrs" @update:model-value="value => url = String(value)" />
-          <Button v-if="openableUrl" variant="outline" size="icon" as="a" :href="openableUrl" target="_blank" rel="noopener noreferrer" :aria-label="$t('Atidaryti nuorodą')" class="size-11 shrink-0">
+          <Button v-if="openableUrl" variant="outline" size="icon-lg" as="a" :href="openableUrl" target="_blank" rel="noopener noreferrer" :aria-label="$t('Atidaryti nuorodą')" class="shrink-0">
             <ExternalLink class="size-4" />
           </Button>
         </div>

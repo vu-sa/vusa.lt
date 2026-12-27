@@ -12,9 +12,9 @@ const MAX_VISIBLE_STORIES = 12;
 
 /** Token sheets, Blade markup and grouped sheets have no single component. */
 const WITHOUT_COMPONENT = [
+  'Components/Brand/TurtleLoader.stories.ts',
   'Components/DutyUserWizard/DutyUserWizard.stories.ts',
   'Components/Patterns/Surfaces.stories.ts',
-  'Features/Admin/Seasons/TurtleLoader.stories.ts',
   'Pages/Admin/Representation/AgendaItemHandoff.stories.ts',
 ];
 
@@ -41,7 +41,6 @@ const WITHOUT_STORY = [
   'Components/Patterns/OverviewStatusList.vue',
   'Components/Patterns/SectionCard.vue',
   'Components/Patterns/SectionHeaderAction.vue',
-  'Components/Patterns/TurtleMascot.vue',
   'Components/Shared/CopyToClipboardButton.vue',
   'Components/Shared/FadeTransition.vue',
   'Components/Shared/FilterToggle.vue',
@@ -89,6 +88,12 @@ describe('story conventions', () => {
 
   it('shows at most twelve stories per file; the rest are tagged `variant`', () => {
     expect(failing(({ file, stories }) => !LONG_FILES.includes(file) && stories.filter(({ hidden }) => !hidden).length > MAX_VISIBLE_STORIES)).toEqual([]);
+  });
+
+  it('keeps record Docs to six representative stories', () => {
+    const records = files.filter(({ meta }) => meta.includes(`tags: ['record-page']`));
+    expect(records.length).toBeGreaterThan(0);
+    expect(records.filter(({ stories }) => stories.filter(({ hidden }) => !hidden).length > 6)).toEqual([]);
   });
 
   it('describes every component above its meta', () => {

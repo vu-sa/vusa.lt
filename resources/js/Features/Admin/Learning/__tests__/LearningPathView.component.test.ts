@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
-import ShowLearningPath from '@/Pages/Admin/Learning/ShowLearningPath.vue';
 
 import LearningPathView from '../LearningPathView.vue';
 
@@ -14,14 +13,6 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 beforeEach(() => vi.mocked(usePage).mockReturnValue(createMockPage()));
 
 describe('LearningPathView', () => {
-  it('shows assigned Wiki progress without the old step meters or priority legend', () => {
-    const wrapper = mount(ShowLearningPath, { props: { path: path(), coordinators: [], institutionContacts: [] }, global: { stubs: commonStubs } });
-    expect(wrapper.find('[data-slot="learning-summary"]').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="documents-entry"] [data-slot="wiki-progress-assigned"]').text()).toContain('2/4');
-    expect(wrapper.find('[data-slot="wiki-progress-legend"]').exists()).toBe(false);
-    wrapper.unmount();
-  });
-
   it('shows every stage that has steps, with its rows and no disclosures', () => {
     const wrapper = mount(LearningPathView, { props: { path: path() }, global: { stubs: commonStubs } });
     expect(wrapper.findAll('[data-stage]')).toHaveLength(3);
@@ -43,25 +34,28 @@ describe('LearningPathView', () => {
     wrapper.unmount();
   });
 
-  it('shows an empty state when there are no steps', () => {
+  it('shows an empty state only when there are no steps and no setup list', async () => {
     const data = path();
-    data.stages.forEach((stage) => { stage.steps = []; });
-    const wrapper = mount(LearningPathView, { props: { path: data }, global: { stubs: commonStubs } });
+    data.stages.forEach((stage) => {
+      stage.steps = [];
+    });
+    const wrapper = mount(LearningPathView, { props: { path: { ...data, setup: [] } }, global: { stubs: commonStubs } });
     expect(wrapper.get('[data-slot="empty-state"]').text()).toContain('learning.path.empty_title');
+    await wrapper.setProps({ path: { ...data, setup: [step({ id: 'setup' })] } });
+    expect(wrapper.find('[data-slot="empty-state"]').exists()).toBe(false);
     wrapper.unmount();
   });
 });
 
-it('opens with the knowledge base entry, then the stages, and ends with meeting preparation', () => {
+it('starts with the first stage and ends with meeting preparation', () => {
   const data = path();
   data.meetingPrep[0]!.steps.push(step({ id: 'prep-two', title: 'Second preparation' }));
   const wrapper = mount(LearningPathView, {
     props: { path: data },
     global: { stubs: commonStubs },
   });
-  const blocks = wrapper.findAll('[data-slot="documents-entry"], [data-stage], [data-slot="meeting-prep"]');
-  expect(blocks[0]!.attributes('data-slot')).toBe('documents-entry');
-  expect(blocks[1]!.attributes('data-stage')).toBe('before_start');
+  const blocks = wrapper.findAll('[data-stage], [data-slot="meeting-prep"]');
+  expect(blocks[0]!.attributes('data-stage')).toBe('before_start');
   expect(blocks.at(-1)!.attributes('data-slot')).toBe('meeting-prep');
   const prep = wrapper.get('[data-slot="meeting-prep"]');
   expect(prep.findAll('ol > li > span').map(number => number.text())).toEqual(['1', '2']);

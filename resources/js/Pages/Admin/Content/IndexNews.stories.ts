@@ -35,7 +35,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: newsTrash,
-    props: () => ({ deletedCount: newsTrash.length }),
+    props: state => ({ canBulkEdit: state !== 'reader', deletedCount: newsTrash.length }),
     routes: state => searchCollection('news', newsRows, state, newsTrash),
   }),
   title: 'Admin/Content/News list',

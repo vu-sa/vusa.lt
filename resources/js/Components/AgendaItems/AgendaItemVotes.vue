@@ -44,12 +44,19 @@
 
         <div class="space-y-3">
           <div
-            v-for="row in voteRows"
+            v-for="row in rowsFor(vote)"
             :key="row.key"
-            class="grid gap-2 sm:grid-cols-[10rem_1fr] sm:items-start sm:gap-x-4"
+            :class="['grid gap-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4', row.optional ? 'border-t border-border pt-3 sm:items-center' : 'sm:items-start']"
             :data-testid="`vote-row-${row.key}`"
           >
-            <span class="text-sm font-medium text-muted-foreground sm:pt-3">{{ row.label }}</span>
+            <span v-if="row.optional" class="flex items-start gap-1 text-sm text-muted-foreground">
+              <span>
+                {{ row.label }}
+                <span v-if="editable" class="block text-xs">{{ $t('meetings.item.optional') }}</span>
+              </span>
+              <InfoHint :title="row.label" :text="$t('voting.field_student_benefit_tooltip')" />
+            </span>
+            <span v-else class="text-sm font-medium text-muted-foreground sm:pt-3">{{ row.label }}</span>
 
             <template v-if="editable">
               <!-- An answered row collapses to its answer; tapping it brings the choices back. -->
@@ -57,7 +64,8 @@
                 v-if="!isOpen(vote, row.key)"
                 type="button"
                 :class="[
-                  'relative flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors pointer-coarse:min-h-12',
+                  'relative flex min-w-0 items-center gap-2 rounded-md border px-3 text-left text-sm font-medium transition-colors',
+                  row.optional ? 'min-h-9 w-fit max-w-full py-1 pointer-coarse:min-h-11' : 'min-h-11 py-2 pointer-coarse:min-h-12',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                   statusRoleClasses[chosen(row, vote[row.key])!.role],
                 ]"
@@ -74,7 +82,7 @@
               </button>
 
               <div v-else class="space-y-1.5">
-                <div class="grid grid-cols-3 gap-1.5" role="group" :aria-label="row.label">
+                <div :class="row.optional ? 'flex flex-wrap gap-1.5' : 'grid grid-cols-3 gap-1.5'" role="group" :aria-label="row.label">
                   <button
                     v-for="option in row.options"
                     :key="String(option.value)"
@@ -82,7 +90,8 @@
                     :aria-pressed="vote[row.key] === option.value"
                     :data-testid="`vote-${row.key}-${option.value}`"
                     :class="[
-                      'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-sm font-medium transition-colors pointer-coarse:min-h-12',
+                      'flex min-w-0 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors',
+                      row.optional ? 'min-h-9 px-2.5 py-1 pointer-coarse:min-h-11' : 'min-h-11 px-2 py-2 font-medium pointer-coarse:min-h-12',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                       vote[row.key] === option.value ? statusRoleClasses[option.role] : INACTIVE_OPTION_CLASS,
                     ]"
@@ -103,7 +112,7 @@
                 </button>
               </div>
             </template>
-            <StatusBadge v-else :status="readStatus(row, vote[row.key])" class="sm:mt-2.5" />
+            <StatusBadge v-else :status="readStatus(row, vote[row.key])" :class="row.optional ? 'w-fit' : 'sm:mt-2.5'" />
           </div>
         </div>
 
@@ -114,7 +123,7 @@
     </ol>
 
     <div v-if="editable" class="flex flex-wrap items-center gap-2">
-      <Button variant="outline" size="sm" voice="sentence" class="pointer-coarse:h-11" @click="addVote">
+      <Button variant="outline" size="sm" voice="sentence" @click="addVote">
         <Plus class="size-4" />
         {{ entityText('add', 'vote') }}
       </Button>
@@ -123,7 +132,7 @@
         variant="ghost"
         size="sm"
         voice="sentence"
-        class="text-muted-foreground pointer-coarse:h-11"
+        class="text-muted-foreground"
         @click="emit('manage')"
       >
         <Settings2 class="size-4" />
@@ -151,7 +160,7 @@ import {
   ThumbsUp,
 } from '@lucide/vue';
 
-import { StatusBadge } from '@/Components/Patterns';
+import { InfoHint, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Switch } from '@/Components/ui/switch';
 import { statusRoleClasses, type StatusPresentation, type StatusRole } from '@/Constants/statusIcons';
@@ -187,7 +196,10 @@ interface VoteRow {
   label: string;
   /** The recordable answers; an empty row already means "not recorded". */
   options: VoteOption[];
-  unanswered: VoteOption;
+  /** What a reader sees for an empty row; an optional row is left out instead. */
+  unanswered?: VoteOption;
+  /** A judgement nobody has to record, so it never looks missing. */
+  optional?: boolean;
 }
 
 /** Unchosen options are outlined, so only the recorded answer carries colour. */
@@ -219,24 +231,27 @@ const studentVoteRow: VoteRow = {
 
 const benefitRow: VoteRow = {
   key: 'student_benefit',
+  optional: true,
   label: $t('Nauda studentams'),
   options: [
     option('positive', $t('Palanku'), ThumbsUp, 'success'),
     option('negative', $t('Nepalanku'), ThumbsDown, 'danger'),
     option('neutral', $t('Neutralu'), CircleMinus, 'neutral'),
   ],
-  unanswered: option(null, $t('Nežinoma'), CircleDashed, 'attention'),
 };
 
 const voteRows = computed<VoteRow[]>(() => (props.requiresStudentPerspective
   ? [decisionRow, studentVoteRow, benefitRow]
   : [decisionRow]));
 
+const rowsFor = (vote: EditableVote) =>
+  voteRows.value.filter(row => props.editable || !row.optional || chosen(row, vote[row.key]));
+
 const chosen = (row: VoteRow, value: VoteValue | undefined): VoteOption | undefined =>
   row.options.find(candidate => candidate.value === value);
 
 const readStatus = (row: VoteRow, value: VoteValue | undefined): StatusPresentation => {
-  const picked = chosen(row, value) ?? row.unanswered;
+  const picked = (chosen(row, value) ?? row.unanswered)!;
 
   return { label: picked.label, role: picked.role, icon: picked.icon as StatusPresentation['icon'] };
 };
@@ -290,7 +305,6 @@ const setConsensus = (vote: EditableVote, value: boolean) => {
   vote.decision = 'positive';
   if (props.requiresStudentPerspective) {
     vote.student_vote = 'positive';
-    vote.student_benefit = 'positive';
   }
 };
 

@@ -16,7 +16,7 @@
         (error || ariaInvalid === true || ariaInvalid === 'true') && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
         props.class,
       )"
-      @click.self="open = true"
+      @click.self="!disabled && (open = true)"
     >
       <slot name="prefix" :selected="selectedItem" />
       <ComboboxInput
@@ -121,8 +121,8 @@ const singleSelectTriggerVariants = cva(
   {
     variants: {
       size: {
-        default: 'h-11 px-3.5 text-sm',
-        sm: 'h-9 px-3 text-xs md:text-sm',
+        default: 'h-10 px-3.5 text-base sm:text-sm pointer-coarse:min-h-11',
+        sm: 'h-9 px-3 text-base sm:text-sm',
         xs: 'h-8 px-2.5 text-xs',
       },
     },

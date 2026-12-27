@@ -1,7 +1,19 @@
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+
+import { at, reservationRecord } from '@/Components/Reservations/reservationStoryFixtures';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowResource from './ShowResource.vue';
+
+const { decisionTarget: loan } = reservationRecord({
+  name: 'Studentų konferencija',
+  period: [at(-1, 9), at(2, 17)],
+  items: [{ name: 'Projektorius', state: 'lent', quantity: 2 }],
+}, 'manager');
+const { id, name, profile_photo_path } = loan.users[0]!;
+const requester = { id, name, profile_photo_path };
 
 const projectorPhoto = '/images/placeholders/projector.webp';
 
@@ -11,7 +23,7 @@ const projectorPhoto = '/images/placeholders/projector.webp';
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResource, {
-    states: { available: 'Available', with_photo: 'With photo', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan' },
+    states: { available: 'Available', with_photo: 'With photo', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan', managed_loan: 'Manage a current loan' },
     props: (args, title) => ({
       resource: {
         id: 'resource-1',
@@ -28,7 +40,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       availableNow: args.state === 'all_out' ? 0 : 3,
       currentLoans: args.state === 'overdue'
         ? [{ id: 1, reservation_id: null, name: null, href: null, quantity: 1, state: 'lent', start_time: Date.now() - 9e8, end_time: Date.now() - 2e8, overdue: true }]
-        : [],
+        : args.state === 'managed_loan'
+          ? [{ id: 2, reservation_id: loan.id, name: loan.name, href: '#', quantity: 2, state: 'lent', start_time: Date.parse(loan.start_time), end_time: Date.parse(loan.end_time), overdue: false, reservation: { ...loan, users: [requester] } }]
+          : [],
       upcoming: [],
       managers: [],
       history: [],
@@ -38,7 +52,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/Resources/Resource',
   component: ShowResource,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -52,3 +66,15 @@ export const AllOut = meta.story({ args: { state: 'all_out' } });
 export const NotReservable = meta.story({ args: { state: 'not_reservable' } });
 
 export const OverdueLoan = meta.story({ args: { state: 'overdue' } });
+
+export const ManagedLoan = meta.story({
+  args: { state: 'managed_loan' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const loans = await within(canvasElement).findByTestId('resource-current-loans');
+    await expect(within(loans).getByRole('link', { name: 'Studentų konferencija' })).toBeVisible();
+    await userEvent.click(within(loans).getByRole('button', { name: 'Grąžinta' }));
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeVisible());
+  },
+});

@@ -11,6 +11,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Requests\UpdateAtstovavimasSettingsRequest;
 use App\Http\Requests\UpdateDocumentSettingsRequest;
 use App\Http\Requests\UpdateFormSettingsRequest;
+use App\Http\Requests\UpdateKeyExpirySettingsRequest;
 use App\Http\Requests\UpdateMeetingSettingsRequest;
 use App\Http\Requests\UpdateSeasonSettingsRequest;
 use App\Http\Requests\UpdateSiteSettingsRequest;
@@ -34,6 +35,7 @@ use App\Settings\AtstovavimasSettings;
 use App\Settings\DocumentSettings;
 use App\Settings\DutyTypeSettings;
 use App\Settings\FormSettings;
+use App\Settings\KeyExpirySettings;
 use App\Settings\MeetingSettings;
 use App\Settings\RepMetricSettings;
 use App\Settings\SeasonSettings;
@@ -41,8 +43,10 @@ use App\Settings\SettingsSettings;
 use App\Settings\SiteSettings;
 use App\Support\Season;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -73,9 +77,52 @@ class SettingsController extends AdminController
     /**
      * Show settings index page.
      */
-    public function index(SettingsSettings $settings)
+    public function index(SettingsSettings $settings, Request $request): InertiaResponse
     {
-        return $this->settingsPage($settings, 'Admin/Settings/IndexSettings');
+        $user = $request->user();
+        abort_unless($settings->canUserViewSettings($user), 403, __('settings.messages.unauthorized'));
+
+        return Inertia::render('Admin/Settings/IndexSettings', [
+            'canEdit' => $settings->canUserManageSettings($user),
+            'canManageKeys' => $user->isSuperAdmin(),
+        ]);
+    }
+
+    public function editKeyExpiry(Request $request, KeyExpirySettings $settings): InertiaResponse
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403, __('settings.messages.unauthorized'));
+
+        return Inertia::render('Admin/Settings/EditKeyExpirySettings', [
+            'microsoft_login_expires_on' => $settings->microsoft_login_expires_on,
+            'sharepoint_expires_on' => $settings->sharepoint_expires_on,
+            'other_keys' => $settings->other_keys,
+        ]);
+    }
+
+    // Authorized in UpdateKeyExpirySettingsRequest: super admins only.
+    public function updateKeyExpiry(UpdateKeyExpirySettingsRequest $request, KeyExpirySettings $settings): RedirectResponse
+    {
+        $validated = $request->validated();
+        $availableIds = array_fill_keys(array_column($settings->other_keys, 'id'), true);
+        $otherKeys = [];
+
+        foreach ($validated['other_keys'] as $key) {
+            $id = $key['id'] ?? '';
+            if (isset($availableIds[$id])) {
+                unset($availableIds[$id]);
+            } else {
+                $id = (string) Str::ulid();
+            }
+
+            $otherKeys[] = ['id' => $id, 'name' => $key['name'], 'expires_on' => $key['expires_on']];
+        }
+
+        $settings->microsoft_login_expires_on = $validated['microsoft_login_expires_on'] ?? null;
+        $settings->sharepoint_expires_on = $validated['sharepoint_expires_on'] ?? null;
+        $settings->other_keys = $otherKeys;
+        $settings->save();
+
+        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
     }
 
     /**

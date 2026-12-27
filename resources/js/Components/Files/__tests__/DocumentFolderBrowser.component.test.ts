@@ -211,7 +211,7 @@ describe('DocumentFolderBrowser', () => {
     await flushPromises();
 
     expect(statusCalls()).toHaveLength(0);
-    expect(wrapper.findAllComponents({ name: 'ConfirmDialog' })[0].props('open')).toBe(true);
+    expect(wrapper.findAllComponents({ name: 'ConfirmDialog' }).at(-2)!.props('open')).toBe(true);
   });
 
   it('changes two files one after the other, so neither request cancels the other', async () => {
@@ -337,7 +337,7 @@ describe('DocumentFolderBrowser', () => {
 
     wrapper.findComponent({ name: 'CollectionRowActions' }).vm.$emit('select', 'delete');
     await flushPromises();
-    const dialog = wrapper.findAllComponents({ name: 'ConfirmDialog' })[1];
+    const dialog = wrapper.findAllComponents({ name: 'ConfirmDialog' }).at(-1)!;
     expect(dialog.props('open')).toBe(true);
 
     dialog.vm.$emit('confirm');

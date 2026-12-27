@@ -23,7 +23,32 @@ class UserApiController extends ApiController
     #[Authorize('view', 'user')]
     public function photo(User $user): JsonResponse
     {
-        return $this->jsonSuccess(['image' => $user->imageData('profile_photo')]);
+        $currentDutiesCount = $user->current_duties()->count();
+        $duty = $currentDutiesCount > 0
+            ? $user->current_duties()
+                ->with('institution:id,name,short_name')
+                ->orderByDesc('dutiables.start_date')
+                ->first(['duties.id', 'duties.name', 'duties.institution_id'])
+            : null;
+
+        $locale = app()->getLocale();
+        $institutionName = null;
+        if ($duty?->institution !== null) {
+            $short = (string) $duty->institution->getTranslation('short_name', $locale);
+            $resolved = $short !== '' ? $short : (string) $duty->institution->getTranslation('name', $locale);
+            $institutionName = $resolved !== '' ? $resolved : null;
+        }
+
+        return $this->jsonSuccess([
+            'image' => $user->imageData('profile_photo'),
+            'current_duty' => $duty !== null ? [
+                'name' => (string) $duty->getTranslation('name', $locale),
+                'use_original_duty_name' => (bool) $duty->pivot->use_original_duty_name,
+                'institution' => $institutionName,
+                'pronouns' => $user->getTranslations('pronouns') ?: null,
+            ] : null,
+            'current_duties_count' => $currentDutiesCount,
+        ]);
     }
 
     #[Authorize('viewAny', User::class)]

@@ -26,7 +26,7 @@ class MeetingCompletionService
         return $meetings->reject(fn (Meeting $meeting) => $this->calculate($meeting) === 'complete');
     }
 
-    /** @return list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_details_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_confirmation_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}> */
+    /** @return list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_details_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_confirmation_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'>}> */
     public function missingActions(Meeting $meeting): array
     {
         $meeting->loadMissing('agendaItems.votes');
@@ -71,7 +71,7 @@ class MeetingCompletionService
 
             $outcomeVotes = $item->outcomeVotes();
             $requiredFields = $requiresStudentPerspective
-                ? ['decision', 'student_vote', 'student_benefit']
+                ? ['decision', 'student_vote']
                 : ['decision'];
             $missingFields = collect($requiredFields)
                 ->filter(fn (string $field): bool => $outcomeVotes->isEmpty() || $outcomeVotes->contains(fn (Vote $vote): bool => empty($vote->{$field})))
@@ -155,7 +155,8 @@ class MeetingCompletionService
 
     /**
      * A VU SA body's vote is complete once it has an outcome: there is no separate student
-     * position to record when the representatives *are* the organisation.
+     * position to record when the representatives *are* the organisation. Student benefit is an
+     * optional judgement and never makes a vote incomplete.
      *
      * Public so the agenda completion task counts progress by the same rule the meeting's
      * own completion status uses ({@see AgendaCompletionTaskHandler}).
@@ -166,8 +167,7 @@ class MeetingCompletionService
             return false;
         }
 
-        return ! $requiresStudentPerspective
-            || (! empty($vote->student_vote) && ! empty($vote->student_benefit));
+        return ! $requiresStudentPerspective || ! empty($vote->student_vote);
     }
 
     /**

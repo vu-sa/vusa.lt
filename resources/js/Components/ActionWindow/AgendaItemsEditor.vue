@@ -11,17 +11,36 @@
         :model-value="item"
         :aria-label="$t('action_window.meeting.agenda.item_label', { n: String(index + 1) })"
         :placeholder="$t('action_window.meeting.agenda.placeholder')"
-        class="h-11 min-w-0 flex-1"
+        class="min-w-0 flex-1"
         @update:model-value="(value: string | number) => update(index, String(value))"
         @keydown.enter.prevent="addAfter(index)"
         @keydown.backspace="removeIfEmpty(index, $event)"
       />
       <Button
         type="button"
+        data-action="toggle-private"
+        :variant="isPrivate(index) ? 'outline' : 'ghost'"
+        size="icon"
+        :class="[
+          'shrink-0',
+          isPrivate(index)
+            ? 'border-status-attention-border bg-status-attention-surface text-status-attention hover:border-status-attention'
+            : 'text-muted-foreground hover:text-foreground',
+        ]"
+        :aria-pressed="isPrivate(index)"
+        :aria-label="isPrivate(index) ? $t('meetings.privacy.mark_public') : $t('meetings.privacy.mark_private')"
+        :title="isPrivate(index) ? $t('meetings.privacy.internal_only') : $t('meetings.privacy.mark_private')"
+        @click="togglePrivate(index)"
+      >
+        <Lock v-if="isPrivate(index)" class="size-4" aria-hidden="true" />
+        <LockOpen v-else class="size-4" aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
         data-action="remove-agenda-item"
         variant="ghost"
         size="icon"
-        class="size-9 shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:size-11"
+        class="shrink-0 text-muted-foreground hover:text-destructive"
         :aria-label="$t('action_window.meeting.agenda.remove')"
         :disabled="items.length === 1 && !item"
         @click="remove(index)"
@@ -33,7 +52,7 @@
     <p class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
-    <Button type="button" variant="ghost" size="sm" class="self-start gap-1.5 pointer-coarse:h-11" @click="addAfter(items.length - 1)">
+    <Button type="button" variant="ghost" size="sm" class="self-start gap-1.5" @click="addAfter(items.length - 1)">
       <Plus class="size-4" />
       {{ $t('action_window.meeting.agenda.add_another') }}
     </Button>
@@ -42,7 +61,7 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
-import { Plus, X } from '@lucide/vue';
+import { Lock, LockOpen, Plus, X } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -63,6 +82,12 @@ const setInputRef = (el: unknown, index: number) => {
 };
 
 const focus = (index: number) => nextTick(() => inputs.value[index]?.focus());
+
+const isPrivate = (index: number) => Boolean(privateFlags.value[index]);
+
+const togglePrivate = (index: number) => {
+  privateFlags.value = items.value.map((_, i) => (i === index ? !isPrivate(i) : isPrivate(i)));
+};
 
 const update = (index: number, value: string) => {
   items.value = items.value.map((item, i) => (i === index ? value : item));

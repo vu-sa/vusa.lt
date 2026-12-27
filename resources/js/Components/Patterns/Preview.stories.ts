@@ -1,10 +1,12 @@
 import preview from '#storybook/preview';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Button } from '@/Components/ui/button';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 
 import PreviewChipList from './PreviewChipList.vue';
 import PreviewFact from './PreviewFact.vue';
 import PreviewFacts from './PreviewFacts.vue';
+import PreviewLink from './PreviewLink.vue';
 import PreviewPane from './PreviewPane.vue';
 import PreviewSection from './PreviewSection.vue';
 import StatusBadge from './StatusBadge.vue';
@@ -16,7 +18,7 @@ const agenda = ['Dėl studijų programų atnaujinimo', 'Dėl stipendijų fondo p
 const meta = preview.type<{ args: { loading: boolean } }>().meta({
   title: 'Admin UI/Overlays/Preview',
   component: PreviewPane,
-  subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList },
+  subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList, PreviewLink },
   globals: { surface: 'admin' },
   argTypes: { loading: { control: 'boolean' } },
   args: {
@@ -28,7 +30,7 @@ const meta = preview.type<{ args: { loading: boolean } }>().meta({
     loading: false,
   },
   render: ({ loading, ...pane }) => ({
-    components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge },
+    components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewLink, PreviewPane, PreviewSection, StatusBadge },
     setup() {
       const status = Object.values(meetingCompletionStatuses)[0];
 
@@ -39,7 +41,9 @@ const meta = preview.type<{ args: { loading: boolean } }>().meta({
         <PreviewPane v-bind="pane">
           <template #badges><StatusBadge :status /></template>
           <template #actions>
-            <Button variant="brand" size="sm">Atidaryti</Button>
+            <Button as-child variant="outline" size="sm">
+              <PreviewLink action :href="pane.href">Atidaryti</PreviewLink>
+            </Button>
             <Button variant="outline" size="sm">Redaguoti</Button>
           </template>
           <PreviewFacts>
@@ -70,3 +74,34 @@ export const Record = meta.story();
 
 /** The agenda is fetched after the pane opens. */
 export const Loading = meta.story({ args: { loading: true } });
+
+/** People place their avatar directly beside their name instead of after the actions. */
+export const MediaBefore = meta.story({
+  args: {
+    eyebrow: 'Narys',
+    entityType: 'user',
+    title: 'Ieva Petrauskaitė',
+    subtitle: 'ieva@vusa.lt',
+    mediaPosition: 'before',
+  },
+  render: ({ loading: _loading, ...pane }) => ({
+    components: { Button, PreviewFact, PreviewFacts, PreviewLink, PreviewPane, UserAvatar },
+    setup: () => ({ pane, person: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: null } }),
+    template: `
+      <div class="p-6"><div class="max-w-xl u-panel text-foreground">
+        <PreviewPane v-bind="pane">
+          <template #media><UserAvatar :user="person" :size="56" /></template>
+          <template #actions>
+            <Button as-child variant="outline" size="sm">
+              <PreviewLink action :href="pane.href">Atidaryti</PreviewLink>
+            </Button>
+          </template>
+          <PreviewFacts>
+            <PreviewFact label="El. paštas" value="ieva@vusa.lt" />
+            <PreviewFact label="Padalinys" value="VU SA MIF" />
+          </PreviewFacts>
+        </PreviewPane>
+      </div></div>
+    `,
+  }),
+});

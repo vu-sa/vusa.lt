@@ -147,6 +147,7 @@ import { useIsMobile } from '@/Composables/useIsMobile';
 import { getContentSample, getContentSampleVariants } from './Types/samples';
 import { getAllContentTypes, getContentType, type BlockCategory, type ContentType } from './Types';
 import ScaledBlockPreview from './Editor/ScaledBlockPreview.vue';
+import { useFormBlockAccess } from './RCForm/formBlockAccess';
 
 /** Narrow enough to stay readable once scaled to the pane; blocks follow it through their container queries. */
 const CANVAS_WIDTH = 960;
@@ -171,19 +172,20 @@ const previewedType = ref<string | null>(null);
 const mobilePreviewOpen = ref(false);
 const isMobile = useIsMobile();
 
-const allTypes = getAllContentTypes();
+const { canPick: canAddForm } = useFormBlockAccess();
+const allTypes = computed(() => getAllContentTypes().filter(type => type.value !== 'form' || canAddForm.value));
 
 const categoryList = computed(() => [
-  { value: 'all' as const, label: $t('rich-content.category_all'), count: allTypes.length },
+  { value: 'all' as const, label: $t('rich-content.category_all'), count: allTypes.value.length },
   ...CATEGORY_ORDER.map(category => ({
     value: category,
     label: $t(`rich-content.category_${category}`),
-    count: allTypes.filter(t => t.category === category).length,
+    count: allTypes.value.filter(t => t.category === category).length,
   })),
 ]);
 
 const filteredTypes = computed(() => {
-  let types = allTypes;
+  let types = allTypes.value;
   if (activeCategory.value !== 'all') {
     types = types.filter(t => t.category === activeCategory.value);
   }

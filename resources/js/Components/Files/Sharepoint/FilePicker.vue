@@ -19,7 +19,6 @@
 
 <script setup lang="ts">
 import type { PublicClientApplication } from '@azure/msal-browser';
-import { combine } from '@pnp/core';
 import { usePage } from '@inertiajs/vue3';
 import { ref, watch, nextTick } from 'vue';
 
@@ -130,7 +129,7 @@ function ensureMsal(): Promise<unknown> {
 }
 
 async function getToken(command): Promise<string> {
-  const authParams = { scopes: [`${combine(command.resource, '.default')}`] };
+  const authParams = { scopes: [`${command.resource.replace(/\/$/, '')}/.default`] };
 
   await ensureMsal();
   const app = msalApp!;

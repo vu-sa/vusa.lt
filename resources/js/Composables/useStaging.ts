@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 export type StagingTopic = 'reset' | 'files' | 'sharepoint' | 'mail';
 
@@ -8,8 +8,11 @@ export interface StagingNote {
   key: string;
 }
 
+/** Shared, so the toast, the account menu and the phone Meniu open the one dialog in AdminLayout. */
+const detailsOpen = ref(false);
+
 /**
- * The staging differences, once: the banner's dialog lists them all and StagingNote shows one
+ * The staging differences, once: the details dialog lists them all and StagingNote shows one
  * where it affects an action, so the two never word the same difference differently.
  */
 export function useStaging() {
@@ -37,5 +40,5 @@ export function useStaging() {
     return list;
   });
 
-  return { isStaging, notes };
+  return { isStaging, notes, detailsOpen };
 }

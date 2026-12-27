@@ -74,8 +74,8 @@ const missingTypes: MeetingCompletion = {
 const missingVotes: MeetingCompletion = {
   status: 'incomplete',
   missingActions: [
-    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: TITLES[1]!, position: 2, missing_fields: ['decision', 'student_vote', 'student_benefit'] },
-    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] },
+    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: TITLES[1]!, position: 2, missing_fields: ['decision', 'student_vote'] },
+    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_vote'] },
   ],
 };
 
@@ -108,16 +108,16 @@ const scenarios = {
   incomplete: { label: 'Types missing', agenda: TITLES.map((_, index) => item(index, { type: null })), completion: missingTypes },
   missing_votes: {
     label: 'Votes missing',
-    agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', 'positive', null)), item(3)],
+    agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', null, null)), item(3)],
     completion: missingVotes,
   },
   unconfirmed: { label: 'Only confirmations left', agenda: evaluated, completion: { status: 'incomplete', missingActions: [0, 1, 2].map(unconfirmed) } },
   partly_unconfirmed: {
     label: 'Some to confirm, one to fill in',
-    agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', 'positive', null)] }],
-    completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] }] },
+    agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', null, null)] }],
+    completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_vote'] }] },
   },
-  complete: { label: 'Complete', page: { publicVisibility: PUBLIC } },
+  complete: { label: 'Complete', page: { publicVisibility: PUBLIC, files: filesOf({ type: 'Meeting', id: STORY_MEETING_ID }) } },
   mixed: {
     label: 'Every outcome',
     agenda: [
@@ -214,6 +214,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         completion: editor ? completion : { ...completion, missingActions: [] },
         publicVisibility: editor ? { mode: 'internal', url: null } : PUBLIC,
         files: [],
+        filesCount: editor ? ((page.files as unknown[] | undefined)?.length ?? 0) : 0,
         tasks: editor && args.tab === 'tasks' ? tasksOf(taskable) : [],
         documents: [],
         pendingDocuments: [],
@@ -222,13 +223,13 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         readOnly: !editor,
         ...page,
         recordNavigation: editor ? recordNavigation : null,
-        ...(!editor ? { files: [], documents: [], pendingDocuments: [] } : {}),
+        ...(!editor ? { files: [], filesCount: 0, documents: [], pendingDocuments: [] } : {}),
       };
     },
   }),
   title: 'Admin/Meetings/Meeting',
   component: ShowMeeting,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -251,15 +252,15 @@ export const CompletePhone = meta.story({ args: { state: 'complete' }, ...phoneS
 
 export const EveryOutcome = meta.story({ tags: ['variant'], args: { state: 'mixed' } });
 
-export const LongAgenda = meta.story({ args: { state: 'long_agenda' } });
+export const LongAgenda = meta.story({ tags: ['variant'], args: { state: 'long_agenda' } });
 
 export const TimedAgenda = meta.story({ tags: ['variant'], args: { state: 'timed' } });
 
 /** Internal items as a viewer outside the institution lists them. */
-export const RedactedItems = meta.story({ args: { state: 'redacted', access: 'reader' } });
+export const RedactedItems = meta.story({ tags: ['variant'], args: { state: 'redacted', access: 'reader' } });
 
-/** One brand button per job: the empty agenda offers its own in outline. */
-export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
+/** Tuščia darbotvarkė turi savo rėmelį po skilčių juosta ir mygtuką klausimui pridėti. */
+export const NoAgenda = meta.story({ tags: ['variant'], args: { state: 'no_agenda' } });
 
 export const NoAgendaReader = meta.story({ tags: ['variant'], args: { state: 'no_agenda', access: 'reader' } });
 
@@ -289,7 +290,7 @@ export const InactiveInstitution = meta.story({ tags: ['variant'], args: { state
 export const NoUploadFolder = meta.story({ tags: ['variant'], args: { state: 'no_folder', tab: 'files' } });
 
 /** VU SA's own bodies keep their documents on the meeting and may announce it in the calendar. */
-export const VusaBody = meta.story({ args: { state: 'internal' } });
+export const VusaBody = meta.story({ tags: ['variant'], args: { state: 'internal' } });
 
 export const VusaBodyDraftEvent = meta.story({ tags: ['variant'], args: { state: 'internal_draft' } });
 
@@ -313,9 +314,9 @@ export const FilesTab = meta.story({ args: { state: 'files', tab: 'files' } });
 
 export const EmptyFilesTab = meta.story({ tags: ['variant'], args: { state: 'in_person', tab: 'files' } });
 
-export const TasksTab = meta.story({ args: { state: 'complete', tab: 'tasks' } });
+export const TasksTab = meta.story({ tags: ['variant'], args: { state: 'complete', tab: 'tasks' } });
 
-export const DocumentsTab = meta.story({ args: { state: 'internal', tab: 'documents' } });
+export const DocumentsTab = meta.story({ tags: ['variant'], args: { state: 'internal', tab: 'documents' } });
 
 export const EmptyDocumentsTab = meta.story({ tags: ['variant'], args: { state: 'internal_draft', tab: 'documents' } });
 

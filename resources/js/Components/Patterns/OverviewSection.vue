@@ -43,7 +43,7 @@ import { SECTION_BODY_GAP_CLASS } from './sectionSpacing';
 const props = withDefaults(defineProps<{
   title: string;
   icon?: Component;
-  /** `home` is the uppercase, ruled heading of record pages; overview pages use the default. */
+  /** `home` is the compact heading of record pages; overview pages use the default. */
   variant?: 'default' | 'home';
   /** Keep the icon in a default heading, which otherwise goes without. It still names the section in the status list. */
   showIcon?: boolean;
@@ -54,7 +54,7 @@ const props = withDefaults(defineProps<{
   href?: string;
   hrefLabel?: string;
   count?: number | null;
-  /** The content draws its own rules (a bordered list, tiles), so a `home` heading drops its hairline. */
+  /** The body supplies its own visual boundary (a panel, ruled list, or tiles), so a `home` heading drops its hairline. */
   contentRuled?: boolean;
 }>(), {
   icon: undefined,

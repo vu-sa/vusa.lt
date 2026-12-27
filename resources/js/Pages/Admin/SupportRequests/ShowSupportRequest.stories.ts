@@ -43,7 +43,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/System/Support request',
   component: ShowSupportRequest,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;

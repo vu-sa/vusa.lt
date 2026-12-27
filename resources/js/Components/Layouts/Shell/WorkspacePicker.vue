@@ -65,20 +65,19 @@
           </li>
         </ul>
 
-        <!-- Keyed, so another workspace gets a pane of its own: the old one fades where it stood instead of moving. -->
+        <!-- One pane for every workspace: it glides to the hovered one and takes its size. -->
         <Transition v-bind="PANE_TRANSITION" @before-leave="retire">
           <nav
             v-if="previewed"
-            :key="previewed.key"
             ref="pagesEl"
-            :class="[overlayPanelClass, 'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1']"
+            :class="[overlayPanelClass, 'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1 transition-none']"
             :style="{ top: `${pagesTop}px` }"
             :aria-label="$t(previewed.label)"
             data-slot="workspace-pages"
             @pointerenter="cancelPreview"
             @scroll="placeInnerPages"
           >
-            <ul>
+            <ul :key="previewed.key" :class="ROWS_ENTER_CLASS">
               <li
                 v-for="item in previewedItems"
                 :key="item.key"
@@ -102,7 +101,7 @@
                   @click="close"
                 >
                   <component :is="menuItemIcon(item)" aria-hidden="true" />
-                  <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
+                  <span class="min-w-0 flex-1 truncate" :class="item.featured ? 'font-semibold' : 'font-normal'">{{ $t(item.label) }}</span>
                   <ChevronRight
                     v-if="item.pages.length > 1"
                     :class="['transition', item.key !== previewedItem?.key && 'opacity-40', !fitsThirdPane && 'rotate-90']"
@@ -134,16 +133,15 @@
         <Transition v-bind="PANE_TRANSITION" @before-leave="retire">
           <nav
             v-if="fitsThirdPane && previewedItem"
-            :key="previewedItem.key"
             ref="innerPagesEl"
-            :class="[overlayPanelClass, 'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1']"
+            :class="[overlayPanelClass, 'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1 transition-none']"
             :style="{ top: `${innerPagesTop}px` }"
             :aria-label="$t(previewedItem.label)"
             data-slot="workspace-inner-pages"
             data-inner-pages
             @pointerenter="cancelPreview"
           >
-            <ul>
+            <ul :key="previewedItem.key" :class="ROWS_ENTER_CLASS">
               <li v-for="section in previewedItem.pages" :key="section.key">
                 <Link
                   :href="sectionHref(section)"
@@ -208,6 +206,8 @@ import { useHoverPopover } from '@/Composables/useHoverPopover';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { cn } from '@/Utils/Shadcn/utils';
 
+import { usePaneGlide } from './usePaneGlide';
+
 const props = defineProps<{
   workspaces: AdminWorkspace[];
   activeWorkspace?: AdminWorkspace;
@@ -224,7 +224,10 @@ const PANE_TRANSITION = {
   leaveActiveClass: 'animate-out fade-out-0 duration-80 ease-out',
 };
 
-/** Two panes stand side by side while they swap; the fading one takes no pointer, focus or screen reader. */
+/** Never from nothing: the pane is already there, only its rows change. */
+const ROWS_ENTER_CLASS = 'animate-in fade-in-40 duration-150 ease-out';
+
+/** A closing pane takes no pointer, focus or screen reader. */
 const retire = (pane: Element): void => {
   pane.toggleAttribute('inert', true);
 };
@@ -329,6 +332,13 @@ const innerPagesEl = ref<HTMLElement | null>(null);
 const innerPagesTop = ref(0);
 const THIRD_PANE_PX = 240;
 const VIEWPORT_MARGIN_PX = 12;
+const { rememberPlace: rememberPages, glideTo: glidePagesTo } = usePaneGlide(pagesEl);
+const { rememberPlace: rememberInnerPages, glideTo: glideInnerPagesTo } = usePaneGlide(innerPagesEl);
+
+watch([previewedKey, previewedItemKey], () => {
+  rememberPages();
+  rememberInnerPages();
+});
 
 /** Offsets, not client rects: the panel is still scaling in when a keyboard open previews its first workspace. */
 function centreOf(element: HTMLElement): number {
@@ -378,6 +388,11 @@ function placeInnerPages(): void {
 
 watch(previewedItemKey, measureThirdPane);
 watch(previewedItemKey, placeInnerPages, { flush: 'post' });
+// After both panes are placed. The pages also grow and shrink when an entry's own pages open under it.
+watch([previewedKey, previewedItemKey], () => {
+  glidePagesTo(pagesTop.value);
+  glideInnerPagesTo(innerPagesTop.value);
+}, { flush: 'post' });
 
 function moveFocus(event: KeyboardEvent): void {
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];

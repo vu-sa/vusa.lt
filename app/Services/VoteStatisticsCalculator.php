@@ -26,7 +26,6 @@ class VoteStatisticsCalculator
         if ($totalVotes === 0) {
             return [
                 'total_votes' => 0,
-                'completed_votes' => 0,
                 'vote_matches' => 0,
                 'vote_mismatches' => 0,
                 'incomplete_vote_data' => 0,
@@ -37,7 +36,6 @@ class VoteStatisticsCalculator
                 'has_any_student_vote' => false,
                 'has_any_decision' => false,
                 'has_any_student_benefit' => false,
-                'all_votes_complete' => false,
                 'has_consensus_votes' => false,
                 'consensus_votes_count' => 0,
             ];
@@ -46,10 +44,6 @@ class VoteStatisticsCalculator
         if (! $requiresStudentPerspective) {
             return $this->decisionOnlyStatistics($votes);
         }
-
-        $completedVotes = $votes->filter(fn ($vote) => ! empty($vote->student_vote)
-            && ! empty($vote->decision)
-            && ! empty($vote->student_benefit))->count();
 
         $voteBuckets = $votes->map(fn (Vote $vote) => $this->voteBucket($vote, true));
         $voteMatches = $voteBuckets->filter(fn (string $bucket) => in_array($bucket, ['aligned', 'consensus'], true))->count();
@@ -63,12 +57,10 @@ class VoteStatisticsCalculator
         $hasAnyStudentVote = $votes->contains(fn ($v) => ! empty($v->student_vote));
         $hasAnyDecision = $votes->contains(fn ($v) => ! empty($v->decision));
         $hasAnyStudentBenefit = $votes->contains(fn ($v) => ! empty($v->student_benefit));
-        $allComplete = $votes->every(fn ($v) => $v->is_complete);
         $consensusVotes = $votes->filter(fn ($v) => $v->is_consensus);
 
         return [
             'total_votes' => $totalVotes,
-            'completed_votes' => $completedVotes,
             'vote_matches' => $voteMatches,
             'vote_mismatches' => $voteMismatches,
             'incomplete_vote_data' => $incompleteVoteData,
@@ -79,7 +71,6 @@ class VoteStatisticsCalculator
             'has_any_student_vote' => $hasAnyStudentVote,
             'has_any_decision' => $hasAnyDecision,
             'has_any_student_benefit' => $hasAnyStudentBenefit,
-            'all_votes_complete' => $allComplete,
             'has_consensus_votes' => $consensusVotes->isNotEmpty(),
             'consensus_votes_count' => $consensusVotes->count(),
         ];
@@ -98,7 +89,6 @@ class VoteStatisticsCalculator
 
         return [
             'total_votes' => $votes->count(),
-            'completed_votes' => $withDecision->count(),
             // Alignment is undefined without a student position; zero keeps the Typesense facet
             // domain unchanged rather than inventing a fourth status.
             'vote_matches' => 0,
@@ -111,7 +101,6 @@ class VoteStatisticsCalculator
             'has_any_student_vote' => false,
             'has_any_decision' => $withDecision->isNotEmpty(),
             'has_any_student_benefit' => false,
-            'all_votes_complete' => $withDecision->count() === $votes->count(),
             'has_consensus_votes' => $consensusVotes->isNotEmpty(),
             'consensus_votes_count' => $consensusVotes->count(),
         ];

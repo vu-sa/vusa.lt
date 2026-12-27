@@ -33,6 +33,7 @@ import { entityText } from '@/Utils/entityText';
 export interface DutyHit {
   id: string;
   name: string;
+  email?: string | null;
   institutionName?: string;
   tenantShortname?: string;
   /** The duty's home tenant, used to narrow the study-programme list. */
@@ -44,6 +45,7 @@ export interface DutyHit {
 interface DutyDocument {
   id: string;
   name_lt?: string;
+  email?: string | null;
   institution_name_lt?: string;
   tenant_shortname?: string;
   home_tenant_id?: number | null;
@@ -95,6 +97,7 @@ const hits = computed<DutyHit[]>(() => (showList.value
   ? (collection.results.value as DutyDocument[]).map(doc => ({
       id: String(doc.id),
       name: doc.name_lt ?? '',
+      email: doc.email ?? null,
       institutionName: doc.institution_name_lt ?? undefined,
       tenantShortname: doc.tenant_shortname ?? undefined,
       homeTenantId: doc.home_tenant_id ?? null,

@@ -9,7 +9,7 @@
   >
     <!-- A portaled dialog, as in DutyForm: an inline search inside the sheet's <form> would submit it. -->
     <div class="space-y-4">
-      <ul v-if="form.subjects.length" class="divide-y divide-border border border-border" data-slot="wiki-subjects">
+      <ul v-if="form.subjects.length" :class="ROW_LIST_PANEL_CLASS" data-slot="wiki-subjects">
         <li v-for="subject in form.subjects" :key="`${subject.type}:${subject.id}`" class="flex items-center justify-between gap-3 py-1 pr-1 pl-3">
           <span class="min-w-0">
             <span class="block truncate text-sm font-semibold">{{ subject.title }}</span>
@@ -53,6 +53,7 @@ import { ChevronsUpDown, X } from '@lucide/vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { SheetForm } from '@/Components/Patterns';
+import { ROW_LIST_PANEL_CLASS } from '@/Components/Patterns/panel';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';

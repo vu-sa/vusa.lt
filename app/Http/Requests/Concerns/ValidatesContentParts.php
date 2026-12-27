@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Actions\ValidateFormBlocks;
 use App\Enums\ContentPartEnum;
+use App\Models\News;
+use App\Models\Page;
 use App\Rules\ContentEmbedUrl;
 use App\Rules\SafeUrl;
 use App\Rules\SoftDeleteRules;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -20,21 +24,16 @@ trait ValidatesContentParts
         $rules = [
             'content.parts' => 'required|array',
             'content.parts.*.id' => 'nullable|integer',
-            'content.parts.*.type' => ['required', 'string', Rule::in(ContentPartEnum::toArray())],
+            'content.parts.*.type' => ['bail', 'required', 'string', 'not_in:text-box', Rule::in(ContentPartEnum::toArray())],
             'content.parts.*.json_content' => 'present',
             'content.parts.*.order' => 'nullable|integer',
 
             'content.parts.*.options' => 'nullable|array',
+            'content.parts.*.options.formId' => 'exclude_unless:content.parts.*.type,form|required|ulid',
+            'content.parts.*.options.showTitle' => 'nullable|boolean',
             'content.parts.*.options.width' => ['nullable', 'string', Rule::in(['prose', 'content', 'wide', 'full'])],
-            // Shared RCSection chrome (Editor/RCSectionOptions.vue) — any type that
-            // renders through RCSection may carry these. `title` is a plain string for
-            // most types but a translatable {lt, en} object for text-box
-            // (TextBoxEditor.vue), so accept both shapes: the parent rule lets either a
-            // string or an array through, and the .lt/.en rules only match when title is
-            // the translatable object. Resolver clamping remains the security boundary.
-            'content.parts.*.options.title' => ['nullable'],
-            'content.parts.*.options.title.lt' => ['nullable', 'string', 'max:255'],
-            'content.parts.*.options.title.en' => ['nullable', 'string', 'max:255'],
+            // Shared RCSection chrome (Editor/RCSectionOptions.vue).
+            'content.parts.*.options.title' => ['nullable', 'string'],
             'content.parts.*.options.subtitle' => 'nullable|string|max:255',
             // Band ground (see resources/js/Components/RichContent/bandLayout.ts) — replaces
             // the old background/padding/rounded/divider/bleed authoring surface. `auto`
@@ -93,14 +92,6 @@ trait ValidatesContentParts
             'content.parts.*.json_content.snapshot.photoUrl' => 'nullable|string|max:2048',
             'content.parts.*.json_content.snapshot.attribution' => 'nullable|string|max:255',
 
-            // text-box — placeholder/closedMessage are translatable {lt, en} and title
-            // lives with the shared chrome rules above (TextBoxEditor.vue).
-            'content.parts.*.options.placeholder.lt' => ['nullable', 'string', 'max:512'],
-            'content.parts.*.options.placeholder.en' => ['nullable', 'string', 'max:512'],
-            'content.parts.*.options.closedMessage.lt' => ['nullable', 'string', 'max:1000'],
-            'content.parts.*.options.closedMessage.en' => ['nullable', 'string', 'max:1000'],
-            'content.parts.*.options.isClosed' => ['nullable', 'boolean'],
-
             // timetable — author-written time rows (an "import from meeting" helper
             // pre-fills them, but they persist as a static snapshot afterwards).
             'content.parts.*.json_content.*.startTime' => ['nullable', 'string', 'max:8'],
@@ -135,6 +126,43 @@ trait ValidatesContentParts
         })->all();
     }
 
+    /** @return list<\Closure(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty() || $this->isMethod('GET') || $this->isMethod('DELETE')) {
+                return;
+            }
+
+            $prefix = $this->formBlockPartsPath();
+            $parts = $this->input($prefix);
+            if (! is_array($parts) || ! array_any($parts, fn ($part) => is_array($part) && ($part['type'] ?? null) === ContentPartEnum::FORM->value)) {
+                return;
+            }
+
+            $errors = ValidateFormBlocks::errors($parts, $prefix, $this->formBlockContentId(), $this->user());
+            if ($this->isPrecognitive()) {
+                $errors = $this->filterPrecognitiveRules($errors);
+            }
+
+            foreach ($errors as $key => $message) {
+                $validator->errors()->add($key, $message);
+            }
+        }];
+    }
+
+    protected function formBlockPartsPath(): string
+    {
+        return 'content.parts';
+    }
+
+    protected function formBlockContentId(): ?int
+    {
+        $record = $this->route('page') ?? $this->route('news');
+
+        return $record instanceof Page || $record instanceof News ? $record->content_id : null;
+    }
+
     /** @return array<string, mixed> */
     protected function contentPartUrlRules(string $prefix, ?string $inputPrefix = null): array
     {
@@ -166,6 +194,7 @@ trait ValidatesContentParts
         $messages = [
             'content.parts.required' => trans('forms.validation.content.parts_required'),
             'content.parts.*.type.required' => trans('forms.validation.content.part_type_required'),
+            'content.parts.*.type.not_in' => trans('forms.validation.content.retired_block'),
             'content.parts.*.type.in' => trans('forms.validation.content.part_type_exists'),
             'content.parts.*.json_content.present' => trans('forms.validation.content.part_content_required'),
         ];

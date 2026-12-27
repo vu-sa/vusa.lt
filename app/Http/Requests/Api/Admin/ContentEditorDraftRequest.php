@@ -6,12 +6,15 @@ use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\News;
 use App\Models\Page;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ContentEditorDraftRequest extends FormRequest
 {
     use ValidatesContentParts;
     use ValidatesTenantScope;
+
+    private ?int $draftContentId = null;
 
     public function authorize(): bool
     {
@@ -22,10 +25,23 @@ class ContentEditorDraftRequest extends FormRequest
         $model = $kind === 'pages' ? Page::class : News::class;
 
         if (str_starts_with($identity, 'record-')) {
-            return $this->user()->can('update', $model::findOrFail(substr($identity, 7)));
+            $record = $model::findOrFail(substr($identity, 7));
+            $this->draftContentId = $record->content_id;
+
+            return $this->user()->can('update', $record);
         }
 
         return $this->user()->can('create', $model);
+    }
+
+    protected function formBlockPartsPath(): string
+    {
+        return 'snapshot.content.parts';
+    }
+
+    protected function formBlockContentId(): ?int
+    {
+        return $this->draftContentId;
     }
 
     public function rules(): array
@@ -40,7 +56,11 @@ class ContentEditorDraftRequest extends FormRequest
             $rules += [
                 'snapshot' => ['required', 'array:id,title,permalink,lang,tenant_id,parent_id,is_active,layout,show_table_of_contents,show_title,show_breadcrumbs,highlights,featured_image_media,meta_description,draft,publish_time,short,image_media,tags,other_lang_id,pairing_confirmation,content_version,content'],
                 'snapshot.content' => ['nullable', 'array'],
-                'snapshot.content.parts' => ['nullable', 'array', 'max:100'],
+                'snapshot.content.parts' => ['bail', 'nullable', 'array', 'max:100', function (string $attribute, array $parts, Closure $fail): void {
+                    if (array_any($parts, fn (mixed $part) => is_array($part) && ($part['type'] ?? null) === 'text-box')) {
+                        $fail('forms.validation.content.retired_block')->translate();
+                    }
+                }],
                 ...$this->contentPartUrlRules('snapshot.content.parts'),
                 'snapshot.content_version' => ['nullable', 'string', 'max:64'],
                 'snapshot.highlights' => ['nullable', 'array', 'max:3'],

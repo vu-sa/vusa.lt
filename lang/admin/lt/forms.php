@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'study_set' => [
+        'no_reviews' => 'Atsiliepimų dar nėra',
+    ],
+    'no_fields' => 'Laukų dar nėra',
     'tenants' => [
         'alias' => 'Techninė žymė',
         'primary_institution' => 'Pagrindinė institucija',
@@ -29,6 +33,7 @@ return [
         'label' => 'Pareigybės tipas',
     ],
     'image_upload' => [
+        'add_photos' => 'Pridėti nuotraukų',
         'uploading' => 'Įkeliama…',
         'optimizing' => 'Optimizuojama…',
         'failed' => 'Nuotraukos įkelti nepavyko. Bandyk dar kartą.',
@@ -72,6 +77,10 @@ return [
         'technical_slug' => 'Techninė žymė',
         'link' => 'Nuoroda',
         'form_publish_time' => 'Formos paskelbimo laikas',
+        'close_time' => 'Priimti atsakymus iki',
+        'closed_message' => 'Pranešimas uždarius formą',
+        'is_anonymous' => 'Anoniminiai atsakymai',
+        'usages' => 'Naudojama',
         'type_label' => 'Tipas',
         'shortname_vu' => 'Trumpinys VU',
         'degree' => 'Laipsnis',
@@ -85,8 +94,11 @@ return [
         'duty_type' => 'Pareigybės tipas',
     ],
     'helpers' => [
+        'is_anonymous' => 'Neišsaugoma, kas atsakė, net jei žmogus prisijungęs.',
         'more_duties' => 'Dar :count',
         'institution_active_hint' => 'Išsaugojus nebeveikiančios būseną, institucija neberodoma viešai, o dabartinės narių pareigos užbaigiamos.',
+        'institution_deactivation_title' => 'Bus užbaigti laikotarpiai: :count',
+        'institution_deactivation_detail' => 'Paskutinė diena – :date. Prieiga iš šių pareigų baigsis iškart.',
         'institution_deactivation_consequence' => 'Išsaugojus bus užbaigti pareigybių laikotarpiai (:count). Paskutinė pareigų diena – :date. Iš šių pareigų gaunama prieiga baigsis iškart.',
         'institution_deactivation_blocked' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius. Tada galėsi pažymėti instituciją nebeveikiančia.',
         'institution_assignment_closed' => 'Nebeveikiančiai institucijai galima įrašyti tik buvusias pareigas. Užbaigto laikotarpio neatverk iš naujo – veikiančioje institucijoje sukurk naują laikotarpį.',
@@ -104,6 +116,7 @@ return [
         'duty_name_inflected_hint' => 'Pareigybės pavadinimo galūnė yra keičiama automatiškai pagal ją užimančio asmens įvardį — todėl atskiros moteriškos/vyriškos giminės pareigybės kurti nereikia.',
         'duty_name_inflected_tooltip' => 'Pareigybės pavadinimas rodomas pagal asmens įvardį arba vardą.',
         'duty_name_gender_pair' => ':masculine arba :feminine',
+        'former_name_until' => 'iki :date',
     ],
     'options' => [
         'tenant_type_pkp' => 'PKP',
@@ -127,6 +140,7 @@ return [
         'select_category' => 'Pasirinkti kategoriją...',
     ],
     'sections' => [
+        'answers' => 'Atsakymų priėmimas',
         'form_fields' => 'Formos elementai',
         'form_field' => 'Formos laukelis',
         'type_parameters' => 'Tipo parametrai',
@@ -147,7 +161,6 @@ return [
     ],
     'messages' => [
         'submission_deleted' => 'Atsakymas ištrintas.',
-        'all_submissions_deleted' => 'Visi atsakymai ištrinti.',
     ],
     'merge_duty_summary' => 'Sujungta: :assignments priskyrimų (iš jų :collapsed sutapo), :types tipų, :roles atsakomybių, :exOfficio ex-officio ryšių, :quotas padalinių kvotų.',
     'duty_duplicate' => [
@@ -167,6 +180,7 @@ return [
     'validation' => [
         'tenant_alias_format' => 'Naudok tik mažąsias lotyniškas raides, skaitmenis ir brūkšnelius.',
         'answered_structure' => 'Ši forma turi registracijų. Išsaugok esamus laukus, jų tipus ir duomenų šaltinius, o neprivalomus laukus palik neprivalomus.',
+        'answered_anonymity' => 'Gavus atsakymų, formos anonimiškumo keisti negalima.',
         'answered_choices' => 'Palik esamas pasirinkimų reikšmes. Gali keisti jų pavadinimus ir pridėti naujų pasirinkimų.',
         'agenda_item' => [
             'end_time_after' => 'Pabaigos laikas turi būti vėlesnis už pradžios laiką.',
@@ -192,7 +206,10 @@ return [
             'required' => 'Turinys yra privalomas.',
             'parts_required' => 'Turinio blokai yra privalomi.',
             'part_type_required' => 'Kiekvienas turinio blokas turi turėti tipą.',
+            'retired_block' => 'Juodraštyje yra senas teksto laukelio blokas. Pašalink jį arba pakeisk bloku „Forma“, kad galėtum išsaugoti.',
             'part_type_exists' => 'Pasirinktas turinio bloko tipas yra neteisingas.',
+            'form_unavailable' => 'Pasirink formą, kurią gali peržiūrėti ir įterpti.',
+            'form_duplicate' => 'Tą pačią formą galima įterpti tik kartą.',
             'part_content_required' => 'Kiekvienas turinio blokas turi turėti turinį.',
         ],
         'image' => [

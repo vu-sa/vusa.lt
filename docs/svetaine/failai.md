@@ -59,6 +59,7 @@ Formose įkeltos nuotraukos saugomos prie įrašo, o svetainė kiekvienam ekranu
 </ChangelogNote>
 
 - Pasirinkus failą iš karto rodoma jo peržiūra. Kol rodoma **Įkeliama…**, nuotrauka dar siunčiama ir paruošiama; baigus rodomas patvirtinimas. Nepavykus įkelti, klaida lieka po nuotrauka ir galima spausti **Bandyk dar kartą** arba pasirinkti kitą failą. Nepavykęs pakeitimas anksčiau išsaugotos nuotraukos nepanaikina.
+- Apkerpant nuotrauką, šalia jos iš karto rodoma, kaip atrodys galutinis vaizdas. Kraštinių santykis pasirenkamas sąraše.
 - Nuotrauka formoje įkeliama iš karto, bet įrašui priskiriama tik paspaudus **Išsaugoti**. Neišsaugotos nuotraukos po mėnesio ištrinamos. Per valandą vienas žmogus gali įkelti iki 50 nuotraukų.
 - Priskirti nuotrauką gali tas, kas gali redaguoti įrašą: naujienos nuotrauką – naujienos redaktorius, nario nuotrauką – pats narys arba narius tvarkantis koordinatorius. Kito žmogaus įkeltos, dar neišsaugotos nuotraukos panaudoti negalima.
 - Fokuso taškas, nuotraukos autorius ir aprašas saugomi kartu su nuotrauka, todėl pakeitus nuotrauką jie nepasimeta kitame įraše.

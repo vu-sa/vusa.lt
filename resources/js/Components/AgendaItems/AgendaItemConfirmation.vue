@@ -14,7 +14,7 @@
           {{ confirmedDetail }}
         </p>
       </div>
-      <Button v-if="editable && confirmation.confirmed_at" variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" :disabled="processing" @click="emit('undo')">
+      <Button v-if="editable && confirmation.confirmed_at" variant="ghost" size="sm" voice="sentence" :disabled="processing" @click="emit('undo')">
         <Undo2 class="size-4" aria-hidden="true" />
         {{ $t('agenda_confirmation.undo') }}
       </Button>
@@ -36,7 +36,7 @@
               {{ check.label }}
               <span v-if="!check.done" class="text-muted-foreground">· {{ $t(check.optional ? 'agenda_confirmation.check_empty' : 'agenda_confirmation.check_missing') }}</span>
             </span>
-            <Button v-if="!check.done" variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" :aria-label="`${$t('agenda_confirmation.fill')}: ${check.label}`" @click="check.run()">
+            <Button v-if="!check.done" variant="ghost" size="sm" voice="sentence" :aria-label="`${$t('agenda_confirmation.fill')}: ${check.label}`" @click="check.run()">
               {{ $t('agenda_confirmation.fill') }}
             </Button>
           </li>
@@ -50,7 +50,7 @@
             : $t('agenda_confirmation.completes') }}
           {{ $t('agenda_confirmation.change_later') }}
         </p>
-        <Button variant="brand" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
+        <Button :variant="quiet ? 'outline' : 'brand'" :voice="quiet ? 'sentence' : undefined" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
           <Loader2 v-if="processing" class="size-4 animate-spin" aria-hidden="true" />
           <BadgeCheck v-else class="size-4" aria-hidden="true" />
           {{ $t(confirmation.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
@@ -87,6 +87,8 @@ const props = defineProps<{
   /** What to look over before confirming, in the order it stands on the page. */
   checks: ConfirmationCheck[];
   editable?: boolean;
+  /** The top alert already carries the brand confirm button, so this one stays outlined. */
+  quiet?: boolean;
   processing?: boolean;
 }>();
 

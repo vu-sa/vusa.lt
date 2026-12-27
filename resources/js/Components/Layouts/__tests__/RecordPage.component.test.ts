@@ -156,15 +156,25 @@ describe('RecordPage', () => {
     expect(wrapper.findAll('[data-slot="record-actions"] .bg-brand-fill')).toHaveLength(1);
   });
 
-  it('keeps an empty section\'s action from becoming a second brand button', () => {
+  it('quiets the empty section action only while the header has a brand action', async () => {
     const wrapper = mount(RecordPage, {
       props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' }, sections: [{ value: 'duties', label: 'Pareigybės' }] },
       slots: { duties: () => h(EmptyState, { title: 'Tuščia', actionLabel: 'Pridėti pareigybę' }) },
       global: { stubs: commonStubs },
     });
 
-    expect(wrapper.text()).toContain('Pridėti pareigybę');
+    const emptyAction = wrapper.get('[data-slot="empty-state"] button');
+    expect(emptyAction.text()).toContain('Pridėti pareigybę');
+    expect(emptyAction.classes()).toContain('u-control');
+    expect(emptyAction.find('svg').exists()).toBe(true);
     expect(wrapper.findAll('.bg-brand-fill')).toHaveLength(1);
+
+    await wrapper.setProps({ primaryAction: undefined });
+
+    const restoredAction = wrapper.get('[data-slot="empty-state"] button');
+    expect(restoredAction.classes()).toContain('bg-brand-fill');
+    expect(restoredAction.find('svg').exists()).toBe(true);
+    wrapper.unmount();
   });
 
   it('keeps the mobile section selector wrapper translucent like desktop tabs', () => {
@@ -175,7 +185,7 @@ describe('RecordPage', () => {
     expect(switcher.classes()).not.toContain('bg-background');
   });
 
-  it('aligns compact facts with the title column when an identity plate is present', () => {
+  it('starts compact facts at the page edge, under an identity plate', () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Senato posėdis',
@@ -189,7 +199,7 @@ describe('RecordPage', () => {
     });
 
     const facts = wrapper.get('[data-slot="record-identity"] [data-slot="record-facts"]');
-    expect(facts.classes()).toContain('lg:col-[2/-1]');
+    expect(facts.classes()).toContain('col-span-full');
     expect(facts.classes()).toContain('row-start-7');
     expect(facts.classes()).toContain('group-data-[controls-layout=beside]/record-header:row-start-6');
   });
@@ -272,6 +282,8 @@ describe('RecordPage', () => {
 
     expect(wrapper.find('[role="tablist"]').exists()).toBe(true);
     expect(tabs()[0]!.attributes('tabindex')).toBe('0');
+    expect(tabs()[0]!.attributes('data-section')).toBe('agenda');
+    expect(tabs()[0]!.text()).toMatch(/Darbotvarkė\s*2/);
     expect(wrapper.find(`[id="${tabs()[0]!.attributes('aria-controls')}"]`).exists()).toBe(true);
     expect(tabs()[1]!.attributes('tabindex')).toBe('-1');
     expect(wrapper.find('[id^="record-panel-"][id$="-files"]').exists()).toBe(true);

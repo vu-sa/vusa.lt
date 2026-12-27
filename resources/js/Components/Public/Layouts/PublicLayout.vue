@@ -25,14 +25,13 @@
     </div>
 
     <div class="flex-1 flex flex-col antialiased">
-      <main id="main-content" class="pb-8" :class="mainContentMarginClass">
-        <div>
-          <slot />
-          <div v-if="$page.props.tenant?.banners && $page.props.tenant.banners.length > 0" data-nosnippet>
-            <PartnersBanner :banners="$page.props.tenant.banners" />
-          </div>
-        </div>
+      <main id="main-content" :class="[!$page.props.tenant?.banners?.length && 'pb-8', mainContentMarginClass]">
+        <slot />
       </main>
+
+      <div v-if="$page.props.tenant?.banners && $page.props.tenant.banners.length > 0" data-nosnippet class="pb-8">
+        <PartnersBanner :banners="$page.props.tenant.banners" />
+      </div>
 
       <div data-nosnippet>
         <FadeTransition appear>
@@ -72,7 +71,8 @@ import { Toaster } from '@/Components/ui/sonner';
 import { useToasts } from '@/Composables/useToasts';
 import { useCookieConsent } from '@/Composables/useCookieConsent';
 import { usePublicEditLinkToast } from '@/Composables/usePublicEditLinkToast';
-import { usePublicStagingToast } from '@/Composables/usePublicStagingToast';
+import { publicStagingToast, useStagingToast } from '@/Composables/useStagingToast';
+import { publicToastAppearance } from '@/Composables/publicToastAppearance';
 import { useSecondMenu } from '@/Composables/useSecondMenu';
 import MainNavigation from '@/Components/Public/Layouts/MainNavigation.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -148,7 +148,7 @@ const toasts = useToasts();
 // Persistent "edit this page" toast for signed-in editors (no-op for guests —
 // the backend never shares the link for them)
 usePublicEditLinkToast(() => usePage().props.publicEditLink);
-usePublicStagingToast(() => usePage().props.staging, () => usePage().url);
+useStagingToast(() => publicStagingToast(usePage().props.staging), publicToastAppearance);
 
 onMounted(() => {
   mounted.value = true;

@@ -4,7 +4,7 @@
     :tone="notice.tone"
     :icon="notice.icon"
     :title="notice.title"
-    :class="attached && 'shrink-0 rounded-none border-x-0 border-t-0'"
+    :class="['py-4', attached && 'shrink-0 rounded-none border-x-0 border-t-0']"
     :role="notice.tone === 'danger' ? 'alert' : 'status'"
     data-testid="content-recovery"
   >
@@ -18,7 +18,6 @@
         variant="outline"
         size="sm"
         voice="sentence"
-        class="pointer-coarse:h-11"
         @click="editor.loadCurrent()"
       >
         {{ $t('editor.resolve_conflict') }}
@@ -29,7 +28,6 @@
         variant="outline"
         size="sm"
         voice="sentence"
-        class="pointer-coarse:h-11"
         :disabled="editor.saving.value"
         data-testid="content-recovery-discard"
         @click="discardOpen = true"
@@ -55,7 +53,6 @@
             variant="outline"
             size="sm"
             voice="sentence"
-            class="pointer-coarse:h-11"
             @click="version.source === 'saved' ? discardOpen = true : editor.restore(index)"
           >
             {{ $t(version.source === 'saved' ? 'editor.keep_saved' : 'editor.continue_copy') }}

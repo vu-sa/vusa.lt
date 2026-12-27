@@ -8,7 +8,6 @@ import type {
   StatisticsCoverage,
   StatisticsInstitution,
   StatisticsMeetings,
-  StatisticsOverview,
   StatisticsPeriod,
   StatisticsRecords,
   StatisticsRepresentatives,
@@ -279,7 +278,7 @@ const institutionRow = (institution: FixtureInstitution): StatisticsInstitution 
   activity_status: institution.activity,
   meetings_count: institution.meetings.length,
   active_representatives: institution.reps.length,
-  representatives: institution.reps.map(rep => ({ id: rep.id, name: rep.name, profile_photo_path: null })),
+  representatives: institution.reps.map(rep => ({ id: rep.id, name: rep.name, profile_photo_path: null, can_view: true })),
   duties_total: institution.seats,
   duties_vacant: institution.vacant,
 });
@@ -340,12 +339,11 @@ function requestsOf(institutions: FixtureInstitution[]) {
 }
 
 export interface StatisticsDatasets {
-  overview: StatisticsOverview;
   coverage: StatisticsCoverage;
   meetings: StatisticsMeetings;
 }
 
-/** What the three statistics endpoints answer for the picked units. */
+/** What the statistics endpoints answer for the picked units. */
 export function statisticsFor(unitIds: number[] = allUnitIds, typeIds: number[] = []): StatisticsDatasets {
   const institutionsIn = (id: number) => ofTypes(unitInstitutions(id), typeIds);
   const types = typeIds.length === 0 ? statisticsTypes : statisticsTypes.filter(type => typeIds.includes(type.id));
@@ -360,11 +358,6 @@ export function statisticsFor(unitIds: number[] = allUnitIds, typeIds: number[] 
   }));
 
   return {
-    overview: {
-      period: statisticsPeriod,
-      totals,
-      tenants: tenants.map(({ id, shortname, duties_total, duties_vacant, representatives, institutions: rows }) => ({ id, shortname, duties_total, duties_vacant, representatives, institutions_total: rows.length })),
-    },
     coverage: { period: statisticsPeriod, types, tenants, totals },
     meetings: {
       period: statisticsPeriod,
@@ -556,7 +549,6 @@ export function statisticsRoutes(unitIds: number[] = allUnitIds, typeIds: number
   const datasets = statisticsFor(unitIds, typeIds);
 
   return {
-    'visak.statistics?group=overview': { data: datasets.overview },
     'visak.statistics?group=coverage': { data: datasets.coverage },
     'visak.statistics?group=meetings': { data: datasets.meetings },
     'visak.statistics?group=records': { data: recordsFor(unitIds, typeIds) },

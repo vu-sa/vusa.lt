@@ -225,7 +225,7 @@ class AgendaItemController extends AdminController
     {
         return redirect()->route('agendaItems.show', [
             'agendaItem' => $agendaItem,
-            ...$request->safe()->only(['focus', 'action']),
+            ...$request->safe()->only(['focus', 'action', 'tab']),
         ]);
     }
 

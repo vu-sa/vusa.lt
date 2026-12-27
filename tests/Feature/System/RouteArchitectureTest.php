@@ -8,6 +8,7 @@
  */
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -76,6 +77,24 @@ it('does not require authentication for public API routes', function (): void {
 | Route Naming Convention Tests
 |--------------------------------------------------------------------------
 */
+
+it('registers each route name only once', function (): void {
+    $duplicates = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (RegisteredRoute $route): bool => $route->getName() !== null)
+        ->groupBy(fn (RegisteredRoute $route): string => (string) $route->getName())
+        ->filter(fn ($routes) => $routes->count() > 1)
+        ->map(function ($routes, string $name): string {
+            $endpoints = $routes->map(function (RegisteredRoute $route): string {
+                $location = $route->getDomain().'/'.ltrim($route->uri(), '/');
+
+                return implode('|', $route->methods()).' '.$location.' ('.$route->getActionName().')';
+            });
+
+            return "{$name} is shared by ".$endpoints->implode(', ');
+        });
+
+    expect($duplicates->all())->toBeEmpty("Give each registration under routes/ a unique name.\n".$duplicates->implode("\n"));
+});
 
 it('follows API route naming convention', function (): void {
     $routes = collect(Route::getRoutes()->getRoutes());

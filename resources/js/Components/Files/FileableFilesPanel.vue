@@ -2,26 +2,50 @@
   <div
     ref="dropZoneRef"
     data-slot="fileable-files-panel"
-    :class="['relative', isOverDropZone && canUpload && 'outline-1 outline-dashed outline-brand outline-offset-4']"
+    :class="['relative', isOverDropZone && canUpload && allFiles.length > 0 && 'outline-1 outline-dashed outline-brand outline-offset-4']"
   >
     <StagingNote v-if="canUpload" topic="sharepoint" class="mb-3" />
-    <OverviewSection variant="home" :title="$t('Failai')" :icon="FolderOpen" :count="files?.length || undefined">
+    <div v-if="loading" class="space-y-2">
+      <Skeleton v-for="n in 3" :key="n" class="h-12 w-full" />
+    </div>
+
+    <div v-else-if="allFiles.length === 0" class="space-y-4">
+      <FileDropEmptyState
+        :title="entityText('empty', 'file')"
+        :description="canUpload ? $t('files.record.drop_hint') : undefined"
+        :can-upload="Boolean(canUpload)"
+        :actions="emptyActions"
+        @action="handleEmptyAction"
+        @files="files => openUpload(null, files)"
+      />
+
+      <p class="text-xs text-muted-foreground" data-slot="fileable-files-privacy">
+        {{ $t('files.record.privacy_note') }}
+        <a
+          :href="filesDocsHref"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline underline-offset-4 hover:text-foreground"
+        >{{ $t('Plačiau') }}</a><template v-if="folderUrl">
+          ·
+          <a
+            :href="safeHref(folderUrl)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline underline-offset-4 hover:text-foreground"
+            data-slot="fileable-sharepoint-folder"
+          >{{ $t('files.record.open_in_sharepoint') }}</a>
+        </template>
+      </p>
+    </div>
+
+    <OverviewSection v-else variant="home" content-ruled :title="$t('Failai')" :icon="FolderOpen" :count="allFiles.length">
       <template v-if="canUpload" #actions>
         <SectionHeaderAction :icon="Upload" :label="$t('Įkelti failus')" @click="openUpload()" />
       </template>
 
-      <div v-if="loading" class="space-y-2">
-        <Skeleton v-for="n in 3" :key="n" class="h-12 w-full" />
-      </div>
-
-      <p v-else-if="isEmpty" class="text-sm text-muted-foreground" data-slot="fileable-files-empty">
-        {{ entityText('empty', 'file') }}<template v-if="canUpload">
-          — {{ $t('Nutempk failus čia arba spausk „Įkelti failus“.') }}
-        </template>
-      </p>
-
-      <div v-else class="space-y-6">
-        <ul v-if="primaryTypes.length || otherFiles.length" :class="ROW_LIST_BOXED_CLASS" data-slot="fileable-primary-files">
+      <div class="space-y-6">
+        <ul v-if="primaryTypes.length || otherFiles.length" :class="ROW_LIST_PANEL_CLASS" data-slot="fileable-primary-files">
           <template v-for="type in primaryTypes" :key="type">
             <FileRow
               v-for="file in filesOfType(type)"
@@ -117,7 +141,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { CircleDashed, FolderOpen, Upload } from '@lucide/vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
-import { ROW_LIST_BOXED_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LIST_PANEL_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { ConfirmDialog, FillActionButton, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import StagingNote from '@/Components/StagingNote.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -128,6 +152,7 @@ import { safeHref } from '@/Utils/safeHref';
 import { entityText } from '@/Utils/entityText';
 
 import type { FileableFileItem } from './types';
+import FileDropEmptyState, { type FileDropAction } from './FileDropEmptyState.vue';
 import FileableUploadSheet from './FileableUploadSheet.vue';
 import FileRow from './FileableFileRow.vue';
 
@@ -161,8 +186,19 @@ const dropZoneRef = ref<HTMLElement | null>(null);
 
 const loading = computed(() => props.files === undefined);
 const allFiles = computed(() => props.files ?? []);
-const isEmpty = computed(() => allFiles.value.length === 0 && props.primaryTypes.length === 0);
 const existingTypes = computed(() => allFiles.value.map(file => file.file_type).filter((type): type is string => !!type));
+
+const hasProtocolSlot = computed(() => props.primaryTypes.includes('Protokolai'));
+const emptyActions = computed<FileDropAction[]>(() => (hasProtocolSlot.value
+  ? [
+      { key: 'protocol', label: $t('files.record.upload_protocol'), icon: Upload, primary: true },
+      { key: 'other', label: $t('files.record.upload_other'), icon: Upload },
+    ]
+  : [{ key: 'other', label: $t('Įkelti failus'), icon: Upload, primary: true }]));
+
+const handleEmptyAction = (key: string) => {
+  openUpload(key === 'protocol' ? 'Protokolai' : null);
+};
 
 const filesOfType = (type: string) => allFiles.value.filter(file => file.file_type === type);
 const otherFiles = computed(() => allFiles.value.filter(file => !props.primaryTypes.includes(file.file_type as FileableFileType)));
@@ -175,7 +211,7 @@ const openUpload = (type: FileableFileType | null = null, files: File[] = []) =>
 
 const { isOverDropZone } = useDropZone(dropZoneRef, {
   onDrop: (files) => {
-    if (props.canUpload && files?.length && !uploadOpen.value) {
+    if (props.canUpload && files?.length && !uploadOpen.value && allFiles.value.length > 0) {
       openUpload(null, files);
     }
   },

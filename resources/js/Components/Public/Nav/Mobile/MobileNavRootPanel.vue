@@ -22,7 +22,7 @@
     <!-- Accordion, not a drill-down. Every section is one tap from the top level and the reader
          keeps their place in the list; the previous stack hid the rest of the menu behind a
          back button. -->
-    <nav>
+    <nav :aria-label="$t('accessibility.main_navigation')">
       <div class="border-b border-border">
         <button
           type="button"
@@ -65,6 +65,7 @@
 import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { Icon } from '@iconify/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { useTenantOptions } from '@/Composables/useTenantOptions';
 import { safeHref } from '@/Utils/safeHref';

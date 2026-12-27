@@ -23,6 +23,7 @@
         </div>
         <Button
           v-if="row.id"
+          type="button"
           variant="ghost"
           size="icon"
           class="shrink-0 text-muted-foreground hover:text-destructive"

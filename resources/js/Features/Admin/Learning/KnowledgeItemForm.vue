@@ -13,13 +13,10 @@
     :locale="activeLocale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
+    :activity-subject="item ? { type: 'knowledgeItem', id: item.id } : undefined"
     @update:locale="activeLocale = $event"
     @submit="submit"
   >
-    <FormFieldWrapper id="article-kind" :label="$t('learning_library.fields.item_kind')" :hint="$t('learning_library.fields.item_kind_hint')" :error="form.errors.kind">
-      <FormSegmentedControl v-model="kindModel" :options="kindOptions" :label="$t('learning_library.fields.item_kind')" test-id-prefix="article-kind" class="max-w-sm" />
-    </FormFieldWrapper>
-
     <FormFieldWrapper
       id="step-title"
       :label="$t('learning_library.fields.title')"
@@ -30,13 +27,8 @@
       <Input id="step-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.knowledgeItem[activeLocale]" data-testid="step-title" />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
-      id="article-abbreviation"
-      :label="$t('learning_library.fields.abbreviation')"
-      :hint="$t('learning_library.fields.abbreviation_hint')"
-      :error="form.errors[`abbreviation.${activeLocale}`]"
-    >
-      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" :placeholder="FIELD_EXAMPLES.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
+    <FormFieldWrapper id="article-kind" :label="$t('learning_library.fields.item_kind')" :hint="$t('learning_library.fields.item_kind_hint')" :error="form.errors.kind">
+      <FormSegmentedControl v-model="kindModel" :options="kindOptions" :label="$t('learning_library.fields.item_kind')" test-id-prefix="article-kind" class="max-w-sm" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -73,15 +65,26 @@
       </div>
     </FormFieldWrapper>
 
-    <LearningSourceField v-model="form.sources" :locale="activeLocale" :errors="form.errors" :documents="item?.source_documents" />
+    <FormFieldWrapper
+      v-if="shown.abbreviation"
+      id="article-abbreviation"
+      :label="$t('learning_library.fields.abbreviation')"
+      :hint="$t('learning_library.fields.abbreviation_hint')"
+      :error="form.errors[`abbreviation.${activeLocale}`]"
+    >
+      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" :placeholder="FIELD_EXAMPLES.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
+    </FormFieldWrapper>
 
-    <LearningStructureField v-model="form.structure" :locale="activeLocale" :errors="form.errors" />
+    <LearningSourceField v-if="shown.source" v-model="form.sources" :locale="activeLocale" :errors="form.errors" :documents="item?.source_documents" />
+
+    <LearningStructureField v-if="shown.structure" v-model="form.structure" :locale="activeLocale" :errors="form.errors" />
+
+    <FormFillActions v-if="fillActions.length" :actions="fillActions" />
 
     <LearningAudienceList
       v-if="canManageAudiences"
       v-model="form.audiences"
       kind="knowledge"
-      :locale="activeLocale"
       :errors="form.errors"
       :audience-types
       :can-target-everywhere
@@ -111,7 +114,6 @@
       </FormPanel>
       <FormPanel :title="$t('learning_library.sections.visibility')" :icon="Eye" flush>
         <FormCheckboxRow id="step-is-active" v-model="form.is_active" :label="$t('learning_library.fields.is_active')" :hint="$t('learning_library.fields.knowledge_is_active_hint')" data-testid="step-is-active" />
-        <FormCheckboxRow id="article-counts-in-progress" v-model="form.counts_in_progress" :label="$t('learning_library.fields.counts_in_progress')" :hint="$t('learning_library.fields.counts_in_progress_hint')" data-testid="article-counts-in-progress" />
       </FormPanel>
     </template>
 
@@ -134,12 +136,12 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Eye, SlidersHorizontal, Trash2 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { Eye, FileText, SlidersHorizontal, Trash2, Type, Workflow } from '@lucide/vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl } from '@/Components/Patterns';
+import { ConfirmDialog, FormCheckboxRow, FormFillActions, FormPanel, FormSegmentedControl, type FormFillAction } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
@@ -148,7 +150,7 @@ import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
-import { KnowledgeItemKind, KnowledgeSectionKind, LearningAudienceType } from '@/Types/enums';
+import { KnowledgeItemKind, LearningAudienceType } from '@/Types/enums';
 import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
 import { stripHtmlTags } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
@@ -175,7 +177,6 @@ interface KnowledgeItemFormState {
   tenant_id: number | null;
   structure: LearningStructureDraft[];
   is_active: boolean;
-  counts_in_progress: boolean;
 }
 
 const props = withDefaults(defineProps<{
@@ -225,13 +226,40 @@ const form = useForm<KnowledgeItemFormState>({
   summary: { lt: props.item?.summary.lt ?? '', en: props.item?.summary.en ?? '' },
   description: { lt: props.item?.description.lt ?? '', en: props.item?.description.en ?? '' },
   sources: { lt: source('lt'), en: source('en') },
-  audiences: props.item?.audiences.map(audience => ({ ...audience, description: { ...audience.description } })) ?? [],
+  audiences: props.item?.audiences.map(audience => ({ ...audience })) ?? [],
   knowledge_section_id: props.item?.knowledge_section_id ?? null,
   tenant_id: props.item ? props.item.tenant_id : (!props.canPublishEverywhere && props.pageTenants.length === 1 ? props.pageTenants[0]!.id : null),
   structure: props.item?.structure.map(place => ({ ...place })) ?? [],
   is_active: props.item?.is_active ?? true,
-  counts_in_progress: props.item?.counts_in_progress ?? true,
 });
+
+// Rarely filled, so they wait as buttons; one with a value or an error is always shown.
+type OptionalField = 'abbreviation' | 'source' | 'structure';
+const opened = reactive<Record<OptionalField, boolean>>({
+  abbreviation: Boolean(form.abbreviation.lt || form.abbreviation.en),
+  source: Object.values(form.sources).some(entry => entry.document_id !== null || entry.url !== ''),
+  structure: form.structure.length > 0,
+});
+const hasError = (prefix: string) => Object.keys(form.errors).some(key => key === prefix || key.startsWith(`${prefix}.`));
+const shown = computed<Record<OptionalField, boolean>>(() => ({
+  abbreviation: opened.abbreviation || hasError('abbreviation'),
+  source: opened.source || hasError('sources'),
+  structure: opened.structure || hasError('structure'),
+}));
+const OPTIONAL_FIELDS = [
+  { key: 'abbreviation', label: 'learning_library.fields.abbreviation', icon: Type, target: '#article-abbreviation' },
+  { key: 'source', label: 'learning_library.fields.source', icon: FileText, target: '[data-slot="source-field"] input' },
+  { key: 'structure', label: 'learning_library.fields.structure_graph', icon: Workflow, target: '[data-testid="structure-add"]' },
+] as const;
+const fillActions = computed<FormFillAction[]>(() => OPTIONAL_FIELDS.filter(({ key }) => !shown.value[key]).map(({ key, label, icon, target }) => ({
+  key,
+  label: $t(label),
+  icon,
+  run: () => {
+    opened[key] = true;
+    void nextTick(() => document.querySelector<HTMLElement>(target)?.focus());
+  },
+})));
 
 const fieldIds: Record<string, string> = {
   'title': 'step-title',
@@ -279,12 +307,7 @@ const kindModel = computed<string>({
     form.kind = value as KnowledgeItemKind;
   },
 });
-const sectionKind = computed(() => form.kind === KnowledgeItemKind.Term ? KnowledgeSectionKind.Topic : KnowledgeSectionKind.Collection);
-// A term sits in a topic and material in a collection, so switching the kind drops a section that no longer fits.
-watch(sectionKind, (kind) => {
-  if (props.sections.find(section => section.id === form.knowledge_section_id)?.kind !== kind) form.knowledge_section_id = null;
-});
-const sectionOptions = computed(() => props.sections.filter(section => section.kind === sectionKind.value).map(section => ({ id: section.id, title: section.title[activeLocale.value] || section.title.lt || section.title.en || '' })));
+const sectionOptions = computed(() => props.sections.map(section => ({ id: section.id, title: section.title[activeLocale.value] || section.title.lt || section.title.en || '' })));
 const selectedSection = computed({
   get: () => sectionOptions.value.find(section => section.id === form.knowledge_section_id) ?? null,
   set: (section: { id: string; title: string } | null) => { form.knowledge_section_id = section?.id ?? null; },
@@ -312,7 +335,6 @@ function payload(data: KnowledgeItemFormState): Record<string, unknown> {
     tenant_id: data.tenant_id,
     structure: data.structure,
     is_active: data.is_active,
-    counts_in_progress: data.counts_in_progress,
   };
 }
 

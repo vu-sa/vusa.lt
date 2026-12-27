@@ -14,9 +14,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="editHref">
+          <PreviewLink action :href="editHref">
             {{ entityText('edit', 'page') }}
-          </Link>
+          </PreviewLink>
         </Button>
         <Button v-if="publicUrl" as-child variant="outline" size="sm">
           <a :href="publicUrl" target="_blank" rel="noopener noreferrer">
@@ -41,11 +41,11 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink } from '@lucide/vue';
 import { computed } from 'vue';
 
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';

@@ -36,7 +36,6 @@
           type="button"
           variant="ghost"
           size="icon-sm"
-          class="pointer-coarse:size-11"
           :title="$t('common.remove')"
           :aria-label="$t('reservations.cart.remove_named', { name: item.name ?? '' })"
           @click="remove(item.resource_id)"
@@ -55,7 +54,6 @@
         size="sm"
         variant="outline"
         voice="sentence"
-        class="pointer-coarse:h-11"
         @click="setQuantity(item.resource_id, item.available ?? 1)"
       >
         {{ $t('reservations.cart.reduce_to', { count: String(item.available) }) }}

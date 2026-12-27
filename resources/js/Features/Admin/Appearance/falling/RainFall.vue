@@ -30,7 +30,7 @@ interface Drop extends FallingParticle {
   depth: number;
 }
 
-const DROPS = [0, 60, 130, 230] as const;
+const DROPS = [0, 30, 65, 115] as const;
 /** Past this the rain would fly sideways across the text. */
 const MAX_SLANT = 0.35;
 
@@ -40,12 +40,12 @@ const { isReducedMotion } = useFallingCanvas<Drop>(canvas, {
   target: () => particleCount(DROPS, props.intensity, props.density),
   create: () => ({ depth: Math.random() }),
   step: (context, drop, dt) => {
-    const speed = 340 + drop.depth * 260;
+    const speed = 280 + drop.depth * 200;
     const slant = Math.min(MAX_SLANT, props.wind * 0.03);
     const length = 8 + drop.depth * 10;
     drop.y += speed * dt;
     drop.x += speed * slant * dt;
-    context.globalAlpha = 0.25 + drop.depth * 0.35;
+    context.globalAlpha = 0.12 + drop.depth * 0.18;
     context.lineWidth = 0.8 + drop.depth * 0.5;
     context.beginPath();
     context.moveTo(drop.x, drop.y);

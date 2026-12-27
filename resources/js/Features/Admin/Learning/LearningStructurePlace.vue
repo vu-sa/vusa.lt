@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-3 border border-border p-3" data-slot="structure-place" :data-testid="`structure-place-${index}`">
+  <div :class="[PANEL_CLASS, 'space-y-3 p-3']" data-slot="structure-place" :data-testid="`structure-place-${index}`">
     <div class="flex items-start gap-2">
       <div class="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
         <NativeSelect
@@ -23,8 +23,8 @@
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        class="size-11 shrink-0 text-muted-foreground hover:text-destructive"
+        size="icon-lg"
+        class="shrink-0 text-muted-foreground hover:text-destructive"
         :aria-label="$t('learning_library.fields.structure_remove')"
         :data-testid="`structure-remove-${index}`"
         @click="$emit('remove')"
@@ -44,6 +44,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { X } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { NativeSelect } from '@/Components/ui/native-select';
 import FlowGraph from '@/Components/StructureGraph/FlowGraph.vue';
 import { findGraph, graphRegistry } from '@/Components/StructureGraph/registry';

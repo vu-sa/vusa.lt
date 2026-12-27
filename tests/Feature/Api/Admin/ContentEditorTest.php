@@ -66,6 +66,40 @@ test('private recovery accepts incomplete forms without changing live content', 
     $this->actingAs($other)->getJson(editorDraftUrl($this->page))->assertOk()->assertJsonPath('data', null);
 });
 
+test('opens a stored draft with a retired text box and refuses to save it', function (string $locale): void {
+    $snapshot = app(ContentEditorService::class)->snapshot($this->page);
+    unset($snapshot['tenant'], $snapshot['created_at'], $snapshot['updated_at'], $snapshot['translated_parent_id']);
+    $snapshot['content']['parts'][] = ['type' => 'text-box', 'json_content' => [], 'options' => ['title' => ['lt' => 'Klausimas']]];
+    $index = array_key_last($snapshot['content']['parts']);
+    $draft = ContentEditorDraft::create([
+        'user_id' => $this->admin->id,
+        'kind' => 'pages',
+        'identity' => 'record-'.$this->page->id,
+        'snapshot' => $snapshot,
+        'revision' => 1,
+    ]);
+    $message = trans('forms.validation.content.retired_block', locale: $locale);
+
+    $this->actingAs($this->admin)->withSession(['lang' => $locale])
+        ->getJson(editorDraftUrl($this->page))->assertOk()
+        ->assertJsonPath("data.snapshot.content.parts.{$index}.type", 'text-box');
+
+    $this->putJson(editorDraftUrl($this->page), ['revision' => 1, 'snapshot' => $snapshot])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['snapshot.content.parts' => $message]);
+
+    $this->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), [...$snapshot, 'lang' => $locale])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(["content.parts.{$index}.type" => $message]);
+
+    expect($draft->fresh()->revision)->toBe(1)
+        ->and($this->page->content->parts()->where('type', 'text-box')->exists())->toBeFalse();
+
+    array_pop($snapshot['content']['parts']);
+    $this->putJson(editorDraftUrl($this->page), ['revision' => 1, 'snapshot' => $snapshot])
+        ->assertOk()->assertJsonPath('data.snapshot.content.parts', $snapshot['content']['parts']);
+})->with(['lt', 'en']);
+
 test('recovery revisions reject stale writes and deletes', function (): void {
     $url = editorDraftUrl($this->page);
     $this->actingAs($this->admin)->putJson($url, ['revision' => 0, 'snapshot' => ['title' => 'First']])->assertOk();
@@ -100,35 +134,35 @@ test('manual saves persist page metadata and refuse stale record versions', func
     expect($this->page->fresh()->title)->not->toBe('Stale title');
 });
 
-test('page creation accepts the retired focused layout from the editor', function (): void {
+test('page creation accepts a retired layout from an old recovery copy', function (string $layout): void {
     $snapshot = [
         'title' => 'Recovered page',
         'lang' => 'lt',
         'is_active' => true,
         'tenant_id' => $this->tenant->id,
-        'layout' => 'focused',
+        'layout' => $layout,
         'show_table_of_contents' => true,
         'content' => ['parts' => [['type' => 'tiptap', 'json_content' => ['type' => 'doc'], 'order' => 0]]],
     ];
 
     $response = $this->actingAs($this->admin)->postJson(route('api.v1.admin.contentEditor.pages.store'), $snapshot)
-        ->assertOk()->assertJsonPath('data.layout', 'default');
+        ->assertOk()->assertJsonMissingPath('data.layout');
 
     $page = Page::findOrFail($response->json('data.id'));
-    expect($page->layout)->toBe('default')->and($page->show_table_of_contents)->toBeFalse();
-});
+    expect($page->show_table_of_contents)->toBeFalse();
+})->with(['focused', 'wide']);
 
-test('a page update accepts the retired focused layout from the editor', function (): void {
+test('a page update accepts a retired layout from an old recovery copy', function (string $layout): void {
     $snapshot = app(ContentEditorService::class)->snapshot($this->page);
-    $snapshot['layout'] = 'focused';
+    $snapshot['layout'] = $layout;
     $snapshot['show_table_of_contents'] = true;
 
     $this->actingAs($this->admin)->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)
-        ->assertOk()->assertJsonPath('data.layout', 'default');
+        ->assertOk()->assertJsonMissingPath('data.layout');
 
     $page = $this->page->fresh();
-    expect($page->layout)->toBe('default')->and($page->show_table_of_contents)->toBeFalse();
-});
+    expect($page->show_table_of_contents)->toBeFalse();
+})->with(['focused', 'wide']);
 
 test('resubmitting unchanged highlights preserves the editor version', function (?string $stored): void {
     DB::table('pages')->where('id', $this->page->id)->update([

@@ -8,8 +8,9 @@ import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
  * The window's own agenda editor, deliberately much smaller than the meeting page's:
  * a question is a line of text, and the list has to behave like one on a phone.
  */
-const mountEditor = (initial: string[] = ['']) => {
+const mountEditor = (initial: string[] = [''], initialPrivate: boolean[] = []) => {
   const items = ref(initial);
+  const privateFlags = ref(initialPrivate);
 
   const wrapper = mount(defineComponent({
     setup: () => () => h(AgendaItemsEditor, {
@@ -17,10 +18,14 @@ const mountEditor = (initial: string[] = ['']) => {
       'onUpdate:modelValue': (value: string[]) => {
         items.value = value;
       },
+      'privateFlags': privateFlags.value,
+      'onUpdate:privateFlags': (value: boolean[]) => {
+        privateFlags.value = value;
+      },
     }),
   }));
 
-  return { wrapper, items };
+  return { wrapper, items, privateFlags };
 };
 
 const inputs = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('input');
@@ -67,17 +72,37 @@ describe('AgendaItemsEditor.vue', () => {
     expect(items.value).toEqual(['Pirmas', '']);
   });
 
+  it('toggles per-row privacy with aria-pressed and keeps flags aligned on add and remove', async () => {
+    const { wrapper, items, privateFlags } = mountEditor(['Pirmas', 'Antras']);
+    const locks = () => wrapper.findAll('[data-action="toggle-private"]');
+
+    expect(locks()).toHaveLength(2);
+    expect(locks()[0]!.attributes('aria-pressed')).toBe('false');
+
+    await locks()[1]!.trigger('click');
+    expect(privateFlags.value).toEqual([false, true]);
+    expect(locks()[1]!.attributes('aria-pressed')).toBe('true');
+
+    await inputs(wrapper)[0]!.trigger('keydown.enter');
+    expect(items.value).toEqual(['Pirmas', '', 'Antras']);
+    expect(privateFlags.value).toEqual([false, false, true]);
+
+    await wrapper.findAll('[data-action="remove-agenda-item"]')[0]!.trigger('click');
+    expect(items.value).toEqual(['', 'Antras']);
+    expect(privateFlags.value).toEqual([false, true]);
+  });
+
   it('removing a line drops it', async () => {
     const { wrapper, items } = mountEditor(['Pirmas', 'Antras']);
     // Each row's own remove button, not the trailing "add another".
-    await wrapper.findAll('button')[0]!.trigger('click');
+    await wrapper.findAll('[data-action="remove-agenda-item"]')[0]!.trigger('click');
 
     expect(items.value).toEqual(['Antras']);
   });
 
   it('never leaves the list empty, so there is always somewhere to type', async () => {
     const { wrapper, items } = mountEditor(['Vienintelis']);
-    await wrapper.findAll('button')[0]!.trigger('click');
+    await wrapper.findAll('[data-action="remove-agenda-item"]')[0]!.trigger('click');
 
     expect(items.value).toEqual(['']);
   });

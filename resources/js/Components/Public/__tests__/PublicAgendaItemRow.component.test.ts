@@ -49,6 +49,17 @@ describe('PublicAgendaItemRow', () => {
     expect(render({}, false).find('[data-slot="public-student-position"]').exists()).toBe(false);
   });
 
+  it('leaves out a student benefit nobody assessed', () => {
+    const render = (benefit: string | null) => mount(PublicAgendaItemRow, {
+      props: {
+        item: { id: 'a', order: 1, title: 'Klausimas', type: 'voting', votes: [{ is_main: true, decision: 'positive', student_vote: 'positive', student_benefit: benefit }] } as unknown as App.Entities.AgendaItem,
+      },
+    }).text();
+
+    expect(render(null)).not.toContain('Nauda studentams');
+    expect(render('neutral')).toContain('Nauda studentams');
+  });
+
   it('lists every vote when none is main, with the combined status', () => {
     const wrapper = mount(PublicAgendaItemRow, {
       props: {

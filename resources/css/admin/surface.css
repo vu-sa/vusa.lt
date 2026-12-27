@@ -26,7 +26,7 @@
    `u-pending-icon` turns an icon into the ring, `u-pending-row` and `u-pending-cell` add one. */
 @keyframes pending-ring {
   to {
-    background: conic-gradient(transparent 25%, var(--pending-colour, currentColor));
+    background: conic-gradient(transparent 25%, currentColor);
     mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
   }
 }
@@ -79,8 +79,6 @@
   }
 
   &::after {
-    --pending-colour: var(--brand);
-
     content: '';
     position: absolute;
     inset-inline-end: 0.75rem;
@@ -94,10 +92,14 @@
   }
 }
 
-/* The last cell of a table row. It is already positioned when it holds the sticky actions. */
+/* The last cell of a table row. It is already positioned when it holds the sticky actions.
+   Used behind `:has()`, so never style its children with `> *`: the browser would then restyle the whole page
+   on every inserted element. */
 @utility u-pending-cell {
   &:not(.sticky) {
     position: relative;
+    animation: pending-hide 1ms both;
+    animation-delay: 150ms !important;
   }
 
   /* Scrolled columns show through the sticky cell, so it goes opaque under the ring. */
@@ -105,14 +107,12 @@
     background: color-mix(in oklab, var(--foreground) 9%, var(--background));
   }
 
-  & > * {
+  &.sticky > [data-slot='collection-actions-group'] {
     animation: pending-hide 1ms both;
     animation-delay: 150ms !important;
   }
 
   &::after {
-    --pending-colour: var(--brand);
-
     content: '';
     position: absolute;
     inset-inline-end: 0.75rem;
@@ -120,6 +120,7 @@
     inline-size: 1rem;
     block-size: 1rem;
     border-radius: 50%;
+    visibility: visible;
     pointer-events: none;
     animation: pending-ring 1ms both, spin 0.7s linear infinite;
     animation-delay: 150ms !important;
@@ -187,10 +188,14 @@ html[data-surface="admin"] #nprogress .peg {
 }
 
 
-/* Fields in FormPage and SheetForm are 44px tall. Unlayered on purpose, to beat the ui/* size
-   utilities, and scoped so dialogs and filters keep density. */
+/* Every field in FormPage and SheetForm is as tall as a default control (40px, 44px on touch).
+   Unlayered on purpose, to beat the ui/* size utilities, and scoped so dialogs and filters keep density. */
 :is([data-slot="form-page"], [data-slot="sheet-form"]) :is([data-slot="input"], [data-slot="select-trigger"][data-size="default"]) {
-  min-block-size: 2.75rem;
+  min-block-size: 2.5rem;
+
+  @media (pointer: coarse) {
+    min-block-size: 2.75rem;
+  }
 }
 
 /* Weight of buttons, badges, field names and small uppercase labels (`u-caps`): public keeps its bold poster voice, admin speaks
@@ -216,7 +221,7 @@ html[data-surface="admin"] #nprogress .peg {
   --label-weight: 600;
   --caps-tracking: 0.06em;
   /* Admin buttons: the panel glass at rest (`Patterns/panel.ts`), an input-weight edge, an ink
-     tint and ink-weight edge on hover, a deeper tint on press, without movement. Fills deepen toward ink (light) or paper (dark). */
+     tint and slightly firmer edge on hover, a deeper tint on press, without movement. Fills deepen toward ink (light) or paper (dark). */
   --button-fill-tint: var(--foreground);
   --button-hover-mix: 86%;
   --button-active-mix: 76%;
@@ -224,7 +229,7 @@ html[data-surface="admin"] #nprogress .peg {
   --control-fill: color-mix(in oklab, var(--card) 25%, transparent);
   --button-outline-border: color-mix(in oklab, var(--foreground) 16%, transparent);
   --button-outline-hover-fill: color-mix(in oklab, var(--foreground) 7%, transparent);
-  --button-outline-hover-border: color-mix(in oklab, var(--foreground) 38%, transparent);
+  --button-outline-hover-border: color-mix(in oklab, var(--foreground) 22%, transparent);
   --button-outline-hover-text: var(--foreground);
   --button-outline-active-fill: color-mix(in oklab, var(--foreground) 12%, transparent);
   --panel: color-mix(in oklab, var(--card) 45%, transparent);

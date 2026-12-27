@@ -8,10 +8,10 @@
       <DropdownMenuTrigger as-child>
         <Button
           variant="outline" size="icon" voice="sentence"
-          :class="['hidden pointer-coarse:size-11 md:inline-flex', triggerSize === 'default' && 'size-11', triggerSize === 'row' && 'size-8']"
+          :class="['hidden pointer-coarse:size-11 md:inline-flex', triggerSize === 'default' && 'size-10', triggerSize === 'row' && 'size-8']"
           :aria-label="menuLabel" :title="menuLabel" data-testid="record-overflow-trigger"
         >
-          <MoreHorizontal class="size-4" aria-hidden="true" />
+          <MoreHorizontal :class="['size-4', triggerSize === 'row' && rowActionIconInk]" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -37,7 +37,7 @@
               class="flex items-center gap-2"
               @click="event => guardLink(action, event)"
             >
-              <component :is="action.icon" v-if="action.icon" :class="['size-4', action.loading && 'animate-spin']" aria-hidden="true" />
+              <component :is="resolveActionIcon(action)" v-if="resolveActionIcon(action)" :class="[action.role === 'edit' ? rowActionPencilClass : 'size-4', action.loading && 'animate-spin']" aria-hidden="true" />
               {{ action.label }}
             </component>
           </DropdownMenuItem>
@@ -48,10 +48,10 @@
       <SheetTrigger as-child>
         <Button
           variant="outline" size="icon" voice="sentence"
-          :class="['pointer-coarse:size-11 md:hidden', triggerSize === 'default' && 'size-11', triggerSize === 'row' && 'size-8']"
+          :class="['pointer-coarse:size-11 md:hidden', triggerSize === 'default' && 'size-10', triggerSize === 'row' && 'size-8']"
           :aria-label="menuLabel" :title="menuLabel" data-testid="record-overflow-sheet-trigger"
         >
-          <MoreHorizontal class="size-4" aria-hidden="true" />
+          <MoreHorizontal :class="['size-4', triggerSize === 'row' && rowActionIconInk]" aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent side="bottom" class="max-h-[85vh] overflow-y-auto">
@@ -78,7 +78,7 @@
                 class="flex items-center gap-2"
                 @click="event => guardLink(action, event)"
               >
-                <component :is="action.icon" v-if="action.icon" :class="['size-4', action.loading && 'animate-spin']" aria-hidden="true" />
+                <component :is="resolveActionIcon(action)" v-if="resolveActionIcon(action)" :class="[action.role === 'edit' ? rowActionPencilClass : 'size-4', action.loading && 'animate-spin']" aria-hidden="true" />
                 {{ action.label }}
               </component>
             </Button>
@@ -99,8 +99,10 @@ import { useShareLink } from '@/Composables/useShareLink';
 import { Button } from '@/Components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Components/ui/sheet';
-import { resolveActionGroup, type AdminRecordAction, type AdminRecordActionGroup } from '@/Types/AdminRecordAction';
+import { resolveActionGroup, resolveActionIcon, type AdminRecordAction, type AdminRecordActionGroup } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
+
+import { rowActionIconInk, rowActionPencilClass } from './rowActionIcons';
 
 const props = defineProps<{ actions: AdminRecordAction[]; triggerSize?: 'compact' | 'default' | 'row'; label?: string }>();
 const emit = defineEmits<{ select: [key: string]; navigate: [key: string] }>();

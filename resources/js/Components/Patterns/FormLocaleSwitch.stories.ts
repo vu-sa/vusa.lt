@@ -69,7 +69,7 @@ export const WithMissingTranslations = meta.story({
     const canvas = within(canvasElement);
     const enButton = canvas.getByTestId('form-locale-en');
     await userEvent.click(enButton);
-    await expect(enButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(enButton).toHaveAttribute('aria-checked', 'true');
     await expect(canvas.getByTestId('form-locale-missing')).toBeVisible();
   },
 });

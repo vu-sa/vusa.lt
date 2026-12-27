@@ -1,5 +1,7 @@
 import type { ComputedRef, Ref } from 'vue';
 
+import type { ModelEnum } from '@/Types/enums';
+
 export interface CollectionFacetValue {
   value: string;
   label: string;
@@ -27,6 +29,7 @@ export interface CollectionSortOption {
 export interface CollectionChip {
   id: string;
   label: string;
+  facet?: { field: string; label: string; value: string; entityType?: ModelEnum };
 }
 
 /**

@@ -1,6 +1,6 @@
 <template>
   <section data-slot="reservation-step-group" :data-step="group.key">
-    <header class="flex items-center justify-between gap-3 px-4 pt-3.5 pb-1">
+    <header class="mb-1 flex flex-wrap items-center justify-between gap-3 px-1">
       <!-- On a phone the date belongs under its heading, so it never drifts towards the first item. -->
       <div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <h4 class="flex items-center gap-1.5 text-sm font-semibold">
@@ -11,12 +11,13 @@
           {{ due }}
         </p>
       </div>
+      <slot name="selection" />
       <Button
         v-if="action"
         variant="outline"
         size="sm"
         voice="sentence"
-        class="shrink-0 pointer-coarse:h-11"
+        class="u-touch shrink-0"
         data-testid="group-action"
         @click="emit('decide', action.decision)"
       >
@@ -24,9 +25,7 @@
         {{ action.label }}
       </Button>
     </header>
-    <ul>
-      <slot />
-    </ul>
+    <slot />
   </section>
 </template>
 

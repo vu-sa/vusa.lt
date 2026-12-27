@@ -1,21 +1,7 @@
 <?php
 
 return [
-    'attention' => [
-        'title' => 'Who needs you',
-        'empty' => 'No representative needs your attention right now.',
-        'more' => 'Everyone who needs attention (:count)',
-        'write' => 'Write',
-        'reasons' => [
-            'never_logged_in' => 'Has never signed in',
-            'institution_overdue' => ':institution is late recording a meeting',
-            'essentials_not_started' => 'Has not started the essential Learning path steps',
-            'inactive' => 'Has not signed in for over 30 days',
-        ],
-    ],
     'activity' => [
-        'title' => 'Activity',
-        'caption' => 'When representatives last used My VU SR. This is not a measure of representation quality.',
         'week' => 'In 7 days',
         'month' => 'In 30 days',
         'stale' => 'Earlier',
@@ -23,46 +9,5 @@ return [
     ],
     'metrics' => [
         'title' => 'Representation metrics',
-    ],
-    'list' => [
-        'search' => 'Search',
-        'search_placeholder' => 'Name or institution',
-        'institution' => 'Institution',
-        'activity' => 'Activity',
-        'any_activity' => 'Any',
-        'attention' => 'Needs attention',
-        'incoming' => 'Upcoming',
-        'empty' => 'There are no representatives in the selected tenants.',
-        'no_results' => 'No representatives match the filters.',
-        'found' => 'Found: :count',
-        'login' => [
-            'week' => 'Signed in within 7 days',
-            'month' => 'Signed in within 30 days',
-            'stale' => 'Not signed in for over 30 days',
-            'never' => 'Never signed in',
-        ],
-        'recorded' => 'Recorded :recorded of :held meetings',
-        'essentials' => 'Essentials :done/:total',
-        'starts' => 'Duty period starts :date',
-    ],
-    'rep' => [
-        'eyebrow' => 'Representative',
-        'write' => 'Write',
-        'open_member' => 'Open member record',
-        'overview' => 'Overview',
-        'path' => 'Learning path',
-        'term' => 'In office since',
-        'last_login' => 'Last sign-in',
-        'essentials' => 'Essential steps',
-        'tasks' => 'Open tasks',
-        'tasks_overdue' => ':count overdue',
-        'meetings' => 'Meetings in 90 days',
-        'meetings_value' => ':recorded of :held',
-        'meetings_detail' => 'Recorded by the representative',
-        'institutions' => 'Institutions',
-        'last_meeting' => 'Last meeting on :date',
-        'next_meeting' => 'Next meeting :date',
-        'no_meetings' => 'No meetings recorded yet',
-        'path_progress' => 'Essentials :essentialDone/:essentialTotal · All :allDone/:allTotal',
     ],
 ];

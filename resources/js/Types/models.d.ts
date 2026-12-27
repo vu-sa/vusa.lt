@@ -428,14 +428,11 @@ declare global {
       html: unknown
       // relations
       content?: Content
-      text_box_submissions?: TextBoxSubmission[]
       activities_as_subject?: Activity[]
       // counts
-      text_box_submissions_count: number
       activities_as_subject_count: number
       // exists
       content_exists: boolean
-      text_box_submissions_exists: boolean
       activities_as_subject_exists: boolean
     }
 
@@ -849,6 +846,9 @@ declare global {
       tenant_id: number
       path?: Array<unknown> | null
       publish_time?: string | null
+      close_time?: string | null
+      closed_message?: Array<unknown> | null
+      is_anonymous: boolean
       created_at: string
       updated_at: string
       deleted_at?: string | null
@@ -1314,7 +1314,6 @@ declare global {
       description?: Array<unknown> | null
       order: number
       is_active: boolean
-      counts_in_progress: boolean
       reviewed_at?: string | null
       created_by?: string | null
       created_at?: string | null
@@ -1422,7 +1421,6 @@ declare global {
       id: string
       title: Array<unknown>
       description?: Array<unknown> | null
-      kind: KnowledgeSectionKind
       date?: string | null
       order: number
       tenant_id?: number | null
@@ -1455,13 +1453,9 @@ declare global {
       tenant_id?: number | null
       importance: LearningImportance
       stage?: LearningStage | null
-      description?: Array<unknown> | null
       order: number
       created_at?: string | null
       updated_at?: string | null
-      // mutators
-      translatable_columns_from: Array<unknown>
-      translations: unknown
       // relations
       audienceable?: LearningAudience
       tenant?: Tenant
@@ -1509,6 +1503,7 @@ declare global {
       key?: string | null
       is_system: boolean
       kind: LearningStepKind
+      area: LearningStepArea
       title?: Array<unknown> | null
       description?: Array<unknown> | null
       action_label?: Array<unknown> | null
@@ -1858,7 +1853,6 @@ declare global {
       sort_order: number
       is_active: boolean
       highlights?: Array<unknown> | null
-      layout: string
       show_table_of_contents: boolean
       show_title: boolean
       show_breadcrumbs: boolean
@@ -2238,7 +2232,6 @@ declare global {
       sort_order: number
       is_active: boolean
       highlights?: Array<unknown> | null
-      layout: string
       show_table_of_contents: boolean
       show_title: boolean
       show_breadcrumbs: boolean
@@ -2989,24 +2982,6 @@ declare global {
       tenant_exists: boolean
     }
 
-    export interface TextBoxSubmission {
-      // columns
-      id: string
-      content_part_id: number
-      text: string
-      user_id?: string | null
-      ip_address?: string | null
-      created_at: string
-      updated_at: string
-      // relations
-      content_part?: ContentPart
-      user?: User
-      // counts
-      // exists
-      content_part_exists: boolean
-      user_exists: boolean
-    }
-
     export interface TreeOrnament {
       // columns
       id: string
@@ -3188,7 +3163,6 @@ declare global {
       title?: Array<unknown> | null
       note?: Array<unknown> | null
       // mutators
-      is_complete: unknown
       vote_matches: unknown
       vote_alignment_status: unknown
       decision_label: unknown
@@ -3313,13 +3287,6 @@ declare global {
 
     export type KnowledgeItemKind = typeof KnowledgeItemKind[keyof typeof KnowledgeItemKind]
 
-    const KnowledgeSectionKind = {
-      Topic: 'topic',
-      Collection: 'collection',
-    } as const;
-
-    export type KnowledgeSectionKind = typeof KnowledgeSectionKind[keyof typeof KnowledgeSectionKind]
-
     const LearningAudienceType = {
       Everyone: 'everyone',
       DutyType: 'duty_type',
@@ -3355,6 +3322,13 @@ declare global {
     } as const;
 
     export type LearningProgressStatus = typeof LearningProgressStatus[keyof typeof LearningProgressStatus]
+
+    const LearningStepArea = {
+      Platform: 'platform',
+      Representation: 'representation',
+    } as const;
+
+    export type LearningStepArea = typeof LearningStepArea[keyof typeof LearningStepArea]
 
     const LearningStepKind = {
       Action: 'action',

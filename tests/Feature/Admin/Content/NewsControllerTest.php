@@ -382,20 +382,17 @@ describe('auth: news manager', function (): void {
         $response->assertStatus(302)->assertSessionHasErrors(['content.parts.0.options.width']);
     });
 
-    test('accepts a text-box content part with a translatable title object', function (): void {
+    test('refuses a translatable title object, which no block reads', function (): void {
         $response = asUser($this->newsManager)->post(route('news.store'), [
-            'title' => 'News with text-box',
-            'permalink' => 'news-text-box-title-'.time(),
+            'title' => 'News with section',
+            'permalink' => 'news-section-title-'.time(),
             'content' => [
                 'parts' => [
                     [
-                        'type' => 'text-box',
+                        'type' => 'section',
                         'json_content' => [],
                         'options' => [
                             'title' => ['lt' => 'Klausimas', 'en' => 'Question'],
-                            'placeholder' => ['lt' => 'Atsakyk...', 'en' => 'Answer...'],
-                            'isClosed' => false,
-                            'closedMessage' => ['lt' => 'Uždaryta', 'en' => 'Closed'],
                         ],
                         'order' => 1,
                     ],
@@ -408,7 +405,7 @@ describe('auth: news manager', function (): void {
             'tenant_id' => $this->managerTenant->id,
         ]);
 
-        $response->assertStatus(302)->assertSessionDoesntHaveErrors();
+        $response->assertStatus(302)->assertSessionHasErrors(['content.parts.0.options.title']);
     });
 
     test('storing news without resolvable tenant returns validation error', function (): void {

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'study_set' => [
+        'no_reviews' => 'No reviews yet',
+    ],
+    'no_fields' => 'No fields yet',
     'tenants' => [
         'alias' => 'Alias',
         'primary_institution' => 'Primary institution',
@@ -29,6 +33,7 @@ return [
         'label' => 'Duty type',
     ],
     'image_upload' => [
+        'add_photos' => 'Add photos',
         'uploading' => 'Uploading…',
         'optimizing' => 'Optimising…',
         'failed' => 'The image could not be uploaded. Try again.',
@@ -72,6 +77,10 @@ return [
         'technical_slug' => 'Technical tag',
         'link' => 'Link',
         'form_publish_time' => 'Form publish time',
+        'close_time' => 'Accept answers until',
+        'closed_message' => 'Message after closing',
+        'is_anonymous' => 'Anonymous answers',
+        'usages' => 'Used in',
         'type_label' => 'Type',
         'shortname_vu' => 'Short name VU',
         'degree' => 'Degree',
@@ -85,8 +94,11 @@ return [
         'duty_type' => 'Duty type',
     ],
     'helpers' => [
+        'is_anonymous' => 'Who answered is not saved, even when they are signed in.',
         'more_duties' => ':count more',
         'institution_active_hint' => 'Saving the not-operating status hides the institution publicly and ends its members’ current duty assignments.',
+        'institution_deactivation_title' => 'Duty periods ending: :count',
+        'institution_deactivation_detail' => 'Last active day: :date. Access from these duties ends immediately.',
         'institution_deactivation_consequence' => 'Saving will end duty assignments (:count). Their last active day will be :date. Access granted by these assignments will end immediately.',
         'institution_deactivation_blocked' => 'First cancel, move or correct duty assignments starting today or later. You can then mark the institution as not operating.',
         'institution_assignment_closed' => 'Only historical assignments can be recorded for institutions that no longer operate. Do not reopen a closed period; create a new period in an operating institution.',
@@ -104,6 +116,7 @@ return [
         'duty_name_inflected_hint' => 'The duty name\'s ending is changed automatically based on the holder\'s pronouns — so there is no need to create a separate masculine/feminine duty.',
         'duty_name_inflected_tooltip' => 'The duty name is shown according to the person\'s pronouns or name.',
         'duty_name_gender_pair' => ':masculine or :feminine',
+        'former_name_until' => 'until :date',
     ],
     'options' => [
         'tenant_type_pkp' => 'PKP',
@@ -127,6 +140,7 @@ return [
         'select_category' => 'Select a category...',
     ],
     'sections' => [
+        'answers' => 'Accepting answers',
         'form_fields' => 'Form fields',
         'form_field' => 'Form field',
         'type_parameters' => 'Type parameters',
@@ -147,7 +161,6 @@ return [
     ],
     'messages' => [
         'submission_deleted' => 'Response deleted.',
-        'all_submissions_deleted' => 'All responses deleted.',
     ],
     'merge_duty_summary' => 'Merged: :assignments assignments (:collapsed of which overlapped), :types types, :roles responsibilities, :exOfficio ex-officio links, :quotas tenant quotas.',
     'duty_duplicate' => [
@@ -167,6 +180,7 @@ return [
     'validation' => [
         'tenant_alias_format' => 'Use only lowercase Latin letters, digits and hyphens.',
         'answered_structure' => 'This form has registrations. Keep the existing fields, their types and option sources, and leave optional fields optional.',
+        'answered_anonymity' => 'You can change anonymity only before the form receives responses.',
         'answered_choices' => 'Keep the existing choice values. You can rename choices and add new ones.',
         'agenda_item' => [
             'end_time_after' => 'The end time must be later than the start time.',
@@ -192,7 +206,10 @@ return [
             'required' => 'The content is required.',
             'parts_required' => 'The content parts are required.',
             'part_type_required' => 'Each content part must have a type.',
+            'retired_block' => 'This draft contains a retired text box. Remove it or replace it with a Form block to save.',
             'part_type_exists' => 'The selected content part type is invalid.',
+            'form_unavailable' => 'Choose a form you can view and embed.',
+            'form_duplicate' => 'You can embed the same form only once.',
             'part_content_required' => 'Each content part must have content.',
         ],
         'image' => [

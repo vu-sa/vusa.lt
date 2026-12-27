@@ -92,7 +92,7 @@ expect(event.preventDefault).toHaveBeenCalled();
 
 ## Type Safety
 
-For the TypeScript ratchet (`typecheck:ratchet`, `typecheck:baseline`, `--allow-increase`), see `AGENTS.md:79`.
+The TypeScript ratchet is described in `AGENTS.md`, "Development Commands".
 
 Always type `wrapper` with `ReturnType<typeof mount>` instead of `any`:
 
@@ -135,9 +135,5 @@ For shared mock factories and `pool: 'vmThreads'` constraints, see `.ai/rules/js
 
 ## Key Principles
 
-1. **Test inputs and outputs**, not implementation details — focus on props, user interactions, and rendered DOM
-2. **Interact through the DOM** — use `trigger('click')`, `setValue()`, etc. rather than calling component methods directly (except when DOM event bubbling through stubs is unreliable)
-3. **Minimize stubs** — the more real components you render, the more confidence your tests give you
-4. **Use fake timers** for debounced behavior: `vi.useFakeTimers()` + `vi.advanceTimersByTime(5000)`
-5. **Avoid `wrapper: any`** — use `ReturnType<typeof mount>` for type safety and autocomplete
-6. **Reuse shared stubs and helpers** — don't redefine Dialog/Tooltip stubs or page mocks in every test file
+1. **Test inputs and outputs**: props, interactions through the DOM (`trigger('click')`, `setValue()`) and rendered output, not component methods.
+2. **Use fake timers** for debounced behaviour: `vi.useFakeTimers()` + `vi.advanceTimersByTime(5000)`.

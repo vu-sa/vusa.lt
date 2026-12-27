@@ -9,9 +9,38 @@
  */
 
 return [
-    'knowledgeItem' => ['model' => 'entry|entries', 'gender' => 'm'],
+    'knowledgeItem' => [
+        'model' => 'entry|entries',
+        'gender' => 'm',
+        'kind' => 'kind',
+        'kind_options' => ['term' => 'Term', 'material' => 'Material'],
+        'knowledge_section_id' => 'section',
+        'abbreviation' => 'abbreviation',
+        'summary' => 'summary',
+        'description' => 'text',
+        'is_active' => 'shown?',
+        'audiences' => 'who it is for',
+        'sources' => 'source',
+        'subjects' => 'about',
+        'structure' => 'place in the structure',
+    ],
     'knowledgeSection' => ['model' => 'section|sections', 'gender' => 'm'],
-    'learningStep' => ['model' => 'learning step|learning steps', 'gender' => 'm'],
+    'training' => [
+        'model' => 'training|trainings',
+        'gender' => 'm',
+        'date' => 'date',
+        'links' => 'links',
+    ],
+    'learningStep' => [
+        'model' => 'learning step|learning steps',
+        'gender' => 'm',
+        'kind' => 'kind',
+        'kind_options' => ['action' => 'Action', 'meeting_prep' => 'Meeting preparation'],
+        'action_label' => 'button text',
+        'action_url' => 'button link',
+        'is_active' => 'shown?',
+        'audiences' => 'who it is for',
+    ],
 
     'document' => [
         'model' => 'document|documents',

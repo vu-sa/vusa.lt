@@ -113,7 +113,7 @@ describe('NativeSelect.vue', () => {
       },
     });
 
-    expect(wrapper.find('select').classes()).toContain('h-8');
+    expect(wrapper.find('select').classes()).toEqual(expect.arrayContaining(['h-9', 'text-base', 'sm:text-sm']));
   });
 
   it('supports raw slots for options', () => {

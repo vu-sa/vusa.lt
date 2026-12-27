@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate ? { label: $t('Nauja kategorija'), onClick: () => openSheet() } : undefined"
     :row-actions="() => rowActions"
     :source
     collection="resourceCategories"
@@ -12,13 +13,6 @@
     :search-placeholder="$t('Ieškoti kategorijų')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
-    <template #actions>
-      <Button v-if="canCreate" variant="brand" @click="openSheet()">
-        <Plus aria-hidden="true" />
-        {{ $t('Nauja kategorija') }}
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-3 py-3 sm:px-4" @select="key => selectRowAction(key, item)">
         <template v-if="item.icon" #lead>
@@ -74,7 +68,7 @@
 import { Icon } from '@iconify/vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
@@ -84,7 +78,6 @@ import type { CollectionRowAction } from '@/Components/Collection/CollectionRowA
 import { CategoryIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import ResourceCategorySheetForm from '@/Features/Admin/ResourceCategories/ResourceCategorySheetForm.vue';

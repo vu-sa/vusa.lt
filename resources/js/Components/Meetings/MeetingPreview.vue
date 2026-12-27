@@ -10,9 +10,9 @@
     </template>
 
     <template #subtitle>
-      <Link v-if="meeting.institution_ids?.length" :href="route('institutions.show', meeting.institution_ids[0])" class="underline-offset-4 hover:text-brand hover:underline">
+      <PreviewLink v-if="meeting.institution_ids?.length" :href="route('institutions.show', meeting.institution_ids[0])" class="underline-offset-4 hover:text-brand hover:underline">
         {{ institutionName }}
-      </Link>
+      </PreviewLink>
       <template v-else>
         {{ institutionName }}
       </template>
@@ -21,9 +21,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'meeting') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -56,7 +56,7 @@
     >
       <ol class="divide-y divide-border">
         <li v-for="(item, index) in data?.agenda_items" :key="item.id">
-          <Link
+          <PreviewLink
             :href="route('agendaItems.show', item.id)"
             class="flex items-start gap-3 py-2 transition-colors hover:text-brand pointer-coarse:min-h-11"
           >
@@ -69,7 +69,7 @@
             >
               {{ agendaResult(item)!.label }}
             </span>
-          </Link>
+          </PreviewLink>
         </li>
       </ol>
     </PreviewSection>
@@ -77,13 +77,13 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import RepresentativesList from '@/Components/Avatars/RepresentativesList.vue';
 import { MeetingIcon } from '@/Components/icons';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { ContextFact, ContextFacts, PreviewPane, PreviewSection, StatusMark } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { usePreviewApi } from '@/Composables/usePreviewApi';

@@ -32,55 +32,57 @@ class ValidPageParent implements ValidationRule
 
         $parent = Page::query()->withTrashed()->find($value);
 
-        if ($parent === null) {
+        // Laravel runs this rule even after `integer` failed, and find() on an array returns a collection.
+        if (! $parent instanceof Page) {
             return;
         }
 
-        if ($this->excludeDescendantsOf !== null && (int) $value === $this->excludeDescendantsOf) {
-            $fail(__('validation.page_parent_self'));
+        $refusal = $this->refusalFor($parent, (int) $value);
 
-            return;
+        if ($refusal !== null) {
+            $fail($refusal);
+        }
+    }
+
+    private function refusalFor(Page $parent, int $parentId): ?string
+    {
+        return match (true) {
+            $parentId === $this->excludeDescendantsOf => __('validation.page_parent_self'),
+            $parent->lang !== $this->lang => __('validation.page_parent_lang_mismatch'),
+            $parent->tenant_id !== $this->tenantId => __('validation.page_parent_tenant_mismatch'),
+            $this->isDescendant($parentId) => __('validation.page_parent_cycle'),
+            // A new child sits one level deeper than its parent.
+            $this->depthOf($parent) >= self::MAX_DEPTH => __('validation.page_parent_too_deep'),
+            default => null,
+        };
+    }
+
+    private function isDescendant(int $parentId): bool
+    {
+        if ($this->excludeDescendantsOf === null) {
+            return false;
         }
 
-        if ($parent->lang !== $this->lang) {
-            $fail(__('validation.page_parent_lang_mismatch'));
+        $page = Page::query()->find($this->excludeDescendantsOf);
 
-            return;
-        }
+        return $page !== null && in_array($parentId, $page->descendantIds(), true);
+    }
 
-        if ($parent->tenant_id !== $this->tenantId) {
-            $fail(__('validation.page_parent_tenant_mismatch'));
-
-            return;
-        }
-
-        if ($this->excludeDescendantsOf !== null) {
-            $page = Page::query()->find($this->excludeDescendantsOf);
-
-            if ($page !== null && in_array((int) $value, $page->descendantIds(), true)) {
-                $fail(__('validation.page_parent_cycle'));
-
-                return;
-            }
-        }
-
-        // Depth of the parent itself, root counted as 1 — a new child sits one level
-        // deeper, so the chain is capped once the parent already sits at MAX_DEPTH.
+    /** Levels from the root (counted as 1) down to the page; counting stops once the cap is passed. */
+    private function depthOf(Page $page): int
+    {
         $depth = 1;
-        $ancestor = $parent;
 
-        for ($i = 0; $i < self::MAX_DEPTH && $ancestor->parent_id !== null; $i++) {
-            $ancestor = Page::query()->withTrashed()->find($ancestor->parent_id);
+        for ($i = 0; $i < self::MAX_DEPTH && $page->parent_id !== null; $i++) {
+            $page = Page::query()->withTrashed()->find($page->parent_id);
 
-            if ($ancestor === null) {
+            if ($page === null) {
                 break;
             }
 
             $depth++;
         }
 
-        if ($depth >= self::MAX_DEPTH) {
-            $fail(__('validation.page_parent_too_deep'));
-        }
+        return $depth;
     }
 }

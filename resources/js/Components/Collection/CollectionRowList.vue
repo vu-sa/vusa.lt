@@ -23,7 +23,6 @@ const props = defineProps<{
   rowMuted?: (item: T) => boolean;
   /** Disable whole-row hover when a row renders separate interactive halves. */
   rowHover?: (item: T) => boolean;
-  /** `attached` right under a section header, whose rule closes the box; `box` under a subheading. */
   frame?: RowListFrame;
 }>();
 

@@ -11,7 +11,7 @@ import CollectionRowActions from '../CollectionRowActions.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const openAction: AdminRecordAction = { key: 'open', label: 'Atidaryti', role: 'open', icon: ArrowUpRight, href: '/mano/items/1' };
+const openAction: AdminRecordAction = { key: 'open', label: 'Atidaryti', role: 'open', href: '/mano/items/1' };
 const actions: AdminRecordAction[] = [
   openAction,
   { key: 'edit', label: 'Redaguoti', role: 'edit', icon: Pencil, href: '/mano/items/1/edit' },
@@ -36,9 +36,10 @@ describe('CollectionRowActions', () => {
     await wrapper.setProps({ stacked });
     const [open, edit] = wrapper.findAll('a');
     expect(open!.text()).toBe('Atidaryti');
+    expect(open!.findComponent(ArrowUpRight).exists()).toBe(true);
     expect(edit!.text()).toBe('');
     expect(edit!.attributes('aria-label')).toBe('Redaguoti');
-    expect(edit!.find('svg').exists()).toBe(true);
+    expect(edit!.get('svg').classes()).toEqual(expect.arrayContaining(['size-3.5', 'text-muted-foreground']));
     expect(wrapper.getComponent(RecordActionMenu).props('actions').map(action => action.key)).toEqual(['delete', 'refresh']);
   });
 

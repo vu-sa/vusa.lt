@@ -33,14 +33,16 @@ export function blockLayoutClasses(element: LayoutableElement, band?: BandResolu
 
 /**
  * `rc-flush` drops the canvas's flow margin, so only a block whose own padding makes the gap gets it.
- * `rc-ground` marks a full-width ground or photo, which `canvas.css` keeps off the text beside it.
+ * `rc-ground` marks a full-width ground or photo, which `canvas.css` keeps off the text beside it,
+ * and `rc-edge` any band, so a page that opens on one starts at its edge.
  */
 function flowClasses(element: LayoutableElement, documentBand?: BandResolution): string[] {
   if (resolveBandRole(element.type, element.options) === 'flow') return [];
 
   const band = documentBand ?? resolveBand(element, 0);
-  if (band.isSectionChild || (band.isBand && !band.bleeds)) return [];
+  if (band.isSectionChild) return [];
+  if (!band.isBand) return element.options?.presentation === 'plain' ? ['rc-flush'] : [];
 
-  const hasGround = band.isBand && (band.tint !== 'canvas' || element.type === 'hero-carousel');
-  return hasGround ? ['rc-flush', 'rc-ground'] : ['rc-flush'];
+  const hasGround = band.tint !== 'canvas' || element.type === 'hero-carousel';
+  return hasGround ? ['rc-flush', 'rc-edge', 'rc-ground'] : ['rc-flush', 'rc-edge'];
 }

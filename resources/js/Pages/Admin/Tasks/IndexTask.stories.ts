@@ -16,18 +16,25 @@ interface Args {
   state: 'open' | 'empty';
 }
 
-const everyTask = [...taskRows, completedTask];
+const openRowsFor = (scope: Args['scope']) => (scope === 'mine'
+  ? taskRows.filter(task => task.users?.some(user => user.id === people[0]?.id))
+  : taskRows);
+
+const completedRowsFor = (scope: Args['scope']) => (scope === 'mine'
+  ? [completedTask].filter(task => task.users?.some(user => user.id === people[0]?.id))
+  : [completedTask]);
 
 /** Answers the list's own requests the way `BuildTaskIndexQuery` narrows them. */
-const listing = (state: Args['state']) => (_request: unknown, url: URL) => {
+const listing = (scope: Args['scope'], state: Args['state']) => (_request: unknown, url: URL) => {
   const query = url.searchParams;
   const completion = query.get('completion') ?? 'pending';
   const wanted = (field: string) => [...query.getAll(field), ...query.getAll(`${field}[]`)];
   const isWanted = (field: string, value?: string | null) => wanted(field).length === 0 || wanted(field).includes(value ?? '');
   const search = (query.get('search') ?? '').toLocaleLowerCase('lt');
+  const pool = [...openRowsFor(scope), ...completedRowsFor(scope)];
   const items = state === 'empty'
     ? []
-    : everyTask.filter(task => (completion === 'all' || Boolean(task.completed_at) === (completion === 'completed'))
+    : pool.filter(task => (completion === 'all' || Boolean(task.completed_at) === (completion === 'completed'))
       && (query.get('overdue') !== '1' || task.is_overdue)
       && (query.get('auto') !== '1' || !task.can_be_manually_completed)
       && (query.get('assigned') !== 'me' || task.users?.[0]?.id === people[0]?.id)
@@ -51,21 +58,27 @@ const meta = preview.type<{ args: Args }>().meta({
   args: { scope: 'mine', state: 'open' },
   render: renderPage<Args>(IndexTask, {
     props: ({ scope, state }) => {
-      const data = state === 'open' ? taskRows : [];
+      const data = state === 'open' ? openRowsFor(scope) : [];
+      const completed = state === 'open' ? completedRowsFor(scope) : [];
 
       return {
         scope,
         data,
         meta: { total: data.length, per_page: 20, current_page: 1, last_page: 1 },
         linkedTask: null,
-        taskCounts: state === 'open'
-          ? { pending: 5, overdue: 1, auto: 3, assigned: 2, completed: 1, past_terms: 0 }
-          : { pending: 0, overdue: 0, auto: 0, assigned: 0, completed: 0, past_terms: 0 },
+        taskCounts: {
+          pending: data.length,
+          overdue: data.filter(task => task.is_overdue).length,
+          auto: data.filter(task => task.can_be_manually_completed === false).length,
+          assigned: data.filter(task => task.users?.some(user => user.id === people[0]?.id)).length,
+          completed: completed.length,
+          past_terms: 0,
+        },
         canViewAllTasks: true,
         tenants: scope === 'tenant' ? [{ id: 1, shortname: 'VU SA' }, { id: 3, shortname: 'VU SA MIF' }] : [],
       };
     },
-    apiRoutes: ({ state }) => ({ ...actionWindowRoutes, 'admin.tasks.index': listing(state) }),
+    apiRoutes: ({ scope, state }) => ({ ...actionWindowRoutes, 'admin.tasks.index': listing(scope, state) }),
   }),
 });
 
@@ -76,8 +89,11 @@ export const Mine = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.type(await canvas.findByRole('searchbox'), 'protokol');
+    const search = await canvas.findByRole('searchbox');
+    await userEvent.type(search, 'protokol');
     await expect(await canvas.findByText('Įkelti protokolą')).toBeVisible();
+    await userEvent.clear(search);
+    await expect(await canvas.findByText('Užpildyti darbotvarkę')).toBeVisible();
   },
 });
 

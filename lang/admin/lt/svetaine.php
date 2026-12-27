@@ -5,12 +5,8 @@ return [
         'title' => 'Apžvalga',
         'tenant' => 'Padalinys',
         'period' => 'Laikotarpis',
-        'numbers' => [
-            'news_drafts' => 'Naujienų juodraščiai',
-            'calendar_drafts' => 'Renginių juodraščiai',
-            'news' => 'Naujienos',
-            'pages' => 'Puslapiai',
-        ],
+        'news_drafts' => 'Naujienų juodraščiai',
+        'calendar_drafts' => 'Renginių juodraščiai',
         'traffic' => [
             'title' => 'Lankomumas',
             'summary' => ':views peržiūrų iš :visitors lankytojų. Aktyviausia diena — :date (:peak).',

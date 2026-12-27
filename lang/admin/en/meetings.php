@@ -82,10 +82,11 @@ return [
         'mode_label' => 'How do you want to add them?',
         'mode_lines' => 'One by one',
         'mode_paste' => 'Paste',
-        'mode_previous' => 'From a previous meeting',
+        'mode_previous' => 'Previous',
         'paste_label' => 'Agenda text',
         'paste_hint' => 'One line per item. Numbering and times (e.g. "10.00–10.30") are recognised automatically.',
         'paste_preview' => 'Items to add: :count',
+        'paste_private' => 'Show all pasted items in ViSAK only',
         'previous_hint' => 'Pick a meeting — its items fill the list for you to adjust.',
         'previous_empty' => 'No earlier meetings of this institution have an agenda.',
         'previous_items' => 'Items: :count',
@@ -129,7 +130,6 @@ return [
         'field_type' => 'item type',
         'field_decision' => 'decision',
         'field_student_vote' => 'student position',
-        'field_student_benefit' => 'benefit to students',
         'items_missing' => ':count incomplete item|:count incomplete items',
         'agenda_complete' => 'Agenda complete',
         'agenda_incomplete' => 'Incomplete agenda',
@@ -144,6 +144,8 @@ return [
         'other_meetings' => 'Other meetings of the institution',
     ],
     'item' => [
+        'tab_item' => 'Item',
+        'tab_context' => 'Context',
         'edit' => 'Edit item',
         'type' => 'Item type',
         'outcome' => 'Outcome',
@@ -175,6 +177,7 @@ return [
         'manage_votes' => 'Manage votes',
         'manage_votes_description' => 'Vote questions, notes, order and the main vote.',
         'change_answer' => 'Change',
+        'optional' => 'optional',
         'type_question' => [
             'meeting_past' => 'How was this item handled at the meeting?',
             'meeting_upcoming' => 'How will this item be handled at the meeting?',
@@ -196,6 +199,9 @@ return [
         'no_agenda' => 'No agenda',
         'upcoming' => 'Upcoming',
         'fallback_title' => 'Meeting',
+    ],
+    'institution' => [
+        'empty_description' => 'No meetings have been recorded for this institution yet.',
     ],
     'delete_notes' => [
         'discard' => 'It is empty and was just created.',

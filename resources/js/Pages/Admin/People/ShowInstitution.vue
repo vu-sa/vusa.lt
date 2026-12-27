@@ -72,10 +72,13 @@
         :duties="overviewDuties ?? []"
         :study-programs="committeePrograms"
         :can-manage="can.update"
+        :can-create-duty="can.createDuty"
+        :can-record-meeting="can.recordMeeting"
         :meetings-tab="tabs.some(tab => tab.value === 'meetings')"
         @navigate-tab="currentSection = $event"
         @assign="openAssignSheet"
         @edit-term="openTermSheet"
+        @record-meeting="openMeetingWindow()"
       />
     </template>
 
@@ -132,11 +135,11 @@
           </div>
         </template>
         <div v-if="management" class="grid gap-10 xl:grid-cols-2 xl:gap-16" data-testid="institution-terms">
-          <OverviewSection variant="home" :title="$t('secretaries.institution.title')" :icon="UserCheck">
+          <OverviewSection variant="home" content-ruled :title="$t('secretaries.institution.title')" :icon="UserCheck">
             <SecretariesSection :institution-id="institution.id" :rosters="management.secretaryRosters" />
           </OverviewSection>
 
-          <OverviewSection variant="home" :title="$t('cadences.institution.title')" :icon="CalendarRange">
+          <OverviewSection variant="home" content-ruled :title="$t('cadences.institution.title')" :icon="CalendarRange">
             <CadenceSection
               :institution-id="institution.id"
               :own-cadences="management.cadences"
@@ -176,11 +179,11 @@
             <Skeleton v-for="n in 2" :key="n" class="h-12" />
           </div>
         </template>
-        <OverviewSection variant="home" :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
+        <OverviewSection variant="home" content-ruled :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
           <template v-if="can.createProblem" #actions>
             <SectionHeaderAction :icon="Plus" :label="entityText('new', 'problem')" :href="route('problems.create', { institution: institution.id })" />
           </template>
-          <ProblemSummaryList :problems="problems ?? []" frame="attached" />
+          <ProblemSummaryList :problems="problems ?? []" frame="panel" />
         </OverviewSection>
       </WhenVisible>
     </template>
@@ -218,7 +221,10 @@
     </template>
 
     <template v-if="!readOnly" #comments>
-      <RecordActivity commentable-type="institution" :commentable-id="institution.id" :landmark="false" />
+      <div data-slot="record-activity">
+        <RecordActivity v-if="showComments" commentable-type="institution" :commentable-id="institution.id" :landmark="false" @cancel-empty="hideComments" />
+        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
+      </div>
     </template>
   </RecordPage>
 
@@ -308,6 +314,8 @@ import { enterInstitution } from '@/Composables/useRecordTrail';
 import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { inactiveInstitutionStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssignmentSheet';
@@ -322,6 +330,7 @@ import { entityText } from '@/Utils/entityText';
 const { formatDate } = useDateFormatter();
 
 const props = defineProps<ShowInstitutionPageProps>();
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
 
 watch(() => props.institution.id, () => enterInstitution(props.institution), { immediate: true });
 
@@ -378,7 +387,9 @@ const tabs = computed<RecordPageSection[]>(() => {
     ...((props.institution.related_institutions_count > 0 || visitedOptionalSections.value.has('related'))
       ? [{ value: 'related', label: $t('Ryšiai'), count: props.institution.related_institutions_count, icon: entityIcon(ModelEnum.RELATIONSHIP) }]
       : []),
-    ...((props.institution.has_files || canUploadFiles.value || visitedOptionalSections.value.has('files')) ? [{ value: 'files', label: $t('Failai'), icon: entityIcon(ModelEnum.FILE) }] : []),
+    ...((props.institution.has_files || canUploadFiles.value || visitedOptionalSections.value.has('files'))
+      ? [{ value: 'files', label: $t('Failai'), count: props.files === undefined ? (props.institution.files_count ?? 0) : props.files.length, icon: entityIcon(ModelEnum.FILE) }]
+      : []),
     ...activityRequests,
     ...(props.can.update ? [{ value: 'terms', label: $t('Kadencijos ir sekretoriai'), icon: CalendarRange }] : []),
     { value: 'comments', label: $t('Komentarai'), icon: MessageSquare },

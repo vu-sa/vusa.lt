@@ -99,6 +99,9 @@ return [
     ],
 
     'document' => [
+        'title_unavailable' => 'Pavadinimą galėsi keisti, kai failas bus sėkmingai sinchronizuotas su SharePoint.',
+        'title_conflict' => 'Failas pasikeitė SharePoint. Atidaryk pavadinimo formą iš naujo.',
+        'title_failed' => 'Nepavyko pakeisti pavadinimo SharePoint sistemoje. Patikrink failą joje ir bandyk dar kartą.',
         'edit_unavailable' => 'Dokumento SharePoint nuorodos nėra arba failas jau pašalintas.',
         'refresh_queued' => 'Dokumento atnaujinimas įtrauktas į eilę. Jis bus atnaujintas netrukus.',
         'published' => 'Paskelbta dokumentų: :count. Viešos nuorodos bus sukurtos per kelias minutes.',

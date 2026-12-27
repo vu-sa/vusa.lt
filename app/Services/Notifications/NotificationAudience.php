@@ -63,7 +63,7 @@ class NotificationAudience
             NotificationType::AssignedToResource, NotificationType::ReservationDraftItemTaken,
             NotificationType::CommentMention, NotificationType::CommentActivity, NotificationType::SupportRequestAssigned,
             NotificationType::SupportRequestInvolved, NotificationType::SupportRequestStatusChanged => true,
-            NotificationType::Welcome, NotificationType::TestPush => false,
+            NotificationType::KeyExpiring, NotificationType::Welcome, NotificationType::TestPush => false,
         };
     }
 

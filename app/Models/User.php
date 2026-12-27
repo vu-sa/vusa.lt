@@ -522,6 +522,13 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         return $this->hasRole(config('permission.super_admin_role_name'));
     }
 
+    /** @param  Builder<User>  $query */
+    #[Scope]
+    protected function superAdmins(Builder $query): void
+    {
+        $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', config('permission.super_admin_role_name')));
+    }
+
     public function addressivizedName(): string
     {
         return AddressivizeHelper::addressivizeEveryWord($this->name);

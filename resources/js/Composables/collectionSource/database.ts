@@ -120,6 +120,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       selectedValues(facet.field).map(value => ({
         id: `${facet.field}:${value}`,
         label: `${facet.label}: ${facet.values.find(candidate => candidate.value === value)?.label ?? value}`,
+        facet: { field: facet.field, label: facet.label, value: facet.values.find(candidate => candidate.value === value)?.label ?? value },
       }))));
   const activeFilterCount = computed(() => chips.value.length);
 

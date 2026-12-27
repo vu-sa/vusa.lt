@@ -1,7 +1,7 @@
 <template>
   <div class="meeting-page">
     <PageTitleBand size="md">
-      <span class="normal-case">{{ formatMeetingDateTime(meeting) }}</span>
+      <span class="normal-case"><span class="sr-only">{{ institution.name }}, </span>{{ formatMeetingDateTime(meeting) }}</span>
       <template #breadcrumbs>
         <PublicBreadcrumbs variant="inline" />
       </template>

@@ -11,7 +11,8 @@ it('keeps the related-record picker usable across admin viewports and themes', f
     $page->resize(390, 844);
     $page->click('#privacy_page_id_lt');
     $page->assertPresent('[data-slot="dialog-content"] input[aria-label]');
-    $page->wait(0.3);
+    // The dialog slides in; a fixed wait measured it halfway on slow machines.
+    $page->script('Promise.all(document.querySelector("[data-slot=dialog-content]").getAnimations().map(animation => animation.finished)).then(() => true)');
 
     $surfaceColours = [];
 

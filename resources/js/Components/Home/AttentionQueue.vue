@@ -26,17 +26,27 @@
             <span :class="[ROW_TITLE_CLASS, 'block font-semibold! text-pretty']">{{ task.name }}</span>
             <span v-if="task.context" :class="[ROW_SUB_CLASS, 'mt-0.5 block']">{{ task.context }}</span>
           </span>
+          <StatusText
+            v-if="task.due && task.isOverdue"
+            :status="taskStatuses.overdue"
+            class="shrink-0 py-1 text-xs font-medium tabular-nums sm:pr-2"
+          >
+            <time
+              :datetime="task.dueAt"
+              :title="formatDateTime(task.dueAt)"
+              :aria-label="$t('home.overdue_due_date', { date: formatDateTime(task.dueAt) })"
+              class="text-status-danger"
+            >
+              {{ task.due }}
+            </time>
+          </StatusText>
           <time
-            v-if="task.due"
+            v-else-if="task.due"
             :datetime="task.dueAt"
             :title="formatDateTime(task.dueAt)"
-            :aria-label="task.isOverdue ? $t('home.overdue_due_date', { date: formatDateTime(task.dueAt) }) : undefined"
-            :class="[
-              'inline-flex shrink-0 items-center gap-1.5 rounded-sm py-1 text-xs font-medium tabular-nums',
-              task.isOverdue ? 'bg-status-danger-surface px-2 text-status-danger' : 'text-muted-foreground sm:pr-2',
-            ]"
+            class="inline-flex shrink-0 items-center gap-1.5 py-1 text-xs font-medium tabular-nums text-muted-foreground sm:pr-2"
           >
-            <component :is="task.isOverdue ? CircleAlert : CalendarClock" class="size-3.5" aria-hidden="true" />
+            <CalendarClock class="size-3.5" aria-hidden="true" />
             {{ task.due }}
           </time>
         </component>
@@ -48,12 +58,13 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarClock, CircleAlert } from '@lucide/vue';
+import { CalendarClock } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
-import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
+import { OverviewSection, StatusText } from '@/Components/Patterns';
+import { taskStatuses } from '@/Constants/statusIcons';
 import { getMeetingAgendaUrl, getTaskableUrl } from '@/Composables/useTaskPresentation';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { cn } from '@/Utils/Shadcn/utils';
@@ -94,7 +105,7 @@ const rows = computed(() => props.tasks.map((task) => {
     // A meeting task lands on the agenda tab, ready to fill: one tap to the exact screen (R-a).
     href: task.taskable ? (getMeetingAgendaUrl(task) ?? getTaskableUrl(task)) : null,
     isOverdue: task.is_overdue,
-    dueAt: task.due_date,
+    dueAt: task.due_date ?? undefined,
     due: dueLabel(task),
   };
 }));

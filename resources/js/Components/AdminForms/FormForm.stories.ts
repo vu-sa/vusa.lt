@@ -1,3 +1,6 @@
+import { expect, userEvent, within } from 'storybook/test';
+
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { tenants, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -30,6 +33,9 @@ const meta = preview.meta({
       path: text('nariu-registracija', 'member-registration'),
       tenant_id: 1,
       publish_time: '2026-09-01T09:00:00Z',
+      close_time: '2026-10-01T20:59:00Z',
+      closed_message: text('Registracija baigėsi, iki kitų metų!'),
+      is_anonymous: false,
       registrations_count: 12,
       form_fields: [
         { ...field, id: 'field-1', label: text('Vardas ir pavardė', 'Full name'), order: 0 },
@@ -53,3 +59,15 @@ export const Create = meta.story({
 });
 
 export const Edit = meta.story();
+
+export const ReorderFields = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Keisti tvarką' }));
+    const rows = within(canvasElement.querySelector<HTMLElement>('[data-slot="sortable-row-list"]')!);
+    await userEvent.click(rows.getAllByRole('button', { name: 'Perkelti aukščiau' })[1]!);
+    await expect(rows.getAllByRole('listitem')[0]).toHaveTextContent('Kursas');
+  },
+});

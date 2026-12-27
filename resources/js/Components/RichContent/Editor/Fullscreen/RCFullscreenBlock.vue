@@ -102,7 +102,7 @@ import ProcessStepsBlockToolbar from '../../RCProcessSteps/ProcessStepsBlockTool
 import ContentGridBlockToolbar from '../../RCContentGrid/ContentGridBlockToolbar.vue';
 import SpotifyBlockToolbar from '../../RCSpotify/SpotifyBlockToolbar.vue';
 import SocialEmbedBlockToolbar from '../../RCSocialEmbed/SocialEmbedBlockToolbar.vue';
-import TextBoxBlockToolbar from '../../RCTextBox/TextBoxBlockToolbar.vue';
+import FormBlockToolbar from '../../RCForm/FormBlockToolbar.vue';
 import TimetableBlockToolbar from '../../RCTimetable/TimetableBlockToolbar.vue';
 import { getContentType, type BlockWidth, type ContentPart } from '../../Types';
 import { resolveBandRole, type BandResolution, type BlockPresentation } from '../../bandLayout';
@@ -162,7 +162,7 @@ const blockToolbars: Record<string, Component> = {
   'content-grid': ContentGridBlockToolbar,
   'spotify-embed': SpotifyBlockToolbar,
   'social-embed': SocialEmbedBlockToolbar,
-  'text-box': TextBoxBlockToolbar,
+  'form': FormBlockToolbar,
   'timetable': TimetableBlockToolbar,
 };
 

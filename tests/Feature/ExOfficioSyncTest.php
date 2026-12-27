@@ -186,11 +186,7 @@ test('model save skips derived rows to prevent chains', function (): void {
 
 test('cross-tenant ex-officio sets tenant_id when target supports source tenant', function (): void {
     $sourceTenant = Tenant::query()->first();
-    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->first();
-
-    if (! $targetTenant) {
-        $this->markTestSkipped('Need at least 2 tenants in the database.');
-    }
+    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->firstOrFail();
 
     $sourceInstitution = Institution::factory()->for($sourceTenant)->create();
     $targetInstitution = Institution::factory()->for($targetTenant)->create();
@@ -218,11 +214,7 @@ test('cross-tenant ex-officio sets tenant_id when target supports source tenant'
 
 test('cross-tenant ex-officio does not set tenant_id when target does not support source tenant', function (): void {
     $sourceTenant = Tenant::query()->first();
-    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->first();
-
-    if (! $targetTenant) {
-        $this->markTestSkipped('Need at least 2 tenants in the database.');
-    }
+    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->firstOrFail();
 
     $sourceInstitution = Institution::factory()->for($sourceTenant)->create();
     $targetInstitution = Institution::factory()->for($targetTenant)->create();
@@ -265,11 +257,7 @@ test('same-tenant ex-officio keeps tenant_id null', function (): void {
 
 test('model save preserves tenant_id when mirroring date changes', function (): void {
     $sourceTenant = Tenant::query()->first();
-    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->first();
-
-    if (! $targetTenant) {
-        $this->markTestSkipped('Need at least 2 tenants in the database.');
-    }
+    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->firstOrFail();
 
     $sourceInstitution = Institution::factory()->for($sourceTenant)->create();
     $targetInstitution = Institution::factory()->for($targetTenant)->create();
@@ -300,11 +288,7 @@ test('model save preserves tenant_id when mirroring date changes', function (): 
 
 test('model save never changes an independent manual term tenant', function (): void {
     $sourceTenant = Tenant::query()->first();
-    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->first();
-
-    if (! $targetTenant) {
-        $this->markTestSkipped('Need at least 2 tenants in the database.');
-    }
+    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->firstOrFail();
 
     $sourceInstitution = Institution::factory()->for($sourceTenant)->create();
     $targetInstitution = Institution::factory()->for($targetTenant)->create();
@@ -342,11 +326,7 @@ test('model save never changes an independent manual term tenant', function (): 
 
 test('link sync sets tenant_id for cross-tenant ex-officio', function (): void {
     $sourceTenant = Tenant::query()->first();
-    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->first();
-
-    if (! $targetTenant) {
-        $this->markTestSkipped('Need at least 2 tenants in the database.');
-    }
+    $targetTenant = Tenant::query()->where('id', '!=', $sourceTenant->id)->firstOrFail();
 
     $sourceInstitution = Institution::factory()->for($sourceTenant)->create();
     $targetInstitution = Institution::factory()->for($targetTenant)->create();

@@ -5,31 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
-it('keeps the impersonation launcher visible across widths and dismissible until reload', function (): void {
-    config(['app.env' => 'local']);
-
-    $user = User::factory()->create();
-    $user->assignRole(config('permission.super_admin_role_name'));
-
-    $page = loginAsAdmin($user);
-
-    foreach ([1440, 1180, 820, 390] as $width) {
-        $page->resize($width, 900);
-        $page->assertPresent('[data-slot=impersonation-launcher]');
-        expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
-    }
-
-    $page->click('[data-slot=impersonation-bar-close]');
-    expect($page->script('document.querySelector("[data-slot=impersonation-launcher]") === null'))->toBeTrue();
-
-    $page->navigate('/mano');
-    waitForInertiaRender($page);
-    $page->assertPresent('[data-slot=impersonation-launcher]');
-
-    $page->assertNoJavaScriptErrors();
-});
-
-it('allows starting impersonation from the launcher popover', function (): void {
+it('impersonates a member from the toast and returns from the account menu', function (): void {
     config(['app.env' => 'local']);
 
     $actor = User::factory()->create();
@@ -37,15 +13,24 @@ it('allows starting impersonation from the launcher popover', function (): void 
     User::factory()->create(['name' => 'Akvilė Banytė', 'email' => 'akvile@example.com']);
 
     $page = loginAsAdmin($actor);
-    $page->click('[data-slot=impersonation-launcher] [data-slot=popover-trigger]');
-    waitForInertiaRender($page, '[data-slot=impersonation-search-input]');
+    waitForInertiaRender($page, '[data-sonner-toast] [data-action]');
 
-    $page->fill('[data-slot=impersonation-search-input]', 'Akvilė');
-    $page->assertSee('Akvilė Banytė');
-    $page->click('button:has-text("Akvilė Banytė")');
+    foreach ([390, 820, 1440] as $width) {
+        $page->resize($width, 900);
+        expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+    }
 
-    waitForInertiaRender($page, '[data-slot=impersonation-status]');
-    $page->assertPresent('[data-slot=impersonation-status]');
+    $page->click('[data-sonner-toast] [data-action]');
+    waitForInertiaRender($page, '[data-slot=impersonate-dialog] input');
+    $page->fill('[data-slot=impersonate-dialog] input', 'Akvilė');
+    $page->click('[data-slot=impersonate-dialog] button:has-text("Akvilė Banytė")');
 
+    waitForInertiaRender($page, '[data-slot=account-menu-trigger][data-impersonating]');
+    $page->assertMissing('[data-sonner-toast] [data-action]');
+
+    $page->click('[data-slot=account-menu-trigger]');
+    $page->click('[data-slot=impersonation-stop]');
+
+    waitForInertiaRender($page, '[data-slot=account-menu-trigger]:not([data-impersonating])');
     $page->assertNoJavaScriptErrors();
 });

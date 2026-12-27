@@ -9,6 +9,7 @@ use App\Models\NotificationDigestQueue;
 use App\Models\Role;
 use App\Models\SupportRequest;
 use App\Models\User;
+use App\Services\KeyExpiryService;
 use App\Services\ModelAuthorizer;
 use App\Services\SystemMonitorService;
 use App\Services\TanstackTableService;
@@ -31,6 +32,7 @@ class SistemaDashboardController extends AdminController
         private readonly SystemMonitorService $monitor,
         private readonly ModelAuthorizer $authorizer,
         private readonly TanstackTableService $tableService,
+        private readonly KeyExpiryService $keyExpiry,
     ) {}
 
     public function index()
@@ -42,13 +44,13 @@ class SistemaDashboardController extends AdminController
         $canSeeRequests = $user->can('viewAny', SupportRequest::class);
         $canSeeRoles = $user->can('viewAny', Role::class);
         $canSeeUsers = $user->can('viewAny', User::class);
+        $isSuperAdmin = $user->isSuperAdmin();
 
         return Inertia::render('Admin/Dashboard/ShowSistema', [
+            'canSeeRequests' => $canSeeRequests,
+            'canSeeRoles' => $canSeeRoles,
             'counts' => [
-                'openRequests' => $canSeeRequests ? SupportRequest::query()->open()->count() : null,
-                'queuedMail' => $canSeeRoles ? NotificationDigestQueue::query()->count() : null,
-                'roles' => $canSeeRoles ? Role::query()->count() : null,
-                'users' => $canSeeUsers ? User::query()->count() : null,
+                'queuedMail' => $canSeeRoles ? NotificationDigestQueue::query()->visibleTo($user)->count() : null,
                 'futureDutyHolders' => $canSeeUsers ? $this->tableService->applyPermissionFiltering(
                     BuildUserIndexQuery::scheduledFor($user, $this->authorizer),
                     'tenants',
@@ -58,7 +60,7 @@ class SistemaDashboardController extends AdminController
             ],
             'newRequests' => $canSeeRequests ? $this->newRequests() : [],
             // The monitor probes Redis, Typesense and the mailer over the network, so it never blocks the first paint.
-            'problems' => Inertia::defer(fn (): array => $canSeeRoles ? $this->problems() : [], 'secondary'),
+            'problems' => Inertia::defer(fn (): array => $canSeeRoles ? $this->problems($isSuperAdmin) : [], 'secondary'),
         ]);
     }
 
@@ -85,11 +87,17 @@ class SistemaDashboardController extends AdminController
     /**
      * @return list<array{check: string, status: string}>
      */
-    private function problems(): array
+    private function problems(bool $includeKeyExpiry): array
     {
         $status = $this->monitor->getAllStatus();
+        $checks = self::CORE_CHECKS;
 
-        return collect(self::CORE_CHECKS)
+        if ($includeKeyExpiry) {
+            $checks[] = 'key_expiry';
+            $status['key_expiry'] = $this->keyExpiry->status();
+        }
+
+        return collect($checks)
             ->map(fn (string $check): array => ['check' => $check, 'status' => (string) ($status[$check]['status'] ?? 'error')])
             ->reject(fn (array $result): bool => $result['status'] === 'healthy')
             ->values()

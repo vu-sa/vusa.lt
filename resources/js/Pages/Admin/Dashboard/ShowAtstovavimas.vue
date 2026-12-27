@@ -13,7 +13,7 @@
         :selected-tenants="timelineFilters.userTenantFilter.value"
         @update:selected-tenants="timelineFilters.setUserTenantFilter"
       />
-      <Button v-if="canViewTenantOverview" as-child variant="outline" voice="sentence" class="min-h-11 gap-3 border-border px-4 font-semibold">
+      <Button v-if="canViewTenantOverview" as-child variant="outline" voice="sentence" class="gap-3 border-border px-4 font-semibold">
         <Link :href="route('dashboard.atstovavimas.padaliniai')">
           <Building2 class="size-4 text-brand" aria-hidden="true" />
           {{ $t('visak.overview.tenant_link') }}
@@ -139,7 +139,7 @@ import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
-import CoordinatorCard from '@/Components/Home/CoordinatorCard.vue';
+import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
 import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
 import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
 import type { HomeCoordinator, HomeFollowedInstitutions, HomeMeeting, InstitutionActivityInsight } from '@/Components/Home/types';

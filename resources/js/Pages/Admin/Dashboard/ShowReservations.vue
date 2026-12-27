@@ -5,13 +5,13 @@
     :head-title="`${$t('shell.workspaces.rezervacijos.title')} · ${$t('reservations.overview.title')}`"
   >
     <template #actions>
-      <Button as-child variant="ghost" voice="sentence" class="min-h-11">
+      <Button as-child variant="ghost" voice="sentence">
         <a :href="rulesHref" target="_blank" rel="noopener noreferrer">
           <Info aria-hidden="true" />
           {{ $t('reservations.overview.rules') }}
         </a>
       </Button>
-      <Button as-child variant="outline" voice="sentence" class="min-h-11">
+      <Button as-child variant="outline" voice="sentence">
         <Link :href="route('resources.index')">
           <PackageSearch aria-hidden="true" />
           {{ $t('reservations.cart.browse') }}
@@ -94,10 +94,9 @@
           />
           <OverviewSection v-else-if="!startedDraft" :title="$t('reservations.overview.mine')">
             <EmptyState
-              :class="PANEL_CLASS"
-              :icon="CalendarClock"
               :title="$t('reservations.overview.requester_empty_title')"
               :description="$t('reservations.overview.requester_empty_description')"
+              :action-icon="null"
               :action-label="$t('reservations.cart.browse')"
               @action="router.visit(route('resources.index'))"
             />

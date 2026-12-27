@@ -6,6 +6,7 @@ import {
   getDecisionLabel,
   getStudentBenefitLabel,
   getStudentVoteLabel,
+  isVoteComplete,
 } from '@/Composables/useAgendaItemStyling';
 import { getFacetValueLabel } from '@/Search/admin/Config/collectionFacetConfig';
 
@@ -46,6 +47,14 @@ describe('getAgendaItemStatus - governance scope', () => {
   it('resolves external decisions with a student vote through the alignment statuses', () => {
     expect(getAgendaItemStatus(votingItem({ decision: 'positive', student_vote: 'positive' }))).toBe('student_aligned');
     expect(getAgendaItemStatus(votingItem({ decision: 'positive', student_vote: 'negative' }))).toBe('student_misaligned');
+  });
+});
+
+describe('isVoteComplete', () => {
+  it('needs the students\' vote only from external bodies, and never the student benefit', () => {
+    expect(isVoteComplete(vote({ decision: 'positive', student_vote: 'negative' }) as never)).toBe(true);
+    expect(isVoteComplete(vote({ decision: 'positive', student_benefit: 'positive' }) as never)).toBe(false);
+    expect(isVoteComplete(vote({ decision: 'positive' }) as never, false)).toBe(true);
   });
 });
 

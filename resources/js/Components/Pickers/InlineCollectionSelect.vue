@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-0 flex-col gap-3">
+  <div class="flex max-h-[70dvh] min-h-0 flex-col gap-3">
     <SearchSelectView
       :source
       :map-hit
@@ -15,7 +15,7 @@
     <!-- Inline confirm affordance: consumers embed this inside their own surface
          (e.g. a Tiptap link dialog tab) rather than a dedicated Dialog, so the
          "confirm" button lives here instead of a DialogFooter. -->
-    <div v-if="confirmLabel" class="flex items-center justify-between gap-3">
+    <div v-if="confirmLabel" class="flex shrink-0 items-center justify-between gap-3">
       <span class="text-sm text-muted-foreground">
         {{ $t(':count pasirinkta', { count: String(selectedHits.length) }) }}
       </span>

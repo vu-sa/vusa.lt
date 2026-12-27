@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreateStep ? { label: entityText('new', 'knowledgeItem'), href: route('knowledgeItems.create') } : undefined"
     collection="knowledgeItems"
     :eyebrow="$t('shell.workspaces.wiki.title')"
     :title="$t('learning.pages.knowledge_library')"
@@ -15,14 +16,8 @@
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
-      <Button variant="outline" voice="sentence" class="min-h-11" data-testid="manage-sections" @click="sectionsOpen = true">
+      <Button variant="outline" voice="sentence" data-testid="manage-sections" @click="sectionsOpen = true">
         {{ $t('learning_library.section_manager.title') }}
-      </Button>
-      <Button v-if="canCreateStep" as-child variant="brand" data-testid="create-knowledge-item">
-        <Link :href="route('knowledgeItems.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'knowledgeItem') }}
-        </Link>
       </Button>
     </template>
 
@@ -110,7 +105,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, BookA, BookOpen, FileText, Pencil, Plus } from '@lucide/vue';
+import { BookA, BookOpen, FileText, Pencil } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
@@ -168,12 +163,13 @@ const source = useLocalCollectionSource<KnowledgeLibraryItem>({
     { field: 'importance', label: $t('learning_library.library.filters.importance'), get: step => highestImportance(step) ?? undefined, valueLabel: value => $t(`learning.importance.${value}`) },
     { field: 'kind', label: $t('learning_library.library.filters.kind'), get: step => step.kind, valueLabel: value => $t(value === KnowledgeItemKind.Term ? 'learning_library.knowledge.terms_filter' : 'learning_library.knowledge.materials_filter') },
     { field: 'link', label: $t('learning_library.library.filters.link'), get: step => step.linkBroken ? 'broken' : undefined, valueLabel: value => $t(`learning_library.library.link.${value}`) },
+    { field: 'visibility', label: $t('learning_library.library.filters.visibility'), get: step => step.isActive ? 'shown' : 'hidden', valueLabel: value => $t(`learning_library.library.visibility.${value}`) },
     { field: 'source', label: $t('learning_library.library.filters.source'), get: step => step.hasSource ? 'with' : 'without', valueLabel: value => $t(`learning_library.library.source.${value}`) },
   ],
 });
 
-// Kind and importance split the library; missing sources and broken links identify entries to fix.
-const quickFilters = computed<CollectionQuickFilter[]>(() => ([['kind', KnowledgeItemKind.Term], ['kind', KnowledgeItemKind.Material], ['importance', LearningImportance.Essential], ['importance', LearningImportance.Recommended], ['source', 'without'], ['link', 'broken']] as const).flatMap(([field, value]) => {
+// Kind and importance split the library; hidden drafts, missing sources and broken links identify entries to fix.
+const quickFilters = computed<CollectionQuickFilter[]>(() => ([['kind', KnowledgeItemKind.Term], ['kind', KnowledgeItemKind.Material], ['importance', LearningImportance.Essential], ['importance', LearningImportance.Recommended], ['visibility', 'hidden'], ['source', 'without'], ['link', 'broken']] as const).flatMap(([field, value]) => {
   const option = source.facets.value.find(facet => facet.field === field)?.values.find(candidate => candidate.value === value);
   return option ? [{ id: `${field}:${value}`, label: quickFilterLabel(option.label, option.count ?? 0), active: option.isSelected }] : [];
 }));
@@ -194,7 +190,7 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 
 const rowActions = (step: KnowledgeLibraryItem): CollectionRowAction[] => [
-  { key: 'open', role: 'open' as const, primary: true, label: $t('common.open'), icon: ArrowUpRight, href: route('knowledgeItems.show', step.id) },
+  { key: 'open', role: 'open' as const, primary: true, label: $t('common.open'), href: route('knowledgeItems.show', step.id) },
   ...(step.canUpdate
     ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
     : []),

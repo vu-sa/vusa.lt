@@ -1,107 +1,106 @@
 <template>
-  <article :class="['relative', className]" data-slot="news-article">
-    <!-- ── Title band ───────────────────────────────────────────────────────────────────────
-         The masthead the article emerges from: warm tint on light, the near-black `--ink` slab on
-         dark (see `.band-masthead`). -->
-    <header class="band-masthead border-b border-border">
+  <div>
+    <article :class="['relative', className]" data-slot="news-article">
+      <!-- ── Title band ───────────────────────────────────────────────────────────────────────
+           The masthead the article emerges from: warm tint on light, the near-black `--ink` slab on
+           dark (see `.band-masthead`). -->
+      <header class="band-masthead border-b border-border">
+        <div class="mx-auto max-w-3xl px-5 py-12 sm:px-6 lg:py-16">
+          <PublicBreadcrumbs v-if="showBreadcrumbs" variant="inline" class="mb-8" />
+
+          <div class="border-l-2 border-brand pl-5 sm:pl-7">
+            <h1 class="u-display text-pretty text-3xl sm:text-4xl">
+              {{ article.title }}
+            </h1>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 pl-5 text-xs font-medium text-muted-foreground sm:pl-7">
+            <span v-if="article.tenant" class="flex items-center gap-1.5">
+              <IFluentOrganization16Regular class="size-3.5 text-brand" aria-hidden="true" />
+              {{ article.tenant }}
+            </span>
+            <span v-if="article.publish_time" class="flex items-center gap-1.5">
+              <IFluentCalendarLtr16Regular class="size-3.5 text-brand" aria-hidden="true" />
+              <time :datetime="isoPublishTime">{{ publishedOn }}</time>
+            </span>
+            <span v-if="article.reading_time" class="flex items-center gap-1.5">
+              <IFluentClock24Regular class="size-3.5 text-brand" aria-hidden="true" />
+              {{ $t('news.reading_time', { minutes: String(article.reading_time) }) }}
+            </span>
+
+            <!-- The design has no per-article language switch; this is built in its idiom rather
+                 than bolted on — the same hairline box the header's utility controls use, sitting
+                 with the other article metadata because that is what it is. -->
+            <Link
+              v-if="otherLangURL"
+              :href="otherLangURL"
+              class="inline-flex items-center gap-2 border border-border px-2.5 py-1 transition-colors hover:border-brand hover:text-brand sm:-my-[5px]"
+            >
+              <LocaleFlag :locale="otherLocale" />
+              <span>{{ $t('news.read_in_other_language') }}</span>
+            </Link>
+          </div>
+
+          <!-- Tags are ours too, and they are links: the old markup used <button> + router.visit,
+               which cannot be middle-clicked, opened in a tab, or followed by a crawler. -->
+          <ul v-if="tags.length > 0" class="mt-5 flex flex-wrap gap-2 pl-5 sm:pl-7">
+            <li v-for="tag in tags" :key="tag.id">
+              <TagChip :label="tag.name" :href="tag.href" variant="muted" />
+            </li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- ── Hero image ───────────────────────────────────────────────────────────────────────
+           Deliberately wider than the reading measure and pulled up so it straddles the band's
+           bottom edge — the one element that ties the masthead to the article below it. Full
+           colour: the grayscale treatment is for photography sitting *behind* type. -->
+      <figure v-if="article.image" class="mx-auto max-w-4xl px-5 sm:px-6">
+        <MediaFrame
+          as="div"
+          :image="article.image_media"
+          :src="article.image as string"
+          sizes="(min-width: 896px) 848px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 40px)"
+          :alt="article.title"
+          ratio="16/9"
+          eager
+          class="sm:-mt-8 sm:aspect-[2/1]"
+          :style="{ viewTransitionName: `news-image-${article.id}` }"
+        />
+        <figcaption v-if="article.image_media?.author ?? article.image_author" class="mt-2 text-right text-xs text-muted-foreground">
+          {{ article.image_media?.author ?? article.image_author }}
+        </figcaption>
+      </figure>
+
+      <!-- ── Body ─────────────────────────────────────────────────────────────────────────── -->
       <div class="mx-auto max-w-3xl px-5 py-12 sm:px-6 lg:py-16">
-        <PublicBreadcrumbs v-if="showBreadcrumbs" variant="inline" class="mb-8" />
+        <ReadingSizeControl>
+          <!-- v-html: sanitized on write (News short mutator) -->
+          <div v-if="article.short" class="rc-lead" v-html="article.short" />
 
-        <div class="border-l-2 border-brand pl-5 sm:pl-7">
-          <h1 class="u-display text-pretty text-3xl sm:text-4xl">
-            {{ article.title }}
-          </h1>
-        </div>
+          <HighlightsCallout v-if="article.highlights?.length" class="my-8" :highlights="article.highlights as string[]" />
 
-        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 pl-5 text-xs font-medium text-muted-foreground sm:pl-7">
-          <span v-if="article.tenant" class="flex items-center gap-1.5">
-            <IFluentOrganization16Regular class="size-3.5 text-brand" aria-hidden="true" />
-            {{ article.tenant }}
-          </span>
-          <span v-if="article.publish_time" class="flex items-center gap-1.5">
-            <IFluentCalendarLtr16Regular class="size-3.5 text-brand" aria-hidden="true" />
-            <time :datetime="isoPublishTime">{{ publishedOn }}</time>
-          </span>
-          <span v-if="article.reading_time" class="flex items-center gap-1.5">
-            <IFluentClock24Regular class="size-3.5 text-brand" aria-hidden="true" />
-            {{ $t('news.reading_time', { minutes: String(article.reading_time) }) }}
-          </span>
+          <!-- A nested canvas, not a `.wrapper` child, so its gutter/wide steps are zeroed out:
+               the width here is already bounded by the column above. -->
+          <div class="mt-8 rc-canvas text-base md:text-[1.0625rem]"
+            style="--rc-measure: 45rem; --rc-gutter: 0px; --rc-wide-step: 0px; --rc-content-step: 0px">
+            <slot />
+          </div>
+        </ReadingSizeControl>
 
-          <!-- The design has no per-article language switch; this is built in its idiom rather
-               than bolted on — the same hairline box the header's utility controls use, sitting
-               with the other article metadata because that is what it is. -->
-          <Link
-            v-if="otherLangURL"
-            :href="otherLangURL"
-            class="inline-flex items-center gap-2 border border-border px-2.5 py-1 transition-colors hover:border-brand hover:text-brand sm:-my-[5px]"
+        <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+          <SmartLink
+            :href="archiveHref"
+            prefetch
+            class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
           >
-            <LocaleFlag :locale="otherLocale" />
-            <span>{{ $t('news.read_in_other_language') }}</span>
-          </Link>
-        </div>
-
-        <!-- Tags are ours too, and they are links: the old markup used <button> + router.visit,
-             which cannot be middle-clicked, opened in a tab, or followed by a crawler. -->
-        <div v-if="tags.length > 0" class="mt-5 flex flex-wrap gap-2 pl-5 sm:pl-7">
-          <TagChip
-            v-for="tag in tags"
-            :key="tag.id"
-            :label="tag.name"
-            :href="tag.href"
-            variant="muted"
-          />
+            <IFluentArrowLeft16Regular class="size-4" />
+            {{ $t('news.all_news') }}
+          </SmartLink>
+          <ShareButton :title="article.title" />
         </div>
       </div>
-    </header>
-
-    <!-- ── Hero image ───────────────────────────────────────────────────────────────────────
-         Deliberately wider than the reading measure and pulled up so it straddles the band's
-         bottom edge — the one element that ties the masthead to the article below it. Full
-         colour: the grayscale treatment is for photography sitting *behind* type. -->
-    <div v-if="article.image" class="mx-auto max-w-4xl px-5 sm:px-6">
-      <MediaFrame
-        :image="article.image_media"
-        :src="article.image as string"
-        sizes="(min-width: 896px) 848px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 40px)"
-        :alt="article.title"
-        ratio="16/9"
-        eager
-        class="sm:-mt-8 sm:aspect-[2/1]"
-        :style="{ viewTransitionName: `news-image-${article.id}` }"
-      />
-      <p v-if="article.image_media?.author ?? article.image_author" class="mt-2 text-right text-xs text-muted-foreground">
-        {{ article.image_media?.author ?? article.image_author }}
-      </p>
-    </div>
-
-    <!-- ── Body ─────────────────────────────────────────────────────────────────────────── -->
-    <div class="mx-auto max-w-3xl px-5 py-12 sm:px-6 lg:py-16">
-      <ReadingSizeControl>
-        <!-- v-html: sanitized on write (News short mutator) -->
-        <div v-if="article.short" class="rc-lead" v-html="article.short" />
-
-        <HighlightsCallout v-if="article.highlights?.length" class="my-8" :highlights="article.highlights as string[]" />
-
-        <!-- A nested canvas, not a `.wrapper` child, so its gutter/wide steps are zeroed out:
-             the width here is already bounded by the column above. -->
-        <div class="mt-8 rc-canvas text-base md:text-[1.0625rem]"
-          style="--rc-measure: 45rem; --rc-gutter: 0px; --rc-wide-step: 0px; --rc-content-step: 0px">
-          <slot />
-        </div>
-      </ReadingSizeControl>
-
-      <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-        <SmartLink
-          :href="archiveHref"
-          prefetch
-          class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
-        >
-          <IFluentArrowLeft16Regular class="size-4" />
-          {{ $t('news.all_news') }}
-        </SmartLink>
-        <ShareButton :title="article.title" />
-      </div>
-    </div>
+    </article>
 
     <!-- ── Related ──────────────────────────────────────────────────────────────────────── -->
     <section v-if="relatedArticles.length > 0" class="border-t border-border bg-secondary/40">
@@ -123,12 +122,14 @@
           </SmartLink>
         </div>
 
-        <div class="grid gap-x-8 gap-y-10 pt-10 sm:grid-cols-2 lg:grid-cols-3">
-          <NewsCard v-for="related in relatedArticles" :key="related.id" :news="related" />
-        </div>
+        <ul class="grid gap-x-8 gap-y-10 pt-10 sm:grid-cols-2 lg:grid-cols-3">
+          <li v-for="related in relatedArticles" :key="related.id">
+            <NewsCard :news="related" class="h-full" />
+          </li>
+        </ul>
       </div>
     </section>
-  </article>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -140,6 +141,7 @@ import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { EyebrowLabel, MediaFrame, ReadingSizeControl, ShareButton, TagChip } from '@/Components/Public/Base';
+import { providePageHeading } from '@/Composables/usePageHeading';
 import type { ImageData } from '@/Types/media';
 import { formatDate, parseDate } from '@/Utils/dateTime';
 
@@ -178,6 +180,8 @@ interface RelatedArticle {
   publish_time: string | null;
   url: string;
 }
+
+providePageHeading();
 
 const props = withDefaults(defineProps<{
   article: Article;

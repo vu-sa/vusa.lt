@@ -31,10 +31,12 @@
           modelValue === option.value && 'text-brand-foreground hover:text-brand-foreground',
         )"
       >
-        <component :is="option.icon" v-if="option.icon" aria-hidden="true" />
-        <template v-if="!iconOnly">
-          {{ option.label }}
-        </template>
+        <slot name="option" :option :active="modelValue === option.value">
+          <component :is="option.icon" v-if="option.icon" aria-hidden="true" />
+          <template v-if="!iconOnly">
+            {{ option.label }}
+          </template>
+        </slot>
       </RadioGroupItem>
     </div>
   </RadioGroupRoot>

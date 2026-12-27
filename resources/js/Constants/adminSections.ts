@@ -1,6 +1,6 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import type { Component } from 'vue';
-import { Bell, BookA, BookOpen, BookOpenCheck, ChartNoAxesCombined, ChartNoAxesColumn, FileStack, Folder, Inbox, LayoutDashboard, ListTree, Mail, MailOpen, MailQuestion, MessagesSquare, PanelTop, Route, Settings2, Shapes, ShieldCheck, Tags, UserRoundPen, Waypoints } from '@lucide/vue';
+import { Bell, BookA, BookOpen, ChartNoAxesCombined, ChartNoAxesColumn, FileStack, Folder, GraduationCap, Inbox, LayoutDashboard, ListTree, Mail, MailOpen, MailQuestion, MessagesSquare, PanelTop, Route, Settings2, Shapes, ShieldCheck, Tags, UserRoundPen, Waypoints } from '@lucide/vue';
 
 import type { NavigationTileItem } from '@/Components/Patterns/NavigationTiles.vue';
 import { sectionHref, type AdminMenuItem, type AdminSection } from '@/Composables/useAdminNavigation';
@@ -9,9 +9,8 @@ import { FAMILY, getEntityTypeDefinition, type EntityCategory } from '@/Constant
 const sectionIcons: Record<string, Component> = {
   apzvalga: LayoutDashboard,
   kelias: Route,
+  mokymai: GraduationCap,
   wiki: BookOpen,
-  wiki_graph: Waypoints,
-  wiki_mine: BookOpenCheck,
   rodykle: BookA,
   padaliniu_apzvalga: ChartNoAxesColumn,
   pranesimai: Bell,
@@ -42,9 +41,7 @@ export const sectionIcon = (section: AdminSection): Component =>
 const sectionFamilies: Record<string, EntityCategory> = {
   kelias: FAMILY.tasks,
   wiki: FAMILY.tasks,
-  wiki_mine: FAMILY.tasks,
   rodykle: FAMILY.tasks,
-  wiki_graph: FAMILY.tasks,
   atsakomybes: FAMILY.people,
   veiklos_uzklausos: FAMILY.messages,
   mano_uzklausos: FAMILY.messages,

@@ -70,23 +70,45 @@
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          class="mt-1 size-9 shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:size-11"
-          :aria-label="$t('common.remove_row')"
-          data-action="remove-row"
-          @click="remove(index)"
-        >
-          <X class="size-4" />
-        </Button>
+        <div class="mt-1 flex shrink-0 items-start gap-1">
+          <Button
+            v-if="canTogglePrivate(row)"
+            type="button"
+            data-action="toggle-private"
+            :variant="row.is_private ? 'outline' : 'ghost'"
+            size="icon"
+            :class="[
+              'shrink-0',
+              row.is_private
+                ? 'border-status-attention-border bg-status-attention-surface text-status-attention hover:border-status-attention'
+                : 'text-muted-foreground hover:text-foreground',
+            ]"
+            :aria-pressed="Boolean(row.is_private)"
+            :aria-label="row.is_private ? $t('meetings.privacy.mark_public') : $t('meetings.privacy.mark_private')"
+            :title="row.is_private ? $t('meetings.privacy.internal_only') : $t('meetings.privacy.mark_private')"
+            @click="togglePrivate(index)"
+          >
+            <Lock v-if="row.is_private" class="size-4" aria-hidden="true" />
+            <LockOpen v-else class="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            class="shrink-0 text-muted-foreground hover:text-destructive"
+            :aria-label="$t('common.remove_row')"
+            data-action="remove-row"
+            @click="remove(index)"
+          >
+            <X class="size-4" />
+          </Button>
+        </div>
       </li>
     </ol>
 
     <AgendaTemplateChoices :schemas :compact="rows.length > 0" @choose="add" />
 
-    <p v-if="rows.some(row => row.kind === 'other')" class="text-xs text-muted-foreground" data-testid="templated-rows-plain-hint">
+    <p v-if="rows.some(canTogglePrivate)" class="text-xs text-muted-foreground" data-testid="templated-rows-plain-hint">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
   </div>
@@ -94,7 +116,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Lock, X } from '@lucide/vue';
+import { Lock, LockOpen, X } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -148,6 +170,14 @@ const setTitle = (index: number, title: string) => {
   const row = rows.value[index];
   if (row?.kind !== 'other') return;
   replace(index, { ...row, title });
+};
+
+const canTogglePrivate = (row: TemplatedAgendaRow) => row.kind === 'other' || !schemaOf(row)?.always_private;
+
+const togglePrivate = (index: number) => {
+  const row = rows.value[index];
+  if (!row || !canTogglePrivate(row)) return;
+  replace(index, { ...row, is_private: !row.is_private });
 };
 
 const add = (template: string | null) => {

@@ -5,7 +5,7 @@
     :hint="locale === 'en' ? $t('learning_library.source.en_optional_hint') : $t('learning_library.fields.source_hint')"
     :error="errorFor(locale) || otherError"
   >
-    <div class="space-y-3" :data-testid="`source-block-${locale}`">
+    <div class="space-y-3" data-slot="source-field" :data-testid="`source-block-${locale}`">
       <FormSegmentedControl
         :model-value="modes[locale]"
         :options="modeOptions"
@@ -15,74 +15,20 @@
       />
 
       <div v-if="modes[locale] === 'document'" class="space-y-2">
-        <div
-          v-if="selected[locale]"
-          class="flex items-center justify-between gap-2 border border-border bg-surface-subtle px-3 py-2"
-          :data-testid="`selected-document-${locale}`"
-        >
-          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <span class="truncate text-sm font-medium text-foreground">{{ selected[locale]!.title }}</span>
-            <span v-if="selected[locale]!.date" class="text-xs tabular-nums text-muted-foreground">{{ selected[locale]!.date }}</span>
-            <StatusBadge v-if="documentStatuses[selected[locale]!.status]" :status="documentStatuses[selected[locale]!.status]" voice="sentence" />
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            class="size-11 shrink-0"
-            :aria-label="$t('common.clear')"
-            :data-testid="`clear-document-${locale}`"
-            @click="clearDocument(locale)"
-          >
-            <X class="size-4" aria-hidden="true" />
-          </Button>
-        </div>
-
-        <div v-else class="relative">
-          <div class="relative flex items-center">
-            <Search class="pointer-events-none absolute z-1 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-            <Input
-              :id="`source-doc-search-${locale}`"
-              v-model="queries[locale]"
-              type="text"
-              :placeholder="$t('learning_library.source.search_placeholder')"
-              class="pl-9"
-              :data-testid="`document-search-input-${locale}`"
-              @focus="search(locale)"
-              @input="onInput(locale, $event)"
-            />
-          </div>
-
-          <div
-            v-if="open[locale] && (searching[locale] || results[locale].length > 0 || queries[locale].trim().length > 0)"
-            class="mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-popover text-popover-foreground"
-            role="listbox"
-            :data-testid="`document-results-${locale}`"
-          >
-            <p v-if="searching[locale]" class="px-3 py-2 text-xs text-muted-foreground">
-              {{ $t('learning_library.source.searching') }}
-            </p>
-            <p v-else-if="results[locale].length === 0" class="px-3 py-2 text-xs text-muted-foreground">
-              {{ entityText('not_found', 'document') }}
-            </p>
-            <button
-              v-for="doc in results[locale]"
-              :key="doc.id"
-              type="button"
-              role="option"
-              :aria-selected="selected[locale]?.id === doc.id"
-              class="flex min-h-11 w-full items-center justify-between gap-2 border-b border-border px-3 py-2 text-left text-sm last:border-b-0 hover:bg-accent"
-              :data-testid="`document-hit-${locale}-${doc.id}`"
-              @click="selectDocument(locale, doc)"
-            >
-              <span class="min-w-0 flex-1 truncate font-medium">{{ doc.title }}</span>
-              <span class="flex shrink-0 items-center gap-2">
-                <span v-if="doc.date" class="text-xs tabular-nums text-muted-foreground">{{ doc.date }}</span>
-                <StatusBadge v-if="documentStatuses[doc.status]" :status="documentStatuses[doc.status]" voice="sentence" />
-              </span>
-            </button>
-          </div>
-        </div>
+        <InlineSearchField
+          v-model:query="query"
+          :input-id="`source-doc-search-${locale}`"
+          :aria-label="$t('learning_library.source.search_placeholder')"
+          :placeholder="$t('learning_library.source.search_placeholder')"
+          :hits="results.map(toHit)"
+          :selected="selected[locale] ? toHit(selected[locale]!) : null"
+          :selected-test-id="`selected-document-${locale}`"
+          :clear-label="$t('common.clear')"
+          :empty-message="entityText('not_found', 'document')"
+          :searching
+          @choose="hit => selectDocument(hit.raw as LearningDocumentSearchHit)"
+          @clear="clearDocument"
+        />
 
         <p
           v-if="selected[locale] && selected[locale]!.status !== DocumentStatus.Published"
@@ -113,14 +59,15 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Search, X } from '@lucide/vue';
-import { computed, nextTick, reactive } from 'vue';
+import { useDebounceFn } from '@vueuse/core';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 
-import { apiRequest } from '@/Composables/apiRequest';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
+import { FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import InlineSearchField from '@/Components/Pickers/InlineSearchField.vue';
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Input } from '@/Components/ui/input';
+import { apiRequest } from '@/Composables/apiRequest';
 import { documentStatuses } from '@/Constants/statusIcons';
 import { DocumentStatus } from '@/Types/enums';
 import type { LearningDocumentSearchHit } from '@/Types/learning';
@@ -164,11 +111,10 @@ const otherError = computed(() => {
 });
 const URL_PATTERN = /^https?:\/\/\S+$/i;
 const selected = reactive<Record<LocaleKey, LearningDocumentSearchHit | null>>({ lt: props.documents?.lt ?? null, en: props.documents?.en ?? null });
-const queries = reactive<Record<LocaleKey, string>>({ lt: '', en: '' });
-const results = reactive<Record<LocaleKey, LearningDocumentSearchHit[]>>({ lt: [], en: [] });
-const searching = reactive<Record<LocaleKey, boolean>>({ lt: false, en: false });
-const open = reactive<Record<LocaleKey, boolean>>({ lt: false, en: false });
-const timers: Record<LocaleKey, ReturnType<typeof setTimeout> | null> = { lt: null, en: null };
+const query = ref('');
+const hits = ref<LearningDocumentSearchHit[]>([]);
+const searching = ref(false);
+const results = computed(() => query.value.trim().length >= 2 ? hits.value : []);
 
 const modeOptions = computed<FormSegmentOption<SourceMode>[]>(() => [
   { value: 'document', label: $t('learning_library.source.mode_document') },
@@ -186,47 +132,53 @@ function setMode(locale: LocaleKey, mode: SourceMode): void {
   };
 }
 
-function selectDocument(locale: LocaleKey, doc: LearningDocumentSearchHit): void {
-  selected[locale] = doc;
-  sources.value[locale].document_id = doc.id;
-  sources.value[locale].url = '';
-  open[locale] = false;
+const toHit = (doc: LearningDocumentSearchHit): NormalizedSearchHit => ({
+  id: `documents-${doc.id}`,
+  recordId: String(doc.id),
+  collection: 'documents',
+  title: doc.title,
+  subtitle: doc.date ?? undefined,
+  statusBadge: doc.status === DocumentStatus.Published ? undefined : documentStatuses[doc.status],
+  raw: doc,
+});
+
+function selectDocument(doc: LearningDocumentSearchHit): void {
+  selected[props.locale] = doc;
+  sources.value[props.locale] = { document_id: doc.id, url: '' };
+  query.value = '';
 }
 
-function clearDocument(locale: LocaleKey): void {
-  selected[locale] = null;
-  sources.value[locale].document_id = null;
-  drafts[locale].document_id = null;
+function clearDocument(): void {
+  selected[props.locale] = null;
+  sources.value[props.locale].document_id = null;
+  drafts[props.locale].document_id = null;
 }
 
-function onInput(locale: LocaleKey, event: Event): void {
-  // Read the field itself: the model update may not have landed yet.
-  const typed = ((event.target as HTMLInputElement | null)?.value ?? queries[locale]).trim();
-  if (URL_PATTERN.test(typed)) {
-    setMode(locale, 'url');
-    sources.value[locale].url = typed;
-    queries[locale] = '';
-    open[locale] = false;
-    void nextTick(() => document.getElementById(`source-url-${locale}`)?.focus());
+const search = useDebounceFn(async () => {
+  const term = query.value.trim();
+  if (term.length < 2) return;
+  searching.value = true;
+  const result = await apiRequest<LearningDocumentSearchHit[]>(route('knowledgeItems.documentSearch', { q: term }));
+  // A slower answer to an older query must not replace the newer one.
+  if (term !== query.value.trim()) return;
+  hits.value = result.ok && Array.isArray(result.data) ? result.data : [];
+  searching.value = false;
+}, 250);
+
+watch(() => props.locale, () => {
+  query.value = '';
+});
+watch(query, (typed) => {
+  hits.value = [];
+  const { locale } = props;
+  if (!URL_PATTERN.test(typed.trim())) {
+    void search();
     return;
   }
-  if (timers[locale]) clearTimeout(timers[locale]!);
-  timers[locale] = setTimeout(() => void search(locale), 150);
-}
-
-async function search(locale: LocaleKey): Promise<void> {
-  open[locale] = true;
-  searching[locale] = true;
-  try {
-    const result = await apiRequest<LearningDocumentSearchHit[]>(route('knowledgeItems.documentSearch', { q: queries[locale].trim() }));
-    if (result.status === 0) throw new TypeError(result.message ?? 'Network error');
-    if (result.ok) {
-      if (result.body === null) throw new SyntaxError('Unexpected end of JSON input');
-      results[locale] = Array.isArray(result.data) ? result.data : [];
-    }
-  }
-  finally {
-    searching[locale] = false;
-  }
-}
+  // A link pasted into the document search is a link source.
+  setMode(locale, 'url');
+  sources.value[locale].url = typed.trim();
+  query.value = '';
+  void nextTick(() => document.getElementById(`source-url-${locale}`)?.focus());
+});
 </script>

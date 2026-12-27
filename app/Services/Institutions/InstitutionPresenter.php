@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\InstitutionSecretaryController;
 use App\Http\Resources\InstitutionMeetingResource;
 use App\Http\Resources\ProblemSummaryResource;
 use App\Models\Duty;
+use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
@@ -24,6 +25,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\StudyProgram;
 use App\Models\Task;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyPresenter;
 use App\Services\DutyPanelPresenter;
@@ -47,7 +49,21 @@ class InstitutionPresenter
 
     public const string DUTY_HOLDERS = 'current_users:id,name,profile_photo_path,profile_photo_focal_point,pronouns';
 
-    /** @return array{id: string, name: string, is_active: bool, description: string|null, tenant: array{id: int, shortname: string}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>, has_public_meetings: bool, governance_scope: InstitutionScope, duties_count: int, meetings_count: int, problems_count: int, related_institutions_count: int, has_files: bool, managers: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null} */
+    /**
+     * @param  Collection<int, Tenant>  $tenants
+     * @return array<int, string> the public address an institution's alias is appended to, by tenant id
+     */
+    public static function aliasBaseUrls(Collection $tenants): array
+    {
+        $urls = [];
+        foreach ($tenants as $tenant) {
+            $urls[$tenant->id] = Institution::publicBaseUrl($tenant);
+        }
+
+        return $urls;
+    }
+
+    /** @return array{id: string, name: string, is_active: bool, description: string|null, tenant: array{id: int, shortname: string}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>, has_public_meetings: bool, governance_scope: InstitutionScope, duties_count: int, meetings_count: int, problems_count: int, related_institutions_count: int, has_files: bool, files_count: int, managers: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null} */
     public static function forShow(Institution $institution, bool $readOnly): array
     {
         $types = [];
@@ -58,6 +74,7 @@ class InstitutionPresenter
         foreach ($institution->managers() as $manager) {
             $managers[] = self::member($manager);
         }
+        $filesCount = $readOnly ? 0 : $institution->availableFiles()->count();
 
         return [
             'id' => $institution->id,
@@ -73,7 +90,8 @@ class InstitutionPresenter
             'problems_count' => (int) $institution->getAttribute('problems_count'),
             'related_institutions_count' => app(InstitutionRelationService::class)->relatedTo($institution->id)->count(),
             // Without files, the Failai tab gives way to an "add" action.
-            'has_files' => ! $readOnly && $institution->availableFiles()->exists(),
+            'has_files' => $filesCount > 0,
+            'files_count' => $filesCount,
             'managers' => $managers,
             'secretaries' => $readOnly ? [] : InstitutionSecretaryController::usersPayload(GetInstitutionSecretaries::execute($institution)),
             'sharepointPath' => $readOnly ? null : SharepointFileService::pathOrNull($institution),
@@ -177,20 +195,30 @@ class InstitutionPresenter
         return $term;
     }
 
-    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>}> */
-    public static function duties(Institution $institution, ?int $limit = null): array
+    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, types: list<array{id: int}>, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>, upcoming_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>}> */
+    public static function duties(Institution $institution, ?int $limit = null, bool $withUpcoming = false): array
     {
         if ($institution->relationLoaded('duties')) {
             $ordered = $institution->duties->sortBy('order');
             $selected = $limit === null || $limit < 0 ? $ordered : $ordered->take($limit);
-            $selected = $selected->values()->loadMissing(self::DUTY_HOLDERS);
+            $selected = $selected->values()->loadMissing([self::DUTY_HOLDERS, 'types:id']);
         } else {
-            $selected = $institution->duties()->with(self::DUTY_HOLDERS)->orderBy('order')
+            $selected = $institution->duties()->with([self::DUTY_HOLDERS, 'types:id'])->orderBy('order')
                 ->when($limit !== null, fn ($query) => $query->limit($limit))->get();
+        }
+
+        if ($withUpcoming) {
+            $selected->loadMissing('current_or_upcoming_users:id,name,profile_photo_path,profile_photo_focal_point');
         }
 
         $duties = [];
         foreach ($selected as $duty) {
+            $upcoming = [];
+            foreach ($withUpcoming ? $duty->current_or_upcoming_users->sortBy('pivot.start_date') : [] as $user) {
+                if ($user->pivot->start_date->isAfter(today())) {
+                    $upcoming[] = self::member($user);
+                }
+            }
             $attributes = $duty->attributesToArray();
             $users = [];
             foreach ($duty->current_users as $user) {
@@ -212,10 +240,12 @@ class InstitutionPresenter
                 'contacts_grouping' => $attributes['contacts_grouping'],
                 'places_to_occupy' => $attributes['places_to_occupy'],
                 'is_active' => $attributes['is_active'],
+                'types' => $duty->types->map(fn (DutyType $type): array => ['id' => $type->id])->values()->all(),
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
                 'deleted_at' => $attributes['deleted_at'],
                 'current_users' => $users,
+                'upcoming_users' => $upcoming,
             ];
         }
 

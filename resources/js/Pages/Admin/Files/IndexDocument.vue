@@ -9,6 +9,7 @@
     :removed-count="discovery.counts.removed"
     :refresh-key="discovery.lastRunAt"
     :changed-counts
+    :titles-read-only
   >
     <template #actions>
       <FilePicker v-if="pickerAvailable" @pick="handlePick">
@@ -156,7 +157,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Pencil, ExternalLink, EyeOff, FileUp, RefreshCw } from '@lucide/vue';
+import { ExternalLink, EyeOff, FileUp, Globe, RefreshCw } from '@lucide/vue';
 import { computed, onScopeDispose, ref } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
@@ -195,6 +196,8 @@ const props = defineProps<{
   defaultTenantShortnames: string[];
   /** Managers get every SharePoint file from the database; null for members who browse the published archive. */
   discovery: { lastRunAt: string | null; counts: { pending: number; removed: number } } | null;
+  /** SharePoint may not be written to here (everywhere but production). */
+  titlesReadOnly: boolean;
 }>();
 
 const { activeWorkspace } = useAdminNavigation();
@@ -224,8 +227,8 @@ const rowActions = (item: DocumentSearchResult): CollectionRowAction[] => {
   const canEdit = rowAbilities.can(item.id, 'update');
 
   return [
-    ...(canEdit ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
-    ...(item.anonymous_url ? [{ key: 'open', label: $t('common.open'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
+    ...(canEdit ? [{ key: 'sharepoint', label: $t('Atidaryti SharePoint'), shortLabel: $t('SharePoint'), icon: ExternalLink, role: 'open' as const, primary: true, external: true, href: route('documents.edit', item.id) }] : []),
+    ...(item.anonymous_url ? [{ key: 'open', label: canEdit ? $t('Atidaryti vusa.lt nuorodą') : $t('common.open'), icon: canEdit ? Globe : ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
     ...(canEdit
       ? [
           { key: 'refresh', label: $t('Atnaujinti iš SharePoint'), icon: RefreshCw, loading: refreshingId.value === String(item.id) },

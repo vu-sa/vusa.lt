@@ -14,6 +14,9 @@ use App\Models\FormField;
 use App\Models\Goal;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\KnowledgeItem;
+use App\Models\KnowledgeSection;
+use App\Models\LearningStep;
 use App\Models\LecturerReview;
 use App\Models\MailingList;
 use App\Models\MailingListExclusion;
@@ -33,6 +36,7 @@ use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
 use App\Models\Tenant;
+use App\Models\Training;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Database\Eloquent\Model;
@@ -78,6 +82,10 @@ class Auditables
         'study_set' => StudySet::class,
         'form' => Form::class,
         'agendaItem' => AgendaItem::class,
+        'knowledgeItem' => KnowledgeItem::class,
+        'knowledgeSection' => KnowledgeSection::class,
+        'learningStep' => LearningStep::class,
+        'training' => Training::class,
     ];
 
     /**

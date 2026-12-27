@@ -18,7 +18,7 @@ Develop at `https://www.vusa.test` (include `www.`). Test login is `test@test.co
 2. **One catalog** (`AdminNavigationCatalog`) feeds every menu; the palette accelerates but never hides.
 3. **Seven page types** — Overview, Collection, Record, Form, Sheet form, Guided flow, Workbench; one canonical page per record.
 4. **Forms edit attributes; relations live on the record.** One create door: **Veiksmai** → ActionWindow.
-5. **Budgets** — one brand fill per region; uppercase only for primary creation buttons, eyebrows, the workspace picker trigger, record tabs, content publishing options (`contentStatuses` / `bannerStatuses`), goal statuses (`goalStatuses`), and one operating status per model (`operatingStatuses`) — ordinary headlines, section and `FormPanel` headings, form labels, section tabs, every other button, row action, tag, chip (including quick filters and literal resource names) and status badge are sentence case (`voice="sentence"`); status colours are never brand.
+5. **Budgets** — one brand fill per region; sentence case everywhere except primary creation buttons, eyebrows and a few statuses (`.ai/rules/js-pages-admin.md`, "Visual budget"); status colours are never brand.
 6. **Phone and tablet are first-class** (390 · 820 · 1180 · 1440, 44px touch, nothing hover-only).
 7. **Speak like a colleague** — *tu*, verbs on buttons, one glossary. The benchmark is a rep finishing an emailed task on a phone in five minutes.
 8. **Let visuals speak** — no sentences in charts, number tiles or legends: arrows and numbers instead of words, explanations behind `InfoHint`, leads only when they add a fact. See `.ai/rules/visual-text.md`.
@@ -118,11 +118,11 @@ Most texts you need already exist. Before adding one, search `lang/` for the Lit
 
 1. Take the first that fits: `common.*` → `entityText()`, `deleteDialog()` or PHP `entityMessage()` → a key in the feature's own file → a new short key.
 2. Never write a sentence per model ("Ieškoti naujienų", "Žyma ištrinta"). Give a new model its noun forms in `entities.php` and the shared texts follow.
-3. Ask whether the text is needed at all. A lead or description that repeats the title goes.
+3. Ask whether the text is needed at all. A lead, hint, subtitle or description that repeats the title goes, even when its siblings have one.
 4. Write `lt` and `en` in the same change, with the glossary's words, in the narrowest of `admin`, `public` and `shared`.
 5. Remove a key with its last use.
 
-`TranslationIntegrityTest` and `UnusedTranslationTest` enforce this. Templates, noun forms and glossary: `.ai/rules/lang.md`.
+`TranslationIntegrityTest` and `UnusedTranslationTest` enforce this. Templates and noun forms: `.ai/rules/lang.md`; voice and glossary: `.ai/rules/lang-glossary.md`.
 
 ## Comments
 
@@ -276,7 +276,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Project Rules
 
-- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open `.ai/rules/index.md` (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
 
 ## Artisan
 
@@ -364,48 +364,5 @@ Vue components must have a single root element.
 
 - `spatie/laravel-medialibrary` associates files with Eloquent models, with support for collections, conversions, and responsive images.
 - Always activate the `medialibrary-development` skill when working with media uploads, conversions, collections, responsive images, or any code that uses the `HasMedia` interface or `InteractsWithMedia` trait.
-
-=== pestphp/pest-plugin-agent/core rules ===
-
-## Pest Agent Plugin
-
-`vendor/bin/pest --agent="<code>"` runs a one-off Pest assertion without creating a test file — the fastest way to verify that a change actually works (a route response, a model relationship, a rendered page, a form submission, mail firing, a screenshot, JavaScript errors, and so on).
-
-### ALWAYS load the skill first
-
-Whenever the user asks you to check, verify, confirm, or "make sure" something **works** — and it can be exercised on a route, page, form, model, job, mail, notification, or screenshot — you **MUST** load the **`pest-plugin-agent` skill before doing anything else**. Do not reach for a shell command, a throwaway test file, or manual reasoning first. This includes prompts like "verify the login form works", "did my change break X", "screenshot the homepage", "check this route returns 200", "make sure the mail fires", "is the form working", or any behavioral check after a Blade, Livewire, CSS, or JS change. Load the skill, then follow it exactly.
-
-### NEVER fight shell escaping — use SINGLE outer quotes
-
-Inline the snippet, but wrap it in **single** quotes, not double. Single quotes tell the shell to interpret nothing, so `$variables`, `\App\Models\User`, backticks, and `!` all pass through to PHP literally — **there is nothing to escape.** Use double quotes for PHP string literals inside:
-
-```bash
-vendor/bin/pest --agent='$user = \App\Models\User::factory()->create(); visit("/login")->type("email", $user->email)->press("Log in")->assertPathIs("/dashboard");'
-```
-
-Double outer quotes are the trap the shell springs on you — `--agent="…$user…"` makes the shell interpolate `$user` to nothing. Never do that, and never hand-escape `\$`.
-
-The one thing single quotes can't contain is a literal single quote (an apostrophe in the PHP). Only then, fall back to a file: **Write** the snippet to a `.php` file (plain body statements — no `<?php`, no `use`, fully qualified class names) and run `vendor/bin/pest --agent="$(cat /path/to/snippet.php)"`. `"$(cat …)"` passes the contents verbatim without re-parsing. The plugin resolves the test suite's `uses`/namespace itself, so the file's location does not matter (a scratch/temp path is fine — it need not live under `tests/`).
-
-### Browser checks require the browser plugin — ask before installing
-
-Whenever the request can only be answered in a real browser — "does login work", "is the page responsive", "screenshot the homepage", "check the mobile layout", "does the button click through", "are there JS/console errors", or any visual/interaction check — the `visit()` browser API is needed. It comes from a **separate** package, `pestphp/pest-plugin-browser`, which is powered by Playwright.
-
-If `visit()` is undefined (or the package is not installed), **do not install it silently — ask the user for permission first**, since it pulls in Node/Playwright dependencies and downloads browser binaries. Explain that the browser check needs it and confirm before running these commands:
-
-```bash
-composer require pestphp/pest-plugin-browser --dev   # the browser plugin (needs Node.js)
-npm install playwright@latest                         # Playwright driver
-npx playwright install                                # download the browser binaries
-```
-
-Once the user approves and it's installed, add `tests/Browser/Screenshots` to `.gitignore` so captured screenshots aren't committed. Browser assertions then run through the same `vendor/bin/pest --agent='…'` flow:
-
-```bash
-vendor/bin/pest --agent='visit("/login")->type("email", "test@example.com")->type("password", "password")->press("Log in")->assertPathIs("/dashboard");'
-vendor/bin/pest --agent='visit("/")->on()->mobile()->screenshot(fullPage: false, filename: "home-mobile");'
-```
-
-For full usage — backend examples, browser testing, screenshots, responsive checks, combining frontend and backend assertions, RefreshDatabase guidance, and pitfalls — load the **`pest-plugin-agent` skill**.
 
 </laravel-boost-guidelines>

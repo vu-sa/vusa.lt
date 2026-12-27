@@ -38,7 +38,7 @@
         type="button"
         variant="ghost"
         size="sm"
-        class="shrink-0 pointer-coarse:min-h-11"
+        class="shrink-0"
         :aria-label="`${entityText('edit', 'dutiable')}: ${user.name}`"
         :title="entityText('edit', 'dutiable')"
         @click="editTerm(user)"

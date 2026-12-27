@@ -98,9 +98,7 @@
           />
         </template>
       </CollectionRowList>
-      <p v-else class="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
-        {{ currentUsers.length ? $t('common.nothing_found') : $t('Ši pareigybė neturi narių') }}
-      </p>
+      <EmptyState v-else compact :title="currentUsers.length ? $t('common.nothing_found') : $t('Ši pareigybė neturi narių')" />
     </section>
 
     <section class="space-y-3" :aria-label="$t('Nauji nariai')">
@@ -159,6 +157,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarCheck, ListChecks, Loader2, PenLine, TriangleAlert, UserPlus, X } from '@lucide/vue';
 import { computed, inject, ref, useId, watch } from 'vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';

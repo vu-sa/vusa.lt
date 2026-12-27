@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -32,6 +32,10 @@ export default meta;
 export const Create = meta.story({
   args: {
     institution: { name: { lt: '', en: '' }, is_active: true, tenant_id: null, types: [] } as never,
+    aliasBaseUrls: Object.fromEntries(tenants.map(tenant => [
+      tenant.id,
+      `https://${tenant.type === 'pagrindinis' || tenant.type === 'pkp' ? 'www' : tenant.alias}.vusa.lt/lt/kontaktai`,
+    ])),
     duties: [],
     rememberKey: 'CreateInstitution',
   },
@@ -62,6 +66,14 @@ export const WithContacts = meta.story({
       ...timestamps,
     } as never,
     institutionTypes: scopedInstitutionTypes as never,
+  },
+  play: async ({ canvas }) => {
+    const logo = canvas.getByTestId('institution-logo-upload');
+    const actions = logo.querySelector<HTMLElement>('[data-slot="image-upload-actions"]')!;
+    const preview = within(logo).getByRole('img');
+    await expect(getComputedStyle(actions).opacity).toBe('1');
+    await expect(actions.getBoundingClientRect().top).toBeGreaterThanOrEqual(preview.getBoundingClientRect().bottom);
+    await expect(within(actions).getByRole('button', { name: 'Pakeisti' })).toBeVisible();
   },
 });
 

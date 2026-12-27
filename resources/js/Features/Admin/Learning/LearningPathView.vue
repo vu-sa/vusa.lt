@@ -1,7 +1,5 @@
 <template>
   <div class="space-y-12" data-slot="learning-path">
-    <LearningDocumentsEntry :documents="path.knowledge" :readonly />
-
     <ol v-if="hasSteps" class="relative">
       <li
         v-for="(station, index) in stations"
@@ -35,7 +33,7 @@
         <section class="col-span-2 col-start-1 row-start-1 min-w-0 sm:col-span-1 sm:col-start-2" :aria-labelledby="`stage-${station.stage}`">
           <header class="flex min-h-10 flex-wrap pl-13 sm:pl-0 items-center gap-x-4 gap-y-2 sm:min-h-12">
             <h2 :id="`stage-${station.stage}`" class="text-xl font-semibold leading-tight text-foreground sm:text-2xl">
-              {{ $t(`learning.path.stages.${station.stage}`) }}
+              {{ $t(`learning.stages.${station.stage}`) }}
             </h2>
             <span
               v-if="path.currentStage === station.stage"
@@ -50,30 +48,25 @@
               {{ $t('learning.path.stage_progress', { done: String(resolved(station.steps)), total: String(station.steps.length) }) }}
             </span>
           </header>
-          <p class="mt-1 max-w-prose pl-13 text-sm text-muted-foreground sm:pl-0">
-            {{ $t(`learning.path.stage_hints.${station.stage}`) }}
-          </p>
 
           <div v-for="group in groups(station.steps)" :key="group.label" class="mt-4">
             <h3 class="flex items-baseline gap-2 text-sm font-semibold text-foreground">
               {{ group.label }}
               <span class="text-xs font-normal tabular-nums text-muted-foreground">{{ resolved(group.steps) }}/{{ group.steps.length }}</span>
             </h3>
-            <ul class="mt-2 divide-y divide-border border border-border">
+            <ul :class="[ROW_LIST_PANEL_CLASS, 'mt-2']">
               <LearningStepRow
                 v-for="step in group.steps"
                 :key="step.id"
                 :step
-                :readonly
                 :coordinators
-                :institution-contacts
               />
             </ul>
           </div>
         </section>
       </li>
     </ol>
-    <EmptyState v-else heading-tag="h2" :title="$t('learning.path.empty_title')" :description="$t('learning.path.empty_description')" />
+    <EmptyState v-else-if="!path.setup.length" heading-tag="h2" :title="$t('learning.path.empty_title')" :description="$t('learning.path.empty_description')" />
 
     <section v-if="path.meetingPrep.length" data-slot="meeting-prep" aria-labelledby="meeting-prep-title">
       <header class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -97,7 +90,6 @@
               </p>
               <!-- v-html: sanitized on write (LearningStep::sanitizedHtmlTranslations) -->
               <div v-if="step.description" class="rc-prose mt-1 max-w-prose text-sm text-muted-foreground" data-slot="step-description" v-html="step.description" />
-              <LearningAudienceNotes :notes="step.audienceNotes" class="mt-2" />
             </div>
           </li>
         </ol>
@@ -110,19 +102,16 @@
 import { computed } from 'vue';
 import { Check, RefreshCw } from '@lucide/vue';
 
+import { ROW_LIST_PANEL_CLASS } from '@/Components/Patterns/panel';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { Badge } from '@/Components/ui/badge';
-import type { LearningCoordinator, LearningInstitutionContacts, LearningPathData, LearningStepData } from '@/Types/learning';
+import type { LearningCoordinator, LearningPathData, LearningStepData } from '@/Types/learning';
 
 import LearningStepRow from './LearningStepRow.vue';
-import LearningDocumentsEntry from './LearningDocumentsEntry.vue';
-import LearningAudienceNotes from './LearningAudienceNotes.vue';
 
 const props = defineProps<{
   path: LearningPathData;
-  readonly?: boolean;
   coordinators?: LearningCoordinator[];
-  institutionContacts?: LearningInstitutionContacts[];
 }>();
 
 const stations = computed(() => props.path.stages.filter(station => station.steps.length));

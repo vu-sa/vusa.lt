@@ -1,3 +1,6 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
@@ -33,7 +36,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/Goals and problems/Problem',
   component: ShowProblem,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -46,3 +49,14 @@ export const InProgress = meta.story({ tags: ['variant'], args: { state: 'in_pro
 export const Resolved = meta.story({ tags: ['variant'], args: { state: 'resolved' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
+
+export const FirstComment = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const add = await canvas.findByRole('button', { name: /pridėti komentarą/i });
+    await userEvent.click(add);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible());
+  },
+});

@@ -20,7 +20,7 @@
 
     <div v-else class="flex flex-col items-center gap-4 pt-2">
       <TimePicker v-model="pickedTime" :hour-range="[6, 23]" :minute-step="5" />
-      <Button variant="ghost" size="sm" class="pointer-coarse:h-11" @click="custom = false">
+      <Button variant="ghost" size="sm" @click="custom = false">
         <ChevronLeft class="size-4" />
         {{ $t('common.back') }}
       </Button>

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
-use App\Actions\GetUserCoordinators;
 use App\Actions\ResolveLearningPath;
 use App\Actions\SyncLearningAudiences;
 use App\Enums\LearningAudienceType;
@@ -18,16 +17,19 @@ use App\Models\Document;
 use App\Models\DutyType;
 use App\Models\InstitutionType;
 use App\Models\KnowledgeItem;
+use App\Models\KnowledgeItemSource;
+use App\Models\KnowledgeItemStructureNode;
 use App\Models\LearningAudience;
-use App\Models\Role;
 use App\Models\User;
 use App\Policies\KnowledgeItemPolicy;
 use App\Services\Documents\DocumentPreviewService;
 use App\Services\KnowledgeBasePresenter;
 use App\Services\KnowledgeSectionOptions;
 use App\Services\Learning\ResolvedLearningItem;
-use App\Services\LearningInstitutionContactsPresenter;
+use App\Services\LearningAudienceOptions;
 use App\Services\ModelAuthorizer;
+use App\Support\Activity\RelationLog;
+use App\Support\StructureGraphs;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +42,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class KnowledgeItemController extends AdminController
 {
-    public function __construct(private readonly ModelAuthorizer $authorizer, private readonly KnowledgeSectionOptions $sections) {}
+    public function __construct(private readonly ModelAuthorizer $authorizer, private readonly KnowledgeSectionOptions $sections, private readonly LearningAudienceOptions $audienceOptions) {}
 
     #[Authorize('manage', KnowledgeItem::class)]
     public function index(Request $request): Response
@@ -79,14 +81,14 @@ class KnowledgeItemController extends AdminController
         $canUpdate = $request->user()->can('update', $knowledgeItem);
 
         return Inertia::render('Admin/Knowledge/ShowKnowledgeItem', [
+            'commentsCount' => (int) $knowledgeItem->comments_count,
             'item' => $payload,
             ...KnowledgeBasePresenter::pageContext($knowledgeItem, app()->getLocale(), $request->user()),
             'doneIds' => KnowledgeBasePresenter::doneIds($request->user()),
             'inPath' => $inPath,
             'canTrack' => $knowledgeItem->is_active && $request->user()->can('view', $knowledgeItem),
-            'coordinators' => GetUserCoordinators::execute($request->user()),
-            'institutionContacts' => LearningInstitutionContactsPresenter::forUser($request->user(), app()->getLocale()),
             'canUpdate' => $canUpdate,
+            'lastChange' => KnowledgeBasePresenter::lastChange($knowledgeItem),
             ...($canUpdate ? ['subjectOptions' => $this->subjectOptions()] : []),
         ]);
     }
@@ -172,10 +174,10 @@ class KnowledgeItemController extends AdminController
                 SyncLearningAudiences::execute($knowledgeItem, $request->validated('audiences'));
             }
             if (array_key_exists('sources', $request->validated())) {
-                $this->syncSources($knowledgeItem, $request->validated('sources'));
+                RelationLog::around($knowledgeItem, 'sources', fn (): array => $this->sourceLabels($knowledgeItem), fn () => $this->syncSources($knowledgeItem, $request->validated('sources')));
             }
             if (array_key_exists('structure', $request->validated())) {
-                $this->syncStructure($knowledgeItem, $request->validated('structure'));
+                RelationLog::around($knowledgeItem, 'structure', fn (): array => $this->structureLabels($knowledgeItem), fn () => $this->syncStructure($knowledgeItem, $request->validated('structure')));
             }
         });
 
@@ -222,10 +224,12 @@ class KnowledgeItemController extends AdminController
     public function syncSubjects(SyncKnowledgeItemSubjectsRequest $request, KnowledgeItem $knowledgeItem): RedirectResponse
     {
         DB::transaction(function () use ($request, $knowledgeItem): void {
-            $knowledgeItem->subjects()->delete();
-            foreach (collect($request->validated('subjects'))->unique(fn (array $subject): string => $subject['type'].':'.$subject['id']) as $subject) {
-                $knowledgeItem->subjects()->create(['subject_type' => $subject['type'], 'subject_id' => (string) $subject['id']]);
-            }
+            RelationLog::around($knowledgeItem, 'subjects', fn (): array => $this->subjectLabels($knowledgeItem), function () use ($request, $knowledgeItem): void {
+                $knowledgeItem->subjects()->delete();
+                foreach (collect($request->validated('subjects'))->unique(fn (array $subject): string => $subject['type'].':'.$subject['id']) as $subject) {
+                    $knowledgeItem->subjects()->create(['subject_type' => $subject['type'], 'subject_id' => (string) $subject['id']]);
+                }
+            });
         });
 
         return back()->with('success', $this->entityMessage('updated', 'knowledgeItem'));
@@ -235,8 +239,6 @@ class KnowledgeItemController extends AdminController
     private function subjectOptions(): array
     {
         $locale = app()->getLocale();
-        $options = fn ($types): array => $types->map(fn ($type): array => ['id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id])
-            ->values()->all();
 
         $terms = [];
         foreach (KnowledgeItem::query()->active()->terms()->get(['id', 'title']) as $term) {
@@ -245,12 +247,11 @@ class KnowledgeItemController extends AdminController
         $collator = new \Collator($locale);
         usort($terms, fn (array $a, array $b): int => (int) $collator->compare($a['title'], $b['title']));
 
-        return ['institutionTypes' => $options(InstitutionType::query()->get(['id', 'title', 'parent_id'])), 'dutyTypes' => $options(DutyType::query()->get(['id', 'title', 'parent_id'])), 'terms' => $terms];
+        return ['institutionTypes' => LearningAudienceOptions::types(InstitutionType::class, $locale), 'dutyTypes' => LearningAudienceOptions::types(DutyType::class, $locale), 'terms' => $terms];
     }
 
     private function formOptions(User $user, string $ability, ?KnowledgeItem $item = null): array
     {
-        $locale = app()->getLocale();
         $scope = $this->authorizer->scope($user, "learningSteps.{$ability}.padalinys");
         $policy = app(KnowledgeItemPolicy::class);
         $knowledgeScope = $this->authorizer->scope($user, "knowledgeItems.{$ability}.padalinys");
@@ -260,21 +261,29 @@ class KnowledgeItemController extends AdminController
             'pageTenants' => GetTenantsForUpserts::execute($user, "knowledgeItems.{$ability}.padalinys", $this->authorizer)
                 ->toBase()->merge(GetTenantsForUpserts::execute($user, "learningSteps.{$ability}.padalinys", $this->authorizer))->unique('id')->sortBy('shortname')->values()->all(),
             'canPublishEverywhere' => $knowledgeScope->isAllScope || $scope->isAllScope,
-            'audienceTypes' => array_map(fn (LearningAudienceType $type): string => $type->value,
-                array_filter(LearningAudienceType::cases(), fn (LearningAudienceType $type): bool => $type !== LearningAudienceType::Purpose)),
-            'canTargetEverywhere' => $scope->isAllScope,
-            'tenants' => GetTenantsForUpserts::execute($user, "learningSteps.{$ability}.padalinys", $this->authorizer)->all(),
-            'institutionTypes' => InstitutionType::query()->get(['id', 'title', 'parent_id'])->map(fn (InstitutionType $type): array => [
-                'id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id,
-            ])->values()->all(),
-            'dutyTypes' => DutyType::query()->get(['id', 'title', 'parent_id'])->map(fn (DutyType $type): array => [
-                'id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id,
-            ])->values()->all(),
-            'responsibilities' => Role::query()->exceptSuperAdmin()->get()->map(fn (Role $role): array => [
-                'id' => $role->id, 'title' => $role->displayTitle($locale),
-            ])->sortBy('title')->values()->all(),
+            ...$this->audienceOptions->for($user, $ability, app()->getLocale()),
             'sections' => $this->sections->options($user, $ability),
         ];
+    }
+
+    /** @return list<string> */
+    private function subjectLabels(KnowledgeItem $item): array
+    {
+        return array_column(KnowledgeBasePresenter::subjects($item->load('subjects.subject'), app()->getLocale()), 'title');
+    }
+
+    /** @return list<string> */
+    private function sourceLabels(KnowledgeItem $item): array
+    {
+        return $item->sources()->with('document')->get()
+            ->map(fn (KnowledgeItemSource $source): string => strtoupper($source->locale).' · '.($source->document->title ?? $source->url))->values()->all();
+    }
+
+    /** @return list<string> */
+    private function structureLabels(KnowledgeItem $item): array
+    {
+        return $item->structureNodes()->get()
+            ->map(fn (KnowledgeItemStructureNode $place): string => StructureGraphs::label($place->graph, $place->node, app()->getLocale()))->values()->all();
     }
 
     /** A new or moved article goes to the end of its section; the order is set on the section page. */

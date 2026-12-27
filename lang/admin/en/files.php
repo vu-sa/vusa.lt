@@ -6,8 +6,13 @@ return [
         'open_in_sharepoint' => 'Open the folder in SharePoint (needs a VU SR Microsoft account)',
         'revoke_title' => 'Revoke the link?',
         'revoke_description' => 'Anyone you sent this link to will no longer be able to open the file. Opening the file next time creates a new link.',
+        'upload_protocol' => 'Upload minutes',
+        'upload_other' => 'Upload another file',
+        'drop_hint' => 'Drop files here or use a button below.',
     ],
     'ui' => [
+        'edit_document_title' => 'Edit title',
+        'titles_read_only' => 'SharePoint is read-only here, so document titles cannot be changed.',
         'lead' => 'Browse, upload and organise public and internal website files.',
         'actions_for' => 'Actions for “:name”',
         'add_folder_in' => 'The new folder will be created in “:folder”.',

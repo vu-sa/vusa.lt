@@ -1,7 +1,8 @@
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3">
+  <div ref="pickerRoot" class="flex min-h-0 flex-1 flex-col gap-3">
     <section class="flex shrink-0 flex-col gap-2" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
+        data-picker-search
         :query="source.query.value"
         :placeholder="searchPlaceholder"
         :has-filters="source.facets.value.length > 0"
@@ -35,6 +36,7 @@
 
     <SearchSplitView
       v-model:selected-hit="selectedHit"
+      :picker-root
       :hits
       :is-loading="source.isLoading.value"
       :is-loading-more="source.isLoadingMore.value"
@@ -74,7 +76,7 @@
 </template>
 
 <script setup lang="ts" generic="T = unknown">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
@@ -104,6 +106,7 @@ defineEmits<{
   toggle: [hit: NormalizedSearchHit];
 }>();
 
+const pickerRoot = useTemplateRef<HTMLElement>('pickerRoot');
 const selectedHit = ref<NormalizedSearchHit | null>(null);
 const filtersOpen = ref(false);
 

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
+use App\Enums\LearningStepArea;
 use App\Enums\LearningStepKind;
 use App\Http\Requests\Concerns\ValidatesLearningAudiences;
 use App\Models\LearningStep;
@@ -24,12 +25,27 @@ class LearningStepRequest extends FormRequest
         return $this->user()->can($step instanceof LearningStep ? 'update' : 'create', $step instanceof LearningStep ? $step : LearningStep::class);
     }
 
+    /** The setup checklist has no stages, so its steps are not asked for one. */
+    protected function prepareForValidation(): void
+    {
+        $step = $this->route('learningStep');
+        $area = $this->input('area') ?? ($step instanceof LearningStep ? $step->area->value : null);
+        if ($step?->is_system || $this->input('kind') !== LearningStepKind::Action->value || $area !== LearningStepArea::Platform->value || ! is_array($this->input('audiences'))) {
+            return;
+        }
+
+        $this->merge(['audiences' => array_map(
+            fn (mixed $audience): mixed => is_array($audience) ? [...$audience, 'stage' => LearningStage::BeforeStart->value] : $audience,
+            $this->input('audiences'),
+        )]);
+    }
+
     public function rules(): array
     {
         if ($this->route('learningStep')?->is_system) {
             return [
                 'sources' => ['prohibited'], 'learning_section_id' => ['prohibited'], 'knowledge_section_id' => ['prohibited'],
-                'order' => ['sometimes', 'integer', 'min:0'], 'is_active' => ['sometimes', 'boolean'],
+                'is_active' => ['sometimes', 'boolean'],
                 'audiences' => ['sometimes', 'array', 'min:1'],
                 'audiences.*' => ['array:id,stage,order'],
                 'audiences.*.id' => ['required', 'string'],
@@ -40,19 +56,18 @@ class LearningStepRequest extends FormRequest
 
         return [
             'kind' => ['required', Rule::enum(LearningStepKind::class)],
+            'area' => ['sometimes', 'exclude_unless:kind,action', Rule::enum(LearningStepArea::class)],
             'learning_section_id' => ['prohibited'],
             'knowledge_section_id' => ['prohibited'],
             'sources' => ['prohibited'],
             'audiences' => ['required', 'array', 'min:1'],
-            'audiences.*' => ['array:id,type,source_id,tenant_id,importance,stage,description,order'],
+            'audiences.*' => ['array:id,type,source_id,tenant_id,importance,stage,order'],
             'audiences.*.id' => ['nullable', 'string'],
             'audiences.*.type' => ['required', Rule::enum(LearningAudienceType::class)],
             'audiences.*.source_id' => ['nullable', 'string', 'max:26', 'required_unless:audiences.*.type,everyone'],
             'audiences.*.tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
             'audiences.*.importance' => ['required', Rule::enum(LearningImportance::class)],
             'audiences.*.stage' => ['nullable', Rule::enum(LearningStage::class)],
-            'audiences.*.description' => ['nullable', 'array:lt,en'],
-            'audiences.*.description.*' => ['nullable', 'string', 'max:20000'],
             'audiences.*.order' => ['sometimes', 'integer', 'min:0'],
             'title' => ['required', 'array:lt,en'],
             'title.lt' => ['required', 'string', 'max:255'],
@@ -64,7 +79,6 @@ class LearningStepRequest extends FormRequest
             'action_url' => ['exclude_unless:kind,action', 'nullable', 'array:lt,en'],
             // A page inside the platform ("/mano/…") or a full web address.
             'action_url.*' => ['nullable', 'string', 'max:2048', 'regex:#^(https?://[^\s]+|/(?!/)[^\s]*)$#i'],
-            'order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
             'reviewed_at' => ['nullable', 'date'],
         ];

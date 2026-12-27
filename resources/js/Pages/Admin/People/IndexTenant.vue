@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate ? { label: entityText('new', 'tenant'), href: route('tenants.create') } : undefined"
     :row-actions="item => rowActions(item)"
     :source
     collection="tenants"
@@ -14,15 +15,6 @@
     :search-placeholder="entityText('search', 'tenant')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
-    <template #actions>
-      <Button v-if="canCreate" as-child variant="brand">
-        <Link :href="route('tenants.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'tenant') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <div class="min-w-0 flex-1">
@@ -64,9 +56,9 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -76,7 +68,6 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { ConfirmDialog } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { TenantInstitution } from '@/Components/AdminForms/TenantForm.vue';
 import { entityText } from '@/Utils/entityText';

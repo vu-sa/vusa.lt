@@ -45,6 +45,7 @@ export default defineMain({
     // States that differ by a badge or a line, and phone copies: tested, one click away in the filter menu.
     'variant': {
       defaultFilterSelection: 'exclude',
+      hideFromAutodocs: true,
     },
     // Dark-mode axe/contrast checks run in `npm run test:storybook`; humans use the Theme toolbar.
     'dark-check': {

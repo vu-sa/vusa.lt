@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import IndexLearningStep from '@/Pages/Admin/Learning/IndexLearningStep.vue';
-import { LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
 import type { LearningLibraryStep } from '@/Types/learning';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
@@ -20,6 +20,7 @@ const steps: LearningLibraryStep[] = [
     id: 'guide',
     title: 'Read the guide',
     kind: LearningStepKind.MeetingPrep,
+    area: LearningStepArea.Representation,
     audiences: [{ id: 'a1', type: LearningAudienceType.Everyone, label: 'Visi', stage: LearningStage.BeforeStart, importance: LearningImportance.Essential }],
     audienceTypes: [LearningAudienceType.Everyone],
     order: 0,
@@ -30,6 +31,7 @@ const steps: LearningLibraryStep[] = [
     id: 'action',
     title: 'Meet your team',
     kind: LearningStepKind.Action,
+    area: LearningStepArea.Representation,
     audiences: [{ id: 'a2', type: LearningAudienceType.InstitutionType, label: 'Taryba', stage: LearningStage.BeforeStart, importance: LearningImportance.Recommended }],
     audienceTypes: [LearningAudienceType.InstitutionType],
     order: 1,
@@ -120,11 +122,19 @@ describe('learning library', () => {
     wrapper.unmount();
   });
 
+  it('offers reordering only when every step may be changed', async () => {
+    const wrapper = render();
+    expect(wrapper.find('[data-testid="reorder-steps"]').exists()).toBe(false);
+    await wrapper.setProps({ steps: steps.map(step => ({ ...step, canUpdate: true })) });
+    expect(wrapper.find('[data-testid="reorder-steps"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('uses the controller permission prop for the creation action', async () => {
     const wrapper = render();
-    expect(wrapper.find('[data-testid="create-learning-step"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="collection-create-action"]').exists()).toBe(false);
     await wrapper.setProps({ canCreate: true });
-    expect(wrapper.get('[data-testid="create-learning-step"]').attributes('href')).toContain('learningSteps.create');
+    expect(wrapper.get('[data-slot="collection-create-action"]').attributes('href')).toContain('learningSteps.create');
     wrapper.unmount();
   });
 });

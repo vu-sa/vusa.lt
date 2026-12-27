@@ -62,7 +62,7 @@ const availableOverview: AnalyticsOverviewData = {
   },
 };
 
-const counts = { newsDrafts: 2, calendarDrafts: 0, news: 14, pages: 9 };
+const counts = { newsDrafts: 2, calendarDrafts: 0 };
 
 const units = [{ id: 1, shortname: 'VU SA MIF' }, { id: 2, shortname: 'VU SA FF' }] as unknown as App.Entities.Tenant[];
 
@@ -159,7 +159,7 @@ describe('ShowSvetaine traffic section', () => {
 
     expect(wrapper.text()).toContain('analytics.unavailable_title');
     // The rest of the page must still render.
-    expect(wrapper.find('[data-slot="overview-numbers"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="overview-alerts"]').exists()).toBe(true);
   });
 
   it('shows an empty state when the tenant has no page views yet', () => {
@@ -176,29 +176,31 @@ describe('ShowSvetaine traffic section', () => {
   });
 });
 
-describe('ShowSvetaine numbers', () => {
+describe('ShowSvetaine alerts', () => {
   beforeEach(() => {
     mockController.data.value = null;
     mockController.isFetching.value = false;
   });
 
-  it('links every number to the list it counts, narrowed to the selected unit', () => {
-    const wrapper = mountPage();
-    const link = (key: string) => decodeURIComponent(wrapper.find(`[data-number="${key}"]`).attributes('href') ?? '');
+  it('links each draft alert above zero to the list it counts, narrowed to the selected unit', () => {
+    const wrapper = mountPage({ counts: { newsDrafts: 2, calendarDrafts: 1 } });
+    const link = (key: string) => decodeURIComponent(wrapper.find(`[data-alert="${key}"]`).attributes('href') ?? '');
 
     expect(link('news_drafts')).toContain('news.index');
     expect(link('news_drafts')).toContain('"draft":true');
     expect(link('news_drafts')).toContain('"tenant_id":1');
+    expect(link('calendar_drafts')).toContain('calendar.index');
     expect(link('calendar_drafts')).toContain('"is_draft":true');
-    expect(link('pages')).toContain('pages.index');
+    expect(link('calendar_drafts')).toContain('"tenant_id":1');
   });
 
-  it('leaves out a number the user may not open', () => {
-    const wrapper = mountPage({ counts: { ...counts, newsDrafts: null, news: null } });
+  it('hides draft alerts when the count is zero or the user may not open them', () => {
+    expect(mountPage({ counts: { newsDrafts: 0, calendarDrafts: null } }).find('[data-slot="overview-alerts"]').exists()).toBe(false);
 
-    expect(wrapper.find('[data-number="news_drafts"]').exists()).toBe(false);
-    expect(wrapper.find('[data-number="news"]').exists()).toBe(false);
-    expect(wrapper.find('[data-number="pages"]').exists()).toBe(true);
+    const wrapper = mountPage({ counts: { newsDrafts: null, calendarDrafts: 1 } });
+
+    expect(wrapper.find('[data-alert="news_drafts"]').exists()).toBe(false);
+    expect(wrapper.find('[data-alert="calendar_drafts"]').exists()).toBe(true);
   });
 });
 

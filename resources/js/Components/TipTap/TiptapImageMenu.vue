@@ -15,7 +15,7 @@
     class="z-50 flex items-center gap-1 rounded-md border border-border bg-popover p-1 shadow-md"
   >
     <ButtonGroup>
-      <Button v-for="option in alignments" :key="option.value" size="sm" class="h-8 w-8 p-0"
+      <Button v-for="option in alignments" :key="option.value" type="button" size="sm" class="h-8 w-8 p-0"
         :variant="isAlignmentActive(option.value) ? 'default' : 'ghost'" :title="option.label"
         @click="setAlignment(option.value)">
         <component :is="option.icon" class="h-4 w-4" />
@@ -38,7 +38,7 @@
       </DropdownMenuContent>
     </DropdownMenu>
 
-    <Button size="sm" variant="ghost" class="h-8 gap-1 px-2" :title="$t('rich-content.image_alt_text')"
+    <Button type="button" size="sm" variant="ghost" class="h-8 gap-1 px-2" :title="$t('rich-content.image_alt_text')"
       @click="openAccessibilityDialog">
       <IFluentAccessibility24Regular class="h-4 w-4" />
       <!-- Missing alt is the one thing worth nagging about inline; everything else is
@@ -50,7 +50,7 @@
 
     <Separator orientation="vertical" class="mx-1 h-5" />
 
-    <Button size="sm" variant="ghost" class="h-8 w-8 p-0 text-destructive hover:text-destructive/80"
+    <Button type="button" size="sm" variant="ghost" class="h-8 w-8 p-0 text-destructive hover:text-destructive/80"
       :title="$t('rich-content.image_remove')" @click="removeImage">
       <IFluentDelete24Regular class="h-4 w-4" />
     </Button>

@@ -109,6 +109,10 @@ Schedule::command('notifications:access-changes')
     ->dailyAt('09:05')
     ->name('access-change-notices');
 
+Schedule::command('notifications:key-expiry-reminders')
+    ->dailyAt('09:10')
+    ->name('key-expiry-reminders');
+
 // Overdue summaries enter the queue before the Monday 15:00 digest.
 Schedule::command('notifications:task-overdue-reminders')
     ->weeklyOn(1, '14:30')

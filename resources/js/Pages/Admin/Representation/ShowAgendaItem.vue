@@ -1,6 +1,7 @@
 <template>
   <RecordPage
     v-model:section="section"
+    section-query-key="tab"
     :history-subject="isRedacted ? undefined : { type: 'agendaItem', id: agendaItem.id }"
     :title="displayTitle"
     title-voice="sentence"
@@ -73,6 +74,50 @@
       </span>
     </template>
 
+    <template v-if="canUpdate && readyToConfirm" #actions>
+      <Button
+        variant="outline"
+        voice="sentence"
+        data-testid="agenda-item-edit"
+        @click="handleRecordAction('edit')"
+      >
+        <PenLine class="size-4" aria-hidden="true" />
+        {{ $t('meetings.item.edit') }}
+      </Button>
+    </template>
+
+    <template v-if="canUpdate && !isDesktop && !isRedacted" #next-actions>
+      <Button v-bind="NOTES_BUTTON" @click="notesOpen = true">
+        <NotebookPen class="size-4" />
+        {{ $t('meetings.item.notes') }}
+      </Button>
+    </template>
+
+    <template v-if="readyToConfirm" #alert>
+      <RecordAlert
+        :icon="BadgeCheck"
+        :title="$t(confirmation?.passes_to.length ? 'agenda_confirmation.item_alert_pass_title' : 'agenda_confirmation.item_alert_title')"
+        data-testid="agenda-item-confirm-alert"
+      >
+        <template v-if="confirmAlertBody" #default>
+          {{ confirmAlertBody }}
+        </template>
+        <template #actions>
+          <Button
+            variant="brand"
+            class="max-sm:w-full"
+            :disabled="confirming || (confirmationQueued && form.processing)"
+            data-testid="agenda-item-confirm-top"
+            @click="confirmItem"
+          >
+            <Loader2 v-if="confirming || (confirmationQueued && form.processing)" class="size-4 animate-spin" aria-hidden="true" />
+            <BadgeCheck v-else class="size-4" aria-hidden="true" />
+            {{ $t(confirmation?.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
+          </Button>
+        </template>
+      </RecordAlert>
+    </template>
+
     <template #fact-people>
       <LabelledUsersFact :label="$t('Atstovauja')" :popover-title="$t('Atstovai')" :users="representatives" />
     </template>
@@ -132,44 +177,25 @@
         {{ $t('meetings.privacy.placeholder') }}
       </p>
       <div v-else class="space-y-10">
-        <RecordNextActions layout="strip" only="steps" :actions="nextActions">
-          <template v-if="canUpdate && !isDesktop" #default>
-            <Button v-bind="NOTES_BUTTON" @click="notesOpen = true">
-              <NotebookPen class="size-4" />
-              {{ $t('meetings.item.notes') }}
-            </Button>
-          </template>
-        </RecordNextActions>
-
-        <OverviewSection
-          v-if="templateSchema && templateFacts.some(fact => fact.value)"
-          variant="home"
-          :title="templateSchema.label"
-          :icon="ClipboardList"
-          data-testid="agenda-item-template-facts"
-        >
-          <template v-if="canUpdate" #actions>
-            <SectionHeaderAction :icon="PenLine" :label="$t('common.edit')" @click="editTemplateFacts" />
-          </template>
-          <dl class="-mt-3 divide-y divide-border border-b border-border text-sm">
-            <div v-for="fact in templateFacts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
-              <dt class="text-muted-foreground">
-                {{ fact.label }}
-              </dt>
-              <dd class="min-w-0 break-words font-medium text-foreground">
-                {{ fact.value ?? '—' }}
-              </dd>
-            </div>
-          </dl>
-        </OverviewSection>
-
-        <AgendaItemHandoffSections v-if="handoff?.from" :handoff part="from" />
-
         <AgendaItemBody
           :form
           :editable="canUpdate"
           :requires-student-perspective
           @manage-votes="votesSheetOpen = true" />
+
+        <OverviewSection
+          v-if="requiresStudentPerspective && !replacesField('student_position')"
+          :empty="!studentPositionText"
+          :empty-text="$t('meetings.item.student_position_empty')"
+          :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'), MessageSquareQuote)"
+          variant="home"
+          :title="$t('meetings.item.student_position')"
+          :icon="MessageSquareQuote"
+        >
+          <p v-if="studentPositionText" class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground">
+            {{ studentPositionText }}
+          </p>
+        </OverviewSection>
 
         <OverviewSection
           v-for="group in templateGroups"
@@ -195,6 +221,28 @@
         </OverviewSection>
 
         <OverviewSection
+          v-if="templateSchema && templateFacts.some(fact => fact.value)"
+          variant="home"
+          :title="templateSchema.label"
+          :icon="ClipboardList"
+          data-testid="agenda-item-template-facts"
+        >
+          <template v-if="canUpdate" #actions>
+            <SectionHeaderAction :icon="PenLine" :label="$t('common.edit')" @click="editTemplateFacts" />
+          </template>
+          <dl class="divide-y divide-border text-sm">
+            <div v-for="fact in templateFacts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
+              <dt class="text-muted-foreground">
+                {{ fact.label }}
+              </dt>
+              <dd class="min-w-0 break-words font-medium text-foreground">
+                {{ fact.value ?? '—' }}
+              </dd>
+            </div>
+          </dl>
+        </OverviewSection>
+
+        <OverviewSection
           v-if="!replacesField('description')"
           :empty="!descriptionText"
           :empty-text="$t('meetings.item.description_empty')"
@@ -209,22 +257,31 @@
           </p>
         </OverviewSection>
 
-        <OverviewSection
-          v-if="requiresStudentPerspective && !replacesField('student_position')"
-          :empty="!studentPositionText"
-          :empty-text="$t('meetings.item.student_position_empty')"
-          :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'), MessageSquareQuote)"
-          variant="home"
-          :title="$t('meetings.item.student_position')"
-          :icon="MessageSquareQuote"
-        >
-          <p v-if="studentPositionText" class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground">
-            {{ studentPositionText }}
-          </p>
-        </OverviewSection>
+        <!-- After everything it asks to look over. -->
+        <AgendaItemConfirmationRow
+          v-if="confirmation && (confirmation.confirmed_at || canUpdate)"
+          :confirmation
+          :checks="confirmationChecks"
+          :editable="canUpdate"
+          :quiet="readyToConfirm"
+          :processing="confirming || (confirmationQueued && form.processing)"
+          @confirm="confirmItem"
+          @undo="undoConfirmation"
+        />
+
+        <!-- What is missing is offered after what is there; the steps stay above the tabs. -->
+        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
+      </div>
+    </template>
+
+    <template v-if="hasContextTab" #context>
+      <div class="space-y-10" data-slot="agenda-item-context">
+        <AgendaItemHandoffSections v-if="handoff?.from" :handoff part="from" />
+        <AgendaItemHandoffSections v-if="handoff?.to.length" :handoff part="to" />
 
         <OverviewSection
           v-for="former in formerTexts"
+          :id="`agenda-item-former-${former.key}`"
           :key="former.key"
           variant="home"
           :title="former.label"
@@ -236,24 +293,11 @@
           </p>
         </OverviewSection>
 
-        <!-- After everything it asks to look over. -->
-        <AgendaItemConfirmationRow
-          v-if="confirmation && (confirmation.confirmed_at || canUpdate)"
-          :confirmation
-          :checks="confirmationChecks"
-          :editable="canUpdate"
-          :processing="confirming || (confirmationQueued && form.processing)"
-          @confirm="confirmItem"
-          @undo="undoConfirmation"
-        />
-
-        <AgendaItemHandoffSections v-if="handoff?.to.length" :handoff part="to" />
-
         <OverviewSection
-          v-if="problems.length || canUpdate"
+          v-if="problems.length"
+          id="agenda-item-problems"
           variant="home"
-          :empty="!problems.length"
-          :empty-action="emptyProblemAction"
+          content-ruled
           :title="$t('Susijusios problemos')"
           :icon="problemIcon"
           data-testid="agenda-item-problems"
@@ -261,19 +305,15 @@
           <template v-if="canUpdate" #actions>
             <SectionHeaderAction :icon="Link2" :label="$t('Susieti problemą')" data-testid="agenda-item-link-problem" @click="problemSheetOpen = true" />
           </template>
-          <ProblemSummaryList v-if="problems.length" :problems :removable="canUpdate" frame="attached" @remove="unlinkProblem" />
+          <ProblemSummaryList :problems :removable="canUpdate" frame="panel" @remove="unlinkProblem" />
         </OverviewSection>
 
-        <!-- Goals pilot: absent outside it. -->
-        <Deferred v-if="goalsExperiment" data="goalLinks">
-          <template #fallback>
-            <Skeleton class="h-11" />
-          </template>
-          <AgendaItemGoalsPanel v-if="goalLinks" :agenda-item-id="agendaItem.id" :goal-links />
-        </Deferred>
-
-        <!-- What is missing is offered after what is there; the steps stay at the top. -->
-        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
+        <AgendaItemGoalsPanel
+          v-if="goalsExperiment && goalLinks?.goals.length"
+          v-model:sheet-open="goalSheetOpen"
+          :agenda-item-id="agendaItem.id"
+          :goal-links
+        />
       </div>
     </template>
 
@@ -282,7 +322,7 @@
     </template>
 
     <template v-if="showActivity" #activity>
-      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="commentsRevealed = false" />
+      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="hideComments" />
     </template>
 
     <AgendaItemSheetForm
@@ -311,6 +351,20 @@
       :linked-ids="problems.map(problem => problem.id)"
       :except="['goalLinks']"
     />
+
+    <!-- Goals pilot: deferred fetch stays mounted even before Kontekstas exists. -->
+    <Deferred v-if="goalsExperiment && !isRedacted" data="goalLinks">
+      <template #fallback>
+        <span class="sr-only" />
+      </template>
+      <AgendaItemGoalsPanel
+        v-if="goalLinks && !goalLinks.goals.length && goalLinks.options.length"
+        v-model:sheet-open="goalSheetOpen"
+        sheet-only
+        :agenda-item-id="agendaItem.id"
+        :goal-links
+      />
+    </Deferred>
 
     <AgendaItemTemplateDialog
       v-if="canUpdate"
@@ -368,8 +422,9 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provi
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
+import { BadgeCheck, Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
@@ -386,11 +441,11 @@ import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import AgendaItemVotesSheetForm from '@/Components/AgendaItems/AgendaItemVotesSheetForm.vue';
-import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
-import { ConfirmDialog, OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, RecordAlert, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import { createOverviewStatusRegistry, OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import ProblemLinkSheet from '@/Components/Problems/ProblemLinkSheet.vue';
 import AgendaItemGoalsPanel from '@/Features/Admin/Goals/AgendaItemGoalsPanel.vue';
@@ -404,7 +459,6 @@ import { getAgendaItemStatus, getOutcomeVotes, isVoteComplete } from '@/Composab
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
-import { Skeleton } from '@/Components/ui/skeleton';
 import { ModelEnum } from '@/Types/enums';
 import type { AgendaItemConfirmation, AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
@@ -502,8 +556,6 @@ const openPrivacyEditor = () => {
 };
 
 const section = ref('item');
-const sections = computed(() => [{ value: 'item', label: $t('Punktas') }]);
-
 const sheetOpen = ref(false);
 const votesSheetOpen = ref(false);
 const notesOpen = ref(false);
@@ -520,13 +572,13 @@ watch(isDesktop, (desktop) => {
 });
 const deleteOpen = ref(false);
 const problemSheetOpen = ref(false);
+const goalSheetOpen = ref(false);
+/** Adding the first problem or goal opens Kontekstas once the reload lands. */
+const revealContext = ref(false);
 const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | 'details' | 'reasoning' | null>(null);
 const problemIcon = getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon;
+const goalIcon = getEntityTypeDefinition(ModelEnum.GOAL)?.icon;
 const commentIcon = getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare;
-
-const emptyProblemAction = computed(() => canUpdate.value
-  ? { label: $t('Susieti problemą'), icon: problemIcon, run: () => { problemSheetOpen.value = true; } }
-  : undefined);
 
 const fillAction = (field: 'description' | 'student_position', label: string, icon: Component) => (canUpdate.value
   ? {
@@ -651,6 +703,35 @@ const formerTexts = computed(() => (canUpdate.value
     ].filter(({ key, text }) => replacesField(key) && text)
   : []));
 
+const contextCount = computed(() => {
+  if (props.isRedacted) return 0;
+
+  return (props.handoff?.from ? 1 : 0)
+    + (props.handoff?.to.length ?? 0)
+    + formerTexts.value.length
+    + props.problems.length
+    + (props.goalsExperiment ? (props.goalLinks?.goals.length ?? 0) : 0);
+});
+const hasContextTab = computed(() => contextCount.value > 0);
+
+const sections = computed<RecordPageSection[]>(() => [
+  { value: 'item', label: $t('meetings.item.tab_item') },
+  ...(hasContextTab.value ? [{ value: 'context', label: $t('meetings.item.tab_context'), count: contextCount.value }] : []),
+]);
+
+watch([problemSheetOpen, goalSheetOpen], ([problemsOpen, goalsOpen]) => {
+  if (!problemsOpen && !goalsOpen && !hasContextTab.value) {
+    revealContext.value = false;
+  }
+});
+
+watch([hasContextTab, () => props.problems.length, () => props.goalLinks?.goals.length ?? 0], ([hasContext, problemCount, goalCount], [, prevProblems, prevGoals]) => {
+  if (revealContext.value && hasContext && (problemCount > (prevProblems ?? 0) || goalCount > (prevGoals ?? 0))) {
+    section.value = 'context';
+    revealContext.value = false;
+  }
+});
+
 const isVoting = computed(() => form.type === 'voting');
 
 const status = computed(() => agendaItemStatuses[getAgendaItemStatus({
@@ -700,23 +781,14 @@ const meetingLabel = computed(() => (meeting.value?.start_time
 const currentIndex = computed(() => props.siblingAgendaItems.findIndex(item => item.id === props.agendaItem.id));
 const currentPosition = computed(() => (currentIndex.value >= 0 ? currentIndex.value + 1 : props.agendaItem.order));
 
-const commentsRevealed = ref(false);
 const resolvedCommentsCount = computed(() => props.commentsCount
   ?? props.siblingAgendaItems.find(item => item.id === props.agendaItem.id)?.comments_count
   ?? 0);
-const showActivity = computed(() => !props.readOnly && !props.isRedacted && (resolvedCommentsCount.value > 0 || commentsRevealed.value));
-
-const revealComments = () => {
-  commentsRevealed.value = true;
-  void nextTick(() => {
-    const activity = document.querySelector<HTMLElement>('[data-slot="record-activity"]');
-    activity?.scrollIntoView?.({ block: 'nearest' });
-    activity?.querySelector<HTMLElement>('[data-testid="composer-launcher"]')?.focus();
-  });
-};
+const { showComments, revealComments, hideComments } = useRevealedComments(resolvedCommentsCount);
+const showActivity = computed(() => !props.readOnly && !props.isRedacted && showComments.value);
 
 watch(() => props.agendaItem.id, () => {
-  commentsRevealed.value = false;
+  hideComments();
   enterAgendaItem({ id: props.agendaItem.id, title: displayTitle.value }, currentPosition.value, meeting.value);
 }, { immediate: true });
 
@@ -795,6 +867,11 @@ const confirmationChecks = computed<ConfirmationCheck[]>(() => {
   ];
 });
 
+const readyToConfirm = computed(() => !props.isRedacted && canUpdate.value && Boolean(props.confirmation?.ready && !props.confirmation.confirmed_at));
+const confirmAlertBody = computed(() => (props.confirmation?.passes_to.length
+  ? $t('agenda_confirmation.item_alert_pass_body', { institutions: props.confirmation.passes_to.join(', ') })
+  : null));
+
 const nextActions = computed<RecordNextAction[]>(() => [
   ...(canUpdate.value && !templateFilled.value
     ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
@@ -804,16 +881,44 @@ const nextActions = computed<RecordNextAction[]>(() => [
     : []),
 ]);
 
-const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !props.isRedacted && !showActivity.value
-  ? [{
-      key: 'comment',
-      label: entityText('add', 'comment'),
-      icon: commentIcon,
-      run: revealComments,
-    }]
-  : []));
+const fillActions = computed<RecordNextAction[]>(() => {
+  if (props.isRedacted) return [];
 
-const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
+  return [
+    ...(canUpdate.value && !props.problems.length
+      ? [{
+          key: 'problem',
+          label: $t('Susieti problemą'),
+          icon: problemIcon,
+          run: () => {
+            problemSheetOpen.value = true;
+            revealContext.value = true;
+          },
+        }]
+      : []),
+    ...(props.goalsExperiment && props.goalLinks && !props.goalLinks.goals.length && props.goalLinks.options.length
+      ? [{
+          key: 'goal',
+          label: $t('goals.agenda_item.link'),
+          icon: goalIcon,
+          run: () => {
+            goalSheetOpen.value = true;
+            revealContext.value = true;
+          },
+        }]
+      : []),
+    ...(!props.readOnly && !showActivity.value
+      ? [{
+          key: 'comment',
+          label: entityText('add', 'comment'),
+          icon: commentIcon,
+          run: revealComments,
+        }]
+      : []),
+  ];
+});
+
+const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value && !readyToConfirm.value
   ? { key: 'edit', label: $t('meetings.item.edit'), icon: PenLine }
   : undefined));
 
@@ -909,6 +1014,29 @@ const stopGuard = router.on('before', (event) => {
 });
 onUnmounted(stopGuard);
 
+const CONTEXT_HASH_PREFIXES = ['agenda-item-handoff-', 'agenda-item-former-', 'agenda-item-problems', 'agenda-item-goals'];
+const pendingContextTarget = ref<string | null>(null);
+
+const openContextTarget = (elementId: string | null) => {
+  if (!hasContextTab.value) {
+    pendingContextTarget.value = elementId ?? '';
+    return;
+  }
+  section.value = 'context';
+  pendingContextTarget.value = null;
+  if (elementId) {
+    void nextTick(() => {
+      document.getElementById(elementId)?.scrollIntoView?.({ block: 'center' });
+    });
+  }
+};
+
+watch(hasContextTab, (available) => {
+  if (available && pendingContextTarget.value !== null) {
+    openContextTarget(pendingContextTarget.value || null);
+  }
+});
+
 onMounted(() => {
   const url = new URL(window.location.href);
   if (url.searchParams.get('action') === 'edit' && canUpdate.value) {
@@ -923,13 +1051,34 @@ onMounted(() => {
     return;
   }
 
-  const focusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-confirmation' }[requestedFocus ?? ''];
-  if (!focusTarget) {
+  const itemFocusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-confirmation' }[requestedFocus ?? ''];
+  if (itemFocusTarget) {
+    section.value = 'item';
+    void nextTick(() => {
+      document.getElementById(itemFocusTarget)?.scrollIntoView?.({ block: 'center' });
+    });
     return;
   }
 
-  void nextTick(() => {
-    document.getElementById(focusTarget)?.scrollIntoView({ block: 'center' });
-  });
+  if (requestedFocus === 'context' || requestedFocus === 'handoff' || requestedFocus === 'problems' || requestedFocus === 'goals') {
+    const contextTarget = {
+      context: null,
+      handoff: props.handoff?.from ? 'agenda-item-handoff-from' : 'agenda-item-handoff-to',
+      problems: 'agenda-item-problems',
+      goals: 'agenda-item-goals',
+    }[requestedFocus];
+    openContextTarget(contextTarget);
+    return;
+  }
+
+  const hashId = url.hash.replace(/^#/, '');
+  if (hashId && CONTEXT_HASH_PREFIXES.some(prefix => hashId.startsWith(prefix))) {
+    openContextTarget(hashId);
+    return;
+  }
+
+  if (url.searchParams.get('tab') === 'context' && !hasContextTab.value) {
+    pendingContextTarget.value = '';
+  }
 });
 </script>

@@ -1,9 +1,9 @@
-import { computed, defineComponent, h, inject, onBeforeUnmount, type Component, type InjectionKey } from 'vue';
+import { computed, defineComponent, h, inject, onBeforeUnmount, type Component, type InjectionKey, type PropType } from 'vue';
 
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
-import { stubApi } from '@/mocks/emptyApi';
+import { stubApi, type ApiRoutes } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
 
 export interface RecordStoryArgs {
@@ -32,7 +32,12 @@ const defaults = usePage();
 const everySpotlightDismissed = new Proxy<Record<string, string>>({}, { get: () => 'dismissed' });
 
 const Stage = defineComponent({
-  props: { highContrast: Boolean, tab: { type: String, default: '' }, spotlights: Boolean },
+  props: {
+    highContrast: Boolean,
+    tab: { type: String, default: '' },
+    spotlights: Boolean,
+    routes: { type: Object as PropType<ApiRoutes>, default: () => ({}) },
+  },
   setup(props, { slots }) {
     usePage.mockImplementation(() => ({
       ...defaults,
@@ -42,7 +47,7 @@ const Stage = defineComponent({
 
     const root = document.documentElement;
     root.classList.toggle('a11y-contrast', props.highContrast);
-    const fetchSpy = stubApi();
+    const fetchSpy = stubApi(undefined, props.routes);
     createUIPreferencesProvider();
     createActionWindowProvider();
     globalProgress.value = props.spotlights ? {} : everySpotlightDismissed;
@@ -58,7 +63,7 @@ const Stage = defineComponent({
     });
 
     // The shell's page measure. The ground stays see-through for the toolbar's winter background.
-    return () => h('main', { class: 'mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 md:pt-6 lg:px-8' }, slots.default?.());
+    return () => h('main', { class: 'mx-auto w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 md:pt-6 lg:px-12' }, slots.default?.());
   },
 });
 
@@ -69,6 +74,8 @@ interface RecordStoryOptions {
   viewers?: Record<string, string>;
   /** The record's tabs, offered as a control. */
   tabs?: string[];
+  /** Optional API responses (e.g. Typesense multi-search) for embedded collections inside tabs. */
+  apiRoutes?: ApiRoutes | ((args: RecordStoryArgs) => ApiRoutes);
   props: (args: RecordStoryArgs, title: (short: string) => string) => Record<string, unknown>;
 }
 
@@ -76,7 +83,7 @@ interface RecordStoryOptions {
  * Shared CSF 4 meta config for a record page. Each story file declares `title` and `tags`
  * literally in `preview.meta({ ... })` so Storybook's static indexer picks them up directly.
  */
-export function recordPageMeta(page: Component, { states, viewers = { editor: 'Editor', reader: 'Reader' }, tabs, props }: RecordStoryOptions) {
+export function recordPageMeta(page: Component, { states, viewers = { editor: 'Editor', reader: 'Reader' }, tabs, apiRoutes, props }: RecordStoryOptions) {
   const stateKeys = Object.keys(states ?? {});
   const argTypes = {
     state: {
@@ -99,7 +106,11 @@ export function recordPageMeta(page: Component, { states, viewers = { editor: 'E
 
   return {
     globals: { surface: 'admin' as const },
-    parameters: { layout: 'fullscreen' as const, controls: { expanded: true, include: Object.values(argTypes).map(({ name }) => name) } },
+    parameters: {
+      layout: 'fullscreen' as const,
+      controls: { expanded: true, include: Object.values(argTypes).map(({ name }) => name) },
+      docs: { story: { inline: false, height: '720px' } },
+    },
     args: {
       access: Object.keys(viewers)[0]!,
       longTitle: false,
@@ -116,7 +127,9 @@ export function recordPageMeta(page: Component, { states, viewers = { editor: 'E
         const patch = inject(RECORD_PROPS_PATCH, pageProps => pageProps, false);
         const title = (short: string) => (args.longTitle ? LONG_TITLE : short);
 
-        return () => h(Stage, { key: key.value, highContrast: args.highContrast, tab: args.tab, spotlights: args.spotlights }, {
+        const routes = typeof apiRoutes === 'function' ? apiRoutes(args) : apiRoutes;
+
+        return () => h(Stage, { key: key.value, highContrast: args.highContrast, tab: args.tab, spotlights: args.spotlights, routes }, {
           default: () => h(page, patch(props(args, title))),
         });
       },

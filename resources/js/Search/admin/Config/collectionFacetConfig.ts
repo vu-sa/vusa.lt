@@ -1,11 +1,12 @@
+import { trans } from 'laravel-vue-i18n';
+
+import { ModelEnum } from '@/Types/enums';
 /**
  * Collection Facet Configuration
  *
  * Defines facet fields, UI types, and search parameters for each admin collection.
  * These configurations drive the facet sidebar rendering and search API calls.
  */
-
-import { trans } from 'laravel-vue-i18n';
 
 import { institutionActivityStatuses, meetingCompletionStatuses } from '@/Constants/statusIcons';
 
@@ -123,7 +124,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'student_benefit',
-      label: 'Palankumas studentams',
+      label: 'Nauda studentams',
       type: 'checkbox',
       icon: 'Scale',
       defaultOpen: false,
@@ -287,6 +288,7 @@ export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
       label: 'Tipas',
       type: 'checkbox',
       icon: 'Building2',
+      entityType: ModelEnum.INSTITUTION_TYPE,
       defaultOpen: false,
       maxValues: 15,
       sortBy: 'count',
@@ -374,6 +376,7 @@ export const DUTY_FACET_CONFIG: CollectionFacetConfig = {
       label: 'Tipas',
       type: 'checkbox',
       icon: 'Tag',
+      entityType: ModelEnum.DUTY_TYPE,
       defaultOpen: false,
       maxValues: 15,
       sortBy: 'count',

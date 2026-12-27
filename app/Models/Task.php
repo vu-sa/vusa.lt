@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\GetInstitutionIdsUserServes;
+use App\Actions\HasNoCurrentAgendaAssignees;
 use App\Actions\ResolveTaskAudience;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -131,13 +132,27 @@ class Task extends Model
         });
     }
 
-    /** @param  Builder<static>  $query */
+    /**
+     * An agenda stays with someone who left until the grace period ends: they may still edit it.
+     *
+     * @param  Builder<static>  $query
+     */
     #[Scope]
     protected function fromPastTermOf(Builder $query, User $user): void
     {
         $institutionIds = GetInstitutionIdsUserServes::execute($user);
+        $recentlyLeftIds = Duty::query()
+            ->whereHas('dutiables', fn (Builder $terms) => $terms
+                ->activeOn(today()->subDays(HasNoCurrentAgendaAssignees::GRACE_DAYS)->toDateString())
+                ->whereMorphedTo('dutiable', $user))
+            ->select('institution_id');
 
         $query->whereNotNull('action_type')
+            ->whereNot(fn (Builder $task) => $task
+                ->whereIn('action_type', self::AGENDA_ACTION_TYPES)
+                ->whereNull('cancelled_at')
+                ->whereHasMorph('taskable', [Meeting::class], fn (Builder $meeting) => $meeting
+                    ->whereHas('institutions', fn (Builder $institutions) => $institutions->whereIn('institutions.id', $recentlyLeftIds))))
             ->whereIn('action_type', [...self::AGENDA_ACTION_TYPES, ActionType::PeriodicityGap])
             ->whereHasMorph('taskable', [Meeting::class, Institution::class], fn (Builder $taskable, string $type) => match ($type) {
                 Meeting::class => $taskable->withTrashed()

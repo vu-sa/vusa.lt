@@ -6,6 +6,11 @@
  * relabelling — the label itself lives only here.
  */
 return [
+    'tabs' => [
+        'previous' => 'Previous tabs',
+        'next' => 'Next tabs',
+    ],
+
     'merge' => [
         'redirect' => 'Record merging is now available from the list actions.',
     ],
@@ -72,7 +77,7 @@ return [
     ],
 
     'account' => [
-        'appearance' => 'Appearance', 'light' => 'Light theme', 'dark' => 'Dark theme', 'language' => 'Language: :language',
+        'appearance' => 'Appearance', 'light' => 'Light theme', 'dark' => 'Dark theme', 'language' => 'Perjungti į lietuvių kalbą',
         'help' => 'Help', 'docs' => 'Documentation', 'tour' => 'Show me how it works', 'report_problem' => 'Report a vusa.lt problem',
         'roles' => 'My responsibilities and duties', 'notifications' => 'Notification settings', 'whats_new' => 'Updates', 'start_fm' => 'Listen to START FM', 'about' => 'About',
     ],
@@ -109,9 +114,8 @@ return [
 
     'sections' => [
         'kelias' => 'Learning path',
+        'mokymai' => 'Trainings',
         'wiki' => 'Wiki',
-        'wiki_graph' => 'Term map',
-        'wiki_mine' => 'Entries for you',
         'rodykle' => 'A–Z index',
         'wiki_biblioteka' => 'Library',
         'apzvalga' => 'Overview',
@@ -168,10 +172,9 @@ return [
     ],
 
     'section_descriptions' => [
-        'kelias' => 'Your steps for the cadence and meeting preparation.',
+        'kelias' => 'Steps for your cadence and what to read',
+        'mokymai' => 'Slides, recordings and links from trainings',
         'wiki' => 'Who is who at VU SR and the university – and how it all connects',
-        'wiki_graph' => 'How Wiki terms link to each other',
-        'wiki_mine' => 'Entries for your duties and your learning progress',
         'rodykle' => 'Every entry from A to Z',
         'wiki_biblioteka' => 'Every entry, its audiences and status',
         'uzduotys' => 'Work assigned to you and its deadlines',
@@ -246,6 +249,7 @@ return [
         'new_mailing_list' => ['title' => 'New mailing list'],
         'new_tenant' => ['title' => 'New tenant'],
         'new_role' => ['title' => 'New responsibility'],
+        'new_training' => ['title' => 'New training', 'description' => 'The date, files and links in one place'],
         'new_learning_step' => ['title' => 'New path step', 'description' => 'An action or meeting preparation'],
         'new_knowledge_item' => ['title' => 'New Wiki entry', 'description' => 'A term, document or explanation for reps'],
         'new_institution_type' => ['title' => 'New institution type', 'description' => 'Institution grouping, representation and relationships'],

@@ -12,8 +12,8 @@ it('adds and saves a registration field using native sheet controls', function (
     $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $form = Form::factory()->for($tenant)->create();
     $page = loginAsAdmin($user, "/mano/forms/{$form->id}/edit", 1440, 900);
-    waitForInertiaRender($page, '[data-testid=add-form-field]');
-    $page->click('[data-testid=add-form-field]');
+    waitForInertiaRender($page, '[data-slot=empty-state] button');
+    $page->click('[data-slot=empty-state] button');
     $page->type('#form-field-label', 'Kontaktinis el. paštas');
     $page->select('select#type', 'string')->select('select#subtype', 'email');
 

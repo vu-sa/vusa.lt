@@ -45,11 +45,11 @@
           </li>
         </ul>
       </OverviewSection>
+
+      <OverviewAlerts v-if="alerts.length > 0" :alerts />
     </template>
 
     <WorkspaceSectionTiles workspace-key="organizacija" />
-
-    <OverviewNumbers v-if="numbers.length > 0" :numbers />
 
     <Deferred data="recentlyEdited">
       <template #fallback>
@@ -69,7 +69,7 @@ import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import type { HomeRecentRecord } from '@/Components/Home/types';
 import RecentlyEditedList from '@/Components/Home/RecentlyEditedList.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
+import OverviewAlerts from '@/Components/Overview/OverviewAlerts.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
@@ -78,7 +78,8 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
-  counts: { endingSoon: number | null; emptyDuties: number | null; duties: number | null; members: number | null };
+  canSeeDuties: boolean;
+  counts: { emptyDuties: number | null };
   endingTerms: { id: string; duty_id: string; duty: string; user: string | null; pronouns?: string | { lt?: string; en?: string } | null; use_original_duty_name?: boolean; ends_on: string | null }[];
   coordinatorGaps: { id: number; shortname: string }[];
   recentlyEdited?: HomeRecentRecord[];
@@ -86,47 +87,12 @@ const props = defineProps<{
 
 const { formatNearDate } = useDateFormatter();
 
-const canSeeDuties = computed(() => props.counts.duties !== null);
-
-// A number the user may not open is null, so it is not drawn (hidden, never disabled).
-const numbers = computed<OverviewNumberItem[]>(() => {
-  const candidates: (OverviewNumberItem | null)[] = [
-    props.counts.endingSoon === null
-      ? null
-      : {
-          key: 'ending',
-          label: $t('organizacija.overview.numbers.ending'),
-          value: props.counts.endingSoon,
-          href: route('dutiables.timeline'),
-          tone: 'attention',
-        },
-    props.counts.emptyDuties === null
-      ? null
-      : {
-          key: 'empty',
-          label: $t('organizacija.overview.numbers.empty'),
-          value: props.counts.emptyDuties,
-          href: route('duties.index'),
-          tone: 'attention',
-        },
-    props.counts.duties === null
-      ? null
-      : {
-          key: 'duties',
-          label: $t('organizacija.overview.numbers.duties'),
-          value: props.counts.duties,
-          href: route('duties.index'),
-        },
-    props.counts.members === null
-      ? null
-      : {
-          key: 'members',
-          label: $t('organizacija.overview.numbers.members'),
-          value: props.counts.members,
-          href: route('users.index'),
-        },
-  ];
-
-  return candidates.filter((number): number is OverviewNumberItem => number !== null);
-});
+const alerts = computed(() => (props.canSeeDuties && (props.counts.emptyDuties ?? 0) > 0
+  ? [{
+      key: 'empty_duties',
+      label: $t('organizacija.overview.empty_duties'),
+      count: props.counts.emptyDuties!,
+      href: route('duties.index'),
+    }]
+  : []));
 </script>

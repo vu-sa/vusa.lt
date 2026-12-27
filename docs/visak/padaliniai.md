@@ -140,7 +140,7 @@ Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 
 | Kortelė | Keli padaliniai | Vienas padalinys |
 |---|---|---|
-| Apžvalga | Keturi skaičiai ir jų pokytis, **Institucijos pagal padalinį**, institucijų būklė | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos, institucijos pagal tipą, institucijų būklė |
+| Apžvalga | **Institucijos pagal padalinį**, institucijų būklė | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos, institucijos pagal tipą, institucijų būklė |
 | Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas |
 | Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
 
@@ -156,8 +156,8 @@ Pasirinkus PAK tipą, statistikoje rodomos darbuotojų atestacijos ir konkursai.
 
 </ChangelogNote>
 
-**Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos. Pokytį rodo rodyklė ir skaičius
-šalia: posėdžių skaičiaus – procentais, kitų rodiklių – procentiniais punktais (p. p.).
+**Vieno padalinio rodikliai** lyginami su praėjusia kadencija iki tos pačios dienos. Pokytį procentiniais
+punktais (p. p.) rodo rodyklė ir skaičius šalia.
 Žalia reiškia, kad padėtis pagerėjo, raudona – kad pablogėjo. Jei niekas nepasikeitė arba ankstesnės kadencijos
 duomenų nėra, rodyklės nėra.
 
@@ -282,10 +282,10 @@ Rodomi trys pasirinktų padalinių rodikliai:
 | Rodiklis | Kas skaičiuojama |
 |---|---|
 | Posėdis užfiksuotas per 7 d. | Jau įvykusių, sistemoje užregistruotų posėdžių dalis, kurių įrašas sukurtas iki posėdžio arba per 7 dienas po jo pradžios. Darbotvarkės užpildymas šiuo rodikliu nematuojamas. Neužregistruotų posėdžių sistema nežino. |
-| Užpildyti darbotvarkės klausimai | Nurodytas klausimo tipas; balsavimo klausimui užpildytas pagrindinis balsavimas, o jei jo nėra – visi balsavimai. VU valdymo organuose taip pat būtinas studentų atstovo balsas ir naudos studentams įvertinimas. Nebalsuojamiems klausimams balsų nereikia. |
+| Užpildyti darbotvarkės klausimai | Nurodytas klausimo tipas; balsavimo klausimui užpildytas pagrindinis balsavimas, o jei jo nėra – visi balsavimai. VU valdymo organuose taip pat būtinas studentų atstovo balsas. Nebalsuojamiems klausimams balsų nereikia. |
 | Įvykdytos užduotys | Laikotarpiu sukurtų institucijos ar posėdžio užduočių dalis, kurios dabar įvykdytos. Asmeninės ir rezervacijų užduotys neįtraukiamos. |
 
-**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Kiekvieno rodiklio eilutėje didelis taškas rodo dabartinę kadenciją, o mažas – palyginimo. Tikslios datos ir skaičiavimo taisyklės pateikiamos išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
+**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Kiekvieno rodiklio eilutėje pilnas taškas rodo dabartinę kadenciją, o tuščiaviduris – palyginimo; abu pavadinti šalia. Tikslios datos ir skaičiavimo taisyklės pateikiamos išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
 
 Numatytoji palyginimo kadencija – ankstesnė baigta bendra kadencija. Sistemos nustatymus tvarkantis administratorius ją gali pakeisti [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas). Institucijų kadencijų išimtys šio bendro palyginimo nekeičia. Jei kadencijos nėra arba pasirinkta kadencija pašalinta, palyginimas neparenkamas tyliai; rodoma trūkstamo laikotarpio žinutė. Kai nėra ką skaičiuoti, procento vietoje rodoma „—“.
 

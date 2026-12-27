@@ -23,6 +23,23 @@ class IndexUserRequest extends BaseIndexRequest
     ];
 
     #[\Override]
+    public function getSorting(): array
+    {
+        $sorting = parent::getSorting();
+
+        if ($this->user()?->isSuperAdmin()) {
+            return $sorting;
+        }
+
+        $filtered = array_values(array_filter(
+            $sorting,
+            fn (mixed $entry): bool => ! is_array($entry) || ($entry['id'] ?? null) !== 'last_action',
+        ));
+
+        return $filtered !== [] ? $filtered : $this->defaultSorting;
+    }
+
+    #[\Override]
     public function rules(): array
     {
         return [

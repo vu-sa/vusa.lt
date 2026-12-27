@@ -3,6 +3,8 @@ import type { DutyPronouns } from '@/Utils/String';
 export interface AssignmentDuty {
   id: string | number;
   name?: unknown;
+  email?: string | null;
+  description?: unknown;
   institution?: { name?: unknown } | null;
   types?: { id?: number | string | null }[] | null;
 }
@@ -11,6 +13,11 @@ export interface AssignmentUser {
   id: string | number;
   name?: string | null;
   email?: string | null;
+  phone?: string | null;
+  facebook_url?: string | null;
+  pronouns?: unknown;
+  show_pronouns?: boolean;
+  duty_pronouns?: DutyPronouns;
   profile_photo_path?: string | null;
   profile_photo_focal_point?: string | null;
 }
@@ -50,11 +57,14 @@ export interface UserWithPivot {
 export interface DutyWithUsers {
   id: string | number;
   name?: string | { lt?: string; en?: string } | null;
+  description?: unknown;
   order?: number | null;
   email?: string | null;
   places_to_occupy?: number | null;
   is_active?: boolean;
+  types?: { id?: number | string | null }[] | null;
   current_users?: UserWithPivot[];
+  upcoming_users?: UserWithPivot[];
   previous_users?: UserWithPivot[];
 }
 

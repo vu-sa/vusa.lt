@@ -28,11 +28,11 @@
           {{ $t('activity_requests.recipient_count', { count: String(recipientCount) }) }}
         </p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <Button variant="outline" voice="sentence" class="min-h-11" data-slot="review-select-all"
+          <Button variant="outline" voice="sentence" data-slot="review-select-all"
             :disabled="!previewReady || checkedRows.length === rows.length" @click="updateActivityRequest({ unchecked: [] })">
             {{ $t('activity_requests.select_all') }}
           </Button>
-          <Button variant="ghost" voice="sentence" class="min-h-11" data-slot="review-deselect-all"
+          <Button variant="ghost" voice="sentence" data-slot="review-deselect-all"
             :disabled="!previewReady || checkedRows.length === 0" @click="updateActivityRequest({ unchecked: rows.map(row => row.key) })">
             {{ $t('activity_requests.deselect_all') }}
           </Button>

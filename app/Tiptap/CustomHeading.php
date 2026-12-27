@@ -69,10 +69,13 @@ class CustomHeading extends Heading
         $size = $node->attrs->size ?? null;
         $accent = $node->attrs->accent ?? null;
         $spacing = $node->attrs->spacing ?? null;
+        // Set by App\Support\HeadingOutline when the level changed; never stored.
+        $looksLike = in_array($node->attrs->looksLike ?? null, [3, 4], true) ? $node->attrs->looksLike : null;
         $classes = trim(
             ($size && isset(self::SIZE_CLASS[$size]) ? self::SIZE_CLASS[$size].' ' : '')
             .($accent && isset(self::ACCENT_CLASS[$accent]) ? self::ACCENT_CLASS[$accent].' ' : '')
-            .($spacing && isset(self::SPACING_CLASS[$spacing]) ? self::SPACING_CLASS[$spacing] : '')
+            .($spacing && isset(self::SPACING_CLASS[$spacing]) ? self::SPACING_CLASS[$spacing].' ' : '')
+            .($looksLike === null ? '' : "rc-as-h{$looksLike}")
         );
 
         // Merge the generated ID with any existing attributes (including `class` from

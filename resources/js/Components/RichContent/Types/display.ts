@@ -12,6 +12,8 @@ export interface ContentDisplayType {
   fixedAlign?: boolean;
   bandRole?: 'flow' | 'band' | ((options?: Record<string, unknown> | null) => 'flow' | 'band');
   serverResolved?: true;
+  /** The items carry their own rules, so no line under the header unless the author adds one. */
+  headerSeparator?: false;
   display: Component;
   skeleton?: ContentTypeSkeleton;
 }
@@ -115,11 +117,12 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('../RCNumberStatSection/RCNumberSection.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },
-  'text-box': {
-    value: 'text-box',
+  'form': {
+    value: 'form',
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content'],
-    display: defineAsyncComponent(() => import('./TextBoxDisplay.vue')),
+    serverResolved: true,
+    display: defineAsyncComponent(() => import('../RCForm/FormBlockDisplay.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },
   'content-grid': {
@@ -208,6 +211,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     selfSpaced: true,
     bandRole: 'band',
     usesSectionChrome: true,
+    headerSeparator: false,
     display: defineAsyncComponent(() => import('../RCProcessSteps/ProcessStepsDisplay.vue')),
     skeleton: { height: 'min-h-[160px]' },
   },
@@ -232,6 +236,10 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
 };
 export function getDisplayType(type: string): ContentDisplayType {
   return displayTypeRegistry[type] ?? displayTypeRegistry.tiptap!;
+}
+/** Whether the line under the section header shows while the author has not chosen. */
+export function separatorDefault(type: string): boolean {
+  return getDisplayType(type).headerSeparator ?? true;
 }
 export function getSkeletonForType(type: string): ContentTypeSkeleton {
   return getDisplayType(type).skeleton ?? DEFAULT_SKELETON;

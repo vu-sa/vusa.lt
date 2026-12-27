@@ -428,12 +428,12 @@ class SharepointGraphService
         }
     }
 
-    public function updateListItem(string $listId, string $listItemId, array $fields): FieldValueSet
+    public function updateListItem(string $listId, string $listItemId, array $fields, ?string $ifMatch = null): FieldValueSet
     {
         StagingProtection::ensureSharepointIsWritable($this->siteId, $this->driveId);
 
         try {
-            $requestConfiguration = new FieldsRequestBuilderPatchRequestConfiguration;
+            $requestConfiguration = new FieldsRequestBuilderPatchRequestConfiguration(headers: $ifMatch === null ? null : ['If-Match' => $ifMatch]);
             $fieldValueSet = new FieldValueSet;
 
             $fieldValueSet->setAdditionalData($fields);
@@ -701,31 +701,7 @@ class SharepointGraphService
                 }
 
                 $response = $this->postListItemBatch($chunk);
-
-                foreach ($chunk as $driveItemId) {
-                    $item = $response->getResponse($driveItemId);
-                    $status = $item->getStatusCode();
-
-                    if ($status === 429 || $status === 503) {
-                        $throttled[] = $driveItemId;
-                        $waitSeconds = max($waitSeconds, $this->retryAfterSeconds($item->getHeaders()));
-
-                        continue;
-                    }
-
-                    if ($status === null || $status >= 500 || $status === 401 || $status === 403) {
-                        $this->logWarning('List item lookup failed in batch, will retry', ['drive_item_id' => $driveItemId, 'status' => $status]);
-                        $transient[] = $driveItemId;
-
-                        continue;
-                    }
-
-                    $listItem = $this->parseListItem($response, $driveItemId, $status);
-
-                    if ($listItem !== null) {
-                        $result[$driveItemId] = $listItem;
-                    }
-                }
+                $this->classifyListItemBatch($response, $chunk, $throttled, $transient, $result, $waitSeconds);
 
                 $answered += count($chunk) - count(array_intersect($chunk, $throttled));
                 $progress?->__invoke('looked_up', $answered);
@@ -750,6 +726,40 @@ class SharepointGraphService
         }
 
         return ['items' => $result, 'transient' => $transient];
+    }
+
+    /**
+     * @param  list<string>  $chunk
+     * @param  list<string>  $throttled
+     * @param  list<string>  $transient
+     * @param  array<string, array{eTag: ?string, fields: array<string, mixed>}>  $result
+     */
+    private function classifyListItemBatch(BatchResponseContent $response, array $chunk, array &$throttled, array &$transient, array &$result, int &$waitSeconds): void
+    {
+        foreach ($chunk as $driveItemId) {
+            $item = $response->getResponse($driveItemId);
+            $status = $item->getStatusCode();
+
+            if ($status === 429 || $status === 503) {
+                $throttled[] = $driveItemId;
+                $waitSeconds = max($waitSeconds, $this->retryAfterSeconds($item->getHeaders()));
+
+                continue;
+            }
+
+            if ($status === null || $status >= 500 || $status === 401 || $status === 403) {
+                $this->logWarning('List item lookup failed in batch, will retry', ['drive_item_id' => $driveItemId, 'status' => $status]);
+                $transient[] = $driveItemId;
+
+                continue;
+            }
+
+            $listItem = $this->parseListItem($response, $driveItemId, $status);
+
+            if ($listItem !== null) {
+                $result[$driveItemId] = $listItem;
+            }
+        }
     }
 
     /**

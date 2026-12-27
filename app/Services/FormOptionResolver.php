@@ -21,14 +21,20 @@ class FormOptionResolver
     public function optionsFor(Form $form, FormField $field, ?string $preselectedInstitutionId = null): Collection
     {
         return match ($field->resolvedOptionSource()) {
-            FormOptionSource::Tenant => Tenant::query()
-                ->orderBy('fullname')
-                ->get(['id', 'fullname'])
-                ->map(fn (Tenant $tenant) => $this->optionForTenant($tenant)),
+            FormOptionSource::Tenant => $this->tenantOptions(),
             FormOptionSource::Institution => $this->institutionsFor($form, $preselectedInstitutionId)
-                ->map(fn (Institution $institution) => $this->optionForInstitution($institution)),
+                ->map(fn (Institution $institution) => $this->optionForInstitution($institution, $form->getLocale())),
             default => collect(),
         };
+    }
+
+    /** @return Collection<int, array{value: int|string, label: string}> */
+    private function tenantOptions(): Collection
+    {
+        return once(fn () => Tenant::query()
+            ->orderBy('fullname')
+            ->get(['id', 'fullname'])
+            ->map(fn (Tenant $tenant) => $this->optionForTenant($tenant)));
     }
 
     /** @return array{value: int|string, label: string} */
@@ -41,9 +47,9 @@ class FormOptionResolver
     }
 
     /** @return array{value: int|string, label: string} */
-    private function optionForInstitution(Institution $institution): array
+    private function optionForInstitution(Institution $institution, string $locale): array
     {
-        $name = $institution->name;
+        $name = $institution->getTranslation('name', $locale);
 
         return [
             'value' => $institution->id,
@@ -67,17 +73,18 @@ class FormOptionResolver
     /** @return Collection<int, Institution> */
     private function institutionsFor(Form $form, ?string $preselectedInstitutionId): Collection
     {
-        $query = $this->institutionQuery($form->id);
-
-        if ($form->id === $this->formSettings->student_rep_registration_form_id) {
-            $query->where(function ($query) use ($preselectedInstitutionId): void {
-                $query->whereDoesntHave('duties.current_users');
-
-                if ($preselectedInstitutionId !== null) {
-                    $query->orWhereKey($preselectedInstitutionId);
-                }
-            });
+        if ($form->id !== $this->formSettings->student_rep_registration_form_id) {
+            return once(fn () => Institution::query()->orderBy('name')->get(['id', 'name']));
         }
+
+        $query = $this->institutionQuery($form->id);
+        $query->where(function ($query) use ($preselectedInstitutionId): void {
+            $query->whereDoesntHave('duties.current_users');
+
+            if ($preselectedInstitutionId !== null) {
+                $query->orWhereKey($preselectedInstitutionId);
+            }
+        });
 
         return $query->orderBy('name')->get(['id', 'name']);
     }

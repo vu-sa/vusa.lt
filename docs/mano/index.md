@@ -28,7 +28,6 @@ Sritis rodoma **visiems** naudotojams.
 | Apžvalga | `/mano` | Visi |
 | Užduotys | `/mano/tasks` | Visi – tik savo užduotis |
 | Pranešimai (varpelis) | `/mano/notifications` | Visi – tik savo pranešimus |
-| [Mokymosi kelias](/mano/kelias) | `/mano/learning` | Visi |
 | [Pagalbos užklausos](/sistema/pagalbos-uzklausos) | `/mano/tickets` | Visi – savo pateiktas užklausas |
 
 <DocScreenshot name="admin-home" alt="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai" caption="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai." href="/mano" />
@@ -42,7 +41,7 @@ posėdžius ir jų užduotis, išteklių valdytojas – tvirtinimo laukiančias 
 
 <ChangelogNote date="2026-12-19" title="Kompaktiškesnė Pradžia">
 
-Užduotys ir atsakymo laukiančios veiklos užklausos rodomos atskirai. Sekamas institucijas ir neseniai redaguotus įrašus rasi po pagrindinėmis skiltimis. Renginiai ir naujienos turi atskirus sąrašus. Jei nebaigei rezervacijos, skiltyje **Greiti veiksmai** pirmiausia paryškiname **Užbaik rezervaciją**.
+Renginiai ir naujienos turi atskirus sąrašus. Jei nebaigei rezervacijos, skiltyje **Greiti veiksmai** pirmiausia paryškiname **Užbaik rezervaciją**.
 
 </ChangelogNote>
 
@@ -66,12 +65,17 @@ Pirmą kartą Pradžios turas parodo svarbiausias vietas; jį vėl galima paleis
 **Pagalba → Parodyk, kaip veikia**. Pareigos ir prieigos istorija pateikiama puslapyje
 [Paskyra ir prieiga](/mano/paskyra-ir-prieiga), o gauti pranešimai – [Pranešimuose](/mano/pranesimai).
 
-### Laukia tavo atsakymo {#veiklos-uzklausos}
+### Institucijos {#veiklos-uzklausos}
 
-Po užduotimis rodomos iki trijų galiojančių neatsakytų veiklos užklausų (skubiausios – pirmos).
-**Atsakyti** atveria atsakymo puslapį, o **Visos veiklos užklausos** –
-[visą tavo istoriją](/mano/paskyra-ir-prieiga#veiklos-uzklausos). Atsakytos, užbaigtos ir
-pasibaigusios užklausos Pradžioje neberodomos, bet išlieka istorijoje.
+Po užduotimis vienoje skiltyje rodomos tau svarbios institucijos, kiekviena po vieną kartą:
+
+- institucijos, dėl kurių laukiama tavo atsakymo – **Atsakyti** atveria atsakymo puslapį;
+- tavo institucijos, kurių veiklą reikia užfiksuoti – **Fiksuoti veiklą**;
+- sekamos institucijos, pažymėtos **Seki**.
+
+**Visos sekamos** ir **Visos veiklos užklausos** atveria pilnus sąrašus. Atsakytos, užbaigtos ir
+pasibaigusios užklausos Pradžioje neberodomos, bet išlieka
+[istorijoje](/mano/paskyra-ir-prieiga#veiklos-uzklausos).
 
 ## Žiemos šventės {#ziemos-sventes}
 
@@ -87,7 +91,7 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 ### Papuošimai {#papuosimai}
 
 **Šventines dekoracijas** galima įjungti arba išjungti eglutės mygtuku šalia varpelio, paskyros meniu
-**Išvaizda** arba profilio puslapyje. Formose ir darbo lentose žaisliukai nerodomi. Žiemos fonas ir
+per **Išvaizda → Sezono nustatymai** arba profilio puslapyje. Formose ir darbo lentose žaisliukai nerodomi. Žiemos fonas ir
 sniegas pasirenkami atskirai, [Išvaizdos puslapyje](/mano/paskyra-ir-prieiga#isvaizda).
 
 ### Bendra eglutė {#eglute}

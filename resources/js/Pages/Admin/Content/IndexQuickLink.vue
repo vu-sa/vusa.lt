@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t('Nauja nuoroda'), href: createHref } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="quickLinks"
@@ -29,12 +30,6 @@
         <ArrowUpDown aria-hidden="true" />
         {{ $t('Keisti tvarką') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" data-testid="inline-create-button">
-        <Link :href="createHref">
-          <Plus aria-hidden="true" />
-          {{ $t('Nauja nuoroda') }}
-        </Link>
-      </Button>
     </template>
 
     <template #row="{ item, actions: recordActions }">
@@ -42,15 +37,19 @@
         <template #lead>
           <QuickLinkIconMark :icon="item.icon" />
         </template>
-        <div class="min-w-0 flex-1">
-          <CollectionPrimaryCell
-            :title="item.text"
-            :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('quickLinks.edit', item.id)"
-            :sub="[tenantLabel(item.tenant_id), item.lang?.toUpperCase(), item.link].filter(Boolean).join(' · ')"
-            mono
-          />
+        <div class="flex items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <CollectionPrimaryCell
+              :title="item.text"
+              :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('quickLinks.edit', item.id)"
+            />
+            <p class="truncate text-xs text-muted-foreground">
+              {{ [tenantLabel(item.tenant_id), item.lang?.toUpperCase()].filter(Boolean).join(' · ') }}
+              <span v-if="item.link"> · <span class="font-mono">{{ item.link }}</span></span>
+            </p>
+          </div>
+          <StatusBadge v-if="item.is_important" :status="importantStatus" class="shrink-0" />
         </div>
-        <StatusBadge v-if="item.is_important" :status="importantStatus" class="shrink-0" />
       </CollectionRow>
     </template>
 
@@ -96,47 +95,20 @@
         <NativeSelect id="reorder-language" v-model="reorderLang" :options="languageOptions" :disabled="savingOrder" />
       </FormFieldWrapper>
     </div>
-    <ol ref="reorderList" class="divide-y divide-border border-y border-border" data-testid="reorder-list">
-      <li
-        v-for="(item, index) in orderedLinks"
-        :key="item.id"
-        class="flex items-center gap-2 bg-background py-2"
-        data-testid="reorder-item"
-      >
-        <span
-          class="handle flex size-9 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing pointer-coarse:size-11"
-          aria-hidden="true"
-        >
-          <GripVertical class="size-4" />
-        </span>
-        <span class="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{{ index + 1 }}</span>
-        <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.text }}</span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          class="pointer-coarse:size-11"
-          :disabled="index === 0"
-          :aria-label="$t('Pakelti aukštyn')"
-          data-testid="move-up"
-          @click="moveItem(index, -1)"
-        >
-          <ArrowUp class="size-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          class="pointer-coarse:size-11"
-          :disabled="index === orderedLinks.length - 1"
-          :aria-label="$t('Nuleisti žemyn')"
-          data-testid="move-down"
-          @click="moveItem(index, 1)"
-        >
-          <ArrowDown class="size-4" />
-        </Button>
-      </li>
-    </ol>
+    <SortableRowList
+      v-model:items="orderedLinks"
+      :item-key="item => item.id"
+      :item-label="item => item.text ?? ''"
+      :disabled="savingOrder"
+      frame="panel"
+      data-testid="reorder-list"
+    >
+      <template #default="{ item }">
+        <p class="truncate text-sm font-medium" data-testid="reorder-item">
+          {{ item.text }}
+        </p>
+      </template>
+    </SortableRowList>
   </SheetForm>
 </template>
 
@@ -144,10 +116,10 @@
 import { Icon } from '@iconify/vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical, Link as LinkIcon, Plus, Star } from '@lucide/vue';
+import { ArrowUpDown, Link as LinkIcon, Star } from '@lucide/vue';
 import { computed, h, ref, toRef, watch, type FunctionalComponent } from 'vue';
 
-import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
+import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -185,8 +157,8 @@ const importantStatus: StatusPresentation = { label: $t('Svarbi'), role: 'attent
 
 /** The icon is CMS data (a Fluent name), so it resolves at runtime. */
 const QuickLinkIconMark: FunctionalComponent<{ icon?: string | null }> = ({ icon }) => icon
-  ? h(Icon, { 'icon': `fluent:${icon}`, 'class': 'size-5 shrink-0 text-muted-foreground', 'aria-hidden': 'true' })
-  : h(LinkIcon, { 'class': 'size-5 shrink-0 text-muted-foreground', 'aria-hidden': 'true' });
+  ? h(Icon, { 'icon': `fluent:${icon}`, 'class': 'size-4 shrink-0 text-muted-foreground', 'aria-hidden': 'true' })
+  : h(LinkIcon, { 'class': 'size-4 shrink-0 text-muted-foreground', 'aria-hidden': 'true' });
 
 const tenantLabel = (id: number) => props.tenants.find(tenant => tenant.id === id)?.shortname ?? '—';
 const languageOptions = [{ value: 'lt', label: 'LT' }, { value: 'en', label: 'EN' }];
@@ -262,7 +234,6 @@ const columns = computed<CollectionColumn[]>(() => [
 // --- Order is a mode (.ai/rules/admin-forms.md) ---------------------------------------------
 
 const reorderOpen = ref(false);
-const reorderList = ref<HTMLElement | null>(null);
 const orderedLinks = ref<QuickLinkRow[]>([]);
 const savingOrder = ref(false);
 const reorderTenantId = ref<number | string>();
@@ -275,14 +246,6 @@ const orderChanged = computed(() => orderedLinks.value.map(link => link.id).join
 
 watch(scopedLinks, (links) => {
   orderedLinks.value = [...links];
-});
-
-useMotionAwareSortable(reorderList, orderedLinks, {
-  handle: '.handle',
-  forceFallback: true,
-  // The list only exists while the sheet is open.
-  watchElement: true,
-  animation: 150,
 });
 
 function openReorder(link?: QuickLinkRow): void {
@@ -300,19 +263,6 @@ function openReorder(link?: QuickLinkRow): void {
   }
   orderedLinks.value = [...scopedLinks.value];
   reorderOpen.value = true;
-}
-
-function moveItem(index: number, direction: -1 | 1): void {
-  const target = index + direction;
-
-  if (target < 0 || target >= orderedLinks.value.length) {
-    return;
-  }
-
-  const [item] = orderedLinks.value.splice(index, 1);
-  if (item) {
-    orderedLinks.value.splice(target, 0, item);
-  }
 }
 
 function saveOrder(): void {

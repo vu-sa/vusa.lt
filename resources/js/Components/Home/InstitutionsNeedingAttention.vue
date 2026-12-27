@@ -20,7 +20,6 @@
         <Button
           variant="ghost"
           size="sm"
-          class="pointer-coarse:h-11"
           data-slot="institutions-needing-attention-ask"
           @click="ask"
         >

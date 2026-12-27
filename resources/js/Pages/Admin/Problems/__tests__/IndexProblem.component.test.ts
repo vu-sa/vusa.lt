@@ -1,13 +1,13 @@
 import { usePage } from '@inertiajs/vue3';
-import { mount } from '@vue/test-utils';
 import { ArrowUpRight } from '@lucide/vue';
+import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import type { CollectionColumn } from '@/Components/Collection/types';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { resolveActionIcon, type AdminRecordAction } from '@/Types/AdminRecordAction';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -73,7 +73,8 @@ describe('problem collection guidance', () => {
     });
     const actions: AdminRecordAction[] = wrapper.findComponent(collection).props('rowActions')({ id: 'p1', title: 'Problema', can_update: true });
 
-    expect(actions.find(action => action.key === 'open')).toMatchObject({ primary: true, icon: ArrowUpRight, href: route('problems.show', 'p1') });
+    expect(actions[0]).toMatchObject({ key: 'open', primary: true, role: 'open', href: route('problems.show', 'p1') });
+    expect(resolveActionIcon(actions[0]!)).toBe(ArrowUpRight);
     expect(actions.find(action => action.key === 'edit')).toMatchObject({ role: 'edit', href: route('problems.edit', 'p1') });
     wrapper.unmount();
   });

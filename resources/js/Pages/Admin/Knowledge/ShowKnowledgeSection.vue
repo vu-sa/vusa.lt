@@ -1,11 +1,7 @@
 <template>
-  <OverviewPage :title="section.title" :eyebrow="$t(`learning.section_kinds.${section.kind}`)" :lead="section.description || undefined">
+  <OverviewPage :title="section.title" :lead="section.description || undefined">
     <template #actions>
       <p class="text-sm text-muted-foreground" data-slot="section-meta">
-        <template v-if="section.date">
-          <time :datetime="section.date" class="font-semibold text-foreground">{{ formatDate(section.date) }}</time>
-          <span aria-hidden="true"> · </span>
-        </template>
         <span class="tabular-nums">{{ transChoice('learning.wiki.alphabet_lead', pages.length, { count: String(pages.length) }) }}</span>
       </p>
       <Button v-if="editing" type="button" variant="outline" voice="sentence" size="sm" data-testid="edit-section" @click="editOpen = true">
@@ -14,11 +10,12 @@
       <Button v-if="canReorder && pages.length > 1 && !reordering" type="button" variant="outline" voice="sentence" size="sm" data-testid="reorder-section-items" @click="startReorder">
         <ArrowDownUp class="size-4" aria-hidden="true" />{{ $t('Keisti tvarką') }}
       </Button>
+      <ActivityLogSheet v-if="editing" subject-type="knowledgeSection" :subject-id="section.id" />
     </template>
 
     <div class="max-w-3xl">
       <div v-if="reordering" class="space-y-4" data-slot="section-reorder">
-        <!-- Above the list: a collection can be long, and the save must stay in reach. -->
+        <!-- Above the list: a section can be long, and the save must stay in reach. -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-muted-foreground">
             {{ $t('learning.wiki.section_reorder_hint') }}
@@ -73,6 +70,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice } from 'laravel-vue-i18n';
 import { ArrowDownUp, Pencil } from '@lucide/vue';
 
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { EmptyState } from '@/Components/Patterns';

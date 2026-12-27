@@ -129,7 +129,7 @@
                           voice="sentence"
                           variant="outline"
                           size="sm"
-                          class="shrink-0 pointer-coarse:min-h-11"
+                          class="shrink-0"
                           :aria-expanded="!!openReviews[course.id]"
                           :aria-controls="`course-${course.id}-reviews`"
                           @click="openReviews[course.id] = !openReviews[course.id]"

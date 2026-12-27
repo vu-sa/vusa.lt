@@ -49,8 +49,7 @@ class StoreDutyRequest extends FormRequest
         $validator->after(function (Validator $v): void {
             $this->authorizeDutyTypeChanges($v);
 
-            $authorizer = app(ModelAuthorizer::class);
-            $hasGlobalDutyScope = $authorizer->allows($this->user(), 'duties.create.*');
+            $creatableTenantIds = $this->creatableTenantIds();
 
             $institution = $v->errors()->has('institution_id')
                 ? null : Institution::query()->with('tenant')->find($this->input('institution_id'));
@@ -59,48 +58,70 @@ class StoreDutyRequest extends FormRequest
             // The institution must belong to a tenant the user may create duties in
             // (unless global scope) — otherwise an admin could create a duty inside
             // another tenant's institution.
-            if (! $hasGlobalDutyScope) {
-                $allowedCreateTenantIds = $authorizer->tenants($this->user(), 'duties.create.padalinys')->pluck('id')->all();
-                if (! in_array((int) $sourceTenantId, $allowedCreateTenantIds, true)) {
-                    $v->errors()->add('institution_id', __('Negalite kurti pareigybės šiame padalinyje.'));
-                }
+            if ($creatableTenantIds !== null && ! in_array((int) $sourceTenantId, $creatableTenantIds, true)) {
+                $v->errors()->add('institution_id', __('Negalite kurti pareigybės šiame padalinyje.'));
             }
 
-            if ($institution !== null && $v->errors()->isEmpty()
-                && ! $this->user()->can('update', (new Duty)->setRelation('institution', $institution))) {
-                foreach ($this->input('assignable_tenants') ?? [] as $index => $row) {
-                    $quota = $row['quota'] ?? null;
-                    if ($quota !== null && count(array_unique($row['user_ids'] ?? [])) > $quota) {
-                        $v->errors()->add("assignable_tenants.$index.user_ids", __('dutiables.assign.quota_exceeded', ['quota' => $quota]));
-                    }
-                }
+            if ($institution !== null && $v->errors()->isEmpty()) {
+                $this->validateQuotas($v, $institution);
             }
 
-            // Ex-officio targets must belong to the same tenant as the new duty,
-            // unless the user has the global duties scope.
-            if (! $hasGlobalDutyScope) {
-                $targetIds = array_filter((array) $this->input('ex_officio_target_duty_ids', []));
-
-                if ($targetIds) {
-                    $foreign = Duty::whereIn('id', $targetIds)
-                        ->whereHas('institution', fn ($q) => $q->where('tenant_id', '!=', $sourceTenantId))
-                        ->exists();
-
-                    if ($foreign) {
-                        $v->errors()->add('ex_officio_target_duty_ids', __('Ex-officio pareigos turi priklausyti tam pačiam padaliniui.'));
-                    }
-                }
-            }
-
-            // Assignable tenants must be ones the user can manage (unless global scope).
-            if (! $hasGlobalDutyScope) {
-                $allowedTenantIds = $authorizer->tenants($this->user(), 'duties.create.padalinys')->pluck('id')->all();
-                foreach ((array) $this->input('assignable_tenants', []) as $i => $row) {
-                    if (isset($row['tenant_id']) && ! in_array((int) $row['tenant_id'], $allowedTenantIds, true)) {
-                        $v->errors()->add("assignable_tenants.$i.tenant_id", __('Negalite priskirti šio padalinio.'));
-                    }
-                }
+            if ($creatableTenantIds !== null) {
+                $this->validateExOfficioTargets($v, $sourceTenantId);
+                $this->validateAssignableTenants($v, $creatableTenantIds);
             }
         });
+    }
+
+    /** @return list<int>|null null when the user may create duties in every tenant */
+    private function creatableTenantIds(): ?array
+    {
+        $authorizer = app(ModelAuthorizer::class);
+
+        return $authorizer->allows($this->user(), 'duties.create.*')
+            ? null
+            : $authorizer->tenants($this->user(), 'duties.create.padalinys')->pluck('id')->values()->all();
+    }
+
+    private function validateQuotas(Validator $v, Institution $institution): void
+    {
+        if ($this->user()->can('update', (new Duty)->setRelation('institution', $institution))) {
+            return;
+        }
+
+        foreach ($this->input('assignable_tenants') ?? [] as $index => $row) {
+            $quota = $row['quota'] ?? null;
+            if ($quota !== null && count(array_unique($row['user_ids'] ?? [])) > $quota) {
+                $v->errors()->add("assignable_tenants.$index.user_ids", __('dutiables.assign.quota_exceeded', ['quota' => $quota]));
+            }
+        }
+    }
+
+    /** Ex-officio targets must belong to the same tenant as the new duty. */
+    private function validateExOfficioTargets(Validator $v, ?int $sourceTenantId): void
+    {
+        $targetIds = array_filter((array) $this->input('ex_officio_target_duty_ids', []));
+
+        if ($targetIds === []) {
+            return;
+        }
+
+        $foreign = Duty::whereIn('id', $targetIds)
+            ->whereHas('institution', fn ($q) => $q->where('tenant_id', '!=', $sourceTenantId))
+            ->exists();
+
+        if ($foreign) {
+            $v->errors()->add('ex_officio_target_duty_ids', __('Ex-officio pareigos turi priklausyti tam pačiam padaliniui.'));
+        }
+    }
+
+    /** @param  list<int>  $creatableTenantIds */
+    private function validateAssignableTenants(Validator $v, array $creatableTenantIds): void
+    {
+        foreach ((array) $this->input('assignable_tenants', []) as $i => $row) {
+            if (isset($row['tenant_id']) && ! in_array((int) $row['tenant_id'], $creatableTenantIds, true)) {
+                $v->errors()->add("assignable_tenants.$i.tenant_id", __('Negalite priskirti šio padalinio.'));
+            }
+        }
     }
 }

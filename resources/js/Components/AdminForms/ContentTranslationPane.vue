@@ -2,7 +2,7 @@
   <div class="flex h-full min-h-0 flex-col overflow-hidden" :data-testid="`translation-pane-${context.form.lang}`" :data-save-state="context.form.processing ? 'saving' : context.form.isDirty ? 'dirty' : 'saved'">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-3 py-2">
       <span class="u-eyebrow">{{ context.form.lang }}</span>
-      <Input v-model="context.form.title" :aria-label="$t('forms.fields.title')" class="min-h-11 min-w-0 flex-1" />
+      <Input v-model="context.form.title" :aria-label="$t('forms.fields.title')" class="min-w-0 flex-1" />
       <label class="flex min-h-11 items-center gap-2 text-sm">
         <Checkbox :model-value="published" @update:model-value="setPublished(Boolean($event))" />{{ kind === 'news' && status === contentStatuses.scheduled ? $t('Suplanuota') : $t('editor.published') }}
       </label>
@@ -23,7 +23,7 @@
       data-testid="translation-copy"
     >
       <span>{{ $t('editor.translation_blank') }}</span>
-      <Button type="button" variant="ghost" size="sm" class="min-h-11" @click="copySource">
+      <Button type="button" variant="ghost" size="sm" @click="copySource">
         <Copy class="size-3.5" aria-hidden="true" />
         {{ $t('editor.copy_source', { lang: String(source.form.lang).toUpperCase() }) }}
       </Button>

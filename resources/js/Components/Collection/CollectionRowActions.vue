@@ -27,7 +27,7 @@
         ]"
         @click="event => activate(action, event)"
       >
-        <component :is="action.icon ?? Pencil" v-if="action.icon || action.role === 'edit'" :class="[action === labelledAction ? 'size-3' : 'size-4', 'shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
+        <component :is="resolveActionIcon(action)" v-if="resolveActionIcon(action)" :class="[action.role === 'edit' ? rowActionPencilClass : 'size-4', 'shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
         <span v-if="action === labelledAction" class="min-w-0 truncate">{{ fullLabels || stacked ? action.label : (action.shortLabel ?? action.label) }}</span>
       </component>
     </template>
@@ -37,14 +37,13 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { resolveActionIcon, type AdminRecordAction } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 
-import { rowActionIconClass, rowActionLabelledClass } from './rowActionClasses';
+import { rowActionIconClass, rowActionLabelledClass, rowActionPencilClass } from './rowActionClasses';
 
 export type CollectionRowAction = AdminRecordAction;
 

@@ -7,6 +7,7 @@ use App\Exceptions\SharepointFolderRenameException;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Training;
 use App\Services\Sharepoint\SharepointFileService;
 use App\Services\Sharepoint\SharepointGraphService;
 use App\Support\StagingProtection;
@@ -40,6 +41,9 @@ class UpdateSharepointFolder
         } elseif (($fileable instanceof Duty || $fileable instanceof Institution) && $fileable->isDirty('name') && isset($original['name'])) {
             $oldName = $this->getTranslatableValue($original['name'], 'lt');
             $newName = $this->getTranslatableValue($dirty['name'], 'lt');
+        } elseif ($fileable instanceof Training && $fileable->isDirty(['title', 'date'])) {
+            $oldName = (clone $fileable)->setRawAttributes($fileable->getRawOriginal())->folderName();
+            $newName = $fileable->folderName();
         } else {
             return;
         }

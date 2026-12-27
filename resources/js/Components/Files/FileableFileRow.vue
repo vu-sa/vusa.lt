@@ -2,7 +2,7 @@
   <li :class="ROW_ITEM_CLASS" data-slot="fileable-file-row">
     <CollectionRow :actions :class="['min-w-0 flex-1', ROW_PADDING_CLASS]" @select="select">
       <template #lead>
-        <FileText class="size-4 text-muted-foreground" aria-hidden="true" />
+        <component :is="getFileIcon(file.name)" class="size-4 text-muted-foreground" aria-hidden="true" />
       </template>
       <!-- A plain link to a redirect: opening mints the reader's anonymous link on the way. -->
       <a
@@ -22,12 +22,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, FileText, Link2, Link2Off, Trash2 } from '@lucide/vue';
+import { Link2, Link2Off, Trash2 } from '@lucide/vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_ITEM_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { fileTypeLabel } from '@/Constants/fileTypes';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { getFileIcon } from '@/Utils/fileIcons';
 
 import type { FileableFileItem } from './types';
 
@@ -45,7 +46,7 @@ const emit = defineEmits<{
 const openHref = computed(() => route('fileableFiles.open', props.file.id));
 
 const actions = computed<AdminRecordAction[]>(() => [
-  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: openHref.value, external: true, role: 'open', primary: true },
+  { key: 'open', label: $t('common.open'), href: openHref.value, external: true, role: 'open', primary: true },
   { key: 'copy', label: $t('common.copy_link'), icon: Link2 },
   ...(props.canDelete && props.file.public_link ? [{ key: 'revoke', label: $t('Atšaukti nuorodą'), icon: Link2Off }] : []),
   ...(props.canDelete ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),

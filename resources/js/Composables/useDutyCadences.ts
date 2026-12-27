@@ -10,13 +10,20 @@ export interface DutyCadence {
   is_current: boolean;
 }
 
+export interface DutyCadencePreviewMeta {
+  email?: string | null;
+  description?: { lt?: string; en?: string } | string | null;
+}
+
 export interface UseDutyCadencesReturn {
   cadences: ShallowRef<DutyCadence[]>;
+  dutyMeta: ShallowRef<DutyCadencePreviewMeta | null>;
   loading: Ref<boolean>;
 }
 
 export function useDutyCadences(dutyId: MaybeRefOrGetter<string | number | null | undefined>): UseDutyCadencesReturn {
   const cadences = shallowRef<DutyCadence[]>([]);
+  const dutyMeta = shallowRef<DutyCadencePreviewMeta | null>(null);
   const loading = ref(false);
 
   watch(
@@ -25,6 +32,7 @@ export function useDutyCadences(dutyId: MaybeRefOrGetter<string | number | null 
       if (cadences.value.length > 0) {
         cadences.value = [];
       }
+      dutyMeta.value = null;
 
       if (!id) {
         loading.value = false;
@@ -42,6 +50,8 @@ export function useDutyCadences(dutyId: MaybeRefOrGetter<string | number | null 
 
         if (!controller.signal.aborted) {
           cadences.value = Array.isArray(response.data) ? response.data : [];
+          const metaDuty = response.meta?.duty;
+          dutyMeta.value = metaDuty && typeof metaDuty === 'object' ? (metaDuty as DutyCadencePreviewMeta) : null;
         }
       }
       catch (error) {
@@ -58,5 +68,5 @@ export function useDutyCadences(dutyId: MaybeRefOrGetter<string | number | null 
     { immediate: true },
   );
 
-  return { cadences, loading };
+  return { cadences, dutyMeta, loading };
 }

@@ -314,6 +314,27 @@ jobs:
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
+    # SQLite has no row locks, so the sharded run above skips these. The data is throwaway: memory only, no flushing.
+    - name: Start MariaDB
+      if: matrix.shard == 1
+      timeout-minutes: 3
+      run: |
+        docker run -d --name mariadb \
+          -p 3306:3306 \
+          -e MARIADB_ROOT_PASSWORD=root \
+          --tmpfs /var/lib/mysql \
+          mariadb:10.11 --innodb-flush-log-at-trx-commit=0
+        until docker exec mariadb healthcheck.sh --connect --innodb_initialized; do sleep 1; done
+
+    - name: Execute reservation row-lock tests
+      if: matrix.shard == 1
+      env:
+        RUN_MYSQL_CONCURRENCY_TESTS: '1'
+        DB_HOST: 127.0.0.1
+        DB_USERNAME: root
+        DB_PASSWORD: root
+      run: php vendor/bin/pest --ci --compact tests/Feature/Admin/Reservations/ReservationResourceConcurrencyTest.php
+
   # JS Jobs - run in parallel with PHP jobs
   #
   # Deliberately does NOT depend on `setup`: the unit/component projects are pure jsdom and read

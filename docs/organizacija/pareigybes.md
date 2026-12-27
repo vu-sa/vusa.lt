@@ -305,7 +305,8 @@ suskirstytas į skirtukus:
      pareigos kyla iš kitos pareigybės, o **Deleguota** – kad narys atstovauja kitam padaliniui.
    - *Būsimi nariai*: nariai, kurių pareigos prasidės ateityje (rodoma, tik jei tokių yra).
    - *Laikotarpių istorija*: pasibaigę laikotarpiai – kas ir kada šias pareigas ėjo anksčiau,
-     įskaitant [pirmtakės](#istorija) narius. Jei tuo metu pareigybė vadinosi kitaip, rodomas tas pavadinimas.
+     įskaitant [pirmtakės](#istorija) narius. Nariai sugrupuoti pagal kadencijas, naujausios viršuje, o su
+     kadencija nesutampantys laikotarpiai pateikiami dalyje **Kitos datos**. Jei tuo metu pareigybė vadinosi kitaip, rodomas tas pavadinimas.
    - Jei pareigybės laikotarpis turi savo nuotrauką, ji rodoma prie vardo ir nuotraukos peržiūroje. Kitu atveju rodoma nario profilio nuotrauka. Turint prieigą prie narių, vardas yra nuoroda į nario puslapį.
    - Mygtukas **Priskirti** atidaro nario priskyrimo formą. Prie kiekvieno nario rasi
      **Redaguoti**, o prie dabartinių – ir **Užbaigti pareigas**.
@@ -340,12 +341,12 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    pabaiga. Pasirinkus ankstesnę kadenciją, datos užpildomos visam jos laikotarpiui. Kadencijos imamos
    iš institucijos [kadencijų](/sistema/nustatymai#kadencijos), o jei institucija savų neturi – iš bendrųjų.
 3. Jei reikia, datos pataisomos ranka – tada pasirinkimas tampa „Kitos datos“.
-4. Po datomis galima pažymėti **Viešame puslapyje naudoti originalų pareigybės pavadinimą** –
-   parinktis matoma iškart, neatveriant papildomų nustatymų.
-5. **Papildomi nustatymai** (suskleisti): papildomas el. paštas, nuotrauka ir **Papildomas aprašymas**,
-   rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.
-   Kuratorių pareigybėms čia rodomos ir [studijų programos](#kuratoriaus-programos), jų pastaba bei
-   [kuravimo kalba](#kuravimo-kalba).
+4. Dalyje **Rodoma vusa.lt** galima nurodyti papildomą el. paštą, nuotrauką, **Papildomą aprašymą**
+   (viešame kontaktų sąraše jis rodomas vietoj pareigybės aprašymo) ir pažymėti **Viešame puslapyje
+   naudoti originalų pareigybės pavadinimą**. Kuratorių pareigybėms čia pat rodomos ir
+   [studijų programos](#kuratoriaus-programos), jų pastaba bei [kuravimo kalba](#kuravimo-kalba).
+5. **Kaip matys vusa.lt** iš karto rodo, kaip kontaktas atrodys viešoje svetainėje. Kompiuteryje
+   peržiūra yra šalia laukų, telefone – virš jų.
 
 #### Kuratoriaus studijų programos {#kuratoriaus-programos}
 

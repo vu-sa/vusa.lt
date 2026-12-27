@@ -1,27 +1,25 @@
 <template>
-  <Button
-    voice="sentence"
-    variant="ghost"
-    :size="iconOnly ? 'icon' : (size ?? 'sm')"
-    :class="iconOnly ? socialIconButtonClass : undefined"
-    :aria-label="$t('radio.listen')"
-    @click="player.open"
-  >
-    <IFluentMusicNote24Filled :class="iconOnly ? 'size-5' : 'size-4'" aria-hidden="true" />
-    <slot v-if="!iconOnly" />
-  </Button>
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger as-child>
+        <Button type="button" voice="sentence" variant="ghost" size="sm" @click="player.open">
+          <IFluentLive24Regular aria-hidden="true" />
+          Start FM
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{{ $t('radio.listen') }}</TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
 </template>
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { useStartFm } from '@/Composables/useStartFm';
 
-import { socialIconButtonClass } from './socialIconButtonClass';
+import IFluentLive24Regular from '~icons/fluent/live-24-regular';
 
-import IFluentMusicNote24Filled from '~icons/fluent/music-note-2-24-filled';
-
-defineProps<{ size?: 'sm' | 'default' | 'lg' | 'icon' | null; iconOnly?: boolean }>();
 const player = useStartFm();
 </script>

@@ -46,7 +46,6 @@
     </template>
     <template #empty>
       <EmptyState
-        :icon="BellOff"
         :title="unreadOnly ? $t('notifications.index.empty_unread_title') : $t('notifications.index.empty_all_title')"
         :description="unreadOnly ? $t('notifications.index.empty_unread_body') : $t('notifications.index.empty_all_body')"
       />
@@ -58,7 +57,7 @@
 import { computed, toRef } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { BellOff, MoreHorizontal, Settings } from '@lucide/vue';
+import { MoreHorizontal, Settings } from '@lucide/vue';
 
 import { markNotificationRead } from '@/Composables/markNotificationRead';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';

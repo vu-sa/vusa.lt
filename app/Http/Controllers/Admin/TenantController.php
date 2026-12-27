@@ -12,6 +12,8 @@ use App\Http\Requests\UpdateTenantRequest;
 use App\Models\Content;
 use App\Models\Tenant;
 use App\Services\ContentService;
+use App\Services\Forms\FormPresenter;
+use App\Services\ModelAuthorizer;
 use App\Services\TenantPresenter;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -97,7 +99,7 @@ class TenantController extends AdminController
     }
 
     #[Authorize('updateMainPage', 'tenant')]
-    public function editMainPage(EditTenantMainPageRequest $request, Tenant $tenant)
+    public function editMainPage(EditTenantMainPageRequest $request, Tenant $tenant, ModelAuthorizer $authorizer)
     {
         $locale = $request->requestedLocale();
         $content = $tenant->homepageContents()
@@ -109,6 +111,7 @@ class TenantController extends AdminController
             'tenant' => $tenant,
             'content' => $content,
             'locale' => $locale->value,
+            'formBlock' => FormPresenter::blockPermissions($request->user(), $authorizer, $tenant),
         ]);
     }
 
@@ -125,7 +128,9 @@ class TenantController extends AdminController
         $locale = $request->validated('locale');
         $parts = $request->input('parts', []);
 
-        DB::transaction(function () use ($tenant, $locale, $parts): void {
+        $user = $request->user();
+
+        DB::transaction(function () use ($tenant, $locale, $parts, $user): void {
             $lockedTenant = Tenant::query()->lockForUpdate()->findOrFail($tenant->id);
             $homepageContent = $lockedTenant->homepageContents()
                 ->where('locale', $locale)
@@ -136,7 +141,7 @@ class TenantController extends AdminController
                 'locale' => $locale,
             ]);
 
-            app(ContentService::class)->updateContentParts($homepageContent->content, $parts);
+            app(ContentService::class)->updateContentParts($homepageContent->content, $parts, $user, 'parts');
 
             // Other tenants and locales cache fallbacks to this homepage, so flush the whole tag.
             DB::afterCommit(static fn () => Cache::tags(['homepage'])->flush());

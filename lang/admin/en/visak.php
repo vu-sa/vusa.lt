@@ -359,13 +359,6 @@ return [
         ],
         'meetings_short' => ':count mtg.',
         'show_institutions' => 'Show institutions',
-        'numbers' => [
-            'meetings' => 'Meetings',
-            'institutions' => 'Institutions that met',
-            'aligned' => 'Votes matching students',
-            'coverage' => 'Duties filled',
-            'compared' => 'The arrow shows the change since the same day of the :term cadence.',
-        ],
         'vacancy' => [
             'unstaffed' => 'No representatives',
             'some_vacant' => 'Missing representatives',

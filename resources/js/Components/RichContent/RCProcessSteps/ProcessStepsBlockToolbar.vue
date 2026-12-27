@@ -117,7 +117,7 @@
       </div>
 
       <!-- Section Options -->
-      <RCSectionToolbarOptions v-model="sectionOptions" :presentation-disabled />
+      <RCSectionToolbarOptions v-model="sectionOptions" :presentation-disabled :separator-default="separatorDefault('process-steps')" />
     </div>
 
     <!-- Step Edit Dialog -->
@@ -166,6 +166,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
+import { separatorDefault } from '../Types/display';
 import { withWidth } from '../Editor/blockWidth';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
 import RCSectionToolbarOptions from '../Editor/RCSectionToolbarOptions.vue';

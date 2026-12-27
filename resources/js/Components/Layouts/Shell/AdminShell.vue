@@ -24,8 +24,6 @@
     <StagingWatermark />
     <!-- Here, not on Pradžia, so a snowfall started from the countdown keeps falling across pages. -->
     <SeasonSnowGust v-if="snowStarted" />
-    <StagingBanner v-model:dismissed="stagingDismissed" />
-    <ImpersonateBanner />
 
     <div class="relative flex min-h-0 flex-1 flex-col">
       <!-- A view-transition name creates a backdrop root, so the chrome itself owns the blur
@@ -43,17 +41,9 @@
           :can-create
           :focused
           @create="actionWindow.open()"
-        >
-          <template #staging-warning>
-            <StagingBanner v-model:dismissed="stagingDismissed" compact />
-          </template>
-        </ShellTopBar>
+        />
         <template v-if="!focused">
-          <MobileContextBar :active-workspace :active-section @menu="menuOpen = true">
-            <template #staging-warning>
-              <StagingBanner v-model:dismissed="stagingDismissed" compact />
-            </template>
-          </MobileContextBar>
+          <MobileContextBar :active-workspace :active-section @menu="menuOpen = true" />
           <SectionTabs :workspace="activeWorkspace" :active-section class="max-md:hidden" />
         </template>
       </div>
@@ -73,7 +63,7 @@
         :style="scrollAreaStyle"
       >
         <main id="main-content" tabindex="-1" class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none">
-          <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 md:pt-6 md:pb-32" data-slot="admin-page-measure">
+          <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 lg:px-12 md:pt-6 md:pb-32" data-slot="admin-page-measure">
             <slot />
           </div>
         </main>
@@ -104,12 +94,9 @@
 </template>
 
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-import { useElementSize, useEventListener, useLocalStorage } from '@vueuse/core';
+import { useElementSize, useEventListener } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 
-import ImpersonateBanner from '@/Components/Layouts/Shell/ImpersonateBanner.vue';
-import StagingBanner from '@/Components/StagingBanner.vue';
 import StagingWatermark from '@/Components/Shared/StagingWatermark.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
@@ -126,8 +113,6 @@ import MobileMenuPanel from './MobileMenuPanel.vue';
 import MobileContextBar from './MobileContextBar.vue';
 import MobileBottomBar from './MobileBottomBar.vue';
 
-import type { PageProps } from '@/Types/index';
-
 const radio = useStartFm();
 const { started: snowStarted } = useSeasonSnow();
 const bottomStack = ref<HTMLElement | null>(null);
@@ -136,8 +121,6 @@ watch(bottomHeight, (height) => {
   radio.bottomInset.value = height;
 });
 
-const page = usePage<PageProps>();
-const stagingDismissed = useLocalStorage(`admin-staging-warning:${page.props.auth?.user?.id ?? 'guest'}`, false, { writeDefaults: false });
 const chromeRef = ref<HTMLElement | null>(null);
 const { height: chromeHeight } = useElementSize(chromeRef, undefined, { box: 'border-box' });
 const scrollArea = ref<HTMLElement | null>(null);

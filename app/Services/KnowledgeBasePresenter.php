@@ -6,11 +6,11 @@ use App\Actions\ResolveLearningPath;
 use App\Actions\SyncKnowledgeLinks;
 use App\Enums\DocumentStatus;
 use App\Enums\KnowledgeItemKind;
-use App\Enums\KnowledgeSectionKind;
 use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningProgressStatus;
 use App\Enums\LearningStage;
+use App\Models\Activity;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\KnowledgeItem;
@@ -23,43 +23,27 @@ use App\Models\User;
 use App\Services\Learning\LearningPath;
 use App\Services\Learning\ResolvedLearningItem;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Support\Facades\DB;
 
 /**
- * @phpstan-type KnowledgePayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, description: string, audienceLabel: string, audienceNotes: list<array{label: string, description: string}>, section: array{id: string, title: string}|null, source: array{type: 'document'|'url', url: string|null, documentId: int|null, documentStatus: DocumentStatus|null, title: string|null, private: bool, thumbnailUrl: string|null}|null, state: string, autoCompleted: bool, completedAt: string|null, skippable: bool, insightsCount: int, reviewedAt: string|null, importance: LearningImportance}
- * @phpstan-type SelfLearnedPayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, description: string, audienceLabel: string, audienceNotes: list<array{label: string, description: string}>, section: array{id: string, title: string}|null, source: array{type: 'document'|'url', url: string|null, documentId: int|null, documentStatus: DocumentStatus|null, title: string|null, private: bool, thumbnailUrl: string|null}|null, state: string, autoCompleted: bool, completedAt: string|null, skippable: bool, insightsCount: int, reviewedAt: string|null, importance: null}
+ * @phpstan-type KnowledgePayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, description: string, audienceLabel: string, section: array{id: string, title: string}|null, source: array{type: 'document'|'url', url: string|null, documentId: int|null, documentStatus: DocumentStatus|null, title: string|null, private: bool, thumbnailUrl: string|null}|null, state: string, autoCompleted: bool, completedAt: string|null, skippable: bool, insightsCount: int, reviewedAt: string|null, importance: LearningImportance}
+ * @phpstan-type SelfLearnedPayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, description: string, audienceLabel: string, section: array{id: string, title: string}|null, source: array{type: 'document'|'url', url: string|null, documentId: int|null, documentStatus: DocumentStatus|null, title: string|null, private: bool, thumbnailUrl: string|null}|null, state: string, autoCompleted: bool, completedAt: string|null, skippable: bool, insightsCount: int, reviewedAt: string|null, importance: null}
  * @phpstan-type PageSummary array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null}
- * @phpstan-type IndexEntry array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null, sectionId: string|null, countsInProgress: bool, updatedAt: string|null}
- * @phpstan-type SectionPayload array{id: string, kind: KnowledgeSectionKind, title: string, description: string, date: string|null, order: int}
+ * @phpstan-type IndexEntry array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null, sectionId: string|null, order: int, updatedAt: string|null}
+ * @phpstan-type SectionPayload array{id: string, title: string, description: string, order: int}
  * @phpstan-type MaterialPayload array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null, tenant: string|null, mine: bool}
  */
 class KnowledgeBasePresenter
 {
-    /** @return list<array{importance: LearningImportance, done: int, total: int}> */
-    public static function assignedProgress(LearningPath $path): array
+    /** @return array{done: int, total: int} how much of the assigned reading is behind the reader */
+    public static function readingTotals(LearningPath $path): array
     {
-        return array_map(function (LearningImportance $importance) use ($path): array {
-            $items = $path->knowledge->filter(fn (ResolvedLearningItem $item): bool => $item->importance === $importance);
-
-            return ['importance' => $importance, 'done' => $items->whereIn('state', ['done', 'skipped'])->count(), 'total' => $items->count()];
-        }, LearningImportance::cases());
+        return ['done' => $path->knowledge->whereIn('state', ['done', 'skipped'])->count(), 'total' => $path->knowledge->count()];
     }
 
-    /** @return array{sections: list<SectionPayload>, items: list<KnowledgePayload>, selfLearned: list<SelfLearnedPayload>, stats: array{pathDone: int, pathTotal: int, selfLearned: int}} */
-    public static function overview(LearningPath $path, string $locale): array
+    /** @return array{items: list<KnowledgePayload>, selfLearned: list<SelfLearnedPayload>} assigned articles, then those ticked off the path */
+    public static function reading(LearningPath $path, string $locale): array
     {
-        $payloads = [];
-        $sections = [];
-        foreach ($path->knowledge as $resolved) {
-            /** @var KnowledgeItem $item */
-            $item = $resolved->item;
-            $payloads[] = self::item($resolved, $locale);
-            if ($item->section !== null) {
-                $section = $item->section;
-                $sections[$section->id] = self::section($section, $locale);
-            }
-        }
-        $sections = self::sortSections(array_values($sections));
+        $payloads = $path->knowledge->map(fn (ResolvedLearningItem $resolved): array => self::item($resolved, $locale))->values()->all();
 
         $selfLearned = [];
         $progress = LearningProgress::query()
@@ -84,30 +68,7 @@ class KnowledgeBasePresenter
             ];
         }
 
-        return [
-            'sections' => $sections, 'items' => $payloads, 'selfLearned' => $selfLearned,
-            'stats' => [
-                'pathDone' => $path->knowledge->whereIn('state', ['done', 'skipped'])->count(),
-                'pathTotal' => $path->knowledge->count(),
-                'selfLearned' => count($selfLearned),
-            ],
-        ];
-    }
-
-    /**
-     * The Wiki home's counter: active articles that count towards the whole Wiki, plus any on the
-     * reader's path, and how many of those the reader has learned.
-     *
-     * @return array{done: int, total: int}
-     */
-    public static function wikiProgress(User $user, LearningPath $path): array
-    {
-        $pathIds = $path->knowledge->pluck('item.id')->all();
-        $counted = KnowledgeItem::query()->active()
-            ->where(fn ($query) => $query->where('counts_in_progress', true)->orWhereIn('id', $pathIds))
-            ->pluck('id')->all();
-
-        return ['done' => count(array_intersect($counted, self::doneIds($user))), 'total' => count($counted)];
+        return ['items' => $payloads, 'selfLearned' => $selfLearned];
     }
 
     /** @return list<string> */
@@ -131,7 +92,7 @@ class KnowledgeBasePresenter
             'abbreviation' => (string) $item->getTranslation('abbreviation', $locale),
             'summary' => self::plain($item->getTranslation('summary', $locale)), 'summaryHtml' => (string) $item->getTranslation('summary', $locale),
             'description' => (string) $item->getTranslation('description', $locale),
-            'audienceLabel' => $resolved->audienceLabel, 'audienceNotes' => $resolved->audienceNotes,
+            'audienceLabel' => $resolved->audienceLabel,
             'importance' => $resolved->importance,
             'section' => $item->section ? ['id' => $item->section->id, 'title' => (string) $item->section->getTranslation('title', $locale)] : null,
             'source' => self::source($item, $locale), 'state' => $resolved->state,
@@ -144,7 +105,7 @@ class KnowledgeBasePresenter
     /**
      * The record page: the item plus everything its wiki links need.
      *
-     * @return array{linkedPages: array<string, PageSummary>, related: list<PageSummary>, subjects: list<array{id: string, type: string, title: string, url: string|null}>, materials: list<MaterialPayload>, structures: list<array{graph: string, node: string|null, links: array<string, array{title: string, url: string}>}>}
+     * @return array{linkedPages: array<string, PageSummary>, related: list<PageSummary>, subjects: list<array{id: string, type: string, title: string, url: string|null}>, materials: list<MaterialPayload>, structures: list<array{graph: string, node: string|null, links: array<string, array{title: string, url: string, summary: string}>}>}
      */
     public static function pageContext(KnowledgeItem $item, string $locale, ?User $viewer = null): array
     {
@@ -166,16 +127,16 @@ class KnowledgeBasePresenter
     }
 
     /**
-     * The article each node of a graph stands for, keyed by node id, so a node can open it.
+     * The article each node of a graph stands for, keyed by node id, so a node can describe and open it.
      *
-     * @return array<string, array{title: string, url: string}>
+     * @return array<string, array{title: string, url: string, summary: string}>
      */
     public static function graphLinks(string $graph, string $locale): array
     {
         return KnowledgeItemStructureNode::query()->where('graph', $graph)->whereNotNull('node')
-            ->whereHas('item', fn ($query) => $query->active())->with('item:id,title')->get()
+            ->whereHas('item', fn ($query) => $query->active())->with('item:id,title,summary')->get()
             ->mapWithKeys(fn (KnowledgeItemStructureNode $place): array => [
-                (string) $place->node => ['title' => (string) $place->item->getTranslation('title', $locale), 'url' => route('knowledgeItems.show', $place->item)],
+                (string) $place->node => ['title' => (string) $place->item->getTranslation('title', $locale), 'url' => route('knowledgeItems.show', $place->item), 'summary' => self::plain($place->item->getTranslation('summary', $locale))],
             ])->all();
     }
 
@@ -204,28 +165,19 @@ class KnowledgeBasePresenter
     public static function section(KnowledgeSection $section, string $locale): array
     {
         return [
-            'id' => $section->id, 'kind' => $section->kind, 'title' => (string) $section->getTranslation('title', $locale),
+            'id' => $section->id, 'title' => (string) $section->getTranslation('title', $locale),
             'description' => (string) $section->getTranslation('description', $locale),
-            'date' => $section->date?->toDateString(), 'order' => $section->order,
+            'order' => $section->order,
         ];
     }
 
     /**
-     * Topics in their order, then collections newest first, then undated ones in their order.
-     *
      * @param  list<SectionPayload>  $sections
      * @return list<SectionPayload>
      */
     public static function sortSections(array $sections): array
     {
-        $rank = fn (array $section): int => match (true) {
-            $section['kind'] === KnowledgeSectionKind::Topic => 0,
-            $section['date'] !== null => 1,
-            default => 2,
-        };
-        usort($sections, fn (array $a, array $b): int => ($rank($a) <=> $rank($b))
-            ?: (($b['date'] ?? '') <=> ($a['date'] ?? ''))
-            ?: ([$a['order'], $a['id']] <=> [$b['order'], $b['id']]));
+        usort($sections, fn (array $a, array $b): int => [$a['order'], $a['id']] <=> [$b['order'], $b['id']]);
 
         return $sections;
     }
@@ -307,7 +259,7 @@ class KnowledgeBasePresenter
         $entries = KnowledgeItem::query()->active()->when($terms, fn ($query) => $query->terms())->with('sources.document')->get()->map(fn (KnowledgeItem $page): array => [
             ...self::summary($page, $locale),
             'sectionId' => $page->knowledge_section_id,
-            'countsInProgress' => $page->counts_in_progress,
+            'order' => $page->order,
             'updatedAt' => ($page->reviewed_at ?? $page->updated_at)?->toIso8601String(),
         ])->all();
         $collator = new \Collator($locale);
@@ -317,29 +269,16 @@ class KnowledgeBasePresenter
     }
 
     /**
-     * Active terms and the `[[` links between them, undirected, for the term map.
+     * Who last changed the article; the review date alone for articles from before the log.
      *
-     * @return array{nodes: list<array{id: string, kind: KnowledgeItemKind, title: string, abbreviation: string, summary: string, summaryHtml: string, url: string, thumbnailUrl: string|null, sectionId: string|null, countsInProgress: bool, updatedAt: string|null, degree: int}>, edges: list<array{source: string, target: string}>, sections: list<SectionPayload>}
+     * @return array{name: string|null, date: string}|null
      */
-    public static function graph(string $locale): array
+    public static function lastChange(KnowledgeItem $item): ?array
     {
-        $nodes = collect(self::index($locale, terms: true))->keyBy('id');
-        $edges = DB::table('knowledge_links')
-            ->whereIn('from_item_id', $nodes->keys())->whereIn('to_item_id', $nodes->keys())
-            ->get(['from_item_id', 'to_item_id'])
-            ->map(fn (object $link): array => [min($link->from_item_id, $link->to_item_id), max($link->from_item_id, $link->to_item_id)])
-            ->unique(fn (array $pair): string => implode(':', $pair))
-            ->map(fn (array $pair): array => ['source' => $pair[0], 'target' => $pair[1]])
-            ->values();
-        $degrees = $edges->flatMap(fn (array $edge): array => [$edge['source'], $edge['target']])->countBy();
-        $sectionIds = $nodes->pluck('sectionId')->filter()->unique()->values();
+        $activity = Activity::forSubject($item)->with('causer')->latest('id')->first();
+        $date = $activity->created_at ?? $item->reviewed_at;
 
-        return [
-            'nodes' => $nodes->map(fn (array $node): array => [...$node, 'degree' => (int) $degrees->get($node['id'], 0)])->values()->all(),
-            'edges' => $edges->all(),
-            'sections' => self::sortSections(KnowledgeSection::query()->whereKey($sectionIds)->get()
-                ->map(fn (KnowledgeSection $section): array => self::section($section, $locale))->values()->all()),
-        ];
+        return $date === null ? null : ['name' => $activity?->causer instanceof User ? $activity->causer->name : null, 'date' => $date->toISOString()];
     }
 
     /** @return list<array{id: string, type: string, title: string, url: string|null}> */
@@ -364,22 +303,6 @@ class KnowledgeBasePresenter
         }
 
         return $result;
-    }
-
-    /**
-     * Pages about an institution, directly or through one of its types.
-     *
-     * @return list<PageSummary>
-     */
-    public static function forInstitution(Institution $institution, string $locale): array
-    {
-        $typeIds = $institution->types()->pluck('institution_types.id')->map(fn ($id): string => (string) $id)->all();
-
-        return KnowledgeItem::query()->active()
-            ->whereHas('subjects', fn ($query) => $query
-                ->where(fn ($q) => $q->where('subject_type', 'institution')->where('subject_id', (string) $institution->id))
-                ->orWhere(fn ($q) => $q->where('subject_type', 'institution_type')->whereIn('subject_id', $typeIds)))
-            ->ordered()->with('sources.document')->get()->map(fn (KnowledgeItem $page): array => self::summary($page, $locale))->values()->all();
     }
 
     /** @return array{type: 'document'|'url', url: string|null, documentId: int|null, documentStatus: DocumentStatus|null, title: string|null, private: bool, thumbnailUrl: string|null}|null */
@@ -437,7 +360,7 @@ class KnowledgeBasePresenter
         return $result;
     }
 
-    /** @return array{id: string, kind: KnowledgeItemKind, title: array{lt: string, en: string}, abbreviation: array{lt: string, en: string}, summary: array{lt: string, en: string}, description: array{lt: string, en: string}, knowledge_section_id: string|null, tenant_id: int|null, structure: list<array{graph: string, node: string|null}>, audiences: list<array{id: string, type: LearningAudienceType, source_id: string|null, tenant_id: int|null, importance: LearningImportance, stage: LearningStage|null, description: array{lt: string, en: string}, order: int, label: string}>, is_active: bool, counts_in_progress: bool, sources: array<string, array{document_id: int|null, url: string|null}>, source_documents: array<string, array{id: int, title: string, status: string, date: string|null}>} */
+    /** @return array{id: string, kind: KnowledgeItemKind, title: array{lt: string, en: string}, abbreviation: array{lt: string, en: string}, summary: array{lt: string, en: string}, description: array{lt: string, en: string}, knowledge_section_id: string|null, tenant_id: int|null, structure: list<array{graph: string, node: string|null}>, audiences: list<array{id: string, type: LearningAudienceType, source_id: string|null, tenant_id: int|null, importance: LearningImportance, stage: LearningStage|null, order: int, label: string}>, is_active: bool, sources: array<string, array{document_id: int|null, url: string|null}>, source_documents: array<string, array{id: int, title: string, status: string, date: string|null}>} */
     public static function edit(KnowledgeItem $step): array
     {
         $sources = [];
@@ -466,11 +389,9 @@ class KnowledgeBasePresenter
             'audiences' => $step->audiences->map(fn (LearningAudience $audience): array => [
                 'id' => $audience->id, 'type' => $audience->type, 'source_id' => $audience->source_id,
                 'tenant_id' => $audience->tenant_id, 'importance' => $audience->importance, 'stage' => $audience->stage,
-                'description' => ['lt' => (string) $audience->getTranslation('description', 'lt', false), 'en' => (string) $audience->getTranslation('description', 'en', false)],
                 'order' => $audience->order, 'label' => $audience->label(app()->getLocale()),
             ])->all(),
             'is_active' => $step->is_active,
-            'counts_in_progress' => $step->counts_in_progress,
             'sources' => $sources, 'source_documents' => $sourceDocuments,
         ];
     }

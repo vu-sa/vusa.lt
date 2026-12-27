@@ -1,6 +1,7 @@
 <template>
   <div>
     <CollectionPage
+      :create-action="canCreate ? { label: entityText('new', 'resource'), href: route('resources.create') } : undefined"
       :row-actions
       :can-show-table-action="showCartAction"
       :source
@@ -31,12 +32,6 @@
           <CalendarClock aria-hidden="true" />
           {{ period ? formatReservationPeriod(period.start, period.end) : $t('common.choose_time') }}
         </Button>
-        <Button v-if="canCreate" as-child variant="brand">
-          <Link :href="route('resources.create')">
-            <Plus aria-hidden="true" />
-            {{ entityText('new', 'resource') }}
-          </Link>
-        </Button>
       </template>
 
       <template #card="{ item, actions: recordActions }">
@@ -49,7 +44,7 @@
           data-slot="resource-collection-card"
         >
           <div
-            class="flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-border bg-secondary"
+            class="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-border bg-secondary"
           >
             <img
               v-if="item.image_url"
@@ -57,8 +52,16 @@
               alt=""
               loading="lazy"
               class="size-full object-cover"
+              :class="!item.is_reservable && 'opacity-50'"
             >
             <EntityTypeMark v-else type="resource" size="xl" icon-only />
+            <StatusBadge v-if="!item.is_reservable" :status="notReservableStatus" class="pointer-events-none absolute bottom-2 left-2 z-10" />
+            <CollectionRowActions
+              :actions="recordActions"
+              fold-primary
+              class="absolute top-2 right-2 z-10 rounded-md bg-popover"
+              @select="key => collectionActions.select(key)"
+            />
           </div>
 
           <div class="flex flex-1 flex-col gap-1.5 p-4">
@@ -76,23 +79,16 @@
               <span v-if="item.location">{{ item.location }}</span>
             </p>
 
-            <div class="mt-auto flex min-h-11 flex-wrap items-center gap-2 pt-3 pointer-coarse:min-h-14" data-slot="resource-card-footer">
-              <StatusBadge v-if="!item.is_reservable" :status="notReservableStatus" />
-              <span
-                v-else
-                class="text-sm tabular-nums"
-                :class="isFullyBooked(item) ? 'font-medium text-status-attention' : 'text-muted-foreground'"
-                data-slot="resource-availability"
-              >{{ availabilityLabel(item) }}</span>
-              <div class="relative z-10 ml-auto flex items-center gap-2 empty:hidden">
-                <AddToReservationButton
-                  v-if="showCartAction(item)"
-                  :resource-id="String(item.id)"
-                  size="xs"
-                  class="pointer-coarse:h-11"
-                />
-                <CollectionRowActions :actions="recordActions" @select="key => collectionActions.select(key)" />
-              </div>
+            <p
+              v-if="item.is_reservable"
+              class="text-sm tabular-nums"
+              :class="isFullyBooked(item) ? 'font-medium text-status-attention' : 'text-muted-foreground'"
+              data-slot="resource-availability"
+            >
+              {{ availabilityLabel(item) }}
+            </p>
+            <div v-if="showCartAction(item)" class="relative z-10 mt-auto flex justify-end pt-3" data-slot="resource-card-footer">
+              <AddToReservationButton :resource-id="String(item.id)" size="xs" class="pointer-coarse:h-11" />
             </div>
           </div>
         </article>
@@ -112,7 +108,7 @@
                 :src="item.image_url"
                 alt=""
                 loading="lazy"
-                class="size-12 shrink-0 border border-border object-cover"
+                class="size-12 shrink-0 rounded-md border border-border object-cover"
               >
               <EntityTypeMark v-else type="resource" size="lg" icon-only class="size-12 justify-center" />
               <span class="min-w-0 flex-1">
@@ -209,7 +205,7 @@
 </template>
 
 <script setup lang="ts">
-import { Trash2, Pencil, CalendarClock, Plus } from '@lucide/vue';
+import { Trash2, CalendarClock } from '@lucide/vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { capitalize, computed, onMounted, watch } from 'vue';
@@ -360,7 +356,7 @@ onMounted(() => {
 });
 const rowActions = (item: ResourceSearchResult): AdminRecordAction[] => [
   collectionCopyLinkAction(route('resources.show', item.id)),
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('resources.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), role: 'edit' as const, menuOnly: showCartAction(item), href: route('resources.edit', item.id) }] : []),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 

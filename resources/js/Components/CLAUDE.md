@@ -80,9 +80,7 @@ Rules for anything added there:
 - **Colour comes from tokens** — `bg-card`, `text-muted-foreground`, `border-border`,
   `text-brand`. A hardcoded `bg-white dark:bg-zinc-900` cannot follow the surface, which is the
   whole point of the tier.
-- **`--brand`, not `--accent`.** `--accent` is shadcn's hover/muted surface (`focus:bg-accent` on
-  dropdown items). The VU SA brand — red on light, amber on
-  dark — is `text-brand` / `bg-brand-fill` / `text-brand-foreground`.
+- **`--brand`, not `--accent`** (`.ai/rules/css.md`).
 - **No `rounded-*`.** The public surface zeroes the radius scale, but `rounded-full` is a literal
   and would survive it.
 - **Domain-free**, same as `Patterns/`: no `route()`, no `App.Entities.*`. Pass a resolved `href`.
@@ -96,10 +94,10 @@ Rules for anything added there:
   and other variants to sentence case. An explicit `voice` wins on every variant. Public buttons that retain
   uppercase use `voice="brand"`; in admin, uppercase is only for primary actions
   (`.ai/rules/js-pages-admin.md`). `voice="sentence"` is the admin's sentence-case button for
-  outline, ghost, row actions and chips: at the default size it is 40px
-  (44px on touch) — don't pass `size="lg"` or a height class. `voice="plain"` is for calendar cells
-  and pagination numbers. Sizes: `lg` 48px for a page's primary,
-  `default` 44px, `sm` 36px in toolbars and row actions, `icon*` for squares.
+  outline, ghost, row actions and chips. `voice="plain"` is for calendar cells and pagination numbers.
+  `size` alone sets the height, whatever the variant or voice: `default` 40px like every field and control,
+  `sm` 36px in toolbars and row actions, `xs` 32px, `lg` 48px for a page's primary, `icon-lg` a 40px square
+  beside a field. All but `icon-xs` grow to 44px on touch by themselves — don't pass a height class.
 - `ui/control` holds the bordered control both sites build filters and toolbar triggers from:
   `controlVariants({ size, active, voice })` (`voice="brand"` uppercase default for public/standard controls; `voice="sentence"` for admin quick filters, facet pills, and toolbar buttons),
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,
@@ -112,7 +110,7 @@ Rules for anything added there:
 - `ui/badge` defaults to sentence case / literal casing (`voice="sentence"`), with opt-in `voice="brand"` for uppercase.
 - `Brand/TagChip` provides square tag kickers with `tagChipVariants({ variant })` (`solid`, `outline`, `muted`).
 - `StatusBadge` renders sentence case by default, automatically keeping `contentStatuses`, `bannerStatuses`, `goalStatuses` and `operatingStatuses` uppercase (or via explicit `voice="brand"`).
-- Tables style through `ui/table` (hairline box, shaded uppercase header, roomy rows).
+- Tables style through `ui/table` (hairline rows, sentence-case header without a fill).
 
 ## What do I reach for?
 
@@ -146,6 +144,8 @@ Rules for anything added there:
 | "Nothing here yet" / Filter empty | `EmptyState` | `@/Components/Patterns` |
 | Loading placeholder shaped like content | `CollectionSkeleton`, `RecordSkeleton`, `FormSkeleton`, `SectionCardSkeleton` | `@/Components/Patterns` |
 | Hairline top loading bar for panels/tables | `TopProgressBar` | `@/Components/Patterns` |
+| A list of rows in a record section | `CollectionRowList frame="panel"` with `CollectionRow` | `@/Components/Collection/CollectionRowList.vue` |
+| An empty file section that accepts drops | `FileDropEmptyState` | `@/Components/Files` |
 | Documents for any model | `FileablePreviewCard` | `@/Components/Files` |
 | A clickable card's hover styling | `interactiveCardClass` | `@/Utils/interactiveCard` |
 
@@ -191,40 +191,24 @@ example of a component that is a control rather than a container.
 
 ## FormPage, SheetForm, FormSection
 
-`FormPage` is the shell for a form that edits one record's own attributes (`.ai/rules/admin-forms.md`), on the
-tinted edit canvas with a "Redaguoji" / "Kuri naują" eyebrow, a `u-display` title and lead. While it is mounted
-the shell is in **focus mode** (`useShellFocus`): the workspace picker, palette, section tabs, breadcrumbs and
-bottom nav give way to the form's own bar (back, save state, `#header-actions`, Išsaugoti), teleported into
-`ShellTopBar`; below `md` Išsaugoti sits in a bottom save bar instead. Pass an `#aside` slot for the two-column
-layout (the v0 shape) to keep fields in the main column and group settings in `FormPanel`s (`Patterns/`, with `FormToggleRow` for switch
-rows) — `PageForm.vue` and `NewsForm.vue` are the reference. The layout supplies the editor chrome from props:
-`public-url` (Peržiūrėti viešai), `activity-subject` (change history), `created-at` / `updated-at` (facts at the
-end of the aside); in the two-column shape `#danger-zone` closes the aside. Content editors share
-`AdminForms/ContentPublishPanel` (status, publish time, visibility callout), `ContentLanguagePanel` (language +
-other-language link) and `TenantSelectField`; choices of 2–5 options use `Patterns/FormSegmentedControl`, and
-a picker's trigger is `Button variant="field"`. Without an aside the form stays one
-column (`#advanced` "Papildomi nustatymai", `#danger-zone`). It owns two behaviours callers should not re-implement: **⌘/Ctrl + Enter**
-submits, and on a failed submit the error summary is scrolled into view and focused, each message focusing its
-field. Esc only blurs the focused field — a page is not a dialog, so Esc never navigates away. Pass
-`mode="create"` for a new record (the bar never claims "all saved"), `field-ids` when an error key is not the
-field's id (`name.lt` → `duty-name`), and `:available-locales="['lt', 'en']"` + `v-model:locale` only for a form that switches
-fields by language (the switch is hidden by default). Field labels
-and hints come from `FormFieldWrapper` (sentence-case `text-sm` label, hint under the field — never a tooltip).
-Relations with their own lifecycle do **not** belong in it.
+What belongs in a form is in `.ai/rules/admin-forms.md`. `FormPage` puts the shell in **focus mode**: its own bar (back, save
+state, `#header-actions`, Išsaugoti) replaces the navigation, with a bottom save bar below `md`. It owns ⌘/Ctrl + Enter and the
+focused error summary; Esc only blurs a field.
 
-`SheetForm` is the same idea over a collection or record, with the same `v-model:locale` opt-in when two or more fields translate (one translatable field takes `FormLocaleSwitch compact` in its `#label-end` instead): a right sheet, a bottom sheet below `md`, a
-`#danger-zone` in the body (never the footer), and a `dirty` prop that makes Esc, the overlay and
-Atšaukti ask before discarding. `FormSection` titles only a part that works on its own (a list of courses, a password change);
-what a reader should know about a field goes in its `hint`. `ConfirmDialog` is the one confirmation: name the result on the button
-("Užbaigti pareigas", "Ištrinti"), never a native `confirm()`.
+- `#aside` gives the two-column layout with settings in `FormPanel`s (`PageForm.vue`, `NewsForm.vue`); without it, one column with
+  `#advanced` and `#danger-zone`.
+- `mode="create"` for a new record, `field-ids` when an error key is not the field's id (`name.lt` → `duty-name`), and
+  `:available-locales` + `v-model:locale` only for a form that switches fields by language.
+- `public-url`, `activity-subject`, `created-at` / `updated-at` add the editor chrome.
+- Content editors share `AdminForms/ContentPublishPanel`, `ContentLanguagePanel` and `TenantSelectField`.
+
+`SheetForm` is the same idea over a collection or record. `#danger-zone` goes in the body, never the footer, and `dirty` makes
+closing ask first. `ConfirmDialog` is the one confirmation: name the result on the button ("Užbaigti pareigas"), never a native
+`confirm()`.
 
 ## RecordPage
 
-`RecordPage` is the canonical shell for migrated records. It owns the identity, status line and
-action bar, key facts, desktop tabs/mobile section switcher, collection-context navigation, and the
-final `activity` slot. `RecordAlert`, `RecordStatusMenu` and `RecordFactStrip` are its parts; every
-record page has a story in its subject's group (`Pages/Admin/recordPageStory.ts`). Pass resolved URLs and
-permission-filtered actions;
-domain behavior stays in the page.
+The anatomy is in `.ai/rules/js-pages-admin.md`. Pass resolved URLs and permission-filtered actions; domain behaviour stays in the
+page. Every record page has a story in its subject's group (`Pages/Admin/recordPageStory.ts`).
 
 Collections: see [Tables/CLAUDE.md](Tables/CLAUDE.md).

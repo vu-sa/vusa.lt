@@ -17,7 +17,7 @@
     </p>
     <Button
       v-if="canSubscribeToPush && !needsInstallation && !hasPushSubscription && serviceWorkerReady"
-      class="h-auto min-h-11 max-w-full whitespace-normal text-left"
+      class="h-auto max-w-full whitespace-normal text-left"
       variant="outline"
       voice="sentence"
       :disabled="isSubscribingToPush"
@@ -26,14 +26,14 @@
     >
       <BellPlus class="size-4" aria-hidden="true" />{{ $t('learning.path.push.enable') }}
     </Button>
-    <Button class="h-auto min-h-11 max-w-full whitespace-normal text-left" as-child variant="link" voice="sentence">
+    <Button class="h-auto max-w-full whitespace-normal text-left" as-child variant="link" voice="sentence">
       <Link :href="route('profile.notifications')">
         <BellPlus class="size-4" aria-hidden="true" />{{ $t('learning.path.push.manage') }}
       </Link>
     </Button>
     <Button
       v-if="hasPushSubscription && needsConfirmation"
-      class="h-auto min-h-11 max-w-full whitespace-normal text-left"
+      class="h-auto max-w-full whitespace-normal text-left"
       variant="outline"
       voice="sentence"
       :disabled="saving"

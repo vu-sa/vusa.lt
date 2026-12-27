@@ -197,7 +197,10 @@ todėl nuoroda atveria tą patį įrašą. Rodyklėmis **↑** / **↓** pereina
 ### Pasirinkti susijusį įrašą {#pasirinkti-susijusi-irasa}
 
 Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti
-radinį prieš jį pridedant. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+radinį prieš jį pridedant. Įrašas pasirenkamas paspaudus bet kurią jo eilutės vietą, o rodyklėmis
+**↑** / **↓** pereinama prie kito. Telefone radinio duomenis atveria atskiras mygtukas eilutėje.
+Nuoroda šalia radinio pavadinimo atveria jo puslapį naujame skirtuke, todėl pasirinkimas išlieka.
+Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
 
 Formų nustatymai, kurie įsigalioja tik paspaudus **Išsaugoti**, žymimi varnelėmis; jungikliai
 išsaugo pakeitimą iš karto.
@@ -325,8 +328,8 @@ kurioms reikia dėmesio.
 
 ### Tema ir įrenginiai
 
-- Platforma pagal nutylėjimą atsidaro **šviesia tema**. Tamsią temą galima įjungti per savo vardą
-  → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas. Fonas, oras ir Pradžios nuotrauka keičiami
+- Platforma pagal nutylėjimą atsidaro **šviesia tema**. Tamsią temą galima įjungti paskyros
+  meniu (paspaudus savo vardą) → **Tamsi tema**; pasirinkimas išsaugomas. Fonas, oras ir Pradžios nuotrauka keičiami
   [Išvaizdos puslapyje](/mano/paskyra-ir-prieiga#isvaizda).
 - Prieinamumo valdikliai (teksto dydis, kontrastas, nuorodų pabraukimas, sumažintas judesys)
   pasiekiami per **Išvaizda → Prieinamumas** – plačiau
@@ -355,7 +358,7 @@ Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu i
 ## START FM {#start-fm}
 
 Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu, telefono meniu arba
-komandų paletėje (viešoje svetainėje – muzikos natos mygtuku apačioje). Telefone garsumo
+komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Telefone garsumo
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
 įrenginio mygtukus.
 

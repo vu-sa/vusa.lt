@@ -20,10 +20,13 @@
           {{ title }}
         </SmartLink>
         <p v-else class="text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand" aria-hidden="true">
-          {{ title ?? dateLabel }}
+          <template v-if="title">
+            {{ title }}
+          </template>
+          <time v-else-if="isoDate" :datetime="isoDate">{{ dateLabel }}</time>
         </p>
         <p class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-          <time v-if="title">{{ dateLabel }}</time>
+          <time v-if="title && isoDate" :datetime="isoDate">{{ dateLabel }}</time>
           <span v-if="note">{{ note }}</span>
           <span v-if="questions > 0">{{ $tChoice('search.questions_count', questions, { count: String(questions) }) }}</span>
         </p>
@@ -47,6 +50,7 @@ import { computed } from 'vue';
 
 import DatePlate from '@/Components/Brand/DatePlate.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
+import { parseDate } from '@/Utils/dateTime';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
@@ -80,6 +84,7 @@ const props = withDefaults(defineProps<{
 
 const page = usePage();
 
+const isoDate = computed(() => parseDate(props.date)?.toISOString());
 const dateLabel = computed(() => formatDateWith(props.date, {
   year: 'numeric',
   month: 'long',

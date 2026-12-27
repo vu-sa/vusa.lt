@@ -71,7 +71,7 @@ export const WorkspacePickerOpen = meta.story({
   },
 });
 
-/** Another workspace fades its own pages in beside it, while the old pane fades out where it stood. */
+/** The pane stays open and glides to the hovered workspace, growing or shrinking to its pages. */
 export const WorkspacePickerSwitch = meta.story({
   ...WorkspacePickerOpen.input,
   play: async ({ canvasElement }) => {
@@ -79,15 +79,16 @@ export const WorkspacePickerSwitch = meta.story({
 
     const body = within(document.body);
     await userEvent.hover(await body.findByRole('link', { name: 'Rezervacijos' }));
-    const old = await body.findByRole('navigation', { name: 'Rezervacijos' });
-    const { top } = old.style;
+    const pages = await body.findByRole('navigation', { name: 'Rezervacijos' });
+    await waitFor(() => expect(pages).toBeVisible());
+    const before = pages.getBoundingClientRect();
 
     await userEvent.hover(body.getByRole('link', { name: /^Mano/ }));
-    const pages = await body.findByRole('navigation', { name: 'Mano' });
-    await expect(pages).not.toBe(old);
-    await expect(old.style.top).toBe(top);
-    await waitFor(() => expect(old).not.toBeInTheDocument());
-    await waitFor(() => expect(pages).toBeVisible());
+    await expect(await body.findByRole('navigation', { name: 'Mano' })).toBe(pages);
+    await waitFor(() => expect(pages.getAnimations()).toHaveLength(0));
+    const after = pages.getBoundingClientRect();
+    await expect(after.top).toBeLessThan(before.top);
+    await expect(after.height).not.toBe(before.height);
   },
 });
 
@@ -139,10 +140,10 @@ const bottomBar = () => ({
   template: '<div class="bg-background text-foreground [--shell-bottom-bar:3.5rem]"><MobileBottomBar :active-workspace="pradzia" can-create /></div>',
 });
 
-/** The phone bar counts waiting tasks: `attention` while none is late. */
+/** Telefono juostoje geltonas skaičius rodo laukiančias užduotis. */
 export const TaskCountPendingPhone = meta.story({ ...phoneBar, decorators: [taskCount(0)], render: bottomBar, tags: ['variant'] });
 
-/** One late task turns the count `danger` and adds an icon, so colour is not the only cue. */
+/** Vėluojant užduočiai ženklelis lieka geltonas. Ekrano skaitytuvas praneša, kiek užduočių vėluoja. */
 export const TaskCountOverduePhone = meta.story({ ...phoneBar, decorators: [taskCount(1)], render: bottomBar, tags: ['variant'] });
 
 const wholePage = {
@@ -161,6 +162,51 @@ export const WholeShellPhone = meta.story({
     ...wholePage.parameters,
     ...phoneStory.parameters,
     pageProps: { adminNavigation: { workspaces: representativeWorkspaces } },
+  },
+});
+
+const onStaging = (impersonating: { impersonator_name: string } | null) => ({
+  app: { ...defaultPageProps().app, env: 'staging' },
+  auth: { ...defaultPageProps().auth, user: { ...defaultPageProps().auth?.user, isSuperAdmin: !impersonating }, impersonating },
+  staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
+});
+
+const clearClosedToasts = () => localStorage.removeItem('toast-closed:staging-status');
+
+/** The two toasts a super admin can close; the account menu keeps what they offered. */
+export const StagingToasts = meta.story({
+  ...wholePage,
+  tags: ['variant'],
+  parameters: { ...wholePage.parameters, pageProps: onStaging(null) },
+  beforeEach: clearClosedToasts,
+  play: async () => {
+    if (inDocsFrame()) return;
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pasirinkti' }));
+    await expect(await screen.findByRole('dialog', { name: 'Apsimesti nariu' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await expect(screen.getByRole('button', { name: 'Pasirinkti' })).toBeInTheDocument();
+  },
+});
+
+/** The account button names the member you act as, and its menu leads back. */
+export const Impersonating = meta.story({
+  ...wholePage,
+  tags: ['variant'],
+  parameters: {
+    ...wholePage.parameters,
+    pageProps: onStaging({ impersonator_name: 'Jonas Administratorius' }),
+    // An open menu hides the page from assistive tech and keeps focus inside, which axe doesn't see.
+    a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
+  },
+  beforeEach: clearClosedToasts,
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="account-menu-trigger"]')!);
+    const back = await screen.findByRole('menuitem', { name: 'Grįžti į savo paskyrą' });
+    await waitFor(() => expect(back).toBeVisible());
   },
 });
 
@@ -291,6 +337,8 @@ export const WorkspacePickerThirdPane = meta.story({
     await userEvent.keyboard('{ArrowRight}');
 
     const inner = await screen.findByRole('navigation', { name });
+    await expect(getComputedStyle(pages).transitionProperty).toBe('none');
+    await expect(getComputedStyle(inner).transitionProperty).toBe('none');
     await waitFor(() => {
       expect(within(inner).getByRole('link', { name: trans('shell.sections.padaliniu_apzvalga') })).toBeVisible();
       expect(within(inner).getByRole('link', { name: trans('shell.sections.statistika') })).toBeVisible();

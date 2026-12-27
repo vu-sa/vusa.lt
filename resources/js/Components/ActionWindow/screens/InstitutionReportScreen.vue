@@ -1,7 +1,7 @@
 <template>
   <ActionWindowScreen :title="$t('action_window.report.title')" :subtitle="draft.institution?.name">
     <ScreenLoading v-if="isPending" />
-    <EmptyState v-else-if="!canRecordMeeting && !canReportActivity" :title="$t('action_window.report.none')" :icon="CalendarOff" />
+    <EmptyState plain v-else-if="!canRecordMeeting && !canReportActivity" :title="$t('action_window.report.none')" :icon="CalendarOff" />
     <ActionChoiceList v-else>
       <ActionChoiceButton
         v-if="canRecordMeeting"

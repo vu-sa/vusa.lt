@@ -24,7 +24,7 @@
           <Button
             variant="outline"
             voice="sentence"
-            class="h-11 w-full justify-between gap-3 border-border px-4 font-semibold sm:w-auto sm:min-w-72"
+            class="w-full justify-between gap-3 border-border px-4 font-semibold sm:w-auto sm:min-w-72"
             data-testid="tenant-scope-trigger"
             @click="$emit('engage')"
           >
@@ -47,7 +47,6 @@
                 size="xs"
                 variant="ghost"
                 voice="sentence"
-                class="pointer-coarse:h-11"
                 :disabled="selectedTenants.length === tenants.length"
                 @click.stop="selectAllTenants"
               >
@@ -57,7 +56,6 @@
                 size="xs"
                 variant="ghost"
                 voice="sentence"
-                class="pointer-coarse:h-11"
                 :disabled="selectedTenants.length <= 1"
                 :title="$t('visak.tenant_scope.keep_one_hint')"
                 @click.stop="keepOneTenant"

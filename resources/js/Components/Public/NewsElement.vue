@@ -2,7 +2,7 @@
   <!-- Single root: with 4 sibling v-if/else-if/else branches, RichContentParser's
        width/spacing :class had no single element to fall through to. -->
   <section class="@container/rc-block" :class="bandClasses" aria-labelledby="news-section-heading">
-    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
+    <div class="mx-auto max-w-[calc(76rem+2*var(--rc-inset,1rem))] px-(--rc-inset,1rem)">
       <!-- Section head: eyebrow + display heading on the left, the archive link on the right,
            closed by the hairline that every band on this surface is separated by. -->
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
@@ -68,37 +68,37 @@
 
         <!-- The rest as a hairline list. Rows are separate links, not slide selectors: the
              design has no carousel here, so every headline is one click from the reader. -->
-        <div class="flex flex-col">
-          <SmartLink
-            v-for="item in rest"
-            :key="item.id"
-            :href="getNewsRoute(item)"
-            prefetch
-            class="group flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 @xl/rc-block:gap-5"
-          >
-            <MediaFrame
-              :image="item.image_media"
-              :src="item.image ?? undefined"
-              sizes="176px"
-              :alt="item.title"
-              ratio="16/9"
-              hover-zoom
-              class="w-32 shrink-0 @xl/rc-block:w-44"
+        <ul v-if="rest.length" class="flex flex-col divide-y divide-border">
+          <li v-for="item in rest" :key="item.id" class="first:[&>a]:pt-0">
+            <SmartLink
+              :href="getNewsRoute(item)"
+              prefetch
+              class="group flex gap-4 py-5 @xl/rc-block:gap-5"
             >
-              <template #fallback>
-                <IFluentImage24Regular class="size-6 text-muted-foreground/50" />
-              </template>
-            </MediaFrame>
-            <div class="flex flex-1 flex-col justify-center gap-1.5">
-              <h3 class="text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
-                {{ item.title }}
-              </h3>
-              <span v-if="item.publish_time" class="text-xs font-medium text-muted-foreground">
-                {{ longDate(item.publish_time) }}
-              </span>
-            </div>
-          </SmartLink>
-        </div>
+              <MediaFrame
+                :image="item.image_media"
+                :src="item.image ?? undefined"
+                sizes="176px"
+                alt=""
+                ratio="16/9"
+                hover-zoom
+                class="w-32 shrink-0 @xl/rc-block:w-44"
+              >
+                <template #fallback>
+                  <IFluentImage24Regular class="size-6 text-muted-foreground/50" />
+                </template>
+              </MediaFrame>
+              <div class="flex flex-1 flex-col justify-center gap-1.5">
+                <h3 class="text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
+                  {{ item.title }}
+                </h3>
+                <time v-if="longDate(item.publish_time)" :datetime="parseDate(item.publish_time)?.toISOString()" class="text-xs font-medium text-muted-foreground">
+                  {{ longDate(item.publish_time) }}
+                </time>
+              </div>
+            </SmartLink>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -112,7 +112,7 @@ import { usePage } from '@inertiajs/vue3';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
 import NewsCard from '@/Components/Public/News/NewsCard.vue';
 import type { News, NewsItem } from '@/Types/contentParts';
-import { formatDate } from '@/Utils/dateTime';
+import { formatDate, parseDate, type DateInput } from '@/Utils/dateTime';
 import { useNewsFetch } from '@/Composables/ContentService';
 import { EyebrowLabel, MediaFrame } from '@/Components/Public/Base';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -195,7 +195,7 @@ const featured = computed<NewsItem | undefined>(() => newsItems.value[0]);
 // a fourth row makes the two columns visibly uneven.
 const rest = computed<NewsItem[]>(() => newsItems.value.slice(1, 4));
 
-const longDate = (time: string) => formatDate(time, { format: 'full', locale: page.props.app.locale });
+const longDate = (time: DateInput) => formatDate(time, { format: 'full', locale: page.props.app.locale });
 
 const getNewsRoute = (item: NewsItem) => item.public_url || localizedRoute('news', {
   news: item.permalink ?? '',

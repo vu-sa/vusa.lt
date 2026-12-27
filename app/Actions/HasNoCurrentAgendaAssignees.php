@@ -16,6 +16,9 @@ use Illuminate\Support\Collection;
 
 final class HasNoCurrentAgendaAssignees
 {
+    /** How long after a term ends its agendas can still be finished; {@see Task::fromPastTermOf()} lists them as long. */
+    public const int GRACE_DAYS = 30;
+
     public static function execute(Task $task, ?Collection $memo = null): bool
     {
         $meeting = $task->taskable;
@@ -35,7 +38,7 @@ final class HasNoCurrentAgendaAssignees
 
         $memo ??= collect();
         $today = today();
-        $graceDate = $today->copy()->subDays(30);
+        $graceDate = $today->copy()->subDays(self::GRACE_DAYS);
 
         foreach ($meeting->institutions as $institution) {
             if (self::holdersOn($institution, $today, $memo)->intersect($assigneeIds)->isNotEmpty()

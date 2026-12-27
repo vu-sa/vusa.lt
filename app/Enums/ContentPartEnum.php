@@ -20,7 +20,6 @@ enum ContentPartEnum: string
     case NEWS = 'NEWS';
     case CALENDAR = 'CALENDAR';
     case CONTENT_GRID = 'CONTENT_GRID';
-    case TEXT_BOX = 'TEXT_BOX';
     case CAROUSEL_SLIDE_DECK = 'CAROUSEL_SLIDE_DECK';
     case HERO_CAROUSEL = 'HERO_CAROUSEL';
     case CARD_STACK = 'CARD_STACK';
@@ -32,6 +31,7 @@ enum ContentPartEnum: string
     case PROCESS_STEPS = 'PROCESS_STEPS';
     case TIMETABLE = 'TIMETABLE';
     case INSTITUTION_LIST = 'INSTITUTION_LIST';
+    case FORM = 'form';
 
     public function label(): string
     {
@@ -48,7 +48,6 @@ enum ContentPartEnum: string
             self::NEWS => 'news',
             self::CALENDAR => 'calendar',
             self::CONTENT_GRID => 'content-grid',
-            self::TEXT_BOX => 'text-box',
             self::CAROUSEL_SLIDE_DECK => 'carousel-slide-deck',
             self::HERO_CAROUSEL => 'hero-carousel',
             self::CARD_STACK => 'card-stack',
@@ -60,6 +59,7 @@ enum ContentPartEnum: string
             self::PROCESS_STEPS => 'process-steps',
             self::TIMETABLE => 'timetable',
             self::INSTITUTION_LIST => 'institution-list',
+            self::FORM => self::FORM->value,
         };
     }
 }

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-nowrap items-center gap-2 lg:flex-wrap" data-slot="active-filter-chips">
+  <div class="flex flex-wrap items-center gap-2" data-slot="active-filter-chips">
     <template v-if="chips.length > 0">
       <span v-if="label" :class="['mr-1 shrink-0 text-xs text-muted-foreground', voice === 'brand' ? 'font-bold uppercase tracking-wider' : 'font-semibold']">{{ label }}:</span>
       <span
@@ -7,7 +7,11 @@
         :key="chip.id"
         class="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border u-control-ground pl-2.5 [--button-outline-fill:var(--control-fill)] text-xs font-medium text-foreground pointer-coarse:min-h-11"
       >
-        {{ chip.label }}
+        <template v-if="chip.value !== undefined">
+          <slot name="icon" :chip />
+          <span class="sr-only">{{ chip.facetLabel }}: </span>{{ chip.value }}
+        </template>
+        <template v-else>{{ chip.label }}</template>
         <button
           type="button"
           class="flex size-8 items-center justify-center text-muted-foreground hover:text-brand pointer-coarse:size-11 [&_svg]:size-3.5"
@@ -38,7 +42,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 /** What a list is narrowed by, one removable chip each. */
 withDefaults(defineProps<{
-  chips: { id: string; label: string }[];
+  chips: { id: string; label: string; facetLabel?: string; value?: string }[];
   /** Said before the chips, e.g. „Aktyvūs filtrai“. */
   label?: string;
   voice?: 'brand' | 'sentence';

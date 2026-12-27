@@ -126,7 +126,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   },
   title: 'Admin/Reservations/Reservation',
   component: ShowReservation,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -170,7 +170,7 @@ export const MixedStates = meta.story({ args: { state: 'mixed' } });
 /** The alert and its button act on the late item alone. */
 export const SomeItemsOverdue = meta.story({ tags: ['variant'], args: { state: 'partlyOverdue' } });
 
-export const ManyItems = meta.story({ args: { state: 'manyItems' } });
+export const ManyItems = meta.story({ tags: ['variant'], args: { state: 'manyItems' } });
 
 /** Each unit has its own button when the viewer manages both. */
 export const ManagerOfTwoUnits = meta.story({ tags: ['variant'], args: { state: 'twoUnits', access: 'managerOfTwo' } });
@@ -178,10 +178,10 @@ export const ManagerOfTwoUnits = meta.story({ tags: ['variant'], args: { state: 
 /** The other units' items are decided by their own managers. */
 export const ItemsOfOtherUnits = meta.story({ tags: ['variant'], args: { state: 'threeUnits' } });
 
-export const RequesterWaiting = meta.story({ args: { access: 'requester' } });
+export const RequesterWaiting = meta.story({ tags: ['variant'], args: { access: 'requester' } });
 
 /** The requester marks approved items as collected. */
-export const RequesterCollects = meta.story({ tags: ['variant'], args: { state: 'reserved', access: 'requester' } });
+export const RequesterCollects = meta.story({ args: { state: 'reserved', access: 'requester' } });
 
 /** Only the unit's manager can close it, so the alert has no button. */
 export const RequesterOverdue = meta.story({ tags: ['variant'], args: { state: 'overdue', access: 'requester' } });
@@ -204,7 +204,7 @@ export const DecisionHistory = meta.story({
   },
 });
 
-export const NoItems = meta.story({ args: { state: 'empty' } });
+export const NoItems = meta.story({ tags: ['variant'], args: { state: 'empty' } });
 
 export const NoDescription = meta.story({ tags: ['variant'], args: { state: 'noDescription' } });
 
@@ -213,6 +213,7 @@ export const ManyParticipants = meta.story({ tags: ['variant'], args: { state: '
 export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
 export const ApproveAll = meta.story({
+  tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -227,6 +228,7 @@ export const ApproveAll = meta.story({
 });
 
 export const FilteredByUnit = meta.story({
+  tags: ['variant'],
   args: { state: 'threeUnits' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -237,6 +239,7 @@ export const FilteredByUnit = meta.story({
 });
 
 export const AddItem = meta.story({
+  tags: ['variant'],
   args: { state: 'empty' },
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
@@ -303,6 +306,7 @@ export const AddParticipant = meta.story({
 });
 
 export const Delete = meta.story({
+  tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -318,3 +322,26 @@ export const Delete = meta.story({
 export const Phone = meta.story({ args: { state: 'mixed' }, ...phoneStory });
 
 export const DarkCheck = meta.story({ args: { state: 'mixed' }, tags: ['dark-check'], globals: { theme: 'dark' } });
+
+export const SelectAcrossUnits = meta.story({
+  tags: ['variant'],
+  args: { state: 'twoUnits', access: 'managerOfTwo' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const start = await canvas.findAllByTestId('select-reservation-items');
+    await userEvent.click(start[0]!);
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Pažymėti: Projektorius' }));
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Pažymėti: Puodas (27 l)' }));
+
+    const selection = within(canvas.getByRole('region', { name: 'Pažymėta' }));
+    await expect(selection.getByText('2')).toBeVisible();
+    await expect(selection.queryByRole('button', { name: 'Tvirtinti' })).not.toBeInTheDocument();
+    await userEvent.click(selection.getByRole('button', { name: /užbaigti/i }));
+    const dialog = await dialogIsOpen();
+    await expect(dialog.getByText('Projektorius')).toBeVisible();
+    await expect(dialog.getByText('Puodas (27 l)')).toBeVisible();
+    await expect(dialog.queryByText('Megafonas')).not.toBeInTheDocument();
+  },
+});

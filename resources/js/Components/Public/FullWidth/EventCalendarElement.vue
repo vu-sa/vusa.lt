@@ -8,7 +8,7 @@
     component.
   -->
   <section class="@container/rc-block" :class="bandClasses">
-    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
+    <div class="mx-auto max-w-[calc(76rem+2*var(--rc-inset,1rem))] px-(--rc-inset,1rem)">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <EyebrowLabel>

@@ -19,7 +19,7 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState v-else-if="shown.length === 0" :title="error ? $t('action_window.common.error') : $t('action_window.activity_request.people.empty')">
+    <EmptyState plain v-else-if="shown.length === 0" :title="error ? $t('action_window.common.error') : $t('action_window.activity_request.people.empty')">
       <template #icon>
         <Users class="size-10 text-muted-foreground" />
       </template>

@@ -87,6 +87,7 @@ describe('TemplatedAgendaRowsEditor', () => {
       agendaItemTitles: [null, 'Kiti klausimai'],
       templates: ['staff_evaluation', null],
       originItemIds: [null, null],
+      privateFlags: [false, false],
       templateData: [{ procedure: 'attestation', position: 'position_1', full_name: 'Jonas Jonaitis', student_opinion: null }, null],
       startTimes: [null, null],
       endTimes: [null, null],

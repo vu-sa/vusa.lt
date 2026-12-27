@@ -24,12 +24,16 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   render: renderPage<{ state: State }>(ShowSistema, {
     props: ({ state }) => state === 'empty'
       ? {
-          counts: { openRequests: 0, queuedMail: 0, roles: 14, users: 340, futureDutyHolders: 0 },
+          canSeeRequests: true,
+          canSeeRoles: true,
+          counts: { queuedMail: 0, futureDutyHolders: 0 },
           newRequests: [],
           problems: [],
         }
       : {
-          counts: { openRequests: 4, queuedMail: 12, roles: 14, users: 340, futureDutyHolders: 6 },
+          canSeeRequests: true,
+          canSeeRoles: true,
+          counts: { queuedMail: 12, futureDutyHolders: 6 },
           newRequests: [
             { id: 'req-1', title: 'Nepavyksta pridėti naujo SPK atstovo prie posėdžio', reporter: 'Ieva Petrauskaitė', created_at: at(-0.15) },
             { id: 'req-2', title: 'Prašymas pakeisti padalinio el. pašto adresą', reporter: 'Jonas Kazlauskas', created_at: at(-1) },
@@ -38,6 +42,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
           problems: [
             { check: 'mail', status: 'warning' },
             { check: 'typesense', status: 'error' },
+            { check: 'key_expiry', status: 'warning' },
           ],
         },
   }),

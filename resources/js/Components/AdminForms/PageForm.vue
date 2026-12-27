@@ -202,11 +202,6 @@
       />
 
       <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
-        <div class="flex flex-col gap-2 border-b border-border p-4" data-slot="form-field">
-          <Label class="text-sm font-semibold text-foreground">{{ $t('Išdėstymas') }}</Label>
-          <VisualOptionSelect v-model="form.layout" :options="layoutOptions" :columns="2" />
-        </div>
-
         <FormCheckboxRow
           v-model="form.show_breadcrumbs"
           :label="$t('Rodyti puslapio kelią')"
@@ -220,7 +215,6 @@
           data-testid="toggle-title"
         />
         <FormCheckboxRow
-          v-if="form.layout === 'default'"
           v-model="form.show_table_of_contents"
           :label="$t('Rodyti turinio lentelę')"
           :hint="$t('Automatinis skyrių sąrašas šoninėje juostoje.')"
@@ -258,7 +252,7 @@
 </template>
 
 <script setup lang="ts">
-import { provide, computed, ref, h, watch } from 'vue';
+import { provide, computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronsUpDown, LayoutTemplate, ListTree } from '@lucide/vue';
@@ -272,7 +266,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -284,7 +277,6 @@ import { entityText } from '@/Utils/entityText';
 import { getContentType, type BlockWidth } from '../RichContent/Types';
 import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 
-import VisualOptionSelect from './VisualOptionSelect.vue';
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
 import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
@@ -331,7 +323,6 @@ const formData = {
   content_version: (props.page as unknown as { content_version?: string })?.content_version,
   pairing_confirmation: undefined,
   ...props.page,
-  layout: props.page.layout || 'default',
   show_table_of_contents: props.page.show_table_of_contents ?? true,
   show_title: props.page.show_title ?? true,
   show_breadcrumbs: props.page.show_breadcrumbs ?? true,
@@ -401,9 +392,8 @@ const statusCallout = computed(() => (form.is_active
   ? $t('Paskelbtas puslapis iškart matomas visiems svetainės lankytojams.')
   : $t('Juodraštis matomas tik sistemoje — svetainės lankytojai jo nemato.')));
 
-// A full/wide content block can't reach its intended width while the `default`
-// layout's ToC sidebar is present — it gets clipped to the content column instead
-// (see .rc-shell in app.css). Surfaced as a warning rather than a silent layout quirk.
+// A full/wide content block can't reach its intended width while the ToC sidebar is present —
+// it gets clipped to the content column instead (see .rc-shell in app.css). Surfaced as a warning rather than a silent layout quirk.
 const hasWideOrFullBlock = computed(() => {
   const parts = (form.content?.parts ?? []) as { type: string; options?: Record<string, unknown> }[];
   return parts.some((part) => {
@@ -414,40 +404,12 @@ const hasWideOrFullBlock = computed(() => {
 });
 
 const showTocOverlapWarning = computed(() =>
-  form.layout === 'default' && form.show_table_of_contents && hasWideOrFullBlock.value);
+  form.show_table_of_contents && hasWideOrFullBlock.value);
 
-// Layout icons as simple SVG representations
-const DefaultLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
-  h('rect', { x: 8, y: 8, width: 80, height: 12, rx: 2 }),
-  h('rect', { x: 8, y: 24, width: 56, height: 32, rx: 2 }),
-  h('rect', { x: 68, y: 24, width: 20, height: 32, rx: 2 }),
-]);
-
-const WideLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
-  h('rect', { x: 4, y: 8, width: 88, height: 12, rx: 2 }),
-  h('rect', { x: 4, y: 24, width: 88, height: 32, rx: 2 }),
-]);
-
-// A recovery copy may still hold the retired `focused` layout.
-watch(() => (form as unknown as { layout: string }).layout, (layout) => {
-  if (layout !== 'focused') return;
-  Object.assign(form, { layout: 'default', show_table_of_contents: false });
+// A recovery copy may still hold a retired page layout; neither showed a contents list.
+watch(() => (form as unknown as { layout?: string }).layout, (layout) => {
+  if (layout === 'focused' || layout === 'wide') Object.assign(form, { show_table_of_contents: false });
 }, { immediate: true });
-
-const layoutOptions = computed(() => [
-  {
-    value: 'default',
-    label: $t('Standartinis'),
-    description: $t('Turinio lentelė šone'),
-    icon: DefaultLayoutIcon,
-  },
-  {
-    value: 'wide',
-    label: $t('Platus'),
-    description: $t('Platesnis tekstas'),
-    icon: WideLayoutIcon,
-  },
-]);
 
 const languageLabels = computed(() => ({
   lang: $t('Puslapio kalba'),

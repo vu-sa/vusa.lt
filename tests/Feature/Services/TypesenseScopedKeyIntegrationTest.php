@@ -4,8 +4,6 @@ use App\Models\Institution;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Typesense\TypesenseScopedKeyService;
-use GuzzleHttp\Exception\ConnectException;
-use Http\Client\Exception\NetworkException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Typesense\Client;
@@ -16,11 +14,6 @@ beforeEach(function (): void {
     usesTypesense();
 
     $this->client = app(Client::class);
-    try {
-        $this->client->health->retrieve();
-    } catch (ConnectException|NetworkException) {
-        $this->markTestSkipped('Requires running Typesense server');
-    }
 
     $keys = $this->client->keys;
     $parent = $keys->create([

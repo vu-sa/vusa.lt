@@ -110,4 +110,17 @@ describe('CollectionResults', () => {
     expect(wrapper.findAll('.row')).toHaveLength(2);
     expect(wrapper.findAll('.row').map(row => row.attributes('data-index'))).toEqual(['0', '1']);
   });
+
+  it('renders a danger RecordAlert with retry when a request fails', async () => {
+    const wrapper = mountResults('rows');
+    await wrapper.setProps({ error: 'Nepavyko įkelti sąrašo.', items: [] } as never);
+
+    const alert = wrapper.get('[data-slot="record-alert-message"]');
+    expect(alert.attributes('data-tone')).toBe('danger');
+    expect(alert.attributes('role')).toBe('alert');
+    expect(alert.text()).toContain('Nepavyko įkelti sąrašo.');
+
+    await alert.get('button').trigger('click');
+    expect(wrapper.emitted('retry')).toHaveLength(1);
+  });
 });

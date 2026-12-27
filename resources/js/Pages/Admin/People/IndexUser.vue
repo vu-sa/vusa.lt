@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t('Naujas narys (-ė)'), href: route('users.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="users"
@@ -21,12 +22,6 @@
       <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti narius') }}
-      </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('users.create')">
-          <Plus aria-hidden="true" />
-          {{ $t('Naujas narys (-ė)') }}
-        </Link>
       </Button>
     </template>
 
@@ -62,6 +57,16 @@
           :total-count="Number(item.duties_count ?? 0)"
         />
         <span v-else class="text-muted-foreground">—</span>
+      </template>
+      <template v-else-if="column.key === 'last_action'">
+        <span
+          v-if="lastActionFact(item.last_action)"
+          :title="lastActionFact(item.last_action)?.absolute"
+          class="text-muted-foreground tabular-nums"
+        >
+          {{ lastActionFact(item.last_action)?.relative }}
+        </span>
+        <span v-else class="text-muted-foreground">{{ $t('users.last_action.never') }}</span>
       </template>
     </template>
 
@@ -129,9 +134,9 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, ArrowUpRight, CircleSlash, Merge, Plus } from '@lucide/vue';
+import { usePage } from '@inertiajs/vue3';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { Trash2, Pencil, CircleSlash, Merge } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
@@ -155,6 +160,7 @@ import { useCollectionRecordActions } from '@/Components/Collection/useCollectio
 import { isTrashView, useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { MemberTermsSummary, termYearSpan } from '@/Features/Admin/Occupancy';
+import { formatDateFact } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 type UserRow = App.Entities.User & {
@@ -162,6 +168,7 @@ type UserRow = App.Entities.User & {
   current_duties_count?: number;
   is_current?: boolean;
   last_term_end?: string | null;
+  last_action?: string | null;
   force_delete_blocked_reason?: string | null;
   can_update_identity: boolean;
 };
@@ -174,6 +181,7 @@ const props = defineProps<{
 const page = usePage();
 const isTrash = isTrashView();
 const { hasCollectionAction } = useAdminNavigation();
+const isSuperAdmin = computed(() => Boolean(page.props.auth?.user?.isSuperAdmin));
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.user));
 const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.user));
 const canMerge = computed(() => hasCollectionAction('users.index', 'merge'));
@@ -242,7 +250,7 @@ const actions = useCollectionRecordActions({
 const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
   ? actions.rowActions(user, user.name, true)
   : [
-      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('users.show', user.id) },
       ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
       ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
@@ -295,7 +303,20 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'email', label: $t('El. paštas'), class: 'w-56', sortField: 'email' },
   { key: 'years', label: $t('Metai'), class: 'w-40' },
   { key: 'duties', label: $t('Pareigos'), class: 'w-44' },
+  ...(isSuperAdmin.value
+    ? [{ key: 'last_action', label: $t('users.last_action.column'), class: 'w-40', sortField: 'last_action', defaultHidden: true }]
+    : []),
 ]);
+
+const lastActionFact = (value?: string | null) => {
+  if (!value) {
+    return null;
+  }
+
+  const fact = formatDateFact(value, { locale: getActiveLanguage() });
+
+  return fact.relative ? fact : null;
+};
 
 const userKey = (user: UserRow) => String(user.id);
 

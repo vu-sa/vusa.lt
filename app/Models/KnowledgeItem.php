@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -32,7 +33,6 @@ use Illuminate\Support\Carbon;
  * @property array|string|null $description
  * @property int $order
  * @property bool $is_active
- * @property bool $counts_in_progress
  * @property Carbon|null $reviewed_at
  * @property string|null $created_by
  * @property Carbon|null $created_at
@@ -68,7 +68,7 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['key', 'kind', 'knowledge_section_id', 'tenant_id', 'title', 'abbreviation', 'summary', 'description', 'order', 'is_active', 'counts_in_progress', 'reviewed_at', 'created_by'])]
+#[Fillable(['key', 'kind', 'knowledge_section_id', 'tenant_id', 'title', 'abbreviation', 'summary', 'description', 'order', 'is_active', 'reviewed_at', 'created_by'])]
 class KnowledgeItem extends Model implements Commentable
 {
     use HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity;
@@ -84,9 +84,15 @@ class KnowledgeItem extends Model implements Commentable
 
     public $translatable = ['title', 'abbreviation', 'summary', 'description'];
 
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)->logExcept(['order', 'reviewed_at']);
+    }
+
     /** Match the column defaults, so a freshly created article reads the same as a reloaded one. */
     #[\Override]
-    protected $attributes = ['kind' => 'term', 'counts_in_progress' => true];
+    protected $attributes = ['kind' => 'term'];
 
     /** @return list<string> */
     protected function sanitizedHtmlTranslations(): array
@@ -162,7 +168,7 @@ class KnowledgeItem extends Model implements Commentable
 
     protected function casts(): array
     {
-        return ['kind' => KnowledgeItemKind::class, 'is_active' => 'boolean', 'counts_in_progress' => 'boolean', 'reviewed_at' => 'datetime', 'order' => 'integer'];
+        return ['kind' => KnowledgeItemKind::class, 'is_active' => 'boolean', 'reviewed_at' => 'datetime', 'order' => 'integer'];
     }
 
     /** @param Builder<static> $query */

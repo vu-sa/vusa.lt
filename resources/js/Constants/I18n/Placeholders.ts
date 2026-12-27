@@ -51,6 +51,8 @@ export const FIELD_EXAMPLES = {
   event: { lt: 'pvz. Studentų dienos', en: 'e.g. Student Days' },
   duty: { lt: 'pvz. Koordinatorius', en: 'e.g. Coordinator' },
   form: { lt: 'pvz. Registracija į stovyklą', en: 'e.g. Camp registration' },
+  /** The default the public form shows (`rich-content.form_closed`). */
+  formClosed: { lt: 'Atsakymai nebepriimami.', en: 'This form no longer accepts answers.' },
   problem: { lt: 'pvz. Per vėlai skelbiami tvarkaraščiai', en: 'e.g. Timetables are published too late' },
   agendaItem: { lt: 'pvz. Dėl studijų kainų', en: 'e.g. Tuition fees' },
   institution: { lt: 'pvz. Komunikacijos komitetas', en: 'e.g. Communication committee' },
@@ -67,8 +69,17 @@ export const FIELD_EXAMPLES = {
   knowledgeItem: { lt: 'pvz. Studijų programos komitetas', en: 'e.g. Study programme committee' },
   abbreviation: { lt: 'pvz. SPK', en: 'e.g. SPC' },
   learningStep: { lt: 'pvz. Susipažink su savo institucija', en: 'e.g. Get to know your institution' },
+  training: { lt: 'pvz. Rudens atstovų mokymai', en: 'e.g. Autumn training' },
   learningSection: { lt: 'pvz. Studijų kokybė', en: 'e.g. Study quality' },
   tag: { lt: 'pvz. Stipendijos', en: 'e.g. Scholarships' },
   action: { lt: 'pvz. Atidaryti posėdžius', en: 'e.g. Open meetings' },
   studyProgram: { lt: 'pvz. Ekonomika', en: 'e.g. Economics' },
 } as const;
+
+export const FORM_FIELD_EXAMPLES = {
+  description: { lt: 'Dalyvio vardas bus spausdinamas pažymėjime.', en: 'The participant’s name will appear on the certificate.' },
+  optionValue: { lt: 'pvz. nuotoliu', en: 'e.g. online' },
+  optionLabel: { lt: 'pvz. Dalyvausiu nuotoliu', en: 'e.g. I’ll attend online' },
+  defaultValue: { lt: 'pvz. Vilnius', en: 'e.g. Vilnius' },
+  placeholder: { lt: 'pvz. Vardas Pavardė', en: 'e.g. First and last name' },
+};

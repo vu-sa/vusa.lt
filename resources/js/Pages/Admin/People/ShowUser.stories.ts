@@ -13,7 +13,6 @@ const duty = (id: string, name: string, end: string | null) => ({
 
 /**
  * Staff open this admin record to review a member's profile and duty assignments.
- * Use the representative record to focus on representation activity and learning progress.
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowUser, {
@@ -37,7 +36,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/People/Member',
   component: ShowUser,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;

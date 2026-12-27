@@ -57,6 +57,16 @@ describe('authorized access', function (): void {
             );
     });
 
+    test('says titles are read-only where the SharePoint archive may not be written to', function (bool $isProductionDrive): void {
+        config([
+            'filesystems.sharepoint.archive_drive_id' => 'archive',
+            'filesystems.sharepoint.production.drive_ids' => $isProductionDrive ? ['archive'] : [],
+        ]);
+
+        asUserWithInertia($this->documentManager)->get(route('documents.index'))
+            ->assertInertia(fn ($page) => $page->where('titlesReadOnly', $isProductionDrive));
+    })->with([true, false]);
+
     test('show redirects to anonymous url if available', function (): void {
         $document = Document::factory()->create([
             'institution_id' => $this->institution->id,

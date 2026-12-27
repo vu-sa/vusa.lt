@@ -8,6 +8,32 @@
    only signal this needs. Markup: resources/views/turtle-loader.blade.php.
    ================================================================================== */
 
+:root {
+  --turtle-skin: oklch(0.57 0.115 142);
+  --turtle-skin-shade: oklch(0.44 0.085 146);
+  --turtle-shell: oklch(0.4 0.06 68);
+  --turtle-shell-light: oklch(0.49 0.07 74);
+  --turtle-shell-shade: oklch(0.33 0.05 62);
+  --turtle-seam: oklch(0.24 0.035 52);
+  --turtle-marking: oklch(0.88 0.13 98);
+  --turtle-ear: oklch(0.62 0.19 32);
+  --turtle-glint: oklch(0.99 0 0);
+  --turtle-wool: oklch(0.9 0.05 90);
+  --turtle-lamp: oklch(0.89 0.11 88);
+  --turtle-leaf: oklch(0.74 0.17 132);
+  --turtle-leaf-vein: oklch(0.88 0.12 128);
+  --turtle-eye: oklch(0.2 0.02 150);
+}
+
+.dark {
+  --turtle-skin: oklch(0.69 0.13 143);
+  --turtle-skin-shade: oklch(0.53 0.1 147);
+  --turtle-shell: oklch(0.47 0.068 70);
+  --turtle-shell-light: oklch(0.57 0.078 76);
+  --turtle-shell-shade: oklch(0.39 0.058 64);
+  --turtle-seam: oklch(0.26 0.038 54);
+}
+
 .turtle-loader {
   position: fixed;
   top: 11px;
@@ -15,7 +41,6 @@
   /* Same layer NProgress uses for its own bar and spinner. */
   z-index: 1031;
   pointer-events: none;
-  color: var(--brand);
   visibility: hidden;
   opacity: 0;
   /* Enters and leaves by walking in from the edge it is pinned to, rather than fading in place. */
@@ -35,128 +60,144 @@ html.nprogress-busy .turtle-loader {
 
 .turtle-loader__svg {
   display: block;
-  width: 28px;
-  height: 16.2px;
+  width: 40px;
+  height: 23.1px;
 }
 
-/* The drawing has exactly one tone besides the body: a tint of the page ground. Solid at this
-   size reads as a slash cut through the shell — or, for the eye, as a blank socket. */
-.turtle-loader__scutes {
-  stroke: var(--background);
-  opacity: 0.45;
+.turtle-loader__svg { fill: var(--turtle-skin); }
+.turtle-loader__leg--far-front,
+.turtle-loader__leg--far-hind { fill: var(--turtle-skin-shade); }
+.turtle-loader__shell { fill: var(--turtle-shell); }
+.turtle-loader__shell-light { fill: var(--turtle-shell-light); }
+.turtle-loader__rim { fill: var(--turtle-shell-shade); }
+.turtle-loader__plastron { fill: var(--turtle-marking); }
+.turtle-loader__blotch { fill: var(--turtle-seam); opacity: 0.6; }
+.turtle-loader__ear { fill: var(--turtle-ear); }
+.turtle-loader__glint { fill: var(--turtle-glint); }
+.turtle-loader__eye { fill: var(--turtle-eye); }
+
+.turtle-loader__seam,
+.turtle-loader__pattern,
+.turtle-loader__stripe,
+.turtle-loader__mouth,
+.turtle-loader__claws {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.turtle-loader__eye {
-  fill: var(--background);
-  opacity: 0.55;
+.turtle-loader__seam {
+  stroke: var(--turtle-seam);
+  stroke-width: 0.9;
+}
+
+.turtle-loader__pattern {
+  stroke: var(--turtle-marking);
+  stroke-width: 0.9;
+  opacity: 0.85;
+}
+
+.turtle-loader__stripe {
+  stroke: var(--turtle-marking);
+  stroke-width: 1.1;
+}
+
+.turtle-loader__mouth {
+  stroke: var(--turtle-eye);
+  stroke-width: 0.7;
+}
+
+.turtle-loader__claws {
+  stroke: var(--turtle-marking);
+  stroke-width: 0.7;
 }
 
 .turtle-loader__shadow {
+  fill: var(--foreground);
   opacity: 0.16;
 }
 
-.turtle-loader__leg--far-front,
-.turtle-loader__leg--far-hind {
-  opacity: 0.55;
-}
-
 /* --- Gait ---------------------------------------------------------------------------------
-   A diagonal walk: each leg swings about its hip, the two diagonal pairs half a cycle apart.
-   `transform-box: view-box` is what makes the pixel transform-origins below read as viewBox
-   user units rather than each group's own bounding box. */
+   A turtle's walk: every foot is down for 70% of the cycle, and the legs lift one at a time,
+   hind before front on each side. The foot counter-turns the leg, so it stays flat while planted. */
 
 .turtle-loader__leg,
+.turtle-loader__foot {
+  animation: turtle-leg 2s linear infinite;
+}
+
+.turtle-loader__foot {
+  animation-name: turtle-foot;
+}
+
+.turtle-loader__leg--front,
+.turtle-loader__leg--front .turtle-loader__foot { animation-delay: -1.5s; }
+
+.turtle-loader__leg--far-hind,
+.turtle-loader__leg--far-hind .turtle-loader__foot { animation-delay: -1s; }
+
+.turtle-loader__leg--far-front,
+.turtle-loader__leg--far-front .turtle-loader__foot { animation-delay: -0.5s; }
+
 .turtle-loader__body,
 .turtle-loader__head,
-.turtle-loader__shadow {
+.turtle-loader__tail {
   transform-box: view-box;
 }
 
-.turtle-loader__leg {
-  animation: turtle-step 1.4s ease-in-out infinite;
-}
-
-.turtle-loader__leg--front {
-  transform-origin: 23.25px 27.5px;
-}
-
-.turtle-loader__leg--far-hind {
-  transform-origin: 42.75px 28px;
-}
-
-.turtle-loader__leg--hind {
-  transform-origin: 47px 27.5px;
-  animation-delay: -0.7s;
-}
-
-.turtle-loader__leg--far-front {
-  transform-origin: 26.75px 28px;
-  animation-delay: -0.7s;
-}
-
-/* Two rises per gait cycle — one per diagonal pair — so the shell lifts with each step. */
 .turtle-loader__body {
-  animation: turtle-bob 1.4s ease-in-out infinite;
+  transform-origin: 36px 27px;
+  animation: turtle-sway 2s ease-in-out infinite;
 }
 
 .turtle-loader__head {
   transform-origin: 22px 23.5px;
-  animation: turtle-crane 1.4s ease-in-out infinite;
+  animation: turtle-reach 2s ease-in-out infinite;
 }
 
-.turtle-loader__shadow {
-  transform-origin: 35px 35.4px;
-  animation: turtle-shadow 1.4s ease-in-out infinite;
+.turtle-loader__tail {
+  transform-origin: 51px 27px;
+  animation: turtle-tail 2s ease-in-out -0.3s infinite;
 }
 
-@keyframes turtle-step {
-  0%,
-  100% {
-    transform: rotate(11deg);
-  }
-
-  50% {
-    transform: rotate(-11deg);
-  }
+.turtle-loader__eyelid {
+  opacity: 0;
+  animation: turtle-blink 5s linear infinite;
 }
 
-@keyframes turtle-bob {
-  0%,
-  50%,
-  100% {
-    transform: translateY(0);
-  }
-
-  25%,
-  75% {
-    transform: translateY(-1.1px);
-  }
+@keyframes turtle-leg {
+  0%, 100% { transform: rotate(16deg); }
+  70% { transform: rotate(-16deg); }
+  80% { transform: translateY(-1.9px) rotate(-9deg); }
+  92% { transform: translateY(-1.7px) rotate(13deg); }
 }
 
-@keyframes turtle-crane {
-  0%,
-  100% {
-    transform: rotate(2.5deg);
-  }
-
-  50% {
-    transform: rotate(-2.5deg);
-  }
+@keyframes turtle-foot {
+  0%, 100% { transform: rotate(-16deg); }
+  70% { transform: rotate(16deg); }
+  80% { transform: rotate(-22deg); }
+  92% { transform: rotate(-6deg); }
 }
 
-@keyframes turtle-shadow {
-  0%,
-  50%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0.16;
-  }
+@keyframes turtle-sway {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25% { transform: translate(-0.3px, -0.5px) rotate(0.9deg); }
+  75% { transform: translate(0.3px, -0.5px) rotate(-0.9deg); }
+}
 
-  25%,
-  75% {
-    transform: scaleX(0.93);
-    opacity: 0.1;
-  }
+@keyframes turtle-reach {
+  0%, 50%, 100% { transform: rotate(-1.5deg); }
+  25%, 75% { transform: translateX(-0.9px) rotate(1.5deg); }
+}
+
+@keyframes turtle-tail {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes turtle-blink {
+  0%, 60%, 64%, 100% { opacity: 0; }
+  60.8%, 63.2% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -182,7 +223,7 @@ html.reduce-motion .turtle-loader svg * {
 }
 
 /* NProgress's colour is baked into the stylesheet it injects at boot, so it cannot follow a
-   theme toggle. Re-point the bar at --brand so it matches the turtle in both themes; the
+   theme toggle. Re-point the bar at --brand in both themes; the
    `html` prefix is only there to outweigh the injected `#nprogress .bar`. */
 html #nprogress .bar {
   background: var(--brand);
@@ -194,14 +235,9 @@ html #nprogress .peg {
     0 0 5px var(--brand);
 }
 
-/* In season the turtle turns fir green and puts on a winter hat; only the turtle changes, the
-   progress bar keeps the brand colour. `data-season-loader` is set server-side on every surface. */
+/* In season the turtle puts on a winter hat. `data-season-loader` is set server-side on every surface. */
 .turtle-loader__hat {
   display: none;
-}
-
-html[data-season-loader] .turtle-loader {
-  color: var(--season-loader);
 }
 
 html[data-season-loader] .turtle-loader__hat {
@@ -212,9 +248,25 @@ html[data-season-loader] .turtle-loader__hat {
   fill: var(--season-hat);
 }
 
-.turtle-loader__hat-trim {
-  fill: var(--season-snow);
-  stroke: var(--season-fir-edge);
-  stroke-opacity: 0.35;
-  stroke-width: 0.6;
+.turtle-loader__hat-shade {
+  fill: color-mix(in oklab, var(--season-hat) 72%, var(--turtle-seam));
+}
+
+/* Cream like the belly, not snow white, so it shows on paper without an outline. */
+.turtle-loader__hat-brim,
+.turtle-loader__hat-rib {
+  fill: none;
+  stroke: var(--turtle-wool);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.turtle-loader__hat-rib {
+  stroke: var(--turtle-shell-light);
+  stroke-width: 0.5;
+  opacity: 0.7;
+}
+
+.turtle-loader__hat-pompom {
+  fill: var(--turtle-wool);
 }

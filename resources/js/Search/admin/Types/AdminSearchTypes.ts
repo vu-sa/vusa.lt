@@ -1,3 +1,5 @@
+import type { ModelEnum } from '@/Types/enums';
+
 /**
  * Collections with dedicated single-collection facet configuration
  */
@@ -84,6 +86,7 @@ export interface AdminSearchError {
  * Facet configuration for a collection
  */
 export interface FacetFieldConfig {
+  entityType?: ModelEnum;
   field: string; // Typesense field name
   label: string; // Display label (i18n key)
   type: FacetType; // UI component type

@@ -35,8 +35,6 @@ interface ParsedGap {
 export interface HoverEffectsRenderContext {
   /** Main group element */
   g: d3.Selection<SVGGElement, unknown, null, undefined>;
-  /** Container element for positioning */
-  container: HTMLElement;
   /** Time scale */
   x: d3.ScaleTime<number, number>;
   /** Inner height of SVG */
@@ -77,7 +75,6 @@ export interface HoverEffectsRenderContext {
 export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
   const {
     g,
-    container,
     x,
     innerHeight,
     layoutRows,
@@ -243,9 +240,8 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
     const activeGap = findActiveGap(rowId, dayStart);
 
     if (interactive && tooltipManager) {
-      const rect = container.getBoundingClientRect();
       const content = buildDateTooltipContent(labelFor(rowId), dayStart, fmtDateWithYear, fmtDate, activeGap);
-      tooltipManager.show(content, event.clientX - rect.left, event.clientY - rect.top);
+      tooltipManager.show(content, event.clientX, event.clientY);
     }
   });
 

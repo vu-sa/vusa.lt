@@ -94,6 +94,7 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
 import { Skeleton } from '@/Components/ui/skeleton';
 import { formatDateWith } from '@/Utils/dateTime';
+import { placeTooltip } from '@/Utils/tooltipPosition';
 import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
 import { chartTones } from '@/Components/Statistics/chartTones';
 
@@ -381,14 +382,21 @@ function render(): void {
     const bounds = svgRef.value?.getBoundingClientRect();
     const anchorX = x ?? (bounds ? bounds.left + (px * bounds.width) / width : 16);
     const anchorY = y ?? (bounds ? bounds.top + margin.top : 16);
-    tooltip.x = anchorX;
-    tooltip.y = anchorY;
+    const initial = placeTooltip({
+      x: anchorX,
+      y: anchorY,
+      width: tooltipElement.value?.getBoundingClientRect().width ?? 0,
+      height: tooltipElement.value?.getBoundingClientRect().height ?? 0,
+    });
+    tooltip.x = initial.x;
+    tooltip.y = initial.y;
     tooltip.visible = true;
     void nextTick(() => {
       const box = tooltipElement.value?.getBoundingClientRect();
       if (!box) return;
-      tooltip.x = Math.max(8, Math.min(window.innerWidth - box.width - 8, anchorX));
-      tooltip.y = Math.max(8, Math.min(window.innerHeight - box.height - 8, anchorY));
+      const placed = placeTooltip({ x: anchorX, y: anchorY, width: box.width, height: box.height });
+      tooltip.x = placed.x;
+      tooltip.y = placed.y;
     });
     selectedIndex = index;
   }
@@ -407,11 +415,11 @@ function render(): void {
     .attr('data-testid', 'trend-inspector')
     .on('pointermove', (event: PointerEvent) => {
       const [x] = pointer(event);
-      showPoint(bisectDate(points, xScale.invert(x)), event.clientX + 12, event.clientY + 12);
+      showPoint(bisectDate(points, xScale.invert(x)), event.clientX, event.clientY);
     })
     .on('pointerdown', (event: PointerEvent) => {
       const [x] = pointer(event);
-      showPoint(bisectDate(points, xScale.invert(x)), event.clientX + 12, event.clientY + 12);
+      showPoint(bisectDate(points, xScale.invert(x)), event.clientX, event.clientY);
     })
     .on('focus', () => showPoint(selectedIndex))
     .on('keydown', (event: KeyboardEvent) => {

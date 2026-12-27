@@ -1,16 +1,19 @@
 import { BarChart3, CalendarDays, FileText, Users } from '@lucide/vue';
 import { useArgs } from 'storybook/preview-api';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import PageTabsGeneric from './PageTabs.vue';
+import TabStripGeneric from './TabStrip.vue';
 
 /** Vue's `components` option does not accept a generic component's type. */
 const PageTabs = PageTabsGeneric as unknown as ConcreteComponent;
+const TabStrip = TabStripGeneric as unknown as ConcreteComponent;
 
 type TabKey = 'overview' | 'meetings' | 'people' | 'documents';
 
@@ -38,12 +41,13 @@ interface PageTabsArgs {
 }
 
 /**
- * Sticky page-level tab bar with an optional shared filter slot for non-record pages such as statistics views.
- * Use RecordPage sections for record pages and ui/tabs for local in-card tabs.
+ * Plaukiojanti statistikos skilčių juosta su bendrų filtrų vieta.
+ * Įrašo skiltys rodomos toje pačioje juostoje per RecordPage.
  */
 const meta = preview.type<{ args: PageTabsArgs }>().meta({
   title: 'Admin UI/Shell/Page tabs',
   component: PageTabs,
+  subcomponents: { TabStrip },
   globals: { surface: 'admin' },
   argTypes: {
     modelValue: { control: 'inline-radio', options: ['overview', 'meetings', 'people'] },
@@ -135,4 +139,95 @@ export const Phone = meta.story({
       </div>
     `,
   }),
+});
+
+/** Įrašo skirtukai gali rodyti, kiek įrašų yra kiekvienoje skiltyje. */
+export const WithCounts = meta.story({
+  tags: ['variant'],
+  render: () => ({
+    components: { TabStrip },
+    setup() {
+      const current = ref<TabKey>('overview');
+      const tabs = baseTabs.map((tab, index) => ({
+        ...tab,
+        id: `counts-tab-${tab.value}`,
+        panelId: `counts-panel-${tab.value}`,
+        count: [null, 8, 12][index],
+      }));
+
+      return { current, tabs, panelCopy };
+    },
+    template: `
+      <div class="p-6">
+        <TabStrip v-model="current" :tabs label="Įrašo skyriai" />
+        <section
+          v-for="tab in tabs"
+          v-show="tab.value === current"
+          :id="tab.panelId"
+          :key="tab.value"
+          :aria-labelledby="tab.id"
+          role="tabpanel"
+          class="pt-6 text-sm text-muted-foreground"
+        >
+          {{ panelCopy[tab.value] }}
+        </section>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('tab', { name: /Posėdžiai\s*8/ }));
+    await expect(canvas.getByRole('tabpanel', { name: /Posėdžiai\s*8/ })).toBeVisible();
+  },
+});
+
+export const Overflow = meta.story({
+  render: () => ({
+    components: { TabStrip },
+    setup() {
+      const current = ref('overview');
+      const tabs = allTabs.map(tab => ({
+        ...tab,
+        id: `overflow-tab-${tab.value}`,
+        panelId: `overflow-panel-${tab.value}`,
+      }));
+      return { current, tabs, panelCopy };
+    },
+    template: `
+      <div class="w-72 max-w-full p-6">
+        <TabStrip v-model="current" :tabs label="Įrašo skyriai" />
+        <section
+          v-for="tab in tabs"
+          v-show="tab.value === current"
+          :id="tab.panelId"
+          :key="tab.value"
+          :aria-labelledby="tab.id"
+          role="tabpanel"
+        >{{ panelCopy[tab.value] }}</section>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole('tablist');
+    const next = await canvas.findByRole('button', { name: 'Tolesni skirtukai' });
+    await expect(next).toHaveAttribute('tabindex', '-1');
+    await expect(canvas.queryByRole('button', { name: 'Ankstesni skirtukai' })).toBeNull();
+    await userEvent.click(next);
+    await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0));
+
+    const wheel = new WheelEvent('wheel', { deltaY: 1000, bubbles: true, cancelable: true });
+    await fireEvent(list, wheel);
+    await expect(wheel.defaultPrevented).toBe(true);
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Tolesni skirtukai' })).toBeNull());
+    const atEnd = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+    await fireEvent(list, atEnd);
+    await expect(atEnd.defaultPrevented).toBe(false);
+
+    canvas.getByRole('tab', { name: 'Apžvalga' }).focus();
+    await userEvent.keyboard('{End}');
+    await expect(canvas.getByRole('tab', { name: 'Dokumentai' })).toHaveFocus();
+    await expect(canvas.getByRole('tabpanel', { name: 'Dokumentai' })).toBeVisible();
+  },
 });

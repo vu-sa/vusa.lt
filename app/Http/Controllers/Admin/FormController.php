@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\BuildFormIndexQuery;
+use App\Actions\CreateForm;
 use App\Actions\GetTenantsForUpserts;
 use App\Enums\FormOptionSource;
 use App\Exports\FormRegistrationsExport;
@@ -14,6 +15,7 @@ use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Form;
 use App\Models\FormField;
+use App\Models\Registration;
 use App\Services\FormAccessService;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\Forms\FormPresenter;
@@ -26,31 +28,13 @@ use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class FormController extends AdminController
 {
     use HandlesSoftDeletes, HasTanstackTables;
-
-    /**
-     * Attributes accepted from the client for a form field.
-     *
-     * @var array<int, string>
-     */
-    private const array FORM_FIELD_ATTRIBUTES = [
-        'label',
-        'description',
-        'type',
-        'subtype',
-        'options',
-        'is_required',
-        'default_value',
-        'placeholder',
-        'order',
-        'use_model_options',
-        'option_source',
-    ];
 
     public function __construct(
         public Authorizer $authorizer,
@@ -154,19 +138,7 @@ class FormController extends AdminController
     #[Authorize('create', Form::class)]
     public function store(StoreFormRequest $request, PostCreateRedirect $redirect)
     {
-        $form = new Form;
-
-        $form->fill($request->safe()->only('name', 'description', 'path', 'publish_time'));
-
-        $form->tenant()->associate($request->validated('tenant_id'));
-
-        DB::transaction(function () use ($form, $request): void {
-            $form->save();
-
-            collect($request->safe()->only('form_fields')['form_fields'] ?? [])->each(function ($formField) use ($form): void {
-                $form->formFields()->create(collect($formField)->only(self::FORM_FIELD_ATTRIBUTES)->all());
-            });
-        });
+        $form = CreateForm::execute($request->validated());
 
         return redirect($redirect->url($request->user(), $form, 'forms.show', 'view', 'forms.index'))
             ->with('success', $this->entityMessage('created', 'form'));
@@ -185,7 +157,8 @@ class FormController extends AdminController
         $canUpdate = $user->can('update', $form);
 
         return Inertia::render('Admin/Forms/ShowForm', [
-            'form' => FormPresenter::record($form),
+            'commentsCount' => fn (): int => $form->comments()->notErased()->count(),
+            'form' => FormPresenter::record($form, $user),
             'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,
             'publicUrl' => FormPresenter::publicUrl($form),
@@ -243,18 +216,23 @@ class FormController extends AdminController
 
         abort_if($submittedIds->diff($existingFields->keys())->isNotEmpty(), 403, 'Form field does not belong to this form.');
 
+        $form->fill($request->safe()->only(CreateForm::ATTRIBUTES));
+
         if ($form->registrations()->lockForUpdate()->first(['id']) !== null) {
+            if ($form->isDirty('is_anonymous')) {
+                throw ValidationException::withMessages(['is_anonymous' => __('forms.validation.answered_anonymity')]);
+            }
+
             $request->validateAnsweredFields($existingFields, $submittedIds->unique()->count());
         }
 
-        $form->fill($request->safe()->only('name', 'description', 'path', 'publish_time'));
         $form->tenant()->associate($request->validated('tenant_id'));
         $form->save();
 
         $existingFields->except($submittedIds->all())->each->delete();
 
         foreach ($submittedFields as $field) {
-            $attributes = collect($field)->only(self::FORM_FIELD_ATTRIBUTES)->all();
+            $attributes = collect($field)->only(CreateForm::FIELD_ATTRIBUTES)->all();
 
             if (self::isNewFormFieldId($field['id'] ?? null)) {
                 $form->formFields()->create($attributes);
@@ -275,6 +253,14 @@ class FormController extends AdminController
         $form->delete();
 
         return redirect()->route('forms.index')->with('success', $this->entityMessage('deleted', 'form'));
+    }
+
+    #[Authorize('update', 'form')]
+    public function destroyRegistration(Request $request, Form $form, Registration $registration): RedirectResponse
+    {
+        $this->registrationVisibility->query($form, $request->user())->findOrFail($registration->id)->delete();
+
+        return back()->with('success', __('forms.messages.submission_deleted'));
     }
 
     #[Authorize('update', 'form')]

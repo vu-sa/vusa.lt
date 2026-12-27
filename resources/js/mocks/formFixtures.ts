@@ -84,7 +84,7 @@ export const cadences = [
 ];
 
 /** Institution types that say who runs a body, as `institutionTypes` do on the real pages. */
-export const scopedInstitutionTypes = institutionTypes.map(type => ({ ...type, extra_attributes: { governance_scope: type.id === 5 ? 'vusa' : 'external' } }));
+export const scopedInstitutionTypes = institutionTypes.map(type => ({ ...type, extra_attributes: { governance_scope: type.id === 5 ? 'vusa' : 'vu' } }));
 
 export const studyPrograms = [
   { id: 'program-1', name: 'Informatika', degree: 'BA', tenant_id: 3, languages: ['lt', 'en'] },

@@ -47,6 +47,7 @@ export enum AllowedFileablesEnum {
     DUTY = 'Duty',
     INSTITUTION = 'Institution',
     MEETING = 'Meeting',
+    TRAINING = 'Training',
 }
 export enum AppBackground {
     AUTO = 'auto',
@@ -93,7 +94,6 @@ export enum ContentPartEnum {
     NEWS = 'NEWS',
     CALENDAR = 'CALENDAR',
     CONTENT_GRID = 'CONTENT_GRID',
-    TEXT_BOX = 'TEXT_BOX',
     CAROUSEL_SLIDE_DECK = 'CAROUSEL_SLIDE_DECK',
     HERO_CAROUSEL = 'HERO_CAROUSEL',
     CARD_STACK = 'CARD_STACK',
@@ -105,6 +105,7 @@ export enum ContentPartEnum {
     PROCESS_STEPS = 'PROCESS_STEPS',
     TIMETABLE = 'TIMETABLE',
     INSTITUTION_LIST = 'INSTITUTION_LIST',
+    FORM = 'form',
 }
 export enum DegreeEnum {
     BA = 'BA',
@@ -113,6 +114,13 @@ export enum DegreeEnum {
     INTEGRATED_STUDIES = 'INTEGRATED_STUDIES',
     PROFESSIONAL_PEDAGOGY = 'PROFESSIONAL_PEDAGOGY',
     OTHER = 'OTHER',
+}
+export enum DocumentContentStatus {
+    Extracted = 'extracted',
+    NoText = 'no_text',
+    Unsupported = 'unsupported',
+    TooLarge = 'too_large',
+    Failed = 'failed',
 }
 export enum DocumentStatus {
     Pending = 'pending',
@@ -187,10 +195,6 @@ export enum KnowledgeItemKind {
     Term = 'term',
     Material = 'material',
 }
-export enum KnowledgeSectionKind {
-    Topic = 'topic',
-    Collection = 'collection',
-}
 export enum LearningAudienceType {
     Everyone = 'everyone',
     DutyType = 'duty_type',
@@ -214,6 +218,10 @@ export enum LearningStage {
     FirstMonths = 'first_months',
     WholeTerm = 'whole_term',
     TermEnd = 'term_end',
+}
+export enum LearningStepArea {
+    Platform = 'platform',
+    Representation = 'representation',
 }
 export enum LearningStepKind {
     Action = 'action',
@@ -341,6 +349,7 @@ export enum NotificationType {
     SupportRequestAssigned = 'support_request_assigned',
     SupportRequestInvolved = 'support_request_involved',
     SupportRequestStatusChanged = 'support_request_status_changed',
+    KeyExpiring = 'key_expiring',
     SeasonGreeting = 'season_greeting',
     Welcome = 'welcome',
     TestPush = 'test_push',
@@ -350,10 +359,6 @@ export enum NotificationUrgency {
     Know = 'know',
     Record = 'record',
     Onboarding = 'onboarding',
-}
-export enum PageLayoutEnum {
-    DEFAULT = 'default',
-    WIDE = 'wide',
 }
 export enum PermissionScopeEnum {
     OWN = 'OWN',
@@ -398,6 +403,11 @@ export enum SharepointConfigEnum {
     MAX_RETRIES = 'MAX_RETRIES',
     RETRY_DELAY_MS = 'RETRY_DELAY_MS',
     DEFAULT_BATCH_SIZE = 'DEFAULT_BATCH_SIZE',
+}
+export enum SharepointDownloadResult {
+    Downloaded = 'downloaded',
+    TooLarge = 'too_large',
+    Empty = 'empty',
 }
 export enum SharepointFieldEnum {
     PADALINYS = 'PADALINYS',

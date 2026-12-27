@@ -189,6 +189,14 @@ describe('ShowMeeting.vue', () => {
     }
   });
 
+  it('leaves the date to the plate on a phone only when the title names an institution', () => {
+    const dateClasses = (institutions: ReturnType<typeof makeInstitution>[]) => createWrapper({ meeting: { ...baseMeeting, institutions } })
+      .get('[data-slot="record-title"] span').classes();
+
+    expect(dateClasses([makeInstitution({ id: 'i1', name: 'Senatas' })])).toContain('max-sm:sr-only');
+    expect(dateClasses([])).not.toContain('max-sm:sr-only');
+  });
+
   it('uses the server’s joint noun without an institution prefix', () => {
     const wrapper = createWrapper({
       meeting: {
@@ -237,6 +245,14 @@ describe('ShowMeeting.vue', () => {
     expect(triggers).toHaveLength(3);
     expect(triggers[0].text()).toContain('2');
     expect(triggers.map(t => t.text()).join(' ')).not.toContain('Dokumentai');
+  });
+
+  it('shows the files count from filesCount before files load and from files.length once loaded', () => {
+    const unloaded = createWrapper({ files: undefined, filesCount: 4 });
+    expect(unloaded.get('[role="tab"][data-section="files"]').text()).toContain('4');
+
+    const loaded = createWrapper({ files: [{ id: 'f1' } as never, { id: 'f2' } as never], filesCount: 4 });
+    expect(loaded.get('[role="tab"][data-section="files"]').text()).toContain('2');
   });
 
   it('adds the documents tab only for a VU SA body', () => {

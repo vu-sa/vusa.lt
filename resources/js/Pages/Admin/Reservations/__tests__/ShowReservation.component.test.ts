@@ -141,8 +141,10 @@ describe('ShowReservation.vue', () => {
     expect(sidebar.find('a[href="tel:+37060000000"]').exists()).toBe(true);
   });
 
-  it('closes with the reservation-bound activity feed', () => {
+  it('opens the reservation-bound activity feed when adding the first comment', async () => {
     const wrapper = createWrapper();
+    expect(wrapper.find('[data-testid="record-activity"]').exists()).toBe(false);
+    await wrapper.get('[data-slot="fill-action-button"]').trigger('click');
     const activity = wrapper.find('[data-testid="record-activity"]');
 
     expect(activity.attributes('data-commentable-type')).toBe('reservation');

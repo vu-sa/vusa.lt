@@ -52,14 +52,42 @@
         :hint="$t('Profilis be pareigybės niekam nematomas. Pareigybių sąrašą ir datas vėliau tvarkysi asmens puslapyje.')"
         :error="form.errors.current_duties"
       >
-        <MultiSelect
-          id="user-duties"
-          v-model="selectedDuties"
-          :options="dutyOptions"
-          label-field="label"
-          value-field="value"
-          :placeholder="$t('Pasirink pareigybes…')"
-        />
+        <CollectionSelectDialog
+          v-model:open="dutyDialogOpen"
+          collection="duties"
+          multiple
+          allow-empty
+          :base-filter-by="dutyBaseFilterBy"
+          :initial-hits="selectedDutyInitialHits"
+          :title="$t('Pareigybės')"
+          :confirm-label="$t('common.select')"
+          :search-placeholder="$t('Ieškoti pareigų pagal pavadinimą…')"
+          @confirm="onDutiesConfirm"
+        >
+          <template #trigger>
+            <Button
+              id="user-duties"
+              type="button"
+              variant="field"
+              class="w-full"
+            >
+              <span class="truncate" :class="{ 'text-muted-foreground': selectedDutyLabels.length === 0 }">
+                {{ selectedDutyLabels.length > 0
+                  ? selectedDutyLabels.join(', ')
+                  : $t('Pasirink pareigybes…') }}
+              </span>
+              <span class="flex shrink-0 items-center gap-2">
+                <span
+                  v-if="selectedDutyLabels.length > 0"
+                  class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
+                >
+                  {{ selectedDutyLabels.length }}
+                </span>
+                <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
+              </span>
+            </Button>
+          </template>
+        </CollectionSelectDialog>
       </FormFieldWrapper>
     </div>
 
@@ -178,17 +206,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Contact, Lock, Mail, Phone, UserCheck } from '@lucide/vue';
+import { ChevronsUpDown, Contact, Lock, Mail, Phone, UserCheck } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormPanel } from '@/Components/Patterns';
+import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { Button } from '@/Components/ui/button';
 import { Input, InputWithIcon } from '@/Components/ui/input';
-import { MultiSelect } from '@/Components/ui/multi-select';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
@@ -256,21 +286,54 @@ const hasPronouns = computed(() => Boolean(form.pronouns?.lt || form.pronouns?.e
 
 // --- Create only: the first duties ------------------------------------------------------------
 
-/** Only the tenants the actor may create people in, flattened so a duty is named with its institution. */
-const dutyOptions = computed(() => props.tenantsWithDuties
-  .filter(tenant => props.permissableTenants.some(permissable => permissable.id === tenant.id))
-  .flatMap(tenant => (tenant.institutions ?? []).flatMap(institution =>
-    (institution.duties ?? []).map(duty => ({
-      label: `${duty.name} · ${institution.name} (${tenant.shortname})`,
-      value: String(duty.id),
-    })))));
+const dutyDialogOpen = ref(false);
+const pickedDutyHits = ref<NormalizedSearchHit[]>([]);
 
-const selectedDuties = computed({
-  get: () => dutyOptions.value.filter(option => (form as unknown as { current_duties: string[] }).current_duties?.includes(option.value)),
-  set: (items: { label: string; value: string }[]) => {
-    (form as unknown as { current_duties: string[] }).current_duties = items.map(item => item.value);
-  },
+/** Server validation (`SyncUserDuties`) checks the duty's owning tenant against permitted tenants. */
+const dutyBaseFilterBy = computed(() => {
+  const tenantIds = props.permissableTenants.map(tenant => tenant.id);
+  const scope = tenantIds.length > 0 ? tenantIds.join(',') : '-1';
+
+  return `is_active:!=false && institution_is_active:!=false && home_tenant_id:=[${scope}]`;
 });
+
+const knownDutiesById = computed(() => {
+  const map = new Map<string, NormalizedSearchHit>();
+
+  for (const tenant of props.tenantsWithDuties) {
+    for (const institution of tenant.institutions ?? []) {
+      for (const duty of institution.duties ?? []) {
+        map.set(String(duty.id), normalizeHit('duties', {
+          id: String(duty.id),
+          name_lt: duty.name,
+          institution_name_lt: institution.name,
+          tenant_shortname: tenant.shortname,
+        }));
+      }
+    }
+  }
+
+  for (const hit of pickedDutyHits.value) {
+    map.set(hit.recordId, hit);
+  }
+
+  return map;
+});
+
+const selectedDutyInitialHits = computed<NormalizedSearchHit[]>(() => {
+  const ids = (form as unknown as { current_duties?: string[] }).current_duties ?? [];
+
+  return ids
+    .map(id => knownDutiesById.value.get(String(id)))
+    .filter((hit): hit is NormalizedSearchHit => Boolean(hit));
+});
+
+const selectedDutyLabels = computed(() => selectedDutyInitialHits.value.map(hit => hit.title));
+
+const onDutiesConfirm = (hits: NormalizedSearchHit[]) => {
+  pickedDutyHits.value = hits;
+  (form as unknown as { current_duties: string[] }).current_duties = hits.map(hit => hit.recordId);
+};
 
 // Only the create form can produce a duplicate; on edit the record already exists.
 const { matches: duplicateMatches } = useDuplicateUserCheck(

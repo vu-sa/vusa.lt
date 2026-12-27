@@ -39,7 +39,7 @@ class AtstovavimasApiController extends ApiController
     ) {}
 
     /**
-     * @param  'overview'|'coverage'|'meetings'|'records'|'comparison'|'templates'  $group  constrained by the route
+     * @param  'coverage'|'meetings'|'records'|'comparison'|'templates'  $group  constrained by the route
      */
     #[Authorize('viewAny', Meeting::class)]
     public function statistics(VisakStatisticsRequest $request, string $group): JsonResponse
@@ -75,8 +75,7 @@ class AtstovavimasApiController extends ApiController
         }
 
         $data = match ($group) {
-            'overview' => TenantStatisticsPresenter::overview($statistics),
-            'coverage' => TenantStatisticsPresenter::coverage($statistics),
+            'coverage' => TenantStatisticsPresenter::coverage($statistics, $user),
             'meetings' => TenantStatisticsPresenter::meetings($statistics),
         };
 

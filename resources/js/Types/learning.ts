@@ -1,11 +1,5 @@
-import type { DocumentStatus, KnowledgeItemKind, KnowledgeSectionKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepKind } from './enums';
-
-export interface LearningTotals {
-  essentialDone: number;
-  essentialTotal: number;
-  allDone: number;
-  allTotal: number;
-}
+import type { FileableFileItem } from '@/Components/Files/types';
+import type { DocumentStatus, KnowledgeItemKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepArea, LearningStepKind } from './enums';
 
 export interface LearningSource {
   type: 'document' | 'url';
@@ -24,13 +18,14 @@ export interface LearningStepData {
   isSystem: boolean;
   kind: LearningStepKind;
   audienceLabel: string;
-  audienceNotes: { label: string; description: string }[];
   stage: LearningStage | null;
   importance: LearningImportance;
   title: string;
   description: string;
   actionUrl: string | null;
   actionLabel: string | null;
+  /** The first-meeting step opens the meeting flow in Veiksmai. */
+  recordsMeeting?: boolean;
   state: 'pending' | 'done' | 'skipped' | 'updated';
   autoCompleted: boolean;
   automaticallyTracked: boolean;
@@ -41,17 +36,10 @@ export interface LearningStepData {
 
 export interface LearningPathData {
   currentStage: LearningStage | null;
-  termStart: string | null;
+  /** Platform steps, kept apart from the term. */
+  setup: LearningStepData[];
   stages: { stage: LearningStage; steps: LearningStepData[] }[];
   meetingPrep: { audience: { id: string; label: string }; steps: LearningStepData[] }[];
-  knowledge: LearningDocumentTotals & { nextItem: KnowledgeItemData | null; priorityProgress: KnowledgePriorityProgress[] };
-  totals: LearningTotals;
-}
-
-export interface KnowledgePriorityProgress {
-  importance: LearningImportance;
-  done: number;
-  total: number;
 }
 
 export type LearningCuratorFlag = 'expired_document' | 'updated_document' | 'broken_link';
@@ -60,6 +48,7 @@ export interface LearningLibraryStep {
   id: string;
   title: string;
   kind: LearningStepKind;
+  area: LearningStepArea;
   audiences: { id: string; type: LearningAudienceType; label: string; importance: LearningImportance; stage: LearningStage | null }[];
   audienceTypes: LearningAudienceType[];
   order: number;
@@ -95,6 +84,7 @@ export interface LearningStepEditData {
   action_label?: { lt: string; en: string };
   action_url?: { lt: string; en: string };
   kind: LearningStepKind;
+  area: LearningStepArea;
   audiences: LearningAudienceEditData[];
   order: number;
   is_active: boolean;
@@ -112,12 +102,6 @@ export interface LearningCoordinator {
   institutions: string[];
 }
 
-export interface LearningInstitutionContacts {
-  id: string;
-  title: string;
-  contacts: { name: string; role: string; email: string | null }[];
-}
-
 export interface LearningAudienceEditData {
   id: string;
   type: LearningAudienceType;
@@ -125,33 +109,22 @@ export interface LearningAudienceEditData {
   tenant_id: number | null;
   importance: LearningImportance;
   stage: LearningStage | null;
-  description: { lt: string; en: string };
   order: number;
   label: string;
 }
 
-export interface LearningDocumentTotals {
-  essentialDone: number;
-  essentialTotal: number;
-  done: number;
-  total: number;
-}
-
-/** A Wiki section: a topic groups terms, a collection groups material (optionally dated, e.g. a training). */
+/** A Wiki section groups terms and material and can carry a date. */
 export interface WikiSection {
   id: string;
-  kind: KnowledgeSectionKind;
   title: string;
   description: string;
-  date: string | null;
   order: number;
 }
 
-export interface LearningDocumentsData {
-  sections: WikiSection[];
+export interface LearningReadingData {
   items: KnowledgeItemData[];
+  /** Ticked as learned though not on the reader's path. */
   selfLearned: SelfLearnedItemData[];
-  stats: { pathDone: number; pathTotal: number; selfLearned: number };
 }
 
 export type SelfLearnedItemData = Omit<KnowledgeItemData, 'importance'> & { importance: null };
@@ -166,7 +139,6 @@ export interface KnowledgeItemData {
   summaryHtml: string;
   description: string;
   audienceLabel: string;
-  audienceNotes: { label: string; description: string }[];
   importance: LearningImportance;
   section: { id: string; title: string } | null;
   source: LearningSource | null;
@@ -190,7 +162,6 @@ export interface KnowledgeItemEditData {
   structure: { graph: string; node: string | null }[];
   audiences: LearningAudienceEditData[];
   is_active: boolean;
-  counts_in_progress: boolean;
   sources: Record<string, { document_id: number | null; url: string | null }>;
   source_documents: Record<string, LearningDocumentSearchHit>;
 }
@@ -199,10 +170,10 @@ export interface KnowledgeItemEditData {
 export interface WikiStructurePlacement {
   graph: string;
   node: string | null;
-  links: Record<string, { title: string; url: string }>;
+  links: Record<string, { title: string; url: string; summary: string }>;
 }
 
-export interface KnowledgeLibraryItem extends Omit<LearningLibraryStep, 'kind'> {
+export interface KnowledgeLibraryItem extends Omit<LearningLibraryStep, 'kind' | 'area'> {
   kind: KnowledgeItemKind;
   abbreviation: string;
   hasSource: boolean;
@@ -232,21 +203,8 @@ export interface WikiMaterial extends WikiPageSummary {
 
 export interface WikiIndexEntry extends WikiPageSummary {
   sectionId: string | null;
-  /** Off for material only some readers need (one unit's regulations); it then counts only for those it is assigned to. */
-  countsInProgress: boolean;
+  order: number;
   updatedAt: string | null;
-}
-
-export interface WikiGraphNode extends WikiIndexEntry {
-  /** Terms this one links to or is linked from. */
-  degree: number;
-}
-
-export interface WikiGraphPayload {
-  nodes: WikiGraphNode[];
-  /** Undirected: one edge per linked pair, whichever article holds the link. */
-  edges: { source: string; target: string }[];
-  sections: { id: string; title: string }[];
 }
 
 export type WikiSubjectType = 'institution' | 'institution_type' | 'duty_type' | 'knowledge_item';
@@ -256,4 +214,44 @@ export interface WikiSubject {
   type: WikiSubjectType;
   title: string;
   url: string | null;
+}
+
+export interface TrainingRow {
+  id: string;
+  title: string;
+  date: string;
+  tenant: string | null;
+  filesCount: number;
+  linksCount: number;
+}
+
+export interface TrainingLink {
+  label: string;
+  url: string;
+}
+
+export interface TrainingPage {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  tenant: string | null;
+  links: TrainingLink[];
+  files: FileableFileItem[];
+}
+
+export interface TrainingEditData {
+  id: string;
+  title: { lt?: string; en?: string };
+  description: { lt?: string; en?: string };
+  date: string;
+  links: TrainingLink[];
+  tenant_id: number | null;
+  folderUrl: string | null;
+}
+
+/** Where the user may place a training. */
+export interface TrainingScope {
+  canTargetEverywhere: boolean;
+  tenants: LearningTenantOption[];
 }

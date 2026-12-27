@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
@@ -53,7 +53,7 @@ panašios temos.
 Visų posėdžių klausimų sąrašas pasiekiamas adresu `/mano/agendaItems`, o kiekvienas klausimas turi
 savo puslapį `/mano/agendaItems/{id}`.
 
-<DocScreenshot name="agenda-item-record" alt="Darbotvarkės klausimo puslapis: būsena, institucija, posėdis, rezultato laukai Sprendimas, Studentų balsas ir Nauda studentams bei atstovų pastabos" caption="Klausimas, kuriam dar nepažymėta nauda studentams." />
+<DocScreenshot name="agenda-item-record" alt="Darbotvarkės klausimo puslapis: būsena, institucija, posėdis, rezultato laukai Sprendimas, Studentų balsas ir Nauda studentams bei atstovų pastabos" caption="Klausimas, kuriam dar nepažymėtas studentų balsas." />
 
 ## Susitarimai {#susitarimai}
 
@@ -66,6 +66,11 @@ savo puslapį `/mano/agendaItems/{id}`.
 
 ## Kaip tai veikia
 
+Klausimo puslapyje iš karto rodomi balsavimai, studentų pozicija ir aprašymas. Kai klausimas turi
+ankstesnių svarstymų, perdavimų, susijusių problemų ar tikslų, jie pateikiami atskirame skirtuke
+**Kontekstas**, o pagrindinis turinys – skirtuke **Klausimas**. Jei klausimas paruoštas patvirtinti,
+tai rodoma puslapio viršuje kartu su mygtuku.
+
 Neužpildyti papildomi laukai (aprašymas, studentų pozicija, susijusios problemos, tikslai ar
 komentarai) pridedami mygtukais klausimo puslapio apačioje (pvz., **Pridėti aprašymą**, **Susieti
 problemą**, **Pridėti komentarą**). Kas klausimo redaguoti negali, jų nemato. Susiję tikslai matomi
@@ -75,11 +80,12 @@ tik bandomojoje tikslų funkcijoje.
 
 Klausimo puslapio kortelėje **Matomumas** spaudžiant klaustuko mygtuką atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su aprašymu, o balsavimų pastabos viešai neperduodamos.
 
-Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Matomumas keičiamas jau
-sukurtame klausime per **Redaguoti punktą** (arba matomumo kortelėje): įjungiama parinktis
+Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Kuriant posėdį ar
+pridedant klausimų, klausimas pažymimas spynos mygtuku eilutėje; įklijuojant sąrašą vienas pažymėjimas
+galioja visiems klausimams. Jau sukurto klausimo matomumas keičiamas per **Redaguoti punktą** (arba matomumo kortelėje): įjungiama parinktis
 **Nerodyti punkto turinio viešai** ir, jei reikia, įrašomas **Viešas pavadinimas**.
 Peržiūra parodo, kaip atrodys vieša eilutė. Išskleidus **Kas matys klausimą?**, pateikiamas prieigos
-paaiškinimas. Kuriant posėdį ar jo klausimus rodoma tik trumpa nuoroda į šią galimybę.
+paaiškinimas.
 
 Viešai lieka klausimo numeris ir įrašytas viešas pavadinimas; matomumo žyma nerodoma.
 Jei jo nėra, pavadinimas yra **Nerodoma**. Originalus pavadinimas, aprašymas, studentų pozicija,
@@ -148,23 +154,33 @@ pagrindinį juo tapdavo kitas.
 
 </ChangelogNote>
 
-Kiekviename balsavime žymimi trys laukai:
+Kiekviename balsavime žymimi du pagrindiniai laukai ir neprivalomas vertinimas:
 
 | Laukas | Reikšmės |
 |---|---|
 | **Sprendimas** – ar institucija klausimą priėmė | Priimtas · Nepriimtas · Susilaikyta |
 | **Studentų balsas** – kaip balsavo studentų atstovai | Pritarė · Nepritarė · Susilaikė |
-| **Nauda studentams** – ar sprendimas palankus studentams | Palanku · Nepalanku · Neutralu |
+| **Nauda studentams** (neprivaloma) – ar sprendimas palankus studentams | Palanku · Nepalanku · Neutralu |
 
-Tais pačiais žodžiais reikšmės rodomos ir sąrašo filtruose. **Bendru sutarimu** pažymi visus tris
-laukus teigiamai. Jis išsijungia pats, jei pakeičiamas sprendimas arba studentų balsas (bet ne nauda
-studentams).
+Tais pačiais žodžiais reikšmės rodomos ir sąrašo filtruose. **Bendru sutarimu** teigiamai pažymi
+sprendimą ir studentų balsą. Jis išsijungia pats, jei kuris nors iš jų pakeičiamas.
+
+**Nauda studentams** yra atstovų vertinimas. Jei abejojama, laukas paliekamas tuščias, o **Neutralu**
+reiškia, kad sprendimas įvertintas kaip nei naudingas, nei žalingas. Tuščias laukas klausimo
+užpildymui įtakos neturi ir skaitantiems nerodomas.
+
+<ChangelogNote date="2026-12-27" title="Nauda studentams neprivaloma">
+
+Anksčiau klausimas likdavo neužpildytas, kol nepažymėta nauda studentams, o **Bendru sutarimu** ją
+pažymėdavo kaip palankią.
+
+</ChangelogNote>
 
 ### VU SA darinių išimtis {#vusa-isimtis}
 
 Kai posėdis vyksta **VU SA darinyje** (parlamente, valdyboje ir pan.), atstovai ir yra
 organizacija, todėl žymimas **tik sprendimas**. Jei posėdis bendras VU SA darinio ir VU organo
-(ar kito išorinio organo), reikia visų trijų laukų. Institucijos rūšis aprašyta puslapyje
+(ar kito išorinio organo), reikia ir studentų balso. Institucijos rūšis aprašyta puslapyje
 [ViSAK](/visak/#institucijos-rusis).
 
 ### Kada klausimas užpildytas {#uzpildyta}
@@ -192,8 +208,7 @@ būsena sutampa su tipu (**Aptarimas**, **Atidėtas**, **Išbrauktas**, **Pertra
 **Nepažymėtas**. VU SA darinyje rodomas pats sprendimas: **Priimtas**, **Nepriimtas** arba
 **Neutralus sprendimas**.
 
-Būsena gali būti „Studentų pozicija priimta“, nors dar nepažymėta nauda studentams. Ar klausimui
-dar kažko trūksta, rodo posėdžio darbotvarkė.
+Ar klausimui dar kažko trūksta, rodo posėdžio darbotvarkė.
 
 ### Laikas, aprašymas ir pastabos
 

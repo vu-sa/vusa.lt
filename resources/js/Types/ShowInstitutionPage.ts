@@ -46,6 +46,7 @@ export interface InstitutionPageDuty {
   contacts_grouping: string;
   places_to_occupy: number | null;
   is_active: boolean;
+  types?: { id: number }[];
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -53,6 +54,8 @@ export interface InstitutionPageDuty {
     duty_pronouns: { lt: string; en: string };
     pivot: InstitutionMember['pivot'] & Pick<InstitutionMemberTerm, 'use_original_duty_name'>;
   })[];
+  /** Empty for anyone who cannot edit the institution. */
+  upcoming_users: InstitutionMember[];
 }
 
 export interface InstitutionPageType {
@@ -83,6 +86,7 @@ export interface InstitutionPageData {
   related_institutions_count: number;
   /** Own files exist; without them the Failai tab gives way to an "add" action. */
   has_files: boolean;
+  files_count?: number;
   managers: InstitutionMember[];
   secretaries: InstitutionSecretary[];
   sharepointPath: string | null;
@@ -256,6 +260,7 @@ export interface InstitutionStudyProgram {
 
 /** The props of `Pages/Admin/People/ShowInstitution.vue`, as `InstitutionController::show` sends them. */
 export interface ShowInstitutionPageProps {
+  commentsCount?: number;
   overviewDuties?: InstitutionPageDuty[];
   committeePrograms?: { id: string; name: string; degree: string; can_update: boolean }[];
   upcomingMeeting?: InstitutionPageMeeting | null;

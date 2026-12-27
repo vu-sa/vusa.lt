@@ -139,4 +139,15 @@ describe('MeetingsGantt', () => {
     expect(timelineSvg.getAttribute('height')).toBe('0');
     expect(labelGrid.style.gridTemplateRows).toBe('23px');
   });
+
+  it('mounts the tooltip on document.body and removes it when unmounted', async () => {
+    await mountGantt();
+
+    expect(wrapper.find('.gantt-unified-tooltip').exists()).toBe(false);
+    expect(document.body.querySelector('.gantt-unified-tooltip')).not.toBeNull();
+
+    wrapper.unmount();
+
+    expect(document.body.querySelector('.gantt-unified-tooltip')).toBeNull();
+  });
 });

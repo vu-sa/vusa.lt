@@ -143,11 +143,6 @@ it('fits the Padaliniai representative indicators on phone, tablet and desktop',
     waitForInertiaRender($page, '[data-slot=tenant-rep-metrics] details');
     docsScreenshot($page, 'visak-atstovu-rodikliai');
 
-    $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
-    $page->navigate(route('representatives.show', $representative, absolute: false));
-    waitForInertiaRender($page, '[data-slot=record-facts]');
-    docsScreenshot($page, 'visak-atstovas');
-
     $page->assertNoJavaScriptErrors();
 });
 
@@ -220,7 +215,7 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
             area.scrollTop = area.scrollHeight;
             await new Promise(resolve => setTimeout(resolve, 300));
             const chrome = area.getBoundingClientRect().top + parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height'));
-            return Math.abs(document.querySelector('[data-slot=page-tabs] [role=tablist]').parentElement.getBoundingClientRect().top - chrome - 8) <= 1;
+            return Math.abs(document.querySelector('[data-slot=page-tabs] [data-slot=tab-strip]').getBoundingClientRect().top - chrome - 8) <= 1;
         })()
         JS);
 

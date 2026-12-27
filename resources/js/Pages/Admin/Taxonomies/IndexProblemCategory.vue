@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="{ label: $t('Nauja kategorija'), onClick: () => openSheet() }"
     :row-actions="item => rowActions(item)"
     :source
     collection="problemCategories"
@@ -14,13 +15,6 @@
     :search-placeholder="$t('Ieškoti kategorijų')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
-    <template #actions>
-      <Button variant="brand" @click="openSheet()">
-        <Plus aria-hidden="true" />
-        {{ $t('Nauja kategorija') }}
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow
         :actions="recordActions"
@@ -90,7 +84,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -101,7 +95,6 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import { CategoryIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';

@@ -108,6 +108,18 @@ class ResourceController extends AdminController
 
         $active = $resource->active_reservations()->with(['users', 'resources.tenant', ...Reservation::TENANT_RELATIONS])->orderByPivot('start_time')->get();
 
+        $current = $active->filter(fn (Reservation $reservation) => $reservation->pivot->start_time?->lte($now));
+        $visible = $current->filter(fn (Reservation $reservation) => $user->can('view', $reservation))
+            ->map(function (Reservation $reservation) use ($resource): Reservation {
+                $narrowed = clone $reservation;
+                $items = $reservation->resources->where('pivot.id', $reservation->pivot->id)->values();
+                $items->each(fn (Resource $item) => $item->setRelation('media', $resource->media));
+                $narrowed->setRelation('resources', $items);
+
+                return $narrowed;
+            });
+        $visibleRows = collect(ReservationPresenter::tableRows($visible, $user, $this->authorizer, includeUserEmails: false))->keyBy('id');
+
         $row = fn (Reservation $reservation): array => $this->reservationRow($reservation, $user, $now);
 
         return Inertia::render('Admin/Reservations/ShowResource', [
@@ -125,7 +137,9 @@ class ResourceController extends AdminController
                 'images_media' => $resource->imageGallery('images'),
             ],
             'availableNow' => max(0, ResourceCapacityCalculator::available($resource, $now, $now->copy()->addMinute())),
-            'currentLoans' => $active->filter(fn (Reservation $reservation) => $reservation->pivot->start_time?->lte($now))->map($row)->values(),
+            'currentLoans' => $current->map(fn (Reservation $reservation): array => $this->reservationRow(
+                $reservation, $user, $now, $visibleRows->get($reservation->id),
+            ))->values(),
             'upcoming' => $active->filter(fn (Reservation $reservation) => $reservation->pivot->start_time?->gt($now))->take(10)->map($row)->values(),
             'managers' => ResourcePresenter::managers($resource),
             'history' => Inertia::defer(fn () => $resource->reservations()
@@ -151,7 +165,7 @@ class ResourceController extends AdminController
      *
      * @return array<string, mixed>
      */
-    private function reservationRow(Reservation $reservation, User $user, Carbon $now): array
+    private function reservationRow(Reservation $reservation, User $user, Carbon $now, ?array $workRow = null): array
     {
         $visible = $user->can('view', $reservation);
         $state = (string) $reservation->pivot->state;
@@ -166,6 +180,7 @@ class ResourceController extends AdminController
             'state' => $state,
             'start_time' => $reservation->pivot->start_time?->getTimestampMs(),
             'end_time' => $endTime?->getTimestampMs(),
+            ...($visible && $workRow !== null ? ['reservation' => $workRow] : []),
             'overdue' => in_array($state, ['created', 'reserved', 'lent'], true) && $endTime?->lt($now) === true,
         ];
     }

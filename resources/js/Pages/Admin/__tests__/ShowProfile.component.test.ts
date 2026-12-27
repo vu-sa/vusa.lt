@@ -57,10 +57,6 @@ const stubs = {
     props: ['url', 'focalPointValue'],
     template: '<div data-testid="image-upload" />',
   },
-  Link: {
-    props: ['href'],
-    template: '<a :href="href" data-testid="link-row"><slot /></a>',
-  },
 };
 
 const createMockUser = (overrides: Record<string, unknown> = {}) => ({
@@ -156,17 +152,46 @@ describe('ShowProfile.vue', () => {
     expect(wrapper.find('[data-testid="image-upload"]').exists()).toBe(true);
   });
 
-  it('renders password change section when user has password', () => {
+  it('reveals password change fields when pressing the dashed button and reopens on validation errors', async () => {
+    const forms: Array<ReturnType<typeof createMockForm>> = [];
+    vi.mocked(useForm).mockImplementation(((initialData: Record<string, unknown>) => {
+      const form = createMockForm(initialData);
+      form.patch.mockImplementation((url: string, options?: { onSuccess?: () => void }) => {
+        patchCalls.push({ url, options });
+        options?.onSuccess?.();
+      });
+      forms.push(form);
+      return form;
+    }) as typeof useForm);
+
     const wrapper = mountProfile({ has_password: true });
+
+    expect(wrapper.find('[data-slot="password-reveal-button"]').exists()).toBe(true);
+    expect(wrapper.find('[data-field="current-password"]').exists()).toBe(false);
+
+    await wrapper.get('[data-slot="password-reveal-button"]').trigger('click');
 
     expect(wrapper.find('[data-field="current-password"]').exists()).toBe(true);
     expect(wrapper.find('[data-field="new-password"]').exists()).toBe(true);
     expect(wrapper.find('[data-field="password-confirmation"]').exists()).toBe(true);
+
+    // Submitting closes the section on success; validation errors reopen it.
+    await wrapper.get('[data-slot="password-submit-button"]').trigger('click');
+    expect(patchCalls.some(call => call.url === '/mocked/profile.updatePassword')).toBe(true);
+    expect(wrapper.find('[data-field="current-password"]').exists()).toBe(false);
+
+    const passwordForm = forms[1]!;
+    passwordForm.errors = { current_password: 'Dabartinis slaptažodis neteisingas.' };
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find('[data-field="current-password"]').exists()).toBe(true);
   });
 
-  it('omits password change section when user has no password', () => {
+  it('omits password change button and section when user has no password', () => {
     const wrapper = mountProfile({ has_password: false });
 
+    expect(wrapper.find('[data-slot="profile-password"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="password-reveal-button"]').exists()).toBe(false);
     expect(wrapper.find('[data-field="current-password"]').exists()).toBe(false);
     expect(wrapper.find('[data-field="new-password"]').exists()).toBe(false);
   });
@@ -175,14 +200,14 @@ describe('ShowProfile.vue', () => {
     const wrapper = mountProfile();
 
     const panels = wrapper.findAll('[data-testid="form-panel"]');
-    expect(panels.length).toBeGreaterThanOrEqual(4);
+    expect(panels.length).toBeGreaterThanOrEqual(3);
 
     expect(wrapper.find('[data-field="user-pronouns"]').exists()).toBe(true);
 
     expect(wrapper.get('[data-slot="profile-accessibility-trigger"]').text()).toContain('accessibility.manage_settings');
 
-    // Flush link rows for related pages
-    const links = wrapper.findAll('[data-testid="inertia-link"]');
+    // Flush link rows for related pages built on CollectionRowList
+    const links = wrapper.findAll('[data-slot="collection-row-list"] a');
     expect(links.map(link => link.attributes('href'))).toEqual([
       expect.stringContaining('profile.appearance'),
       expect.stringContaining('profile.notifications'),
@@ -208,16 +233,6 @@ describe('ShowProfile.vue', () => {
     await wrapper.find('form').trigger('submit');
 
     expect(patchCalls.some(call => call.url === '/mocked/profile.update')).toBe(true);
-  });
-
-  it('submits password form to profile.updatePassword when clicking password change button', async () => {
-    const wrapper = mountProfile({ has_password: true });
-
-    const passwordSection = wrapper.find('[data-section="Slaptažodžio keitimas"]');
-    const button = passwordSection.find('button');
-    await button.trigger('click');
-
-    expect(patchCalls.some(call => call.url === '/mocked/profile.updatePassword')).toBe(true);
   });
 
   it('triggers tutorials reset when clicking reset tutorials button', async () => {

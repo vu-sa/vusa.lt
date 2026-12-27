@@ -13,6 +13,7 @@ use App\Models\Institution;
 use App\Models\Registration;
 use App\Settings\FormSettings;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -24,18 +25,22 @@ class RegistrationController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreRegistrationRequest $request, Form $form)
+    public function store(StoreRegistrationRequest $request, Form $form): RedirectResponse
     {
         try {
             return DB::transaction(function () use ($request, $form) {
                 $form = Form::query()->sharedLock()->findOrFail($form->id);
                 $formData = $request->validatedDataForLockedForm($form);
 
+                if ($formData === null) {
+                    return $this->submissionSuccess($form);
+                }
+
                 $registration = new Registration;
                 $registration->form()->associate($form);
 
                 // Never trust the request for this: the endpoint is public and unauthenticated.
-                $registration->user_id = $request->user()?->id;
+                $registration->user_id = $form->is_anonymous ? null : $request->user()?->id;
 
                 /** @var Collection<int, FieldResponse> $fieldResponses */
                 $fieldResponses = collect();
@@ -89,23 +94,31 @@ class RegistrationController extends Controller
                     'field_responses_count' => $fieldResponses->count(),
                 ]);
 
-                return back()->with([
-                    'success' => __('registrations.success'),
-                    'toast_description' => __('registrations.check_email'),
-                    'toast_duration' => 8000, // 8 seconds for important registration message
-                ]);
+                return $this->submissionSuccess($form);
             });
         } catch (ValidationException|HttpExceptionInterface|ModelNotFoundException $e) {
             throw $e;
         } catch (\Exception $e) {
             Log::error('Registration save failed', [
-                'error' => $e->getMessage(),
                 'form_id' => $form->id,
-                'trace' => $e->getTraceAsString(),
+                'exception' => $e::class,
             ]);
 
             return back()->with('error', __('registrations.error'));
         }
+    }
+
+    private function submissionSuccess(Form $form): RedirectResponse
+    {
+        if (! app(FormSettings::class)->isSpecialRegistrationForm($form->id)) {
+            return back()->with('success', __('registrations.success'));
+        }
+
+        return back()->with([
+            'success' => __('registrations.registration_success'),
+            'toast_description' => __('registrations.check_email'),
+            'toast_duration' => 8000,
+        ]);
     }
 
     /**

@@ -127,6 +127,12 @@ return [
     'access_changed_body' => 'Your duties changed. Check what you can do now.',
     'duty_expiring_body' => 'Your last day in office is :date. Prepare to hand over your experience.',
 
+    'key_expiring_title' => 'Key expiring: :key',
+    'key_expired_title' => 'Key expired: :key',
+    'key_expiring_body' => 'The key is valid until :date. Create a new one, set it on the server and update the date in the settings.',
+    'key_expired_body' => 'The key expired on :date, so features that use it may not work. Create a new one, set it on the server and update the date in the settings.',
+    'action_update_key_date' => 'Update date',
+
     // System notifications
     'welcome_title' => 'Welcome to My VU SR! 🎉',
     'welcome_body' => 'Great job, :name! You\'ve completed your first intro to the platform. Enjoy exploring!',
@@ -287,6 +293,10 @@ return [
             'label' => 'Support request status',
             'description' => 'When the status of a support request you submitted or are involved in changes.',
         ],
+        'key_expiring' => [
+            'label' => 'A key is about to expire',
+            'description' => '30 and 7 days before a system key expires, and on the expiry day.',
+        ],
         'season_greeting' => [
             'label' => 'Christmas greeting',
             'description' => 'Once a year, before Christmas: a greeting with a picture of the shared tree and an invitation to visit it.',
@@ -309,7 +319,9 @@ return [
         'section_all' => 'All',
         'push_no_devices' => 'You have no connected devices, so push notifications won\'t arrive. Turn them on in the side panel.',
         'emails_title' => 'Emails',
-        'mute_description' => 'While muted, no emails, push notifications or digests are sent. The bell still shows everything.',
+        'mute_description' => 'While muted, emails, push notifications and queued digests are skipped rather than sent later. The bell still shows everything.',
+        'mute_week' => '1 week',
+        'mute_month' => '1 month',
         'unmuted' => 'Notifications are back on.',
         'title' => 'Notification Settings',
         'mute_all' => 'Temporary Mute',
@@ -337,7 +349,7 @@ return [
         'how_bell' => 'The bell and the notification centre show all your notifications — even with email off or notifications muted.',
         'how_email' => '“Email at once” sends its own email right away; “In digest” bundles it with others at your chosen frequency. The daily digest arrives at your chosen time (15:00 by default), in Lithuania time.',
         'how_quiet' => 'From 22:00 to 07:00, push notifications and digests wait until morning; urgent emails still go at once.',
-        'how_mute' => 'While muted, no emails, push or digests are sent, except registration emails to a duty inbox.',
+        'how_mute' => 'While muted, emails, push notifications and queued digests are skipped rather than sent later, except registration emails to a duty inbox.',
         'how_tasks' => 'Task notifications go to the people the task is assigned to who still hold a duty in that institution. When secretaries are appointed for the cadence, meeting tasks go to them rather than to every representative. Automatic tasks are created without a separate notice; reminders follow as the deadline approaches.',
         'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that cadence\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda. Items passed on by another institution go to current secretaries, or to student representatives if no secretary is appointed.',
         'how_followed' => 'Followed-institution notices reach you only when your duties do not already bring you the same news. Unfollow the institution to stop receiving these notices.',

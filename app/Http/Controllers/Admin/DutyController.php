@@ -148,12 +148,14 @@ class DutyController extends AdminController
 
         return Inertia::render('Admin/People/ShowDuty', [
             'duty' => fn (): array => DutyPresenter::forShow($loadDuty(), $user()),
+            'commentsCount' => fn (): int => $duty->comments()->notErased()->count(),
             'files' => Inertia::defer(fn () => DutyPanelPresenter::files($duty->availableFiles()->orderByDesc('file_date')->get()), 'files'),
             'can' => fn (): array => DutyPanelPresenter::abilities($duty, $user()),
             'delegatedSeatTenants' => fn () => DutyPanelPresenter::delegatedSeatTenants($loadDuty(), $user()),
             'otherDuties' => Inertia::defer(fn () => DutyPanelPresenter::otherDuties($duty), 'dutyPanels'),
             'studyPrograms' => Inertia::defer(fn () => DutyPanelPresenter::studyPrograms($this->studyProgramsFor($duty)), 'dutyPanels'),
             'lineage' => Inertia::defer(fn () => DutyPanelPresenter::lineage($duty, $user()), 'dutyPanels'),
+            'cadences' => Inertia::defer(fn () => DutyPanelPresenter::cadences($duty), 'dutyPanels'),
             'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty), 'dutyPanels'),
             'quotaTenants' => Inertia::defer(fn () => DutyPanelPresenter::quotaTenants($duty), 'dutyPanels'),
             // Only the add sheet needs these; loaded when it opens.

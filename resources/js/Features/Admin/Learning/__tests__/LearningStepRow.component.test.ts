@@ -103,11 +103,10 @@ describe('LearningStepRow', () => {
     wrapper.unmount();
   });
 
-  it.each(['install_app', 'browser_push', 'meet_institution_contacts', null])('keeps rich instructions on the step page: %s', (key) => {
-    const data = step({ key, isSystem: key !== null, audienceNotes: [{ label: 'SPK', description: 'Audience instructions' }] });
+  it.each(['install_app', 'browser_push', null])('keeps rich instructions on the step page: %s', (key) => {
+    const data = step({ key, isSystem: key !== null });
     const wrapper = render(data, true);
     expect(wrapper.find('details').exists()).toBe(false);
-    expect(wrapper.find('[data-slot="audience-notes"]').exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'LearningStepContent' }).exists()).toBe(false);
     wrapper.unmount();
   });
@@ -131,14 +130,14 @@ describe('LearningStepRow', () => {
   });
 
   it.each([
-    [LearningImportance.Essential, 'bg-brand-fill', 'uppercase'],
-    [LearningImportance.Recommended, 'u-control', 'uppercase'],
-    [LearningImportance.Optional, 'hover:bg-foreground/[0.07]', 'normal-case'],
-  ])('weighs the %s action button by importance', (importance, look, voice) => {
+    [LearningImportance.Essential, 'bg-brand-fill'],
+    [LearningImportance.Recommended, 'u-control'],
+    [LearningImportance.Optional, 'hover:bg-foreground/[0.07]'],
+  ])('weighs the %s action button by importance', (importance, look) => {
     const wrapper = render(step({ kind: LearningStepKind.Action, actionUrl: '/mano/profile', importance }));
     const classes = wrapper.get('[data-slot="learning-step-action"]').classes();
     expect(classes).toContain(look);
-    expect(classes).toContain(voice);
+    expect(classes).toContain('normal-case');
     wrapper.unmount();
   });
 

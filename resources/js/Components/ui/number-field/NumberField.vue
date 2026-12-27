@@ -4,7 +4,7 @@
       type="button"
       variant="outline"
       size="icon"
-      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-11']"
+      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-10 pointer-coarse:size-11']"
       :disabled="!canDecrement"
       @click="decrement"
     >
@@ -31,7 +31,7 @@
       type="button"
       variant="outline"
       size="icon"
-      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-11']"
+      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-10 pointer-coarse:size-11']"
       :disabled="!canIncrement"
       @click="increment"
     >
@@ -59,7 +59,7 @@ const props = withDefaults(defineProps<{
   max?: number;
   step?: number;
   disabled?: boolean;
-  /** `sm` for rows in a list: it opts out of the forms' 44px fields, except on touch. */
+  /** `sm` for rows in a list: it opts out of the forms' 40px fields. */
   size?: 'default' | 'sm';
   placeholder?: string;
   class?: string;

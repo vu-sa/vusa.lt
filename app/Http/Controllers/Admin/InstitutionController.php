@@ -108,6 +108,7 @@ class InstitutionController extends AdminController
 
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
+            'aliasBaseUrls' => InstitutionPresenter::aliasBaseUrls($this->authorizer->tenants($request->user(), 'institutions.create.padalinys')),
             'institutionTypes' => InstitutionType::query()->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user()),
@@ -187,6 +188,7 @@ class InstitutionController extends AdminController
         $hasPassRules = app(PendingAgendaItems::class)->hasRules([$institution->id]);
 
         return Inertia::render('Admin/People/ShowInstitution', [
+            'commentsCount' => fn (): int => $readOnly() ? 0 : $institution->comments()->notErased()->count(),
             ...($hasPassRules ? ['pendingAgendaItems' => Inertia::defer(fn () => PendingAgendaItemsPresenter::forInstitution($institution, $request->user()))] : []),
             'institution' => fn () => InstitutionPresenter::forShow($loadInstitution(), $readOnly()),
             'canViewActivityRequests' => $canViewActivityRequests,
@@ -195,9 +197,9 @@ class InstitutionController extends AdminController
             'overview' => fn () => InstitutionPresenter::overview($loadInstitution(), $showsMeetings(), $activityStatus(), $overviewMeetings()),
             'files' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::files($institution)),
             'committeePrograms' => fn () => ProgramCommitteePresenter::forInstitution($institution, $request->user()),
-            'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3),
+            'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3, $request->user()->can('update', $institution)),
             'upcomingMeeting' => fn () => $showsMeetings() ? InstitutionPresenter::meetings($loadMeetings($meetingQuery()->where('start_time', '>', now())->reorder('start_time')->limit(1)))[0] ?? null : null,
-            'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution)),
+            'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution, withUpcoming: $request->user()->can('update', $institution))),
             'incompleteTasksCount' => fn () => $readOnly() ? 0 : InstitutionPresenter::incompleteTasksCount($institution),
             'tasks' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::tasks($institution)),
             'problems' => Inertia::optional(fn () => InstitutionPresenter::problems($institution)),

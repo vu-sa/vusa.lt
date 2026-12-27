@@ -2,12 +2,14 @@
   <div
     data-slot="empty-state"
     :class="cn(
-      'flex flex-col items-center justify-center py-12 px-4 text-center sm:py-16',
+      'flex flex-col items-center justify-center px-4 text-center',
+      compact ? 'py-6' : 'py-12 sm:py-16',
+      !plain && 'u-panel',
       props.class,
     )"
   >
     <!-- Icon or mascot -->
-    <div class="mb-5 flex items-center justify-center">
+    <div v-if="!compact" class="mb-5 flex w-full items-center justify-center">
       <div
         v-if="$slots.icon || shownIcon"
         class="flex size-12 items-center justify-center u-panel text-muted-foreground"
@@ -19,14 +21,15 @@
       </div>
 
       <!-- Default mascot for empty state -->
-      <TurtleMascot
-        v-else
-        class="h-14 text-muted-foreground opacity-70"
-      />
+      <!-- The lamp hangs from the top edge, so the scene takes the box's top padding with it. -->
+      <TurtleTerrarium v-else class="-mt-12 pt-12 sm:-mt-16 sm:pt-16" />
     </div>
 
     <!-- Title -->
-    <component :is="headingTag ?? defaultHeadingTag" class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+    <component
+      :is="compact ? 'p' : headingTag ?? defaultHeadingTag"
+      :class="compact ? 'text-sm text-muted-foreground' : 'text-lg font-semibold tracking-tight text-foreground sm:text-xl'"
+    >
       <slot name="title">
         {{ displayTitle }}
       </slot>
@@ -45,13 +48,16 @@
     <!-- Actions & Teaching aids -->
     <div
       v-if="hasActionRow || $slots.default"
-      class="mt-6 flex flex-wrap items-center justify-center gap-3"
+      :class="compact ? 'mt-3' : 'mt-6'"
+      class="flex flex-wrap items-center justify-center gap-3"
     >
       <!-- Mode: No-results clear button -->
       <template v-if="mode === 'no-results'">
         <slot name="clear">
           <Button
+            type="button"
             variant="outline"
+            voice="sentence"
             size="sm"
             @click="emit('clear')"
           >
@@ -63,25 +69,27 @@
       <!-- Mode: Empty primary action -->
       <template v-else>
         <slot name="action">
-          <Link
+          <Button
             v-if="actionHref && actionLabel"
-            :href="actionHref"
+            as-child
+            :variant="quiet ? 'outline' : 'brand'"
+            :voice="quiet ? 'sentence' : undefined"
+            size="sm"
           >
-            <Button
-              :variant="quiet ? 'outline' : 'brand'"
-              :voice="quiet ? 'sentence' : undefined"
-              size="sm"
-            >
+            <Link :href="actionHref">
+              <component :is="shownActionIcon" v-if="shownActionIcon" class="size-4" aria-hidden="true" />
               {{ actionLabel }}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <Button
             v-else-if="actionLabel"
+            type="button"
             :variant="quiet ? 'outline' : 'brand'"
             :voice="quiet ? 'sentence' : undefined"
             size="sm"
             @click="emit('action')"
           >
+            <component :is="shownActionIcon" v-if="shownActionIcon" class="size-4" aria-hidden="true" />
             {{ actionLabel }}
           </Button>
         </slot>
@@ -109,12 +117,12 @@
 
 <script setup lang="ts">
 import type { Component, HTMLAttributes } from 'vue';
-import { computed, inject, useSlots } from 'vue';
+import { computed, inject, ref, useSlots } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { ExternalLink, SearchX } from '@lucide/vue';
+import { ExternalLink, Plus, SearchX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
+import TurtleTerrarium from '@/Components/Patterns/TurtleTerrarium.vue';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -130,12 +138,17 @@ interface Props {
   description?: string;
   icon?: Component;
   actionLabel?: string;
+  actionIcon?: Component | null;
   actionHref?: string;
   docsLabel?: string;
   docsHref?: string;
   clearLabel?: string;
   /** `h2` where the empty state is the page's whole content, right under its h1. */
   headingTag?: 'h2' | 'h3';
+  /** One quiet line for a section: no icon, no heading. */
+  compact?: boolean;
+  /** Without its own frame, inside a card, sheet, dialog or pane that already draws one. */
+  plain?: boolean;
   class?: HTMLAttributes['class'];
 }
 
@@ -145,6 +158,7 @@ const props = withDefaults(defineProps<Props>(), {
   description: undefined,
   icon: undefined,
   actionLabel: undefined,
+  actionIcon: undefined,
   actionHref: undefined,
   docsLabel: undefined,
   docsHref: undefined,
@@ -161,8 +175,9 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
-const quiet = inject(QUIET_EMPTY_STATE_KEY, false);
+const quiet = inject(QUIET_EMPTY_STATE_KEY, ref(false));
 
+const shownActionIcon = computed(() => props.actionIcon === undefined ? Plus : props.actionIcon);
 const shownIcon = computed(() => props.icon ?? (props.mode === 'no-results' ? SearchX : undefined));
 
 const displayTitle = computed(() => {

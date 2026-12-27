@@ -36,7 +36,7 @@
     </template>
     <template v-if="creating" #body>
       <div
-        class="space-y-3 border border-border u-inset p-3"
+        class="space-y-3 u-panel p-3"
         data-testid="member-search-create"
       >
         <div class="space-y-1.5">
@@ -71,7 +71,7 @@
         v-if="allowCreate && !isFetching"
         role="option"
         :aria-selected="false"
-        class="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-accent"
+        class="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-foreground/[0.07]"
         data-testid="member-search-create-option"
         @mousedown.prevent
         @click="startCreate"

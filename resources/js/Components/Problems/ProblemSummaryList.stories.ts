@@ -39,7 +39,7 @@ const meta = preview.meta({
   component: ProblemSummaryList,
   globals: { surface: 'admin' },
   argTypes: {
-    frame: { control: 'inline-radio', options: ['rules', 'box', 'attached', 'panel'] },
+    frame: { control: 'inline-radio', options: ['rules', 'box', 'panel'] },
   },
   args: {
     problems: sampleProblems,

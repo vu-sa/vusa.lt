@@ -4,7 +4,7 @@
     <div class="mb-4 border-l-2 border-brand pl-3">
       <RCInlineText
         v-if="editable"
-        as="h3"
+        :as="titleTag"
         class="u-display text-lg font-bold tracking-tight text-foreground @md/rc-block:text-xl"
         :model-value="element.options?.title ?? ''"
         :editable
@@ -12,9 +12,9 @@
         @click.stop
         @update:model-value="updateTitle"
       />
-      <h3 v-else class="u-display text-lg font-bold tracking-tight text-foreground @md/rc-block:text-xl">
+      <component :is="titleTag" v-else class="u-display text-lg font-bold tracking-tight text-foreground @md/rc-block:text-xl">
         {{ heading }}
-      </h3>
+      </component>
     </div>
 
     <p v-if="!rows.length" class="border-y border-border py-6 text-center text-sm text-muted-foreground">
@@ -101,6 +101,7 @@ import { computed, defineAsyncComponent } from 'vue';
 
 import type { Timetable } from '@/Types/contentParts';
 import { Button } from '@/Components/ui/button';
+import { useBlockTitleTag } from '@/Composables/usePageHeading';
 import { formatTimeValue, parseTimeValue } from '@/Components/ui/time-picker/timeValue';
 
 import IFluentAdd12Regular from '~icons/fluent/add-12-regular';
@@ -121,6 +122,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<(e: 'update:element', value: Timetable) => void>();
+
+const titleTag = useBlockTitleTag();
 
 /** MySQL TIME arrives as `HH:MM:SS`; the timetable shows `HH:MM`. */
 const trimSeconds = (value?: string | null): string => (value ? value.slice(0, 5) : '');

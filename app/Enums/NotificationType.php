@@ -42,6 +42,7 @@ enum NotificationType: string
     case SupportRequestAssigned = 'support_request_assigned';
     case SupportRequestInvolved = 'support_request_involved';
     case SupportRequestStatusChanged = 'support_request_status_changed';
+    case KeyExpiring = 'key_expiring';
 
     case SeasonGreeting = 'season_greeting';
 
@@ -60,7 +61,7 @@ enum NotificationType: string
             self::DutyExpiring, self::AccessChanged => NotificationCategory::Duty,
             self::MemberRegistration, self::StudentRepRegistration => NotificationCategory::Registration,
             self::SupportRequestCreated, self::SupportRequestAssigned, self::SupportRequestInvolved,
-            self::SupportRequestStatusChanged, self::SeasonGreeting, self::Welcome, self::TestPush => NotificationCategory::System,
+            self::SupportRequestStatusChanged, self::KeyExpiring, self::SeasonGreeting, self::Welcome, self::TestPush => NotificationCategory::System,
         };
     }
 
@@ -70,7 +71,7 @@ enum NotificationType: string
             self::TaskReminder, self::MeetingReminder, self::InstitutionActivity, self::InstitutionActivityNotMine,
             self::ApprovalRequested, self::AssignedToResource, self::CommentMention, self::DutyExpiring,
             self::MemberRegistration, self::StudentRepRegistration,
-            self::SupportRequestCreated, self::SupportRequestAssigned,
+            self::SupportRequestCreated, self::SupportRequestAssigned, self::KeyExpiring,
             // The only notice a requester gets of an approval, rejection or pickup to make.
             self::ReservationStatusChanged => NotificationUrgency::Act,
             self::TaskAutoCompleted => NotificationUrgency::Record,

@@ -13,3 +13,17 @@ export function useBlockHeadingLevel(): ComputedRef<1 | 2> {
 
   return computed(() => (pageHasHeading?.value ? 2 : 1));
 }
+
+const sectionLevelKey: InjectionKey<ComputedRef<number | null>> = Symbol('sectionLevel');
+
+/** Declare the level of a titled section's heading (null without one) to the blocks inside it. */
+export function provideSectionLevel(level: MaybeRefOrGetter<number | null>): void {
+  provide(sectionLevelKey, computed(() => toValue(level)));
+}
+
+/** Tag for a block title with no level of its own: h2, or one below the section it stands in. */
+export function useBlockTitleTag(): ComputedRef<'h2' | 'h3' | 'h4'> {
+  const sectionLevel = inject(sectionLevelKey, null);
+
+  return computed(() => `h${Math.min(4, (sectionLevel?.value ?? 1) + 1)}` as 'h2' | 'h3' | 'h4');
+}

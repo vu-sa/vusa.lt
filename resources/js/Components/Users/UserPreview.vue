@@ -1,6 +1,7 @@
 <template>
   <PreviewPane
     entity-type="user"
+    media-position="before"
     :eyebrow="$t('Narys')"
     :title="user.name || $t('Be pavadinimo')"
     :href="user.isDeleted ? undefined : showHref"
@@ -17,9 +18,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'user') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -48,10 +49,10 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { deletedMemberStatus } from '@/Constants/statusIcons';

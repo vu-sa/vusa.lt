@@ -105,7 +105,7 @@
           </div>
 
           <!-- Total count indicator -->
-          <div class="text-xs uppercase tracking-wider text-muted-foreground shrink-0">
+          <div role="status" class="text-xs uppercase tracking-wider text-muted-foreground shrink-0">
             <template v-if="!isLoading">
               {{ $t('Rasta :count naujienų', { count: totalHits }) }}
             </template>
@@ -167,16 +167,17 @@
           </div>
 
           <!-- News Grid for remaining articles -->
-          <div v-if="gridArticles.length > 0" class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            <NewsCard
-              v-for="item in gridArticles"
-              :key="item.id"
-              :news="item"
-              size="sm"
-              heading-tag="h2"
-              show-excerpt
-            />
-          </div>
+          <ul v-if="gridArticles.length > 0" class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <li v-for="item in gridArticles" :key="item.id">
+              <NewsCard
+                class="h-full"
+                :news="item"
+                size="sm"
+                heading-tag="h2"
+                show-excerpt
+              />
+            </li>
+          </ul>
 
           <!-- Load More Button -->
           <LoadMoreButton

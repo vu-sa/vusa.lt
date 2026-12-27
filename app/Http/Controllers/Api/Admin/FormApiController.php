@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\BuildFormIndexQuery;
+use App\Actions\CreateForm;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexFormRequest;
+use App\Http\Requests\StoreFormRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Form;
 use App\Services\FormAccessService;
@@ -46,5 +48,16 @@ class FormApiController extends ApiController
             'last_page' => $forms->lastPage(),
             'facets' => CollectionFacetCounts::forRequest($request, ['tenant.id'], $query),
         ]);
+    }
+
+    #[Authorize('create', Form::class)]
+    public function store(StoreFormRequest $request): JsonResponse
+    {
+        $form = CreateForm::execute($request->validated())
+            ->refresh()->load('tenant')->loadCount('registrations');
+
+        $rows = FormPresenter::tableRows(collect([$form]), $request->user(), $this->registrationVisibility);
+
+        return $this->jsonSuccess($rows[0], status: 201);
     }
 }

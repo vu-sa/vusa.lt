@@ -43,6 +43,7 @@ class MergeUsers
         ['learning_steps', 'created_by'],
         ['knowledge_items', 'created_by'],
         ['knowledge_sections', 'created_by'],
+        ['trainings', 'created_by'],
         ['mailing_list_exclusions', 'created_by'],
         ['mailing_list_exclusions', 'user_id'],
         ['mailing_list_members', 'user_id'],
@@ -55,6 +56,7 @@ class MergeUsers
         ['steps', 'created_by'],
         ['support_requests', 'assigned_to'],
         ['support_requests', 'created_by'],
+        // Transitional(text-box): remove when no text-box parts remain and production has run this migration.
         ['text_box_submissions', 'user_id'],
         ['user_microsoft_identities', 'user_id'],
     ];

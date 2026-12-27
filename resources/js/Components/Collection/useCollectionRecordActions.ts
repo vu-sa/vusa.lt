@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, Copy, Pencil, RotateCcw, Trash2 } from '@lucide/vue';
+import { Copy, Pencil, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
@@ -54,7 +54,7 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     }
 
     return [
-      ...(options.openHref ? [{ key: `open:${id}`, label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: options.openHref(id) }] : []),
+      ...(options.openHref ? [{ key: `open:${id}`, label: $t('common.open'), role: 'open' as const, primary: true, href: options.openHref(id) }] : []),
       ...(allowed(options.canEdit, item)
         ? [{ key: `edit:${id}`, label: $t('common.edit'), icon: Pencil, role: 'edit' as const, ...(options.editInPlace ? {} : { href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }) }]
         : []),

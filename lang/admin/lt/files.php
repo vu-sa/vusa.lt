@@ -6,8 +6,13 @@ return [
         'open_in_sharepoint' => 'Atidaryti aplanką SharePoint (reikia VU SA Microsoft paskyros)',
         'revoke_title' => 'Atšaukti nuorodą?',
         'revoke_description' => 'Visi, kuriems siuntei šią nuorodą, nebegalės atverti failo. Kitą kartą atvėrus failą bus sukurta nauja nuoroda.',
+        'upload_protocol' => 'Įkelti protokolą',
+        'upload_other' => 'Įkelti kitą failą',
+        'drop_hint' => 'Nutempk failus čia arba pasirink mygtuku.',
     ],
     'ui' => [
+        'edit_document_title' => 'Keisti pavadinimą',
+        'titles_read_only' => 'SharePoint čia tik skaitomas, todėl dokumentų pavadinimų keisti negalima.',
         'lead' => 'Viešų ir vidinių svetainės failų naršymas, įkėlimas ir tvarkymas.',
         'actions_for' => '„:name“ veiksmai',
         'add_folder_in' => 'Naujas aplankas bus sukurtas aplanke „:folder“.',

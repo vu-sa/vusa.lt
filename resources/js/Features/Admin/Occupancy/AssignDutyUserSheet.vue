@@ -4,6 +4,7 @@
       :created-at="dutiable?.created_at"
       :updated-at="dutiable?.updated_at"
       :open
+      size="wide"
       :title="sheetTitle"
       :description="sheetDescription"
       :save-label
@@ -13,237 +14,299 @@
       @update:open="emit('update:open', $event)"
       @submit="submit"
     >
-      <div v-if="dutyContext" class="flex items-start gap-3 border border-border u-inset p-3">
-        <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
-          <Briefcase class="size-5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            {{ $t('Pareigybė') }}
-          </p>
-          <p class="truncate text-sm font-semibold text-foreground">
-            <InflectedDutyName :name="getTranslatedValue(dutyContext.name)" />
-          </p>
-          <p v-if="dutyContext.institution?.name" class="truncate text-xs text-muted-foreground">
-            {{ dutyContext.institution.name }}
-          </p>
-        </div>
-      </div>
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
+        <div class="min-w-0 space-y-6">
+          <div v-if="dutyContext" class="flex items-start gap-3 border border-border u-inset p-3">
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
+              <Briefcase class="size-5" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {{ $t('Pareigybė') }}
+              </p>
+              <p class="truncate text-sm font-semibold text-foreground">
+                <InflectedDutyName :name="getTranslatedValue(dutyContext.name)" />
+              </p>
+              <p v-if="dutyContext.institution?.name" class="truncate text-xs text-muted-foreground">
+                {{ dutyContext.institution.name }}
+              </p>
+            </div>
+          </div>
 
-      <DutySearchField
-        v-if="pickDuty"
-        v-model="chosenDuty"
-        :error="form.errors.duty_id"
-      />
+          <DutySearchField
+            v-if="pickDuty"
+            v-model="chosenDuty"
+            :error="form.errors.duty_id"
+          />
 
-      <!-- Searching all units lets a member join another unit through a new duty. -->
-      <UserSearchField
-        v-if="pickMember"
-        v-model="member"
-        :label="$t('Narys')"
-        purpose="duty-member"
-        :taken-ids="takenInRange"
-        :allow-create="canCreateMember"
-        :error="form.errors.user_id || form.errors['new_user.name'] || form.errors['new_user.email']"
-      />
-      <div
-        v-else-if="member"
-        class="flex items-center gap-3 border border-border u-inset p-3"
-      >
-        <UserAvatar :user="member" :size="40" class="shrink-0" />
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            {{ $t('Narys') }}
-          </p>
-          <p class="truncate text-sm font-semibold text-foreground">
-            {{ member.name }}
-          </p>
-          <p v-if="member.email" class="truncate text-xs text-muted-foreground">
-            {{ member.email }}
-          </p>
-        </div>
-      </div>
+          <!-- Searching all units lets a member join another unit through a new duty. -->
+          <UserSearchField
+            v-if="pickMember"
+            v-model="member"
+            :label="$t('Narys')"
+            purpose="duty-member"
+            :taken-ids="takenInRange"
+            :allow-create="canCreateMember"
+            :error="form.errors.user_id || form.errors['new_user.name'] || form.errors['new_user.email']"
+          />
+          <div
+            v-else-if="member"
+            class="flex items-center gap-3 border border-border u-inset p-3"
+          >
+            <UserAvatar :user="member" :size="40" class="shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {{ $t('Narys') }}
+              </p>
+              <p class="truncate text-sm font-semibold text-foreground">
+                {{ member.name }}
+              </p>
+              <p v-if="member.email" class="truncate text-xs text-muted-foreground">
+                {{ member.email }}
+              </p>
+            </div>
+          </div>
 
-      <div
-        v-if="isExOfficio"
-        class="flex items-start gap-3 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-status-attention"
-      >
-        <Sparkles class="mt-0.5 size-4 shrink-0" />
-        <div class="text-xs">
-          <p class="font-semibold">
-            {{ $t('Pareigos pagal pareigas (ex-officio)') }}
-          </p>
-          <p class="mt-0.5">
-            {{ $t('Šio laikotarpio datas valdo pagrindinės pareigos.') }}
-          </p>
-        </div>
-      </div>
-
-      <FormFieldWrapper
-        v-if="cadenceOptions.length > 0 && !isExOfficio"
-        id="assign-cadence"
-        :label="$t('Kadencija')"
-        :hint="cadenceHint"
-        data-testid="assign-cadence"
-      >
-        <NativeSelect
-          id="assign-cadence"
-          :model-value="selectedCadence"
-          :options="cadenceOptions"
-          @update:model-value="selectCadence"
-        />
-      </FormFieldWrapper>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormFieldWrapper id="assign-start-date" :label="$t('Pradžios data')" required :error="form.errors.start_date">
-          <DatePicker id="assign-start-date" v-model="startDate" :disabled="isExOfficio" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="assign-end-date" :label="$t('Pabaigos data')" :error="form.errors.end_date">
-          <DatePicker id="assign-end-date" v-model="endDate" :disabled="isExOfficio" clearable />
-        </FormFieldWrapper>
-      </div>
-
-      <div class="flex items-start gap-2.5">
-        <Checkbox
-          id="use_original_duty_name"
-          class="mt-0.5"
-          :model-value="form.use_original_duty_name"
-          @update:model-value="form.use_original_duty_name = $event === true"
-        />
-        <div class="space-y-0.5">
-          <Label for="use_original_duty_name" class="cursor-pointer text-sm font-normal">
-            {{ $t('Viešame puslapyje naudoti originalų pareigybės pavadinimą') }}
-          </Label>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Matoma vusa.lt') }}
-          </p>
-        </div>
-      </div>
-
-      <FormFieldWrapper
-        v-if="showQuotaTenant"
-        id="assign-quota-tenant"
-        :label="$t('Kieno kvotai skaičiuojama')"
-        :hint="$t('Deleguota vieta skaičiuojama pasirinkto padalinio kvotai.')"
-        :error="form.errors.tenant_id"
-        data-testid="assign-quota-tenant"
-      >
-        <NativeSelect
-          id="assign-quota-tenant"
-          v-model="form.tenant_id"
-          :options="quotaTenantOptions"
-          :placeholder="$t('Pareigybės padalinio vieta (ne kvota)')"
-          :placeholder-value="null"
-          placeholder-selectable
-          :disabled="isExOfficio"
-          :error="!!form.errors.tenant_id"
-        />
-      </FormFieldWrapper>
-
-      <details :open="extrasOpen" class="group border-t border-border pt-4" data-testid="assign-extras" @toggle="onExtrasToggle">
-        <summary class="u-touch flex cursor-pointer select-none items-center justify-between text-sm font-semibold text-foreground">
-          <span>{{ $t('Papildomi nustatymai') }}</span>
-          <ChevronDown class="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
-        </summary>
-        <div v-if="extrasOpen" class="mt-4 space-y-4">
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Matoma vusa.lt') }}
-          </p>
+          <div
+            v-if="isExOfficio"
+            class="flex items-start gap-3 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-status-attention"
+          >
+            <Sparkles class="mt-0.5 size-4 shrink-0" />
+            <div class="text-xs">
+              <p class="font-semibold">
+                {{ $t('Pareigos pagal pareigas (ex-officio)') }}
+              </p>
+              <p class="mt-0.5">
+                {{ $t('Šio laikotarpio datas valdo pagrindinės pareigos.') }}
+              </p>
+            </div>
+          </div>
 
           <FormFieldWrapper
-            id="additional_email"
-            :label="$t('Papildomas el. paštas')"
-            :hint="$t('Rodomas prie šio nario kontaktų.')"
-            :error="form.errors.additional_email"
+            v-if="cadenceOptions.length > 0 && !isExOfficio"
+            id="assign-cadence"
+            :label="$t('Kadencija')"
+            :hint="cadenceHint"
+            data-testid="assign-cadence"
           >
-            <Input
-              id="additional_email"
-              v-model="form.additional_email"
-              type="email"
-              placeholder="vardas.pavarde@vusa.lt"
+            <NativeSelect
+              id="assign-cadence"
+              :model-value="selectedCadence"
+              :options="cadenceOptions"
+              @update:model-value="selectCadence"
             />
           </FormFieldWrapper>
 
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormFieldWrapper id="assign-start-date" :label="$t('Pradžios data')" required :error="form.errors.start_date">
+              <DatePicker id="assign-start-date" v-model="startDate" :disabled="isExOfficio" />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper id="assign-end-date" :label="$t('Pabaigos data')" :error="form.errors.end_date">
+              <DatePicker id="assign-end-date" v-model="endDate" :disabled="isExOfficio" clearable />
+            </FormFieldWrapper>
+          </div>
+
           <FormFieldWrapper
-            id="photo_media"
-            :label="$t('Papildoma nuotrauka')"
-            :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
-            :error="form.errors['photo_media.id']"
+            v-if="showQuotaTenant"
+            id="assign-quota-tenant"
+            :label="$t('Kieno kvotai skaičiuojama')"
+            :hint="$t('Deleguota vieta skaičiuojama pasirinkto padalinio kvotai.')"
+            :error="form.errors.tenant_id"
+            data-testid="assign-quota-tenant"
           >
-            <ImageUpload
-              v-model:image="form.photo_media"
-              mode="media"
-              cropper
-              focal-point
-              preview-aspect="4/3"
+            <NativeSelect
+              id="assign-quota-tenant"
+              v-model="form.tenant_id"
+              :options="quotaTenantOptions"
+              :placeholder="$t('Pareigybės padalinio vieta (ne kvota)')"
+              :placeholder-value="null"
+              placeholder-selectable
+              :disabled="isExOfficio"
+              :error="!!form.errors.tenant_id"
             />
           </FormFieldWrapper>
 
-          <FormFieldWrapper
-            v-if="showStudyProgram"
-            id="study_programs"
-            :label="$t('Studijų programos')"
-            :hint="$t('Galima pasirinkti kelias programas arba visą pakopą.')"
-            :error="studyScopeError"
-            data-testid="assign-study-program"
-          >
-            <StudyScopeSelect
+          <div class="border-t border-border pt-5 lg:hidden">
+            <AssignDutyPublicPreview v-bind="previewProps" />
+          </div>
+
+          <section data-testid="assign-public-section" class="space-y-4 border-t border-border pt-5">
+            <h3 class="text-sm font-semibold text-foreground">
+              {{ $t('dutiables.assign.public_section') }}
+            </h3>
+
+            <FormFieldWrapper
+              v-if="mayBeCurator && showStudyProgram"
               id="study_programs"
-              v-model:program-ids="form.study_program_ids"
-              v-model:degrees="form.study_degrees"
-              :programs="programOptions"
-            />
-          </FormFieldWrapper>
+              :label="$t('Studijų programos')"
+              :hint="$t('Galima pasirinkti kelias programas arba visą pakopą.')"
+              :error="studyScopeError"
+              data-testid="assign-study-program"
+            >
+              <StudyScopeSelect
+                id="study_programs"
+                v-model:program-ids="form.study_program_ids"
+                v-model:degrees="form.study_degrees"
+                :programs="programOptions"
+              />
+            </FormFieldWrapper>
 
-          <FormFieldWrapper
-            v-if="showLanguages"
-            id="assign-languages"
-            :label="$t('Kuravimo kalba')"
-            :hint="form.languages?.length ? undefined : languageFallback"
-            :error="form.errors.languages"
-            data-testid="assign-languages"
-          >
-            <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
-          </FormFieldWrapper>
+            <FormFieldWrapper
+              v-if="mayBeCurator && showLanguages"
+              id="assign-languages"
+              :label="$t('Kuravimo kalba')"
+              :hint="form.languages?.length ? undefined : languageFallback"
+              :error="form.errors.languages"
+              data-testid="assign-languages"
+            >
+              <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
+            </FormFieldWrapper>
 
-          <FormFieldWrapper
-            v-if="showStudyProgram"
-            id="study_program_note"
-            :label="$t('Studijų programos pastaba')"
-            :hint="$t('Rodoma skliaustuose po pareigybės pavadinimo.')"
-            :error="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']"
-          >
-            <template #label-end>
-              <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
-            </template>
-            <Input
+            <FormFieldWrapper
+              id="photo_media"
+              :label="$t('Papildoma nuotrauka')"
+              :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
+              :error="form.errors['photo_media.id']"
+            >
+              <ImageUpload
+                v-model:image="form.photo_media"
+                mode="media"
+                cropper
+                focal-point
+                preview-aspect="4/3"
+              />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="!mayBeCurator"
+              id="additional_email"
+              :label="$t('Papildomas el. paštas')"
+              :hint="$t('Rodomas prie šio nario kontaktų.')"
+              :error="form.errors.additional_email"
+            >
+              <Input
+                id="additional_email"
+                v-model="form.additional_email"
+                type="email"
+                placeholder="vardas.pavarde@vusa.lt"
+              />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="mayBeCurator && showStudyProgram"
               id="study_program_note"
-              v-model="form.study_program_note[descriptionLocale]"
-              maxlength="100"
-              :placeholder="$t('pvz. 1 grupė')"
-            />
-          </FormFieldWrapper>
+              :label="$t('Studijų programos pastaba')"
+              :hint="$t('Rodoma skliaustuose po pareigybės pavadinimo.')"
+              :error="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']"
+            >
+              <template #label-end>
+                <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
+              </template>
+              <Input
+                id="study_program_note"
+                v-model="form.study_program_note[descriptionLocale]"
+                maxlength="100"
+                :placeholder="$t('pvz. 1 grupė')"
+              />
+            </FormFieldWrapper>
 
-          <FormFieldWrapper
-            id="term-description"
-            :label="$t('Papildomas aprašymas')"
-            :hint="$t('Rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.')"
-            :error="form.errors.description"
-          >
-            <template #label-end>
-              <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
-            </template>
-            <TiptapEditor
-              :key="descriptionLocale"
-              v-model="form.description[descriptionLocale]"
-              :lang="descriptionLocale"
-              tools="description"
-              html
-            />
-          </FormFieldWrapper>
+            <FormFieldWrapper
+              id="term-description"
+              :label="$t('Papildomas aprašymas')"
+              :hint="$t('Rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.')"
+              :error="form.errors.description"
+            >
+              <template #label-end>
+                <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
+              </template>
+              <TiptapEditor
+                :key="descriptionLocale"
+                v-model="form.description[descriptionLocale]"
+                :lang="descriptionLocale"
+                tools="description"
+                html
+              />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="mayBeCurator"
+              id="additional_email"
+              :label="$t('Papildomas el. paštas')"
+              :hint="$t('Rodomas prie šio nario kontaktų.')"
+              :error="form.errors.additional_email"
+            >
+              <Input
+                id="additional_email"
+                v-model="form.additional_email"
+                type="email"
+                placeholder="vardas.pavarde@vusa.lt"
+              />
+            </FormFieldWrapper>
+
+            <div class="flex items-start gap-2.5">
+              <Checkbox
+                id="use_original_duty_name"
+                class="mt-0.5"
+                :model-value="form.use_original_duty_name"
+                @update:model-value="form.use_original_duty_name = $event === true"
+              />
+              <Label for="use_original_duty_name" class="cursor-pointer text-sm font-normal">
+                {{ $t('Viešame puslapyje naudoti originalų pareigybės pavadinimą') }}
+              </Label>
+            </div>
+
+            <FormFieldWrapper
+              v-if="!mayBeCurator && showStudyProgram"
+              id="study_programs"
+              :label="$t('Studijų programos')"
+              :hint="$t('Galima pasirinkti kelias programas arba visą pakopą.')"
+              :error="studyScopeError"
+              data-testid="assign-study-program"
+            >
+              <StudyScopeSelect
+                id="study_programs"
+                v-model:program-ids="form.study_program_ids"
+                v-model:degrees="form.study_degrees"
+                :programs="programOptions"
+              />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="!mayBeCurator && showLanguages"
+              id="assign-languages"
+              :label="$t('Kuravimo kalba')"
+              :hint="form.languages?.length ? undefined : languageFallback"
+              :error="form.errors.languages"
+              data-testid="assign-languages"
+            >
+              <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="!mayBeCurator && showStudyProgram"
+              id="study_program_note"
+              :label="$t('Studijų programos pastaba')"
+              :hint="$t('Rodoma skliaustuose po pareigybės pavadinimo.')"
+              :error="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']"
+            >
+              <template #label-end>
+                <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
+              </template>
+              <Input
+                id="study_program_note"
+                v-model="form.study_program_note[descriptionLocale]"
+                maxlength="100"
+                :placeholder="$t('pvz. 1 grupė')"
+              />
+            </FormFieldWrapper>
+          </section>
         </div>
-      </details>
+
+        <aside class="hidden lg:block lg:sticky lg:top-0">
+          <AssignDutyPublicPreview v-bind="previewProps" />
+        </aside>
+      </div>
 
       <template v-if="isEditing && !isExOfficio" #danger-zone>
         <div class="space-y-4">
@@ -316,7 +379,7 @@
 <script setup lang="ts">
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Briefcase, CalendarCheck, ChevronDown, Sparkles, Trash2 } from '@lucide/vue';
+import { Briefcase, CalendarCheck, Sparkles, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
@@ -347,6 +410,7 @@ import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, study
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import { entityText } from '@/Utils/entityText';
 
+import AssignDutyPublicPreview from './AssignDutyPublicPreview.vue';
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
 
 /** A padalinys the duty offers seats to, with its current count. */
@@ -504,18 +568,8 @@ const initialValues = () => ({
 const form = useForm(initialValues());
 
 const hasText = (text: DescriptionText) => text.lt.trim() !== '' || text.en.trim() !== '';
-const hasDescription = computed(() => hasText(form.description));
 
-const extrasOpen = ref(false);
 const descriptionLocale = ref<'lt' | 'en'>('lt');
-
-const hasExtras = () => hasDescription.value
-  || form.additional_email.trim() !== ''
-  || !!form.photo_media
-  || form.study_program_ids.length > 0
-  || form.study_degrees.length > 0
-  || !!form.languages?.length
-  || hasText(form.study_program_note);
 
 const member = ref<MemberHit | null>(null);
 
@@ -556,7 +610,6 @@ watch(
     form.clearErrors();
     member.value = initialMember();
     chosenDuty.value = null;
-    extrasOpen.value = hasExtras();
     descriptionLocale.value = 'lt';
     selectedCadence.value = CUSTOM_DATES;
     awaitingDefaultCadence.value = !isEditing.value;
@@ -572,7 +625,7 @@ const cadenceDutyId = computed(() => {
   return (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null;
 });
 
-const { cadences } = useDutyCadences(cadenceDutyId);
+const { cadences, dutyMeta } = useDutyCadences(cadenceDutyId);
 
 watch(cadenceDutyId, (dutyId) => {
   if (dutyId) {
@@ -714,9 +767,44 @@ const languageFallback = computed(() => {
     : $t('Nepasirinkus nustatoma pagal studijų programas: :language.', { language });
 });
 
-const onExtrasToggle = (event: Event) => {
-  extrasOpen.value = (event.target as HTMLDetailsElement).open;
-};
+const selectedPreviewPrograms = computed(() => {
+  const byId = new Map(availableStudyPrograms.value.map(program => [String(program.id), program]));
+  const savedById = new Map((props.dutiable?.study_programs ?? []).map(program => [String(program.id), program]));
+
+  return form.study_program_ids
+    .map((id) => {
+      const program = byId.get(id) ?? savedById.get(id);
+      if (!program) {
+        return null;
+      }
+
+      return {
+        id: String(program.id),
+        name: getTranslatedValue(program.name),
+        degree: program.degree,
+        languages: program.languages,
+      };
+    })
+    .filter((program): program is NonNullable<typeof program> => program !== null);
+});
+
+const previewProps = computed(() => ({
+  member: member.value ?? props.user ?? props.dutiable?.user ?? props.dutiable?.dutiable ?? null,
+  dutyId: dutyContext.value?.id ?? chosenDuty.value?.id ?? '',
+  dutyName: dutyContext.value?.name ?? chosenDuty.value?.name ?? '',
+  dutyEmail: dutyContext.value?.email ?? chosenDuty.value?.email ?? dutyMeta.value?.email ?? null,
+  dutyDescription: dutyContext.value?.description ?? dutyMeta.value?.description ?? null,
+  photoMedia: form.photo_media,
+  additionalEmail: form.additional_email,
+  useOriginalDutyName: form.use_original_duty_name,
+  selectedPrograms: selectedPreviewPrograms.value,
+  studyDegrees: form.study_degrees,
+  studyProgramNote: form.study_program_note,
+  languages: form.languages,
+  mayBeCurator: mayBeCurator.value,
+  termDescription: form.description,
+  locale: descriptionLocale.value,
+}));
 
 const endTermOpen = ref(false);
 const deleteOpen = ref(false);

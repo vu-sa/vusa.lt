@@ -150,6 +150,7 @@
           <Button
             variant="default"
             :disabled="!selectedImageUrl"
+            data-testid="image-selector-next"
             @click="goToDetails"
           >
             {{ urlOnly ? $t('common.select') : $t('common.next') }}
@@ -233,12 +234,12 @@ watch(currentStep, (step) => {
   }
 });
 
-function handleFileSelected(filePath: string, source: 'browse' | 'insert' | 'upload' = 'browse') {
+function handleFileSelected(filePath: string, source: 'browse' | 'upload' = 'browse') {
   // Convert from public/files path to uploads URL
   selectedImageUrl.value = filePath.replace('public/', '/uploads/');
 
-  // Uploading a file or pressing Insert in its drawer already confirms it; a click in the listing only highlights it.
-  if (source !== 'browse') {
+  // A newly uploaded file is ready for its details. Browsed files wait for the footer action.
+  if (source === 'upload') {
     goToDetails();
   }
 }

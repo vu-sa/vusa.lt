@@ -49,7 +49,6 @@ export const guide: GuideChapter[] = [
       { text: 'Užduotys', link: '/mano/uzduotys' },
       { text: 'Pranešimai', link: '/mano/pranesimai' },
       { text: 'Paskyra ir prieiga', link: '/mano/paskyra-ir-prieiga' },
-      { text: 'Mokymosi kelias', link: '/mano/kelias' },
     ],
   },
   {
@@ -134,6 +133,8 @@ export const guide: GuideChapter[] = [
     pages: [
       { text: 'Wiki', link: '/wiki/' },
       { text: 'Wiki įrašai', link: '/wiki/straipsniai' },
+      { text: 'Mokymosi kelias', link: '/wiki/kelias' },
+      { text: 'Mokymai', link: '/wiki/mokymai' },
       { text: 'Tikslai (bandomoji)', link: '/visak/tikslai' },
     ],
   },

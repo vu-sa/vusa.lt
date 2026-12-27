@@ -5,12 +5,12 @@
     :lead="transChoice('learning.wiki.alphabet_lead', index.length, { count: String(index.length) })"
     :style="{ '--alphabet-bar-height': `${alphabetBarHeight}px` }"
   >
-    <div ref="alphabetBar" class="sticky top-[var(--shell-chrome-height,0px)] z-10 -mx-4 space-y-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0" data-slot="alphabet-bar">
+    <div ref="alphabetBar" class="sticky top-[var(--shell-chrome-height,0px)] z-10 -mx-5 space-y-3 border-b border-border u-shell-chrome px-5 py-3 sm:mx-0 sm:px-0" data-slot="alphabet-bar">
       <WikiSearchField v-model="query" class="max-w-3xl" :label="$t('learning.wiki.search_label')" :placeholder="$t('learning.wiki.search_placeholder')" />
       <nav :aria-label="$t('learning.wiki.jump_to_letter')">
         <ul class="flex gap-1 overflow-x-auto pb-1">
           <li v-for="group in groups" :key="group.letter">
-            <a :href="`#${letterAnchor(group.letter)}`" class="flex size-11 shrink-0 items-center justify-center border border-border text-sm font-semibold text-foreground transition-colors hover:border-foreground sm:size-9">{{ group.letter }}</a>
+            <a :href="`#${letterAnchor(group.letter)}`" :class="letterChipClass">{{ group.letter }}</a>
           </li>
         </ul>
       </nav>
@@ -23,7 +23,8 @@
         </h2>
         <WikiPageList :pages="group.pages" :done-ids="done" class="mt-3 sm:mt-0" />
       </section>
-      <EmptyState v-if="!groups.length" :title="query ? $t('learning.wiki.no_results', { query }) : $t('learning_library.knowledge.empty_title')" />
+      <EmptyState v-if="!groups.length && query" mode="no-results" :title="$t('learning.wiki.no_results', { query })" @clear="query = ''" />
+      <EmptyState v-else-if="!groups.length" :title="$t('learning_library.knowledge.empty_title')" />
     </div>
   </OverviewPage>
 </template>
@@ -37,7 +38,7 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import WikiPageList from '@/Features/Admin/Knowledge/WikiPageList.vue';
 import WikiSearchField from '@/Features/Admin/Knowledge/WikiSearchField.vue';
-import { groupByLetter, letterAnchor } from '@/Features/Admin/Knowledge/wikiAlphabet';
+import { groupByLetter, letterAnchor, letterChipClass } from '@/Features/Admin/Knowledge/wikiAlphabet';
 import { searchWiki } from '@/Search/admin/wikiSearch';
 import type { WikiIndexEntry } from '@/Types/learning';
 

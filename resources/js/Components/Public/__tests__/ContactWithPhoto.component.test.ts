@@ -20,6 +20,8 @@ const stubs = {
   PopoverContent: { template: '<div class="popover-content" />' },
 };
 
+type CardProps = InstanceType<typeof ContactCard>['$props'];
+
 const makeContact = (overrides: Record<string, unknown> = {}) => ({
   id: 'u1',
   name: 'Jonas Jonaitis',
@@ -30,7 +32,7 @@ const makeContact = (overrides: Record<string, unknown> = {}) => ({
   pronouns: null,
   duties: [],
   ...overrides,
-}) as any;
+}) as unknown as CardProps['contact'];
 
 const makeDuty = (overrides: Record<string, unknown> = {}) => ({
   id: 'd1',
@@ -39,9 +41,9 @@ const makeDuty = (overrides: Record<string, unknown> = {}) => ({
   email: null,
   pivot: { additional_email: null, description: null },
   ...overrides,
-}) as any;
+}) as unknown as NonNullable<CardProps['duties']>[number];
 
-const mountCard = (contact: any, duties: any[], options: Record<string, unknown> = {}) =>
+const mountCard = (contact: CardProps['contact'], duties: CardProps['duties'], options: Record<string, unknown> = {}) =>
   mount(ContactCard, {
     props: { contact, duties, ...options },
     global: { stubs },
@@ -56,7 +58,7 @@ describe('ContactWithPhoto', () => {
 
     const section = { key: 'program:a', kind: 'program', name: 'Medicina', degree: 'BA', people: [] };
     const text = mountCard(makeContact(), [duty], { section, compact: true }).text();
-    expect(text).toContain('taip pat');
+    expect(text).toContain('contacts.also_programs');
     expect(text).toContain('1 grupė');
     expect(text).not.toContain('Medicina');
   });

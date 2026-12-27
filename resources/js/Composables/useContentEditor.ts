@@ -42,7 +42,7 @@ export function contentEditorRequestError(result: Pick<ApiResult<unknown>, 'stat
 }
 
 export function editorSnapshot(data: Record<string, unknown>): ContentEditorData {
-  const fields = ['id', 'title', 'permalink', 'lang', 'tenant_id', 'parent_id', 'is_active', 'layout', 'show_table_of_contents', 'show_title', 'show_breadcrumbs', 'highlights', 'featured_image_media', 'meta_description', 'draft', 'publish_time', 'short', 'image_media', 'tags', 'other_lang_id', 'pairing_confirmation', 'content_version', 'content'];
+  const fields = ['id', 'title', 'permalink', 'lang', 'tenant_id', 'parent_id', 'is_active', 'show_table_of_contents', 'show_title', 'show_breadcrumbs', 'highlights', 'featured_image_media', 'meta_description', 'draft', 'publish_time', 'short', 'image_media', 'tags', 'other_lang_id', 'pairing_confirmation', 'content_version', 'content'];
   return JSON.parse(JSON.stringify(Object.fromEntries(fields.filter(key => key in data).map(key => [key, data[key]]))));
 }
 

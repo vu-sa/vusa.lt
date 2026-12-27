@@ -3,7 +3,6 @@ import { router } from '@inertiajs/vue3';
 import { describe, it, expect, vi } from 'vitest';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { ATTACH_TO_RECORD_TABS_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { commonStubs } from '@/tests/stubs';
 
 import MeetingAgendaList from '../MeetingAgendaList.vue';
@@ -52,7 +51,7 @@ describe('MeetingAgendaList', () => {
         agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2, type: null })],
         meetingId: 'm1',
         missingActions: [
-          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_benefit'] },
+          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_vote'] },
           { type: 'agenda_item_type_missing', agenda_item_id: 'item-2', title: 'Test agenda item', position: 2 },
         ],
       },
@@ -118,15 +117,13 @@ describe('MeetingAgendaList', () => {
     );
   });
 
-  it('hangs an empty agenda from the record tabs, and boxes it without them', () => {
-    const emptyState = (tabbed: boolean) => mount(MeetingAgendaList, {
-      props: { agendaItems: [], meetingId: 'm1', tabbed },
+  it('frames an empty agenda as its own panel', () => {
+    const wrapper = mount(MeetingAgendaList, {
+      props: { agendaItems: [], meetingId: 'm1' },
       global: { stubs: baseStubs },
-    }).get('[data-slot="empty-state"]').classes();
+    });
 
-    expect(emptyState(true)).toEqual(expect.arrayContaining([ATTACH_TO_RECORD_TABS_CLASS, 'border-x', 'border-b']));
-    expect(emptyState(false)).toContain('border');
-    expect(emptyState(false)).not.toContain(ATTACH_TO_RECORD_TABS_CLASS);
+    expect(wrapper.get('[data-slot="empty-state"]').classes()).toContain('u-panel');
   });
 
   /** A compact coloured word, not a boxed badge or a "Trūksta: …" line under every title. */

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { usePage } from '@inertiajs/vue3';
 
+import { useImpersonation } from '@/Composables/useImpersonation';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { Dialog } from '@/Components/ui/dialog';
 
 import MobileMenuPanel from '../MobileMenuPanel.vue';
@@ -142,6 +145,10 @@ describe('MobileMenuPanel', () => {
     expect(wrapper.text()).toContain('auth.logout_microsoft');
   });
 
+  it.each(['mobile-menu-logout', 'mobile-menu-logout-microsoft'])('marks %s as leaving', (slot) => {
+    expect(mountPanel().get(`[data-slot="${slot}"]`).classes()).toContain('text-destructive');
+  });
+
   it('links to Visi skyriai, as the desktop chrome does', () => {
     expect(mountPanel().get('[data-slot="mobile-menu-all-sections"]').attributes('href')).toBe('/mocked-route/administration');
   });
@@ -185,5 +192,24 @@ describe('MobileMenuPanel', () => {
 
     await flushPromises();
     expect(tour.start).toHaveBeenCalledOnce();
+  });
+
+  it('offers the way back while impersonating', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { name: 'Ona' }, impersonating: { impersonator_name: 'Admin' } } }));
+
+    expect(mountPanel().find('[data-slot="mobile-menu-impersonation-stop"]').exists()).toBe(true);
+  });
+
+  it('closes itself before opening the impersonation dialog', async () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { env: 'local' }, auth: { user: { name: 'Admin', isSuperAdmin: true }, impersonating: null } }));
+    const { pickerOpen } = useImpersonation();
+    const wrapper = mountPanel();
+
+    await wrapper.get('[data-slot="mobile-menu-impersonate"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    expect(pickerOpen.value).toBe(true);
+    pickerOpen.value = false;
   });
 });

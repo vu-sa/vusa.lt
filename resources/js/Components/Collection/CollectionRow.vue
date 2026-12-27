@@ -1,16 +1,17 @@
 <template>
-  <article ref="row" class="min-w-0" data-slot="collection-row">
-    <div class="flex items-center gap-3">
+  <article ref="row" class="min-w-0" data-slot="collection-row" data-collection-row>
+    <div class="flex items-center gap-3" data-collection-row-body>
       <div v-if="$slots.lead" class="shrink-0">
         <slot name="lead" />
       </div>
       <div class="min-w-0 flex-1">
         <slot />
       </div>
+      <slot name="trailing" />
       <CollectionRowActions
         :actions
         stacked
-        :fold-primary="width < WIDE_ROW"
+        :fold-primary="!keepPrimary && width < WIDE_ROW"
         @select="emit('select', $event)"
         @navigate="emit('navigate', $event)"
       />
@@ -34,6 +35,7 @@ import CollectionRowActions from './CollectionRowActions.vue';
  */
 withDefaults(defineProps<{
   actions?: AdminRecordAction[];
+  keepPrimary?: boolean;
 }>(), {
   actions: () => [],
 });

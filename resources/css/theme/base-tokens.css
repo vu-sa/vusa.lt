@@ -117,6 +117,11 @@
   --plot-d-ink: oklch(0.99 0.003 85);
   --plot-e: oklch(0.62 0.01 80);
   --plot-e-ink: oklch(0.17 0.005 70);
+
+  /* How a vote went, on icons too small to carry text: three steps of lightness, so they differ without hue. */
+  --vote-good: oklch(0.6 0.14 155);
+  --vote-mid: oklch(0.76 0.14 85);
+  --vote-bad: oklch(0.42 0.16 25);
 }
 
 .dark {
@@ -164,6 +169,10 @@
   --plot-d-ink: oklch(0.99 0.003 85);
   --plot-e: oklch(0.6 0.01 80);
   --plot-e-ink: oklch(0.17 0.005 70);
+
+  --vote-good: oklch(0.74 0.14 155);
+  --vote-mid: oklch(0.88 0.13 90);
+  --vote-bad: oklch(0.58 0.2 25);
 }
 
 html.dark {

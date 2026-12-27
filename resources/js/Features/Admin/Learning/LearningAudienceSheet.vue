@@ -1,7 +1,7 @@
 <template>
   <SheetForm v-model:open="open" :title="$t(audience ? 'learning_library.audiences.edit' : 'learning_library.audiences.add')" :dirty="form.isDirty" :disabled="!complete || pickingInstitution" required-note @submit="save">
     <div v-if="pickingInstitution" class="space-y-3">
-      <Button type="button" variant="ghost" voice="sentence" class="min-h-11" @click="pickingInstitution = false">
+      <Button type="button" variant="ghost" voice="sentence" @click="pickingInstitution = false">
         {{ $t('common.back') }}
       </Button>
       <InlineCollectionSelect collection="institutions" :base-filter-by="canTargetEverywhere ? undefined : `tenant_id:=[${tenants.map(tenant => tenant.id).join(',') || '-1'}]`" :confirm-label="$t('common.select')" @confirm="pickInstitution" />
@@ -23,7 +23,7 @@
           <NativeSelect v-else id="audience-responsibility" v-model="form.source_id" :placeholder-value="null" :options="responsibilities.map(item => ({ value: item.id, label: item.title }))" :placeholder="$t('common.select')" />
         </FormFieldWrapper>
         <FormFieldWrapper v-else-if="form.type === LearningAudienceType.Institution" id="audience-institution" :label="$t('learning_library.audiences.target')" required>
-          <Button id="audience-institution" type="button" variant="outline" voice="sentence" class="min-h-11 w-full justify-start whitespace-normal text-left" @click="pickingInstitution = true">
+          <Button id="audience-institution" type="button" variant="outline" voice="sentence" class="w-full justify-start whitespace-normal text-left" @click="pickingInstitution = true">
             {{ targetLabel || $t('Pasirinkti instituciją…') }}
           </Button>
         </FormFieldWrapper>
@@ -37,14 +37,6 @@
       </FormFieldWrapper>
       <FormFieldWrapper v-if="hasStage" id="audience-stage" :label="$t('learning_library.fields.stage')" required>
         <NativeSelect id="audience-stage" v-model="form.stage" :options="stageOptions" data-testid="audience-stage" />
-      </FormFieldWrapper>
-      <template v-if="!isSystem">
-        <FormFieldWrapper v-for="locale in (['lt', 'en'] as const)" :id="`audience-description-${locale}`" :key="locale" :label="$t(`learning_library.audiences.description_${locale}`)" :hint="$t('learning_library.audiences.description_hint')">
-          <Textarea :id="`audience-description-${locale}`" v-model="form.description[locale]" rows="3" />
-        </FormFieldWrapper>
-      </template>
-      <FormFieldWrapper v-if="isSystem" id="audience-order" :label="$t('learning_library.fields.order')">
-        <Input id="audience-order" v-model.number="form.order" type="number" min="0" />
       </FormFieldWrapper>
     </template>
   </SheetForm>
@@ -62,8 +54,6 @@ import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
-import { Input } from '@/Components/ui/input';
-import { Textarea } from '@/Components/ui/textarea';
 import InlineCollectionSelect from '@/Components/Pickers/InlineCollectionSelect.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
@@ -75,6 +65,8 @@ import type { LearningAudienceDraft, LearningAudienceOptions } from './types';
 const props = defineProps<LearningAudienceOptions & {
   audience?: LearningAudienceDraft | null;
   kind: LearningStepKind | 'knowledge';
+  /** Steps outside the setup checklist sit in a stage of the term. */
+  hasStage?: boolean;
   isSystem?: boolean;
 }>();
 const open = defineModel<boolean>('open', { required: true });
@@ -85,7 +77,6 @@ const form = useForm<LearningAudienceDraft>({
   tenant_id: null,
   importance: LearningImportance.Essential,
   stage: LearningStage.BeforeStart,
-  description: { lt: '', en: '' },
   order: 0,
   label: '',
 });
@@ -93,7 +84,6 @@ const pickingInstitution = ref(false);
 const targetLabel = ref('');
 const selectedDuty = ref<DutyHit | null>(null);
 const meetingPrep = computed(() => props.kind === LearningStepKind.MeetingPrep);
-const hasStage = computed(() => props.kind === LearningStepKind.Action);
 const fixedTarget = computed(() => props.isSystem || props.audience?.type === LearningAudienceType.Purpose);
 const types = computed(() => props.audienceTypes.filter(type => type !== LearningAudienceType.Purpose && (!meetingPrep.value || [LearningAudienceType.InstitutionType, LearningAudienceType.Institution].includes(type))));
 const typeOptions = computed(() => types.value.map(type => ({ value: type, label: $t(`learning.audience_types.${type}`) })));
@@ -120,8 +110,7 @@ watch(open, (value) => {
   form.source_id = audience?.source_id ?? null;
   form.tenant_id = audience?.tenant_id ?? (!props.canTargetEverywhere && props.tenants.length === 1 ? props.tenants[0]!.id : null);
   form.importance = audience?.importance ?? LearningImportance.Essential;
-  form.stage = hasStage.value ? audience?.stage ?? LearningStage.BeforeStart : null;
-  form.description = { lt: audience?.description.lt ?? '', en: audience?.description.en ?? '' };
+  form.stage = props.hasStage ? audience?.stage ?? LearningStage.BeforeStart : null;
   form.order = audience?.order ?? 0;
   form.label = audience?.label ?? '';
   targetLabel.value = audience?.label ?? '';
@@ -147,8 +136,7 @@ function save() {
     source_id: form.type === LearningAudienceType.Everyone ? null : form.source_id,
     tenant_id: form.tenant_id,
     importance: form.importance,
-    stage: hasStage.value ? form.stage : null,
-    description: { ...form.description },
+    stage: props.hasStage ? form.stage : null,
     order: form.order,
     label,
   });

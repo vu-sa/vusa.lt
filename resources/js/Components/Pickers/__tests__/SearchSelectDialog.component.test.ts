@@ -113,8 +113,9 @@ describe('SearchSelectDialog', () => {
     expect(wrapper.find('.count').text()).toBe('1');
   });
 
-  it('disables Confirm at zero unless allowEmpty', async () => {
+  it('renders the confirm action in sentence case and disables it at zero unless allowEmpty', () => {
     const wrapper = mountDialog();
+    expect(confirmButton(wrapper).classes()).toContain('normal-case');
     expect(confirmButton(wrapper).attributes('disabled')).toBeDefined();
 
     const allow = mountDialog({ allowEmpty: true });

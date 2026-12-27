@@ -3,8 +3,8 @@
   <div
     class="nav-link-card group text-sm transition-colors"
     :class="isCard
-      ? ['relative isolate block min-h-24 grow overflow-hidden border', !link.is_active && 'grayscale']
-      : ['flex items-center gap-2 border bg-background p-2 hover:bg-muted/50']"
+      ? ['relative isolate block min-h-24 grow overflow-hidden rounded-md border', !link.is_active && 'grayscale']
+      : ['flex items-center gap-2 rounded-md border bg-background p-2 hover:bg-muted/50']"
     :data-link-id="link.id"
     :data-link-type="linkType"
   >
@@ -29,10 +29,10 @@
         <GripVertical class="size-3.5" />
       </button>
 
-      <div class="absolute right-1.5 top-1.5 z-20 flex items-center gap-1 border border-border bg-background/90 p-1">
+      <div class="absolute right-1.5 top-1.5 z-20 flex items-center rounded-sm border border-border bg-background/90 p-1">
         <Tooltip>
           <TooltipTrigger as-child>
-            <span class="inline-flex">
+            <span class="mr-2 inline-flex">
               <Switch
                 :aria-label="`${$t('navigation.builder.active')}: ${displayName}`"
                 :disabled="pending"
@@ -46,14 +46,14 @@
           </TooltipContent>
         </Tooltip>
 
-        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('common.edit')}: ${displayName}`">
-          <Pencil class="size-3.5" aria-hidden="true" />
+        <Button :as="Link" size="icon-sm" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('common.edit')}: ${displayName}`">
+          <Pencil class="size-4" aria-hidden="true" />
         </Button>
 
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${displayName}`">
-              <Trash2 class="size-3.5" />
+            <Button :disabled="pending" size="icon-sm" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${displayName}`">
+              <Trash2 class="size-4" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -125,14 +125,14 @@
         </TooltipContent>
       </Tooltip>
 
-      <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('common.edit')}: ${displayName}`">
-        <Pencil class="size-3.5" aria-hidden="true" />
+      <Button :as="Link" size="icon-sm" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('common.edit')}: ${displayName}`">
+        <Pencil class="size-4" aria-hidden="true" />
       </Button>
 
       <AlertDialog>
         <AlertDialogTrigger as-child>
-          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${displayName}`">
-            <Trash2 class="size-3.5" />
+          <Button :disabled="pending" size="icon-sm" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${displayName}`">
+            <Trash2 class="size-4" />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>

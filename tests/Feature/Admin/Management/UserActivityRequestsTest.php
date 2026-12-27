@@ -178,7 +178,7 @@ test('history puts pending requests first and paginates twenty at a time', funct
         ->and($second['next_page'])->toBeNull();
 });
 
-test('home initially shows only three own pending requests by expiry with their total', function (): void {
+test('home groups own pending requests by institution, opens the earliest expiring and reports the total', function (): void {
     $first = InstitutionActivityRequest::factory()->create(['recipient_id' => $this->recipient->id, 'institution_id' => $this->institution->id, 'expires_at' => today()->addDay()]);
     InstitutionActivityRequest::factory()->count(3)->create(['recipient_id' => $this->recipient->id, 'institution_id' => $this->institution->id]);
     InstitutionActivityRequest::factory()->answered()->create(['recipient_id' => $this->recipient->id]);
@@ -189,9 +189,12 @@ test('home initially shows only three own pending requests by expiry with their 
     $deleted->institution->delete();
 
     asUser($this->recipient)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('activeActivityRequests.total', 4)->has('activeActivityRequests.data', 3)
-        ->where('activeActivityRequests.data.0.id', $first->id)
-        ->where('activeActivityRequests.data.0.answer_url', $first->answerUrl()));
+        ->where('pendingInstitutionRequests.total', 4)
+        ->has('pendingInstitutionRequests.items', 1)
+        ->where('pendingInstitutionRequests.items.0.id', (string) $this->institution->id)
+        ->where('pendingInstitutionRequests.items.0.activity_request.id', $first->id)
+        ->where('pendingInstitutionRequests.items.0.activity_request.answer_url', $first->answerUrl())
+        ->where('pendingInstitutionRequests.items.0.activity_request.pending_count', 4));
 });
 
 test('recipient answer links retain the original expiry and opening one records nothing', function (): void {
@@ -215,12 +218,16 @@ test('open missing-meetings requests expose incomplete meeting counts in home su
         'period_end' => today(),
     ]);
 
-    expect($this->history->activeSummary($this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(1)
-        ->and($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(1);
+    asUser($this->recipient)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('pendingInstitutionRequests.items.0.activity_request.incomplete_meetings_count', 1));
+
+    expect($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(1);
 
     $meeting->agendaItems()->create(['title' => ['lt' => 'Informacinis'], 'type' => 'informational', 'order' => 1]);
 
-    expect($this->history->activeSummary($this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
-        ->and($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
+    asUser($this->recipient)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('pendingInstitutionRequests.items.0.activity_request.incomplete_meetings_count', 0));
+
+    expect($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
         ->and($missing->fresh()->isOpen())->toBeTrue();
 });

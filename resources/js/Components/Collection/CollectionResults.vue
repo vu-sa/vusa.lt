@@ -10,6 +10,7 @@
         </p>
         <label v-if="selectable && view !== 'table' && allItems.length > 0" class="inline-flex items-center gap-3 text-xs font-medium text-muted-foreground">
           <Checkbox
+            :disabled="!hasSelectableRows"
             :model-value="allSelectedState"
             :aria-label="$t('Pažymėti visus rodomus')"
             @update:model-value="value => table.toggleAllRowsSelected(value === true)"
@@ -47,18 +48,22 @@
       </div>
     </div>
 
-    <div
-      v-if="error"
-      role="alert"
-      class="flex flex-wrap items-center justify-between gap-3 border border-status-danger-border bg-status-danger-surface px-4 py-3 text-sm text-status-danger"
-    >
-      <span>{{ error }}</span>
-      <Button variant="outline" size="sm" @click="emit('retry')">
-        {{ $t('common.try_again') }}
-      </Button>
-    </div>
+    <RecordAlert v-if="error" tone="danger" role="alert">
+      {{ error }}
+      <template #actions>
+        <Button variant="outline" size="sm" @click="emit('retry')">
+          {{ $t('common.try_again') }}
+        </Button>
+      </template>
+    </RecordAlert>
 
-    <CollectionSkeleton v-else-if="isInitialLoad" :view-mode="view === 'table' ? 'table' : 'rows'" :rows="8" />
+    <CollectionSkeleton
+      v-else-if="isInitialLoad"
+      :view-mode="view === 'table' ? 'table' : 'rows'"
+      :selectable
+      :rows="8"
+      :class="view === 'preview' ? 'xl:max-w-[26rem]' : undefined"
+    />
 
     <template v-else-if="items.length === 0 && pinnedList.length === 0">
       <EmptyState v-if="isFiltered" mode="no-results" @clear="emit('clear')" />
@@ -87,16 +92,19 @@
                   :aria-sort="ariaSort(header.column.getIsSorted())"
                 >
                   <template v-if="header.id === SELECT_COLUMN_ID">
-                    <Checkbox
-                      :model-value="allSelectedState"
-                      :aria-label="$t('Pažymėti visus rodomus')"
-                      @update:model-value="value => table.toggleAllRowsSelected(value === true)"
-                    />
+                    <div class="flex items-center">
+                      <Checkbox
+                        :disabled="!hasSelectableRows"
+                        :model-value="allSelectedState"
+                        :aria-label="$t('Pažymėti visus rodomus')"
+                        @update:model-value="value => table.toggleAllRowsSelected(value === true)"
+                      />
+                    </div>
                   </template>
                   <button
                     v-else-if="header.column.getCanSort()"
                     type="button"
-                    class="-mx-1 inline-flex items-center gap-1.5 px-1 uppercase tracking-[inherit] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    class="-mx-1 inline-flex items-center gap-1.5 px-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     @click="header.column.toggleSorting(header.column.getIsSorted() === 'asc')"
                   >
                     {{ header.column.columnDef.header }}
@@ -122,17 +130,22 @@
                   :key="cell.id"
                   :class="[
                     cell.column.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(cell.column.id)?.class,
+                    selectable && (cell.column.id === SELECT_COLUMN_ID || cell.column.id === columns[0]?.key)
+                      && 'align-top pt-5 leading-6 pointer-coarse:pt-6.5',
                     cell.column.id === ACTIONS_COLUMN_ID ? cellClass() : '',
                   ]"
                 >
-                  <Checkbox
-                    v-if="cell.column.id === SELECT_COLUMN_ID && row.getCanSelect()"
-                    :model-value="row.getIsSelected()"
-                    :aria-label="$t('Pažymėti')"
-                    @click.capture="rememberShift"
-                    @update:model-value="value => toggleRow(row.id, value === true, { range: shiftHeld })"
-                  />
-                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" ref="actionGroups" class="ml-auto flex w-max items-center justify-end gap-2">
+                  <div v-if="cell.column.id === SELECT_COLUMN_ID" class="flex h-6 items-center">
+                    <Checkbox
+                      v-if="row.getCanSelect() || selectionPending?.(row.original)"
+                      :disabled="!row.getCanSelect()"
+                      :model-value="row.getIsSelected()"
+                      :aria-label="$t('Pažymėti')"
+                      @click.capture="rememberShift"
+                      @update:model-value="value => toggleRow(row.id, value === true, { range: shiftHeld })"
+                    />
+                  </div>
+                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" ref="actionGroups" data-slot="collection-actions-group" class="ml-auto flex w-max items-center justify-end gap-2">
                     <slot v-if="canShowTableAction?.(row.original)" name="table-action" :item="row.original" />
                     <CollectionRowActions
                       :actions="rowActions?.(row.original) ?? []"
@@ -169,21 +182,23 @@
           </li>
         </ul>
 
-        <ul v-else ref="rowsEl" :class="ROW_LIST_CLASS" data-slot="collection-rows">
+        <ul v-else ref="rowsEl" :class="ROW_LIST_PANEL_CLASS" data-slot="collection-rows">
           <li
             v-for="(row, index) in table.getRowModel().rows"
             :key="row.id"
             :data-collection-key="row.id"
             :class="[
               ROW_ITEM_CLASS,
+              selectable && 'leading-6 [&_[data-collection-row]]:pt-2.5 [&_[data-collection-row-body]]:items-start',
               view === 'preview' && 'cursor-pointer',
               (view === 'preview' && selectedKey === row.id) || row.getIsSelected() ? 'bg-secondary' : '',
               rowMuted?.(row.original) && ROW_MUTED_CLASS,
             ]"
           >
-            <div v-if="selectable" class="flex w-10 shrink-0 items-center pl-3 sm:w-12 sm:pl-4">
+            <div v-if="selectable" class="flex w-10 shrink-0 items-start pl-3 pt-3.5 sm:w-12 sm:pl-4">
               <Checkbox
-                v-if="row.getCanSelect()"
+                v-if="row.getCanSelect() || selectionPending?.(row.original)"
+                :disabled="!row.getCanSelect()"
                 :model-value="row.getIsSelected()"
                 :aria-label="$t('Pažymėti')"
                 @click.capture="rememberShift"
@@ -219,12 +234,12 @@
 
 <script setup lang="ts" generic="T">
 import { trans as $t } from 'laravel-vue-i18n';
-import { useEventListener, useResizeObserver } from '@vueuse/core';
+import { useEventListener } from '@vueuse/core';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
 import { computed, nextTick, ref, toRef, watch, useTemplateRef } from 'vue';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
-import { CollectionSkeleton, EmptyState, TopProgressBar } from '@/Components/Patterns';
+import { CollectionSkeleton, EmptyState, RecordAlert, TopProgressBar } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { controlVariants } from '@/Components/ui/control';
@@ -244,7 +259,7 @@ import type { CollectionColumn } from './types';
 import CollectionLoadMore from './CollectionLoadMore.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSortSelect from './CollectionSortSelect.vue';
-import { ROW_ITEM_CLASS, ROW_LIST_CLASS, ROW_MUTED_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
+import { ROW_ITEM_CLASS, ROW_LIST_PANEL_CLASS, ROW_MUTED_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
 import TableFrame from './TableFrame.vue';
 import { tableMinWidth } from './tableWidth';
 import { useActionsColumn } from './useActionsColumn';
@@ -268,6 +283,7 @@ const props = withDefaults(defineProps<{
   isFiltered: boolean;
   selectedKey: string | null;
   selectable?: boolean;
+  selectionPending?: (item: T) => boolean;
   canSelect?: (item: T) => boolean;
   sortBy?: string;
   sortOptions?: CollectionSortOption[];
@@ -329,6 +345,8 @@ const { table, hideableColumns, toggleRow } = useCollectionTable<T>({
   sortOptions: toRef(props, 'sortOptions'),
   setSortBy: value => emit('sort', value),
 });
+
+const hasSelectableRows = computed(() => table.getRowModel().rows.some(row => row.getCanSelect()));
 
 // The checkbox's update event carries no modifiers, so the click that precedes it records Shift.
 let shiftHeld = false;

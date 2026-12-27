@@ -118,6 +118,7 @@ describe('unauthorized access', function (): void {
     test('reads an active institution outside their reach as its public face only', function (): void {
         $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
         $institution->tasks()->create(['name' => 'Internal task']);
+        FileableFile::factory()->create(['fileable_type' => MorphMap::alias(Institution::class), 'fileable_id' => $institution->id]);
         $duty = Duty::factory()->for($institution)->create();
         $member = User::factory()->create(['email' => 'private@example.test', 'phone' => '+37060000000']);
         $duty->users()->attach($member, ['start_date' => today()->subDay(), 'additional_email' => 'term@example.test']);
@@ -130,6 +131,8 @@ describe('unauthorized access', function (): void {
                 ->where('can.update', false)
                 ->where('can.recordMeeting', false)
                 ->where('can.reportActivity', false)
+                ->where('institution.has_files', false)
+                ->where('institution.files_count', 0)
                 ->missing('files')
                 ->missing('tasks')
                 ->missing('relatedInstitutions')
@@ -288,6 +291,25 @@ describe('authorized access', function (): void {
                 ->reloadOnly('duties', fn (Assert $tab) => $tab->has('duties', InstitutionPresenter::OVERVIEW_DUTY_LIMIT + 1)));
     });
 
+    test('only someone who can edit the institution sees who takes a duty over next', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create(['is_active' => 1]);
+        $duty = Duty::factory()->for($institution)->create();
+        [$current, $next] = User::factory()->count(2)->create();
+        $duty->users()->attach($current, ['start_date' => today()->subYear(), 'end_date' => today()]);
+        $duty->users()->attach($next, ['start_date' => today()->addDay(), 'end_date' => null]);
+
+        asUserWithInertia($this->admin)->get(route('institutions.show', $institution))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('overviewDuties.0.current_users', 1)
+                ->has('overviewDuties.0.upcoming_users', 1)
+                ->where('overviewDuties.0.upcoming_users.0.id', $next->id)
+                ->missing('overviewDuties.0.upcoming_users.0.email')
+                ->reloadOnly('duties', fn (Assert $tab) => $tab->where('duties.0.upcoming_users.0.id', $next->id)));
+
+        asUserWithInertia(makeUser($this->tenant))->get(route('institutions.show', $institution))
+            ->assertInertia(fn (Assert $page) => $page->where('overviewDuties.0.upcoming_users', []));
+    });
+
     test('separates the nearest upcoming meeting from bounded past meetings', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         foreach ([-4, -3, -2, -1, 1, 9] as $days) {
@@ -363,16 +385,25 @@ describe('authorized access', function (): void {
         expect($indexedStatus())->toBeNull();
     });
 
-    test('says whether there are files, so an empty Failai tab can give way to an add action', function (): void {
+    test('says whether there are files and counts available files without leaking externally deleted ones', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         asUserWithInertia($this->admin)->get(route('institutions.show', $institution))
-            ->assertInertia(fn (Assert $page) => $page->where('institution.has_files', false));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('institution.has_files', false)
+                ->where('institution.files_count', 0));
 
-        FileableFile::factory()->create(['fileable_type' => MorphMap::alias(Institution::class), 'fileable_id' => $institution->id]);
+        FileableFile::factory()->count(2)->create(['fileable_type' => MorphMap::alias(Institution::class), 'fileable_id' => $institution->id]);
+        FileableFile::factory()->create([
+            'fileable_type' => MorphMap::alias(Institution::class),
+            'fileable_id' => $institution->id,
+            'deleted_externally_at' => now(),
+        ]);
 
         asUserWithInertia($this->admin)->get(route('institutions.show', $institution))
-            ->assertInertia(fn (Assert $page) => $page->where('institution.has_files', true));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('institution.has_files', true)
+                ->where('institution.files_count', 2));
     });
 
     test('the task badge counts incomplete institution and meeting tasks without loading the tab', function (): void {
@@ -749,6 +780,7 @@ describe('authorized access', function (): void {
         $response->assertStatus(200)
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/People/CreateInstitution')
+                ->where("aliasBaseUrls.{$this->tenant->id}", Institution::publicBaseUrl($this->tenant))
             );
     });
 

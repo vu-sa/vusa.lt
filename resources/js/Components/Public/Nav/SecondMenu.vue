@@ -2,7 +2,7 @@
   <!-- border-(--border-opaque): matches the header's own border-color override directly above —
        see that comment for why the plain translucent --border renders differently here
        (bg-secondary/50) than it does on the header (bg-background/90). -->
-  <section class="relative z-5 border-t border-(--border-opaque) bg-secondary/50">
+  <div class="relative z-5 border-t border-(--border-opaque) bg-secondary/50">
     <div class="mx-auto grid h-11 max-w-7xl grid-cols-[min-content__1fr] items-center px-5 sm:px-6 lg:px-8">
       <SmartLink prefetch href="/"
         class="mr-6 whitespace-nowrap text-xs font-bold uppercase tracking-[0.2em] text-brand transition-colors hover:text-foreground">
@@ -13,6 +13,7 @@
         }}
       </SmartLink>
       <nav
+        :aria-label="$t('accessibility.quick_links')"
         :class="[
           'grid items-center gap-5 whitespace-nowrap text-sm',
           overflowOptions.length > 0 ? 'grid-cols-[1fr_auto_auto]' : 'grid-cols-[1fr_auto]',
@@ -100,7 +101,7 @@
         </div>
       </nav>
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">

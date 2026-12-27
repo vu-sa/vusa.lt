@@ -3,6 +3,7 @@
 use App\Enums\MeetingType;
 use App\Events\RecordUpdated;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Role;
@@ -58,6 +59,38 @@ describe('agenda items controller', function (): void {
         $items = $this->meeting->agendaItems()->pluck('title')->toArray();
         expect($items)->toContain('Test Item 1')
             ->toContain('Test Item 2');
+    });
+
+    test('stores privateFlags aligned across mixed templated and plain agenda items', function (): void {
+        $type = InstitutionType::factory()->create([
+            'extra_attributes' => ['agenda_templates' => ['staff_evaluation']],
+        ]);
+        $this->institution->types()->attach($type);
+
+        $response = asUser($this->admin)
+            ->post(route('agendaItems.store'), [
+                'meeting_id' => $this->meeting->id,
+                'agendaItemTitles' => [null, 'Vidaus klausimas', 'Viešas klausimas'],
+                'templates' => ['staff_evaluation', null, null],
+                'templateData' => [
+                    ['full_name' => 'Minerva Makgonagal', 'position' => 'professor', 'procedure' => 'attestation'],
+                    null,
+                    null,
+                ],
+                'privateFlags' => [true, true, false],
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+
+        $items = $this->meeting->agendaItems()->orderBy('order')->get();
+        expect($items)->toHaveCount(3)
+            ->and($items[0]->template?->value)->toBe('staff_evaluation')
+            ->and($items[0]->is_private)->toBeTrue()
+            ->and($items[1]->title)->toBe('Vidaus klausimas')
+            ->and($items[1]->is_private)->toBeTrue()
+            ->and($items[2]->title)->toBe('Viešas klausimas')
+            ->and($items[2]->is_private)->toBeFalse();
     });
 
     test('cannot create agenda items with empty titles', function (): void {

@@ -57,7 +57,7 @@
         variant="ghost"
         size="sm"
         voice="sentence"
-        class="h-8 px-2 text-xs pointer-coarse:min-h-11"
+        class="h-8 px-2 text-xs"
         :disabled="isLoading || isRefreshingSubscriptionStatus"
         @click="refreshDevices"
       >
@@ -97,7 +97,7 @@
           type="button"
           variant="ghost"
           size="sm"
-          class="size-8 shrink-0 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive pointer-coarse:size-11"
+          class="size-8 shrink-0 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           :disabled="removingDeviceId === device.id"
           :aria-label="$t('Ištrinti įrenginį')"
           @click="handleRemoveDevice(device)"

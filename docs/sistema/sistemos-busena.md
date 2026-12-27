@@ -1,10 +1,12 @@
 ---
 doc_status: reviewed
 title: Sistemos būsena
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/System/SystemStatusTest.php
   - tests/Unit/Services/SystemMonitorServiceTest.php
+  - tests/Feature/Services/KeyExpiryServiceTest.php
+  - tests/Feature/Notifications/SendKeyExpiryRemindersCommandTest.php
   - tests/Feature/Admin/ListMetricTest.php
   - tests/Feature/SystemMonitorStatusTest.php
   - tests/Feature/System/HealthUpTest.php
@@ -51,6 +53,17 @@ Kiekviena paslauga turi būseną:
 - **Neveikia** – sutriko ryšys arba įvyko klaida.
 - **Išjungta** – paslauga šioje aplinkoje nenaudojama.
 - **Nežinoma** – būsenos nepavyko nustatyti.
+
+### Raktų galiojimas {#raktu-galiojimas}
+
+Superadministratorius tarp patikrų mato ir **Raktų galiojimą**: iki kada galioja Microsoft ir kiti
+[nustatymuose nurodyti raktai](/sistema/nustatymai#raktai). Tas pats įspėjimas rodomas ir Sistemos apžvalgoje.
+
+- **Veikia** – visi raktai galioja ilgiau nei 30 dienų.
+- **Reikia dėmesio** – bent vienam raktui liko 30 ar mažiau dienų arba nenurodyta naudojamo Microsoft rakto data.
+- **Neveikia** – atėjo arba praėjo rakto galiojimo pabaigos diena.
+
+Sistema remiasi nustatymuose įrašyta data, o paties rakto netikrina, todėl pakeitus raktą datą reikia atnaujinti.
 
 ### Priežiūros veiksmai
 
@@ -113,6 +126,7 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 |---|---|---|---|
 | Matyti sistemos būsenos puslapį | – | ✓ | ✓ |
 | Matyti paslaugų būseną ir įrenginių statistiką | – | ✓ | ✓ |
+| Matyti raktų galiojimą | – | – | ✓ |
 | Matyti ir vykdyti priežiūros veiksmus | – | – | ✓ |
 
 Skiltis matoma tik nariams, turintiems atsakomybių peržiūros teisę (**Revizuoti VU SA veiklą**,
@@ -122,5 +136,6 @@ prieinamas tik superadministratoriui.
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **Foninės užduotys**: ilgiau trunkančios komandos (paieškos perindeksavimas, failų sinchronizavimas) automatiškai siunčiamos į foninę eilę, kad neužblokuotų sistemos.
+- **Raktų galiojimas**: likus 30 ir 7 dienoms iki rakto galiojimo pabaigos ir pabaigos dieną superadministratoriai gauna laišką ir pranešimą varpelyje. Tai galima pakeisti [pranešimų nustatymuose](app:/mano/profile/notifications).
 - **Laiko žyma**: po paslaugų kortelėmis nurodomas tikslus paskutinio duomenų patikrinimo laikas.
 - **Išorinė stebėsena**: adresas `/up` praneša, kad svetainė neveikia, jei sutriko bent viena jai būtina paslauga (duomenų bazė, Redis, paieška, Reverb, planuoklė, užduočių eilė ar vieta diske). Šį adresą reguliariai tikrina išorinė stebėsenos paslauga, kuri įspėja IT administratorius. El. paštas ir analitika į šią patikrą neįeina.

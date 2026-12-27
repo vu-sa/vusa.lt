@@ -5,6 +5,7 @@ namespace App\Services\MailPreview;
 use App\Enums\NotificationType;
 use App\Mail\NotificationDigest;
 use App\Notifications\InstitutionActivityNotification;
+use App\Notifications\KeyExpiringNotification;
 use App\Notifications\ReservationStatusChangedNotification;
 use Closure;
 
@@ -30,6 +31,10 @@ class MailPreviewCatalog
                 'render' => fn () => $factory()->toMail($this->samples->user()),
             ];
         }
+        $entries['key-expired'] = [
+            'key' => 'key-expired', 'label' => NotificationType::KeyExpiring->labelKey(), 'group' => NotificationType::KeyExpiring->section()->labelKey(),
+            'render' => fn () => new KeyExpiringNotification('', '2026-11-30', 0, 'microsoft_login')->toMail($this->samples->user()),
+        ];
         foreach (['member-confirmation', 'student-rep-confirmation', 'feedback', 'reservation-batch', 'activity-mixed'] as $key) {
             $entries[$key] = [
                 'key' => $key, 'label' => 'mail_previews.scenarios.'.$key, 'group' => 'mail_previews.groups.other',

@@ -31,9 +31,9 @@ it('changes crop proportions and fits phone and tablet screens', function (): vo
             ->and($page->script('document.querySelector("[data-slot=dialog-content]").getBoundingClientRect().bottom <= window.innerHeight'))->toBeTrue();
     }
 
-    $page->click('button:has-text("16:9")');
+    $page->select('select[aria-label="Proporcijos"]', '16/9');
     expect($page->script('document.querySelector("cropper-selection").aspectRatio'))->toBe(16 / 9);
-    $page->click('button:has-text("Laisvai")');
+    $page->select('select[aria-label="Proporcijos"]', 'free');
     expect($page->script('document.querySelector("cropper-selection").aspectRatio'))->toBe(0);
 
     $page->assertNoJavaScriptErrors();

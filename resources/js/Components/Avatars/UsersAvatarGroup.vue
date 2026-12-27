@@ -22,9 +22,9 @@
               :key="user.id || index"
               :user
               :size="avatarSize"
-              :class="index > 0 ? '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
+              :class="index > 0 ? '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background' : undefined"
             />
-            <Avatar v-if="hasMoreUsers" :size="avatarSize" class="-ml-2 ring-2 ring-background">
+            <Avatar v-if="hasMoreUsers" :size="avatarSize" class="-ml-2 ring-2 ring-background bg-background">
               <AvatarFallback :class="textSizeClass">
                 +{{ remainingCount }}
               </AvatarFallback>
@@ -73,7 +73,7 @@
       v-for="(user, index) in visibleUsers"
       :key="user.id || index"
       class="relative flex items-center"
-      :class="[avatarWrapperClass, index > 0 ? '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : '']"
+      :class="[avatarWrapperClass, index > 0 ? '-ml-2 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background' : '']"
       :style="{ zIndex: visibleUsers.length - index }"
     >
       <UserAvatar v-if="clickable === false" :user :size="avatarSize" />
@@ -94,7 +94,7 @@
             :aria-label="`${$t('Other users')} (+${remainingCount})`"
             v-on="triggerListeners"
           >
-            <Avatar :size="avatarSize" interactive class="ring-2 ring-background">
+            <Avatar :size="avatarSize" interactive class="ring-2 ring-background bg-background">
               <AvatarFallback class="font-medium" :class="textSizeClass">
                 +{{ remainingCount }}
               </AvatarFallback>
@@ -130,7 +130,7 @@
         </PopoverContent>
       </Popover>
     </div>
-    <Avatar v-else-if="hasMoreUsers" :size="avatarSize" class="-ml-2 ring-2 ring-background">
+    <Avatar v-else-if="hasMoreUsers" :size="avatarSize" class="-ml-2 ring-2 ring-background bg-background">
       <AvatarFallback class="font-medium" :class="textSizeClass">
         +{{ remainingCount }}
       </AvatarFallback>

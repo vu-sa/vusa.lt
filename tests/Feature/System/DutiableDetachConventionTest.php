@@ -16,7 +16,7 @@
  * @see https://github.com/JustasKav/vusa.lt/issues/623
  */
 
-use Illuminate\Support\Str;
+use Tests\Fixtures\AppSource;
 
 /**
  * Files still allowed to call detach() on a `duties`/`users` relation. Each entry
@@ -38,51 +38,44 @@ const DUTIABLE_ATTACH_EXEMPTIONS = [
     'app/Http/Controllers/Admin/ReservationController.php',
 ];
 
-test('app code never detaches through a relation backed by the dutiables pivot', function (): void {
-    $offenders = dutiableRelationCallOffenders('/\b(?:duties|users)\s*\(\s*\)\s*->\s*detach\s*\(/', DETACH_EXEMPTIONS);
+const SUPPORT_REQUEST_ROLE_EXEMPTIONS = [
+    // Both controllers write support request assignments through their own pivot.
+    'app/Http/Controllers/Admin/MySupportRequestController.php',
+    'app/Http/Controllers/Admin/SupportRequestController.php',
+];
 
-    expect($offenders)->toBeEmpty();
+test('app code never detaches through a relation backed by the dutiables pivot', function (): void {
+    $offenders = AppSource::matches('/\b(?:duties|users)\s*\(\s*\)\s*->\s*detach\s*\(/', DETACH_EXEMPTIONS);
+
+    expect($offenders)->toBeEmpty("Delete dutiable rows through their models.\n".implode("\n", $offenders));
 });
 
 test('app code avoids creating manual duty terms through pivot attaches', function (): void {
-    $offenders = dutiableRelationCallOffenders(
+    $offenders = AppSource::matches(
         '/\bduties\s*\(\s*\)\s*->\s*attach\s*\(|\battachAudited\s*\(\s*([\'"])(?:users|duties)\1/',
         DUTIABLE_ATTACH_EXEMPTIONS,
     );
 
-    expect($offenders)->toBeEmpty();
+    expect($offenders)->toBeEmpty("Use DutyAssignmentService::startTerm() to create manual terms.\n".implode("\n", $offenders));
 });
 
-/**
- * @param  list<string>  $exemptions
- * @return list<string>
- */
-function dutiableRelationCallOffenders(string $pattern, array $exemptions): array
-{
-    $offenders = [];
+test('secretary assignments are written through their models', function (): void {
+    $offenders = AppSource::matches('/\bsecretaries\s*\(\s*\)\s*\??->\s*(?:sync|attach|detach)\s*\(/');
 
-    /** @var SplFileInfo $file */
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path())) as $file) {
-        if (! $file->isFile() || $file->getExtension() !== 'php') {
-            continue;
-        }
+    expect($offenders)->toBeEmpty("Write secretary assignments through InstitutionSecretary.\n".implode("\n", $offenders));
+});
 
-        $relative = Str::after($file->getPathname(), base_path().'/');
+test('role assignments use the role or responsibility grant APIs', function (): void {
+    $offenders = AppSource::matches(
+        '/\broles\s*\(\s*\)\s*\??->\s*(?:sync|attach|detach)\s*\(/',
+        SUPPORT_REQUEST_ROLE_EXEMPTIONS,
+    );
 
-        if (in_array($relative, $exemptions, true)) {
-            continue;
-        }
+    expect($offenders)->toBeEmpty("Use assignRole(), removeRole(), syncRoles() or ResponsibilityGrant.\n".implode("\n", $offenders));
+});
 
-        // Strip comments so references to forbidden calls do not trigger violations.
-        $contents = (string) php_strip_whitespace($file->getPathname());
+test('tasks are deleted through their models', function (): void {
+    $offenders = AppSource::matches('/\btasks\s*\(\s*\)\s*\??->\s*delete\s*\(/');
 
-        preg_match_all($pattern, $contents, $matches);
-        foreach (array_unique($matches[0]) as $call) {
-            $offenders[] = "{$relative} uses {$call}";
-        }
-    }
-
-    sort($offenders);
-
-    return $offenders;
-}
+    expect($offenders)->toBeEmpty("Delete task models individually so their assignees are detached.\n".implode("\n", $offenders));
+});

@@ -82,10 +82,11 @@ return [
         'mode_label' => 'Kaip pridėsi?',
         'mode_lines' => 'Po vieną',
         'mode_paste' => 'Įklijuoti',
-        'mode_previous' => 'Iš ankstesnio posėdžio',
+        'mode_previous' => 'Ankstesnis',
         'paste_label' => 'Darbotvarkės tekstas',
         'paste_hint' => 'Viena eilutė – vienas punktas. Numeracija ir laikas (pvz., „10.00–10.30“) atpažįstami patys.',
         'paste_preview' => 'Bus pridėta punktų: :count',
+        'paste_private' => 'Visus įklijuotus klausimus rodyti tik ViSAK',
         'previous_hint' => 'Pasirink posėdį – jo punktai atsiras sąraše, kurį galėsi pataisyti.',
         'previous_empty' => 'Ankstesnių šios institucijos posėdžių su darbotvarke nėra.',
         'previous_items' => 'Punktų: :count',
@@ -129,7 +130,6 @@ return [
         'field_type' => 'klausimo tipo',
         'field_decision' => 'sprendimo',
         'field_student_vote' => 'studentų pozicijos',
-        'field_student_benefit' => 'naudos studentams',
         'items_missing' => ':count neužpildytas punktas|:count neužpildyti punktai|:count neužpildytų punktų',
         'agenda_complete' => 'Darbotvarkė užpildyta',
         'agenda_incomplete' => 'Darbotvarkė neužpildyta',
@@ -144,6 +144,8 @@ return [
         'other_meetings' => 'Kiti institucijos posėdžiai',
     ],
     'item' => [
+        'tab_item' => 'Klausimas',
+        'tab_context' => 'Kontekstas',
         'edit' => 'Redaguoti punktą',
         'type' => 'Klausimo tipas',
         'outcome' => 'Rezultatas',
@@ -175,6 +177,7 @@ return [
         'manage_votes' => 'Tvarkyti balsavimus',
         'manage_votes_description' => 'Balsavimų klausimai, pastabos, tvarka ir pagrindinis balsavimas.',
         'change_answer' => 'Keisti',
+        'optional' => 'neprivaloma',
         'type_question' => [
             'meeting_past' => 'Kaip šis klausimas buvo svarstomas posėdyje?',
             'meeting_upcoming' => 'Kaip šis klausimas bus svarstomas posėdyje?',
@@ -196,6 +199,9 @@ return [
         'no_agenda' => 'Be darbotvarkės',
         'upcoming' => 'Būsimas',
         'fallback_title' => 'Posėdis',
+    ],
+    'institution' => [
+        'empty_description' => 'Šiai institucijai dar nėra užfiksuota posėdžių.',
     ],
     'delete_notes' => [
         'discard' => 'Jis tuščias ir ką tik sukurtas.',

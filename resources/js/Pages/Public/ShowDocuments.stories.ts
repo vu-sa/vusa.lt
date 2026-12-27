@@ -54,6 +54,12 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 export default meta;
 
 export const Results = meta.story();
+Results.test('reports the selected document type', async ({ canvasElement }) => {
+  const button = await within(canvasElement).findByRole('button', { name: 'Aprašas' });
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await userEvent.click(button);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+});
 /** Three documents an administrator recommends for this search. */
 export const SeveralPinned = meta.story({ args: { state: 'pinned' } });
 export const WithSummaries = meta.story({ args: { state: 'summaries' } });

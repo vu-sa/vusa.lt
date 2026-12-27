@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Form;
 use App\Models\News;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
@@ -123,4 +124,25 @@ test('batches multiple resolvable blocks in a single request', function (): void
             ->where('data.resolved.b.type', 'calendar')
             ->etc()
         );
+});
+
+test('a page editor without form read access only previews publicly submittable forms', function (): void {
+    $editor = makeTenantUserWithPermissions(['pages.create.padalinys'], $this->tenant);
+    $scheduled = Form::factory()->for($this->tenant)->unpublished()->create();
+    $closed = Form::factory()->for($this->tenant)->published()->create(['close_time' => now()->subMinute()]);
+    $open = Form::factory()->for($this->tenant)->published()->create(['path' => []]);
+
+    asUser($editor)->postJson(route('api.v1.admin.contentParts.preview'), previewPayload([
+        'kind' => 'pages',
+        'tenant_id' => $this->tenant->id,
+        'parts' => [
+            ['key' => 'scheduled', 'type' => 'form', 'json_content' => [], 'options' => ['formId' => $scheduled->id]],
+            ['key' => 'closed', 'type' => 'form', 'json_content' => [], 'options' => ['formId' => $closed->id]],
+            ['key' => 'open', 'type' => 'form', 'json_content' => [], 'options' => ['formId' => $open->id]],
+        ],
+    ]))->assertOk()
+        ->assertJsonPath('data.resolved.scheduled', ['type' => 'form', 'status' => 'unavailable', 'form' => null])
+        ->assertJsonPath('data.resolved.closed', ['type' => 'form', 'status' => 'unavailable', 'form' => null])
+        ->assertJsonPath('data.resolved.open.status', 'open')
+        ->assertJsonPath('data.resolved.open.form.id', $open->id);
 });

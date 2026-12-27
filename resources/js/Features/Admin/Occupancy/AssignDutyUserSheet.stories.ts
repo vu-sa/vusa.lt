@@ -2,6 +2,7 @@ import preview from '#storybook/preview';
 import { people, studyPrograms, text, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { overlayStory } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
 
 import AssignDutyUserSheet from './AssignDutyUserSheet.vue';
 
@@ -14,7 +15,14 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   args: {
     open: false,
-    duty: { id: 'duty-1', name: 'Studentų atstovas', institution: { name: 'MIF taryba' }, types: [{ id: 2 }] },
+    duty: {
+      id: 'duty-1',
+      name: 'Studentų atstovas',
+      email: 'mif@vusa.lt',
+      description: '<p>Atstovauja fakulteto studentams taryboje.</p>',
+      institution: { name: 'MIF taryba' },
+      types: [{ id: 2 }],
+    },
     studyPrograms,
   },
 });
@@ -28,14 +36,30 @@ export const FromPerson = meta.story({ args: { duty: null, user: people[0] } });
 
 export const EditTerm = meta.story({
   args: {
-    dutiable: { id: 'term-1', duty_id: 'duty-1', start_date: '2026-07-01', end_date: '2027-06-30', user: people[0], study_programs: [], description: text(), additional_email: 'ieva@vusa.lt', ...timestamps },
+    dutiable: {
+      id: 'term-1',
+      duty_id: 'duty-1',
+      start_date: '2026-07-01',
+      end_date: '2027-06-30',
+      user: people[0],
+      study_programs: [],
+      description: text('<p>Kuruoja studijų kokybės klausimus taryboje.</p>'),
+      additional_email: 'ieva@vusa.lt',
+      ...timestamps,
+    },
   },
 });
 
-/** What visitors see on vusa.lt sits in one group, open once any of it is filled in. */
+/** Curators see programmes, mentoring language, photo, note and description first, with live preview. */
 export const CuratorTerm = meta.story({
   args: {
-    duty: { id: 'duty-9', name: 'Kuratorius', institution: { name: 'VU SA MIF' }, types: [{ id: 8 }] },
+    duty: {
+      id: 'duty-9',
+      name: 'Kuratorius',
+      email: 'kuratoriai@mif.vusa.lt',
+      institution: { name: 'VU SA MIF' },
+      types: [{ id: 8 }],
+    },
     dutiable: {
       id: 'term-2',
       duty_id: 'duty-9',
@@ -44,13 +68,16 @@ export const CuratorTerm = meta.story({
       user: people[0],
       study_programs: studyPrograms.slice(0, 1),
       study_program_note: text('1 grupė', 'Group 1'),
-      languages: ['lt'],
+      languages: ['lt', 'en'],
       description: text('<p>Padedu pirmakursiams.</p>'),
       additional_email: 'ieva@vusa.lt',
       ...timestamps,
     },
   },
 });
+
+/** Below desktop width the live preview sits open right above the public fields. */
+export const Phone = CuratorTerm.extend({ ...phoneStory });
 
 /** The dates follow the duty this term comes from. */
 export const ExOfficioTerm = meta.story({

@@ -1,6 +1,7 @@
 <template>
   <CollectionPage
     v-model:selection="selection"
+    :create-action="canCreate && !isTrash ? { label: entityText('new', 'institution'), href: route('institutions.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="institutions"
@@ -20,15 +21,6 @@
     @row-action="(item, key) => onRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('institutions.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'institution') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions, view }">
       <CollectionRow
         :actions="view === 'preview' ? [] : recordActions"
@@ -126,21 +118,21 @@
     <template #empty>
       <EmptyState
         v-if="mineOnly && ownIds.size === 0"
-        mode="empty"
+        mode="no-results"
         :icon="InstitutionIcon"
         :title="$t('Neturi priskirtų institucijų')"
         :description="$t('Šiuo metu neturi priskirtų institucijų.')"
-        :action-label="$t('Rodyti visas institucijas')"
-        @action="toggleQuickFilter('mine')"
+        :clear-label="$t('Rodyti visas institucijas')"
+        @clear="toggleQuickFilter('mine')"
       />
       <EmptyState
         v-else-if="followedOnly && followedIds.size === 0"
-        mode="empty"
+        mode="no-results"
         :icon="Eye"
         :title="$t('Dar nieko neseki')"
         :description="$t('Pažymėk institucijas sąraše ir spausk „Sekti“ – jų posėdžiai atsiras tavo pradžioje.')"
-        :action-label="$t('Rodyti visas institucijas')"
-        @action="toggleQuickFilter('followed')"
+        :clear-label="$t('Rodyti visas institucijas')"
+        @clear="toggleQuickFilter('followed')"
       />
       <EmptyState
         v-else
@@ -158,9 +150,9 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, ArrowUpRight, Eye, EyeOff, Plus, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
+import { Trash2, Pencil, Eye, EyeOff, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
@@ -360,7 +352,7 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       ? { ...action, label: $t('Atkurti ir atidaryti') }
       : action)
   : [
-      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
+      { key: 'open', label: $t('common.open'), href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
       ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
       ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
       ...(canRecordActivity(institution)

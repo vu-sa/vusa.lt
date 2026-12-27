@@ -15,19 +15,13 @@
       </li>
     </ul>
 
-    <div v-else class="flex flex-col items-center justify-center gap-3 py-8 text-center">
-      <div class="flex h-12 w-12 items-center justify-center border border-border bg-muted">
-        <CheckCircleIcon class="h-6 w-6 text-muted-foreground" />
-      </div>
-      <div>
-        <p class="font-medium text-foreground">
-          {{ $t('tasks.manager.all_done') }}
-        </p>
-        <p class="text-sm text-muted-foreground">
-          {{ entityText('not_found', 'task') }}
-        </p>
-      </div>
-    </div>
+    <EmptyState
+      v-else
+      :mode="activeFilters.size > 0 ? 'no-results' : 'empty'"
+      :title="activeFilters.size > 0 ? undefined : $t('tasks.manager.all_done')"
+      :description="activeFilters.size > 0 ? undefined : entityText('not_found', 'task')"
+      @clear="activeFilters = new Set()"
+    />
 
     <!-- Deleting a task is permanent, and for automatic tasks it is a super-admin escape
          hatch rather than an everyday action — always ask first. -->
@@ -65,7 +59,6 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { CheckCircleIcon } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
@@ -74,6 +67,7 @@ import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilte
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS } from '@/Components/Collection/rowList';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
+import { EmptyState } from '@/Components/Patterns';
 import {
   AlertDialog,
   AlertDialogAction,

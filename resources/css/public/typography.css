@@ -120,11 +120,13 @@
     margin-block-start: 1.5em;
   }
 
-  >h3 {
+  >h3,
+  >.rc-as-h3 {
     margin-block-start: 1.3em;
   }
 
   >h4,
+  >.rc-as-h4,
   >h5,
   >h6 {
     margin-block-start: 1.15em;
@@ -260,12 +262,15 @@
     font-size: calc(1.625em * var(--reading-scale, 1));
   }
 
-  h3 {
+  /* `rc-as-*`: a heading moved up a level by App\Support\HeadingOutline keeps its written look. */
+  h3,
+  .rc-as-h3 {
     @apply font-bold leading-tight tracking-normal;
     font-size: calc(1.3em * var(--reading-scale, 1));
   }
 
-  h4 {
+  h4,
+  .rc-as-h4 {
     @apply font-bold leading-tight tracking-normal;
     font-size: calc(1.125em * var(--reading-scale, 1));
   }
@@ -558,7 +563,7 @@ table:is(.rc-table, .border-collapse.table-auto) {
 }
 
 .rc-tag-filled {
-  @apply rounded-full px-3 py-1;
+  @apply my-0.5 rounded-full px-3 py-1;
 }
 
 .rc-tag-plain {

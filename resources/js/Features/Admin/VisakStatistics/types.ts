@@ -17,6 +17,7 @@ export interface InstitutionRep {
   name: string;
   profile_photo_path: string | null;
   profile_photo_focal_point?: string | null;
+  can_view?: boolean;
 }
 
 export interface StatisticsType {
@@ -170,12 +171,6 @@ export interface StatisticsCoverage {
   types: StatisticsType[];
   tenants: StatisticsTenant[];
   totals: StatisticsTotals;
-}
-
-export interface StatisticsOverview {
-  period: StatisticsPeriod;
-  totals: StatisticsTotals;
-  tenants: (Pick<StatisticsTenant, 'id' | 'shortname' | 'duties_total' | 'duties_vacant' | 'representatives'> & { institutions_total: number })[];
 }
 
 export interface StatisticsMeetings {

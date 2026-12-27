@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'next_holders' => 'Nuo :date – :names',
+
     'fold' => [
         'access_changed' => 'Šias pareigybes gali sujungti tik super administratorius, nes pasikeistų narių teisės.',
     ],
@@ -237,8 +239,11 @@ return [
         'quota_tenant_not_member' => ':name nepriklauso :tenant, todėl šio padalinio administratoriai šios vietos redaguoti negalės.',
         'last_day_notice' => 'Šiandien yra paskutinė pareigų diena. Narys lieka aktyvus iki dienos pabaigos, o laikotarpis išlieka istorijoje.',
         'still_active_today' => ':name šiandien dar eina pareigas. Laikotarpis baigsis po šiandien ir išliks istorijoje.',
+        'preview_title' => 'Kaip matys vusa.lt',
+        'public_section' => 'Rodoma vusa.lt',
     ],
     'members_count' => ':count narys|:count nariai|:count narių',
+    'other_dates' => 'Kitos datos',
     'holders_spotlight' => [
         'title' => 'Nariai – nuotraukose',
         'description' => 'Paspausk narių nuotraukas: ten keičiamas nario pareigų laikotarpis ir pridedamas naujas asmuo.',

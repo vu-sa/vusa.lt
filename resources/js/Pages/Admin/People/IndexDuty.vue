@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'duty'), href: route('duties.create') } : undefined"
     :row-actions="item => rowActions(item)"
     :source
     collection="duties"
@@ -21,11 +22,6 @@
     <template #actions>
       <Button v-if="canMerge && !isDeleted" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />{{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti pareigybes') }}
-      </Button>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
-        <Link :href="route('duties.create')">
-          <Plus aria-hidden="true" />{{ entityText('new', 'duty') }}
-        </Link>
       </Button>
     </template>
 
@@ -65,25 +61,38 @@
           <InflectedDutyName :name="title(item)" />
         </span>
       </CollectionPrimaryCell>
-      <span v-else-if="column.key === 'institution'" class="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
+      <span v-else-if="column.key === 'institution'" class="inline-flex max-w-full min-w-0 items-center gap-1.5 text-muted-foreground">
         <Link
           v-if="item.institution?.id && item.can_view_institution"
           :href="route('institutions.show', item.institution.id)"
-          class="truncate hover:text-brand hover:underline"
+          class="min-w-0 truncate hover:text-brand hover:underline"
           data-slot="duty-cell-institution-link"
         >
           {{ institutionTitle(item) }}
         </Link>
-        <template v-else>{{ institutionTitle(item) || '—' }}</template>
-        <InactiveInstitutionBadge :active="item.institution?.is_active" />
+        <span v-else class="min-w-0 truncate">{{ institutionTitle(item) || '—' }}</span>
+        <InactiveInstitutionBadge :active="item.institution?.is_active" icon-only />
       </span>
       <span v-else-if="column.key === 'email'" class="text-muted-foreground">{{ item.email || '—' }}</span>
-      <span
-        v-else-if="column.key === 'occupancy'"
-        class="tabular-nums"
-        :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-muted-foreground'"
-        data-slot="duty-occupancy-cell"
-      >{{ occupancyLabel(item) }}</span>
+      <template v-else-if="column.key === 'occupancy'">
+        <span
+          v-if="isDeleted"
+          class="tabular-nums"
+          :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-muted-foreground'"
+          data-slot="duty-occupancy-cell"
+        >{{ occupancyLabel(item) }}</span>
+        <DutyMembersSummary
+          v-else
+          :duty-id="String(item.id)"
+          :current-count="currentUsersCount(item)"
+        >
+          <span
+            class="tabular-nums"
+            :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-foreground'"
+            data-slot="duty-occupancy-cell"
+          >{{ occupancyLabel(item) }}</span>
+        </DutyMembersSummary>
+      </template>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -122,7 +131,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowRight, Merge, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Merge, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
@@ -136,6 +145,7 @@ import CollectionRowActions, { type CollectionRowAction } from '@/Components/Col
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import { DutyIcon } from '@/Components/icons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import DutyMembersSummary from '@/Components/Duties/DutyMembersSummary.vue';
 import DutyPreview from '@/Components/Duties/DutyPreview.vue';
 import { dutyPreviewFromRecord } from '@/Components/Duties/dutyPreview';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
@@ -169,7 +179,7 @@ const mergeTargetId = ref<string | null>(null);
 const rowActions = (item: Duty): CollectionRowAction[] => isDeleted.value
   ? deleteActions.rowActions(item, titleOf(item.name), true)
   : [
-      { key: 'open', label: $t('common.open'), icon: ArrowRight, role: 'open' as const, primary: true, href: route('duties.show', item.id) },
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('duties.show', item.id) },
       ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${titleOf(item.name)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];

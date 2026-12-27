@@ -1,6 +1,7 @@
 <template>
   <OverviewSection
     v-if="pending.items.length || pending.dismissed?.length"
+    content-ruled
     :variant
     :title="$t('pending_agenda.title')"
     :icon="Inbox"
@@ -8,7 +9,7 @@
     data-testid="pending-agenda-section"
   >
     <div>
-      <CollectionRowList v-if="pending.items.length" :items="pending.items" :item-key="item => item.id" :frame="variant === 'home' ? 'attached' : 'panel'">
+      <CollectionRowList v-if="pending.items.length" :items="pending.items" :item-key="item => item.id" frame="panel">
         <template #default="{ item }">
           <CollectionRow :actions="actionsFor(item)" :class="ROW_PADDING_CLASS" @select="key => select(key, item)">
             <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefFor?.(item)" :sub="subLine(item)" :sub-lines="3" />

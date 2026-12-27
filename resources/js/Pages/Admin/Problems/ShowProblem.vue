@@ -60,9 +60,9 @@
         <div v-if="hasStepsTaken" class="prose prose-zinc dark:prose-invert max-w-none text-sm" v-html="localizedStepsTaken" />
         <EmptyState
           v-else
-          :icon="List"
           :title="$t('problems.show.no_steps_title')"
           :description="$t('problems.show.no_steps_description')"
+          :action-icon="Edit"
           :action-label="canUpdate ? $t('problems.show.add_steps') : undefined"
           @action="router.visit(route('problems.edit', problem.id))"
         />
@@ -78,6 +78,7 @@
           :icon="Lightbulb"
           :title="$t('problems.show.unresolved_title')"
           :description="$t('problems.show.unresolved_description')"
+          :action-icon="Edit"
           :action-label="canUpdate ? $t('problems.show.add_solution') : undefined"
           @action="router.visit(route('problems.edit', problem.id))"
         />
@@ -139,7 +140,8 @@
     </template>
 
     <template #activity>
-      <RecordActivity commentable-type="problem" :commentable-id="problem.id" />
+      <RecordActivity v-if="showComments" commentable-type="problem" :commentable-id="problem.id" @cancel-empty="hideComments" />
+      <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
     </template>
   </RecordPage>
 
@@ -158,7 +160,6 @@ import {
   ChevronRight,
   Edit,
   Lightbulb,
-  List,
   Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -169,6 +170,8 @@ import { ConfirmDialog, EmptyState, RecordStatusMenu } from '@/Components/Patter
 import { Button } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import LinkedGoalList from '@/Features/Admin/Goals/LinkedGoalList.vue';
@@ -180,6 +183,7 @@ import { deleteDialog } from '@/Utils/deleteDialog';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
+  commentsCount?: number;
   problem: App.Entities.Problem;
   /** Where representatives raised the problem, limited to meetings the reader may open. */
   agendaItems?: { id: string; title: string; meeting_id: string; start_time: string | null; institutions: string[] }[];
@@ -189,6 +193,7 @@ const props = defineProps<{
   goalsExperiment?: boolean;
   goalLinks?: ProblemGoalLinks;
 }>();
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
 
 const agendaItems = computed(() => props.agendaItems ?? []);
 const showDeleteDialog = ref(false);

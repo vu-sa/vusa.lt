@@ -451,13 +451,7 @@ class SharepointDocumentDiscovery
         $restored = ! $isNew && $document->removed_from_sharepoint_at !== null;
 
         if ($isNew) {
-            $document = new Document([
-                'sharepoint_id' => $item['listItemUniqueId'],
-                'status' => $isBaseline ? DocumentStatus::Hidden : DocumentStatus::Pending,
-            ]);
-            $document->title = $item['name'];
-            $document->sync_status = Document::SYNC_STATUS_SUCCESS;
-            $document->checked_at = now();
+            $document = $this->makeDiscoveredDocument($item, $isBaseline);
         } elseif ($restored) {
             $document->removed_from_sharepoint_at = null;
         }
@@ -478,22 +472,41 @@ class SharepointDocumentDiscovery
         }
 
         if (! $dryRun) {
-            if ($isNew) {
-                $document->disableLogging()->save();
-                $document->enableLogging();
-            } else {
-                $document->save();
-            }
-
-            if ($this->needsSync($document, $fileChanged || $driveItemChanged || $restored)) {
-                SyncDocumentFromSharePointJob::dispatch($document);
-            }
+            $this->saveAndDispatchSyncIfNeeded($document, $isNew, $fileChanged, $driveItemChanged, $restored);
         }
 
         $isNew ? $result->created++ : $result->updated++;
 
         if ($restored) {
             $result->restored++;
+        }
+    }
+
+    /** @param FeedItem $item */
+    private function makeDiscoveredDocument(array $item, bool $isBaseline): Document
+    {
+        $document = new Document([
+            'sharepoint_id' => $item['listItemUniqueId'],
+            'status' => $isBaseline ? DocumentStatus::Hidden : DocumentStatus::Pending,
+        ]);
+        $document->title = $item['name'];
+        $document->sync_status = Document::SYNC_STATUS_SUCCESS;
+        $document->checked_at = now();
+
+        return $document;
+    }
+
+    private function saveAndDispatchSyncIfNeeded(Document $document, bool $isNew, bool $fileChanged, bool $driveItemChanged, bool $restored): void
+    {
+        if ($isNew) {
+            $document->disableLogging()->save();
+            $document->enableLogging();
+        } else {
+            $document->save();
+        }
+
+        if ($this->needsSync($document, $fileChanged || $driveItemChanged || $restored)) {
+            SyncDocumentFromSharePointJob::dispatch($document);
         }
     }
 

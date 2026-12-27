@@ -7,6 +7,7 @@ import { actionWindowRoutes } from '@/mocks/adminToolFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { renderPage } from '@/mocks/renderPage';
 import { InstitutionScope } from '@/Types/enums';
+import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
 
 import type { AtstovavimasInstitution, AtstovavimasTenantMeeting, AtstovavimasUser } from './types';
 import ShowAtstovavimas from './ShowAtstovavimas.vue';
@@ -174,6 +175,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   }),
   title: 'Admin/Statistics/Representation overview',
   component: ShowAtstovavimas as Component,
+  subcomponents: { CoordinatorCard },
   globals: { surface: 'admin' },
   argTypes: { state: { control: 'inline-radio', options: ['populated', 'empty'] } },
   args: { state: 'populated' },
@@ -229,3 +231,23 @@ export default meta;
 export const Default = meta.story();
 export const Empty = meta.story({ args: { state: 'empty' } });
 export const Phone = meta.story({ ...phoneStory });
+
+/** The coordinator card's heading follows the person's gender (from pronouns or name) and turns plural for several. */
+export const Coordinators = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    components: { CoordinatorCard },
+    setup() {
+      const jonas = { id: '1', name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: 'Padalinio koordinatorius', institutions: ['VU MIF studentų atstovybė'] };
+      const ona = { id: '2', name: 'Ona Onaitė', email: 'ona@vusa.lt', profile_photo_path: null, duty: 'Padalinio koordinatorius', institutions: ['VU FLF studentų atstovybė'] };
+
+      return { jonas, ona };
+    },
+    template: `
+      <div class="mx-auto grid max-w-5xl gap-8 p-6 text-foreground lg:grid-cols-3">
+        <CoordinatorCard :coordinators="[jonas]" />
+        <CoordinatorCard :coordinators="[ona]" />
+        <CoordinatorCard :coordinators="[jonas, ona]" />
+      </div>`,
+  }),
+});

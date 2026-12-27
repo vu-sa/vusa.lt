@@ -1,7 +1,7 @@
 <template>
   <div
     data-slot="card-footer"
-    :class="cn('flex items-center p-6 mt-auto', props.class)"
+    :class="cn('flex items-center p-6 pt-0 mt-auto', props.class)"
   >
     <slot />
   </div>

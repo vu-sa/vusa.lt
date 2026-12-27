@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\KnowledgeItem;
 use App\Models\KnowledgeSection;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
@@ -9,6 +10,12 @@ use App\Services\ModelAuthorizer;
 class KnowledgeSectionPolicy
 {
     public function __construct(private readonly ModelAuthorizer $authorizer) {}
+
+    /** Sections are part of the Wiki, which everyone reads. */
+    public function view(User $user, KnowledgeSection $section): bool
+    {
+        return $user->can('viewAny', KnowledgeItem::class);
+    }
 
     public function create(User $user): bool
     {

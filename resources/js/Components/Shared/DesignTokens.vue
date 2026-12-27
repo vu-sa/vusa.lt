@@ -153,7 +153,7 @@ const GROUPS: ColourGroup[] = [
   { title: 'Categories', purpose: 'What kind of record it is, on a small mark. Painted a little greyer than here, through EntityTypeMark.', pattern: /^cat-/, adminOnly: true },
   { title: 'Charts', purpose: 'Solid marks with the ink drawn on them. good, mid and bad judge; a to e only tell series apart.', pattern: /^plot-/, adminOnly: true },
   { title: 'University', purpose: 'Bodies VU SA delegates into, beside its own in brand.', pattern: /^university$/, adminOnly: true },
-  { title: 'Winter season', purpose: 'The tree, the decorations and the seasonal loader. Nothing else.', pattern: /^season-/, adminOnly: true },
+  { title: 'Winter season', purpose: 'The tree, the decorations and the hat on the loader. Nothing else.', pattern: /^season-/, adminOnly: true },
 ];
 
 const onThisSurface = ({ adminOnly }: ColourGroup) => props.surface === 'admin' || !adminOnly;

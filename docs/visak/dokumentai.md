@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Dokumentai
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/Admin/Resources/DocumentControllerTest.php
   - tests/Feature/Admin/Resources/DocumentPublicationTest.php
@@ -101,6 +101,13 @@ pakilti aukščiau. Failus galima atrinkti pagal būseną (**Visi**, **Laukia**,
 Pasirinkimas išlieka perjungiant tarp sąrašo ir aplankų. Iš pradžių rodoma 100 failų, kitus atveria
 **Rodyti daugiau**.
 
+Prie failo esantis mygtukas **SharePoint** atveria jį SharePoint, o pieštukas (**Keisti pavadinimą**;
+siauresniame ekrane – meniu **⋯**) pakeičia dokumento pavadinimą ir čia, ir SharePoint. Paties failo
+vardas nesikeičia; jei jis skiriasi nuo pavadinimo, rodomas po juo. Jei failas tuo metu pasikeitė
+SharePoint, pavadinimas neišsaugomas ir prašoma formą atverti iš naujo. Pašalintų ir nesėkmingai
+sinchronizuotų failų pavadinimo keisti negalima. Bandomojoje ir vietinėje aplinkoje pieštuko nėra, nes
+ten SharePoint archyvas tik skaitomas.
+
 Failo būsena keičiama ją paspaudus (**Paskelbtas** arba **Paslėptas**); pažymėjus kelis failus,
 veiksmai pasiekiami apačioje. **Pašalinti iš SharePoint** rodo visus iš archyvo pašalintus failus.
 
@@ -110,7 +117,7 @@ failą galėjo matyti ar redaguoti anksčiau, gali ir toliau.
 Paslėpus anksčiau rodytą failą, jo vieša SharePoint nuoroda atšaukiama ir nustoja veikti. Vėl
 parodžius sukuriama nauja nuoroda; trumpoji `vusa.lt/d/…` nuoroda lieka ta pati. Prie failo
 nurodomas jo SharePoint aplankas ir pažymima, jei SharePoint trūksta padalinio, turinio rūšies,
-datos ar kalbos, arba jei nurodytas padalinys nesutampa su jokia institucija. Duomenys taisomi
+datos ar kalbos, arba jei nurodytas padalinys nesutampa su jokia institucija. Kiti duomenys taisomi
 SharePoint (**Atidaryti SharePoint**) ir per kelias minutes atsinaujina čia. Perkeltas ar
 pervadintas failas ar aplankas čia atsiranda naujoje vietoje, net jei pats failas nepakeistas.
 Jei SharePoint nurodytas padalinys dar neturėjo institucijos, ją sukūrus failai priskiriami jai

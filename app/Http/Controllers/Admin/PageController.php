@@ -16,6 +16,7 @@ use App\Models\Page;
 use App\Models\PublicUrl;
 use App\Models\Tag;
 use App\Services\ContentEditorService;
+use App\Services\Forms\FormPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +40,8 @@ class PageController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/Content/IndexPages', [
+            'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys'])
+                ->contains(fn (string $scope): bool => $this->authorizer->allows($request->user(), "pages.{$ability}.{$scope}"))),
             'deletedCount' => $this->scopedTrashedCount(Page::query(), 'tenant', 'pages.read.padalinys'),
             // The permission TenantPolicy::updateMainPage() checks; PKP units have no homepage of their own.
             'homepageTenants' => GetTenantsForUpserts::execute($request->user(), 'pages.update.padalinys', $this->authorizer)
@@ -56,6 +59,7 @@ class PageController extends AdminController
         return Inertia::render('Admin/Content/CreatePage',
             [
                 'availableTags' => Tag::orderBy('alias')->get()->map->toFullArray(),
+                'formBlock' => FormPresenter::blockCreatePermissions($request->user(), $this->authorizer),
                 'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'pages.create.padalinys', $this->authorizer),
             ]
         );
@@ -77,11 +81,12 @@ class PageController extends AdminController
      * Show the form for editing the specified resource.
      */
     #[Authorize('update', 'page')]
-    public function edit(Page $page)
+    public function edit(Request $request, Page $page)
     {
         $page->load('tenant:id,alias,shortname', 'parent:id,title');
 
         return Inertia::render('Admin/Content/EditPage', [
+            'formBlock' => FormPresenter::blockPermissions($request->user(), $this->authorizer, $page->tenant),
             'page' => [
                 ...app(ContentEditorService::class)->snapshot($page),
                 'public_urls' => $page->publicUrls()->get(['id', 'url', 'locale', 'created_at']),

@@ -22,7 +22,7 @@
         <span class="text-xs text-muted-foreground">
           {{ $tChoice('rich-content.blocks_count', blocks.length) }}
         </span>
-        <Button type="button" variant="outline" size="sm" voice="sentence" class="pointer-coarse:h-11" @click="openEditor()">
+        <Button type="button" variant="outline" size="sm" voice="sentence" @click="openEditor()">
           <Pencil class="size-4" aria-hidden="true" />
           {{ $t('rich-content.edit_content') }}
         </Button>
@@ -55,7 +55,7 @@
             variant="ghost"
             size="sm"
             voice="sentence"
-            class="shrink-0 pointer-coarse:h-11"
+            class="shrink-0"
             @click="openEditor(block.key)"
           >
             {{ $t('common.edit') }}

@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'banner'), href: route('banners.create') } : undefined"
     :row-actions="item => rowActions(item)"
     :source
     collection="banners"
@@ -17,15 +18,6 @@
     @row-action="(item, key) => deleteActions.select(key)"
     @quick-filter="id => source.toggleFilter(id, '1')"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
-        <Link :href="route('banners.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'banner') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => deleteActions.select(key)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
@@ -155,7 +147,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ExternalLink, Image as ImageIcon, Pencil, Plus } from '@lucide/vue';
+import { ExternalLink, Image as ImageIcon, Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { useRowAbilities } from '@/Composables/useRowAbilities';
@@ -169,7 +161,6 @@ import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAc
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { BannerIcon } from '@/Components/icons';

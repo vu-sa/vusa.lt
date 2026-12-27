@@ -230,7 +230,6 @@ return [
         'draft_saved' => 'Draft saved',
         'unfinished' => 'Unfinished reservation',
         'untitled' => 'Untitled',
-        'period_label' => 'Reservation period',
         'name_hint' => 'The name of the event or training.',
         'description_hint' => 'What the items are for, when you will collect them and who will.',
         'submit_panel' => 'Submitting',

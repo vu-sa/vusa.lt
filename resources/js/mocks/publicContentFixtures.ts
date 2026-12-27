@@ -6,7 +6,7 @@ import type { EventListResolved, InstitutionListItem, InstitutionListResolved, L
 import { GoalStatus, TenantType } from '@/Types/enums';
 import type { ImageData } from '@/Types/media';
 
-import { useForm, useHttp } from './inertia.storybook';
+import { useForm } from './inertia.storybook';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -123,15 +123,7 @@ type MockFunction<T extends (...args: never[]) => unknown> = T & {
   mockImplementation: (implementation: T) => unknown;
 };
 
-interface HttpPostOptions {
-  onSuccess?: (json: unknown) => void;
-  onHttpException?: () => void;
-  onNetworkError?: () => void;
-}
-
 const defaultUseForm = useForm.getMockImplementation();
-const useHttpMock = useHttp as unknown as MockFunction<(data?: Record<string, unknown>) => Record<string, unknown>>;
-const defaultUseHttp = useHttpMock.getMockImplementation();
 
 /** Pre-populates Inertia `useForm` errors for a story; restores only if still the active stub. */
 export function stubFormErrors(errors: Record<string, string>): () => void {
@@ -145,25 +137,6 @@ export function stubFormErrors(errors: Record<string, string>): () => void {
   return () => {
     if (useForm.getMockImplementation() === impl && defaultUseForm) {
       useForm.mockImplementation(defaultUseForm);
-    }
-  };
-}
-
-/** Drives `useHttp().post` into an HTTP exception so failed submissions can be shown without network. */
-export function stubHttpFailure(): () => void {
-  const impl = (data?: Record<string, unknown>) => {
-    const http = defaultUseHttp!(data);
-    http.post = fn((_url: string, options?: HttpPostOptions) => {
-      options?.onHttpException?.();
-      return Promise.resolve();
-    });
-    return http;
-  };
-  useHttpMock.mockImplementation(impl);
-
-  return () => {
-    if (useHttpMock.getMockImplementation() === impl && defaultUseHttp) {
-      useHttpMock.mockImplementation(defaultUseHttp);
     }
   };
 }
@@ -500,7 +473,6 @@ export const defaultContentPage = {
   tenant: contentPageTenant,
   permalink: 'finansine-parama',
   other_lang_id: 140,
-  layout: 'default' as const,
   show_table_of_contents: true,
   show_title: true,
   show_breadcrumbs: true,
@@ -553,7 +525,6 @@ export const wideContentPage = {
   title: 'Pirmakursių integracijos programa',
   permalink: 'pirmakursiu-integracija',
   other_lang_id: null,
-  layout: 'wide' as const,
   show_table_of_contents: false,
   featured_image: null,
   meta_description: 'Visi renginiai, stovyklos ir mentorystės programos, padedančios sklandžiai pradėti studijas universitete.',
@@ -592,6 +563,44 @@ export const wideContentPage = {
         ],
         options: { width: 'wide' },
       },
+    ],
+  },
+};
+
+const stepsPart = (id: number, width: string) => ({
+  id,
+  type: 'process-steps',
+  json_content: [
+    { title: 'Pasirink', text: 'Peržvelk galimybes ir terminus.' },
+    { title: 'Pateik', text: 'Užpildyk prašymą sistemoje.' },
+    { title: 'Sulauk atsakymo', text: 'Sprendimas ateina el. paštu.' },
+  ],
+  options: { title: `Žingsniai (${width})`, columns: 3, width },
+});
+
+const questionsPart = (id: number, width?: string) => ({
+  id,
+  type: 'shadcn-accordion',
+  json_content: [{ label: 'Kada priimami prašymai?', content: tiptapDoc(['Kiekvieno semestro pradžioje.']) }],
+  options: { title: `Klausimai (${width ?? 'numatytasis'})`, align: 'start', ...(width && { width }) },
+});
+
+/** Text, then a section at every width. */
+export const sectionWidthsContentPage = {
+  ...defaultContentPage,
+  id: 43,
+  title: 'Skyriai visais pločiais',
+  featured_image: null,
+  children: [],
+  content: {
+    parts: [
+      guideTiptapPart,
+      questionsPart(401),
+      stepsPart(402, 'content'),
+      stepsPart(403, 'wide'),
+      stepsPart(404, 'full'),
+      questionsPart(405, 'content'),
+      { ...guideTiptapPart, id: 406 },
     ],
   },
 };

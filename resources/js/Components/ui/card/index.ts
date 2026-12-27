@@ -15,7 +15,7 @@ export const cardVariants = cva(
     variants: {
       variant: {
         default: 'u-panel text-card-foreground',
-        surface: 'border-border u-inset text-foreground',
+        surface: 'border-border u-inset text-foreground [backdrop-filter:var(--surface-blur)]',
         interactive: 'u-panel text-card-foreground hover:border-(--button-outline-hover-border)',
         ghost: 'border-transparent bg-transparent',
       },
@@ -32,7 +32,7 @@ export const cardHeaderVariants = cva(
     variants: {
       size: {
         default: 'p-6',
-        compact: 'p-4 pb-3',
+        compact: 'p-4',
         sm: 'p-3',
       },
     },

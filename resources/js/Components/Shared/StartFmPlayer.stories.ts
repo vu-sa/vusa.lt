@@ -23,6 +23,7 @@ interface PlayerArgs {
 const meta = preview.type<{ args: PlayerArgs }>().meta({
   title: 'Shared/Controls/StartFM player',
   component: StartFmPlayer,
+  subcomponents: { StartFM },
   parameters: { layout: 'fullscreen' },
   argTypes: {
     status: { control: 'select', options: ['idle', 'connecting', 'playing', 'paused', 'error'] },
@@ -59,7 +60,7 @@ const meta = preview.type<{ args: PlayerArgs }>().meta({
         <main class="flex-1 p-6">
           <h1 class="text-xl font-semibold">START FM</h1>
           <p class="mt-2 text-sm text-muted-foreground">Studentų radijas</p>
-          <StartFM icon-only class="mt-4" />
+          <div class="mt-4"><StartFM /></div>
         </main>
         <div :class="surface === 'public' ? 'fixed inset-x-0 bottom-0 md:static' : 'shrink-0'">
           <StartFmPlayer :surface />
@@ -77,7 +78,14 @@ const meta = preview.type<{ args: PlayerArgs }>().meta({
 
 export default meta;
 
-export const Public = meta.story();
+export const Public = meta.story({
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Start FM' });
+    await userEvent.hover(trigger);
+    await expect(await within(canvasElement.ownerDocument.body).findByRole('tooltip')).toHaveTextContent('Klausyti START FM');
+    await userEvent.unhover(trigger);
+  },
+});
 
 export const Admin = meta.story({
   globals: { surface: 'admin' },

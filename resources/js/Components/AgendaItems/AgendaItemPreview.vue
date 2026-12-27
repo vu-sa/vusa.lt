@@ -16,15 +16,15 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ $t('Atidaryti klausimą') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
       <Button v-if="item.meeting_id" as-child variant="outline" size="sm" voice="sentence">
-        <Link :href="route('meetings.show', item.meeting_id)">
+        <PreviewLink action :href="route('meetings.show', item.meeting_id)">
           {{ entityText('open', 'meeting') }}
-        </Link>
+        </PreviewLink>
       </Button>
     </template>
 
@@ -33,9 +33,9 @@
         <AgendaItemTypeMark :type="item.type" />
       </PreviewFact>
       <PreviewFact v-if="institutionName" :label="$t('Institucija')">
-        <Link v-if="item.institution_ids?.length" :href="route('institutions.show', item.institution_ids[0])" class="hover:text-brand">
+        <PreviewLink v-if="item.institution_ids?.length" :href="route('institutions.show', item.institution_ids[0])" class="hover:text-brand">
           {{ institutionName }}
-        </Link>
+        </PreviewLink>
         <template v-else>
           {{ institutionName }}
         </template>
@@ -45,7 +45,7 @@
       <PreviewFact v-if="studentVote" :label="$t('Kaip balsavo studentai')">
         <StatusBadge :status="studentVote" />
       </PreviewFact>
-      <PreviewFact v-if="studentBenefit" :label="$t('Palankumas studentams')">
+      <PreviewFact v-if="studentBenefit" :label="$t('Nauda studentams')">
         <StatusBadge :status="studentBenefit" />
       </PreviewFact>
     </PreviewFacts>
@@ -59,11 +59,11 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';

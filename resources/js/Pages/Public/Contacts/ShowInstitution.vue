@@ -31,17 +31,17 @@
           </div>
         </div>
 
-        <ul
+        <dl
           v-if="availableDetails.length > 0"
           class="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-8 gap-y-5"
           data-slot="institution-details"
         >
-          <li v-for="item in availableDetails" :key="item.label" class="flex min-w-0 items-start gap-3">
-            <component :is="item.icon" class="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
-            <div class="min-w-0 leading-snug">
-              <p class="text-xs text-muted-foreground">
-                {{ item.label }}
-              </p>
+          <div v-for="item in availableDetails" :key="item.label" class="relative min-w-0 pl-8 leading-snug">
+            <dt class="text-xs text-muted-foreground">
+              <component :is="item.icon" class="absolute left-0 top-0.5 size-5 text-brand" aria-hidden="true" />
+              {{ item.label }}
+            </dt>
+            <dd>
               <a
                 v-if="item.href"
                 :href="safeHref(item.href)"
@@ -54,9 +54,9 @@
               <p v-else class="mt-0.5 break-words font-bold text-foreground">
                 {{ item.value }}
               </p>
-            </div>
-          </li>
-        </ul>
+            </dd>
+          </div>
+        </dl>
 
         <LinkTabs
           v-if="dutyTypeTabs && dutyTypeTabs.length > 1"
@@ -124,28 +124,28 @@
                 {{ studyLevelLabel(section.degree) }}
               </p>
             </div>
-            <div class="grid content-start gap-3 sm:grid-cols-2">
-              <ContactCard
-                v-for="person in section.people"
-                :key="person.contact.id"
-                :contact="person.contact"
-                :duties="(person.contact.duties ?? []) as ContactDuty[]"
-                :section
-                compact
-              />
-            </div>
+            <ul class="grid content-start gap-3 sm:grid-cols-2">
+              <li v-for="person in section.people" :key="person.contact.id">
+                <ContactCard
+                  :contact="person.contact"
+                  :duties="(person.contact.duties ?? []) as ContactDuty[]"
+                  :section
+                  compact
+                />
+              </li>
+            </ul>
           </section>
         </div>
 
-        <div v-else :class="contactGridClass">
-          <ContactCard
-            v-for="contact in shownContacts"
-            :key="contact.id"
-            :contact
-            :duties="(contact.duties ?? []) as ContactDuty[]"
-            :compact="smallCards"
-          />
-        </div>
+        <ul v-else :class="contactGridClass">
+          <li v-for="contact in shownContacts" :key="contact.id">
+            <ContactCard
+              :contact
+              :duties="(contact.duties ?? []) as ContactDuty[]"
+              :compact="smallCards"
+            />
+          </li>
+        </ul>
       </div>
     </section>
 

@@ -60,86 +60,123 @@ class ResolveLearningPath
         $knowledge = KnowledgeItem::query()->active()->ordered()
             ->with(['sources.document.institution.tenant', 'section', 'audiences' => fn ($query) => $query->with(LearningAudience::LABEL_RELATIONS)])
             ->withCount(['comments' => fn ($query) => $query->notErased()])->get();
+        $detections = self::detectAndPersist($users->pluck('id')->values(), $steps);
+        // Read after detection, which may have just written rows.
         $progress = LearningProgress::query()->whereIn('user_id', $users->pluck('id'))
             ->whereIn('progressable_type', [MorphMap::alias(LearningStep::class), MorphMap::alias(KnowledgeItem::class)])->get()->groupBy('user_id');
-        $detections = [];
-        $systemStepsByKey = $steps->where('is_system', true)->keyBy('key');
-        foreach (SystemStepRegistry::definitions() as $key => $definition) {
-            if ($definition['detector'] !== null) {
-                $detectedUserIds = app($definition['detector'])->doneFor($users->pluck('id')->values());
-                $detections[$key] = $detectedUserIds->flip();
-
-                if ($definition['persist'] && $detectedUserIds->isNotEmpty() && $systemStepsByKey->has($key)) {
-                    $systemStep = $systemStepsByKey->get($key);
-                    $persisted = app(PersistDetectedLearningProgress::class)->persistForStep($systemStep, $detectedUserIds);
-                    if ($persisted > 0) {
-                        $progress = LearningProgress::query()->whereIn('user_id', $users->pluck('id'))
-                            ->whereIn('progressable_type', [MorphMap::alias(LearningStep::class), MorphMap::alias(KnowledgeItem::class)])->get()->groupBy('user_id');
-                    }
-                }
-            }
-        }
+        $candidates = $steps->concat($knowledge);
         $paths = collect();
         foreach ($users as $user) {
             $userDuties = $user->current_or_upcoming_duties;
-            $repDuties = $userDuties->whereIn('id', $repIds)->sortBy(fn (Duty $duty) => $duty->pivot->start_date);
-            $first = $repDuties->first();
+            $first = $userDuties->whereIn('id', $repIds)->sortBy(fn (Duty $duty) => $duty->pivot->start_date)->first();
             $termStart = $first?->pivot->start_date;
             $end = $first?->pivot->end_date ?? ($first ? ($cadences[$first->id] ?? null)?->end_date : null);
-            $facts = [];
-            foreach ($userDuties as $duty) {
-                $tenant = $duty->institution?->tenant_id;
-                $values = [
-                    'everyone' => ['*'],
-                    'duty' => [$duty->id],
-                    'institution' => $duty->institution ? [$duty->institution->id] : [],
-                    'institution_type' => $duty->institution?->types->flatMap(fn ($type) => $institutionTypes[$type->id] ?? [$type->id])->all() ?? [],
-                    'duty_type' => $duty->types->flatMap(fn ($type) => $dutyTypes[$type->id] ?? [$type->id])->all(),
-                    'responsibility' => $duty->roles->pluck('id')->all(),
-                    'purpose' => $duty->roles->pluck('purpose')->filter()->map(fn (ResponsibilityPurpose $purpose) => $purpose->value)->all(),
-                ];
-                foreach ($values as $type => $ids) {
-                    foreach ($ids as $id) {
-                        $facts[$type][(string) $id]['all'] = true;
-                        if ($tenant !== null) {
-                            $facts[$type][(string) $id][$tenant] = true;
-                        }
-                    }
-                }
-            }
-            $userProgress = $progress->get($user->id, collect())->keyBy(fn (LearningProgress $row): string => $row->progressable_type.':'.$row->progressable_id);
-            $resolved = collect();
-            $meetingPrep = collect();
-            $knowledgeItems = collect();
-            foreach ($steps->concat($knowledge) as $step) {
-                $matched = $step->audiences->filter(fn (LearningAudience $audience): bool => self::inAudience($audience, $facts));
-                if ($matched->isEmpty()) {
-                    continue;
-                }
-                $winner = $matched->sortBy(fn (LearningAudience $audience): array => [
-                    array_search($audience->importance, LearningImportance::cases(), true),
-                    $audience->stage?->order() ?? 4, $audience->order, $audience->id,
-                ])->first();
-                $locale = app()->getLocale();
-                $notes = $matched->filter(fn (LearningAudience $audience): bool => filled($audience->getTranslation('description', $locale, false)))
-                    ->map(fn (LearningAudience $audience): array => ['label' => $audience->label($locale), 'description' => (string) $audience->getTranslation('description', $locale, false)])->values()->all();
-                $item = self::resolveStep($step, $winner, $notes, $userProgress->get($step->getMorphClass().':'.$step->id), $step instanceof LearningStep && $step->is_system && isset($detections[$step->key][$user->id]));
-                if ($step instanceof KnowledgeItem) {
-                    $knowledgeItems->push($item);
-
-                    continue;
-                }
-                match ($step->kind) {
-                    LearningStepKind::Action => $resolved->push($item),
-                    LearningStepKind::MeetingPrep => $meetingPrep->push($item),
-                };
-            }
-            $sort = fn (ResolvedLearningItem $item): array => [$item->stage?->order() ?? 4, $item->item->order, $item->item->id];
+            $items = self::matchingItems(
+                $candidates,
+                self::audienceFacts($userDuties, $institutionTypes, $dutyTypes),
+                $progress->get($user->id, collect())->keyBy(fn (LearningProgress $row): string => $row->progressable_type.':'.$row->progressable_id),
+                array_keys(array_filter($detections, fn (Collection $detected): bool => $detected->has($user->id))),
+            );
             $paths->put($user->id, new LearningPath($user, self::stage($first !== null, $termStart, $end), $termStart,
-                $resolved->sortBy($sort)->values(), $knowledgeItems->sortBy($sort)->values(), $meetingPrep->sortBy($sort)->values()));
+                self::stepsOfKind($items, LearningStepKind::Action),
+                $items->filter(fn (ResolvedLearningItem $item): bool => $item->item instanceof KnowledgeItem)->values(),
+                self::stepsOfKind($items, LearningStepKind::MeetingPrep)));
         }
 
         return $paths;
+    }
+
+    /**
+     * @param  Collection<int, string>  $userIds
+     * @param  EloquentCollection<int, LearningStep>  $steps
+     * @return array<string, Collection<string, int>> detected user ids as keys, by system step key
+     */
+    private static function detectAndPersist(Collection $userIds, EloquentCollection $steps): array
+    {
+        $detections = [];
+        $systemStepsByKey = $steps->where('is_system', true)->keyBy('key');
+        foreach (SystemStepRegistry::definitions() as $key => $definition) {
+            if ($definition['detector'] === null) {
+                continue;
+            }
+            $detectedUserIds = app($definition['detector'])->doneFor($userIds);
+            $detections[$key] = $detectedUserIds->flip();
+
+            if ($definition['persist'] && $detectedUserIds->isNotEmpty() && $systemStepsByKey->has($key)) {
+                app(PersistDetectedLearningProgress::class)->persistForStep($systemStepsByKey->get($key), $detectedUserIds);
+            }
+        }
+
+        return $detections;
+    }
+
+    /**
+     * What the user's duties make them part of: `[audience type][source id][tenant id or 'all']`.
+     *
+     * @param  EloquentCollection<int, Duty>  $duties
+     * @param  array<int, list<int>>  $institutionTypes
+     * @param  array<int, list<int>>  $dutyTypes
+     * @return array<string, array<string, array<int|string, true>>>
+     */
+    private static function audienceFacts(EloquentCollection $duties, array $institutionTypes, array $dutyTypes): array
+    {
+        $facts = [];
+        foreach ($duties as $duty) {
+            $tenant = $duty->institution?->tenant_id;
+            $values = [
+                'everyone' => ['*'],
+                'duty' => [$duty->id],
+                'institution' => $duty->institution ? [$duty->institution->id] : [],
+                'institution_type' => $duty->institution?->types->flatMap(fn ($type) => $institutionTypes[$type->id] ?? [$type->id])->all() ?? [],
+                'duty_type' => $duty->types->flatMap(fn ($type) => $dutyTypes[$type->id] ?? [$type->id])->all(),
+                'responsibility' => $duty->roles->pluck('id')->all(),
+                'purpose' => $duty->roles->pluck('purpose')->filter()->map(fn (ResponsibilityPurpose $purpose) => $purpose->value)->all(),
+            ];
+            foreach ($values as $type => $ids) {
+                foreach ($ids as $id) {
+                    $facts[$type][(string) $id]['all'] = true;
+                    if ($tenant !== null) {
+                        $facts[$type][(string) $id][$tenant] = true;
+                    }
+                }
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @param  Collection<int, LearningStep|KnowledgeItem>  $candidates
+     * @param  Collection<string, LearningProgress>  $progress
+     * @param  list<string>  $detectedStepKeys
+     * @return Collection<int, ResolvedLearningItem> in path order
+     */
+    private static function matchingItems(Collection $candidates, array $facts, Collection $progress, array $detectedStepKeys): Collection
+    {
+        $items = collect();
+        foreach ($candidates as $step) {
+            $matched = $step->audiences->filter(fn (LearningAudience $audience): bool => self::inAudience($audience, $facts));
+            if ($matched->isEmpty()) {
+                continue;
+            }
+            $winner = $matched->sortBy(fn (LearningAudience $audience): array => [
+                array_search($audience->importance, LearningImportance::cases(), true),
+                $audience->stage?->order() ?? 4, $audience->order, $audience->id,
+            ])->first();
+            $detected = $step instanceof LearningStep && $step->is_system && in_array($step->key, $detectedStepKeys, true);
+            $items->push(self::resolveStep($step, $winner, $progress->get($step->getMorphClass().':'.$step->id), $detected));
+        }
+
+        return $items->sortBy(fn (ResolvedLearningItem $item): array => [$item->stage?->order() ?? 4, $item->item->order, $item->item->id]);
+    }
+
+    /**
+     * @param  Collection<int, ResolvedLearningItem>  $items
+     * @return Collection<int, ResolvedLearningItem>
+     */
+    private static function stepsOfKind(Collection $items, LearningStepKind $kind): Collection
+    {
+        return $items->filter(fn (ResolvedLearningItem $item): bool => $item->item instanceof LearningStep && $item->item->kind === $kind)->values();
     }
 
     private static function inAudience(LearningAudience $audience, array $facts): bool
@@ -152,7 +189,7 @@ class ResolveLearningPath
         return isset($facts[$audience->type->value][$source][$audience->tenant_id ?? 'all']);
     }
 
-    private static function resolveStep(LearningStep|KnowledgeItem $step, LearningAudience $winner, array $notes, ?LearningProgress $progress, bool $detected): ResolvedLearningItem
+    private static function resolveStep(LearningStep|KnowledgeItem $step, LearningAudience $winner, ?LearningProgress $progress, bool $detected): ResolvedLearningItem
     {
         $stage = $step instanceof LearningStep && $step->kind === LearningStepKind::Action ? $winner->stage : null;
         $completedAt = $progress?->completed_at;
@@ -161,14 +198,14 @@ class ResolveLearningPath
             $state = $progress->status === LearningProgressStatus::Done ? 'done' : ($winner->importance->isSkippable() ? 'skipped' : 'pending');
         }
         if ($detected) {
-            return new ResolvedLearningItem($step, 'done', true, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $notes, $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
+            return new ResolvedLearningItem($step, 'done', true, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
         }
         if (self::sourceUpdated($step, $state, $completedAt)) {
             $state = 'updated';
         }
         $autoCompleted = $state === 'done' && $step instanceof LearningStep && SystemStepRegistry::persistsDetection($step);
 
-        return new ResolvedLearningItem($step, $state, $autoCompleted, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $notes, $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
+        return new ResolvedLearningItem($step, $state, $autoCompleted, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
     }
 
     public static function sourceUpdated(LearningStep|KnowledgeItem $step, string $state, ?Carbon $completedAt): bool

@@ -35,7 +35,7 @@ export interface DocumentFolderRow {
   sync_error_message: string | null;
   /** vusa.lt short link, set only while the document is published and its SharePoint link exists. */
   public_url: string | null;
-  can: { update: boolean };
+  can: { update: boolean; edit_title?: boolean };
 }
 
 /** One folder of the SharePoint document system, or every file below it (`api.v1.admin.documents.folder`). */

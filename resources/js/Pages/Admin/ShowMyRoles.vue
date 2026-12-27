@@ -5,7 +5,6 @@
     :lead="$t('access.lead')"
   >
     <OverviewSection
-      variant="home"
       :icon="Briefcase"
       :title="$t('access.current.title')"
       :count="access.current.length"
@@ -22,7 +21,6 @@
 
     <OverviewSection
       v-if="access.upcoming.length > 0"
-      variant="home"
       :icon="CalendarClock"
       :title="$t('access.upcoming.title')"
       :count="access.upcoming.length"
@@ -36,7 +34,6 @@
     </OverviewSection>
 
     <OverviewSection
-      variant="home"
       :icon="Compass"
       :title="$t('access.capabilities.title')"
       :empty="!access.isSuperAdmin && workspaces.length === 0"
@@ -46,7 +43,7 @@
       <CollectionRowList
         v-if="access.isSuperAdmin"
         :items="['super-admin']"
-        frame="attached"
+        frame="panel"
         :row-hover="() => false"
       >
         <p :class="['text-sm text-foreground', ROW_PADDING_CLASS]" data-testid="super-admin">
@@ -56,7 +53,7 @@
       <CollectionRowList
         v-else
         :items="workspaces"
-        frame="attached"
+        frame="panel"
         :item-key="workspace => workspace.key"
         :row-hover="() => false"
         data-testid="capabilities"
@@ -80,7 +77,6 @@
     </OverviewSection>
 
     <OverviewSection
-      variant="home"
       :icon="ShieldCheck"
       :title="$t('access.direct.title')"
       :count="access.directRoles.length"
@@ -90,7 +86,7 @@
     >
       <CollectionRowList
         :items="access.directRoles"
-        frame="attached"
+        frame="panel"
         :item-key="role => role"
         :row-hover="() => false"
         data-testid="direct-roles"
@@ -105,7 +101,6 @@
 
     <OverviewSection
       v-if="access.ended.length > 0"
-      variant="home"
       :icon="History"
       :title="$t('access.ended.title')"
       :count="access.ended.length"
@@ -120,7 +115,6 @@
 
     <OverviewSection
       id="history"
-      variant="home"
       :icon="Clock"
       :title="$t('access.history.title')"
       :count="access.history.length"
@@ -130,7 +124,7 @@
     >
       <CollectionRowList
         :items="access.history"
-        frame="attached"
+        frame="panel"
         :item-key="change => `${change.kind}-${change.dutyName}-${change.date}`"
         :row-hover="() => false"
         data-testid="access-history"

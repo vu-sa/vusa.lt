@@ -36,7 +36,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: pageTrash,
-    props: state => ({ deletedCount: pageTrash.length, homepageTenants: state === 'reader' ? [] : [tenant] }),
+    props: state => ({ canBulkEdit: state !== 'reader', deletedCount: pageTrash.length, homepageTenants: state === 'reader' ? [] : [tenant] }),
     routes: state => searchCollection('pages', pageRows, state, pageTrash),
   }),
   title: 'Admin/Content/Page list',

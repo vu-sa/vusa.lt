@@ -297,16 +297,21 @@ export interface News {
   } | null;
 }
 
-export interface TextBox {
+export interface FormBlock {
   json_content: Record<string, never>;
   options: {
-    title?: { lt: string; en: string };
-    placeholder?: { lt: string; en: string };
-    isClosed?: boolean;
-    closedMessage?: { lt: string; en: string };
+    formId?: string | null;
+    showTitle?: boolean;
     width?: BlockWidth;
   };
 }
+
+/** Mirrors `FormBlockResolver`; a closed form carries no fields. */
+export type FormBlockResolved = { type: 'form' } & (
+  | { status: 'open'; form: import('@/Components/Public/Registrations/types').RegistrationDefinition }
+  | { status: 'closed'; form: { name: string; closed_message: string | null } }
+  | { status: 'unavailable'; form: null }
+);
 
 /**
  * Public-facing news item structure returned by API and Inertia props.

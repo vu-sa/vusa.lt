@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\KnowledgeSectionKind;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,13 +11,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
  * @property array|string $title
  * @property array|string|null $description
- * @property KnowledgeSectionKind $kind
- * @property Carbon|null $date
  * @property int $order
  * @property int|null $tenant_id
  * @property string|null $created_by
@@ -42,15 +40,18 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['title', 'description', 'kind', 'date', 'order', 'tenant_id', 'created_by'])]
+#[Fillable(['title', 'description', 'order', 'tenant_id', 'created_by'])]
 class KnowledgeSection extends Model
 {
     use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
 
     public $translatable = ['title', 'description'];
 
-    #[\Override]
-    protected $attributes = ['kind' => 'topic'];
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)->logExcept(['order', 'reviewed_at']);
+    }
 
     /** @return HasMany<KnowledgeItem, $this> */
     public function items(): HasMany
@@ -66,6 +67,6 @@ class KnowledgeSection extends Model
 
     protected function casts(): array
     {
-        return ['kind' => KnowledgeSectionKind::class, 'date' => 'date', 'order' => 'integer'];
+        return ['order' => 'integer'];
     }
 }

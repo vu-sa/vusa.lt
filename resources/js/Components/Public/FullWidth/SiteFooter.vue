@@ -30,7 +30,7 @@
           <nav :aria-label="$t('accessibility.social_media_and_radio')" class="flex flex-wrap items-center gap-2">
             <FacebookButton icon-only />
             <InstagramButton icon-only />
-            <StartFM icon-only />
+            <StartFM />
           </nav>
         </section>
 

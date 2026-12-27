@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t('Fiksuoti posėdį'), onClick: () => actionWindow.open({ flow: 'meeting.create' }) } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="meetings"
@@ -16,13 +17,6 @@
     @row-action="(item, key) => actions.select(key)"
     @quick-filter="toggleQuickFilter"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isTrash" variant="brand" @click="actionWindow.open({ flow: 'meeting.create' })">
-        <Plus aria-hidden="true" />
-        {{ $t('Fiksuoti posėdį') }}
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions, pinned, view }">
       <CollectionRow v-if="isTrash" :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
         <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches"
@@ -64,7 +58,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Plus, RotateCcw, Trash2 } from '@lucide/vue';
+import { RotateCcw, Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
@@ -81,7 +75,6 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
 import { EmptyState } from '@/Components/Patterns';
 import MeetingPreview from '@/Components/Meetings/MeetingPreview.vue';
-import { Button } from '@/Components/ui/button';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import {
   isTrashView,

@@ -292,7 +292,7 @@ test('every text key used in resources/js/ has a translation', function (): void
 });
 
 /** Legacy sentence keys per area, lt + en together. Lower a number when keys move to short ones; never raise it. */
-const SENTENCE_KEY_CEILINGS = ['admin' => 1462, 'public' => 80, 'shared' => 334];
+const SENTENCE_KEY_CEILINGS = ['admin' => 1424, 'public' => 80, 'shared' => 334];
 
 test('sentence keys only decrease', function (string $area, int $ceiling): void {
     $keys = [];
@@ -305,7 +305,7 @@ test('sentence keys only decrease', function (string $area, int $ceiling): void 
         ->toBeGreaterThan($ceiling - 25, "Lower the {$area} ceiling to ".count($keys).'.');
 })->with(fn (): array => array_map(fn (string $area): array => [$area, SENTENCE_KEY_CEILINGS[$area]], LANG_AREAS));
 
-/** Retired English words (.ai/rules/lang.md). "unit" is retired only in the admin, except in "unit coordinator". */
+/** Retired English words (.ai/rules/lang-glossary.md). "unit" is retired only in the admin, except in "unit coordinator". */
 const RETIRED_ENGLISH = '/\\b(curators?|e-mails?|log(ged|ging)? ?(in|out)|logins?|divisions?|duty terms?|(this|last|current|whole|previous|your) terms?|Mano VU SA|colors?|centers?|centered|organiz\\w+|programs?|favorable)\\b/i';
 
 /** Keys whose text really means the word: counted items, SharePoint's own column. */
@@ -443,7 +443,7 @@ test('entityText() and deleteDialog() name entities that have every noun form', 
 });
 
 /** Short keys that repeat both texts of another key. Lower it when they merge; never raise it. */
-const DUPLICATE_TEXT_CEILING = 653;
+const DUPLICATE_TEXT_CEILING = 640;
 
 test('texts repeated under two short keys only decrease', function (): void {
     $english = allTexts('en');

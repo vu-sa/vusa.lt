@@ -17,6 +17,7 @@ export const menuEntry = (key: string, sections: string[], extra: Partial<MenuEn
   key,
   label: `shell.sections.${key}`,
   startsGroup: false,
+  featured: false,
   sections,
   ...extra,
 });
@@ -50,6 +51,9 @@ export const atstovavimas = workspace('atstovavimas', [
 export const rezervacijos = workspace('rezervacijos', [
   section('apzvalga', 'dashboard.reservations'),
   section('rezervacijos', 'reservations.index'),
+], [], [
+  menuEntry('apzvalga', ['apzvalga'], { featured: true }),
+  menuEntry('rezervacijos', ['rezervacijos'], { featured: true }),
 ]);
 
 export const svetaine = workspace('svetaine', ['puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'dokumentai', 'darbotvarkes_klausimai']
@@ -65,7 +69,7 @@ export const grouped = workspace('atstovavimas', [
   section('padaliniu_apzvalga', 'dashboard.atstovavimas.padaliniai'),
   section('statistika', 'dashboard.atstovavimas.statistika'),
 ], [], [
-  menuEntry('apzvalga', ['apzvalga']),
+  menuEntry('apzvalga', ['apzvalga'], { featured: true }),
   menuEntry('posedziai', ['posedziai', 'darbotvarkes_klausimai'], { startsGroup: true }),
-  menuEntry('stebesena', ['padaliniu_apzvalga', 'statistika'], { label: 'shell.menu.stebesena', startsGroup: true }),
+  menuEntry('stebesena', ['padaliniu_apzvalga', 'statistika'], { label: 'shell.menu.stebesena', startsGroup: true, featured: true }),
 ]);

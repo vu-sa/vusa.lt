@@ -157,9 +157,7 @@ class SupportRequest extends Model implements Commentable, ImageMediaOwner
      */
     public static function managers(): Collection
     {
-        return User::query()
-            ->whereHas('roles', fn (Builder $query) => $query->where('name', config('permission.super_admin_role_name')))
-            ->get();
+        return User::query()->superAdmins()->get();
     }
 
     /**

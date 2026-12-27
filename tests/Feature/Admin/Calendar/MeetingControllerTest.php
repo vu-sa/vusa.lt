@@ -402,6 +402,7 @@ describe('meeting show payload', function (): void {
             ->missing('documents')
             ->missing('pendingDocuments')
             ->missing('files')
+            ->where('filesCount', 0)
             ->missing('availableInstitutionsForAttach')
             ->whereType('incompleteTasksCount', 'integer')
             ->where('commentsCount', 0)
@@ -445,6 +446,11 @@ describe('read-only public meeting record', function (): void {
     });
 
     test('a member without meeting access reads the agenda of a public meeting only', function (): void {
+        FileableFile::factory()->create([
+            'fileable_type' => MorphMap::alias(Meeting::class),
+            'fileable_id' => $this->publicMeeting->id,
+        ]);
+
         asUserWithInertia($this->user)->get(route('meetings.show', $this->publicMeeting))
             ->assertOk()
             ->assertJsonMissingPath('liveProps')
@@ -453,6 +459,7 @@ describe('read-only public meeting record', function (): void {
                 ->where('readOnly', true)
                 ->has('meeting.agenda_items', 1)
                 ->missing('files')
+                ->where('filesCount', 0)
                 ->missing('tasks')
                 ->missing('documents')
                 ->missing('secretaries')
@@ -462,6 +469,22 @@ describe('read-only public meeting record', function (): void {
                 ->missing('meeting.comments')
                 ->missing('meeting.fileable_files')
             );
+    });
+
+    test('filesCount counts only available files for viewers who may open the meeting', function (): void {
+        FileableFile::factory()->count(2)->create([
+            'fileable_type' => MorphMap::alias(Meeting::class),
+            'fileable_id' => $this->publicMeeting->id,
+        ]);
+        FileableFile::factory()->create([
+            'fileable_type' => MorphMap::alias(Meeting::class),
+            'fileable_id' => $this->publicMeeting->id,
+            'deleted_externally_at' => now(),
+        ]);
+
+        asUserWithInertia(makeAdminUser($this->tenant))->get(route('meetings.show', $this->publicMeeting))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('filesCount', 2));
     });
 
     test('a member without meeting access cannot open a non-public meeting', function (): void {

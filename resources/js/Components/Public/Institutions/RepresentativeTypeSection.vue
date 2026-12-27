@@ -2,16 +2,16 @@
   <section>
     <SectionHeading v-if="title" :title :count="bodies.length" />
 
-    <div :class="['grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3', title && 'mt-5']">
-      <StudentRepInstitutionCard
-        v-for="body in shown"
-        :key="body.id"
-        :institution="body"
-        :scope="body.governance_scope"
-        :omit-type-slugs
-        :heading-tag="title ? 'h3' : 'h2'"
-      />
-    </div>
+    <ul :class="['grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3', title && 'mt-5']">
+      <li v-for="body in shown" :key="body.id">
+        <StudentRepInstitutionCard
+          :institution="body"
+          :scope="body.governance_scope"
+          :omit-type-slugs
+          :heading-tag="title ? 'h3' : 'h2'"
+        />
+      </li>
+    </ul>
 
     <Button
       v-if="bodies.length > limit && !showAll"

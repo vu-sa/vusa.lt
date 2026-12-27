@@ -17,7 +17,7 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="form-field-description" :label="$t('Trumpas paaiškinimas')">
-      <TiptapEditor :key="locale" v-model="model.description[locale]" :lang="locale" tools="description" html />
+      <TiptapEditor :key="locale" v-model="model.description[locale]" :lang="locale" tools="description" :placeholder="examples.description[locale]" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="type" :label="$t('Tipas')" required>
@@ -43,10 +43,10 @@
           <template #item="{ item, index }">
             <div class="flex flex-row items-center gap-2">
               <FormFieldWrapper :id="`option-value-${index}`" :label="$t('Reikšmė')" required>
-                <Input :id="`option-value-${index}`" :model-value="item.value ?? undefined" :disabled="item.locked" @update:model-value="item.value = $event" />
+                <Input :id="`option-value-${index}`" :model-value="item.value ?? undefined" :disabled="item.locked" :placeholder="examples.optionValue[locale]" @update:model-value="item.value = $event" />
               </FormFieldWrapper>
               <FormFieldWrapper :id="`option-label-${index}`" :label="$t('Pavadinimas')" required>
-                <Input :id="`option-label-${index}`" v-model="item.label[locale]" />
+                <Input :id="`option-label-${index}`" v-model="item.label[locale]" :placeholder="examples.optionLabel[locale]" />
               </FormFieldWrapper>
             </div>
           </template>
@@ -68,9 +68,7 @@
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div class="space-y-4 border border-t-0 border-border bg-card p-4">
-            <FormFieldWrapper id="use_model_options" :label="$t('Naudoti sistemos modelio reikšmes')">
-              <Checkbox id="use_model_options" :model-value="model.use_model_options" :disabled="hasRegistrations" @update:model-value="model.use_model_options = $event === true" />
-            </FormFieldWrapper>
+            <FormCheckboxRow id="use_model_options" v-model="model.use_model_options" :label="$t('Naudoti sistemos modelio reikšmes')" :disabled="hasRegistrations" />
             <FormFieldWrapper id="option_source" :label="$t('Duomenų šaltinis')">
               <NativeSelect id="option_source" :model-value="model.option_source ?? legacyOptionSource" :options="fieldModels"
                 :disabled="hasRegistrations || !model.use_model_options" :placeholder="$t('Pasirink modelį')"
@@ -81,16 +79,14 @@
       </Collapsible>
     </template>
 
-    <FormFieldWrapper id="is_required" :label="$t('Privalomas laukas')">
-      <Checkbox id="is_required" :model-value="model.is_required" :disabled="hasRegistrations && !savedField?.is_required" @update:model-value="model.is_required = $event === true" />
-    </FormFieldWrapper>
+    <FormCheckboxRow id="is_required" v-model="model.is_required" :label="$t('Privalomas laukas')" :disabled="hasRegistrations && !savedField?.is_required" />
 
     <FormFieldWrapper id="default_value" :label="$t('Automatiškai įrašomas atsakymas')">
-      <Input id="default_value" v-model="model.default_value[locale]" />
+      <Input id="default_value" v-model="model.default_value[locale]" :placeholder="examples.defaultValue[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="placeholder" :label="$t('Pagalbinis tekstas laukelyje')">
-      <Input id="placeholder" v-model="model.placeholder[locale]" />
+      <Input id="placeholder" v-model="model.placeholder[locale]" :placeholder="examples.placeholder[locale]" />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -104,12 +100,12 @@ import { computed, ref, toRaw, watch } from 'vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
-import { Checkbox } from '@/Components/ui/checkbox';
+import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
-import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { FIELD_EXAMPLES, FORM_FIELD_EXAMPLES as examples } from '@/Constants/I18n/Placeholders';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

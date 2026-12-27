@@ -13,6 +13,8 @@ export interface GanttColors {
   meetingAligned: string; // All votes aligned with student position
   meetingMixed: string; // Some aligned, some not
   meetingMisaligned: string; // None aligned
+  /** Drawn on a mark of any of the three, and around it. */
+  meetingMarkInk: string;
 
   // Check-in visualization
   checkInFill: string;
@@ -97,12 +99,12 @@ export const ganttColors: GanttColors = {
   // Meetings
   meetingComplete: 'var(--foreground)',
   meetingIncomplete: 'var(--status-attention)',
-  meetingNoItems: 'var(--muted-foreground)',
+  meetingNoItems: 'var(--status-attention)',
   meetingUnauthorized: 'var(--muted-foreground)',
-  meetingAligned: 'var(--plot-good)',
-  meetingMixed: 'var(--plot-mid)',
-  // Not --plot-bad: at icon size its brick red reads as the orange of an incomplete meeting.
-  meetingMisaligned: 'var(--status-danger)',
+  meetingAligned: 'var(--vote-good)',
+  meetingMixed: 'var(--vote-mid)',
+  meetingMisaligned: 'var(--vote-bad)',
+  meetingMarkInk: 'var(--background)',
 
   // Check-ins
   checkInFill: tint('status-attention', 12),

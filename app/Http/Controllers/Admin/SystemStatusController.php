@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\RunSystemMaintenanceRequest;
 use App\Models\Role;
 use App\Services\DeviceMetricService;
+use App\Services\KeyExpiryService;
 use App\Services\ListMetricService;
 use App\Services\SystemMaintenanceService;
 use App\Services\SystemMonitorService;
@@ -24,14 +25,21 @@ class SystemStatusController extends AdminController
     ) {}
 
     #[Authorize('viewAny', Role::class)]
-    public function index(Request $request)
+    public function index(Request $request, KeyExpiryService $keyExpiry)
     {
+        $isSuperAdmin = $request->user()->isSuperAdmin();
+        $status = $this->monitor->getAllStatus();
+
+        if ($isSuperAdmin) {
+            $status['key_expiry'] = $keyExpiry->status();
+        }
+
         return Inertia::render('Admin/SystemStatus', [
             'lastUpdated' => now()->toISOString(),
-            'status' => $this->monitor->getAllStatus(),
+            'status' => $status,
             'deviceMetrics' => $this->deviceMetrics->getRecentMetrics(30),
             'listMetrics' => $this->listMetrics->recent(30),
-            'maintenanceActions' => $request->user()->isSuperAdmin()
+            'maintenanceActions' => $isSuperAdmin
                 ? array_map(fn (SystemMaintenanceAction $action) => [
                     'action' => $action->value,
                     'queued' => $action->isQueued(),

@@ -323,6 +323,10 @@ describe('show', function (): void {
                 ->where('availableNow', 1)
                 ->has('currentLoans', 1)
                 ->where('currentLoans.0.overdue', false)
+                ->has('currentLoans.0.reservation.resources', 1)
+                ->where('currentLoans.0.reservation.resources.0.id', $this->resource->id)
+                ->where('currentLoans.0.reservation.users.0.name', $this->member->name)
+                ->missing('currentLoans.0.reservation.users.0.email')
                 ->has('upcoming', 1)
                 ->where('can.reserve', true)
                 ->where('can.update', false)
@@ -397,6 +401,8 @@ describe('show', function (): void {
                 ->where('currentLoans.0.reservation_id', null)
                 ->where('currentLoans.0.name', null)
                 ->where('currentLoans.0.href', null)
+                ->missing('currentLoans.0.reservation')
+                ->missing('currentLoans.0.users')
             );
     });
 

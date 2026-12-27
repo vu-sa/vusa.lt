@@ -58,7 +58,7 @@
           :minute-step="15"
           :suggest-from="startSuggestionsFrom"
           clearable
-          class="h-11 w-32 text-sm"
+          class="w-32 text-sm"
           :aria-label="$t('Kada klausimas pradedamas svarstyti')"
           @update:model-value="(value) => draft.start_time = formatTimeValue(value) || null"
         />
@@ -68,7 +68,7 @@
           :minute-step="15"
           :suggest-from="parseTimeValue(draft.start_time) ?? startSuggestionsFrom"
           clearable
-          class="h-11 w-32 text-sm"
+          class="w-32 text-sm"
           :aria-label="$t('Kada klausimo svarstymas baigiamas')"
           @update:model-value="(value) => draft.end_time = formatTimeValue(value) || null"
         />
@@ -164,7 +164,7 @@
     </div>
 
     <template v-if="canDelete" #danger-zone>
-      <Button variant="ghost" voice="sentence" class="text-destructive hover:text-destructive" @click="emit('delete')">
+      <Button type="button" variant="ghost" voice="sentence" class="text-destructive hover:text-destructive" @click="emit('delete')">
         <Trash2 class="size-4" />
         {{ $t('meetings.item.delete') }}
       </Button>

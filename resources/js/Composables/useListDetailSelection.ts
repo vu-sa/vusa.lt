@@ -1,4 +1,4 @@
-import { useEventListener } from '@vueuse/core';
+import { defaultWindow, useEventListener } from '@vueuse/core';
 import { toValue, watch, type MaybeRefOrGetter } from 'vue';
 
 interface ListDetailSelectionOptions<T> {
@@ -11,8 +11,10 @@ interface ListDetailSelectionOptions<T> {
   enabled?: MaybeRefOrGetter<boolean>;
   /** Keys are handled only for events from inside this element or from the page body. */
   root?: MaybeRefOrGetter<HTMLElement | null | undefined>;
-  /** ↑/↓ still move from a text input, so a picker's search box drives the list. */
-  arrowsFromInput?: boolean;
+  /** Listen on the root itself for an embedded list, leaving the rest of the page alone. */
+  listenOnRoot?: boolean;
+  /** Allow ↑/↓ from text inputs matching this selector, or from any input when true. */
+  arrowsFromInput?: boolean | string;
   /** A row's own link or button: keys from it move the list instead of being left to the control. */
   rowSelector?: string;
   /** The detail beside the list: ↑/↓ keep walking from its controls, while Enter stays theirs. */
@@ -95,7 +97,10 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
     }
   }
 
-  useEventListener('keydown', (event: KeyboardEvent) => {
+  const keyTarget = () => options.listenOnRoot ? toValue(options.root) : defaultWindow;
+
+  useEventListener(keyTarget, 'keydown', (keyEvent) => {
+    const event = keyEvent as KeyboardEvent;
     const target = event.target as HTMLElement | null;
     if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key) || !ownsEvent(event, target)) {
       return;
@@ -105,7 +110,10 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
     if (event.key === 'Enter') {
       open(event, isField);
     }
-    else if (!isField || (options.arrowsFromInput && target?.tagName === 'INPUT')) {
+    else if (!isField || (target?.tagName === 'INPUT' && (
+      options.arrowsFromInput === true
+      || (typeof options.arrowsFromInput === 'string' && target.matches(options.arrowsFromInput))
+    ))) {
       move(event, event.key === 'ArrowDown' ? 1 : -1);
     }
   });

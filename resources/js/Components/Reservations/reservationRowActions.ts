@@ -1,5 +1,5 @@
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, Ban, Check, CheckCheck, PackageCheck, PackageX, Undo2, X } from '@lucide/vue';
+import { Ban, Check, CheckCheck, PackageCheck, PackageX, Undo2, X } from '@lucide/vue';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import {
@@ -31,7 +31,7 @@ export function reservationRowActions(
     && getActionablePivotIds(reservation, ['created', 'reserved']).length > 0;
 
   return [
-    ...(includeOpen ? [{ key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, href: route('reservations.show', reservation.id), disabled }] : []),
+    ...(includeOpen ? [{ key: 'open', label: $t('common.open'), role: 'open' as const, href: route('reservations.show', reservation.id), disabled }] : []),
     ...(primary ? [{ key: primary.decision, label: $t(getPrimaryActionLabelKey(primary)), icon: DECISION_ICONS[primary.decision], primary: true, disabled }] : []),
     ...(getLendablePivotIds(reservation).length
       ? [{ key: 'lent', label: $t('reservations.actions.mark_lent'), icon: PackageCheck, primary: !primary, menuOnly: Boolean(primary), disabled }]

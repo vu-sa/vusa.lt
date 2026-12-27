@@ -191,7 +191,7 @@
           :label="$t('notifications.preferences.digest_send_hour')"
         >
           <Select v-model="form.digest_send_hour">
-            <SelectTrigger id="digest-send-hour" class="w-full pointer-coarse:min-h-11" data-testid="digest-send-hour">
+            <SelectTrigger id="digest-send-hour" class="w-full" data-testid="digest-send-hour">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -358,12 +358,10 @@ const digestFrequencyOptions = computed<FormSegmentOption<number>[]>(() => [
 
 const digestSendHourOptions = Array.from({ length: 15 }, (_, index) => index + 7);
 
-const muteDurationOptions: FormSegmentOption<number>[] = [
-  { value: 1, label: `1 ${$t('val.')}` },
-  { value: 4, label: `4 ${$t('val.')}` },
-  { value: 24, label: `24 ${$t('val.')}` },
-  { value: 168, label: $t('1 sav.') },
-];
+const muteDurationOptions = computed<FormSegmentOption<number>[]>(() => [
+  { value: 168, label: $t('notifications.preferences.mute_week') },
+  { value: 720, label: $t('notifications.preferences.mute_month') },
+]);
 
 const mutedUntil = computed(() => props.notificationPreferences.muted_until);
 

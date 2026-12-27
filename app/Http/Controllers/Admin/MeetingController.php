@@ -244,6 +244,7 @@ class MeetingController extends AdminController
             'meeting' => $live(fn () => MeetingPresenter::forShow($loadMeeting(), request()->user(), $readOnly(), $agendaItemAbilities)),
             'readOnly' => fn (): bool => $readOnly(),
             'files' => Inertia::optional(fn () => MeetingPanelPresenter::files($meeting, $readOnly())),
+            'filesCount' => fn (): int => $readOnly() ? 0 : $meeting->availableFiles()->count(),
             'representatives' => $live(fn () => MeetingPanelPresenter::representatives($representatives())),
             'abilities' => $live(fn () => MeetingPresenter::abilities(
                 $canUpdate(),

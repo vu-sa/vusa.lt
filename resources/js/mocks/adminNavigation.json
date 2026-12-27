@@ -31,19 +31,6 @@
           ]
         },
         {
-          "key": "kelias",
-          "label": "shell.sections.kelias",
-          "routeName": "learningPath.show",
-          "routeParams": [],
-          "entityType": null,
-          "description": "shell.section_descriptions.kelias",
-          "collectionActions": [],
-          "matches": [
-            "learningPath.*",
-            "learningSteps.show"
-          ]
-        },
-        {
           "key": "atsakomybes",
           "label": "shell.sections.atsakomybes",
           "routeName": "profile.roles",
@@ -85,6 +72,7 @@
           "key": "apzvalga",
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "apzvalga"
           ]
@@ -93,22 +81,16 @@
           "key": "uzduotys",
           "label": "shell.sections.uzduotys",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "uzduotys"
-          ]
-        },
-        {
-          "key": "kelias",
-          "label": "shell.sections.kelias",
-          "startsGroup": false,
-          "sections": [
-            "kelias"
           ]
         },
         {
           "key": "atsakomybes",
           "label": "shell.sections.atsakomybes",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "atsakomybes"
           ]
@@ -117,6 +99,7 @@
           "key": "uzklausos",
           "label": "shell.menu.uzklausos",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "veiklos_uzklausos",
             "mano_uzklausos"
@@ -163,8 +146,7 @@
           "description": "shell.section_descriptions.padaliniu_apzvalga",
           "collectionActions": [],
           "matches": [
-            "dashboard.atstovavimas.padaliniai",
-            "representatives.show"
+            "dashboard.atstovavimas.padaliniai"
           ]
         },
         {
@@ -293,6 +275,7 @@
           "key": "apzvalga",
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "apzvalga"
           ]
@@ -301,6 +284,7 @@
           "key": "stebesena",
           "label": "shell.menu.stebesena",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "padaliniu_apzvalga",
             "statistika",
@@ -311,6 +295,7 @@
           "key": "institucijos",
           "label": "shell.sections.institucijos",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "institucijos",
             "institucijos_grafas"
@@ -320,6 +305,7 @@
           "key": "posedziai",
           "label": "shell.sections.posedziai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "posedziai",
             "darbotvarkes_klausimai"
@@ -329,6 +315,7 @@
           "key": "dokumentai",
           "label": "shell.sections.dokumentai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "dokumentai"
           ]
@@ -337,6 +324,7 @@
           "key": "problemos",
           "label": "shell.sections.problemos",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "problemos",
             "problemu_kategorijos"
@@ -346,6 +334,7 @@
           "key": "tikslai",
           "label": "shell.sections.tikslai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "tikslai"
           ]
@@ -471,6 +460,7 @@
           "key": "apzvalga",
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "apzvalga"
           ]
@@ -479,6 +469,7 @@
           "key": "rezervacijos",
           "label": "shell.sections.rezervacijos",
           "startsGroup": true,
+          "featured": true,
           "sections": [
             "rezervacijos"
           ]
@@ -487,6 +478,7 @@
           "key": "istekliai",
           "label": "shell.sections.istekliai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "istekliai",
             "kategorijos"
@@ -668,6 +660,7 @@
           "key": "apzvalga",
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "apzvalga"
           ]
@@ -676,6 +669,7 @@
           "key": "puslapiai",
           "label": "shell.sections.puslapiai",
           "startsGroup": true,
+          "featured": true,
           "sections": [
             "puslapiai"
           ]
@@ -684,6 +678,7 @@
           "key": "naujienos",
           "label": "shell.sections.naujienos",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "naujienos",
             "zymos"
@@ -693,6 +688,7 @@
           "key": "kalendorius",
           "label": "shell.sections.kalendorius",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "kalendorius",
             "renginiu_tipai"
@@ -702,6 +698,7 @@
           "key": "meniu_ir_nuorodos",
           "label": "shell.menu.meniu_ir_nuorodos",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "navigacija",
             "greitosios_nuorodos",
@@ -712,6 +709,7 @@
           "key": "failai_ir_dokumentai",
           "label": "shell.menu.failai_ir_dokumentai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "failai",
             "dokumentai"
@@ -721,6 +719,7 @@
           "key": "studiju_rinkiniai",
           "label": "shell.sections.studiju_rinkiniai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "studiju_rinkiniai"
           ]
@@ -912,6 +911,7 @@
           "key": "apzvalga",
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "apzvalga"
           ]
@@ -920,6 +920,7 @@
           "key": "nariai",
           "label": "shell.sections.nariai",
           "startsGroup": true,
+          "featured": true,
           "sections": [
             "nariai",
             "registracija_nariai",
@@ -930,6 +931,7 @@
           "key": "pareigybes",
           "label": "shell.sections.pareigybes",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "pareigybes",
             "pareigybiu_atnaujinimas",
@@ -940,6 +942,7 @@
           "key": "institucijos",
           "label": "shell.sections.institucijos",
           "startsGroup": false,
+          "featured": true,
           "sections": [
             "institucijos"
           ]
@@ -948,6 +951,7 @@
           "key": "padaliniai",
           "label": "shell.sections.padaliniai",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "padaliniai"
           ]
@@ -956,6 +960,7 @@
           "key": "studiju_programos",
           "label": "shell.sections.studiju_programos",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "studiju_programos"
           ]
@@ -964,6 +969,7 @@
           "key": "formos",
           "label": "shell.sections.formos",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "formos"
           ]
@@ -972,6 +978,7 @@
           "key": "konferencijos",
           "label": "shell.sections.konferencijos",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "konferencijos"
           ]
@@ -1158,6 +1165,7 @@
           "key": "apzvalga",
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "apzvalga"
           ]
@@ -1166,6 +1174,7 @@
           "key": "atsakomybes_ir_leidimai",
           "label": "shell.menu.atsakomybes_ir_leidimai",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "roles",
             "leidimai"
@@ -1175,6 +1184,7 @@
           "key": "tipai",
           "label": "shell.sections.tipai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "tipai",
             "instituciju_tipai",
@@ -1185,6 +1195,7 @@
           "key": "nustatymai",
           "label": "shell.sections.nustatymai",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "nustatymai"
           ]
@@ -1193,6 +1204,7 @@
           "key": "pagalbos_uzklausos",
           "label": "shell.sections.pagalbos_uzklausos",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "pagalbos_uzklausos"
           ]
@@ -1201,6 +1213,7 @@
           "key": "sistemos_busena",
           "label": "shell.sections.sistemos_busena",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "sistemos_busena",
             "laisku_eile",
@@ -1251,15 +1264,28 @@
           ]
         },
         {
-          "key": "wiki_mine",
-          "label": "shell.sections.wiki_mine",
-          "routeName": "knowledgeBase.mine",
+          "key": "kelias",
+          "label": "shell.sections.kelias",
+          "routeName": "learningPath.show",
           "routeParams": [],
           "entityType": null,
-          "description": "shell.section_descriptions.wiki_mine",
+          "description": "shell.section_descriptions.kelias",
           "collectionActions": [],
           "matches": [
-            "knowledgeBase.mine"
+            "learningPath.*",
+            "learningSteps.show"
+          ]
+        },
+        {
+          "key": "mokymai",
+          "label": "shell.sections.mokymai",
+          "routeName": "trainings.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.mokymai",
+          "collectionActions": [],
+          "matches": [
+            "trainings.*"
           ]
         },
         {
@@ -1273,18 +1299,6 @@
           "matches": [
             "knowledgeItems.alphabet",
             "knowledgeItems.show"
-          ]
-        },
-        {
-          "key": "wiki_graph",
-          "label": "shell.sections.wiki_graph",
-          "routeName": "knowledgeBase.graph",
-          "routeParams": [],
-          "entityType": null,
-          "description": "shell.section_descriptions.wiki_graph",
-          "collectionActions": [],
-          "matches": [
-            "knowledgeBase.graph"
           ]
         },
         {
@@ -1321,31 +1335,43 @@
           "key": "wiki",
           "label": "shell.sections.wiki",
           "startsGroup": false,
+          "featured": false,
           "sections": [
             "wiki"
           ]
         },
         {
-          "key": "wiki_mine",
-          "label": "shell.sections.wiki_mine",
+          "key": "kelias",
+          "label": "shell.sections.kelias",
           "startsGroup": false,
+          "featured": false,
           "sections": [
-            "wiki_mine"
+            "kelias"
+          ]
+        },
+        {
+          "key": "mokymai",
+          "label": "shell.sections.mokymai",
+          "startsGroup": false,
+          "featured": false,
+          "sections": [
+            "mokymai"
           ]
         },
         {
           "key": "rodykle",
           "label": "shell.sections.rodykle",
           "startsGroup": false,
+          "featured": false,
           "sections": [
-            "rodykle",
-            "wiki_graph"
+            "rodykle"
           ]
         },
         {
           "key": "turinio_tvarkymas",
           "label": "shell.menu.turinio_tvarkymas",
           "startsGroup": true,
+          "featured": false,
           "sections": [
             "wiki_biblioteka",
             "kelio_zingsniai"

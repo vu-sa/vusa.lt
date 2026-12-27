@@ -16,9 +16,41 @@
  */
 
 return [
-    'knowledgeItem' => ['model' => 'įrašas|įrašai|įrašų', 'accusative' => 'įrašą', 'gender' => 'm'],
+    'knowledgeItem' => [
+        'model' => 'įrašas|įrašai|įrašų',
+        'accusative' => 'įrašą',
+        'gender' => 'm',
+        'kind' => 'rūšis',
+        'kind_options' => ['term' => 'Sąvoka', 'material' => 'Medžiaga'],
+        'knowledge_section_id' => 'skyrius',
+        'abbreviation' => 'trumpinys',
+        'summary' => 'santrauka',
+        'description' => 'tekstas',
+        'is_active' => 'rodomas?',
+        'audiences' => 'kam skirta',
+        'sources' => 'šaltinis',
+        'subjects' => 'apie ką',
+        'structure' => 'vieta struktūroje',
+    ],
     'knowledgeSection' => ['model' => 'skyrius|skyriai|skyrių', 'accusative' => 'skyrių', 'gender' => 'm'],
-    'learningStep' => ['model' => 'mokymosi žingsnis|mokymosi žingsniai|mokymosi žingsnių', 'accusative' => 'mokymosi žingsnį', 'gender' => 'm'],
+    'training' => [
+        'model' => 'mokymai|mokymai|mokymų',
+        'accusative' => 'mokymus',
+        'gender' => 'm',
+        'date' => 'data',
+        'links' => 'nuorodos',
+    ],
+    'learningStep' => [
+        'model' => 'mokymosi žingsnis|mokymosi žingsniai|mokymosi žingsnių',
+        'accusative' => 'mokymosi žingsnį',
+        'gender' => 'm',
+        'kind' => 'rūšis',
+        'kind_options' => ['action' => 'Veiksmas', 'meeting_prep' => 'Pasiruošimas posėdžiui'],
+        'action_label' => 'mygtuko tekstas',
+        'action_url' => 'mygtuko nuoroda',
+        'is_active' => 'rodomas?',
+        'audiences' => 'kam skirta',
+    ],
 
     'document' => [
         'model' => 'dokumentas|dokumentai|dokumentų',

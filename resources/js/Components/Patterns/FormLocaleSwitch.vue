@@ -1,32 +1,24 @@
 <template>
   <div class="flex flex-wrap items-center gap-3" data-slot="form-locale-switch">
-    <div :class="[segmentGroupClass, compact && 'h-9! pointer-coarse:h-11!']" role="group" :aria-label="$t('Kalba')">
-      <button
-        v-for="loc in availableLocales"
-        :key="loc"
-        type="button"
-        :class="segmentVariants({ active: locale === loc })"
-        :aria-pressed="locale === loc"
-        :data-testid="`form-locale-${loc}`"
-        @click="locale = loc"
-      >
-        <LocaleFlag :locale="loc" />
-        <span>{{ loc.toUpperCase() }}</span>
+    <SegmentedToggle v-model="locale" :options :label="$t('Kalba')" :size="compact ? 'md' : 'default'">
+      <template #option="{ option, active }">
+        <LocaleFlag :locale="option.value" />
+        <span>{{ option.label }}</span>
         <span
-          v-if="missingLocaleCounts[loc]"
-          class="inline-block size-1.5 bg-destructive"
+          v-if="missingLocaleCounts[option.value]"
+          :class="['inline-block size-1.5', active ? 'bg-current' : 'bg-destructive']"
           :title="$t('Trūksta vertimų')"
         >
           <span class="sr-only">{{ $t('Trūksta vertimų') }}</span>
         </span>
-      </button>
-    </div>
+      </template>
+    </SegmentedToggle>
 
     <!-- Beside the switch, and holding its place while hidden, so switching language never moves the form. -->
     <div
       v-if="!compact"
       :class="[
-        'flex h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-medium pointer-coarse:h-12',
+        'flex h-10 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-medium pointer-coarse:h-11',
         'border-status-attention-border bg-status-attention-surface/75 text-status-attention backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none',
         !notice && 'invisible',
       ]"
@@ -45,7 +37,7 @@ import { Languages } from '@lucide/vue';
 import { computed } from 'vue';
 
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
-import { segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 
 const props = withDefaults(defineProps<{
   availableLocales?: Array<'lt' | 'en'>;
@@ -59,6 +51,12 @@ const props = withDefaults(defineProps<{
 });
 
 const locale = defineModel<'lt' | 'en'>('locale', { default: 'lt' });
+
+const options = computed(() => props.availableLocales.map(value => ({
+  value,
+  label: value.toUpperCase(),
+  testId: `form-locale-${value}`,
+})));
 
 const notice = computed(() => {
   const missing = props.missingLocaleCounts[locale.value] ?? 0;

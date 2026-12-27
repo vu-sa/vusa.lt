@@ -78,8 +78,8 @@ it('RateProfile draws no position for a rate without data', () => {
   ] } });
   const [empty, known] = wrapper.findAll('li.grid');
   expect(empty!.text()).toContain('–');
-  expect(empty!.findAll('.size-4\\.5.absolute')).toHaveLength(0);
-  expect(known!.findAll('.size-4\\.5.absolute')).toHaveLength(1);
+  expect(empty!.findAll('[data-slot=rate-now]')).toHaveLength(0);
+  expect(known!.findAll('[data-slot=rate-now]')).toHaveLength(1);
 });
 
 it('UnitLine selects a unit by pointer and keyboard', async () => {

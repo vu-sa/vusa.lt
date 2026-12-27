@@ -7,7 +7,7 @@
       !focused && 'max-md:hidden',
     ]"
   >
-    <div class="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 md:h-16 md:gap-3 lg:px-8">
+    <div class="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-5 sm:px-8 md:h-16 md:gap-3 lg:px-12">
       <Link
         v-if="!focused"
         :href="route('dashboard')"
@@ -58,7 +58,6 @@
           <ShellAccountMenu />
         </div>
       </template>
-      <slot name="staging-warning" />
     </div>
   </header>
 </template>

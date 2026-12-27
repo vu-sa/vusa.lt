@@ -31,7 +31,7 @@ export function useActionsColumn(scroller: Ref<HTMLElement | null>) {
   // The table inside grows when a column is turned on, while the scroller around it keeps its size.
   useResizeObserver(() => [scroller.value, scroller.value?.firstElementChild as HTMLElement | null], measureScroll);
 
-  const headClass = () => ['sticky right-0 z-10 whitespace-nowrap text-right', hasHiddenColumns.value && ['bg-secondary/40', STUCK]];
+  const headClass = () => ['sticky right-0 z-10 whitespace-nowrap text-right', hasHiddenColumns.value && ['bg-background/70', STUCK]];
   const cellClass = () => [
     'sticky right-0 z-10 whitespace-nowrap text-right transition-colors',
     hasHiddenColumns.value && ['bg-background/70 group-hover:bg-secondary/70 group-data-[state=selected]:bg-secondary/70', STUCK],

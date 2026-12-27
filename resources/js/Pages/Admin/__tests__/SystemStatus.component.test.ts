@@ -65,6 +65,22 @@ describe('SystemStatus', () => {
     expect(wrapper.get('article').text()).not.toContain('Nežinoma');
   });
 
+  it('lists each key with its date and links to where the dates are kept', () => {
+    const wrapper = mount(SystemStatus, {
+      props: {
+        ...props,
+        status: {
+          key_expiry: { status: 'warning', message: 'Baigiasi', details: [{ key: 'SharePoint', value: '2027-01-16 (liko 20 d.)' }], last_check: '2026-12-27' },
+        },
+      },
+    });
+    const card = wrapper.get('article');
+
+    expect(card.findAll('dt').map(term => term.text())).toEqual(['SharePoint']);
+    expect(card.get('dd').text()).toBe('2027-01-16 (liko 20 d.)');
+    expect(card.get('a').attributes('href')).toContain('settings.keys.edit');
+  });
+
   it('shows the device split with a row per day', () => {
     const wrapper = mount(SystemStatus, { props });
     const section = wrapper.get('[data-testid="device-metrics"]');

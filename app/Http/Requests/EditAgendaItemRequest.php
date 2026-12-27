@@ -29,6 +29,7 @@ class EditAgendaItemRequest extends FormRequest
         return [
             'focus' => ['nullable', 'string', 'max:64'],
             'action' => ['nullable', 'string', 'max:64'],
+            'tab' => ['nullable', 'string', 'max:32'],
         ];
     }
 }

@@ -232,30 +232,12 @@ class MeetingTaskSubscriber
             $meeting->load('agendaItems.votes')->loadMissing('institutions');
 
             if ($meeting->agendaItems->isEmpty()) {
-                if ($itemDeleted) {
-                    $this->completionHandler->findExistingTask($meeting)?->delete();
-                }
-
-                if ($itemDeleted || $refreshSchedule) {
-                    $task = $this->creationHandler->findExistingTask($meeting);
-                    if ($task === null) {
-                        $this->createAgendaTask($meeting);
-                    } elseif ($refreshSchedule) {
-                        $this->refreshTaskSchedule($task, $meeting, 3);
-                    }
-                }
+                $this->refreshEmptyAgendaTasks($meeting, $refreshSchedule, $itemDeleted);
 
                 return;
             }
 
-            $task = $this->completionHandler->findExistingTask($meeting);
-            if ($refreshSchedule && $task !== null) {
-                $this->refreshTaskSchedule($task, $meeting, 7);
-            }
-            if ($task === null && ! $meeting->tasks()->cancelledAgenda()->exists()) {
-                $task = $this->completionHandler->reopenIfNeeded($meeting, $meeting->agendaItems, keepExistingWhenEmpty: ! $refreshSchedule)
-                    ?? $this->ensureCompletionTaskExists($meeting);
-            }
+            $task = $this->resolveCompletionTask($meeting, $refreshSchedule);
 
             /** @var User|null $actor */
             $actor = Auth::user();
@@ -264,6 +246,36 @@ class MeetingTaskSubscriber
                 $this->notifyAudienceOfCompletion($meeting, $task, $actor);
             }
         });
+    }
+
+    private function refreshEmptyAgendaTasks(Meeting $meeting, bool $refreshSchedule, bool $itemDeleted): void
+    {
+        if ($itemDeleted) {
+            $this->completionHandler->findExistingTask($meeting)?->delete();
+        }
+
+        if ($itemDeleted || $refreshSchedule) {
+            $task = $this->creationHandler->findExistingTask($meeting);
+            if ($task === null) {
+                $this->createAgendaTask($meeting);
+            } elseif ($refreshSchedule) {
+                $this->refreshTaskSchedule($task, $meeting, 3);
+            }
+        }
+    }
+
+    private function resolveCompletionTask(Meeting $meeting, bool $refreshSchedule): ?Task
+    {
+        $task = $this->completionHandler->findExistingTask($meeting);
+        if ($refreshSchedule && $task !== null) {
+            $this->refreshTaskSchedule($task, $meeting, 7);
+        }
+        if ($task === null && ! $meeting->tasks()->cancelledAgenda()->exists()) {
+            $task = $this->completionHandler->reopenIfNeeded($meeting, $meeting->agendaItems, keepExistingWhenEmpty: ! $refreshSchedule)
+                ?? $this->ensureCompletionTaskExists($meeting);
+        }
+
+        return $task;
     }
 
     private function refreshTaskSchedule(?Task $task, Meeting $meeting, int $days): void

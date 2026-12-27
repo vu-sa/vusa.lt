@@ -13,9 +13,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'document') }}
-          </Link>
+          </PreviewLink>
         </Button>
         <Button v-if="document.anonymous_url" as-child variant="outline" size="sm" voice="sentence">
           <a :href="safeHref(document.anonymous_url)" target="_blank" rel="noopener noreferrer">
@@ -42,12 +42,12 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CircleSlash, ExternalLink } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import type { StatusPresentation } from '@/Constants/statusIcons';

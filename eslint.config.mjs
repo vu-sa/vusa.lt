@@ -10,7 +10,9 @@ import storybook from 'eslint-plugin-storybook';
 import stylistic from '@stylistic/eslint-plugin';
 import globals from 'globals';
 
+import { formButtonPlugin } from './scripts/eslint-form-button.mjs';
 import { htmlSourcePlugin } from './scripts/eslint-html-source.mjs';
+import { inertiaMockPlugin } from './scripts/eslint-inertia-mock.mjs';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const sourceResolver = createNodeResolver({
@@ -22,73 +24,22 @@ export const LEGACY_ADMIN_EXCEPTIONS = [
   'resources/js/Pages/Admin/Dashboard/Components/CoordinatorSkeleton.vue',
 ];
 
-const MIGRATED_ADMIN_COMPONENT_PATHS = [
-  'resources/js/Components/Layouts/Shell/**',
-  'resources/js/Components/CommandPalette/**',
-  'resources/js/Components/Layouts/RecordPage*.vue',
-  'resources/js/Components/Meetings/MeetingDatePlate.vue',
-  'resources/js/Components/Meetings/MeetingCompletionChecklist.vue',
-  'resources/js/Components/ActivityLog/RecordActivity.vue',
-  'resources/js/Components/Graphs/GanttZoomControl.vue',
-  'resources/js/Components/Graphs/MeetingsGantt.vue',
-  'resources/js/Components/Graphs/MeetingsGanttToolbar.vue',
-  'resources/js/Features/Admin/DutiableTimeline/*.vue',
-  'resources/js/Components/Patterns/FocusModeFrame.vue',
-  'resources/js/Features/Admin/TaskManager/TaskCompletionControl.vue',
-  'resources/js/Features/Admin/TaskManager/TaskDetails.vue',
-  'resources/js/Features/Admin/TaskManager/TaskRow.vue',
-  'resources/js/Components/Brand/**',
-  'resources/js/Components/ui/control/**',
-  'resources/js/Components/AgendaItems/**',
-  'resources/js/Components/Meetings/**',
-  'resources/js/Components/Discussions/**',
-  'resources/js/Components/Avatars/{UserAvatar,UsersAvatarGroup,UserPopover,UsersFactList}.vue',
-  'resources/js/Components/Home/**',
-  'resources/js/Components/Collection/**',
-  'resources/js/Components/Layouts/CollectionPage.vue',
-  'resources/js/Components/Meetings/MeetingCollectionRow.vue',
-  'resources/js/Components/ActionWindow/{ActionWindow,ActionWindowBody,ActionWindowScreen,ActionWindowPrimaryButton,ActionChoiceButton,ActionChoiceList,ReviewRow,ScreenLoading,AgendaItemsEditor}.vue',
-  'resources/js/Components/ActionWindow/screens/**',
-  'resources/js/Components/ActionWindow/screenRegistry.ts',
-  'resources/js/Components/Layouts/FormPage.vue',
-  'resources/js/Components/Patterns/SheetForm.vue',
-  'resources/js/Components/Patterns/ConfirmDialog.vue',
-  'resources/js/Components/Patterns/FormSection.vue',
-  'resources/js/Features/Admin/Occupancy/**',
-  'resources/js/Components/AdminForms/DutyForm.vue',
-  'resources/js/Components/AdminForms/{RelationshipForm,TypeForm,StudySetForm}.vue',
-  'resources/js/Features/Admin/Tags/**',
-  'resources/js/Components/Layouts/OverviewPage.vue',
-  'resources/js/Components/Duties/MyDutyTermRow.vue',
-  'resources/js/Components/Search/SearchResultGroup.vue',
-  'resources/js/Components/Search/Detail/MeetingDetailPreview.vue',
-  'resources/js/Components/Overview/**',
-  'resources/js/Components/Patterns/OverviewSection.vue',
-  'resources/js/Components/Reservations/**',
-  'resources/js/Components/Duties/**',
-  'resources/js/Components/Institutions/{AddCheckInDialog,InstitutionDutiesSection,InstitutionMeetingsList,InstitutionOverviewSection,RelatedInstitutionTile,SecretariesSection}.vue',
-  'resources/js/Components/AdminForms/{InstitutionForm,ReservationForm,ResourceForm,UserForm,TenantForm,StudyProgramForm}.vue',
-  'resources/js/Features/Admin/DutiableTimeline/**',
-  'resources/js/Features/Admin/ResourceCategories/**',
-  'resources/js/Features/Admin/Tenants/**',
-  'resources/js/Components/AdminForms/ProblemForm.vue',
-  'resources/js/Components/AdminForms/{FormForm,FormFieldForm}.vue',
-  'resources/js/Features/Admin/EventTypes/**',
-  'resources/js/Features/Admin/NavigationBuilder/**',
-  'resources/js/Components/AdminForms/{PageForm,NewsForm,CalendarForm,FormFieldWrapper,PermalinkField,PermalinkPreviewHint,SEOPreview,BannerForm,QuickLinkForm,NavigationForm,NavigationParentForm,TagForm}.vue',
-  'resources/js/Components/Analytics/ContentAnalyticsCard.vue',
-  'resources/js/Components/FileManager/**',
-  'resources/js/Features/Admin/SharepointFileManager/**',
-  'resources/js/Features/Admin/PermissionMatrix/**',
-  'resources/js/Features/Admin/Responsibilities/**',
-  'resources/js/Features/Admin/Notifications/{PushDeviceManagement,NotificationPreferences,DigestEmailSelector}.vue',
-  'resources/js/Features/Admin/TaskManager/**',
-  'resources/js/Features/Admin/Notifications/NotificationCard.vue',
-  'resources/js/Components/AdminForms/ResponsibilityForm.vue',
-  'resources/js/Components/SupportRequests/SupportRequestForm.vue',
-  'resources/js/Components/DutyUserWizard/**',
-  'resources/js/Features/Admin/MailingLists/**',
-
+const LEGACY_ADMIN_COMPONENT_EXCEPTIONS = [
+  'resources/js/Components/FileUpload/FileUploadArea.vue', // Circular upload spinner.
+  'resources/js/Components/FileUpload/ImageUpload.vue', // Shadows separate controls from the image.
+  'resources/js/Components/Graphs/GanttLegendModal.vue', // Round legend markers.
+  'resources/js/Components/Graphs/InstitutionGraph.vue', // Round markers and graph shadows.
+  'resources/js/Components/Patterns/TurtleMascot.vue', // Part of the mascot artwork.
+  'resources/js/Components/Statistics/charts/RateProfile.vue', // Round chart markers.
+  'resources/js/Components/Statistics/charts/SeatArc.vue', // Round seat markers.
+  'resources/js/Components/StructureGraph/NodeDetails.vue', // Shadow separates graph details from the canvas.
+  'resources/js/Components/StructureGraph/StructureGraphWrapper.vue', // Fixed dark modal scrim.
+  'resources/js/Features/Admin/Appearance/BackgroundPicker.vue', // Pill shapes in the background preview.
+  'resources/js/Features/Admin/Appearance/PictureChoice.vue', // Round picture selection badge.
+  'resources/js/Features/Admin/Knowledge/WikiGraph.vue', // Round graph markers.
+  'resources/js/Features/Admin/Knowledge/WikiLinkList.vue', // Shadow on link results.
+  'resources/js/Features/Admin/VisakStatistics/MeetingRhythmPanel.vue', // Round chart markers.
+  'resources/js/Features/Admin/VisakStatistics/SeatsPanel.vue', // Round seat indicators.
 ];
 
 // Shared import restriction fragments — reused in per-surface blocks so the
@@ -139,6 +90,13 @@ function oneOffFill(value) {
 function rawHue(value) {
   return value.split(/\s+/).map(token => token.replace(/^!/, '').split(':').at(-1))
     .find(token => rawHuePattern.test(token) && !/-(?:white|black)(?:\/|$)/.test(token));
+}
+
+function tinyText(value) {
+  return value.split(/\s+/).find((token) => {
+    const size = token.match(/(?:^|:)!?text-\[(?:length:)?(\d*\.?\d+)(px|rem)\](?:\/[^!]+)?!?$/);
+    return size && Number(size[1]) * (size[2] === 'rem' ? 16 : 1) < 11;
+  });
 }
 
 function classRule(message, find, { bindings = false } = {}) {
@@ -201,7 +159,7 @@ const menuLookRule = {
   },
   create(context) {
     function inspect(node, value) {
-      let parent = node.parent;
+      let { parent } = node;
       while (parent && parent.type !== 'VElement') {
         parent = parent.parent;
       }
@@ -220,12 +178,13 @@ const menuLookRule = {
   },
 };
 
-const adminRedesignPlugin = {
+export const adminRedesignPlugin = {
   rules: {
     'no-menu-restyle': menuLookRule,
     'no-legacy-utility': classRule('"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.', legacyUtility),
     'no-raw-hue': classRule('"{{utility}}" is a raw palette colour. Use a semantic token: foreground, border, status-*, plot-* or cat-* (see .ai/rules/css.md).', rawHue, { bindings: true }),
     'no-one-off-fill': classRule('"{{utility}}" is a one-off fill. Use a named surface: bg-field, u-control, u-panel or u-inset (see .ai/rules/css.md).', oneOffFill, { bindings: true }),
+    'no-tiny-text': classRule('"{{utility}}" is smaller than 11px. Use text-2xs or larger (see .ai/rules/css.md).', tinyText, { bindings: true }),
   },
 };
 
@@ -440,17 +399,42 @@ export default tseslint.config(
     rules: { 'admin-redesign/no-raw-hue': 'error' },
   },
   {
-    files: MIGRATED_ADMIN_COMPONENT_PATHS,
+    files: ['resources/js/{Components,Features/Admin}/**/*.{vue,ts}'],
+    ignores: [
+      'resources/js/Components/{Public,RichContent,TipTap}/**',
+      'resources/js/Components/ui/**',
+      '!resources/js/Components/ui/control/**',
+      'resources/js/Features/Admin/Seasons/**',
+      '**/__tests__/**',
+      '**/*.stories.*',
+      ...LEGACY_ADMIN_COMPONENT_EXCEPTIONS,
+    ],
     plugins: { 'admin-redesign': adminRedesignPlugin },
     rules: { 'admin-redesign/no-legacy-utility': 'error' },
   },
   {
+    files: ['resources/js/{Components,Features,Pages}/**/*.vue'],
+    plugins: { 'admin-redesign': adminRedesignPlugin },
+    rules: { 'admin-redesign/no-tiny-text': 'error' },
+  },
+  {
+    files: ['resources/js/**/*.{test,spec}.ts'],
+    plugins: { 'inertia-mock': inertiaMockPlugin },
+    rules: { 'inertia-mock/require-shared-factory': 'error' },
+  },
+  {
     files: ['resources/js/**/*.vue'],
     ignores: ['**/__tests__/**', '**/*.stories.*'],
-    plugins: { 'html-source': htmlSourcePlugin },
+    plugins: { 'html-source': htmlSourcePlugin, 'form-button': formButtonPlugin },
     rules: {
       'vue/no-v-html': 'off',
       'html-source/require-comment': 'error',
+      'form-button/require-type': 'error',
+      'vue/no-restricted-v-bind': ['error', {
+        element: '/^checkbox$/i',
+        argument: 'checked',
+        message: 'Use v-model on Checkbox: reka-ui exposes only modelValue, so :checked does nothing.',
+      }],
       // One look and a 24-hour clock everywhere (.ai/rules/pickers.md).
       'vue/no-restricted-static-attribute': ['error', ...['date', 'time', 'datetime-local'].map(value => ({
         key: 'type',
@@ -527,11 +511,11 @@ export default tseslint.config(
             message: 'Public surfaces build on ui/, Brand/, Shared/ and Public/. Move what both surfaces need into Brand/ or Shared/.',
           },
           {
-            // RichContent renders public blocks inside the editor; NavigationBuilder and the home site
-            // lists preview the public site on purpose.
+            // RichContent renders public blocks inside the editor; NavigationBuilder, QuickLinks and
+            // Occupancy preview the public site on purpose.
             target: [
               'resources/js/Pages/Admin',
-              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks)/**',
+              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks|Occupancy)/**',
               'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|Home)/**',
               'resources/js/Components/Home/!(SiteContentLists).vue',
               'resources/js/Components/*.{vue,ts}',
@@ -544,7 +528,6 @@ export default tseslint.config(
     },
   },
 
-  // Icon surface conventions (warn = migrate as you touch, not a hard block)
   // Admin surfaces must use Lucide; Fluent is for Public only.
   {
     files: [
@@ -554,7 +537,7 @@ export default tseslint.config(
       'resources/js/Components/{Search,Pickers,ActivityLog,FileManager}/**/*.{vue,ts}',
     ],
     rules: {
-      'no-restricted-imports': ['warn', {
+      'no-restricted-imports': ['error', {
         paths: [...lodashImportPaths, ...dateImportPaths],
         patterns: [
           ...lodashImportPatterns,
@@ -636,7 +619,7 @@ export default tseslint.config(
     rules: { 'viewport/shared-width-query': 'error' },
   },
 
-  // One HTTP convention (AGENTS.md "Routes & API"); blocking via eslint.boundaries.config.mjs.
+  // One HTTP convention (.ai/rules/frontend.md); blocking via eslint.boundaries.config.mjs.
   {
     files: ['resources/js/**/*.{vue,ts,tsx,js,jsx}'],
     ignores: [
@@ -655,13 +638,13 @@ export default tseslint.config(
       'resources/js/Components/ui/upload/Upload.vue',
     ],
     rules: {
-      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' }, { name: 'XMLHttpRequest', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' }],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use apiRequest / useApi from @/Composables/useApi (.ai/rules/frontend.md).' }, { name: 'XMLHttpRequest', message: 'Use apiRequest / useApi from @/Composables/useApi (.ai/rules/frontend.md).' }],
       'no-restricted-syntax': ['error', {
         selector: 'ImportDeclaration[source.value=\'@vueuse/core\'] > ImportSpecifier[imported.name=\'useFetch\']',
-        message: 'Use useApi / apiRequest from @/Composables/useApi (AGENTS.md "Routes & API").',
+        message: 'Use useApi / apiRequest from @/Composables/useApi (.ai/rules/frontend.md).',
       }, {
         selector: 'MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(fetch|XMLHttpRequest)$/]',
-        message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").',
+        message: 'Use apiRequest / useApi from @/Composables/useApi (.ai/rules/frontend.md).',
       }],
     },
   },

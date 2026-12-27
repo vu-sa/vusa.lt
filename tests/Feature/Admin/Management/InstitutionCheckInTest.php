@@ -99,6 +99,22 @@ test('a coordinator can clear active reports for the institution they coordinate
     expect($report->fresh())->toBeNull();
 });
 
+test('a member can clear their active report on the afternoon of its last day', function (): void {
+    $member = makeUser(Tenant::query()->firstOrFail());
+    $institution = $member->duties()->firstOrFail()->institution;
+
+    $this->travelTo(today()->setTime(15, 0), function () use ($member, $institution): void {
+        $report = InstitutionCheckIn::factory()->for($institution)->for($member)->create([
+            'start_date' => today()->subDay()->toDateString(),
+            'end_date' => today()->toDateString(),
+        ]);
+
+        asUser($member)->delete(route('institutions.check-ins.destroyActive', $institution))->assertRedirect();
+
+        expect($report->fresh())->toBeNull();
+    });
+});
+
 test('institution update permission in another padalinys cannot clear reports here', function (): void {
     $tenant = Tenant::query()->firstOrFail();
     $otherTenant = Tenant::query()->whereKeyNot($tenant->id)->firstOrFail();

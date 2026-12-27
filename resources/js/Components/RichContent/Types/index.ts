@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CalendarRange,
   CaseUpper,
+  ClipboardList,
   Columns3,
   Film,
   GalleryHorizontalEnd,
@@ -20,7 +21,6 @@ import {
   Newspaper,
   Quote,
   Share2,
-  TextCursorInput,
   Workflow,
 } from '@lucide/vue';
 import { defineAsyncComponent, type Component } from 'vue';
@@ -235,21 +235,17 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./NumberStatEditor.vue')),
   },
-  'text-box': {
-    ...displayTypeRegistry['text-box'],
-    label: 'Teksto laukas',
-    icon: TextCursorInput,
-    description: 'Teksto įvedimo laukas su pateikimo mygtuku',
+  'form': {
+    ...displayTypeRegistry['form']!,
+    label: 'rich-content.form',
+    icon: ClipboardList,
+    description: 'rich-content.form_description',
+    isNew: true,
     category: 'embed',
     defaultContent: () => ({}),
-    defaultOptions: () => ({
-      title: { lt: '', en: '' },
-      placeholder: { lt: '', en: '' },
-      isClosed: false,
-      closedMessage: { lt: '', en: '' },
-    }),
+    defaultOptions: () => ({ formId: null }),
     inlineEditable: true,
-    editor: defineAsyncComponent(() => import('./TextBoxEditor.vue')),
+    editor: defineAsyncComponent(() => import('./FormBlockEditor.vue')),
   },
   'content-grid': {
     ...displayTypeRegistry['content-grid'],

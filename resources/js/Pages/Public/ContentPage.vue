@@ -42,12 +42,11 @@
   </h1>
 
   <!-- `.rc-shell` keeps the contents list from clipping full-width blocks to a second, narrower measure. -->
-  <div :class="pageLayout === 'default' && 'rc-shell pt-12 pb-16 md:pb-24'">
+  <div class="rc-shell pt-12 pb-16 md:pb-24">
     <!-- `text-base md:text-[1.0625rem]` keeps a line near 75 characters across the measure. -->
     <div
-      :class="['rc-canvas text-base md:text-[1.0625rem]', pageLayout === 'wide' && 'pt-12 pb-16 md:pb-24']"
-      :style="{ '--rc-measure': pageLayout === 'wide' ? '58rem' : '44rem' }"
-      :data-align="hasToc || pageLayout === 'wide' ? 'start' : undefined"
+      class="rc-canvas text-base md:text-[1.0625rem]"
+      :data-align="hasToc ? 'start' : undefined"
     >
       <HighlightsCallout v-if="page.highlights?.length" :highlights="page.highlights" />
 
@@ -66,9 +65,9 @@
 
       <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
     </div>
-    <aside v-if="hasToc" class="rc-aside hidden lg:block">
+    <div v-if="hasToc" class="rc-aside hidden lg:block">
       <TableOfContents :links="anchorLinks" :offset="160" />
-    </aside>
+    </div>
   </div>
 
   <FeedbackPopover />
@@ -95,7 +94,6 @@ type PageContentPart = AnchorablePart & { [key: string]: unknown };
 interface Page {
   featured_image_media?: ImageData | null;
   title: string;
-  layout?: 'default' | 'wide';
   show_table_of_contents?: boolean;
   show_title?: boolean;
   show_breadcrumbs?: boolean;
@@ -122,8 +120,6 @@ const props = defineProps<{
 
 const inertiaPage = usePage();
 
-const pageLayout = computed(() => props.page.layout === 'wide' ? 'wide' : 'default');
-
 const pageTitleClass = computed(() => [
   'u-display',
   props.page.title.length > 52
@@ -131,10 +127,9 @@ const pageTitleClass = computed(() => [
     : 'text-3xl sm:text-5xl',
 ]);
 
-// The sidebar ToC only applies to the `default` layout, requires at least one anchor,
-// and can be turned off per-page (Advanced Settings in PageForm).
+// The sidebar ToC requires at least one anchor and can be turned off per-page (Advanced Settings in PageForm).
 const hasToc = computed(() =>
-  pageLayout.value === 'default' && props.page.show_table_of_contents !== false && anchorLinks.value.length > 0);
+  props.page.show_table_of_contents !== false && anchorLinks.value.length > 0);
 
 // An author can hide the page's own title — e.g. when the page opens directly on a
 // hero/section block that already carries one. The whole masthead goes with it.

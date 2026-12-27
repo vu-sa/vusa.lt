@@ -40,7 +40,7 @@
         {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
         <span class="tabular-nums whitespace-nowrap text-foreground">{{ displayValue }}</span>
       </p>
-      <Button type="button" variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="resetToDefault">
+      <Button type="button" variant="outline" size="sm" voice="sentence" class="shrink-0" @click="resetToDefault">
         {{ $t('Atstatyti') }}
       </Button>
     </div>
