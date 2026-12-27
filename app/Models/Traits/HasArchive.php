@@ -3,14 +3,13 @@
 namespace App\Models\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasArchive
 {
     public function initializeHasArchive(): void
     {
         $this->mergeCasts(['archived_at' => 'datetime']);
-        $this->append(['is_active', 'is_archived']);
+        $this->append('is_archived');
     }
 
     /** A partial select cannot tell the state, so it does not claim one. */
@@ -54,12 +53,6 @@ trait HasArchive
     protected function serializedArchiveState(): bool
     {
         return $this->isArchived();
-    }
-
-    // Transitional(archive): remove when the admin client no longer reads is_active.
-    protected function isActive(): Attribute
-    {
-        return Attribute::get(fn (): bool => ! $this->serializedArchiveState());
     }
 
     public function getIsArchivedAttribute(): bool

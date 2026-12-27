@@ -13,6 +13,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\DutyDutyType;
 use App\Models\Pivots\DutySuccession;
+use App\Models\Traits\HasActiveFlag;
 use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasSharepointFiles;
@@ -137,6 +138,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 class Duty extends Model implements Archivable, AuthorizableContract, Commentable, GuardsForceDelete, SharepointFileableContract
 {
     use Authorizable, HasComments, HasFactory, HasRelationships, HasRoles, HasSharepointFiles, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, Notifiable, Searchable, SoftDeletes;
+    use HasActiveFlag;
     use HasArchive {
         scopeArchived as private scopeOwnArchived;
         scopeNotArchived as private scopeOwnNotArchived;

@@ -20,16 +20,6 @@ class InstitutionPolicy extends ModelPolicy
         return $user->isSuperAdmin();
     }
 
-    public function archive(User $user, Institution $institution): bool
-    {
-        return $this->update($user, $institution);
-    }
-
-    public function unarchive(User $user, Institution $institution): bool
-    {
-        return $this->update($user, $institution);
-    }
-
     public function viewArchiveStatus(User $user, Institution $institution): bool
     {
         return $this->update($user, $institution);

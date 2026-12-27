@@ -39,8 +39,8 @@ test('a tenant resource editor only receives mutation abilities within their ten
         'type' => 'resources', 'ids' => [$own->id, $other->id, 'missing'],
     ]))->assertOk()
         ->assertJsonPath('success', true)
-        ->assertJsonPath("data.{$own->id}", ['update' => true, 'delete' => true])
-        ->assertJsonPath("data.{$other->id}", ['update' => false, 'delete' => false])
+        ->assertJsonPath("data.{$own->id}", ['update' => true, 'delete' => true, 'unarchive' => false])
+        ->assertJsonPath("data.{$other->id}", ['update' => false, 'delete' => false, 'unarchive' => false])
         ->assertJsonMissingPath('data.missing');
 });
 
@@ -50,7 +50,7 @@ test('a read-only member receives no resource mutation abilities', function (): 
 
     asUser(makeUser($tenant))->getJson(route('api.v1.admin.recordAbilities', [
         'type' => 'resources', 'ids' => [$resource->id],
-    ]))->assertOk()->assertJsonPath("data.{$resource->id}", ['update' => false, 'delete' => false]);
+    ]))->assertOk()->assertJsonPath("data.{$resource->id}", ['update' => false, 'delete' => false, 'unarchive' => false]);
 });
 
 test('unreadable institutions are omitted from the response', function (): void {

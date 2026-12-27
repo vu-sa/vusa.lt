@@ -52,6 +52,7 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getDegreeOptions } from '@/Utils/Degrees';
 import { choiceToLanguages, languagesToChoice, STUDY_LANGUAGES, studyLanguagesLabel } from '@/Utils/studyLanguages';
+import { archivedStatus } from '@/Constants/statusIcons';
 
 import type { ImportChange, ImportItem } from './types';
 
@@ -83,12 +84,12 @@ function fieldLabel(field: ImportChange['field']): string {
     case 'degree': return $t('Laipsnis');
     case 'tenant': return $t('forms.fields.tenant');
     case 'languages': return $t('Dėstymo kalba');
-    case 'offered': return $t('Priskiriant narius');
+    case 'offered': return $t('Būsena');
   }
 }
 
 function display(field: ImportChange['field'], value: string | null): string {
-  if (field === 'offered') return value === '1' || value === 'true' ? $t('siūloma') : $t('nebesiūloma');
+  if (field === 'offered') return value === '1' || value === 'true' ? $t('archive.live') : $t(archivedStatus.label);
   if (value === null) return '—';
   if (field === 'degree') return degreeLabel(value) ?? value;
 

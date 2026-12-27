@@ -7,6 +7,7 @@ import {
   contentStatuses,
   deletedMemberStatus,
   meetingCompletionStatuses,
+  archivedStatus,
   notReservableStatus,
   statusFor,
   voteStatuses,
@@ -227,7 +228,7 @@ export const mapResource: Mapper<ResourceSearchResult> = (r: ResourceSearchResul
   href: route('resources.show', r.id),
   editHref: route('resources.edit', r.id),
   // Reservable is the healthy default and gets no badge.
-  statusBadge: r.is_reservable ? undefined : notReservableStatus,
+  statusBadge: r.is_archived ? archivedStatus : r.is_reservable ? undefined : notReservableStatus,
 });
 export const mapDuty: Mapper<DutySearchResult> = (d: DutySearchResult, ctx?: MapperContext) => {
   const external = isDutyExternal(d, ctx);

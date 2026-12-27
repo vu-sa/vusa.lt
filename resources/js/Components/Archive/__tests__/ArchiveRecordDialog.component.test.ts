@@ -69,6 +69,20 @@ describe('ArchiveRecordDialog', () => {
   });
 });
 
+describe('ArchiveRecordDialog for a resource', () => {
+  it('links a refusal to the reservations that cause it', async () => {
+    const wrapper = mount(ArchiveRecordDialog, {
+      props: { open: true, entity: 'resources', recordId: 'r1', name: 'Projektorius' },
+      global: { stubs: { ...commonStubs, ConfirmDialog } },
+    });
+    wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
+    (vi.mocked(router.patch).mock.calls.at(-1)![2] as { onError: (errors: Record<string, string>) => void }).onError({ archived_at: 'Rezervuotas.' });
+    await flushPromises();
+
+    expect(wrapper.get('a').attributes('href')).toBe(route('resources.show', 'r1'));
+  });
+});
+
 describe('ArchivedRecordAlert', () => {
   it('brings the record back', async () => {
     const wrapper = mount(ArchivedRecordAlert, { props: { entity: 'duties', recordId: 'd1' }, global: { stubs: commonStubs } });

@@ -4,10 +4,12 @@ namespace App\Models;
 
 use App\Actions\GetResourceManagers;
 use App\Collections\ReservationCollection;
+use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
+use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
@@ -44,6 +46,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $archived_at
+ * @property-read bool $is_archived
  * @property-read ReservationResource|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Reservation> $active_reservations
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Activity> $activitiesAsSubject
@@ -76,9 +80,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'name', 'description', 'identifier', 'location', 'capacity', 'is_reservable',
     'tenant_id', 'resource_category_id', 'media',
 ])]
-class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
+class Resource extends Model implements Archivable, GuardsForceDelete, ImageMediaOwner
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasImageMedia, HasTranslations, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasArchive, HasFactory, HasImageMedia, HasTranslations, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
 
     #[\Override]
     protected function casts(): array
@@ -160,6 +164,7 @@ class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
             'location' => $this->location,
             'capacity' => $this->capacity,
             'is_reservable' => $this->is_reservable,
+            'is_archived' => $this->isArchived(),
             'tenant_id' => $this->tenant_id,
             'tenant_ids' => $this->tenant_id ? [$this->tenant_id] : [],
             'tenant_shortname' => $this->tenant->shortname,
@@ -178,7 +183,7 @@ class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
      */
     public function scopeReservable($query)
     {
-        return $query->where('is_reservable', true);
+        return $query->where('is_reservable', true)->whereNull('archived_at');
     }
 
     /**

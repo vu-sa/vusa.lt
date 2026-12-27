@@ -161,6 +161,7 @@
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
+      <ArchiveRecordButton v-if="props.resource.id" entity="resources" :record-id="props.resource.id" :name="resourceTitle" />
       <FormDangerZone
         entity="resource"
         :name="resourceTitle"
@@ -177,6 +178,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowRight, Boxes, MapPin } from '@lucide/vue';
 import { capitalize, computed, ref, watch } from 'vue';
 
+import { ArchiveRecordButton } from '@/Components/Archive';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, FormPanel } from '@/Components/Patterns';
 import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';

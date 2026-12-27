@@ -417,7 +417,7 @@ class InstitutionPresenter
             ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
             ->select('id');
         $options = StudyProgram::query()
-            ->where(fn ($query) => $query->offered()->where('tenant_id', $institution->tenant_id))
+            ->where(fn ($query) => $query->notArchived()->where('tenant_id', $institution->tenant_id))
             ->orWhereIn('id', DB::table('dutiable_study_program')->whereIn('dutiable_id', $assigned)->select('study_program_id'));
 
         foreach ($options->get(['id', 'name', 'degree', 'tenant_id', 'languages']) as $program) {

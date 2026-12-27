@@ -12,11 +12,11 @@ import ShowType from './ShowType.vue';
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowType, {
-    states: { institutionType: 'Institution type', dutyType: 'Duty type', empty: 'No linked records' },
+    states: { institutionType: 'Institution type', dutyType: 'Duty type', empty: 'No linked records', archived: 'Archived' },
     tabs: ['overview', 'models', 'roles', 'relationships'],
     props: (args, title) => ({
       typeKind: args.state === 'dutyType' ? 'dutyType' : 'institutionType',
-      contentType: { id: 1, title: { lt: title('Taryba'), en: '' }, description: { lt: '', en: '' }, slug: 'taryba', parent_id: null },
+      contentType: { id: 1, title: { lt: title('Taryba'), en: '' }, description: { lt: '', en: '' }, slug: 'taryba', parent_id: null, is_archived: args.state === 'archived', archived_at: args.state === 'archived' ? '2026-11-20T10:00:00Z' : null },
       attachedModels: args.state === 'dutyType'
         ? [{ id: 'duty-1', name: 'Studentų atstovas' }]
         : args.state === 'empty' ? [] : [{ id: 'institution-1', name: 'VU Senatas' }],
@@ -26,7 +26,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       typeLinks: [],
       relationKinds: [],
       typeOptions: [],
-      can: { update: isEditor(args), delete: isEditor(args), manageLinks: isEditor(args), manageAssignments: args.state === 'empty' && isEditor(args), manageResponsibilities: false },
+      can: args.state === 'archived' ? { update: false, unarchive: isEditor(args), delete: false } : { update: isEditor(args), delete: isEditor(args), manageLinks: isEditor(args), manageAssignments: args.state === 'empty' && isEditor(args), manageResponsibilities: false },
     }),
   }),
   title: 'Admin/Types and categories/Type',
@@ -50,5 +50,14 @@ export const EmptyLinkedRecords = meta.story({
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Tvarkyti susietus įrašus' }));
     await expect(await screen.findByRole('dialog', { name: 'Susieti įrašai' })).toBeVisible();
+  },
+});
+
+export const Archived = meta.story({
+  args: { state: 'archived' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('button', { name: 'Grąžinti iš archyvo' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Redaguoti' })).not.toBeInTheDocument();
   },
 });

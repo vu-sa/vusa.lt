@@ -212,7 +212,7 @@ return [
         'degree' => 'laipsnis',
         'languages' => 'dėstymo kalba',
         'state_code' => 'valstybinis kodas',
-        'retired_at' => 'nebesiūloma nuo',
+        'archived_at' => 'archyvuota nuo',
         'degree_options' => [
             'BA' => 'Bakalauras',
             'MA' => 'Magistras',

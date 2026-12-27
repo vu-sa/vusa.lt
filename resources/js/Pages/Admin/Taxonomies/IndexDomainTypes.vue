@@ -11,6 +11,7 @@
     :item-key="type => String(type.id)"
     :columns
     compact
+    :row-muted="type => Boolean(type.is_archived)"
     table-fixed
     :trash="{ resource, count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti tipų')"
@@ -24,7 +25,12 @@
             :href="isTrash ? undefined : route(`${resource}.show`, item.id)"
             :sub="subOf(item)"
             mono
-          />
+          >
+            <span class="inline-flex max-w-full items-baseline gap-1.5">
+              <ArchivedMark v-if="item.is_archived" />
+              <span class="truncate">{{ titleOf(item) }}</span>
+            </span>
+          </CollectionPrimaryCell>
         </div>
       </CollectionRow>
     </template>
@@ -36,10 +42,23 @@
         :href="isTrash ? undefined : route(`${resource}.show`, item.id)"
         :sub="subOf(item)"
         mono
-      />
+      >
+        <span class="inline-flex max-w-full items-baseline gap-1.5">
+          <ArchivedMark v-if="item.is_archived" />
+          <span class="truncate">{{ titleOf(item) }}</span>
+        </span>
+      </CollectionPrimaryCell>
     </template>
   </CollectionPage>
 
+  <ArchiveRecordDialog
+    v-if="actions.archiving.value"
+    v-model:open="actions.archiveOpen.value"
+    :entity="resource"
+    :record-id="actions.archiving.value.id"
+    :name="actions.archiving.value.name"
+    @archived="actions.archived(actions.archiving.value.id)"
+  />
   <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
 </template>
 
@@ -48,6 +67,7 @@ import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, toRef } from 'vue';
 
+import { ArchivedMark, ArchiveRecordDialog } from '@/Components/Archive';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -56,6 +76,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { archivedStatus } from '@/Constants/statusIcons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 
 type TypeRow = (App.Entities.InstitutionType | App.Entities.DutyType) & { force_delete_blocked_reason?: string | null };
@@ -85,6 +106,15 @@ const source = useLocalCollectionSource<TypeRow>({
   items: toRef(props, 'types'),
   searchText: type => ('slug' in type && type.slug ? [titleOf(type), type.slug] : [titleOf(type)]),
   defaultSort: 'title:asc',
+  defaultFilters: isTrash ? undefined : { is_archived: ['false'] },
+  facets: isTrash
+    ? []
+    : [{
+        field: 'is_archived',
+        label: $t('Būsena'),
+        get: type => String(Boolean(type.is_archived)),
+        valueLabel: value => $t(value === 'true' ? archivedStatus.label : 'archive.live'),
+      }],
   sortOptions: () => [
     { value: 'title:asc', label: $t('Pagal pavadinimą (A–Z)'), by: titleOf },
     { value: 'title:desc', label: $t('Pagal pavadinimą (Z–A)'), by: titleOf },
@@ -93,12 +123,15 @@ const source = useLocalCollectionSource<TypeRow>({
 
 const rowAbilities = useRowAbilities(resource, () => isTrash ? [] : source.items.value.map(item => item.id));
 
-const actions = useCollectionRecordActions({
+const actions = useCollectionRecordActions<TypeRow>({
   source,
   canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: resource,
   openHref: id => route(`${resource}.show`, id),
-  canDelete: () => props.abilities.delete,
+  canArchive: item => rowAbilities.can(item.id, 'update'),
+  canUnarchive: item => rowAbilities.can(item.id, 'unarchive'),
+  onMutated: id => rowAbilities.invalidate([id]),
+  canDelete: item => !item.is_archived && props.abilities.delete,
   canRestore: () => props.abilities.restore,
   canForceDelete: () => canForceDelete.value,
 });

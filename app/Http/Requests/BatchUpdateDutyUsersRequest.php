@@ -116,8 +116,12 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             'user_changes.*.study_program_ids' => ['bail', 'nullable', 'array', 'list', 'max:20', $distinct],
             'user_changes.*.study_program_ids.*' => [
                 'bail', 'required', 'ulid',
-                static function (string $attribute, mixed $value, Closure $fail): void {
-                    if (StudyProgram::query()->whereKey($value)->doesntExist()) {
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    // A handover passes on the programme of the outgoing term, archived or not.
+                    $heldOnDuty = fn ($query) => $query->select('study_program_id')->from('dutiable_study_program')
+                        ->whereIn('dutiable_id', Dutiable::query()->where('duty_id', $this->route('duty')->id)->select('id'));
+
+                    if (StudyProgram::query()->whereKey($value)->where(fn ($query) => $query->whereNull('archived_at')->orWhereIn('id', $heldOnDuty))->doesntExist()) {
                         $fail('validation.exists')->translate();
                     }
                 },

@@ -1505,8 +1505,8 @@ test('the institution picker includes retired programmes on current terms from o
     $institution = Institution::factory()->for($this->tenant)->create();
     $duty = Duty::factory()->for($institution)->create();
     $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
-    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-    $assigned = StudyProgram::factory()->retired()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
+    $assigned = StudyProgram::factory()->archived()->create();
     Dutiable::factory()->forDuty($duty)->withStudyProgram($assigned)->create(['end_date' => today()]);
 
     $ids = collect(InstitutionPresenter::management($institution)['studyPrograms'])->pluck('id');

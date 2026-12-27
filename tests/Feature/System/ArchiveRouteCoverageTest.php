@@ -9,16 +9,21 @@ use App\Models\Calendar;
 use App\Models\Comment;
 use App\Models\Document;
 use App\Models\Duty;
+use App\Models\DutyType;
 use App\Models\FileableFile;
 use App\Models\Goal;
 use App\Models\Institution;
 use App\Models\InstitutionLink;
+use App\Models\InstitutionType;
+use App\Models\InstitutionTypeLink;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\PublicUrl;
+use App\Models\Resource;
 use App\Models\ResponsibilityGrant;
+use App\Models\StudyProgram;
 use App\Models\Task;
 use App\Models\Vote;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +39,20 @@ pest()->use(RefreshDatabase::class);
 const ARCHIVE_ROUTE_EXEMPTIONS = [
     'institutions.unarchive' => 'The explicit action removes the archive lock.',
     'duties.unarchive' => 'The explicit action removes the archive lock.',
+    'studyPrograms.unarchive' => 'The explicit action removes the archive lock.',
+    'studyPrograms.restore' => 'Restores a trashed row.',
+    'studyPrograms.forceDelete' => 'Permanent deletion is governed by the trash policy.',
+    'resources.unarchive' => 'The explicit action removes the archive lock.',
+    'resources.restore' => 'Restores a trashed row.',
+    'resources.forceDelete' => 'Permanent deletion is governed by the trash policy.',
+    'dutyTypes.unarchive' => 'The explicit action removes the archive lock.',
+    'dutyTypes.restore' => 'Restores a trashed row.',
+    'dutyTypes.forceDelete' => 'Permanent deletion is governed by the trash policy.',
+    'institutionTypes.unarchive' => 'The explicit action removes the archive lock.',
+    'institutionTypes.restore' => 'Restores a trashed row.',
+    'institutionTypes.forceDelete' => 'Permanent deletion is governed by the trash policy.',
+    'reservationCart.items.update' => 'A person’s own draft; checkout refuses an archived resource.',
+    'reservationCart.items.destroy' => 'A person’s own draft; checkout refuses an archived resource.',
     'institutions.restore' => 'Restores a trashed row.',
     'duties.restore' => 'Restores a trashed row.',
     'meetings.restore' => 'Restores a trashed row.',
@@ -92,7 +111,14 @@ test('every changing admin route with an archive binding refuses a super admin a
         'generated_conversions' => '[]', 'responsive_images' => '[]',
     ]);
 
+    $institutionType = InstitutionType::factory()->create();
+
     $records = [
+        StudyProgram::class => StudyProgram::factory()->create(),
+        Resource::class => Resource::factory()->create(),
+        DutyType::class => DutyType::factory()->create(),
+        InstitutionType::class => $institutionType,
+        InstitutionTypeLink::class => InstitutionTypeLink::factory()->create(['source_type_id' => $institutionType->id, 'target_type_id' => $institutionType->id]),
         Institution::class => $institution,
         Duty::class => $duty,
         Dutiable::class => Dutiable::factory()->forDuty($duty)->create(['start_date' => today()->subYear(), 'end_date' => today()->subMonth()]),
@@ -116,6 +142,9 @@ test('every changing admin route with an archive binding refuses a super admin a
     ];
 
     $institution->forceFill(['archived_at' => now()])->save();
+    foreach ([StudyProgram::class, Resource::class, DutyType::class, InstitutionType::class] as $class) {
+        $records[$class]->forceFill(['archived_at' => now()])->save();
+    }
     $this->actingAs($actor)->withoutMiddleware(UpdateLastAction::class);
     $tables = collect(Schema::getTables())->pluck('name')->reject(fn (string $table) => in_array($table, ['cache', 'cache_locks', 'sessions'], true))->all();
     $before = archiveRouteDatabaseSnapshot($tables);
@@ -166,5 +195,5 @@ test('every changing admin route with an archive binding refuses a super admin a
         }
     }
 
-    expect($checked)->toContain('institutions.update', 'duties.update', 'meetings.update', 'api.v1.admin.comments.update');
+    expect($checked)->toContain('studyPrograms.update', 'resources.update', 'dutyTypes.update', 'institutionTypes.update', 'institutions.update', 'duties.update', 'meetings.update', 'api.v1.admin.comments.update');
 });

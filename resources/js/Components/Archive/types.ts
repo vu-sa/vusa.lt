@@ -1,4 +1,4 @@
-export type ArchivableEntity = 'institutions' | 'duties';
+export type ArchivableEntity = 'institutions' | 'duties' | 'studyPrograms' | 'resources' | 'dutyTypes' | 'institutionTypes';
 
 export interface ArchiveSummary {
   endingCount: number;

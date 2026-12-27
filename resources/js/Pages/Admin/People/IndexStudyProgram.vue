@@ -12,6 +12,7 @@
     :columns
     record-dates
     table-fixed
+    :row-muted="program => Boolean(program.is_archived)"
     :selectable="mergeMode"
     :trash="{ resource: 'studyPrograms', count: deletedCount, active: isTrash }"
     :search-placeholder="entityText('search', 'studyProgram')"
@@ -33,16 +34,26 @@
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
         <div class="min-w-0 flex-1">
-          <CollectionPrimaryCell :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)" />
+          <CollectionPrimaryCell :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)">
+            <span class="inline-flex max-w-full items-baseline gap-1.5">
+              <ArchivedMark v-if="item.is_archived" />
+              <span class="truncate">{{ item.name }}</span>
+            </span>
+          </CollectionPrimaryCell>
           <p class="mt-2 text-xs text-muted-foreground">
-            {{ [item.tenant?.shortname, degreeLabel(item.degree), item.languages?.length ? studyLanguagesLabel(item.languages) : null, item.state_code, item.retired_at ? $t('nebesiūloma') : null].filter(Boolean).join(' · ') }}
+            {{ [item.tenant?.shortname, degreeLabel(item.degree), item.languages?.length ? studyLanguagesLabel(item.languages) : null, item.state_code].filter(Boolean).join(' · ') }}
           </p>
         </div>
       </CollectionRow>
     </template>
 
     <template #cell="{ item, column }">
-      <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)" />
+      <CollectionPrimaryCell v-if="column.key === 'name'" :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)">
+        <span class="inline-flex max-w-full items-baseline gap-1.5">
+          <ArchivedMark v-if="item.is_archived" />
+          <span class="truncate">{{ item.name }}</span>
+        </span>
+      </CollectionPrimaryCell>
       <span v-else-if="column.key === 'state_code'" class="text-muted-foreground tabular-nums">{{ item.state_code ?? '—' }}</span>
       <span v-else-if="column.key === 'degree'" class="text-muted-foreground">{{ degreeLabel(item.degree) }}</span>
       <span v-else-if="column.key === 'languages'" class="text-muted-foreground">{{ item.languages?.length ? studyLanguagesLabel(item.languages) : '—' }}</span>
@@ -77,6 +88,14 @@
     @close="mergeRecords = []"
     @merged="merged"
   />
+  <ArchiveRecordDialog
+    v-if="actions.archiving.value"
+    v-model:open="actions.archiveOpen.value"
+    entity="studyPrograms"
+    :record-id="actions.archiving.value.id"
+    :name="actions.archiving.value.name"
+    @archived="actions.archived(actions.archiving.value.id)"
+  />
   <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
 </template>
 
@@ -86,6 +105,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Merge, RefreshCw } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
+import { ArchivedMark, ArchiveRecordDialog } from '@/Components/Archive';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -98,6 +118,7 @@ import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { archivedStatus } from '@/Constants/statusIcons';
 import { entityText } from '@/Utils/entityText';
 
 type StudyProgramRow = App.Entities.StudyProgram & {
@@ -136,6 +157,7 @@ const source = useLocalCollectionSource<StudyProgramRow>({
   items: toRef(props, 'studyPrograms'),
   searchText: program => [program.name, program.state_code, program.degree, program.tenant?.shortname, ...linksOf(program).committees.map(({ name }) => name), ...linksOf(program).curators],
   defaultSort: 'name:asc',
+  defaultFilters: isTrash || mergeMode.value ? undefined : { is_archived: ['false'] },
   sortOptions: () => [
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: program => program.name },
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: program => program.name },
@@ -157,10 +179,10 @@ const source = useLocalCollectionSource<StudyProgramRow>({
       valueLabel: value => studyLanguagesLabel(value === 'none' ? null : choiceToLanguages(value)),
     },
     {
-      field: 'offered',
-      label: $t('Priskiriant narius'),
-      get: program => (program.retired_at ? 'no' : 'yes'),
-      valueLabel: value => (value === 'no' ? $t('Nebesiūloma') : $t('Siūloma')),
+      field: 'is_archived',
+      label: $t('Būsena'),
+      get: program => String(Boolean(program.is_archived)),
+      valueLabel: value => $t(value === 'true' ? archivedStatus.label : 'archive.live'),
     },
     {
       field: 'committee',
@@ -180,11 +202,14 @@ const source = useLocalCollectionSource<StudyProgramRow>({
 
 const rowAbilities = useRowAbilities('studyPrograms', () => isTrash ? [] : source.items.value.map(item => item.id));
 
-const actions = useCollectionRecordActions({
+const actions = useCollectionRecordActions<StudyProgramRow>({
   source,
   canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'studyPrograms',
-  canDelete: () => canCreate.value,
+  canArchive: item => rowAbilities.can(item.id, 'update'),
+  canUnarchive: item => rowAbilities.can(item.id, 'unarchive'),
+  onMutated: id => rowAbilities.invalidate([id]),
+  canDelete: item => !item.is_archived && canCreate.value,
   canRestore: () => canCreate.value,
   canForceDelete: () => canForceDelete.value,
 });

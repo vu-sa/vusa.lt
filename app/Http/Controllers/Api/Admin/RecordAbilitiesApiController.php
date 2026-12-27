@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Contracts\Archivable;
 use App\Enums\InstitutionScope;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\RecordAbilitiesRequest;
@@ -50,8 +51,12 @@ class RecordAbilitiesApiController extends ApiController
 
             $abilities = ['update' => $user->can('update', $model), 'delete' => $user->can('delete', $model)];
 
+            if ($model instanceof Archivable) {
+                $abilities['unarchive'] = $model->isArchived() && $user->can('unarchive', $model);
+            }
+
             // Updating does not imply reading: some lists show rows the user may only edit.
-            if ($canView || $abilities['update'] || $abilities['delete']) {
+            if ($canView || $abilities['update'] || $abilities['delete'] || ($abilities['unarchive'] ?? false)) {
                 $data[(string) $model->getKey()] = $abilities;
             }
         }

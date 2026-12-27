@@ -22,7 +22,7 @@ let rowUpdateAllowed = true;
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useRowAbilities', () => ({
   useRowAbilities: () => ({
-    can: (_id: string | number, ability: string) => (ability === 'delete' ? rowDeleteAllowed : rowUpdateAllowed),
+    can: (_id: string | number, ability: string) => ability !== 'unarchive' && (ability === 'delete' ? rowDeleteAllowed : rowUpdateAllowed),
     isResolved: () => true,
     invalidate: vi.fn(),
   }),
@@ -58,6 +58,7 @@ interface CollectionCase {
   banner?: boolean;
   domainType?: boolean;
   rowAbilities?: boolean;
+  archivable?: boolean;
 }
 
 const emptyPage = { data: [], meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 } };
@@ -68,9 +69,9 @@ const cases: CollectionCase[] = [
   { model: 'banner', prefix: 'banners', component: IndexBanner, props: { banners: emptyPage }, banner: true },
   { model: 'calendar', prefix: 'calendar', component: IndexCalendarEvents, props: { calendar: emptyPage, eventTypes: [], deletedCount: 0 }, duplicate: true },
   { model: 'studySet', prefix: 'studySets', component: IndexStudySet, props: { studySets: [], deletedCount: 0 } },
-  { model: 'studyProgram', prefix: 'studyPrograms', component: IndexStudyProgram, props: { studyPrograms: [], degreeOptions: [], deletedCount: 0 } },
-  { model: 'institutionType', prefix: 'institutionTypes', component: IndexDomainTypes, props: { typeKind: 'institutionType', types: [], deletedCount: 0 }, domainType: true },
-  { model: 'dutyType', prefix: 'dutyTypes', component: IndexDomainTypes, props: { typeKind: 'dutyType', types: [], deletedCount: 0 }, domainType: true },
+  { model: 'studyProgram', prefix: 'studyPrograms', component: IndexStudyProgram, props: { studyPrograms: [], degreeOptions: [], deletedCount: 0 }, archivable: true },
+  { model: 'institutionType', prefix: 'institutionTypes', component: IndexDomainTypes, props: { typeKind: 'institutionType', types: [], deletedCount: 0 }, domainType: true, archivable: true },
+  { model: 'dutyType', prefix: 'dutyTypes', component: IndexDomainTypes, props: { typeKind: 'dutyType', types: [], deletedCount: 0 }, domainType: true, archivable: true },
 ];
 const item = { id: '1', title: 'Įrašas', name: 'Įrašas' };
 
@@ -125,6 +126,7 @@ describe.each(cases)('$prefix row actions', (testCase) => {
       ...(testCase.domainType ? ['open'] : []),
       'edit',
       ...(testCase.duplicate && allowed ? ['duplicate'] : []),
+      ...(testCase.archivable ? ['archive'] : []),
       ...(!testCase.banner && allowed ? ['delete'] : []),
     ]);
   });
@@ -150,8 +152,8 @@ describe.each(cases)('$prefix row actions', (testCase) => {
 
 describe.each(cases.filter(testCase => testCase.domainType))('$prefix delete gates', (testCase) => {
   it('follows the type policy abilities, not creation permission', () => {
-    expect(kinds(actionsFor(testCase, false, false, true))).toEqual(['open', 'edit']);
-    expect(kinds(actionsFor(testCase, true, false, false))).toEqual(['open', 'edit', 'delete']);
+    expect(kinds(actionsFor(testCase, false, false, true))).toEqual(['open', 'edit', 'archive']);
+    expect(kinds(actionsFor(testCase, true, false, false))).toEqual(['open', 'edit', 'archive', 'delete']);
   });
 });
 

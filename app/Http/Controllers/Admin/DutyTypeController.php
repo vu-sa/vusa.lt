@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\DutyTypeRequest;
 use App\Http\Requests\IndexTypeRequest;
 use App\Http\Requests\SyncTypeModelsRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
@@ -22,7 +23,7 @@ use Inertia\Response;
 
 class DutyTypeController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     #[Authorize('viewAny', DutyType::class)]
     public function index(IndexTypeRequest $request): Response
@@ -38,6 +39,7 @@ class DutyTypeController extends AdminController
             'types' => $this->appendForceDeleteBlockedReason($types, $request)->values(),
             'deletedCount' => DutyType::onlyTrashed()->count(),
             'abilities' => [
+                'update' => $request->user()->can('update', new DutyType),
                 'delete' => $request->user()->can('delete', new DutyType),
                 'restore' => $request->user()->can('restore', new DutyType),
             ],
@@ -49,7 +51,7 @@ class DutyTypeController extends AdminController
     {
         return Inertia::render('Admin/Taxonomies/CreateType', [
             'typeKind' => 'dutyType',
-            'contentTypes' => DutyType::select('id', 'title', 'parent_id')->get(),
+            'contentTypes' => DutyType::select('id', 'title', 'parent_id')->notArchived()->get(),
         ]);
     }
 
@@ -119,6 +121,7 @@ class DutyTypeController extends AdminController
             'responsibleDuties' => [],
             'can' => [
                 'update' => auth()->user()?->can('update', $type) ?? false,
+                'unarchive' => $type->isArchived() && (auth()->user()?->can('unarchive', $type) ?? false),
                 'delete' => auth()->user()?->can('delete', $type) ?? false,
                 'manageAssignments' => $canManageAssignments,
                 'manageResponsibilities' => $actor->can('viewAny', Role::class),
@@ -132,7 +135,8 @@ class DutyTypeController extends AdminController
         return Inertia::render('Admin/Taxonomies/EditType', [
             'typeKind' => 'dutyType',
             'contentType' => $type->toFullArray(),
-            'contentTypes' => DutyType::select('id', 'title', 'parent_id')->get(),
+            'contentTypes' => DutyType::select('id', 'title', 'parent_id')
+                ->where(fn ($query) => $query->whereNull('archived_at')->orWhere('id', $type->parent_id))->get(),
         ]);
     }
 
@@ -178,5 +182,17 @@ class DutyTypeController extends AdminController
     public function forceDelete(DutyType $type): RedirectResponse
     {
         return $this->forceDeleteModel($type);
+    }
+
+    #[Authorize('archive', 'type')]
+    public function archive(DutyType $type): RedirectResponse
+    {
+        return $this->archiveModel($type, 'dutyType', route('dutyTypes.edit', $type), route('dutyTypes.show', $type));
+    }
+
+    #[Authorize('unarchive', 'type')]
+    public function unarchive(DutyType $type): RedirectResponse
+    {
+        return $this->unarchiveModel($type, 'dutyType');
     }
 }

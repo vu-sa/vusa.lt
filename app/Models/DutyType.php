@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Actions\ProjectDutyResponsibilities;
+use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
 use App\Models\Pivots\DutyDutyType;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
+use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\HasTypeHierarchy;
 use App\Models\Traits\LogsModelActivity;
@@ -32,6 +34,8 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $archived_at
+ * @property-read bool $is_archived
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, DutyType> $descendants
  * @property-read DutyDutyType|null $pivot
@@ -61,9 +65,9 @@ use Illuminate\Support\Facades\DB;
  * @mixin \Eloquent
  */
 #[Fillable(['title', 'description', 'parent_id', 'extra_attributes'])]
-class DutyType extends Model implements GuardsForceDelete
+class DutyType extends Model implements Archivable, GuardsForceDelete
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasTypeHierarchy, LogsModelActivity, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasArchive, HasFactory, HasTranslations, HasTypeHierarchy, LogsModelActivity, SoftDeletes;
 
     protected $translatable = ['title', 'description'];
 
@@ -181,6 +185,15 @@ class DutyType extends Model implements GuardsForceDelete
         $parts = app(SystemDutyTypes::class)->partsOf($this);
 
         return $parts === [] ? null : (string) __('settings.purposes.duty_types.delete_blocked', [
+            'parts' => implode(', ', array_map(fn ($part): string => (string) __($part->labelKey()), $parts)),
+        ]);
+    }
+
+    public function archiveBlockedReason(): ?string
+    {
+        $parts = app(SystemDutyTypes::class)->partsOf($this);
+
+        return $parts === [] ? null : (string) __('archive.system_purpose', [
             'parts' => implode(', ', array_map(fn ($part): string => (string) __($part->labelKey()), $parts)),
         ]);
     }

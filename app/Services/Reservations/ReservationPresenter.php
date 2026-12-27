@@ -165,7 +165,7 @@ final class ReservationPresenter
     {
         $resources = Resource::query()
             ->with('tenant')
-            ->select(['id', 'name', 'is_reservable', 'capacity', 'tenant_id'])
+            ->select(['id', 'name', 'is_reservable', 'capacity', 'tenant_id', 'archived_at'])
             ->get();
 
         $timelines = ResourceCapacityCalculator::timelinesForResources(
@@ -183,7 +183,7 @@ final class ReservationPresenter
             $rows[] = [
                 'id' => (string) $resource->id,
                 'name' => (string) $resource->name,
-                'is_reservable' => (bool) $resource->is_reservable,
+                'is_reservable' => $resource->is_reservable && ! $resource->isArchived(),
                 'capacity' => (int) $resource->capacity,
                 'tenant_id' => (int) $resource->tenant_id,
                 'tenant' => [
@@ -205,9 +205,10 @@ final class ReservationPresenter
      */
     public static function browseCategories(): array
     {
+        $reservable = fn ($query) => $query->where('is_reservable', true)->whereNull('archived_at');
         $categories = ResourceCategory::query()
-            ->whereHas('resources', fn ($query) => $query->where('is_reservable', true))
-            ->withCount(['resources as reservable_count' => fn ($query) => $query->where('is_reservable', true)])
+            ->whereHas('resources', $reservable)
+            ->withCount(['resources as reservable_count' => $reservable])
             ->orderByDesc('reservable_count')
             ->get();
 
@@ -505,7 +506,7 @@ final class ReservationPresenter
             : null;
 
         $problem = match (true) {
-            ! $resource->is_reservable => 'not_reservable',
+            ! $resource->is_reservable || $resource->isArchived() => 'not_reservable',
             $available !== null && $item->quantity > $available => 'unavailable',
             $available === null && $item->quantity > $resource->capacity => 'unavailable',
             default => null,

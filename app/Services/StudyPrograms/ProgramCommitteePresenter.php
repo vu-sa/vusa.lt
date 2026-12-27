@@ -66,7 +66,7 @@ final class ProgramCommitteePresenter
             : [$institution->tenant_id];
 
         $programs = StudyProgram::query()->with('tenant:id,shortname')
-            ->where(fn ($query) => $query->whereNull('retired_at')->whereIn('tenant_id', [...$ownIds, ...$tenantIds]))
+            ->where(fn ($query) => $query->whereNull('archived_at')->whereIn('tenant_id', [...$ownIds, ...$tenantIds]))
             ->when($institution, fn ($query) => $query->orWhereIn('id', $institution->studyPrograms()->select('study_programs.id')))
             ->get()->sortBy(fn (StudyProgram $program): string => mb_strtolower((string) $program->name));
 

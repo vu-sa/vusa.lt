@@ -76,12 +76,6 @@
           :error="form.errors.tenant_id"
           @update:model-value="recheckName()"
         />
-        <FormCheckboxRow
-          id="is_offered"
-          v-model="form.is_offered"
-          :label="$t('Siūloma priskiriant narius')"
-          :hint="$t('Nebesiūloma programa lieka buvusiose pareigose.')"
-        />
       </FormPanel>
       <FormPanel
         v-if="committeeTypeIds.length || form.committees.length"
@@ -136,8 +130,10 @@
       </FormPanel>
     </template>
 
-    <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
+    <template v-if="enableDelete && !isCreate" #danger-zone>
+      <ArchiveRecordButton v-if="studyProgram.id" entity="studyPrograms" :record-id="studyProgram.id" :name="title" />
       <FormDangerZone
+        v-if="!inUse"
         entity="studyProgram"
         :name="title"
         @confirm="emit('delete')"
@@ -155,8 +151,9 @@ import { computed, ref } from 'vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
+import { ArchiveRecordButton } from '@/Components/Archive';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
+import { FormDangerZone, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -205,14 +202,12 @@ interface StudyProgramFormData {
   tenant_id: number | null;
   languages: StudyLanguage[] | null;
   state_code: string | null;
-  is_offered: boolean;
   committees: { id: string; name: string }[];
 }
 
 const initial: StudyProgramFormData = {
   ...props.studyProgram as unknown as StudyProgramFormData,
   state_code: props.studyProgram.state_code ?? null,
-  is_offered: !props.studyProgram.retired_at,
   committees: [...props.committees],
 };
 const form = (props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial))

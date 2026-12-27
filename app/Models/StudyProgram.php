@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Casts\StudyLanguages;
+use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
+use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use App\Models\Traits\LogsRelationshipChanges;
@@ -31,7 +33,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $deleted_at
  * @property \Illuminate\Support\Collection|null $languages
  * @property string|null $state_code
- * @property Carbon|null $retired_at
+ * @property Carbon|null $archived_at
+ * @property-read bool $is_archived
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Dutiable> $dutiables
  * @property-read string|null $force_delete_blocked_reason
@@ -43,7 +46,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static \Database\Factories\StudyProgramFactory factory($count = null, $state = [])
  * @method static Builder<static>|StudyProgram newModelQuery()
  * @method static Builder<static>|StudyProgram newQuery()
- * @method static Builder<static>|StudyProgram offered()
  * @method static Builder<static>|StudyProgram onlyTrashed()
  * @method static Builder<static>|StudyProgram query()
  * @method static Builder<static>|StudyProgram whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
@@ -62,11 +64,10 @@ use Spatie\Activitylog\Support\LogOptions;
     'languages',
     'tenant_id',
     'state_code',
-    'retired_at',
 ])]
-class StudyProgram extends Model implements GuardsForceDelete
+class StudyProgram extends Model implements Archivable, GuardsForceDelete
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasArchive, HasFactory, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, SoftDeletes;
 
     public $translatable = ['name'];
 
@@ -78,13 +79,7 @@ class StudyProgram extends Model implements GuardsForceDelete
 
     protected function casts(): array
     {
-        return ['languages' => StudyLanguages::class, 'state_code' => 'string', 'retired_at' => 'datetime'];
-    }
-
-    /** @param Builder<StudyProgram> $query */
-    public function scopeOffered(Builder $query): void
-    {
-        $query->whereNull('retired_at');
+        return ['languages' => StudyLanguages::class, 'state_code' => 'string'];
     }
 
     public function tenant(): BelongsTo

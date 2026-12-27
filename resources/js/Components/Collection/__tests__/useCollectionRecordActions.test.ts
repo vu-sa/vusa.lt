@@ -26,6 +26,20 @@ describe('useCollectionRecordActions', () => {
     expect(actions.rowActions({ id: 'n1' }, 'Naujiena', false)[0]).toEqual(expect.objectContaining({ role: 'edit' }));
   });
 
+  it('archives through its dialog, and marks the row archived once done', () => {
+    const source = { refresh: vi.fn(), hideItems: vi.fn(), patchItems: vi.fn() };
+    const actions = useCollectionRecordActions({ routePrefix: 'dutyTypes', source, canArchive: () => true });
+    const archive = actions.rowActions({ id: 7 }, 'Pirmininkas: laikinas', false).find(action => action.key.startsWith('archive:'));
+
+    actions.select(archive!.key);
+    expect(actions.archiving.value).toEqual({ id: '7', name: 'Pirmininkas: laikinas' });
+    expect(actions.archiveOpen.value).toBe(true);
+
+    actions.archived('7');
+    expect(source.patchItems).toHaveBeenCalledWith(['7'], { is_archived: true });
+    expect(source.refresh).toHaveBeenCalledOnce();
+  });
+
   it('labels restoration when permanent deletion is unavailable', () => {
     const actions = useCollectionRecordActions({ routePrefix: 'goals', source: makeSource(), canForceDelete: () => false });
     expect(actions.rowActions({ id: 'g1' }, 'Tikslas', true)).toEqual([expect.objectContaining({ primary: true })]);

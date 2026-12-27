@@ -6,6 +6,8 @@ use App\Enums\InstitutionRelationKind;
 use App\Enums\InstitutionTypeLinkScope;
 use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
+use App\Rules\SoftDeleteRules;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -14,10 +16,17 @@ use Illuminate\Validation\Validator;
  */
 class StoreInstitutionTypeLinkRequest extends InstitutionPassesRequest
 {
+    public function authorize(): bool
+    {
+        ArchiveLock::authorize($this->route('type'));
+
+        return true;
+    }
+
     public function rules(): array
     {
         return [
-            'other_type_id' => ['required', 'integer', Rule::exists('institution_types', 'id')->withoutTrashed()],
+            'other_type_id' => ['required', 'integer', SoftDeleteRules::existsOpen('institution_types')],
             'direction' => ['required', Rule::in(['outgoing', 'incoming'])],
             ...$this->passRules(),
             'kind' => ['required', Rule::enum(InstitutionRelationKind::class)],

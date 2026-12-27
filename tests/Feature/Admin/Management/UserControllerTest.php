@@ -944,8 +944,8 @@ test('the user form places a closed institution assignment error on the duties f
 test('the user programme picker includes retired programmes from their term history', function (): void {
     $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $person = makeUser($this->tenant);
-    $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $assigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
     $person->dutiables()->firstOrFail()->update(['study_program_ids' => [$assigned->id]]);
 
     asUserWithInertia($coordinator)->get(route('users.show', $person))->assertOk()
