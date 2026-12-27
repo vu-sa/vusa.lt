@@ -44,6 +44,7 @@ return [
     'different' => ':attribute ir :other turi skirtis.',
     'digits' => ':attribute turi būti sudarytas (-a) iš :digits skaitmenų.',
     'digits_between' => ':attribute turi būti sudarytas (-a) nuo :min iki :max skaitmenų.',
+    'image_pixel_limit' => 'Įkelk paveikslėlį, kurio kraštinės ne ilgesnės nei 12 000 pikselių, o bendras dydis neviršija 50 megapikselių.',
     'dimensions' => ':attribute paveikslėlio matmenys netinkami.',
     'distinct' => ':attribute reikšmė kartojasi.',
     'doesnt_end_with' => ':attribute negali baigtis viena iš šių reikšmių: :values.',

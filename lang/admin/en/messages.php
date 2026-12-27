@@ -177,7 +177,6 @@ return [
 
     'sharepoint' => [
         'file_deleted' => 'File deleted.',
-        'deleted_locally_only' => 'The file was marked as deleted, but the SharePoint operation failed.',
         'uploaded_many' => 'Files uploaded: :count.',
         'uploaded_partially' => 'Uploaded :uploaded of :total. Failed: :failed.',
         'upload_failed' => 'Could not upload: :failed.',

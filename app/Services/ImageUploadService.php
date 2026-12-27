@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Rules\ImagePixelLimit;
 use App\Support\Media\ImageConversions;
+use App\Support\Media\WebpMetadata;
 use App\Support\StagingProtection;
 use App\Support\StoragePath;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
+use Intervention\Image\EncodedImage;
 use Intervention\Image\Format;
 use Intervention\Image\Interfaces\EncodedImageInterface;
 use Intervention\Image\Interfaces\ImageInterface;
@@ -42,7 +45,7 @@ class ImageUploadService
         $image = $image->scaleDown(width: $opts['maxWidth'], height: $opts['maxWidth']);
 
         if ($opts['format'] === 'webp') {
-            $image = $image->encodeUsingFormat(Format::WEBP, quality: $opts['quality']);
+            $image = $this->encodeWebp($image, $opts['quality']);
         } elseif ($opts['format'] === 'jpeg' || $opts['format'] === 'jpg') {
             $image = $image->encodeUsingFormat(Format::JPEG, quality: $opts['quality']);
         } elseif ($opts['format'] === 'png') {
@@ -56,8 +59,7 @@ class ImageUploadService
     }
 
     /**
-     * A media original: longest edge bounded, WebP. A WebP already within bounds keeps its bytes,
-     * since re-encoding it only loses quality.
+     * A media original: longest edge bounded, WebP. An upright WebP already within bounds keeps its pixel data.
      *
      * @return array{contents: string, width: int, height: int}
      */
@@ -66,14 +68,18 @@ class ImageUploadService
         $contents = $source instanceof UploadedFile ? (string) file_get_contents($source->getRealPath()) : $source;
         $size = @getimagesizefromstring($contents);
 
-        if ($size !== false && $size['mime'] === 'image/webp' && max($size[0], $size[1]) <= $maxEdge) {
-            return ['contents' => $contents, 'width' => $size[0], 'height' => $size[1]];
+        if ($size !== false && $size['mime'] === 'image/webp' && ImagePixelLimit::allows($size)
+            && max($size[0], $size[1]) <= $maxEdge) {
+            $webp = WebpMetadata::inspect($contents);
+            if ($webp !== null && $webp->orientation() === 1) {
+                return ['contents' => $webp->withoutMetadata(), 'width' => $size[0], 'height' => $size[1]];
+            }
         }
 
         $image = $this->decode($contents)->scaleDown(width: $maxEdge, height: $maxEdge);
 
         return [
-            'contents' => (string) $image->encodeUsingFormat(Format::WEBP, quality: $lossless ? 100 : ImageConversions::MASTER_QUALITY),
+            'contents' => (string) $this->encodeWebp($image, $lossless ? 100 : ImageConversions::MASTER_QUALITY),
             'width' => $image->width(),
             'height' => $image->height(),
         ];
@@ -89,7 +95,40 @@ class ImageUploadService
             throw new \InvalidArgumentException('Not a JPEG, PNG or WebP image');
         }
 
-        return Image::decodeBinary($contents);
+        $size = @getimagesizefromstring($contents);
+        if (! ImagePixelLimit::allows($size)) {
+            throw new \InvalidArgumentException(__('validation.image_pixel_limit'));
+        }
+
+        if ($size['mime'] !== 'image/webp') {
+            return Image::decodeBinary($contents);
+        }
+
+        $webp = WebpMetadata::inspect($contents);
+        if ($webp === null) {
+            throw new \InvalidArgumentException('Malformed WebP image');
+        }
+
+        // Decode without the orientation tag so the EXIF transform is applied exactly once.
+        $image = Image::decodeBinary($webp->withoutMetadata());
+
+        return match ($webp->orientation()) {
+            2 => $image->flip(),
+            3 => $image->rotate(180),
+            4 => $image->rotate(180)->flip(),
+            5 => $image->rotate(90)->flip(),
+            6 => $image->rotate(90),
+            7 => $image->rotate(-90)->flip(),
+            8 => $image->rotate(-90),
+            default => $image,
+        };
+    }
+
+    private function encodeWebp(ImageInterface $image, int $quality): EncodedImageInterface
+    {
+        $encoded = $image->encodeUsingFormat(Format::WEBP, quality: $quality, strip: true);
+
+        return new EncodedImage(WebpMetadata::strip((string) $encoded), $encoded->mediaType());
     }
 
     /** @return array{url: string, name: string, path: string, renamed: bool, originalSize: int, compressedSize: int, compressionRatio: int} */

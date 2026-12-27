@@ -21,6 +21,13 @@ describe('SharePoint Service Robustness', function (): void {
         Mockery::close();
     });
 
+    test('upload addresses encode each part of the path', function (): void {
+        $url = new ReflectionMethod($this->service, 'uploadContentUrl')->invoke($this->service, 'Posėdžiai/50% #1?/../Šąla ž.docx', 'rename');
+
+        expect($url)->toContain('/root:/Pos%C4%97d%C5%BEiai/50%25%20%231%3F/')
+            ->toEndWith('/%C5%A0%C4%85la%20%C5%BE.docx:/content?$expand=listItem&@microsoft.graph.conflictBehavior=rename');
+    });
+
     describe('retry logic', function (): void {
         test('retry mechanism uses exponential backoff', function (): void {
             $reflection = new ReflectionClass($this->service);
