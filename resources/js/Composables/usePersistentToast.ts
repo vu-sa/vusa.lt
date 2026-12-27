@@ -9,36 +9,15 @@ export interface PersistentToastContent {
 }
 
 interface PersistentToastOptions {
-  /** Names the toast and, with `closedUntilChanged`, its closed mark in this browser. */
   id: string;
   /** Null while there is nothing to show. */
   content: () => PersistentToastContent | null;
-  /** Keeps the toast closed across reloads while this returns the same value. Without it, a reload brings the toast back. */
-  closedUntilChanged?: () => string;
+  type?: 'warning';
   appearance?: Pick<ExternalToast, 'class'>;
 }
 
-function readClosed(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  }
-  catch {
-    return null;
-  }
-}
-
-function storeClosed(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  }
-  catch {
-    // Storage is blocked: the toast stays closed until the next full load.
-  }
-}
-
-/** A toast that waits to be closed and then stays closed while the person moves between pages. */
-export function usePersistentToast({ id, content, closedUntilChanged, appearance }: PersistentToastOptions): void {
-  const storageKey = `toast-closed:${id}`;
+/** A toast that waits to be closed and then stays closed while the person moves between pages; a reload brings it back. */
+export function usePersistentToast({ id, content, type, appearance }: PersistentToastOptions): void {
   let shown = false;
   let closed = false;
 
@@ -54,13 +33,14 @@ export function usePersistentToast({ id, content, closedUntilChanged, appearance
       return;
     }
 
-    if (closed || (closedUntilChanged && readClosed(storageKey) === closedUntilChanged())) {
+    if (closed) {
       return;
     }
 
     const { title, description, action } = next;
     shown = true;
-    toast(title, {
+    const show = type ? toast[type] : toast;
+    show(title, {
       id,
       description,
       duration: Infinity,
@@ -78,9 +58,6 @@ export function usePersistentToast({ id, content, closedUntilChanged, appearance
         }
         shown = false;
         closed = true;
-        if (closedUntilChanged) {
-          storeClosed(storageKey, closedUntilChanged());
-        }
       },
       ...appearance,
     });

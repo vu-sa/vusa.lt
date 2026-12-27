@@ -171,14 +171,11 @@ const onStaging = (impersonating: { impersonator_name: string } | null) => ({
   staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
 });
 
-const clearClosedToasts = () => localStorage.removeItem('toast-closed:staging-status');
-
 /** The two toasts a super admin can close; the account menu keeps what they offered. */
 export const StagingToasts = meta.story({
   ...wholePage,
   tags: ['variant'],
   parameters: { ...wholePage.parameters, pageProps: onStaging(null) },
-  beforeEach: clearClosedToasts,
   play: async () => {
     if (inDocsFrame()) return;
 
@@ -200,7 +197,6 @@ export const Impersonating = meta.story({
     // An open menu hides the page from assistive tech and keeps focus inside, which axe doesn't see.
     a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
   },
-  beforeEach: clearClosedToasts,
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 

@@ -224,6 +224,7 @@ useStagingToast(() => (isStaging.value
 const { canImpersonate, pickerOpen: impersonatePickerOpen } = useImpersonation();
 usePersistentToast({
   id: 'impersonate',
+  appearance: { class: 'impersonation-toast' },
   content: () => (canImpersonate.value
     ? {
         title: $t('Apsimesti nariu'),
