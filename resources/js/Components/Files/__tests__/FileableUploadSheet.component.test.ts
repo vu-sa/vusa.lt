@@ -96,4 +96,14 @@ describe('FileableUploadSheet', () => {
     expect(names).toHaveLength(1);
     expect(wrapper.emitted('update:open')).toBeUndefined();
   });
+
+  it('dates files by the meeting day in Vilnius and shows that day in the picker', async () => {
+    const wrapper = mountSheet({ defaultDate: '2026-09-11T22:30:00.000Z', initialFiles: [file('scan.pdf')] });
+
+    // DatePicker reads UTC fields.
+    expect((wrapper.findComponent({ name: 'DatePicker' }).props('modelValue') as Date).toISOString().slice(0, 10)).toBe('2026-09-12');
+
+    await wrapper.find('form').trigger('submit');
+    expect(postedFiles()[0]).toMatchObject({ date: '2026-09-12', name: '2026-09-12 protokolas' });
+  });
 });

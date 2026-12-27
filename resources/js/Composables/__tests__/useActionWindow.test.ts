@@ -248,12 +248,24 @@ describe('useActionWindow', () => {
       });
 
       expect(window.draft.meeting.calendar_id).toBe(42);
-      expect(window.draft.meeting.start_time).not.toBe('');
-      expect(window.draft.meeting.start_time).not.toContain('Z');
+      expect(window.draft.meeting.start_time).toBe('2026-09-15T21:00:00');
       expect(window.isDateLocked.value).toBe(true);
       expect(window.skippedScreens.value).toContain('meeting.when');
       expect(window.skippedScreens.value).toContain('meeting.date');
       expect(window.skippedScreens.value).toContain('meeting.time');
+    });
+
+    it('takes the hour of its event back when the type changes from email', () => {
+      const window = openedOn({
+        flow: 'meeting.create',
+        calendarEvent: { id: 42, title: 'VU SA Parlamento posėdis', date: '2026-09-15 18:00:00' },
+      });
+
+      window.updateMeeting({ type: 'email' });
+      expect(window.draft.meeting.start_time).toBe('2026-09-15T23:59:59');
+
+      window.updateMeeting({ type: 'in-person' });
+      expect(window.draft.meeting.start_time).toBe('2026-09-15T18:00:00');
     });
 
     it('asks for a date like any other run when no event seeded one', () => {

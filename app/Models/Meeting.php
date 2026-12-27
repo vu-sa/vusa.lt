@@ -689,8 +689,16 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
             }
         }
 
-        $event->date = $this->start_time;
-        $event->end_date = $this->end_time;
+        if ($this->type?->isDateOnly()) {
+            // An email decision only has a 23:59 deadline; the event may hold the real voting hours.
+            $days = (int) round($this->getOriginal('start_time')->copy()->startOfDay()->diffInDays($this->start_time->copy()->startOfDay()));
+            $event->date = $event->date->copy()->addDays($days);
+            $event->end_date = $event->end_date?->copy()->addDays($days);
+        } else {
+            $event->date = $this->start_time;
+            $event->end_date = $this->end_time;
+        }
+
         // Model events refresh calendar caches and the public search index.
         $event->save();
     }

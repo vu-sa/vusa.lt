@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use App\Models\Calendar as CalendarModel;
-use DateTime;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
@@ -29,32 +27,23 @@ class IcalendarService
         $events = [];
 
         foreach ($calendars as $event) {
-            $eventObject = Event::create($en ? $event->getTranslation('title', 'en') : $event->getTranslation('title', 'lt'))->uniqueIdentifier((string) $event->id)->startsAt(DateTime::createFromFormat('Y-m-d H:i:s', $event->date));
+            $eventObject = Event::create($en ? $event->getTranslation('title', 'en') : $event->getTranslation('title', 'lt'))->uniqueIdentifier((string) $event->id)->startsAt($event->date);
 
             $eventObject->description($en
                 ? strip_tags($event->getTranslation('description', 'en')) : strip_tags($event->getTranslation('description', 'lt')));
 
-            // There are many old events that have no end date. we need to manage this
-            if (! is_null($event->end_date)) {
-                // if has end date, assign end date
-                $eventObject->endsAt(DateTime::createFromFormat('Y-m-d H:i:s', $event->end_date));
+            // Many old events have no end date; those at midnight are whole days.
+            if ($event->is_all_day || ($event->end_date === null && $event->date->isStartOfDay())) {
+                // DTEND is exclusive (RFC 5545), so it names the day after the last one.
+                $eventObject->fullDay()->endsAt($event->lastDay()->addDay());
+            } elseif ($event->end_date?->greaterThan($event->date)) {
+                $eventObject->endsAt($event->end_date);
             } else {
-                // check if event date hour is midnight
-                if (sprintf('%02d%02d', Carbon::parse($event->date)->hour, Carbon::parse($event->date)->minute) == '0000') {
-                    // make event full day
-                    $eventObject->fullDay();
-                } else {
-                    // create end date as +1 hour to event start date
-                    $eventObject->endsAt(Carbon::parse($event->date)->addHour()->toDateTime());
-                }
+                $eventObject->endsAt($event->date->copy()->addHour());
             }
 
             if ($event->location) {
                 $eventObject->address($en ? $event->getTranslation('location', 'en') : $event->getTranslation('location', 'lt'));
-            }
-
-            if ($event->is_all_day) {
-                $eventObject->fullDay();
             }
 
             if ($event->cto_url) {

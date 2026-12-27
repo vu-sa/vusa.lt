@@ -826,6 +826,27 @@ describe('cross-tenant parent scoping', function (): void {
         expect(Calendar::query()->count())->toEqual(1);
     });
 
+    test('a meeting made from an announcement never ends before it starts', function (?string $type, string $start, string $eventStart, ?string $eventEnd): void {
+        $this->institution->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create());
+        $event = Calendar::factory()->create(['tenant_id' => $this->tenant->id, 'date' => '2027-03-02 09:00:00', 'end_date' => '2027-03-02 17:00:00']);
+
+        asUser($this->admin)->post(route('meetings.store'), [
+            'start_time' => $start,
+            'type' => $type,
+            'institution_id' => $this->institution->id,
+            'calendar_id' => $event->id,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $event->refresh();
+        expect($event->meeting_id)->not->toBeNull()
+            ->and($event->meeting->end_time)->toBeNull()
+            ->and($event->date->toDateTimeString())->toBe($eventStart)
+            ->and($event->end_date?->toDateTimeString())->toBe($eventEnd);
+    })->with([
+        'email keeps the voting hours on the event' => ['email', '2027-03-02 23:59:59', '2027-03-02 09:00:00', '2027-03-02 17:00:00'],
+        'a start after the announced end drops that end' => ['in-person', '2027-03-02 18:00:00', '2027-03-02 18:00:00', null],
+    ]);
+
     test('refuses to create a meeting of a body VU SA only delegates into from an announcement', function (): void {
         $external = Institution::factory()->for($this->tenant)->create();
         $external->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create());

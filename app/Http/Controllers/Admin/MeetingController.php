@@ -97,20 +97,25 @@ class MeetingController extends AdminController
                 ? Calendar::query()->whereNull('meeting_id')->find($validatedData['calendar_id'])
                 : null;
 
+            // An email decision only has a deadline, so the event keeps its own hours, as in MeetingCalendarController.
+            $sharesTiming = $announcement !== null && $meetingType !== MeetingType::Email->value;
+            $announcedEnd = $sharesTiming ? $announcement->end_date : null;
+
             $meeting = Meeting::create([
                 'start_time' => $validatedData['start_time'],
                 'description' => $validatedData['description'] ?? null,
                 'type' => $meetingType,
-                'end_time' => $announcement?->end_date,
+                'end_time' => $announcedEnd?->greaterThan(Carbon::parse($validatedData['start_time'])) ? $announcedEnd : null,
             ]);
 
             if ($announcement !== null) {
                 $announcement->meeting_id = $meeting->id;
                 // From here on the meeting owns the timing (Meeting::syncCalendarEventTiming),
-                // so the announcement adopts it now rather than drifting until the next edit —
-                // an email meeting, for instance, moves its start to a 23:59 deadline.
-                $announcement->date = $meeting->start_time;
-                $announcement->end_date = $meeting->end_time;
+                // so the announcement adopts it now rather than drifting until the next edit.
+                if ($sharesTiming) {
+                    $announcement->date = $meeting->start_time;
+                    $announcement->end_date = $meeting->end_time;
+                }
                 $announcement->save();
             }
 

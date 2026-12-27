@@ -579,3 +579,15 @@ export function fromNaiveDateTimeString(value: string | null | undefined): Date 
 
   return new Date(year, month - 1, day, hour, minute, second);
 }
+
+/** Any backend moment as the Date a picker shows: Vilnius wall-clock time in the browser's local fields. */
+export function toPickerDate(value: DateInput): Date | undefined {
+  const date = parseDate(value);
+  if (!date) {
+    return undefined;
+  }
+
+  const { year, month, day, hour, minute, second } = getZonedParts(date);
+
+  return new Date(year, month - 1, day, hour, minute, second);
+}

@@ -75,6 +75,20 @@ describe('useEventStatus', () => {
     expect(useEventStatus(live, true).statusLabel.value).toBe('Vyksta dabar');
   });
 
+  it.each([
+    ['one day, after its stored noon', '2026-03-10 12:00', null, '2026-03-10T15:00:00Z', 'live'],
+    ['its last evening', '2026-03-08 12:00', '2026-03-10 12:00', '2026-03-10T21:59:00Z', 'live'],
+    ['the midnight after it', '2026-03-08 12:00', '2026-03-10 12:00', '2026-03-10T22:00:00Z', 'past'],
+    ['a day whose end was entered as earlier', '2026-03-10 12:00', '2026-03-09 12:00', '2026-03-10T15:00:00Z', 'live'],
+    ['the evening before it', '2026-03-11 12:00', null, '2026-03-10T21:59:00Z', 'upcoming'],
+    ['the end of the short spring day', '2026-03-29 00:00', null, '2026-03-29T20:59:00Z', 'live'],
+    ['the midnight after the short spring day', '2026-03-29 00:00', null, '2026-03-29T21:00:00Z', 'past'],
+  ])('runs an all-day event through whole Vilnius days: %s', (_, date, end_date, now, tone) => {
+    vi.setSystemTime(new Date(now));
+
+    expect(useEventStatus({ date, end_date, is_all_day: true }).tone.value).toBe(tone);
+  });
+
   it('treats an event without an end date as ending when it starts', () => {
     const { isPast } = useEventStatus({ date: hoursFromNow(-2), end_date: null });
 

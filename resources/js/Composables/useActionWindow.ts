@@ -23,6 +23,7 @@ import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime, type AgendaItemFormData, type MeetingFormData } from '@/Composables/useMeetingCreation';
 import { isDateOnlyMeetingType } from '@/Types/MeetingType';
 import type { InstitutionScope } from '@/Types/enums';
+import { toPickerDate } from '@/Utils/dateTime';
 
 export type ScreenId =
   | 'persona'
@@ -245,6 +246,12 @@ export function createActionWindowProvider(): ActionWindowContext {
     Object.assign(draft, emptyDraft());
   };
 
+  const announcedStart = (event: ActionWindowCalendarEventRef): string => {
+    const start = toPickerDate(event.date);
+
+    return start ? toLocalDateTime(start) : '';
+  };
+
   const open = (options?: OpenOptions) => {
     reset();
 
@@ -264,7 +271,7 @@ export function createActionWindowProvider(): ActionWindowContext {
     if (options?.calendarEvent) {
       draft.calendarEvent = options.calendarEvent;
       draft.meeting.calendar_id = options.calendarEvent.id;
-      draft.meeting.start_time = toLocalDateTime(new Date(options.calendarEvent.date));
+      draft.meeting.start_time = announcedStart(options.calendarEvent);
     }
 
     if (options?.suggestedAt) {
@@ -349,7 +356,14 @@ export function createActionWindowProvider(): ActionWindowContext {
    * the review after an hour had already been picked.
    */
   const updateMeeting = (data: Partial<MeetingFormData>) => {
+    const wasDateOnly = isDateOnlyMeetingType(draft.meeting.type ?? null);
     Object.assign(draft.meeting, data);
+
+    // The event fixes the hour and no screen asks for it, so leaving email has to bring it back.
+    if (draft.calendarEvent && wasDateOnly && !isDateOnlyMeetingType(draft.meeting.type ?? null)) {
+      draft.meeting.start_time = announcedStart(draft.calendarEvent);
+      return;
+    }
 
     if (!isDateOnlyMeetingType(draft.meeting.type ?? null) || !draft.meeting.start_time) {
       return;

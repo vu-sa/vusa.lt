@@ -157,4 +157,29 @@ describe('MeetingForm', () => {
     expect(getInitialValues({ ...meeting, description: 'Senas formatas' }).description)
       .toEqual({ lt: 'Senas formatas', en: '' });
   });
+
+  // Run with TZ=Europe/London and TZ=Asia/Tokyo too; the result must not follow the browser.
+  it.each([
+    ['2026-09-10T15:00:00.000Z', MeetingType.InPerson, '2026-09-10 18:00:00'],
+    ['2026-09-10T20:59:59.000Z', MeetingType.Email, '2026-09-10 23:59:59'],
+    ['2026-12-10T21:59:59.000Z', MeetingType.Email, '2026-12-10 23:59:59'],
+  ])('saves the Vilnius time of %s unchanged', (start_time, type, expected) => {
+    const { getInitialValues, formatMeetingData } = useMeetingForm();
+    const initial = getInitialValues({ start_time, type });
+
+    expect(formatMeetingData({ start_time: initial.start_time!, type }).start_time).toBe(expected);
+  });
+
+  it('shows and picks the right day of an email decision', async () => {
+    const wrapper = factory({ type: MeetingType.Email });
+    form.start_time = new Date(2026, 8, 10, 23, 59, 59);
+    await wrapper.vm.$nextTick();
+    const picker = wrapper.getComponent({ name: 'DatePicker' });
+    expect(picker.props('modelValue')).toBe('2026-09-10');
+
+    picker.vm.$emit('update:modelValue', new Date('2026-09-12T12:00:00Z'));
+    await wrapper.find('form').trigger('submit');
+
+    expect(transform(form.data())).toMatchObject({ start_time: '2026-09-12 23:59:59' });
+  });
 });

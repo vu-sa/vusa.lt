@@ -421,7 +421,7 @@ import {
   type FormFillAction,
   type FormSegmentOption,
 } from '@/Components/Patterns';
-import { fromNaiveDateTimeString, getZonedParts, isSameDay, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
+import { fromNaiveDateTimeString, getZonedParts, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
 import { hasVisibleContent } from '@/Utils/html';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
@@ -657,16 +657,16 @@ watch(() => form.date, () => {
   }
 });
 
-// Infer all-day only until the author chooses it; preserve saved choices.
+// Two midnights mean no times were given. Inferred only until the author chooses; saved choices stay.
 const isAllDayTouched = ref(!isCreate.value);
 
 watch([() => form.date, () => form.end_date], () => {
   // A suggested end past midnight says nothing about the event's length.
-  if (isAllDayTouched.value || isEndSuggested.value || !form.date || !form.end_date) {
+  if (isAllDayTouched.value || isEndSuggested.value) {
     return;
   }
 
-  form.is_all_day = !isSameDay(form.date, form.end_date);
+  form.is_all_day = [form.date, form.end_date].every(value => /[ T]00:00(:00)?$/.test(value ?? ''));
 });
 
 // Suggest a type from the title until the admin chooses one; an already typed event keeps its type.
