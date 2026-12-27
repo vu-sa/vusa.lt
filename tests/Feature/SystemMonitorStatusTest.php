@@ -9,17 +9,18 @@ use App\Models\User;
 use App\Notifications\TaskAssignedNotification;
 use App\Services\Mailman\HyperkittyClient;
 use App\Services\Mailman\MailmanClient;
+use App\Services\Monitoring\TaskRunLog;
 use App\Services\ServiceProbes;
 use App\Services\SystemMonitorService;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    Cache::forget(SystemMonitorService::HEARTBEAT_CACHE_KEY);
-    Cache::forget(SystemMonitorService::QUEUE_HEARTBEAT_CACHE_KEY);
+    DB::table('scheduled_task_runs')->delete();
     NotificationDigestQueue::query()->delete();
 
     $this->monitor = app(SystemMonitorService::class);
@@ -59,7 +60,7 @@ describe('scheduler status', function (): void {
     });
 
     test('reports healthy on a fresh heartbeat', function (): void {
-        Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, now()->toIso8601String());
+        recordBeat(TaskRunLog::SCHEDULER);
 
         $status = $this->monitor->getSchedulerStatus();
 
@@ -68,13 +69,13 @@ describe('scheduler status', function (): void {
     });
 
     test('warns when the heartbeat is stale', function (): void {
-        Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, now()->subMinutes(30)->toIso8601String());
+        recordBeat(TaskRunLog::SCHEDULER, now()->subMinutes(30));
 
         expect($this->monitor->getSchedulerStatus()['status'])->toBe('warning');
     });
 
     test('errors when the heartbeat is long gone', function (): void {
-        Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, now()->subDays(3)->toIso8601String());
+        recordBeat(TaskRunLog::SCHEDULER, now()->subDays(3));
 
         $status = $this->monitor->getSchedulerStatus();
 
@@ -89,15 +90,33 @@ describe('queue status', function (): void {
     });
 
     test('is healthy once a worker has run the heartbeat job', function (): void {
-        (new QueueHeartbeat)->handle();
+        (new QueueHeartbeat)->handle(new TaskRunLog);
 
         expect($this->monitor->getQueueStatus()['status'])->toBe('healthy');
     });
 
     test('warns when no job has been processed for over ten minutes', function (): void {
-        Cache::forever(SystemMonitorService::QUEUE_HEARTBEAT_CACHE_KEY, now()->subMinutes(11)->toIso8601String());
+        recordBeat(TaskRunLog::QUEUE, now()->subMinutes(11));
 
         expect($this->monitor->getQueueStatus()['status'])->toBe('warning');
+    });
+});
+
+describe('long-running queue status', function (): void {
+    test('allows for one long job before it warns', function (int $minutes, string $status): void {
+        recordBeat(TaskRunLog::LONG_RUNNING_QUEUE, now()->subMinutes($minutes));
+
+        expect($this->monitor->getLongRunningQueueStatus()['status'])->toBe($status);
+    })->with([[44, 'healthy'], [46, 'warning'], [121, 'error']]);
+
+    test('its heartbeat goes to its own worker', function (): void {
+        $job = QueueHeartbeat::longRunning();
+        $job->handle(new TaskRunLog);
+
+        expect($job->connection)->toBe('long-running')
+            ->and($job->uniqueId())->not->toBe((new QueueHeartbeat)->uniqueId())
+            ->and($this->monitor->getLongRunningQueueStatus()['status'])->toBe('healthy')
+            ->and($this->monitor->getQueueStatus()['status'])->toBe('error');
     });
 });
 
@@ -170,6 +189,11 @@ describe('digest status', function (): void {
             ->and($status['oldest_age_hours'])->toBeGreaterThan(72);
     });
 });
+
+function recordBeat(string $name, ?CarbonInterface $at = null): void
+{
+    DB::table('scheduled_task_runs')->insert(['name' => $name, 'last_success_at' => ($at ?? now())->copy()->utc()]);
+}
 
 /**
  * Create a digest queue item backdated by the given number of hours.

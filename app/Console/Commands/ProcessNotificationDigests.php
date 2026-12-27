@@ -123,7 +123,7 @@ class ProcessNotificationDigests extends Command
                 ?? ($item->notification_class === InstitutionActivityNotification::class ? NotificationType::InstitutionActivity : null);
 
             return ! $muted
-                && ($type !== NotificationType::KeyExpiring || $user->isSuperAdmin())
+                && ($type === null || ! $type->isSuperAdminOnly() || $user->isSuperAdmin())
                 && ($type === null || $user->emailDeliveryFor($type) === EmailDelivery::Digest);
         });
 

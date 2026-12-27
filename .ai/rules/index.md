@@ -61,6 +61,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Models/{Duty,DutyType,Role,ResponsibilityGrant}.php, app/Actions/ProjectDutyResponsibilities.php, app/Actions/MergeDuties.php, app/Http/Requests/DutyTypeRequest.php | .ai/rules/responsibilities.md |
 | resources/js/Components/RichContent/** | .ai/rules/rich-content.md |
 | routes/api.php, routes/admin.php, routes/web.php, bootstrap/app.php | .ai/rules/routes.md |
+| routes/console.php, app/Jobs/**, app/Listeners/RecordTaskRuns.php, app/Services/Monitoring/** | .ai/rules/scheduling.md |
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, resources/js/Pages/Public/**, resources/js/Components/Public/**, public/robots.txt, resources/views/app.blade.php | .ai/rules/seo.md |
 | app/Services/** | .ai/rules/services.md |
 | resources/js/Pages/Admin/Settings/**, app/Settings/** | .ai/rules/settings.md |

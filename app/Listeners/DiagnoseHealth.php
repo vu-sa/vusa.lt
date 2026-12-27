@@ -47,6 +47,7 @@ class DiagnoseHealth
             'reverb' => fn (): bool => $this->probes->reverbStatus()['status'] !== 'error',
             'scheduler' => fn (): bool => $this->monitor->getSchedulerStatus()['status'] === 'healthy',
             'queue' => fn (): bool => $this->monitor->getQueueStatus()['status'] === 'healthy',
+            'long_running_queue' => fn (): bool => $this->monitor->getLongRunningQueueStatus()['status'] === 'healthy',
             'disk' => fn (): bool => ($this->probes->diskUsedPercent() ?? 0.0) < self::DISK_FULL_PERCENT,
         ];
 

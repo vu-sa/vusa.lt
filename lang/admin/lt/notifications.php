@@ -132,6 +132,9 @@ return [
     'key_expiring_body' => 'Raktas galioja iki :date. Sukurk naują, įrašyk jį serveryje ir atnaujink datą nustatymuose.',
     'key_expired_body' => 'Rakto galiojimas baigėsi :date, todėl su juo susijusios funkcijos gali neveikti. Sukurk naują, įrašyk jį serveryje ir atnaujink datą nustatymuose.',
     'action_update_key_date' => 'Atnaujinti datą',
+    'system_failure_title' => 'Nepavyko sistemos užduotis: :task',
+    'system_failure_body' => 'Sistemos būsenoje matyti klaida ir kada užduotis paskutinį kartą pavyko.',
+    'action_open_system_status' => 'Atverti sistemos būseną',
 
     // System notifications
     'welcome_title' => 'Sveiki atvykę į Mano VU SA! 🎉',
@@ -296,6 +299,10 @@ return [
         'key_expiring' => [
             'label' => 'Baigiasi rakto galiojimas',
             'description' => 'Likus 30 ir 7 dienoms iki sistemos rakto galiojimo pabaigos ir pabaigos dieną.',
+        ],
+        'system_failure' => [
+            'label' => 'Nepavyko sistemos užduotis',
+            'description' => 'Kai nepavyksta suplanuota ar foninė sistemos užduotis, ne dažniau kaip kartą per dieną dėl kiekvienos.',
         ],
         'season_greeting' => [
             'label' => 'Kalėdinis sveikinimas',

@@ -32,6 +32,12 @@ class SystemStatusController extends AdminController
 
         if ($isSuperAdmin) {
             $status['key_expiry'] = $keyExpiry->status();
+        } else {
+            // Command output can name people.
+            $status['background_work']['problems'] = array_map(
+                fn (array $problem): array => [...$problem, 'error' => null],
+                $status['background_work']['problems'],
+            );
         }
 
         return Inertia::render('Admin/SystemStatus', [

@@ -22,6 +22,7 @@ use App\Listeners\QueueMailingListSync;
 use App\Listeners\QueueNotificationForDigest;
 use App\Listeners\QueueReservationReviewSync;
 use App\Listeners\RecordDeviceLogin;
+use App\Listeners\RecordTaskRuns;
 use App\Listeners\RefreshImageCacheAfterConversion;
 use App\Listeners\ReservationResource\HandleReservationResourceCreated;
 use App\Listeners\ReservationResource\HandleReservationResourceStateChanged;
@@ -160,6 +161,7 @@ class EventServiceProvider extends ServiceProvider
         MeetingTaskSubscriber::class,
         InstitutionCheckInTaskSubscriber::class,
         ResolveInstitutionActivityRequests::class,
+        RecordTaskRuns::class,
         // Notification subscribers
         ApprovalNotificationSubscriber::class,
         // Search index subscribers

@@ -46,7 +46,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Types and categories': { icon: 'CategoryIcon', entries: ['Directory', 'Institution and duty type list', 'Type', 'Type form', 'Event type list', 'Event type form', 'Event type order', 'Problem category list', 'Problem category form', 'Tag list', 'Tag form'] },
     'Statistics': { icon: 'GraphLineIcon', entries: ['Representation overview', 'ViSAK', 'Representation metrics', 'Website'] },
     'Settings': { icon: 'CogIcon', entries: ['Settings page', 'Site', 'Representation', 'Meetings', 'Cadences', 'Documents', 'Forms', 'Season', 'Key expiry', 'System purposes'] },
-    'System': { icon: 'WrenchIcon', entries: ['Organisation overview', 'System overview', 'Administration', 'Access denied', 'Support request', 'Support request form'] },
+    'System': { icon: 'WrenchIcon', entries: ['Organisation overview', 'System overview', 'System status', 'Administration', 'Access denied', 'Support request', 'Support request form'] },
     'Processes': { icon: 'BranchIcon', entries: ['Agenda item handoff'] },
     'Seasons': { icon: 'StarIcon', entries: ['Tree page', 'Eglutė', 'Ornaments', 'Countdown', 'Decoration', 'Phone home card', 'Account menu'] },
   },

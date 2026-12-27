@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Activity;
 use App\Models\DailyListMetric;
 use App\Models\Tenant;
+use App\Services\Monitoring\TaskRunLog;
 use App\Services\SystemMonitorService;
 use App\Settings\KeyExpirySettings;
 use Illuminate\Foundation\Console\QueuedCommand;
@@ -252,14 +253,14 @@ describe('SystemStatus: Maintenance actions', function (): void {
     });
 
     test('clearing the application cache keeps the scheduler heartbeat', function (): void {
-        Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, '2026-09-26T10:00:00+00:00');
+        app(TaskRunLog::class)->beat(TaskRunLog::SCHEDULER);
         Cache::forever('unrelated', 'gone');
 
         asUser($this->user)->post(route('systemStatus.maintenance'), ['action' => 'clear-application-cache'])
             ->assertSessionHas('success');
 
         expect(Cache::get('unrelated'))->toBeNull()
-            ->and(Cache::get(SystemMonitorService::HEARTBEAT_CACHE_KEY))->toBe('2026-09-26T10:00:00+00:00');
+            ->and(app(SystemMonitorService::class)->getSchedulerStatus()['status'])->toBe('healthy');
     });
 
     test('long-running actions are queued instead of run in the request', function (): void {
@@ -286,4 +287,16 @@ test('a non-super-admin role reader sees the snapshot but cannot run maintenance
             ->has('status')->missing('status.key_expiry')
             ->has('deviceMetrics')->has('listMetrics')->has('maintenanceActions', 0));
     asUser($reader)->post(route('systemStatus.maintenance'), ['action' => 'refresh-public-content'])->assertForbidden();
+});
+
+test('only super admins see why a background task failed', function (): void {
+    app(TaskRunLog::class)->failed('task:database-backup', 'student@stud.vu.lt');
+    $reader = makeUser($this->tenant)->givePermissionTo('roles.read.*');
+
+    asUserWithInertia($this->user)->get(route('systemStatus'))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('status.background_work.problems.0.error', 'student@stud.vu.lt'));
+    asUserWithInertia($reader)->get(route('systemStatus'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('status.background_work.problems.0.name', 'database-backup')
+            ->where('status.background_work.problems.0.error', null));
 });

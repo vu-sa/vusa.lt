@@ -132,6 +132,9 @@ return [
     'key_expiring_body' => 'The key is valid until :date. Create a new one, set it on the server and update the date in the settings.',
     'key_expired_body' => 'The key expired on :date, so features that use it may not work. Create a new one, set it on the server and update the date in the settings.',
     'action_update_key_date' => 'Update date',
+    'system_failure_title' => 'System task failed: :task',
+    'system_failure_body' => 'System status shows the error and when the task last succeeded.',
+    'action_open_system_status' => 'Open system status',
 
     // System notifications
     'welcome_title' => 'Welcome to My VU SR! 🎉',
@@ -296,6 +299,10 @@ return [
         'key_expiring' => [
             'label' => 'A key is about to expire',
             'description' => '30 and 7 days before a system key expires, and on the expiry day.',
+        ],
+        'system_failure' => [
+            'label' => 'A system task failed',
+            'description' => 'When a scheduled or background system task fails, at most once a day for each task.',
         ],
         'season_greeting' => [
             'label' => 'Christmas greeting',
