@@ -29,6 +29,7 @@ use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -296,4 +297,39 @@ test('the nightly run cancels the review task of an ended item, and a later date
 
     expect(reservationReviewTask($this->item)->is($task))->toBeFalse()
         ->and($task->refresh()->isCancelled())->toBeTrue();
+});
+
+test('a failed review dispatch rolls back that reservation and the sweep continues', function (): void {
+    $second = Reservation::factory()->create();
+    $second->resources()->attach($this->resource, [
+        'quantity' => 1,
+        'state' => 'created',
+        'start_time' => $second->start_time,
+        'end_time' => $second->end_time,
+    ]);
+    $items = ReservationResource::query()->whereIn('reservation_id', [$this->reservation->id, $second->id])
+        ->orderBy('reservation_id')->get();
+    [$failed, $later] = $items->all();
+    // Attaching already created the tasks; the sweep must be the one creating them here.
+    Task::query()->get()->each->delete();
+
+    Exceptions::fake();
+    $failure = new RuntimeException('Queue unavailable');
+    Notification::shouldReceive('send')->once()->withArgs(
+        fn ($recipients, ApprovalRequestedNotification $notice): bool => $notice->object()['id'] === $failed->id,
+    )->andThrow($failure);
+    Notification::shouldReceive('send')->once()->withArgs(
+        fn ($recipients, ApprovalRequestedNotification $notice): bool => $notice->object()['id'] === $later->id,
+    );
+
+    expect($this->sync->reconcileAll())->toBeFalse();
+
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception === $failure);
+    expect(Task::query()->where('metadata->reservation_resource_id', $failed->id)->exists())->toBeFalse()
+        ->and(reservationReviewTask($later)->users->modelKeys())->toBe([$this->handler->id]);
+
+    Notification::fake();
+    $this->sync->reconcileAll();
+    Notification::assertSentToTimes($this->handler, ApprovalRequestedNotification::class, 1);
+    expect(reservationReviewTask($failed)->users->modelKeys())->toBe([$this->handler->id]);
 });

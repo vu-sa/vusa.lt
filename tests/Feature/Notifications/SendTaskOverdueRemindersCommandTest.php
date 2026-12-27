@@ -2,6 +2,7 @@
 
 use App\Models\Task;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Notifications\TaskOverdueNotification;
 use App\Notifications\TaskReminderNotification;
 use App\Tasks\Enums\ActionType;
@@ -124,4 +125,49 @@ test('another notification type does not suppress an overdue summary', function 
     $this->artisan('notifications:task-overdue-reminders')->assertSuccessful();
 
     Notification::assertSentToTimes($user, TaskOverdueNotification::class, 1);
+});
+
+test('a task that became overdue after the last summary is included after a missed Monday', function (): void {
+    $this->travelTo('2026-03-16 12:00');
+    Notification::fake();
+    $user = makeUser(Tenant::query()->firstOrFail());
+    $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => TaskOverdueNotification::class,
+        'data' => [],
+        'created_at' => now()->subWeeks(2),
+    ]);
+    Task::factory()->withActionType(ActionType::Manual)->create([
+        'due_date' => now()->subDays(10),
+        'created_at' => now()->subWeeks(3),
+    ])->users()->attach($user);
+
+    $this->artisan('notifications:task-overdue-reminders')->assertSuccessful();
+
+    Notification::assertSentToTimes($user, TaskOverdueNotification::class, 1);
+});
+
+test('rerunning an ISO week retries only the user whose overdue summary failed to queue', function (): void {
+    $this->travelTo('2027-01-03 12:00');
+    $first = makeUser(Tenant::query()->firstOrFail());
+    $second = makeUser(Tenant::query()->firstOrFail());
+    foreach ([$first, $second] as $user) {
+        Task::factory()->withActionType(ActionType::Manual)->create(['due_date' => now()->subDay()])
+            ->users()->attach($user);
+    }
+
+    $attempts = [];
+    Notification::shouldReceive('send')->times(3)->andReturnUsing(function (User $user, TaskOverdueNotification $notification) use (&$attempts): void {
+        $attempts[] = $user->id;
+        if (count($attempts) === 1) {
+            throw new RuntimeException('Queue unavailable');
+        }
+    });
+
+    expect(fn () => $this->artisan('notifications:task-overdue-reminders')->run())->toThrow(RuntimeException::class, 'Queue unavailable');
+    expect($attempts)->toEqualCanonicalizing([$first->id, $second->id]);
+    $this->artisan('notifications:task-overdue-reminders')->assertSuccessful();
+
+    expect($attempts[2])->toBe($attempts[0]);
+    $this->assertDatabaseHas('notification_deliveries', ['delivery_key' => "task-overdue:{$first->id}:2026-W53"]);
 });

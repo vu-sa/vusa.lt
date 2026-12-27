@@ -11,6 +11,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Throwable;
 
 #[Description('Send due and recently missed 30-day duty expiry reminders')]
 #[Signature('notifications:duty-expiry-reminders')]
@@ -34,6 +35,7 @@ class SendDutyExpiryReminders extends Command
             ->get();
 
         $sentCount = 0;
+        $failed = false;
 
         foreach ($expiringDutiables as $dutiable) {
             /** @var User|null $user */
@@ -46,20 +48,27 @@ class SendDutyExpiryReminders extends Command
             }
 
             $endDate = $dutiable->end_date->toDateString();
-            $sent = RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
-                "duty-expiry:{$dutiable->id}:{$endDate}:{$user->id}",
-                fn () => $user->notify(new DutyExpiringNotification($duty, $dutiable, self::REMINDER_DAYS)),
-            )], rethrow: false) > 0;
+            try {
+                $sent = RecordNotificationDelivery::execute(
+                    "duty-expiry:{$dutiable->id}:{$endDate}:{$user->id}",
+                    fn () => $user->notify(new DutyExpiringNotification($duty, $dutiable, self::REMINDER_DAYS)),
+                );
+            } catch (Throwable $exception) {
+                report($exception);
+                $failed = true;
+
+                continue;
+            }
 
             if ($sent) {
                 $sentCount++;
-                $this->info("Sent duty expiry reminder to {$user->email} for duty: {$duty->name}");
+                $this->info("Sent duty expiry reminder to {$user->email} for duty: {$duty->name}", 'v');
             }
         }
 
         $this->info("Sent {$sentCount} duty expiry reminder notifications.");
 
-        return self::SUCCESS;
+        return $failed ? self::FAILURE : self::SUCCESS;
     }
 
     /** A re-elected holder has nothing to hand over, unless they return only after a longer break. */

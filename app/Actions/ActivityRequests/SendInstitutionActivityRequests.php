@@ -318,7 +318,7 @@ class SendInstitutionActivityRequests
     private function notify(array $byRecipient): void
     {
         foreach ($byRecipient as ['user' => $recipient, 'requests' => $requests]) {
-            $recipient->notify(new InstitutionActivityNotification(new EloquentCollection($requests))->afterCommit());
+            $recipient->notify(new InstitutionActivityNotification(new EloquentCollection($requests))->beforeCommit());
         }
     }
 

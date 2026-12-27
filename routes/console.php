@@ -87,9 +87,11 @@ Schedule::call(fn () => app(ReservationReviewTaskSynchronizer::class)->reconcile
 
 // Task reminders: each user chooses one interval.
 Schedule::call(function (): void {
-    foreach (User::TASK_REMINDER_DAY_OPTIONS as $days) {
+    RecordNotificationDelivery::each(collect(User::TASK_REMINDER_DAY_OPTIONS)->map(fn (int $days) => function () use ($days): bool {
         TaskNotifier::notifyDaysLeft($days);
-    }
+
+        return true;
+    }));
 })->dailyAt('08:00')
     ->name('task-reminders');
 
