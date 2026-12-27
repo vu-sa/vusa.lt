@@ -24,7 +24,8 @@
   },
   "ignore": ["resources/js/**/*.d.ts"],
   // Ziggy is installed by Composer and resolved through the vendor/ alias.
-  "ignoreDependencies": ["ziggy-js"],
+  // Storybook serves the Atkinson font files through staticDirs, without an import.
+  "ignoreDependencies": ["ziggy-js", "@fontsource-variable/atkinson-hyperlegible-next"],
   // The PDF toolchain installs Typst separately from npm.
   "ignoreBinaries": ["typst"],
   "ignoreIssues": {
