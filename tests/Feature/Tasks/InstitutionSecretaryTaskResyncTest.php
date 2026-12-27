@@ -176,3 +176,28 @@ describe('switching between the shared ladder and own terms', function (): void 
         expect($this->task->fresh()->users()->pluck('users.id')->all())->toBe([$this->nominee->id]);
     });
 });
+
+test('an unstaffed term that comes to overlap the staffed one takes the task, and gives it back', function (bool $shared): void {
+    $owner = $shared ? null : $this->institution->id;
+    $this->cadence->update(['institution_id' => $owner]);
+    asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [
+        'cadence_id' => $this->cadence->id,
+        'user_ids' => [$this->nominee->id],
+    ])->assertRedirect();
+    $carriers = fn (): array => $this->task->fresh()->users()->pluck('users.id')->all();
+    $dates = fn (string $start, string $end): array => ['institution_id' => $owner, 'start_date' => $start, 'end_date' => $end];
+
+    // Of two terms covering the 2025-11-01 meeting, the one that starts first applies.
+    asUser($this->admin)->post(route('settings.cadences.store'), $dates('2025-06-01', '2025-12-31'))->assertSessionHasNoErrors();
+    expect($carriers())->toBe([$this->member->id], 'after adding');
+
+    $overlapping = Cadence::query()->whereDate('start_date', '2025-06-01')->sole();
+    asUser($this->admin)->patch(route('settings.cadences.update', $overlapping), $dates('2025-06-01', '2025-09-30'))->assertSessionHasNoErrors();
+    expect($carriers())->toBe([$this->nominee->id], 'after shortening');
+
+    asUser($this->admin)->patch(route('settings.cadences.update', $overlapping), $dates('2025-06-01', '2025-12-31'))->assertSessionHasNoErrors();
+    expect($carriers())->toBe([$this->member->id], 'after extending');
+
+    asUser($this->admin)->delete(route('settings.cadences.destroy', $overlapping))->assertRedirect();
+    expect($carriers())->toBe([$this->nominee->id], 'after deleting');
+})->with(['shared terms' => true, 'own terms' => false]);

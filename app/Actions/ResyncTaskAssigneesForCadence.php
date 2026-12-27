@@ -72,15 +72,17 @@ class ResyncTaskAssigneesForCadence
     }
 
     /**
-     * The institutions a term actually staffs — the only ones where moving it can change
-     * an answer, since everywhere else the fallback to date-scoped members already applies.
+     * The institutions whose tasks a term can move by appearing, moving or going: those with secretaries
+     * on any term of the same ladder. An unstaffed term counts too, because where two overlap the earlier
+     * one applies. Everywhere else the fallback to date-scoped members already holds.
      *
      * @return Collection<int, Institution>
      */
-    public static function institutionsStaffedOn(Cadence $cadence): Collection
+    public static function institutionsAffectedBy(Cadence $cadence): Collection
     {
         return Institution::query()
-            ->whereHas('secretaryAssignments', fn ($query) => $query->where('cadence_id', $cadence->getKey()))
+            ->whereHas('secretaryAssignments', fn ($query) => $query
+                ->whereHas('cadence', fn ($cadences) => $cadences->forInstitution($cadence->institution_id)))
             ->get();
     }
 

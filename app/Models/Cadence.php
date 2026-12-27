@@ -55,14 +55,14 @@ class Cadence extends Model
     use HasFactory, HasUlids;
 
     /**
-     * The institutions this term staffs, read while it still stands.
+     * The institutions this term can re-staff, read while it still stands.
      *
      * `institution_secretaries.cadence_id` cascades in the database, so by `deleted`
      * the roster is gone and there is nothing left to ask.
      *
      * @var Collection<int, Institution>|null
      */
-    public ?Collection $staffedInstitutions = null;
+    public ?Collection $affectedInstitutions = null;
 
     /** @var list<string> */
     private array $secretaryUserIds = [];
@@ -82,6 +82,13 @@ class Cadence extends Model
             GanttTimelineBounds::forget();
 
             if ($cadence->institution === null) {
+                ResyncTaskAssigneesForCadence::forTerm(
+                    $cadence,
+                    ResyncTaskAssigneesForCadence::institutionsAffectedBy($cadence),
+                    $cadence->start_date,
+                    $cadence->end_date,
+                );
+
                 return;
             }
 
@@ -102,7 +109,7 @@ class Cadence extends Model
 
             ResyncTaskAssigneesForCadence::forTerm(
                 $cadence,
-                ResyncTaskAssigneesForCadence::institutionsStaffedOn($cadence),
+                ResyncTaskAssigneesForCadence::institutionsAffectedBy($cadence),
                 $previousStart->min($cadence->start_date),
                 $previousEnd->max($cadence->end_date),
             );
@@ -111,7 +118,7 @@ class Cadence extends Model
         static::deleting(function (Cadence $cadence): void {
             // The database removes the secretary rows with the cadence.
             $cadence->secretaryUserIds = $cadence->secretaryAssignments()->pluck('user_id')->all();
-            $cadence->staffedInstitutions = ResyncTaskAssigneesForCadence::institutionsStaffedOn($cadence);
+            $cadence->affectedInstitutions = ResyncTaskAssigneesForCadence::institutionsAffectedBy($cadence);
         });
 
         static::deleted(function (Cadence $cadence): void {
@@ -119,7 +126,7 @@ class Cadence extends Model
             ForgetUserAccess::execute($cadence->secretaryUserIds);
             ResyncTaskAssigneesForCadence::forTerm(
                 $cadence,
-                $cadence->staffedInstitutions ?? collect(),
+                $cadence->affectedInstitutions ?? collect(),
                 $cadence->start_date,
                 $cadence->end_date,
             );
