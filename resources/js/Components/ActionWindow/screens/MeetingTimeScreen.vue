@@ -45,6 +45,7 @@ import { toLocalDateTime } from '@/Composables/useMeetingCreation';
 import { Button } from '@/Components/ui/button';
 import { TimePicker } from '@/Components/ui/time-picker';
 import type { TimeValue } from '@/Components/ui/time-picker/types';
+import { fromNaiveDateTimeString } from '@/Utils/dateTime';
 
 import { useWindowDates } from '../useWindowDates';
 import ActionWindowScreen from '../ActionWindowScreen.vue';
@@ -59,7 +60,7 @@ const { draft, advance, updateMeeting } = useActionWindow();
 const { institutions } = useActionWindowData();
 const dates = useWindowDates();
 
-const chosenDay = computed(() => draft.meeting.start_time ? new Date(draft.meeting.start_time) : new Date());
+const chosenDay = computed(() => fromNaiveDateTimeString(draft.meeting.start_time) ?? new Date());
 
 const dayLabel = computed(() => dates.dayWithWeekday(chosenDay.value));
 

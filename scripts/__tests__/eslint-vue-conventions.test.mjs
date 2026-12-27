@@ -43,3 +43,18 @@ describe('vue/no-restricted-v-bind', () => {
     expect(lint('<input type="checkbox" :checked="selected" />')).toEqual([]);
   });
 });
+
+describe('new Date() on form values', () => {
+  const syntax = config.find(block => JSON.stringify(block.rules?.['no-restricted-syntax'] ?? '').includes('form|draft')).rules['no-restricted-syntax'];
+  const errors = code => new Linter().verify(code, { rules: { 'no-restricted-syntax': syntax } }).length;
+
+  it('rejects stored times read from a form or draft', () => {
+    expect(errors('new Date(form.publish_time)')).toBe(1);
+    expect(errors('new Date(context.form.publish_time)')).toBe(1);
+    expect(errors('new Date(draft.meeting.start_time)')).toBe(1);
+  });
+
+  it('accepts other dates', () => {
+    expect(errors('new Date(); new Date(value); new Date(Date.now()); new Date(item.updated_at)')).toBe(0);
+  });
+});

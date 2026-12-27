@@ -23,7 +23,7 @@ import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime, type AgendaItemFormData, type MeetingFormData } from '@/Composables/useMeetingCreation';
 import { isDateOnlyMeetingType } from '@/Types/MeetingType';
 import type { InstitutionScope } from '@/Types/enums';
-import { toPickerDate } from '@/Utils/dateTime';
+import { fromNaiveDateTimeString, toPickerDate } from '@/Utils/dateTime';
 
 export type ScreenId =
   | 'persona'
@@ -369,9 +369,9 @@ export function createActionWindowProvider(): ActionWindowContext {
       return;
     }
 
-    const deadline = new Date(draft.meeting.start_time);
+    const deadline = fromNaiveDateTimeString(draft.meeting.start_time);
 
-    if (!Number.isNaN(deadline.getTime())) {
+    if (deadline) {
       deadline.setHours(23, 59, 59, 0);
       draft.meeting.start_time = toLocalDateTime(deadline);
     }
