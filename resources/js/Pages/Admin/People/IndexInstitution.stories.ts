@@ -26,9 +26,12 @@ const states = {
   attention: 'Reikia dėmesio',
   mineEmpty: 'Nėra priskirtų institucijų',
   followedEmpty: 'Nėra sekamų institucijų',
+  twoUnits: 'Iš dviejų padalinių',
 };
 
 type State = keyof typeof states;
+
+const twoUnits = institutionRows.map((row, index) => (index === 1 ? { ...row, tenant_id: 2, tenant_ids: [2], tenant_shortname: 'VU SA MIF' } : row));
 
 /**
  * Staff and representatives use this admin collection to find institutions, check their activity and follow the ones they work with.
@@ -51,14 +54,14 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       ...(state === 'followedEmpty' ? { followed: '1' } : {}),
     }),
     props: state => ({
-      defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
+      defaultTenantShortnames: state === 'empty' || state === 'twoUnits' ? [] : tenantScope.defaultTenantShortnames,
       deletedCount: institutionTrash.length,
       followedInstitutionIds: state === 'followedEmpty' ? [] : [institutionRows[1]!.id],
       ownInstitutionIds: state === 'mineEmpty' ? [] : [institutionRows[2]!.id],
       attentionInstitutionIds: state === 'attention' ? [institutionRows[3]!.id] : null,
       publicMeetingTypeIds: [1],
     }),
-    routes: state => searchCollection('institutions', institutionRows, state, institutionTrash),
+    routes: state => searchCollection('institutions', state === 'twoUnits' ? twoUnits : institutionRows, state, institutionTrash),
   }),
   title: 'Admin/Institutions/Institution list',
   component: IndexInstitution as Component,
@@ -91,5 +94,19 @@ export const MergeInstitutions = meta.story({
     await expect(submit).toBeDisabled();
     await userEvent.click(dialog.getByRole('button', { name: new RegExp(institutionRows[0]!.name_lt) }));
     await expect(submit).toBeEnabled();
+  },
+});
+
+/** The selection bar says why the ticked institutions cannot be merged. */
+export const MergeBlocked = meta.story({
+  args: { state: 'twoUnits' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement as HTMLElement);
+    for (const checkbox of await canvas.findAllByRole('checkbox', { name: /^Pažymėti$/ })) {
+      await userEvent.click(checkbox);
+    }
+
+    await expect(canvas.getByRole('button', { name: 'Sujungti' })).toBeDisabled();
+    await expect(canvas.getByText('Institucijos turi priklausyti tam pačiam padaliniui.')).toBeVisible();
   },
 });

@@ -86,10 +86,20 @@
     </template>
 
     <template #bulk-actions="{ selected, clear }">
-      <Button v-if="canMergeSelection(selected)" variant="outline" voice="sentence" @click="openMerge(selected)">
-        <Merge aria-hidden="true" />
-        {{ $t('common.merge') }}
-      </Button>
+      <template v-if="canMerge">
+        <Button
+          variant="outline"
+          voice="sentence"
+          :disabled="selected.length < 2 || mergeBlockedReason(selected) !== null"
+          @click="openMerge(selected)"
+        >
+          <Merge aria-hidden="true" />
+          {{ $t('common.merge') }}
+        </Button>
+        <p v-if="mergeBlockedReason(selected)" role="status" class="max-w-72 text-xs text-muted-foreground" data-slot="merge-blocked">
+          {{ mergeBlockedReason(selected) }}
+        </p>
+      </template>
       <Button
         v-if="selected.some(item => !isFollowed(item) && canFollow(item))"
         variant="outline"
@@ -235,9 +245,14 @@ const subscriptions = useInstitutionSubscription();
 const canMerge = computed(() => !isTrash && hasCollectionAction('institutions.index', 'merge'));
 const mergeRecords = ref<MergeRecord[]>([]);
 
-function canMergeSelection(records: InstitutionRow[]): boolean {
-  return canMerge.value && records.length >= 2 && records.length <= 21
-    && records.every(record => record.tenant_id === records[0]?.tenant_id && !isInactive(record));
+/** One kept institution and up to twenty merged into it, as MergeInstitutionsRequest allows. */
+const MERGE_LIMIT = 21;
+
+function mergeBlockedReason(records: InstitutionRow[]): string | null {
+  if (records.length < 2) return null;
+  if (records.some(isInactive)) return $t('institutions.merge.archived');
+  if (records.some(record => record.tenant_id !== records[0]?.tenant_id)) return $t('institutions.merge.tenant');
+  return records.length > MERGE_LIMIT ? $t('institutions.merge.limit', { count: String(MERGE_LIMIT) }) : null;
 }
 
 function openMerge(records: InstitutionRow[]): void {
@@ -385,7 +400,6 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'archive', group: 'change' as const, label: $t('archive.archive'), icon: Archive }] : []),
       ...(rowAbilities.can(institution.id, 'unarchive') ? [{ key: 'unarchive', group: 'work' as const, label: $t('archive.unarchive'), icon: ArchiveRestore }] : []),
       ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
-      ...(canMerge.value && !isInactive(institution) ? [{ key: 'merge', label: $t('common.merge'), icon: Merge }] : []),
       ...(canRecordActivity(institution)
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),
@@ -408,10 +422,6 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
     ];
 
 function onRowAction(key: string, institution: InstitutionRow): void {
-  if (key === 'merge' && canMerge.value) {
-    openMerge([institution]);
-    return;
-  }
   if (key === 'activity' && canRecordActivity(institution)) {
     actionWindow.open({
       flow: 'institution.report',

@@ -8,6 +8,7 @@ return [
         'search_failed' => 'Could not search for institutions. Try again.',
         'invalid' => 'Select distinct institutions that still exist outside the trash.',
         'tenant' => 'The institutions must belong to the same tenant.',
+        'limit' => 'You can merge at most :count records at once.',
         'visibility' => 'The institutions must have the same governance scope, page visibility and meeting visibility.',
         'archived' => 'An archived institution cannot be merged. Restore it from the archive first.',
         'cadences' => 'Resolve the conflicting terms or secretary rosters before merging.',

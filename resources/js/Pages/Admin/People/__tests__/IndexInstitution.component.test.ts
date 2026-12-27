@@ -117,8 +117,32 @@ describe('IndexInstitution following', () => {
 
     typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }, { id: 'i2', name_lt: 'Taryba', tenant_id: 2 }];
     const mixed = mountPage([]);
-    expect(mixed.get('[data-testid="bulk"]').text()).not.toContain('common.merge');
+    expect(mixed.get('[data-testid="bulk"] button').attributes('disabled')).toBeDefined();
+    expect(mixed.get('[data-slot="merge-blocked"]').text()).toBe('institutions.merge.tenant');
     mixed.unmount();
+  });
+
+  it('explains why a selection with an archived institution cannot be merged, and waits for a second one', () => {
+    mergePermission.allowed = true;
+    typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }, { id: 'i2', name_lt: 'Taryba', tenant_id: 1, is_active: false }];
+    const archived = mountPage([]);
+    expect(archived.get('[data-testid="bulk"] button').attributes('disabled')).toBeDefined();
+    expect(archived.get('[data-slot="merge-blocked"]').text()).toBe('institutions.merge.archived');
+    archived.unmount();
+
+    typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }];
+    const single = mountPage([]);
+    expect(single.get('[data-testid="bulk"] button').attributes('disabled')).toBeDefined();
+    expect(single.find('[data-slot="merge-blocked"]').exists()).toBe(false);
+    single.unmount();
+  });
+
+  it('keeps merging out of a single row menu', () => {
+    mergePermission.allowed = true;
+    const wrapper = mountPage([]);
+    const actions = wrapper.findComponent(CollectionPageStub).props('rowActions')({ id: 'i1', name_lt: 'Senatas' });
+    expect(actions.some((action: { key: string }) => action.key === 'merge')).toBe(false);
+    wrapper.unmount();
   });
 
   it.each(['lt', 'en'])('renders institution names and types in %s in rows and table cells', (locale) => {
