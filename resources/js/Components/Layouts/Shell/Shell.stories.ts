@@ -71,7 +71,7 @@ export const WorkspacePickerOpen = meta.story({
   },
 });
 
-/** Another workspace fades its own pages in beside it, while the old pane fades out where it stood. */
+/** The pane stays open and glides to the hovered workspace, growing or shrinking to its pages. */
 export const WorkspacePickerSwitch = meta.story({
   ...WorkspacePickerOpen.input,
   play: async ({ canvasElement }) => {
@@ -79,15 +79,16 @@ export const WorkspacePickerSwitch = meta.story({
 
     const body = within(document.body);
     await userEvent.hover(await body.findByRole('link', { name: 'Rezervacijos' }));
-    const old = await body.findByRole('navigation', { name: 'Rezervacijos' });
-    const { top } = old.style;
+    const pages = await body.findByRole('navigation', { name: 'Rezervacijos' });
+    await waitFor(() => expect(pages).toBeVisible());
+    const before = pages.getBoundingClientRect();
 
     await userEvent.hover(body.getByRole('link', { name: /^Mano/ }));
-    const pages = await body.findByRole('navigation', { name: 'Mano' });
-    await expect(pages).not.toBe(old);
-    await expect(old.style.top).toBe(top);
-    await waitFor(() => expect(old).not.toBeInTheDocument());
-    await waitFor(() => expect(pages).toBeVisible());
+    await expect(await body.findByRole('navigation', { name: 'Mano' })).toBe(pages);
+    await waitFor(() => expect(pages.getAnimations()).toHaveLength(0));
+    const after = pages.getBoundingClientRect();
+    await expect(after.top).toBeLessThan(before.top);
+    await expect(after.height).not.toBe(before.height);
   },
 });
 
