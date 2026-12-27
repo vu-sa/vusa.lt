@@ -14,6 +14,17 @@ import { route } from '../resources/js/mocks/route';
 import { type StoryLocale, storyLocale } from '../resources/js/mocks/storyLocale';
 import { WinterBackdrop } from '../resources/js/mocks/WinterBackdrop';
 
+// A tab left open across a rebuild asks for chunks that are gone. Tests must never reload mid-run.
+if (import.meta.env.PROD) {
+  window.addEventListener('vite:preloadError', (event) => {
+    const key = 'storybook-preload-reload';
+    if (Date.now() - Number(sessionStorage.getItem(key)) < 60_000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+    event.preventDefault();
+    window.location.reload();
+  });
+}
+
 setup((app) => {
   app.config.globalProperties.$t = trans;
   app.config.globalProperties.$tChoice = transChoice;
