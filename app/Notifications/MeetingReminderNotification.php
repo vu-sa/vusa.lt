@@ -6,6 +6,8 @@ use App\Enums\NotificationType;
 use App\Models\Meeting;
 use App\Notifications\Concerns\DescribesMeeting;
 use App\Notifications\Concerns\NamesObjectInTitle;
+use App\Support\QuietHours;
+use NotificationChannels\WebPush\WebPushChannel;
 
 /**
  * Notification sent to remind users about upcoming meetings.
@@ -21,6 +23,19 @@ class MeetingReminderNotification extends BaseNotification
     }
 
     public function __construct(protected Meeting $meeting, protected int $hoursUntil) {}
+
+    #[\Override]
+    public function via(object $notifiable): array
+    {
+        $channels = parent::via($notifiable);
+        $now = now();
+
+        if (QuietHours::isQuiet($now) && QuietHours::nextEnd($now)->gte($this->meeting->start_time)) {
+            return array_values(array_diff($channels, [WebPushChannel::class]));
+        }
+
+        return $channels;
+    }
 
     public function title(object $notifiable): string
     {

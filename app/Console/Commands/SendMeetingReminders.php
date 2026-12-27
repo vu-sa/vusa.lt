@@ -10,7 +10,6 @@ use App\Notifications\MeetingReminderNotification;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +58,8 @@ class SendMeetingReminders extends Command
 
     private function dispatchReminder(Meeting $meeting, User $user, int $hoursAhead): bool
     {
-        $key = "meeting-reminder-sent:{$meeting->id}:{$user->id}:{$hoursAhead}";
+        $startTimestamp = $meeting->start_time->getTimestamp();
+        $key = "meeting-reminder-sent:{$meeting->id}:{$user->id}:{$hoursAhead}:{$startTimestamp}";
 
         try {
             return Cache::lock($key.':lock', 300)->get(function () use ($key, $meeting, $user, $hoursAhead): bool {
@@ -91,15 +91,12 @@ class SendMeetingReminders extends Command
      */
     protected function getMeetingsInTimeWindow(int $hoursAhead): \Illuminate\Database\Eloquent\Collection
     {
-        $targetTime = Carbon::now()->addHours($hoursAhead);
-
-        // Window of 30 minutes before and after target time
-        $windowStart = $targetTime->copy()->subMinutes(30);
-        $windowEnd = $targetTime->copy()->addMinutes(30);
+        $targetTime = now()->addHours($hoursAhead);
 
         return Meeting::query()
             ->with(['institutions'])
-            ->whereBetween('start_time', [$windowStart, $windowEnd])
+            ->where('start_time', '>', $targetTime->copy()->subMinutes(60))
+            ->where('start_time', '<=', $targetTime)
             ->get();
     }
 

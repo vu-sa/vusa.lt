@@ -388,8 +388,7 @@ class RepopulateTasks extends Command
             return ['created' => 1, 'skipped' => 0];
         }
 
-        // Get earliest start time from resources
-        $dueDate = $resources->min('start_time');
+        $dueDate = $resources->max('start_time');
 
         $task = $this->reservationHandler->findOrCreate(
             actionType: ActionType::Pickup,
