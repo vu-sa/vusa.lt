@@ -72,7 +72,7 @@ return [
     ],
 
     'account' => [
-        'appearance' => 'Appearance', 'light' => 'Light theme', 'dark' => 'Dark theme', 'language' => 'Language: :language',
+        'appearance' => 'Appearance', 'light' => 'Light theme', 'dark' => 'Dark theme', 'language' => 'Perjungti į lietuvių kalbą',
         'help' => 'Help', 'docs' => 'Documentation', 'tour' => 'Show me how it works', 'report_problem' => 'Report a vusa.lt problem',
         'roles' => 'My responsibilities and duties', 'notifications' => 'Notification settings', 'whats_new' => 'Updates', 'start_fm' => 'Listen to START FM', 'about' => 'About',
     ],

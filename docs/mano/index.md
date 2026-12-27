@@ -87,7 +87,7 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 ### Papuošimai {#papuosimai}
 
 **Šventines dekoracijas** galima įjungti arba išjungti eglutės mygtuku šalia varpelio, paskyros meniu
-**Išvaizda** arba profilio puslapyje. Formose ir darbo lentose žaisliukai nerodomi. Žiemos fonas ir
+per **Išvaizda → Sezono nustatymai** arba profilio puslapyje. Formose ir darbo lentose žaisliukai nerodomi. Žiemos fonas ir
 sniegas pasirenkami atskirai, [Išvaizdos puslapyje](/mano/paskyra-ir-prieiga#isvaizda).
 
 ### Bendra eglutė {#eglute}

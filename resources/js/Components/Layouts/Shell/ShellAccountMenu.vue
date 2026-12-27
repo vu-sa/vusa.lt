@@ -73,10 +73,15 @@
 
       <DropdownMenuSeparator />
 
-      <!-- Tools & Preferences -->
+      <!-- Preferences -->
+      <DropdownMenuItem data-slot="theme-toggle" @select="toggleDarkMode">
+        <Sun v-if="isDark" />
+        <Moon v-else />
+        <span>{{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}</span>
+      </DropdownMenuItem>
       <DropdownMenuItem data-slot="language-settings" @select="changeLocale">
         <Languages />
-        <span>{{ $t('shell.account.language', { language: otherLanguage }) }}</span>
+        <span :lang="otherLocale">{{ $t('shell.account.language') }}</span>
       </DropdownMenuItem>
 
       <DropdownMenuSub>
@@ -86,11 +91,6 @@
           <Badge v-if="appearanceSpotlight.isVisible.value" data-slot="appearance-new-badge">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent class="w-64">
-          <DropdownMenuItem @select="toggleDarkMode">
-            <Sun v-if="isDark" />
-            <Moon v-else />
-            <span>{{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}</span>
-          </DropdownMenuItem>
           <DropdownMenuItem as-child>
             <Link :href="route('profile.appearance')" data-slot="appearance-link">
               <Wallpaper />
@@ -105,6 +105,8 @@
           </DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
+
+      <DropdownMenuSeparator />
 
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
@@ -139,11 +141,6 @@
         </DropdownMenuSubContent>
       </DropdownMenuSub>
 
-      <DropdownMenuItem @select="startFm.open">
-        <Radio />
-        <span>{{ $t('shell.account.start_fm') }}</span>
-      </DropdownMenuItem>
-
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <Info />
@@ -162,6 +159,13 @@
           </DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem data-slot="start-fm-open" @select="startFm.open">
+        <Radio />
+        <span>{{ $t('shell.account.start_fm') }}</span>
+      </DropdownMenuItem>
 
       <template v-if="canImpersonate || isStaging">
         <DropdownMenuSeparator />
@@ -185,7 +189,7 @@
         <LogOut />
         <span>{{ $t('auth.logout') }}</span>
       </DropdownMenuItem>
-      <DropdownMenuItem @select="logoutMicrosoft">
+      <DropdownMenuItem variant="destructive" @select="logoutMicrosoft">
         <ISimpleIconsMicrosoft />
         <span>{{ $t('auth.logout_microsoft') }}</span>
       </DropdownMenuItem>
@@ -278,7 +282,7 @@ const { hasTour, startTour } = useTour();
 const startFm = useStartFm();
 const {
   isDark,
-  otherLanguage,
+  otherLocale,
   reportProblemHref,
   toggleDarkMode,
   changeLocale,

@@ -1,25 +1,25 @@
 <template>
   <template v-if="season">
     <template v-if="variant === 'icon'">
-      <Button
-        variant="outline"
-        size="icon"
-        class="size-8 shrink-0 text-muted-foreground pointer-coarse:size-11"
-        data-slot="season-settings-open"
-        aria-haspopup="dialog"
-        :aria-expanded="open"
-        :aria-label="$t('season.settings_title')"
-        :title="$t('season.settings_title')"
-        @click="open = true"
-      >
-        <FirIcon class="size-4" />
-      </Button>
-
       <Dialog v-model:open="open">
+        <!-- The trigger is also where focus returns after the account menu's item, gone by then, opened the dialog. -->
+        <DialogTrigger as-child>
+          <Button
+            variant="outline"
+            size="icon"
+            class="size-8 shrink-0 text-muted-foreground pointer-coarse:size-11"
+            data-slot="season-settings-open"
+            :aria-label="$t('season.settings_title')"
+            :title="$t('season.settings_title')"
+          >
+            <FirIcon class="size-4" />
+          </Button>
+        </DialogTrigger>
+
         <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="season-settings-dialog">
           <div class="flex min-h-13 items-center gap-2 border-b border-border px-4 py-3 pr-12">
             <FirIcon class="size-4" />
-            <DialogTitle class="u-eyebrow">
+            <DialogTitle class="u-eyebrow text-xs">
               {{ $t('season.settings_title') }}
             </DialogTitle>
           </div>
@@ -89,15 +89,15 @@
 import { Link } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ref } from 'vue';
 
 import CheckControl from '@/Components/Shared/CheckControl.vue';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/Components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
 
 import { FirIcon } from './FirIcon';
 import { useSeason } from './useSeason';
+import { useSeasonSettings } from './useSeasonSettings';
 
 /** The season's decorations switch and links: a dialog from the desktop top bar (`icon`) or inline rows in the phone menu (`row`). */
 withDefaults(defineProps<{ variant?: 'icon' | 'row' }>(), { variant: 'icon' });
@@ -110,5 +110,5 @@ const LINK_ROW = [
 
 const { season } = useSeason();
 const { seasonalDecorations, setSeasonalDecorations } = useUIPreferences();
-const open = ref(false);
+const { settingsOpen: open } = useSeasonSettings();
 </script>

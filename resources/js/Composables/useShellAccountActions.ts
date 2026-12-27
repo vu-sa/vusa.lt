@@ -12,7 +12,8 @@ import type { PageProps } from '@/Types/index';
 export function useShellAccountActions() {
   const page = usePage<PageProps>();
   const { isDark } = useColorScheme();
-  const otherLanguage = computed(() => (page.props.app?.locale === 'en' ? 'Lietuvių' : 'English'));
+  /** The switch is written in the language it leads to, for whoever cannot read the current one. */
+  const otherLocale = computed(() => (page.props.app?.locale === 'en' ? 'lt' : 'en'));
 
   const reportProblemHref = computed(() => {
     const context = typeof window === 'undefined'
@@ -42,13 +43,13 @@ export function useShellAccountActions() {
   }
 
   function changeLocale(): void {
-    const locale = page.props.app?.locale === 'en' ? 'lt' : 'en';
+    const locale = otherLocale.value;
     router.reload({ data: { lang: locale }, onSuccess: () => loadLanguageAsync(locale) });
   }
 
   return {
     isDark,
-    otherLanguage,
+    otherLocale,
     reportProblemHref,
     toggleDarkMode,
     changeLocale,

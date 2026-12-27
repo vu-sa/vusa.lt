@@ -3,7 +3,7 @@
 return [
     'decorations' => 'Šventinės dekoracijos',
     'decorations_description' => 'Girlianda virš skirtukų, žaisliukai, eglutė Pradžioje ir vėžliukas su kepure.',
-    'settings_title' => 'Žiemos šventės',
+    'settings_title' => 'Sezono nustatymai',
     'settings_description' => 'Įjunk ar išjunk šventines dekoracijas.',
     'snow_easter_egg' => 'Tegu sninga…',
     'snow_easter_egg_stop' => 'Gal jau vasara?',
