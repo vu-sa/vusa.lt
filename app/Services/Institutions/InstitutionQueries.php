@@ -8,6 +8,7 @@ use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
 use App\Models\User;
+use App\Services\InstitutionAccessService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\InstitutionRelationService;
 use App\Services\Meetings\IncompleteMeetingQueries;
@@ -166,9 +167,7 @@ class InstitutionQueries
             ->filter()
             ->unique();
 
-        $secretariedInstitutionIds = $actor->secretariedInstitutions()
-            ->pluck('institutions.id')
-            ->unique();
+        $secretariedInstitutionIds = app(InstitutionAccessService::class)->getSecretariedInstitutionIds($actor);
 
         $userInstitutionIds = $dutyInstitutionIds->merge($secretariedInstitutionIds)->unique();
 

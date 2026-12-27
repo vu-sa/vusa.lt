@@ -1,6 +1,8 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 
+import { addDaysIso } from '@/Utils/dateTime';
+
 import type { CadenceDraft, CadenceRow } from './index';
 
 /**
@@ -13,6 +15,7 @@ export function useCadenceCrud(institutionId: string | null = null, options: { o
   const editingId = ref<string | null>(null);
   const adding = ref(false);
   const processing = ref(false);
+  const errors = ref<Record<string, string>>({});
 
   // Without preserveState the redirect back remounts the page: the open tab resets and a
   // deferred panel holding this editor drops to its skeleton, closing the form.
@@ -20,13 +23,28 @@ export function useCadenceCrud(institutionId: string | null = null, options: { o
     preserveScroll: true,
     preserveState: true,
     ...(options.only ? { only: options.only } : {}),
-    onStart: () => { processing.value = true; },
+    onStart: () => {
+      processing.value = true;
+      errors.value = {};
+    },
+    onError: (failed: Record<string, string>) => { errors.value = failed; },
     onFinish: () => { processing.value = false; },
   };
 
   function reset(): void {
     editingId.value = null;
     adding.value = false;
+    errors.value = {};
+  }
+
+  function startEditing(id: string): void {
+    reset();
+    editingId.value = id;
+  }
+
+  function startAdding(): void {
+    reset();
+    adding.value = true;
   }
 
   function create(value: CadenceDraft, scopeId: string | null = institutionId): void {
@@ -47,11 +65,11 @@ export function useCadenceCrud(institutionId: string | null = null, options: { o
     router.delete(route('settings.cadences.destroy', cadence.id), visitOptions);
   }
 
-  return { editingId, adding, processing, reset, create, update, destroy };
+  return { editingId, adding, processing, errors, reset, startEditing, startAdding, create, update, destroy };
 }
 
 /**
- * What a new row should start as: one year on from the newest cadence in this scope,
+ * What a new row should start as: the year after the newest cadence in this scope,
  * falling back to the configured month-days when there is nothing to extrapolate from.
  */
 export function prefillFrom(
@@ -63,7 +81,7 @@ export function prefillFrom(
   // Anchors are never carried over: a new term's boundary sitting has not happened yet.
   if (latest) {
     return {
-      start_date: addYear(latest.start_date),
+      start_date: addDaysIso(latest.end_date, 1),
       end_date: addYear(latest.end_date),
       start_meeting_id: null,
       end_meeting_id: null,

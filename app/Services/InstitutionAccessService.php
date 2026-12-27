@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\User;
 use App\Settings\AtstovavimasSettings;
@@ -98,13 +99,14 @@ class InstitutionAccessService
     }
 
     /**
-     * Institutions the user has been nominated to look after as secretary, across every term.
+     * Institutions the user looks after as secretary in a cadence that is running or yet to begin.
      *
      * @return Collection<int, string>
      */
     public function getSecretariedInstitutionIds(User $user): Collection
     {
         return $user->secretariedInstitutions()
+            ->whereIn('institution_secretaries.cadence_id', Cadence::query()->whereDate('end_date', '>=', today())->select('id'))
             ->pluck('institutions.id')
             ->unique()
             ->values();

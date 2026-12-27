@@ -272,3 +272,28 @@ test('the resource and reservation expose the same compact contacts', function (
     asUserWithInertia($this->owner)->get(route('reservations.show', $this->reservation))->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->where('reservation.resources.0.managers.0.id', $this->handler->id)->where('reservation.resources.0.managers.0.phone', $this->handler->phone)->missing('reservation.resources.0.managers.0.roles'));
 });
+
+test('the nightly run cancels the review task of an ended item, and a later date brings it back', function (): void {
+    $this->resource->update(['is_reservable' => true]);
+    $this->item->update(['start_time' => now()->subHour(), 'end_time' => now()->addHour()]);
+    $this->sync->reconcileAll(false);
+    $task = reservationReviewTask($this->item);
+
+    $this->travel(2)->hours();
+    Notification::fake();
+    $this->sync->reconcileAll();
+    $this->sync->reconcileAll();
+
+    expect($task->refresh()->isCancelled())->toBeTrue()
+        ->and($this->item->fresh()->state->getValue())->toBe('created')
+        ->and(Task::query()->where('action_type', ActionType::Approval)->whereNull('completed_at')->exists())->toBeFalse();
+    Notification::assertNothingSent();
+
+    asUser($this->owner)->put(route('reservationResources.update', $this->item), [
+        'resource_id' => $this->resource->id, 'quantity' => 1,
+        'start_time' => now()->addDay()->getTimestampMs(), 'end_time' => now()->addDays(2)->getTimestampMs(),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect(reservationReviewTask($this->item)->is($task))->toBeFalse()
+        ->and($task->refresh()->isCancelled())->toBeTrue();
+});

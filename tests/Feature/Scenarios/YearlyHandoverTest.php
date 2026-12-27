@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\MailingListSyncStatus;
 use App\Models\Meeting;
 use App\Models\Task;
 use App\Models\User;
@@ -12,6 +13,7 @@ use App\Tasks\Enums\ActionType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Tests\Support\Scenarios\FakeMailman;
 use Tests\Support\Scenarios\ScenarioClock;
 use Tests\Support\Scenarios\YearlyHandover;
 
@@ -159,6 +161,60 @@ test('a yearly change of term hands access, tasks and mail to the right people',
         ->and(ownOpenTasks($story->leavingCommittee))->toBe([], 'a task the re-elected rep still has leaves the other list')
         ->and(agendaTask($oldCommittee)->completed_at)->toBeNull()
         ->and(agendaTask($newCouncil)->cancelled_at)->toBeNull();
+});
+
+/*
+ * 15 May      next term is assigned; neither list changes
+ * 28 June     the senate meets: its agenda task goes to the nominated secretary, not the senate rep
+ * 30 June     leaving reps are still on both lists
+ * 1 July      the reps' list (2 of 4 leave) follows by itself; the council's (2 of 2 leave) waits for a review
+ *             once an admin confirms it, only the new rep is left
+ * 5 July      the senate has no secretary for the new term: the task goes to its rep, June's stays with the secretary
+ */
+test('mailing lists and a term secretary follow the change of term', function (): void {
+    $mailman = new FakeMailman;
+    $clock = new ScenarioClock($this);
+    $clock->jumpTo('2027-05-15 12:00');
+    $story = new YearlyHandover(Carbon::parse('2027-07-01'));
+    $secretary = $story->nominateSenateSecretary();
+    ['reps' => $reps, 'council' => $council] = $story->mailingLists();
+    $admin = makeAdminUser($story->tenant);
+    $emails = fn (User ...$people): array => collect($people)->pluck('email')->sort()->values()->all();
+    $repsBefore = $emails($story->leaving, $story->leavingKeepsSenate, $story->leavingCommittee, $story->reelected);
+    $councilBefore = $emails($story->leaving, $story->leavingKeepsSenate);
+    $clock->advanceTo('2027-05-16 12:00', ['sync-mailing-lists']);
+    expect($mailman->roster($reps))->toBe($repsBefore)->and($mailman->roster($council))->toBe($councilBefore);
+
+    foreach ($story->nextTermSeats() as [$user, $duty]) {
+        asUser($story->coordinator)->post(route('dutiables.store'), $story->nextTermPayload($user, $duty))
+            ->assertSessionHasNoErrors()->assertSessionMissing('error');
+    }
+    expect($mailman->roster($reps))->toBe($repsBefore)->and($mailman->roster($council))->toBe($councilBefore);
+
+    $clock->jumpTo('2027-06-28 18:00');
+    $june = recordMeeting($story->coordinator, $story->meetingPayload($story->senate, Carbon::parse('2027-06-28 15:00')));
+    expect(agendaTask($june)->users()->pluck('users.id')->all())->toBe([$secretary->id]);
+
+    $clock->advanceTo('2027-06-30 23:59', ['sync-mailing-lists']);
+    expect($mailman->roster($reps))->toBe($repsBefore)->and($mailman->roster($council))->toBe($councilBefore);
+
+    $clock->advanceTo('2027-07-01 12:00', ['sync-mailing-lists']);
+    expect($mailman->roster($reps))->toBe($emails($story->leavingKeepsSenate, $story->reelected, $story->incoming, $story->incomingCommittee))
+        ->and($mailman->roster($council))->toBe($councilBefore)
+        ->and($council->fresh()->last_sync_status)->toBe(MailingListSyncStatus::NeedsReview);
+
+    $token = asUserWithInertia($admin)->get(route('mailingLists.show', $council), [
+        'X-Inertia-Partial-Component' => 'Admin/MailingLists/ShowMailingList',
+        'X-Inertia-Partial-Data' => 'diff',
+    ])->assertOk()->json('props.diff.preview_token');
+    asUser($admin)->post(route('mailingLists.sync', $council), ['preview_token' => $token])->assertSessionMissing('error');
+    expect($mailman->roster($council))->toBe($emails($story->incoming))
+        ->and($council->fresh()->last_sync_status)->toBe(MailingListSyncStatus::Synced);
+
+    $clock->jumpTo('2027-07-05 18:00');
+    $july = recordMeeting($story->coordinator, $story->meetingPayload($story->senate, Carbon::parse('2027-07-05 15:00')));
+    expect(agendaTask($july)->users()->pluck('users.id')->all())->toBe([$story->leavingKeepsSenate->id])
+        ->and(agendaTask($june)->users()->pluck('users.id')->all())->toBe([$secretary->id]);
 });
 
 /** @return list<string> */

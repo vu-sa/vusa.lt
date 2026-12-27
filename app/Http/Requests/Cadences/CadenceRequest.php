@@ -9,9 +9,11 @@ use App\Policies\CadencePolicy;
 use App\Policies\MeetingPolicy;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
+use Illuminate\Validation\Validator;
 
 /**
  * Shared rules for the cadence CRUD pair.
@@ -78,6 +80,29 @@ abstract class CadenceRequest extends FormRequest
             'start_date' => ['required', 'date', $this->uniqueStartRule()],
             'end_date' => ['required', 'date', 'after:start_date'],
         ];
+    }
+
+    /** @return list<Closure(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $cadence = new Cadence($this->safe()->only(['start_date', 'end_date', 'start_meeting_id', 'end_meeting_id']));
+            $other = Cadence::query()->forInstitution($this->institutionId())
+                ->when($this->ignoredCadenceId(), fn (Builder $query, string $id) => $query->whereKeyNot($id))
+                ->orderBy('start_date')->get()
+                ->first(fn (Cadence $other): bool => $cadence->overlaps($other));
+
+            if ($other !== null) {
+                $validator->errors()->add($other->contains($cadence->start_date) ? 'start_date' : 'end_date', __('cadences.validation.overlaps', [
+                    'start' => $other->start_date->toDateString(),
+                    'end' => $other->end_date->toDateString(),
+                ]));
+            }
+        }];
     }
 
     /**

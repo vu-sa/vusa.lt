@@ -23,12 +23,15 @@ class ReservationReviewTaskSynchronizer
 {
     public function __construct(private readonly ApprovalTaskHandler $handler) {}
 
-    public function requested(ReservationResource $item, int $step): Task
+    public function requested(ReservationResource $item, int $step): void
     {
-        return DB::transaction(function () use ($item, $step): Task {
-            Reservation::query()->whereKey($item->reservation_id)->lockForUpdate()->firstOrFail();
+        if ($this->hasEnded($item)) {
+            return;
+        }
 
-            return $this->assign($item, $step, false);
+        DB::transaction(function () use ($item, $step): void {
+            Reservation::query()->whereKey($item->reservation_id)->lockForUpdate()->firstOrFail();
+            $this->assign($item, $step, false);
         });
     }
 
@@ -131,13 +134,20 @@ class ReservationReviewTaskSynchronizer
             $item = $items->firstWhere('id', $task->metadata['reservation_resource_id']);
             if ($item === null || $item->resource === null || $item->state->getValue() !== 'created') {
                 $task->update(['completed_at' => now()]);
+            } elseif ($this->hasEnded($item)) {
+                $this->handler->cancel($task);
             }
         }
     }
 
+    private function hasEnded(ReservationResource $item): bool
+    {
+        return ($item->end_time ?? $item->reservation->end_time)->isPast();
+    }
+
     private function reconcileItem(ReservationResource $item, bool $notify, ?Carbon $legacyDeadline): void
     {
-        if ($item->resource === null || $item->state->getValue() !== 'created') {
+        if ($item->resource === null || $item->state->getValue() !== 'created' || $this->hasEnded($item)) {
             return;
         }
 

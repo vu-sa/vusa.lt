@@ -81,6 +81,14 @@ describe('CadenceRowForm', () => {
     expect(wrapper.text()).toContain('Ataskaitinė-rinkiminė konferencija');
   });
 
+  it('shows the server’s refusal at the date it names', () => {
+    const wrapper = mountForm({ errors: { end_date: 'Persidengia' } });
+
+    const [start, end] = wrapper.findAll('[data-slot="form-field"]');
+    expect(start!.text()).not.toContain('Persidengia');
+    expect(end!.text()).toContain('Persidengia');
+  });
+
   it('submits the anchor alongside the dates', async () => {
     const wrapper = mountForm({
       institutionId: 'inst-1',

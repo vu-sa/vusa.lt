@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tasks\Enums\ActionType;
+use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -71,7 +72,7 @@ function assertReservationRules(array $items, array $capacities): void
     }
     foreach ($items as $id => $item) {
         expect($item['returned_at'] !== null)->toBe($item['state'] === 'returned', "Item {$id} is {$item['state']} with returned_at ".json_encode($item['returned_at']))
-            ->and($openTasks[$id] ?? 0)->toBe($item['state'] === 'created' ? 1 : 0, "Open approval tasks for item {$id}, which is {$item['state']}");
+            ->and($openTasks[$id] ?? 0)->toBe($item['state'] === 'created' && $item['end_time'] >= now()->toDateTimeString() ? 1 : 0, "Open approval tasks for item {$id}, which is {$item['state']}");
     }
     expect(array_diff_key($openTasks, $items))->toBe([]);
 }
@@ -121,6 +122,7 @@ test('random reservation traffic never breaks the booking rules', function (): v
         if ($action === 'wait') {
             $hours = $random->getInt(1, 30);
             $this->travelTo(now()->addHours($hours));
+            app(ReservationReviewTaskSynchronizer::class)->reconcileAll(); // The nightly run.
             $log[] = "#{$step} wait {$hours} h → ".now()->toDateTimeString();
         } elseif ($action === 'book') {
             $resource = $pick($resources->all());

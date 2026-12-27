@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Settings\CadenceSettings;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -98,6 +99,24 @@ describe('authorized access', function (): void {
 
         expect(Cadence::count())->toBe(1);
     });
+
+    test('a cadence may not overlap another of the same ladder', function (string $start, string $end, ?string $field): void {
+        Cadence::factory()->forYear(2025)->create();
+        $moved = Cadence::factory()->forYear(2030)->create();
+        $dates = ['start_date' => $start, 'end_date' => $end];
+        $assert = fn (TestResponse $response) => $field === null ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors($field);
+
+        $assert(asUser($this->admin)->patch(route('settings.cadences.update', $moved), $dates));
+        $moved->delete();
+        $assert(asUser($this->admin)->post(route('settings.cadences.store'), $dates));
+    })->with([
+        'starts on the last day' => ['2026-06-30', '2027-06-29', 'start_date'],
+        'ends on the first day' => ['2024-07-01', '2025-07-01', 'end_date'],
+        'wraps around it' => ['2025-01-01', '2026-12-31', 'end_date'],
+        'inside it' => ['2025-09-01', '2025-12-31', 'start_date'],
+        'the day after' => ['2026-07-01', '2027-06-30', null],
+        'until the day before' => ['2024-07-01', '2025-06-30', null],
+    ]);
 
     test('an institution may reuse a start date the global ladder already uses', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create();
@@ -308,6 +327,33 @@ describe('meeting anchors', function (): void {
             ->and($this->conference->fresh()->start_time->toDateTimeString())->toBe('2025-06-02 10:00:00')
             ->and($anchored->refresh()->start_date->toDateString())->toBe('2025-05-18')
             ->and($anchored->end_date->toDateString())->toBe('2026-05-17');
+    });
+
+    test('an older cadence that ends on the day of the next one\'s opening sitting does not block editing', function (): void {
+        $shared = ['institution_id' => $this->institution->id];
+        Cadence::factory()->create([...$shared, 'start_date' => '2024-05-18', 'end_date' => '2025-05-18', 'end_meeting_id' => $this->conference->id]);
+        $next = Cadence::factory()->create([...$shared, 'start_date' => '2025-05-18', 'end_date' => '2026-05-17', 'start_meeting_id' => $this->conference->id]);
+
+        asUser($this->admin)->patch(route('settings.cadences.update', $next), [
+            ...$shared, 'start_date' => '2025-05-18', 'end_date' => '2026-05-31', 'start_meeting_id' => $this->conference->id,
+        ])->assertSessionHasNoErrors();
+        expect($next->refresh()->end_date->toDateString())->toBe('2026-05-31');
+    });
+
+    test('a moved sitting shifts both cadences that meet at it, but never into a third', function (): void {
+        $row = fn (string $start, string $end, array $anchors = []): Cadence => Cadence::factory()->create([
+            'institution_id' => $this->institution->id, 'start_date' => $start, 'end_date' => $end, ...$anchors,
+        ]);
+        $previous = $row('2024-05-18', '2025-05-17', ['end_meeting_id' => $this->conference->id]);
+        $next = $row('2025-05-18', '2026-05-17', ['start_meeting_id' => $this->conference->id]);
+        $dates = fn (): array => [$previous->refresh()->end_date->toDateString(), $next->refresh()->start_date->toDateString()];
+
+        $this->conference->update(['start_time' => '2025-06-02 10:00:00']);
+        expect($dates())->toBe(['2025-06-01', '2025-06-02']);
+
+        $next->update(['start_meeting_id' => null]);
+        $this->conference->update(['start_time' => '2025-07-10 10:00:00']);
+        expect($dates())->toBe(['2025-06-01', '2025-06-02']);
     });
 
     test('a term with no anchor is left alone when any meeting moves', function (): void {

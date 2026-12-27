@@ -48,6 +48,7 @@ return [
 
     'validation' => [
         'anchor_not_allowed' => 'That meeting cannot be used as a boundary.',
+        'overlaps' => 'Overlaps the cadence :start – :end.',
     ],
 
     'delete_note' => 'Duty periods stay as they are, but will have nothing to align against.',
