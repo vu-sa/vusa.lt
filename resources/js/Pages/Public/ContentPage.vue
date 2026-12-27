@@ -65,9 +65,9 @@
 
       <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
     </div>
-    <aside v-if="hasToc" class="rc-aside hidden lg:block">
+    <div v-if="hasToc" class="rc-aside hidden lg:block">
       <TableOfContents :links="anchorLinks" :offset="160" />
-    </aside>
+    </div>
   </div>
 
   <FeedbackPopover />

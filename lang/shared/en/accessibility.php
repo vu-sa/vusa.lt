@@ -24,6 +24,8 @@ return [
     'carousel_slide_position' => 'Slide :current of :total',
     'partner_organizations' => 'Partners, friends and initiatives',
     'visit' => 'Visit',
+    'main_navigation' => 'Main navigation',
+    'quick_links' => 'Quick links',
     'social_media_and_radio' => 'Social media and radio',
 
     // Reader preferences menu (Components/Public/Base/AccessibilityMenu.vue)

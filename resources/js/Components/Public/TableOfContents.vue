@@ -6,32 +6,29 @@
        No card: the surface separates things with a hairline and whitespace, and a rail
        whose active row is marked by a brand rule *is* the design's signature device, so
        the ToC needs no panel of its own to sit in. -->
-  <nav class="hidden lg:block" aria-label="Table of contents">
+  <nav class="hidden lg:block" :aria-label="$t('Turinys')">
     <p class="u-eyebrow mb-4 flex items-center gap-2">
       <IFluentTextBulletListLtr24Regular class="size-3.5" />
       <span>{{ $t('Turinys') }}</span>
     </p>
 
-    <div class="border-l border-border">
-      <template v-for="link in links" :key="link.href">
-        <a :href="link.href" class="-ml-px block border-l-2 py-2 pl-4 text-sm transition-colors" :class="[
-          activeId === link.href.slice(1)
-            ? 'border-brand font-bold text-foreground'
-            : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
-        ]" @click="handleClick(link.href)">
+    <ul class="border-l border-border">
+      <li v-for="link in links" :key="link.href">
+        <a :href="link.href" class="-ml-px block border-l-2 py-2 pl-4 text-sm transition-colors" :class="linkStateClass(link.href)"
+          :aria-current="isActive(link.href) ? 'location' : undefined" @click="handleClick(link.href)">
           <span class="line-clamp-2">{{ link.title }}</span>
         </a>
 
-        <a v-for="child in link.children" :key="child.href" :href="child.href"
-          class="-ml-px block border-l-2 py-1.5 pl-7 text-xs transition-colors" :class="[
-            activeId === child.href.slice(1)
-              ? 'border-brand font-bold text-foreground'
-              : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
-          ]" @click="handleClick(child.href)">
-          <span class="line-clamp-1">{{ child.title }}</span>
-        </a>
-      </template>
-    </div>
+        <ul v-if="link.children?.length">
+          <li v-for="child in link.children" :key="child.href">
+            <a :href="child.href" class="-ml-px block border-l-2 py-1.5 pl-7 text-xs transition-colors" :class="linkStateClass(child.href)"
+              :aria-current="isActive(child.href) ? 'location' : undefined" @click="handleClick(child.href)">
+              <span class="line-clamp-1">{{ child.title }}</span>
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
   </nav>
 </template>
 
@@ -61,6 +58,12 @@ const props = withDefaults(defineProps<{
 });
 
 const activeId = ref<string>('');
+
+const isActive = (href: string) => activeId.value === href.slice(1);
+
+const linkStateClass = (href: string) => isActive(href)
+  ? 'border-brand font-bold text-foreground'
+  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground';
 
 // Flatten all links for active tracking
 const flatLinks = computed(() => {

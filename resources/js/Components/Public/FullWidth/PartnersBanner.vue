@@ -1,6 +1,6 @@
 <template>
-  <SectionBand divider="top" spacing="tight">
-    <EyebrowLabel :text="$t('accessibility.partner_organizations')" class="text-center text-muted-foreground" />
+  <SectionBand divider="top" spacing="tight" :aria-labelledby="headingId">
+    <EyebrowLabel :id="headingId" :text="$t('accessibility.partner_organizations')" class="text-center text-muted-foreground" />
 
     <RuledGrid :columns="{ base: 2, sm: 3, lg: 5 }" align="center" top-rule="full" class="mt-6">
       <SmartLink
@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
@@ -55,4 +56,6 @@ import { safeHref } from '@/Utils/safeHref';
 defineProps<{
   banners: App.Entities.Banner[];
 }>();
+
+const headingId = useId();
 </script>

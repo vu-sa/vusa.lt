@@ -1,5 +1,5 @@
 <template>
-  <div class="min-w-0 flex-1" data-slot="public-search-input">
+  <div role="search" class="min-w-0 flex-1" data-slot="public-search-input">
     <SearchField
       :id
       v-model="model"

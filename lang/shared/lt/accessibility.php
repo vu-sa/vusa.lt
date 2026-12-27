@@ -24,6 +24,8 @@ return [
     'carousel_slide_position' => 'Skaidrė :current iš :total',
     'partner_organizations' => 'Partneriai, draugai ir iniciatyvos',
     'visit' => 'Aplankyti',
+    'main_navigation' => 'Pagrindinė navigacija',
+    'quick_links' => 'Greitosios nuorodos',
     'social_media_and_radio' => 'Socialiniai tinklai ir radijas',
 
     // Reader preferences menu (Components/Public/Base/AccessibilityMenu.vue)

@@ -78,7 +78,7 @@
 
         <!-- Sidebar. Ordered first on a phone: when the event is (and where) is what a
            visitor came for, and below a long description it was never seen. -->
-        <aside class="order-first lg:order-none">
+        <aside :aria-label="$t('Informacija')" class="order-first lg:order-none">
           <!-- top-28 clears the fixed main navigation (see MainNavigation.vue) -->
           <div class="lg:sticky lg:top-28">
             <EventDetailsCard

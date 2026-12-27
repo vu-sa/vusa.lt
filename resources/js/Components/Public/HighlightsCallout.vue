@@ -1,9 +1,10 @@
 <template>
   <aside
     v-if="highlights && highlights.length > 0"
+    :aria-labelledby="headingId"
     class="not-prose w-full max-w-full border-l-2 border-brand bg-secondary/50 p-5 md:p-6"
   >
-    <div class="u-eyebrow mb-4 flex items-center gap-2">
+    <div :id="headingId" class="u-eyebrow mb-4 flex items-center gap-2">
       <IFluentLightbulb24Regular class="size-4" aria-hidden="true" />
       {{ $t('Trumpai') }}
     </div>
@@ -24,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import IFluentLightbulb24Regular from '~icons/fluent/lightbulb-24-regular';
@@ -36,4 +38,6 @@ import IFluentLightbulb24Regular from '~icons/fluent/lightbulb-24-regular';
 defineProps<{
   highlights?: string[] | null;
 }>();
+
+const headingId = useId();
 </script>
