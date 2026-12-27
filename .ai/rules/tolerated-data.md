@@ -6,6 +6,7 @@ paths:
   - 'app/Actions/HasNoCurrentAgendaAssignees.php'
   - 'app/Actions/Dutiables/AnalyzeDutiableTimeline.php'
   - 'app/Http/Requests/StoreDutiableRequest.php'
+  - 'app/ValueObjects/MailingListDiff.php'
 ---
 
 # Tolerated data gaps
@@ -41,3 +42,8 @@ People don't always record what happened, so the app deliberately works around i
 - **App does:** a person can be created without an address (`StoreDutiableRequest`).
 - **Cost:** they can't be mailed, and duplicates are harder to spot.
 - **Tighten when:** history is filled in. Then current and future terms could require an address.
+
+## A full change of reps stops the mailing list sync
+- **App does:** when more than half of a list would be removed, the sync leaves it untouched as "Laukia peržiūros" until someone confirms the differences (`MailingListDiff::needsReview()`). A wrong source must not empty a list.
+- **Cost:** when a whole body changes on one day, its former reps keep getting the list's mail, and the new ones get none, until then.
+- **Tighten when:** lists are checked right after each change of term, or the sync can tell ended terms from a wrong source.

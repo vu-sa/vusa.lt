@@ -2,10 +2,13 @@
 
 namespace Tests\Support\Scenarios;
 
+use App\Enums\MailingListSourceType;
 use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
+use App\Models\InstitutionSecretary;
+use App\Models\MailingList;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\TypeSeeder;
@@ -87,6 +90,42 @@ final class YearlyHandover
             [$this->incoming, $this->councilSeat],
             [$this->incomingCommittee, $this->committeeSeat],
             [$this->reelected, $this->committeeSeat],
+        ];
+    }
+
+    /** Opt-in: a secretary for the senate, this term only. */
+    public function nominateSenateSecretary(): User
+    {
+        $secretary = $this->person('Minerva Makgonagal');
+        InstitutionSecretary::create([
+            'institution_id' => $this->senate->id,
+            'cadence_id' => Cadence::query()->whereDate('end_date', $this->lastDay())->sole()->id,
+            'user_id' => $secretary->id,
+        ]);
+
+        return $secretary;
+    }
+
+    /**
+     * Opt-in: a managed list of every rep in the unit, and one of the council alone.
+     *
+     * @return array{reps: MailingList, council: MailingList}
+     */
+    public function mailingLists(): array
+    {
+        $list = function (string $name, MailingListSourceType $type, string|int $sourceId): MailingList {
+            $list = MailingList::factory()->managed()->for($this->tenant)->create([
+                'address' => "{$name}@konf.vusa.lt",
+                'mailman_list_id' => "{$name}.konf.vusa.lt",
+            ]);
+            $list->sources()->create(['type' => $type, 'source_id' => $sourceId]);
+
+            return $list;
+        };
+
+        return [
+            'reps' => $list('atstovai', MailingListSourceType::DutyType, TypeSeeder::STUDENT_REPRESENTATIVE_DUTY_TYPE_ID),
+            'council' => $list('taryba', MailingListSourceType::Institution, $this->council->id),
         ];
     }
 
