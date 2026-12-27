@@ -11,7 +11,7 @@ export type MeetingMissingAction =
     agenda_item_id: string;
     title: string;
     position: number;
-    missing_fields: Array<'decision' | 'student_vote' | 'student_benefit'>;
+    missing_fields: Array<'decision' | 'student_vote'>;
   };
 
 export type AgendaItemMissingAction = Exclude<MeetingMissingAction, { type: 'agenda_missing' }>;
@@ -25,7 +25,6 @@ export const isConfirmationAction = (action: MeetingMissingAction): boolean => a
 const FIELD_KEYS = {
   decision: 'meetings.completion.field_decision',
   student_vote: 'meetings.completion.field_student_vote',
-  student_benefit: 'meetings.completion.field_student_benefit',
 } as const;
 
 /** "Trūksta: sprendimo, studentų pozicijos" — what one item still needs, in a phrase. */

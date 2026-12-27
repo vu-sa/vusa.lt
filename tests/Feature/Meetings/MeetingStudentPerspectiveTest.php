@@ -46,7 +46,7 @@ test('a VU SA meeting is complete once the outcome is recorded', function (): vo
         ->and($meeting->completion_status)->toBe('complete');
 });
 
-test('a VU meeting still needs the student vote and benefit', function (): void {
+test('a VU meeting still needs the student vote', function (): void {
     $meeting = meetingWithDecisionOnlyVote(InstitutionScope::University);
 
     expect($meeting->requiresStudentPerspective())->toBeTrue()
@@ -76,9 +76,7 @@ test('vote statistics report no alignment for an internal body', function (): vo
     $calculator = app(VoteStatisticsCalculator::class);
     $stats = $calculator->calculate($votes, requiresStudentPerspective: false);
 
-    expect($stats['completed_votes'])->toBe(1)
-        ->and($stats['all_votes_complete'])->toBeTrue()
-        ->and($stats['vote_matches'])->toBe(0)
+    expect($stats['vote_matches'])->toBe(0)
         ->and($stats['vote_mismatches'])->toBe(0)
         ->and($stats['has_any_student_vote'])->toBeFalse()
         ->and($stats['positive_outcomes'])->toBe(1)

@@ -348,20 +348,20 @@ class DocsSeeder extends Seeder
     }
 
     /**
-     * One item fully recorded and one still missing whether the outcome favoured students, so the
+     * One item fully recorded and one still missing the students' vote, so the
      * meeting and agenda item frames show both a finished row and the checklist's open step.
      */
     private function recordVotes(Meeting $meeting): void
     {
         [$finished, $unfinished] = $meeting->agendaItems()->orderBy('order')->get()->all();
 
-        foreach ([[$finished, 'positive'], [$unfinished, null]] as [$item, $benefit]) {
+        foreach ([[$finished, 'positive'], [$unfinished, null]] as [$item, $studentVote]) {
             $item->update(['type' => AgendaItemType::Voting]);
             $item->votes()->create([
                 'is_main' => true,
                 'decision' => 'positive',
-                'student_vote' => 'positive',
-                'student_benefit' => $benefit,
+                'student_vote' => $studentVote,
+                'student_benefit' => $studentVote,
             ]);
         }
     }

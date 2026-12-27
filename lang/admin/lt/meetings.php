@@ -130,7 +130,6 @@ return [
         'field_type' => 'klausimo tipo',
         'field_decision' => 'sprendimo',
         'field_student_vote' => 'studentų pozicijos',
-        'field_student_benefit' => 'naudos studentams',
         'items_missing' => ':count neužpildytas punktas|:count neužpildyti punktai|:count neužpildytų punktų',
         'agenda_complete' => 'Darbotvarkė užpildyta',
         'agenda_incomplete' => 'Darbotvarkė neužpildyta',
@@ -178,6 +177,7 @@ return [
         'manage_votes' => 'Tvarkyti balsavimus',
         'manage_votes_description' => 'Balsavimų klausimai, pastabos, tvarka ir pagrindinis balsavimas.',
         'change_answer' => 'Keisti',
+        'optional' => 'neprivaloma',
         'type_question' => [
             'meeting_past' => 'Kaip šis klausimas buvo svarstomas posėdyje?',
             'meeting_upcoming' => 'Kaip šis klausimas bus svarstomas posėdyje?',

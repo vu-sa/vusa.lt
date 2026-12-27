@@ -51,7 +51,7 @@ describe('MeetingAgendaList', () => {
         agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2, type: null })],
         meetingId: 'm1',
         missingActions: [
-          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_benefit'] },
+          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_vote'] },
           { type: 'agenda_item_type_missing', agenda_item_id: 'item-2', title: 'Test agenda item', position: 2 },
         ],
       },

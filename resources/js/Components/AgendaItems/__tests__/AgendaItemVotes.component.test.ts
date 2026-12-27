@@ -90,8 +90,15 @@ describe('AgendaItemVotes', () => {
     const { wrapper } = factory({ editable: false, votes: [emptyVote({ is_main: true, decision: 'positive' })] });
 
     expect(wrapper.find('[data-testid="vote-decision-positive"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-slot="status-badge"]').map(badge => badge.text())).toEqual(['Priimtas', 'Nebalsuota', 'Nežinoma']);
+    expect(wrapper.findAll('[data-slot="status-badge"]').map(badge => badge.text())).toEqual(['Priimtas', 'Nebalsuota']);
+    expect(wrapper.find('[data-testid="vote-row-student_benefit"]').exists()).toBe(false);
     expect(buttonWithText(wrapper, 'entity_actions.add:vote')).toBeUndefined();
+  });
+
+  it('shows a recorded student benefit to someone who cannot edit', () => {
+    const { wrapper } = factory({ editable: false });
+
+    expect(wrapper.find('[data-testid="vote-row-student_benefit"]').text()).toContain('Palanku');
   });
 
   describe('several votes', () => {
@@ -138,6 +145,14 @@ describe('AgendaItemVotes', () => {
       await wrapper.find('[data-testid="vote-decision-neutral"]').trigger('click');
 
       expect(form.votes[0]?.is_consensus).toBe(false);
+    });
+
+    it.each([null, 'negative'] as const)('leaves a student benefit of %s as it was', async (benefit) => {
+      const { wrapper, form } = factory({ votes: [emptyVote({ is_main: true, student_benefit: benefit })] });
+
+      await wrapper.findComponent({ name: 'Switch' }).vm.$emit('update:modelValue', true);
+
+      expect(form.votes[0]).toMatchObject({ is_consensus: true, decision: 'positive', student_vote: 'positive', student_benefit: benefit });
     });
 
     it('survives a change to the student benefit alone', async () => {

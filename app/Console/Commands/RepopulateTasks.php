@@ -38,7 +38,8 @@ use Illuminate\Support\Collection;
  * `institution` runs daily: besides creating periodicity gap tasks it completes, cancels or
  * reassigns the open ones and sends "Ar vyko posėdis?" to overdue institutions, so it does send
  * emails. `reservation` and `meeting` are backfills (pickup/return and agenda tasks) for work that
- * is still ahead: long-ended reservations and past meetings are left alone.
+ * is still ahead: long-ended reservations are left alone, and past meetings only get their open
+ * agenda task's progress recounted.
  */
 #[Description('Create missing automatic tasks; for institutions also reconcile open ones and ask overdue institutions about their activity')]
 #[Signature('tasks:repopulate
@@ -491,7 +492,41 @@ class RepopulateTasks extends Command
             $skipped += $result['skipped'];
         }
 
+        $this->resyncPastAgendaTasks($dryRun);
+
         return ['created' => $created, 'skipped' => $skipped];
+    }
+
+    /** Closes open agenda tasks of past meetings that the current completion rule counts as done. */
+    private function resyncPastAgendaTasks(bool $dryRun): void
+    {
+        $openTask = fn ($tasks) => $tasks->where('action_type', ActionType::AgendaCompletion)->whereNull('completed_at');
+
+        Meeting::query()
+            ->where('start_time', '<', now())
+            ->whereHas('tasks', $openTask)
+            ->with(['institutions.types', 'agendaItems.votes', 'tasks' => fn ($tasks) => $openTask($tasks)->with('users')])
+            ->chunkById(100, function (Collection $meetings) use ($dryRun): void {
+                foreach ($meetings as $meeting) {
+                    $isComplete = $this->completionService->calculate($meeting) === 'complete';
+
+                    if (! $dryRun) {
+                        $this->agendaCompletionHandler->updateProgressForMeeting(
+                            $meeting,
+                            skipDigest: true,
+                            agendaItems: $meeting->agendaItems,
+                            task: $meeting->tasks->first(),
+                        );
+                    }
+
+                    if ($isComplete) {
+                        $this->outcomes['completed']++;
+                        $this->line($dryRun
+                            ? "    → Would complete agenda task of past meeting #{$meeting->id}"
+                            : "    ✓ Completed agenda task of past meeting #{$meeting->id}");
+                    }
+                }
+            });
     }
 
     /**

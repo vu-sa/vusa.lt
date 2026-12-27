@@ -153,6 +153,12 @@ describe('atstovavimas dashboard', function (): void {
         $jointAgendaItem = AgendaItem::factory()->for($joint)->voting()->create();
         Vote::factory()->for($jointAgendaItem, 'agendaItem')->main()->create(['decision' => 'positive']);
 
+        $withoutBenefit = $historicalMeeting();
+        $withoutBenefit->institutions()->attach($external);
+        $withoutBenefitItem = AgendaItem::factory()->for($withoutBenefit)->voting()->create();
+        Vote::factory()->for($withoutBenefitItem, 'agendaItem')->main()
+            ->create(['decision' => 'positive', 'student_vote' => 'positive', 'student_benefit' => null]);
+
         asUserWithInertia($this->user)->getJson(route('dashboard.atstovavimas'))
             ->assertOk()
             ->assertJsonPath('props.userInstitutions.0.incomplete_meetings_count', 3);

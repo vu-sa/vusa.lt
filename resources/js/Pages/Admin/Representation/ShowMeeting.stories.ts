@@ -74,8 +74,8 @@ const missingTypes: MeetingCompletion = {
 const missingVotes: MeetingCompletion = {
   status: 'incomplete',
   missingActions: [
-    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: TITLES[1]!, position: 2, missing_fields: ['decision', 'student_vote', 'student_benefit'] },
-    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] },
+    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: TITLES[1]!, position: 2, missing_fields: ['decision', 'student_vote'] },
+    { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_vote'] },
   ],
 };
 
@@ -108,14 +108,14 @@ const scenarios = {
   incomplete: { label: 'Types missing', agenda: TITLES.map((_, index) => item(index, { type: null })), completion: missingTypes },
   missing_votes: {
     label: 'Votes missing',
-    agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', 'positive', null)), item(3)],
+    agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', null, null)), item(3)],
     completion: missingVotes,
   },
   unconfirmed: { label: 'Only confirmations left', agenda: evaluated, completion: { status: 'incomplete', missingActions: [0, 1, 2].map(unconfirmed) } },
   partly_unconfirmed: {
     label: 'Some to confirm, one to fill in',
-    agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', 'positive', null)] }],
-    completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] }] },
+    agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', null, null)] }],
+    completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_vote'] }] },
   },
   complete: { label: 'Complete', page: { publicVisibility: PUBLIC, files: filesOf({ type: 'Meeting', id: STORY_MEETING_ID }) } },
   mixed: {

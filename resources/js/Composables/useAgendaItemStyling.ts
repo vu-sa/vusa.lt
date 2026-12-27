@@ -77,7 +77,7 @@ export function getAgendaItemStatus(item: AgendaItem, requiresStudentPerspective
 
 /** Mirrors `MeetingCompletionService::voteIsComplete()`. */
 export function isVoteComplete(vote: Vote, requiresStudentPerspective = true): boolean {
-  return Boolean(vote.decision) && (!requiresStudentPerspective || Boolean(vote.student_vote && vote.student_benefit));
+  return Boolean(vote.decision) && (!requiresStudentPerspective || Boolean(vote.student_vote));
 }
 
 /** The outcome a single vote records; an item's status combines these (see getAgendaItemStatus). */

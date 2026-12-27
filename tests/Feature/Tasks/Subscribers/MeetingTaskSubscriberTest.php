@@ -294,6 +294,46 @@ test('repopulation skips an already complete meeting without a task in dry-run a
     Notification::assertNothingSent();
 });
 
+test('repopulation closes a past agenda task that only lacked the student benefit', function (): void {
+    [$filled, $filledTask] = $this->createMeetingWithCompletionTask(1, InstitutionScope::University);
+    [$unfilled, $unfilledTask] = $this->createMeetingWithCompletionTask(1, InstitutionScope::University);
+    [$withoutTask, $deletedTask] = $this->createMeetingWithCompletionTask(1, InstitutionScope::University);
+    $deletedTask->delete();
+
+    foreach ([[$filled, 'positive'], [$unfilled, null]] as [$meeting, $studentVote]) {
+        $item = $meeting->agendaItems->sole();
+        $item->updateQuietly(['type' => AgendaItemType::Voting]);
+        DB::table('votes')->insert([
+            'id' => (string) str()->ulid(),
+            'agenda_item_id' => $item->id,
+            'is_main' => true,
+            'decision' => 'positive',
+            'student_vote' => $studentVote,
+            'student_benefit' => null,
+        ]);
+    }
+
+    Notification::fake();
+    $this->travelTo($filled->start_time->copy()->addMonth());
+
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--dry-run' => true])
+        ->expectsOutputToContain("Would complete agenda task of past meeting #{$filled->id}")
+        ->assertSuccessful();
+    expect($filledTask->fresh()->completed_at)->toBeNull();
+
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
+
+    expect($filledTask->fresh()->completed_at)->not->toBeNull()
+        ->and($unfilledTask->fresh()->completed_at)->toBeNull()
+        ->and($withoutTask->tasks()->exists())->toBeFalse();
+    Notification::assertSentTimes(MeetingAgendaCompletedNotification::class, 0);
+    Notification::assertNotSentTo(
+        $filledTask->users,
+        TaskAutoCompletedNotification::class,
+        fn (TaskAutoCompletedNotification $notification): bool => ! $notification->skipDigest,
+    );
+});
+
 test('removing the last agenda item replaces open completion work with creation work', function (): void {
     [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
     $meeting->agendaItems->sole()->delete();
@@ -1122,13 +1162,13 @@ describe('MeetingTaskSubscriber', function (): void {
                 ->voting()
                 ->create(['meeting_id' => $meeting->id, 'order' => 1]);
 
-            // Create incomplete vote (missing student_benefit)
+            // Create incomplete vote (missing student_vote)
             Vote::create([
                 'agenda_item_id' => $agendaItem->id,
                 'is_main' => true,
-                'student_vote' => 'positive',
+                'student_vote' => null, // Missing required field
                 'decision' => 'positive',
-                'student_benefit' => null, // Missing required field
+                'student_benefit' => 'positive',
             ]);
 
             // Get fresh task
@@ -1407,7 +1447,7 @@ describe('restoring a trashed meeting', function (): void {
             'cadence_id' => $cadence->id,
             'user_id' => $secretary->id,
         ]);
-        // Switching to an external body requires student_vote and student_benefit, making the agenda incomplete.
+        // Switching to an external body requires student_vote, making the agenda incomplete.
         $institution->types()->sync([InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create()->id]);
 
         $meeting->restore();

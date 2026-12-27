@@ -113,7 +113,7 @@
                 {{ getDecisionLabel(vote.decision) }}
               </dd>
             </div>
-            <div v-if="requiresStudentPerspective" class="flex items-center gap-1.5">
+            <div v-if="requiresStudentPerspective && vote.student_benefit" class="flex items-center gap-1.5">
               <dt class="text-muted-foreground">
                 {{ $t('Nauda studentams') }}
               </dt>

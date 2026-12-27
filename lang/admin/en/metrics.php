@@ -4,7 +4,7 @@ return [
     'table' => [
         'compared_with' => 'cadence :term',
         'details' => 'How this is calculated',
-        'agenda_definition' => 'An item is complete when its type is set and, for voting items, its main vote is complete. VU governing bodies also require the student representative’s vote and the assessment of student benefit.',
+        'agenda_definition' => 'An item is complete when its type is set and, for voting items, its main vote is complete. VU governing bodies also require the student representative’s vote.',
         'task_definition' => 'Only institution and meeting tasks are counted; reservation tasks are excluded.',
 
         'current_cadence' => 'Current cadence',

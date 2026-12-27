@@ -70,7 +70,7 @@
                 class="mt-0.5 flex flex-wrap items-center gap-y-1 text-xs text-muted-foreground empty:hidden *:inline-flex *:items-center *:not-last:after:mx-1.5 *:not-last:after:content-['·']"
               >
                 <span v-if="!item.is_redacted" data-slot="agenda-status" data-live-part="status"><StatusText :status="statusOf(item)" class="font-medium" /></span>
-                <!-- A decided item can still lack e.g. the benefit to students, which its status does not show. -->
+                <!-- A decided item can still lack e.g. template details, which its status does not show. -->
                 <span v-if="missingLabel(item)" data-slot="agenda-missing" data-live-part="missing">
                   <span class="inline-flex items-center gap-1 font-medium text-status-attention"><CircleDashed class="size-3.5 shrink-0" aria-hidden="true" />{{ missingLabel(item) }}</span>
                 </span>

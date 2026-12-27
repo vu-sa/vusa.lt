@@ -78,8 +78,7 @@ class IncompleteMeetingQueries
                 ->whereNull('votes.decision')->orWhereIn('votes.decision', ['', '0'])
                 ->orWhere(fn (Builder $perspective) => $perspective
                     ->where(fn (Builder $required) => $required->whereExists($externalInstitutions)->orWhereNotExists($institutions))
-                    ->where(fn (Builder $fields) => $fields
-                        ->whereNull('votes.student_vote')->orWhereIn('votes.student_vote', ['', '0'])
-                        ->orWhereNull('votes.student_benefit')->orWhereIn('votes.student_benefit', ['', '0']))));
+                    ->where(fn (Builder $studentVote) => $studentVote
+                        ->whereNull('votes.student_vote')->orWhereIn('votes.student_vote', ['', '0']))));
     }
 }
