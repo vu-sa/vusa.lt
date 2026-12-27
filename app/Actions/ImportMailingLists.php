@@ -8,6 +8,7 @@ use App\Models\MailingList;
 use App\Models\Tenant;
 use App\Services\Mailman\MailmanClient;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Throwable;
 
 /**
  * Mirrors every Mailman list into the app. New lists arrive unmanaged and belong to the
@@ -33,12 +34,11 @@ class ImportMailingLists
         }
 
         foreach ($this->mailman->lists() as $list) {
-            $address = strtolower((string) $list['fqdn_listname']);
-            $config = $this->mailman->listConfig((string) $list['list_id']);
-
-            $mailingList = MailingList::query()->firstOrNew(['address' => $address]);
-
             try {
+                $address = strtolower((string) $list['fqdn_listname']);
+                $config = $this->mailman->listConfig((string) $list['list_id']);
+                $mailingList = MailingList::query()->firstOrNew(['address' => $address]);
+
                 $mailingList->withSyncLock(function () use ($mailingList, $list, $address, $config, $mainTenantId, &$created, &$updated): void {
                     if ($mailingList->exists) {
                         $mailingList->refresh();
@@ -52,12 +52,11 @@ class ImportMailingLists
 
                     if (! $mailingList->exists) {
                         $mailingList->fill(['tenant_id' => $mainTenantId, 'mode' => MailingListMode::Unmanaged]);
-                        $created++;
-                    } else {
-                        $updated++;
                     }
 
                     $mailingList->save();
+                    $created += (int) $mailingList->wasRecentlyCreated;
+                    $updated += (int) ! $mailingList->wasRecentlyCreated;
                 });
 
                 if (! $mailingList->isManaged()) {
@@ -65,6 +64,8 @@ class ImportMailingLists
                 }
             } catch (LockTimeoutException) {
                 continue;
+            } catch (Throwable $exception) {
+                report($exception);
             }
         }
 

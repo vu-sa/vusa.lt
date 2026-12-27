@@ -42,13 +42,23 @@ class DiscoverSharepointDocumentsJob implements ShouldBeUnique, ShouldQueue
             $lastFull = $settings->last_full_run_at;
             $full = $this->full || ($lastFull !== null && Carbon::parse($lastFull)->lt(now()->subDays(self::FULL_LISTING_EVERY_DAYS)));
 
-            $result = $discovery->run(full: $full);
+            $owner = $this->job?->uuid();
+            $result = $owner === null ? $discovery->run(full: $full) : $discovery->run(full: $full, lockOwner: $owner);
 
             if ($result->wasAborted() || $result->failed > 0) {
                 Log::warning('SharePoint document discovery did not finish cleanly', $result->toArray());
             }
         } finally {
             (new RecordUpdated(LiveRecords::DOCUMENT_DISCOVERY))->send();
+        }
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        $owner = $this->job?->uuid();
+
+        if ($owner !== null) {
+            app(SharepointDocumentDiscovery::class)->releaseOwnedLock($owner);
         }
     }
 }

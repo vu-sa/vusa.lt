@@ -91,7 +91,6 @@ class ReindexSearchCommand extends Command
                 $failed++;
                 report($exception);
                 $this->error("Failed to reindex {$model}: ".$exception->getMessage());
-                $this->line('  The existing collection was kept. If its schema cannot be updated in place, run search:reindex '.class_basename($model).' --fresh.');
             }
         }
 

@@ -12,6 +12,11 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Psr\Http\Client\NetworkExceptionInterface;
+use Symfony\Component\Console\Helper\ProgressBar;
+use Throwable;
+use Typesense\Exceptions\HTTPStatus0Error;
+use Typesense\Exceptions\TypesenseClientError;
 
 #[Description('Reconcile visibility in the public search index')]
 #[Signature('search:sync-public {--full : Recheck all records, regardless of when they changed}')]
@@ -19,15 +24,16 @@ class SyncPublicSearchIndex extends Command
 {
     private const int WINDOW_HOURS = 24;
 
+    /** @var array<string, true> */
+    private array $reported = [];
+
     public function handle(): int
     {
+        $this->reported = [];
         $full = (bool) $this->option('full');
         $news = PublicNews::withTrashed();
         $pages = PublicPage::withTrashed()->withSearchableRelations();
-        $institutions = PublicInstitution::withTrashed();
-        if (! config('scout.queue')) {
-            $institutions->withSearchableRelations();
-        }
+        $institutions = PublicInstitution::withTrashed()->withSearchableRelations();
         $calendar = Calendar::withTrashed()->withSearchableRelations();
 
         if (! $full) {
@@ -52,7 +58,7 @@ class SyncPublicSearchIndex extends Command
         }
 
         $synced = [
-            'news' => $this->sync($news, 'news', fn (Collection $articles) => $articles->each->syncPublicSearchIndex()),
+            'news' => $this->sync($news, 'news', fn (PublicNews $article) => $article->syncPublicSearchIndex()),
             'pages' => $this->sync($pages, 'pages'),
             'institutions' => $this->sync($institutions, 'institutions'),
             'calendar events' => $this->sync($calendar, 'calendar events'),
@@ -65,42 +71,103 @@ class SyncPublicSearchIndex extends Command
         $summary = collect($synced)->map(fn (int $count, string $label) => "{$count} {$label}")->implode(', ');
         $this->info("Reconciled {$summary} with the public search index.");
 
-        return self::SUCCESS;
+        return $this->reported === [] ? self::SUCCESS : self::FAILURE;
     }
 
     /**
      * @template T of Calendar|PublicInstitution|PublicMeeting|PublicNews|PublicPage
      *
      * @param  Builder<T>  $query
-     * @param  (callable(Collection<int, T>): mixed)|null  $reconcile
+     * @param  (callable(T): void)|null  $reconcile
      */
     private function sync(Builder $query, string $label, ?callable $reconcile = null): int
     {
         $this->line("Checking {$label}");
-        $bar = $this->output->createProgressBar($query->count());
-        $bar->start();
         $synced = 0;
+        $bar = null;
 
-        $query->chunkById(100, function (Collection $models) use ($bar, $reconcile, &$synced): void {
-            if ($reconcile === null) {
-                [$in, $out] = $models->partition(fn ($model) => $model->shouldBeSearchable());
-                $in->searchable();
-                $out->unsearchable();
-            } else {
-                /** @var Collection<int, T> $models */
-                $reconcile($models);
-            }
+        try {
+            $bar = $this->output->createProgressBar($query->count());
+            $bar->start();
 
-            foreach ($models as $model) {
-                $this->line(' '.$model->getKey(), verbosity: 'v');
-            }
-            $synced += $models->count();
-            $bar->advance($models->count());
-        });
+            $query->chunkById(100, function (Collection $models) use ($bar, $reconcile, &$synced): bool {
+                return $this->syncChunk($models, $bar, $synced, $reconcile);
+            });
+        } catch (Throwable $exception) {
+            $this->reportFailure($exception);
+        }
 
-        $bar->finish();
+        $bar?->finish();
         $this->newLine();
 
         return $synced;
+    }
+
+    /**
+     * @template T of Calendar|PublicInstitution|PublicMeeting|PublicNews|PublicPage
+     *
+     * @param  Collection<int, T>  $models
+     * @param  (callable(T): void)|null  $reconcile
+     */
+    private function syncChunk(Collection $models, ProgressBar $bar, int &$synced, ?callable $reconcile): bool
+    {
+        foreach ($models as $model) {
+            $this->line(' '.$model->getKey(), verbosity: 'v');
+        }
+
+        // News takes a fresh row lock for each article.
+        if ($reconcile === null) {
+            try {
+                $this->reconcile($models);
+                $synced += $models->count();
+                $bar->advance($models->count());
+
+                return true;
+            } catch (Throwable $exception) {
+                if ($this->reportFailure($exception)) {
+                    return false;
+                }
+            }
+        }
+
+        foreach ($models as $model) {
+            try {
+                if ($reconcile === null) {
+                    $this->reconcile($model->newCollection([$model]));
+                } else {
+                    $reconcile($model);
+                }
+                $synced++;
+            } catch (Throwable $exception) {
+                if ($this->reportFailure($exception)) {
+                    return false;
+                }
+            }
+            $bar->advance();
+        }
+
+        return true;
+    }
+
+    /** @param  Collection<int, covariant Calendar|PublicInstitution|PublicMeeting|PublicNews|PublicPage>  $models */
+    private function reconcile(Collection $models): void
+    {
+        [$in, $out] = $models->partition(fn ($model) => $model->shouldBeSearchable());
+        $in->searchableSync();
+        $out->unsearchableSync();
+    }
+
+    private function reportFailure(Throwable $exception): bool
+    {
+        $key = $exception::class.':'.$exception->getMessage();
+        if (! isset($this->reported[$key])) {
+            $this->reported[$key] = true;
+            report($exception);
+            $this->warn($exception->getMessage());
+        }
+
+        return $exception instanceof NetworkExceptionInterface
+            || $exception instanceof HTTPStatus0Error
+            || ($exception instanceof TypesenseClientError && $exception->getCode() >= 500);
     }
 }

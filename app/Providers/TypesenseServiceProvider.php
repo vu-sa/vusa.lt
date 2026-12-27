@@ -2,26 +2,36 @@
 
 namespace App\Providers;
 
+use GuzzleHttp\Client as HttpClient;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Scout\EngineManager;
+use Laravel\Scout\Engines\TypesenseEngine;
 use Typesense\Client;
 
 class TypesenseServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     #[\Override]
     public function register(): void
     {
-        // Register the Typesense client as a singleton
-        $this->app->singleton(Client::class, fn ($app) => new Client(config('scout.typesense.client-settings')));
+        $this->app->singleton(Client::class, function (): Client {
+            $settings = config('scout.typesense.client-settings');
+            $settings['client'] = new HttpClient(['connect_timeout' => 2, 'timeout' => 30]);
+
+            return new Client($settings);
+        });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // Service provider boots automatically
+        self::registerScoutDriver($this->app->make(EngineManager::class));
+    }
+
+    public static function registerScoutDriver(EngineManager $manager): void
+    {
+        $manager->extend('typesense', static function ($app): TypesenseEngine {
+            $config = config('scout.typesense');
+
+            return new TypesenseEngine($app->make(Client::class), $config['max_total_results'] ?? 1000, $config);
+        });
     }
 }

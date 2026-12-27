@@ -244,7 +244,7 @@ class ExtractDocumentText extends Command
         $bar = $this->output->createProgressBar($current->totalJobs);
         $bar->start();
 
-        while ($current !== null && ! $current->finished()) {
+        while ($current !== null && ! $current->finished() && $current->pendingJobs - $current->failedJobs > 0) {
             $bar->setProgress($current->processedJobs());
             Sleep::for(1)->seconds();
             $current = Bus::findBatch($batch->id);

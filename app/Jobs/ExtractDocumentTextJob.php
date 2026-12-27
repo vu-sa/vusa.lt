@@ -68,7 +68,7 @@ class ExtractDocumentTextJob implements ShouldQueue
             throw $e;
         }
 
-        if (! $result->textChanged) {
+        if (! $result->textChanged && $this->attempts() <= 1) {
             return;
         }
 
