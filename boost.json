@@ -12,6 +12,7 @@
         "spatie/laravel-medialibrary",
         "spatie/laravel-permission",
         "spatie/laravel-translatable",
+        "pestphp/pest-plugin-agent",
         "barryvdh/laravel-debugbar"
     ],
     "sail": true,
