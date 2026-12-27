@@ -224,7 +224,8 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   // Two quick filter toggles start two requests; only the latest one may write its rows.
   let latestRequest = 0;
 
-  async function fetchPage(page: number, append: boolean): Promise<void> {
+  /** `pages` loads that many from `page` on and swaps the rows in once, so a longer list never shrinks meanwhile. */
+  async function fetchPage(page: number, append: boolean, pages = 1): Promise<void> {
     const current = ++latestRequest;
 
     if (append) {
@@ -236,13 +237,19 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
     error.value = null;
 
     try {
-      const data = await request(buildRequestUrl(page, options.initial.perPage));
+      let data = await request(buildRequestUrl(page, options.initial.perPage));
+      const rows = [...data.items];
+
+      while (current === latestRequest && data.current_page < Math.min(page + pages - 1, data.last_page)) {
+        data = await request(buildRequestUrl(data.current_page + 1, options.initial.perPage));
+        rows.push(...data.items);
+      }
 
       if (current !== latestRequest) {
         return;
       }
 
-      items.value = append ? [...items.value, ...data.items] : data.items;
+      items.value = append ? [...items.value, ...rows] : rows;
       total.value = data.total;
       currentPage.value = data.current_page;
       lastPage.value = data.last_page;
@@ -319,7 +326,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
   return {
     items: computed(() => overlay.apply(items.value as T[])),
-    total,
+    total: computed(() => total.value - overlay.hiddenCount(items.value as T[])),
     isLoading,
     isLoadingMore,
     hasMore,
@@ -363,7 +370,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
         void fetchPage(currentPage.value + 1, true);
       }
     },
-    refresh: () => void fetchPage(1, false),
+    refresh: () => void fetchPage(1, false, Math.min(currentPage.value, MAX_RESTORED_PAGES)),
     loadFacets: () => {
       if (!facetsWanted) {
         facetsWanted = true;

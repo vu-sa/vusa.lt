@@ -194,14 +194,15 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
   }
 
   const overlay = useOptimisticOverlay<T>();
-  const items = computed(() => overlay.apply(filtered.value.slice(0, visible.value)));
+  const rows = computed(() => overlay.apply(filtered.value));
+  const items = computed(() => rows.value.slice(0, visible.value));
 
   return {
     items,
-    total: computed(() => filtered.value.length),
+    total: computed(() => rows.value.length),
     isLoading: ref(false),
     isLoadingMore: ref(false),
-    hasMore: computed(() => filtered.value.length > visible.value),
+    hasMore: computed(() => rows.value.length > visible.value),
     hasSearched: ref(true),
     error: ref<string | null>(null),
     query,

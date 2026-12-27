@@ -27,7 +27,7 @@ vi.mock('@/Composables/useCollectionSource', () => ({
     rows.refresh.mockImplementation(() => {
       items.value = [];
     });
-    return { items, refresh: rows.refresh };
+    return { items, refresh: rows.refresh, hideItems: () => () => undefined };
   },
 }));
 
@@ -62,7 +62,7 @@ describe('meeting trash actions', () => {
     expect(row.props('actions')[0]).toMatchObject({ label: 'common.restore', primary: true });
     row.vm.$emit('select', row.props('actions')[0].key);
     expect(router.patch).toHaveBeenCalledWith(expect.stringContaining('meetings.restore'), {}, expect.objectContaining({ preserveScroll: true }));
-    vi.mocked(router.patch).mock.calls.at(-1)?.[2].onSuccess();
+    vi.mocked(router.patch).mock.calls.at(-1)?.[2].onSuccess(createMockPage());
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-row="m1"]').exists()).toBe(false);
     wrapper.unmount();

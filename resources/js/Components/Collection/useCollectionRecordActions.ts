@@ -5,12 +5,13 @@ import { computed, ref } from 'vue';
 
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
+import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface RecordActionOptions<T extends { id: string | number } = { id: string | number }> {
   /** Route name prefix: `pages` → `pages.edit`, `pages.destroy`, `pages.restore`, `pages.forceDelete`. */
   routePrefix: string;
-  source: Pick<CollectionSource<unknown>, 'refresh'>;
+  source: Pick<CollectionSource<unknown>, 'refresh' | 'hideItems'>;
   canEdit?: (item: T) => boolean;
   /** Offers `<prefix>.duplicate`; off unless given. */
   canDuplicate?: (item: T) => boolean;
@@ -38,7 +39,10 @@ export interface PendingRecordAction {
   blockedReason?: string | null;
 }
 
-/** Inertia preserves collection state, so mutations must also refresh the source. */
+/**
+ * A deleted or restored row leaves the list at once and returns if the server refuses. Inertia
+ * preserves collection state, so mutations must also refresh the source.
+ */
 export function useCollectionRecordActions<T extends { id: string | number } = { id: string | number }>(options: RecordActionOptions<T>) {
   const pending = ref<PendingRecordAction | null>(null);
   const allowed = (check: ((item: T) => boolean) | undefined, item: T) => check?.(item) ?? true;
@@ -64,14 +68,16 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
   }
 
   function select(key: string, blockedReason?: string | null): void {
-    const [kind, id, ...rest] = key.split(':');
+    const [kind, id = '', ...rest] = key.split(':');
     const name = rest.join(':');
 
     if (kind === 'restore') {
-      router.patch(route(`${options.routePrefix}.restore`, id), {}, {
-        preserveScroll: !options.restoreOpensRecord,
-        onSuccess: options.restoreOpensRecord ? undefined : () => options.source.refresh(),
-      });
+      router.patch(route(`${options.routePrefix}.restore`, id), {}, options.restoreOpensRecord
+        ? { preserveScroll: false }
+        : withOptimisticRollback(options.source.hideItems([id]), {
+            preserveScroll: true,
+            onSuccess: () => options.source.refresh(),
+          }, () => options.source.refresh()));
     }
     else if (kind === 'duplicate') {
       // The redirect may land on this same list, whose source reads its rows and sort only on mount.
@@ -91,13 +97,17 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     }
 
     const routeName = action.kind === 'delete' ? `${options.routePrefix}.destroy` : `${options.routePrefix}.forceDelete`;
-    router.delete(route(routeName, action.id), {
+    const listUrl = window.location.href;
+    router.delete(route(routeName, action.id), withOptimisticRollback(options.source.hideItems([action.id]), {
       preserveScroll: true,
+      replace: true,
       onSuccess: () => {
+        // The redirect goes to the bare list. Inertia's `preserveUrl` would leave the deleted row in the history entry.
+        window.history.replaceState(window.history.state, '', listUrl);
         options.onMutated?.(action.id);
         options.source.refresh();
       },
-    });
+    }, () => options.source.refresh()));
   }
 
   const dialog = computed(() => {

@@ -131,7 +131,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
       institutionIds: controller.adminSearch.getCollectionInstitutionIds(options.collection),
     })),
     items: computed(() => overlay.apply(controller.results.value as T[])),
-    total: controller.totalHits,
+    total: computed(() => controller.totalHits.value - overlay.hiddenCount(controller.results.value as T[])),
     isLoading: controller.isSearching,
     isLoadingMore: controller.isLoadingMore,
     hasMore: controller.hasMoreResults,

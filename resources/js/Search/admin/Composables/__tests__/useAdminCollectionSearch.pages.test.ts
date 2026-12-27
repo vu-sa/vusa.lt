@@ -141,6 +141,18 @@ describe('useAdminCollectionSearch — restoring loaded pages', () => {
     expect(new URLSearchParams(window.location.search).get('pages')).toBe('3');
   });
 
+  it('refreshes as many pages as are loaded', async () => {
+    window.history.replaceState({}, '', '/mano/meetings?pages=3');
+    const controller = await mountController();
+    search.searchWithFacets.mockClear();
+
+    await controller.refresh();
+
+    expect(pagesCalled()).toEqual([1, 2, 3]);
+    expect(controller.results.value).toHaveLength(6);
+    expect(new URLSearchParams(window.location.search).get('pages')).toBe('3');
+  });
+
   it('never replays more pages than exist', async () => {
     search.totalPages = 2;
     window.history.replaceState({}, '', '/mano/meetings?pages=5');
