@@ -1,6 +1,6 @@
 <template>
   <div class="max-w-4xl" data-slot="duty-responsibilities">
-    <OverviewSection variant="home" :title="$t('responsibilities.duty.title')" :icon="Compass" :count="items.length">
+    <OverviewSection variant="home" :title="$t('responsibilities.duty.title')" :icon="Compass" :count="items.filter(item => !item.exempt).length">
       <template v-if="canUpdate" #actions>
         <SpotlightPopover
           :title="$t('responsibilities.spotlight.title')"
@@ -22,11 +22,11 @@
               {{ item.title }}
             </Link>
             <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              <PurposeChip :label="item.purpose_label" />
+              <Badge v-if="item.exempt" variant="outline">{{ $t('responsibilities.duty.not_applied') }}</Badge>
+              <PurposeChip v-else :label="item.purpose_label" />
               <span v-if="item.source !== 'duty'" data-testid="responsibility-source">
                 {{ $t(`responsibilities.duty.via_${item.source}`, { name: item.source_name ?? '' }) }}
               </span>
-              <span v-if="item.exempt">{{ $t('responsibilities.duty.not_applied') }}</span>
               <span v-if="item.scope_type">
                 {{ $t(`responsibilities.scopes.${item.scope_type}`) }}<template v-if="item.scope_name"> · {{ item.scope_name }}</template>
               </span>
@@ -176,6 +176,7 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
