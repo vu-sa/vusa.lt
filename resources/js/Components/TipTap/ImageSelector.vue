@@ -150,6 +150,7 @@
           <Button
             variant="default"
             :disabled="!selectedImageUrl"
+            data-testid="image-selector-next"
             @click="goToDetails"
           >
             {{ urlOnly ? $t('common.select') : $t('common.next') }}

@@ -160,6 +160,10 @@ function onKeydown(event: KeyboardEvent): void {
 
   event.preventDefault();
   emit('update:modelValue', props.tabs[next]!.value);
-  void nextTick(() => tabList.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true }));
+  void nextTick(() => {
+    // The key may land on the tab already open, which a scrolled strip can have out of view.
+    revealActiveTab();
+    tabList.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+  });
 }
 </script>
