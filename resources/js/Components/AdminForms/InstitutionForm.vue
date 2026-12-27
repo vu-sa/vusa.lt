@@ -32,8 +32,9 @@
         :label="$t('Pavadinimas')"
         required
         :error="form.errors[`name.${activeLocale}`]"
+        v-bind="fieldState(`name.${activeLocale}`)"
       >
-        <Input id="institution-name" v-model="form.name[activeLocale]" :placeholder="FIELD_EXAMPLES.institution[activeLocale]" />
+        <Input id="institution-name" v-model="form.name[activeLocale]" :placeholder="FIELD_EXAMPLES.institution[activeLocale]" @change="checkName('name')" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -41,8 +42,9 @@
         :label="$t('forms.fields.short_name')"
         :hint="$t('Trumpas pavadinimas rodomas, kai vietos mažai.')"
         :error="form.errors[`short_name.${activeLocale}`]"
+        v-bind="fieldState(`short_name.${activeLocale}`)"
       >
-        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" class="max-w-xs" :placeholder="FIELD_EXAMPLES.institutionShort[activeLocale]" />
+        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" class="max-w-xs" :placeholder="FIELD_EXAMPLES.institutionShort[activeLocale]" @change="checkName('short_name')" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -264,8 +266,9 @@
           :hint="isEditing ? undefined : $t('Mažosios raidės, skaičiai ir brūkšneliai. Palik tuščią – sukursime iš pavadinimo.')"
           :changed="isEditing && aliasChanged"
           :keep-old-url-label="isEditing ? $t('Sena nuoroda ir toliau nukreips į šią instituciją') : undefined"
-          :invalid="Boolean(form.errors.alias)"
+          v-bind="fieldState('alias')"
           @update:permalink="form.alias = $event"
+          @change="checkAlias"
         />
         <p v-if="form.errors.alias" class="text-xs text-destructive">
           {{ form.errors.alias }}
@@ -287,8 +290,9 @@
         :label="$t('Nuoroda')"
         :hint="$t('Mažosios raidės, skaičiai ir brūkšneliai. Palik tuščią – sukursime iš pavadinimo.')"
         :error="form.errors.alias"
+        v-bind="fieldState('alias')"
       >
-        <Input id="institution-alias" v-model="form.alias" type="text" />
+        <Input id="institution-alias" v-model="form.alias" type="text" @change="checkAlias" />
         <PermalinkPreviewHint
           v-if="!form.alias"
           :preview="aliasPreview.preview.value"
@@ -360,6 +364,7 @@ import type { UserWithPivot } from '@/Types/DutyAssignment';
 import type { ImageData } from '@/Types/media';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
@@ -446,7 +451,28 @@ const initial = () => ({
   meeting_periodicity_days: (source.meeting_periodicity_days ?? null) as number | null,
 });
 
-const form = props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial());
+const form = (props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial()))
+  .withPrecognition(() => (isEditing.value
+    ? { method: 'patch', url: route('institutions.update', props.institution.id) }
+    : { method: 'post', url: route('institutions.store') }));
+const { check, fieldState } = useLiveValidation(form);
+
+/** Only the Lithuanian names must be unique. */
+function checkName(field: 'name' | 'short_name') {
+  if (activeLocale.value === 'lt') {
+    check(`${field}.lt`);
+  }
+}
+
+/** The server fills in an empty alias. */
+function checkAlias() {
+  if (form.alias) {
+    check('alias');
+  }
+  else {
+    form.clearErrors('alias');
+  }
+}
 
 // Linked programmes stay visible even after the type changes, so they are never kept unnoticed.
 const showsStudyPrograms = computed(() => form.study_program_ids.length > 0

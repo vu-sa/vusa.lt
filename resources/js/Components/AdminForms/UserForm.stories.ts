@@ -1,6 +1,10 @@
+import { expect, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { people, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
+import { useForm } from '@/mocks/inertia.storybook';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import UserForm from './UserForm.vue';
 
@@ -54,5 +58,25 @@ export const DutyEmail = meta.story({
       current_duties: [{ id: 'duty-2', name: 'Pirmininkas', email: 'mif@vusa.lt' }],
       ...timestamps,
     } as never,
+  },
+});
+
+/** The server refuses an address that is already in use as soon as the field is left, before saving. */
+export const EmailTaken = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    const form = useForm.mock.results.at(-1)!.value;
+    form.validate.mockImplementation(() => form.setError('email', 'Toks el. pašto adresas jau yra.'));
+
+    const canvas = within(canvasElement);
+    const email = await canvas.findByRole('textbox', { name: /El\. paštas/ });
+    await userEvent.clear(email);
+    await userEvent.type(email, 'ieva@stud.vu.lt');
+    await userEvent.tab();
+
+    await expect(await canvas.findByText('Toks el. pašto adresas jau yra.', { selector: '#user-email-error' })).toBeVisible();
   },
 });

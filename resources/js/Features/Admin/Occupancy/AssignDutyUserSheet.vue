@@ -401,6 +401,7 @@ import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
@@ -565,9 +566,20 @@ const initialValues = () => ({
   acknowledge_access_change: false,
 });
 
-const form = useForm(initialValues());
-
 const hasText = (text: DescriptionText) => text.lt.trim() !== '' || text.en.trim() !== '';
+
+const form = useForm(initialValues()).withPrecognition(() => (isEditing.value
+  ? { method: 'patch', url: route('dutiables.update', props.dutiable!.id) }
+  : { method: 'post', url: route('dutiables.store') }));
+const { check } = useLiveValidation(form);
+
+form.transform(({ new_user: newUser, tenant_id: tenantId, ...data }) => ({
+  ...data,
+  ...(newUser ? { new_user: newUser } : {}),
+  ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
+  description: hasText(data.description) ? data.description : null,
+  study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
+}));
 
 const descriptionLocale = ref<'lt' | 'en'>('lt');
 
@@ -806,6 +818,19 @@ const previewProps = computed(() => ({
   locale: descriptionLocale.value,
 }));
 
+// Whether a person can take the duty depends on all of these together.
+watch(
+  () => [form.duty_id, form.user_id, form.new_user, form.start_date, form.end_date, form.tenant_id],
+  () => {
+    const ready = props.open && form.isDirty && !form.processing && !isExOfficio.value
+      && form.duty_id && (form.user_id || form.new_user) && form.start_date;
+
+    if (ready) {
+      check(['user_id', 'new_user.email', 'start_date', 'end_date', 'tenant_id']);
+    }
+  },
+);
+
 const endTermOpen = ref(false);
 const deleteOpen = ref(false);
 
@@ -827,19 +852,12 @@ const submit = () => {
     form.acknowledge_access_change = acknowledge;
 
     const options = { preserveScroll: true, onSuccess: finish };
-    const payload = form.transform(({ new_user: newUser, tenant_id: tenantId, ...data }) => ({
-      ...data,
-      ...(newUser ? { new_user: newUser } : {}),
-      ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
-      description: hasText(data.description) ? data.description : null,
-      study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
-    }));
 
     if (isEditing.value) {
-      payload.patch(route('dutiables.update', props.dutiable!.id), options);
+      form.patch(route('dutiables.update', props.dutiable!.id), options);
     }
     else {
-      payload.post(route('dutiables.store'), options);
+      form.post(route('dutiables.store'), options);
     }
   });
 };

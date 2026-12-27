@@ -318,4 +318,18 @@ describe('InstitutionForm.vue', () => {
     wrapper = mountForm({ rememberKey: 'CreateInstitution', duties: [] });
     expect(wrapper.find('[data-testid="institution-duties-panel"]').exists()).toBe(false);
   });
+
+  it('checks a typed alias, but not an empty one the server fills in', async () => {
+    const { alias: _alias, ...blank } = institution;
+    wrapper = mountForm({ institution: { ...blank, id: undefined }, rememberKey: 'CreateInstitution' });
+    const form = vi.mocked(useForm).mock.results.at(-1)!.value;
+    const alias = wrapper.get('#institution-alias');
+
+    await alias.trigger('change');
+    expect(form.validate).not.toHaveBeenCalled();
+
+    await alias.setValue('nauja-taryba');
+    await alias.trigger('change');
+    expect(form.validate).toHaveBeenCalledWith('alias');
+  });
 });

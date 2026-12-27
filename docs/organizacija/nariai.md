@@ -187,6 +187,7 @@ Naujas narys su paskyra kuriamas paspaudus **Naujas narys (-ė)** sąrašo virš
 1. **Vardas ir pavardė** – įrašyk tikslų asmens vardą ir pavardę.
 2. **El. paštas** – įrašyk asmeninį studentinį adresą. Jei sistemoje jau yra narys su panašiu
    vardu ar el. paštu, parodomas dublikato įspėjimas su nuoroda į esamą profilį.
+   Jei adresas jau užimtas, klaida prie lauko parodoma dar prieš išsaugant.
 3. **Pareigybės priskyrimas** – kuriant profilį privaloma iškart priskirti bent vieną pareigybę iš savo
    administruojamų padalinių. Kitas pareigybes galėsi pridėti vėliau nario kortelėje.
 
