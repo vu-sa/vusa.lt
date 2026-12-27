@@ -12,7 +12,7 @@
         <template v-if="view === 'areas'">
           <ul class="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
             <li v-for="kind in shownKinds" :key="kind.id" class="flex items-center gap-1.5">
-              <span class="size-3 rounded-[3px]" :style="{ background: `var(--plot-${kind.tone})` }" aria-hidden="true" />
+              <span class="size-3 rounded-sm" :style="{ background: `var(--plot-${kind.tone})` }" aria-hidden="true" />
               <component :is="kind.icon" class="size-3.5" aria-hidden="true" /> {{ $t(`analytics.kinds.${kind.id}`) }}
             </li>
           </ul>

@@ -20,7 +20,7 @@
     </div>
     <ul v-if="hidden.length" class="mt-2 flex flex-wrap gap-x-4 text-xs text-muted-foreground">
       <li v-for="tile in hidden" :key="tile.key" class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-[3px]" :style="{ background: `var(--plot-${tile.tone})` }" aria-hidden="true" />
+        <span class="size-2.5 rounded-sm" :style="{ background: `var(--plot-${tile.tone})` }" aria-hidden="true" />
         {{ tile.label }} {{ plain ? tile.value : `${tile.share}%` }}
       </li>
     </ul>

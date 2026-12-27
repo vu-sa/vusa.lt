@@ -7,7 +7,7 @@
       <li v-for="part in shares" :key="part.key" class="flex items-center gap-3">
         <component :is="part.icon" class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span class="flex-1">{{ part.label }}</span>
-        <span class="size-3 shrink-0 rounded-[3px] border" :style="{ background: `var(--plot-${part.tone})`, borderColor: `var(--plot-${part.tone})` }" aria-hidden="true" />
+        <span class="size-3 shrink-0 rounded-sm border" :style="{ background: `var(--plot-${part.tone})`, borderColor: `var(--plot-${part.tone})` }" aria-hidden="true" />
         <span class="w-10 text-right font-semibold tabular-nums">{{ part.share }}%</span>
       </li>
     </ul>
