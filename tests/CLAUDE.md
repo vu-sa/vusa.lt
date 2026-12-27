@@ -12,6 +12,8 @@ For test commands, environment setup, the directory tree, and authorization-stat
 - Component tests live in `resources/js/Components/**/__tests__/`, composable tests in `resources/js/Composables/__tests__/`, search service tests in `resources/js/Search/<area>/__tests__/`.
 - **Real browser tests** (Playwright via `pestphp/pest-plugin-browser`) live in `tests/Browser/` — run explicitly with `vendor/bin/sail pest tests/Browser --parallel` after `sail npm run build` (not part of the default suite). Read `.ai/rules/browser.md` and [Browser/README.md](Browser/README.md) before writing one, especially the subdomain-routing/SmartLink gotcha and the `visitPublicSubdomain()` helper.
 
+For behaviour over time or across features (handovers, long reservation histories), copy a scenario, random run or walkthrough: [README.md](README.md#simulations).
+
 ## Controller test pattern
 
 **Always** put new admin controller tests under `tests/Feature/Admin/{Area}/`. Don't add to legacy `Other/` etc.
