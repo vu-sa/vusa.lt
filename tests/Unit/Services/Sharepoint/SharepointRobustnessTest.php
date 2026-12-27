@@ -160,8 +160,7 @@ describe('SharePoint Service Robustness', function (): void {
             ];
 
             foreach ($validCases as $params) {
-                $method->invoke($this->service, $params);
-                expect(true)->toBeTrue(); // Should not throw
+                expect($method->invoke($this->service, $params))->toBeNull();
             }
 
             // Note: 0 and false are considered empty by PHP's empty() function

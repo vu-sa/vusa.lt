@@ -95,7 +95,7 @@ test('undoing a return waits for a concurrent booking and then checks its capaci
         'start_time' => $this->reservation->start_time, 'end_time' => $this->reservation->end_time,
     ]);
     $service = app(ApprovalService::class);
-    $approval = $service->fastForward($item, $this->manager)->last();
+    $approval = $service->fastForward($item->refresh(), $this->manager)->last();
     $replacement = Reservation::factory()->create();
 
     $owner = DB::connection('mysql_lock_owner');

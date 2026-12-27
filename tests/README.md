@@ -100,10 +100,11 @@ claims and approval permissions after an edit. They require Sail's database serv
 to create and drop databases; the generated database is removed after each test.
 
 ```bash
-./vendor/bin/sail exec -e RUN_MYSQL_CONCURRENCY_TESTS=1 laravel.test php artisan test --compact tests/Feature/Admin/Reservations/ReservationResourceConcurrencyTest.php
+./vendor/bin/sail exec -e RUN_MYSQL_CONCURRENCY_TESTS=1 laravel.test vendor/bin/pest --no-tia --compact tests/Feature/Admin/Reservations/ReservationResourceConcurrencyTest.php
 ```
 
-They are skipped in the default SQLite suite, which cannot exercise MySQL row locks.
+Without `--no-tia` Pest replays the cached "skipped" result. The default SQLite suite skips them, because it
+cannot exercise MySQL row locks; CI runs them against MariaDB in a separate step of the first PHP shard.
 
 ### Local Development
 - Uses Docker services via Laravel Sail (MySQL, Redis, Typesense)

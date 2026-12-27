@@ -21,11 +21,7 @@ beforeEach(function (): void {
     $this->duty = Duty::factory()->for($institution)->create();
 
     // Second tenant — will be assignable.
-    $this->assignableTenant = Tenant::query()->where('id', '!=', $this->owningTenant->id)->first();
-
-    if (! $this->assignableTenant) {
-        $this->markTestSkipped('Need at least 2 tenants in the database.');
-    }
+    $this->assignableTenant = Tenant::query()->where('id', '!=', $this->owningTenant->id)->firstOrFail();
 
     // Attach $assignableTenant with quota = 2.
     $this->duty->assignableTenants()->attach($this->assignableTenant->id, ['quota' => 2]);
