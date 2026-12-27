@@ -68,9 +68,9 @@ class NotifyUsersOfComment implements ShouldQueue
 
         RecordNotificationDelivery::each($mentioned->concat($audience)->map(fn (User $recipient) => fn (): bool => RecordNotificationDelivery::execute(
             "comment:{$comment->id}:{$recipient->id}",
-            fn () => $recipient->notify(new CommentPostedNotification(
+            fn () => $recipient->notify((new CommentPostedNotification(
                 $comment->body, $object, $subject, isMention: $mentionedIds->has($recipient->id), isPoll: $isPoll, topicTitle: $topicTitle,
-            )),
+            ))->forComment($comment)),
         )));
     }
 }

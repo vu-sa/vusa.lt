@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesTenantScope;
+use App\Rules\ImagePixelLimit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -28,10 +29,10 @@ class UpdateResourceRequest extends FormRequest
             'capacity' => 'required|integer|min:1',
             'is_reservable' => 'required|boolean',
             'resource_category_id' => 'nullable|integer|exists:resource_categories,id',
-            'media' => 'array|nullable',
+            'media' => 'nullable|array|max:20',
             'media.*.id' => 'nullable|integer',
             'media.*.status' => 'nullable|string|in:pending,finished',
-            'media.*.file' => 'file|mimes:jpg,jpeg,png,webp|extensions:jpg,jpeg,png,webp|max:10240',
+            'media.*.file' => ['bail', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:10240', new ImagePixelLimit],
         ];
     }
 }

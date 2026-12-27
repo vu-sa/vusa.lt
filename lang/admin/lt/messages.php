@@ -179,7 +179,6 @@ return [
 
     'sharepoint' => [
         'file_deleted' => 'Failas ištrintas.',
-        'deleted_locally_only' => 'Failas pažymėtas kaip ištrintas, bet SharePoint operacija nepavyko.',
         'uploaded_many' => 'Įkelta failų: :count.',
         'uploaded_partially' => 'Įkelta :uploaded iš :total. Nepavyko: :failed.',
         'upload_failed' => 'Nepavyko įkelti failų: :failed.',

@@ -28,8 +28,11 @@ class ResizedImageController extends Controller
         $head = (string) file_get_contents(Storage::path($source), length: 65536);
         $quality = ImageConversions::isArtwork($head) ? 100 : ImageConversions::CONVERSION_QUALITY;
 
+        $resized = $cache->path($source, (int) $width, $quality);
+        abort_if($resized === null, 404);
+
         return response()
-            ->file($cache->path($source, (int) $width, $quality), ['Content-Type' => 'image/webp'])
+            ->file($resized, ['Content-Type' => 'image/webp'])
             ->setPublic()
             ->setMaxAge(604800);
     }

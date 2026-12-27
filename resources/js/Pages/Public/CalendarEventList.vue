@@ -215,6 +215,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CalendarEventData } from '@/Types/api';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
@@ -258,7 +259,7 @@ usePageBreadcrumbs(
 
 const props = defineProps<{
   events?: {
-    data: App.Entities.Calendar[];
+    data: CalendarEventData[];
     current_page: number;
     last_page: number;
     per_page: number;

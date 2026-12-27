@@ -13,18 +13,20 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 final class ImageData
 {
     /**
+     * @param  (\Closure(string): string)|null  $urlFor  the address of a conversion ('' is the original), for images on a private disk
      * @return ImageDataArray
      */
-    public static function fromMedia(Media $media): array
+    public static function fromMedia(Media $media, ?\Closure $urlFor = null): array
     {
+        $urlFor ??= fn (string $conversion): string => $media->getUrl($conversion);
         $width = self::intOrNull($media->getCustomProperty('width'));
-        $url = $media->getUrl();
+        $url = $urlFor('');
 
         return [
             'id' => $media->id,
             'url' => $url,
-            'thumb' => $media->hasGeneratedConversion('thumb') ? $media->getUrl('thumb') : $url,
-            'srcset' => self::srcset($media, $url, $width),
+            'thumb' => $media->hasGeneratedConversion('thumb') ? $urlFor('thumb') : $url,
+            'srcset' => self::srcset($media, $url, $width, $urlFor),
             'width' => $width,
             'height' => self::intOrNull($media->getCustomProperty('height')),
             'focal_point' => self::stringOrNull($media->getCustomProperty('focal_point')),
@@ -46,10 +48,12 @@ final class ImageData
     }
 
     /**
+     * @param  \Closure(string): string  $urlFor
+     *
      * Only conversions that exist on disk go in, since queued ones may still be pending. A
      * candidate never claims more pixels than the original has.
      */
-    private static function srcset(Media $media, string $url, ?int $width): ?string
+    private static function srcset(Media $media, string $url, ?int $width, \Closure $urlFor): ?string
     {
         $candidates = [];
 
@@ -59,7 +63,7 @@ final class ImageData
             }
 
             $descriptor = $width === null ? $conversionWidth : min($conversionWidth, $width);
-            $candidates[$descriptor] ??= $media->getUrl($name);
+            $candidates[$descriptor] ??= $urlFor($name);
         }
 
         if ($width !== null && ! isset($candidates[$width]) && $width > (array_key_last($candidates) ?? 0)) {

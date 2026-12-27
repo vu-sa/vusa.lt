@@ -97,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CalendarEventData } from '@/Types/api';
 import { ref, computed, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -117,23 +118,10 @@ import RCInlineText from '@/Components/RichContent/Editor/Fullscreen/RCInlineTex
 
 import IFluentWarning20Regular from '~icons/fluent/warning-20-regular';
 
-interface CalendarEvent {
-  id: number;
-  title: string;
-  date: string;
-  end_date?: string | null;
-  location?: string | null;
-  is_all_day?: boolean;
-  event_type: { id: number; name: string } | null;
-  images: Array<{ url: string }>;
-  public_url?: string | null;
-  [key: string]: unknown;
-}
-
 const props = defineProps<{
   element?: { json_content: Calendar['json_content']; options: Calendar['options'] };
   /** Server-resolved payload (ContentPartResolver, via RichContentParser's `resolved` prop). */
-  resolved?: { type: string; items: CalendarEvent[] } | null;
+  resolved?: { type: string; items: CalendarEventData[] } | null;
   /** Full-screen editor mode: the title and eyebrow become click-to-edit. Undefined/false
    *  elsewhere. The fetch configuration (limit/eventType/tenantScope) is edited through
    *  `CalendarBlockToolbar.vue`'s options popover instead. */
@@ -176,7 +164,7 @@ const locale = computed(() => (page.props.app.locale ?? LocaleEnum.LT) as Locale
 
 const showModal = ref(false);
 
-const serverCalendar = computed<CalendarEvent[] | undefined>(() => props.resolved?.items);
+const serverCalendar = computed<CalendarEventData[] | undefined>(() => props.resolved?.items);
 
 /**
  * Presence, not emptiness: `[]` from the resolver means "the server looked and there is nothing
@@ -226,14 +214,14 @@ const error = computed(() => !hasPrefetchedCalendar.value && apiError.value);
  * unreachable today) live client-fetch fallback, whose own date window may not be
  * pre-sorted.
  */
-const upcomingEvents = computed<CalendarEvent[]>(() => {
+const upcomingEvents = computed<CalendarEventData[]>(() => {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  return ((apiCalendar.value ?? []) as CalendarEvent[])
+  return ((apiCalendar.value ?? []) as CalendarEventData[])
     .filter(event => new Date(event.end_date ?? event.date) >= startOfToday)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 });
 
-const eventHref = (event: CalendarEvent) => getCalendarEvent2Route(event, locale.value);
+const eventHref = (event: CalendarEventData) => getCalendarEvent2Route(event, locale.value);
 </script>

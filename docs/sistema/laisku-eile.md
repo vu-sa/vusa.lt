@@ -33,6 +33,9 @@ Atsakomybių peržiūros teisę turintys nariai (**Revizuoti VU SA veiklą**, **
 matyti vusa.lt** ir superadministratorius) gali matyti eilę ir laiškų peržiūrą. Pašalinti laukiančius
 pranešimus gali tik superadministratorius.
 
+Pranešimo pavadinimas ir tekstas rodomi, jei gali matyti patį įrašą; kitu atveju matyti tik pranešimo rūšis.
+Asmeninės atsakymo nuorodos nerodomos niekam.
+
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 Santraukos išsiuntimo laikas priklauso nuo gavėjo pranešimų nustatymų. Pašalintos eilutės į

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
+import { ref, toValue } from 'vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -14,6 +14,7 @@ vi.mock('@/Composables/useApi', () => ({
   })),
 }));
 
+import { useApi } from '@/Composables/useApi';
 import type { PersonQuote } from '@/Types/contentParts';
 
 import PersonQuoteEditor from '../PersonQuoteEditor.vue';
@@ -26,7 +27,7 @@ const stubs = {
     template: `
       <div>
         <slot name="trigger" />
-        <button class="confirm-pick" @click="$emit('confirm', [{ id: 'users-7', recordId: '7', title: 'Vardenė Pavardenė', collection: 'users' }])">
+        <button class="confirm-pick" @click="$emit('confirm', [{ id: 'users-01K4ZV8Q2M7C5T9X3B6N0D1E2F', recordId: '01K4ZV8Q2M7C5T9X3B6N0D1E2F', title: 'Vardenė Pavardenė', collection: 'users' }])">
           pick
         </button>
       </div>
@@ -57,7 +58,8 @@ describe('PersonQuoteEditor', () => {
 
     await wrapper.find('.confirm-pick').trigger('click');
 
-    expect(item.json_content.snapshot.userId).toBe(7);
+    expect(item.json_content.snapshot.userId).toBe('01K4ZV8Q2M7C5T9X3B6N0D1E2F');
+    expect(toValue(vi.mocked(useApi).mock.lastCall?.[0])).toContain('users.attributions');
     expect(item.json_content.snapshot.name).toBe('Vardenė Pavardenė');
   });
 

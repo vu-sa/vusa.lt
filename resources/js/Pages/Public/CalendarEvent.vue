@@ -120,7 +120,7 @@
               <div class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary">
                 <MediaImage
                   v-if="otherEventImage(otherEvent)"
-                  :image="(otherEvent as { main_image_media?: ImageData | null }).main_image_media"
+                  :image="otherEvent.main_image_media"
                   sizes="(min-width: 1280px) 384px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   :src="otherEventImage(otherEvent)"
                   alt=""
@@ -143,7 +143,7 @@
                 {{ otherEventDate(otherEvent) }}
               </time>
               <h3 class="mt-2 text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
-                {{ otherEventTitle(otherEvent) }}
+                {{ otherEvent.title }}
               </h3>
             </Link>
           </li>
@@ -158,7 +158,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import { usePage, Link } from '@inertiajs/vue3';
 
-import type { ImageData } from '@/Types/media';
+import type { CalendarEventData } from '@/Types/api';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import Button from '@/Components/ui/button/Button.vue';
 import { SectionHeading } from '@/Components/Public/Base';
@@ -181,8 +181,8 @@ import IFluentArrowRight20Regular from '~icons/fluent/arrow-right-20-regular';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
 
 const props = defineProps<{
-  event: App.Entities.Calendar;
-  calendar: App.Entities.Calendar[];
+  event: CalendarEventData;
+  calendar: CalendarEventData[];
   googleLink: string;
   /**
    * Set only when this event announces a meeting — the agenda and the paperwork then live on
@@ -204,8 +204,7 @@ const props = defineProps<{
 const page = usePage();
 const locale = computed(() => (page.props.app.locale ?? LocaleEnum.LT) as LocaleEnum);
 
-const eventTitle = computed(() =>
-  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''));
+const eventTitle = computed(() => props.event.title);
 
 // Set up breadcrumbs in band placement
 usePageBreadcrumbs(
@@ -239,44 +238,23 @@ const registrationUrl = computed(() => (props.event.cto_url ? String(props.event
 const otherEvents = computed(() =>
   props.calendar.filter(other => other.id !== props.event.id).slice(0, 3));
 
-const otherEventTitle = (ev: App.Entities.Calendar): string =>
-  Array.isArray(ev.title) ? ev.title.join(' ') : String(ev.title ?? '');
+const otherEventImage = (event: CalendarEventData): string | null =>
+  event.main_image_url || event.images?.[0]?.url || null;
 
-const otherEventImage = (ev: App.Entities.Calendar & { images?: Array<{ original_url: string }> }): string | null => {
-  if (typeof ev.main_image_url === 'string' && ev.main_image_url) return ev.main_image_url;
-  if (!ev.images) return null;
-  if (Array.isArray(ev.images) && ev.images[0]?.original_url) return ev.images[0].original_url;
-  return null;
-};
-
-const otherEventTag = (ev: App.Entities.Calendar): string | null =>
+const otherEventTag = (ev: CalendarEventData): string | null =>
   ev.event_type?.name ?? ev.tenant?.shortname ?? null;
 
-const otherEventDate = (ev: App.Entities.Calendar): string =>
+const otherEventDate = (ev: CalendarEventData): string =>
   formatDateWith(ev.date, { weekday: 'short', month: 'short', day: 'numeric' }, { locale: locale.value });
 
-interface EventImage {
-  id: number;
-  original_url: string;
-  caption?: string;
-}
-
-// Normalize images to array format for the photo gallery grid
-const normalizedImages = computed<EventImage[]>(() => {
-  const { images } = props.event as { images?: unknown };
-  if (!images) return [];
-  if (Array.isArray(images)) return images;
-  if (typeof images === 'object') return Object.values(images);
-  return [];
-});
+const normalizedImages = computed(() => props.event.images ?? []);
 
 // The RC photo gallery grid owns the lightbox — feed it the same shape a Tiptap-authored block would.
 const photoGalleryElement = computed<PhotoGalleryGrid>(() => ({
   json_content: normalizedImages.value.map((image, index) => ({
-    src: image.original_url,
-    image_media: (props.event as unknown as { images_media?: ImageData[] }).images_media?.[index] ?? null,
-    alt: image.caption || `${eventTitle.value} ${index + 1}`,
-    title: image.caption,
+    src: image.url,
+    image_media: image,
+    alt: image.alt || `${eventTitle.value} ${index + 1}`,
   })),
   options: { showLightbox: true, columns: '3', gap: 'medium' },
 }));

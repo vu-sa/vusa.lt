@@ -4,20 +4,26 @@ use App\Enums\AgendaItemTemplate;
 use App\Enums\CommentKind;
 use App\Enums\MeetingType;
 use App\Enums\NotificationType;
+use App\Enums\SupportRequestVisibility;
 use App\Events\CommentPosted;
 use App\Listeners\NotifyUsersOfComment;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\NotificationDigestQueue;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Reservation;
+use App\Models\SupportRequest;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\CommentPostedNotification;
+use App\Services\Notifications\NotificationRecordAccess;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 
 pest()->use(RefreshDatabase::class);
 
@@ -277,3 +283,86 @@ test('retrying a comment sends only the audience notification that failed to que
         [$this->bystander->id, NotificationType::CommentActivity],
     ]);
 });
+
+test('mentions and replies on any record reach only people who may open it', function (string $record): void {
+    $outsider = User::factory()->create(['notification_preferences' => []]);
+    $commentable = match ($record) {
+        'meeting' => $this->meeting,
+        'support request' => SupportRequest::factory()->create(['created_by' => $this->author->id, 'visibility' => SupportRequestVisibility::Private]),
+        'reservation' => tap(Reservation::factory()->create(), fn (Reservation $reservation) => $reservation->users()->attach($this->author)),
+    };
+    $this->actingAs($outsider);
+    $root = $commentable->comment('<p>From before</p>');
+    Notification::fake();
+
+    $this->actingAs($this->author);
+    $commentable->comment('<p><span data-id="'.$outsider->id.'">@outsider</span></p>');
+    $commentable->comment('<p>Reply</p>', $root->id);
+
+    Notification::assertNotSentTo($outsider, CommentPostedNotification::class);
+})->with(['meeting', 'support request', 'reservation']);
+
+test('erasing a comment removes its copies', function (): void {
+    $this->actingAs($this->author);
+    [$erased, $kept] = [$this->meeting->comment('<p>Withdrawn words</p>'), $this->meeting->comment('<p>Kept words</p>')];
+
+    foreach ([$erased, $kept] as $comment) {
+        $notification = new CommentPostedNotification(
+            $comment->body, ['modelClass' => 'Meeting', 'name' => 'M', 'url' => '/m', 'id' => $this->meeting->id], ['modelClass' => 'User', 'name' => 'A'],
+        )->forComment($comment);
+        $this->rep->notifications()->create(['id' => Str::uuid(), 'type' => $notification::class, 'data' => $notification->toArray($this->rep)]);
+        NotificationDigestQueue::create([
+            'user_id' => $this->rep->id, 'notification_id' => Str::uuid(), 'notification_class' => $notification::class,
+            'category' => 'comment', 'data' => $notification->toDigestItem($this->rep),
+        ]);
+    }
+
+    $erased->erase();
+
+    expect($this->rep->notifications()->get()->pluck('data.comment_id')->all())->toBe([(string) $kept->id])
+        ->and(NotificationDigestQueue::query()->where('user_id', $this->rep->id)->get()->pluck('data.comment_id')->all())->toBe([(string) $kept->id]);
+});
+
+test('erasing a topic removes its title from notices of its replies', function (): void {
+    $this->actingAs($this->author);
+    $topic = $this->meeting->comment('<p>Opening</p>', attributes: ['kind' => CommentKind::Topic, 'title' => 'Withdrawn title']);
+    $reply = $this->meeting->comment('<p>Reply</p>', $topic->id);
+    $notification = new CommentPostedNotification(
+        $reply->body, ['modelClass' => 'Meeting', 'name' => 'M', 'url' => '/m', 'id' => $this->meeting->id], ['modelClass' => 'User', 'name' => 'A'],
+        topicTitle: 'Withdrawn title',
+    )->forComment($reply);
+    $this->rep->notifications()->create(['id' => Str::uuid(), 'type' => $notification::class, 'data' => $notification->toArray($this->rep)]);
+
+    $topic->erase();
+
+    expect($this->rep->notifications()->count())->toBe(0)
+        ->and($notification->shouldSend($this->rep, 'database'))->toBeTrue()
+        ->and($notification->excerpt($this->rep))->toBe('Reply');
+});
+
+test('a waiting comment is dropped once it is gone or the reader lost access', function (string $change): void {
+    $this->actingAs($this->author);
+    $comment = $this->meeting->comment('<p>Waiting</p>');
+    $notification = new CommentPostedNotification(
+        $comment->body, ['modelClass' => 'Meeting', 'name' => 'M', 'url' => '/m', 'id' => $this->meeting->id], ['modelClass' => 'User', 'name' => 'A'],
+    )->forComment($comment);
+    $item = NotificationDigestQueue::create([
+        'user_id' => $this->rep->id, 'notification_id' => Str::uuid(), 'notification_class' => $notification::class,
+        'category' => 'comment', 'data' => $notification->toDigestItem($this->rep),
+    ]);
+    $records = app(NotificationRecordAccess::class);
+
+    expect($notification->shouldSend($this->rep, 'database'))->toBeTrue()
+        ->and($records->withoutWithdrawnComments(collect([$item]), $this->rep))->toHaveCount(1);
+
+    $reader = $this->rep;
+    match ($change) {
+        'erased' => $comment->forceFill(['erased_at' => now()])->save(),
+        'record deleted' => $this->meeting->delete(),
+        'no access' => $reader = User::factory()->create(),
+    };
+
+    expect($notification->shouldSend($reader, 'database'))->toBeFalse()
+        ->and($records->withoutWithdrawnComments(collect([$item]), $reader))->toBeEmpty()
+        ->and($item->fresh())->toBeNull();
+})->with(['erased', 'record deleted', 'no access']);

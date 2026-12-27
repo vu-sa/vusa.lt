@@ -19,6 +19,7 @@ use App\Services\ModelAuthorizer;
 use App\Services\NotificationRouter;
 use App\Services\TreeOrnamentPresenter;
 use App\Services\Typesense\SearchText;
+use App\Support\PushEndpoints;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -290,6 +291,12 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     public function routeNotificationForMail(Notification $notification): array|string
     {
         return app(NotificationRouter::class)->routeForMail($this, $notification);
+    }
+
+    /** @return Collection<int, PushSubscription> */
+    public function routeNotificationForWebPush(): Collection
+    {
+        return $this->pushSubscriptions->filter(fn (PushSubscription $subscription): bool => PushEndpoints::allows($subscription->endpoint))->values();
     }
 
     /** @return MorphToMany<Duty, $this, Dutiable, 'pivot'> */

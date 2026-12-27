@@ -589,9 +589,9 @@ class SharepointGraphService
 
         $stream = $factory->createStreamFromFile($file->getPathname(), 'r');
 
-        $sharepointPathFinal = $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:'."/{$filePath}:/content?\$expand=listItem&@microsoft.graph.conflictBehavior=rename";
+        $uploadUrl = $this->uploadContentUrl($filePath, 'rename');
 
-        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->withUrl($sharepointPathFinal)->content()->put($stream)->wait();
+        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->content()->withUrl($uploadUrl)->put($stream)->wait();
 
         return $uploadedDriveItem;
     }
@@ -618,12 +618,18 @@ class SharepointGraphService
 
         $stream = $factory->createStream($content);
 
-        // Use fail conflict behavior since we don't want to overwrite existing shortcuts
-        $sharepointPathFinal = $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:'."/{$filePath}:/content?\$expand=listItem&@microsoft.graph.conflictBehavior=fail";
+        $uploadUrl = $this->uploadContentUrl($filePath, 'fail');
 
-        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->withUrl($sharepointPathFinal)->content()->put($stream)->wait();
+        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->content()->withUrl($uploadUrl)->put($stream)->wait();
 
         return $uploadedDriveItem;
+    }
+
+    private function uploadContentUrl(string $filePath, string $conflictBehavior): string
+    {
+        $path = implode('/', array_map(rawurlencode(...), explode('/', $filePath)));
+
+        return $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:/'.$path.':/content?$expand=listItem&@microsoft.graph.conflictBehavior='.$conflictBehavior;
     }
 
     /**

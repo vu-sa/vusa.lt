@@ -155,6 +155,9 @@ išjungus svetainės žymimąjį laukelį ar paspaudus **Atstatyti**. Kai ji įj
 „Microsoft“ atsijungimą. Bendrame kompiuteryje rekomenduojama rinktis ir „Microsoft“ atsijungimą;
 vien naršyklės užvėrimas nėra patikimas atsijungimo veiksmas.
 
+Atsijungus tame įrenginyje išjungiami ir pranešimai į įrenginį. Prisijungus iš naujo, juos galima vėl
+įjungti [pranešimų nustatymuose](/pagrindai/pranesimai).
+
 Jei sesija baigėsi, kol puslapis buvo atvertas, išsaugoti ar kitaip pakeisti duomenų nepavyks:
 rodomas pranešimas „Sesija baigėsi“ su mygtuku **Perkrauti**. Perkrovus puslapį ir prireikus
 prisijungus iš naujo, veiksmą galima pakartoti.

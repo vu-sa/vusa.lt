@@ -6,6 +6,15 @@ $pushDisabled = env('APP_ENV') === 'staging' && ! env('STAGING_PUSH_ENABLED', fa
 
 return [
 
+    /** Browser push services a subscription may point to: Chrome, Firefox, Safari and Edge. */
+    'endpoint_hosts' => [
+        'fcm.googleapis.com',
+        'jmt17.google.com',
+        '*.push.services.mozilla.com',
+        '*.push.apple.com',
+        '*.notify.windows.com',
+    ],
+
     /**
      * These are the keys for authentication (VAPID).
      * These keys must be safely stored and should not change.

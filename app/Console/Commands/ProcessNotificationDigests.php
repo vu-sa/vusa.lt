@@ -11,6 +11,7 @@ use App\Models\InstitutionActivityRequest;
 use App\Models\NotificationDigestQueue;
 use App\Models\User;
 use App\Notifications\InstitutionActivityNotification;
+use App\Services\Notifications\NotificationRecordAccess;
 use App\Support\QuietHours;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -30,7 +31,7 @@ use Throwable;
 #[Signature('notifications:send-digests')]
 class ProcessNotificationDigests extends Command
 {
-    public function handle(ResolveActivityRequestEligibility $eligibility, BuildNotificationDigest $builder): int
+    public function handle(ResolveActivityRequestEligibility $eligibility, BuildNotificationDigest $builder, NotificationRecordAccess $records): int
     {
         if (QuietHours::isQuiet(now())) {
             $this->info('Quiet hours — digests are held until 07:00.');
@@ -76,7 +77,8 @@ class ProcessNotificationDigests extends Command
                     continue;
                 }
 
-                $deliverable = $this->refreshActivityRequests($this->filterDeliverableItems($digestItems, $user), $user, $eligibility);
+                $deliverable = $records->withoutWithdrawnComments($this->filterDeliverableItems($digestItems, $user), $user);
+                $deliverable = $this->refreshActivityRequests($deliverable, $user, $eligibility);
 
                 if ($deliverable->isNotEmpty()) {
                     // sendNow surfaces transport failures before removing the queued items.

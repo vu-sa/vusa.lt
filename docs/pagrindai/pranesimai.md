@@ -42,7 +42,7 @@ Pranešimai gali pasiekti tave trimis kanalais:
    - **Suvestinėje** – pranešimas įtraukiamas į periodinę neskaitytų pranešimų santrauką: kasdien pasirinktu laiku (numatytai 15.00) arba kas 4 valandas.
    - **Išjungta** – el. laiškai nesiunčiami. Pranešimai platformoje ir įrenginyje valdomi atskirai.
 3. **Pranešimai į įrenginį („push“)**: siunčiami tiesiai į tavo naršyklę ar telefoną, jei įrenginyje
-   suteikei leidimą.
+   suteikei leidimą. Atsijungus jie tame įrenginyje išjungiami.
 
 Kiekvieno laiško apačioje yra nuorodos į pranešimų nustatymus ir **Mano VU SA**.
 

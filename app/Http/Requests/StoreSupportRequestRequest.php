@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\SupportRequestVisibility;
+use App\Rules\ImagePixelLimit;
 use App\Rules\SafeUrl;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,7 +52,7 @@ class StoreSupportRequestRequest extends FormRequest
             'reporter_name' => ['nullable', 'string', 'max:255'],
             'reporter_email' => ['nullable', 'email', 'max:255'],
             'images' => ['nullable', 'array', 'max:5'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:10240'],
+            'images.*' => ['bail', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:10240', new ImagePixelLimit],
         ];
     }
 }

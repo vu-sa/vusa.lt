@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\File;
 use App\Models\User;
+use App\Rules\ImagePixelLimit;
 use App\Services\Files\FileStorageService;
 use App\Services\ModelAuthorizer;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -28,6 +29,7 @@ class StoreFilesRequest extends FormRequest
                 'mimes:'.implode(',', self::getAllowedExtensions()),
                 'extensions:'.implode(',', self::getAllowedExtensions()),
                 $this->imageContentRule(),
+                new ImagePixelLimit,
             ],
             'path' => ['required', 'string'],
         ];

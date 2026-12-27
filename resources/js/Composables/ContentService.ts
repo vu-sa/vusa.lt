@@ -1,3 +1,4 @@
+import type { CalendarEventData } from '@/Types/api';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, shallowRef } from 'vue';
 import { subDays, addDays } from 'date-fns';
@@ -5,15 +6,6 @@ import { subDays, addDays } from 'date-fns';
 import { apiRequest } from '@/Composables/apiRequest';
 import { formatDate, parseDate, todayIso } from '@/Utils/dateTime';
 import type { NewsItem } from '@/Types/contentParts';
-
-interface CalendarEvent {
-  id: number;
-  title: string;
-  date: string;
-  event_type: { id: number; name: string } | null;
-  images: Array<{ url: string }>;
-  [key: string]: unknown;
-}
 
 /**
  * Fetch news for current tenant
@@ -95,7 +87,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
   const viewToDate = ref<Date>(addDays(today, TIMELINE_DEFAULTS.DAYS_FUTURE));
 
   // All accumulated events (deduplicated)
-  const allEvents = ref<CalendarEvent[]>([]);
+  const allEvents = ref<CalendarEventData[]>([]);
 
   // Loading states
   const loading = ref(false);
@@ -128,7 +120,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
   /**
    * Merge new events with existing ones, deduplicating by ID
    */
-  const mergeEvents = (newEvents: CalendarEvent[]): void => {
+  const mergeEvents = (newEvents: CalendarEventData[]): void => {
     const existingIds = new Set(allEvents.value.map(e => e.id));
     const uniqueNewEvents = newEvents.filter(e => !existingIds.has(e.id));
 
@@ -143,7 +135,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
     const endpoint = buildEndpoint(from, to);
 
     try {
-      const result = await apiRequest<CalendarEvent[]>(endpoint);
+      const result = await apiRequest<CalendarEventData[]>(endpoint);
 
       if (result.status === 429) {
         console.warn('Calendar API rate limited, will retry on next navigation');
@@ -272,7 +264,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
    * Initialize with prefetched data from server (for LCP optimization)
    * This allows skipping the initial API call when data is already available
    */
-  const initializeWithData = (events: CalendarEvent[]): void => {
+  const initializeWithData = (events: CalendarEventData[]): void => {
     allEvents.value = events;
     // Mark as loaded with a generous range since server data covers the initial view
     loadedFromDate.value = subDays(today, TIMELINE_DEFAULTS.INITIAL_PAST_DAYS);

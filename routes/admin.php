@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\UpdateLastAction;
+use App\Support\Media\ImageConversions;
 use App\Support\TrashCollections;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
@@ -221,6 +222,9 @@ Route::get('my-support-requests', [MySupportRequestController::class, 'index'])-
 Route::get('my-support-requests/create', [MySupportRequestController::class, 'create'])->name('mySupportRequests.create');
 Route::post('my-support-requests', [MySupportRequestController::class, 'store'])->name('mySupportRequests.store');
 
+Route::get('comments/{comment}/images/{media}/{conversion?}', [CommentImageController::class, 'show'])
+    ->whereNumber('media')->whereIn('conversion', ['original', ...array_keys(ImageConversions::WIDTHS)])
+    ->name('comments.image');
 Route::get('support-requests/{supportRequest}/evidence/{media}/{conversion?}', [SupportRequestController::class, 'evidence'])
     ->whereNumber('media')->whereIn('conversion', ['original', 'thumb', 'large'])
     ->name('supportRequests.evidence')->withTrashed();

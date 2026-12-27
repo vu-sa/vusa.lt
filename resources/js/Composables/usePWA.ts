@@ -181,6 +181,26 @@ async function destroySubscription(endpoint: string) {
   return result;
 }
 
+const FORGET_DEVICE_TIMEOUT_MS = 3000;
+
+/** Signing out stops push on this device. Never throws and never holds the logout up for long. */
+export async function forgetPushSubscription(): Promise<void> {
+  const forget = async () => {
+    const registration = swRegistration ?? await navigator.serviceWorker?.getRegistration();
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (!subscription) return;
+
+    await Promise.allSettled([destroySubscription(subscription.endpoint), subscription.unsubscribe()]);
+    currentBrowserEndpoint.value = null;
+    confirmedServerSubscription.value = null;
+  };
+
+  await Promise.race([
+    forget().catch(() => undefined),
+    new Promise(resolve => setTimeout(resolve, FORGET_DEVICE_TIMEOUT_MS)),
+  ]);
+}
+
 const RELOAD_FALLBACK_MS = 3000;
 
 /**

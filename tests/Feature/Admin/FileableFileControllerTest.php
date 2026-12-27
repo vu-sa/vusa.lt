@@ -238,15 +238,15 @@ test('destroy removes the current local record after a successful remote deletio
     $this->assertModelMissing($file);
 });
 
-test('destroy retains and marks the current record after a non-404 Graph failure', function (): void {
+test('destroy keeps the record visible after a non-404 Graph failure', function (): void {
     $file = meetingFile($this->meeting);
     $this->graph->shouldReceive('deleteDriveItem')->once()->with('drive-item-1')->andThrow(new RuntimeException('Graph timeout'));
 
     asUser($this->admin)->delete(route('fileableFiles.destroy', $file))
-        ->assertRedirect()->assertSessionHas('info');
+        ->assertRedirect()->assertSessionHas('error', __('files.errors.delete_failed'));
 
     $this->assertModelExists($file);
-    expect($file->fresh()->deleted_externally_at)->not->toBeNull();
+    expect($file->fresh()->deleted_externally_at)->toBeNull();
 });
 
 describe('revokePublicLink', function (): void {

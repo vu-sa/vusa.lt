@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
+import { ref, toValue } from 'vue';
 
 import type { PersonQuote } from '@/Types/contentParts';
 import { waitForSelector } from '@/tests/helpers/waitForSelector';
@@ -21,6 +21,8 @@ vi.mock('@/Composables/useApi', () => ({
   })),
 }));
 
+import { useApi } from '@/Composables/useApi';
+
 import PersonQuoteDisplay from '../PersonQuoteDisplay.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
 
@@ -31,7 +33,7 @@ const collectionSelectDialogStub = {
   template: `
     <div>
       <slot name="trigger" />
-      <button class="confirm-pick" @click="$emit('confirm', [{ id: 'users-7', recordId: '7', title: 'Naujas Asmuo', collection: 'users' }])">
+      <button class="confirm-pick" @click="$emit('confirm', [{ id: 'users-01K4ZV8Q2M7C5T9X3B6N0D1E2F', recordId: '01K4ZV8Q2M7C5T9X3B6N0D1E2F', title: 'Naujas Asmuo', collection: 'users' }])">
         pick
       </button>
       <button class="clear-pick" @click="$emit('confirm', [])">
@@ -183,7 +185,8 @@ describe('PersonQuoteDisplay — person popover (full-screen editor)', () => {
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();
     const patched = emitted!.at(-1)![0].json_content as PersonQuote['json_content'];
-    expect(patched.snapshot.userId).toBe(7);
+    expect(patched.snapshot.userId).toBe('01K4ZV8Q2M7C5T9X3B6N0D1E2F');
+    expect(toValue(vi.mocked(useApi).mock.lastCall?.[0])).toContain('users.attributions');
     expect(patched.snapshot.name).toBe('Naujas Asmuo');
   });
 

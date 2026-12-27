@@ -66,6 +66,8 @@ const WORKSPACELESS_ROUTES = [
     'notifications.index',
     // Redirects straight out to the file's anonymous SharePoint link; never rendered as a page.
     'fileableFiles.open',
+    // Streams a private comment image.
+    'comments.image',
     'dashboard.atstovavimas.statistika.export',
     // The removed term map redirects to Rodyklė A–Ž.
     'knowledgeBase.graph', 'knowledgeBase.mine',

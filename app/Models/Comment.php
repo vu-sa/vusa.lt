@@ -6,6 +6,7 @@ use App\Contracts\ImageMediaOwner;
 use App\Enums\CommentKind;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\HasImageMedia;
+use App\Notifications\CommentPostedNotification;
 use App\Services\HtmlSanitizerService;
 use Illuminate\Database\Eloquent\Attributes\Touches;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -73,6 +74,9 @@ class Comment extends Model implements ImageMediaOwner
     use HasFactory, HasImageMedia, HasUlids;
 
     public const string IMAGES = 'images';
+
+    /** Private: shown only through CommentImageController, to whoever may view the comment. */
+    public const string IMAGES_DISK = 'commentImages';
 
     /**
      * The emoji a user may react to a comment with.
@@ -145,7 +149,9 @@ class Comment extends Model implements ImageMediaOwner
 
     public function registerMediaCollections(): void
     {
-        $this->registerImageCollection(self::IMAGES, single: false);
+        $this->registerImageCollection(self::IMAGES, single: false)
+            ->useDisk(self::IMAGES_DISK)
+            ->storeConversionsOnDisk(self::IMAGES_DISK);
     }
 
     public function parent(): BelongsTo
@@ -193,6 +199,10 @@ class Comment extends Model implements ImageMediaOwner
             $this->reactions()->delete();
             $this->pollVotes()->delete();
             $this->clearMediaCollection(self::IMAGES);
+            // Notices of a topic's replies quote its title.
+            $quoting = $this->kind === CommentKind::Topic ? [$this->id, ...$this->threadReplies()->pluck('id')] : [$this->id];
+            DB::table('notifications')->where('type', CommentPostedNotification::class)->whereIn('data->comment_id', $quoting)->delete();
+            NotificationDigestQueue::query()->whereIn('data->comment_id', $quoting)->delete();
 
             $this->forceFill([
                 'kind' => CommentKind::Comment,

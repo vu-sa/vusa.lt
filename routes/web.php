@@ -39,12 +39,16 @@ Route::get('/auth/redirect', function () {
     return Socialite::driver('microsoft')->stateless()->with(['prompt' => 'select_account'])->redirect();
 })->name('microsoft.redirect');
 
-Route::get('/auth/microsoft/callback', [Admin\AuthController::class, 'storeFromMicrosoft'])->name('microsoft.callback');
+Route::get('/auth/microsoft/callback', [Admin\AuthController::class, 'storeFromMicrosoft'])
+    ->middleware('throttle:microsoftCallback')
+    ->name('microsoft.callback');
 
 Route::inertia('login', 'Admin/LoginForm')->middleware('guest')->name('login');
 Route::post('login', [Admin\AuthController::class, 'authenticate'])->middleware('guest');
 
-Route::post('feedback', [Public\MainController::class, 'sendFeedback'])->name('feedback.send');
+Route::post('feedback', [Public\MainController::class, 'sendFeedback'])
+    ->middleware('throttle:feedback')
+    ->name('feedback.send');
 
 Route::post('registration/{form}', [RegistrationController::class, 'store'])
     ->middleware([HandlePrecognitiveRequests::class, 'throttle:publicRegistrations'])

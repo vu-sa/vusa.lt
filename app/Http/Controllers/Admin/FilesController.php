@@ -10,6 +10,7 @@ use App\Http\Requests\Files\IndexFilesRequest;
 use App\Models\File;
 use App\Services\Files\FileStorageService;
 use App\Services\ModelAuthorizer as Authorizer;
+use App\Support\Media\ImageConversions;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -133,12 +134,16 @@ class FilesController extends AdminController
             $fullLocalPath = storage_path('app/'.$path);
             $originalSize = filesize($fullLocalPath) ?: 0;
 
+            if (! ImageConversions::isRasterFile($fullLocalPath)) {
+                return back()->withErrors(['error' => __('files.errors.not_compressible')]);
+            }
+
             $image = Image::decodePath($fullLocalPath);
             $image->scaleDown(width: 1600);
             $quality = $originalSize > 2 * 1024 * 1024 ? 72 : 78; // 2MB threshold
 
-            // save() auto-detects format from file extension
-            $image->save($fullLocalPath, quality: $quality);
+            $image->encodeUsingFileExtension($extension, ...($extension === 'png' ? ['strip' => true] : ['quality' => $quality, 'strip' => true]))
+                ->save($fullLocalPath);
             clearstatcache();
             $newSize = filesize($fullLocalPath) ?: $originalSize;
             $saved = $originalSize > 0 ? round((1 - $newSize / $originalSize) * 100) : 0;

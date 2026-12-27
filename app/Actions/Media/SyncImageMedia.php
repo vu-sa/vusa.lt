@@ -186,6 +186,12 @@ class SyncImageMedia
         $this->fillProperties($media, $ref);
         $media->save();
 
+        $target = $owner->getMediaCollection($collection)?->diskName;
+
+        if (filled($target)) {
+            app(MoveMediaToDisk::class)->execute($media, $target);
+        }
+
         if ($pending !== null && ! $pending->media()->exists()) {
             $pending->deletePreservingMedia();
         }

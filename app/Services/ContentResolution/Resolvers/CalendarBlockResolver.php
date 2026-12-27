@@ -4,6 +4,7 @@ namespace App\Services\ContentResolution\Resolvers;
 
 use App\Models\Calendar;
 use App\Models\ContentPart;
+use App\Services\Calendar\CalendarEventPresenter;
 use App\Services\ContentResolution\ResolutionContext;
 use App\Services\ContentResolution\ResolvesContentPart;
 use Illuminate\Support\Collection;
@@ -60,7 +61,7 @@ final class CalendarBlockResolver implements ResolvesContentPart
         $limit = max(1, min(self::MAX_LIMIT, (int) ($options['limit'] ?? self::DEFAULT_LIMIT)));
         $slug = $options['eventTypeSlug'] ?? null;
 
-        $query = Calendar::query()->with(['eventType', 'media'])
+        $query = Calendar::query()->with(['eventType', 'media', 'tenant'])
             ->published()->forLocale($context->locale)
             ->ofEventType(is_string($slug) && $slug !== '' ? $slug : null)
             // Same "upcoming" definition as EventListResolver and the public calendar list.
@@ -78,10 +79,8 @@ final class CalendarBlockResolver implements ResolvesContentPart
         // 'all' → no tenant filter.
 
         $items = $query->orderBy('date')->take($limit)->get()->map(fn (Calendar $event) => [
-            ...$event->toArray(),
-            'images' => $event->getMedia('images'),
+            ...CalendarEventPresenter::present($event, $context->locale),
             'googleLink' => $event->googleLink(),
-            'public_url' => $event->publicUrl($context->locale),
         ])->all();
 
         return [

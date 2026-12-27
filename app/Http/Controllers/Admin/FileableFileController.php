@@ -116,9 +116,7 @@ class FileableFileController extends AdminController
             $this->files->deleteFile($fileableFile);
         } catch (\Throwable $e) {
             if (! SharepointFileService::isNotFound($e)) {
-                $fileableFile->markAsDeletedExternally();
-
-                return back()->with('info', __('messages.sharepoint.deleted_locally_only'));
+                return back()->with('error', __('files.errors.delete_failed'));
             }
         }
 

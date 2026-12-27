@@ -44,7 +44,6 @@ class AuthController extends Controller
                 Log::warning('Microsoft OAuth InvalidStateException, retrying with stateless', [
                     'user_ip' => $request->ip(),
                     'user_agent' => $request->userAgent(),
-                    'session_id' => $request->session()->getId(),
                     'referer' => $request->headers->get('referer'),
                 ]);
 
@@ -55,15 +54,14 @@ class AuthController extends Controller
         } catch (ClientException $e) {
             // e.g. a 400 from the token exchange
             Log::error('Microsoft OAuth ClientException', [
-                'message' => $e->getMessage(),
+                'message' => mb_substr($e->getMessage(), 0, 300),
                 'user_ip' => $request->ip(),
             ]);
 
             return $this->failLogin($isPopup, __('messages.auth.login_failed'));
         } catch (\Exception $e) {
             Log::error('Microsoft OAuth unexpected error', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'message' => mb_substr($e->getMessage(), 0, 300),
                 'user_ip' => $request->ip(),
             ]);
 
@@ -195,9 +193,9 @@ class AuthController extends Controller
         $errorSubcode = $request->input('error_subcode');
 
         Log::info('Microsoft OAuth flow cancelled or denied', [
-            'error' => $error,
-            'error_subcode' => $errorSubcode,
-            'error_description' => $request->input('error_description'),
+            'error' => $this->oauthLogText($error),
+            'error_subcode' => $this->oauthLogText($errorSubcode),
+            'error_description' => $this->oauthLogText($request->input('error_description')),
             'user_ip' => $request->ip(),
         ]);
 
@@ -206,6 +204,11 @@ class AuthController extends Controller
         }
 
         return $this->failLogin($isPopup, __('messages.auth.login_error'));
+    }
+
+    private function oauthLogText(mixed $value): ?string
+    {
+        return is_string($value) ? mb_substr($value, 0, 300) : null;
     }
 
     private function rememberLogoutHint(Request $request, ?\stdClass $claims): void

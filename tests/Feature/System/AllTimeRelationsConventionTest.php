@@ -137,8 +137,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/AssignSupportRequestRequest.php' => ["'users'" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and user table validation.
     'app/Http/Requests/BatchUpdateDutyUsersRequest.php' => ['->tenants' => 1, "'users'" => 1, "'duties" => 2],
-    // User table used to validate a content snapshot author.
-    'app/Http/Requests/Concerns/ValidatesContentParts.php' => ["'users'" => 1],
     // Duty table used to validate a learning audience selector.
     'app/Http/Requests/Concerns/ValidatesLearningAudiences.php' => ["'duties" => 1],
     // Tenant and duty tables used to validate goal fields.
