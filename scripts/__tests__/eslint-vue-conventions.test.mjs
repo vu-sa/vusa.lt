@@ -13,7 +13,7 @@ function lint(template) {
   return new Linter().verify(`<template>\n${template}\n</template>\n`, {
     files: ['**/*.vue'],
     languageOptions: { parser: vueParser },
-    plugins: { 'admin-redesign': adminRedesignPlugin, vue: pluginVue },
+    plugins: { 'admin-redesign': adminRedesignPlugin, 'vue': pluginVue },
     rules: {
       'admin-redesign/no-tiny-text': 'error',
       'vue/no-restricted-v-bind': checkboxBinding,

@@ -14,14 +14,14 @@ function lint(code) {
 
 describe('inertia-mock/require-shared-factory', () => {
   it('rejects custom factories for Inertia', () => {
-    expect(lint("vi.mock('@inertiajs/vue3', () => ({ usePage: () => ({}) }));")).toEqual(['sharedFactory']);
-    expect(lint("vi.mock('@inertiajs/vue3', localFactory);")).toEqual(['sharedFactory']);
-    expect(lint("vi.mock(import('@inertiajs/vue3'), () => import('./local.mock'));")).toEqual(['sharedFactory']);
+    expect(lint('vi.mock(\'@inertiajs/vue3\', () => ({ usePage: () => ({}) }));')).toEqual(['sharedFactory']);
+    expect(lint('vi.mock(\'@inertiajs/vue3\', localFactory);')).toEqual(['sharedFactory']);
+    expect(lint('vi.mock(import(\'@inertiajs/vue3\'), () => import(\'./local.mock\'));')).toEqual(['sharedFactory']);
   });
 
   it('accepts the shared factory and leaves other mocks alone', () => {
-    expect(lint("vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));")).toEqual([]);
-    expect(lint("vi.mock(import('@inertiajs/vue3'), () => import('@/mocks/inertia.mock'));")).toEqual([]);
-    expect(lint("vi.mock('vue-sonner', () => ({}));")).toEqual([]);
+    expect(lint('vi.mock(\'@inertiajs/vue3\', () => import(\'@/mocks/inertia.mock\'));')).toEqual([]);
+    expect(lint('vi.mock(import(\'@inertiajs/vue3\'), () => import(\'@/mocks/inertia.mock\'));')).toEqual([]);
+    expect(lint('vi.mock(\'vue-sonner\', () => ({}));')).toEqual([]);
   });
 });

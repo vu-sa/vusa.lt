@@ -93,7 +93,7 @@ function rawHue(value) {
 }
 
 function tinyText(value) {
-  return value.split(/\s+/).find(token => {
+  return value.split(/\s+/).find((token) => {
     const size = token.match(/(?:^|:)!?text-\[(?:length:)?(\d*\.?\d+)(px|rem)\](?:\/[^!]+)?!?$/);
     return size && Number(size[1]) * (size[2] === 'rem' ? 16 : 1) < 11;
   });
