@@ -110,3 +110,56 @@ test('ongoing multi-day and earlier-today events count as upcoming everywhere wh
         Carbon::setTestNow();
     }
 });
+
+test('the google link and structured data give an all-day event whole days', function (?string $end, string $dates, ?string $schemaEnd): void {
+    $event = Calendar::factory()->for($this->tenant)->create([
+        'is_all_day' => true,
+        'date' => '2026-10-24 12:00:00',
+        'end_date' => $end,
+    ]);
+
+    $schema = json_decode(json_encode($event->toEventSchema()), true);
+
+    expect(urldecode($event->googleLink()))->toContain("dates={$dates}")
+        ->and($schema['startDate'])->toBe('2026-10-24')
+        ->and($schema['endDate'] ?? null)->toBe($schemaEnd);
+})->with([
+    'over the clock change' => ['2026-10-26 09:00:00', '20261024/20261027', '2026-10-26'],
+    'no end' => [null, '20261024/20261025', null],
+]);
+
+test('ranges include an event already running when they open', function (): void {
+    $this->travelTo(Carbon::parse('2027-01-20 12:00:00'));
+    $camp = Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'date' => '2026-12-30 10:00:00', 'end_date' => '2027-01-14 12:00:00']);
+    $ended = Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'date' => '2026-12-30 10:00:00', 'end_date' => '2026-12-31 12:00:00']);
+
+    $timeline = collect($this->getJson(route('api.v1.tenants.calendar.index', ['tenant' => $this->tenant->alias]))->assertSuccessful()->json('data'))->pluck('id');
+    $year = Calendar::query()->overlapping(Carbon::parse('2027-01-01'), Carbon::parse('2027-12-31 23:59:59'))->pluck('id');
+
+    expect($timeline)->toContain($camp->id)->not->toContain($ended->id)
+        ->and($year)->toContain($camp->id)->not->toContain($ended->id);
+});
+
+test('an event list range includes its whole last day', function (): void {
+    $lastDay = Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'date' => '2026-07-12 12:00:00', 'end_date' => null]);
+    Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'date' => '2026-07-13 00:00:00', 'end_date' => null]);
+    $part = ContentPart::factory()->make(['id' => 1, 'type' => 'event-list', 'options' => [
+        'mode' => 'range', 'dateFrom' => '2026-07-10', 'dateTo' => '2026-07-12', 'tenantScope' => 'all',
+    ]]);
+
+    $resolved = app(EventListResolver::class)->resolve(collect([1 => $part]), new ResolutionContext($this->tenant, 'lt', 'www'));
+
+    expect(collect($resolved[1]['items'])->pluck('id')->all())->toBe([$lastDay->id]);
+});
+
+test('the admin home lists events that are running or were earlier today', function (): void {
+    $this->travelTo(Carbon::parse('2026-07-10 15:00:00'));
+    $camp = Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'date' => '2026-07-08 10:00:00', 'end_date' => '2026-07-12 18:00:00']);
+    $today = Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'is_all_day' => true, 'date' => '2026-07-10 12:00:00', 'end_date' => null]);
+    Calendar::factory()->for($this->tenant)->create(['is_draft' => false, 'date' => '2026-07-09 10:00:00', 'end_date' => null]);
+
+    asUser(makeAdminUser($this->tenant))->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->loadDeferredProps(fn (Assert $page) => $page
+            ->where('upcomingCalendarEvents', fn ($events) => collect($events)->pluck('id')->all() === [$camp->id, $today->id])
+            ->etc()));
+});

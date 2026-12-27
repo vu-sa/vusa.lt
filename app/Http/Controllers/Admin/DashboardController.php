@@ -420,7 +420,7 @@ class DashboardController extends AdminController
     {
         return Calendar::query()
             ->where('is_draft', false)
-            ->where('date', '>=', now())
+            ->upcoming()
             ->orderBy('date')
             ->take(3)
             ->get()

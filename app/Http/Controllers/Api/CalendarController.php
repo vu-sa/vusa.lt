@@ -62,7 +62,7 @@ class CalendarController extends ApiController
         $query = Calendar::query()
             ->with(['eventType', 'media', 'tenant:id,shortname'])
             ->where('is_draft', false)
-            ->whereBetween('date', [$dateFrom, $dateTo])
+            ->overlapping($dateFrom, $dateTo)
             ->orderByDesc('date');
 
         if ($lang === 'en') {

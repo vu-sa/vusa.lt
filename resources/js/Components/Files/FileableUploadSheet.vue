@@ -102,6 +102,7 @@ import {
   fileTypeLabel,
   guessFileType,
 } from '@/Constants/fileTypes';
+import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 import { getFileIcon } from '@/Utils/fileIcons';
 import { splitFileNameAndExtension } from '@/Utils/String';
 
@@ -123,7 +124,7 @@ const props = withDefaults(defineProps<{
   primaryTypes?: FileableFileType[];
   /** Types the record already has, so a guessed primary type skips them. */
   existingTypes?: string[];
-  /** YYYY-MM-DD; a meeting's files are dated by the meeting. */
+  /** A day or a moment, read in Vilnius time; a meeting's files are dated by the meeting. */
   defaultDate?: string;
   /** Opened from a "Protokolas neįkeltas" slot. */
   presetType?: FileableFileType | null;
@@ -162,23 +163,12 @@ const saveLabel = computed(() => {
   return rows.value.length > 1 ? `${$t('common.upload')} (${rows.value.length})` : $t('common.upload');
 });
 
-const parseDate = (value?: string): Date => {
-  if (!value) {
-    return new Date();
-  }
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
-  return new Date(year!, month! - 1, day!);
-};
-
-const formatDate = (date: Date): string => {
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-};
+const defaultDay = computed(() => (props.defaultDate ? formatDate(props.defaultDate, { format: 'iso' }) : todayIso()));
 
 /** A meeting's own paperwork gets "2026-09-12 protokolas"; its folder already names the meeting. */
 const suggestedName = (row: UploadRow): string => {
   if (props.primaryTypes.includes(row.type) && props.defaultDate) {
-    return `${props.defaultDate.slice(0, 10)} ${$t(fileTypeLabel(row.type)).toLowerCase()}`;
+    return `${defaultDay.value} ${$t(fileTypeLabel(row.type)).toLowerCase()}`;
   }
 
   return row.originalName;
@@ -209,7 +199,7 @@ const addFiles = (files: readonly File[] | FileList | null | undefined) => {
       nameEdited: false,
       extension: extension.replace(/^\./, ''),
       type: nextType(file.name),
-      date: parseDate(props.defaultDate),
+      date: new Date(`${defaultDay.value}T12:00:00Z`),
     };
     row.name = suggestedName(row);
     rows.value.push(row);
@@ -260,7 +250,7 @@ const submit = () => {
       files: rows.value.map(row => ({
         file: row.file,
         type: row.type,
-        date: formatDate(row.date ?? parseDate(props.defaultDate)),
+        date: toIsoDay(row.date) ?? defaultDay.value,
         name: row.name.trim() || null,
       })),
     },

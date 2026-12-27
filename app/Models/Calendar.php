@@ -15,6 +15,7 @@ use App\Services\Typesense\SearchText;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\Media\ImageData;
 use App\Support\MeetingTitle;
+use Carbon\CarbonInterface;
 use Datetime;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
@@ -163,6 +164,14 @@ class Calendar extends Model implements ImageMediaOwner
         $startOfToday = Carbon::now('Europe/Vilnius')->startOfDay()->format('Y-m-d H:i:s');
 
         $query->whereRaw('COALESCE(end_date, date) >= ?', [$startOfToday]);
+    }
+
+    /** Events with any part inside the range, so one already running when it opens counts. */
+    #[Scope]
+    protected function overlapping(Builder $query, CarbonInterface $from, CarbonInterface $to): void
+    {
+        $query->where('date', '<=', $to)
+            ->whereRaw('COALESCE(end_date, date) >= ?', [$from->format('Y-m-d H:i:s')]);
     }
 
     /** Events that finished before today (Europe/Vilnius): COALESCE(end_date, date) < start of today. */
@@ -536,22 +545,39 @@ class Calendar extends Model implements ImageMediaOwner
         return app(EngineManager::class)->engine('typesense');
     }
 
+    /** The last calendar day the event covers. */
+    public function lastDay(): Carbon
+    {
+        return ($this->end_date?->greaterThan($this->date) ? $this->end_date : $this->date)->copy()->startOfDay();
+    }
+
     // TODO: add all pages to dev seed
     public function googleLink(): ?string
     {
+        if ($this->is_all_day) {
+            $firstDay = $this->date->copy()->startOfDay();
+
+            return $this->describedGoogleLink(Link::createAllDay($this->title, $firstDay, (int) round($firstDay->diffInDays($this->lastDay())) + 1));
+        }
+
         // check if event date is after end date, if so, return null
         // TODO: check in frontend
         if ($this->end_date && $this->date > $this->end_date) {
             return null;
         }
 
-        return Link::create(
+        return $this->describedGoogleLink(Link::create(
             $this->title,
             Datetime::createFromFormat('Y-m-d H:i:s', $this->date),
             $this->end_date
                 ? Datetime::createFromFormat('Y-m-d H:i:s', $this->end_date)
                 : Carbon::parse($this->date)->addHour()->toDateTime()
-        )
+        ));
+    }
+
+    private function describedGoogleLink(Link $link): string
+    {
+        return $link
             ->description(strip_tags($this->description))
             ->address($this->location ?? '')
             ->google();
@@ -567,7 +593,7 @@ class Calendar extends Model implements ImageMediaOwner
 
         $schema = (new Event)
             ->set('name', $title ?: null)
-            ->set('startDate', $this->date)
+            ->set('startDate', $this->is_all_day ? $this->date->toDateString() : $this->date)
             ->eventStatus(EventStatus::Scheduled)
             ->organizer(
                 (new Organization)
@@ -575,7 +601,7 @@ class Calendar extends Model implements ImageMediaOwner
                     ->url(route('home', ['subdomain' => $this->tenant->subdomain(), 'lang' => $locale]))
             )
             ->set('url', $this->publicUrl($locale) ?: null)
-            ->set('endDate', $this->end_date);
+            ->set('endDate', $this->is_all_day && $this->end_date ? $this->lastDay()->toDateString() : $this->end_date);
 
         $description = $this->getTranslation('description', $locale) ?: $this->description;
         $schema->set('description', strip_tags((string) $description) ?: null);

@@ -385,6 +385,7 @@ it('uses the published canonical URL in article and event structured data', func
         'tenant_id' => seoTenant('vusa')->id,
         'location' => ['lt' => 'Didlaukio g. 47', 'en' => 'Didlaukio st. 47'],
         'is_remote' => false,
+        'is_all_day' => false,
     ]);
     app()->setLocale('en');
     $article = $news->toNewsArticleSchema()->toArray();

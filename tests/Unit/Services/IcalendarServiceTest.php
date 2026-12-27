@@ -189,4 +189,31 @@ describe('IcalendarService output', function (): void {
             ->toContain('VALUE=DATE:20260710')
             ->toContain('URL:https://vusa.lt/en/register');
     });
+
+    test('exports whole days with an exclusive end', function (string $date, ?string $end, bool $allDay, string $start, string $exclusiveEnd): void {
+        Calendar::query()->delete();
+        Calendar::factory()->create(['is_draft' => false, 'is_all_day' => $allDay, 'date' => $date, 'end_date' => $end]);
+        IcalendarService::clearCache();
+        request()->merge(['lang' => 'lt']);
+
+        expect(new IcalendarService()->get())
+            ->toContain("DTSTART;VALUE=DATE:{$start}\r\n")
+            ->toContain("DTEND;VALUE=DATE:{$exclusiveEnd}\r\n");
+    })->with([
+        'several days' => ['2026-09-10 12:00:00', '2026-09-12 12:00:00', true, '20260910', '20260913'],
+        'one day' => ['2026-07-10 10:00:00', '2026-07-10 18:00:00', true, '20260710', '20260711'],
+        'no end' => ['2026-07-10 10:00:00', null, true, '20260710', '20260711'],
+        'midnight without an end' => ['2026-07-10 00:00:00', null, false, '20260710', '20260711'],
+        'over the autumn clock change' => ['2026-10-24 00:00:00', '2026-10-25 00:00:00', true, '20261024', '20261026'],
+        'over the spring clock change' => ['2027-03-27 00:00:00', '2027-03-28 00:00:00', true, '20270327', '20270329'],
+    ]);
+
+    test('never exports a timed event that ends before it starts', function (): void {
+        Calendar::query()->delete();
+        Calendar::factory()->create(['is_draft' => false, 'is_all_day' => false, 'date' => '2026-07-10 10:00:00', 'end_date' => '2026-07-09 10:00:00']);
+        IcalendarService::clearCache();
+        request()->merge(['lang' => 'lt']);
+
+        expect(new IcalendarService()->get())->toContain('DTEND;TZID=Europe/Vilnius:20260710T110000');
+    });
 });

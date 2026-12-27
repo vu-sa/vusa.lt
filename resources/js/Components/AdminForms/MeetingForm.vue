@@ -33,8 +33,8 @@
       <DatePicker
         v-if="isEmail"
         id="meeting-start-time"
-        :model-value="form.start_time"
-        @update:model-value="form.start_time = $event"
+        :model-value="emailDay"
+        @update:model-value="setEmailDay"
       />
       <DateTimePicker
         v-else
@@ -91,6 +91,7 @@ import { useMeetingForm } from '@/Composables/useMeetingForm';
 import { meetingKindLabel, meetingKindOptions } from '@/Constants/meetingKinds';
 import { MeetingKind } from '@/Types/enums';
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
+import { fromNaiveDateTimeString, toIsoDay, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { missingTranslationCounts } from '@/Utils/formLocale';
 import { entityText } from '@/Utils/entityText';
 
@@ -125,6 +126,12 @@ const form = useForm({
   meeting_kind: (props.meeting.meeting_kind ?? null) as MeetingKind | null,
 });
 const isEmail = computed(() => isEmailMeeting(form.type));
+
+// DatePicker counts days in UTC, while start_time holds the picked time in local fields.
+const emailDay = computed(() => (form.start_time ? toNaiveDateTimeString(form.start_time).slice(0, 10) : undefined));
+const setEmailDay = (date: Date | undefined) => {
+  form.start_time = fromNaiveDateTimeString(date && `${toIsoDay(date)} 12:00:00`) ?? undefined;
+};
 
 const typeOptions = computed<FormSegmentOption<TypeChoice>[]>(() => [
   { value: MeetingType.InPerson, label: $t('meetings.form.type_in_person'), icon: meetingTypeIcons[MeetingType.InPerson] },

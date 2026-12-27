@@ -231,6 +231,13 @@ export const calendarEvents = {
     allDay: true,
     description: '<p>Per tris dienas susipažinsi su studijų draugais ir išbandysi darbą komandose.</p>',
   }),
+  allDayToday: event(47, 'Studentų savanorystės diena', -3, -2, {
+    type: workshop,
+    photo: image(1),
+    allDay: true,
+    callToAction: '/lt/registracija/savanorystes-diena',
+    description: '<p>Prisijunk bet kuriuo dienos metu ir išbandyk skirtingas savanorystės veiklas.</p>',
+  }),
   noImage: event(45, 'Konsultacija dėl pasirenkamųjų dalykų', 96, 97, {
     type: discussion,
     heroStyle: 'minimal',

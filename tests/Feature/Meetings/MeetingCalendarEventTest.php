@@ -247,6 +247,23 @@ test('moving the meeting moves its announcement', function (): void {
     expect($event->fresh()->date->toDateTimeString())->toBe($newStart->toDateTimeString());
 });
 
+test('an email decision shifts its event by whole days and keeps the voting hours', function (): void {
+    $this->meeting->update(['type' => MeetingType::Email, 'start_time' => '2026-10-24 23:59:59']);
+    $event = Calendar::factory()->for($this->tenant)->create([
+        'meeting_id' => $this->meeting->id, 'date' => '2026-10-22 09:00:00', 'end_date' => '2026-10-24 17:00:00',
+    ]);
+
+    $this->meeting->update(['meeting_kind' => MeetingKind::Conference]);
+    expect($event->fresh())
+        ->date->toDateTimeString()->toBe('2026-10-22 09:00:00')
+        ->end_date->toDateTimeString()->toBe('2026-10-24 17:00:00');
+
+    $this->meeting->update(['start_time' => '2026-10-26 23:59:59']);
+    expect($event->fresh())
+        ->date->toDateTimeString()->toBe('2026-10-24 09:00:00')
+        ->end_date->toDateTimeString()->toBe('2026-10-26 17:00:00');
+});
+
 test('moving the meeting flushes the calendar caches the event feeds read', function (): void {
     $event = Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
 

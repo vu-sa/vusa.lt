@@ -67,7 +67,7 @@ final class EventListResolver implements ResolvesContentPart
                 ->where('date', '<=', Carbon::now('Europe/Vilnius')->addDays(180));
         } else {
             [$from, $to] = $this->resolveDateRange($mode, $options);
-            $query->whereBetween('date', [$from, $to]);
+            $query->overlapping($from, $to);
         }
 
         // Raise cap for grouped results to include full sets across tenants before client rendering.
@@ -122,7 +122,7 @@ final class EventListResolver implements ResolvesContentPart
 
         if ($mode === 'range') {
             $from = $this->parseDate($options['dateFrom'] ?? null) ?? now()->subDays(7);
-            $to = $this->parseDate($options['dateTo'] ?? null) ?? now()->addDays(90);
+            $to = $this->parseDate($options['dateTo'] ?? null)?->endOfDay() ?? now()->addDays(90);
             if ($to->lessThan($from)) {
                 $to = $from->copy()->addDay();
             }
