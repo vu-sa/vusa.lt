@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'study_set' => [
+        'no_reviews' => 'No reviews yet',
+    ],
+    'no_fields' => 'No fields yet',
     'tenants' => [
         'alias' => 'Alias',
         'primary_institution' => 'Primary institution',

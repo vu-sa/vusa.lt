@@ -1,7 +1,7 @@
 <template>
   <CollectionPage
-    :create-action
     v-model:selection="selectedIds"
+    :create-action
     :row-actions="actionsFor"
     :source
     collection="reservations"
@@ -24,15 +24,18 @@
         class="px-3 py-3 sm:px-4"
         @select="key => openDecision(key as ReservationDecision, item)"
       >
-        <div class="min-w-0 flex-1">
-          <div class="flex items-start justify-between gap-3">
-            <CollectionPrimaryCell :title="item.name" :href="route('reservations.show', item.id)" />
-            <ReservationStateSummary v-if="view !== 'preview'" :states="statesOf(item)" :unresolved="isUnresolved(item)" class="shrink-0" />
+        <div class="grid min-w-0 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
+          <CollectionPrimaryCell :title="item.name" :href="route('reservations.show', item.id)" />
+          <div v-if="view !== 'preview'" class="sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-center">
+            <ReservationStateSummary :states="statesOf(item)" :unresolved="isUnresolved(item)" />
           </div>
-          <ReservationResourceChips v-if="view !== 'preview'" class="mt-1.5" :resources="item.resources" :muted-foreign="isAdministrator(item)" />
-          <p class="mt-1.5 text-sm tabular-nums text-muted-foreground">
-            {{ reservationPeriod(item) }}
-          </p>
+          <div class="min-w-0 sm:col-start-1">
+            <ReservationResourceChips v-if="view !== 'preview'" :resources="item.resources" :muted-foreign="isAdministrator(item)" />
+            <p class="mt-1 flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
+              <Calendar class="size-4 shrink-0" aria-hidden="true" />
+              {{ reservationPeriod(item) }}
+            </p>
+          </div>
         </div>
       </CollectionRow>
     </template>
@@ -47,7 +50,7 @@
       <div v-else-if="column.key === 'requester'" class="flex items-center gap-2">
         <template v-if="item.users?.length">
           <UsersAvatarGroup :users="item.users" :size="24" :max="2" />
-          <span class="max-w-30 truncate text-sm">{{ item.users[0].name }}</span>
+          <span class="max-w-28 truncate text-sm">{{ item.users[0].name }}</span>
         </template>
         <span v-else class="text-sm text-muted-foreground">—</span>
       </div>
@@ -145,7 +148,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, Check, CheckCheck, Merge, PackageX, X } from '@lucide/vue';
+import { ArrowRight, Calendar, Check, CheckCheck, Merge, PackageX, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import type { CollectionCreateAction } from '@/Components/Collection/CollectionTitleBand.vue';
@@ -171,7 +174,7 @@ import { Button } from '@/Components/ui/button';
 import { ReservationIcon } from '@/Components/icons';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
-import { formatDate } from '@/Utils/dateTime';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 import { capitalize } from '@/Utils/String';
 import {
   getPrimaryAction,
@@ -206,7 +209,8 @@ const props = defineProps<{
   onlyOwn?: boolean;
 }>();
 
-const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.reservation));
+const page = usePage();
+const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.reservation));
 
 const { items: cartItems } = useReservationCart();
 const createAction = computed<CollectionCreateAction | undefined>(() => {
@@ -277,8 +281,8 @@ const source = useDatabaseCollectionSource<ReservationTableRow>({
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Rezervacija'), sortField: 'name' },
-  { key: 'requester', label: $t('Prašytojas'), class: 'w-48' },
-  { key: 'resources', label: $t('Ištekliai'), class: 'w-72' },
+  { key: 'requester', label: $t('Prašytojas'), class: 'w-44' },
+  { key: 'resources', label: $t('Ištekliai'), class: 'w-44' },
   { key: 'period', label: $t('Laikas'), class: 'w-40', sortField: 'start_time' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
 ]);
@@ -325,7 +329,11 @@ const isFiltered = computed(() => source.query.value.trim() !== '' || source.act
 // --- Row presentation ---------------------------------------------------------------------------
 
 const reservationKey = (reservation: DashboardReservation) => String(reservation.id);
-const reservationPeriod = (reservation: DashboardReservation) => `${formatDate(new Date(reservation.start_time))} – ${formatDate(new Date(reservation.end_time))}`;
+function reservationPeriod(reservation: DashboardReservation): string {
+  const { primary, secondary } = formatEventDateSpan(reservation.start_time, reservation.end_time, { locale: page.props.app?.locale ?? 'lt' });
+
+  return [primary, secondary].filter(Boolean).join(' · ');
+}
 
 /** An administrator's row is scoped to the items they manage; a requester sees the whole reservation. */
 const isAdministrator = (reservation: DashboardReservation) => reservation.resources.some(resource => resource.pivot.approvable);

@@ -74,3 +74,11 @@ export const FIELD_EXAMPLES = {
   action: { lt: 'pvz. Atidaryti posėdžius', en: 'e.g. Open meetings' },
   studyProgram: { lt: 'pvz. Ekonomika', en: 'e.g. Economics' },
 } as const;
+
+export const FORM_FIELD_EXAMPLES = {
+  description: { lt: 'Dalyvio vardas bus spausdinamas pažymėjime.', en: 'The participant’s name will appear on the certificate.' },
+  optionValue: { lt: 'pvz. nuotoliu', en: 'e.g. online' },
+  optionLabel: { lt: 'pvz. Dalyvausiu nuotoliu', en: 'e.g. I’ll attend online' },
+  defaultValue: { lt: 'pvz. Vilnius', en: 'e.g. Vilnius' },
+  placeholder: { lt: 'pvz. Vardas Pavardė', en: 'e.g. First and last name' },
+};

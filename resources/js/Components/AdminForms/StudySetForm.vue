@@ -47,121 +47,101 @@
       :title="$t('Dalykai')"
       :badge="String(form.courses.length)"
     >
-      <ol v-if="form.courses.length" class="divide-y divide-border border-y border-border">
-        <li v-for="(course, index) in form.courses" :key="course._key" class="space-y-4 py-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs u-caps text-muted-foreground">{{ $t("Dalykas") }} #{{ index + 1 }}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              type="button"
-              :aria-label="$t('common.remove')"
-              @click="removeCourse(index)"
+      <DynamicListInput
+        v-model="courses"
+        :item-key="course => course._key"
+        :create-item="newCourse"
+        :empty-text="entityText('empty', 'studySetCourse')"
+        :add-first-text="entityText('add', 'studySetCourse')"
+        :add-text="entityText('add', 'studySetCourse')"
+        allow-empty
+      >
+        <template #item="{ item: course, index }">
+          <div class="space-y-4">
+            <FormFieldWrapper
+              :id="`course-name-${index}`"
+              :label="$t('forms.fields.title')"
+              required
+              :error="form.errors[`courses.${index}.name.${activeLocale}`]"
             >
-              <Trash2 class="size-4 text-destructive" />
-            </Button>
+              <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :placeholder="FIELD_EXAMPLES.course[activeLocale]" />
+            </FormFieldWrapper>
+
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,1fr)_6.5rem]">
+              <FormFieldWrapper :id="`course-semester-${index}`" class="col-span-2 sm:col-span-1" :label="$t('Semestras')">
+                <FormSegmentedControl
+                  :id="`course-semester-${index}`"
+                  v-model="course.semester"
+                  :options="semesterOptions"
+                  :label="$t('Semestras')"
+                />
+              </FormFieldWrapper>
+
+              <FormFieldWrapper :id="`course-credits-${index}`" :label="$t('Kreditai')">
+                <Input :id="`course-credits-${index}`" v-model.number="course.credits" type="number" min="1" step="1" />
+              </FormFieldWrapper>
+            </div>
+
+            <FormCheckboxRow
+              v-model="course.is_visible"
+              class="w-fit border-0 p-0 hover:bg-transparent pointer-coarse:py-3"
+              :label="$t('Matomas')"
+            />
           </div>
-
-          <FormFieldWrapper
-            :id="`course-name-${index}`"
-            :label="$t('forms.fields.title')"
-            required
-            :error="form.errors[`courses.${index}.name.${activeLocale}`]"
-          >
-            <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :placeholder="FIELD_EXAMPLES.course[activeLocale]" />
-          </FormFieldWrapper>
-
-          <div class="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem]">
-            <FormFieldWrapper :id="`course-semester-${index}`" class="col-span-2 sm:col-span-1" :label="$t('Semestras')">
-              <FormSegmentedControl
-                :id="`course-semester-${index}`"
-                v-model="course.semester"
-                :options="semesterOptions"
-                :label="$t('Semestras')"
-              />
-            </FormFieldWrapper>
-
-            <FormFieldWrapper :id="`course-credits-${index}`" :label="$t('Kreditai')">
-              <Input :id="`course-credits-${index}`" v-model="course.credits" type="number" min="0" step="0.5" />
-            </FormFieldWrapper>
-
-            <FormFieldWrapper :id="`course-order-${index}`" :label="$t('Eilės nr.')">
-              <Input :id="`course-order-${index}`" v-model="course.order" type="number" min="0" />
-            </FormFieldWrapper>
-          </div>
-
-          <FormCheckboxRow
-            v-model="course.is_visible"
-            class="w-fit border-0 p-0 hover:bg-transparent pointer-coarse:py-3"
-            :label="$t('Matomas')"
-          />
-        </li>
-      </ol>
-
-      <Button variant="outline" type="button" @click="addCourse">
-        <Plus class="size-4" />
-        {{ entityText('add', 'studySetCourse') }}
-      </Button>
+        </template>
+      </DynamicListInput>
     </FormSection>
 
     <FormSection
       :title="$t('Dėstytojų atsiliepimai')"
       :badge="String(form.reviews.length)"
     >
-      <ol v-if="form.reviews.length" class="divide-y divide-border border-y border-border">
-        <li v-for="(review, index) in form.reviews" :key="review._key" class="space-y-4 py-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs u-caps text-muted-foreground">{{ $t("Atsiliepimas") }} #{{ index + 1 }}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              type="button"
-              :aria-label="$t('common.remove')"
-              @click="removeReview(index)"
+      <DynamicListInput
+        v-if="savedCourses.length"
+        v-model="form.reviews"
+        :item-key="review => review._key"
+        :create-item="newReview"
+        :empty-text="$t('forms.study_set.no_reviews')"
+        :add-first-text="$t('Pridėti atsiliepimą')"
+        :add-text="$t('Pridėti atsiliepimą')"
+        :sortable="false"
+        allow-empty
+      >
+        <template #item="{ item: review, index }">
+          <div class="space-y-4">
+            <FormFieldWrapper :id="`review-course-${index}`" :label="$t('Dalykas')" required :error="form.errors[`reviews.${index}.study_set_course_id`]">
+              <NativeSelect
+                :id="`review-course-${index}`"
+                v-model="review.study_set_course_id"
+                :options="savedCourses.map(course => ({ value: course.id!, label: getCourseName(course) }))"
+                :placeholder="entityText('choose', 'studySetCourse')"
+              />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              :id="`review-lecturer-${index}`"
+              :label="$t('Dėstytojas')"
+              required
+              :error="form.errors[`reviews.${index}.lecturer.${activeLocale}`]"
             >
-              <Trash2 class="size-4 text-destructive" />
-            </Button>
-          </div>
+              <Input :id="`review-lecturer-${index}`" v-model="review.lecturer[activeLocale]" />
+            </FormFieldWrapper>
 
-          <FormFieldWrapper :id="`review-course-${index}`" :label="$t('Dalykas')" required :error="form.errors[`reviews.${index}.study_set_course_id`]">
-            <NativeSelect
-              :id="`review-course-${index}`"
-              v-model="review.study_set_course_id"
-              :options="savedCourses.map(course => ({ value: course.id!, label: getCourseName(course) }))"
-              :placeholder="entityText('choose', 'studySetCourse')"
+            <FormFieldWrapper :id="`review-comment-${index}`" :label="$t('Komentaras')">
+              <Textarea :id="`review-comment-${index}`" v-model="review.comment[activeLocale]" />
+            </FormFieldWrapper>
+
+            <FormCheckboxRow
+              v-model="review.is_visible"
+              class="w-fit border-0 p-0 hover:bg-transparent pointer-coarse:py-3"
+              :label="$t('Matomas')"
             />
-          </FormFieldWrapper>
-
-          <FormFieldWrapper
-            :id="`review-lecturer-${index}`"
-            :label="$t('Dėstytojas')"
-            required
-            :error="form.errors[`reviews.${index}.lecturer.${activeLocale}`]"
-          >
-            <Input :id="`review-lecturer-${index}`" v-model="review.lecturer[activeLocale]" />
-          </FormFieldWrapper>
-
-          <FormFieldWrapper :id="`review-comment-${index}`" :label="$t('Komentaras')">
-            <Textarea :id="`review-comment-${index}`" v-model="review.comment[activeLocale]" />
-          </FormFieldWrapper>
-
-          <FormCheckboxRow
-            v-model="review.is_visible"
-            class="w-fit border-0 p-0 hover:bg-transparent pointer-coarse:py-3"
-            :label="$t('Matomas')"
-          />
-        </li>
-      </ol>
-
-      <div class="space-y-2">
-        <Button v-if="savedCourses.length > 0" variant="outline" type="button" @click="addReview">
-          <Plus class="size-4" />
-          {{ $t("Pridėti atsiliepimą") }}
-        </Button>
-        <p v-if="savedCourses.length === 0" class="text-xs text-muted-foreground">
-          {{ $t('Pirmiausia išsaugok dalykus. Atsiliepimus galėsi pridėti redaguodamas rinkinį.') }}
-        </p>
-      </div>
+          </div>
+        </template>
+      </DynamicListInput>
+      <p v-else class="text-sm text-muted-foreground">
+        {{ $t('Pirmiausia išsaugok dalykus. Atsiliepimus galėsi pridėti redaguodamas rinkinį.') }}
+      </p>
     </FormSection>
 
     <template #aside>
@@ -200,7 +180,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Plus, SlidersHorizontal, Trash2 } from '@lucide/vue';
+import { SlidersHorizontal } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
@@ -210,7 +190,7 @@ import FormSection from '@/Components/Patterns/FormSection.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
-import { Button } from '@/Components/ui/button';
+import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
@@ -298,12 +278,12 @@ const initialData: StudySetFormData = {
   ...props.studySet,
   name: asTranslations(props.studySet.name),
   description: asTranslations(props.studySet.description),
-  courses: (props.studySet.courses || []).map(c => ({ ...c, name: asTranslations(c.name), _key: c.id || generateKey() })),
+  courses: (props.studySet.courses || []).map(c => ({ ...c, name: asTranslations(c.name), _key: c._key || c.id || generateKey() })),
   reviews: (props.studySet.reviews || []).map(r => ({
     ...r,
     lecturer: asTranslations(r.lecturer),
     comment: asTranslations(r.comment),
-    _key: r.id || generateKey(),
+    _key: r._key || r.id || generateKey(),
   })),
 };
 
@@ -334,36 +314,35 @@ const savedCourses = computed(() =>
 
 const getCourseName = (course: CourseForm) => getTranslatedValue(course.name, undefined, '—');
 
-const addCourse = () => {
-  form.courses.push({
-    _key: generateKey(),
-    name: { lt: '', en: '' },
-    semester: 'autumn',
-    credits: 5,
-    order: form.courses.length,
-    is_visible: true,
-  });
-};
+const courses = computed({
+  get: () => form.courses,
+  set: (items: CourseForm[]) => {
+    const ids = new Set(items.map(course => course.id).filter(Boolean));
+    form.reviews = form.reviews.filter(review => !review.study_set_course_id || ids.has(review.study_set_course_id));
+    form.courses = items;
+  },
+});
 
-const removeCourse = (index: number) => {
-  const course = form.courses[index];
-  if (course.id) {
-    form.reviews = form.reviews.filter(review => review.study_set_course_id !== course.id);
-  }
-  form.courses.splice(index, 1);
-};
+form.transform(data => ({
+  ...data,
+  courses: data.courses.map(({ _key, ...course }, order) => ({ ...course, order })),
+  reviews: data.reviews.map(({ _key, ...review }) => review),
+}));
 
-const addReview = () => {
-  form.reviews.push({
-    _key: generateKey(),
-    study_set_course_id: '',
-    lecturer: { lt: '', en: '' },
-    comment: { lt: '', en: '' },
-    is_visible: true,
-  });
-};
+const newCourse = (): CourseForm => ({
+  _key: generateKey(),
+  name: { lt: '', en: '' },
+  semester: 'autumn',
+  credits: 5,
+  order: form.courses.length,
+  is_visible: true,
+});
 
-const removeReview = (index: number) => {
-  form.reviews.splice(index, 1);
-};
+const newReview = (): ReviewForm => ({
+  _key: generateKey(),
+  study_set_course_id: '',
+  lecturer: { lt: '', en: '' },
+  comment: { lt: '', en: '' },
+  is_visible: true,
+});
 </script>

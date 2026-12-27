@@ -30,63 +30,64 @@
       </button>
     </div>
 
-    <p v-if="!visibleAreas.length" class="py-6 text-sm text-muted-foreground">
-      {{ $t('responsibilities.matrix.nothing_found') }}
-    </p>
+    <EmptyState
+      v-if="!visibleAreas.length"
+      mode="no-results"
+      :title="$t('responsibilities.matrix.nothing_found')"
+      @clear="clearFilters"
+    />
 
-    <!-- Desktop: one grid, abilities as columns. -->
-    <table v-if="visibleAreas.length" class="hidden w-full border-collapse text-sm xl:table" data-testid="matrix-table">
-      <thead class="sticky top-[var(--shell-chrome-height,0px)] z-20 bg-background">
-        <tr class="border-b border-border">
-          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-xs font-semibold text-muted-foreground">
-            {{ $t('responsibilities.matrix.resource') }}
-          </th>
-          <th
-            v-for="ability in ABILITIES"
-            :key="ability"
-            scope="col"
-            class="px-1 py-2 text-left text-xs font-semibold text-muted-foreground"
-          >
-            {{ abilityLabel(ability) }}
-          </th>
-        </tr>
-      </thead>
-      <tbody v-for="area in visibleAreas" :key="area.key">
-        <tr>
-          <th :colspan="ABILITIES.length + 1" scope="rowgroup" class="pt-6 pb-1 text-left text-2xs font-semibold tracking-wide text-brand uppercase">
-            {{ $t(`shell.workspaces.${area.key}.title`) }}
-          </th>
-        </tr>
-        <tr v-for="resource in area.resources" :key="resource.key" class="border-b border-border/70 align-top" :data-resource="resource.key">
-          <th scope="row" class="py-2.5 pr-4 text-left font-normal">
-            <span class="flex items-center gap-2 font-medium text-foreground">
-              <component :is="resourceIcon(resource.key, resource.model)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              {{ resourceLabel(resource.key, resource.model) }}
-            </span>
-            <span v-if="resource.baseline" class="mt-0.5 block text-xs text-muted-foreground">
-              <Lock class="mr-1 inline size-3 align-[-1px]" aria-hidden="true" />
-              <template v-if="resource.baselineSegments?.length">
-                <template v-for="(segment, index) in resource.baselineSegments" :key="index">
-                  <strong v-if="segment.strong" class="font-semibold text-foreground">{{ segment.text }}</strong><template v-else>{{ segment.text }}</template>
-                </template>
-              </template>
-              <template v-else>{{ resource.baseline }}</template>
-            </span>
-          </th>
-          <td v-for="ability in ABILITIES" :key="ability" class="px-1 py-2">
-            <PermissionCell
-              :resource
-              :ability
-              :value="draft.scopeOf(resource.key, ability)"
-              :changed="isChanged(resource.key, ability)"
-              :retired="retiredScopes(resource.key, ability)"
-              :readonly
-              @update="scope => draft.setScope(resource.key, ability, scope)"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div v-if="visibleAreas.length" class="hidden space-y-4 xl:block" data-testid="matrix-table">
+      <TableFrame v-for="area in visibleAreas" :key="area.key" page-sticky>
+        <Table class="table-fixed">
+          <TableHeader class="sticky top-[var(--shell-chrome-height,0px)] z-20 bg-background">
+            <TableRow class="border-b border-border">
+              <TableHead scope="col" class="w-[30%]">
+                {{ $t(`shell.workspaces.${area.key}.title`) }}
+              </TableHead>
+              <TableHead
+                v-for="ability in ABILITIES"
+                :key="ability"
+                scope="col"
+                class="px-1"
+              >
+                {{ abilityLabel(ability) }}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="resource in area.resources" :key="resource.key" class="border-b border-border/70 align-top" :data-resource="resource.key">
+              <TableHead scope="row" class="h-auto px-4 py-2.5 align-top font-normal whitespace-normal">
+                <span class="flex items-center gap-2 font-medium text-foreground">
+                  <component :is="resourceIcon(resource.key, resource.model)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  {{ resourceLabel(resource.key, resource.model) }}
+                </span>
+                <span v-if="resource.baseline" class="mt-0.5 block text-xs text-muted-foreground">
+                  <Lock class="mr-1 inline size-3 align-[-1px]" aria-hidden="true" />
+                  <template v-if="resource.baselineSegments?.length">
+                    <template v-for="(segment, index) in resource.baselineSegments" :key="index">
+                      <strong v-if="segment.strong" class="font-semibold text-foreground">{{ segment.text }}</strong><template v-else>{{ segment.text }}</template>
+                    </template>
+                  </template>
+                  <template v-else>{{ resource.baseline }}</template>
+                </span>
+              </TableHead>
+              <TableCell v-for="ability in ABILITIES" :key="ability" class="px-1 py-2 align-top whitespace-normal last:pr-3">
+                <PermissionCell
+                  :resource
+                  :ability
+                  :value="draft.scopeOf(resource.key, ability)"
+                  :changed="isChanged(resource.key, ability)"
+                  :retired="retiredScopes(resource.key, ability)"
+                  :readonly
+                  @update="scope => draft.setScope(resource.key, ability, scope)"
+                />
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </TableFrame>
+    </div>
 
     <!-- Phone and narrow tablet: one block per resource, abilities as rows. -->
     <div v-if="visibleAreas.length" class="space-y-8 xl:hidden">
@@ -94,7 +95,7 @@
         <h3 class="text-2xs font-semibold tracking-wide text-brand uppercase">
           {{ $t(`shell.workspaces.${area.key}.title`) }}
         </h3>
-        <div v-for="resource in area.resources" :key="resource.key" class="border-t border-border pt-3">
+        <div v-for="resource in area.resources" :key="resource.key" :class="[PANEL_CLASS, 'p-3']">
           <p class="flex items-center gap-2 text-sm font-medium text-foreground">
             <component :is="resourceIcon(resource.key, resource.model)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             {{ resourceLabel(resource.key, resource.model) }}
@@ -112,7 +113,7 @@
               {{ resource.baseline }}
             </template>
           </p>
-          <dl class="mt-2 divide-y divide-border/60">
+          <dl class="mt-2">
             <div v-for="ability in ABILITIES" :key="ability" class="grid min-h-11 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <dt class="text-sm text-muted-foreground sm:pt-2">
                 {{ abilityLabel(ability, resource.softDeletes) }}
@@ -158,6 +159,10 @@ import { computed, ref, toRef } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Lock } from '@lucide/vue';
 
+import TableFrame from '@/Components/Collection/TableFrame.vue';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { controlCountClass, controlVariants } from '@/Components/ui/control';
@@ -181,6 +186,12 @@ const draft = usePermissionDraft(toRef(props, 'granted'));
 const search = ref('');
 const onlyGranted = ref(props.granted.length > 0 && props.readonly);
 const activeArea = ref<string | null>(null);
+
+function clearFilters(): void {
+  search.value = '';
+  onlyGranted.value = false;
+  activeArea.value = null;
+}
 
 const holdsAny = (resource: CatalogResource) => draft.names.value.some(name => name.startsWith(`${resource.key}.`));
 

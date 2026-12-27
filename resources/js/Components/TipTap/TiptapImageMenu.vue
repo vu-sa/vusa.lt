@@ -15,7 +15,7 @@
     class="z-50 flex items-center gap-1 rounded-md border border-border bg-popover p-1 shadow-md"
   >
     <ButtonGroup>
-      <Button type="button" v-for="option in alignments" :key="option.value" size="sm" class="h-8 w-8 p-0"
+      <Button v-for="option in alignments" :key="option.value" type="button" size="sm" class="h-8 w-8 p-0"
         :variant="isAlignmentActive(option.value) ? 'default' : 'ghost'" :title="option.label"
         @click="setAlignment(option.value)">
         <component :is="option.icon" class="h-4 w-4" />

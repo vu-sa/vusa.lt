@@ -103,10 +103,10 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
-import { ROW_LIST_PANEL_CLASS } from '../panel';
-
 import { Skeleton } from '@/Components/ui/skeleton';
 import { cn } from '@/Utils/Shadcn/utils';
+
+import { ROW_LIST_PANEL_CLASS } from '../panel';
 
 interface Props {
   viewMode?: 'rows' | 'table';

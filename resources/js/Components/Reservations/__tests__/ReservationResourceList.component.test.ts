@@ -284,11 +284,11 @@ describe('ReservationResourceList', () => {
       expect(wrapper.findAll('[data-testid="group-action"]')).toHaveLength(1);
     });
 
-    it('its own, while the header covers the shared one', () => {
+    it('the step action even when the header covers the same pivots', () => {
       const wrapper = mountList(two(), { coveredPivotIds: [['1', '2', '3']] });
 
       expect(wrapper.findAll(rowButton)).toHaveLength(2);
-      expect(wrapper.find('[data-testid="group-action"]').exists()).toBe(false);
+      expect(wrapper.get('[data-testid="group-action"]').text()).toContain('(2)');
     });
 
     it('editing, when the page already offers the only item\'s step', () => {

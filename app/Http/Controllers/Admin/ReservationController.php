@@ -199,6 +199,7 @@ class ReservationController extends AdminController
         $live = fn (Closure $prop): LiveProp => Inertia::live($prop, on: RecordUpdated::class, channel: $channel, throttle: LiveRecords::THROTTLE);
 
         return Inertia::render('Admin/Reservations/ShowReservation', [
+            'commentsCount' => fn (): int => $reservation->comments()->notErased()->count(),
             'reservation' => $live(fn () => ReservationPresenter::record($loadReservation(), $user, $this->authorizer)),
             // The same payload the collection page reads, so a row's approve / reject / backtrack /
             // cancel flags cannot disagree with the list the user came from.

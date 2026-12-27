@@ -48,19 +48,15 @@
       />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
+    <ImageGalleryField
       id="resource-media"
+      v-model:files="mediaFiles"
       :label="$t('reservations.resource.photos')"
-    >
-      <ImageUpload
-        v-model:files="mediaFiles"
-        :max="10"
-        mode="deferred"
-        accept="image/jpg,image/jpeg,image/png,image/webp"
-        :existing-urls="existingMediaItems"
-        @remove:existing="handleRemoveExistingMedia"
-      />
-    </FormFieldWrapper>
+      :max="10"
+      accept="image/jpg,image/jpeg,image/png,image/webp"
+      :existing="existingMediaItems"
+      @remove:existing="handleRemoveExistingMedia"
+    />
 
     <!-- Read-only here: the reservations belong to the resource page, which has the full history. -->
     <FormFieldWrapper
@@ -71,9 +67,11 @@
       <p v-if="reservations.length === 0" class="text-sm text-muted-foreground">
         {{ $t('reservations.resource.recent_empty') }}
       </p>
-      <ul v-else class="divide-y divide-border border-y border-border" data-testid="resource-recent-reservations">
-        <ResourceBookingRow v-for="booking in reservations" :key="booking.id" :booking />
-      </ul>
+      <CollectionRowList v-else :items="reservations" :item-key="booking => booking.id" frame="panel" data-testid="resource-recent-reservations">
+        <template #default="{ item: booking }">
+          <ResourceBookingRow :booking />
+        </template>
+      </CollectionRowList>
       <Link
         v-if="props.resource.id"
         :href="route('resources.show', props.resource.id)"
@@ -188,12 +186,13 @@ import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { NumberField } from '@/Components/ui/number-field';
 import { Textarea } from '@/Components/ui/textarea';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { RESOURCE_PLACEHOLDERS } from '@/Constants/I18n/Placeholders';
 import { ModelEnum } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
+import ImageGalleryField from './ImageGalleryField.vue';
 import type { ResourceCreationTemplate, ResourceMediaEntry, ResourceEditType } from './resourceFormTypes';
 import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
@@ -246,16 +245,22 @@ const missingLocaleCounts = computed(() => ({
 // Deferred upload files
 const mediaFiles = ref<File[]>([]);
 
+// Precognition's form type loses the media union.
+const media = computed({
+  get: () => (form as unknown as { media: ResourceMediaEntry[] }).media,
+  set: (entries: ResourceMediaEntry[]) => { (form as unknown as { media: ResourceMediaEntry[] }).media = entries; },
+});
+
 // Existing media (edit mode only) — shown as previews in ImageUpload
-const existingMediaItems = computed(() => props.resource.media.filter((item): item is Extract<ResourceMediaEntry, { id: string | number }> => 'id' in item));
+const existingMediaItems = computed(() => media.value.filter((item): item is Extract<ResourceMediaEntry, { id: string | number }> => 'id' in item));
 
 function handleRemoveExistingMedia(item: { id: string | number }) {
-  form.media = form.media.filter(image => !('id' in image && image.id === item.id));
+  media.value = media.value.filter(image => !('id' in image && image.id === item.id));
 }
 
 // Sync newly added files into the form, keeping already-retained existing media intact
 watch(mediaFiles, (files) => {
-  const retained = form.media.filter(image => !('file' in image));
-  form.media = [...retained, ...files.map(file => ({ file, status: 'pending' as const }))];
+  const retained = media.value.filter(image => !('file' in image));
+  media.value = [...retained, ...files.map(file => ({ file, status: 'pending' as const }))];
 });
 </script>

@@ -155,6 +155,7 @@ class ProblemController extends AdminController
         $user = auth()->user();
 
         return Inertia::render('Admin/Problems/ShowProblem', [
+            'commentsCount' => fn (): int => $problem->comments()->notErased()->count(),
             'problem' => [
                 ...$problem->load([
                     'tenant',

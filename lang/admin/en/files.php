@@ -11,6 +11,7 @@ return [
         'drop_hint' => 'Drop files here or use a button below.',
     ],
     'ui' => [
+        'edit_document_title' => 'Edit title',
         'lead' => 'Browse, upload and organise public and internal website files.',
         'actions_for' => 'Actions for “:name”',
         'add_folder_in' => 'The new folder will be created in “:folder”.',

@@ -1,5 +1,7 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Component } from 'vue';
 
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { adminPage } from '@/mocks/adminPageStory';
 import {
@@ -16,7 +18,7 @@ import { renderPage } from '@/mocks/renderPage';
 
 import ShowKnowledgeItem from './ShowKnowledgeItem.vue';
 
-type State = 'editor' | 'reader';
+type State = 'editor' | 'reader' | 'noComments';
 
 /**
  * Representatives read a single Wiki term or material page, tick it as learned, open its source document and share insights.
@@ -27,11 +29,12 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   title: 'Admin/Learning and wiki/Knowledge item',
   component: ShowKnowledgeItem as Component,
   globals: { surface: 'admin' },
-  argTypes: { state: { control: 'inline-radio', options: ['editor', 'reader'] } },
+  argTypes: { state: { control: 'inline-radio', options: ['editor', 'reader', 'noComments'] } },
   args: { state: 'editor' },
   render: renderPage<{ state: State }>(ShowKnowledgeItem, {
     props: ({ state }) => ({
       item: primaryKnowledgeItem,
+      commentsCount: state === 'noComments' ? 0 : primaryKnowledgeItem.insightsCount,
       inPath: state === 'editor',
       canTrack: true,
       coordinators: learningCoordinators,
@@ -56,3 +59,15 @@ export default meta;
 export const Default = meta.story();
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });
+
+export const FirstComment = meta.story({
+  args: { state: 'noComments' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const add = await canvas.findByRole('button', { name: /pridėti komentarą/i });
+    await userEvent.click(add);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible());
+  },
+});

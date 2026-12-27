@@ -26,7 +26,7 @@
             :aria-selected="tab.value === modelValue"
             :aria-controls="tab.panelId"
             :tabindex="tab.value === modelValue ? 0 : -1"
-            v-bind:[dataAttribute]="tab.value"
+            :[dataAttribute]="tab.value"
             :class="[
               'rounded-none border-b-2 px-2 text-sm sm:px-4',
               'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:ring-0',
@@ -98,7 +98,7 @@ defineExpose({ height });
 function reveal(): void {
   if (!band.value?.offsetHeight) return;
 
-  const anchor = props.anchor;
+  const { anchor } = props;
   const area = anchor?.closest<HTMLElement>('[data-slot="admin-scroll-area"]');
   if (anchor && area) {
     const stickyTop = Number.parseFloat(getComputedStyle(band.value).top) || 0;

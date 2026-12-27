@@ -15,7 +15,7 @@
       <template v-if="resource.images[0]" #identity>
         <button
           type="button"
-          class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          class="block cursor-zoom-in overflow-hidden rounded-md border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           :aria-label="$t('reservations.resource.open_photo', { number: '1' })"
           @click="lightbox?.open(0, $event)"
         >
@@ -49,31 +49,44 @@
             </p>
           </section>
 
-          <div v-if="currentLoans.length > 0 || upcoming.length > 0" class="grid gap-10 xl:grid-cols-2 xl:gap-16">
+          <div v-if="currentLoans.length > 0 || upcoming.length > 0" class="grid gap-10 xl:gap-16" :class="{ 'xl:grid-cols-2': currentLoans.length > 0 && upcoming.length > 0 }">
             <OverviewSection
               v-if="currentLoans.length > 0"
               variant="home"
+              content-ruled
               :title="$t('reservations.resource.current_loans')"
               :icon="PackageCheck"
               :count="currentLoans.length"
               data-testid="resource-current-loans"
             >
-              <ul class="divide-y divide-border">
-                <ResourceBookingRow v-for="booking in currentLoans" :key="booking.id" :booking />
-              </ul>
+              <CollectionRowList :items="currentLoans" :item-key="booking => booking.id" frame="panel">
+                <template #default="{ item: booking }">
+                  <ReservationWorkRow
+                    v-if="booking.reservation"
+                    :reservation="booking.reservation"
+                    :actions="returnActions(booking.reservation)"
+                    resource-booking
+                    @select="returnTarget = booking.reservation ?? null"
+                  />
+                  <ResourceBookingRow v-else :booking />
+                </template>
+              </CollectionRowList>
             </OverviewSection>
 
             <OverviewSection
               v-if="upcoming.length > 0"
               variant="home"
+              content-ruled
               :title="$t('reservations.resource.upcoming')"
               :icon="CalendarClock"
               :count="upcoming.length"
               data-testid="resource-upcoming"
             >
-              <ul class="divide-y divide-border">
-                <ResourceBookingRow v-for="booking in upcoming" :key="booking.id" :booking />
-              </ul>
+              <CollectionRowList :items="upcoming" :item-key="booking => booking.id" frame="panel">
+                <template #default="{ item: booking }">
+                  <ResourceBookingRow :booking />
+                </template>
+              </CollectionRowList>
             </OverviewSection>
           </div>
 
@@ -98,7 +111,7 @@
                   v-for="(image, index) in resource.images"
                   :key="image"
                   type="button"
-                  class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  class="block cursor-zoom-in overflow-hidden rounded-md border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   :aria-label="$t('reservations.resource.open_photo', { number: String(index + 1) })"
                   @click="lightbox?.open(index, $event)"
                 >
@@ -119,9 +132,11 @@
           </template>
 
           <EmptyState v-if="(history ?? []).length === 0" compact class="max-w-3xl" :title="$t('reservations.resource.history_empty')" />
-          <ul v-else class="max-w-3xl divide-y divide-border border-y border-border">
-            <ResourceBookingRow v-for="booking in history" :key="booking.id" :booking />
-          </ul>
+          <CollectionRowList v-else :items="history ?? []" :item-key="booking => booking.id" frame="panel">
+            <template #default="{ item: booking }">
+              <ResourceBookingRow :booking />
+            </template>
+          </CollectionRowList>
         </Deferred>
       </template>
       <template #aside>
@@ -146,6 +161,12 @@
       </template>
     </RecordPage>
 
+    <ReservationDecisionDialog
+      :open="returnTarget !== null"
+      decision="approved"
+      :targets="returnTarget ? [returnTarget] : []"
+      @update:open="!$event && (returnTarget = null)"
+    />
     <PhotoLightbox ref="lightbox" :images="resource.images" />
 
     <ReservationCartBar />
@@ -167,6 +188,11 @@ import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image 
 import { toast } from 'vue-sonner';
 import { capitalize, computed, ref, useTemplateRef, watch } from 'vue';
 
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
+import ReservationWorkRow from '@/Components/Reservations/ReservationWorkRow.vue';
+import { getPrimaryAction, type DashboardReservation } from '@/Utils/ReservationStatus';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
@@ -221,6 +247,14 @@ const lightbox = useTemplateRef<InstanceType<typeof PhotoLightbox>>('lightbox');
 const { period, hasDraft, quantityOf, add, startWith, openSheet } = useReservationCart();
 
 const inCart = computed(() => quantityOf(props.resource.id));
+const returnTarget = ref<DashboardReservation | null>(null);
+
+function returnActions(reservation: DashboardReservation): AdminRecordAction[] {
+  return getPrimaryAction(reservation)?.kind === 'takeBack'
+    ? [{ key: 'return', label: $t('reservations.actions.mark_returned'), icon: PackageCheck, primary: true }]
+    : [];
+}
+
 const overdueLoans = computed(() => props.currentLoans.filter(booking => booking.overdue));
 
 // The oldest due date: the one a manager should chase first.

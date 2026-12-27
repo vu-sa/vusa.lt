@@ -29,8 +29,8 @@
             {{ $t('Balsavimas') }} {{ index + 1 }}
           </span>
           <Button
-            type="button"
             v-if="draft.length > 1"
+            type="button"
             variant="ghost"
             size="sm"
             voice="sentence"

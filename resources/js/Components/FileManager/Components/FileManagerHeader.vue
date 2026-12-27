@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      '@container/toolbar z-20 border-b border-border bg-background',
+      '@container/toolbar z-20 border-b border-border u-panel-ground',
       besideSidebar ? 'lg:rounded-tr-lg' : 'rounded-t-lg',
       sticky && 'sticky top-[var(--shell-chrome-height,0px)]',
     ]"

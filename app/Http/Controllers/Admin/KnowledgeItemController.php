@@ -79,6 +79,7 @@ class KnowledgeItemController extends AdminController
         $canUpdate = $request->user()->can('update', $knowledgeItem);
 
         return Inertia::render('Admin/Knowledge/ShowKnowledgeItem', [
+            'commentsCount' => (int) $knowledgeItem->comments_count,
             'item' => $payload,
             ...KnowledgeBasePresenter::pageContext($knowledgeItem, app()->getLocale(), $request->user()),
             'doneIds' => KnowledgeBasePresenter::doneIds($request->user()),

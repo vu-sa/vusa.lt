@@ -31,7 +31,7 @@ final class ReservationPresenter
      *     id: string, name: string, description: string|null,
      *     start_time: string, end_time: string, created_at: string, updated_at: string,
      *     merge?: array{keep: bool, remove: bool},
-     *     users: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *     users: list<array{id: string, name: string, email?: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
      *         id: string, name: string, image_url: string|null, photo_url: string|null, tenant: array{id: int, shortname: string},
      *         pivot: array{
@@ -43,7 +43,7 @@ final class ReservationPresenter
      *     }>
      * }>
      */
-    public static function tableRows(iterable $reservations, User $user, ModelAuthorizer $authorizer, bool $includeMergeAbilities = false): array
+    public static function tableRows(iterable $reservations, User $user, ModelAuthorizer $authorizer, bool $includeMergeAbilities = false, bool $includeUserEmails = true): array
     {
         $reservations = collect($reservations);
         LoadReservationResourceApprovals::execute($reservations, [
@@ -53,7 +53,7 @@ final class ReservationPresenter
         // Resolve once instead of repeating authorization queries for every pivot.
         $managedTenantIds = self::managedTenantIds($user, $authorizer);
 
-        return $reservations->map(function (Reservation $reservation) use ($managedTenantIds, $user, $includeMergeAbilities): array {
+        return $reservations->map(function (Reservation $reservation) use ($managedTenantIds, $user, $includeMergeAbilities, $includeUserEmails): array {
             $isParticipant = $reservation->users->contains('id', $user->id);
 
             $canViewForMerge = $includeMergeAbilities && $user->can('view', $reservation);
@@ -74,7 +74,7 @@ final class ReservationPresenter
                     ->map(fn (User $manager): array => [
                         'id' => $manager->id,
                         'name' => $manager->name,
-                        'email' => $manager->email,
+                        ...($includeUserEmails ? ['email' => $manager->email] : []),
                         'profile_photo_path' => $manager->profile_photo_path,
                     ])
                     ->values()

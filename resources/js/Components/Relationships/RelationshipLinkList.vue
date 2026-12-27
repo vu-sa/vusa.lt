@@ -1,13 +1,13 @@
 <template>
-  <OverviewSection variant="home" :content-ruled="links.length > 0" :title :icon="Link2" :count="links.length" data-slot="relationship-link-list">
-    <template v-if="canManage" #actions>
+  <OverviewSection variant="home" content-ruled :title :icon="Link2" :count="links.length" data-slot="relationship-link-list">
+    <template v-if="canManage && links.length" #actions>
       <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="relationship-link-add" @click="openCreate">
         <Plus class="size-4" aria-hidden="true" />
         {{ entityText('add', 'relationship') }}
       </Button>
     </template>
 
-    <p class="text-xs text-muted-foreground">
+    <p v-if="links.length" class="text-xs text-muted-foreground">
       {{ description }}
     </p>
     <CollectionRowList v-if="links.length" :items="links" :item-key="link => link.id" frame="panel">
@@ -40,9 +40,14 @@
         </CollectionRow>
       </template>
     </CollectionRowList>
-    <p v-else class="text-sm text-muted-foreground">
-      {{ entityText('none', 'relationship') }}
-    </p>
+    <EmptyState v-else :icon="Link2" :title="entityText('none', 'relationship')" :description>
+      <template v-if="canManage" #action>
+        <Button variant="brand" data-testid="relationship-link-add" @click="openCreate">
+          <Plus class="size-4" aria-hidden="true" />
+          {{ entityText('add', 'relationship') }}
+        </Button>
+      </template>
+    </EmptyState>
   </OverviewSection>
 
   <RelationshipLinkSheet
@@ -78,7 +83,7 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
-import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
+import { ConfirmDialog, EmptyState, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';

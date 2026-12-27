@@ -48,3 +48,15 @@ export const Search = meta.story({
 export const Reader = meta.story({ args: { readonly: true } });
 
 export const Phone = meta.story({ ...phoneStory });
+
+export const NoResults = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const search = canvas.getByRole('searchbox');
+    await userEvent.type(search, 'zzzzzzz');
+    await userEvent.click(await canvas.findByRole('button', { name: /išvalyti filtrus/i }));
+    await expect(search).toHaveValue('');
+  },
+});

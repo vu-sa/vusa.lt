@@ -188,6 +188,7 @@ class InstitutionController extends AdminController
         $hasPassRules = app(PendingAgendaItems::class)->hasRules([$institution->id]);
 
         return Inertia::render('Admin/People/ShowInstitution', [
+            'commentsCount' => fn (): int => $readOnly() ? 0 : $institution->comments()->notErased()->count(),
             ...($hasPassRules ? ['pendingAgendaItems' => Inertia::defer(fn () => PendingAgendaItemsPresenter::forInstitution($institution, $request->user()))] : []),
             'institution' => fn () => InstitutionPresenter::forShow($loadInstitution(), $readOnly()),
             'canViewActivityRequests' => $canViewActivityRequests,

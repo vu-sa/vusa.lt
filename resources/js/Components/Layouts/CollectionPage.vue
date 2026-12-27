@@ -83,7 +83,7 @@
       :selected-key
       :selectable="rowsSelectable"
       :can-select="canSelectRow"
-      :selection-pending="selectionPending"
+      :selection-pending
       :sort-by="source.sortBy.value"
       :sort-options="source.sortOptions.value"
       :total="source.total.value"

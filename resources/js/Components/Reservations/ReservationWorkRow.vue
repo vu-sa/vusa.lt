@@ -1,13 +1,13 @@
 <template>
-  <CollectionRow :actions :class="ROW_PADDING_CLASS" data-slot="reservation-work-row" @select="emit('select', $event)">
-    <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 sm:flex sm:gap-5">
-      <p v-if="step" class="col-start-2 flex shrink-0 flex-wrap items-baseline gap-x-1.5 sm:block sm:w-48 sm:pt-px" data-slot="reservation-step">
+  <CollectionRow :keep-primary="resourceBooking" :actions :class="ROW_PADDING_CLASS" data-slot="reservation-work-row" @select="emit('select', $event)">
+    <div class="grid gap-x-3 gap-y-1 sm:flex sm:gap-5" :class="resourceBooking ? 'grid-cols-1' : 'grid-cols-[auto_minmax(0,1fr)]'">
+      <p v-if="step" :class="!resourceBooking && 'col-start-2'" class="flex shrink-0 flex-wrap items-baseline gap-x-1.5 sm:block sm:w-48 sm:pt-px" data-slot="reservation-step">
         <span :class="['text-sm font-semibold tabular-nums sm:block', toneClass]">{{ dateLabel }}</span>
         <span class="text-xs text-muted-foreground sm:block">{{ dateCaption }}</span>
       </p>
 
       <!-- As wide as three photos, so the names line up from row to row; a phone shows one, beside the text. -->
-      <div class="col-start-1 row-span-2 row-start-1 mt-0.5 shrink-0 sm:mt-0 sm:w-22">
+      <div v-if="!resourceBooking" class="col-start-1 row-span-2 row-start-1 mt-0.5 shrink-0 sm:mt-0 sm:w-22">
         <button
           v-if="photos.length > 0"
           type="button"
@@ -22,13 +22,13 @@
         <PhotoLightbox v-if="photos.length > 0" ref="lightbox" :images="photos" />
       </div>
 
-      <div class="col-start-2 min-w-0 flex-1">
+      <div class="min-w-0 flex-1" :class="!resourceBooking && 'col-start-2'">
         <Link
           :href="route('reservations.show', reservation.id)"
           prefetch
           :class="[ROW_TITLE_CLASS, 'block break-words hover:text-brand focus-visible:outline-2 focus-visible:outline-ring']"
         >
-          {{ itemsLabel }}
+          {{ resourceBooking ? reservation.name : itemsLabel }}
         </Link>
         <p :class="[ROW_SUB_CLASS, 'mt-0.5 break-words']">
           {{ subline }}
@@ -57,6 +57,7 @@ const SHOWN_ITEMS = 3;
 const props = withDefaults(defineProps<{
   reservation: DashboardReservation;
   actions?: AdminRecordAction[];
+  resourceBooking?: boolean;
   /** `mine` speaks to the person who made the reservation; `managed` to whoever hands the items over. */
   perspective?: 'managed' | 'mine';
 }>(), {
@@ -69,7 +70,7 @@ const emit = defineEmits<{ select: [key: string] }>();
 const { shortDate, moment, caption } = useReservationStepLabel();
 
 const mine = computed(() => props.perspective === 'mine');
-const step = computed(() => getNextStep(props.reservation, { approvableOnly: !mine.value }));
+const step = computed(() => getNextStep(props.reservation, { approvableOnly: !mine.value && !props.resourceBooking }));
 const isLate = computed(() => step.value?.kind === 'takeBack' && step.value.overdue);
 
 const dateLabel = computed(() => {
@@ -129,6 +130,11 @@ const subline = computed(() => {
   const { users, name, resources } = props.reservation;
   const count = step.value?.resources.length ?? 0;
   const requester = users[0] && (users.length > 1 ? `${users[0].name} +${users.length - 1}` : users[0].name);
+  if (props.resourceBooking) {
+    const quantity = resources.reduce((sum, { pivot }) => sum + pivot.quantity, 0);
+
+    return [requester, $t('reservations.resource.units', { count: String(quantity) })].filter(Boolean).join(' · ');
+  }
   const part = count > 0 && count < resources.length
     ? $t('reservations.overview.step.part_of', { count: String(count), total: String(resources.length) })
     : null;

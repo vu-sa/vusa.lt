@@ -1,5 +1,5 @@
 <template>
-  <div data-slot="reservation-resource-list">
+  <div data-slot="reservation-resource-list" :class="selecting && 'pb-48 sm:pb-24'">
     <EmptyState
       v-if="resources.length === 0"
       :title="$t('Ištekliai dar nepridėti')"
@@ -49,33 +49,74 @@
               </ul>
             </div>
           </div>
+          <Button
+            v-if="!selecting && eligibleIds(group.items).length >= 2"
+            variant="outline"
+            size="sm"
+            voice="sentence"
+            class="u-touch"
+            data-testid="select-reservation-items"
+            @click="selecting = true"
+          >
+            {{ $t('Pažymėti') }}
+          </Button>
         </header>
 
-        <div class="divide-y divide-border/60">
+        <div class="space-y-3 p-3">
           <ReservationStepGroup
             v-for="step in group.steps"
             :key="step.key"
             :group="step"
             :mine="isMine"
-            :action="step.action"
+            :action="selecting ? null : step.action"
             @decide="decision => onDecide(decision, step.target)"
           >
-            <ReservationResourceRow
-              v-for="resource in step.resources"
-              :key="resource.pivot.id"
-              :resource
-              :data-row-key="resource.pivot.id"
-              :actions="resourceActions(resource, step.isRepeated)"
-              :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
-              :overbooked="isOverbooked(resource)"
-              :class="changedIds?.has(String(resource.pivot.id)) && LIVE_WASH_CLASS"
-              @select="key => selectResourceAction(resource, key)"
-              @open-photo="event => lightbox?.open(photos.findIndex(photo => photo.id === resource.pivot.id), event)"
-            />
+            <template v-if="selecting && eligibleIds(step.resources).length" #selection>
+              <Button variant="ghost" size="sm" voice="sentence" class="u-touch" @click="toggle(eligibleIds(step.resources))">
+                {{ $t(eligibleIds(step.resources).every(id => selected.has(id)) ? 'activity_requests.deselect_all' : 'activity_requests.select_all') }}
+              </Button>
+            </template>
+            <CollectionRowList :items="step.resources" :item-key="resource => resource.pivot.id" frame="panel">
+              <template #default="{ item: resource }">
+                <ReservationResourceRow
+                  :resource
+                  :actions="selecting ? [] : resourceActions(resource, step.isRepeated)"
+                  :selecting
+                  :selected="selected.has(String(resource.pivot.id))"
+                  :selectable="eligible.has(String(resource.pivot.id))"
+                  :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
+                  :overbooked="isOverbooked(resource)"
+                  :class="changedIds?.has(String(resource.pivot.id)) && LIVE_WASH_CLASS"
+                  @toggle="toggle([String(resource.pivot.id)])"
+                  @select="key => selectResourceAction(resource, key)"
+                  @open-photo="event => lightbox?.open(photos.findIndex(photo => photo.id === resource.pivot.id), event)"
+                />
+              </template>
+            </CollectionRowList>
           </ReservationStepGroup>
         </div>
       </section>
     </div>
+
+    <CollectionSelectionBar
+      v-if="selecting"
+      :count="selectionTarget.resources.length"
+      :count-label="$t('Pažymėta')"
+      @clear="clear"
+    >
+      <Button
+        v-for="choice in choices"
+        :key="choice.decision"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        class="u-touch"
+        :data-decision="choice.decision"
+        @click="onDecide(choice.decision, selectionTarget, true)"
+      >
+        {{ $t(choice.label) }}
+      </Button>
+    </CollectionSelectionBar>
 
     <PhotoLightbox ref="lightbox" :images="photos" />
 
@@ -83,7 +124,7 @@
       v-model:open="decisionOpen"
       :decision
       :targets="decisionTargets"
-      @done="emit('changed')"
+      @done="decisionDone"
     />
 
     <ConfirmDialog
@@ -98,11 +139,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Trash2 } from '@lucide/vue';
 
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
+import { Button } from '@/Components/ui/button';
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
@@ -125,6 +169,7 @@ import { reservationRowActions } from './reservationRowActions';
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
 import ReservationResourceRow from './ReservationResourceRow.vue';
 import ReservationStepGroup from './ReservationStepGroup.vue';
+import { useReservationResourceSelection } from './useReservationResourceSelection';
 import type { ReservationDecision, ReservationRecordApproval, ReservationRecordResource } from './types';
 import type { ResourceManagerContact } from './ResourceManagers.vue';
 
@@ -147,6 +192,7 @@ const props = defineProps<{
    * approvable / backtrackable / cancellable flags — so a row never offers what the server refuses.
    */
   target: DashboardReservation;
+  tenantFilter?: string;
   /** Parent reservation window; an item repeats its period only when it differs from this. */
   reservationStartTime?: string | null;
   reservationEndTime?: string | null;
@@ -196,7 +242,7 @@ function unitStep(step: StepGroup<ListResource>): UnitStep {
     ...step,
     target,
     isRepeated: isCovered && actionIds.length === 1,
-    action: actionIds.length > 1 && !isCovered
+    action: actionIds.length > 1
       ? { label: `${verb} (${actionIds.length})`, decision: primary?.decision ?? 'lent' }
       : null,
   };
@@ -310,11 +356,30 @@ const rowTarget = (resource: ListResource): DashboardReservation => {
   return { ...props.target, resources: flagged ? [flagged] : [] };
 };
 
+const visiblePivotIds = computed(() => new Set(props.resources.map(resource => String(resource.pivot.id))));
+const { active: selecting, selected, eligible, target: selectionTarget, choices, toggle, clear } = useReservationResourceSelection(
+  () => ({ ...props.target, resources: props.target.resources.filter(item => visiblePivotIds.value.has(String(item.pivot.id))) }),
+  () => props.tenantFilter,
+);
+
+const eligibleIds = (resources: ListResource[]) => resources.map(({ pivot }) => String(pivot.id)).filter(id => eligible.value.has(id));
+
 const decision = ref<ReservationDecision>('approved');
 const decisionOpen = ref(false);
 const decisionTargets = ref<DashboardReservation[]>([]);
 
-const onDecide = (next: ReservationDecision, reservation: DashboardReservation) => {
+const selectionDecision = ref(false);
+watch(selected, () => {
+  if (selectionDecision.value) decisionOpen.value = false;
+});
+
+function decisionDone(): void {
+  clear();
+  emit('changed');
+}
+
+const onDecide = (next: ReservationDecision, reservation: DashboardReservation, fromSelection = false) => {
+  selectionDecision.value = fromSelection;
   decision.value = next;
   decisionTargets.value = [reservation];
   decisionOpen.value = true;
@@ -348,7 +413,7 @@ function resourceActions(resource: ListResource, folded: boolean): AdminRecordAc
     ...reservationRowActions(itemTarget, false, { includeOpen: false, includeResolve: true })
       .map(action => (folded ? { ...action, primary: false, menuOnly: true } : action)),
     ...(props.canEdit && isEditable(resource)
-      ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, menuOnly: hasWorkflowPrimary && !folded }]
+      ? [{ key: 'edit', label: $t('common.edit'), role: 'edit' as const, menuOnly: hasWorkflowPrimary && !folded }]
       : []),
     ...(props.canEdit && isRemovable(resource)
       ? [{ key: 'remove', label: $t('common.remove'), icon: Trash2, destructive: true, menuOnly: true }]

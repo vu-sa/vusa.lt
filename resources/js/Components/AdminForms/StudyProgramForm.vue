@@ -51,14 +51,6 @@
         </FormFieldWrapper>
       </div>
 
-      <TenantSelectField
-        id="tenant_id"
-        v-model="form.tenant_id"
-        :tenants
-        required
-        :error="form.errors.tenant_id"
-      />
-
       <FormFieldWrapper
         id="languages"
         :label="$t('Dėstymo kalba')"
@@ -67,21 +59,28 @@
       >
         <StudyLanguageTags v-model="form.languages" :options="STUDY_LANGUAGES" :label="$t('Dėstymo kalba')" />
       </FormFieldWrapper>
+    </div>
 
-      <div class="u-panel overflow-hidden">
+    <slot name="usage" />
+
+    <template #aside>
+      <FormPanel :title="$t('Nustatymai')">
+        <TenantSelectField
+          id="tenant_id"
+          v-model="form.tenant_id"
+          :tenants
+          required
+          :error="form.errors.tenant_id"
+        />
         <FormCheckboxRow
           id="is_offered"
           v-model="form.is_offered"
           :label="$t('Siūloma priskiriant narius')"
           :hint="$t('Nebesiūloma programa lieka buvusiose pareigose.')"
         />
-      </div>
-    </div>
-
-    <slot name="usage" />
-
-    <template v-if="committeeTypeIds.length || form.committees.length" #aside>
+      </FormPanel>
       <FormPanel
+        v-if="committeeTypeIds.length || form.committees.length"
         :title="$t('Studijų programos komitetai')"
         :icon="Landmark"
         collapsible
@@ -91,21 +90,23 @@
         data-testid="study-program-committees"
       >
         <FormFieldWrapper id="committee_ids" :label="$t('Komitetai')" :hint="$t('Jų gali būti keli.')" :error="committeesError">
-          <ul v-if="form.committees.length" class="divide-y divide-border rounded-md border border-border bg-field">
-            <li v-for="committee in form.committees" :key="committee.id" class="flex min-h-11 items-center gap-2 pl-3 text-sm">
-              <span class="min-w-0 flex-1 py-2 break-words">{{ committee.name }}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                class="shrink-0"
-                :aria-label="$t('Atsieti komitetą: :name', { name: committee.name })"
-                @click="form.committees = form.committees.filter(({ id }) => id !== committee.id)"
-              >
-                <X class="size-4" aria-hidden="true" />
-              </Button>
-            </li>
-          </ul>
+          <CollectionRowList v-if="form.committees.length" :items="form.committees" :item-key="committee => committee.id" frame="panel">
+            <template #default="{ item: committee }">
+              <div :class="[ROW_PADDING_CLASS, 'flex items-center gap-2 text-sm']">
+                <span class="min-w-0 flex-1 py-2 break-words">{{ committee.name }}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  class="shrink-0"
+                  :aria-label="$t('Atsieti komitetą: :name', { name: committee.name })"
+                  @click="form.committees = form.committees.filter(({ id }) => id !== committee.id)"
+                >
+                  <X class="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </template>
+          </CollectionRowList>
           <CollectionSelectDialog
             v-if="committeeTypeIds.length"
             v-model:open="committeesOpen"
@@ -147,6 +148,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';

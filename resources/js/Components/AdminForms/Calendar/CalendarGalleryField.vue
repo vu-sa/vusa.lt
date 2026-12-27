@@ -1,28 +1,15 @@
 <template>
-  <FormFieldWrapper
+  <ImageGalleryField
     id="images"
+    v-model:files="files"
     :label="$t('Galerijos nuotraukos')"
     :hint="$t('Gali pasirinkti kelias nuotraukas iš karto (iki :max). Jos rodomos renginio galerijoje.', { max: String(MAX_IMAGES) })"
-  >
-    <ImageUpload
-      v-if="!readOnly"
-      v-model:files="files"
-      :max="MAX_IMAGES"
-      :existing-urls="existing"
-      cropper
-      :compress="false"
-      @remove:existing="removeExisting"
-    />
-    <div v-else-if="existing.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <img
-        v-for="image in existing"
-        :key="image.id"
-        :src="image.url"
-        :alt="image.name"
-        class="aspect-video w-full border border-border object-cover"
-      >
-    </div>
-  </FormFieldWrapper>
+    :existing
+    :max="MAX_IMAGES"
+    :read-only
+    :compress="false"
+    @remove:existing="removeExisting"
+  />
 </template>
 
 <script setup lang="ts">
@@ -30,9 +17,7 @@ import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-
-import FormFieldWrapper from '../FormFieldWrapper.vue';
+import ImageGalleryField from '../ImageGalleryField.vue';
 
 interface ExistingImage {
   id: string | number;

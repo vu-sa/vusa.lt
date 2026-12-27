@@ -7,10 +7,11 @@
       <div class="min-w-0 flex-1">
         <slot />
       </div>
+      <slot name="trailing" />
       <CollectionRowActions
         :actions
         stacked
-        :fold-primary="width < WIDE_ROW"
+        :fold-primary="!keepPrimary && width < WIDE_ROW"
         @select="emit('select', $event)"
         @navigate="emit('navigate', $event)"
       />
@@ -34,6 +35,7 @@ import CollectionRowActions from './CollectionRowActions.vue';
  */
 withDefaults(defineProps<{
   actions?: AdminRecordAction[];
+  keepPrimary?: boolean;
 }>(), {
   actions: () => [],
 });

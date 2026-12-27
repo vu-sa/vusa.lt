@@ -169,8 +169,8 @@ describe('ReservationDecisionDialog', () => {
   });
 
   it('closes and reports done once the server accepts', () => {
-    vi.mocked(router.post).mockImplementationOnce(((_url: string, _data: unknown, options: { onSuccess?: () => void; onFinish?: () => void }) => {
-      options.onSuccess?.();
+    vi.mocked(router.post).mockImplementationOnce(((_url: string, _data: unknown, options: { onSuccess?: (page: { props: { flash: { success: string } } }) => void; onFinish?: () => void }) => {
+      options.onSuccess?.({ props: { flash: { success: 'Saved' } } });
       options.onFinish?.();
     }) as never);
 

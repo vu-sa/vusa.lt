@@ -11,6 +11,7 @@ return [
         'drop_hint' => 'Nutempk failus čia arba pasirink mygtuku.',
     ],
     'ui' => [
+        'edit_document_title' => 'Keisti pavadinimą',
         'lead' => 'Viešų ir vidinių svetainės failų naršymas, įkėlimas ir tvarkymas.',
         'actions_for' => '„:name“ veiksmai',
         'add_folder_in' => 'Naujas aplankas bus sukurtas aplanke „:folder“.',

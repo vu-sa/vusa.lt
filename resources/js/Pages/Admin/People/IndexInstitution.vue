@@ -1,7 +1,7 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isTrash ? { label: entityText('new', 'institution'), href: route('institutions.create') } : undefined"
     v-model:selection="selection"
+    :create-action="canCreate && !isTrash ? { label: entityText('new', 'institution'), href: route('institutions.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="institutions"

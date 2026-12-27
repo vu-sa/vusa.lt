@@ -32,17 +32,17 @@
     <template #aside>
       <FormPanel :title="$t('forms.fields.tenant')" :icon="Building2">
         <div class="space-y-3 text-sm">
-          <div class="flex items-center justify-between border-b border-border/60 pb-2">
+          <div class="flex items-start justify-between gap-3 border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Pavadinimas') }}</span>
-            <span class="font-medium text-foreground">{{ tenant.fullname }}</span>
+            <span class="min-w-0 text-right font-medium text-foreground wrap-anywhere">{{ tenant.fullname }}</span>
           </div>
-          <div class="flex items-center justify-between border-b border-border/60 pb-2">
+          <div class="flex items-start justify-between gap-3 border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Trumpinys') }}</span>
-            <span class="font-medium text-foreground">{{ tenant.shortname }}</span>
+            <span class="min-w-0 text-right font-medium text-foreground wrap-anywhere">{{ tenant.shortname }}</span>
           </div>
-          <div v-if="tenant.alias" class="flex items-center justify-between">
+          <div v-if="tenant.alias" class="flex items-start justify-between gap-3">
             <span class="text-muted-foreground">{{ $t('Svetainės adresas') }}</span>
-            <span class="font-mono text-xs text-foreground">{{ subdomain }}.vusa.lt</span>
+            <span class="min-w-0 text-right font-mono text-xs text-foreground wrap-anywhere">{{ subdomain }}.vusa.lt</span>
           </div>
         </div>
       </FormPanel>

@@ -193,7 +193,7 @@ describe('IndexQuickLink.vue', () => {
       wrapper = createWrapper();
 
       await wrapper.find('[data-testid="reorder-button"]').trigger('click');
-      await wrapper.findAll('[data-testid="move-up"]')[2].trigger('click');
+      await wrapper.findAll('[aria-label="Perkelti aukščiau"]')[2].trigger('click');
       await wrapper.find('[data-testid="save-order"]').trigger('click');
 
       expect(router.post).toHaveBeenCalledWith(
@@ -225,7 +225,7 @@ describe('IndexQuickLink.vue', () => {
       const selects = wrapper.findAllComponents({ name: 'NativeSelect' });
       expect(selects[0].props('modelValue')).toBe(11);
       expect(selects[1].props('modelValue')).toBe('en');
-      await wrapper.findAll('[data-testid="move-up"]')[1].trigger('click');
+      await wrapper.findAll('[aria-label="Perkelti aukščiau"]')[1].trigger('click');
       await wrapper.find('[data-testid="save-order"]').trigger('click');
       expect(router.post).toHaveBeenCalledWith('/mocked-route/quickLinks.update-order', {
         orderList: [{ id: 5, order: 1 }, { id: 4, order: 2 }],
@@ -254,8 +254,8 @@ describe('IndexQuickLink.vue', () => {
 
       await wrapper.find('[data-testid="reorder-button"]').trigger('click');
 
-      expect(wrapper.findAll('[data-testid="move-up"]')[0].attributes('disabled')).toBeDefined();
-      expect(wrapper.findAll('[data-testid="move-down"]')[2].attributes('disabled')).toBeDefined();
+      expect(wrapper.findAll('[aria-label="Perkelti aukščiau"]')[0].attributes('disabled')).toBeDefined();
+      expect(wrapper.findAll('[aria-label="Perkelti žemiau"]')[2].attributes('disabled')).toBeDefined();
     });
   });
 

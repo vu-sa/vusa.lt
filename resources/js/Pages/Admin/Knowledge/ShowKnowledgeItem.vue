@@ -143,8 +143,9 @@
         </p>
       </aside>
 
-      <div id="insights" class="min-w-0 scroll-mt-24 self-start border-t border-border pt-6 lg:col-start-1 lg:row-start-2">
-        <DiscussionPanel :key="item.id" commentable-type="knowledgeItem" :commentable-id="item.id" :title="$t('learning.path.insights')" :initial-count="item.insightsCount" />
+      <div id="insights" data-slot="record-activity" class="min-w-0 scroll-mt-24 self-start lg:col-start-1 lg:row-start-2">
+        <DiscussionPanel v-if="showComments" :key="item.id" commentable-type="knowledgeItem" :commentable-id="item.id" :title="$t('learning.path.insights')" :initial-count="item.insightsCount" @cancel-empty="hideComments" />
+        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
       </div>
     </div>
 
@@ -167,6 +168,9 @@ import { Link } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ArrowUpRight, Pencil } from '@lucide/vue';
 
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
+import { entityText } from '@/Utils/entityText';
 import DiscussionPanel from '@/Components/Discussions/DiscussionPanel.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { RecordActionMenu } from '@/Components/Patterns';
@@ -191,6 +195,7 @@ import type { KnowledgeItemData, LearningCoordinator, LearningInstitutionContact
 
 const props = withDefaults(defineProps<{
   item: KnowledgeItemData;
+  commentsCount?: number;
   inPath: boolean;
   /** Any active article can be ticked as learned, on your path or not. */
   canTrack?: boolean;
@@ -207,6 +212,9 @@ const props = withDefaults(defineProps<{
   structures?: WikiStructurePlacement[];
   subjectOptions?: { institutionTypes: LearningTypeOption[]; dutyTypes: LearningTypeOption[]; terms: { id: string; title: string }[] };
 }>(), { linkedPages: () => ({}), related: () => [], subjects: () => [], materials: () => [], structures: () => [], subjectOptions: () => ({ institutionTypes: [], dutyTypes: [], terms: [] }) });
+
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? props.item.insightsCount);
+watch(() => props.item.id, hideComments);
 
 const readonly = computed(() => !props.canTrack);
 const locale = computed(() => (getActiveLanguage() === 'en' ? 'en' : 'lt'));

@@ -10,7 +10,7 @@
     @action="handleAction"
   >
     <template #overview>
-      <div class="grid gap-10 xl:grid-cols-2 xl:gap-16">
+      <div class="space-y-10">
         <OverviewSection variant="home" :title="$t('Aprašymas')" :icon="FileText">
           <!-- v-html: sanitized on write (DutyType / InstitutionType::sanitizedHtmlTranslations) -->
           <div v-if="description?.trim()" class="prose prose-sm dark:prose-invert max-w-none text-foreground" v-html="description" />
@@ -50,32 +50,40 @@
           variant="home"
           :title="$t('responsibilities.label')"
           :icon="Compass"
+          content-ruled
           data-slot="type-responsible-duties"
         >
-          <ul class="divide-y divide-border">
-            <li v-for="item in responsibleDuties" :key="item.id">
-              <Link :href="route('duties.show', item.duty_id)" class="flex min-h-11 flex-col justify-center py-2 hover:bg-secondary">
+          <CollectionRowList :items="responsibleDuties ?? []" :item-key="item => item.id" frame="panel">
+            <template #default="{ item }">
+              <Link :href="route('duties.show', item.duty_id)" :class="[ROW_LINK_CLASS, 'flex-col justify-center']">
                 <span class="text-sm font-medium"><InflectedDutyName :name="item.duty" /></span>
                 <span class="text-xs text-muted-foreground">{{ item.label }}</span>
               </Link>
-            </li>
-          </ul>
+            </template>
+          </CollectionRowList>
         </OverviewSection>
       </div>
     </template>
     <template #models>
-      <OverviewSection variant="home" :title="$t('Susieti įrašai')" :icon="Link2" :count="attachedModels.length" class="max-w-3xl">
-        <template v-if="canManageAssignments" #actions>
+      <OverviewSection variant="home" content-ruled :title="$t('Susieti įrašai')" :icon="Link2" :count="attachedModels.length">
+        <template v-if="canManageAssignments && attachedModels.length" #actions>
           <Button variant="outline" size="sm" @click="openModels">
             {{ $t('Tvarkyti susietus įrašus') }}
           </Button>
         </template>
-        <div class="divide-y divide-border">
-          <div v-for="model in attachedModels" :key="model.id" class="py-3 text-sm font-medium">
-            {{ model.name }}
-          </div>
-          <EmptyState v-if="!attachedModels.length" compact :title="$t('Susietų įrašų nėra.')" />
-        </div>
+        <CollectionRowList v-if="attachedModels.length" :items="attachedModels" :item-key="model => model.id" frame="panel">
+          <template #default="{ item: model }">
+            <CollectionRow :class="[ROW_PADDING_CLASS, 'text-sm font-medium']">
+              {{ model.name }}
+            </CollectionRow>
+          </template>
+        </CollectionRowList>
+        <EmptyState
+          v-else
+          :title="$t('Susietų įrašų nėra.')"
+          :action-label="canManageAssignments ? $t('Tvarkyti susietus įrašus') : undefined"
+          @action="openModels"
+        />
       </OverviewSection>
     </template>
     <template #roles>
@@ -84,47 +92,54 @@
         :title="$t('responsibilities.label')"
         :icon="Shield"
         :count="responsibilityGrants.length"
-        class="max-w-3xl"
+        content-ruled
         data-testid="type-responsibility-grants"
       >
-        <template v-if="can.manageResponsibilities" #actions>
+        <template v-if="can.manageResponsibilities && responsibilityGrants.length" #actions>
           <Button variant="outline" size="sm" voice="sentence" as-child>
             <Link :href="route('responsibilities.index')">
               {{ $t('types.open_responsibilities') }}
             </Link>
           </Button>
         </template>
-        <p class="text-xs text-muted-foreground">
+        <p v-if="responsibilityGrants.length" class="text-xs text-muted-foreground">
           {{ $t('types.grants_hint') }}
         </p>
-        <div class="divide-y divide-border">
-          <div v-for="grant in responsibilityGrants" :key="grant.id" class="space-y-1 py-3 text-sm" data-testid="type-grant-row">
-            <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline">
-              {{ grant.title }}
-            </Link>
-            <span v-else class="font-medium">{{ grant.title }}</span>
-            <p v-if="grant.inherited_from" class="text-xs text-muted-foreground" data-testid="type-grant-inherited">
-              {{ $t('types.grant_inherited_from') }}
-              <Link :href="grant.inherited_from.href" class="hover:underline">
-                {{ grant.inherited_from.title }}
+        <CollectionRowList v-if="responsibilityGrants.length" :items="responsibilityGrants" :item-key="grant => grant.id" frame="panel">
+          <template #default="{ item: grant }">
+            <div :class="[ROW_PADDING_CLASS, 'space-y-1 text-sm']" data-testid="type-grant-row">
+              <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline">
+                {{ grant.title }}
               </Link>
-            </p>
-            <p v-if="grant.scope_type === 'own_tenant'" class="text-xs text-muted-foreground">
-              {{ $t('responsibilities.scopes.own_tenant') }}
-            </p>
-            <p v-else-if="grant.scope_name" class="text-xs text-muted-foreground">
-              {{ grant.scope_type ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ` : '' }}{{ grant.scope_name }}
-            </p>
-            <p v-if="grant.needs_scope" class="text-xs text-status-attention" data-testid="type-grant-needs-scope">
-              {{ $t('types.grant_needs_scope') }}
-            </p>
-          </div>
-          <EmptyState v-if="!responsibilityGrants.length" compact :title="$t('types.no_responsibilities')" />
-        </div>
+              <span v-else class="font-medium">{{ grant.title }}</span>
+              <p v-if="grant.inherited_from" class="text-xs text-muted-foreground" data-testid="type-grant-inherited">
+                {{ $t('types.grant_inherited_from') }}
+                <Link :href="grant.inherited_from.href" class="hover:underline">
+                  {{ grant.inherited_from.title }}
+                </Link>
+              </p>
+              <p v-if="grant.scope_type === 'own_tenant'" class="text-xs text-muted-foreground">
+                {{ $t('responsibilities.scopes.own_tenant') }}
+              </p>
+              <p v-else-if="grant.scope_name" class="text-xs text-muted-foreground">
+                {{ grant.scope_type ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ` : '' }}{{ grant.scope_name }}
+              </p>
+              <p v-if="grant.needs_scope" class="text-xs text-status-attention" data-testid="type-grant-needs-scope">
+                {{ $t('types.grant_needs_scope') }}
+              </p>
+            </div>
+          </template>
+        </CollectionRowList>
+        <EmptyState
+          v-else
+          :title="$t('types.no_responsibilities')"
+          :action-label="can.manageResponsibilities ? $t('types.open_responsibilities') : undefined"
+          :action-href="can.manageResponsibilities ? route('responsibilities.index') : undefined"
+        />
       </OverviewSection>
     </template>
     <template #relationships>
-      <div class="max-w-3xl">
+      <div>
         <RelationshipLinkList
           subject="type"
           :record-id="String(contentType.id)"
@@ -164,6 +179,9 @@ import { Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
 
+import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';

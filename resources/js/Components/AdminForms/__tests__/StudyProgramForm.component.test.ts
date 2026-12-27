@@ -116,10 +116,10 @@ describe('StudyProgramForm.vue', () => {
     expect(form.languages).toEqual(saved);
   });
 
-  it('has no side panel without committees and picks degree and tenant with native selects', () => {
+  it('leaves out the committees panel without committees and picks degree and tenant with native selects', () => {
     const wrapper = mountForm();
 
-    expect(wrapper.find('[data-testid="form-panel"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="study-program-committees"]').exists()).toBe(false);
 
     const degreeSelect = wrapper.find('select#degree');
     expect(degreeSelect.exists()).toBe(true);

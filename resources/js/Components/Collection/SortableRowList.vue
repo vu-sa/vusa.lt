@@ -5,21 +5,21 @@
         v-for="(item, index) in items"
         :key="keyOf(item, index)"
         :data-key="keyOf(item, index)"
-        :class="[ROW_ITEM_CLASS, 'items-center', rowMuted?.(item) && ROW_MUTED_CLASS]"
+        :class="[ROW_ITEM_CLASS, rowMuted?.(item) && ROW_MUTED_CLASS]"
       >
         <button
           type="button"
-          class="handle flex min-h-11 w-8 shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground active:cursor-grabbing"
+          class="handle flex min-h-11 w-8 shrink-0 cursor-grab touch-none pointer-coarse:w-11 items-center justify-center self-stretch text-muted-foreground active:cursor-grabbing"
           :aria-label="$t('Tempti, kad pakeistum tvarką')"
           tabindex="-1"
           :disabled
         >
           <GripVertical class="size-4" aria-hidden="true" />
         </button>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 self-center">
           <slot :item :index />
         </div>
-        <div class="flex shrink-0 items-center pr-1">
+        <div class="flex shrink-0 items-center self-center pr-1">
           <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === 0" :aria-label="$t('Perkelti aukščiau')" :title="labelOf(item)" @click="move(index, -1)">
             <ArrowUp class="size-4" aria-hidden="true" />
           </Button>
