@@ -59,19 +59,24 @@ class SharepointDocumentDiscovery
         $this->lock = null;
     }
 
+    public function releaseOwnedLock(string $owner): void
+    {
+        Cache::restoreLock(self::LOCK, $owner)->release();
+    }
+
     /**
      * @param  int|null  $limit  Add at most this many new files, in folder order. Repeat to add the archive in
      *                           batches; a limited run removes nothing and keeps its place in the change feed unsaved.
      * @param  (\Closure(string, int): void)|null  $progress  told each stage: `listing_all`/`listing_changes`, `reading` (items so far), `read` (items),
      *                                                        `looking_up` (files), `looked_up` (so far), `throttled` (seconds), `storing` (files), `stored` (so far)
      */
-    public function run(bool $full = false, bool $dryRun = false, bool $allowMassRemoval = false, ?int $limit = null, ?\Closure $progress = null): DiscoveryResult
+    public function run(bool $full = false, bool $dryRun = false, bool $allowMassRemoval = false, ?int $limit = null, ?\Closure $progress = null, ?string $lockOwner = null): DiscoveryResult
     {
         if (Cache::has(self::THROTTLED_UNTIL)) {
             return DiscoveryResult::aborted('throttled', $full);
         }
 
-        $lock = Cache::lock(self::LOCK, 3600);
+        $lock = Cache::lock(self::LOCK, 3600, $lockOwner);
 
         if (! $lock->get()) {
             return DiscoveryResult::aborted('already_running', $full);

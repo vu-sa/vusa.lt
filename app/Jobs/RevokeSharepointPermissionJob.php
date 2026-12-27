@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\SharepointItemNotFoundException;
 use App\Models\Document;
 use App\Services\Sharepoint\SharepointGraphService;
 use App\Support\StagingProtection;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Microsoft\Graph\Generated\Models\ODataErrors\ODataError;
+use Microsoft\Kiota\Abstractions\ApiException;
 
 class RevokeSharepointPermissionJob implements ShouldQueue
 {
@@ -20,7 +22,10 @@ class RevokeSharepointPermissionJob implements ShouldQueue
      */
     public int $tries = 15;
 
-    public int $maxExceptions = 3;
+    public int $maxExceptions = 5;
+
+    /** @var list<int> */
+    public array $backoff = [60, 300, 900, 1800];
 
     /**
      * The maximum number of seconds the job can run before timing out.
@@ -87,30 +92,17 @@ class RevokeSharepointPermissionJob implements ShouldQueue
                 'document_id' => $this->documentId,
                 'permission_id' => $this->sharepointPermissionId,
             ]);
-        } catch (ODataError $e) {
-            // 404 means item or permission already deleted - that's fine
-            if ($e->getError()?->getCode() === 'itemNotFound') {
-                Log::info('SharePoint item or permission already deleted, skipping revocation', [
-                    'document_id' => $this->documentId,
-                    'permission_id' => $this->sharepointPermissionId,
-                ]);
-
-                return;
+        } catch (SharepointItemNotFoundException|ApiException $e) {
+            if (! ($e instanceof SharepointItemNotFoundException)
+                && $e->getResponseStatusCode() !== 404
+                && ! ($e instanceof ODataError && $e->getError()?->getCode() === 'itemNotFound')) {
+                throw $e;
             }
 
-            throw $e;
-        } catch (\RuntimeException $e) {
-            // getDriveItemByListItem throws RuntimeException for missing items
-            if (str_contains($e->getMessage(), 'not found or inaccessible')) {
-                Log::info('SharePoint item not found, skipping revocation', [
-                    'document_id' => $this->documentId,
-                    'permission_id' => $this->sharepointPermissionId,
-                ]);
-
-                return;
-            }
-
-            throw $e;
+            Log::info('SharePoint item or permission already deleted, skipping revocation', [
+                'document_id' => $this->documentId,
+                'permission_id' => $this->sharepointPermissionId,
+            ]);
         }
     }
 

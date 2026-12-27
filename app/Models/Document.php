@@ -144,6 +144,25 @@ class Document extends Model
         });
     }
 
+    /** @param  Builder<Document>  $query */
+    #[Scope]
+    protected function withoutActiveSharepointSync(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('sync_status', '!=', self::SYNC_STATUS_SYNCING)
+            ->orWhereNull('last_sync_attempt_at')
+            ->orWhere('last_sync_attempt_at', '<', now()->subHour()));
+    }
+
+    /** @param  Builder<Document>  $query */
+    #[Scope]
+    protected function sharepointRetryDue(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('sync_attempts', '<=', 5)
+            ->orWhere('last_sync_attempt_at', '<=', now()->subWeek()));
+    }
+
     #[Scope]
     protected function withSearchableRelations(Builder $query): void
     {

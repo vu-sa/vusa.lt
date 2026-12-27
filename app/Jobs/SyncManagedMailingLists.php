@@ -12,8 +12,7 @@ use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Log;
-use Throwable;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Resyncs every managed list. Unique while queued, so a burst of duty edits (an end-of-term
@@ -60,8 +59,8 @@ class SyncManagedMailingLists implements ShouldBeUniqueUntilProcessing, ShouldQu
             $sync->apply($list, $this->previewToken, $causer, $this->activate);
         } catch (LockTimeoutException) {
             self::dispatch($list->id, $this->previewToken, $this->causerId, $this->activate)->delay(now()->addMinute());
-        } catch (Throwable $exception) {
-            Log::warning('Mailing list sync failed', ['list' => $list->address, 'error' => $exception->getMessage()]);
+        } catch (ValidationException) {
+            return;
         }
     }
 

@@ -21,8 +21,8 @@ class ImportMailingListsCommand extends Command
         }
 
         $result = $import->execute();
-        $this->info("Imported: {$result['created']} new, {$result['updated']} updated.");
+        $this->info("Imported: {$result['created']} new, {$result['updated']} updated, {$result['failed']} failed.");
 
-        return self::SUCCESS;
+        return $result['failed'] === 0 ? self::SUCCESS : self::FAILURE;
     }
 }

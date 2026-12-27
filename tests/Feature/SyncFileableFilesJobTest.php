@@ -59,7 +59,7 @@ test('only an item-not-found result hides an attachment during sync', function (
     fakeFileableGraphLookup(fileableGraphError(429), fileableGraphError(503), new RuntimeException('Connection failed'), fileableGraphError(404), $error);
     Log::spy();
 
-    (new SyncFileableFilesJob)->handle();
+    expect(fn () => (new SyncFileableFilesJob)->handle())->toThrow(RuntimeException::class, 'failed for 3 of 5 files');
 
     expect($throttled->fresh()->deleted_externally_at)->toBeNull()
         ->and($unavailable->fresh()->deleted_externally_at)->toBeNull()
@@ -71,12 +71,11 @@ test('only an item-not-found result hides an attachment during sync', function (
     ])->once();
 });
 
-test('a sync that finds most attachments missing marks none of them', function (): void {
+test('a sync that finds every attachment missing fails and marks none of them', function (int $count): void {
     $institution = Institution::factory()->for(Tenant::main())->create();
-    $files = FileableFile::factory()->count(21)->create(['fileable_id' => $institution->id]);
-    fakeFileableGraphLookup(...array_fill(0, 21, fileableGraphError(404)));
+    $files = FileableFile::factory()->count($count)->create(['fileable_id' => $institution->id]);
+    fakeFileableGraphLookup(...array_fill(0, $count, fileableGraphError(404)));
 
-    (new SyncFileableFilesJob)->handle();
-
-    expect(FileableFile::query()->whereKey($files->modelKeys())->whereNotNull('deleted_externally_at')->count())->toBe(0);
-});
+    expect(fn () => (new SyncFileableFilesJob)->handle())->toThrow(RuntimeException::class, 'refused to mark')
+        ->and(FileableFile::query()->whereKey($files->modelKeys())->whereNotNull('deleted_externally_at')->count())->toBe(0);
+})->with([2, 6]);

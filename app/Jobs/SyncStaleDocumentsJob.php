@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Enums\DocumentStatus;
 use App\Models\Document;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,7 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
-class SyncStaleDocumentsJob implements ShouldQueue
+class SyncStaleDocumentsJob implements ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue, Queueable, SerializesModels;
 
@@ -29,6 +30,8 @@ class SyncStaleDocumentsJob implements ShouldQueue
      * Only selects and dispatches; it must finish well inside the queue's retry_after.
      */
     public $timeout = 60;
+
+    public int $uniqueFor = 300;
 
     /**
      * @param  int  $spacingMilliseconds  delay between the per-document jobs, so SharePoint sees a trickle, not a burst
@@ -85,7 +88,11 @@ class SyncStaleDocumentsJob implements ShouldQueue
         return $this->eligibleForRefresh()
             ->where(function (Builder $query) use ($staleCutoff): void {
                 $query->whereNull('checked_at')
-                    ->orWhere('checked_at', '<=', $staleCutoff);
+                    ->orWhere('checked_at', '<=', $staleCutoff)
+                    ->orWhere('sync_status', Document::SYNC_STATUS_SYNCING)
+                    ->orWhere(fn (Builder $query) => $query
+                        ->where('sync_status', Document::SYNC_STATUS_FAILED)
+                        ->where('sync_attempts', '>', 5));
             })
             // Critical band precedes 7-14 day documents so unlinked files still get reached instead of starving.
             ->orderByRaw('CASE WHEN checked_at IS NULL OR checked_at < ? THEN 0 ELSE 1 END', [$criticalCutoff])
@@ -113,8 +120,8 @@ class SyncStaleDocumentsJob implements ShouldQueue
     private function eligibleForRefresh(): Builder
     {
         return $this->refreshable()
-            ->where('sync_status', '!=', Document::SYNC_STATUS_SYNCING)
-            ->where('sync_attempts', '<=', 5)
+            ->withoutActiveSharepointSync()
+            ->sharepointRetryDue()
             ->where(function (Builder $query): void {
                 $query->where('sync_status', '!=', Document::SYNC_STATUS_FAILED)
                     ->orWhere('sync_attempts', '<', 3)

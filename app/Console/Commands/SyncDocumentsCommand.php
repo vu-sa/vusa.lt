@@ -62,7 +62,7 @@ class SyncDocumentsCommand extends Command
     private function syncAllDocuments()
     {
         $query = $this->linkable()
-            ->where('sync_status', '!=', Document::SYNC_STATUS_SYNCING)
+            ->withoutActiveSharepointSync()
             ->orderBy('checked_at', 'asc');
 
         if ($this->option('shortcuts')) {
@@ -126,7 +126,7 @@ class SyncDocumentsCommand extends Command
 
         $query = $this->linkable()
             ->where('sync_status', Document::SYNC_STATUS_FAILED)
-            ->where('sync_attempts', '<=', 5)
+            ->sharepointRetryDue()
             ->orderBy('last_sync_attempt_at', 'asc')
             ->limit($limit);
 

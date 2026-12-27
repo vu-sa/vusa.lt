@@ -15,8 +15,10 @@ use App\Services\Documents\SharepointDocumentDiscovery;
 use App\Services\Sharepoint\SharepointGraphService;
 use App\Services\SystemMonitorService;
 use App\Settings\DocumentDiscoverySettings;
+use Illuminate\Contracts\Queue\Job as QueuedJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Microsoft\Graph\Generated\Models\Deleted;
@@ -709,4 +711,19 @@ test('a failed discovery run refreshes document managers without advancing the l
     Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === 'private-document-discovery'
         && $event->broadcastWith()['actor'] === null);
     expect(app(DocumentDiscoverySettings::class)->last_run_at)->toBe('2026-10-01T00:00:00+03:00');
+});
+
+test('a run killed by its timeout gives up the discovery lock, but never another run\'s', function (): void {
+    $failWith = function (string $uuid): void {
+        $queued = Mockery::mock(QueuedJob::class);
+        $queued->allows('uuid')->andReturn($uuid);
+        (new DiscoverSharepointDocumentsJob)->setJob($queued)->failed(new RuntimeException('Timed out'));
+    };
+    Cache::lock('sharepoint-document-discovery', 3600, 'killed-run')->get();
+
+    $failWith('another-run');
+    expect(Cache::lock('sharepoint-document-discovery', 60)->get())->toBeFalse();
+
+    $failWith('killed-run');
+    expect(Cache::lock('sharepoint-document-discovery', 60)->get())->toBeTrue();
 });

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\SystemMaintenanceAction;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Jobs\ReindexSearchJob;
 use App\Models\User;
 use App\Services\ContentResolution\ContentPartResolver;
 use Illuminate\Console\Command;
@@ -63,7 +64,11 @@ class SystemMaintenanceService
 
     private function queue(SystemMaintenanceAction $action): bool
     {
-        Artisan::queue((string) $action->command());
+        if ($action === SystemMaintenanceAction::ReindexSearch) {
+            ReindexSearchJob::dispatch();
+        } else {
+            Artisan::queue((string) $action->command());
+        }
 
         return true;
     }

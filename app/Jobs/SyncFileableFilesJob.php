@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\FileableFile;
 use App\Services\Sharepoint\SharepointGraphService;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -16,13 +17,13 @@ use Illuminate\Support\Facades\Log;
  *
  * Should be scheduled to run periodically (e.g., weekly).
  */
-class SyncFileableFilesJob implements ShouldQueue
+class SyncFileableFilesJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    private const int MAX_MARKED_DELETED = 20;
+    private const int MAX_MARKED_DELETED = 5;
 
-    private const float MAX_MARKED_DELETED_SHARE = 0.5;
+    private const float MAX_MARKED_DELETED_SHARE = 0.25;
 
     /**
      * The number of times the job may be attempted.
@@ -42,6 +43,8 @@ class SyncFileableFilesJob implements ShouldQueue
      */
     public int $timeout = 1800;
 
+    public int $uniqueFor = 6600;
+
     /**
      * Create a new job instance.
      */
@@ -57,6 +60,11 @@ class SyncFileableFilesJob implements ShouldQueue
     ) {
         // retry_after there exceeds the timeout, so a run in progress is never handed to a second worker.
         $this->onConnection('long-running');
+    }
+
+    public function uniqueId(): string
+    {
+        return $this->fileableType ?? 'all';
     }
 
     /**
@@ -107,6 +115,10 @@ class SyncFileableFilesJob implements ShouldQueue
             'errors' => $errorCount,
             'fileable_type' => $this->fileableType ?? 'all',
         ]);
+
+        if ($errorCount > $checkedCount / 2) {
+            throw new \RuntimeException("SharePoint attachment sync failed for {$errorCount} of {$checkedCount} files.");
+        }
     }
 
     /**
@@ -116,12 +128,12 @@ class SyncFileableFilesJob implements ShouldQueue
      */
     protected function markMissing(array $missing, int $checkedCount): int
     {
-        $limit = max(self::MAX_MARKED_DELETED, (int) ceil($checkedCount * self::MAX_MARKED_DELETED_SHARE));
+        $limit = max(self::MAX_MARKED_DELETED, $checkedCount * self::MAX_MARKED_DELETED_SHARE);
 
-        if (count($missing) > $limit) {
-            report(new \RuntimeException('SharePoint attachment sync refused to mark '.count($missing)." files as deleted (limit {$limit})."));
+        $everyFile = count($missing) > 1 && count($missing) === $checkedCount;
 
-            return 0;
+        if ($everyFile || count($missing) > $limit) {
+            throw new \RuntimeException('SharePoint attachment sync refused to mark '.count($missing)." of {$checkedCount} files as deleted.");
         }
 
         foreach ($missing as $file) {
