@@ -15,7 +15,7 @@ it('saves and clears a duty reference through the built form on desktop and phon
     $path = '/mano/duties/'.$duty->id;
     $page = loginAsAdmin($actor, $path.'/edit', 1440, 900);
 
-    $page->assertMissing('#places_to_occupy')->click('[data-testid=duty-extras-panel] [data-slot=form-panel-trigger]')->click('[data-testid=duty-seats-add]');
+    $page->assertMissing('#places_to_occupy')->click('[data-testid=form-fill-seat-count]');
     $page->fill('#places_to_occupy', '38');
     $page->click('[data-testid=form-page-save]')->assertSee('Visi pakeitimai išsaugoti');
     expect($duty->fresh()->places_to_occupy)->toBe(38);
@@ -25,8 +25,8 @@ it('saves and clears a duty reference through the built form on desktop and phon
 
     $page->resize(390, 900);
     $page->navigate($path.'/edit');
-    $page->assertPresent('#places_to_occupy')->click('[data-testid=duty-extras-panel] [data-slot=form-panel-trigger]')->click('[data-testid=duty-seats-clear]');
-    $page->assertMissing('#places_to_occupy')->assertPresent('[data-testid=duty-seats-add]');
+    $page->assertPresent('#places_to_occupy')->click('[data-testid=duty-seats-clear]');
+    $page->assertMissing('#places_to_occupy')->assertPresent('[data-testid=form-fill-seat-count]');
     $page->click('[data-testid=form-page-mobile-save] button')->assertSee('Visi pakeitimai išsaugoti');
     expect($duty->fresh()->places_to_occupy)->toBeNull();
 

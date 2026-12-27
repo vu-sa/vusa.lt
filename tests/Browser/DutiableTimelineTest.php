@@ -84,9 +84,9 @@ function dragSubjectBar(string $rowId, int $dx): string
 
 it('moves a bar by whole months and keeps the day of month', function (): void {
     $page = loginAsAdmin($this->admin, route('duties.show', $this->duty, absolute: false));
-    waitForInertiaRender($page, '[data-testid=record-overflow-trigger]');
+    waitForInertiaRender($page, 'header:has([data-slot=record-title]) [data-testid=record-overflow-trigger]');
 
-    $page->click('[data-testid=record-overflow-trigger]');
+    $page->click('header:has([data-slot=record-title]) [data-testid=record-overflow-trigger]');
     $page->click('[role=menuitem]:has-text("Tvarkyti laikotarpius")');
 
     // The chart mounts only once the dialog opens, and draws on the frame after that.
@@ -247,9 +247,9 @@ it('edits a duty period in a side sheet on desktop and a bottom sheet on a phone
     $coordinator = User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL);
 
     $page = loginAsAdmin($coordinator, route('duties.show', $chair, absolute: false), 1440, 900);
-    waitForInertiaRender($page, '[data-testid="member-term-edit"]');
+    waitForInertiaRender($page, '[data-slot="member-term-row"] [data-action="edit"]');
 
-    $page->click('[data-testid="member-term-edit"] >> nth=0');
+    $page->click('[data-slot="member-term-row"] [data-action="edit"] >> nth=0');
     waitForInertiaRender($page, '[data-slot="sheet-form"]');
 
     // Measured once the slide-in has finished; mid-animation the sheet is still off screen.
