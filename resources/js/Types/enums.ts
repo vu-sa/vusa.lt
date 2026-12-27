@@ -194,10 +194,6 @@ export enum KnowledgeItemKind {
     Term = 'term',
     Material = 'material',
 }
-export enum KnowledgeSectionKind {
-    Topic = 'topic',
-    Collection = 'collection',
-}
 export enum LearningAudienceType {
     Everyone = 'everyone',
     DutyType = 'duty_type',

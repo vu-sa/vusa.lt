@@ -443,7 +443,7 @@ test('entityText() and deleteDialog() name entities that have every noun form', 
 });
 
 /** Short keys that repeat both texts of another key. Lower it when they merge; never raise it. */
-const DUPLICATE_TEXT_CEILING = 653;
+const DUPLICATE_TEXT_CEILING = 640;
 
 test('texts repeated under two short keys only decrease', function (): void {
     $english = allTexts('en');
