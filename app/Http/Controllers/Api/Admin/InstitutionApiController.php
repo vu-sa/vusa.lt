@@ -106,8 +106,8 @@ class InstitutionApiController extends ApiController
         return $this->jsonSuccess($institution->duties()->with('users:id,name')->get()
             ->flatMap(fn (Duty $duty) => $duty->users->map(fn (User $user) => [
                 'name' => $user->name,
-                'start_date' => $user->pivot->start_date,
-                'end_date' => $user->pivot->end_date,
+                'start_date' => $user->pivot->start_date->toDateString(),
+                'end_date' => $user->pivot->end_date?->toDateString(),
             ]))
             ->values());
     }

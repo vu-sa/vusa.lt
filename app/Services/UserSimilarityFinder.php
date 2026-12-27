@@ -157,7 +157,7 @@ class UserSimilarityFinder
         }
 
         return User::query()
-            ->select(['id', 'name', 'email'])
+            ->select(['id', 'name', 'email', 'profile_photo_path', 'profile_photo_focal_point'])
             ->withCount('duties')
             // Columns must be table-qualified: tenants is a hasManyDeep whose joins
             // give several tables an `id`, so a bare `id` is ambiguous.

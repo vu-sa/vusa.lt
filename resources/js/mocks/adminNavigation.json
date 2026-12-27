@@ -168,8 +168,7 @@
           "description": "shell.section_descriptions.padaliniu_apzvalga",
           "collectionActions": [],
           "matches": [
-            "dashboard.atstovavimas.padaliniai",
-            "representatives.show"
+            "dashboard.atstovavimas.padaliniai"
           ]
         },
         {

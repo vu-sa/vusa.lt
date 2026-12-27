@@ -32,7 +32,12 @@ const stubs = {
     template: '<input data-testid="input" :disabled="disabled" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },
   Checkbox: { props: ['modelValue', 'disabled', 'id'], template: '<input :id="id" type="checkbox" :checked="modelValue" :disabled="disabled" />' },
-  MultiSelect: { props: ['id', 'options'], template: '<div :data-testid="id" :data-options="options.map(o => o.label).join(\'|\')" />' },
+  CollectionSelectDialog: {
+    name: 'CollectionSelectDialog',
+    props: { collection: String, multiple: Boolean, baseFilterBy: String, initialHits: Array },
+    emits: ['confirm'],
+    template: '<div data-testid="user-duties-dialog" :data-collection="collection" :data-base-filter-by="baseFilterBy"><slot name="trigger" /></div>',
+  },
   MultiLocaleInput: { template: '<div />' },
   ImageUpload: true,
   DuplicateUserWarning: true,
@@ -204,23 +209,29 @@ describe('UserForm.vue', () => {
       permissableTenants: [{ id: 1, shortname: 'VU SA MIF' }],
     });
 
-    it('creates in create mode and asks for the first duties', () => {
+    it('creates in create mode and asks for the first duties through the duties search dialog', () => {
       wrapper = mountForm(createProps());
 
       expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('create');
-      expect(wrapper.find('[data-testid="user-duties"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="user-duties-dialog"]').exists()).toBe(true);
       expect(Object.keys(formOf(wrapper))).toContain('current_duties');
     });
 
-    it('offers only duties in tenants the actor may create people in, named with their institution', () => {
+    it('limits the duties picker to active duties in permitted tenants and writes confirmed ids to the form', async () => {
+      const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
+      vi.mocked(useForm).mockImplementationOnce(actual.useForm);
       wrapper = mountForm(createProps());
 
-      const options = wrapper.find('[data-testid="user-duties"]').attributes('data-options')!.split('|');
+      const dialog = wrapper.getComponent({ name: 'CollectionSelectDialog' });
+      expect(dialog.props('collection')).toBe('duties');
+      expect(dialog.props('multiple')).toBe(true);
+      expect(dialog.props('baseFilterBy')).toBe('is_active:!=false && institution_is_active:!=false && home_tenant_id:=[1]');
 
-      expect(options).toEqual([
-        'Pirmininkas · MIF taryba (VU SA MIF)',
-        'Sekretorius · MIF taryba (VU SA MIF)',
-      ]);
+      dialog.vm.$emit('confirm', [{ id: 'duties-d1', recordId: 'd1', title: 'Pirmininkas' }]);
+      await wrapper.vm.$nextTick();
+
+      expect(formOf(wrapper).current_duties).toEqual(['d1']);
+      expect(wrapper.find('#user-duties').text()).toContain('Pirmininkas');
     });
 
     it('offers no roles, not even to a super admin', () => {

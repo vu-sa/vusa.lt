@@ -17,6 +17,9 @@
       </div>
 
       <div class="mt-2 flex items-start gap-4">
+        <div v-if="$slots.media && mediaPosition === 'before'" class="shrink-0">
+          <slot name="media" />
+        </div>
         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
           <div class="min-w-0 flex-auto">
             <h2 class="text-lg font-semibold leading-snug break-words text-foreground">
@@ -43,7 +46,7 @@
             <slot name="actions" />
           </div>
         </div>
-        <div v-if="$slots.media" class="shrink-0">
+        <div v-if="$slots.media && mediaPosition !== 'before'" class="shrink-0">
           <slot name="media" />
         </div>
       </div>
@@ -75,12 +78,15 @@ const props = withDefaults(defineProps<{
   subtitle?: string;
   /** Key from `Constants/entityTypes`; shows the entity's mark before the eyebrow. */
   entityType?: string;
+  /** Places `#media` beside the title (used for people) instead of trailing after actions. */
+  mediaPosition?: 'before' | 'after';
   class?: HTMLAttributes['class'];
 }>(), {
   title: '',
   href: undefined,
   subtitle: undefined,
   entityType: undefined,
+  mediaPosition: 'after',
   class: undefined,
 });
 </script>

@@ -146,6 +146,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('reservations', [ReservationApiController::class, 'index'])->name('reservations.index');
         Route::get('tags/{tag}/usage', [TagApiController::class, 'usage'])->name('tags.usage');
         Route::get('duties', [DutyApiController::class, 'index'])->name('duties.index');
+        Route::get('duties/{duty}/member-terms', [DutyApiController::class, 'memberTerms'])->name('duties.memberTerms');
         Route::post('duties', [DutyApiController::class, 'store'])->name('duties.store');
         Route::post('institutions', [InstitutionApiController::class, 'store'])->name('institutions.store');
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');

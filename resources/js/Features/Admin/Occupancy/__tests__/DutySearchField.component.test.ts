@@ -98,6 +98,7 @@ describe('DutySearchField.vue', () => {
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{
       id: 'duty-1',
       name: 'Atstovas',
+      email: null,
       institutionName: 'Matematikos fakultetas',
       tenantShortname: 'MIF',
       homeTenantId: 5,

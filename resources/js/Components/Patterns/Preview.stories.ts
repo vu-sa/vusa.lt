@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Button } from '@/Components/ui/button';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 
@@ -73,3 +74,34 @@ export const Record = meta.story();
 
 /** The agenda is fetched after the pane opens. */
 export const Loading = meta.story({ args: { loading: true } });
+
+/** People place their avatar directly beside their name instead of after the actions. */
+export const MediaBefore = meta.story({
+  args: {
+    eyebrow: 'Narys',
+    entityType: 'user',
+    title: 'Ieva Petrauskaitė',
+    subtitle: 'ieva@vusa.lt',
+    mediaPosition: 'before',
+  },
+  render: ({ loading: _loading, ...pane }) => ({
+    components: { Button, PreviewFact, PreviewFacts, PreviewLink, PreviewPane, UserAvatar },
+    setup: () => ({ pane, person: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: null } }),
+    template: `
+      <div class="p-6"><div class="max-w-xl u-panel text-foreground">
+        <PreviewPane v-bind="pane">
+          <template #media><UserAvatar :user="person" :size="56" /></template>
+          <template #actions>
+            <Button as-child variant="outline" size="sm">
+              <PreviewLink action :href="pane.href">Atidaryti</PreviewLink>
+            </Button>
+          </template>
+          <PreviewFacts>
+            <PreviewFact label="El. paštas" value="ieva@vusa.lt" />
+            <PreviewFact label="Padalinys" value="VU SA MIF" />
+          </PreviewFacts>
+        </PreviewPane>
+      </div></div>
+    `,
+  }),
+});

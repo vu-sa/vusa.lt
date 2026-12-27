@@ -32,6 +32,10 @@ export default meta;
 export const Create = meta.story({
   args: {
     institution: { name: { lt: '', en: '' }, is_active: true, tenant_id: null, types: [] } as never,
+    aliasBaseUrls: Object.fromEntries(tenants.map(tenant => [
+      tenant.id,
+      `https://${tenant.type === 'pagrindinis' || tenant.type === 'pkp' ? 'www' : tenant.alias}.vusa.lt/lt/kontaktai`,
+    ])),
     duties: [],
     rememberKey: 'CreateInstitution',
   },

@@ -84,7 +84,7 @@
                   ]"
                 >
                   +{{ shownContactEmail.length - 1 }}
-                  <span class="sr-only">{{ $t('Kiti el. pašto adresai') }}</span>
+                  <span class="sr-only">{{ $t('contacts.other_emails') }}</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" class="w-auto max-w-xs p-3">
@@ -232,7 +232,7 @@ const showAdditionalInfo = (duty: ContactDuty) => {
       .map(program => program.name),
   ];
   const programs = scope.join(', ');
-  const parts = [section && programs ? $t('taip pat: :programs', { programs }) : programs, duty.pivot?.study_program_note].filter(Boolean);
+  const parts = [section && programs ? $t('contacts.also_programs', { programs }) : programs, duty.pivot?.study_program_note].filter(Boolean);
 
   return parts.length > 0 ? `(${parts.join(', ')})` : null;
 };

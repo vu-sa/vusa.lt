@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import ShowUser from '@/Pages/Admin/People/ShowUser.vue';
 import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -279,17 +280,22 @@ describe('ShowUser.vue', () => {
     wrapper.unmount();
   });
 
-  it('shows ex officio and delegated chips and offers editing without an end action on a seat', () => {
+  it('shows ex officio and delegated chips and puts edit and end in the row menu', () => {
     const parent = makeDuty();
     const seat = makeDuty({ id: 'seat', pivot: { id: 'child', start_date: '2024-01-01', via_dutiable_id: 'p1', tenant_id: 1 } });
     const wrapper = createWrapper({ current_duties: [seat, parent], previous_duties: [] }, fullCan, {}, { UserTermRow: false });
 
-    const rows = wrapper.findAll('[data-slot="user-term-row"]');
-    expect(rows[0].text()).toContain('Užbaigti pareigas');
+    const rows = wrapper.findAllComponents(CollectionRow);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].props('actions')).toEqual([
+      expect.objectContaining({ key: 'edit', menuOnly: true }),
+      expect.objectContaining({ key: 'end', menuOnly: true }),
+    ]);
     expect(rows[1].text()).toContain('Ex-officio');
     expect(rows[1].text()).toContain('Deleguota');
-    expect(rows[1].text()).toContain('common.edit');
-    expect(rows[1].text()).not.toContain('Užbaigti pareigas');
+    expect(rows[1].props('actions')).toEqual([
+      expect.objectContaining({ key: 'edit', menuOnly: true }),
+    ]);
     wrapper.unmount();
   });
 

@@ -227,23 +227,28 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         return $this->morphMany(PublicUrl::class, 'urlable')->latest();
     }
 
-    /**
-     * PKP tenants have no site of their own, so their institutions live on www
-     * (mirrors useInstitutionCard.ts).
-     */
     public function publicUrl(string $locale): ?string
     {
         if (blank($this->alias)) {
             return null;
         }
 
-        $tenant = $this->tenant;
-        $subdomain = $tenant === null || $tenant->isMain() || $tenant->type === TenantType::Pkp ? 'www' : $tenant->subdomain();
+        return self::publicBaseUrl($this->tenant, $locale).'/'.$this->alias;
+    }
 
-        return LocalizedRouteSlugs::route('contacts.alias', [
+    /**
+     * PKP tenants have no site of their own, so their institutions live on www
+     * (mirrors useInstitutionCard.ts).
+     */
+    public static function publicBaseUrl(?Tenant $tenant, string $locale = 'lt'): string
+    {
+        $subdomain = $tenant === null || $tenant->isMain() || $tenant->type === TenantType::Pkp ? 'www' : $tenant->subdomain();
+        $url = LocalizedRouteSlugs::route('contacts.alias', [
             'subdomain' => $subdomain,
-            'institution' => $this->alias,
+            'institution' => '__alias__',
         ], $locale);
+
+        return substr($url, 0, (int) strrpos($url, '/'));
     }
 
     /**

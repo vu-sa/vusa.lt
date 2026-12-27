@@ -410,7 +410,7 @@ Route::get('learning', [LearningPathController::class, 'show'])->name('learningP
 Route::get('eglute/{year?}', [SeasonTreeController::class, 'show'])->whereNumber('year')->name('seasonTree.show');
 // Keep bookmarks to the former learning-path overview and individual representative records.
 Route::get('learning/reps', fn () => redirect()->route('dashboard.atstovavimas.padaliniai', status: 301));
-Route::get('learning/reps/{user}', fn (string $user) => redirect()->route('representatives.show', $user, 301));
+Route::get('learning/reps/{user}', [RepresentativesController::class, 'show']);
 Route::get('learning/library', [LearningStepController::class, 'index'])->name('learningSteps.index');
 Route::post('learning/steps/{learningStep}/progress', [LearningStepProgressController::class, 'store'])->name('learningSteps.progress');
 Route::resource('learning/steps', LearningStepController::class)->parameters(['steps' => 'learningStep'])->names('learningSteps')->except('index');

@@ -46,6 +46,7 @@ export interface InstitutionPageDuty {
   contacts_grouping: string;
   places_to_occupy: number | null;
   is_active: boolean;
+  types?: { id: number }[];
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

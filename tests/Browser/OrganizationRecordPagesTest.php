@@ -30,7 +30,7 @@ it('opens a duty with its current and past members', function (): void {
     $duty = Duty::query()->where('name->lt', 'Parlamento narys (-ė)')->firstOrFail();
 
     $page = loginAsAdmin($this->coordinator, "/mano/duties/{$duty->id}");
-    waitForInertiaRender($page, '[data-testid="member-term-edit"]');
+    waitForInertiaRender($page, '[data-slot="member-term-row"]');
 
     expectOrganizationRecordFits($page);
 

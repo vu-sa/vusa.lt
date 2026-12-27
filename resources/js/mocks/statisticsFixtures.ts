@@ -278,7 +278,7 @@ const institutionRow = (institution: FixtureInstitution): StatisticsInstitution 
   activity_status: institution.activity,
   meetings_count: institution.meetings.length,
   active_representatives: institution.reps.length,
-  representatives: institution.reps.map(rep => ({ id: rep.id, name: rep.name, profile_photo_path: null })),
+  representatives: institution.reps.map(rep => ({ id: rep.id, name: rep.name, profile_photo_path: null, can_view: true })),
   duties_total: institution.seats,
   duties_vacant: institution.vacant,
 });

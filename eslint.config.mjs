@@ -202,7 +202,7 @@ const menuLookRule = {
   },
   create(context) {
     function inspect(node, value) {
-      let parent = node.parent;
+      let { parent } = node;
       while (parent && parent.type !== 'VElement') {
         parent = parent.parent;
       }
@@ -529,11 +529,11 @@ export default tseslint.config(
             message: 'Public surfaces build on ui/, Brand/, Shared/ and Public/. Move what both surfaces need into Brand/ or Shared/.',
           },
           {
-            // RichContent renders public blocks inside the editor; NavigationBuilder and the home site
-            // lists preview the public site on purpose.
+            // RichContent renders public blocks inside the editor; NavigationBuilder, QuickLinks and
+            // Occupancy preview the public site on purpose.
             target: [
               'resources/js/Pages/Admin',
-              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks)/**',
+              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks|Occupancy)/**',
               'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|Home)/**',
               'resources/js/Components/Home/!(SiteContentLists).vue',
               'resources/js/Components/*.{vue,ts}',

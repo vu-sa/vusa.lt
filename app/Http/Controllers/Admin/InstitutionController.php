@@ -108,6 +108,7 @@ class InstitutionController extends AdminController
 
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
+            'aliasBaseUrls' => InstitutionPresenter::aliasBaseUrls($this->authorizer->tenants($request->user(), 'institutions.create.padalinys')),
             'institutionTypes' => InstitutionType::query()->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user()),

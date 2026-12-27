@@ -61,25 +61,38 @@
           <InflectedDutyName :name="title(item)" />
         </span>
       </CollectionPrimaryCell>
-      <span v-else-if="column.key === 'institution'" class="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
+      <span v-else-if="column.key === 'institution'" class="inline-flex max-w-full min-w-0 items-center gap-1.5 text-muted-foreground">
         <Link
           v-if="item.institution?.id && item.can_view_institution"
           :href="route('institutions.show', item.institution.id)"
-          class="truncate hover:text-brand hover:underline"
+          class="min-w-0 truncate hover:text-brand hover:underline"
           data-slot="duty-cell-institution-link"
         >
           {{ institutionTitle(item) }}
         </Link>
-        <template v-else>{{ institutionTitle(item) || '—' }}</template>
-        <InactiveInstitutionBadge :active="item.institution?.is_active" />
+        <span v-else class="min-w-0 truncate">{{ institutionTitle(item) || '—' }}</span>
+        <InactiveInstitutionBadge :active="item.institution?.is_active" icon-only />
       </span>
       <span v-else-if="column.key === 'email'" class="text-muted-foreground">{{ item.email || '—' }}</span>
-      <span
-        v-else-if="column.key === 'occupancy'"
-        class="tabular-nums"
-        :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-muted-foreground'"
-        data-slot="duty-occupancy-cell"
-      >{{ occupancyLabel(item) }}</span>
+      <template v-else-if="column.key === 'occupancy'">
+        <span
+          v-if="isDeleted"
+          class="tabular-nums"
+          :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-muted-foreground'"
+          data-slot="duty-occupancy-cell"
+        >{{ occupancyLabel(item) }}</span>
+        <DutyMembersSummary
+          v-else
+          :duty-id="String(item.id)"
+          :current-count="currentUsersCount(item)"
+        >
+          <span
+            class="tabular-nums"
+            :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-foreground'"
+            data-slot="duty-occupancy-cell"
+          >{{ occupancyLabel(item) }}</span>
+        </DutyMembersSummary>
+      </template>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -132,6 +145,7 @@ import CollectionRowActions, { type CollectionRowAction } from '@/Components/Col
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import { DutyIcon } from '@/Components/icons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import DutyMembersSummary from '@/Components/Duties/DutyMembersSummary.vue';
 import DutyPreview from '@/Components/Duties/DutyPreview.vue';
 import { dutyPreviewFromRecord } from '@/Components/Duties/dutyPreview';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';

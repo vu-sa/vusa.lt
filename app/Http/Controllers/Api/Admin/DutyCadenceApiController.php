@@ -28,7 +28,16 @@ class DutyCadenceApiController extends ApiController
                     'end_date' => $cadence->end_date->toDateString(),
                     'is_current' => $cadence->contains($today),
                 ])
-                ->values()
+                ->values(),
+            meta: [
+                'duty' => [
+                    'email' => $duty->email,
+                    'description' => $duty->getRawOriginal('description') === null ? null : [
+                        'lt' => (string) $duty->getTranslation('description', 'lt', false),
+                        'en' => (string) $duty->getTranslation('description', 'en', false),
+                    ],
+                ],
+            ],
         );
     }
 }

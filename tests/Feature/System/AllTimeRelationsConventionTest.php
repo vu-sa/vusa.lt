@@ -289,8 +289,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Typesense/TypesenseCollectionConfig.php' => ["'users'" => 1, "'duties" => 2],
     // Includes past holders in key invalidation and uses scoped tenants for search.
     'app/Services/Typesense/TypesenseScopedKeyService.php' => ['->tenants' => 1, "'duties" => 1],
-    // duties_* and tenants payload keys, not relations.
-    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 8, "'tenants'" => 2],
+    // duties_* and tenants payload keys, plus the all-term tenants UserPolicy::view() compares, loaded once per page.
+    'app/Services/Visak/TenantStatisticsPresenter.php' => ["'duties" => 8, "'tenants'" => 3],
     // Duplicate candidates count terms across the whole record.
     'app/Services/UserSimilarityFinder.php' => ["'duties" => 1],
     // Task assignees come from task_user.

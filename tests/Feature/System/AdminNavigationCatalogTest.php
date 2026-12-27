@@ -61,7 +61,7 @@ const WORKSPACELESS_ROUTES = [
     'administration', 'profile', 'profile.appearance', 'profile.notifications',
     'seasonTree.show',
     'search.index', 'search.agendaItems', 'search.institutions',
-    'search.meetings', 'search.resources', 'representatives.index',
+    'search.meetings', 'search.resources', 'representatives.index', 'representatives.show',
     // The notification bell and the phone bottom bar open it; Pradžia has no tab for it.
     'notifications.index',
     // Redirects straight out to the file's anonymous SharePoint link; never rendered as a page.
@@ -496,12 +496,11 @@ describe('route-coverage guard', function (): void {
 });
 
 describe('route resolution', function (): void {
-    test('representative, learning and Wiki pages are claimed by exactly one section', function (string $routeName, string $workspace, string $section): void {
+    test('learning and Wiki pages are claimed by exactly one section', function (string $routeName, string $workspace, string $section): void {
         $workspaces = $this->catalog->for(makeAdminUser($this->tenant))['workspaces'];
 
         expect(catalogCandidates($workspaces, $routeName))->toBe([['workspace' => $workspace, 'section' => $section]]);
     })->with([
-        'representative record' => ['representatives.show', 'atstovavimas', 'padaliniu_apzvalga'],
         'learning path' => ['learningPath.show', 'pradzia', 'kelias'],
         'step record' => ['learningSteps.show', 'pradzia', 'kelias'],
         'step library' => ['learningSteps.index', 'wiki', 'kelio_zingsniai'],

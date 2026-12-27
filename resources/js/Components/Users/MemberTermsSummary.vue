@@ -31,9 +31,12 @@
         <h3 class="text-xs font-medium text-muted-foreground">
           {{ group.title }}
         </h3>
-        <ul class="space-y-0.5">
-          <li v-for="item in group.items" :key="item.name" class="flex items-baseline justify-between gap-3">
-            <span class="min-w-0 truncate">{{ item.name }}</span>
+        <ul class="space-y-1">
+          <li v-for="item in group.items" :key="item.key" class="flex items-center justify-between gap-3">
+            <span class="flex min-w-0 items-center gap-2">
+              <UserAvatar v-if="item.user" :user="item.user" size="xxs" decorative class="shrink-0" />
+              <span class="min-w-0 truncate">{{ item.name }}</span>
+            </span>
             <span v-if="item.period" class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ item.period }}</span>
           </li>
         </ul>
@@ -49,13 +52,23 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { termStatus, termYearSpan, type TermStatus } from '@/Utils/occupancy';
 import { entityText } from '@/Utils/entityText';
 
+interface MemberTermUser {
+  id?: string | number;
+  name: string;
+  profile_photo_path?: string | null;
+  profile_photo_focal_point?: string | null;
+}
+
 interface MemberTerm {
   /** Names the line itself, for a list of people rather than institutions. */
   label?: string | null;
+  /** When set, renders a small avatar beside the line and deduplicates by person id. */
+  user?: MemberTermUser | null;
   institution?: { name?: string | null; short_name?: string | null } | null;
   pivot?: { start_date?: string | null; end_date?: string | null } | null;
 }
@@ -145,33 +158,43 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
  * (earlier terms there included), "2019–2021" for the past, the starting year for what is ahead.
  */
 const groups = computed(() => {
-  const byStatus: Record<TermStatus, Map<string, MemberTerm['pivot'][]>> = { current: new Map(), upcoming: new Map(), ended: new Map() };
-  const all = new Map<string, MemberTerm['pivot'][]>();
+  interface Entry { name: string; user?: MemberTermUser | null; pivots: MemberTerm['pivot'][] }
+  const byStatus: Record<TermStatus, Map<string, Entry>> = { current: new Map(), upcoming: new Map(), ended: new Map() };
+  const all = new Map<string, Entry>();
 
   for (const term of props.duties) {
-    const name = term.label || term.institution?.short_name || term.institution?.name;
+    const name = term.user?.name || term.label || term.institution?.short_name || term.institution?.name;
 
     if (!name) {
       continue;
     }
 
-    const bucket = byStatus[termStatus(term.pivot ?? {})];
-    bucket.set(name, [...(bucket.get(name) ?? []), term.pivot]);
-    all.set(name, [...(all.get(name) ?? []), term.pivot]);
+    const key = term.user?.id !== undefined ? String(term.user.id) : name;
+    const add = (map: Map<string, Entry>) => {
+      const existing = map.get(key);
+      map.set(key, {
+        name,
+        user: existing?.user ?? term.user ?? null,
+        pivots: [...(existing?.pivots ?? []), term.pivot],
+      });
+    };
+
+    add(byStatus[termStatus(term.pivot ?? {})]);
+    add(all);
   }
 
   // Somewhere the person still serves is not repeated under "Anksčiau".
-  for (const name of byStatus.current.keys()) {
-    byStatus.ended.delete(name);
+  for (const key of byStatus.current.keys()) {
+    byStatus.ended.delete(key);
   }
 
   const period = (terms: MemberTerm['pivot'][]) => termYearSpan(terms.map(term => term ?? {}), $t('dabar'));
-  const toItems = (entries: Map<string, MemberTerm['pivot'][]>, span: (name: string, terms: MemberTerm['pivot'][]) => string | null) => (
-    [...entries].map(([name, terms]) => ({ name, period: span(name, terms) }))
+  const toItems = (entries: Map<string, Entry>, span: (key: string, terms: MemberTerm['pivot'][]) => string | null) => (
+    [...entries].map(([key, entry]) => ({ key, name: entry.name, user: entry.user, period: span(key, entry.pivots) }))
   );
 
   return [
-    { key: 'current', title: $t('Dabar'), items: toItems(byStatus.current, name => period(all.get(name) ?? [])) },
+    { key: 'current', title: $t('Dabar'), items: toItems(byStatus.current, key => period(all.get(key)?.pivots ?? [])) },
     {
       key: 'upcoming',
       title: $t('Netrukus'),

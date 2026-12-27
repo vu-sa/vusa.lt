@@ -176,7 +176,27 @@ test('statistics sends filter options without preloading chart data', function (
             ['id' => $this->council->id, 'title' => 'Council', 'short_name' => null, 'per_body' => false],
             ['id' => $this->committee->id, 'title' => 'Study committee', 'short_name' => 'SPC', 'per_body' => true],
         ]);
+});
 
+test('coverage flags each representative with can_view per viewer outside the shared cache', function (): void {
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Informatikos SPK');
+    $duty = Duty::factory()->for($institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $rep = User::factory()->create(['name' => 'Ona Atstovė']);
+    $duty->users()->attach($rep, ['start_date' => '2026-07-01', 'end_date' => null]);
+
+    // A viewer who can read institutions (and therefore statistics) but not users.
+    $statsReaderOnly = makeTenantUserWithPermissions(['institutions.read.padalinys', 'meetings.read.padalinys'], $this->tenant);
+
+    // Warm the shared cache as the coordinator (who CAN view users in this tenant).
+    visakStatisticsData($this->coordinator, 'coverage')
+        ->where('tenants.0.institutions.0.representatives.0.id', $rep->id)
+        ->where('tenants.0.institutions.0.representatives.0.can_view', true);
+
+    // The cached response must still evaluate can_view for the second viewer individually.
+    visakStatisticsData($statsReaderOnly, 'coverage')
+        ->where('tenants.0.institutions.0.representatives.0.id', $rep->id)
+        ->where('tenants.0.institutions.0.representatives.0.can_view', false);
 });
 
 test('states use inclusive calendar days and roll up to the first matching root child', function (): void {

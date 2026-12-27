@@ -237,8 +237,11 @@ return [
         'quota_tenant_not_member' => ':name is not part of :tenant, so that tenant\'s admins will not be able to edit this seat.',
         'last_day_notice' => 'Today is the last day in office. The member remains active until the end of the day, and the duty period stays in the history.',
         'still_active_today' => ':name is still in office today. The duty period ends after today and stays in the history.',
+        'preview_title' => 'How it appears on vusa.lt',
+        'public_section' => 'Shown on vusa.lt',
     ],
     'members_count' => ':count member|:count members',
+    'other_dates' => 'Other dates',
     'holders_spotlight' => [
         'title' => 'Members are behind the photos',
         'description' => 'Click the members\' photos to change a member\'s duty period or add a person.',

@@ -5,27 +5,31 @@
     </AlertTitle>
 
     <AlertDescription class="text-foreground">
-      <ul class="space-y-2">
-        <li v-for="match in matches" :key="match.id" class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span class="font-medium">{{ match.name }}</span>
+      <ul class="w-full space-y-3">
+        <li v-for="match in matches" :key="match.id" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <div class="flex min-w-0 flex-1 items-center gap-2.5">
+            <UserAvatar :user="avatarUser(match)" :size="32" decorative />
 
-          <span class="text-muted-foreground">
-            {{ match.tenants.length ? match.tenants.join(', ') : $t('users.no_tenant') }}
-          </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="font-medium">{{ match.name }}</span>
+                <Badge v-if="match.reason === 'email'" variant="destructive">
+                  {{ $t('users.duplicate_reason_email') }}
+                </Badge>
+              </div>
+              <p class="truncate text-xs text-muted-foreground">
+                {{ summaryLine(match) }}
+              </p>
+            </div>
+          </div>
 
-          <code class="bg-secondary px-1 py-0.5 text-xs text-foreground">{{ match.email ?? match.email_masked }}</code>
-
-          <Badge v-if="match.reason === 'email'" variant="destructive">
-            {{ $t('users.duplicate_reason_email') }}
-          </Badge>
-
-          <span class="ml-auto flex flex-wrap items-center gap-1">
+          <span class="flex flex-wrap items-center gap-1 sm:ml-auto sm:shrink-0">
             <span v-if="showUseAction && takenIds?.includes(match.id)" class="text-muted-foreground">{{ $t('Jau sąraše') }}</span>
-            <Button type="button" v-else-if="showUseAction" size="sm" voice="sentence" variant="secondary" @click="$emit('use', match)">
+            <Button v-else-if="showUseAction" type="button" size="sm" voice="sentence" variant="secondary" @click="$emit('use', match)">
               {{ $t('users.duplicate_use_profile') }}
             </Button>
             <template v-else>
-              <Button type="button" v-if="showMergeAction && match.keepable_ids?.length" size="sm" voice="sentence" variant="secondary" @click="$emit('merge', match)">
+              <Button v-if="showMergeAction && match.keepable_ids?.length" type="button" size="sm" voice="sentence" variant="secondary" @click="$emit('merge', match)">
                 <Merge aria-hidden="true" />
                 {{ $t('common.merge') }}
               </Button>
@@ -36,10 +40,10 @@
               >
                 {{ $t('users.duplicate_open_profile') }}
               </Button>
-              <span v-if="showMergeAction && !match.keepable_ids?.length && match.blocked_reason" class="text-muted-foreground">
+              <span v-if="showMergeAction && !match.keepable_ids?.length && match.blocked_reason" class="text-xs text-muted-foreground">
                 {{ match.blocked_reason }}
               </span>
-              <span v-else-if="!match.can_manage" class="text-muted-foreground">{{ $t('users.duplicate_contact_admins') }}</span>
+              <span v-else-if="!match.can_manage" class="text-xs text-muted-foreground">{{ $t('users.duplicate_contact_admins') }}</span>
             </template>
           </span>
         </li>
@@ -52,6 +56,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { Merge } from '@lucide/vue';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -69,6 +74,9 @@ export interface DuplicateUserMatch {
   can_update_identity?: boolean;
   /** Edit form only: the full address, sent only when the admin may merge. */
   email?: string | null;
+  /** Sent only for unmasked matches; masked matches show initials. */
+  profile_photo_path?: string | null;
+  profile_photo_focal_point?: string | null;
   /** Edit form only: which of the two records the admin may keep; empty when they cannot merge. */
   keepable_ids?: string[];
   blocked_reason?: string | null;
@@ -88,4 +96,18 @@ defineEmits<{
   use: [match: DuplicateUserMatch];
   merge: [match: DuplicateUserMatch];
 }>();
+
+const avatarUser = (match: DuplicateUserMatch) => ({
+  id: match.id,
+  name: match.name,
+  profile_photo_path: match.email ? match.profile_photo_path ?? null : null,
+  profile_photo_focal_point: match.email ? match.profile_photo_focal_point ?? null : null,
+});
+
+const summaryLine = (match: DuplicateUserMatch) => {
+  const unit = match.tenants.length ? match.tenants.join(', ') : $t('users.no_tenant');
+  const address = match.email ?? match.email_masked;
+
+  return address ? `${unit} · ${address}` : unit;
+};
 </script>

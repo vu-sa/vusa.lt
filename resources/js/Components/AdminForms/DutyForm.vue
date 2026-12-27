@@ -58,6 +58,7 @@
         v-if="showFormerNames"
         v-model:open="formerNamesOpen"
         :rows="form.former_names"
+        :errors="form.errors"
         :error="formerNamesError"
         @add="addFormerName"
         @remove="removeFormerName"
@@ -131,6 +132,31 @@
       >
         <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
+
+      <div v-if="showSeatCount" ref="seatCountControls">
+        <FormFieldWrapper
+          id="places_to_occupy"
+          :label="$t('Vietų skaičius')"
+          :hint="$t('Informacinis skaičius, pvz., Parlamento vietos. Narių priskyrimo neriboja.')"
+          :error="form.errors.places_to_occupy"
+        >
+          <NumberField
+            id="places_to_occupy"
+            v-model="form.places_to_occupy"
+            :min="1"
+          />
+          <Button
+            type="button"
+            variant="link"
+            voice="sentence"
+            class="justify-start px-0 text-xs text-muted-foreground"
+            data-testid="duty-seats-clear"
+            @click="clearSeatCount"
+          >
+            {{ $t('common.clear') }}
+          </Button>
+        </FormFieldWrapper>
+      </div>
     </template>
 
     <DutyAssignableTenantsSection
@@ -204,17 +230,16 @@
       </FormPanel>
 
       <FormPanel
+        v-if="assignableDuties && assignableDuties.length > 0"
         v-model:open="extrasOpen"
         :title="$t('Papildomi nustatymai')"
         :icon="SlidersHorizontal"
         collapsible
         :summary="extrasSummary"
-        :invalid="Boolean(form.errors.places_to_occupy)"
         data-testid="duty-extras-panel"
       >
         <!-- Ex-officio Target Duties -->
         <FormFieldWrapper
-          v-if="assignableDuties && assignableDuties.length > 0"
           id="ex_officio_duties"
           :label="$t('forms.fields.ex_officio_duties')"
         >
@@ -256,43 +281,6 @@
             </template>
           </CollectionSelectDialog>
         </FormFieldWrapper>
-
-        <div ref="seatCountControls">
-          <FormFieldWrapper
-            v-if="seatCountExpanded || form.places_to_occupy != null || form.errors.places_to_occupy"
-            id="places_to_occupy"
-            :label="$t('Vietų skaičius')"
-            :hint="$t('Informacinis skaičius, pvz., Parlamento vietos. Narių priskyrimo neriboja.')"
-            :error="form.errors.places_to_occupy"
-          >
-            <NumberField
-              id="places_to_occupy"
-              v-model="form.places_to_occupy"
-              :min="1"
-            />
-            <Button
-              type="button"
-              variant="link"
-              voice="sentence"
-              class="justify-start px-0 text-xs text-muted-foreground"
-              data-testid="duty-seats-clear"
-              @click="clearSeatCount"
-            >
-              {{ $t('common.clear') }}
-            </Button>
-          </FormFieldWrapper>
-          <Button
-            v-else
-            type="button"
-            variant="outline"
-            voice="sentence"
-            data-testid="duty-seats-add"
-            @click="addSeatCount"
-          >
-            <Plus class="size-4" aria-hidden="true" />
-            {{ $t('forms.fields.add_duty_seats') }}
-          </Button>
-        </div>
       </FormPanel>
     </template>
 
@@ -311,7 +299,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Building2, ChevronsUpDown, History, Plus, SlidersHorizontal, Users } from '@lucide/vue';
+import { Building2, ChevronsUpDown, Hash, History, SlidersHorizontal, Users } from '@lucide/vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
@@ -458,6 +446,7 @@ const form = useForm({
 
 const seatCountExpanded = ref(form.places_to_occupy != null);
 const seatCountControls = ref<HTMLElement | null>(null);
+const showSeatCount = computed(() => seatCountExpanded.value || form.places_to_occupy != null || Boolean(form.errors.places_to_occupy));
 
 async function addSeatCount() {
   seatCountExpanded.value = true;
@@ -471,7 +460,7 @@ async function clearSeatCount() {
   form.clearErrors('places_to_occupy');
   seatCountExpanded.value = false;
   await nextTick();
-  seatCountControls.value?.querySelector<HTMLButtonElement>('[data-testid="duty-seats-add"]')?.focus();
+  document.querySelector<HTMLButtonElement>('[data-testid="form-fill-seat-count"]')?.focus();
 }
 
 const barTitle = computed(() => isEditing.value
@@ -610,10 +599,7 @@ const selectedExOfficioDuties = computed(() => {
 
 const extrasOpen = ref(false);
 /** What the closed panel holds. */
-const extrasSummary = computed(() => [
-  ...selectedExOfficioDuties.value.map(duty => duty.name),
-  ...(form.places_to_occupy == null ? [] : [`${$t('Vietų skaičius')}: ${form.places_to_occupy}`]),
-].join(' · '));
+const extrasSummary = computed(() => selectedExOfficioDuties.value.map(duty => duty.name).join(' · '));
 
 const exOfficioInitialHits = computed<NormalizedSearchHit[]>(() =>
   selectedExOfficioDuties.value.map(d => normalizeHit('duties', {
@@ -653,6 +639,9 @@ const fillActions = computed<FormFillAction[]>(() => {
   }
 
   const actions: FormFillAction[] = [];
+  if (!showSeatCount.value) {
+    actions.push({ key: 'seat-count', label: $t('forms.fields.add_duty_seats'), icon: Hash, run: () => void addSeatCount() });
+  }
   if (isEditing.value && !showFormerNames.value) {
     actions.push({ key: 'former-names', label: $t('Pridėti ankstesnį pavadinimą'), icon: History, run: () => void addFormerName() });
   }
