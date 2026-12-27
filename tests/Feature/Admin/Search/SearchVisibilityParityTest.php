@@ -350,7 +350,7 @@ test('authorized institution relationships are searchable without an own read gr
 
 test('a secretary finds the nominated institution without receiving editing rights', function (): void {
     $institution = Institution::factory()->for($this->otherTenant)->create(['is_active' => 0]);
-    $cadence = Cadence::factory()->for($institution)->create();
+    $cadence = Cadence::factory()->current()->for($institution)->create();
     InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
     $meeting = parityMeetingOf($institution);
     $items = $meeting->agendaItems;

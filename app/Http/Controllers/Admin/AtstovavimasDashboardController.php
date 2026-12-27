@@ -19,6 +19,7 @@ use App\Models\Meeting;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\InstitutionAccessService;
 use App\Services\Institutions\AtstovavimasInstitutionPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\Meetings\GanttTimelineBounds;
@@ -98,7 +99,7 @@ class AtstovavimasDashboardController extends AdminController
     private function ownActivityRequests(User $user): array
     {
         $institutionIds = $user->current_or_upcoming_duties->pluck('institution_id')
-            ->merge($user->secretariedInstitutions()->pluck('institutions.id'))
+            ->merge(app(InstitutionAccessService::class)->getSecretariedInstitutionIds($user))
             ->filter()
             ->map(fn ($id) => (string) $id)
             ->unique()

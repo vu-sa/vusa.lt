@@ -33,6 +33,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ResyncTaskAssigneesForCadence
 {
+    /** A meeting recorded while the body had nobody gets its task once somebody can carry it, if it is this recent. */
+    private const int CREATE_MISSING_DAYS = 90;
+
     /**
      * @return int the number of tasks whose assignees were rewritten
      */
@@ -73,8 +76,8 @@ class ResyncTaskAssigneesForCadence
 
     /**
      * The institutions whose tasks a term can move by appearing, moving or going: those with secretaries
-     * on any term of the same ladder. An unstaffed term counts too, because where two overlap the earlier
-     * one applies. Everywhere else the fallback to date-scoped members already holds.
+     * on any term of the same ladder. An unstaffed term counts too: two terms that meet at one meeting are saved
+     * one after the other when it moves, and overlap in between.
      *
      * @return Collection<int, Institution>
      */
@@ -103,7 +106,7 @@ class ResyncTaskAssigneesForCadence
                         ->when($window['end_date'], fn (Builder $ends, string $end) => $ends->where('start_time', '<', Carbon::parse($end)->addDay())));
                 }
             });
-        }, createMissingFrom: today()->subDays(90));
+        });
     }
 
     private static function resyncMeetingTasks(Institution $institution, Carbon $from, Carbon $to): int
@@ -114,21 +117,17 @@ class ResyncTaskAssigneesForCadence
         ]));
     }
 
-    private static function refreshMeetingTasks(Institution $institution, callable $within, ?Carbon $createMissingFrom = null): int
+    private static function refreshMeetingTasks(Institution $institution, callable $within): int
     {
+        $createMissingFrom = today()->subDays(self::CREATE_MISSING_DAYS);
         $query = Meeting::query()
             ->whereHas('institutions', fn (Builder $institutions) => $institutions->whereKey($institution->id))
-            ->with(['institutions', 'tasks' => fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->with('users')]);
+            ->with(['agendaItems.votes', 'institutions.types', 'tasks' => fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->with('users')])
+            ->withExists(['tasks as has_cancelled_agenda_task' => fn ($tasks) => $tasks->cancelledAgenda()])
+            ->where(fn (Builder $meetings) => $meetings
+                ->whereHas('tasks', fn (Builder $tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->whereNull('completed_at'))
+                ->orWhere('start_time', '>=', $createMissingFrom));
         $within($query);
-
-        $openAgendaTasks = fn (Builder $tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->whereNull('completed_at');
-        if ($createMissingFrom !== null) {
-            $query->with(['agendaItems.votes', 'institutions.types'])
-                ->withExists(['tasks as has_cancelled_agenda_task' => fn ($tasks) => $tasks->cancelledAgenda()])
-                ->where(fn (Builder $meetings) => $meetings->whereHas('tasks', $openAgendaTasks)->orWhere('start_time', '>=', $createMissingFrom));
-        } else {
-            $query->whereHas('tasks', $openAgendaTasks);
-        }
 
         $count = 0;
         $query->chunkById(100, function ($meetings) use ($createMissingFrom, &$count): void {
@@ -141,7 +140,7 @@ class ResyncTaskAssigneesForCadence
                     $count++;
                 }
 
-                if ($createMissingFrom !== null && $meeting->start_time->gte($createMissingFrom)
+                if ($meeting->start_time->gte($createMissingFrom)
                     && $openTasks->isEmpty() && $assignees->isNotEmpty() && ! $meeting->getAttribute('has_cancelled_agenda_task')
                     && app(MeetingCompletionService::class)->calculate($meeting) !== 'complete') {
                     self::createMissingAgendaTask($meeting, $assignees);

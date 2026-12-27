@@ -38,7 +38,7 @@ prideda tik tai, kas ją viršija):
 | Įrašai | Ką gali kiekvienas narys |
 |---|---|
 | Institucijos | Matyti sąrašą ir aktyvių institucijų viešą informaciją; savo ir su jomis susietas institucijas – pilnai |
-| Posėdžiai ir klausimai | Matyti viešus bei savo / sekamų / sekretoriaujamų institucijų posėdžius; redaguoti savo institucijų posėdžius, vykusius tavo pareigų laikotarpiu (ir pareigoms pasibaigus). Plačiau – [Posėdžių teisės](/visak/posedziai#teises) |
+| Posėdžiai ir klausimai | Matyti viešus bei savo / sekamų / sekretoriaujamų institucijų posėdžius; pasibaigus sekretoriaus kadencijai – jos posėdžius; redaguoti savo institucijų posėdžius, vykusius tavo pareigų laikotarpiu (ir pareigoms pasibaigus). Plačiau – [Posėdžių teisės](/visak/posedziai#teises) |
 | Problemos | Matyti visų padalinių problemas |
 | Ištekliai | Matyti visus išteklius |
 | Pareigybės | Matyti savo dabartines ir buvusias pareigybes bei laikotarpius |

@@ -89,6 +89,23 @@ final readonly class TermRules
             && ($term['end'] === null || $term['end'] >= $today));
     }
 
+    /** Secretary of a cadence that is running or yet to begin. */
+    public function hasUnendedNomination(string $user, string $body, string $today): bool
+    {
+        return array_any($this->secretaries, fn (array $row): bool => $row['user'] === $user && $row['body'] === $body
+            && $this->cadences[$row['cadence']]['end'] >= $today);
+    }
+
+    /**
+     * @param  array<string, array{body: ?string, start: string, end: string, ...}>  $cadences
+     * @param  array{body: ?string, start: string, end: string, ...}  $row
+     */
+    public static function overlapsAny(array $cadences, array $row, ?string $except = null): bool
+    {
+        return array_any($cadences, fn (array $other, string $id): bool => $id !== $except && $other['body'] === $row['body']
+            && $other['start'] <= $row['end'] && $row['start'] <= $other['end']);
+    }
+
     /** Whether someone belonged at any time in the 30 days before `$today`, or still has a term. */
     public function mayStillFinish(string $user, string $body, string $today): bool
     {

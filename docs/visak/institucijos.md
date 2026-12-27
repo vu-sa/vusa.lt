@@ -554,6 +554,9 @@ sekretoriai**). Sekretoriumi gali būti bet kuris narys, nebūtinai institucijos
   pareigas ėjusiems atstovams.
 - Pakeitus sekretorius, atviros tos kadencijos užduotys perduodamos naujiems, o atliktos lieka
   kaip buvo. Perdavimas pranešimų nesiunčia.
+- Paskyrus sekretorių, sukuriamos ir pastarųjų 90 dienų posėdžių užduotys, jei iki tol nebuvo kam jų skirti.
+- Pasibaigus kadencijai, sekretorius institucijos puslapio nebemato, bet gali skaityti savo kadencijos
+  posėdžius. Būsimos kadencijos sekretorius instituciją mato iš karto.
 - Skirtuke keisti galima dabartinės ir kitos kadencijos sekretorius. Ankstesnių kadencijų sekretoriai
   rodomi tik kaip istorija.
 - Jei institucija turi savo kadencijas, sekretoriai skiriami joms, jei ne – bendroms kadencijoms

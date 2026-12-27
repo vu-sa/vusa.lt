@@ -69,8 +69,8 @@ function syncStops(array $roster, array $wanted): bool
 }
 
 test('random edits around a change of term keep access, tasks and lists right', function (): void {
-    $seed = (int) (getenv('SIMULATION_SEED') ?: 2027);
-    $steps = (int) (getenv('SIMULATION_STEPS') ?: 120);
+    $seed = (int) (getenv('SIMULATION_SEED') ?: 36);
+    $steps = (int) (getenv('SIMULATION_STEPS') ?: 160);
     $random = new Randomizer(new Mt19937($seed));
     $pick = fn (array $options): mixed => $options === [] ? null : array_values($options)[$random->getInt(0, count($options) - 1)];
     $chance = fn (int $oneIn): bool => $random->getInt(1, $oneIn) === 1;
@@ -202,6 +202,11 @@ test('random edits around a change of term keep access, tasks and lists right', 
             ]);
         } elseif ($action === 'move meeting' && ($id = $pick(array_keys($before->meetings))) !== null) {
             $date = $day(-60, 40);
+            $anchors = array_filter([...array_column($before->cadences, 'start_meeting'), ...array_column($before->cadences, 'end_meeting')]);
+            if ($anchors !== [] && $chance(2)) {
+                $id = $pick($anchors);
+                $date = Carbon::parse($before->meetings[$id]['day'])->addDays($random->getInt(-15, 15))->toDateString();
+            }
             $body = $before->meetings[$id]['body'];
             $line .= "{$before->meetings[$id]['day']} to {$date}";
             $accept = $outsider === null || $before->hasUnendedTerm($actor->id, $body, $today)
@@ -214,6 +219,16 @@ test('random edits around a change of term keep access, tasks and lists right', 
                 if ($start < $end) {
                     $expected['cadences'][$cadenceId] = [...$cadence, 'start' => $start, 'end' => $end];
                 }
+            }
+            // Nor may it make a body's cadences overlap: then none of them move.
+            foreach ([null, ...$bodies] as $owner) {
+                $ladder = array_filter($expected['cadences'], fn (array $cadence): bool => $cadence['body'] === $owner);
+                if (array_any($ladder, fn (array $cadence, string $key): bool => TermRules::overlapsAny($ladder, $cadence, $key))) {
+                    $expected['cadences'] = array_replace($expected['cadences'], array_intersect_key($before->cadences, $ladder));
+                }
+            }
+            if ($expected['cadences'] !== $before->cadences) {
+                $seen['anchor moved'] = true;
             }
             $response = asUser($actor)->patch(route('meetings.update', $id), ['start_time' => "{$date} 15:00:00"]);
         } elseif ($action === 'nominate') {
@@ -241,16 +256,34 @@ test('random edits around a change of term keep access, tasks and lists right', 
                 $start = $chance(2) ? $day(-120, 60) : $pick(['2026-07-01', '2027-07-01', '2028-07-01']);
                 $end = Carbon::parse($start)->addDays($random->getInt(-5, 380))->toDateString();
                 $anchors = ['start_meeting' => null, 'end_meeting' => null];
-                if ($owner !== null && $chance(3) && $before->meetings !== []) {
+                $siblings = array_filter($before->cadences, fn (array $other, string $key): bool => $key !== $id && $other['body'] === $owner, ARRAY_FILTER_USE_BOTH);
+                $closing = array_filter(array_column($siblings, 'end_meeting'));
+                // Usually a tidy edit: shorten a cadence, or add one where the others end.
+                if (! $chance(3) && $id !== null) {
+                    $start = Carbon::parse($before->cadences[$id]['start'])->addDays($random->getInt(0, 20))->toDateString();
+                    $end = Carbon::parse($before->cadences[$id]['end'])->subDays($random->getInt(0, 40))->toDateString();
+                    $within = array_filter($before->meetings, fn (array $meeting): bool => $meeting['day'] > Carbon::parse($start)->addDay()->toDateString() && $meeting['day'] <= $end);
+                    if ($owner !== null && $within !== []) {
+                        $anchors['end_meeting'] = $pick(array_keys($within));
+                        $end = Carbon::parse($before->meetings[$anchors['end_meeting']]['day'])->subDay()->toDateString();
+                    }
+                } elseif ($chance(2) && $siblings !== []) {
+                    $start = Carbon::parse(max(array_column($siblings, 'end')))->addDays($random->getInt(1, 10))->toDateString();
+                    $end = Carbon::parse($start)->addDays($random->getInt(20, 380))->toDateString();
+                }
+                if ($closing !== [] && array_filter($anchors) === [] && $chance(2)) {
+                    $anchors['start_meeting'] = $pick($closing);
+                    $start = $before->meetings[$anchors['start_meeting']]['day'];
+                    $end = Carbon::parse($start)->addDays($random->getInt(20, 380))->toDateString();
+                } elseif ($owner !== null && array_filter($anchors) === [] && $chance(3) && $before->meetings !== []) {
                     $side = $pick(['start', 'end']);
                     $anchors["{$side}_meeting"] = $pick(array_keys($before->meetings));
                     $anchorDay = $before->meetings[$anchors["{$side}_meeting"]]['day'];
                     $side === 'start' ? $start = $anchorDay : $end = Carbon::parse($anchorDay)->subDay()->toDateString();
                 }
-                $clash = array_any($before->cadences, fn (array $other, string $key): bool => $key !== $id && $other['body'] === $owner && $other['start'] === $start);
-                $accept = $accept && $end > $start && ! $clash;
                 $line .= ($id === null ? '' : "{$before->cadences[$id]['start']} – {$before->cadences[$id]['end']} to ")."{$start} – {$end}".(array_filter($anchors) === [] ? '' : ' (anchored)');
                 $row = ['body' => $owner, 'start' => $start, 'end' => $end, ...$anchors];
+                $accept = $accept && $end > $start && ! TermRules::overlapsAny($siblings, $row);
                 $id === null ? $newRow = $row : $expected['cadences'][$id] = $row;
                 $payload = ['institution_id' => $owner, 'start_date' => $start, 'end_date' => $end,
                     'start_meeting_id' => $anchors['start_meeting'], 'end_meeting_id' => $anchors['end_meeting']];
@@ -299,11 +332,11 @@ test('random edits around a change of term keep access, tasks and lists right', 
                 expect($stored)->toBe($expected);
             }
 
-            // Access: a term still running or yet to begin opens the body, and so does having been its secretary.
+            // Access: a duty or a secretary's cadence still running or yet to begin opens the body.
             $today = today()->toDateString();
             foreach ($people as $user) {
                 $mayRead = $after->hasUnendedTerm($user->id, $body, $today)
-                    || array_any($after->secretaries, fn (array $row): bool => $row['body'] === $body && $row['user'] === $user->id);
+                    || $after->hasUnendedNomination($user->id, $body, $today);
                 ScenarioClock::startFreshRequest();
                 expect(Gate::forUser($user->fresh())->allows('view', Institution::query()->findOrFail($body)))->toBe($mayRead, "Access of {$names[$user->id]}");
             }
@@ -311,6 +344,11 @@ test('random edits around a change of term keep access, tasks and lists right', 
             expect($holders)->toBe($after->repsOn($body, $today), 'Who holds the seat today');
 
             // Tasks.
+            foreach ($after->meetings as $id => $meeting) {
+                if ($meeting['day'] >= today()->subDays(90)->toDateString() && $after->assigneesOn($meeting['body'], $meeting['day']) !== []) {
+                    expect(in_array($id, array_column($tasks, 'meeting'), true))->toBeTrue("The {$meeting['day']} meeting has someone to carry it, but no task");
+                }
+            }
             foreach ($tasks as $id => $task) {
                 $meeting = $after->meetings[$task['meeting']];
                 if (! $task['closed']) {
@@ -368,10 +406,10 @@ test('random edits around a change of term keep access, tasks and lists right', 
     }
 
     // A run that never got to try something proves nothing about it. Other seeds may miss a rare case.
-    if (getenv('SIMULATION_SEED') === false && $steps >= 120) {
+    if (getenv('SIMULATION_SEED') === false && $steps >= 160) {
         expect(today()->toDateString())->toBeGreaterThan('2027-07-31')
             ->and(array_keys($seen))->toContain('assign:accepted', 'assign:refused', 'edit term:accepted', 'edit term:refused', 'delete term:accepted',
                 'meet:accepted', 'move meeting:accepted', 'nominate:accepted', 'nominate:refused', 'add cadence:accepted', 'add cadence:refused',
-                'move cadence:accepted', 'delete cadence:accepted', 'review list:stopped', 'task cancelled', 'reminded');
+                'move cadence:accepted', 'move cadence:refused', 'delete cadence:accepted', 'anchor moved', 'review list:stopped', 'task cancelled', 'reminded');
     }
 });

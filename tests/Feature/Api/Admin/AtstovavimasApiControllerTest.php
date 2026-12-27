@@ -117,7 +117,7 @@ describe('representative meetings window', function (): void {
     test('a secretary-only nomination gives 403 for meetings of an outgoing linked institution', function (): void {
         $secretary = User::factory()->create();
         $source = Institution::factory()->for($this->tenant)->create();
-        $cadence = Cadence::factory()->for($source)->create();
+        $cadence = Cadence::factory()->current()->for($source)->create();
         InstitutionSecretary::create([
             'institution_id' => $source->id,
             'cadence_id' => $cadence->id,
@@ -281,7 +281,7 @@ test('a secretary-only nomination does not grant tenant Gantt access to an outgo
     $secretary = User::factory()->create();
     $source = $this->institution;
     $target = Institution::factory()->for($this->tenant)->create();
-    $cadence = Cadence::factory()->for($source)->create();
+    $cadence = Cadence::factory()->current()->for($source)->create();
     InstitutionSecretary::create([
         'institution_id' => $source->id,
         'cadence_id' => $cadence->id,
@@ -1389,7 +1389,7 @@ describe('padaliniai gantt', function (): void {
     test('a body the user administers as secretary appears in full', function (): void {
         $secretary = makeUser(Tenant::factory()->create(['type' => 'padalinys']));
         $administered = Institution::factory()->for($this->tenant)->create();
-        $secretary->secretariedInstitutions()->attach($administered, ['cadence_id' => Cadence::factory()->create()->id]);
+        $secretary->secretariedInstitutions()->attach($administered, ['cadence_id' => Cadence::factory()->current()->create()->id]);
 
         $rows = collect(asUser($secretary)->getJson(route('api.v1.admin.visak.gantt', [
             'tenant_ids' => [$this->tenant->id],
