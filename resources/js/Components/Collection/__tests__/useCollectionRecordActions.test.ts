@@ -70,15 +70,16 @@ describe('useCollectionRecordActions', () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it.each([false, true])('refreshes restored rows unless the record opens (%s)', (restoreOpensRecord) => {
+  it('refreshes restored rows while staying in the collection', () => {
     const onSuccess = vi.fn();
-    const actions = useCollectionRecordActions({ routePrefix: 'institutions', source: makeSource(onSuccess), restoreOpensRecord });
+    const actions = useCollectionRecordActions({ routePrefix: 'institutions', source: makeSource(onSuccess) });
 
     actions.select('restore:i1');
-    const options = vi.mocked(router.patch).mock.calls.at(-1)?.[2];
+    const options = vi.mocked(router.patch).mock.calls.at(-1)![2]!;
     options.onSuccess?.(page(), {} as never);
 
-    expect(onSuccess).toHaveBeenCalledTimes(restoreOpensRecord ? 0 : 1);
+    expect(options.preserveScroll).toBe(true);
+    expect(onSuccess).toHaveBeenCalledOnce();
   });
 });
 

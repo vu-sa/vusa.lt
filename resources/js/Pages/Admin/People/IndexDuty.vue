@@ -37,12 +37,13 @@
           </span>
         </CollectionPrimaryCell>
         <p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-          <template v-if="item.institution?.id && item.can_view_institution">
-            <Link :href="route('institutions.show', item.institution.id)" class="hover:text-brand hover:underline" data-slot="duty-row-institution-link">
-              {{ institutionTitle(item) }}
-            </Link>
-          </template>
-          <span v-else-if="institutionTitle(item) !== '—'">{{ institutionTitle(item) }}</span>
+          <InstitutionName
+            v-if="institutionTitle(item) !== '—'"
+            :name="institutionTitle(item)"
+            :archived="item.institution?.is_active === false"
+            :href="institutionHref(item)"
+            :data-slot="institutionHref(item) ? 'duty-row-institution-link' : undefined"
+          />
           <template v-for="fact in secondaryRowFacts(item)" :key="fact">
             <span v-if="item.institution?.id || institutionTitle(item) !== '—'" aria-hidden="true">·</span>
             <span>{{ fact }}</span>
@@ -61,19 +62,21 @@
           <InflectedDutyName :name="title(item)" />
         </span>
       </CollectionPrimaryCell>
-      <span v-else-if="column.key === 'institution'" class="inline-flex max-w-full min-w-0 items-center gap-1.5 text-muted-foreground">
-        <Link
-          v-if="item.institution?.id && item.can_view_institution"
-          :href="route('institutions.show', item.institution.id)"
-          class="min-w-0 truncate hover:text-brand hover:underline"
-          data-slot="duty-cell-institution-link"
-        >
-          {{ institutionTitle(item) }}
-        </Link>
-        <span v-else class="min-w-0 truncate">{{ institutionTitle(item) || '—' }}</span>
-        <ArchivedInstitutionBadge :active="item.institution?.is_active" icon-only />
-      </span>
+      <InstitutionName
+        v-else-if="column.key === 'institution'"
+        :name="institutionTitle(item)"
+        :archived="item.institution?.is_active === false"
+        :href="institutionHref(item)"
+        class="text-muted-foreground [&_[data-slot=institution-name-text]]:truncate"
+        :data-slot="institutionHref(item) ? 'duty-cell-institution-link' : undefined"
+      />
       <span v-else-if="column.key === 'email'" class="text-muted-foreground">{{ item.email || '—' }}</span>
+      <span v-else-if="column.key === 'types'" class="flex flex-wrap gap-1">
+        <Badge v-for="type in item.types" :key="type.id" variant="secondary" class="max-w-full whitespace-normal break-words">
+          {{ titleOf(type.title) }}
+        </Badge>
+        <span v-if="!item.types?.length" class="text-muted-foreground">—</span>
+      </span>
       <template v-else-if="column.key === 'occupancy'">
         <span
           v-if="isDeleted"
@@ -85,12 +88,19 @@
           v-else
           :duty-id="String(item.id)"
           :current-count="currentUsersCount(item)"
+          :total-count="totalUsersCount(item)"
         >
-          <span
-            class="tabular-nums"
-            :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-foreground'"
-            data-slot="duty-occupancy-cell"
-          >{{ occupancyLabel(item) }}</span>
+          <template v-if="currentUsersCount(item) === 0 || totalUsersCount(item) <= currentUsersCount(item)" #default>
+            <span
+              class="tabular-nums"
+              :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-foreground'"
+              data-slot="duty-occupancy-cell"
+            >{{ occupancyLabel(item) }}</span>
+            <!-- An empty duty still says so first, whoever held it before. -->
+            <span v-if="totalUsersCount(item) > currentUsersCount(item)" class="text-muted-foreground">
+              · {{ $t(':count iš viso', { count: String(totalUsersCount(item)) }) }}
+            </span>
+          </template>
         </DutyMembersSummary>
       </template>
     </template>
@@ -130,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Archive, ArchiveRestore, Merge, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref, shallowRef } from 'vue';
@@ -139,7 +149,7 @@ import { archivedStatus } from '@/Constants/statusIcons';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import { ArchiveRecordDialog, useUnarchive } from '@/Components/Archive';
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
@@ -153,13 +163,14 @@ import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
 import { EmptyState, StatusBadge } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import { entityText } from '@/Utils/entityText';
 
 interface Translation { lt?: string; en?: string }
-type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; can_update?: boolean; can_delete?: boolean; can_unarchive?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
+type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; members_total?: number; can_update?: boolean; can_delete?: boolean; can_unarchive?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
 
 const props = defineProps<{
   duties: { data: Duty[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
@@ -239,10 +250,12 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Pareigybė'), sortField: 'name' },
   { key: 'institution', label: $t('Institucija'), class: 'w-52' },
   { key: 'email', label: $t('El. paštas'), class: 'w-52', sortField: 'email' },
+  { key: 'types', label: $t('types.dutyType.title'), class: 'w-48', defaultHidden: true },
   { key: 'occupancy', label: $t('Nariai'), class: 'w-32', sortField: 'current_users_count' },
 ]);
 const isInactive = (item: Duty) => item.is_active === false;
 const currentUsersCount = (item: Duty) => item.current_users_count ?? 0;
+const totalUsersCount = (item: Duty) => Math.max(item.members_total ?? 0, currentUsersCount(item));
 const occupancyLabel = (item: Duty) => {
   const count = currentUsersCount(item);
   if (count === 0) return isInactive(item) ? '—' : $t('Neužimta');
@@ -253,6 +266,7 @@ const dutyKey = (duty: Duty) => String(duty.id);
 const titleOf = (value: Translation | string | null | undefined) => getTranslatedValue(value, undefined, '—');
 const title = (duty: Duty) => titleOf(duty.name);
 const institutionTitle = (duty: Duty) => titleOf(duty.institution?.short_name || duty.institution?.name);
+const institutionHref = (duty: Duty) => duty.institution?.id && duty.can_view_institution ? route('institutions.show', duty.institution.id) : undefined;
 const toMergeRecords = (duties: Duty[]): MergeRecord[] =>
   duties.map(duty => ({ id: duty.id, label: title(duty), context: institutionTitle(duty) }));
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);

@@ -1,3 +1,5 @@
+import { trans } from 'laravel-vue-i18n';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -10,6 +12,7 @@ import {
   dutyTypeOptions,
   paginated,
 } from '@/mocks/adminCollectionFixtures';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import IndexDuty from './IndexDuty.vue';
@@ -68,4 +71,42 @@ export const Default = meta.story();
 export const Empty = meta.story({ args: { state: 'empty' } });
 export const Trash = meta.story({ args: { state: 'trash' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
+export const DutyTypesColumn = meta.story({
+  tags: ['variant'],
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole('radio', { name: trans('Lentelė') });
+    const wasTable = table.getAttribute('aria-checked') === 'true';
+    await userEvent.click(table);
+    const headers = within(await canvas.findByRole('table'));
+    const name = trans('types.dutyType.title');
+    const columns = await canvas.findByRole('button', { name: trans('Stulpeliai') });
+    await userEvent.click(columns);
+    const picker = within(canvasElement.ownerDocument.body);
+    const option = await picker.findByRole('menuitemcheckbox', { name });
+    const wasVisible = option.getAttribute('aria-checked') === 'true';
+    if (wasVisible) {
+      await userEvent.click(option);
+      await waitFor(() => expect(option).toHaveAttribute('aria-checked', 'false'));
+    }
+    await userEvent.click(option);
+    await waitFor(() => expect(option).toHaveAttribute('aria-checked', 'true'));
+    await userEvent.keyboard('{Escape}');
+    await expect(await headers.findByRole('columnheader', { name })).toBeVisible();
+
+    // A closing menu releases the page a moment later.
+    const menuClosed = () => waitFor(() => expect(getComputedStyle(columns).pointerEvents).not.toBe('none'));
+    await menuClosed();
+    if (!wasVisible) {
+      await userEvent.click(columns);
+      await userEvent.click(await picker.findByRole('menuitemcheckbox', { name }));
+      await userEvent.keyboard('{Escape}');
+      await menuClosed();
+    }
+    if (!wasTable) await userEvent.click(canvas.getByRole('radio', { name: trans('Eilutės') }));
+  },
+});
 export const Phone = meta.story({ ...phoneStory });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\ForgetUserAccess;
+use App\Actions\ProjectDutyResponsibilities;
 use App\Enums\MailingListSourceType;
 use App\Enums\ResponsibilityScope;
 use App\Http\Controllers\AdminController;
@@ -175,7 +176,7 @@ class ResponsibilityController extends AdminController
 
         $holderIds = $this->holderIds($role);
 
-        DB::transaction(function () use ($role): void {
+        ProjectDutyResponsibilities::withRoleLock($role->id, function (Role $role): void {
             // One by one, so the projection takes the responsibility off every duty it reached.
             $role->grants()->get()->each->delete();
             $role->delete();
@@ -222,11 +223,11 @@ class ResponsibilityController extends AdminController
     // Authorized in StoreRoleGrantRequest: the role receiving the grant.
     public function storeGrant(StoreRoleGrantRequest $request, Role $role): RedirectResponse
     {
-        $role->grants()->firstOrCreate([
+        ProjectDutyResponsibilities::withRoleLock($role->id, fn (Role $role) => $role->grants()->firstOrCreate([
             'grantee_type' => $request->validated('grantee_type'),
             'grantee_id' => (string) $request->validated('grantee_id'),
             ...$request->scopeColumns(),
-        ]);
+        ]));
 
         return back()->with('success', __('responsibilities.messages.added'));
     }
@@ -234,17 +235,14 @@ class ResponsibilityController extends AdminController
     #[Authorize('update', 'role')]
     public function destroyGrant(Request $request, Role $role, string $grant): RedirectResponse
     {
-        // Resolved through the responsibility so a crafted id cannot reach another one's grant.
-        $responsibilityGrant = $role->grants()->find($grant);
+        return ProjectDutyResponsibilities::withRoleLock($role->id, function (Role $role) use ($request, $grant): RedirectResponse {
+            $responsibilityGrant = $role->grants()->findOrFail($grant);
+            ArchiveLock::authorize($responsibilityGrant);
 
-        abort_if(! $responsibilityGrant instanceof ResponsibilityGrant, 404);
-        ArchiveLock::authorize($responsibilityGrant);
+            $warning = $this->guardSelfLockout($request->user(), $this->reachesActor($request->user(), $responsibilityGrant), $request, fn () => $responsibilityGrant->delete());
 
-        if ($warning = $this->guardSelfLockout($request->user(), $this->reachesActor($request->user(), $responsibilityGrant), $request, fn () => $responsibilityGrant->delete())) {
-            return $warning;
-        }
-
-        return back()->with('success', __('responsibilities.messages.removed'));
+            return $warning ?? back()->with('success', __('responsibilities.messages.removed'));
+        });
     }
 
     /**
@@ -298,14 +296,15 @@ class ResponsibilityController extends AdminController
     {
         $grants = $role->grants()
             ->with(['scope', 'grantee' => fn (MorphTo $grantee) => $grantee
-                ->morphWith([Duty::class => ['institution:id,name,tenant_id', 'institution.tenant:id,shortname']])
-                ->morphWithCount([Institution::class => ['duties']])])
+                ->morphWith([Duty::class => ['institution:id,name,tenant_id', 'institution.tenant:id,shortname']])])
             ->get();
         $currentHolders = Duty::query()
             ->whereIn('id', $grants->where('grantee_type', MorphMap::alias(Duty::class))->pluck('grantee_id'))
             ->withCount('current_users')
             ->pluck('current_users_count', 'id');
         $gaps = collect(app(ResponsibilityPermissionGaps::class)->forRole($role))->keyBy(fn (array $gap) => $gap['duty']->id);
+        $institutionGrants = $grants->where('grantee_type', MorphMap::alias(Institution::class));
+        $institutionDutyCounts = ResponsibilityGrant::institutionDutyCounts($institutionGrants->modelKeys());
 
         return [
             'duties' => $grants->where('grantee_type', MorphMap::alias(Duty::class))
@@ -341,14 +340,14 @@ class ResponsibilityController extends AdminController
                         'id' => $grant->id,
                         'type' => ['id' => (int) $type->id, 'title' => (string) $type->getTranslation('title', app()->getLocale())],
                         ...$grant->scopePayload(),
-                        'duties_count' => DB::table('duty_duty_type')->whereIn('duty_type_id', DutyType::withDescendantIds([$type->id]))->distinct()->count('duty_id'),
+                        'duties_count' => $this->reachedDutyCount($grant),
                         'needs_scope' => $grant->needsScope(),
                     ]];
                 })
                 ->values()
                 ->all(),
-            'institutions' => $grants->where('grantee_type', MorphMap::alias(Institution::class))
-                ->flatMap(function (ResponsibilityGrant $grant): array {
+            'institutions' => $institutionGrants
+                ->flatMap(function (ResponsibilityGrant $grant) use ($institutionDutyCounts): array {
                     $institution = $grant->grantee;
 
                     if (! $institution instanceof Institution) {
@@ -359,7 +358,7 @@ class ResponsibilityController extends AdminController
                         'id' => $grant->id,
                         'institution' => ['id' => $institution->id, 'name' => (string) $institution->getTranslation('name', app()->getLocale())],
                         ...$grant->scopePayload(),
-                        'duties_count' => (int) $institution->duties_count,
+                        'duties_count' => (int) ($institutionDutyCounts[$grant->id] ?? 0),
                     ]];
                 })
                 ->values()
@@ -476,14 +475,16 @@ class ResponsibilityController extends AdminController
             return false;
         }
 
-        $duties = $actor->current_duties()->with('types:id')->get(['duties.id', 'duties.institution_id']);
+        return $actor->current_duties()
+            ->whereIn('duties.id', ResponsibilityGrant::dutyIdsQuery(ResponsibilityGrant::query()->whereKey($grant->id)))
+            ->exists();
+    }
 
-        return match ($grant->grantee_type) {
-            MorphMap::alias(Duty::class) => $duties->contains('id', $grant->grantee_id),
-            MorphMap::alias(DutyType::class) => in_array((int) $grant->grantee_id, DutyType::withAncestorIds($duties->flatMap(fn (Duty $duty): array => $duty->types->modelKeys())->values()->all()), true),
-            MorphMap::alias(Institution::class) => $duties->contains('institution_id', $grant->grantee_id),
-            default => false,
-        };
+    private function reachedDutyCount(ResponsibilityGrant $grant): int
+    {
+        return Duty::query()
+            ->whereIn('duties.id', ResponsibilityGrant::dutyIdsQuery(ResponsibilityGrant::query()->whereKey($grant->id)))
+            ->count();
     }
 
     /**

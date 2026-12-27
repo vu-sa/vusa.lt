@@ -57,6 +57,29 @@ describe('SheetHandle', () => {
     expect(open.value).toBe(false);
   });
 
+  it('stretches with resistance when pulled up, then springs back', async () => {
+    wrapper = mountSheet('bottom');
+    await nextTick();
+    const fire = (type: string, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY, button: 0 });
+      Object.defineProperties(event, { isPrimary: { value: true }, pointerId: { value: 1 } });
+      grip().dispatchEvent(event);
+    };
+
+    fire('pointerdown', 400);
+    fire('pointermove', 100);
+    const lifted = -Number(/-?[\d.]+/.exec(sheet().style.transform)?.[0]);
+    expect(lifted).toBeGreaterThan(20);
+    expect(lifted).toBeLessThan(72);
+    expect(sheet().style.boxShadow).not.toBe('');
+
+    fire('pointerup', 100);
+    await nextTick();
+    expect(open.value).toBe(true);
+    expect(sheet().style.transform).toBe('');
+    expect(sheet().style.boxShadow).toBe('');
+  });
+
   it('does not count a pull that paused as a flick', async () => {
     wrapper = mountSheet('bottom');
     await nextTick();

@@ -27,11 +27,12 @@
 
     <div class="relative flex min-h-0 flex-1 flex-col">
       <!-- A view-transition name creates a backdrop root, so the chrome itself owns the blur
-           over both scrolled content and the background behind the tab bar. -->
+           over both scrolled content and the background behind the tab bar. Fixed on phones: iOS blurs the
+           top edge of an installed app unless a fixed bar with its own colour stands there. -->
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        class="u-shell-chrome absolute inset-x-0 top-0 z-40 [view-transition-name:admin-chrome]"
+        class="u-shell-chrome absolute inset-x-0 top-0 z-40 max-md:fixed max-md:pt-[env(safe-area-inset-top,0px)] [view-transition-name:admin-chrome]"
       >
         <ShellTopBar
           :workspaces
@@ -47,6 +48,8 @@
           <SectionTabs :workspace="activeWorkspace" :active-section class="max-md:hidden" />
         </template>
       </div>
+
+      <PullToRefresh :distance :progress :is-pulling :is-refreshing :style="scrollAreaStyle" />
 
       <div
         ref="scrollArea"
@@ -99,12 +102,14 @@ import { computed, ref, watch } from 'vue';
 
 import StagingWatermark from '@/Components/Shared/StagingWatermark.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
+import { usePullToRefresh } from '@/Composables/usePullToRefresh';
 import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
 import { useStartFm } from '@/Composables/useStartFm';
 import { AppBackground } from '@/Features/Admin/Appearance';
 import { SeasonSnowGust, SeasonalRoot, useSeasonSnow } from '@/Features/Admin/Seasons';
+import { isReaderBusy } from '@/Plugins/inertiaLive';
 import { SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 
 import ShellTopBar from './ShellTopBar.vue';
@@ -112,6 +117,7 @@ import SectionTabs from './SectionTabs.vue';
 import MobileMenuPanel from './MobileMenuPanel.vue';
 import MobileContextBar from './MobileContextBar.vue';
 import MobileBottomBar from './MobileBottomBar.vue';
+import PullToRefresh from './PullToRefresh.vue';
 
 const radio = useStartFm();
 const { started: snowStarted } = useSeasonSnow();
@@ -143,6 +149,7 @@ const scrollAreaStyle = computed(() => {
 });
 
 const menuOpen = ref(false);
+const { distance, progress, isPulling, isRefreshing } = usePullToRefresh(scrollArea, () => !focused.value && !isReaderBusy());
 const { hasAnyAction: canCreate } = useActionWindowCatalog();
 // Visi skyriai lists only what the user may open, so it is never a dead end and is offered to everyone.
 const showAllSections = true;

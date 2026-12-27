@@ -1,7 +1,7 @@
 <template>
   <DialogTitle
     data-slot="sheet-title"
-    :class="cn('text-foreground font-semibold', props.class)"
+    :class="cn('min-h-6 text-foreground font-semibold', props.class)"
     v-bind="delegatedProps"
   >
     <slot />

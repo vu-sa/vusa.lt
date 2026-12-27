@@ -112,6 +112,15 @@ describe('RCBlockToolbarShell', () => {
     ]]);
   });
 
+  it('takes focus before a dialog opens, so closing the dialog returns it there', async () => {
+    const { wrapper } = mountShell();
+    const focus = vi.spyOn(wrapper.get('button[title="rich-content.block_settings"]').element as HTMLButtonElement, 'focus');
+
+    await wrapper.setProps({ dialogOpen: true });
+
+    expect(focus).toHaveBeenCalledOnce();
+  });
+
   it('does not render popover content until the toolbar hotspot is open', () => {
     const { wrapper } = mountShell({}, { default: '<div class="type-specific">Width picker</div>' });
     expect(wrapper.find('.type-specific').exists()).toBe(false);

@@ -569,6 +569,7 @@ declare global {
       created_at: string
       updated_at: string
       deleted_at?: string | null
+      base_duty_id?: string | null
       // mutators
       force_delete_blocked_reason: string
       has_protocol: boolean

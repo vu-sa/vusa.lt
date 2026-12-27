@@ -10,6 +10,9 @@ use App\Models\InstitutionFollow;
 use App\Models\InstitutionLink;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
+use App\Models\ResponsibilityExemption;
+use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Services\PublicUrlService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,7 +32,7 @@ beforeEach(function (): void {
 test('moves history and shared relations to the surviving institution', function (): void {
     $duty = Duty::factory()->for($this->source)->create();
     $term = Dutiable::factory()->forDuty($duty)->ended()->create();
-    $trashedDuty = Duty::factory()->for($this->source)->create();
+    $trashedDuty = Duty::factory()->for($this->source)->create(['base_duty_id' => $duty->id]);
     $trashedDuty->delete();
     $document = Document::factory()->for($this->source)->create();
     $meeting = Meeting::factory()->create();
@@ -47,6 +50,7 @@ test('moves history and shared relations to the surviving institution', function
         ->and($term->fresh()->duty_id)->toBe($duty->id)
         ->and($trashedDuty->fresh()->institution_id)->toBe($this->target->id)
         ->and($trashedDuty->fresh()->trashed())->toBeTrue()
+        ->and($trashedDuty->fresh()->base_duty_id)->toBe($duty->id)
         ->and($document->fresh()->institution_id)->toBe($this->target->id)
         ->and($meeting->institutions()->whereKey($this->target->id)->count())->toBe(1)
         ->and(InstitutionFollow::where('institution_id', $this->target->id)->where('user_id', $actor->id)->count())->toBe(1)
@@ -144,4 +148,21 @@ test('rejects conflicting access links and rolls back preceding changes', functi
     expect($cadence->fresh()->institution_id)->toBe($this->source->id)
         ->and($this->source->outgoingLinks()->count())->toBe(1)
         ->and($this->target->outgoingLinks()->count())->toBe(1);
+});
+
+test('moving an exempt duty into the surviving institution preserves the exemption', function (): void {
+    $duty = Duty::factory()->for($this->source)->create();
+    $peer = Duty::factory()->for($this->target)->create();
+    $role = Role::factory()->create();
+    ResponsibilityGrant::factory()->forWholeInstitution($this->source)->of($role)->create();
+    ResponsibilityGrant::factory()->forWholeInstitution($this->target)->of($role)->create();
+    $exemption = ResponsibilityExemption::factory()->for($duty)->for($role)->create();
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertRedirect(route('institutions.show', $this->target))->assertSessionHasNoErrors();
+
+    expect($duty->fresh()->institution_id)->toBe($this->target->id)
+        ->and($exemption->fresh()->duty_id)->toBe($duty->id)
+        ->and($duty->roles()->whereKey($role->id)->exists())->toBeFalse()
+        ->and($peer->roles()->whereKey($role->id)->exists())->toBeTrue();
 });

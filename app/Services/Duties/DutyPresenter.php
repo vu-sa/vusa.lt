@@ -2,6 +2,7 @@
 
 namespace App\Services\Duties;
 
+use App\Actions\Duties\ChooseBaseDuty;
 use App\Enums\StudyLanguage;
 use App\Enums\TenantType;
 use App\Models\Duty;
@@ -12,10 +13,12 @@ use App\Models\InstitutionType;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Policies\DutyPolicy;
 use App\Services\Sharepoint\SharepointFileService;
 use App\Services\UserPresenter;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 class DutyPresenter
 {
@@ -44,17 +47,21 @@ class DutyPresenter
         return $duty->archived_at !== null && $duty->institution?->isArchived() !== true && $actor->can('unarchive', $duty);
     }
 
-    /** @return array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string, updated_at: string, deleted_at: string|null, institution: array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null}|array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>}|null, users: list<array{id: string, email: string|null, phone: string|null, name: string, pronouns: string|null, show_pronouns: bool, updated_at: string, created_at: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, deleted_at: string|null, pivot: array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: string|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: string|null, created_at: string, updated_at: string, tenant: array{id: int, shortname: string}|null}}>, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, extra_attributes: array<array-key, mixed>|null, pivot: array{duty_id: string, duty_type_id: int}}>, former_names: list<array{id: string, duty_id: string, name: string, used_until: string, created_at: string|null, updated_at: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null}|array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string, updated_at: string, deleted_at: string|null, institution: array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null}|array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>}|null, users: list<array{id: string, email: string|null, phone: string|null, name: string, pronouns: string|null, show_pronouns: bool, updated_at: string, created_at: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, deleted_at: string|null, pivot: array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: string|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: string|null, created_at: string, updated_at: string, tenant: array{id: int, shortname: string}|null}}>, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, extra_attributes: array<array-key, mixed>|null, pivot: array{duty_id: string, duty_type_id: int}}>, former_names: list<array{id: string, duty_id: string, name: string, used_until: string, created_at: string|null, updated_at: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null, tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null, laravel_through_key: string}>} */
+    /** @return array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string, updated_at: string, deleted_at: string|null, institution: array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null}|array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>}|null, base_duty: array{id: string, name: string, can_view: bool}|null, nested_marks: object, users: list<array{cadences: list<array{id: string, ordinal: int}>, id: string, email: string|null, phone: string|null, name: string, pronouns: string|null, show_pronouns: bool, updated_at: string, created_at: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, deleted_at: string|null, pivot: array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: string|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: string|null, created_at: string, updated_at: string, tenant: array{id: int, shortname: string}|null}}>, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, extra_attributes: array<array-key, mixed>|null, pivot: array{duty_id: string, duty_type_id: int}}>, former_names: list<array{id: string, duty_id: string, name: string, used_until: string, created_at: string|null, updated_at: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null}|array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, created_at: string, updated_at: string, deleted_at: string|null, institution: array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null}|array{id: string, name: string|null, short_name: string|null, alias: string, description: string|null, address: string|null, phone: string|null, email: string|null, working_hours: string|null, website: string|null, logo_url: string|null, facebook_url: string|null, instagram_url: string|null, tenant_id: int|null, is_active: int, meeting_periodicity_days: int, created_at: string, updated_at: string, deleted_at: string|null, tenant: array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>}|null, users: list<array{id: string, email: string|null, phone: string|null, name: string, pronouns: string|null, show_pronouns: bool, updated_at: string, created_at: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, deleted_at: string|null, pivot: array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: string|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: string|null, created_at: string, updated_at: string, tenant: array{id: int, shortname: string}|null}}>, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, extra_attributes: array<array-key, mixed>|null, pivot: array{duty_id: string, duty_type_id: int}}>, former_names: list<array{id: string, duty_id: string, name: string, used_until: string, created_at: string|null, updated_at: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null, tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null, laravel_through_key: string}>} */
     public static function forShow(Duty $duty, User $viewer): array
     {
         $attributes = $duty->attributesToArray();
         $archived = $duty->isArchived();
         $canUpdate = $viewer->can('update', $duty);
+        $cadences = DutyPanelPresenter::servedCadences($duty, $viewer);
         $users = [];
         foreach ($duty->users as $user) {
             /** @var Dutiable $term */
             $term = $user->getRelation('pivot');
-            $users[] = self::holder($user, ! $archived && ($canUpdate || $viewer->can('manageDutiable', $term)));
+            $users[] = [
+                ...self::holder($user, ! $archived && ($canUpdate || $viewer->can('manageDutiable', $term))),
+                'cadences' => $cadences[$term->id] ?? [],
+            ];
         }
         $types = [];
         foreach ($duty->types as $type) {
@@ -82,6 +89,8 @@ class DutyPresenter
             'deleted_at' => $attributes['deleted_at'],
             'institution' => $duty->institution === null ? null : self::institution($duty->institution),
             'users' => $users,
+            'base_duty' => self::baseDuty($duty, $viewer),
+            'nested_marks' => (object) self::nestedMarks($duty, $viewer, $canUpdate),
             'types' => $types,
             'former_names' => $formerNames,
             'sharepointPath' => SharepointFileService::pathOrNull($duty),
@@ -96,6 +105,82 @@ class DutyPresenter
             }
             $payload['tenants'] = $tenants;
         }
+
+        return $payload;
+    }
+
+    /** @return array{id: string, name: string, can_view: bool}|null */
+    private static function baseDuty(Duty $duty, User $viewer): ?array
+    {
+        $base = $duty->base_duty_id === null ? null : $duty->baseDuty()->withTrashed()->first();
+
+        return $base === null ? null : [
+            'id' => $base->id,
+            'name' => (string) $base->name,
+            'can_view' => ! $base->trashed() && $viewer->can('view', $base),
+        ];
+    }
+
+    /** @return list<array{id: string, name: string, institution_id: string}> */
+    public static function baseOptions(Collection $institutionIds, ?Duty $duty = null): array
+    {
+        $options = [];
+        foreach (ChooseBaseDuty::candidates($duty)->whereIn('institution_id', $institutionIds)
+            ->orderBy('order')->orderBy('id')->get(['id', 'name', 'institution_id']) as $base) {
+            $options[] = ['id' => $base->id, 'name' => (string) $base->name, 'institution_id' => $base->institution_id];
+        }
+
+        return $options;
+    }
+
+    /** @return array<string, list<array{duty_id: string, name: string, use_original_duty_name: bool, pronouns: string|null, show_pronouns: bool, duty_pronouns: array{lt: string, en: string}}>> */
+    private static function nestedMarks(Duty $duty, User $viewer, bool $canUpdate): array
+    {
+        $limit = ! $canUpdate && $viewer->can('managePeople', $duty)
+            ? app(DutyPolicy::class)->sharedAssignableTenantIds($viewer, $duty)
+            : null;
+        $holders = $duty->users->filter(fn (User $user) => self::isRunning($user->pivot)
+            && ($limit === null || $limit->contains($user->pivot->tenant_id)))->keyBy('id');
+
+        if ($holders->isEmpty()) {
+            return [];
+        }
+
+        $nested = $duty->nestedDuties()->with(['current_users' => fn ($query) => $query
+            ->whereIn('users.id', $holders->keys())
+            ->when($limit !== null, fn ($query) => $query->whereIn('dutiables.tenant_id', $limit))])->get();
+        $marks = [];
+        foreach ($nested as $child) {
+            foreach ($child->current_users->unique('id') as $holder) {
+                $person = $holders->get($holder->id);
+                $marks[$holder->id][] = [
+                    'duty_id' => $child->id,
+                    'name' => (string) $child->name,
+                    'use_original_duty_name' => (bool) $holder->pivot->use_original_duty_name,
+                    'pronouns' => $person->show_pronouns ? (string) $person->pronouns : null,
+                    'show_pronouns' => $person->show_pronouns,
+                    'duty_pronouns' => [
+                        'lt' => (string) $person->getTranslation('pronouns', 'lt', false),
+                        'en' => (string) $person->getTranslation('pronouns', 'en', false),
+                    ],
+                ];
+            }
+        }
+
+        return $marks;
+    }
+
+    /** @return array<string, mixed> */
+    public static function forEdit(Duty $duty, User $viewer): array
+    {
+        $payload = self::withTermPivots($duty, ['current_users']);
+        $payload['base_duty_id'] = $duty->base_duty_id;
+        foreach ($duty->current_users->values() as $index => $user) {
+            $payload['current_users'][$index]['can_view'] = $viewer->can('view', $user);
+        }
+        $payload['former_names'] = $duty->formerNames
+            ->map(fn (DutyName $former) => ['name' => $former->getTranslations('name'), 'used_until' => $former->used_until->toDateString()])
+            ->values()->all();
 
         return $payload;
     }

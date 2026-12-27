@@ -52,7 +52,7 @@ describe('MyDutyTermRow', () => {
     expect(wrapper.text()).toContain('2026-02-01');
     expect(wrapper.text()).toContain('access.term.ex_officio');
     expect(wrapper.text()).toContain('access.term.represents');
-    expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="institution-inactive-mark"]').exists()).toBe(true);
     wrapper.unmount();
   });
 

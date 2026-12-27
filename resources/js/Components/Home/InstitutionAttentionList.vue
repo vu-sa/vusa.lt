@@ -17,6 +17,9 @@
           :title-lines="2"
           class="flex-1 [&>a]:text-[0.9375rem] [&>a]:font-medium!"
         >
+          <template v-if="institution.is_active === false" #default>
+            <InstitutionName :name="institution.name" archived />
+          </template>
           <template v-if="institution.activity_request" #sub>
             <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5" data-slot="institution-request-sub">
               <template v-if="institution.is_followed">
@@ -107,10 +110,11 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { StatusText } from '@/Components/Patterns';
-import { archivedStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
+import { institutionActivityStatuses } from '@/Constants/statusIcons';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { InstitutionActivityStatus } from '@/Types/enums';
 import type { InstitutionPendingRequest } from '@/Types/InstitutionActivity';
@@ -154,7 +158,7 @@ const dateFormatters = {
 
 function statusOf(institution: InstitutionActivityInsight) {
   if (institution.is_active === false) {
-    return archivedStatus;
+    return null;
   }
 
   if (institution.tracks_periodicity === false || !institution.status) {

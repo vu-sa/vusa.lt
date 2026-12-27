@@ -132,6 +132,7 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
     success: string | null;
     warning: string | null;
     error: string | null;
+    toast_action?: { url: string } | null;
     toast_duration?: number | null;
     toast_description?: string | null;
     access_change_warning?: string | null;

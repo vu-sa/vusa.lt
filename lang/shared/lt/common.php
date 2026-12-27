@@ -83,6 +83,7 @@ return [
     'stop_animation' => 'Sustabdyti animaciją',
     'full_screen' => 'Visas ekranas',
     'graph_controls' => 'Schemos valdymas',
+    'reset_column_widths' => 'Atkurti stulpelių pločius',
     'reset_view' => 'Atstatyti vaizdą',
     'form_input_lost' => 'Tai, ką įvedei formoje, nebus išsaugota.',
     'stay_on_page' => 'Likti puslapyje',

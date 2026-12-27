@@ -3,7 +3,10 @@
 namespace App\Actions\Dutiables;
 
 use App\Models\Cadence;
+use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Models\User;
+use App\Support\Dutiables\BaseTermCoverage;
 use App\Support\Dutiables\CadenceMatcher;
 use App\Support\Dutiables\DutiableDiagnostic;
 use App\Support\Dutiables\ExOfficioSeatDates;
@@ -22,13 +25,22 @@ class AnalyzeDutiableTimeline
      * @param  Collection<int, Cadence>  $cadences
      * @param  array<string, array{start_date: string, end_date: string|null}>  $overrides
      *                                                                                      projected state, so the preview can diff "before" against "after"
+     * @param  list<string>  $includeNestedOf
+     * @param  Collection<int, Dutiable>|null  $relatedBaseRows
      * @return list<array<string, mixed>>
      */
-    public static function execute(Collection $rows, Collection $cadences, array $overrides = []): array
-    {
+    public static function execute(
+        Collection $rows,
+        Collection $cadences,
+        array $overrides = [],
+        array $includeNestedOf = [],
+        ?User $viewer = null,
+        ?Collection $relatedBaseRows = null,
+    ): array {
         $periods = self::periods($rows, $overrides);
 
         $findings = [
+            ...self::outsideBaseTerm($rows, $overrides, $rows->whereIn('id', $includeNestedOf)->concat($relatedBaseRows ?? []), $viewer),
             ...self::inverted($rows, $periods),
             ...self::overlapsAndBoundaries($rows, $periods),
             ...self::openEndedStale($rows, $periods, $cadences),
@@ -39,6 +51,62 @@ class AnalyzeDutiableTimeline
         ];
 
         return array_map(fn (DutiableDiagnostic $diagnostic) => $diagnostic->toArray(), $findings);
+    }
+
+    /** @return list<DutiableDiagnostic> */
+    private static function outsideBaseTerm(Collection $rows, array $overrides, Collection $changedBases, ?User $viewer): array
+    {
+        (new EloquentCollection($rows->all()))->loadMissing('duty');
+        $nested = $rows->filter(fn (Dutiable $row) => $row->duty?->base_duty_id !== null)
+            ->concat(self::relatedNestedTerms($changedBases, $viewer))->unique('id');
+        if ($nested->isEmpty()) {
+            return [];
+        }
+
+        $key = fn (Dutiable $row, string $dutyId): string => "$dutyId:$row->dutiable_type:$row->dutiable_id";
+        $periods = self::periods($nested, $overrides);
+        $baseTerms = Dutiable::whereIn('duty_id', $nested->pluck('duty.base_duty_id')->unique())
+            ->whereIn('dutiable_id', $nested->pluck('dutiable_id')->unique())
+            ->get(['id', 'duty_id', 'dutiable_id', 'dutiable_type', 'start_date', 'end_date']);
+        $baseTerms = $baseTerms->concat($changedBases->whereIn('id', array_keys($overrides)))->unique('id');
+        $grouped = $baseTerms->groupBy(fn (Dutiable $row) => $key($row, $row->duty_id));
+        $basePeriods = self::periods($baseTerms, $overrides);
+        $findings = [];
+
+        foreach ($nested as $row) {
+            $period = $periods[$row->id];
+            $coverage = $grouped->get($key($row, $row->duty->base_duty_id), collect())
+                ->map(fn (Dutiable $base) => $basePeriods[$base->id]);
+
+            if (! BaseTermCoverage::covers($coverage, $period['start'], $period['end'], tolerance: 1)) {
+                $findings[] = new DutiableDiagnostic(
+                    'outside_base_term', DutiableDiagnostic::SEVERITY_WARNING, [$row->id], $row->duty_id,
+                );
+            }
+        }
+
+        return $findings;
+    }
+
+    /** @return Collection<int, Dutiable> */
+    private static function relatedNestedTerms(Collection $changed, ?User $viewer): Collection
+    {
+        if ($changed->isEmpty() || $viewer === null) {
+            return collect();
+        }
+
+        $byBase = $changed->groupBy('duty_id');
+        $children = Duty::query()->whereIn('base_duty_id', $byBase->keys())->get(['id', 'base_duty_id']);
+        if ($children->isEmpty()) {
+            return collect();
+        }
+
+        return Dutiable::whereIn('duty_id', $children->modelKeys())
+            ->whereIn('dutiable_id', $changed->pluck('dutiable_id')->unique())
+            ->with(['duty.institution', 'user'])->get()
+            ->filter(fn (Dutiable $term) => $byBase->get($term->duty->base_duty_id, collect())
+                ->contains(fn (Dutiable $base) => $base->dutiable_id === $term->dutiable_id && $base->dutiable_type === $term->dutiable_type)
+                && $viewer->can('manageDutiable', $term));
     }
 
     /**

@@ -2,6 +2,7 @@ import { computed, ref, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 import { trans } from 'laravel-vue-i18n';
 
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
+import { onPageRefresh } from '@/Composables/usePullToRefresh';
 import { getFacetValueLabel } from '@/Search/admin/Config/collectionFacetConfig';
 import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
 
@@ -122,6 +123,8 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
 
     controller.toggleFilter(field, field.includes('year') ? Number(value) : value);
   }
+
+  onPageRefresh(() => void controller.refresh());
 
   return {
     directInstitutionIds: computed(() => controller.adminSearch.getDirectInstitutionIds(options.collection)),

@@ -7,8 +7,10 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\MorphMap;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\PermissionRegistrar;
@@ -20,6 +22,17 @@ use Spatie\Permission\PermissionRegistrar;
 class ProjectDutyResponsibilities
 {
     private const int CHUNK = 500;
+
+    /**
+     * @template T
+     *
+     * @param  Closure(Role): T  $mutation
+     * @return T
+     */
+    public static function withRoleLock(string $roleId, Closure $mutation): mixed
+    {
+        return DB::transaction(fn () => $mutation(Role::query()->lockForUpdate()->findOrFail($roleId)));
+    }
 
     /**
      * @param  iterable<string>  $dutyIds
@@ -112,7 +125,12 @@ class ProjectDutyResponsibilities
             ->whereIn('duties.id', $dutyIds)
             ->get(['duties.id as duty_id', 'grants.role_id']);
 
-        return self::group($direct->concat($viaType)->concat($viaInstitution));
+        $exemptions = DB::table('responsibility_exemptions')->whereIn('duty_id', $dutyIds)->get(['duty_id', 'role_id'])
+            ->groupBy('duty_id')->map(fn (Collection $rows): array => array_fill_keys($rows->pluck('role_id')->all(), true));
+        $inherited = $viaType->concat($viaInstitution)
+            ->reject(fn (object $row): bool => isset($exemptions[$row->duty_id][$row->role_id]));
+
+        return self::group($direct->concat($inherited));
     }
 
     /**

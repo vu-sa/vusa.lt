@@ -1,9 +1,23 @@
 <?php
 
 return [
+    'cadence_ordinal' => ':number-:ending kadencija',
+    'nesting' => [
+        'chosen_from' => 'Renkama iš',
+        'merge_base_conflict' => 'Prieš sujungdamas pareigybes, lauke „:field“ pasirink tą pačią pagrindinę pareigybę.',
+        'no_base' => 'Be pagrindinės pareigybės',
+        'invalid_base' => 'Pasirink tinkamą pagrindinę pareigybę iš tos pačios institucijos.',
+        'move_base' => 'Prieš perkeldamas pareigybę panaikink jos ryšius su iš jos renkamomis pareigybėmis.',
+        'ex_officio_conflict' => 'Tos pačios pareigybės negali būti susietos ir rinkimo, ir ex officio ryšiu.',
+        'add_base_term' => 'Pridėti ir į pareigybę „:duty“',
+        'base_term_missing' => 'Pareigybės „:duty“ laikotarpis neapima visų pasirinktų datų.',
+        'base_term_unavailable' => 'Pagrindinės pareigybės laikotarpio šiomis datomis pridėti nebegalima. Patikrink datas ir bandyk dar kartą.',
+    ],
+
     'next_holders' => 'Nuo :date – :names',
 
     'fold' => [
+        'exemption_removes_access' => 'Sujungus šias pareigybes esami arba būsimi nariai netektų prieigos.',
         'access_changed' => 'Šias pareigybes gali sujungti tik super administratorius, nes pasikeistų narių teisės.',
     ],
 
@@ -192,6 +206,7 @@ return [
                 'boundary_shared' => 'Vienas laikotarpis baigiasi kito pradžios dieną',
                 'open_ended_stale' => 'Neterminuota nuo ankstesnės kadencijos',
                 'ex_officio_drift' => 'Ex officio datos nesutampa su šaltiniu',
+                'outside_base_term' => 'Laikotarpis nepatenka į pagrindinės pareigybės laikotarpį',
                 'off_cadence' => 'Data nesutampa su kadencijos riba',
                 'spans_cadences' => 'Perrinkta kelioms kadencijoms',
                 'orphan_derived_suspect' => 'Įtartinas ex officio įrašas be šaltinio',

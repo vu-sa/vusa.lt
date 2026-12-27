@@ -82,6 +82,7 @@ export interface SearchHit<Collection extends string> {
   /** Contextual colored status badge shown on the list row. */
   statusBadge?: StatusPresentation | null;
   inactiveInstitution?: boolean;
+  archivedInstitutionSubtitle?: boolean;
   /** Context shown as a neutral chip rather than a status. */
   contextBadge?: string;
   /** Duties only: the row belongs to a tenant outside the user's own scope. */
@@ -194,6 +195,7 @@ export const mapMeeting: Mapper<MeetingSearchResult> = (m: MeetingSearchResult, 
   editHref: route('meetings.edit', m.id),
   statusBadge: statusFor(meetingCompletionStatuses, m.completion_status),
   inactiveInstitution: Boolean(m.inactive_institution_ids?.length),
+  archivedInstitutionSubtitle: m.inactive_institution_ids?.includes(m.institution_ids?.[0] ?? ''),
   isRelated: computeIsRelated(m.institution_ids, ctx?.directInstitutionIds),
 });
 export const mapAgendaItem: Mapper<AgendaItemSearchResult> = (a: AgendaItemSearchResult, ctx?: MapperContext) => ({
@@ -207,6 +209,7 @@ export const mapAgendaItem: Mapper<AgendaItemSearchResult> = (a: AgendaItemSearc
   editHref: route('agendaItems.edit', a.id),
   statusBadge: statusFor(voteStatuses, a.decision),
   inactiveInstitution: Boolean(a.inactive_institution_ids?.length),
+  archivedInstitutionSubtitle: a.inactive_institution_ids?.includes(a.institution_ids?.[0] ?? ''),
   isRelated: computeIsRelated(a.institution_ids, ctx?.directInstitutionIds),
 });
 export const mapInstitution: Mapper<InstitutionSearchResult> = (i: InstitutionSearchResult) => ({
@@ -246,6 +249,7 @@ export const mapDuty: Mapper<DutySearchResult> = (d: DutySearchResult, ctx?: Map
     editHref: route('duties.edit', d.id),
     isExternal: external,
     inactiveInstitution: d.institution_is_active === false,
+    archivedInstitutionSubtitle: d.institution_is_active === false,
     contextBadge: external ? d.tenant_shortname : undefined,
   };
 };

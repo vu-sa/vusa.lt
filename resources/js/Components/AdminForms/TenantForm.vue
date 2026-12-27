@@ -69,11 +69,10 @@
           <template #trigger>
             <Button id="tenant-primary-institution" type="button" variant="field" class="w-full">
               <span class="min-w-0 truncate" :class="{ 'text-muted-foreground': !institution }">
-                {{ institution?.name ?? $t('forms.tenants.pick_institution') }}
+                <InstitutionName :name="institution?.name ?? $t('forms.tenants.pick_institution')" :archived="institution?.is_active === false" native-title />
                 <span v-if="foreignInstitution" class="text-muted-foreground">· {{ institution?.tenant?.shortname }}</span>
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <ArchivedInstitutionBadge :active="institution?.is_active" />
                 <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
               </span>
             </Button>
@@ -149,7 +148,7 @@ import { ChevronsUpDown, Settings2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';

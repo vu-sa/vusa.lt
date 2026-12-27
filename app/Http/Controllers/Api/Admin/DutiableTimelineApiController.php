@@ -41,7 +41,7 @@ class DutiableTimelineApiController extends ApiController
     {
         $actor = $this->requireAuth($request);
 
-        $plan = PlanDutiableTimelineChanges::execute($request->operations());
+        $plan = PlanDutiableTimelineChanges::execute($request->operations(), viewer: $actor);
 
         return $this->jsonSuccess(array_merge($plan->toArray(), [
             // Telegraphs the guardSelfLockout prompt the commit will raise, rather than

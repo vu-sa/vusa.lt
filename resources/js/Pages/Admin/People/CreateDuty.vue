@@ -5,6 +5,7 @@
     :assignable-institutions
     :assignable-tenants
     :assignable-duties
+    :selectable-base-duties
     @submit:form="handleSubmit"
   />
 </template>
@@ -18,6 +19,7 @@ const props = defineProps<{
   dutyTypes: App.Entities.DutyType[];
   assignableInstitutions: App.Entities.Institution[];
   assignableTenants: { id: number; shortname: string; type?: string }[];
+  selectableBaseDuties?: { id: string; name: string; institution_id: string }[];
   assignableDuties: Array<{ id: string; name: string; institution?: App.Entities.Institution | Record<string, unknown> }>;
   prefillInstitutionId?: string | null;
 }>();

@@ -239,7 +239,7 @@ describe('ShowDuty.vue', () => {
         ...baseDuty,
         users: [
           holder('old', 'Senas Narys', { start_date: '2020-07-01', end_date: '2021-06-30', additional_email: 'old@vusa.lt' }),
-          holder('recent', 'Naujesnis Narys', { start_date: '2025-07-01', end_date: '2026-06-30', additional_email: 'recent@vusa.lt' }),
+          { ...holder('recent', 'Naujesnis Narys', { start_date: '2025-07-01', end_date: '2026-06-30', additional_email: 'recent@vusa.lt' }), cadences: [{ id: 'c-2025', ordinal: 2 }] },
         ],
       },
       cadences: [
@@ -251,6 +251,7 @@ describe('ShowDuty.vue', () => {
     expect(groups.map(group => group.attributes('data-cadence-group'))).toEqual(['c-2025', 'other']);
     expect(groups[0]?.text()).toContain('2025–2026');
     expect(groups[0]?.text()).toContain('Naujesnis Narys');
+    expect(groups[0]?.find('[data-testid="member-term-cadence"]').exists()).toBe(true);
     expect(groups[0]?.text()).not.toContain('recent@vusa.lt');
     expect(groups[1]?.text()).toContain('dutiables.other_dates');
     expect(groups[1]?.text()).toContain('Senas Narys');

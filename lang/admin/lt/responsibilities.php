@@ -106,7 +106,7 @@ return [
     ],
 
     'grants' => [
-        'intro' => 'Dažniausiai atsakomybę suteiki pareigybei. Pareigybės tipui suteikta atsakomybė atitenka visoms to tipo pareigybėms, institucijai – visoms jos pareigybėms.',
+        'intro' => 'Dažniausiai atsakomybę suteiki pareigybei. Pareigybės paveldi savo tipo ar institucijos atsakomybes, jei joms nenustatyta išimtis.',
         'duties' => 'Pareigybės',
         'duties_empty' => 'Tiesiogiai nesuteikta jokiai pareigybei.',
         'duty_types' => 'Pareigybių tipai',
@@ -155,6 +155,9 @@ return [
     ],
 
     'duty' => [
+        'exempt' => 'Netaikyti',
+        'not_applied' => 'Netaikoma',
+        'unexempt' => 'Taikyti vėl',
         'title' => 'Atsakomybės',
         'description' => 'Ką ši pareigybė daro. Atsakomybės suteikia ir tam reikalingas teises.',
         'remove_confirm' => 'Pašalinti atsakomybę „:name“?',
@@ -196,6 +199,9 @@ return [
     ],
 
     'validation' => [
+        'not_inherited' => 'Ši pareigybė nepaveldi šios atsakomybės.',
+        'no_exemption' => 'Šiai pareigybei ši išimtis nenustatyta.',
+        'merge_exemption_conflict' => 'Sujungus pareigybes, tiesiogiai suteikta atsakomybė apeitų paveldėjimo išimtį.',
         'not_grantable' => 'Šios atsakomybės suteikti negali: ją gali suteikti tik ją turintys arba atsakomybes valdantys nariai.',
         'scope_not_allowed' => 'Šiai atsakomybei toks priskyrimas negalimas.',
         'target_out_of_reach' => 'Šio padalinio, institucijos ar tipo tvarkyti negali.',

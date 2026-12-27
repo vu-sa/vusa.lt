@@ -182,8 +182,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                       <p class="font-semibold text-sm sm:text-base text-foreground group-hover:text-brand transition-colors truncate">
-                        {{ institution.name }}
-                        <ArchivedInstitutionBadge :active="institution.is_active" />
+                        <InstitutionName :name="getTranslatedValue(institution.name)" :archived="institution.is_active === false" native-title />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
                         <Badge v-if="institution.tenant?.shortname" variant="secondary">
@@ -232,8 +231,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                       <p class="font-semibold text-sm sm:text-base text-foreground group-hover:text-brand transition-colors truncate">
-                        {{ institution.name }}
-                        <ArchivedInstitutionBadge :active="institution.is_active" />
+                        <InstitutionName :name="getTranslatedValue(institution.name)" :archived="institution.is_active === false" native-title />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
                         <Badge v-if="institution.tenant?.shortname" variant="secondary">
@@ -295,7 +293,7 @@ import {
   Loader2,
 } from '@lucide/vue';
 
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
@@ -305,6 +303,7 @@ import { Label } from '@/Components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
 import { entityText } from '@/Utils/entityText';
 

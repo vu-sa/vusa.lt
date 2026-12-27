@@ -51,7 +51,7 @@ class ResolveCadenceForDuty
      * @param  Collection<int, Duty>  $duties
      * @return array<string, Collection<int, Cadence>> keyed by duty id
      */
-    private static function applicableForDuties(Collection $duties): array
+    public static function applicableForDuties(Collection $duties): array
     {
         $institutionIds = $duties->pluck('institution_id')->filter()->unique()->values();
 

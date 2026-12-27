@@ -94,6 +94,7 @@ final class MorphMap
         'reservation_user' => Models\Pivots\ReservationUser::class,
         'resource' => Models\Resource::class,
         'resource_category' => Models\ResourceCategory::class,
+        'responsibility_exemption' => Models\ResponsibilityExemption::class,
         'responsibility_grant' => Models\ResponsibilityGrant::class,
         'role' => Models\Role::class,
         'sharepoint_folder' => Models\SharepointFolder::class,

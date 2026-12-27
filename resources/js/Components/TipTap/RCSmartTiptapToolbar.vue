@@ -5,11 +5,11 @@
       v-show="isVisible && !isClosed"
       ref="toolbarRef"
       data-rc-smart-toolbar
-      class="pointer-events-auto fixed z-40 flex flex-col gap-1 rounded-lg border border-border bg-popover p-1.5 shadow-lg text-foreground transition-[top,left] duration-150 ease-out"
+      class="pointer-events-auto fixed z-40 flex max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-lg border border-border bg-popover p-0.5 shadow-lg text-foreground transition-[top,left] duration-150 ease-out"
       :style="toolbarStyle"
       @mousedown.prevent
     >
-      <div class="flex flex-nowrap items-center gap-1">
+      <TiptapToolbarRow floating>
         <!-- Heading Level Selector -->
         <Select :model-value="commands.currentHeadingLevel.value" @update:model-value="commands.setHeadingLevel($event as string)">
           <SelectTrigger size="sm" class="h-8 w-28 text-xs" :aria-label="$t('rich-content.text_style')">
@@ -108,21 +108,21 @@
           <Redo2 class="size-3.5" />
         </Button>
 
-        <!-- Close / Minimize button -->
-        <Separator orientation="vertical" class="mx-0.5 h-5" />
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          class="text-muted-foreground hover:text-foreground"
-          :title="$t('rich-content.close_toolbar')"
-          @click="isClosed = true"
-        >
-          <X class="size-3.5" />
-        </Button>
-      </div>
+        <template #end>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            class="text-muted-foreground hover:text-foreground"
+            :title="$t('rich-content.close_toolbar')"
+            @click="isClosed = true"
+          >
+            <X class="size-3.5" />
+          </Button>
+        </template>
+      </TiptapToolbarRow>
 
-      <TiptapTableTools v-if="editor.isActive('table')" :editor class="border-t border-border pt-1" />
+      <TiptapTableTools v-if="editor.isActive('table')" :editor class="overflow-x-auto border-t border-border pt-1" />
     </div>
 
     <!-- Minimized Trigger Pill when closed -->
@@ -141,7 +141,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link, Undo2, Redo2, Quote, Table2, ImagePlus, X, Type } from '@lucide/vue';
@@ -155,6 +155,7 @@ import TiptapListButtons from './TiptapListButtons.vue';
 import TiptapLinkButton from './TiptapLinkButton.vue';
 import TiptapMoreMenu from './TiptapMoreMenu.vue';
 import TiptapTableTools from './TiptapTableTools.vue';
+import TiptapToolbarRow from './TiptapToolbarRow.vue';
 import TiptapToolButton from './TiptapToolButton.vue';
 import { shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
 import { useTiptapCommands } from './composables/useTiptapCommands';
@@ -172,6 +173,7 @@ const props = withDefaults(defineProps<{
   stickyTopOffset: 72,
 });
 
+const EDGE_GAP = 8;
 const toolbarRef = ref<HTMLElement | null>(null);
 const toolbarPortal = inject(SMART_TIPTAP_TOOLBAR_PORTAL_KEY, null);
 const toolbarPortalTarget = computed(() => toolbarPortal?.value ?? null);
@@ -229,8 +231,8 @@ function updatePosition(): void {
       const clampedTop = Math.max(props.stickyTopOffset, targetTop);
 
       // Horizontal position: match start of paragraph, bounded by window width
-      const maxWidth = window.innerWidth - (toolbarRef.value?.offsetWidth ?? 500) - 16;
-      const clampedLeft = Math.min(Math.max(16, rect.left), Math.max(16, maxWidth));
+      const maxLeft = window.innerWidth - (toolbarRef.value?.offsetWidth ?? 500) - EDGE_GAP;
+      const clampedLeft = Math.min(Math.max(EDGE_GAP, rect.left), Math.max(EDGE_GAP, maxLeft));
 
       positionCoords.value = {
         top: clampedTop,
@@ -314,6 +316,9 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.editor, updatePosition);
+
+// A hidden toolbar measures zero, so its edges are only right once it shows.
+watch(isVisible, () => nextTick(updatePosition));
 
 watch(() => props.containerRef, () => {
   updatePosition();

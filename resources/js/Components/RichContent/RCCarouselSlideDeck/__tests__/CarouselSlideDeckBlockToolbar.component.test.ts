@@ -92,7 +92,7 @@ describe('CarouselSlideDeckBlockToolbar', () => {
     const emitted = wrapper.emitted('update:content');
     expect(emitted).toBeTruthy();
     const updatedContent = emitted!.at(-1)![0] as ContentPart;
-    expect(updatedContent.json_content.map((s: any) => s.title)).toEqual(['Slide 2', 'Slide 1']);
+    expect(updatedContent.json_content.map((slide: { title?: string }) => slide.title)).toEqual(['Slide 2', 'Slide 1']);
   });
 
   it('removes a slide when slides > 1', async () => {

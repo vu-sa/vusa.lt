@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybės
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Browser/CollectionTrashRefreshTest.php
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts
@@ -146,6 +146,17 @@ tipą ar konkretų organą ši pareigybė atsako (pavyzdžiui, *Studentų atstov
 Atsakomybė nurodo sistemai, kas gauna atstovų registracijos anketas, posėdžių klausimus ir veiklos
 ataskaitas. Plačiau apie atsakomybių mechanizmą skaityk skyriuje [Atsakomybės](/pagrindai/atsakomybes).
 
+Atsakomybę, kurią pareigybė gauna per tipą ar instituciją, galima išjungti tik jai: prie atsakomybės spausk
+**Netaikyti**. Pavyzdžiui, dvi pareigybės turi tą patį koordinatoriaus tipą, bet už atstovus atsako tik viena.
+Išjungta atsakomybė lieka sąraše su žyma **Netaikoma**, o mygtukas **Taikyti vėl** ją grąžina. Tiesiogiai
+pareigybei suteikta atsakomybė galioja ir toliau. Mygtukus mato tie, kas gali redaguoti pareigybę ir suteikti tą atsakomybę.
+
+<ChangelogNote date="2026-12-27" title="Atsakomybės netaikymas">
+
+Vienai pareigybei galima išjungti per tipą ar instituciją gautą atsakomybę.
+
+</ChangelogNote>
+
 ### Bendros pareigybės tarp padalinių (kvotos) {#bendros-pareigybes}
 
 Kai kurios institucijos (pvz., VU SA Parlamentas) priklauso bendram dariniui, tačiau jų nariai renkami iš visų fakultetinių
@@ -196,6 +207,33 @@ pirmininkas pagal pareigas yra ir padalinio tarybos narys.
 - Žmogaus puslapyje *ex officio* pareigos rodomos po jas suteikiančiomis pareigomis.
 - Rankiniu būdu keisti *ex officio* laikotarpio datų negalima – jos visada seka pagrindinių
   pareigų datas.
+
+### Iš narių renkamos pareigos {#renkamos-pareigos}
+
+Kai kurias pareigas eina vienas iš institucijos narių, pavyzdžiui, Parlamento pirmininkas yra ir Parlamento narys.
+Pirmininko pareigybės formoje, **Papildomuose nustatymuose**, lauke **Renkama iš** pasirenkama nario pareigybė.
+Tai tinka bet kurioms pareigoms, ne tik pirmininko.
+
+- Skiriant žmogų, kuris tomis datomis nėra narys, pasiūloma **Pridėti ir į pareigybę „…“**. Pasiūlymo galima atsisakyti.
+- Nario pareigybės puslapyje žmogus rodomas vieną kartą, su žyma, pavyzdžiui, *Pirmininkas*.
+- Jei pareigų laikotarpis nepatenka į narystės laikotarpį, tai parodoma
+  [laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai). Datos pačios nekeičiamos.
+- Abi pareigybės turi būti toje pačioje institucijoje. Pareigybė, iš kurios renkama, pati negali būti renkama iš kitos.
+
+Kitaip nei [ex officio](#ex-officio) atveju, narystė čia nesukuriama automatiškai: pirma tampama nariu, tada – pirmininku.
+
+<ChangelogNote date="2026-12-27" title="Iš narių renkamos pareigos">
+
+Pareigybę galima susieti su ta, iš kurios narių ji renkama.
+
+</ChangelogNote>
+
+### Kadencijos istorijoje {#kadencijos-istorijoje}
+
+Pareigybės puslapio **Laikotarpių istorijoje** žmogus rodomas prie kiekvienos kadencijos, kurią ėjo pareigas, net jei jo
+laikotarpis vienas. Nuo antrosios parašoma, kelinta tai kadencija, pavyzdžiui, *2-oji kadencija*. Skaičiuojamos visos
+kadencijos toje institucijoje, nesvarbu, kurią pareigybę žmogus ėjo. Trumpesnis nei 45 dienų persidengimas su kadencija neskaičiuojamas,
+nebent tai vienintelė laikotarpio kadencija.
 
 ### Archyvuotos pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
 

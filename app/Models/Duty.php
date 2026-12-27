@@ -52,6 +52,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string $id
  * @property array|string|null $name
  * @property array|string|null $description
+ * @property-read Duty|null $baseDuty
+ * @property-read Collection<int, Duty> $nestedDuties
+ * @property string|null $base_duty_id
  * @property string $institution_id
  * @property int $order Order of duty in institution
  * @property string|null $email Commonly the @vusa.lt email address, which is used as the OAuth login. Personal mail is stored in users.email.
@@ -132,7 +135,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @mixin \Eloquent
  */
 #[Fillable([
-    'name', 'description', 'email', 'phone', 'order', 'institution_id', 'contacts_grouping', 'places_to_occupy',
+    'name', 'description', 'email', 'phone', 'order', 'institution_id', 'base_duty_id', 'contacts_grouping', 'places_to_occupy',
 ])]
 #[Unguarded]
 class Duty extends Model implements AuthorizableContract, Commentable, GuardsForceDelete, KeepsHistory, SharepointFileableContract
@@ -384,6 +387,12 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             ->withTimestamps();
     }
 
+    /** @return HasMany<ResponsibilityExemption, $this> */
+    public function responsibilityExemptions(): HasMany
+    {
+        return $this->hasMany(ResponsibilityExemption::class);
+    }
+
     /**
      * Responsibilities given to this duty itself; `roles()` also holds those it gets through its
      * types and institution.
@@ -464,6 +473,18 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     public function types(): BelongsToMany
     {
         return $this->belongsToMany(DutyType::class)->using(DutyDutyType::class);
+    }
+
+    /** @return BelongsTo<Duty, $this> */
+    public function baseDuty(): BelongsTo
+    {
+        return $this->belongsTo(self::class);
+    }
+
+    /** @return HasMany<Duty, $this> */
+    public function nestedDuties(): HasMany
+    {
+        return $this->hasMany(self::class, 'base_duty_id');
     }
 
     /** @return BelongsTo<Institution, $this> */

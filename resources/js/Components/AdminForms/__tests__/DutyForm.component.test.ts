@@ -627,14 +627,13 @@ describe('DutyForm informational seat count', () => {
       assignable_tenants: [{ id: 2, pivot: { quota: 2 } }],
       current_users: [
         { id: 'u1', name: 'Ieva', pivot: { id: 't1', tenant_id: 2 } },
-        { id: 'u2', name: 'Jonas', pivot: { id: 't2', tenant_id: 3 } },
       ],
     }), { canEditDuty: false, actingAssignableTenantIds: [2], assignableTenants: [{ id: 2, shortname: 'VU SA IF' }] }, {
       FormPage: { name: 'FormPage', props: ['mode'], template: '<div><slot /><aside v-if="$slots.aside"><slot name="aside" /></aside></div>' },
     });
 
     expect(wrapper.findComponent({ name: 'FormPage' }).props('mode')).toBe('view');
-    expect(wrapper.find('aside').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="duty-members-panel"]').text()).toContain('Ieva');
     expect(wrapper.get('[data-testid="assignable-tenants-manage"]').attributes('href')).toContain('duties.show');
     expect(wrapper.findComponent({ name: 'DutyHoldersPopover' }).props('holders')).toEqual([expect.objectContaining({ name: 'Ieva' })]);
   });
@@ -665,5 +664,50 @@ describe('DutyForm informational seat count', () => {
     expect(form.clearErrors).toHaveBeenCalledWith('places_to_occupy');
     expect(form.errors.places_to_occupy).toBeUndefined();
     expect(wrapper.find('[data-testid="form-fill-seat-count"]').exists()).toBe(true);
+  });
+});
+
+describe('current members aside', () => {
+  const members = Array.from({ length: 6 }, (_, index) => ({
+    id: `user-${index}`,
+    name: `Narys ${index}`,
+    can_view: index > 0,
+    pivot: { id: `term-${index}`, start_date: '2026-09-01', end_date: null },
+  }));
+
+  it('previews current members for a delegate and opens permitted records in another tab', () => {
+    const wrapper = mountForm(emptyDuty({ id: 'duty-1', current_users: members }), { canEditDuty: false });
+    const panel = wrapper.get('[data-testid="duty-members-panel"]');
+
+    expect(panel.text()).toContain('Narys 0');
+    expect(panel.text()).toContain('Narys 4');
+    expect(panel.text()).not.toContain('Narys 5');
+    expect(panel.findAll('a').find(link => link.text().includes('Narys 0'))).toBeUndefined();
+    expect(panel.findAll('a').find(link => link.text().includes('Narys 1'))?.attributes('target')).toBe('_blank');
+    expect(panel.findAll('a').find(link => link.text().includes('common.show_more'))?.attributes('target')).toBe('_blank');
+    wrapper.unmount();
+  });
+
+  it('omits the panel when creating a duty', () => {
+    const wrapper = mountForm();
+
+    expect(wrapper.find('[data-testid="duty-members-panel"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('offers base duties only for the selected institution', async () => {
+    const wrapper = mountForm(emptyDuty({ institution_id: 'inst-1' }), {
+      selectableBaseDuties: [
+        { id: 'base-1', name: 'Tarybos narys', institution_id: 'inst-1' },
+        { id: 'base-2', name: 'Kitos tarybos narys', institution_id: 'inst-2' },
+      ],
+    });
+
+    await wrapper.get('[data-testid="duty-extras-panel"] button').trigger('click');
+
+    const select = wrapper.get('#base_duty_id');
+    expect(select.findAll('option').map(option => option.attributes('value'))).toContain('base-1');
+    expect(select.findAll('option').map(option => option.attributes('value'))).not.toContain('base-2');
+    wrapper.unmount();
   });
 });

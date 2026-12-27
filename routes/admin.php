@@ -279,6 +279,8 @@ Route::resource('duties', DutyController::class);
 Route::get('duties-update-users', [DutyController::class, 'updateUsersWizard'])->name('duties.updateUsersWizard');
 Route::post('duties/{duty}/batch-update-users', [DutyController::class, 'batchUpdateUsers'])->name('duties.batchUpdateUsers');
 Route::post('duties/{duty}/responsibilities', [DutyResponsibilityController::class, 'store'])->name('duties.responsibilities.store');
+Route::post('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'exempt'])->name('duties.responsibilities.exempt');
+Route::delete('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'unexempt'])->name('duties.responsibilities.unexempt');
 Route::delete('duties/{duty}/responsibilities/{grant}', [DutyResponsibilityController::class, 'destroy'])->name('duties.responsibilities.destroy');
 Route::post('duties/{duty}/predecessors', [DutySuccessionController::class, 'store'])->name('duties.predecessors.store');
 Route::delete('duties/{duty}/predecessors/{succession}', [DutySuccessionController::class, 'destroy'])->name('duties.predecessors.destroy');

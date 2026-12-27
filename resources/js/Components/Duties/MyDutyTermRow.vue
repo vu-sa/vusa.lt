@@ -27,24 +27,19 @@
               <InflectedDutyName :name="term.dutyName" :holder :use-original-duty-name="term.useOriginalDutyName" />
             </span>
 
-            <ArchivedInstitutionBadge :active="term.institutionIsActive ?? undefined" />
-
             <Badge v-if="term.isExOfficio" variant="outline">
               {{ $t('access.term.ex_officio') }}
             </Badge>
           </div>
 
           <p v-if="hasSubline" class="mt-0.5 text-xs text-muted-foreground">
-            <Link
-              v-if="term.institutionHref && term.institutionName"
-              :href="term.institutionHref"
-              class="relative z-10 underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {{ term.institutionName }}
-            </Link>
-            <template v-else-if="term.institutionName">
-              {{ term.institutionName }}
-            </template>
+            <InstitutionName
+              v-if="term.institutionName"
+              :name="term.institutionName"
+              :archived="term.institutionIsActive === false"
+              :href="term.institutionHref ?? undefined"
+              class="relative z-10 underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            />
             <template v-if="term.tenant">
               <span v-if="term.institutionName" aria-hidden="true"> · </span>{{ term.tenant }}
             </template>
@@ -106,7 +101,7 @@ import { ChevronDown } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { changeDutyNameEndings } from '@/Utils/String';

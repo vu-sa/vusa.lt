@@ -370,7 +370,6 @@ const actions = useCollectionRecordActions({
   source,
   routePrefix: 'institutions',
   onMutated: id => rowAbilities.invalidate([id]),
-  restoreOpensRecord: true,
   canRestore: () => canCreate.value,
   canForceDelete: () => canForceDelete.value,
 });

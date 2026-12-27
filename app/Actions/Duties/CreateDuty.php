@@ -31,7 +31,9 @@ class CreateDuty
             ArchiveLock::authorize($institution);
 
             $duty = new Duty;
-            $duty->fill(Arr::except($data, ['types', 'current_users', 'ex_officio_target_duty_ids', 'assignable_tenants']))->save();
+            $duty->fill(Arr::except($data, ['types', 'current_users', 'ex_officio_target_duty_ids', 'assignable_tenants', 'base_duty_id']));
+            ChooseBaseDuty::apply($duty, $data);
+            $duty->save();
 
             $duty->syncAudited('types', $data['types'] ?? []);
             DutyAssignmentActor::as($actor, fn () => $this->assignments->batchMembershipAudits(function () use ($duty, $data, $actor): void {

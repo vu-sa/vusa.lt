@@ -23,13 +23,12 @@
       <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
         <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-          <Link
+          <InstitutionName
+            :name="duty.institution.name ?? '—'"
+            :archived="duty.institution.is_active === false || duty.institution.is_active === 0"
             :href="route('institutions.show', duty.institution.id)"
-            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-          >
-            {{ duty.institution.name }}
-          </Link>
-          <ArchivedInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+            class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          />
         </div>
       </div>
     </template>
@@ -75,6 +74,8 @@
                 :user
                 :can-manage="canAssignMembers"
                 :quota-tenant-name="user.pivot?.tenant?.shortname"
+                :cadence-ordinal="user.cadences?.find(cadence => cadence.id === currentCadenceId)?.ordinal"
+                :nested-marks="duty.nested_marks?.[user.id]"
                 @edit="openAssignSheet(user.pivot, user)"
                 @end="endTenureTarget = user"
               />
@@ -116,7 +117,7 @@
             variant="home"
             :title="$t('Laikotarpių istorija')"
             :icon="History"
-            :count="historicalHolders.length + predecessorTerms.length"
+            :count="formerTimelineCount"
           >
             <ol class="space-y-6" data-slot="former-members-timeline">
               <li
@@ -140,7 +141,7 @@
                   <CollectionRowList
                     frame="panel"
                     :items="group.items"
-                    :item-key="entry => entry.key"
+                    :item-key="entry => entry.rowKey"
                     :row-hover="() => false"
                     :row-muted="() => true"
                   >
@@ -150,6 +151,7 @@
                         :can-manage="entry.canManage"
                         :quota-tenant-name="entry.quotaTenantName"
                         :duty-name="entry.dutyName"
+                        :cadence-ordinal="entry.cadenceOrdinal"
                         hide-contacts
                         :data-testid="entry.isPredecessor ? 'predecessor-term' : undefined"
                         @edit="entry.holder && openAssignSheet(entry.holder.pivot, entry.holder)"
@@ -350,11 +352,12 @@ import {
   UserPlus,
   Users,
   UserX,
+  Vote,
 } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import { ArchivedRecordAlert, ArchiveRecordDialog, DeleteOrArchiveDialog } from '@/Components/Archive';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
@@ -383,12 +386,14 @@ import {
   groupByTerm,
   groupFormerTermsByCadence,
   type DutyCadence,
+  type ServedCadence,
   type QuotaTenant,
 } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
+import type { DutyResponsibilitiesPayload, DutyResponsibilityOptions } from '@/Features/Admin/Responsibilities/types';
 import { FileableFilesPanel } from '@/Components/Files';
 import { Skeleton } from '@/Components/ui/skeleton';
-import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
+import type { TenantType } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
@@ -418,6 +423,7 @@ interface DutyTerm {
 }
 
 interface DutyHolder {
+  cadences?: ServedCadence[];
   id: string;
   email: string | null;
   phone: string | null;
@@ -463,7 +469,7 @@ interface DutyInstitutionAttributes {
   facebook_url: string | null;
   instagram_url: string | null;
   tenant_id: number | null;
-  is_active: number;
+  is_active: boolean | number;
   meeting_periodicity_days: number;
   created_at: string;
   updated_at: string;
@@ -525,6 +531,8 @@ interface DutyRecordAttributes {
   deleted_at: string | null;
   institution: DutyInstitution | null;
   users: DutyHolder[];
+  base_duty?: { id: string; name: string; can_view: boolean } | null;
+  nested_marks?: Record<string, { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[]>;
   types: DutyType[];
   former_names: DutyFormerName[];
   sharepointPath: string | null;
@@ -579,6 +587,7 @@ interface DutyFile {
 }
 
 interface PredecessorTerm {
+  cadences?: ServedCadence[];
   id: string;
   name: string;
   profile_photo_path: string | null;
@@ -596,30 +605,8 @@ type DutyLineageEvent =
 interface DutyLineage {
   events: DutyLineageEvent[];
   predecessorTerms: PredecessorTerm[];
+  predecessorCadences?: DutyCadence[];
   suggestedLinkDate: string;
-}
-
-interface DutyResponsibilitiesPayload {
-  items: {
-    id: string;
-    role_id: string;
-    title: string;
-    description: string | null;
-    purpose: ResponsibilityPurpose | null;
-    purpose_label: string | null;
-    source: 'duty' | 'duty_type' | 'institution';
-    source_name: string | null;
-    scope_type: ResponsibilityScope | 'own_tenant' | null;
-    scope_name: string | null;
-    missing_permissions: string[];
-  }[];
-}
-
-interface DutyResponsibilityOptions {
-  responsibilities: { id: string; title: string; description: string | null; purpose_label: string | null; scopes: ResponsibilityScope[] }[];
-  tenants: { id: number; shortname: string }[];
-  types: { id: string; title: string; parent_id: string | null }[];
-  institutions: { id: string; name: string }[];
 }
 
 const props = defineProps<{
@@ -684,6 +671,8 @@ const formerNameDuring = (term?: { start_date?: string | null } | null) => {
 };
 
 interface FormerTimelineEntry {
+  cadences?: ServedCadence[];
+  current?: boolean;
   key: string;
   user: DutyHolder | PredecessorTerm;
   holder?: DutyHolder;
@@ -696,8 +685,10 @@ interface FormerTimelineEntry {
 
 const formerTimelineGroups = computed(() => {
   const entries: FormerTimelineEntry[] = [
-    ...historicalHolders.value.map(user => ({
-      key: `${user.id}-${user.pivot?.id}`,
+    ...historicalHolders.value.concat(currentHolders.value).map(user => ({
+      key: user.pivot.id,
+      cadences: user.cadences,
+      current: currentHolders.value.includes(user),
       user,
       holder: user,
       pivot: user.pivot,
@@ -707,7 +698,8 @@ const formerTimelineGroups = computed(() => {
       isPredecessor: false,
     })),
     ...predecessorTerms.value.map(term => ({
-      key: `predecessor-${term.id}-${term.pivot?.id}`,
+      key: term.pivot.id,
+      cadences: term.cadences,
       user: term,
       pivot: term.pivot,
       canManage: false,
@@ -716,8 +708,17 @@ const formerTimelineGroups = computed(() => {
     })),
   ];
 
-  return groupFormerTermsByCadence(entries, props.cadences ?? []);
+  const cadences = new Map([
+    ...(props.lineage?.predecessorCadences ?? []),
+    ...(props.cadences ?? []),
+  ].map(cadence => [cadence.id, cadence]));
+
+  return groupFormerTermsByCadence(entries, [...cadences.values()], todayIso());
 });
+
+const formerTimelineCount = computed(() => new Set(formerTimelineGroups.value.flatMap(group => group.items.map(term => term.key))).size);
+const currentCadenceId = computed(() => props.cadences?.find(cadence =>
+  cadence.start_date <= todayIso() && cadence.end_date >= todayIso())?.id);
 
 const dutyTitle = computed(() => getTranslatedValue(props.duty.name));
 
@@ -762,6 +763,19 @@ const recordFacts = computed<RecordFact[]>(() => {
 
   if (props.duty.institution?.tenant?.shortname) {
     facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('forms.fields.tenant'), value: props.duty.institution.tenant.shortname });
+  }
+
+  if (props.duty.base_duty) {
+    facts.push({
+      key: 'base_duty',
+      icon: Vote,
+      size: 'long',
+      label: $t('dutiables.nesting.chosen_from'),
+      detail: `${$t('dutiables.nesting.chosen_from')}: ${props.duty.base_duty.name}`,
+      detailLink: props.duty.base_duty.can_view
+        ? { text: props.duty.base_duty.name, href: route('duties.show', props.duty.base_duty.id) }
+        : null,
+    });
   }
 
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });

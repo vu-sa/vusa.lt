@@ -7,7 +7,8 @@ import IndexTenant from '../IndexTenant.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const tenants = [
-  { id: 7, fullname: 'VU SA MIF', shortname: 'MIF', alias: 'mif', type: 'padalinys', can: { update: true, delete: false }, primary_institution: { id: '01INSTITUTION', name: 'Padalinio institucija', is_active: true, tenant: { id: 7, shortname: 'MIF' } } },
+  { id: 7, fullname: 'VU SA MIF', shortname: 'MIF', alias: 'mif', type: 'padalinys', can: { update: true, delete: false }, can_view_primary_institution: true, primary_institution: { id: '01INSTITUTION', name: 'Padalinio institucija', is_active: true, tenant: { id: 7, shortname: 'MIF' } } },
+  { id: 9, fullname: 'VU SA MF', shortname: 'MF', alias: 'mf', type: 'padalinys', can: { update: true, delete: false }, can_view_primary_institution: false, primary_institution: { id: '01PRIVATE', name: 'Uždara institucija', is_active: false, tenant: null } },
   { id: 8, fullname: 'VU SA FF', shortname: 'FF', alias: 'ff', type: 'padalinys', can: { update: true, delete: false }, primary_institution: null },
 ];
 
@@ -25,7 +26,11 @@ describe('IndexTenant', () => {
         CollectionRowActions: true,
       } },
     });
-    expect(wrapper.text()).toContain('Padalinio institucija');
+    const link = wrapper.get('a[href*="institutions.show"]');
+    expect(link.text()).toContain('Padalinio institucija');
+    expect(link.attributes('target')).toBe('_blank');
+    expect(wrapper.find('a[href*="01PRIVATE"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('Uždara institucija');
     expect(wrapper.text()).toContain($t('forms.tenants.not_assigned'));
   });
 });

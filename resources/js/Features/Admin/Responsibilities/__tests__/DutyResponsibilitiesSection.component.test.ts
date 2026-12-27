@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { useForm } from '@inertiajs/vue3';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 import { nextTick, reactive, ref } from 'vue';
 
+import { inheritedResponsibility as viaType } from '@/Features/Admin/Responsibilities/dutyResponsibilityFixtures';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
 import type { DutyResponsibilityItem, DutyResponsibilityOptions } from '@/Features/Admin/Responsibilities/types';
@@ -33,6 +35,11 @@ const stubs = {
     template: '<div v-if="open" data-testid="responsibility-sheet"><slot /></div>',
   },
   ConfirmDialog: true,
+  AccessChangeWarningDialog: {
+    props: ['open'],
+    emits: ['confirm'],
+    template: '<button v-if="open" data-testid="confirm-access-change" @click="$emit(\'confirm\')">Confirm</button>',
+  },
   FormFieldWrapper: { template: '<div><slot /></div>' },
   FormSegmentedControl: {
     props: ['modelValue', 'options'],
@@ -56,20 +63,8 @@ const direct: DutyResponsibilityItem = {
   scope_type: 'tenant',
   scope_name: 'MIF',
   missing_permissions: ['meetings.update.padalinys'],
-};
-
-const viaType: DutyResponsibilityItem = {
-  ...direct,
-  id: 'grant-2',
-  role_id: 'role-problems',
-  title: 'Problemų redagavimas',
-  purpose: null,
-  purpose_label: null,
-  source: 'duty_type',
-  source_name: 'Koordinatoriai',
-  scope_type: null,
-  scope_name: null,
-  missing_permissions: [],
+  exempt: false,
+  can_exempt: false,
 };
 
 function mountSection(items = [direct, viaType], canUpdate = true) {
@@ -81,6 +76,7 @@ function mountSection(items = [direct, viaType], canUpdate = true) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(usePage).mockReturnValue(reactive(createMockPage()));
   stubGlobal('route', (name: string) => `/mocked/${name}`);
   vi.mocked(useForm).mockReturnValue(reactive({
     role_id: 'role-coordination',
@@ -121,6 +117,45 @@ describe('DutyResponsibilitiesSection', () => {
 
     expect(rows[0]!.find('[data-testid="responsibility-remove"]').exists()).toBe(true);
     expect(rows[1]!.find('[data-testid="responsibility-remove"]').exists()).toBe(false);
+  });
+
+  it('sends an exemption and replays it with acknowledgement only on confirmation', async () => {
+    const page = reactive(createMockPage());
+    vi.mocked(usePage).mockReturnValue(page);
+    const wrapper = mountSection([viaType]);
+
+    await wrapper.get('[data-testid="responsibility-toggle-exemption"]').trigger('click');
+    expect(router.post).toHaveBeenCalledExactlyOnceWith('/mocked/duties.responsibilities.exempt', {
+      role_id: viaType.role_id,
+      acknowledge_access_change: false,
+    }, { preserveScroll: true });
+
+    Object.assign(page.props.flash, { access_change_warning: { lostRoles: [viaType.title], severity: 'warning' } });
+    await nextTick();
+    await wrapper.get('[data-testid="confirm-access-change"]').trigger('click');
+    expect(router.post).toHaveBeenLastCalledWith('/mocked/duties.responsibilities.exempt', {
+      role_id: viaType.role_id,
+      acknowledge_access_change: true,
+    }, { preserveScroll: true });
+    wrapper.unmount();
+  });
+
+  it('shows the exempt status and sends the role to the reapply endpoint', async () => {
+    const wrapper = mountSection([{ ...viaType, exempt: true }]);
+
+    expect(wrapper.text()).toContain('responsibilities.duty.not_applied');
+    const action = wrapper.get('[data-testid="responsibility-toggle-exemption"]');
+    expect(action.text()).toBe('responsibilities.duty.unexempt');
+    await action.trigger('click');
+    expect(router.delete).toHaveBeenCalledExactlyOnceWith('/mocked/duties.responsibilities.unexempt', {
+      data: { role_id: viaType.role_id, acknowledge_access_change: false },
+      preserveScroll: true,
+    });
+  });
+
+  it('hides the inheritance action without both abilities', () => {
+    expect(mountSection([{ ...viaType, can_exempt: false }]).find('[data-testid="responsibility-toggle-exemption"]').exists()).toBe(false);
+    expect(mountSection([viaType], false).find('[data-testid="responsibility-toggle-exemption"]').exists()).toBe(false);
   });
 
   it('shows a compact empty line', () => {

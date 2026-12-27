@@ -223,13 +223,15 @@ describe('IndexDuty', () => {
     const occupied = duty('d1', 'Pirmininkas', { current_users_count: 2, dutiables_count: 5 });
     const vacant = duty('d2', 'Koordinatorius', { current_users_count: 0, dutiables_count: 3, is_active: true });
     const inactiveVacant = duty('d3', 'Buvusios pareigos', { current_users_count: 0, dutiables_count: 0, is_active: false });
+    const withHistory = duty('d4', 'Atstovas', { current_users_count: 1, members_total: 3, types: [{ id: 1, title: { lt: 'Studentų atstovai', en: 'Student representatives' } }] });
 
     const wrapper = mount(IndexDuty, {
       props: {
-        duties: { data: [occupied as never, vacant as never, inactiveVacant as never], meta: { total: 3, per_page: 20, current_page: 1, last_page: 1 } },
+        duties: { data: [occupied as never, vacant as never, inactiveVacant as never, withHistory as never], meta: { total: 4, per_page: 20, current_page: 1, last_page: 1 } },
         dutyTypes: [],
       },
       global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionPage: {
+        name: 'CollectionPage',
         props: ['source', 'rowActions', 'columns'],
         template: `<div>
           <div v-for="item in source.items.value" :key="item.id" :data-duty-id="item.id">
@@ -252,6 +254,12 @@ describe('IndexDuty', () => {
 
     expect(wrapper.get('[data-duty-id="d2"] [data-slot="duty-occupancy-cell"]').text()).toBe('Neužimta');
     expect(wrapper.get('[data-duty-id="d3"] [data-slot="duty-occupancy-cell"]').text()).toBe('—');
+    const history = wrapper.get('[data-duty-id="d4"] [data-testid="cells"]');
+    expect(history.get('[data-testid="member-terms-summary"]').text()).toContain(':count iš viso');
+    expect(history.text()).toContain('Studentų atstovai');
+    expect(wrapper.getComponent({ name: 'CollectionPage' }).props('columns')).toContainEqual(
+      expect.objectContaining({ key: 'types', defaultHidden: true }),
+    );
     wrapper.unmount();
   });
 

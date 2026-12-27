@@ -576,6 +576,7 @@ describe('primary institution', function (): void {
             ->missing('assignableInstitutions')
             ->where('tenants', function ($tenants) use ($institution): bool {
                 $tenant = collect($tenants)->firstWhere('id', $this->tenant->id);
+                expect($tenant['can_view_primary_institution'])->toBeTrue();
                 expect($tenant['primary_institution'])->toMatchArray([
                     'id' => $institution->id,
                     'name' => 'Padalinio institucija',

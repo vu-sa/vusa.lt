@@ -1,9 +1,23 @@
 <?php
 
 return [
+    'cadence_ordinal' => ':number:ending cadence',
+    'nesting' => [
+        'chosen_from' => 'Chosen from',
+        'merge_base_conflict' => 'Set the same duty in “:field” on both duties before combining them.',
+        'no_base' => 'No base duty',
+        'invalid_base' => 'Choose an eligible base duty from the same institution.',
+        'move_base' => 'Remove the links to the duties chosen from this one before moving it.',
+        'ex_officio_conflict' => 'The same pair of duties cannot be linked through both election and ex officio.',
+        'add_base_term' => 'Also add to “:duty”',
+        'base_term_missing' => 'The selected dates are not fully covered by a term in “:duty”.',
+        'base_term_unavailable' => 'The base term can no longer be added for these dates. Check the dates and try again.',
+    ],
+
     'next_holders' => 'From :date – :names',
 
     'fold' => [
+        'exemption_removes_access' => 'Combining these duties would remove access from current or upcoming members.',
         'access_changed' => 'Only a super admin can combine these duties because it would change who has access.',
     ],
 
@@ -192,6 +206,7 @@ return [
                 'boundary_shared' => 'One period ends on the day the next begins',
                 'open_ended_stale' => 'Open-ended since an earlier cadence',
                 'ex_officio_drift' => 'Ex officio dates differ from their source',
+                'outside_base_term' => 'Period falls outside the base duty’s periods',
                 'off_cadence' => 'Date does not match the cadence boundary',
                 'spans_cadences' => 'Re-elected across cadences',
                 'orphan_derived_suspect' => 'Suspicious ex officio row with no source',

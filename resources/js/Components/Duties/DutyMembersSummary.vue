@@ -2,12 +2,12 @@
   <MemberTermsSummary
     :duties="terms"
     :current-count
-    :total-count="currentCount"
+    :total-count
     :loading="isFetching"
     :empty-text="entityText('none', 'user')"
     @open="load"
   >
-    <slot />
+    <template v-if="$slots.default" #default><slot /></template>
   </MemberTermsSummary>
 </template>
 
@@ -30,9 +30,9 @@ interface DutyMemberTerm {
 const props = defineProps<{
   dutyId: string;
   currentCount: number;
+  totalCount: number;
 }>();
 
-// A duty list row loads only the live count; holders with avatars load lazily when opened.
 const { data, isFetching, execute } = useApi<DutyMemberTerm[]>(route('api.v1.admin.duties.memberTerms', props.dutyId), {
   immediate: false,
   showErrorToast: false,
