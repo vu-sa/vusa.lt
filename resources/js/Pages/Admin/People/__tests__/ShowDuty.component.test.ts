@@ -62,7 +62,6 @@ const holder = (id: string, name: string, pivot: Partial<DutyHolder['pivot']>): 
   phone: null,
   pronouns: null,
   show_pronouns: false,
-  is_active: 1,
   updated_at: '2026-01-01',
   created_at: '2026-01-01',
   profile_photo_path: null,

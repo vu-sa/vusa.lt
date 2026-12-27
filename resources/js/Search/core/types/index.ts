@@ -472,6 +472,8 @@ export interface UserSearchResult {
   /** Index-aligned term dates (`YYYY-MM-DD`, '' for an open end), for the active-years span. */
   term_start_dates?: string[];
   term_end_dates?: string[];
+  /** Unix day the last term ends; far in the future for an open term and for people without one. */
+  last_term_day?: number;
 }
 
 export type MultiSearchResults<Collection extends string> = Partial<Record<Collection, {

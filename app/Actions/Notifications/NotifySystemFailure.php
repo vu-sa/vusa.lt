@@ -12,7 +12,7 @@ class NotifySystemFailure
     {
         $date = today()->toDateString();
 
-        return RecordNotificationDelivery::each(User::query()->superAdmins()->where('is_active', true)->get()
+        return RecordNotificationDelivery::each(User::query()->superAdmins()->get()
             ->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
                 "system-failure:{$name}:{$date}:{$user->id}",
                 fn () => $user->notify(new SystemFailureNotification($name)),

@@ -90,6 +90,19 @@ export const People = meta.story({
   }),
 });
 
+/** Former members stay out of the results until asked for. */
+export const FormerPeople = People.extend({
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('combobox'), 'ieva');
+    await expect(await canvas.findByRole('option', { name: /Ieva Petrauskaitė/ })).toBeVisible();
+    await expect(canvas.queryByRole('option', { name: /Ieva Buvusi/ })).toBeNull();
+
+    await userEvent.click(await canvas.findByRole('option', { name: 'Rodyti buvusius · 1' }));
+    await expect(await canvas.findByRole('option', { name: /Ieva Buvusi/ })).toBeVisible();
+    await expect(canvas.queryByRole('option', { name: /Rodyti buvusius/ })).toBeNull();
+  },
+});
+
 export const OneRecordPhone = OneRecord.extend({
   ...phoneStory,
   play: async (context) => {

@@ -100,6 +100,7 @@ export function normalizeUserApiHit(user: {
   profile_photo_path?: string | null;
   tenants?: string[];
   is_current?: boolean;
+  is_former?: boolean;
   last_term_year?: number | null;
 }, { taken = false, takenLabel = $t('Jau eina šias pareigas') }: { taken?: boolean; takenLabel?: string } = {}): SearchHit<'users'> {
   const tenants = user.tenants?.join(', ') || undefined;
@@ -110,7 +111,7 @@ export function normalizeUserApiHit(user: {
     title: user.name,
     imageUrl: user.profile_photo_path || undefined,
     subtitle: taken ? takenLabel : user.email,
-    meta: user.is_current === false && user.last_term_year ? `${$t('Buvęs narys')} · ${user.last_term_year}` : undefined,
+    meta: user.is_former ? (user.last_term_year ? `${$t('Buvęs narys')} · ${user.last_term_year}` : $t('Buvęs narys')) : undefined,
     badge: tenants,
     contextBadge: tenants,
     raw: user,

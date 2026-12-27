@@ -62,7 +62,7 @@ class ProcessNotificationDigests extends Command
         foreach ($pendingByUser as $userId => $digestItems) {
             try {
                 $user = $users->get($userId);
-                $digestEmails = $user !== null && ($user->is_active ?? true) ? $user->notificationEmails() : [];
+                $digestEmails = $user !== null ? $user->notificationEmails() : [];
                 $itemIds = $digestItems->pluck('id');
 
                 if ($user === null || $digestEmails === []) {

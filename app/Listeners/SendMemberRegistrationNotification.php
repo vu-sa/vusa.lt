@@ -93,8 +93,7 @@ class SendMemberRegistrationNotification implements ShouldQueue
 
         $deliveries = $mailableDuties->map(fn (Duty $mailableDuty) => fn (): bool => RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $name, $institution, $mailableDuty, $form): void {
             $notification = new MemberRegistrationNotification($event->registration->id, $name, $institution, $mailableDuty->email, $form->id);
-            // A deactivated holder gets nothing, so the role inbox is mailed as if the duty were vacant.
-            $holder = $mailableDuty->current_users()->where('users.is_active', true)->first();
+            $holder = $mailableDuty->current_users()->first();
 
             if ($holder === null) {
                 Notification::sendNow(

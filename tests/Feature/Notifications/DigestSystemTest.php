@@ -200,7 +200,7 @@ describe('digest processing command', function (): void {
         expect($this->getDigestQueueCountForUser($user))->toBe(0);
     });
 
-    test('clears queued digest items once the recipient is deactivated', function (): void {
+    test('clears queued digest items once the recipient is deleted', function (): void {
         Mail::fake();
 
         $user = User::factory()->create(['notification_preferences' => ['digest_send_hour' => 12]]);
@@ -210,7 +210,7 @@ describe('digest processing command', function (): void {
             ['modelClass' => 'User', 'name' => 'Commenter'],
         ), ['database']);
         expect($this->getDigestQueueCountForUser($user))->toBe(1);
-        $user->forceFill(['is_active' => false])->save();
+        $user->delete();
 
         $this->artisan('notifications:send-digests')->assertSuccessful();
 

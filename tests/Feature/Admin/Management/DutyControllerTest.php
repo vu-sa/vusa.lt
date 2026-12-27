@@ -1085,7 +1085,6 @@ describe('ShowDuty payload contract', function (): void {
                 ->where('duty.institution.types', [])
                 ->whereType('duty.users.0.email', 'string|null')
                 ->whereType('duty.users.0.pronouns', 'string|null')
-                ->whereType('duty.users.0.is_active', 'integer')
                 ->whereType('duty.users.0.show_pronouns', 'boolean')
                 ->whereType('duty.users.0.pivot.start_date', 'string')
                 ->whereType('duty.users.0.pivot.end_date', 'string|null')

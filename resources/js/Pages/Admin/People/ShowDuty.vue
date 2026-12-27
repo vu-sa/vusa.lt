@@ -419,7 +419,6 @@ interface DutyHolder {
   name: string;
   pronouns: string | null;
   show_pronouns: boolean;
-  is_active: number;
   updated_at: string;
   created_at: string;
   profile_photo_path: string | null;

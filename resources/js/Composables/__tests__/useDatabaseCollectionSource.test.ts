@@ -21,13 +21,14 @@ const respond = (items: unknown[] = []) => vi.fn().mockResolvedValue({
   json: async () => ({ success: true, data: { items, total: items.length, per_page: 20, current_page: 1, last_page: 1 } }),
 });
 
-function makeSource(sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = facets) {
+function makeSource(sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = facets, defaultFilters?: Record<string, unknown>) {
   return useDatabaseCollectionSource({
     endpoint: '/api/v1/admin/reservations',
     initial: { items: [], total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
     sortOptions: [],
     defaultSort: 'start_time:desc',
     facets: sourceFacets,
+    defaultFilters,
   });
 }
 
@@ -86,6 +87,26 @@ describe('useDatabaseCollectionSource filters', () => {
     expect(source.filters.value).toEqual({ state: ['lent'] });
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(lastUrl(fetchMock).searchParams.getAll('state[]')).toEqual(['lent']);
+  });
+
+  it('starts a first visit with the default filters, and remembers that they were cleared', async () => {
+    const fetchMock = respond();
+    stubGlobal('fetch', fetchMock);
+    const source = makeSource(facets, { scope: 'mine' });
+
+    await vi.waitFor(() => expect(window.location.search).toContain('scope=mine'));
+    expect(lastUrl(fetchMock).searchParams.get('scope')).toBe('mine');
+
+    source.clearFilters();
+    await vi.waitFor(() => expect(window.location.search).toBe(''));
+
+    expect(makeSource(facets, { scope: 'mine' }).filters.value).toEqual({});
+  });
+
+  it('lets a filter in the URL win over the defaults', () => {
+    window.history.replaceState({}, '', '/mano/reservations?state=lent');
+
+    expect(makeSource(facets, { scope: 'mine' }).filters.value).toEqual({ state: ['lent'] });
   });
 
   it('relabels its filters when translations load after the page mounts', () => {

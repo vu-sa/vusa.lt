@@ -13,6 +13,8 @@
       @search="onSearch"
     />
 
+    <CollectionQuickFilters v-if="collections.includes('users')" class="shrink-0" :filters="formerFilter" @toggle="toggleFormer" />
+
     <CollectionQuickFilters v-if="localHits" class="shrink-0" :filters="typeFilters" @toggle="toggleType" />
 
     <SearchSplitView
@@ -46,6 +48,7 @@ import { useDebounceFn } from '@vueuse/core';
 import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import { useAdminSearch } from '@/Composables/useAdminSearch';
+import { withoutFormerPeople } from '@/Search/admin/Utils/formerPeopleFilter';
 import type { MultiSearchResults } from '@/Search/core/types';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { adminSearchCollections, adminSearchRequests, collectAllTabHits, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
@@ -79,6 +82,14 @@ const results = ref<MultiSearchResults<AdminSearchCollectionId>>({});
 
 const pickerRoot = useTemplateRef<HTMLElement>('pickerRoot');
 const selectedHit = ref<NormalizedSearchHit | null>(null);
+
+const showFormer = ref(false);
+const formerFilter = computed(() => [{ id: 'former', label: $t('users.former.show_all'), active: showFormer.value }]);
+
+function toggleFormer(): void {
+  showFormer.value = !showFormer.value;
+  void executeSearch();
+}
 
 type HitCollection = NormalizedSearchHit['collection'];
 const activeType = ref<HitCollection | null>(null);
@@ -148,7 +159,10 @@ const executeSearch = async () => {
   errorMessage.value = null;
 
   try {
-    const nextResults = await adminSearch.multiSearch(query.value, adminSearchRequests(props.collections, 15));
+    const nextResults = await adminSearch.multiSearch(query.value, adminSearchRequests(props.collections, 15).map(request => ({
+      ...request,
+      filterBy: request.id === 'users' && !showFormer.value ? withoutFormerPeople() : undefined,
+    })));
     if (sequence !== searchSequence) return;
     results.value = nextResults;
     hasSearched.value = true;

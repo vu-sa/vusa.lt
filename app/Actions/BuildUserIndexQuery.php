@@ -26,7 +26,7 @@ final class BuildUserIndexQuery
                 'duties.institution.tenant:id,shortname',
             ])->withCount('duties')
             ->withCount(['duties as current_duties_count' => self::inOffice(...)])
-            ->withExists(['duties as is_current' => self::inOffice(...)])
+            ->withExists(['duties as is_current' => self::inOffice(...), 'current_or_upcoming_duties as has_unended_term'])
             ->withMax('duties as last_term_end', 'dutiables.end_date');
 
         if (! $authorizer->allows($request->user(), 'users.read.*')) {
@@ -40,7 +40,7 @@ final class BuildUserIndexQuery
         // Role-only and duty-less accounts are neither current nor former.
         match ($request->getFilters()['membership'] ?? $request->validated('membership')) {
             'current' => $query->whereHas('duties', fn (Builder $duties) => self::inOffice($duties)),
-            'former' => $query->whereHas('duties')->whereDoesntHave('duties', fn (Builder $duties) => self::inOffice($duties)),
+            'former' => $query->former(),
             default => null,
         };
 

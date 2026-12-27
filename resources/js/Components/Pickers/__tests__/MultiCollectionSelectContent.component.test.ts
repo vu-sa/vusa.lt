@@ -47,7 +47,21 @@ describe('MultiCollectionSelectContent', () => {
   it('asks only for the collections it was told to offer', async () => {
     await mountAndSearch(['users']);
 
-    expect(multiSearch).toHaveBeenCalledWith('', [{ id: 'users', limit: 15 }]);
+    expect(multiSearch).toHaveBeenCalledWith('', [expect.objectContaining({ id: 'users', limit: 15 })]);
+  });
+
+  it('leaves former people out until asked', async () => {
+    const wrapper = await mountAndSearch(['users', 'meetings']);
+    const filterOf = (id: string) => (multiSearch.mock.lastCall as unknown as [string, { id: string; filterBy?: string }[]])[1]
+      .find(request => request.id === id)!.filterBy;
+
+    expect(filterOf('users')).toMatch(/^last_term_day:>=\d+$/);
+    expect(filterOf('meetings')).toBeUndefined();
+
+    await wrapper.find('[data-filter-id="former"]').trigger('click');
+
+    expect(multiSearch).toHaveBeenCalledTimes(2);
+    expect(filterOf('users')).toBeUndefined();
   });
 
   it('renders an agenda item returned under its backend collection ID', async () => {

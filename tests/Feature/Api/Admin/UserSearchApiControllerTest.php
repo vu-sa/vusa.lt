@@ -24,13 +24,48 @@ describe('search', function (): void {
         $current->update(['name' => 'Zita Rankauskienė']);
 
         $hits = collect(asUser($this->coordinator)
-            ->getJson(route('api.v1.admin.users.search', ['search' => 'Rankausk', 'purpose' => 'problem']))
+            ->getJson(route('api.v1.admin.users.search', ['search' => 'Rankausk', 'purpose' => 'problem', 'include_former' => 1]))
             ->assertOk()
             ->json('data'));
 
         expect($hits->pluck('id')->all())->toBe([$current->id, $former->id])
-            ->and($hits[1]['is_current'])->toBeFalse()
+            ->and($hits[1]['is_former'])->toBeTrue()
             ->and($hits[1]['last_term_year'])->toBe(2020);
+    });
+
+    test('leaves former members out until asked and counts them', function (): void {
+        $person = function (string $name, ?array $dates): User {
+            $user = $dates === null ? User::factory()->create() : makeUser($this->tenant);
+            $user->update(['name' => "{$name} Rankauskas"]);
+            $user->dutiables()->update($dates ?? []);
+
+            return $user;
+        };
+        $former = $person('Former', ['start_date' => today()->subYear(), 'end_date' => today()->subDay()]);
+        $lastDay = $person('Lastday', ['start_date' => today()->subYear(), 'end_date' => today()]);
+        $openEnded = $person('Open', ['start_date' => today()->subYear(), 'end_date' => null]);
+        $upcoming = $person('Upcoming', ['start_date' => today()->addMonth(), 'end_date' => null]);
+        $termless = $person('Termless', null);
+        $search = fn (array $extra = []) => asUser($this->coordinator)
+            ->getJson(route('api.v1.admin.users.search', ['search' => 'Rankauskas', 'purpose' => 'involve', ...$extra]))
+            ->assertOk()
+            ->assertJsonPath('meta.former_count', 1);
+
+        expect($search()->json('data.*.id'))->toEqualCanonicalizing([$lastDay->id, $openEnded->id, $upcoming->id, $termless->id])
+            ->and($search(['include_former' => 1])->json('data.*.id'))->toHaveCount(5)->toContain($former->id);
+    });
+
+    test('does not count former members the actor could not find', function (): void {
+        $outsider = makeUser(Tenant::factory()->create());
+        $outsider->update(['name' => 'Petras Petraitis', 'email' => 'hidden.handle@stud.vu.lt']);
+        $outsider->dutiables()->update(['start_date' => '2019-07-01', 'end_date' => '2020-06-30']);
+
+        foreach (['problem' => 'Petraitis', 'duty-member' => 'hidden.handle', 'involve' => 'hidden.handle'] as $purpose => $search) {
+            asUser(makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant))
+                ->getJson(route('api.v1.admin.users.search', ['search' => $search, 'purpose' => $purpose]))
+                ->assertOk()
+                ->assertJsonPath('meta.former_count', 0);
+        }
     });
 
     test('matches on email and returns the full address for a problem', function (): void {
