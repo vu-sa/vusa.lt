@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Greitosios nuorodos
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Browser/QuickLinkOrderingTest.php
   - tests/Feature/Admin/Content/QuickLinkControllerTest.php
@@ -62,11 +62,22 @@ Puslapio viršuje spausk **Nauja nuoroda** (arba eik adresu `/mano/quickLinks/cr
 4. **Padalinys** – kurio padalinio puslapyje rodyti nuorodą; gali rinktis tik tuos, kuriuose turi teisę kurti.
 5. **Kalba** – pasirink, kuriai kalbos versijai (lietuvių ar anglų) skirta ši nuoroda.
 6. **Svarbi nuoroda** – pažymėk varnelę, jei nori pabrėžti šią nuorodą. **Peržiūra** iš karto parodo, kaip nuoroda atrodys.
-7. Spausk **Išsaugoti**.
+7. **Aktyvi** – nuimk varnelę, jei nuorodos svetainėje dar rodyti nereikia.
+8. Spausk **Išsaugoti**.
 
 ### Redagavimas
 
 Paspausk nuorodos pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**. Gali pakeisti tekstą, adresą, kalbą, padalinį, priskirtą piktogramą ar svarbumo būseną.
+
+### Laikinas išjungimas {#isjungimas}
+
+<ChangelogNote date="2026-12-27" title="Greitųjų nuorodų išjungimas">
+
+Nuorodą galima paslėpti svetainėje jos neištrinant.
+
+</ChangelogNote>
+
+Sąrašo stulpelyje **Būsena** pasirink **Neaktyvi** – nuoroda iškart dingsta iš svetainės. Tą patį gali padaryti formoje, nuėmęs varnelę **Aktyvi** ir išsaugojęs. Neaktyvi nuoroda išlaiko savo vietą eilėje, todėl vėl įjungta grįžta ten, kur buvo. Neaktyvias nuorodas rasi per **Filtrai** → **Būsena**.
 
 ### Šalinimas ir atkūrimas
 
@@ -80,7 +91,7 @@ Paspausk nuorodos pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**
 | Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visų) |
 | Kurti naują nuorodą | – | ✓ (savo padaliniui) | ✓ (visiems) |
 | Keisti rikiavimo tvarką | – | ✓ (savo padalinio) | ✓ (visų) |
-| Redaguoti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) |
+| Redaguoti, įjungti ar išjungti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) |
 | Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
