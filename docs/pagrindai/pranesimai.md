@@ -71,6 +71,7 @@ pašto dėžutę. Kad organizacija nepraleistų naujų narių, šių pranešimų
 
 - **Ramybės valandos (22:00–07:00)**: nakties metu pranešimai į telefoną („push“) ir el. pašto
   suvestinės laukia ryto. Pavieniai el. laiškai šiomis valandomis neatidedami, jei pranešimai nėra nutildyti.
+  Posėdžio priminimas į telefoną nesiunčiamas, jei ryte posėdis jau būtų prasidėjęs.
 - **Nutildymas**: pranešimų nustatymuose pranešimus galima nutildyti savaitei arba mėnesiui, pvz., per atostogas.
   Tuo metu pavieniai el. laiškai, pranešimai į įrenginį ir suvestinės praleidžiami ir vėliau nebesiunčiami,
   išskyrus privalomus registracijų laiškus. Varpelyje pranešimai kaupiasi įprastai.
