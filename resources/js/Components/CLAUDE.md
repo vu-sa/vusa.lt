@@ -109,7 +109,7 @@ Rules for anything added there:
 - `ui/card` provides `cardVariants({ variant })` (`default`, `surface`, `interactive`, `ghost`). Hairline border, square corners on public and softly rounded on admin, no shadows.
 - `ui/badge` defaults to sentence case / literal casing (`voice="sentence"`), with opt-in `voice="brand"` for uppercase.
 - `Brand/TagChip` provides square tag kickers with `tagChipVariants({ variant })` (`solid`, `outline`, `muted`).
-- `StatusBadge` renders sentence case by default, automatically keeping `contentStatuses`, `bannerStatuses`, `goalStatuses` and `operatingStatuses` uppercase (or via explicit `voice="brand"`).
+- `StatusBadge` renders sentence case by default, automatically keeping `contentStatuses`, `bannerStatuses`, `quickLinkStatuses`, `goalStatuses` and `operatingStatuses` uppercase (or via explicit `voice="brand"`).
 - Tables style through `ui/table` (hairline rows, sentence-case header without a fill).
 
 ## What do I reach for?

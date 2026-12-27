@@ -89,7 +89,10 @@ export function useCollectionPublishing<T extends { id: string | number }>(optio
       data: { ids: pending.ids.map(Number) },
       preserveScroll: true,
       preserveState: true,
-      onSuccess: pending.clear,
+      onSuccess: () => {
+        pending.clear();
+        options.source.refresh();
+      },
       onFinish: () => finish(pending.ids),
     }, () => options.source.refresh()));
   }

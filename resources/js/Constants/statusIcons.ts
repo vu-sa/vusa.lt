@@ -130,6 +130,11 @@ export const bannerStatuses = {
   inactive: withIcon(data.bannerStatuses.inactive, CircleSlash),
 };
 
+export const quickLinkStatuses = {
+  active: withIcon(data.quickLinkStatuses.active, Eye),
+  inactive: withIcon(data.quickLinkStatuses.inactive, CircleSlash),
+};
+
 export const documentStatuses = {
   [DocumentStatus.Pending]: withIcon(data.documentStatuses[DocumentStatus.Pending], Clock3),
   [DocumentStatus.Published]: withIcon(data.documentStatuses[DocumentStatus.Published], Eye),

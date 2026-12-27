@@ -69,13 +69,13 @@ A switch between views of the same content is `ui/control/SegmentedToggle`.
 - `CollectionPage` adds the Ištrinta column in trash views; pages never add their own.
 - A tag never sits beside the counts it sums up, a column never repeats another, and a detail card never restates what its section lists. The left item beside a detail card (`view === 'preview'`) has no buttons and no tags.
 - Sub-lines join their parts with a middle dot. Quick filters read `Label · N` through `quickFilterLabel`, and the plain label at zero.
-- Status is edited in the detail card or the form. Exception: documents, pages, news, calendar events and banners publish from the row.
+- Status is edited in the detail card or the form. Exception: documents, pages, news, calendar events, banners and quick links publish from the row.
 - A record that stopped working gets `rowMuted` and a mark before its name, and stays reachable through a Būsena filter.
 - Give every table column but the title a `w-*` class; the title takes the rest (`Collection/tableWidth.ts`). A table outside `CollectionResults` uses `Collection/TableFrame.vue` and `useActionsColumn`.
 - Collections offer Sukurta and Atnaujinta through `record-dates`; a short configuration list is `compact`. A `sortField` needs both directions in the source.
 
 ## Visual budget
-- Uppercase is only for the primary creation button, a page's `lg` primary, dialog primary confirms, eyebrows, workspace picker labels, and the statuses in `contentStatuses` / `bannerStatuses`, `goalStatuses` and `operatingStatuses`. Everything else is sentence case (`voice="sentence"`): headlines, panel headings, labels, tabs, other buttons, toolbar controls, chips, badges and table headers, which have no fill.
+- Uppercase is only for the primary creation button, a page's `lg` primary, dialog primary confirms, eyebrows, workspace picker labels, and the statuses in `contentStatuses` / `bannerStatuses` / `quickLinkStatuses`, `goalStatuses` and `operatingStatuses`. Everything else is sentence case (`voice="sentence"`): headlines, panel headings, labels, tabs, other buttons, toolbar controls, chips, badges and table headers, which have no fill.
 - One brand-filled action per region.
 - Structure comes from hairlines and whitespace: no shadows, gradients or cards in cards. A bordered box means "an object you act on". Titled panels are `SectionCard`. `rounded-full` only for `TaskCountBadge`.
 - `Patterns/EmptyState` frames itself. `compact` is a section's one-line text, `plain` drops the frame inside a card, sheet, dialog or pane. Don't hand-write an empty text.

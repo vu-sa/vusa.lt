@@ -44,7 +44,7 @@ vi.mock('@/Composables/useCollectionSource', () => ({
     trash.refresh.mockImplementation(() => {
       items.value = [];
     });
-    return { items, refresh: trash.refresh };
+    return { items, refresh: trash.refresh, hideItems: () => () => undefined };
   },
   useTypesenseCollectionSource: (options: { baseFilterBy?: unknown; defaultFilters?: Record<string, string[]> }) => {
     typesense.baseFilterBy = options.baseFilterBy;
@@ -182,7 +182,7 @@ describe('IndexInstitution following', () => {
 
     const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
     expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
-    options.onSuccess();
+    options.onSuccess(createMockPage());
     await wrapper.vm.$nextTick();
 
     expect(trash.refresh).toHaveBeenCalledOnce();

@@ -68,6 +68,12 @@ describe('unauthorized access', function (): void {
             ->assertStatus(403);
     });
 
+    test('cannot change quick link status', function (): void {
+        asUser($this->user)
+            ->patch(route('quickLinks.updateStatus', $this->quickLink), ['is_active' => false])
+            ->assertStatus(403);
+    });
+
     test('cannot delete quick link', function (): void {
         asUser($this->user)
             ->delete(route('quickLinks.destroy', $this->quickLink))
@@ -162,6 +168,7 @@ describe('authorized access', function (): void {
                 'link' => 'https://updated.example.com',
                 'lang' => 'en',
                 'icon' => 'star',
+                'is_active' => false,
                 'is_important' => false,
                 'tenant_id' => $this->tenant->id,
             ])
@@ -173,7 +180,24 @@ describe('authorized access', function (): void {
             'text' => 'Updated Link',
             'link' => 'https://updated.example.com',
             'lang' => 'en',
+            'is_active' => false,
         ]);
+    });
+
+    test('a link turned off leaves the public site until it is turned on again', function (): void {
+        $publicLinks = fn (): array => collect($this->get(route('home', ['subdomain' => 'www', 'lang' => 'lt']))
+            ->assertOk()->viewData('page')['props']['tenant']['links'])->pluck('id')->all();
+
+        $this->quickLink->update(['tenant_id' => Tenant::main()->id]);
+        $this->admin->givePermissionTo('quickLinks.update.*');
+        expect($publicLinks())->toContain($this->quickLink->id);
+
+        asUser($this->admin)->patch(route('quickLinks.updateStatus', $this->quickLink), ['is_active' => false])->assertSessionHas('success');
+        expect($this->quickLink->fresh()->is_active)->toBeFalse()
+            ->and($publicLinks())->not->toContain($this->quickLink->id);
+
+        asUser($this->admin)->patch(route('quickLinks.updateStatus', $this->quickLink), ['is_active' => true]);
+        expect($publicLinks())->toContain($this->quickLink->id);
     });
 
     test('can delete quick link', function (): void {
@@ -334,6 +358,14 @@ describe('tenant isolation', function (): void {
         asUser($this->admin)
             ->get(route('quickLinks.edit', $this->otherQuickLink))
             ->assertStatus(403);
+    });
+
+    test('cannot change the status of another tenant quick link', function (): void {
+        asUser($this->admin)
+            ->patch(route('quickLinks.updateStatus', $this->otherQuickLink), ['is_active' => false])
+            ->assertStatus(403);
+
+        expect($this->otherQuickLink->fresh()->is_active)->toBeTrue();
     });
 
     test('cannot update other tenant quick link', function (): void {

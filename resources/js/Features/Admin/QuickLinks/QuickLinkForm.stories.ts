@@ -32,3 +32,10 @@ export const Create = meta.story({
 });
 
 export const Edit = meta.story();
+
+export const Inactive = meta.story({
+  tags: ['variant'],
+  args: {
+    quickLink: { id: 1, text: 'Registracija į stovyklą', link: '/lt/stovykla', lang: 'lt', icon: 'money-24-regular', is_important: false, is_active: false, tenant_id: 1, ...timestamps } as never,
+  },
+});

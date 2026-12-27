@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, ref, type MaybeRefOrGetter } from 'vue';
+import { effectScope, ref, watch, type MaybeRefOrGetter } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { router as mockRouter } from '@/mocks/inertia.mock';
@@ -286,6 +286,42 @@ describe('useDatabaseCollectionSource facet counts', () => {
     await vi.waitFor(() => expect(source.items.value.map(item => item.id)).toEqual(['1:1', '1:2', '1:3']));
     scope.stop();
   });
+});
+
+it('refreshes every loaded page and swaps the rows in once', async () => {
+  localStorage.clear();
+  window.history.replaceState({}, '', '/mano/reservations');
+  let rows = ['a', 'b', 'c', 'd', 'e'];
+  stubGlobal('fetch', vi.fn().mockImplementation(async (requested: string) => {
+    const page = Number(new URL(requested, window.location.origin).searchParams.get('page'));
+    return {
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { items: rows.slice((page - 1) * 2, page * 2).map(id => ({ id })), total: rows.length, per_page: 2, current_page: page, last_page: Math.ceil(rows.length / 2) },
+      }),
+    };
+  }));
+  const source = useDatabaseCollectionSource<{ id: string }>({
+    endpoint: '/api/v1/admin/reservations',
+    initial: { items: [{ id: 'a' }, { id: 'b' }], total: 5, perPage: 2, currentPage: 1, lastPage: 3 },
+    sortOptions: [],
+    defaultSort: 'start_time:desc',
+  });
+  const ids = () => source.items.value.map(item => item.id).join('');
+  source.loadMore();
+  await vi.waitFor(() => expect(ids()).toBe('abcd'));
+
+  const seen: string[] = [];
+  const stop = watch(source.items, () => seen.push(ids()), { flush: 'sync' });
+  rows = ['a', 'c', 'd', 'e'];
+  source.refresh();
+  await vi.waitFor(() => expect(ids()).toBe('acde'));
+  stop();
+
+  expect(seen).toEqual(['acde']);
+  expect(source.hasMore.value).toBe(false);
+  expect(new URLSearchParams(window.location.search).get('pages')).toBe('2');
 });
 
 describe('useDatabaseCollectionSource sort options', () => {

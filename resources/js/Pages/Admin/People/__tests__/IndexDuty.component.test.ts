@@ -32,6 +32,7 @@ vi.mock('@/Composables/useCollectionSource', () => ({
       activeFilterCount: ref(0),
       setFilter: state.setFilter,
       refresh: state.refresh,
+      hideItems: () => () => undefined,
     };
   },
 }));
@@ -94,7 +95,7 @@ describe('IndexDuty', () => {
     const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
     expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
 
-    options.onSuccess();
+    options.onSuccess(createMockPage());
     await wrapper.vm.$nextTick();
 
     expect(state.refresh).toHaveBeenCalledOnce();

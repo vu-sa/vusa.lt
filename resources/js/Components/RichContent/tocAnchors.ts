@@ -34,7 +34,7 @@ export interface AnchorablePart {
 
 /**
  * Content types whose display renders an RCSection header from `options.title` (see
- * Editor/RCSectionOptions.vue) — each contributes one top-level ToC entry, in addition
+ * Editor/RCSectionOptions.vue) — each contributes one ToC entry, in addition
  * to the tiptap h2/h3 headings this extractor already picked up. Before this, a page
  * built entirely from section blocks (hero, accordion, card-stack, …) got an empty
  * table of contents even though every block has a title on screen.
@@ -53,66 +53,54 @@ const SECTION_TITLED_TYPES = new Set([
   'section',
 ]);
 
+/** Mirrors `HeadingOutline::blockTitleLevel()`: a hero's title is always an h2. */
+function blockTitleLevel(part: AnchorablePart): number {
+  const level = Number(part.options?.headingLevel);
+
+  return part.type !== 'hero' && (level === 3 || level === 4) ? level : 2;
+}
+
 /**
- * Build the sidebar/mobile table-of-contents links from a page's content parts.
- * Two sources, in document order:
- *  - `tiptap` blocks: h2 → top-level entry, h3 → nested under the preceding h2 (or
- *    promoted to top-level if there isn't one yet).
- *  - section-chrome blocks (see `SECTION_TITLED_TYPES`): one top-level entry per
- *    non-empty `options.title`, anchored to `#rc-{part.id}` — the id `RCSection.vue`
- *    renders on its root element (see `RichContentParser`'s `:anchor-id` prop).
+ * Build the table-of-contents links from a page's content parts, in document order: tiptap h2/h3
+ * headings and the titles of section-chrome blocks (`#rc-{part.id}`, see `RichContentParser`).
+ * One outline spans all parts, so an h3 nests under the last h2 even when that sits in another block.
  */
 export function extractAnchorLinks(parts: AnchorablePart[] | null | undefined): AnchorLink[] {
-  return (parts ?? []).reduce((acc: AnchorLink[], part) => {
-    if (part.type === 'tiptap' && part.json_content?.content) {
-      const partHeadings = part.json_content.content.filter(
-        (node): node is HeadingNode => node.type === 'heading' && 'attrs' in node && (node.attrs.level === 2 || node.attrs.level === 3),
-      );
+  const links: AnchorLink[] = [];
+  let parent: AnchorLink | null = null;
 
-      if (!partHeadings || partHeadings.length === 0) {
-        return acc;
-      }
+  const add = (level: number, title: string, href: string): void => {
+    if (level > 2 && parent) {
+      parent.children.push({ title, href });
+      return;
+    }
 
-      const headings = partHeadings.reduce((headingsAcc: AnchorLink[], node: HeadingNode) => {
-        if (richText(node)) {
-          if (node.attrs.level === 2) {
-            headingsAcc.push({
-              title: richText(node),
-              href: `#${node.attrs.id}`,
-              children: [],
-            });
-          }
-          else if (node.attrs.level === 3) {
-            const lastHeading = headingsAcc[headingsAcc.length - 1];
-            if (lastHeading?.children) {
-              lastHeading.children.push({
-                title: richText(node),
-                href: `#${node.attrs.id}`,
-              });
-            }
-            else {
-              headingsAcc.push({
-                title: richText(node),
-                href: `#${node.attrs.id}`,
-                children: [],
-              });
-            }
-          }
+    const link: AnchorLink = { title, href, children: [] };
+    links.push(link);
+    if (level === 2) {
+      parent = link;
+    }
+  };
+
+  for (const part of parts ?? []) {
+    if (part.type === 'tiptap') {
+      for (const node of part.json_content?.content ?? []) {
+        if (isIndexedHeading(node) && richText(node)) {
+          add(node.attrs.level, richText(node), `#${node.attrs.id}`);
         }
-        return headingsAcc;
-      }, []);
-
-      if (headings) {
-        acc.push(...headings);
       }
     }
     else if (SECTION_TITLED_TYPES.has(part.type) && part.id != null) {
       const title = part.options?.title;
       if (typeof title === 'string' && title.trim().length > 0) {
-        acc.push({ title, href: `#rc-${part.id}`, children: [] });
+        add(blockTitleLevel(part), title, `#rc-${part.id}`);
       }
     }
+  }
 
-    return acc;
-  }, []);
+  return links;
+}
+
+function isIndexedHeading(node: TipTapNode | HeadingNode): node is HeadingNode {
+  return node.type === 'heading' && 'attrs' in node && (node.attrs.level === 2 || node.attrs.level === 3);
 }

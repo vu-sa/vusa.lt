@@ -31,7 +31,8 @@
 
           <!-- Agenda: present only when this event stands for a meeting. -->
           <section v-if="meeting">
-            <SectionHeading :title="$t('Darbotvarkė')" class="mb-5">
+            <!-- PublicAgendaList draws its own top line. -->
+            <SectionHeading :title="$t('Darbotvarkė')" :rule="meeting.is_publicly_visible || meeting.agenda_items.length === 0" class="mb-5">
               <template v-if="meeting.is_publicly_visible && !isPast" #trailing>
                 <Link :href="meetingUrl" class="font-bold text-brand transition-colors hover:text-foreground">
                   {{ $t('Posėdžio puslapis') }}

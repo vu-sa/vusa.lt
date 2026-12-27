@@ -7,6 +7,7 @@ use App\Models\Calendar;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tag;
+use App\Models\Tenant;
 use Inertia\Inertia;
 
 class TopicController extends PublicController
@@ -77,7 +78,7 @@ class TopicController extends PublicController
             'pages' => $pages->map(fn (Page $page) => [
                 'id' => $page->id,
                 'title' => $page->title,
-                'tenant_name' => $page->tenant->shortname,
+                'tenant_name' => $this->otherTenantName($page->tenant),
                 'public_url' => $page->publicUrl(),
             ]),
             'events' => $events->map(fn (Calendar $event) => [
@@ -87,9 +88,15 @@ class TopicController extends PublicController
                 'end_date' => $event->end_date,
                 'is_all_day' => $event->is_all_day,
                 'location' => $event->location,
-                'tenant_name' => $event->tenant->shortname,
+                'tenant_name' => $this->otherTenantName($event->tenant),
                 'public_url' => $event->publicUrl($locale),
             ]),
         ]);
+    }
+
+    /** A label on every row of the visitor's own unit would only repeat the site's name. */
+    private function otherTenantName(Tenant $tenant): ?string
+    {
+        return $tenant->is($this->tenant) ? null : $tenant->shortname;
     }
 }

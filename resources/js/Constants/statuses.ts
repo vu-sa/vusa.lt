@@ -158,6 +158,11 @@ export const bannerStatuses = {
   inactive: status('Neaktyvus', 'neutral', true),
 };
 
+export const quickLinkStatuses = {
+  active: status('navigation.quick_link.active', 'success', true),
+  inactive: status('navigation.quick_link.inactive', 'neutral', true),
+};
+
 /** A SharePoint archive file's publication on vusa.lt; `removed` overrides it once the file is gone. */
 export const documentStatuses: Record<DocumentStatus | 'removed', StatusPresentation> = {
   [DocumentStatus.Pending]: status('Laukia', 'attention'),

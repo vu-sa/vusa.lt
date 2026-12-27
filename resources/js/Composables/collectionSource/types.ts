@@ -70,6 +70,7 @@ export interface CollectionSource<T> {
   hideItems: (ids: string[]) => () => void;
   setSortBy: (value: string) => void;
   loadMore: () => void;
+  /** Reads every loaded page again, keeping the length of the list. */
   refresh: () => void;
   /** Counting costs a query per value, so a source may wait until the filter panel is opened. */
   loadFacets?: () => void;

@@ -23,7 +23,7 @@
           <li v-for="child in link.children" :key="child.href">
             <a :href="child.href" class="-ml-px block border-l-2 py-1.5 pl-7 text-xs transition-colors" :class="linkStateClass(child.href)"
               :aria-current="isActive(child.href) ? 'location' : undefined" @click="handleClick(child.href)">
-              <span class="line-clamp-1">{{ child.title }}</span>
+              <span class="line-clamp-2">{{ child.title }}</span>
             </a>
           </li>
         </ul>

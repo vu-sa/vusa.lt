@@ -27,6 +27,7 @@ const quickLink = {
   link: '',
   lang: props.defaultLang ?? 'lt',
   icon: '',
+  is_active: true,
   is_important: false,
   tenant_id: props.defaultTenantId ?? pickDefaultTenantId(props.tenantOptions as unknown as App.Entities.Tenant[]),
 };
