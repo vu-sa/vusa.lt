@@ -68,7 +68,7 @@ class MergeCandidateApiController extends ApiController
             throw ValidationException::withMessages(['source_ids' => __('validation.exists', ['attribute' => 'source ids'])]);
         }
 
-        $candidates = Institution::query()->with(['tenant:id,shortname', 'types'])
+        $candidates = Institution::query()->notArchived()->with(['tenant:id,shortname', 'types'])
             ->where('tenant_id', $sources->first()?->tenant_id)
             ->whereNotIn('id', $sourceIds)
             ->where(fn (Builder $builder) => $builder
@@ -83,10 +83,7 @@ class MergeCandidateApiController extends ApiController
             ->map(fn (Institution $candidate): array => [
                 'id' => $candidate->id,
                 'label' => $candidate->name ?: $candidate->alias ?: $candidate->id,
-                'context' => implode(' · ', array_filter([
-                    $candidate->tenant?->shortname,
-                    $candidate->is_active ? __('institutions.merge.active') : __('institutions.merge.inactive_status'),
-                ])),
+                'context' => (string) $candidate->tenant?->shortname,
             ])->values();
 
         return $this->jsonSuccess($candidates);

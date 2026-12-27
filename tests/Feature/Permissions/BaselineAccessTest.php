@@ -95,7 +95,7 @@ test('a secretary sees the nominated institution in full and all its meetings an
 
 test('a secretary loses the institution after the cadence, but still reads the meetings held in it', function (): void {
     $this->travelTo('2027-06-30 12:00');
-    $body = Institution::factory()->for($this->otherTenant)->create(['is_active' => false]);
+    $body = Institution::factory()->for($this->otherTenant)->archived()->create();
     $cadence = Cadence::factory()->forYear(2026)->create(['institution_id' => $body->id]);
     InstitutionSecretary::create(['institution_id' => $body->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
     $meetings = collect(['2026-06-30 23:00', '2026-07-01 10:00', '2027-06-30 23:00', '2027-07-01 10:00'])
