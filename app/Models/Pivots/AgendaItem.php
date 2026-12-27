@@ -25,6 +25,8 @@ use App\Services\Typesense\MeetingSearchEngine;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
+use App\Support\AgendaTemplates\AgendaTemplateDefinition;
+use App\Support\Meetings\AgendaItemSearchContext;
 use Database\Factories\AgendaItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -191,16 +193,7 @@ class AgendaItem extends Pivot implements Commentable
 
         if ($this->template === null) {
             if ($templateChanged && $previous instanceof AgendaItemTemplate) {
-                $definition = $previous->definition();
-                if ($definition->alwaysPrivate()) {
-                    $this->is_private = true;
-                }
-
-                $generic = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
-                $this->template_data = null;
-                $this->setTranslations('title', []);
-                $this->title = $generic;
-                $this->public_title = $generic;
+                $this->convertToGenericItem($previous);
             }
 
             return;
@@ -214,22 +207,11 @@ class AgendaItem extends Pivot implements Commentable
             $this->setAttribute($attribute, $value);
         }
 
-        $switchingTemplate = $previous !== null && $templateChanged;
-        if ($definition->alwaysPrivate()) {
-            $this->is_private = true;
-            $this->setTranslations('public_title', []);
-            $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
-        } elseif ($switchingTemplate && $this->getOriginal('is_private')) {
-            $this->is_private = true;
-            $this->attributes['public_title'] = $this->getRawOriginal('public_title');
-        }
+        $this->applyTemplatePrivacy($definition, $previous !== null && $templateChanged);
 
         $data = $this->template_data;
         if ($templateChanged || $this->isDirty('template_data')) {
-            $fields = array_column($definition->fields(), null, 'key');
-            $stored = $templateChanged ? [] : ($this->getOriginal('template_data') ?? []);
-            $retired = array_diff_key($stored, $fields);
-            $data = $data === null && $retired === [] ? null : array_intersect_key($data ?? [], $fields) + $retired;
+            $data = $this->mergeTemplateData($definition, $templateChanged, $data);
             $this->template_data = $data;
         }
 
@@ -238,6 +220,42 @@ class AgendaItem extends Pivot implements Commentable
             $this->setTranslations('title', []);
             $this->title = ['lt' => $title];
         }
+    }
+
+    private function convertToGenericItem(AgendaItemTemplate $previous): void
+    {
+        $definition = $previous->definition();
+        if ($definition->alwaysPrivate()) {
+            $this->is_private = true;
+        }
+
+        $generic = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+        $this->template_data = null;
+        $this->setTranslations('title', []);
+        $this->title = $generic;
+        $this->public_title = $generic;
+    }
+
+    private function applyTemplatePrivacy(AgendaTemplateDefinition $definition, bool $switchingTemplate): void
+    {
+        if ($definition->alwaysPrivate()) {
+            $this->is_private = true;
+            $this->setTranslations('public_title', []);
+            $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+        } elseif ($switchingTemplate && $this->getOriginal('is_private')) {
+            $this->is_private = true;
+            $this->attributes['public_title'] = $this->getRawOriginal('public_title');
+        }
+    }
+
+    /** @return array<array-key, mixed>|null */
+    private function mergeTemplateData(AgendaTemplateDefinition $definition, bool $templateChanged, mixed $data): ?array
+    {
+        $fields = array_column($definition->fields(), null, 'key');
+        $stored = $templateChanged ? [] : ($this->getOriginal('template_data') ?? []);
+        $retired = array_diff_key($stored, $fields);
+
+        return $data === null && $retired === [] ? null : array_intersect_key($data ?? [], $fields) + $retired;
     }
 
     private function evictFromSearch(?Meeting $meeting, ?PublicMeeting $publicMeeting): void
@@ -376,7 +394,7 @@ class AgendaItem extends Pivot implements Commentable
     }
 
     /**
-     * A trashed meeting keeps its items so a restore is lossless (`Meeting::booted()`), but
+     * A trashed meeting keeps its items so a restore is lossless (`MeetingObserver::deleting()`), but
      * they must not stay findable: the record page cannot open without its meeting.
      */
     public function shouldBeSearchable(): bool
@@ -493,48 +511,7 @@ class AgendaItem extends Pivot implements Commentable
 
         // Add meeting-derived tenant/institution data only when the meeting exists
         if ($meeting instanceof Meeting) {
-            // Get tenant IDs for filtering with scoped API keys
-            $tenantIds = $meeting->institutions
-                ->pluck('tenant.id')
-                ->filter()
-                ->unique()
-                ->map(fn ($id) => (int) $id)
-                ->values()
-                ->toArray();
-
-            // Get tenant shortnames for faceting/display
-            $tenantShortnames = $meeting->institutions
-                ->pluck('tenant.shortname')
-                ->filter()
-                ->unique()
-                ->values()
-                ->toArray();
-
-            // Get institution info
-            $institution = $meeting->institutions->first();
-
-            $searchableArray = array_merge($searchableArray, [
-                // Tenant filtering (CRITICAL for scoped API keys)
-                'tenant_ids' => $tenantIds,
-                'tenant_shortnames' => $tenantShortnames,
-
-                // Institution info
-                'institution_id' => $institution?->id,
-                'institution_name_lt' => $institution?->getTranslation('name', 'lt'),
-                'institution_name_en' => $institution?->getTranslation('name', 'en'),
-
-                // All institutions (for .own scope filtering)
-                'institution_ids' => $meeting->institutions->pluck('id')->toArray(),
-                'inactive_institution_ids' => $meeting->institutions->filter(fn ($institution) => ! $institution->is_active)->pluck('id')->values()->all(),
-
-                // Compared with the public meeting types when a scoped key is made (TypesenseScopedKeyService)
-                'institution_type_ids' => $meeting->institutions
-                    ->flatMap(fn ($institution) => $institution->types->pluck('id'))
-                    ->map(fn ($id) => (int) $id)
-                    ->unique()
-                    ->values()
-                    ->all(),
-            ]);
+            $searchableArray = array_merge($searchableArray, AgendaItemSearchContext::forMeeting($meeting));
         }
 
         $replaced = $this->template?->definition()->replacesStandardFields() ?? [];

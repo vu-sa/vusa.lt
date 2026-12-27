@@ -10,7 +10,6 @@ use App\Contracts\SharepointFileableContract;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
-use App\Events\FileableNameUpdated;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionMeeting;
@@ -21,16 +20,14 @@ use App\Models\Traits\HasTasks;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use App\Models\Traits\LogsRelationshipChanges;
+use App\Observers\MeetingObserver;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingRepresentativeResolver;
-use App\Services\Meetings\GanttTimelineBounds;
-use App\Services\SeasonRewards;
 use App\Services\Typesense\MeetingSearchEngine;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
 use App\Support\MeetingTitle;
-use App\Tasks\Subscribers\MeetingTaskSubscriber;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -620,87 +617,8 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     #[\Override]
     protected static function booted()
     {
-        static::saving(function (Meeting $meeting): void {
-            if ($meeting->exists && $meeting->isDirty('start_time')
-                && ! $meeting->isDirty('end_time') && $meeting->end_time !== null) {
-                $duration = $meeting->end_time->timestamp - $meeting->getOriginal('start_time')->timestamp;
-                $meeting->end_time = $meeting->start_time->copy()->addUTCUnit('second', max(0, $duration));
-            }
-
-            if (blank($meeting->title) || ($meeting->exists && $meeting->isDirty(['start_time', 'type', 'meeting_kind']))) {
-                $meeting->title = MeetingTitle::build(
-                    $meeting->start_time,
-                    $meeting->type,
-                    'lt',
-                    $meeting->meeting_kind ?? ($meeting->exists ? $meeting->meetingKind() : MeetingKind::Sitting),
-                );
-            }
-        });
-
-        static::updated(function (Meeting $meeting): void {
-            if ($meeting->wasChanged('start_time')) {
-                FileableNameUpdated::dispatch($meeting);
-            }
-        });
-
-        static::saved(function (Meeting $meeting): void {
-            $meeting->syncCalendarEventTiming();
-            $meeting->syncAnchoredCadences();
-
-            if ($meeting->wasChanged('start_time') && $meeting->isDirty('start_time')) {
-                app(MeetingTaskSubscriber::class)->handleMeetingRescheduled($meeting);
-            }
-
-            $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
-                fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
-            );
-
-            if ($meeting->wasRecentlyCreated || $meeting->wasChanged('start_time')) {
-                GanttTimelineBounds::forget();
-            }
-
-            // Agenda keys admit former members by meeting_start_time, private items included.
-            if ($meeting->wasChanged('start_time')) {
-                $meeting->agendaItems()->withSearchableRelations()->get()->searchable();
-            }
-        });
-
-        static::deleted(function (Meeting $meeting): void {
-            GanttTimelineBounds::forget();
-
-            // A soft delete keeps the items (see `deleting`), so only their index entries go.
-            $meeting->agendaItems()->get()->unsearchable();
-            $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
-                fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
-            );
-        });
-
-        static::restored(function (Meeting $meeting): void {
-            GanttTimelineBounds::forget();
-            $meeting->agendaItems()->get()->searchable();
-            $meeting->institutions()->pluck('tenant_id')->filter()->unique()->each(
-                fn (int $tenantId) => SeasonRewards::forgetTenant($tenantId),
-            );
-        });
-
-        static::deleting(function (Meeting $meeting): void {
-            // A soft delete has to stay reversible. Agenda items are not soft-deletable
-            // and votes + agenda_item_notes CASCADE off them, so removing them here would
-            // destroy the substance of the meeting — restore would return an empty shell.
-            if (! $meeting->isForceDeleting()) {
-                return;
-            }
-
-            // Iterated rather than mass-deleted: `agendaItems()->delete()` fires no model
-            // events, so Scout never un-indexes the agenda items and they linger in the
-            // search index pointing at rows that no longer exist.
-            $meeting->agendaItems->each->delete();
-
-            // institution_meeting.meeting_id restricts deletes and nothing else detaches
-            // it, so without this permanent deletion fails for every meeting that has an
-            // institution — which is essentially all of them.
-            $meeting->institutions()->detach();
-        });
+        // Register before LiveRecordObserver and RepStatisticsObserver in EventServiceProvider.
+        static::observe(MeetingObserver::class);
     }
 
     /**
@@ -731,6 +649,12 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     protected function hasCalendarEvent(): Attribute
     {
         return Attribute::make(get: fn () => $this->calendarEvent !== null);
+    }
+
+    public function syncCalendarAndAnchoredCadences(): void
+    {
+        $this->syncCalendarEventTiming();
+        $this->syncAnchoredCadences();
     }
 
     /**

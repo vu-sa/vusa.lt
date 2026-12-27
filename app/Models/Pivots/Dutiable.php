@@ -10,6 +10,7 @@ use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Events\DutiableChanged;
 use App\Models\Duty;
+use App\Models\Institution;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\Traits\HasImageMedia;
@@ -132,29 +133,9 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
             $institution = $duty === null ? null : app(DutyAssignmentService::class)->lockDuty($duty)->get($duty->institution_id);
             $stored = $this->exists ? self::query()->lockForUpdate()->find($this->id) : null;
 
-            $resumes = $stored?->end_date?->lt(today())
-                && ($this->end_date === null || $this->end_date->gte(today()));
-            if ((! $this->exists || $this->isDirty(['duty_id', 'dutiable_id', 'dutiable_type']) || $resumes)
-                && $duty !== null && $this->dutiable_type === MorphMap::alias(User::class)
-                && ($actor = DutyAssignmentActor::current()) !== null) {
-                AuthorizeDutyAssignment::execute($actor, $duty, (string) $this->dutiable_id);
-            }
-
-            if ($stored?->ended_by_institution_deactivation) {
-                if (! $this->isDirty('end_date')) {
-                    $this->end_date = $stored->end_date;
-                }
-                $this->ended_by_institution_deactivation = true;
-            }
-
-            if (! $this->exists || $this->isDirty(['start_date', 'end_date', 'duty_id'])) {
-                $current = $this->end_date === null || $this->end_date->gte(today());
-                if ($current && ($this->ended_by_institution_deactivation || ($institution !== null && ! $institution->is_active))) {
-                    throw ValidationException::withMessages([
-                        'end_date' => __('forms.helpers.institution_assignment_closed'),
-                    ]);
-                }
-            }
+            $this->authorizeActingUser($duty, $stored);
+            $this->keepInstitutionDeactivationEndDate($stored);
+            $this->refuseCurrentAssignmentInClosedInstitution($institution);
 
             // New rows can lack the attribute before the non-null database default applies.
             if (! $this->exists && $this->getAttribute('assignment_origin') === null) {
@@ -163,6 +144,39 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
 
             return parent::save($options);
         });
+    }
+
+    private function authorizeActingUser(?Duty $duty, ?self $stored): void
+    {
+        $resumes = $stored?->end_date?->lt(today())
+            && ($this->end_date === null || $this->end_date->gte(today()));
+        if ((! $this->exists || $this->isDirty(['duty_id', 'dutiable_id', 'dutiable_type']) || $resumes)
+            && $duty !== null && $this->dutiable_type === MorphMap::alias(User::class)
+            && ($actor = DutyAssignmentActor::current()) !== null) {
+            AuthorizeDutyAssignment::execute($actor, $duty, (string) $this->dutiable_id);
+        }
+    }
+
+    private function keepInstitutionDeactivationEndDate(?self $stored): void
+    {
+        if ($stored?->ended_by_institution_deactivation) {
+            if (! $this->isDirty('end_date')) {
+                $this->end_date = $stored->end_date;
+            }
+            $this->ended_by_institution_deactivation = true;
+        }
+    }
+
+    private function refuseCurrentAssignmentInClosedInstitution(?Institution $institution): void
+    {
+        if (! $this->exists || $this->isDirty(['start_date', 'end_date', 'duty_id'])) {
+            $current = $this->end_date === null || $this->end_date->gte(today());
+            if ($current && ($this->ended_by_institution_deactivation || ($institution !== null && ! $institution->is_active))) {
+                throw ValidationException::withMessages([
+                    'end_date' => __('forms.helpers.institution_assignment_closed'),
+                ]);
+            }
+        }
     }
 
     #[\Override]
