@@ -1,7 +1,6 @@
 import {
   DocumentStatus,
   KnowledgeItemKind,
-  KnowledgeSectionKind,
   LearningAudienceType,
   LearningImportance,
   LearningStage,
@@ -12,7 +11,6 @@ import type {
   KnowledgeLibraryItem,
   LearningCoordinator,
   LearningDocumentsData,
-  LearningInstitutionContacts,
   LearningPathData,
   LearningStepData,
   WikiIndexEntry,
@@ -29,7 +27,6 @@ import { dutyTypes, institutionTypes, tenants, text } from './formFixtures';
 export const wikiSections: WikiSection[] = [
   {
     id: 'section-governance',
-    kind: KnowledgeSectionKind.Topic,
     title: 'Savivalda ir valdymas',
     description: 'Kaip priimami sprendimai universitete ir VU SA.',
     date: null,
@@ -37,7 +34,6 @@ export const wikiSections: WikiSection[] = [
   },
   {
     id: 'section-studies',
-    kind: KnowledgeSectionKind.Topic,
     title: 'Studijų procesas',
     description: 'Pagrindinės taisyklės, tvarkos ir sąvokos apie studijas.',
     date: null,
@@ -45,11 +41,10 @@ export const wikiSections: WikiSection[] = [
   },
   {
     id: 'section-autumn',
-    kind: KnowledgeSectionKind.Collection,
     title: 'Rudens atstovų mokymai',
     description: 'Skaidrės ir atmintinės naujai išrinktiems studentų atstovams.',
     date: dayAt(-45),
-    order: 0,
+    order: 2,
   },
 ];
 
@@ -63,17 +58,6 @@ export const learningCoordinators: LearningCoordinator[] = [
     pronouns: { lt: 'ji/jos', en: 'she/her' },
     use_original_duty_name: false,
     institutions: ['MIF taryba', 'Informatikos SPK'],
-  },
-];
-
-export const learningInstitutionContacts: LearningInstitutionContacts[] = [
-  {
-    id: 'inst-1',
-    title: 'MIF taryba',
-    contacts: [
-      { name: 'Prof. dr. Vytautas Kazlauskas', role: 'Pirmininkas', email: 'pirmininkas@mif.vu.lt' },
-      { name: 'Rūta Balčiūnaitė', role: 'Sekretorė', email: 'sekretore@mif.vu.lt' },
-    ],
   },
 ];
 
@@ -131,11 +115,11 @@ export const wikiSummaries: Record<string, WikiPageSummary> = {
 };
 
 export const wikiIndex: WikiIndexEntry[] = [
-  { ...wikiSummaries['item-darbotvarke']!, sectionId: 'section-governance', countsInProgress: true, updatedAt: at(-14) },
-  { ...wikiSummaries['item-kvorumas']!, sectionId: 'section-governance', countsInProgress: true, updatedAt: at(-5) },
-  { ...wikiSummaries['item-skaidres']!, sectionId: 'section-autumn', countsInProgress: false, updatedAt: at(-20) },
-  { ...wikiSummaries['item-reglamentas']!, sectionId: 'section-studies', countsInProgress: true, updatedAt: at(-3) },
-  { ...wikiSummaries['item-spk']!, sectionId: 'section-studies', countsInProgress: true, updatedAt: at(-1) },
+  { ...wikiSummaries['item-darbotvarke']!, sectionId: 'section-governance', order: 0, updatedAt: at(-14) },
+  { ...wikiSummaries['item-kvorumas']!, sectionId: 'section-governance', order: 1, updatedAt: at(-5) },
+  { ...wikiSummaries['item-skaidres']!, sectionId: 'section-autumn', order: 0, updatedAt: at(-20) },
+  { ...wikiSummaries['item-reglamentas']!, sectionId: 'section-studies', order: 0, updatedAt: at(-3) },
+  { ...wikiSummaries['item-spk']!, sectionId: 'section-studies', order: 1, updatedAt: at(-1) },
 ];
 
 export const primaryKnowledgeItem: KnowledgeItemData = {
@@ -147,9 +131,6 @@ export const primaryKnowledgeItem: KnowledgeItemData = {
   summaryHtml: wikiSummaries['item-spk']!.summaryHtml,
   description: '<p>Komitetas vertina dėstomų dalykų kokybę, studentų apklausų rezultatus ir siūlo programos atnaujinimus. Sprendimai priimami tik esant <a data-wiki-link="item-kvorumas" href="/mano/knowledge/items/item-kvorumas">kvorumui</a>.</p><p>Prieš posėdį atstovas susipažįsta su <a data-wiki-link="item-darbotvarke" href="/mano/knowledge/items/item-darbotvarke">darbotvarke</a> ir pasitaria su kurso studentais.</p>',
   audienceLabel: 'Studentų atstovai SPK',
-  audienceNotes: [
-    { label: 'VU SA MIF', description: 'MIF SPK posėdžiai įprastai vyksta kartą per semestrą; klausimus darbotvarkei pateik likus 5 darbo dienoms.' },
-  ],
   importance: LearningImportance.Essential,
   section: { id: 'section-studies', title: 'Studijų procesas' },
   source: {
@@ -178,7 +159,6 @@ export const secondaryKnowledgeItem: KnowledgeItemData = {
   summaryHtml: wikiSummaries['item-reglamentas']!.summaryHtml,
   description: '<p>Reglamente nustatyta posėdžių šaukimo tvarka, balsavimo taisyklės ir protokolavimo reikalavimai.</p>',
   audienceLabel: 'Studentų atstovai SPK',
-  audienceNotes: [],
   importance: LearningImportance.Recommended,
   section: { id: 'section-studies', title: 'Studijų procesas' },
   source: {
@@ -303,9 +283,9 @@ export const knowledgeLibraryItems = (editable = true): KnowledgeLibraryItem[] =
 ];
 
 export const learningSectionOptions: LearningSectionOption[] = [
-  { id: 'section-governance', kind: KnowledgeSectionKind.Topic, title: text('Savivalda ir valdymas', 'Governance'), description: text('Kaip priimami sprendimai universitete.'), date: null, tenant_id: null, tenant: null, order: 0, itemsCount: 2, canUpdate: true, canDelete: true },
-  { id: 'section-studies', kind: KnowledgeSectionKind.Topic, title: text('Studijų procesas', 'Studies'), description: text('Pagrindinės taisyklės apie studijas.'), date: null, tenant_id: null, tenant: null, order: 1, itemsCount: 2, canUpdate: true, canDelete: true },
-  { id: 'section-autumn', kind: KnowledgeSectionKind.Collection, title: text('Rudens atstovų mokymai', 'Autumn training'), description: text('Skaidrės naujiems atstovams.'), date: dayAt(-45), tenant_id: null, tenant: null, order: 0, itemsCount: 1, canUpdate: true, canDelete: true },
+  { id: 'section-governance', title: text('Savivalda ir valdymas', 'Governance'), description: text('Kaip priimami sprendimai universitete.'), date: null, tenant_id: null, tenant: null, order: 0, itemsCount: 2, canUpdate: true, canDelete: true },
+  { id: 'section-studies', title: text('Studijų procesas', 'Studies'), description: text('Pagrindinės taisyklės apie studijas.'), date: null, tenant_id: null, tenant: null, order: 1, itemsCount: 2, canUpdate: true, canDelete: true },
+  { id: 'section-autumn', title: text('Rudens atstovų mokymai', 'Autumn training'), description: text('Skaidrės naujiems atstovams.'), date: dayAt(-45), tenant_id: null, tenant: null, order: 2, itemsCount: 1, canUpdate: true, canDelete: true },
 ];
 
 export const learningSectionScopes = (editable = true): LearningSectionScopes => ({
@@ -319,9 +299,6 @@ export const primaryLearningStep: LearningStepData = {
   isSystem: false,
   kind: LearningStepKind.Action,
   audienceLabel: 'Studentų atstovai SPK',
-  audienceNotes: [
-    { label: 'VU SA MIF', description: 'MIF SPK posėdžių medžiaga talpinama fakulteto SharePoint aplanke.' },
-  ],
   stage: LearningStage.FirstMonths,
   importance: LearningImportance.Essential,
   title: 'Susipažink su institucijos nuostatais ir ankstesniais protokolais',
@@ -342,7 +319,6 @@ export const coordinatorLearningStep: LearningStepData = {
   isSystem: true,
   kind: LearningStepKind.Action,
   audienceLabel: 'Visi atstovai',
-  audienceNotes: [],
   stage: LearningStage.BeforeStart,
   importance: LearningImportance.Essential,
   title: 'Susipažink su savo koordinatoriumi',
@@ -375,7 +351,6 @@ export const learningPathData: LearningPathData = {
           isSystem: true,
           kind: LearningStepKind.Action,
           audienceLabel: 'Studentų atstovai SPK',
-          audienceNotes: [],
           stage: LearningStage.FirstMonths,
           importance: LearningImportance.Recommended,
           title: 'Užfiksuok pirmąjį posėdį Mano VU SA',
@@ -400,7 +375,6 @@ export const learningPathData: LearningPathData = {
           isSystem: false,
           kind: LearningStepKind.Action,
           audienceLabel: 'Studentų atstovai SPK',
-          audienceNotes: [],
           stage: LearningStage.WholeTerm,
           importance: LearningImportance.Optional,
           title: 'Pasidalyk semestro įžvalgomis su kursu',
@@ -427,7 +401,6 @@ export const learningPathData: LearningPathData = {
           isSystem: false,
           kind: LearningStepKind.MeetingPrep,
           audienceLabel: 'Studijų programos komitetas',
-          audienceNotes: [],
           stage: null,
           importance: LearningImportance.Essential,
           title: 'Peržiūrėk darbotvarkę prieš 3 dienas',
@@ -447,7 +420,6 @@ export const learningPathData: LearningPathData = {
           isSystem: false,
           kind: LearningStepKind.MeetingPrep,
           audienceLabel: 'Studijų programos komitetas',
-          audienceNotes: [],
           stage: null,
           importance: LearningImportance.Recommended,
           title: 'Po posėdžio suvesk sprendimus',

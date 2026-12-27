@@ -17,7 +17,7 @@ use App\Services\Learning\SystemSteps\SystemStepRegistry;
 /**
  * @phpstan-import-type KnowledgePayload from KnowledgeBasePresenter
  *
- * @phpstan-type StepPayload array{id: string, key: string|null, isSystem: bool, kind: LearningStepKind, audienceLabel: string, audienceNotes: list<array{label: string, description: string}>, stage: LearningStage|null, importance: LearningImportance, title: string, description: string, actionUrl: string|null, actionLabel: string|null, state: string, autoCompleted: bool, automaticallyTracked: bool, completedAt: string|null, skippable: bool, reviewedAt: string|null}
+ * @phpstan-type StepPayload array{id: string, key: string|null, isSystem: bool, kind: LearningStepKind, audienceLabel: string, stage: LearningStage|null, importance: LearningImportance, title: string, description: string, actionUrl: string|null, actionLabel: string|null, state: string, autoCompleted: bool, automaticallyTracked: bool, completedAt: string|null, skippable: bool, reviewedAt: string|null}
  */
 class LearningPathPresenter
 {
@@ -75,7 +75,7 @@ class LearningPathPresenter
 
         return [
             'id' => $step->id, 'key' => $step->key, 'isSystem' => $step->is_system,
-            'kind' => $step->kind, 'audienceLabel' => $item->audienceLabel, 'audienceNotes' => $item->audienceNotes,
+            'kind' => $step->kind, 'audienceLabel' => $item->audienceLabel,
             'stage' => $item->stage, 'importance' => $item->importance,
             'title' => $definition ? (string) __($definition['title'], [], $locale) : (string) $step->getTranslation('title', $locale),
             // System text is plain; authored descriptions are rich HTML sanitized on write.
@@ -115,7 +115,7 @@ class LearningPathPresenter
         return $result;
     }
 
-    /** @return array{id: string, key: string|null, title: array{lt: string, en: string}, description: array{lt: string, en: string}, action_label: array{lt: string, en: string}, action_url: array{lt: string, en: string}, kind: LearningStepKind, audiences: list<array{id: string, type: LearningAudienceType, source_id: string|null, tenant_id: int|null, importance: LearningImportance, stage: LearningStage|null, description: array{lt: string, en: string}, order: int, label: string}>, order: int, is_active: bool, is_system: bool} */
+    /** @return array{id: string, key: string|null, title: array{lt: string, en: string}, description: array{lt: string, en: string}, action_label: array{lt: string, en: string}, action_url: array{lt: string, en: string}, kind: LearningStepKind, audiences: list<array{id: string, type: LearningAudienceType, source_id: string|null, tenant_id: int|null, importance: LearningImportance, stage: LearningStage|null, order: int, label: string}>, order: int, is_active: bool, is_system: bool} */
     public static function edit(LearningStep $step): array
     {
         return [
@@ -128,7 +128,6 @@ class LearningPathPresenter
             'audiences' => $step->audiences->map(fn (LearningAudience $audience): array => [
                 'id' => $audience->id, 'type' => $audience->type, 'source_id' => $audience->source_id,
                 'tenant_id' => $audience->tenant_id, 'importance' => $audience->importance, 'stage' => $audience->stage,
-                'description' => ['lt' => (string) $audience->getTranslation('description', 'lt', false), 'en' => (string) $audience->getTranslation('description', 'en', false)],
                 'order' => $audience->order, 'label' => $audience->label(app()->getLocale()),
             ])->all(),
             'order' => $step->order, 'is_active' => $step->is_active, 'is_system' => $step->is_system,

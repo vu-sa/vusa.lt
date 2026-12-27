@@ -48,7 +48,7 @@ import { FileText, MoreHorizontal } from '@lucide/vue';
 
 import { rowActionIconClass } from '@/Components/Collection/rowActionClasses';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
-import type { LearningCoordinator, LearningInstitutionContacts, LearningStepData, KnowledgeItemData, SelfLearnedItemData } from '@/Types/learning';
+import type { LearningCoordinator, LearningStepData, KnowledgeItemData, SelfLearnedItemData } from '@/Types/learning';
 
 import LearningCoordinators from './LearningCoordinators.vue';
 import LearningCompletionControl from './LearningCompletionControl.vue';
@@ -59,7 +59,6 @@ const props = defineProps<{
   step: LearningStepData | KnowledgeItemData | SelfLearnedItemData;
   readonly?: boolean;
   coordinators?: LearningCoordinator[];
-  institutionContacts?: LearningInstitutionContacts[];
 }>();
 const { saving, failed, canSkip, checked, save } = useStepProgress(toRef(props, 'step'), toRef(props, 'readonly'));
 const isDocument = computed(() => 'source' in props.step);

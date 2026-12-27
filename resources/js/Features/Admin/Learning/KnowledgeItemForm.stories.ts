@@ -1,7 +1,7 @@
 import preview from '#storybook/preview';
 import { dutyTypes, institutionTypes, responsibilities, tenants, text } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
-import { KnowledgeItemKind, KnowledgeSectionKind, LearningAudienceType, LearningImportance } from '@/Types/enums';
+import { KnowledgeItemKind, LearningAudienceType, LearningImportance } from '@/Types/enums';
 
 import KnowledgeItemForm from './KnowledgeItemForm.vue';
 
@@ -14,9 +14,8 @@ const item = {
   knowledge_section_id: 'section-1',
   tenant_id: null,
   structure: [],
-  audiences: [{ id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: null, description: text(), order: 0, label: 'Pareigybės tipas: Studentų atstovai' }],
+  audiences: [{ id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: null, order: 0, label: 'Pareigybės tipas: Studentų atstovai' }],
   is_active: true,
-  counts_in_progress: true,
   sources: { lt: { document_id: null, url: null }, en: { document_id: null, url: null } },
   source_documents: {},
 };
@@ -40,8 +39,8 @@ const meta = preview.meta({
     dutyTypes,
     responsibilities,
     sections: [
-      { id: 'section-1', kind: KnowledgeSectionKind.Topic, date: null, title: text('Savivalda', 'Governance'), description: text(), order: 0, tenant_id: null, tenant: null },
-      { id: 'section-2', kind: KnowledgeSectionKind.Collection, date: null, title: text('Atstovų mokymai', 'Representative training'), description: text(), order: 1, tenant_id: null, tenant: null },
+      { id: 'section-1', date: null, title: text('Savivalda', 'Governance'), description: text(), order: 0, tenant_id: null, tenant: null },
+      { id: 'section-2', date: null, title: text('Atstovų mokymai', 'Representative training'), description: text(), order: 1, tenant_id: null, tenant: null },
     ],
     canManageAudiences: true,
     pageTenants: tenants,

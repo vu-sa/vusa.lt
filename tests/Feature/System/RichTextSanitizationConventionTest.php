@@ -51,7 +51,6 @@ const PLAIN_TEXT_COLUMNS = [
     'institution_activity_requests.note' => 'plain input',
     'institution_check_ins.note' => 'plain input',
     'knowledge_sections.description' => 'plain input',
-    'learning_audiences.description' => 'Textarea in LearningAudienceSheet',
     'lecturer_reviews.comment' => 'plain input',
     'mailing_list_exclusions.note' => 'plain input',
     'mailing_list_messages.body_text' => 'plain-text part of a received email',

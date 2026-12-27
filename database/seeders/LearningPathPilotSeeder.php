@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\KnowledgeItemKind;
-use App\Enums\KnowledgeSectionKind;
 use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
@@ -44,16 +43,16 @@ class LearningPathPilotSeeder extends Seeder
     private function seedSections(): void
     {
         $definitions = [
-            'vusa' => [KnowledgeSectionKind::Topic, ['lt' => 'VU SA ir universitetas', 'en' => 'VU SR and the university'], ['lt' => 'Kaip valdoma VU SA ir universitetas ir kokie dokumentai tai nustato.', 'en' => 'How VU SR and the university are governed and which documents set it out.']],
-            'studies' => [KnowledgeSectionKind::Topic, ['lt' => 'Studijos ir jų kokybė', 'en' => 'Studies and their quality'], ['lt' => 'Studijų programos, jų aprašai ir vertinimas.', 'en' => 'Study programmes, their descriptions and evaluation.']],
-            'meetings' => [KnowledgeSectionKind::Topic, ['lt' => 'Posėdžiai ir sprendimai', 'en' => 'Meetings and decisions'], ['lt' => 'Kaip vyksta posėdžiai ir priimami sprendimai.', 'en' => 'How meetings run and decisions are made.']],
-            'unit_regulations' => [KnowledgeSectionKind::Collection, ['lt' => 'Padalinių nuostatai', 'en' => 'Unit regulations'], ['lt' => 'Kiekvieno VU SA padalinio nuostatai.', 'en' => 'The regulations of each VU SR unit.']],
-            'examples' => [KnowledgeSectionKind::Collection, ['lt' => 'Pavyzdžiai ir šablonai', 'en' => 'Examples and templates'], ['lt' => 'Pavyzdžiai, kuriais gali remtis savo darbe.', 'en' => 'Examples you can build on in your work.']],
+            'vusa' => [['lt' => 'VU SA ir universitetas', 'en' => 'VU SR and the university'], ['lt' => 'Kaip valdoma VU SA ir universitetas ir kokie dokumentai tai nustato.', 'en' => 'How VU SR and the university are governed and which documents set it out.']],
+            'studies' => [['lt' => 'Studijos ir jų kokybė', 'en' => 'Studies and their quality'], ['lt' => 'Studijų programos, jų aprašai ir vertinimas.', 'en' => 'Study programmes, their descriptions and evaluation.']],
+            'meetings' => [['lt' => 'Posėdžiai ir sprendimai', 'en' => 'Meetings and decisions'], ['lt' => 'Kaip vyksta posėdžiai ir priimami sprendimai.', 'en' => 'How meetings run and decisions are made.']],
+            'unit_regulations' => [['lt' => 'Padalinių nuostatai', 'en' => 'Unit regulations'], ['lt' => 'Kiekvieno VU SA padalinio nuostatai.', 'en' => 'The regulations of each VU SR unit.']],
+            'examples' => [['lt' => 'Pavyzdžiai ir šablonai', 'en' => 'Examples and templates'], ['lt' => 'Pavyzdžiai, kuriais gali remtis savo darbe.', 'en' => 'Examples you can build on in your work.']],
         ];
         $order = 0;
-        foreach ($definitions as $key => [$kind, $title, $description]) {
+        foreach ($definitions as $key => [$title, $description]) {
             $this->sections[$key] = KnowledgeSection::query()->updateOrCreate(['title->lt' => $title['lt']], [
-                'kind' => $kind, 'title' => $title, 'description' => $description, 'order' => $order++,
+                'title' => $title, 'description' => $description, 'order' => $order++,
             ]);
         }
     }
@@ -235,7 +234,6 @@ class LearningPathPilotSeeder extends Seeder
                 'kind' => $definition['item_kind'] ?? KnowledgeItemKind::Term,
                 'knowledge_section_id' => isset($definition['section']) ? $this->sections[$definition['section']]->id : null,
                 'tenant_id' => $definition['tenant_id'] ?? null,
-                'counts_in_progress' => $definition['counts_in_progress'] ?? true,
             ] : []),
             'order' => $definition['order'],
             'title' => $definition['title'],
@@ -321,7 +319,7 @@ class LearningPathPilotSeeder extends Seeder
         }
         foreach (Tenant::query()->where('type', 'padalinys')->orderBy('shortname')->get() as $index => $tenant) {
             $this->upsertStep([
-                'key' => "pilot_unit_regulations_{$tenant->alias}", 'section' => 'unit_regulations', 'item_kind' => KnowledgeItemKind::Material, 'counts_in_progress' => false,
+                'key' => "pilot_unit_regulations_{$tenant->alias}", 'section' => 'unit_regulations', 'item_kind' => KnowledgeItemKind::Material,
                 'kind' => 'knowledge', 'audience' => LearningAudienceType::Everyone, 'tenant_id' => $tenant->id,
                 'stage' => null, 'importance' => LearningImportance::Essential, 'order' => $index,
                 'subjects' => [['knowledge_item', $term->id]],

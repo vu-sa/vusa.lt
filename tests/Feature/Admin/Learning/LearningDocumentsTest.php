@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\DocumentStatus;
-use App\Enums\KnowledgeSectionKind;
 use App\Enums\LearningProgressStatus;
 use App\Enums\LearningStepKind;
 use App\Models\Document;
@@ -61,7 +60,7 @@ test('wiki separates self-learned articles from path progress and marks complete
         ['importance' => 'optional', 'done' => 0, 'total' => 0],
     ];
     asUser($user)->get(route('knowledgeBase.mine'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('assignedProgress', $assignedProgress)->missing('wikiProgress'));
+        ->where('assignedProgress', $assignedProgress));
     asUser($user)->get(route('learningPath.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('path.knowledge.priorityProgress', $assignedProgress));
 
@@ -149,7 +148,7 @@ test('document payload includes only relevant sections and each documents sectio
     $response = asUser($member)->get(route('knowledgeBase.show'))->assertOk();
     $props = $response->viewData('page')['props'];
 
-    expect($props['knowledge']['sections'])->toBe([['id' => $section->id, 'kind' => KnowledgeSectionKind::Topic, 'title' => 'Įvadiniai mokymai', 'description' => 'Mokymų dokumentai', 'date' => null, 'order' => 4]]);
+    expect($props['knowledge']['sections'])->toBe([['id' => $section->id, 'title' => 'Įvadiniai mokymai', 'description' => 'Mokymų dokumentai', 'date' => null, 'order' => 4]]);
     $documents = collect($props['knowledge']['items'])->keyBy('id');
     expect($documents[$document->id]['section'])->toBe(['id' => $section->id, 'title' => 'Įvadiniai mokymai'])
         ->and($documents[$ungrouped->id]['section'])->toBeNull();

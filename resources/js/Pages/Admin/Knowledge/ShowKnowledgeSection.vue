@@ -1,5 +1,5 @@
 <template>
-  <OverviewPage :title="section.title" :eyebrow="$t(`learning.section_kinds.${section.kind}`)" :lead="section.description || undefined">
+  <OverviewPage :title="section.title" :lead="section.description || undefined">
     <template #actions>
       <p class="text-sm text-muted-foreground" data-slot="section-meta">
         <template v-if="section.date">
@@ -18,7 +18,7 @@
 
     <div class="max-w-3xl">
       <div v-if="reordering" class="space-y-4" data-slot="section-reorder">
-        <!-- Above the list: a collection can be long, and the save must stay in reach. -->
+        <!-- Above the list: a section can be long, and the save must stay in reach. -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-muted-foreground">
             {{ $t('learning.wiki.section_reorder_hint') }}

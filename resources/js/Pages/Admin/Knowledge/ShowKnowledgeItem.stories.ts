@@ -8,8 +8,6 @@ import {
   knowledgeMaterials,
   knowledgeSubjectOptions,
   knowledgeSubjects,
-  learningCoordinators,
-  learningInstitutionContacts,
   primaryKnowledgeItem,
   wikiSummaries,
 } from '@/mocks/learningFixtures';
@@ -37,8 +35,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       commentsCount: state === 'noComments' ? 0 : primaryKnowledgeItem.insightsCount,
       inPath: state === 'editor',
       canTrack: true,
-      coordinators: learningCoordinators,
-      institutionContacts: learningInstitutionContacts,
       canUpdate: state === 'editor',
       linkedPages: {
         'item-kvorumas': wikiSummaries['item-kvorumas']!,

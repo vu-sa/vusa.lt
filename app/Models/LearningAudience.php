@@ -6,7 +6,6 @@ use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
 use App\Enums\ResponsibilityPurpose;
-use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,7 +24,6 @@ use Illuminate\Support\Carbon;
  * @property int|null $tenant_id
  * @property LearningImportance $importance
  * @property LearningStage|null $stage
- * @property array|string|null $description
  * @property int $order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -33,32 +31,23 @@ use Illuminate\Support\Carbon;
  * @property-read \Illuminate\Database\Eloquent\Model|null $audienceable
  * @property-read Duty|null $duty
  * @property-read DutyType|null $dutyType
- * @property-read array $translatable_columns_from
  * @property-read Institution|null $institution
  * @property-read InstitutionType|null $institutionType
  * @property-read Role|null $purposeRole
  * @property-read Role|null $responsibility
  * @property-read Tenant|null $tenant
- * @property-read mixed $translations
  *
  * @method static \Database\Factories\LearningAudienceFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
- * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
- * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience whereLocale(string $column, string $locale)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience whereLocales(string $column, array $locales)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|LearningAudience whereTranslationLike(array|string $columns, string $search, ?array $locales = null)
  *
  * @mixin \Eloquent
  */
-#[Fillable(['audienceable_type', 'audienceable_id', 'type', 'source_id', 'tenant_id', 'importance', 'stage', 'description', 'order'])]
+#[Fillable(['audienceable_type', 'audienceable_id', 'type', 'source_id', 'tenant_id', 'importance', 'stage', 'order'])]
 class LearningAudience extends Model
 {
-    use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
-
-    public $translatable = ['description'];
+    use HasFactory, HasUlids, LogsModelActivity;
 
     public const LABEL_RELATIONS = ['tenant', 'dutyType', 'institutionType', 'responsibility', 'duty', 'institution', 'purposeRole'];
 

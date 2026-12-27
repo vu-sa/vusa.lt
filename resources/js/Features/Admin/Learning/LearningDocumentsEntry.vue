@@ -58,6 +58,6 @@ import type { LearningPathData } from '@/Types/learning';
 
 import LearningStepAction from './LearningStepAction.vue';
 
-const props = defineProps<{ documents: LearningPathData['knowledge']; readonly?: boolean }>();
+const props = defineProps<{ documents: LearningPathData['knowledge'] }>();
 const next = computed(() => props.documents.nextItem);
 </script>

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ShowKnowledgeBase from '@/Pages/Admin/Knowledge/ShowKnowledgeBase.vue';
 import ShowKnowledgeForYou from '@/Pages/Admin/Knowledge/ShowKnowledgeForYou.vue';
-import { KnowledgeItemKind, KnowledgeSectionKind, LearningImportance } from '@/Types/enums';
+import { KnowledgeItemKind, LearningImportance } from '@/Types/enums';
 import type { SelfLearnedItemData, WikiIndexEntry } from '@/Types/learning';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
@@ -26,19 +26,20 @@ const entry = (id: string, title: string, overrides: Partial<WikiIndexEntry> = {
   url: `/mano/knowledge/items/${id}`,
   thumbnailUrl: null,
   sectionId: null,
-  countsInProgress: true,
+  order: 0,
   updatedAt: null,
   ...overrides,
 });
-// The server sends topics in their order, then collections.
+// The server sends sections in order.
 const sections = [
-  { id: 'first', kind: KnowledgeSectionKind.Topic, title: 'Pirmas', description: 'Mokymų medžiaga', date: null, order: 1 },
-  { id: 'second', kind: KnowledgeSectionKind.Topic, title: 'Antras', description: '', date: null, order: 2 },
-  { id: 'empty', kind: KnowledgeSectionKind.Topic, title: 'Tuščias', description: '', date: null, order: 3 },
+  { id: 'first', title: 'Pirmas', description: 'Mokymų medžiaga', date: null, order: 1 },
+  { id: 'second', title: 'Antras', description: '', date: null, order: 2 },
+  { id: 'empty', title: 'Tuščias', description: '', date: null, order: 3 },
 ];
 const index = [
-  entry('akreditacija', 'Akreditacija', { sectionId: 'first', summary: 'Leidimas vykdyti studijas.', updatedAt: '2026-11-01T00:00:00Z' }),
+  entry('akreditacija', 'Akreditacija', { sectionId: 'first', order: 1, summary: 'Leidimas vykdyti studijas.', updatedAt: '2026-11-01T00:00:00Z' }),
   entry('skvc', 'Studijų kokybės vertinimo centras', { abbreviation: 'SKVC', sectionId: 'first', updatedAt: '2026-11-10T00:00:00Z' }),
+  entry('slides', 'Mokymų skaidrės', { sectionId: 'first', order: 2, kind: KnowledgeItemKind.Material }),
   entry('senatas', 'Senatas', { sectionId: 'second' }),
   entry('zodis', 'Žodynas'),
 ];
@@ -76,14 +77,7 @@ function renderMine(knowledgeItems = items(), selfLearned: SelfLearnedItemData[]
 }
 
 describe('Wiki home', () => {
-  it('shows only whole-Wiki progress at home and assigned priority progress on for-you', () => {
-    const wrapper = render(items(), { doneIds: ['skvc'] });
-    expect(wrapper.find('[data-slot="wiki-progress-assigned"]').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="wiki-progress-all"] dt').classes()).toContain('sr-only');
-    expect(wrapper.get('[data-slot="wiki-progress-all"] [role="progressbar"]').attributes('aria-valuenow')).toBe('25');
-    expect(wrapper.text()).not.toContain('learning.documents.lead');
-    wrapper.unmount();
-
+  it('shows assigned priority progress on for-you', () => {
     const mine = renderMine();
     const assigned = mine.get('[data-slot="wiki-progress-assigned"]');
     expect(assigned.get('dt').classes()).toContain('sr-only');
@@ -92,7 +86,6 @@ describe('Wiki home', () => {
     expect(assigned.get('[data-priority="essential"]').attributes('aria-valuemax')).toBe('3');
     expect(assigned.get('[data-priority="recommended"]').attributes('aria-valuenow')).toBe('0');
     expect(assigned.get('[data-priority="optional"]').classes()).toContain('border-dashed');
-    expect(mine.find('[data-slot="wiki-progress-all"]').exists()).toBe(false);
     expect(mine.find('[data-slot="wiki-progress-legend"]').exists()).toBe(true);
     mine.unmount();
   });
@@ -102,27 +95,15 @@ describe('Wiki home', () => {
     expect(wrapper.get('[data-slot="wiki-for-you"]').findAll('[data-step]').map(row => row.attributes('data-step'))).toEqual(['unread', 'recommended']);
     const portals = wrapper.get('[data-slot="wiki-sections"]').findAll('h3').map(heading => heading.text());
     expect(portals).toEqual(['Pirmas', 'Antras', 'learning.wiki.unsorted']);
+    expect(wrapper.get('#section-first').findAll('[data-slot="wiki-page-list"] li').map(row => row.get('a').attributes('href'))).toEqual([
+      '/mano/knowledge/items/skvc',
+      '/mano/knowledge/items/akreditacija',
+      '/mano/knowledge/items/slides',
+    ]);
     expect(wrapper.text()).not.toContain('Tuščias');
+    expect(wrapper.text()).not.toContain('learning.documents.lead');
     expect(wrapper.get('[data-slot="wiki-aside"]').findAll('[data-slot="wiki-page-list"] li')[0]!.text()).toContain('SKVC');
     expect(wrapper.get('[data-slot="wiki-aside"]').findAll('nav li').map(letter => letter.text())).toEqual(['A', 'S', 'Ž']);
-    wrapper.unmount();
-  });
-
-  it('leaves exempt articles out of the whole-Wiki count unless they are on your path', () => {
-    const wrapper = mount(ShowKnowledgeBase, {
-      props: {
-        knowledge: { sections: [], items: [knowledge({ id: 'mine-unit' })], selfLearned: [], stats: { pathDone: 0, pathTotal: 1, selfLearned: 0 } },
-        index: [
-          entry('kvorumas', 'Kvorumas'),
-          entry('mine-unit', 'MIF nuostatai', { kind: KnowledgeItemKind.Material, countsInProgress: false }),
-          entry('other-unit', 'FF nuostatai', { kind: KnowledgeItemKind.Material, countsInProgress: false }),
-        ],
-        sections: [],
-        doneIds: ['kvorumas', 'other-unit'],
-      },
-      global: { stubs: commonStubs },
-    });
-    expect(wrapper.get('[data-slot="wiki-progress"] [role="progressbar"]').attributes('aria-valuetext')).toBe('1/2');
     wrapper.unmount();
   });
 

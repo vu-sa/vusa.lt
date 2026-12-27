@@ -37,7 +37,7 @@ export const Edit = meta.story({
       action_label: text('Atidaryti nuostatus', 'Open the regulations'),
       action_url: text('https://www.vusa.lt/nuostatai', ''),
       kind: LearningStepKind.Action,
-      audiences: [{ id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: LearningStage.BeforeStart, description: text(), order: 0, label: 'Pareigybės tipas: Studentų atstovai' }],
+      audiences: [{ id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: LearningStage.BeforeStart, order: 0, label: 'Pareigybės tipas: Studentų atstovai' }],
       order: 1,
       is_active: true,
       is_system: false,

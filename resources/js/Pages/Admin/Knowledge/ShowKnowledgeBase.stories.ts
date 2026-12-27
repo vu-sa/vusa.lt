@@ -11,7 +11,7 @@ import ShowKnowledgeBase from './ShowKnowledgeBase.vue';
 type State = 'populated' | 'empty';
 
 /**
- * Representatives open the Wiki home to search terms, browse topic sections and open material assigned to their duties.
+ * Representatives open the Wiki home to search articles, browse sections and open material assigned to their duties.
  * Use the knowledge item list to curate, filter and edit articles across the whole library.
  */
 const meta = preview.type<{ args: { state: State } }>().meta({
@@ -27,14 +27,12 @@ const meta = preview.type<{ args: { state: State } }>().meta({
           knowledge: { sections: [], items: [], selfLearned: [], stats: { pathDone: 0, pathTotal: 0, selfLearned: 0 } },
           index: [],
           sections: [],
-          canCreate: true,
           doneIds: [],
         }
       : {
           knowledge: knowledgeOverview,
           index: wikiIndex,
           sections: wikiSections,
-          canCreate: true,
           doneIds: ['item-reglamentas', 'item-kvorumas'],
         },
   }),

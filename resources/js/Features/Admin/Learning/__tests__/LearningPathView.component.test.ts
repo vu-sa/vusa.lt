@@ -15,7 +15,7 @@ beforeEach(() => vi.mocked(usePage).mockReturnValue(createMockPage()));
 
 describe('LearningPathView', () => {
   it('shows assigned Wiki progress without the old step meters or priority legend', () => {
-    const wrapper = mount(ShowLearningPath, { props: { path: path(), coordinators: [], institutionContacts: [] }, global: { stubs: commonStubs } });
+    const wrapper = mount(ShowLearningPath, { props: { path: path(), coordinators: [] }, global: { stubs: commonStubs } });
     expect(wrapper.find('[data-slot="learning-summary"]').exists()).toBe(false);
     expect(wrapper.get('[data-slot="documents-entry"] [data-slot="wiki-progress-assigned"]').text()).toContain('2/4');
     expect(wrapper.find('[data-slot="wiki-progress-legend"]').exists()).toBe(false);

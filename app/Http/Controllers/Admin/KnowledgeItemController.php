@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetTenantsForUpserts;
-use App\Actions\GetUserCoordinators;
 use App\Actions\ResolveLearningPath;
 use App\Actions\SyncLearningAudiences;
 use App\Enums\LearningAudienceType;
@@ -26,7 +25,6 @@ use App\Services\Documents\DocumentPreviewService;
 use App\Services\KnowledgeBasePresenter;
 use App\Services\KnowledgeSectionOptions;
 use App\Services\Learning\ResolvedLearningItem;
-use App\Services\LearningInstitutionContactsPresenter;
 use App\Services\ModelAuthorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -85,8 +83,6 @@ class KnowledgeItemController extends AdminController
             'doneIds' => KnowledgeBasePresenter::doneIds($request->user()),
             'inPath' => $inPath,
             'canTrack' => $knowledgeItem->is_active && $request->user()->can('view', $knowledgeItem),
-            'coordinators' => GetUserCoordinators::execute($request->user()),
-            'institutionContacts' => LearningInstitutionContactsPresenter::forUser($request->user(), app()->getLocale()),
             'canUpdate' => $canUpdate,
             ...($canUpdate ? ['subjectOptions' => $this->subjectOptions()] : []),
         ]);

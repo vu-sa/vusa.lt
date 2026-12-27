@@ -29,7 +29,6 @@ class KnowledgeBaseController extends AdminController
             'index' => KnowledgeBasePresenter::index($locale),
             'doneIds' => KnowledgeBasePresenter::doneIds($request->user()),
             'sections' => KnowledgeBasePresenter::sections($locale),
-            'canCreate' => $request->user()->can('create', KnowledgeItem::class),
         ]);
     }
 
@@ -38,15 +37,6 @@ class KnowledgeBaseController extends AdminController
     {
         return Inertia::render('Admin/Knowledge/IndexKnowledgeAlphabet', [
             'index' => KnowledgeBasePresenter::index(app()->getLocale(), terms: true),
-            'doneIds' => KnowledgeBasePresenter::doneIds($request->user()),
-        ]);
-    }
-
-    #[Authorize('viewAny', KnowledgeItem::class)]
-    public function graph(Request $request): Response
-    {
-        return Inertia::render('Admin/Knowledge/ShowKnowledgeGraph', [
-            'graph' => KnowledgeBasePresenter::graph(app()->getLocale()),
             'doneIds' => KnowledgeBasePresenter::doneIds($request->user()),
         ]);
     }

@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import ShowKnowledgeSection from '@/Pages/Admin/Knowledge/ShowKnowledgeSection.vue';
-import { KnowledgeItemKind, KnowledgeSectionKind } from '@/Types/enums';
+import { KnowledgeItemKind } from '@/Types/enums';
 import type { WikiPageSummary } from '@/Types/learning';
 import { commonStubs } from '@/tests/stubs';
 
@@ -19,7 +19,7 @@ const page = (id: string, title: string): WikiPageSummary => ({
   url: `/mano/knowledge/items/${id}`,
   thumbnailUrl: null,
 });
-const section = { id: 'training', kind: KnowledgeSectionKind.Collection, title: 'Įvadiniai mokymai', description: '', date: '2026-09-20', order: 0 };
+const section = { id: 'training', title: 'Įvadiniai mokymai', description: '', date: '2026-09-20', order: 0 };
 
 const editing = { options: [], scopes: { create: { canTargetEverywhere: true, tenants: [] }, update: { canTargetEverywhere: true, tenants: [] } } };
 

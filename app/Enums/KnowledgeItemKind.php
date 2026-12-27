@@ -12,9 +12,4 @@ enum KnowledgeItemKind: string
     {
         return __("learning.kinds.{$this->value}");
     }
-
-    public function sectionKind(): KnowledgeSectionKind
-    {
-        return $this === self::Term ? KnowledgeSectionKind::Topic : KnowledgeSectionKind::Collection;
-    }
 }

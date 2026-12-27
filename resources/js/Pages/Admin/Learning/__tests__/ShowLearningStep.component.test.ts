@@ -19,7 +19,7 @@ beforeEach(() => {
 
 function render(inPath = true, canUpdate = false) {
   return mount(ShowLearningStep, {
-    props: { step: step(), inPath, canUpdate, coordinators: [], institutionContacts: [] },
+    props: { step: step(), inPath, canUpdate, coordinators: [] },
     global: { stubs: {
       ...commonStubs,
       Sheet: commonStubs.Dialog,

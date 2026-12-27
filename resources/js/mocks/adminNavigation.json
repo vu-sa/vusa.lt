@@ -1311,18 +1311,6 @@
           ]
         },
         {
-          "key": "wiki_graph",
-          "label": "shell.sections.wiki_graph",
-          "routeName": "knowledgeBase.graph",
-          "routeParams": [],
-          "entityType": null,
-          "description": "shell.section_descriptions.wiki_graph",
-          "collectionActions": [],
-          "matches": [
-            "knowledgeBase.graph"
-          ]
-        },
-        {
           "key": "wiki_biblioteka",
           "label": "shell.sections.wiki_biblioteka",
           "routeName": "knowledgeItems.index",
@@ -1376,8 +1364,7 @@
           "startsGroup": false,
           "featured": false,
           "sections": [
-            "rodykle",
-            "wiki_graph"
+            "rodykle"
           ]
         },
         {

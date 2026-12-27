@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\KnowledgeSectionKind;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,7 +16,6 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property array|string $title
  * @property array|string|null $description
- * @property KnowledgeSectionKind $kind
  * @property Carbon|null $date
  * @property int $order
  * @property int|null $tenant_id
@@ -42,15 +40,12 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['title', 'description', 'kind', 'date', 'order', 'tenant_id', 'created_by'])]
+#[Fillable(['title', 'description', 'date', 'order', 'tenant_id', 'created_by'])]
 class KnowledgeSection extends Model
 {
     use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
 
     public $translatable = ['title', 'description'];
-
-    #[\Override]
-    protected $attributes = ['kind' => 'topic'];
 
     /** @return HasMany<KnowledgeItem, $this> */
     public function items(): HasMany
@@ -66,6 +61,6 @@ class KnowledgeSection extends Model
 
     protected function casts(): array
     {
-        return ['kind' => KnowledgeSectionKind::class, 'date' => 'date', 'order' => 'integer'];
+        return ['date' => 'date', 'order' => 'integer'];
     }
 }

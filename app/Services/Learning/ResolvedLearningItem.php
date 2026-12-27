@@ -12,7 +12,6 @@ final readonly class ResolvedLearningItem
 {
     /**
      * @param  'pending'|'done'|'skipped'|'updated'  $state
-     * @param  list<array{label: string, description: string}>  $audienceNotes
      */
     public function __construct(
         public LearningStep|KnowledgeItem $item,
@@ -22,7 +21,6 @@ final readonly class ResolvedLearningItem
         public LearningImportance $importance = LearningImportance::Recommended,
         public ?LearningStage $stage = null,
         public string $audienceLabel = '',
-        public array $audienceNotes = [],
         public ?string $audienceId = null,
         public string $audienceKey = '',
     ) {}

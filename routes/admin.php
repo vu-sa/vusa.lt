@@ -399,7 +399,6 @@ Route::post('knowledge/items/{knowledgeItem}/progress', [KnowledgeItemProgressCo
 Route::get('knowledge/items/{knowledgeItem}/thumbnail', [KnowledgeItemController::class, 'thumbnail'])->name('knowledgeItems.thumbnail');
 Route::get('knowledge/items/{knowledgeItem}/open', [KnowledgeItemController::class, 'openSource'])->name('knowledgeItems.openSource');
 Route::get('knowledge/a-z', [KnowledgeBaseController::class, 'alphabet'])->name('knowledgeItems.alphabet');
-Route::get('knowledge/graph', [KnowledgeBaseController::class, 'graph'])->name('knowledgeBase.graph');
 Route::get('knowledge/link-options', [KnowledgeItemController::class, 'linkOptions'])->name('knowledgeItems.linkOptions');
 Route::put('knowledge/items/{knowledgeItem}/subjects', [KnowledgeItemController::class, 'syncSubjects'])->name('knowledgeItems.subjects.sync');
 Route::post('knowledge/sections/reorder', [KnowledgeSectionController::class, 'reorder'])->name('knowledgeSections.reorder');
@@ -408,6 +407,7 @@ Route::resource('knowledge/sections', KnowledgeSectionController::class)->parame
 Route::resource('knowledge/items', KnowledgeItemController::class)->parameters(['items' => 'knowledgeItem'])->names('knowledgeItems')->except('index');
 Route::get('learning', [LearningPathController::class, 'show'])->name('learningPath.show');
 Route::get('eglute/{year?}', [SeasonTreeController::class, 'show'])->whereNumber('year')->name('seasonTree.show');
+Route::get('knowledge/graph', fn () => redirect()->route('knowledgeItems.alphabet', status: 301))->name('knowledgeBase.graph');
 // Keep bookmarks to the former learning-path overview and individual representative records.
 Route::get('learning/reps', fn () => redirect()->route('dashboard.atstovavimas.padaliniai', status: 301));
 Route::get('learning/reps/{user}', [RepresentativesController::class, 'show']);

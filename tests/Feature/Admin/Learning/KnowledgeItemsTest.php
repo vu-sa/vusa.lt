@@ -11,7 +11,6 @@ use App\Models\KnowledgeSection;
 use App\Models\LearningStep;
 use App\Models\Permission;
 use App\Models\Tenant;
-use App\Services\KnowledgeBasePresenter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -275,7 +274,7 @@ test('only wiki editors of the unit write articles, and audiences stay with path
     expect($own->fresh()->getTranslation('title', 'lt'))->toBe('Nauja');
 });
 
-test('articles are about institutions and types from an allowlist and show on the institution', function (): void {
+test('articles expose institution and type subjects from the allowlist', function (): void {
     $user = makeUser(Tenant::query()->firstOrFail());
     $user->givePermissionTo(Permission::findOrCreate('knowledgeItems.update.*', 'web'));
     $institution = Institution::factory()->create();
@@ -297,7 +296,8 @@ test('articles are about institutions and types from an allowlist and show on th
     expect($direct->subjects()->count())->toBe(1);
     asUser($user)->get(route('knowledgeItems.show', $direct))->assertInertia(fn (Assert $page) => $page
         ->where('subjects.0.type', 'institution')->where('subjects.0.url', route('institutions.show', $institution)));
-    expect(KnowledgeBasePresenter::forInstitution($institution, 'lt'))->toHaveCount(2);
+    asUser($user)->get(route('knowledgeItems.show', $viaType))->assertInertia(fn (Assert $page) => $page
+        ->where('subjects.0.type', 'institution_type')->where('subjects.0.url', route('institutionTypes.show', $type)));
 });
 
 test('the wiki home and A–Ž index list every active article alphabetically', function (): void {

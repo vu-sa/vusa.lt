@@ -56,7 +56,6 @@ describe('LearningStepForm', () => {
       tenant_id: null,
       importance: LearningImportance.Essential,
       stage: LearningStage.BeforeStart,
-      description: { lt: '', en: '' },
       order: 0,
     }]);
     expect(stepForm.post).toHaveBeenCalled();
@@ -76,7 +75,6 @@ describe('LearningStepForm', () => {
     await wrapper.get('[data-testid="add-audience"]').trigger('click');
     const sheet = wrapper.getComponent(LearningAudienceSheet);
     await sheet.get('select#audience-target').setValue('10');
-    await sheet.get('#audience-description-lt').setValue('Aptark pasiūlymus');
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
     await nextTick();
     expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.audience_types.institution_type: Taryba · MIF');
@@ -142,7 +140,6 @@ describe('LearningStepForm', () => {
     const sheet = wrapper.getComponent(LearningAudienceSheet);
     expect(sheet.find('#audience-type').exists()).toBe(false);
     expect(sheet.find('#audience-importance').exists()).toBe(false);
-    expect(sheet.find('#audience-description-lt').exists()).toBe(false);
     await sheet.get('#audience-stage').setValue(LearningStage.TermEnd);
     await sheet.get('#audience-order').setValue(3);
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
@@ -153,7 +150,7 @@ describe('LearningStepForm', () => {
     wrapper.unmount();
   });
 
-  it('keeps a purpose target fixed while allowing its explanation and importance to change', async () => {
+  it('keeps a purpose target fixed while allowing its importance to change', async () => {
     const wrapper = mount(LearningStepForm, {
       props: { step: editStep({ audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })] }) },
       global: { stubs },
@@ -162,10 +159,10 @@ describe('LearningStepForm', () => {
     const sheet = wrapper.getComponent(LearningAudienceSheet);
     expect(sheet.find('#audience-type').exists()).toBe(false);
     expect(sheet.find('#audience-importance').exists()).toBe(true);
-    await sheet.get('#audience-description-lt').setValue('Tau svarbu');
+    await sheet.get('#audience-importance').setValue(LearningImportance.Optional);
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
     await nextTick();
-    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('Tau svarbu');
+    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.importance.optional');
     wrapper.unmount();
   });
 });

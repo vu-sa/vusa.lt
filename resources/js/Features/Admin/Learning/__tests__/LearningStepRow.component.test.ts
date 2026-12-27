@@ -103,11 +103,10 @@ describe('LearningStepRow', () => {
     wrapper.unmount();
   });
 
-  it.each(['install_app', 'browser_push', 'meet_institution_contacts', null])('keeps rich instructions on the step page: %s', (key) => {
-    const data = step({ key, isSystem: key !== null, audienceNotes: [{ label: 'SPK', description: 'Audience instructions' }] });
+  it.each(['install_app', 'browser_push', null])('keeps rich instructions on the step page: %s', (key) => {
+    const data = step({ key, isSystem: key !== null });
     const wrapper = render(data, true);
     expect(wrapper.find('details').exists()).toBe(false);
-    expect(wrapper.find('[data-slot="audience-notes"]').exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'LearningStepContent' }).exists()).toBe(false);
     wrapper.unmount();
   });

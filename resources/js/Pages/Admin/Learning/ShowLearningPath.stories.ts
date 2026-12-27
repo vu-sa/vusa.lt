@@ -5,7 +5,6 @@ import { adminPage, representativeWorkspaces } from '@/mocks/adminPageStory';
 import {
   emptyLearningPathData,
   learningCoordinators,
-  learningInstitutionContacts,
   learningPathData,
 } from '@/mocks/learningFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -33,7 +32,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     props: ({ state }) => ({
       path: state === 'empty' ? emptyLearningPathData : learningPathData,
       coordinators: learningCoordinators,
-      institutionContacts: learningInstitutionContacts,
     }),
   }),
 });

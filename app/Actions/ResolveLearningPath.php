@@ -164,22 +164,10 @@ class ResolveLearningPath
                 $audience->stage?->order() ?? 4, $audience->order, $audience->id,
             ])->first();
             $detected = $step instanceof LearningStep && $step->is_system && in_array($step->key, $detectedStepKeys, true);
-            $items->push(self::resolveStep($step, $winner, self::audienceNotes($matched), $progress->get($step->getMorphClass().':'.$step->id), $detected));
+            $items->push(self::resolveStep($step, $winner, $progress->get($step->getMorphClass().':'.$step->id), $detected));
         }
 
         return $items->sortBy(fn (ResolvedLearningItem $item): array => [$item->stage?->order() ?? 4, $item->item->order, $item->item->id]);
-    }
-
-    /**
-     * @param  Collection<int, LearningAudience>  $audiences
-     * @return list<array{label: string, description: string}>
-     */
-    private static function audienceNotes(Collection $audiences): array
-    {
-        $locale = app()->getLocale();
-
-        return $audiences->filter(fn (LearningAudience $audience): bool => filled($audience->getTranslation('description', $locale, false)))
-            ->map(fn (LearningAudience $audience): array => ['label' => $audience->label($locale), 'description' => (string) $audience->getTranslation('description', $locale, false)])->values()->all();
     }
 
     /**
@@ -201,7 +189,7 @@ class ResolveLearningPath
         return isset($facts[$audience->type->value][$source][$audience->tenant_id ?? 'all']);
     }
 
-    private static function resolveStep(LearningStep|KnowledgeItem $step, LearningAudience $winner, array $notes, ?LearningProgress $progress, bool $detected): ResolvedLearningItem
+    private static function resolveStep(LearningStep|KnowledgeItem $step, LearningAudience $winner, ?LearningProgress $progress, bool $detected): ResolvedLearningItem
     {
         $stage = $step instanceof LearningStep && $step->kind === LearningStepKind::Action ? $winner->stage : null;
         $completedAt = $progress?->completed_at;
@@ -210,14 +198,14 @@ class ResolveLearningPath
             $state = $progress->status === LearningProgressStatus::Done ? 'done' : ($winner->importance->isSkippable() ? 'skipped' : 'pending');
         }
         if ($detected) {
-            return new ResolvedLearningItem($step, 'done', true, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $notes, $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
+            return new ResolvedLearningItem($step, 'done', true, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
         }
         if (self::sourceUpdated($step, $state, $completedAt)) {
             $state = 'updated';
         }
         $autoCompleted = $state === 'done' && $step instanceof LearningStep && SystemStepRegistry::persistsDetection($step);
 
-        return new ResolvedLearningItem($step, $state, $autoCompleted, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $notes, $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
+        return new ResolvedLearningItem($step, $state, $autoCompleted, $completedAt, $winner->importance, $stage, $winner->label(app()->getLocale()), $winner->id, $winner->type->value.':'.$winner->source_id.':'.$winner->tenant_id);
     }
 
     public static function sourceUpdated(LearningStep|KnowledgeItem $step, string $state, ?Carbon $completedAt): bool

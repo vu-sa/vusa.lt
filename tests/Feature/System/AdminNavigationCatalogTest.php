@@ -67,6 +67,8 @@ const WORKSPACELESS_ROUTES = [
     // Redirects straight out to the file's anonymous SharePoint link; never rendered as a page.
     'fileableFiles.open',
     'dashboard.atstovavimas.statistika.export',
+    // The removed term map redirects to Rodyklė A–Ž.
+    'knowledgeBase.graph',
     // JSON lookups, a thumbnail and a source redirect never render shell pages.
     'knowledgeItems.documentSearch', 'knowledgeItems.linkOptions', 'knowledgeItems.thumbnail', 'knowledgeItems.openSource',
 ];
@@ -179,7 +181,7 @@ describe('per-persona visibility', function (): void {
         // documents and problems are open to every admin too (the viewAny() of each policy).
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
+            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
         ]);
@@ -219,12 +221,11 @@ describe('per-persona visibility', function (): void {
                     ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'routeName' => 'knowledgeBase.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki', 'collectionActions' => [], 'matches' => ['knowledgeBase.show', 'knowledgeSections.show']],
                     ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'routeName' => 'knowledgeBase.mine', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_mine', 'collectionActions' => [], 'matches' => ['knowledgeBase.mine']],
                     ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show']],
-                    ['key' => 'wiki_graph', 'label' => 'shell.sections.wiki_graph', 'routeName' => 'knowledgeBase.graph', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_graph', 'collectionActions' => [], 'matches' => ['knowledgeBase.graph']],
                 ],
                 'menu' => [
                     ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki']],
                     ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki_mine']],
-                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'startsGroup' => false, 'featured' => false, 'sections' => ['rodykle', 'wiki_graph']],
+                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'startsGroup' => false, 'featured' => false, 'sections' => ['rodykle']],
                 ],
                 'createActions' => [],
             ])
@@ -240,7 +241,7 @@ describe('per-persona visibility', function (): void {
         // The institution graph is a padalinys view; a rep reads only their own institutions.
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
+            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
         ]);
@@ -256,7 +257,7 @@ describe('per-persona visibility', function (): void {
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
+            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
@@ -269,7 +270,7 @@ describe('per-persona visibility', function (): void {
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
+            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'sistema' => ['apzvalga', 'tipai'],
@@ -288,7 +289,7 @@ describe('per-persona visibility', function (): void {
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph', 'wiki_biblioteka', 'kelio_zingsniai'],
+            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_biblioteka', 'kelio_zingsniai'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],

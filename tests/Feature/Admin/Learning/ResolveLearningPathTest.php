@@ -171,21 +171,20 @@ test('term stages follow the first months and final forty five day boundaries', 
     'forty five days left' => [100, 45, LearningStage::TermEnd],
 ]);
 
-test('the highest importance audience wins its stage and every matching note is returned', function (): void {
+test('the highest importance audience supplies its stage and label', function (): void {
     [$user, $duty] = learningRep();
     $step = LearningStep::factory()->withoutAudiences()->create(['kind' => LearningStepKind::Action]);
     LearningAudience::factory()->for($step, 'audienceable')->everyone()->create([
-        'importance' => 'recommended', 'stage' => 'before_start', 'description' => ['lt' => 'Visiems nariams', 'en' => 'For all members'],
+        'importance' => 'recommended', 'stage' => 'before_start',
     ]);
     $winner = LearningAudience::factory()->for($step, 'audienceable')->duty($duty)->create([
-        'importance' => 'essential', 'stage' => 'whole_term', 'description' => ['lt' => 'Tavo pareigoms', 'en' => 'For your duty'],
+        'importance' => 'essential', 'stage' => 'whole_term',
     ]);
     $item = ResolveLearningPath::execute($user)->steps->firstWhere('item.id', $step->id);
 
     expect($item->importance)->toBe(LearningImportance::Essential)
         ->and($item->stage)->toBe(LearningStage::WholeTerm)
         ->and($item->audienceId)->toBe($winner->id)
-        ->and(array_column($item->audienceNotes, 'description'))->toBe(['Visiems nariams', 'Tavo pareigoms'])
         ->and($item->audienceLabel)->toBe($winner->label('lt'));
 });
 

@@ -75,11 +75,11 @@ it('opens articles for you from the Wiki menu and switches grouping on its own p
     }
     KnowledgeItem::factory()->withoutAudiences()->create();
     $page = loginAsAdmin($user, route('knowledgeBase.show', absolute: false), 1440, 900);
-    $page->assertVisible('[data-slot=wiki-search] input')->assertVisible('[data-slot=wiki-progress-all]')
+    $page->assertVisible('[data-slot=wiki-search] input')
         ->assertNotPresent('[data-slot=wiki-progress-assigned]');
     $page->click('[data-slot=section-tabs] a[href$="/knowledge/for-you"]')
         ->assertPathIs('/mano/knowledge/for-you')
-        ->assertVisible('[data-slot=wiki-progress-assigned]')->assertNotPresent('[data-slot=wiki-progress-all]')
+        ->assertVisible('[data-slot=wiki-progress-assigned]')
         ->assertVisible('[data-testid=documents-view-importance]');
     // The incoming page is visible before the view transition releases pointer input.
     $page->page()->locator('html:not(:active-view-transition) [data-testid=documents-view-sections]')->click();
