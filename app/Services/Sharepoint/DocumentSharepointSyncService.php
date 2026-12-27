@@ -129,46 +129,10 @@ class DocumentSharepointSyncService
                 $document->sharepoint_id
             )->getAdditionalData();
 
-            $eTagMatches = $document->eTag === $additionalData['@odata.etag'];
-            $hasInvalidUrl = str_contains($document->anonymous_url ?? '', ':f:');
-            // A `.url` shortcut whose real destination we never resolved still needs
-            // a full pass, even when SharePoint says nothing else has changed.
-            $needsShortcutTarget = $document->isUrlShortcut() && empty($document->link_url);
-            // An unchanged file says nothing about a link that was never created.
-            $needsLink = $document->isPublished() && empty($document->anonymous_url);
-
-            Log::info('Document sync eTag check', [
-                'document_id' => $document->id,
-                'etag_matches' => $eTagMatches,
-                'url_masked' => $this->maskUrl($document->anonymous_url),
-                'has_folder_url' => $hasInvalidUrl,
-                'needs_shortcut_target' => $needsShortcutTarget,
-                'needs_link' => $needsLink,
-                'force' => $force,
-                'will_skip_permission_check' => ! $force && $eTagMatches && ! $hasInvalidUrl && ! $needsShortcutTarget && ! $needsLink,
-            ]);
-
-            if (! $force && $eTagMatches && ! $hasInvalidUrl && ! $needsShortcutTarget && ! $needsLink) {
-                Log::info('SharePoint document was already up to date', ['document_id' => $document->id]);
-                $document->checked_at = Carbon::now();
-                $document->sync_status = Document::SYNC_STATUS_SUCCESS;
-                $document->sync_attempts = 0;
-                $document->save();
+            if (! $this->needsFullSync($document, $additionalData, $force)) {
+                $this->saveSuccessfulSync($document);
 
                 return null;
-            }
-
-            if ($hasInvalidUrl) {
-                Log::warning('Document has folder URL - forcing full sync despite eTag match', [
-                    'document_id' => $document->id,
-                    'url_masked' => $this->maskUrl($document->anonymous_url),
-                ]);
-            }
-
-            if ($needsShortcutTarget) {
-                Log::info('Document is an unresolved .url shortcut - forcing full sync despite eTag match', [
-                    'document_id' => $document->id,
-                ]);
             }
 
             SharepointDocumentFields::apply($document, $additionalData);
@@ -177,131 +141,25 @@ class DocumentSharepointSyncService
 
             // Only a published document may carry a public link; the rest just track metadata.
             if (! $document->isPublished()) {
-                $document->checked_at = Carbon::now();
-                $document->sync_status = Document::SYNC_STATUS_SUCCESS;
-                $document->sync_attempts = 0;
-                $document->save();
+                $this->saveSuccessfulSync($document);
 
                 return $document;
             }
 
-            $driveItem = $graph->getDriveItemByListItem(
-                $document->sharepoint_site_id,
-                $document->sharepoint_list_id,
-                $document->sharepoint_id
-            );
-
-            if ($driveItem->getFolder() !== null) {
-                Log::error('SharePoint returned folder instead of file for list item', [
-                    'document_id' => $document->id,
-                    'list_item_id' => $document->sharepoint_id,
-                    'drive_item_id' => $driveItem->getId(),
-                    'drive_item_name' => $driveItem->getName(),
-                ]);
-                throw new \Exception("SharePoint returned folder '{$driveItem->getName()}' instead of file for list item {$document->sharepoint_id}");
-            }
-
+            $driveItem = $this->getFileDriveItem($document, $graph);
             $this->syncShortcutTarget($document, $graph, $driveItem);
 
-            $anonymousPermission = $graph->getDriveItemPublicLink($driveItem->getId());
-            $createdPermission = false;
-
-            Log::info('Permission lookup result', [
-                'document_id' => $document->id,
-                'drive_item_id' => $driveItem->getId(),
-                'permission_found' => $anonymousPermission !== null,
-                'current_url_masked' => $this->maskUrl($document->anonymous_url),
-            ]);
-
-            if ($anonymousPermission === null) {
-                if (StagingProtection::sharepointIsReadOnly(
-                    $document->sharepoint_site_id,
-                    config('filesystems.sharepoint.archive_drive_id'),
-                )) {
-                    Log::info('No public permission found; staging read-only mode prevents creating one', [
-                        'document_id' => $document->id,
-                    ]);
-
-                    $document->checked_at = Carbon::now();
-                    $document->sync_status = Document::SYNC_STATUS_SUCCESS;
-                    $document->sync_attempts = 0;
-                    $document->save();
-                    $document->refresh();
-
-                    return $document;
-                }
-
-                Log::info('Creating new permission for document', [
-                    'document_id' => $document->id,
-                    'reason' => 'No valid permission found',
-                ]);
-
-                $createdPermission = true;
-                $anonymousPermission = $graph->createPublicPermission(
-                    siteId: $document->sharepoint_site_id,
-                    driveItemId: $driveItem->getId(),
-                    datetime: false
-                );
-
-                $newUrl = $anonymousPermission->getLink()->getWebUrl();
-                Log::info('New permission created', [
-                    'document_id' => $document->id,
-                    'url_changed' => $document->anonymous_url !== $newUrl,
-                ]);
-            } else {
-                $newUrl = $anonymousPermission->getLink()->getWebUrl();
-
-                Log::info('Using existing permission', [
-                    'document_id' => $document->id,
-                    'url_changed' => $document->anonymous_url !== $newUrl,
-                ]);
-
-                if ($document->anonymous_url !== $newUrl) {
-                    Log::warning('Permission URL changed', [
-                        'document_id' => $document->id,
-                        'had_previous_url' => ! empty($document->anonymous_url),
-                    ]);
-                }
-            }
-
-            $permissionId = $anonymousPermission->getId();
-
-            // The network calls above take a while; a manager may have hidden the document meanwhile.
-            // Re-check under a row lock, so a hide either lands before this save or sees its permission.
-            // The link only reaches the model here, so no other save can persist a link that was refused.
-            $stillPublished = DB::transaction(function () use ($document, $newUrl, $permissionId): bool {
-                $current = Document::query()->whereKey($document->getKey())->lockForUpdate()->first(['id', 'status', 'removed_from_sharepoint_at']);
-
-                if ($current === null || ! $current->isPublished()) {
-                    return false;
-                }
-
-                $document->anonymous_url = $newUrl;
-                $document->sharepoint_permission_id = $permissionId;
-                $document->checked_at = Carbon::now();
-                $document->sync_status = Document::SYNC_STATUS_SUCCESS;
-                $document->sync_attempts = 0;
-                $document->save();
-
-                return true;
-            });
-
-            if (! $stillPublished) {
-                Log::warning('Document was hidden while its public link was being prepared; not keeping the link', [
-                    'document_id' => $document->id,
-                    'revoking_new_link' => $createdPermission,
-                ]);
-
+            $link = $this->findOrCreatePublicLink($document, $graph, $driveItem);
+            if ($link === null) {
+                $this->saveSuccessfulSync($document);
                 $document->refresh();
 
-                if ($createdPermission) {
-                    $this->deleteRefusedPermission($document, $graph, $driveItem->getId(), $permissionId);
-                }
+                return $document;
+            }
 
-                $document->checked_at = Carbon::now();
-                $document->sync_status = Document::SYNC_STATUS_SUCCESS;
-                $document->sync_attempts = 0;
-                $document->save();
+            ['url' => $newUrl, 'permissionId' => $permissionId, 'created' => $createdPermission] = $link;
+            if (! $this->storePublicLinkIfPublished($document, $newUrl, $permissionId)) {
+                $this->finishSyncAfterRefusingLink($document, $graph, $driveItem, $permissionId, $createdPermission);
 
                 return $document;
             }
@@ -350,6 +208,178 @@ class DocumentSharepointSyncService
 
             throw $e;
         }
+    }
+
+    /** @param array<string, mixed> $additionalData */
+    private function needsFullSync(Document $document, array $additionalData, bool $force): bool
+    {
+        $eTagMatches = $document->eTag === $additionalData['@odata.etag'];
+        $hasInvalidUrl = str_contains($document->anonymous_url ?? '', ':f:');
+        // A `.url` shortcut whose real destination we never resolved still needs
+        // a full pass, even when SharePoint says nothing else has changed.
+        $needsShortcutTarget = $document->isUrlShortcut() && empty($document->link_url);
+        // An unchanged file says nothing about a link that was never created.
+        $needsLink = $document->isPublished() && empty($document->anonymous_url);
+
+        Log::info('Document sync eTag check', [
+            'document_id' => $document->id,
+            'etag_matches' => $eTagMatches,
+            'url_masked' => $this->maskUrl($document->anonymous_url),
+            'has_folder_url' => $hasInvalidUrl,
+            'needs_shortcut_target' => $needsShortcutTarget,
+            'needs_link' => $needsLink,
+            'force' => $force,
+            'will_skip_permission_check' => ! $force && $eTagMatches && ! $hasInvalidUrl && ! $needsShortcutTarget && ! $needsLink,
+        ]);
+
+        if (! $force && $eTagMatches && ! $hasInvalidUrl && ! $needsShortcutTarget && ! $needsLink) {
+            Log::info('SharePoint document was already up to date', ['document_id' => $document->id]);
+
+            return false;
+        }
+
+        if ($hasInvalidUrl) {
+            Log::warning('Document has folder URL - forcing full sync despite eTag match', [
+                'document_id' => $document->id,
+                'url_masked' => $this->maskUrl($document->anonymous_url),
+            ]);
+        }
+
+        if ($needsShortcutTarget) {
+            Log::info('Document is an unresolved .url shortcut - forcing full sync despite eTag match', [
+                'document_id' => $document->id,
+            ]);
+        }
+
+        return true;
+    }
+
+    private function getFileDriveItem(Document $document, SharepointGraphService $graph): DriveItem
+    {
+        $driveItem = $graph->getDriveItemByListItem(
+            $document->sharepoint_site_id,
+            $document->sharepoint_list_id,
+            $document->sharepoint_id
+        );
+
+        if ($driveItem->getFolder() !== null) {
+            Log::error('SharePoint returned folder instead of file for list item', [
+                'document_id' => $document->id,
+                'list_item_id' => $document->sharepoint_id,
+                'drive_item_id' => $driveItem->getId(),
+                'drive_item_name' => $driveItem->getName(),
+            ]);
+            throw new \Exception("SharePoint returned folder '{$driveItem->getName()}' instead of file for list item {$document->sharepoint_id}");
+        }
+
+        return $driveItem;
+    }
+
+    /** @return array{url: ?string, permissionId: ?string, created: bool}|null */
+    private function findOrCreatePublicLink(Document $document, SharepointGraphService $graph, DriveItem $driveItem): ?array
+    {
+        $anonymousPermission = $graph->getDriveItemPublicLink($driveItem->getId());
+        $createdPermission = false;
+
+        Log::info('Permission lookup result', [
+            'document_id' => $document->id,
+            'drive_item_id' => $driveItem->getId(),
+            'permission_found' => $anonymousPermission !== null,
+            'current_url_masked' => $this->maskUrl($document->anonymous_url),
+        ]);
+
+        if ($anonymousPermission === null) {
+            if (StagingProtection::sharepointIsReadOnly(
+                $document->sharepoint_site_id,
+                config('filesystems.sharepoint.archive_drive_id'),
+            )) {
+                Log::info('No public permission found; staging read-only mode prevents creating one', [
+                    'document_id' => $document->id,
+                ]);
+
+                return null;
+            }
+
+            Log::info('Creating new permission for document', [
+                'document_id' => $document->id,
+                'reason' => 'No valid permission found',
+            ]);
+
+            $createdPermission = true;
+            $anonymousPermission = $graph->createPublicPermission(
+                siteId: $document->sharepoint_site_id,
+                driveItemId: $driveItem->getId(),
+                datetime: false
+            );
+
+            $newUrl = $anonymousPermission->getLink()->getWebUrl();
+            Log::info('New permission created', [
+                'document_id' => $document->id,
+                'url_changed' => $document->anonymous_url !== $newUrl,
+            ]);
+        } else {
+            $newUrl = $anonymousPermission->getLink()->getWebUrl();
+
+            Log::info('Using existing permission', [
+                'document_id' => $document->id,
+                'url_changed' => $document->anonymous_url !== $newUrl,
+            ]);
+
+            if ($document->anonymous_url !== $newUrl) {
+                Log::warning('Permission URL changed', [
+                    'document_id' => $document->id,
+                    'had_previous_url' => ! empty($document->anonymous_url),
+                ]);
+            }
+        }
+
+        $permissionId = $anonymousPermission->getId();
+
+        return ['url' => $newUrl, 'permissionId' => $permissionId, 'created' => $createdPermission];
+    }
+
+    private function storePublicLinkIfPublished(Document $document, ?string $newUrl, ?string $permissionId): bool
+    {
+        // The network calls above take a while; a manager may have hidden the document meanwhile.
+        // Re-check under a row lock, so a hide either lands before this save or sees its permission.
+        // The link only reaches the model here, so no other save can persist a link that was refused.
+        return DB::transaction(function () use ($document, $newUrl, $permissionId): bool {
+            $current = Document::query()->whereKey($document->getKey())->lockForUpdate()->first(['id', 'status', 'removed_from_sharepoint_at']);
+
+            if ($current === null || ! $current->isPublished()) {
+                return false;
+            }
+
+            $document->anonymous_url = $newUrl;
+            $document->sharepoint_permission_id = $permissionId;
+            $this->saveSuccessfulSync($document);
+
+            return true;
+        });
+    }
+
+    private function finishSyncAfterRefusingLink(Document $document, SharepointGraphService $graph, DriveItem $driveItem, ?string $permissionId, bool $createdPermission): void
+    {
+        Log::warning('Document was hidden while its public link was being prepared; not keeping the link', [
+            'document_id' => $document->id,
+            'revoking_new_link' => $createdPermission,
+        ]);
+
+        $document->refresh();
+
+        if ($createdPermission) {
+            $this->deleteRefusedPermission($document, $graph, $driveItem->getId(), $permissionId);
+        }
+
+        $this->saveSuccessfulSync($document);
+    }
+
+    private function saveSuccessfulSync(Document $document): void
+    {
+        $document->checked_at = Carbon::now();
+        $document->sync_status = Document::SYNC_STATUS_SUCCESS;
+        $document->sync_attempts = 0;
+        $document->save();
     }
 
     /**
