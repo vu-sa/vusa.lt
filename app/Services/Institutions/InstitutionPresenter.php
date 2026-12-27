@@ -195,8 +195,8 @@ class InstitutionPresenter
         return $term;
     }
 
-    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, types: list<array{id: int}>, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>}> */
-    public static function duties(Institution $institution, ?int $limit = null): array
+    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, types: list<array{id: int}>, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>, upcoming_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>}> */
+    public static function duties(Institution $institution, ?int $limit = null, bool $withUpcoming = false): array
     {
         if ($institution->relationLoaded('duties')) {
             $ordered = $institution->duties->sortBy('order');
@@ -207,8 +207,18 @@ class InstitutionPresenter
                 ->when($limit !== null, fn ($query) => $query->limit($limit))->get();
         }
 
+        if ($withUpcoming) {
+            $selected->loadMissing('current_or_upcoming_users:id,name,profile_photo_path,profile_photo_focal_point');
+        }
+
         $duties = [];
         foreach ($selected as $duty) {
+            $upcoming = [];
+            foreach ($withUpcoming ? $duty->current_or_upcoming_users->sortBy('pivot.start_date') : [] as $user) {
+                if ($user->pivot->start_date->isAfter(today())) {
+                    $upcoming[] = self::member($user);
+                }
+            }
             $attributes = $duty->attributesToArray();
             $users = [];
             foreach ($duty->current_users as $user) {
@@ -235,6 +245,7 @@ class InstitutionPresenter
                 'updated_at' => $attributes['updated_at'],
                 'deleted_at' => $attributes['deleted_at'],
                 'current_users' => $users,
+                'upcoming_users' => $upcoming,
             ];
         }
 

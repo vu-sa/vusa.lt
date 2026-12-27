@@ -133,6 +133,31 @@ cannot exercise MySQL row locks; CI runs them against MariaDB in a separate step
 - **Public search and admin collections**: Typesense, queried from the browser with scoped keys
 - **Trash views and models without a Typesense override**: Database driver
 
+## Simulations
+
+For bugs that build up over time or across features, which a single-action test can't see. Each kind has one example to copy.
+
+| Kind | Use it for | Example | Runs |
+|---|---|---|---|
+| **Scenario** | A story with dates and several people | `Feature/Scenarios/YearlyHandoverTest.php` | CI |
+| **Random run** | Many actions in any order, with rules that must always hold | `Feature/Simulations/ReservationSimulationTest.php` | CI, short with a fixed seed |
+| **Walkthrough** | What the people in a scenario see | `Browser/Walkthroughs/YearlyHandoverWalkthroughTest.php` | By hand |
+
+- **Start a scenario as a plain-language table** of dates and expected results, and agree on it before writing code. Keep it as the comment at the top of the test.
+- Act through the real routes and don't fake notifications. `ScenarioClock::advanceTo()` runs jobs from the real schedule at their real times.
+- Put the people and records in `tests/Support/Scenarios/`, so the scenario and the walkthrough share them.
+- In a random run, write the rules out again in the test. Calling the app's own calculator compares it with itself.
+- Before trusting a new one, break the code it guards and check that it fails.
+- If a rule turns out to be a deliberate compromise, record it in `.ai/rules/tolerated-data.md`.
+
+```bash
+# A longer random run; a failure prints its seed, step and recent actions
+./vendor/bin/sail exec -e SIMULATION_SEED=7 -e SIMULATION_STEPS=600 laravel.test vendor/bin/pest --no-tia tests/Feature/Simulations
+
+# Walkthrough screenshots, after `sail npm run build`: tests/Browser/Screenshots/walkthroughs/
+./vendor/bin/sail exec -e WALKTHROUGH=1 laravel.test vendor/bin/pest --no-tia tests/Browser/Walkthroughs
+```
+
 ## Test Organization
 
 ```
@@ -157,6 +182,8 @@ tests/Feature/
 │   └── Subscribers/# {SubscriberName}Test.php for each subscriber
 ├── Notifications/  # Behavior-grouped notification tests
 │   └── Subscribers/# {SubscriberName}Test.php (if complex)
+├── Scenarios/      # Stories over time (see Simulations)
+├── Simulations/    # Seeded random runs (see Simulations)
 ├── Auth/           # Authentication & Authorization
 ├── Forms/          # Dynamic Forms & Registration workflows
 ├── Public/         # Public-facing features

@@ -47,7 +47,7 @@
               titleVoice === 'sentence'
                 ? 'leading-tight font-semibold tracking-tight'
                 : 'u-display leading-[1.12] tracking-[0.02em]',
-              titleSize === 'large' ? 'text-[1.75rem] sm:text-[2.125rem] xl:text-[2.5rem]' : 'text-2xl sm:text-3xl',
+              titleSize === 'large' ? [$slots.identity ? 'text-2xl' : 'text-[1.75rem]', 'sm:text-[2.125rem] xl:text-[2.5rem]'] : 'text-2xl sm:text-3xl',
               titleSize === 'default' && titleVoice === 'display' && 'xl:text-[2.125rem]',
               titleExpanded ? undefined : 'line-clamp-3',
               navigation ? 'mt-3' : 'mt-1.5',

@@ -291,6 +291,25 @@ describe('authorized access', function (): void {
                 ->reloadOnly('duties', fn (Assert $tab) => $tab->has('duties', InstitutionPresenter::OVERVIEW_DUTY_LIMIT + 1)));
     });
 
+    test('only someone who can edit the institution sees who takes a duty over next', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create(['is_active' => 1]);
+        $duty = Duty::factory()->for($institution)->create();
+        [$current, $next] = User::factory()->count(2)->create();
+        $duty->users()->attach($current, ['start_date' => today()->subYear(), 'end_date' => today()]);
+        $duty->users()->attach($next, ['start_date' => today()->addDay(), 'end_date' => null]);
+
+        asUserWithInertia($this->admin)->get(route('institutions.show', $institution))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('overviewDuties.0.current_users', 1)
+                ->has('overviewDuties.0.upcoming_users', 1)
+                ->where('overviewDuties.0.upcoming_users.0.id', $next->id)
+                ->missing('overviewDuties.0.upcoming_users.0.email')
+                ->reloadOnly('duties', fn (Assert $tab) => $tab->where('duties.0.upcoming_users.0.id', $next->id)));
+
+        asUserWithInertia(makeUser($this->tenant))->get(route('institutions.show', $institution))
+            ->assertInertia(fn (Assert $page) => $page->where('overviewDuties.0.upcoming_users', []));
+    });
+
     test('separates the nearest upcoming meeting from bounded past meetings', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         foreach ([-4, -3, -2, -1, 1, 9] as $days) {

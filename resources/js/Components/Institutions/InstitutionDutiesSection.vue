@@ -101,6 +101,7 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { DutyWithUsers, UserWithPivot } from '@/Types/DutyAssignment';
 import { changeDutyNameEndings, getDutyNameGenderVariants, resolveDutyNameGender } from '@/Utils/String';
 import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
+import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
@@ -152,6 +153,18 @@ const fixedDutyNames = computed(() => {
 
 const dutyName = (duty: DutyWithUsers) => fixedDutyNames.value.get(duty.id) ?? baseDutyName(duty);
 
+/** Whoever starts next; people starting on a later date wait for their turn. */
+const nextHolders = (duty: DutyWithUsers) => {
+  const upcoming = duty.upcoming_users ?? [];
+  const start = upcoming[0]?.pivot?.start_date;
+  if (!start) return null;
+
+  const names = upcoming.filter(user => user.pivot?.start_date === start).map(user => user.name);
+  const shown = names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '');
+
+  return { text: $t('dutiables.next_holders', { date: formatDate(start), names: shown }), attention: false };
+};
+
 /** The institution is the page itself, so a row says only how full the duty is and where to write. */
 const rowFacts = (duty: DutyWithUsers) => {
   const holders = duty.current_users?.length ?? 0;
@@ -161,7 +174,7 @@ const rowFacts = (duty: DutyWithUsers) => {
       ? { text: $t('Užimta :count iš :places', { count: String(holders), places: String(duty.places_to_occupy) }), attention: false }
       : null;
 
-  return [occupancy, duty.email ? { text: duty.email, attention: false } : null]
+  return [occupancy, nextHolders(duty), duty.email ? { text: duty.email, attention: false } : null]
     .filter((part): part is { text: string; attention: boolean } => part !== null);
 };
 

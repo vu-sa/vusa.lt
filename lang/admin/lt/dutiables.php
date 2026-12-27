@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'next_holders' => 'Nuo :date – :names',
+
     'fold' => [
         'access_changed' => 'Šias pareigybes gali sujungti tik super administratorius, nes pasikeistų narių teisės.',
     ],

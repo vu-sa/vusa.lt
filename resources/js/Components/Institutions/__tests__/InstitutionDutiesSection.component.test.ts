@@ -114,6 +114,20 @@ describe('InstitutionDutiesSection', () => {
     expect(rows[1]!.find('.text-status-attention').text()).toBe('Neužimta');
   });
 
+  it('names whoever starts next, also on a vacant duty', () => {
+    const next = (id: string, name: string, start_date: string) => ({ id, name, pivot: { id: `t-${id}`, start_date } });
+    const wrapper = mountSection({
+      duties: [
+        { id: 'a', name: 'Pirmininkas', current_users: [], upcoming_users: [next('1', 'Rūta', '2027-07-01'), next('2', 'Jonas', '2028-07-01')] },
+        { id: 'b', name: 'Sekretorius', current_users: [], upcoming_users: [] },
+      ],
+    });
+    const rows = wrapper.findAll('[data-slot="institution-duty-row"]');
+
+    expect(rows[0]!.text()).toContain('dutiables.next_holders');
+    expect(rows[1]!.text()).not.toContain('dutiables.next_holders');
+  });
+
   it('edits a holder\'s term from the avatars and assigns from the row', async () => {
     const holder = { id: 'u1', name: 'Rūta', pivot: { id: 't1', start_date: '2025-09-01' } };
     const wrapper = mountSection({ duties: [{ id: 'a', name: 'Pirmininkas', current_users: [holder] }] });

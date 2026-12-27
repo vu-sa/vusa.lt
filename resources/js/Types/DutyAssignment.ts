@@ -64,6 +64,7 @@ export interface DutyWithUsers {
   is_active?: boolean;
   types?: { id?: number | string | null }[] | null;
   current_users?: UserWithPivot[];
+  upcoming_users?: UserWithPivot[];
   previous_users?: UserWithPivot[];
 }
 
