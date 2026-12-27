@@ -77,3 +77,6 @@ Page layout, navigation, the shell, dialogs and sheets follow the window. A comp
 ## Rich content blocks query `/rc-block`, bands use `--rc-bleed`
 Blocks use `@…/rc-block` variants, never window breakpoints: they also render in news articles, beside a ToC and in editor panes. `RCSection` declares the container; a block without it declares its own on the section root.
 A threshold above the block's own cap never matches (`inner="wide"` leaves 70rem). Editor and preview hosts carry `.rc-host`, so full-width bands stop at the pane.
+
+## Never end a `:has()` rule in `*`
+`tr:has(…) > td > *` makes the browser restyle the whole page on every inserted element, on both sites: one such utility cost 50 ms per insertion and made the Gantt scroll at half speed. Style the element itself or a named child (`[data-slot=…]`). `hasSelectors.test.ts` checks our classes and utilities.

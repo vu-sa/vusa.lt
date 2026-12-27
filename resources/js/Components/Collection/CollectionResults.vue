@@ -145,7 +145,7 @@
                       @update:model-value="value => toggleRow(row.id, value === true, { range: shiftHeld })"
                     />
                   </div>
-                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" ref="actionGroups" class="ml-auto flex w-max items-center justify-end gap-2">
+                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" ref="actionGroups" data-slot="collection-actions-group" class="ml-auto flex w-max items-center justify-end gap-2">
                     <slot v-if="canShowTableAction?.(row.original)" name="table-action" :item="row.original" />
                     <CollectionRowActions
                       :actions="rowActions?.(row.original) ?? []"
