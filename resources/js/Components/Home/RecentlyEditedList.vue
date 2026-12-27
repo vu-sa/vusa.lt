@@ -1,9 +1,9 @@
 <template>
   <!-- Nothing edited is not a status worth reporting, so an empty list leaves no trace. -->
-  <OverviewSection v-if="records.length > 0" :title="$t('Neseniai redaguota')" :icon="History" show-icon>
+  <OverviewSection v-if="records.length > 0" :title="$t('Neseniai redaguota')">
     <CollectionRowList
       :items="records"
-      frame="rules"
+      frame="panel"
       :item-key="record => `${record.type}:${record.id}`"
       data-slot="recently-edited"
     >
@@ -23,7 +23,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { History } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';

@@ -26,22 +26,28 @@
     <!-- One grid: the sidebar keeps its place whatever the main column holds; phones stack it after. -->
     <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr]" data-slot="home-primary-section">
       <div class="flex min-w-0 flex-col gap-7 lg:gap-8">
-        <div class="flex flex-col gap-7 empty:hidden lg:gap-8" data-slot="home-work">
-          <AttentionQueue
-            :tasks="visibleTasks"
-            :stats="taskStats"
-            :more-href="route('tasks.index')"
-          />
+        <AttentionQueue
+          :tasks="visibleTasks"
+          :stats="taskStats"
+          :more-href="route('tasks.index')"
+        />
 
-          <MyActivityRequests v-if="activeActivityRequests" :requests="activeActivityRequests" />
-        </div>
-
-        <Deferred v-if="hasAtstovavimas" :data="deferredProps">
+        <!-- Requests arrive immediately so they never wait behind a deferred skeleton. -->
+        <Deferred :data="deferredProps">
           <template #fallback>
-            <CollectionSkeleton :rows="3" />
+            <HomeInstitutionsSection
+              v-if="pendingInstitutionRequests.items.length > 0"
+              :institutions="pendingInstitutionRequests.items"
+              :requests-total="pendingInstitutionRequests.total"
+              @record="recordActivityFor"
+            />
+            <CollectionSkeleton v-else-if="hasAtstovavimas" :rows="3" />
           </template>
-          <InstitutionsNeedingAttention
-            :institutions="institutionsNeedingAttention ?? []"
+          <HomeInstitutionsSection
+            v-if="hasAtstovavimas || (homeInstitutions?.items.length ?? 0) > 0"
+            :institutions="homeInstitutions?.items ?? []"
+            :followed-total="homeInstitutions?.followedTotal ?? 0"
+            :requests-total="homeInstitutions?.requestsTotal ?? 0"
             @record="recordActivityFor"
           />
         </Deferred>
@@ -74,15 +80,7 @@
       <template #fallback>
         <CollectionSkeleton :rows="3" />
       </template>
-      <div
-        v-if="followedInstitutions?.total || recentlyEdited?.length"
-        class="grid min-w-0 gap-8"
-        :class="{ 'md:grid-cols-2': followedInstitutions?.total && recentlyEdited?.length }"
-        data-slot="home-reference"
-      >
-        <FollowedInstitutionsList v-if="followedInstitutions?.total" :followed="followedInstitutions" />
-        <RecentlyEditedList v-if="recentlyEdited?.length" :records="recentlyEdited" />
-      </div>
+      <RecentlyEditedList v-if="recentlyEdited?.length" :records="recentlyEdited" />
       <SiteContentLists :events="upcomingCalendarEvents ?? []" :news="latestNews ?? []" />
     </Deferred>
   </OverviewPage>
@@ -95,22 +93,21 @@ import { computed, onMounted, watch } from 'vue';
 import type { DriveStep } from 'driver.js';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
-import MyActivityRequests, { type ActiveActivityRequests } from '@/Components/Home/MyActivityRequests.vue';
 import AttentionQueue from '@/Components/Home/AttentionQueue.vue';
 import CreateShortcuts from '@/Components/Home/CreateShortcuts.vue';
-import QuickAccess from '@/Components/Home/QuickAccess.vue';
-import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
 import HomeHero from '@/Components/Home/HomeHero.vue';
-import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
+import HomeInstitutionsSection from '@/Components/Home/HomeInstitutionsSection.vue';
+import QuickAccess from '@/Components/Home/QuickAccess.vue';
 import RecentlyEditedList from '@/Components/Home/RecentlyEditedList.vue';
 import SiteContentLists from '@/Components/Home/SiteContentLists.vue';
 import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
 import type {
   HomeCalendarPreview,
-  HomeFollowedInstitutions,
   HomeHeroImage,
+  HomeInstitutions,
   HomeMeeting,
   HomeNewsPreview,
+  HomePendingRequests,
   HomeRecentRecord,
   HomeRegistrationForm,
   HomeTask,
@@ -135,18 +132,17 @@ interface TaskStats {
   dueSoon: number;
 }
 
-// The first response carries the queue and upcoming meetings; the rest arrives as one deferred group.
+// The first response carries the queue, open requests and upcoming meetings; the rest arrives as one deferred group.
 const props = defineProps<{
-  activeActivityRequests: ActiveActivityRequests;
+  pendingInstitutionRequests: HomePendingRequests;
   /** Set when the URL asked for the ActionWindow (a reminder's answer buttons, U21). */
   actionWindowLaunch: { flow: 'meeting.create' | 'check-in'; institution: ActionWindowInstitutionRef } | null;
   taskStats: TaskStats;
   upcomingTasks: HomeTask[];
   upcomingMeetings: HomeMeeting[];
   upcomingMeetingsTotal: number;
-  followedInstitutions?: HomeFollowedInstitutions;
   heroImage: HomeHeroImage | null;
-  institutionsNeedingAttention?: InstitutionActivityInsight[];
+  homeInstitutions?: HomeInstitutions;
   upcomingCalendarEvents?: HomeCalendarPreview[];
   latestNews?: HomeNewsPreview[];
   recentlyEdited?: HomeRecentRecord[];
@@ -170,7 +166,7 @@ watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => 
   }
 });
 
-const deferredProps = ['institutionsNeedingAttention', 'upcomingCalendarEvents', 'latestNews', 'recentlyEdited', 'followedInstitutions'];
+const deferredProps = ['homeInstitutions', 'upcomingCalendarEvents', 'latestNews', 'recentlyEdited'];
 
 const visibleTasks = computed(() => props.upcomingTasks.slice(0, 3));
 

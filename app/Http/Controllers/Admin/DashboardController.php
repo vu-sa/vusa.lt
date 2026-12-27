@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Actions\GetFollowedInstitutions;
 use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetRecentlyEditedRecords;
 use App\Actions\GetUpcomingMeetingsForUser;
+use App\Enums\InstitutionActivityCampaign;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Http\Requests\ShowAdminHomeRequest;
 use App\Models\Calendar;
 use App\Models\Form;
 use App\Models\Institution;
+use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Reservation;
@@ -40,12 +41,15 @@ class DashboardController extends AdminController
     /** "Sekamos institucijos" rows before the list links to the full, filtered collection. */
     public const int FOLLOWED_PREVIEW_COUNT = 5;
 
+    /** Maximum rows in Pradžia's merged "Institucijos" section; open requests are never cut off. */
+    public const int HOME_INSTITUTIONS_LIMIT = 5;
+
     public function __construct(
         public Authorizer $authorizer,
         private readonly InstitutionActivityStatusService $activityStatusService,
     ) {}
 
-    public function index(ShowAdminHomeRequest $request, GetUserActivityRequests $activityRequests)
+    public function index(ShowAdminHomeRequest $request)
     {
         $user = fn () => once(fn () => $request->user());
         $loadUserDuties = fn () => once(function () use ($user) {
@@ -72,10 +76,8 @@ class DashboardController extends AdminController
         // These panels share a deferred request to keep the attention queue available first.
         $secondary = 'secondary';
 
-        $institutionsNeedingAttention = Inertia::defer(
-            fn () => $this->institutionsNeedingAttention(
-                collect(GetInstitutionIdsUserServes::execute($user()))
-            ),
+        $homeInstitutions = Inertia::defer(
+            fn () => $this->homeInstitutions($user()),
             $secondary,
         );
 
@@ -94,11 +96,6 @@ class DashboardController extends AdminController
             $secondary,
         );
 
-        $followedInstitutions = Inertia::defer(
-            fn () => GetFollowedInstitutions::execute($user(), self::FOLLOWED_PREVIEW_COUNT),
-            $secondary,
-        );
-
         $season = app(Season::class)->current();
 
         return Inertia::render('Admin/ShowAdminHome', [
@@ -108,7 +105,7 @@ class DashboardController extends AdminController
             ...($season === null && Season::decorationsEnabled($user()) ? [
                 'seasonCountdown' => fn () => app(Season::class)->countdown(),
             ] : []),
-            'activeActivityRequests' => fn () => $activityRequests->activeSummary($user()),
+            'pendingInstitutionRequests' => fn () => $this->pendingInstitutionRequests($user()),
             'actionWindowLaunch' => fn () => $request->actionWindowLaunch($user()),
             'taskStats' => fn () => $taskStats(),
             'upcomingTasks' => fn () => $upcomingTasks(),
@@ -119,11 +116,10 @@ class DashboardController extends AdminController
 
                 return $photo === null ? null : ['url' => $photo['url'], 'srcset' => $photo['srcset'], 'focalPoint' => $photo['focalPoint']];
             },
-            'institutionsNeedingAttention' => $institutionsNeedingAttention,
+            'homeInstitutions' => $homeInstitutions,
             'upcomingCalendarEvents' => $upcomingCalendarEvents,
             'latestNews' => $latestNews,
             'recentlyEdited' => $recentlyEdited,
-            'followedInstitutions' => $followedInstitutions,
             'registrationForms' => fn () => $this->registrationForms($user()),
             'reservationDraft' => fn () => ReservationPresenter::cartSummary($user()),
         ]);
@@ -189,12 +185,140 @@ class DashboardController extends AdminController
     }
 
     /**
+     * Open activity requests grouped by institution (oldest request first per institution), sent
+     * immediately so waiting questions never hide behind a deferred skeleton.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    private function pendingInstitutionRequests(User $user): array
+    {
+        $requests = InstitutionActivityRequest::query()
+            ->where('recipient_id', $user->id)
+            ->open()
+            ->whereHas('institution')
+            ->with('institution.types')
+            ->orderBy('created_at')
+            ->orderBy('expires_at')
+            ->orderBy('id')
+            ->get();
+
+        $requests->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
+            ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
+
+        $items = $requests
+            ->groupBy('institution_id')
+            ->map(function (Collection $group): ?array {
+                /** @var InstitutionActivityRequest $oldest */
+                $oldest = $group->first();
+                $institution = $oldest->institution;
+
+                if ($institution === null) {
+                    return null;
+                }
+
+                return [
+                    'id' => (string) $institution->id,
+                    'name' => $institution->name,
+                    'governance_scope' => $institution->governance_scope,
+                    'is_active' => (bool) $institution->is_active,
+                    'can_record' => false,
+                    'is_followed' => false,
+                    'activity_request' => [
+                        'id' => (string) $oldest->id,
+                        'campaign_type' => $oldest->campaign_type->value,
+                        'period_start' => $oldest->period_start->toDateString(),
+                        'period_end' => $oldest->period_end?->toDateString(),
+                        'expires_at' => $oldest->expires_at->toISOString(),
+                        'answer_url' => $oldest->answerUrl(),
+                        'incomplete_meetings_count' => $oldest->campaign_type === InstitutionActivityCampaign::MissingMeetings
+                            ? $oldest->incompleteMeetings()->count()
+                            : null,
+                        'pending_count' => $group->count(),
+                    ],
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        return [
+            'items' => $items,
+            'total' => $requests->count(),
+        ];
+    }
+
+    /**
+     * Unified Pradžia "Institucijos" section: pending activity requests (never cut off), own
+     * institutions needing attention (overdue, no activity, approaching), then followed institutions,
+     * deduplicated by institution id.
+     *
+     * @return array{items: list<array<string, mixed>>, followedTotal: int, requestsTotal: int}
+     */
+    private function homeInstitutions(User $user): array
+    {
+        $pending = $this->pendingInstitutionRequests($user);
+        $followedIds = GetFollowedInstitutions::institutionIds($user);
+        $followedLookup = $followedIds->flip();
+
+        $requestRows = array_map(
+            fn (array $row): array => [
+                ...$row,
+                'is_followed' => $followedLookup->has($row['id']),
+            ],
+            $pending['items'],
+        );
+
+        $seenIds = array_flip(array_column($requestRows, 'id'));
+        $remainingSlots = max(0, self::HOME_INSTITUTIONS_LIMIT - count($requestRows));
+
+        $ownRows = [];
+        if ($remainingSlots > 0) {
+            $servedIds = collect(GetInstitutionIdsUserServes::execute($user))
+                ->map(fn ($id): string => (string) $id)
+                ->reject(fn (string $id): bool => isset($seenIds[$id]))
+                ->values();
+
+            if ($servedIds->isNotEmpty()) {
+                $ownRows = array_slice(
+                    $this->institutionsNeedingAttention($servedIds, $followedLookup),
+                    0,
+                    $remainingSlots,
+                );
+
+                foreach ($ownRows as $row) {
+                    $seenIds[$row['id']] = true;
+                }
+
+                $remainingSlots -= count($ownRows);
+            }
+        }
+
+        $followedRows = [];
+        if ($remainingSlots > 0) {
+            $remainingFollowedIds = $followedIds
+                ->reject(fn (string $id): bool => isset($seenIds[$id]))
+                ->values();
+
+            if ($remainingFollowedIds->isNotEmpty()) {
+                $followedRows = $this->followedInstitutionRows($remainingFollowedIds, $remainingSlots);
+            }
+        }
+
+        return [
+            'items' => [...$requestRows, ...$ownRows, ...$followedRows],
+            'followedTotal' => $followedIds->count(),
+            'requestsTotal' => $pending['total'],
+        ];
+    }
+
+    /**
      * Institutions whose meeting cadence needs a nudge.
      *
      * @param  Collection<int, string>  $userInstitutionIds
-     * @return array<int, array<string, mixed>>
+     * @param  Collection<string, int>  $followedLookup
+     * @return list<array<string, mixed>>
      */
-    private function institutionsNeedingAttention(Collection $userInstitutionIds): array
+    private function institutionsNeedingAttention(Collection $userInstitutionIds, Collection $followedLookup): array
     {
         $userInstitutions = $this->activityStatusService->withSummary(Institution::query()
             ->whereIn('id', $userInstitutionIds))
@@ -202,20 +326,59 @@ class DashboardController extends AdminController
             ->filter(RepStatisticsScope::counts(...));
 
         return $userInstitutions
-            ->map(function (Institution $institution) {
+            ->map(function (Institution $institution) use ($followedLookup): array {
                 $activityStatus = $this->activityStatusService->resolve($institution);
 
                 return [
-                    'id' => $institution->id,
+                    'id' => (string) $institution->id,
                     'name' => $institution->name,
                     'governance_scope' => $institution->governance_scope,
                     'is_active' => (bool) $institution->is_active,
+                    'tracks_periodicity' => true,
+                    'can_record' => true,
+                    'is_followed' => $followedLookup->has((string) $institution->id),
                     ...$activityStatus->toArray(),
                 ];
             })
             ->filter(fn (array $status): bool => $status['requires_action'])
-            ->sortByDesc('priority')
-            ->take(3)
+            ->sortBy([
+                ['priority', 'desc'],
+                ['name', 'asc'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Followed-only rows with their activity status and last activity, without a record button.
+     *
+     * @param  Collection<int, string>  $institutionIds
+     * @return list<array<string, mixed>>
+     */
+    private function followedInstitutionRows(Collection $institutionIds, int $limit): array
+    {
+        return $this->activityStatusService->withSummary(
+            Institution::query()
+                ->whereKey($institutionIds)
+                ->orderBy('name->lt')
+                ->limit($limit)
+        )
+            ->get()
+            ->map(function (Institution $institution): array {
+                $counted = RepStatisticsScope::counts($institution);
+                $activityStatus = $counted ? $this->activityStatusService->resolve($institution)->toArray() : ['status' => null];
+
+                return [
+                    'id' => (string) $institution->id,
+                    'name' => $institution->name,
+                    'governance_scope' => $institution->governance_scope,
+                    'is_active' => (bool) $institution->is_active,
+                    'tracks_periodicity' => $counted,
+                    'can_record' => false,
+                    'is_followed' => true,
+                    ...$activityStatus,
+                ];
+            })
             ->values()
             ->all();
     }

@@ -5,7 +5,6 @@
     :lead="$t('access.lead')"
   >
     <OverviewSection
-      variant="home" content-ruled
       :icon="Briefcase"
       :title="$t('access.current.title')"
       :count="access.current.length"
@@ -22,7 +21,6 @@
 
     <OverviewSection
       v-if="access.upcoming.length > 0"
-      variant="home" content-ruled
       :icon="CalendarClock"
       :title="$t('access.upcoming.title')"
       :count="access.upcoming.length"
@@ -36,7 +34,6 @@
     </OverviewSection>
 
     <OverviewSection
-      variant="home" content-ruled
       :icon="Compass"
       :title="$t('access.capabilities.title')"
       :empty="!access.isSuperAdmin && workspaces.length === 0"
@@ -80,7 +77,6 @@
     </OverviewSection>
 
     <OverviewSection
-      variant="home" content-ruled
       :icon="ShieldCheck"
       :title="$t('access.direct.title')"
       :count="access.directRoles.length"
@@ -105,7 +101,6 @@
 
     <OverviewSection
       v-if="access.ended.length > 0"
-      variant="home" content-ruled
       :icon="History"
       :title="$t('access.ended.title')"
       :count="access.ended.length"
@@ -120,7 +115,6 @@
 
     <OverviewSection
       id="history"
-      variant="home" content-ruled
       :icon="Clock"
       :title="$t('access.history.title')"
       :count="access.history.length"

@@ -64,7 +64,7 @@ return [
         'feels_like' => 'jutiminė :temperature°',
         'show_feels_like' => 'Rodyti jutiminę temperatūrą',
         'show_measured' => 'Rodyti išmatuotą temperatūrą',
-        'source' => 'Meteo LT',
+        'source' => 'Šaltinis: Meteo.lt',
         'source_full' => 'Lietuvos hidrometeorologijos tarnybos duomenys, CC BY-SA 4.0',
         'city' => 'Kurio miesto orą rodyti',
     ],

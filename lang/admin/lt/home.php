@@ -20,4 +20,5 @@ return [
     ],
     'overdue_by' => 'vėluoja :days d.',
     'overdue' => 'vėluoja',
+    'pending_requests_waiting' => 'Laukia :count užklausa|Laukia :count užklausos|Laukia :count užklausų',
 ];

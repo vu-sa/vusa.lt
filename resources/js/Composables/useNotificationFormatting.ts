@@ -203,6 +203,24 @@ const CATEGORY_TYPES: Record<string, ModelEnum> = {
 };
 
 /**
+ * Record type a notification maps to, or null for system/untyped notices.
+ */
+export function getNotificationModelType(notification: Notification): ModelEnum | keyof typeof ModelEnum | null {
+  const { data } = notification;
+  const modelKey = getModelEnumKey(data);
+  if (modelKey && getEntityTypeDefinition(modelKey)) {
+    return modelKey;
+  }
+
+  const categoryType = data.category ? CATEGORY_TYPES[data.category] : undefined;
+  if (categoryType) {
+    return categoryType;
+  }
+
+  return getEntityTypeByType(getNotificationType(notification)) ?? null;
+}
+
+/**
  * Worked out from the category, never from the stored `data.color`: a row keeps the colour of the
  * day it was sent, so old and new notifications would disagree.
  */

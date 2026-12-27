@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
  */
 class MuteNotificationsRequest extends FormRequest
 {
-    public const array HOUR_OPTIONS = [1, 4, 24, 168];
+    public const array HOUR_OPTIONS = [168, 720];
 
     /**
      * @return array<string, ValidationRule|array<mixed>|string>

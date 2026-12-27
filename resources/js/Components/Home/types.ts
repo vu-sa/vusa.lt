@@ -43,6 +43,19 @@ export interface HomeFollowedInstitutions {
   total: number;
 }
 
+/** Immediate Pradžia payload of open activity requests grouped by institution. */
+export interface HomePendingRequests {
+  items: InstitutionActivityInsight[];
+  total: number;
+}
+
+/** Server-merged Pradžia "Institucijos" section (requests, own needing attention, followed). */
+export interface HomeInstitutions {
+  items: InstitutionActivityInsight[];
+  followedTotal: number;
+  requestsTotal: number;
+}
+
 export interface HomeRecentRecord {
   type: string;
   id: string;

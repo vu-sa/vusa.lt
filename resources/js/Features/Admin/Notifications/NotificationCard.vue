@@ -1,21 +1,26 @@
 <template>
   <CollectionRow
     :actions="actions ?? notificationRowActions(notification)"
-    class="p-4"
-    :class="notification.read_at ? '' : 'bg-(--inset)'"
+    :class="[ROW_PADDING_CLASS, !notification.read_at && 'bg-(--inset)']"
     data-slot="notification-row"
     @navigate="markRead"
     @select="key => key === 'read' ? emit('markAsRead', notification.id) : emit('delete', notification.id)"
   >
     <template #lead>
-      <div class="mt-0.5 flex size-9 shrink-0 items-center justify-center border border-border" :style="familyStyle(getNotificationFamily(notification))">
-        <component :is="icon" class="size-4" />
-      </div>
+      <EntityTypeMark v-if="modelType" :type="modelType" size="lg" icon-only class="mt-0.5" />
+      <span
+        v-else
+        class="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xs"
+        :style="familyStyle(getNotificationFamily(notification))"
+        aria-hidden="true"
+      >
+        <component :is="icon" class="size-5" />
+      </span>
     </template>
 
     <div class="space-y-1">
       <p class="flex min-h-5 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-        <span v-if="!notification.read_at" class="size-1.5 shrink-0 bg-brand-fill" aria-hidden="true" />
+        <span v-if="!notification.read_at" class="size-1.5 shrink-0 rounded-sm bg-brand-fill" aria-hidden="true" />
         <span class="text-2xs font-semibold uppercase tracking-wide text-brand">{{ categoryTag }}</span>
         <time :datetime="notification.created_at">{{ formattedTime }}</time>
       </p>
@@ -58,11 +63,14 @@ import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { ContextFact, ContextFacts } from '@/Components/Patterns';
+import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import {
   getNotificationIcon,
   getNotificationFamily,
+  getNotificationModelType,
   getNotificationTitle,
   getNotificationMessage,
   getNotificationUrl,
@@ -87,6 +95,7 @@ const emit = defineEmits<{
   (event: 'delete', id: string): void;
 }>();
 
+const modelType = computed(() => getNotificationModelType(props.notification));
 const icon = computed(() => getNotificationIcon(props.notification));
 const categoryTag = computed(() => getNotificationCategoryTag(props.notification));
 const title = computed(() => getNotificationTitle(props.notification));

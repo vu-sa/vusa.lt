@@ -27,19 +27,23 @@ vi.mock('@/Composables/useApi', () => ({
 
 // The bands are tested on their own; here only what the page decides matters.
 const stubs = {
-  MyActivityRequests: { name: 'MyActivityRequests', props: ['requests'], template: '<div v-if="requests.total" data-testid="active-requests" />' },
   AttentionQueue: true,
   CreateShortcuts: true,
   QuickAccess: true,
   UpcomingMeetingsList: true,
-  InstitutionsNeedingAttention: true,
-  FollowedInstitutionsList: true,
+  HomeInstitutionsSection: {
+    name: 'HomeInstitutionsSection',
+    props: ['institutions', 'followedTotal', 'requestsTotal'],
+    emits: ['record'],
+    template: '<div data-testid="home-institutions" />',
+  },
   RecentlyEditedList: true,
   SiteContentLists: true,
 };
 
 const baseProps = {
-  activeActivityRequests: { total: 0, data: [] },
+  pendingInstitutionRequests: { items: [], total: 0 },
+  homeInstitutions: { items: [], followedTotal: 0, requestsTotal: 0 },
   upcomingMeetingsTotal: 0,
   actionWindowLaunch: null,
   taskStats: { total: 0, overdue: 0, dueSoon: 0 },
@@ -142,9 +146,13 @@ describe('ShowAdminHome', () => {
 
   it('keeps own pending requests in the primary section even without representation access', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { meeting: false } } } }) as ReturnType<typeof usePage>);
-    const wrapper = mountPage({ activeActivityRequests: { total: 1, data: [] } });
+    const requestRow = { id: 'inst-1', name: 'MIF taryba', activity_request: { id: 'req-1' } };
+    const wrapper = mountPage({
+      pendingInstitutionRequests: { items: [requestRow], total: 1 },
+      homeInstitutions: { items: [requestRow], followedTotal: 0, requestsTotal: 1 },
+    });
     const primary = wrapper.get('[data-slot="home-primary-section"]');
-    expect(primary.element.firstElementChild?.querySelector('[data-testid="active-requests"]')).not.toBeNull();
+    expect(primary.element.firstElementChild?.querySelector('[data-testid="home-institutions"]')).not.toBeNull();
   });
 
   it('keeps the work in one main column and quick actions at the top of one sidebar', () => {
@@ -158,32 +166,28 @@ describe('ShowAdminHome', () => {
     const sidebar = primary.get('[data-slot="home-sidebar"]');
 
     expect(primary.classes()).toContain('lg:grid-cols-[1.65fr_1fr]');
-    expect(main.querySelector('[data-slot="home-work"]')?.firstElementChild).toBe(wrapper.get('attention-queue-stub').element);
-    for (const section of ['institutions-needing-attention-stub', 'upcoming-meetings-list-stub']) {
-      expect(main.querySelector(section)).not.toBeNull();
+    expect(main.firstElementChild).toBe(wrapper.get('attention-queue-stub').element);
+    for (const selector of ['[data-testid="home-institutions"]', 'upcoming-meetings-list-stub']) {
+      expect(main.querySelector(selector)).not.toBeNull();
     }
     expect(sidebar.element.firstElementChild).toBe(sidebar.get('create-shortcuts-stub').element);
     expect(wrapper.get('[data-slot="home-destinations-section"]').element.nextElementSibling).toBe(wrapper.get('site-content-lists-stub').element);
-    expect(wrapper.find('[data-slot="home-reference"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="home-secondary-section"]').exists()).toBe(false);
   });
 
-  it('groups followed and recent records below the work grid only when present', () => {
+  it('shows recently edited records below QuickAccess when present', () => {
     const wrapper = mountPage({
-      followedInstitutions: { total: 1, items: [{ id: 'a', name: 'Senatas' }] },
       recentlyEdited: [{ id: 'b' }],
     });
-    const reference = wrapper.get('[data-slot="home-reference"]');
-    expect(reference.element.previousElementSibling).toBe(wrapper.get('[data-slot="home-destinations-section"]').element);
-    expect(reference.find('recently-edited-list-stub').exists()).toBe(true);
-    expect(reference.find('followed-institutions-list-stub').exists()).toBe(true);
+    expect(wrapper.find('recently-edited-list-stub').exists()).toBe(true);
+    expect(wrapper.get('[data-slot="home-destinations-section"]').element.nextElementSibling).toBe(wrapper.get('recently-edited-list-stub').element);
   });
 
   it('lets institutions and quick actions share the full row when tasks collapse', () => {
     const primary = mountPage().find('[data-slot="home-primary-section"]');
 
     expect(primary.classes()).toContain('lg:grid-cols-[1.65fr_1fr]');
-    expect(primary.element.firstElementChild?.querySelector('institutions-needing-attention-stub')).not.toBeNull();
+    expect(primary.element.firstElementChild?.querySelector('[data-testid="home-institutions"]')).not.toBeNull();
     expect(primary.find('aside').find('create-shortcuts-stub').exists()).toBe(true);
   });
 
@@ -197,7 +201,7 @@ describe('ShowAdminHome', () => {
 
     expect(primary.classes()).toContain('lg:grid-cols-[1.65fr_1fr]');
     expect(primary.element.firstElementChild?.querySelector('attention-queue-stub')).not.toBeNull();
-    expect(primary.find('institutions-needing-attention-stub').exists()).toBe(false);
+    expect(primary.find('[data-testid="home-institutions"]').exists()).toBe(false);
     expect(primary.find('aside').find('create-shortcuts-stub').exists()).toBe(true);
   });
 
@@ -259,7 +263,7 @@ describe('ShowAdminHome', () => {
   it('asks whether there was a meeting when recording activity for a lagging institution', () => {
     const wrapper = mountPage();
 
-    wrapper.findComponent({ name: 'InstitutionsNeedingAttention' }).vm.$emit('record', { id: 'abc', name: 'VU MIF' });
+    wrapper.findComponent({ name: 'HomeInstitutionsSection' }).vm.$emit('record', { id: 'abc', name: 'VU MIF' });
 
     expect(open).toHaveBeenCalledWith({ flow: 'institution.report', institution: { id: 'abc', name: 'VU MIF' } });
   });

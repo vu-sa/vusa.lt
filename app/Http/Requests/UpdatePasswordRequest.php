@@ -21,13 +21,13 @@ class UpdatePasswordRequest extends FormRequest
                 $userPassword = $this->user()->password;
 
                 if (is_null($userPassword)) {
-                    $fail('Negalite pakeisti slaptažodžio, nes dabartinis slaptažodis nenustatytas.');
+                    $fail(trans('users.validation.current_password_not_set'));
 
                     return;
                 }
 
                 if (! Hash::check($value, $userPassword)) {
-                    $fail('Dabartinis slaptažodis neteisingas.');
+                    $fail(trans('users.validation.current_password_incorrect'));
                 }
             }],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],

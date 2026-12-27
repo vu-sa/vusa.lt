@@ -12,7 +12,6 @@ return [
         'title' => 'Activity requests',
         'lead' => 'See what you were asked about institution activity, and answer requests that are still open.',
         'record_title' => 'Activity requests',
-        'active_title' => 'Waiting for your answer',
         'answer' => 'Answer',
         'view_all' => 'All activity requests',
         'empty_title' => 'No activity requests',

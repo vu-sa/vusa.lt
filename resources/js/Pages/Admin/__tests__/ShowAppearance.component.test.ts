@@ -14,8 +14,8 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const photo = (key: string) => ({ key, url: `/${key}.jpg`, thumb: `/${key}.jpg`, srcset: null, focalPoint: null, label: key });
 const fetchSpy = vi.fn();
 
-const mountPage = async (preferences: Record<string, unknown> = {}) => {
-  vi.mocked(usePage).mockReturnValue(createMockPage({ season: null, auth: { user: { ui_preferences: preferences } } }));
+const mountPage = async (preferences: Record<string, unknown> = {}, season: Record<string, unknown> | null = null) => {
+  vi.mocked(usePage).mockReturnValue(createMockPage({ season, auth: { user: { ui_preferences: preferences } } }));
   const wrapper = mount(defineComponent({
     setup: () => {
       createUIPreferencesProvider();
@@ -97,6 +97,29 @@ describe('ShowAppearance', () => {
     await flushPromises();
 
     expect(saved()).toEqual([{ background: 'winter' }, { background: 'plain' }]);
+    wrapper.unmount();
+  });
+
+  it('keeps the city row inside the weather panel when only the background uses weather', async () => {
+    const wrapper = await mountPage({ background: 'winter', hero_weather: false });
+
+    const weatherSection = wrapper.get('[data-section="weather"]');
+    expect(weatherSection.find('[data-slot="weather-city-row"]').exists()).toBe(true);
+    expect(weatherSection.get('[data-slot="weather-city-row"]').text()).toContain('appearance.weather.city');
+    wrapper.unmount();
+  });
+
+  it('renders seasonal decorations in season and saves toggling them', async () => {
+    const wrapper = await mountPage(
+      { seasonal_decorations: true },
+      { key: 'advent', year: 2026, treeLocked: false },
+    );
+
+    const seasonSection = wrapper.get('[data-section="season"]');
+    await seasonSection.get('[role="switch"]').trigger('click');
+    await flushPromises();
+
+    expect(saved()).toEqual([{ seasonal_decorations: false }]);
     wrapper.unmount();
   });
 

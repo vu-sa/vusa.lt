@@ -7,6 +7,7 @@ use App\Models\Calendar;
 use App\Models\Duty;
 use App\Models\Form;
 use App\Models\Institution;
+use App\Models\InstitutionActivityRequest;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
@@ -43,20 +44,25 @@ describe('dashboard access', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/ShowAdminHome')
+                ->has('pendingInstitutionRequests')
                 ->has('taskStats')
                 ->has('upcomingTasks')
                 ->has('upcomingMeetings')
-                ->missing('institutionsNeedingAttention')
+                ->missing('homeInstitutions')
                 ->missing('upcomingCalendarEvents')
                 ->missing('latestNews')
+                ->missing('institutionsNeedingAttention')
                 ->missing('followedInstitutions')
+                ->missing('activeActivityRequests')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('institutionsNeedingAttention')
+                    ->has('homeInstitutions')
+                    ->has('homeInstitutions.items')
+                    ->has('homeInstitutions.followedTotal')
+                    ->has('homeInstitutions.requestsTotal')
                     ->has('upcomingCalendarEvents')
                     ->has('latestNews')
                     ->has('recentlyEdited')
                     ->missing('coordinator')
-                    ->has('followedInstitutions')
                 )
             );
     });
@@ -67,6 +73,7 @@ describe('dashboard access', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/ShowAdminHome')
+                ->has('pendingInstitutionRequests')
                 ->has('taskStats')
                 ->has('taskStats.total')
                 ->has('taskStats.overdue')
@@ -74,7 +81,7 @@ describe('dashboard access', function (): void {
                 ->has('upcomingTasks')
                 ->has('upcomingMeetings')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('institutionsNeedingAttention')
+                    ->has('homeInstitutions')
                     ->has('upcomingCalendarEvents')
                     ->has('latestNews')
                 )
@@ -107,7 +114,7 @@ describe('followed institutions', function (): void {
             );
     });
 
-    test('the followed list is capped but counts every follow', function (): void {
+    test('the followed list is capped at 5 rows but counts every follow', function (): void {
         $institutions = Institution::factory()->for($this->tenant)->count(7)->create();
         $this->user->followedInstitutions()->attach($institutions);
 
@@ -115,8 +122,15 @@ describe('followed institutions', function (): void {
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('followedInstitutions.items', 5)
-                    ->where('followedInstitutions.total', 7)
+                    ->has('homeInstitutions.items', 5)
+                    ->where('homeInstitutions.followedTotal', 7)
+                    ->where('homeInstitutions.items', function ($items) use ($institutions): bool {
+                        $followedIds = $institutions->pluck('id')->map(fn ($id): string => (string) $id);
+                        $followedRows = collect($items)->filter(fn ($row): bool => $followedIds->contains((string) $row['id']));
+
+                        return $followedRows->isNotEmpty()
+                            && $followedRows->every(fn ($row): bool => $row['is_followed'] === true && $row['can_record'] === false);
+                    })
                 )
             );
     });
@@ -511,13 +525,14 @@ describe('institutions needing attention', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('institutionsNeedingAttention', function ($institutions) use ($institution) {
+                    ->where('homeInstitutions.items', function ($institutions) use ($institution) {
                         $entry = collect($institutions)->firstWhere('id', $institution->id);
 
                         return $entry !== null
                             && $entry['status'] === 'overdue'
                             && $entry['effective_days_since_activity'] === 45
-                            && $entry['requires_action'] === true;
+                            && $entry['requires_action'] === true
+                            && $entry['can_record'] === true;
                     })
                 )
             );
@@ -531,7 +546,7 @@ describe('institutions needing attention', function (): void {
 
         asUserWithInertia($this->user)->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('secondary', fn (Assert $page) => $page
-                ->where('institutionsNeedingAttention', fn ($institutions) => collect($institutions)->contains('id', $institution->id))));
+                ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->contains('id', $institution->id))));
     });
 
     test('does not flag an institution whose gap is made up of vacation days', function (): void {
@@ -545,7 +560,7 @@ describe('institutions needing attention', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('institutionsNeedingAttention', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
+                    ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
                 )
             );
     });
@@ -561,7 +576,7 @@ describe('institutions needing attention', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('institutionsNeedingAttention', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
+                    ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
                 )
             );
     });
@@ -587,7 +602,117 @@ describe('institutions needing attention', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('institutionsNeedingAttention', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
+                    ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
+                )
+            );
+    });
+
+    test('merges requests, own needing attention and followed in order, deduplicated by id, with requests immediate', function (): void {
+        $this->travelTo('2025-11-15');
+
+        [$user, $overdueInst] = institutionForUserWithMeeting('2025-10-01 10:00:00');
+        $tenant = $overdueInst->tenant;
+
+        $approachingInst = Institution::factory()->for($tenant)->create([
+            'meeting_periodicity_days' => 30,
+            'alias' => 'approaching-'.uniqid(),
+        ]);
+        $approachingDuty = Duty::factory()->for($approachingInst)->create();
+        grantPurpose($approachingDuty, ResponsibilityPurpose::StudentRepresentation);
+        $user->duties()->attach($approachingDuty, ['start_date' => now()->subYear(), 'end_date' => null]);
+        Meeting::factory()->hasAttached($approachingInst)->create(['start_time' => '2025-10-20 10:00:00']);
+
+        $requestedInst = Institution::factory()->for($tenant)->create([
+            'meeting_periodicity_days' => 30,
+            'alias' => 'requested-'.uniqid(),
+        ]);
+        $requestedDuty = Duty::factory()->for($requestedInst)->create();
+        grantPurpose($requestedDuty, ResponsibilityPurpose::StudentRepresentation);
+        $user->duties()->attach($requestedDuty, ['start_date' => now()->subYear(), 'end_date' => null]);
+        Meeting::factory()->hasAttached($requestedInst)->create(['start_time' => '2025-09-15 10:00:00']);
+
+        $followedOnly = Institution::factory()->for($tenant)->create(['alias' => 'followed-only-'.uniqid()]);
+        $user->followedInstitutions()->attach([$requestedInst->id, $overdueInst->id, $followedOnly->id]);
+
+        // Two open requests for the same institution: oldest opens first and reports how many wait.
+        $olderRequest = InstitutionActivityRequest::factory()->create([
+            'institution_id' => $requestedInst->id,
+            'recipient_id' => $user->id,
+            'period_start' => '2025-09-01',
+            'period_end' => '2025-10-01',
+            'created_at' => now()->subDays(5),
+            'expires_at' => now()->addDays(5),
+        ]);
+        InstitutionActivityRequest::factory()->create([
+            'institution_id' => $requestedInst->id,
+            'recipient_id' => $user->id,
+            'period_start' => '2025-10-02',
+            'period_end' => '2025-11-01',
+            'created_at' => now()->subDay(),
+            'expires_at' => now()->addDays(10),
+        ]);
+
+        // Another user's request must never appear here.
+        InstitutionActivityRequest::factory()->create([
+            'institution_id' => $followedOnly->id,
+            'recipient_id' => $this->admin->id,
+            'expires_at' => now()->addDays(7),
+        ]);
+
+        asUserWithInertia($user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('pendingInstitutionRequests.total', 2)
+                ->has('pendingInstitutionRequests.items', 1)
+                ->where('pendingInstitutionRequests.items.0.id', $requestedInst->id)
+                ->where('pendingInstitutionRequests.items.0.activity_request.id', $olderRequest->id)
+                ->where('pendingInstitutionRequests.items.0.activity_request.pending_count', 2)
+                ->loadDeferredProps('secondary', fn (Assert $page) => $page
+                    ->where('homeInstitutions.requestsTotal', 2)
+                    ->where('homeInstitutions.followedTotal', 3)
+                    ->where('homeInstitutions.items', function ($items) use ($requestedInst, $overdueInst, $approachingInst, $followedOnly, $olderRequest): bool {
+                        $rows = collect($items);
+
+                        return $rows->pluck('id')->all() === [$requestedInst->id, $overdueInst->id, $approachingInst->id, $followedOnly->id]
+                            && $rows[0]['activity_request']['id'] === $olderRequest->id
+                            && $rows[0]['activity_request']['pending_count'] === 2
+                            && $rows[0]['is_followed'] === true
+                            && $rows[1]['status'] === 'overdue'
+                            && $rows[1]['can_record'] === true
+                            && $rows[1]['is_followed'] === true
+                            && $rows[2]['status'] === 'approaching'
+                            && $rows[2]['can_record'] === true
+                            && $rows[2]['is_followed'] === false
+                            && $rows[3]['can_record'] === false
+                            && $rows[3]['is_followed'] === true;
+                    })
+                )
+            );
+    });
+
+    test('never cuts off open activity requests when more than five institutions wait for answers', function (): void {
+        $institutions = Institution::factory()->for($this->tenant)->count(6)->create();
+        $followed = Institution::factory()->for($this->tenant)->create();
+        $this->user->followedInstitutions()->attach($followed);
+
+        foreach ($institutions as $index => $institution) {
+            InstitutionActivityRequest::factory()->create([
+                'institution_id' => $institution->id,
+                'recipient_id' => $this->user->id,
+                'created_at' => now()->subDays(6 - $index),
+                'expires_at' => now()->addDays(5 + $index),
+            ]);
+        }
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('pendingInstitutionRequests.items', 6)
+                ->where('pendingInstitutionRequests.total', 6)
+                ->loadDeferredProps('secondary', fn (Assert $page) => $page
+                    ->has('homeInstitutions.items', 6)
+                    ->where('homeInstitutions.requestsTotal', 6)
+                    ->where('homeInstitutions.followedTotal', 1)
                 )
             );
     });

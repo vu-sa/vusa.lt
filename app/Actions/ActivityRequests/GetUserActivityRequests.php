@@ -48,31 +48,4 @@ class GetUserActivityRequests
             'next_page' => $requests->hasMorePages() ? $requests->currentPage() + 1 : null,
         ];
     }
-
-    public function activeSummary(User $recipient): array
-    {
-        $query = InstitutionActivityRequest::query()->where('recipient_id', $recipient->id)->open()->whereHas('institution');
-
-        $countQuery = clone $query;
-        $requests = $query->with('institution')->orderBy('expires_at')->orderBy('id')->limit(3)->get();
-        $requests->where('campaign_type', InstitutionActivityCampaign::MissingMeetings)
-            ->loadMissing(['institution.meetings.agendaItems.votes', 'institution.meetings.institutions.types']);
-
-        return [
-            'total' => $requests->count() < 3 ? $requests->count() : $countQuery->count(),
-            'data' => $requests
-                ->map(fn (InstitutionActivityRequest $request) => [
-                    'id' => $request->id,
-                    'institution_name' => $request->institution->name,
-                    'campaign_type' => $request->campaign_type->value,
-                    'period_start' => $request->period_start->toDateString(),
-                    'period_end' => $request->period_end?->toDateString(),
-                    'expires_at' => $request->expires_at->toISOString(),
-                    'answer_url' => $request->answerUrl(),
-                    'incomplete_meetings_count' => $request->campaign_type === InstitutionActivityCampaign::MissingMeetings
-                        ? $request->incompleteMeetings()->count()
-                        : null,
-                ])->all(),
-        ];
-    }
 }

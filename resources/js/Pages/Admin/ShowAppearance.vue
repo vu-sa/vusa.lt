@@ -40,16 +40,26 @@
           </template>
           <div :class="PANEL_CLASS">
             <FormToggleRow v-model="weatherOnHero" :label="$t('appearance.weather.on_hero')" />
+            <!-- The city also decides the rain, snow and clouds over a scene. -->
+            <div
+              v-if="heroWeather || background.scene"
+              class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              data-slot="weather-city-row"
+            >
+              <span class="text-sm font-semibold text-foreground">{{ $t('appearance.weather.city') }}</span>
+              <div class="sm:w-64 sm:shrink-0">
+                <FormSegmentedControl
+                  v-model="city"
+                  :options="cities"
+                  :label="$t('appearance.weather.city')"
+                  test-id-prefix="city"
+                />
+              </div>
+            </div>
           </div>
-          <!-- The city also decides the rain, snow and clouds over a scene. -->
-          <FormSegmentedControl
-            v-if="heroWeather || background.scene"
-            v-model="city"
-            :options="cities"
-            :label="$t('appearance.weather.city')"
-            test-id-prefix="city"
-          />
         </OverviewSection>
+
+        <SeasonProfileFields />
       </div>
 
       <OverviewSection :title="$t('appearance.hero_photo.title')" data-section="hero-photo">
@@ -87,6 +97,7 @@ import { useAppearance } from '@/Features/Admin/Appearance/useAppearance';
 import { WEATHER_CITIES } from '@/Features/Admin/Appearance/weather/types';
 import { useCityWeather } from '@/Features/Admin/Appearance/weather/useCityWeather';
 import WeatherSource from '@/Features/Admin/Appearance/weather/WeatherSource.vue';
+import { SeasonProfileFields } from '@/Features/Admin/Seasons';
 
 defineProps<{
   ownPhoto: HeroPhoto | null;

@@ -2,7 +2,6 @@ import { mount } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { router } from '@inertiajs/vue3';
 
-import MyActivityRequests from '@/Components/Home/MyActivityRequests.vue';
 import { commonStubs } from '@/tests/stubs';
 
 import UserActivityRequestHistory from '../UserActivityRequestHistory.vue';
@@ -157,47 +156,17 @@ describe('received activity requests', () => {
     expect(wrapper.text()).not.toContain('activity_requests.history.check_in_requested_period');
   });
 
-  it('hides the home section without requests and offers valid requests without a representation gate', async () => {
-    const wrapper = mount(MyActivityRequests, {
-      props: { requests: { total: 0, data: [] } },
+  it('shows incomplete meeting progress and ready-to-confirm cues on open missing-meetings requests', () => {
+    const locked = mount(ActivityRequestHistoryRow, {
+      props: { request: request('one', { campaign_type: 'missing_meetings', incomplete_meetings_count: 2 }) },
       global: { stubs: commonStubs },
     });
-    expect(wrapper.find('[data-slot=home-activity-requests]').exists()).toBe(false);
-    await wrapper.setProps({ requests: { total: 4, data: [{
-      id: 'one',
-      institution_name: 'Senatas',
-      campaign_type: 'activity_confirmation',
-      period_start: '2026-09-01',
-      period_end: null,
-      expires_at: '2026-10-15T10:00:00Z',
-      answer_url: '/signed-answer',
-    }] } });
-    expect(wrapper.findAll('li')).toHaveLength(1);
-    expect(wrapper.find('a[href="/signed-answer"]').exists()).toBe(true);
-    const more = wrapper.findAll('a').find(link => link.attributes('href')?.includes('profile.activityRequests'));
-    expect(more?.exists()).toBe(true);
-  });
+    expect(locked.get('[data-slot=activity-request-progress]').text()).toBe('activity_requests.complete_locked_badge');
 
-  it('shows incomplete meeting progress and ready-to-confirm cues on open missing-meetings requests', async () => {
-    const home = mount(MyActivityRequests, {
-      props: {
-        requests: {
-          total: 2,
-          data: [
-            { id: 'one', institution_name: 'Senatas', campaign_type: 'missing_meetings', period_start: '2026-09-01', period_end: '2026-10-01', expires_at: '2026-10-15T10:00:00Z', answer_url: '/a', incomplete_meetings_count: 2 },
-            { id: 'two', institution_name: 'Taryba', campaign_type: 'missing_meetings', period_start: '2026-09-01', period_end: '2026-10-01', expires_at: '2026-10-15T10:00:00Z', answer_url: '/b', incomplete_meetings_count: 0 },
-          ],
-        },
-      },
+    const ready = mount(ActivityRequestHistoryRow, {
+      props: { request: request('two', { campaign_type: 'missing_meetings', incomplete_meetings_count: 0 }) },
       global: { stubs: commonStubs },
     });
-    const badges = home.findAll('[data-slot=home-activity-request-progress]').map(node => node.text());
-    expect(badges).toEqual(['activity_requests.complete_locked_badge', 'activity_requests.ready_to_confirm']);
-
-    const row = mount(ActivityRequestHistoryRow, {
-      props: { request: request('one', { campaign_type: 'missing_meetings', incomplete_meetings_count: 0 }) },
-      global: { stubs: commonStubs },
-    });
-    expect(row.get('[data-slot=activity-request-progress]').text()).toBe('activity_requests.ready_to_confirm');
+    expect(ready.get('[data-slot=activity-request-progress]').text()).toBe('activity_requests.ready_to_confirm');
   });
 });

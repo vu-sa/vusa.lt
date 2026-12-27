@@ -5,7 +5,6 @@ import { ClipboardList } from '@lucide/vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { commonStubs } from '@/tests/stubs';
 
-import CoordinatorCard from '../CoordinatorCard.vue';
 import FollowedInstitutionsList from '../FollowedInstitutionsList.vue';
 import InstitutionsNeedingAttention from '../InstitutionsNeedingAttention.vue';
 import RecentlyEditedList from '../RecentlyEditedList.vue';
@@ -46,56 +45,6 @@ describe('OverviewSection', () => {
   });
 });
 
-describe('CoordinatorCard', () => {
-  it('renders nothing when no coordinator is configured', () => {
-    expect(mount(CoordinatorCard, { props: { coordinators: [] } }).html()).toBe('<!--v-if-->');
-  });
-
-  it('names the coordinator and offers one tap to write to them', () => {
-    const wrapper = mount(CoordinatorCard, {
-      props: { coordinators: [{ name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: 'Koordinatorius' }] },
-    });
-
-    expect(wrapper.text()).toContain('Tavo koordinatorius');
-    expect(wrapper.text()).toContain('Jonas Jonaitis');
-    expect(wrapper.text()).toContain('Koordinatorius');
-    expect(wrapper.find('a[href="mailto:jonas@vusa.lt"]').text()).toContain('Parašyti');
-  });
-
-  it('shows the person without a contact button when they have no email', () => {
-    const wrapper = mount(CoordinatorCard, {
-      props: { coordinators: [{ name: 'Jonas Jonaitis', email: null, profile_photo_path: null, duty: null }] },
-    });
-
-    expect(wrapper.text()).toContain('Jonas Jonaitis');
-    expect(wrapper.find('a[href^="mailto:"]').exists()).toBe(false);
-  });
-
-  it('names every coordinator, and what each covers, when the rep sits in several padaliniai', () => {
-    const wrapper = mount(CoordinatorCard, {
-      props: {
-        coordinators: [
-          { id: '1', name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: null, institutions: ['MIF SA'] },
-          { id: '2', name: 'Ona Onaitė', email: 'ona@vusa.lt', profile_photo_path: null, duty: null, institutions: ['FF SA', 'FF taryba'] },
-        ],
-      },
-    });
-
-    expect(wrapper.text()).toContain('Tavo koordinatoriai');
-    expect(wrapper.findAll('a[href^="mailto:"]')).toHaveLength(2);
-    expect(wrapper.text()).toContain('FF SA, FF taryba');
-  });
-
-  it('keeps a single coordinator free of the coverage line', () => {
-    const wrapper = mount(CoordinatorCard, {
-      props: { coordinators: [{ id: '1', name: 'Jonas Jonaitis', email: null, profile_photo_path: null, duty: null, institutions: ['MIF SA'] }] },
-    });
-
-    expect(wrapper.text()).toContain('Tavo koordinatorius');
-    expect(wrapper.text()).not.toContain('MIF SA');
-  });
-});
-
 describe('RecentlyEditedList', () => {
   it('leaves no trace, not even an all-clear line, when the person has changed nothing', () => {
     const wrapper = mount(RecentlyEditedList, { props: { records: [] } });
@@ -121,7 +70,7 @@ describe('RecentlyEditedList on Pradžia', () => {
       props: { records: [{ type: 'meeting', id: 'm1', title: 'Senato posėdis', href: '/mano/meetings/m1', changed_at: new Date().toISOString() }] },
     });
 
-    expect(wrapper.find('h2 svg').exists()).toBe(true);
+    expect(wrapper.find('h2 svg').exists()).toBe(false);
     expect(wrapper.get('a [data-slot="entity-type-mark"]').text()).toBe('');
     expect(wrapper.get('a .sr-only').text()).not.toBe(':');
     expect(wrapper.get('a .truncate').text()).toBe('Senato posėdis');

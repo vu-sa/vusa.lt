@@ -22,7 +22,7 @@
 
     <CollectionRowList
       :items="visibleMeetings"
-      frame="rules"
+      frame="panel"
       :item-key="meeting => meeting.id"
       data-slot="upcoming-meetings"
     >
@@ -41,7 +41,7 @@
             </DialogDescription>
           </DialogHeader>
           <div class="min-h-0 flex-1 overflow-y-auto" data-slot="upcoming-meetings-dialog-list">
-            <CollectionRowList :items="meetings" frame="rules" :item-key="meeting => meeting.id">
+            <CollectionRowList :items="meetings" frame="panel" :item-key="meeting => meeting.id">
               <template #default="{ item: meeting }">
                 <UpcomingMeetingRow :meeting />
               </template>
