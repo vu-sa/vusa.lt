@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Actions\ProjectDutyResponsibilities;
-use App\Contracts\Archivable;
 use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
+use App\Contracts\KeepsHistory;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\FileableNameUpdated;
@@ -135,7 +135,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'name', 'description', 'email', 'phone', 'order', 'institution_id', 'contacts_grouping', 'places_to_occupy',
 ])]
 #[Unguarded]
-class Duty extends Model implements Archivable, AuthorizableContract, Commentable, GuardsForceDelete, SharepointFileableContract
+class Duty extends Model implements AuthorizableContract, Commentable, GuardsForceDelete, KeepsHistory, SharepointFileableContract
 {
     use Authorizable, HasComments, HasFactory, HasRelationships, HasRoles, HasSharepointFiles, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, Notifiable, Searchable, SoftDeletes;
     use HasActiveFlag;
@@ -303,6 +303,12 @@ class Duty extends Model implements Archivable, AuthorizableContract, Commentabl
     public function dutiables(): HasMany
     {
         return $this->hasMany(Dutiable::class);
+    }
+
+    /** @return array<string, int> */
+    public function historyCounts(): array
+    {
+        return ['entities.dutiable.model' => $this->dutiables()->count()];
     }
 
     /**

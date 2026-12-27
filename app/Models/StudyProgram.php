@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Casts\StudyLanguages;
-use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
+use App\Contracts\KeepsHistory;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasArchive;
@@ -65,7 +65,7 @@ use Spatie\Activitylog\Support\LogOptions;
     'tenant_id',
     'state_code',
 ])]
-class StudyProgram extends Model implements Archivable, GuardsForceDelete
+class StudyProgram extends Model implements GuardsForceDelete, KeepsHistory
 {
     use GuardsForceDeleteWhenReferenced, HasArchive, HasFactory, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, SoftDeletes;
 
@@ -101,6 +101,12 @@ class StudyProgram extends Model implements Archivable, GuardsForceDelete
     public function institutions(): BelongsToMany
     {
         return $this->belongsToMany(Institution::class);
+    }
+
+    /** @return array<string, int> */
+    public function historyCounts(): array
+    {
+        return ['entities.dutiable.model' => $this->dutiables()->count()];
     }
 
     /**

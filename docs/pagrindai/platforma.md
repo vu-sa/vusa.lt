@@ -235,6 +235,33 @@ pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 
 ## Bendrosios platformos galimybės {#bendrosios-galimybes}
 
+### Archyvuoti ar ištrinti? {#archyvavimas}
+
+**Turi istorijos – archyvuok. Sukurta per klaidą – ištrink.** Archyvuojamos institucijos, pareigybės, studijų
+programos, ištekliai, institucijų ir pareigybių tipai.
+
+| | Archyvuotas įrašas | Ištrintas įrašas |
+|---|---|---|
+| Kada tinka | Nebenaudojamas, bet turi praeitį: laikotarpių, posėdžių, rezervacijų | Sukurtas per klaidą arba pasikartoja |
+| Kur randamas | Tame pačiame sąraše, filtras **Būsena** | Šiukšliadėžėje |
+| Istorija | Matoma | Paslepiama kartu su įrašu |
+| Redagavimas | Negalimas niekam, kol įrašas negrąžintas iš archyvo | Negalimas, kol įrašas neatkurtas |
+
+- **Archyvuoti** gali tie, kas gali įrašą redaguoti: įrašo ar jo eilutės meniu **⋯** arba formos apačioje.
+- Archyvuoto įrašo negali keisti ir superadministratoriai. Prireikus pataisyti istoriją, įrašas grąžinamas mygtuku
+  **Grąžinti iš archyvo**, pataisomas ir vėl archyvuojamas.
+- Archyvuoti įrašai nesiūlomi kuriant naujus, bet lieka ten, kur jau buvo pasirinkti.
+- Institucijos, pareigybės, programos ar ištekliaus, turinčio istorijos, ištrinti negalima: paspaudus **Ištrinti**
+  parodoma, kas jame yra, ir siūloma archyvuoti.
+- Anksčiau ištrintus įrašus su istorija iš šiukšliadėžės galima **Perkelti į archyvą**, po vieną arba pažymėjus kelis.
+- Nariai nearchyvuojami. Pasibaigus pareigoms, narys tampa [buvusiu](/organizacija/nariai#sarasas), nieko daryti nereikia.
+
+<ChangelogNote date="2026-12-27" title="Archyvavimas">
+
+Vietoj būsenos „Nebeveikianti“ įrašai archyvuojami: jie lieka matomi, bet jų keisti nebegalima.
+
+</ChangelogNote>
+
 ### Šiukšliadėžė ir atkūrimas {#siuksline}
 
 Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai,

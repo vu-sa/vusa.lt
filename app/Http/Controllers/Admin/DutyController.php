@@ -335,8 +335,8 @@ class DutyController extends AdminController
     #[Authorize('delete', 'duty')]
     public function destroy(Duty $duty, TrashDuty $trashDuty): RedirectResponse
     {
-        if (! $trashDuty->execute($duty)) {
-            return back()->with('error', __('trash.blocked.duty_has_members'));
+        if (($reason = $trashDuty->execute($duty)) !== null) {
+            return back()->with('error', $reason);
         }
 
         return redirect()->route('duties.index')->with('info', $this->entityMessage('deleted', 'duty'));

@@ -22,6 +22,7 @@ Tipai ir kategorijos skirti institucijoms, pareigybėms, renginiams, ištekliams
 ## Susitarimai {#susitarimai}
 
 - Institucijų ir pareigybių tipai yra atskiri sąrašai. Tipo rūšies redaguojant rekomenduojama nekeisti; sukuriamas tinkamos rūšies tipas ir su juo susiejami reikalingi įrašai.
+- Nebenaudojamas institucijos ar pareigybės tipas [archyvuojamas](/pagrindai/platforma#archyvavimas): jis nebesiūlomas naujiems įrašams, o esamos pareigybės išlaiko ir tipą, ir jo atsakomybes. [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys) naudojamo tipo archyvuoti negalima.
 - Ištrintą tipą galima atkurti iš šiukšliadėžės. Visam laikui ištrinti nepavyksta, kol su juo susieti įrašai, vaikiniai tipai arba tipui suteiktos atsakomybės; tai galioja ir ištrintiems susietiems įrašams.
 
 ## Kaip tai veikia

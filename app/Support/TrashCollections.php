@@ -50,4 +50,10 @@ class TrashCollections
         'tags' => Tag::class,
         'users' => User::class,
     ];
+
+    /** @return list<string> the collections whose models implement the contract */
+    public static function implementing(string $contract): array
+    {
+        return array_keys(array_filter(self::MODELS, fn (string $model): bool => is_subclass_of($model, $contract)));
+    }
 }

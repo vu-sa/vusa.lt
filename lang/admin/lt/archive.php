@@ -15,4 +15,6 @@ return [
     'unfinished_reservations' => 'Išteklius dar rezervuotas. Pirmiau užbaik arba atšauk rezervacijas.',
     'system_purpose' => 'Tipas naudojamas sistemos paskirtyse: :parts. Pirmiau pasirink kitą.',
     'live' => 'Nearchyvuota',
+    'has_history' => 'Ištrinti negalima, nes liktų paslėpta istorija: :history. Vietoj to gali archyvuoti.',
+    'move_to_archive' => 'Perkelti į archyvą',
 ];

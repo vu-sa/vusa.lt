@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Contracts\Archivable;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\UpdateLastAction;
 use App\Support\Media\ImageConversions;
@@ -104,6 +105,9 @@ Route::softDeletes('users', UserController::class);
 Route::patch('trash/{collection}', [TrashController::class, 'bulkRestore'])
     ->whereIn('collection', array_keys(TrashCollections::MODELS))
     ->name('trash.bulkRestore');
+Route::post('trash/{collection}/archive', [TrashController::class, 'bulkArchive'])
+    ->whereIn('collection', TrashCollections::implementing(Archivable::class))
+    ->name('trash.bulkArchive');
 Route::delete('trash/{collection}', [TrashController::class, 'bulkForceDelete'])
     ->whereIn('collection', array_keys(TrashCollections::MODELS))
     ->name('trash.bulkForceDelete');

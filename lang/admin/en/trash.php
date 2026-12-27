@@ -21,6 +21,7 @@ return [
     'restored' => 'Record restored.',
 
     'bulk_restored' => 'Records restored: :count.',
+    'bulk_archived' => 'Records moved to the archive: :count.',
     'bulk_permanently_deleted' => 'Records permanently deleted: :count.',
     'bulk_skipped' => 'Failed: :count. Reason for the first record: :reason',
     'selection_changed' => 'Some of the selected records have already been restored or deleted. Select them again.',
@@ -31,7 +32,6 @@ return [
     'blocked' => [
         'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays in the trash.',
         'has_related_records' => 'This record cannot be deleted permanently because other records reference it.',
-        'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their duty periods first, then delete the duty.',
         'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays in the trash.',
     ],
 

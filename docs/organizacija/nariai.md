@@ -120,8 +120,8 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
   pranešimų pasirinkimai jo nekeičia.
 - **Stulpelis „Paskutinis veiksmas“** – jį mato ir stulpelių meniu gali įjungti tik superadministratoriai.
   Rodoma, prieš kiek laiko narys naudojosi platforma, o užvedus pelę – tikslus laikas.
-- **Greitieji filtrai „Dabartiniai“ ir „Buvę“**: dabartiniai šiandien eina bent vienas pareigas, buvę –
-  turi pareigų istoriją, bet visi jų laikotarpiai pasibaigę. Paskyros, turinčios tik tiesiogines atsakomybes, nėra nei viena, nei kita.
+- **Greitieji filtrai „Dabartiniai“ ir „Buvę“**: sąrašas iš pradžių rodo dabartinius, kurie šiandien eina bent
+  vienas pareigas. Buvę turi pareigų istoriją, bet nebeturi nei dabartinių, nei būsimų laikotarpių. Paskyros, turinčios tik tiesiogines atsakomybes, nėra nei viena, nei kita.
 - **Greitasis filtras „Galimi dublikatai“** – atrenka matomus narius, kurių vardas ir pavardė sutampa
   su kitu neištrintu profiliu, atsižvelgiant į žodžių tvarką, lietuviškas raides ir papildomus vardus.
   Kitas profilis gali priklausyti kitam padaliniui: filtras neišplečia tavo prieigos ir neatskleidžia jo duomenų.
@@ -136,7 +136,7 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
   - *Suplanuotos pareigybės* – atrenka narius, kuriems priskirti būsimi pareigybių laikotarpiai (kurių pradžios data yra ateityje).
 
 Kai renkantis narį ieškoma pagal vardą (pvz., [priskiriant pareigybę](/organizacija/pareigybes#priskirti-nari)),
-pirmiausia rodomi dabartiniai nariai, o buvę pažymimi metais, todėl ilgėjantis buvusių narių sąrašas paieškos neužgožia.
+buvę nariai iš pradžių nerodomi. Jie parodomi paspaudus **Rodyti buvusius** ir pažymimi metais.
 
 Užvedus ar paspaudus nario nuotrauką sąrašuose ir įrašuose, atsiveria jo kortelė su kontaktais. Turint teisę
 peržiūrėti narį, joje matyti ir vienos dabartinės jo pareigos, kiek dar pareigų jis eina (pvz., „+2“), ir
@@ -266,6 +266,7 @@ Sujungus:
 
 ### Šiukšliadėžė ir galutinis trynimas {#trynimas}
 
+- Trinami tik per klaidą sukurti ar pasikartojantys nariai. Buvusių narių trinti nereikia: baigę pareigas, jie patys tampa buvusiais.
 - Pasirinkus **Ištrinti narį**, profilis perkeliamas į šiukšliadėžę. Narys nebegali prisijungti prie platformos, tačiau jo buvusi veiklos istorija išlieka.
 - Ištrintą narį galima bet kada **atkurti** šiukšliadėžės rodinyje paspaudus **Atkurti**.
 - **Trynimas visam laikui yra blokuojamas**, jei narys sistemoje yra palikęs komentarų, pranešimų

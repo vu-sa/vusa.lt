@@ -1,3 +1,5 @@
+import type { HistoryKeepingEntity } from '@/Components/Archive/types';
+
 export interface CollectionQuickFilter {
   id: string;
   label: string;
@@ -36,4 +38,21 @@ export interface CollectionTrash {
   /** Soft-deleted records the viewer may restore; the control hides at zero. */
   count: number;
   active: boolean;
+}
+
+/** A record that is archived instead of deleted once it has history. */
+export interface KeptRecord {
+  entity: HistoryKeepingEntity;
+  id: string;
+  name: string;
+  note?: string;
+  onArchived: () => void;
+}
+
+export interface CollectionDialog {
+  title: string;
+  description?: string;
+  confirmLabel: string;
+  destructive: boolean;
+  keepsHistory?: KeptRecord;
 }

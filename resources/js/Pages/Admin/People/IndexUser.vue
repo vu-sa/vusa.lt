@@ -246,6 +246,7 @@ const rowAbilities = useRowAbilities('users', () => isTrash ? [] : source.items.
 const actions = useCollectionRecordActions({
   source,
   routePrefix: 'users',
+  deleteNote: () => $t('forms.delete_notes.user'),
   onMutated: id => rowAbilities.invalidate([id]),
   canRestore: () => canCreate.value,
   canForceDelete: () => canForceDelete.value,

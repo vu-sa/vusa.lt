@@ -175,10 +175,12 @@
     <ReservationCartSheet />
 
     <ArchiveRecordDialog v-if="can.update" v-model:open="archiveOpen" entity="resources" :record-id="resource.id" :name="resource.name ?? ''" />
-    <ConfirmDialog
+    <DeleteOrArchiveDialog
       v-model:open="deleteOpen"
-      v-bind="deleteDialog(resource.name, { entity: 'resource', note: $t('forms.delete_notes.resource') })"
-      @confirm="router.delete(route('resources.destroy', resource.id))"
+      entity="resources"
+      :record-id="resource.id"
+      :name="resource.name ?? ''"
+      @delete="router.delete(route('resources.destroy', resource.id))"
     />
   </div>
 </template>
@@ -191,7 +193,7 @@ import { Archive, Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileTex
 import { toast } from 'vue-sonner';
 import { capitalize, computed, ref, useTemplateRef, watch } from 'vue';
 
-import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
+import { ArchivedRecordAlert, ArchiveRecordDialog, DeleteOrArchiveDialog } from '@/Components/Archive';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationWorkRow from '@/Components/Reservations/ReservationWorkRow.vue';
@@ -201,7 +203,7 @@ import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, OverviewSection, OverviewStatusList, RecordAlert } from '@/Components/Patterns';
+import { OverviewSection, OverviewStatusList, RecordAlert } from '@/Components/Patterns';
 import ReservationCartBar from '@/Components/Reservations/ReservationCartBar.vue';
 import ReservationInfoCard from '@/Components/Reservations/ReservationInfoCard.vue';
 import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
@@ -216,7 +218,6 @@ import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
-import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface ShowResourcePayload {
   id: string;

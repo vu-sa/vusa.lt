@@ -142,6 +142,7 @@ describe.each(cases)('$prefix row actions', (testCase) => {
     const actions = actionsFor(testCase, allowed, true);
     expect(kinds(actions)).toEqual([
       ...(testCase.banner || testCase.model === 'quickLink' || allowed ? ['restore'] : []),
+      ...(testCase.archivable && allowed ? ['archiveTrashed'] : []),
       ...(allowed ? ['forceDelete'] : []),
     ]);
     if (testCase.banner && !allowed) {

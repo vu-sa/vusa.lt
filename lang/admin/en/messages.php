@@ -142,10 +142,6 @@ return [
         'not_assignable_to_duty' => 'This responsibility cannot be given to duties.',
     ],
 
-    'study_program' => [
-        'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s). Its edit page lists where it is used.',
-    ],
-
     'task' => [
         'automatic_not_markable' => 'This task completes automatically and cannot be marked manually.',
         'cannot_reopen_without_subject' => 'Cannot reopen this task because its record has been deleted.',

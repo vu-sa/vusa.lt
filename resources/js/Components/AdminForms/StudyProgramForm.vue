@@ -131,12 +131,14 @@
     </template>
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
-      <ArchiveRecordButton v-if="studyProgram.id" entity="studyPrograms" :record-id="studyProgram.id" :name="title" />
-      <FormDangerZone
-        v-if="!inUse"
-        entity="studyProgram"
+      <ArchivableDangerZone
+        v-if="studyProgram.id"
+        entity="studyPrograms"
+        noun="studyProgram"
+        :record-id="studyProgram.id"
         :name="title"
-        @confirm="emit('delete')"
+        :can-delete="!inUse"
+        @delete="emit('delete')"
       />
     </template>
   </FormPage>
@@ -151,9 +153,9 @@ import { computed, ref } from 'vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
-import { ArchiveRecordButton } from '@/Components/Archive';
+import { ArchivableDangerZone } from '@/Components/Archive';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormPanel } from '@/Components/Patterns';
+import { FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';

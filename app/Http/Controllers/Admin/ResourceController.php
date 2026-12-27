@@ -261,6 +261,10 @@ class ResourceController extends AdminController
     #[Authorize('delete', 'resource')]
     public function destroy(Resource $resource)
     {
+        if ($refusal = $this->refuseDeletingHistory($resource)) {
+            return $refusal;
+        }
+
         $resource->delete();
 
         return redirect()->route('resources.index')

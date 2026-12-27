@@ -96,7 +96,10 @@ administratoriai ir mygtukas įdėti į krepšelį.
 - **Redaguoti** – išteklio puslapyje „Redaguoti“. Sumažinus kiekį, jau pateiktos rezervacijos
   nepakeičiamos, todėl patikrink artimiausias rezervacijas.
 - **Pridėti į krepšelį** – bet kuris naudotojas, jei išteklį galima rezervuoti.
-- **Ištrinti / atkurti** – ištrintas išteklius patenka į sąrašo šiukšliadėžę ir gali
+- **Archyvuoti** – nurašytas ar nebenaudojamas išteklius [archyvuojamas](/pagrindai/platforma#archyvavimas): jo nebegalima
+  rezervuoti, o ankstesnės rezervacijos lieka. Pirmiau reikia užbaigti ar atšaukti jo rezervacijas. Laikinai
+  neskolinamą išteklių pakanka pažymėti nerezervuojamu.
+- **Ištrinti / atkurti** – ištrinti galima tik niekada nerezervuotą išteklių; jis patenka į sąrašo šiukšliadėžę ir gali
   būti atkurtas.
 
 ## Kas ką gali {#teises}
@@ -106,7 +109,7 @@ administratoriai ir mygtukas įdėti į krepšelį.
 | Matyti išteklius ir jų užimtumą | ✓, visų padalinių | ✓ | ✓ |
 | Įdėti į krepšelį ir rezervuoti | ✓ | ✓ | ✓ |
 | Sukurti išteklių | – | ✓, savo padaliniui | ✓, visų padalinių |
-| Redaguoti, ištrinti, atkurti | – | ✓, savo padalinio | ✓, visų padalinių |
+| Redaguoti, archyvuoti, ištrinti, atkurti | – | ✓, savo padalinio | ✓, visų padalinių |
 | Ištrinti visam laikui | – | – | ✓ |
 
 ::: info Sprendimų teisės ir kontaktai
