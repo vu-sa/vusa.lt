@@ -9,6 +9,11 @@ import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 import IndexInstitution from '../IndexInstitution.vue';
 
+const mergePermission = vi.hoisted(() => ({ allowed: false }));
+vi.mock('@/Composables/useAdminNavigation', () => ({
+  useAdminNavigation: () => ({ activeWorkspace: ref(undefined), hasCollectionAction: () => mergePermission.allowed }),
+}));
+
 const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false, reportActivity: false, isInternal: false }));
 vi.mock('@/Composables/useRowAbilities', () => ({
   useRowAbilities: () => ({ can: (_id: string, ability: keyof typeof rowAbilityState) => rowAbilityState[ability], invalidate: vi.fn() }),
@@ -39,7 +44,7 @@ vi.mock('@/Composables/useCollectionSource', () => ({
     trash.refresh.mockImplementation(() => {
       items.value = [];
     });
-    return { items, refresh: trash.refresh };
+    return { items, refresh: trash.refresh, hideItems: () => () => undefined };
   },
   useTypesenseCollectionSource: (options: { baseFilterBy?: unknown; defaultFilters?: Record<string, string[]> }) => {
     typesense.baseFilterBy = options.baseFilterBy;
@@ -69,7 +74,7 @@ const CollectionPageStub = {
 
 const mountPage = (followedInstitutionIds: string[] = ['i1'], ownInstitutionIds: string[] = [], defaultTenantShortnames: string[] = []) => mount(IndexInstitution, {
   props: { deletedCount: 0, followedInstitutionIds, ownInstitutionIds, defaultTenantShortnames, publicMeetingTypeIds: [7] },
-  global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub, CollectionConfirmAction: {
+  global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub, MergeRecordsDialog: true, CollectionConfirmAction: {
     props: ['dialog'],
     emits: ['confirm'],
     template: '<button v-if="dialog" data-testid="confirm-deletion" @click="$emit(\'confirm\')">Confirm deletion</button>',
@@ -81,6 +86,7 @@ const baseFilter = () => toValue(typesense.baseFilterBy as MaybeRefOrGetter<stri
 describe('IndexInstitution following', () => {
   beforeEach(() => {
     trash.active = false;
+    mergePermission.allowed = false;
     rowAbilityState.reportActivity = false;
     rowAbilityState.isInternal = false;
     openActionWindow.mockClear();
@@ -91,6 +97,28 @@ describe('IndexInstitution following', () => {
     window.history.replaceState({}, '', '/mano/institutions');
     typesense.filters = {};
     typesense.setFilter.mockReset();
+  });
+
+  it('only offers bulk merge for allowed selections within one unit', async () => {
+    const reader = mountPage([]);
+    expect(reader.get('[data-testid="bulk"]').text()).not.toContain('common.merge');
+    reader.unmount();
+
+    mergePermission.allowed = true;
+    const admin = mountPage([]);
+    const merge = admin.get('[data-testid="bulk"] button');
+    await merge.trigger('click');
+    const dialog = admin.getComponent({ name: 'MergeRecordsDialog' });
+    expect(dialog.props('records')).toEqual([
+      expect.objectContaining({ id: 'i1', label: 'Senatas' }),
+      expect.objectContaining({ id: 'i2', label: 'Taryba' }),
+    ]);
+    admin.unmount();
+
+    typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }, { id: 'i2', name_lt: 'Taryba', tenant_id: 2 }];
+    const mixed = mountPage([]);
+    expect(mixed.get('[data-testid="bulk"]').text()).not.toContain('common.merge');
+    mixed.unmount();
   });
 
   it.each(['lt', 'en'])('renders institution names and types in %s in rows and table cells', (locale) => {
@@ -154,7 +182,7 @@ describe('IndexInstitution following', () => {
 
     const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
     expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
-    options.onSuccess();
+    options.onSuccess(createMockPage());
     await wrapper.vm.$nextTick();
 
     expect(trash.refresh).toHaveBeenCalledOnce();
@@ -203,7 +231,7 @@ describe('IndexInstitution following', () => {
     const wrapper = mountPage(['i3'], ['i1', 'i2'], ['VU SA MIF']);
 
     expect(baseFilter()).toBe('id:=[i1,i2]');
-    expect(typesense.defaultFilters).toBeUndefined();
+    expect(typesense.defaultFilters).toEqual({ is_archived: ['false'] });
     expect(wrapper.findComponent(CollectionPageStub).props('quickFilters')).toEqual([
       { id: 'mine', label: 'Mano institucijos · 2', active: true },
       { id: 'followed', label: 'Sekamos · 1', active: false },

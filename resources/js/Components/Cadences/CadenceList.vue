@@ -15,6 +15,7 @@
             :institution-id="cadence.institution_id"
             :anchors="{ start: cadence.start_meeting ?? null, end: cadence.end_meeting ?? null }"
             :processing
+            :errors
             @save="value => emit('update', cadence, value)"
             @cancel="emit('cancel-edit')"
           />
@@ -70,6 +71,7 @@
         :model-value="prefill"
         :institution-id
         :processing
+        :errors
         @save="value => emit('create', value)"
         @cancel="emit('cancel-add')"
       />
@@ -113,6 +115,7 @@ withDefaults(defineProps<{
   editingId?: string | null;
   adding?: boolean;
   processing?: boolean;
+  errors?: Record<string, string>;
   /** Inherited cadences are shown for reference, not for editing. */
   readonly?: boolean;
   prefill?: CadenceDraft | null;
@@ -121,6 +124,7 @@ withDefaults(defineProps<{
   editingId: null,
   adding: false,
   processing: false,
+  errors: () => ({}),
   readonly: false,
   prefill: null,
 });

@@ -12,10 +12,14 @@
     :empty-message="entityText('not_found', 'user')"
     :hide-empty="allowCreate"
     :searching="isFetching"
+    :has-more="hiddenFormerCount > 0"
+    :more-label="$t('users.former.show', { count: String(hiddenFormerCount) })"
+    :loading-more="includeFormer && isFetching"
     :is-disabled
     :error
     @choose="choose"
     @clear="emit('update:modelValue', null)"
+    @load-more="showFormer"
   >
     <template v-if="modelValue" #selected>
       <div class="flex min-w-0 items-center gap-2.5">
@@ -113,8 +117,9 @@ export interface MemberHit {
   email?: string;
   profile_photo_path?: string | null;
   tenants?: string[];
-  /** False for someone whose every term has ended. */
   is_current?: boolean;
+  /** Had a term, and none is current or upcoming. */
+  is_former?: boolean;
   last_term_year?: number | null;
   /** Not saved yet: created together with the term. */
   isNew?: boolean;
@@ -145,12 +150,14 @@ const inputId = computed(() => props.inputId ?? `member-search-${uid}`);
 const query = ref('');
 const searchUrl = ref('');
 
-const { data, isFetching, execute } = useApi<MemberHit[]>(searchUrl, {
+const includeFormer = ref(false);
+
+const { data, response, isFetching, execute } = useApi<MemberHit[]>(searchUrl, {
   immediate: false,
   showErrorToast: false,
 });
 
-const runSearch = useDebounceFn(() => {
+const search = () => {
   const term = query.value.trim();
 
   if (term.length < 2) {
@@ -158,10 +165,21 @@ const runSearch = useDebounceFn(() => {
     return;
   }
 
-  const params = new URLSearchParams({ search: term, purpose: props.purpose });
+  const params = new URLSearchParams({ search: term, purpose: props.purpose, ...(includeFormer.value && { include_former: '1' }) });
   searchUrl.value = `${route('api.v1.admin.users.search')}?${params.toString()}`;
   execute();
-}, 250);
+};
+const runSearch = useDebounceFn(search, 250);
+
+const hiddenFormerCount = computed(() => {
+  const body = response.value;
+
+  return !includeFormer.value && body?.success ? Number(body.meta?.former_count ?? 0) : 0;
+});
+const showFormer = () => {
+  includeFormer.value = true;
+  search();
+};
 
 watch(query, runSearch);
 
@@ -177,6 +195,7 @@ const choose = (hit: NormalizedSearchHit) => {
   }
   emit('update:modelValue', user);
   query.value = '';
+  includeFormer.value = false;
 };
 
 const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';

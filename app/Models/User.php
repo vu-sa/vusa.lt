@@ -19,6 +19,7 @@ use App\Services\ModelAuthorizer;
 use App\Services\NotificationRouter;
 use App\Services\TreeOrnamentPresenter;
 use App\Services\Typesense\SearchText;
+use App\Support\PushEndpoints;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -60,7 +61,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array|string|null $pronouns
  * @property bool $show_pronouns
  * @property string|null $password
- * @property int $is_active
+ * @property int $is_active Transitional(user-is-active): remove when no release reads the column
  * @property string|null $email_verified_at
  * @property string|null $remember_token
  * @property Carbon|null $last_action
@@ -109,8 +110,10 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $institutions_count
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
+ * @method static Builder<static>|User former()
  * @method static Builder<static>|User newModelQuery()
  * @method static Builder<static>|User newQuery()
+ * @method static Builder<static>|User notFormer()
  * @method static Builder<static>|User onlyTrashed()
  * @method static Builder<static>|User permission($permissions, bool $without = false)
  * @method static Builder<static>|User query()
@@ -148,6 +151,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 {
     use GuardsForceDeleteWhenReferenced, HasFactory, HasImageMedia, HasNotificationPreferences, HasPushSubscriptions, HasRelationships, HasRoles, HasTranslations, HasUIPreferences, HasUlids, LogsModelActivity, LogsRelationshipChanges, Notifiable, Searchable, SoftDeletes;
+
+    /** 9999-12-31, for an open term and for people who never had one. */
+    private const int NO_LAST_TERM_DAY = 253402214400;
 
     public $translatable = [
         'pronouns',
@@ -274,9 +280,20 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
             // Raw, index-aligned term dates: a pre-computed "2021–dabar" would go stale when a term ends.
             'term_start_dates' => $this->duties->map(fn (Duty $duty) => $duty->pivot?->start_date?->toDateString() ?? '')->values()->all(),
             'term_end_dates' => $this->duties->map(fn (Duty $duty) => $duty->pivot?->end_date?->toDateString() ?? '')->values()->all(),
+            'last_term_day' => $this->lastTermDay(),
             'is_active' => $this->deleted_at === null,
             'created_at' => $this->created_at->timestamp,
         ];
+    }
+
+    /** Unix day the last term ends, so a search can tell former people apart without a nightly reindex. */
+    private function lastTermDay(): int
+    {
+        $endDates = $this->duties->map(fn (Duty $duty) => $duty->pivot?->end_date);
+
+        return $endDates->isEmpty() || $endDates->contains(null)
+            ? self::NO_LAST_TERM_DAY
+            : (int) $endDates->map(fn (\DateTimeInterface $date) => Carbon::parse($date->format('Y-m-d'), 'UTC')->timestamp)->max();
     }
 
     /**
@@ -290,6 +307,12 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     public function routeNotificationForMail(Notification $notification): array|string
     {
         return app(NotificationRouter::class)->routeForMail($this, $notification);
+    }
+
+    /** @return Collection<int, PushSubscription> */
+    public function routeNotificationForWebPush(): Collection
+    {
+        return $this->pushSubscriptions->filter(fn (PushSubscription $subscription): bool => PushEndpoints::allows($subscription->endpoint))->values();
     }
 
     /** @return MorphToMany<Duty, $this, Dutiable, 'pivot'> */
@@ -344,6 +367,26 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         return $this->duties()
             ->where(fn ($query) => $query->whereNull('dutiables.end_date')
                 ->orWhereDate('dutiables.end_date', '>=', today()));
+    }
+
+    /**
+     * Had a term, and none is current or upcoming. People with no terms at all are not former.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function former(Builder $query): void
+    {
+        $query->whereHas('duties')->whereDoesntHave('current_or_upcoming_duties');
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function notFormer(Builder $query): void
+    {
+        $query->where(fn (Builder $people) => $people
+            ->whereDoesntHave('duties')
+            ->orWhereHas('current_or_upcoming_duties'));
     }
 
     /** @return MorphToMany<Duty, $this, Dutiable, 'pivot'> */

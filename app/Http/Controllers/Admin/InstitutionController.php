@@ -8,13 +8,16 @@ use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Institutions\CreateInstitution;
+use App\Actions\Institutions\MergeInstitutions;
 use App\Actions\UpdateInstitution;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
 use App\Http\Requests\IndexInstitutionRequest;
+use App\Http\Requests\MergeInstitutionsRequest;
 use App\Http\Requests\ReorderDutiesRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Http\Requests\UpdateInstitutionRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
@@ -27,7 +30,6 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\PublicUrl;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
-use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\Institutions\InstitutionPassTemplatesPresenter;
 use App\Services\Institutions\InstitutionPresenter;
 use App\Services\Meetings\PendingAgendaItems;
@@ -49,7 +51,7 @@ use Inertia\Response;
 
 class InstitutionController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     public function __construct(
         public Authorizer $authorizer,
@@ -65,10 +67,6 @@ class InstitutionController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/People/IndexInstitution', [
-            'statusUpdateScope' => fn () => [
-                'all' => request()->user()->isSuperAdmin() || $this->authorizer->scope(request()->user(), 'institutions.update.padalinys')->isAllScope,
-                'tenantIds' => $this->authorizer->tenants(request()->user(), 'institutions.update.padalinys')->pluck('id')->values(),
-            ],
             'deletedCount' => $this->scopedTrashedCount(Institution::query(), 'tenant', 'institutions.read.padalinys'),
             // Following and own institutions are per user, so the index cannot carry them; the page filters Typesense by these ids.
             'followedInstitutionIds' => $request->user()->followedInstitutions()->pluck('institutions.id')->map(fn ($id): string => (string) $id)->values(),
@@ -109,7 +107,7 @@ class InstitutionController extends AdminController
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
             'aliasBaseUrls' => InstitutionPresenter::aliasBaseUrls($this->authorizer->tenants($request->user(), 'institutions.create.padalinys')),
-            'institutionTypes' => InstitutionType::query()->get(),
+            'institutionTypes' => InstitutionType::query()->notArchived()->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user()),
         ]);
@@ -185,6 +183,7 @@ class InstitutionController extends AdminController
         $overviewMeetings = fn () => once(fn () => ! $showsMeetings() ? collect() : $loadMeetings($meetingQuery()->where('start_time', '<=', now())->limit(3)));
         $canViewActivityRequests = app(GetInstitutionActivityRequestHistory::class)->visible($institution, $request->user());
 
+        $forManagers = fn (\Closure $value, ?array $otherwise = []): ?array => $request->user()->can('update', $institution) ? $value() : $otherwise;
         $hasPassRules = app(PendingAgendaItems::class)->hasRules([$institution->id]);
 
         return Inertia::render('Admin/People/ShowInstitution', [
@@ -208,11 +207,9 @@ class InstitutionController extends AdminController
             'relationKinds' => fn () => InstitutionPresenter::relationKinds($request->user()->can('create', InstitutionLink::class)),
             'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($request->user()->can('create', InstitutionLink::class)),
             'can' => fn () => InstitutionPresenter::abilities($institution, $request->user(), $readOnly()),
-            'management' => Inertia::optional(fn () => $request->user()->can('update', $institution)
-                ? InstitutionPresenter::management($institution) : null),
-            'assignmentTerms' => Inertia::optional(fn () => $request->user()->can('update', $institution) ? InstitutionPresenter::assignmentTerms($institution) : []),
-            'assignmentPicker' => Inertia::optional(fn () => $request->user()->can('update', $institution)
-                ? InstitutionPresenter::assignmentPicker($institution, $request->user()) : []),
+            'management' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::management($institution), null)),
+            'assignmentTerms' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentTerms($institution))),
+            'assignmentPicker' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentPicker($institution, $request->user()))),
             'subscription' => fn () => InstitutionPresenter::subscription($institution, $request->user()),
             'isOwn' => fn (): bool => in_array($institution->id, GetInstitutionIdsUserServes::execute($request->user()), true),
         ]);
@@ -229,7 +226,6 @@ class InstitutionController extends AdminController
         Inertia::share('seo.title', $institution->name);
 
         return Inertia::render('Admin/People/EditInstitution', [
-            'deactivation' => app(InstitutionDeactivationService::class)->summary($institution),
             'duties' => $institution->duties()->with(InstitutionPresenter::DUTY_HOLDERS)->orderBy('order')->get(['id', 'name', 'order', 'institution_id'])
                 ->map(fn (Duty $duty): array => [
                     'id' => $duty->id,
@@ -247,16 +243,14 @@ class InstitutionController extends AdminController
                 'alias_pinned' => GenerateInstitutionAlias::isPinned($institution),
                 'public_urls' => $institution->publicUrls()->get(['id', 'url', 'locale', 'created_at']),
             ],
-            'institutionTypes' => InstitutionType::query()->get(),
+            'institutionTypes' => InstitutionType::query()
+                ->where(fn ($query) => $query->whereNull('archived_at')->orWhereIn('id', $institution->types()->select('institution_types.id')))->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user(), $institution),
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.update.padalinys', $this->authorizer),
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     #[Authorize('update', 'institution')]
     public function update(UpdateInstitutionRequest $request, Institution $institution, UpdateInstitution $update)
     {
@@ -276,6 +270,10 @@ class InstitutionController extends AdminController
             return back()->with('error', __('messages.institution.cannot_delete_own'));
         }
 
+        if ($refusal = $this->refuseDeletingHistory($institution)) {
+            return $refusal;
+        }
+
         $institution->delete();
 
         return redirect()->route('institutions.index')->with('info', $this->entityMessage('deleted', 'institution'));
@@ -287,14 +285,7 @@ class InstitutionController extends AdminController
     #[Authorize('restore', 'institution')]
     public function restore(Institution $institution): RedirectResponse
     {
-        $response = $this->restoreModel($institution, $this->entityMessage('restored', 'institution'));
-        $institution->refresh();
-
-        if ($institution->trashed() || ! request()->user()->can('viewSummary', $institution)) {
-            return $response;
-        }
-
-        return redirect()->route('institutions.show', $institution);
+        return $this->restoreModel($institution, $this->entityMessage('restored', 'institution'));
     }
 
     /**
@@ -335,9 +326,33 @@ class InstitutionController extends AdminController
         return back()->with('success', __('messages.order_updated'));
     }
 
+    #[Authorize('merge', Institution::class)]
+    public function mergeInstitutions(MergeInstitutionsRequest $request): RedirectResponse
+    {
+        $target = MergeInstitutions::execute(
+            $request->validated('target_institution_id'),
+            $request->validated('source_institution_ids'),
+            $request->user(),
+        );
+
+        return to_route('institutions.show', $target)->with('success', __('messages.merged'));
+    }
+
     #[Authorize('forceDelete', 'institution')]
     public function forceDelete(Institution $institution): RedirectResponse
     {
         return $this->forceDeleteModel($institution);
+    }
+
+    #[Authorize('archive', 'institution')]
+    public function archive(Institution $institution): RedirectResponse
+    {
+        return $this->archiveModel($institution, 'institution', route('institutions.edit', $institution), route('institutions.show', $institution));
+    }
+
+    #[Authorize('unarchive', 'institution')]
+    public function unarchive(Institution $institution): RedirectResponse
+    {
+        return $this->unarchiveModel($institution, 'institution');
     }
 }

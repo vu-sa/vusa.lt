@@ -4,6 +4,7 @@ namespace App\Http\Requests\Concerns;
 
 use App\Contracts\ImageMediaOwner;
 use App\Rules\AttachableImageMedia;
+use App\Rules\ImagePixelLimit;
 use Illuminate\Database\Eloquent\Model;
 
 trait HasImageValidation
@@ -46,6 +47,8 @@ trait HasImageValidation
         $mimes = array_merge(['jpeg', 'jpg', 'png', 'webp'], $additionalMimes);
         $rules[] = 'mimes:'.implode(',', array_unique($mimes));
         $rules[] = 'extensions:'.implode(',', array_unique($mimes));
+
+        $rules[] = new ImagePixelLimit;
 
         return $rules;
     }

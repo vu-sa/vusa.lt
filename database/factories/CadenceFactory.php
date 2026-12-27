@@ -26,6 +26,14 @@ class CadenceFactory extends Factory
         ];
     }
 
+    public function current(): static
+    {
+        return $this->state(fn () => [
+            'start_date' => today()->subMonths(6)->toDateString(),
+            'end_date' => today()->addMonths(6)->toDateString(),
+        ]);
+    }
+
     public function forYear(int $startYear): static
     {
         return $this->state(fn () => [

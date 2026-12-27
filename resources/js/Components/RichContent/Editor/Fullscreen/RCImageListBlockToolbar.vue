@@ -1,5 +1,6 @@
 <template>
   <RCBlockToolbarShell
+    :dialog-open="activeImageIndex !== null"
     :content :block-key :reference
     :can-move-up :can-move-down :can-delete
     @update:content="$emit('update:content', $event)"
@@ -106,12 +107,14 @@
       </template>
     </div>
 
-    <ImageSelector
-      :show-modal="activeImageIndex !== null"
-      selection-type="image"
-      @update:show-modal="(open) => { if (!open) activeImageIndex = null; }"
-      @submit="onImageSubmit"
-    />
+    <template #dialogs>
+      <ImageSelector
+        :show-modal="activeImageIndex !== null"
+        selection-type="image"
+        @update:show-modal="(open) => { if (!open) activeImageIndex = null; }"
+        @submit="onImageSubmit"
+      />
+    </template>
   </RCBlockToolbarShell>
 </template>
 

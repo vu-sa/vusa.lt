@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\User;
 use App\Settings\MeetingSettings;
@@ -35,7 +36,9 @@ class MeetingAccessService
 
         if (! array_key_exists($key, $memo)) {
             $memo[$key] = $this->institutions->getAccessibleInstitutionIds($user)->intersect($meeting->institutions->modelKeys())->isNotEmpty()
-                || $meeting->hadMemberAtTheTime($user);
+                || $meeting->hadMemberAtTheTime($user)
+                || $this->historicalPeriods($user)->contains(fn (array $period): bool => $meeting->institutions->contains('id', $period['institution_id'])
+                    && $meeting->start_time->gte($period['start']) && ($period['end'] === null || $meeting->start_time->lt($period['end'])));
             $this->baselineAccess[$meeting] = $memo;
         }
 
@@ -59,7 +62,11 @@ class MeetingAccessService
         return $this->authorizer->duties($user, "meetings.{$ability}.own")->pluck('institution_id')->filter()->unique()->values();
     }
 
-    /** @return Collection<int, array{institution_id: string, start: Carbon, end: Carbon|null}> */
+    /**
+     * Ended duties and secretary cadences: their meetings stay readable, later ones do not.
+     *
+     * @return Collection<int, array{institution_id: string, start: Carbon, end: Carbon|null}>
+     */
     private function historicalPeriods(User $user): Collection
     {
         $key = $user->id.':'.InstitutionRelationService::version();
@@ -70,13 +77,20 @@ class MeetingAccessService
 
         $accessible = $this->institutions->getAccessibleInstitutionIds($user);
 
+        $secretaryPeriods = InstitutionSecretary::query()->where('user_id', $user->id)->whereNotIn('institution_id', $accessible)->with('cadence')->get()
+            ->toBase()->map(fn (InstitutionSecretary $nomination): array => [
+                'institution_id' => $nomination->institution_id,
+                'start' => $nomination->cadence->start_date->copy()->startOfDay(),
+                'end' => $nomination->cadence->end_date->copy()->addDay()->startOfDay(),
+            ]);
+
         return $this->historicalPeriods[$key] = $user->duties()->whereNotNull('duties.institution_id')->whereNotNull('dutiables.start_date')->get()
             ->reject(fn ($duty): bool => $accessible->contains($duty->institution_id))
             ->map(fn ($duty): array => [
                 'institution_id' => $duty->institution_id,
                 'start' => Carbon::parse($duty->pivot->start_date)->startOfDay(),
                 'end' => $duty->pivot->end_date === null ? null : Carbon::parse($duty->pivot->end_date)->addDay()->startOfDay(),
-            ])->values();
+            ])->toBase()->concat($secretaryPeriods)->values();
     }
 
     /**

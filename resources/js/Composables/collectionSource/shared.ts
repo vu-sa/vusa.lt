@@ -15,13 +15,18 @@ export function useOptimisticOverlay<T>() {
   const hidden = shallowReactive(new Map<symbol, Set<string>>());
   const keyOf = (item: T) => String((item as { id?: unknown }).id);
 
+  const isHidden = (item: T) => [...hidden.values()].some(ids => ids.has(keyOf(item)));
+
+  /** Rows the source still counts although they are gone from the list. */
+  const hiddenCount = (items: readonly T[]): number => hidden.size === 0 ? 0 : items.filter(isHidden).length;
+
   function apply(items: readonly T[]): T[] {
     if (patches.size === 0 && hidden.size === 0) {
       return items as T[];
     }
 
     return items
-      .filter(item => ![...hidden.values()].some(ids => ids.has(keyOf(item))))
+      .filter(item => !isHidden(item))
       .map((item) => {
         let result = item;
         for (const { ids, patch } of patches.values()) {
@@ -34,14 +39,18 @@ export function useOptimisticOverlay<T>() {
   function patchItems(ids: string[], patch: Partial<T>): () => void {
     const token = Symbol();
     patches.set(token, { ids: new Set(ids), patch: { ...patch } });
-    return () => { patches.delete(token); };
+    return () => {
+      patches.delete(token);
+    };
   }
 
   function hideItems(ids: string[]): () => void {
     const token = Symbol();
     hidden.set(token, new Set(ids));
-    return () => { hidden.delete(token); };
+    return () => {
+      hidden.delete(token);
+    };
   }
 
-  return { apply, patchItems, hideItems };
+  return { apply, hiddenCount, patchItems, hideItems };
 }

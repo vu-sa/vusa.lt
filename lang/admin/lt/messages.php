@@ -27,6 +27,14 @@ return [
         'f' => ':Model sėkmingai atkurta.',
         'm' => ':Model sėkmingai atkurtas.',
     ],
+    'archived' => [
+        'f' => ':Model archyvuota.',
+        'm' => ':Model archyvuotas.',
+    ],
+    'unarchived' => [
+        'f' => ':Model grąžinta iš archyvo.',
+        'm' => ':Model grąžintas iš archyvo.',
+    ],
     'order_updated' => 'Tvarka atnaujinta.',
     'merged' => 'Įrašai sujungti.',
     'linked' => 'Įrašas susietas.',
@@ -136,10 +144,6 @@ return [
         'not_assignable_to_duty' => 'Šios atsakomybės pareigybėms suteikti negalima.',
     ],
 
-    'study_program' => [
-        'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams). Kam ji priskirta, matysi programos redagavimo puslapyje.',
-    ],
-
     'task' => [
         'automatic_not_markable' => 'Ši užduotis užsibaigia automatiškai ir negali būti pažymėta rankiniu būdu.',
         'cannot_reopen_without_subject' => 'Negalima grąžinti užduoties į neatliktas, nes jos įrašas ištrintas.',
@@ -179,7 +183,6 @@ return [
 
     'sharepoint' => [
         'file_deleted' => 'Failas ištrintas.',
-        'deleted_locally_only' => 'Failas pažymėtas kaip ištrintas, bet SharePoint operacija nepavyko.',
         'uploaded_many' => 'Įkelta failų: :count.',
         'uploaded_partially' => 'Įkelta :uploaded iš :total. Nepavyko: :failed.',
         'upload_failed' => 'Nepavyko įkelti failų: :failed.',

@@ -76,15 +76,8 @@
 
     <template v-if="!isTrash" #preview="{ item, actions: recordActions }">
       <InstitutionPreview :key="item.id" :institution="item">
-        <template #status>
-          <CollectionActivityStatus
-            entity="institutions"
-            :record-id="item.id"
-            :active="item.is_active ?? true"
-            :editable="canUpdateStatus(item)"
-            :spotlight="String(item.id) === String(source.items.value[0]?.id)"
-            @updated="active => statusUpdated(item, active)"
-          />
+        <template v-if="isInactive(item)" #status>
+          <StatusBadge :status="archivedStatus" />
         </template>
         <template #actions>
           <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => onRowAction(key, item)" />
@@ -93,6 +86,10 @@
     </template>
 
     <template #bulk-actions="{ selected, clear }">
+      <Button v-if="canMergeSelection(selected)" variant="outline" voice="sentence" @click="openMerge(selected)">
+        <Merge aria-hidden="true" />
+        {{ $t('common.merge') }}
+      </Button>
       <Button
         v-if="selected.some(item => !isFollowed(item) && canFollow(item))"
         variant="outline"
@@ -146,18 +143,29 @@
     </template>
   </CollectionPage>
 
+  <MergeRecordsDialog :open="mergeRecords.length > 0" type="institutions" :records="mergeRecords"
+    :submit-url="route('institutions.mergeInstitutions')" target-field="target_institution_id"
+    source-field="source_institution_ids" @close="mergeRecords = []" @merged="finishMerge" />
+  <ArchiveRecordDialog
+    v-if="archiving"
+    v-model:open="archiveOpen"
+    entity="institutions"
+    :record-id="archiving.id"
+    :name="nameOf(archiving)"
+    @archived="archiveChanged(archiving.id, false)"
+  />
   <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, Eye, EyeOff, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
+import { Archive, ArchiveRestore, Trash2, Pencil, Eye, EyeOff, Calendar as CalendarIcon, ExternalLink, Merge } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
-import CollectionActivityStatus from '@/Components/Collection/CollectionActivityStatus.vue';
+import { ArchiveRecordDialog, useUnarchive } from '@/Components/Archive';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
@@ -169,8 +177,9 @@ import { EmptyState, StatusBadge } from '@/Components/Patterns';
 import InstitutionTitleCell from '@/Components/Institutions/InstitutionTitleCell.vue';
 import InstitutionMembersSummary from '@/Components/Institutions/InstitutionMembersSummary.vue';
 import InstitutionPreview from '@/Components/Institutions/InstitutionPreview.vue';
+import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
 import { Button } from '@/Components/ui/button';
-import { institutionActivityStatuses, operatingStatuses, statusFor } from '@/Constants/statusIcons';
+import { archivedStatus, institutionActivityStatuses, statusFor } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
@@ -192,7 +201,6 @@ type InstitutionRow = InstitutionSearchResult & { force_delete_blocked_reason?: 
 const props = withDefaults(defineProps<{
   /** Soft-deleted institutions the viewer could restore. */
   deletedCount: number;
-  statusUpdateScope?: { all: boolean; tenantIds: number[] };
   /** Following is per user, so Typesense cannot filter on it; the ids become a filter instead. */
   followedInstitutionIds: string[];
   /** Institutions the user currently serves in (duty or secretary); drives `?mine=1`. */
@@ -212,7 +220,7 @@ const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.institution));
 const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.institution));
 
-const { activeWorkspace } = useAdminNavigation();
+const { activeWorkspace, hasCollectionAction } = useAdminNavigation();
 const eyebrow = computed(() => $t(activeWorkspace.value?.label ?? 'shell.workspaces.atstovavimas.title'));
 
 // --- Mano ir sekamos ---------------------------------------------------------------------------
@@ -224,6 +232,27 @@ const followedIds = ref(new Set(props.followedInstitutionIds));
 const followedOnly = ref(!attentionOnly.value && !mineOnly.value && new URLSearchParams(window.location.search).get('followed') === '1');
 const selection = ref<string[]>([]);
 const subscriptions = useInstitutionSubscription();
+const canMerge = computed(() => !isTrash && hasCollectionAction('institutions.index', 'merge'));
+const mergeRecords = ref<MergeRecord[]>([]);
+
+function canMergeSelection(records: InstitutionRow[]): boolean {
+  return canMerge.value && records.length >= 2 && records.length <= 21
+    && records.every(record => record.tenant_id === records[0]?.tenant_id && !isInactive(record));
+}
+
+function openMerge(records: InstitutionRow[]): void {
+  mergeRecords.value = records.map(record => ({
+    id: record.id,
+    label: nameOf(record),
+    context: record.tenant_shortname ?? '',
+  }));
+}
+
+function finishMerge(): void {
+  mergeRecords.value = [];
+  selection.value = [];
+  source.refresh();
+}
 
 // Empty subsets still filter: an empty list is the honest answer, and `id:=[]` is not valid syntax.
 const subsetFilter = computed(() => {
@@ -310,8 +339,10 @@ const liveSource = isTrash
       preserveUrlKeys: ['view', 'item', 'followed', 'mine', 'attention', 'attention_tenants', 'attention_types'],
       explicitFilterKeys: ['attention'],
       baseFilterBy: subsetFilter,
-      defaultFilters: attentionOnly.value || mineOnly.value || followedOnly.value ? undefined : { tenant_shortname: props.defaultTenantShortnames },
-      valueLabel: (field, value) => (field === 'is_active' ? $t(operatingStatuses[String(value) === 'true' ? 'active' : 'inactive'].label) : undefined),
+      defaultFilters: attentionOnly.value
+        ? undefined
+        : { is_archived: ['false'], ...(mineOnly.value || followedOnly.value ? {} : { tenant_shortname: props.defaultTenantShortnames }) },
+      valueLabel: (field, value) => (field === 'is_archived' ? $t(String(value) === 'true' ? archivedStatus.label : 'archive.live') : undefined),
     });
 const source: CollectionSource<InstitutionRow> = liveSource ?? useTrashCollectionSource<InstitutionRow>('institutions');
 
@@ -339,7 +370,6 @@ const actions = useCollectionRecordActions({
   source,
   routePrefix: 'institutions',
   onMutated: id => rowAbilities.invalidate([id]),
-  restoreOpensRecord: true,
   canRestore: () => canCreate.value,
   canForceDelete: () => canForceDelete.value,
 });
@@ -348,17 +378,18 @@ const institutionKey = (institution: InstitutionRow) => String(institution.id);
 const nameOf = (institution: InstitutionRow) => getSearchTranslation(institution, 'name').trim()
   || `${$t('Be pavadinimo')} · ${institution.alias || institution.id}`;
 const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTrash
-  ? actions.rowActions(institution, nameOf(institution), true).map(action => action.key.startsWith('restore:')
-      ? { ...action, label: $t('Atkurti ir atidaryti') }
-      : action)
+  ? actions.rowActions(institution, nameOf(institution), true)
   : [
       { key: 'open', label: $t('common.open'), href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
       ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
+      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'archive', group: 'change' as const, label: $t('archive.archive'), icon: Archive }] : []),
+      ...(rowAbilities.can(institution.id, 'unarchive') ? [{ key: 'unarchive', group: 'work' as const, label: $t('archive.unarchive'), icon: ArchiveRestore }] : []),
       ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
+      ...(canMerge.value && !isInactive(institution) ? [{ key: 'merge', label: $t('common.merge'), icon: Merge }] : []),
       ...(canRecordActivity(institution)
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),
-      ...(isInactive(institution)
+      ...(isInactive(institution) || institution.is_public === false
         ? []
         : [{
             key: 'public',
@@ -377,6 +408,10 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
     ];
 
 function onRowAction(key: string, institution: InstitutionRow): void {
+  if (key === 'merge' && canMerge.value) {
+    openMerge([institution]);
+    return;
+  }
   if (key === 'activity' && canRecordActivity(institution)) {
     actionWindow.open({
       flow: 'institution.report',
@@ -388,6 +423,15 @@ function onRowAction(key: string, institution: InstitutionRow): void {
     });
     return;
   }
+  if (key === 'archive') {
+    archiving.value = institution;
+    archiveOpen.value = true;
+    return;
+  }
+  if (key === 'unarchive') {
+    unarchive.execute(institution.id);
+    return;
+  }
   if (key === 'follow') {
     void toggleFollow(institution);
     return;
@@ -396,9 +440,13 @@ function onRowAction(key: string, institution: InstitutionRow): void {
   actions.select(key, institution.force_delete_blocked_reason);
 }
 
-function statusUpdated(item: InstitutionRow, active: boolean): void {
-  rowAbilities.invalidate([item.id]);
-  source.patchItems([String(item.id)], active ? { is_active: true } : { is_active: false, current_user_names: [] });
+const archiving = ref<InstitutionRow | null>(null);
+const archiveOpen = ref(false);
+const unarchive = useUnarchive('institutions', id => archiveChanged(id, true));
+
+function archiveChanged(id: string | number, active: boolean): void {
+  rowAbilities.invalidate([id]);
+  source.patchItems([String(id)], active ? { is_active: true } : { is_active: false, current_user_names: [] });
   source.refresh();
 }
 
@@ -412,8 +460,6 @@ const isInactive = (item: InstitutionRow) => item.is_active === false || item.is
 
 // A closed institution owes no meetings, so "Vėluoja" would be a false alarm.
 const activityStatus = (item: InstitutionRow) => (isInactive(item) ? null : statusFor(institutionActivityStatuses, item.activity_status));
-
-const canUpdateStatus = (item: InstitutionRow) => !isTrash && Boolean(props.statusUpdateScope?.all || props.statusUpdateScope?.tenantIds.includes(Number(item.tenant_id)));
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Institucija'), sortField: 'name_lt' },

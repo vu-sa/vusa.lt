@@ -13,7 +13,7 @@ class StoreReservationCartItemRequest extends ReservationCartRequest
     public function rules(): array
     {
         return [
-            'resource_id' => ['required', 'string', SoftDeleteRules::existsLive('resources')->where('is_reservable', true)],
+            'resource_id' => ['required', 'string', SoftDeleteRules::existsOpen('resources')->where('is_reservable', true)],
             'quantity' => ['sometimes', 'integer', 'min:1', 'max:1000'],
         ];
     }

@@ -33,16 +33,14 @@
       :char-count="form.title?.length || 0"
       :max-length="60"
       :error="form.errors.title"
-      :validating="form.validating"
-      :valid="form.valid('title')"
-      :invalid="form.invalid('title')"
+      v-bind="fieldState('title')"
     >
       <Input
         id="title"
         v-model="form.title"
         type="text"
         :placeholder="$t('pvz. Prasideda registracija į stovyklą')"
-        @change="form.validate('title')"
+        @change="check('title')"
       />
       <PermalinkPreviewHint
         v-if="isCreate"
@@ -59,11 +57,9 @@
         :view-url="publicNewsUrl"
         :changed="permalinkChanged"
         :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šią naujieną')"
-        :validating="form.validating"
-        :valid="form.valid('permalink')"
-        :invalid="form.invalid('permalink')"
+        v-bind="fieldState('permalink')"
         @update:permalink="form.permalink = $event"
-        @change="form.validate('permalink')"
+        @change="check('permalink')"
       />
       <PublicUrlHistoryCard
         :urls="news.public_urls ?? []"
@@ -148,9 +144,8 @@
           v-model="form.tenant_id"
           :tenants="assignableTenants"
           :error="form.errors.tenant_id"
-          :valid="form.valid('tenant_id')"
-          :invalid="form.invalid('tenant_id')"
-          @update:model-value="form.validate('tenant_id')"
+          v-bind="fieldState('tenant_id')"
+          @update:model-value="check('tenant_id')"
         />
       </ContentPublishPanel>
 
@@ -174,10 +169,10 @@
         :record-id="form.id"
         :labels="languageLabels"
         :lang-error="form.errors.lang"
-        :lang-valid="form.valid('lang')"
-        :lang-invalid="form.invalid('lang')"
+        :lang-valid="fieldState('lang').valid"
+        :lang-invalid="fieldState('lang').invalid"
         test-id-prefix="news"
-        @update:lang="form.validate('lang')"
+        @update:lang="check('lang')"
       />
 
       <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
@@ -217,10 +212,11 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { newsTemplate } from '@/Types/formTemplates';
-import { formatDateTime } from '@/Utils/dateTime';
+import { formatDateTime, parseDate } from '@/Utils/dateTime';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { stripHtmlTags } from '@/Utils/String';
 import { entityText } from '@/Utils/entityText';
@@ -307,7 +303,7 @@ if (isCreate.value && form.tenant_id == null) {
   form.tenant_id = pickDefaultTenantId(props.assignableTenants);
 }
 
-form.setValidationTimeout(500);
+const { check, fieldState } = useLiveValidation(form);
 
 const keepOldUrl = ref(true);
 const editor = useContentEditor('news', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
@@ -352,7 +348,7 @@ const filledHighlightCount = computed(() => (form.highlights as string[] | null)
 function updatePublishTime(value: string | null | undefined) {
   form.publish_time = value ?? null;
   if (value) {
-    form.validate('publish_time');
+    check('publish_time');
   }
 }
 
@@ -361,7 +357,7 @@ const statusCallout = computed(() => {
     return $t('Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.');
   }
 
-  const publishTime = form.publish_time ? new Date(form.publish_time as string) : null;
+  const publishTime = parseDate(form.publish_time as string | null);
 
   if (!publishTime) {
     return $t('editor.news_publish_time_required');

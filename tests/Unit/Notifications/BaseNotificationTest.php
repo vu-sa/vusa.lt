@@ -86,7 +86,7 @@ describe('toDigestItem method', function (): void {
 
         $digestItem = $notification->toDigestItem($user);
 
-        expect($digestItem)->toHaveKeys(['category', 'title', 'body', 'excerpt', 'url', 'icon'])->not->toHaveKey('actions')->not->toHaveKey('subject')->not->toHaveKey('object');
+        expect($digestItem)->toHaveKeys(['category', 'title', 'body', 'excerpt', 'url', 'icon', 'object'])->not->toHaveKey('actions')->not->toHaveKey('subject');
     });
 
     test('toDigestItem keeps comment text in the excerpt', function (): void {

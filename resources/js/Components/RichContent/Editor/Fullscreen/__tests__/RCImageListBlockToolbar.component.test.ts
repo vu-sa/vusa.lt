@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import RCImageListBlockToolbar from '../RCImageListBlockToolbar.vue';
 
 const stubs = {
-  RCBlockToolbarShell: { template: '<div><slot /></div>' },
+  RCBlockToolbarShell: { template: '<div><slot /><slot name="dialogs" /></div>' },
   RCSectionToolbarOptions: { template: '<div data-test="section-options" />' },
   RCWidthPicker: {
     props: ['modelValue', 'allowedWidths'],

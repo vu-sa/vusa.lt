@@ -22,6 +22,7 @@ class StoreQuickLinkRequest extends FormRequest
             'link' => ['required', 'string', 'max:255', new SafeUrl],
             'lang' => ['nullable', 'string', Rule::in(config('app.locales'))],
             'icon' => 'nullable|string|max:125',
+            'is_active' => 'boolean',
             'is_important' => 'boolean',
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope('quickLinks.create.padalinys')],
         ];

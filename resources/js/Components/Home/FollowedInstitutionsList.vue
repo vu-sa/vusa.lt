@@ -18,10 +18,11 @@
         <Link :href="route('institutions.show', institution.id)" prefetch :class="cn(ROW_LINK_CLASS, 'items-center')">
           <InstitutionIcon :scope="institution.governance_scope" />
           <span class="min-w-0 flex-1">
-            <span :class="[ROW_TITLE_CLASS, 'line-clamp-2']">{{ institution.name }}</span>
+            <InstitutionName v-if="institution.is_active === false" :name="institution.name" archived :class="ROW_TITLE_CLASS" />
+            <span v-else :class="[ROW_TITLE_CLASS, 'line-clamp-2']">{{ institution.name }}</span>
             <StatusText
-              v-if="institution.is_active === false || institution.activity_status"
-              :status="institution.is_active === false ? inactiveInstitutionStatus : institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
+              v-if="institution.is_active !== false && institution.activity_status"
+              :status="institutionActivityStatuses[institution.activity_status as InstitutionActivityStatus]"
               class="mt-0.5 flex text-xs"
             />
           </span>
@@ -38,10 +39,11 @@ import { Eye } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { StatusText } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
+import { institutionActivityStatuses } from '@/Constants/statusIcons';
 import { cn } from '@/Utils/Shadcn/utils';
 import type { InstitutionActivityStatus } from '@/Types/enums';
 

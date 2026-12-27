@@ -6,6 +6,7 @@
     :title="dutyTitle"
     :entity-type="ModelEnum.DUTY"
     :status="dutyStatus"
+    :status-detail="archivedOn"
     facts-density="compact"
     :facts="recordFacts"
     :sections="tabs"
@@ -14,17 +15,20 @@
     :overflow-actions
     @action="handleRecordAction"
   >
+    <template v-if="can?.unarchive" #alert>
+      <ArchivedRecordAlert entity="duties" :record-id="duty.id" />
+    </template>
+
     <template #fact-institution>
       <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
         <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-          <Link
+          <InstitutionName
+            :name="duty.institution.name ?? '—'"
+            :archived="duty.institution.is_active === false || duty.institution.is_active === 0"
             :href="route('institutions.show', duty.institution.id)"
-            class="min-w-0 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-          >
-            {{ duty.institution.name }}
-          </Link>
-          <InactiveInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+            class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          />
         </div>
       </div>
     </template>
@@ -56,7 +60,7 @@
 
     <template #members>
       <div class="flex min-w-0 flex-col gap-10">
-        <OverviewSection variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
+        <OverviewSection v-if="isActive || currentHolders.length > 0" variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
           <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
           <CollectionRowList
             v-else
@@ -70,6 +74,8 @@
                 :user
                 :can-manage="canAssignMembers"
                 :quota-tenant-name="user.pivot?.tenant?.shortname"
+                :cadence-ordinal="user.cadences?.find(cadence => cadence.id === currentCadenceId)?.ordinal"
+                :nested-marks="duty.nested_marks?.[user.id]"
                 @edit="openAssignSheet(user.pivot, user)"
                 @end="endTenureTarget = user"
               />
@@ -111,7 +117,7 @@
             variant="home"
             :title="$t('Laikotarpių istorija')"
             :icon="History"
-            :count="historicalHolders.length + predecessorTerms.length"
+            :count="formerTimelineCount"
           >
             <ol class="space-y-6" data-slot="former-members-timeline">
               <li
@@ -135,7 +141,7 @@
                   <CollectionRowList
                     frame="panel"
                     :items="group.items"
-                    :item-key="entry => entry.key"
+                    :item-key="entry => entry.rowKey"
                     :row-hover="() => false"
                     :row-muted="() => true"
                   >
@@ -145,6 +151,7 @@
                         :can-manage="entry.canManage"
                         :quota-tenant-name="entry.quotaTenantName"
                         :duty-name="entry.dutyName"
+                        :cadence-ordinal="entry.cadenceOrdinal"
                         hide-contacts
                         :data-testid="entry.isPredecessor ? 'predecessor-term' : undefined"
                         @edit="entry.holder && openAssignSheet(entry.holder.pivot, entry.holder)"
@@ -308,11 +315,9 @@
     @confirm="endTenure"
   />
 
-  <ConfirmDialog
-    v-model:open="deleteDutyOpen"
-    v-bind="deleteDialog(dutyTitle)"
-    @confirm="deleteDuty"
-  />
+  <DeleteOrArchiveDialog v-model:open="deleteDutyOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" @delete="deleteDuty" />
+
+  <ArchiveRecordDialog v-if="canManageDuty" v-model:open="archiveOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" />
 
   <AccessChangeWarningDialog
     :open="accessWarningOpen"
@@ -328,6 +333,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
+  Archive,
   Briefcase,
   CalendarClock,
   CalendarRange,
@@ -346,14 +352,17 @@ import {
   UserPlus,
   Users,
   UserX,
+  Vote,
 } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import { ArchivedRecordAlert, ArchiveRecordDialog, DeleteOrArchiveDialog } from '@/Components/Archive';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
@@ -365,7 +374,7 @@ import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { operatingStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioReviewSheet.vue';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
@@ -377,16 +386,17 @@ import {
   groupByTerm,
   groupFormerTermsByCadence,
   type DutyCadence,
+  type ServedCadence,
   type QuotaTenant,
 } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
+import type { DutyResponsibilitiesPayload, DutyResponsibilityOptions } from '@/Features/Admin/Responsibilities/types';
 import { FileableFilesPanel } from '@/Components/Files';
 import { Skeleton } from '@/Components/ui/skeleton';
-import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
+import type { TenantType } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
-import { deleteDialog } from '@/Utils/deleteDialog';
 import CollectionSkeleton from '@/Components/Patterns/Skeletons/CollectionSkeleton.vue';
 import type { RecordNextAction } from '@/Components/Patterns';
 
@@ -413,13 +423,13 @@ interface DutyTerm {
 }
 
 interface DutyHolder {
+  cadences?: ServedCadence[];
   id: string;
   email: string | null;
   phone: string | null;
   name: string;
   pronouns: string | null;
   show_pronouns: boolean;
-  is_active: number;
   updated_at: string;
   created_at: string;
   profile_photo_path: string | null;
@@ -459,7 +469,7 @@ interface DutyInstitutionAttributes {
   facebook_url: string | null;
   instagram_url: string | null;
   tenant_id: number | null;
-  is_active: number;
+  is_active: boolean | number;
   meeting_periodicity_days: number;
   created_at: string;
   updated_at: string;
@@ -506,6 +516,7 @@ interface DutyFormerName {
 }
 
 interface DutyRecordAttributes {
+  archived_at: string | null;
   id: string;
   name: string | null;
   description: string | null;
@@ -520,6 +531,8 @@ interface DutyRecordAttributes {
   deleted_at: string | null;
   institution: DutyInstitution | null;
   users: DutyHolder[];
+  base_duty?: { id: string; name: string; can_view: boolean } | null;
+  nested_marks?: Record<string, { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[]>;
   types: DutyType[];
   former_names: DutyFormerName[];
   sharepointPath: string | null;
@@ -574,6 +587,7 @@ interface DutyFile {
 }
 
 interface PredecessorTerm {
+  cadences?: ServedCadence[];
   id: string;
   name: string;
   profile_photo_path: string | null;
@@ -591,36 +605,14 @@ type DutyLineageEvent =
 interface DutyLineage {
   events: DutyLineageEvent[];
   predecessorTerms: PredecessorTerm[];
+  predecessorCadences?: DutyCadence[];
   suggestedLinkDate: string;
-}
-
-interface DutyResponsibilitiesPayload {
-  items: {
-    id: string;
-    role_id: string;
-    title: string;
-    description: string | null;
-    purpose: ResponsibilityPurpose | null;
-    purpose_label: string | null;
-    source: 'duty' | 'duty_type' | 'institution';
-    source_name: string | null;
-    scope_type: ResponsibilityScope | 'own_tenant' | null;
-    scope_name: string | null;
-    missing_permissions: string[];
-  }[];
-}
-
-interface DutyResponsibilityOptions {
-  responsibilities: { id: string; title: string; description: string | null; purpose_label: string | null; scopes: ResponsibilityScope[] }[];
-  tenants: { id: number; shortname: string }[];
-  types: { id: string; title: string; parent_id: string | null }[];
-  institutions: { id: string; name: string }[];
 }
 
 const props = defineProps<{
   duty: DutyRecord;
   commentsCount?: number;
-  can: { update: boolean; managePeople: boolean; assignQuota: boolean; reviewExOfficio: boolean };
+  can: { update: boolean; unarchive: boolean; managePeople: boolean; assignQuota: boolean; reviewExOfficio: boolean };
   otherDuties?: DutySibling[];
   studyPrograms?: DutyStudyProgram[];
   lineage?: DutyLineage;
@@ -637,6 +629,7 @@ const assignSheetOpen = ref(false);
 const timelineOpen = ref(false);
 const exOfficioReviewOpen = ref(false);
 const deleteDutyOpen = ref(false);
+const archiveOpen = ref(false);
 const endTenureTarget = ref<DutyHolder | null>(null);
 const selectedDutiable = ref<DutyTerm | null>(null);
 const selectedUserForSheet = ref<DutyHolder | null>(null);
@@ -678,6 +671,8 @@ const formerNameDuring = (term?: { start_date?: string | null } | null) => {
 };
 
 interface FormerTimelineEntry {
+  cadences?: ServedCadence[];
+  current?: boolean;
   key: string;
   user: DutyHolder | PredecessorTerm;
   holder?: DutyHolder;
@@ -690,8 +685,10 @@ interface FormerTimelineEntry {
 
 const formerTimelineGroups = computed(() => {
   const entries: FormerTimelineEntry[] = [
-    ...historicalHolders.value.map(user => ({
-      key: `${user.id}-${user.pivot?.id}`,
+    ...historicalHolders.value.concat(currentHolders.value).map(user => ({
+      key: user.pivot.id,
+      cadences: user.cadences,
+      current: currentHolders.value.includes(user),
       user,
       holder: user,
       pivot: user.pivot,
@@ -701,7 +698,8 @@ const formerTimelineGroups = computed(() => {
       isPredecessor: false,
     })),
     ...predecessorTerms.value.map(term => ({
-      key: `predecessor-${term.id}-${term.pivot?.id}`,
+      key: term.pivot.id,
+      cadences: term.cadences,
       user: term,
       pivot: term.pivot,
       canManage: false,
@@ -710,20 +708,31 @@ const formerTimelineGroups = computed(() => {
     })),
   ];
 
-  return groupFormerTermsByCadence(entries, props.cadences ?? []);
+  const cadences = new Map([
+    ...(props.lineage?.predecessorCadences ?? []),
+    ...(props.cadences ?? []),
+  ].map(cadence => [cadence.id, cadence]));
+
+  return groupFormerTermsByCadence(entries, [...cadences.values()], todayIso());
 });
+
+const formerTimelineCount = computed(() => new Set(formerTimelineGroups.value.flatMap(group => group.items.map(term => term.key))).size);
+const currentCadenceId = computed(() => props.cadences?.find(cadence =>
+  cadence.start_date <= todayIso() && cadence.end_date >= todayIso())?.id);
 
 const dutyTitle = computed(() => getTranslatedValue(props.duty.name));
 
 // The healthy state (occupied) gets no badge — only what needs attention is painted.
-const inactiveStatus = operatingStatuses.inactive;
 const dutyStatus = computed<StatusPresentation | undefined>(() => {
   if (!isActive.value) {
-    return inactiveStatus;
+    return archivedStatus;
   }
 
   return isVacant.value ? { label: $t('Neužimta'), role: 'attention', icon: UserX } : undefined;
 });
+
+const { formatDate } = useDateFormatter();
+const archivedOn = computed(() => props.duty.archived_at ? $t('archive.archived_on', { date: formatDate(props.duty.archived_at, { format: 'full' }) }) : null);
 
 const otherDuties = computed(() => props.otherDuties ?? []);
 const hasFiles = computed(() => !!props.duty.sharepointPath);
@@ -736,7 +745,7 @@ watch(() => props.duty.id, () => {
   hideComments();
 });
 
-const fillActions = computed<RecordNextAction[]>(() => !showComments.value
+const fillActions = computed<RecordNextAction[]>(() => isActive.value && !showComments.value
   ? [{
       key: 'comment',
       label: entityText('add', 'comment'),
@@ -754,6 +763,19 @@ const recordFacts = computed<RecordFact[]>(() => {
 
   if (props.duty.institution?.tenant?.shortname) {
     facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('forms.fields.tenant'), value: props.duty.institution.tenant.shortname });
+  }
+
+  if (props.duty.base_duty) {
+    facts.push({
+      key: 'base_duty',
+      icon: Vote,
+      size: 'long',
+      label: $t('dutiables.nesting.chosen_from'),
+      detail: `${$t('dutiables.nesting.chosen_from')}: ${props.duty.base_duty.name}`,
+      detailLink: props.duty.base_duty.can_view
+        ? { text: props.duty.base_duty.name, href: route('duties.show', props.duty.base_duty.id) }
+        : null,
+    });
   }
 
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });
@@ -802,6 +824,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
 
   if (canManageDuty.value) {
     actions.push({ key: 'edit', group: 'edit', label: entityText('edit', 'duty'), icon: Edit3 });
+    actions.push({ key: 'archive', group: 'change', label: $t('archive.archive'), icon: Archive });
     actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'duty'), icon: Trash2, destructive: true });
   }
 
@@ -821,6 +844,9 @@ const handleRecordAction = (actionKey: string) => {
       break;
     case 'edit':
       router.get(route('duties.edit', props.duty.id));
+      break;
+    case 'archive':
+      archiveOpen.value = true;
       break;
     case 'delete':
       deleteDutyOpen.value = true;

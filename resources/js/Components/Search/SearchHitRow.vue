@@ -15,6 +15,9 @@
       <div class="flex items-center gap-2 min-w-0">
         <span class="min-w-0 flex-1 truncate text-sm font-bold">
           <InflectedDutyName v-if="hit.collection === 'duties'" :name="hit.title" :matches="matches._searchTitleMatches" />
+          <InstitutionName v-else-if="hit.collection === 'institutions' && hit.inactiveInstitution" :name="hit.title" archived native-title class="[&_[data-slot=institution-name-text]]:truncate">
+            <SearchMatch :match="titleMatch" :title="hit.title" />
+          </InstitutionName>
           <SearchMatch v-else :match="titleMatch" :title="hit.title" />
         </span>
 
@@ -34,7 +37,7 @@
           {{ hit.contextBadge }}
         </Badge>
 
-        <InactiveInstitutionBadge v-if="hit.inactiveInstitution" :active="false" />
+        <StatusBadge v-if="showArchiveStatus" :status="archivedStatus" voice="sentence" />
 
         <StatusBadge v-if="hit.statusBadge" :status="hit.statusBadge" class="shrink-0" />
       </div>
@@ -43,7 +46,10 @@
         <span v-if="showType && typeLabel" class="shrink-0 font-medium text-foreground/80" data-slot="search-hit-type">{{ typeLabel }}</span>
         <span v-if="showType && typeLabel && (contextMatch || hit.subtitle || hit.meta)" class="shrink-0 text-muted-foreground/40" aria-hidden="true">·</span>
         <span v-if="contextMatch || hit.subtitle" class="min-w-0 truncate">
-          <SearchMatch :match="contextMatch" :title="hit.subtitle" />
+          <InstitutionName v-if="hit.archivedInstitutionSubtitle && hit.subtitle" :name="hit.subtitle" archived native-title class="[&_[data-slot=institution-name-text]]:truncate">
+            <SearchMatch :match="contextMatch" :title="hit.subtitle" />
+          </InstitutionName>
+          <SearchMatch v-else :match="contextMatch" :title="hit.subtitle" />
         </span>
         <span v-if="(contextMatch || hit.subtitle) && hit.meta" class="shrink-0 text-muted-foreground/40" aria-hidden="true">·</span>
         <!-- Long member lists must not push the context outside the row. -->
@@ -68,9 +74,10 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronRight, Link as LinkIcon, Clock } from '@lucide/vue';
 import { computed } from 'vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
+import { archivedStatus } from '@/Constants/statusIcons';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { StatusBadge } from '@/Components/Patterns';
@@ -89,6 +96,8 @@ const props = withDefaults(defineProps<{
 });
 
 const { matches, titleMatch, metaMatch, contextMatch } = useSearchHitMatches(() => props.hit);
+const showArchiveStatus = computed(() => props.hit.inactiveInstitution && props.hit.collection !== 'institutions'
+  && (!props.hit.archivedInstitutionSubtitle || !props.hit.subtitle));
 const typeLabel = computed(() => {
   const { entityType, labels } = adminSearchCollections[props.hit.collection];
   const label = labels?.one ?? getEntityTypeDefinition(entityType)?.label;

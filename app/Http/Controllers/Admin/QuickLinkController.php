@@ -10,6 +10,7 @@ use App\Http\Requests\IndexQuickLinkRequest;
 use App\Http\Requests\StoreQuickLinkRequest;
 use App\Http\Requests\UpdateQuickLinkOrderRequest;
 use App\Http\Requests\UpdateQuickLinkRequest;
+use App\Http\Requests\UpdateQuickLinkStatusRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\QuickLink;
@@ -91,7 +92,7 @@ class QuickLinkController extends AdminController
     {
         $quickLink = DB::transaction(function () use ($request): QuickLink {
             $quickLink = new QuickLink;
-            $quickLink->fill($request->safe()->only('text', 'link', 'lang', 'icon', 'is_important'));
+            $quickLink->fill($request->safe()->only('text', 'link', 'lang', 'icon', 'is_active', 'is_important'));
             $quickLink->tenant()->associate($request->validated('tenant_id'));
             $quickLink->save();
 
@@ -122,8 +123,16 @@ class QuickLinkController extends AdminController
     public function update(UpdateQuickLinkRequest $request, QuickLink $quickLink)
     {
         DB::transaction(function () use ($request, $quickLink): void {
-            $quickLink->update($request->safe()->only('text', 'link', 'lang', 'icon', 'is_important', 'tenant_id'));
+            $quickLink->update($request->safe()->only('text', 'link', 'lang', 'icon', 'is_active', 'is_important', 'tenant_id'));
         });
+
+        return back()->with('success', $this->entityMessage('updated', 'quickLink'));
+    }
+
+    #[Authorize('update', 'quickLink')]
+    public function updateStatus(UpdateQuickLinkStatusRequest $request, QuickLink $quickLink): RedirectResponse
+    {
+        $quickLink->update($request->validated());
 
         return back()->with('success', $this->entityMessage('updated', 'quickLink'));
     }

@@ -18,10 +18,13 @@ final class BuildDutyIndexQuery
     public static function execute(IndexDutyRequest $request, DutyAccessService $access): Builder
     {
         $query = Duty::query()->with([
-            'institution:id,name,short_name,tenant_id,is_active',
+            'institution:id,name,short_name,tenant_id,archived_at,is_public',
             'institution.tenant',
             'types:id,title',
-        ])->withCount('current_users');
+        ])->withCount([
+            'current_users' => fn (Builder $users) => $users->select(DB::raw('COUNT(DISTINCT users.id)')),
+            'users as members_total' => fn (Builder $users) => $users->select(DB::raw('COUNT(DISTINCT users.id)')),
+        ])->withCasts(['current_users_count' => 'integer', 'members_total' => 'integer']);
 
         if ($request->getShowDeleted()) {
             $query->withCount('dutiables');
@@ -49,7 +52,7 @@ final class BuildDutyIndexQuery
     {
         match ($dataQuality) {
             'vacant' => $query->vacant(),
-            'inactive' => $query->where('is_active', false),
+            'inactive' => $query->archived(),
             'possible_duplicates' => $query->whereIn('duties.id', app(DutyDuplicateFinder::class)->ids()),
             'missing_en_name' => $query->whereRaw(self::localeMissingClause('en')),
             'missing_lt_name' => $query->whereRaw(self::localeMissingClause('lt')),

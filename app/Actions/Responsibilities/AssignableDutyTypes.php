@@ -14,7 +14,7 @@ class AssignableDutyTypes
     /** @return Collection<int, DutyType> */
     public static function for(User $user): Collection
     {
-        return self::query($user)->get();
+        return self::query($user)->whereNull('archived_at')->get();
     }
 
     /**

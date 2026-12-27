@@ -44,10 +44,10 @@ Kiekviena oficiali programa turi valstybinį kodą, pvz., `6121BX004`. Pagal jį
 [kasmet atnaujinant sąrašą](#metinis-atnaujinimas), net jei pasikeičia jos pavadinimas. Kodas neprivalomas,
 bet dvi programos negali turėti to paties kodo.
 
-### Nebesiūlomos programos {#nebesiulomos}
+### Archyvuotos programos {#nebesiulomos}
 
-Programa, kuri nebevykdoma, pažymima kaip nebesiūloma. Ji lieka sąraše ir buvusiose pareigose, bet
-nebesiūloma priskiriant narius. Tai keičiama programos formoje, varnele **Siūloma priskiriant narius**.
+Nebevykdoma programa [archyvuojama](/pagrindai/platforma#archyvavimas) iš sąrašo meniu **⋯** arba formos apačioje. Ji lieka
+pareigose, kurioms jau priskirta, bet nebesiūloma priskiriant narius ir nebekeičiama.
 
 ### Dėstymo kalba {#destymo-kalba}
 
@@ -88,9 +88,8 @@ Studijų programa yra glaudžiai susijusi su studentų atstovavimo istorija:
 
 - Jei programa yra priskirta bent vienam nariui (esamame ar buvusiame pareigybės laikotarpyje),
   jos **ištrinti negalima**.
-- Bandant ištrinti tokią programą, sistema veiksmą sustabdo ir parodo klaidos pranešimą su tiksliu
-  susietų narių skaičiumi (pvz., *Studijų programa priskirta 3 narių laikotarpiams, todėl jos negalima ištrinti*).
-- Norint pašalinti pasenusią programą su istorija, naudojamas **programų sujungimas**.
+- Paspaudus **Ištrinti**, parodomas susietų laikotarpių skaičius ir siūloma programą [archyvuoti](#nebesiulomos).
+- Pasikartojančios programos **sujungiamos**.
 
 ## Veiksmai
 
@@ -102,7 +101,7 @@ Programų sąraše (`/mano/studyPrograms`) pateikiamos visos pasiekiamos studij�
 - **Filtrai**:
   - *Laipsnis* – atrenka programas pagal pakopą (Bakalauras, Magistras ir kt.).
   - *Dėstymo kalba* – atrenka programas pagal kalbą; *Nenurodyta* parodo, kur ją dar reikia įrašyti.
-  - *Priskiriant narius* – atskiria siūlomas programas nuo nebesiūlomų.
+  - *Būsena* – parodo ir archyvuotas programas; iš pradžių jos nerodomos.
   - *Komitetas* ir *Kuratorius* – parodo, kurios programos dar be komiteto arba be dabartinio kuratoriaus.
   - *Padalinys* – atrenka konkretaus padalinio programas (aktualu Centrinio biuro koordinatoriams).
 - **Stulpeliai**: lentelėje galima įjungti **Komitetas** ir **Kuratorius**. Prie kuratorių rodomi ir tie, kurie kuruoja visą programos pakopą tame padalinyje.

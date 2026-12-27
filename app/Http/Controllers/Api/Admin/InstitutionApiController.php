@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\Institutions\CreateInstitution;
-use App\Actions\UpdateInstitution;
 use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\Api\ApiController;
-use App\Http\Requests\Api\Admin\UpdateRecordActivityRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -22,20 +20,22 @@ use Illuminate\Support\Facades\Gate;
 
 class InstitutionApiController extends ApiController
 {
-    #[Authorize('update', 'institution')]
+    #[Authorize('viewArchiveStatus', 'institution')]
     public function status(Institution $institution, InstitutionDeactivationService $deactivation): JsonResponse
     {
+        $summary = $deactivation->summary($institution);
+
         return $this->jsonSuccess([
-            'is_active' => (bool) $institution->is_active,
-            'deactivation' => $deactivation->summary($institution),
+            ...$institution->only(['is_active', 'is_archived', 'archived_at', 'is_public']),
+            'archive' => [
+                'endingCount' => $summary['endingCount'],
+                'effectiveEndDate' => $summary['effectiveEndDate'],
+                'blockers' => [
+                    ...array_map(fn (array $term): array => ['kind' => 'term', ...$term], $summary['blockers']),
+                    ...array_map(fn (array $meeting): array => ['kind' => 'meeting', ...$meeting], $summary['meetingBlockers']),
+                ],
+            ],
         ]);
-    }
-
-    public function updateStatus(UpdateRecordActivityRequest $request, Institution $institution, UpdateInstitution $update): JsonResponse
-    {
-        $update->execute($institution, $request->validated(), $request->user());
-
-        return $this->jsonSuccess(['is_active' => (bool) $institution->fresh()->is_active], $this->entityMessage('updated', 'institution'));
     }
 
     /** For the meeting wizard, when the body is not among the caller's own: whoever may create its meeting may read it. */

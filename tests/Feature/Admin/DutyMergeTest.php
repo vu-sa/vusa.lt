@@ -7,6 +7,7 @@ use App\Models\DutyType;
 use App\Models\Goal;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\StudyProgram;
@@ -288,6 +289,44 @@ describe('merging what the duty owns', function (): void {
             ->toBe(collect([(string) $this->tenant->id, (string) $otherTenant->id])->sort()->values()->all());
     });
 
+    test('keeps the union of exemptions across a duty merge', function (): void {
+        [$shared, $keptOnly, $sourceOnly] = Role::factory()->count(3)->create()->all();
+        foreach ([$shared, $keptOnly, $sourceOnly] as $role) {
+            ResponsibilityGrant::factory()->forWholeInstitution($this->institution)->of($role)->create();
+        }
+        foreach ([$shared, $keptOnly] as $role) {
+            ResponsibilityExemption::factory()->for($this->target, 'duty')->for($role)->create();
+        }
+        foreach ([$shared, $sourceOnly] as $role) {
+            ResponsibilityExemption::factory()->for($this->source, 'duty')->for($role)->create();
+        }
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        expect($this->target->responsibilityExemptions()->pluck('role_id')->all())
+            ->toEqualCanonicalizing([$shared->id, $keptOnly->id, $sourceOnly->id])
+            ->and($this->target->roles()->exists())->toBeFalse();
+    });
+
+    test('rejects a merge when a direct grant would bypass either duty’s exemption', function (bool $exemptKept): void {
+        $role = Role::factory()->create();
+        $exempt = $exemptKept ? $this->target : $this->source;
+        $direct = $exemptKept ? $this->source : $this->target;
+        ResponsibilityExemption::factory()->for($exempt, 'duty')->for($role)->create();
+        ResponsibilityGrant::factory()->forDuty($direct)->of($role)->create();
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasErrors('source_duty_ids');
+
+        expect($exempt->roles()->whereKey($role->id)->exists())->toBeFalse();
+        $this->assertModelExists($this->source);
+    })->with([true, false]);
+
     test('moves goals, comments and direct permissions onto the kept duty', function (): void {
         $goal = Goal::factory()->create(['responsible_duty_id' => $this->source->id]);
         $comment = Comment::factory()->create(['commentable_type' => 'duty', 'commentable_id' => $this->source->id]);
@@ -507,4 +546,43 @@ describe('legacy redirect', function (): void {
             ->assertRedirect(route('duties.index'))
             ->assertSessionHas('info');
     });
+});
+
+test('repoints nested duties when their base is merged into one of its own children', function (): void {
+    $this->target->update(['base_duty_id' => $this->source->id]);
+    $survivingChild = Duty::factory()->for($this->institution)->create(['base_duty_id' => $this->source->id]);
+    $trashedChild = Duty::factory()->for($this->institution)->create(['base_duty_id' => $this->source->id]);
+    $trashedChild->delete();
+
+    asUser($this->admin)->post(route('duties.mergeDuties'), [
+        'target_duty_id' => $this->target->id,
+        'source_duty_ids' => [$this->source->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($this->target->fresh()->base_duty_id)->toBeNull()
+        ->and($survivingChild->fresh()->base_duty_id)->toBe($this->target->id)
+        ->and(Duty::withTrashed()->findOrFail($trashedChild->id)->base_duty_id)->toBe($this->target->id);
+});
+
+test('requires the same base when both merged duties are chosen from another duty', function (): void {
+    [$keptBase, $sourceBase] = Duty::factory()->count(2)->for($this->institution)->create()->all();
+    $this->target->update(['base_duty_id' => $keptBase->id]);
+    $this->source->update(['base_duty_id' => $sourceBase->id]);
+    $term = Dutiable::factory()->forDuty($this->source)->ended()->create();
+    $payload = ['target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id]];
+
+    asUser($this->admin)->post(route('duties.mergeDuties'), $payload)
+        ->assertSessionHasErrors([
+            'source_duty_ids' => __('dutiables.nesting.merge_base_conflict', ['field' => __('dutiables.nesting.chosen_from')]),
+        ]);
+
+    expect($this->target->fresh()->base_duty_id)->toBe($keptBase->id)
+        ->and($this->source->fresh()->base_duty_id)->toBe($sourceBase->id)
+        ->and($term->fresh()->duty_id)->toBe($this->source->id);
+
+    $this->target->update(['base_duty_id' => null]);
+    asUser($this->admin)->post(route('duties.mergeDuties'), $payload)->assertSessionHasNoErrors();
+
+    expect($this->target->fresh()->base_duty_id)->toBe($sourceBase->id)
+        ->and($term->fresh()->duty_id)->toBe($this->target->id);
 });

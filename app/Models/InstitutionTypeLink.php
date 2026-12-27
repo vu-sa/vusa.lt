@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
 use App\Enums\InstitutionRelationKind;
 use App\Enums\InstitutionTypeLinkScope;
 use App\Models\Traits\LogsModelActivity;
 use App\Services\InstitutionRelationService;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -40,7 +42,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class InstitutionTypeLink extends Model
+class InstitutionTypeLink extends Model implements LockedByArchive
 {
     use HasFactory, LogsModelActivity;
 
@@ -78,5 +80,11 @@ class InstitutionTypeLink extends Model
     public function target(): BelongsTo
     {
         return $this->belongsTo(InstitutionType::class, 'target_type_id');
+    }
+
+    /** @return list<Model|null> */
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::parent($this, 'source'), ArchiveLock::parent($this, 'target')];
     }
 }

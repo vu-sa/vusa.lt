@@ -7,6 +7,7 @@ use App\Models\Institution;
 use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
@@ -67,19 +68,22 @@ test('keeps agenda tasks that still have a holder, are within grace, or are outs
         $task->users()->attach($assignee);
     }
 
-    if (in_array($reason, ['current member', 'upcoming member', 'grace member'], true)) {
+    if (in_array($reason, ['current member', 'upcoming member', 'grace member', 'short grace member'], true)) {
         $duty = Duty::factory()->for($institution)->create();
-        $assignee->duties()->attach($duty, [
-            'start_date' => $reason === 'upcoming member' ? today()->addWeek() : today()->subYear(),
-            'end_date' => $reason === 'grace member' ? today()->subDays(30) : null,
-        ]);
+        [$from, $until] = match ($reason) {
+            'upcoming member' => [today()->addWeek(), null],
+            'grace member' => [today()->subYear(), today()->subDays(30)],
+            'short grace member' => [today()->subDays(20), today()->subDays(5)],
+            default => [today()->subYear(), null],
+        };
+        $assignee->duties()->attach($duty, ['start_date' => $from, 'end_date' => $until]);
     }
 
-    if (in_array($reason, ['current secretary', 'grace secretary'], true)) {
+    if (in_array($reason, ['current secretary', 'grace secretary', 'short grace secretary'], true)) {
         $cadence = Cadence::factory()->create([
             'institution_id' => $institution->id,
-            'start_date' => today()->subMonths(2),
-            'end_date' => $reason === 'grace secretary' ? today()->subDay() : today()->addMonth(),
+            'start_date' => $reason === 'short grace secretary' ? today()->subDays(20) : today()->subMonths(2),
+            'end_date' => $reason === 'current secretary' ? today()->addMonth() : today()->subDay(),
         ]);
         InstitutionSecretary::create([
             'institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $assignee->id,
@@ -91,9 +95,34 @@ test('keeps agenda tasks that still have a holder, are within grace, or are outs
     $task->refresh();
     expect($task->completed_at)->toBeNull()->and($task->cancelled_at)->toBeNull();
 })->with([
-    'current member', 'current secretary', 'upcoming member', 'grace member', 'grace secretary',
+    'current member', 'current secretary', 'upcoming member', 'grace member', 'short grace member',
+    'grace secretary', 'short grace secretary',
     'future meeting', 'unassigned', 'manual', 'no institutions',
 ]);
+
+test('cancels the agenda from a ten-day term only after the last grace day', function (): void {
+    $this->travelTo('2026-05-11 10:00:00');
+    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
+    $duty = Duty::factory()->for($institution)->create();
+    $assignee = User::factory()->create();
+    Dutiable::factory()->forDuty($duty)->forUser($assignee)->create([
+        'start_date' => '2026-05-01', 'end_date' => '2026-05-10',
+    ]);
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-05-05 10:00:00']);
+    $task = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create();
+    $task->users()->attach($assignee);
+
+    $this->artisan('tasks:cancel-ownerless')->assertSuccessful();
+    expect($task->fresh()->cancelled_at)->toBeNull();
+
+    $this->travelTo('2026-06-09 10:00:00');
+    $this->artisan('tasks:cancel-ownerless')->assertSuccessful();
+    expect($task->fresh()->cancelled_at)->toBeNull();
+
+    $this->travelTo('2026-06-10 10:00:00');
+    $this->artisan('tasks:cancel-ownerless')->assertSuccessful();
+    expect($task->fresh()->cancelled_at)->not->toBeNull();
+});
 
 test('a joint meeting keeps its task if any assignee still serves at one of its institutions', function (): void {
     $institutions = Institution::factory()->for(Tenant::query()->firstOrFail())->count(2)->create();

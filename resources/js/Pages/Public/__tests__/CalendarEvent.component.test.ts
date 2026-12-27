@@ -111,6 +111,16 @@ describe('Public/CalendarEvent.vue', () => {
       expect(wrapper.text()).not.toContain('Sprendimai ir balsavimai');
     });
 
+    it.each([
+      ['the full agenda, which draws its own line', { is_publicly_visible: false }, false],
+      ['the outline', {}, true],
+      ['an empty agenda', { is_publicly_visible: false, agenda_items: [] }, true],
+    ])('rules the agenda heading only when nothing below does: %s', (_case, overrides, ruled) => {
+      const wrapper = mountPage({ meeting: makeMeeting(overrides) });
+
+      expect(wrapper.findComponent({ name: 'SectionHeading' }).props('rule')).toBe(ruled);
+    });
+
     it('hands the meeting documents to the details card', () => {
       const withDocs = mountPage({
         meeting: makeMeeting({

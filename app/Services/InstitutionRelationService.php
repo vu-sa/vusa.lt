@@ -12,6 +12,7 @@ use App\Models\InstitutionTypeLink;
 use App\Services\Institutions\InstitutionQueries;
 use Generator;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -80,19 +81,19 @@ class InstitutionRelationService
     /**
      * The related-institutions panel payload: one row per related institution, with its name.
      *
-     * @return list<array{id: string, name: mixed, is_active: bool, direction: string, via: string, kind: string, kind_label: string, cross_tenant: bool, authorized: bool}>
+     * @return list<array{id: string, name: mixed, is_active: bool, is_archived: bool, archived_at: Carbon|null, is_public: bool, direction: string, via: string, kind: string, kind_label: string, cross_tenant: bool, authorized: bool}>
      */
     public function summaryFor(Institution $institution): array
     {
         $related = $this->relatedTo($institution->id);
-        $names = Institution::query()->whereIn('id', $related->pluck('institution_id'))->get(['id', 'name', 'is_active'])->keyBy('id');
+        $names = Institution::query()->whereIn('id', $related->pluck('institution_id'))->get(['id', 'name', 'archived_at', 'is_public'])->keyBy('id');
 
         return $related
             ->filter(fn (array $entry) => $names->has($entry['institution_id']))
             ->map(fn (array $entry) => [
                 'id' => $entry['institution_id'],
                 'name' => $names[$entry['institution_id']]->name,
-                'is_active' => (bool) $names[$entry['institution_id']]->is_active,
+                ...$names[$entry['institution_id']]->only(['is_active', 'is_archived', 'archived_at', 'is_public']),
                 'direction' => $entry['direction'],
                 'via' => $entry['via'],
                 'kind' => $entry['kind'],
@@ -107,14 +108,14 @@ class InstitutionRelationService
     /**
      * The direct links an institution takes part in, from its side, for editing on its record.
      *
-     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed, is_active: bool}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, passes: array<string, object>|null}>
+     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed, is_active: bool, is_archived: bool, archived_at: Carbon|null, is_public: bool}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, passes: array<string, object>|null}>
      */
     public function linksOf(Institution $institution): array
     {
         return InstitutionLink::query()
             ->where('source_institution_id', $institution->id)
             ->orWhere('target_institution_id', $institution->id)
-            ->with(['source:id,name,is_active', 'target:id,name,is_active'])
+            ->with(['source:id,name,archived_at,is_public', 'target:id,name,archived_at,is_public'])
             ->orderBy('id')
             ->get()
             ->map(function (InstitutionLink $link) use ($institution): ?array {
@@ -125,7 +126,7 @@ class InstitutionRelationService
                     'id' => $link->id,
                     'created_at' => $link->created_at?->toISOString(),
                     'updated_at' => $link->updated_at?->toISOString(),
-                    'other' => ['id' => $other->id, 'name' => $other->name, 'is_active' => (bool) $other->is_active],
+                    'other' => $other->only(['id', 'name', 'is_active', 'is_archived', 'archived_at', 'is_public']),
                     'direction' => $outgoing ? 'outgoing' : 'incoming',
                     'kind' => $link->kind->value,
                     'kind_label' => $link->kind->label(),
@@ -209,11 +210,11 @@ class InstitutionRelationService
         $authorizedIds = array_keys(array_filter($picked, fn (array $entry) => $entry['authorized']));
         $restrictedIds = array_keys(array_filter($picked, fn (array $entry) => ! $entry['authorized']));
 
-        $loaded = Institution::query()->when($activeOnly, fn ($query) => $query->active())->whereIn('id', $authorizedIds)->with([
+        $loaded = Institution::query()->when($activeOnly, fn ($query) => $query->notArchived())->whereIn('id', $authorizedIds)->with([
             ...$base,
             'meetings.agendaItems:id,meeting_id,title,type,brought_by_students,order,is_private,public_title,template,template_data,confirmed_at',
             'meetings.agendaItems.votes:id,agenda_item_id,title,decision,student_vote,student_benefit,is_main,is_consensus',
-        ])->get()->merge(Institution::query()->when($activeOnly, fn ($query) => $query->active())->whereIn('id', $restrictedIds)->with($base)->get());
+        ])->get()->merge(Institution::query()->when($activeOnly, fn ($query) => $query->notArchived())->whereIn('id', $restrictedIds)->with($base)->get());
 
         InstitutionQueries::hideMemberDetails($loaded);
 

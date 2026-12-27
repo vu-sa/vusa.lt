@@ -39,7 +39,7 @@ class ResolveSeasonGreetingAudience
     private static function holding(callable $matching): Builder
     {
         return User::query()->whereHas('current_duties', fn (Builder $duties) => $duties
-            ->where($duties->qualifyColumn('is_active'), true)
+            ->notArchived()
             ->where(fn (Builder $duty) => $matching($duty)));
     }
 

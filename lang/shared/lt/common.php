@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'archive' => [
+        'status' => 'Archyvuota',
+        'locked' => 'Įrašas archyvuotas. Kad galėtum keisti, grąžink jį iš archyvo.',
+        'upcoming_terms' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius.',
+        'upcoming_meetings' => 'Pirmiau perkelk arba atšauk būsimus posėdžius.',
+        'unarchive_institution' => 'Pirmiau grąžink instituciją iš archyvo.',
+    ],
     'insert' => 'Įterpti',
     'cancel' => 'Atšaukti',
     'change_selection' => 'Keisti pasirinkimą',
@@ -76,6 +83,7 @@ return [
     'stop_animation' => 'Sustabdyti animaciją',
     'full_screen' => 'Visas ekranas',
     'graph_controls' => 'Schemos valdymas',
+    'reset_column_widths' => 'Atkurti stulpelių pločius',
     'reset_view' => 'Atstatyti vaizdą',
     'form_input_lost' => 'Tai, ką įvedei formoje, nebus išsaugota.',
     'stay_on_page' => 'Likti puslapyje',

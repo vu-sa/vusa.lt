@@ -21,6 +21,8 @@ paths:
 ## Phone and desktop offer the same things
 - Below `md` a context bar (workspace · section, plus search) replaces the top bar and tabs; the bottom bar keeps Mano, Užduotys, Veiksmai (icon-only), Pranešimai and Meniu. A focused form keeps the top bar, which hosts its editor bar.
 - A page a notification or email links to must let the user finish the job there, on a phone.
+- Pulling the page down on a touch screen refreshes it (`usePullToRefresh`), except in a focused form or under an open overlay. A list with its own source joins through `onPageRefresh`.
+- The phone bar is `fixed` and solid in the installed app: iOS blurs the top edge of a page that has no such bar.
 - The task count shows on the phone bottom bar and Meniu only, since Pradžia lists the tasks.
 - Account items (links, language, theme, accessibility, tour, impersonation, staging details) come from `useShellAccountActions`, which the phone Meniu reads too. Add an item there, not in one menu. Meniu also links to Visi skyriai. While impersonating, both entry points are marked amber.
 

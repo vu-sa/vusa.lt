@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesBaseDuty;
 use App\Http\Requests\Concerns\ValidatesDutyTypeAssignments;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -16,7 +17,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateDutyRequest extends FormRequest
 {
-    use ValidatesDutyTypeAssignments;
+    use ValidatesBaseDuty, ValidatesDutyTypeAssignments;
 
     protected function prepareForValidation(): void
     {
@@ -43,23 +44,29 @@ class UpdateDutyRequest extends FormRequest
             'email' => 'nullable|email',
             'current_users' => 'nullable|array',
             'institution_id' => [
-                'bail', 'required', 'ulid', SoftDeleteRules::existsLive('institutions'),
+                'bail', 'required', 'ulid', SoftDeleteRules::existsOpen('institutions'),
                 ...($this->input('institution_id') !== $duty->institution_id
                     ? [new WithinAuthorizedTenantScope(Institution::class, 'duties.update.padalinys', $this->user())]
                     : []),
             ],
             'places_to_occupy' => 'sometimes|nullable|integer|min:1',
+            'base_duty_id' => 'nullable|ulid',
             'contacts_grouping' => 'required|in:none,study_program,tenant',
-            'is_active' => 'sometimes|boolean',
             'former_names' => 'sometimes|array',
             'former_names.*.name' => 'required|array',
             'former_names.*.name.lt' => 'required|string|max:255',
             'former_names.*.name.en' => 'nullable|string|max:255',
             'former_names.*.used_until' => 'required|date|before_or_equal:today',
             'types' => 'nullable|array',
-            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('duty_types')],
+            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsOpenOrHeld('duty_types', $duty->types()->pluck('duty_types.id')->all())],
             'ex_officio_target_duty_ids' => 'nullable|array',
-            'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsLive('duties'), 'not_in:'.$duty->id],
+            'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsLive('duties'), 'not_in:'.$duty->id,
+                function (string $attribute, mixed $value, \Closure $fail) use ($duty): void {
+                    $target = Duty::query()->with('institution')->find($value);
+                    if ($target?->isArchived() && ! $duty->exOfficioTargetDuties()->whereKey($target->id)->exists()) {
+                        $fail(__('common.archive.locked'));
+                    }
+                }],
             'assignable_tenants' => 'nullable|array',
             'assignable_tenants.*' => 'required|array',
             'assignable_tenants.*.tenant_id' => 'required|integer|distinct|exists:tenants,id',
@@ -75,14 +82,8 @@ class UpdateDutyRequest extends FormRequest
             /** @var Duty $duty */
             $duty = $this->route('duty');
 
+            $this->validateBaseDuty($v, $duty);
             $this->authorizeDutyTypeChanges($v, $duty->types()->pluck('duty_types.id')->all());
-
-            if ($this->has('is_active') && ! $this->boolean('is_active')
-                && (! empty($this->input('current_users'))
-                    || collect($this->input('assignable_tenants'))->pluck('user_ids')->filter()->isNotEmpty()
-                    || $duty->dutiables()->notEnded()->exists())) {
-                $v->errors()->add('is_active', __('dutiables.assign.finish_terms_before_retiring'));
-            }
 
             if ($v->errors()->isNotEmpty()) {
                 return;

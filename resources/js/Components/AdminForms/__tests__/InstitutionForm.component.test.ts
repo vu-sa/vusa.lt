@@ -7,7 +7,6 @@ import InstitutionForm from '@/Components/AdminForms/InstitutionForm.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
 import PublicUrlHistoryCard from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
-import ActivityStatusField from '@/Components/AdminForms/ActivityStatusField.vue';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -44,6 +43,7 @@ const institution = {
   working_hours: { lt: '', en: '' },
   alias: 'ff',
   is_active: true,
+  is_public: true,
   tenant_id: 2,
   types: [1],
 };
@@ -61,47 +61,16 @@ describe('InstitutionForm.vue', () => {
     wrapper?.unmount();
   });
 
-  it('shows the consequences and blockers only when an active institution is being deactivated', async () => {
+  it('sends the public page switch and offers archiving only on a saved institution', async () => {
     const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
     vi.mocked(useForm).mockImplementationOnce(actual.useForm);
-    wrapper = mountForm({
-      deactivation: {
-        endingCount: 2,
-        effectiveEndDate: '2026-10-15',
-        blockers: [{ duty: 'Būsimas koordinatorius', startDate: '2026-11-01' }],
-      },
-    });
-    expect(wrapper.find('[data-testid="institution-deactivation-warning"]').exists()).toBe(false);
+    wrapper = mountForm({ institution: { ...institution, is_public: false }, enableDelete: true });
+    expect(wrapper.get('#institution-public').attributes('aria-checked')).toBe('false');
+    expect(wrapper.find('[data-slot="archive-record"]').exists()).toBe(true);
+    wrapper.unmount();
 
-    wrapper.findComponent(ActivityStatusField).vm.$emit('update:modelValue', false);
-    await wrapper.vm.$nextTick();
-
-    const warning = wrapper.get('[data-testid="institution-deactivation-warning"]');
-    expect(warning.text()).toContain('forms.helpers.institution_deactivation_title');
-    expect(warning.text()).toContain('forms.helpers.institution_deactivation_detail');
-    expect(warning.text()).not.toContain('forms.helpers.institution_reactivation_hint');
-    expect(warning.text()).toContain('Būsimas koordinatorius');
-    expect(warning.find('a').attributes('href')).toContain('institutions.show');
-
-    await wrapper.setProps({ institution: { ...institution, is_active: false } });
-    expect(wrapper.find('[data-testid="institution-deactivation-warning"]').exists()).toBe(false);
-
-    wrapper.findComponent(ActivityStatusField).vm.$emit('update:modelValue', true);
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('[data-testid="institution-deactivation-warning"]').exists()).toBe(false);
-  });
-
-  it('does not warn about ending terms when reactivating an inactive institution', async () => {
-    const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
-    vi.mocked(useForm).mockImplementationOnce(actual.useForm);
-    wrapper = mountForm({
-      institution: { ...institution, is_active: false },
-      deactivation: { endingCount: 0, effectiveEndDate: '2026-10-15', blockers: [] },
-    });
-    wrapper.findComponent(ActivityStatusField).vm.$emit('update:modelValue', true);
-    await wrapper.vm.$nextTick();
-
-    expect(wrapper.find('[data-testid="institution-deactivation-warning"]').exists()).toBe(false);
+    wrapper = mountForm({ rememberKey: 'CreateInstitution', enableDelete: true });
+    expect(wrapper.find('[data-slot="archive-record"]').exists()).toBe(false);
   });
 
   it('updates the draft headline while keeping the saved title in the top bar', async () => {
@@ -317,5 +286,19 @@ describe('InstitutionForm.vue', () => {
   it('leaves the duties panel out while creating', () => {
     wrapper = mountForm({ rememberKey: 'CreateInstitution', duties: [] });
     expect(wrapper.find('[data-testid="institution-duties-panel"]').exists()).toBe(false);
+  });
+
+  it('checks a typed alias, but not an empty one the server fills in', async () => {
+    const { alias: _alias, ...blank } = institution;
+    wrapper = mountForm({ institution: { ...blank, id: undefined }, rememberKey: 'CreateInstitution' });
+    const form = vi.mocked(useForm).mock.results.at(-1)!.value;
+    const alias = wrapper.get('#institution-alias');
+
+    await alias.trigger('change');
+    expect(form.validate).not.toHaveBeenCalled();
+
+    await alias.setValue('nauja-taryba');
+    await alias.trigger('change');
+    expect(form.validate).toHaveBeenCalledWith('alias');
   });
 });

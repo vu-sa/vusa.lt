@@ -78,4 +78,34 @@ describe('extractAnchorLinks', () => {
     ];
     expect(extractAnchorLinks(parts).map(l => l.title)).toEqual(['First', 'Second', 'Third']);
   });
+
+  it('nests a level 3 block title under an h2 from another block, until the next h2', () => {
+    const parts = [
+      { id: 1, type: 'tiptap', json_content: { content: [tiptapHeading(2, 'current', 'Current')] } },
+      { id: 2, type: 'shadcn-accordion', options: { title: 'Fund A', headingLevel: 3 } },
+      { id: 3, type: 'tiptap', json_content: { content: [tiptapHeading(3, 'more', 'More')] } },
+      { id: 4, type: 'tiptap', json_content: { content: [tiptapHeading(2, 'past', 'Past')] } },
+      { id: 5, type: 'shadcn-accordion', options: { title: 'Fund B', headingLevel: 3 } },
+    ];
+    expect(extractAnchorLinks(parts)).toEqual([
+      { title: 'Current', href: '#current', children: [{ title: 'Fund A', href: '#rc-2' }, { title: 'More', href: '#more' }] },
+      { title: 'Past', href: '#past', children: [{ title: 'Fund B', href: '#rc-5' }] },
+    ]);
+  });
+
+  it('keeps level 3 titles as siblings at the top level when no h2 precedes them', () => {
+    const parts = [
+      { id: 1, type: 'shadcn-accordion', options: { title: 'A', headingLevel: 3 } },
+      { id: 2, type: 'shadcn-accordion', options: { title: 'B', headingLevel: 3 } },
+    ];
+    expect(extractAnchorLinks(parts).map(link => [link.title, link.children.length])).toEqual([['A', 0], ['B', 0]]);
+  });
+
+  it('treats a hero title as an h2 whatever level it stores', () => {
+    const parts = [
+      { id: 1, type: 'tiptap', json_content: { content: [tiptapHeading(2, 'a', 'A')] } },
+      { id: 2, type: 'hero', options: { title: 'Hero', headingLevel: 3 } },
+    ];
+    expect(extractAnchorLinks(parts).map(link => link.title)).toEqual(['A', 'Hero']);
+  });
 });

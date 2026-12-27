@@ -1,7 +1,10 @@
 <?php
 
 use App\Console\Commands\DeploymentBackup;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /**
  * The backup is only worth having if a broken one announces itself. These pin the two properties
@@ -61,4 +64,24 @@ describe('what the archive contains', function (): void {
         expect($source)->toContain('umask 077; set -eo pipefail')
             ->and($mode)->toBe(0600);
     });
+});
+
+it('refuses to start on a full disk and sweeps only abandoned dumps', function (): void {
+    $storage = sys_get_temp_dir().'/backup-storage-'.Str::random(8);
+    File::ensureDirectoryExists("{$storage}/backups");
+    $this->app->useStoragePath($storage);
+    touch("{$storage}/backups/backup_old.sql.gz.tmp", now()->subDays(2)->timestamp);
+    touch("{$storage}/backups/backup_running.sql.gz.tmp");
+    app(Kernel::class)->registerCommand(new #[Signature('deployment:backup {--skip-if-recent=} {--keep-days=7}')] class extends DeploymentBackup
+    {
+        protected function freeDiskSpace(string $directory): float|false
+        {
+            return 1024;
+        }
+    });
+
+    $this->artisan('deployment:backup')->expectsOutputToContain('Not enough disk space')->assertFailed();
+
+    expect(array_map(basename(...), File::glob("{$storage}/backups/*")))->toBe(['backup_running.sql.gz.tmp']);
+    File::deleteDirectory($storage);
 });

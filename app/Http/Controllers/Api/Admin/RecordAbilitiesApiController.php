@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Contracts\Archivable;
 use App\Enums\InstitutionScope;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\RecordAbilitiesRequest;
@@ -32,13 +33,14 @@ class RecordAbilitiesApiController extends ApiController
             if ($model instanceof Institution) {
                 $abilities = InstitutionPresenter::abilities($model, $user, readOnly: ! $canView);
 
-                if (! $canView && ! $abilities['update'] && ! $abilities['delete']) {
+                if (! $canView && ! $abilities['update'] && ! $abilities['delete'] && ! $abilities['unarchive']) {
                     continue;
                 }
 
                 $data[(string) $model->getKey()] = [
                     'update' => $abilities['update'],
                     'delete' => $abilities['delete'],
+                    'unarchive' => $abilities['unarchive'],
                     'recordMeeting' => $abilities['recordMeeting'],
                     'reportActivity' => $abilities['reportActivity'],
                     'isInternal' => $model->governance_scope === InstitutionScope::Vusa,
@@ -49,8 +51,12 @@ class RecordAbilitiesApiController extends ApiController
 
             $abilities = ['update' => $user->can('update', $model), 'delete' => $user->can('delete', $model)];
 
+            if ($model instanceof Archivable) {
+                $abilities['unarchive'] = $model->isArchived() && $user->can('unarchive', $model);
+            }
+
             // Updating does not imply reading: some lists show rows the user may only edit.
-            if ($canView || $abilities['update'] || $abilities['delete']) {
+            if ($canView || $abilities['update'] || $abilities['delete'] || ($abilities['unarchive'] ?? false)) {
                 $data[(string) $model->getKey()] = $abilities;
             }
         }

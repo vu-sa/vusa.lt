@@ -22,8 +22,9 @@
         :label="$t('forms.fields.title')"
         required
         :error="form.errors.name || form.errors['name.lt'] || form.errors['name.en']"
+        v-bind="fieldState('name.lt')"
       >
-        <MultiLocaleInput v-model:input="form.name" :placeholder="FIELD_EXAMPLES.studyProgram" />
+        <MultiLocaleInput v-model:input="form.name" :placeholder="FIELD_EXAMPLES.studyProgram" @change="check('name.lt')" />
       </FormFieldWrapper>
 
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
@@ -38,6 +39,7 @@
             v-model="form.degree"
             :options="degreeOptions"
             :placeholder="$t('forms.placeholders.select_degree')"
+            @update:model-value="recheckName()"
           />
         </FormFieldWrapper>
 
@@ -46,8 +48,9 @@
           :label="$t('Valstybinis kodas')"
           :hint="$t('Pagal jį programa atpažįstama kasmet atnaujinant sąrašą, pvz., 6121BX004.')"
           :error="form.errors.state_code"
+          v-bind="fieldState('state_code')"
         >
-          <Input id="state_code" v-model="stateCode" placeholder="6121BX004" autocomplete="off" />
+          <Input id="state_code" v-model="stateCode" placeholder="6121BX004" autocomplete="off" @change="recheckName('state_code')" />
         </FormFieldWrapper>
       </div>
 
@@ -71,12 +74,7 @@
           :tenants
           required
           :error="form.errors.tenant_id"
-        />
-        <FormCheckboxRow
-          id="is_offered"
-          v-model="form.is_offered"
-          :label="$t('Siūloma priskiriant narius')"
-          :hint="$t('Nebesiūloma programa lieka buvusiose pareigose.')"
+          @update:model-value="recheckName()"
         />
       </FormPanel>
       <FormPanel
@@ -132,11 +130,15 @@
       </FormPanel>
     </template>
 
-    <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
-      <FormDangerZone
-        entity="studyProgram"
+    <template v-if="enableDelete && !isCreate" #danger-zone>
+      <ArchivableDangerZone
+        v-if="studyProgram.id"
+        entity="studyPrograms"
+        noun="studyProgram"
+        :record-id="studyProgram.id"
         :name="title"
-        @confirm="emit('delete')"
+        :can-delete="!inUse"
+        @delete="emit('delete')"
       />
     </template>
   </FormPage>
@@ -151,12 +153,14 @@ import { computed, ref } from 'vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
+import { ArchivableDangerZone } from '@/Components/Archive';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
+import { FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { getDegreeOptions } from '@/Utils/Degrees';
 import { STUDY_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
@@ -200,17 +204,19 @@ interface StudyProgramFormData {
   tenant_id: number | null;
   languages: StudyLanguage[] | null;
   state_code: string | null;
-  is_offered: boolean;
   committees: { id: string; name: string }[];
 }
 
 const initial: StudyProgramFormData = {
   ...props.studyProgram as unknown as StudyProgramFormData,
   state_code: props.studyProgram.state_code ?? null,
-  is_offered: !props.studyProgram.retired_at,
   committees: [...props.committees],
 };
-const form = props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial);
+const form = (props.rememberKey ? useForm(props.rememberKey, initial) : useForm(initial))
+  .withPrecognition(() => (isCreate.value
+    ? { method: 'post', url: route('studyPrograms.store') }
+    : { method: 'patch', url: route('studyPrograms.update', props.studyProgram.id) }));
+const { check, fieldState } = useLiveValidation(form);
 
 form.transform(({ committees, ...data }) => ({ ...data, committee_ids: committees.map(({ id }) => id) }) as unknown as StudyProgramFormData);
 
@@ -227,6 +233,15 @@ const stateCode = computed({
   get: () => form.state_code ?? '',
   set: (value: string) => { form.state_code = value.trim() === '' ? null : value.trim().toUpperCase(); },
 });
+
+/** A name may repeat in another unit or degree, or when the programme has a state code. */
+function recheckName(changed?: 'state_code') {
+  const fields = [...(changed ? [changed] : []), ...(form.name.lt ? ['name.lt' as const] : [])];
+
+  if (fields.length > 0) {
+    check(fields);
+  }
+}
 
 const title = computed(() => getTranslatedValue(form.name));
 

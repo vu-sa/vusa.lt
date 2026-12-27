@@ -23,8 +23,13 @@
             {{ item.shortname }} · {{ typeLabel(item.type) }}
           </p>
           <p class="mt-2 text-sm text-muted-foreground">
-            {{ $t('forms.tenants.primary_institution') }}: {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
-            <InactiveInstitutionBadge :active="item.primary_institution?.is_active" />
+            {{ $t('forms.tenants.primary_institution') }}:
+            <InstitutionName
+              :name="item.primary_institution?.name ?? $t('forms.tenants.not_assigned')"
+              :archived="item.primary_institution?.is_active === false"
+              :href="institutionHref(item)"
+              external
+            />
           </p>
         </div>
       </CollectionRow>
@@ -41,8 +46,12 @@
       <span v-else-if="column.key === 'shortname'">{{ item.shortname }}</span>
       <span v-else-if="column.key === 'type'" class="text-muted-foreground">{{ typeLabel(item.type) }}</span>
       <span v-else-if="column.key === 'primary_institution'" class="text-sm">
-        {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
-        <InactiveInstitutionBadge :active="item.primary_institution?.is_active" />
+        <InstitutionName
+          :name="item.primary_institution?.name ?? $t('forms.tenants.not_assigned')"
+          :archived="item.primary_institution?.is_active === false"
+          :href="institutionHref(item)"
+          external
+        />
       </span>
     </template>
   </CollectionPage>
@@ -66,7 +75,7 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { ConfirmDialog } from '@/Components/Patterns';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { TenantInstitution } from '@/Components/AdminForms/TenantForm.vue';
@@ -75,6 +84,7 @@ import { deleteDialog } from '@/Utils/deleteDialog';
 
 type TenantRow = Pick<App.Entities.Tenant, 'id' | 'fullname' | 'shortname' | 'alias' | 'type' | 'created_at' | 'updated_at'> & {
   can: { update: boolean; delete: boolean };
+  can_view_primary_institution: boolean;
   primary_institution?: TenantInstitution | null;
 };
 
@@ -84,6 +94,9 @@ const props = defineProps<{
 
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.tenant));
 const editHref = (item: TenantRow) => item.can.update ? route('tenants.edit', item.id) : undefined;
+const institutionHref = (item: TenantRow) => item.can_view_primary_institution && item.primary_institution
+  ? route('institutions.show', item.primary_institution.id)
+  : undefined;
 const rowActions = (item: TenantRow): CollectionRowAction[] => [
   ...(item.can.update ? [{ key: 'edit', role: 'edit' as const, primary: true, label: $t('common.edit'), icon: Pencil, href: editHref(item) }] : []),
   ...(item.can.delete ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),

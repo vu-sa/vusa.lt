@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Str;
 use Typesense\Client;
 
@@ -86,7 +87,7 @@ test('search:sync-public removes a news article whose publish_time was pushed in
 });
 
 test('search:sync-public updates public institution when an assignment starts or expires', function (): void {
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $user = User::factory()->create(['name' => 'Expiring Member']);
     $assignment = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
@@ -163,4 +164,21 @@ test('a running calendar event counts as upcoming and a finished one as past', f
 
     expect($found("ends_at:>={$today->timestamp}"))->toBe([(string) $running->id])
         ->and($found("ends_at:<{$today->timestamp}"))->toBe([(string) $finished->id]);
+});
+
+test('one article that cannot be reconciled does not stop the sweep', function (): void {
+    Exceptions::fake();
+    [$broken, $later] = News::factory()->count(2)->for(Tenant::main())->create(['draft' => false, 'publish_time' => now()->subHour()])
+        ->sortBy('id')->values()->all();
+    News::query()->whereKey($later->id)->update(['draft' => true]);
+    PublicNews::retrieved(function (PublicNews $news) use ($broken): void {
+        if ($news->id === $broken->id && collect(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS))->contains(fn (array $frame): bool => $frame['function'] === 'syncPublicSearchIndex')) {
+            throw new RuntimeException('Broken article');
+        }
+    });
+
+    $this->artisan('search:sync-public')->assertFailed();
+
+    Exceptions::assertReported(RuntimeException::class);
+    expect(publicSyncSearchHitIds($later->title))->not->toContain((string) $later->id);
 });

@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Actions\Notifications\RecordNotificationDelivery;
+use App\Actions\Notifications\SendRegistrationConfirmation;
 use App\Enums\FormOptionSource;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MemberRegistrationCreated;
@@ -16,7 +17,6 @@ use App\Notifications\MemberRegistrationNotification;
 use App\Services\ResponsibilityResolver;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class SendMemberRegistrationNotification implements ShouldQueue
@@ -54,8 +54,8 @@ class SendMemberRegistrationNotification implements ShouldQueue
 
         $tenantResponse = $fieldResponses->first(fn ($fieldResponse) => $fieldResponse->formField->id === $tenantField->id);
 
-        // Finalize variables
-        $tenant = Tenant::query()->find($tenantResponse->getValue());
+        $tenantId = $tenantResponse?->getValue();
+        $tenant = $tenantId === null ? null : Tenant::query()->find($tenantId);
         if (! $tenant) {
             report('Tenant not found for member registration!');
 
@@ -88,19 +88,12 @@ class SendMemberRegistrationNotification implements ShouldQueue
         }
 
         $registrationKey = "member-registration:{$event->registration->id}";
-        RecordNotificationDelivery::execute(
-            "{$registrationKey}:confirmation",
-            fn () => Mail::to($emailResponse->getValue())->send(new ConfirmMemberRegistration(
-                AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
-                $institution,
-                $dutyContact,
-            )),
-        );
+        $email = $emailResponse?->getValue();
+        $name = (string) $nameResponse?->getValue();
 
-        RecordNotificationDelivery::each($mailableDuties->map(fn (Duty $mailableDuty) => fn (): bool => RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $nameResponse, $institution, $mailableDuty, $form): void {
-            $notification = new MemberRegistrationNotification($event->registration->id, $nameResponse->getValue(), $institution, $mailableDuty->email, $form->id);
-            // A deactivated holder gets nothing, so the role inbox is mailed as if the duty were vacant.
-            $holder = $mailableDuty->current_users()->where('users.is_active', true)->first();
+        $deliveries = $mailableDuties->map(fn (Duty $mailableDuty) => fn (): bool => RecordNotificationDelivery::execute("{$registrationKey}:duty:{$mailableDuty->id}", function () use ($event, $name, $institution, $mailableDuty, $form): void {
+            $notification = new MemberRegistrationNotification($event->registration->id, $name, $institution, $mailableDuty->email, $form->id);
+            $holder = $mailableDuty->current_users()->first();
 
             if ($holder === null) {
                 Notification::sendNow(
@@ -113,6 +106,16 @@ class SendMemberRegistrationNotification implements ShouldQueue
             }
 
             Notification::send($holder, $notification);
-        })));
+        }));
+
+        if (is_string($email) && $email !== '') {
+            $deliveries->prepend(fn (): bool => SendRegistrationConfirmation::execute(
+                $registrationKey,
+                $email,
+                new ConfirmMemberRegistration(AddressivizeHelper::addressivizeEveryWord($name), $institution, $dutyContact),
+            ));
+        }
+
+        RecordNotificationDelivery::each($deliveries);
     }
 }

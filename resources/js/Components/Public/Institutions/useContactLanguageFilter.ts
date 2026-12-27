@@ -12,7 +12,7 @@ interface ContactWithLanguages {
 const speaks = (contact: ContactWithLanguages, language: MentoringLanguage): boolean =>
   (contact.duties ?? []).some(duty => duty.languages?.includes(language));
 
-/** English pages open on the English-speaking curators; everyone else stays one press away. */
+/** Everyone is listed at first, those who mentor in the page's language ahead of the rest. */
 export function useContactLanguageFilter<T extends ContactWithLanguages>(
   contacts: MaybeRefOrGetter<T[]>,
   options: {
@@ -21,38 +21,48 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
     sections?: MaybeRefOrGetter<CuratorSection[] | null | undefined>;
   },
 ) {
-  const chosen = ref<ContactLanguage | null>(null);
+  const chosen = ref<ContactLanguage>('all');
 
   const separates = (language: MentoringLanguage): boolean => {
-    const matching = toValue(contacts).filter(contact => speaks(contact, language)).length;
+    const sectionPeople = toValue(options.sections)?.flatMap(section => section.people);
+    const matches = sectionPeople?.length
+      ? sectionPeople.map(person => person.languages.includes(language))
+      : toValue(contacts).map(contact => speaks(contact, language));
 
-    return matching > 0 && matching < toValue(contacts).length;
+    return matches.includes(true) && matches.includes(false);
   };
 
   const visible = computed(() => toValue(options.enabled) && MENTORING_LANGUAGES.some(separates));
 
   const language = computed<ContactLanguage>({
-    get: () => {
-      if (!visible.value) {
-        return 'all';
-      }
-
-      return chosen.value ?? (toValue(options.locale) === 'en' && separates('en') ? 'en' : 'all');
-    },
+    get: () => (visible.value ? chosen.value : 'all'),
     set: (value) => { chosen.value = value; },
   });
 
+  // `sort` is stable, so the order within each group stays the page's own.
+  const ownLanguageFirst = <P>(people: P[], mentorsInOwn: (person: P) => boolean): P[] => (language.value === 'all' && toValue(options.enabled)
+    ? [...people].sort((a, b) => Number(mentorsInOwn(b)) - Number(mentorsInOwn(a)))
+    : people);
+
+  const ownLanguage = computed(() => MENTORING_LANGUAGES.find(value => value === toValue(options.locale)));
+
   const filtered = computed(() => {
     const selected = language.value;
+    const own = ownLanguage.value;
 
-    return selected === 'all' ? toValue(contacts) : toValue(contacts).filter(contact => speaks(contact, selected));
+    return selected === 'all'
+      ? ownLanguageFirst(toValue(contacts), contact => own !== undefined && speaks(contact, own))
+      : toValue(contacts).filter(contact => speaks(contact, selected));
   });
 
   // Someone may mentor one programme in English and another in Lithuanian, so each section asks for itself.
   const sections = computed<CuratorSection[]>(() => (toValue(options.sections) ?? [])
     .map(section => ({
       ...section,
-      people: section.people.filter(person => language.value === 'all' || person.languages.includes(language.value)),
+      people: ownLanguageFirst(
+        section.people.filter(person => language.value === 'all' || person.languages.includes(language.value)),
+        person => ownLanguage.value !== undefined && person.languages.includes(ownLanguage.value),
+      ),
     }))
     .filter(section => section.people.length > 0));
 

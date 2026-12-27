@@ -6,6 +6,9 @@ use App\Enums\NotificationType;
 use App\Models\Meeting;
 use App\Notifications\Concerns\DescribesMeeting;
 use App\Notifications\Concerns\NamesObjectInTitle;
+use App\Support\QuietHours;
+use Carbon\CarbonInterval;
+use NotificationChannels\WebPush\WebPushChannel;
 
 /**
  * Notification sent to remind users about upcoming meetings.
@@ -20,7 +23,20 @@ class MeetingReminderNotification extends BaseNotification
         return NotificationType::MeetingReminder;
     }
 
-    public function __construct(protected Meeting $meeting, protected int $hoursUntil) {}
+    public function __construct(protected Meeting $meeting, protected int $hoursUntil, protected ?int $minutesUntil = null) {}
+
+    #[\Override]
+    public function via(object $notifiable): array
+    {
+        $channels = parent::via($notifiable);
+        $now = now();
+
+        if (QuietHours::isQuiet($now) && QuietHours::nextEnd($now)->gte($this->meeting->start_time)) {
+            return array_values(array_diff($channels, [WebPushChannel::class]));
+        }
+
+        return $channels;
+    }
 
     public function title(object $notifiable): string
     {
@@ -33,6 +49,16 @@ class MeetingReminderNotification extends BaseNotification
 
     public function body(object $notifiable): string
     {
+        if (isset($this->minutesUntil) && $this->minutesUntil !== $this->hoursUntil * 60) {
+            $duration = CarbonInterval::minutes($this->minutesUntil)->cascade()
+                ->locale(app()->getLocale())->forHumans(short: app()->isLocale('lt'));
+
+            return __('notifications.meeting_reminder_body_duration', [
+                'meeting' => $this->meetingPhrase($this->meeting),
+                'duration' => rtrim($duration, '.'),
+            ]);
+        }
+
         if ($this->hoursUntil <= 1) {
             return __('notifications.meeting_reminder_body_one_hour', ['meeting' => $this->meetingPhrase($this->meeting)]);
         }

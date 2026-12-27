@@ -33,7 +33,7 @@ class AnswerInstitutionActivityRequest
             $institution = Institution::query()->lockForUpdate()->find($request->institution_id);
             $request = InstitutionActivityRequest::query()->lockForUpdate()->find($request->id);
             $accepts = $answer === InstitutionActivityAnswer::Met ? $request?->acceptsMeetings() : $request?->isOpen();
-            if ($institution === null || $request === null || ! $accepts || $request->recipient === null) {
+            if ($institution === null || $institution->isArchived() || $request === null || ! $accepts || $request->recipient === null) {
                 return;
             }
             $request->setRelation('institution', $institution);

@@ -9,7 +9,7 @@ class MailGreeting
 {
     public static function forName(?string $name, ?string $locale = null): string
     {
-        $firstName = Str::before(trim($name ?? ''), ' ');
+        $firstName = Str::of($name ?? '')->squish()->before(' ')->toString();
 
         return $firstName === ''
             ? __('mail.greeting_generic', [], $locale)

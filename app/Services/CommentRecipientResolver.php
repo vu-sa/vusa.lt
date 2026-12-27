@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Comment;
-use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -76,9 +75,9 @@ class CommentRecipientResolver
      */
     private function visibleRecipients(Collection $users, ?Model $commentable): Collection
     {
-        return $commentable instanceof AgendaItem
-            ? $users->filter(fn (User $user): bool => $user->can('view', $commentable))->values()
-            : $users;
+        return $commentable === null
+            ? collect()
+            : $users->filter(fn (User $user): bool => $user->can('view', $commentable))->values();
     }
 
     /**

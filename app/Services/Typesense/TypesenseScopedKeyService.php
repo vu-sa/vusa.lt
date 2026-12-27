@@ -50,7 +50,7 @@ class TypesenseScopedKeyService
     {
         return md5(implode(':', [
             'meeting-baseline-v3',
-            'search-fields-v1',
+            'search-fields-v2',
             self::parentSearchKey(),
             InstitutionRelationService::version(),
             app(MeetingSettings::class)->getPublicMeetingInstitutionTypeIds()->sort()->implode(','),
@@ -184,7 +184,7 @@ class TypesenseScopedKeyService
 
     /**
      * @param  array{permission: string|null, baseline_own?: true}  $config
-     * @param  'meeting_types'|'active'  $publicRows
+     * @param  'meeting_types'|'institution_visibility'  $publicRows
      * @return array{key: string, excluded_fields: array<string>, tenant_ids: array, institution_ids: array, direct_institution_ids: array, has_access: bool, scope: string}
      */
     private function publicCollection(User $user, string $collection, array $config, string $publicRows, string $parentKey, int $expiresAt): array
@@ -218,7 +218,8 @@ class TypesenseScopedKeyService
             'expires_at' => $expiresAt,
             ...($hideActivityStatus ? [
                 'exclude_fields' => 'activity_status,'.SearchProfiles::EXCLUDED_FIELDS,
-                'facet_by' => 'tenant_shortname,type_titles,is_active',
+                // Transitional(archive): remove is_active when the admin search client uses is_archived.
+                'facet_by' => 'tenant_shortname,type_titles,is_active,is_archived,is_public',
             ] : []),
         ]);
 
@@ -304,12 +305,12 @@ class TypesenseScopedKeyService
      * The rows anyone may read, from the indexed facts and the current settings — the same
      * inputs Meeting::isPubliclyVisible() and InstitutionPolicy::viewSummary() use.
      *
-     * @param  'meeting_types'|'active'  $publicRows
+     * @param  'meeting_types'|'institution_visibility'  $publicRows
      */
     protected function publicRowsClause(string $publicRows): ?string
     {
-        if ($publicRows === 'active') {
-            return 'is_active:=true';
+        if ($publicRows === 'institution_visibility') {
+            return '(is_archived:=false && is_public:=true)';
         }
 
         $typeIds = app(MeetingSettings::class)->getPublicMeetingInstitutionTypeIds();

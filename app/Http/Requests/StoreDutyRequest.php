@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesBaseDuty;
 use App\Http\Requests\Concerns\ValidatesDutyTypeAssignments;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -13,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDutyRequest extends FormRequest
 {
-    use ValidatesDutyTypeAssignments;
+    use ValidatesBaseDuty, ValidatesDutyTypeAssignments;
 
     /**
      * Get the validation rules that apply to the request.
@@ -28,14 +29,15 @@ class StoreDutyRequest extends FormRequest
             'description.lt' => 'nullable',
             'description.en' => 'nullable',
             'email' => 'nullable|email',
-            'institution_id' => ['bail', 'required', 'ulid', SoftDeleteRules::existsLive('institutions')],
+            'institution_id' => ['bail', 'required', 'ulid', SoftDeleteRules::existsOpen('institutions')],
             'places_to_occupy' => 'nullable|integer|min:1',
+            'base_duty_id' => 'nullable|ulid',
             'contacts_grouping' => 'required|in:none,study_program,tenant',
             'types' => 'nullable|array',
-            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('duty_types')],
+            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsOpen('duty_types')],
             'current_users' => 'nullable|array',
             'ex_officio_target_duty_ids' => 'nullable|array',
-            'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsLive('duties')],
+            'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsOpen('duties')],
             'assignable_tenants' => 'nullable|array',
             'assignable_tenants.*.tenant_id' => 'required|integer|distinct|exists:tenants,id',
             'assignable_tenants.*.quota' => 'nullable|integer|min:1',
@@ -47,6 +49,7 @@ class StoreDutyRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $v): void {
+            $this->validateBaseDuty($v);
             $this->authorizeDutyTypeChanges($v);
 
             $creatableTenantIds = $this->creatableTenantIds();

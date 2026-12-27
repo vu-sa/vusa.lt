@@ -444,7 +444,7 @@ test('merging programmes preserves the effective languages of every term', funct
     'unspecified source, Lithuanian target' => [null, ['lt'], null],
 ]);
 
-test('state codes remain reserved in the bin and updating a retired record preserves its retirement date', function (): void {
+test('state codes remain reserved in the bin', function (): void {
     $reserved = StudyProgram::factory()->withStateCode('6121CX004')->create();
     $reserved->delete();
     $payload = [
@@ -455,14 +455,6 @@ test('state codes remain reserved in the bin and updating a retired record prese
     ];
 
     asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors('state_code');
-
-    $retiredAt = now()->subMonth()->startOfSecond();
-    $this->studyProgram->update(['retired_at' => $retiredAt]);
-    $this->put(route('studyPrograms.update', $this->studyProgram),
-        array_replace($payload, ['state_code' => null, 'is_offered' => false]),
-    )->assertSessionHasNoErrors();
-
-    expect($this->studyProgram->refresh()->retired_at->equalTo($retiredAt))->toBeTrue();
 });
 
 test('manual merge transfers a lone code and refuses different codes', function (): void {

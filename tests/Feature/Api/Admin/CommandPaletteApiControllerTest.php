@@ -17,10 +17,10 @@ test('personal records include only the caller’s eligible institutions and cur
     $actor = makeUser($tenant);
     $duty = $actor->current_duties()->firstOrFail();
     $assigned = $duty->institution;
-    $followed = Institution::factory()->for($tenant)->create(['is_active' => true]);
-    $inaccessible = Institution::factory()->for($tenant)->create(['is_active' => false]);
+    $followed = Institution::factory()->for($tenant)->create();
+    $inaccessible = Institution::factory()->for($tenant)->archived()->create();
     $secretaried = Institution::factory()->for($tenant)->create();
-    $actor->secretariedInstitutions()->attach($secretaried, ['cadence_id' => Cadence::factory()->create()->id]);
+    $actor->secretariedInstitutions()->attach($secretaried, ['cadence_id' => Cadence::factory()->current()->create()->id]);
     $other = Institution::factory()->for($tenant)->create();
     $endedDuty = Duty::factory()->for($other)->create();
     $actor->duties()->attach($endedDuty, [

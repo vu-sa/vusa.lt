@@ -414,15 +414,34 @@ describe('CalendarForm.vue — all-day default', () => {
     wrapper?.unmount();
   });
 
-  it('defaults to all-day once a new event spans more than one calendar day', async () => {
+  it('defaults to all-day once a new event starts and ends at midnight', async () => {
     wrapper = createWrapper('CreateCalendarAllDayMultiDay');
     const vm = wrapper.vm as unknown as FormVm;
 
-    vm.form.date = '2026-08-25 09:00:00';
-    vm.form.end_date = '2026-08-27 17:00:00';
+    vm.form.date = '2026-08-25 00:00:00';
+    vm.form.end_date = '2026-08-27 00:00:00';
     await wrapper.vm.$nextTick();
 
     expect(vm.form.is_all_day).toBe(true);
+
+    vm.form.end_date = null;
+    await wrapper.vm.$nextTick();
+    expect(vm.form.is_all_day).toBe(false);
+  });
+
+  it.each([
+    ['a camp', '2026-08-28 18:00:00', '2026-08-30 12:00:00'],
+    ['a night', '2026-08-28 22:00:00', '2026-08-29 02:00:00'],
+    ['a late end at midnight', '2026-08-28 18:00:00', '2026-08-29 00:00:00'],
+  ])('keeps the hours of %s spanning several days', async (_, start, end) => {
+    wrapper = createWrapper(`CreateCalendarTimed${start}${end}`);
+    const vm = wrapper.vm as unknown as FormVm;
+
+    vm.form.date = start;
+    vm.form.end_date = end;
+    await wrapper.vm.$nextTick();
+
+    expect(vm.form.is_all_day).toBe(false);
   });
 
   it('leaves a same-day event timed', async () => {
@@ -436,7 +455,7 @@ describe('CalendarForm.vue — all-day default', () => {
     expect(vm.form.is_all_day).toBe(false);
   });
 
-  it('preserves the checkbox choice when dates later span multiple days', async () => {
+  it('preserves the checkbox choice when the dates later have no times', async () => {
     wrapper = createWrapper('CreateCalendarAllDayTouched');
     const vm = wrapper.vm as unknown as FormVm;
 
@@ -445,8 +464,8 @@ describe('CalendarForm.vue — all-day default', () => {
     await checkbox.trigger('click');
     expect(vm.form.is_all_day).toBe(true);
     await checkbox.trigger('click');
-    vm.form.date = '2026-08-25 09:00:00';
-    vm.form.end_date = '2026-08-27 17:00:00';
+    vm.form.date = '2026-08-25 00:00:00';
+    vm.form.end_date = '2026-08-27 00:00:00';
     await wrapper.vm.$nextTick();
 
     expect(vm.form.is_all_day).toBe(false);

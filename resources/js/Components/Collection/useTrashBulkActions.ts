@@ -22,7 +22,7 @@ interface TrashBulkOptions {
  * allowed on, so a record kept by its history can still be picked for restoring.
  */
 export function useTrashBulkActions(options: TrashBulkOptions) {
-  const abilities = useBatchedAbilities<'restore' | 'forceDelete'>(
+  const abilities = useBatchedAbilities<'restore' | 'forceDelete' | 'archive'>(
     ids => route('api.v1.admin.trash.abilities', { collection: options.resource() ?? '', ids }),
     () => (options.resource() ? options.visibleIds() : []),
   );
@@ -32,6 +32,8 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
   const hasSelectable = computed(() => Boolean(options.resource()) && options.visibleIds().some(canSelect));
   const restorable = computed(() => options.selection.value.filter(id => abilities.can(id, 'restore')));
   const deletable = computed(() => options.selection.value.filter(id => abilities.can(id, 'forceDelete')));
+
+  const archivable = computed(() => options.selection.value.filter(id => abilities.can(id, 'archive')));
 
   const isPending = ref(false);
   const pendingDelete = ref<string[] | null>(null);
@@ -65,6 +67,12 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
     router.patch(route('trash.bulkRestore', options.resource()), { ids }, visitOptions(ids));
   }
 
+  function archive(): void {
+    const ids = archivable.value;
+    if (isPending.value || ids.length === 0) return;
+    router.post(route('trash.bulkArchive', options.resource()), { ids }, visitOptions(ids));
+  }
+
   function askDelete(): void {
     if (!isPending.value && deletable.value.length > 0) {
       pendingDelete.value = [...deletable.value];
@@ -93,5 +101,5 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
     };
   });
 
-  return { canSelect, isSelectionPending, hasSelectable, restorable, deletable, isPending, restore, askDelete, confirmDelete, pendingDelete, dialog };
+  return { canSelect, isSelectionPending, hasSelectable, restorable, archivable, deletable, isPending, restore, archive, askDelete, confirmDelete, pendingDelete, dialog };
 }

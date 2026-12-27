@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { effectScope, nextTick, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -141,6 +141,22 @@ describe('useToasts', () => {
       await nextTick();
 
       expect(mockToast.success).toHaveBeenCalledWith('Saved before load');
+    });
+
+    test('visits the restored record from the flash action and clears the action', async () => {
+      scope.run(() => useToasts().initializeToasts());
+      const url = '/mano/institutions/i1';
+      mockPageProps.flash = { success: 'Restored', error: null, info: null, toast_action: { url } };
+
+      await nextTick();
+
+      expect(mockToast.success).toHaveBeenCalledWith('Restored', { action: { label: 'common.open', onClick: expect.any(Function) } });
+      expect(router.visit).not.toHaveBeenCalled();
+      const action = mockToast.success.mock.calls[0]?.[1]?.action;
+      expect(action && 'onClick' in action).toBe(true);
+      if (action && 'onClick' in action && typeof action.onClick === 'function') action.onClick(new MouseEvent('click'));
+      expect(router.visit).toHaveBeenCalledWith(url);
+      expect(mockPageProps.flash.toast_action).toBeNull();
     });
 
     test('shows a flashed warning alongside a success message', async () => {

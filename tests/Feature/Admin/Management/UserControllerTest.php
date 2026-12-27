@@ -133,6 +133,8 @@ describe('authorized access', function (): void {
         $current = makeUser($this->tenant);
         $former = makeUser($this->tenant);
         $former->dutiables()->update(['start_date' => '2019-07-01', 'end_date' => '2020-06-30']);
+        $upcoming = makeUser($this->tenant);
+        $upcoming->dutiables()->update(['start_date' => today()->addMonth(), 'end_date' => null]);
 
         $listed = fn (string $membership) => collect(asUser($this->admin)
             ->getJson(route('api.v1.admin.users.index', ['membership' => $membership]))
@@ -140,8 +142,9 @@ describe('authorized access', function (): void {
             ->json('data.items'))->keyBy('id');
 
         expect($listed('current')->keys())->toContain($current->id)->not->toContain($former->id)
-            ->and($listed('former')->keys())->toContain($former->id)->not->toContain($current->id)
-            ->and($listed('former')[$former->id]['is_current'])->toBeFalse()
+            ->and($listed('former')->keys())->toContain($former->id)->not->toContain($current->id)->not->toContain($upcoming->id)
+            ->and($listed('former')[$former->id]['is_former'])->toBeTrue()
+            ->and($listed('current')[$current->id]['is_former'])->toBeFalse()
             ->and(substr($listed('former')[$former->id]['last_term_end'], 0, 10))->toBe('2020-06-30')
             ->and($listed('current')[$current->id]['current_duties_count'])->toBe(1)
             // The row's quick list names where each term was held.
@@ -927,7 +930,7 @@ test('an empty home duty list leaves delegated seats untouched', function (): vo
 });
 
 test('the user form places a closed institution assignment error on the duties field', function (): void {
-    $duty = Duty::factory()->for(Institution::factory()->for($this->tenant)->state(['is_active' => false]))->create();
+    $duty = Duty::factory()->for(Institution::factory()->for($this->tenant)->archived())->create();
     $user = User::factory()->create();
 
     asUser(makeAdminUser($this->tenant))->patch(route('users.update', $user), [
@@ -941,8 +944,8 @@ test('the user form places a closed institution assignment error on the duties f
 test('the user programme picker includes retired programmes from their term history', function (): void {
     $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $person = makeUser($this->tenant);
-    $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $assigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
     $person->dutiables()->firstOrFail()->update(['study_program_ids' => [$assigned->id]]);
 
     asUserWithInertia($coordinator)->get(route('users.show', $person))->assertOk()

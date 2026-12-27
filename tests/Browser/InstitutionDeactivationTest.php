@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 pest()->use(RefreshDatabase::class);
 
-it('explains closure before saving and preserves the ended assignment after the browser save', function (): void {
+it('explains what archiving ends before it is confirmed', function (): void {
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
@@ -22,63 +22,49 @@ it('explains closure before saving and preserves the ended assignment after the 
             'lt' => '<p>Institucija baigia veiklą. Ankstesni narių pareigų laikotarpiai išsaugomi.</p>',
             'en' => '<p>The institution is closing. Members’ previous assignment periods are preserved.</p>',
         ],
-        'is_active' => true,
     ]);
     $duty = Duty::factory()->for($institution)->create();
     $term = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => today()->subYear()]);
     $page = loginAsAdmin($actor, "/mano/institutions/{$institution->id}/edit", 1440, 900);
-    waitForInertiaRender($page, '[data-testid=institution-active-false]');
-    $page->click('[data-testid=institution-active-false]');
-    $page->assertVisible('[data-testid=institution-deactivation-warning]');
+    waitForInertiaRender($page, '[data-slot=archive-record]');
+    $page->click('[data-slot=archive-record] button');
+    $page->assertVisible('[data-testid=archive-ending-terms]');
+    docsScreenshot($page, 'institution-archive');
 
-    $page->script('document.querySelector("[data-testid=form-page-aside] [data-slot=form-panel]").scrollIntoView({ block: "center" })');
-    docsScreenshot($page, 'institution-deactivation');
-    docsScreenshot($page, 'v3-institution-deactivation', highlights: ['[data-testid=institution-deactivation-warning]']);
-
-    $page->click('[data-testid=form-page-save]');
-    waitForInertiaRender($page, '[data-testid=form-page-bar] [data-save-state=saved]');
-    $page->assertNotPresent('[data-testid=institution-deactivation-warning]');
-    expect($institution->fresh()->is_active)->toBe(0)
+    $page->click('[data-slot=confirm-dialog-action]');
+    waitForInertiaRender($page, '[data-slot=archived-record-alert]');
+    expect($institution->fresh()->isArchived())->toBeTrue()
         ->and($term->fresh()->end_date->toDateString())->toBe(today()->subDay()->toDateString())
         ->and($term->fresh()->ended_by_institution_deactivation)->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
-it('applies list status changes and retains inactive institution tags across navigation', function (): void {
+it('archives from the list, keeps the record behind the status filter and brings it back', function (): void {
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->for($tenant)->create(['name' => ['lt' => 'Būsenos patikra', 'en' => 'Activity review']]);
-    $duty = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Būsenos pareigybė', 'en' => 'Status duty']]);
-    $page = loginAsAdmin($actor, '/mano/institutions?view=preview', 1440, 1000);
-    waitForInertiaRender($page, '[data-slot=collection-status-menu]');
+    $row = '[data-slot=institution-collection-row]:has-text("Būsenos patikra")';
+    $page = loginAsAdmin($actor, '/mano/institutions', 390, 900);
+    waitForInertiaRender($page, $row);
 
-    $page->click('[data-slot=collection-rows] li:has-text("Būsenos patikra") [data-collection-open]');
-    $page->click('[data-slot=collection-preview] [data-slot=collection-status-menu]');
-    $page->click('[role=menuitemradio]:has-text("Nebeveikianti")');
-    $page->assertVisible('[data-slot=confirm-dialog-action]');
+    $page->click($row.' button[aria-label="Daugiau veiksmų"]:visible');
+    $page->click('[role=dialog] button:has-text("Archyvuoti")');
+    waitForInertiaRender($page, '[data-slot=confirm-dialog-action]:not([disabled])');
     $page->click('[data-slot=confirm-dialog-action]');
-    waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu] [data-status-role=neutral]');
-    expect($institution->fresh()->is_active)->toBe(0);
+    $page->assertNotPresent($row);
+    expect($institution->fresh()->isArchived())->toBeTrue();
 
-    $page->navigate('/mano/duties?view=preview');
-    waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu]');
-    // The preview opens the first row; the actor's own (randomly named) duty can sort before this one.
-    $page->click('[data-slot=collection-rows] li:has-text("Būsenos pareigybė") [data-collection-open]');
-    $page->assertSee('Nebeveikianti institucija');
-    $page->click('[data-slot=collection-preview] [data-slot=collection-status-menu]');
-    $page->click('[role=menuitemradio]:has-text("Nebeveikianti")');
-    waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu] [data-status-role=neutral]');
-    expect($duty->fresh()->is_active)->toBeFalse();
-    $page->navigate('/mano/institutions?view=table');
-    waitForInertiaRender($page, '[data-slot=collection-table]');
-    $page->navigate('/mano/duties?view=table');
-    waitForInertiaRender($page, '[data-slot=collection-table]');
+    $page->navigate("/mano/institutions/{$institution->id}");
+    waitForInertiaRender($page, '[data-slot=archived-record-alert]');
+    $page->click('[data-slot=archived-record-alert] button');
+    $page->assertNotPresent('[data-slot=archived-record-alert]');
+    expect($institution->fresh()->isArchived())->toBeFalse();
     $page->assertNoJavaScriptErrors();
 });
 
-it('opens a restored untitled institution and keeps it identifiable in the live list', function (): void {
+it('offers to open a restored untitled institution and keeps it identifiable in the live list', function (): void {
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
@@ -91,7 +77,10 @@ it('opens a restored untitled institution and keeps it identifiable in the live 
     waitForInertiaRender($page, '[data-slot=institution-collection-row]');
     $page->assertSee('Be pavadinimo · '.$institution->alias);
     $page->click('[data-slot=institution-collection-row]:has-text("'.$institution->alias.'") button[aria-label="Daugiau veiksmų"]:visible');
-    $page->click('[role=dialog] button:has-text("Atkurti ir atidaryti")');
+    $page->click('[role=dialog] button:has-text("Atkurti")');
+    waitForInertiaRender($page, '[data-sonner-toast] [data-action]:has-text("Atidaryti")');
+    expect($institution->fresh()->trashed())->toBeFalse();
+    $page->click('[data-sonner-toast] [data-action]:has-text("Atidaryti")');
     waitForInertiaRender($page, '[data-slot=record-title]');
     $page->assertPathIs('/mano/institutions/'.$institution->id);
     $page->assertSee('Be pavadinimo · '.$institution->alias);

@@ -74,6 +74,19 @@ class DutyPolicy extends ModelPolicy
         return true;
     }
 
+    /** The tenant a delegate assigns the member for; null when the actor manages the duty itself. A new member joins through the delegate's. */
+    public function delegatedTenantId(User $user, Duty $duty, ?User $member): ?int
+    {
+        if ($user->can('update', $duty)) {
+            return null;
+        }
+
+        $tenants = $this->sharedAssignableTenantIds($user, $duty);
+        $tenantId = ($member === null ? $tenants : $tenants->intersect($member->current_or_upcoming_tenants()->pluck('tenants.id')))->first();
+
+        return $tenantId === null ? null : (int) $tenantId;
+    }
+
     /** @return \Illuminate\Support\Collection<int, int> */
     public function sharedAssignableTenantIds(User $user, Duty $duty): \Illuminate\Support\Collection
     {

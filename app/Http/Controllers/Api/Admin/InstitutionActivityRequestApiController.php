@@ -85,7 +85,7 @@ class InstitutionActivityRequestApiController extends ApiController
         /** @var User $user */
         $user = $request->user();
 
-        return $askable->query($user)->where('is_active', true);
+        return $askable->query($user)->notArchived();
     }
 
     /**

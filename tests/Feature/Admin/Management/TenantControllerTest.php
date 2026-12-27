@@ -567,7 +567,7 @@ describe('primary institution', function (): void {
     test('the tenant collection provides the selected institution without loading all candidates', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create([
             'name' => ['lt' => 'Padalinio institucija', 'en' => 'Tenant institution'],
-            'is_active' => false,
+            'archived_at' => now(),
         ]);
         $this->tenant->update(['primary_institution_id' => $institution->id]);
 
@@ -576,6 +576,7 @@ describe('primary institution', function (): void {
             ->missing('assignableInstitutions')
             ->where('tenants', function ($tenants) use ($institution): bool {
                 $tenant = collect($tenants)->firstWhere('id', $this->tenant->id);
+                expect($tenant['can_view_primary_institution'])->toBeTrue();
                 expect($tenant['primary_institution'])->toMatchArray([
                     'id' => $institution->id,
                     'name' => 'Padalinio institucija',

@@ -569,6 +569,7 @@ declare global {
       created_at: string
       updated_at: string
       deleted_at?: string | null
+      base_duty_id?: string | null
       // mutators
       force_delete_blocked_reason: string
       has_protocol: boolean
@@ -713,7 +714,9 @@ declare global {
       created_at?: string | null
       updated_at?: string | null
       deleted_at?: string | null
+      archived_at?: string | null
       // mutators
+      is_archived: boolean
       force_delete_blocked_reason: string
       translatable_columns_from: Array<unknown>
       translations: unknown
@@ -1247,7 +1250,9 @@ declare global {
       created_at?: string | null
       updated_at?: string | null
       deleted_at?: string | null
+      archived_at?: string | null
       // mutators
+      is_archived: boolean
       force_delete_blocked_reason: string
       translatable_columns_from: Array<unknown>
       translations: unknown
@@ -2460,7 +2465,9 @@ declare global {
       created_at: string
       updated_at: string
       deleted_at?: string | null
+      archived_at?: string | null
       // mutators
+      is_archived: boolean
       force_delete_blocked_reason: string
       translatable_columns_from: Array<unknown>
       translations: unknown
@@ -2643,8 +2650,9 @@ declare global {
       deleted_at?: string | null
       languages?: string[] | null
       state_code?: string | null
-      retired_at?: string | null
+      archived_at?: string | null
       // mutators
+      is_archived: boolean
       force_delete_blocked_reason: string
       translatable_columns_from: Array<unknown>
       translations: unknown

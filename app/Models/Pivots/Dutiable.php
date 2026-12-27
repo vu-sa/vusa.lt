@@ -6,6 +6,7 @@ use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Responsibilities\AuthorizeDutyAssignment;
 use App\Casts\StudyLanguages;
 use App\Contracts\ImageMediaOwner;
+use App\Contracts\LockedByArchive;
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Events\DutiableChanged;
@@ -115,7 +116,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'use_original_duty_name',
 ])]
 #[Hidden(['ended_by_institution_deactivation'])]
-class Dutiable extends MorphPivot implements ImageMediaOwner
+class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
 {
     use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids;
 
@@ -135,7 +136,7 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
 
             $this->authorizeActingUser($duty, $stored);
             $this->keepInstitutionDeactivationEndDate($stored);
-            $this->refuseCurrentAssignmentInClosedInstitution($institution);
+            $this->refuseCurrentAssignmentInClosedInstitution($duty, $institution);
 
             // New rows can lack the attribute before the non-null database default applies.
             if (! $this->exists && $this->getAttribute('assignment_origin') === null) {
@@ -167,11 +168,11 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
         }
     }
 
-    private function refuseCurrentAssignmentInClosedInstitution(?Institution $institution): void
+    private function refuseCurrentAssignmentInClosedInstitution(?Duty $duty, ?Institution $institution): void
     {
         if (! $this->exists || $this->isDirty(['start_date', 'end_date', 'duty_id'])) {
             $current = $this->end_date === null || $this->end_date->gte(today());
-            if ($current && ($this->ended_by_institution_deactivation || ($institution !== null && ! $institution->is_active))) {
+            if ($current && ($this->ended_by_institution_deactivation || $duty?->archived_at !== null || $institution?->isArchived())) {
                 throw ValidationException::withMessages([
                     'end_date' => __('forms.helpers.institution_assignment_closed'),
                 ]);
@@ -460,5 +461,10 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
     public function tenants(): HasManyDeep
     {
         return $this->hasManyDeepFromRelations($this->duty(), (new Duty)->tenants());
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [$this->loadMissing(['duty' => fn ($query) => $query->withTrashed()])->duty];
     }
 }

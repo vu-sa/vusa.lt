@@ -350,6 +350,7 @@ export enum NotificationType {
     SupportRequestInvolved = 'support_request_involved',
     SupportRequestStatusChanged = 'support_request_status_changed',
     KeyExpiring = 'key_expiring',
+    SystemFailure = 'system_failure',
     SeasonGreeting = 'season_greeting',
     Welcome = 'welcome',
     TestPush = 'test_push',
@@ -424,6 +425,7 @@ export enum SharepointFolderEnum {
     PADALINIAI = 'PADALINIAI',
     INSTITUTIONS = 'INSTITUTIONS',
     MEETINGS = 'MEETINGS',
+    TRAININGS = 'TRAININGS',
 }
 export enum SharepointPermissionTypeEnum {
     VIEW = 'VIEW',

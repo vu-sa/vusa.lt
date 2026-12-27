@@ -9,6 +9,7 @@ use App\Enums\SearchableModelEnum;
 use App\Models\MailingList;
 use App\Services\Mailman\HyperkittyClient;
 use App\Services\Mailman\MailmanClient;
+use App\Services\Monitoring\TaskRunLog;
 use App\Services\Typesense\TypesenseManager;
 use App\Settings\DocumentDiscoverySettings;
 use Illuminate\Support\Carbon;
@@ -23,7 +24,10 @@ use Typesense\Client;
 
 class SystemMonitorService
 {
-    public function __construct(private readonly ServiceProbes $probes = new ServiceProbes) {}
+    public function __construct(
+        private readonly ServiceProbes $probes = new ServiceProbes,
+        private readonly TaskRunLog $runs = new TaskRunLog,
+    ) {}
 
     /**
      * How long a live SMTP probe is cached.
@@ -46,26 +50,19 @@ class SystemMonitorService
 
     private const int SCHEDULER_WARNING_SECONDS = 3600;
 
-    /**
-     * Cache key holding the timestamp of the scheduler's last run. Written by
-     * the scheduler-heartbeat entry in routes/console.php.
-     */
-    public const string HEARTBEAT_CACHE_KEY = 'scheduler.last_run';
-
-    /**
-     * Written by the QueueHeartbeat job the scheduler dispatches every minute, so a stale value
-     * means the default-queue workers stopped picking up jobs (or the scheduler stopped).
-     */
-    public const string QUEUE_HEARTBEAT_CACHE_KEY = 'queue.last_processed';
-
     private const int QUEUE_HEALTHY_SECONDS = 600;
 
     private const int QUEUE_WARNING_SECONDS = 3600;
 
+    /** One job there may take 30 minutes, and nothing reports in while it runs. */
+    private const int LONG_RUNNING_QUEUE_HEALTHY_SECONDS = 2700;
+
+    private const int LONG_RUNNING_QUEUE_WARNING_SECONDS = 7200;
+
     /**
      * Get a complete snapshot of system health.
      *
-     * @return array{redis: array, database: array, cache: array, typesense: array, scheduler: array, queue: array, reverb: array, digest: array, ex_officio: array, mail: array, sharepoint_documents: array, mailman: array, integrations: array, system: array}
+     * @return array{redis: array, database: array, cache: array, typesense: array, scheduler: array, queue: array, long_running_queue: array, background_work: array, reverb: array, digest: array, ex_officio: array, mail: array, sharepoint_documents: array, mailman: array, integrations: array, system: array}
      */
     public function getAllStatus(): array
     {
@@ -76,6 +73,8 @@ class SystemMonitorService
             'typesense' => $this->getTypesenseStatus(),
             'scheduler' => $this->getSchedulerStatus(),
             'queue' => $this->getQueueStatus(),
+            'long_running_queue' => $this->getLongRunningQueueStatus(),
+            'background_work' => $this->getBackgroundWorkStatus(),
             'reverb' => $this->probes->reverbStatus(),
             'digest' => $this->getDigestStatus(),
             'ex_officio' => $this->getExOfficioIntegrityStatus(),
@@ -113,7 +112,7 @@ class SystemMonitorService
     public function getSchedulerStatus(): array
     {
         return $this->heartbeatStatus(
-            self::HEARTBEAT_CACHE_KEY,
+            TaskRunLog::SCHEDULER,
             self::SCHEDULER_HEALTHY_SECONDS,
             self::SCHEDULER_WARNING_SECONDS,
             neverMessage: 'The scheduler has never reported in. Check that cron runs `schedule:run`.',
@@ -129,7 +128,7 @@ class SystemMonitorService
     public function getQueueStatus(): array
     {
         return $this->heartbeatStatus(
-            self::QUEUE_HEARTBEAT_CACHE_KEY,
+            TaskRunLog::QUEUE,
             self::QUEUE_HEALTHY_SECONDS,
             self::QUEUE_WARNING_SECONDS,
             neverMessage: 'No queue worker has processed the heartbeat job yet. Check the `laravel-worker` supervisor program.',
@@ -138,13 +137,50 @@ class SystemMonitorService
     }
 
     /**
+     * The worker of the `long-running` connection: SharePoint, mailing lists, text extraction.
+     *
      * @return array<string, mixed>
      */
-    private function heartbeatStatus(string $cacheKey, int $healthySeconds, int $warningSeconds, string $neverMessage, string $staleMessage): array
+    public function getLongRunningQueueStatus(): array
     {
-        $lastRun = Cache::get($cacheKey);
+        return $this->heartbeatStatus(
+            TaskRunLog::LONG_RUNNING_QUEUE,
+            self::LONG_RUNNING_QUEUE_HEALTHY_SECONDS,
+            self::LONG_RUNNING_QUEUE_WARNING_SECONDS,
+            neverMessage: 'The long-running worker has never reported in. Check the `laravel-long-running-worker` supervisor program.',
+            staleMessage: 'The long-running worker has not processed a job recently. Check the `laravel-long-running-worker` supervisor program.',
+        );
+    }
 
-        if (! is_string($lastRun) || $lastRun === '') {
+    /**
+     * Scheduled tasks and queued jobs that failed, were skipped or did not run on time.
+     *
+     * @return array{status: string, problems: list<array{name: string, state: string, last_success: string|null, last_failure: string|null, error: string|null}>, details: list<array{key: string, value: string}>, message: string|null}
+     */
+    public function getBackgroundWorkStatus(): array
+    {
+        $problems = $this->runs->problems();
+        $lastBackup = $this->runs->lastBeat(TaskRunLog::TASK_PREFIX.'database-backup');
+
+        return [
+            'status' => $problems === [] ? 'healthy' : 'warning',
+            'message' => $problems === [] ? null : trans_choice('sistema.background.problems', count($problems)),
+            'problems' => $problems,
+            'details' => [
+                ['key' => __('sistema.background.failed_jobs'), 'value' => (string) DB::table('failed_jobs')->count()],
+                ['key' => __('sistema.background.last_backup'), 'value' => $lastBackup?->format('Y-m-d H:i') ?? '—'],
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function heartbeatStatus(string $name, int $healthySeconds, int $warningSeconds, string $neverMessage, string $staleMessage): array
+    {
+        $lastRunAt = $this->runs->lastBeat($name);
+
+        if ($lastRunAt === null) {
             return [
                 'status' => 'error',
                 'running' => false,
@@ -155,7 +191,6 @@ class SystemMonitorService
             ];
         }
 
-        $lastRunAt = Carbon::parse($lastRun);
         $secondsSince = (int) $lastRunAt->diffInSeconds(now(), absolute: true);
 
         $status = match (true) {

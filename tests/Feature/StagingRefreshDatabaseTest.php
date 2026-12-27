@@ -1,13 +1,18 @@
 <?php
 
+use App\Console\Commands\StagingRefreshDatabase;
 use App\Models\FileableFile;
 use App\Models\Navigation;
 use App\Models\QuickLink;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\StagingAccountScrubber;
+use App\Services\StagingMediaStore;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Console\ClosureCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -223,6 +228,20 @@ describe('scrubbing personal data', function (): void {
             ->and(DB::table('push_subscriptions')->count())->toBe(0);
     });
 
+    test('it drops the outcomes of production tasks and starts the heartbeats afresh', function (): void {
+        DB::table('scheduled_task_runs')->delete();
+        DB::table('scheduled_task_runs')->insert([
+            ['name' => 'task:database-backup', 'last_success_at' => now('UTC')->subDay()],
+            ['name' => 'heartbeat:queue', 'last_success_at' => now('UTC')->subDay()],
+        ]);
+
+        $this->artisan('staging:refresh-database', ['--scrub-only' => true, '--skip-reindex' => true])->assertExitCode(0);
+
+        $run = DB::table('scheduled_task_runs')->sole();
+        expect($run->name)->toBe('heartbeat:queue')
+            ->and($run->last_success_at > now('UTC')->subMinute()->toDateTimeString())->toBeTrue();
+    })->skip(fn (): bool => ! Schema::hasTable('scheduled_task_runs'), 'Needs the table from the failure alerts change.');
+
     test('it empties production fileable files only when staging SharePoint is writable', function (bool $readOnly, int $remaining): void {
         config(['app.sharepoint_read_only' => $readOnly]);
         FileableFile::factory()->create();
@@ -297,5 +316,57 @@ describe('the scheduled task', function (): void {
             ->all();
 
         expect($names)->not->toContain('staging:refresh-database');
+    });
+});
+
+describe('maintenance during the import', function (): void {
+    beforeEach(function (): void {
+        $this->source = sys_get_temp_dir().'/staging-refresh-source-'.Str::random(8);
+        File::ensureDirectoryExists($this->source);
+        File::put($this->source.'/backup_20261001_000000.sql.gz', '');
+        config(['app.env' => 'staging', 'app.staging_refresh.source_backup_dir' => $this->source]);
+
+        $this->calls = $calls = new ArrayObject;
+        foreach (['down {--retry=} {--render=}', 'up', 'migrate {--force}'] as $signature) {
+            app(Kernel::class)->registerCommand(new ClosureCommand($signature, fn (): int => $calls->append(Str::before($signature, ' ')) ?? 0));
+        }
+    });
+
+    afterEach(fn () => File::deleteDirectory($this->source));
+
+    test('a failed import leaves staging down', function (): void {
+        $this->mock(StagingMediaStore::class)->shouldReceive('rootError')->andReturnNull();
+        app(Kernel::class)->registerCommand(new #[Signature('staging:refresh-database {--source=} {--scrub-only} {--skip-reindex}')] class extends StagingRefreshDatabase
+        {
+            protected function dropAllTables(): bool
+            {
+                return true;
+            }
+
+            protected function import(string $backup): bool
+            {
+                return false;
+            }
+        });
+
+        $this->artisan('staging:refresh-database', ['--skip-reindex' => true])
+            ->expectsOutputToContain('stays in maintenance mode')->assertFailed();
+
+        expect($this->calls->getArrayCopy())->toBe(['down']);
+    });
+
+    test('a stale backup is refused before anything is touched', function (): void {
+        touch($this->source.'/backup_20261001_000000.sql.gz', now()->subHours(49)->timestamp);
+
+        $this->artisan('staging:refresh-database')->expectsOutputToContain('older than 48 hours')->assertFailed();
+
+        expect($this->calls->getArrayCopy())->toBe([]);
+    });
+
+    test('a failed migration is reported', function (): void {
+        app(Kernel::class)->registerCommand(new ClosureCommand('migrate {--force}', fn (): int => 1));
+
+        $this->artisan('staging:refresh-database', ['--scrub-only' => true, '--skip-reindex' => true])
+            ->expectsOutputToContain('Migrations failed')->assertFailed();
     });
 });

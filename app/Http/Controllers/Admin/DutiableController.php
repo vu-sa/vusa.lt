@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Dutiables\AssignBaseTerm;
 use App\Actions\Media\SyncImageMedia;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\Dutiables\DestroyDutiableRequest;
@@ -42,11 +43,13 @@ class DutiableController extends AdminController
     public function store(StoreDutiableRequest $request, SyncImageMedia $syncImage, DutyAssignmentService $assignments): RedirectResponse
     {
         $data = $request->safe();
-        $duty = Duty::query()->findOrFail($data['duty_id']);
+        $duty = Duty::query()->whereKey($data['duty_id'])->firstOrFail();
         $tenantId = $request->delegatedTenantId();
 
         $userId = DB::transaction(function () use ($request, $data, $duty, $tenantId, $syncImage, $assignments): string {
-            $assignments->lockDuty($duty);
+            $base = $data->boolean('add_base_term') ? $duty->baseDuty()->first() : null;
+            $assignments->lockDuties($base === null ? collect([$duty]) : collect([$duty, $base]));
+            $duty->refreshForUpdate();
             $userId = $request->isCreatingMember()
                 ? User::create([
                     'name' => $data['new_user']['name'],
@@ -54,6 +57,13 @@ class DutiableController extends AdminController
                     'phone' => $data['new_user']['phone'] ?? null,
                 ])->id
                 : $data['user_id'];
+
+            if ($data->boolean('add_base_term')) {
+                AssignBaseTerm::execute(
+                    $duty, User::findOrFail($userId), $request->user(),
+                    $data->only(['start_date', 'end_date']), $request->isCreatingMember(),
+                );
+            }
 
             $dutiable = $assignments->startTerm($duty, $userId, $tenantId, [
                 ...$data->only([

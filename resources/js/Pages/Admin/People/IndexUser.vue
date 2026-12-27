@@ -47,7 +47,7 @@
       <a v-else-if="column.key === 'email' && item.email" :href="`mailto:${item.email}`" class="text-muted-foreground hover:text-brand">{{ item.email }}</a>
       <template v-else-if="column.key === 'years'">
         <StatusBadge v-if="noUnit(item)" :status="withoutUnit" />
-        <span v-else :class="['tabular-nums', isFormer(item) ? 'text-muted-foreground' : 'text-foreground']">{{ yearSpan(item) ?? '—' }}</span>
+        <span v-else :class="['tabular-nums', item.is_former ? 'text-muted-foreground' : 'text-foreground']">{{ yearSpan(item) ?? '—' }}</span>
       </template>
       <template v-else-if="column.key === 'duties'">
         <MemberTermsSummary
@@ -167,6 +167,8 @@ type UserRow = App.Entities.User & {
   duties_count?: number;
   current_duties_count?: number;
   is_current?: boolean;
+  /** Had a term, and none is current or upcoming; role-only accounts are neither. */
+  is_former?: boolean;
   last_term_end?: string | null;
   last_action?: string | null;
   force_delete_blocked_reason?: string | null;
@@ -202,6 +204,7 @@ const source = useDatabaseCollectionSource<UserRow>({
     lastPage: props.users.meta.last_page,
   },
   defaultSort: 'name:asc',
+  defaultFilters: { membership: 'current' },
   facets: [{
     field: 'membership',
     get label() { return $t('Narystė'); },
@@ -243,6 +246,7 @@ const rowAbilities = useRowAbilities('users', () => isTrash ? [] : source.items.
 const actions = useCollectionRecordActions({
   source,
   routePrefix: 'users',
+  deleteNote: () => $t('forms.delete_notes.user'),
   onMutated: id => rowAbilities.invalidate([id]),
   canRestore: () => canCreate.value,
   canForceDelete: () => canForceDelete.value,
@@ -259,8 +263,6 @@ const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
 const withoutUnit: StatusPresentation = { label: 'Be padalinio', role: 'attention', icon: CircleSlash };
 const noUnit = (user: UserRow) => Number(user.duties_count ?? 0) === 0;
 
-/** Someone with a duty history and nothing in force today; role-only accounts are neither. */
-const isFormer = (user: UserRow) => !noUnit(user) && user.is_current === false;
 const yearSpan = (user: UserRow) => termYearSpan(
   (user.duties ?? []).map(duty => (duty as { pivot?: { start_date?: string | null; end_date?: string | null } }).pivot ?? {}),
   $t('dabar'),

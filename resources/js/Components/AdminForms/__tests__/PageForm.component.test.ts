@@ -118,6 +118,16 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     return wrapper.find('[data-testid="toggle-breadcrumbs"] [role="checkbox"]');
   }
 
+  it('checks a chosen parent page straight away', () => {
+    wrapper = createWrapper();
+    const vm = wrapper.vm as unknown as PageFormVm & { onParentConfirm: (hits: unknown[]) => void };
+
+    vm.onParentConfirm([{ recordId: '7', title: 'Tėvinis' }]);
+
+    expect(vm.form.parent_id).toBe(7);
+    expect(vm.form.validate).toHaveBeenCalledWith('parent_id');
+  });
+
   it('defaults show_breadcrumbs to true when the page omits it', () => {
     wrapper = createWrapper({
       page: { ...defaultPage, show_breadcrumbs: undefined },

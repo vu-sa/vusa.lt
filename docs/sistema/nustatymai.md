@@ -53,7 +53,10 @@ birželio 30 d. Kadencijos tvarkomos adresu `/mano/settings/cadences`.
   superadministratorius. Kitų padalinių institucijų ir bendrų kadencijų padalinio atsakomybės keisti
   negali. Jei institucija turi bent vieną savą kadenciją, bendros jai **visai nebetaikomos**.
 - Kadencijos ribą galima susieti su **posėdžiu** (pvz., rinkimų konferencija): tada jos data imama iš
-  posėdžio ir pasikeičia, kai perkeliamas posėdis.
+  posėdžio ir pasikeičia, kai perkeliamas posėdis. Kadencija baigiasi dieną prieš ją užbaigiantį posėdį,
+  todėl tas pats posėdis gali pradėti kitą.
+- Tos pačios institucijos kadencijos, kaip ir bendros, **negali persidengti**. Jei perkėlus posėdį jos
+  persidengtų, kadencijų datos lieka tokios, kokios buvo.
 - Numatytosios pradžios ir pabaigos dienos (mėnuo ir diena) nurodomos tame pačiame puslapyje ir
   siūlomos kuriant naują kadenciją.
 - Dvejus kalendorinius metus apimanti kadencija vadinama abiem metais (pvz., „2025–2026“).

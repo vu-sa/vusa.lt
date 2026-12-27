@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybės
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Browser/CollectionTrashRefreshTest.php
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts
@@ -126,9 +126,9 @@ Pakeitimai įrašomi išsaugojus formą. Kai skaičius įrašytas, pareigybės p
 Institucijos puslapyje rodomi dabartiniai nariai, nesumuojant pareigybių vietų.
 Bendrų pareigybių [padalinių kvotos](#bendros-pareigybes) tikrinamos atskirai.
 
-- Veikianti pareigybė be dabartinių narių laikoma **neužimta**. Sąrašuose ji žymima perspėjimo
+- Pareigybė be dabartinių narių laikoma **neužimta**. Sąrašuose ji žymima perspėjimo
   ženklu, o pareigybės puslapyje pirmoje kortelėje rodoma būsena **Neužimta**. Klausimo ženklo mygtukas šalia būsenos atveria paaiškinimą.
-- [Nebeveikianti](#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
+- [Archyvuota](#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
 
 <ChangelogNote date="2026-10-25" title="Vietų skaičius – tik informacijai">
 
@@ -145,6 +145,17 @@ tipą ar konkretų organą ši pareigybė atsako (pavyzdžiui, *Studentų atstov
 
 Atsakomybė nurodo sistemai, kas gauna atstovų registracijos anketas, posėdžių klausimus ir veiklos
 ataskaitas. Plačiau apie atsakomybių mechanizmą skaityk skyriuje [Atsakomybės](/pagrindai/atsakomybes).
+
+Atsakomybę, kurią pareigybė gauna per tipą ar instituciją, galima išjungti tik jai: prie atsakomybės spausk
+**Netaikyti**. Pavyzdžiui, dvi pareigybės turi tą patį koordinatoriaus tipą, bet už atstovus atsako tik viena.
+Išjungta atsakomybė lieka sąraše su žyma **Netaikoma**, o mygtukas **Taikyti vėl** ją grąžina. Tiesiogiai
+pareigybei suteikta atsakomybė galioja ir toliau. Mygtukus mato tie, kas gali redaguoti pareigybę ir suteikti tą atsakomybę.
+
+<ChangelogNote date="2026-12-27" title="Atsakomybės netaikymas">
+
+Vienai pareigybei galima išjungti per tipą ar instituciją gautą atsakomybę.
+
+</ChangelogNote>
 
 ### Bendros pareigybės tarp padalinių (kvotos) {#bendros-pareigybes}
 
@@ -197,19 +208,45 @@ pirmininkas pagal pareigas yra ir padalinio tarybos narys.
 - Rankiniu būdu keisti *ex officio* laikotarpio datų negalima – jos visada seka pagrindinių
   pareigų datas.
 
-### Nebeveikiančios pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
+### Iš narių renkamos pareigos {#renkamos-pareigos}
 
-Nebeveikianti pareigybė atrenkama filtru **Būsena**, o turint redagavimo teisę jos būsena keičiama
-peržiūros kortelėje arba formoje (įsigalioja išsaugojus). Prieš pažymint pareigybę nebeveikiančia
-reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius. Institucijos būsena rodoma
-atskira žyma **Nebeveikianti institucija** ir nekeičia pačios pareigybės būsenos.
+Kai kurias pareigas eina vienas iš institucijos narių, pavyzdžiui, Parlamento pirmininkas yra ir Parlamento narys.
+Pirmininko pareigybės formoje, **Papildomuose nustatymuose**, lauke **Renkama iš** pasirenkama nario pareigybė.
+Tai tinka bet kurioms pareigoms, ne tik pirmininko.
+
+- Skiriant žmogų, kuris tomis datomis nėra narys, pasiūloma **Pridėti ir į pareigybę „…“**. Pasiūlymo galima atsisakyti.
+- Nario pareigybės puslapyje žmogus rodomas vieną kartą, su žyma, pavyzdžiui, *Pirmininkas*.
+- Jei pareigų laikotarpis nepatenka į narystės laikotarpį, tai parodoma
+  [laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai). Datos pačios nekeičiamos.
+- Abi pareigybės turi būti toje pačioje institucijoje. Pareigybė, iš kurios renkama, pati negali būti renkama iš kitos.
+
+Kitaip nei [ex officio](#ex-officio) atveju, narystė čia nesukuriama automatiškai: pirma tampama nariu, tada – pirmininku.
+
+<ChangelogNote date="2026-12-27" title="Iš narių renkamos pareigos">
+
+Pareigybę galima susieti su ta, iš kurios narių ji renkama.
+
+</ChangelogNote>
+
+### Kadencijos istorijoje {#kadencijos-istorijoje}
+
+Pareigybės puslapio **Laikotarpių istorijoje** žmogus rodomas prie kiekvienos kadencijos, kurią ėjo pareigas, net jei jo
+laikotarpis vienas. Nuo antrosios parašoma, kelinta tai kadencija, pavyzdžiui, *2-oji kadencija*. Skaičiuojamos visos
+kadencijos toje institucijoje, nesvarbu, kurią pareigybę žmogus ėjo. Trumpesnis nei 45 dienų persidengimas su kadencija neskaičiuojamas,
+nebent tai vienintelė laikotarpio kadencija.
+
+### Archyvuotos pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
+
+Pareigybė [archyvuojama](/pagrindai/platforma#archyvavimas) iš meniu **⋯** arba formos apačioje, o randama filtru
+**Būsena**. Pirmiau reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius. Archyvuotos institucijos
+pareigybės taip pat neredaguojamos ir vėl veikia, kai institucija grąžinama iš archyvo.
 
 Pareigybės istorija neturėtų trūkinėti, net jei pareigybė keitėsi:
 
-- **Nebeveikianti pareigybė** – tokia, kurios nebeinama (pvz., projektų koordinatoriaus vieta vienais metais
+- **Archyvuota pareigybė** – tokia, kurios nebeinama (pvz., projektų koordinatoriaus vieta vienais metais
   nebuvo užpildyta arba pareigybė buvo padalinta į dvi). Ji lieka su visais buvusiais nariais, tačiau
   nebesiūloma [Pareigybių atnaujinimo vedlyje](/organizacija/pareigybiu-atnaujinimas) ir pareigybių
-  paieškoje priskiriant narį. Nebeveikiančia pažymėti galima tik tada, kai pareigybės šiuo metu niekas neina.
+  paieškoje priskiriant narį. Jos sujungti ar paversti ankstesniu pavadinimu negalima, kol ji negrąžinta iš archyvo.
 - **Ankstesni pavadinimai** – kai pareigybė **tik pervadinama**, tai ta pati pareigybė: senasis pavadinimas
   išsaugomas su data, iki kada jis galiojo. Seni laikotarpiai pareigybės ir nario puslapiuose rodomi su tuo metu
   galiojusiu pavadinimu („Kaip: …“). Viešuose kontaktuose rodomi tik dabartiniai nariai, todėl ten matomas
@@ -241,7 +278,7 @@ priežastis. Tokį ryšį pervadinimu gali paversti Superadministratorius.
 
 <ChangelogNote date="2026-10-02" title="Pareigybės istorija">
 
-Pareigybę galima pažymėti nebeveikiančia, išsaugoti ankstesnius jos pavadinimus ir susieti su pareigybe,
+Galima išsaugoti ankstesnius pareigybės pavadinimus ir susieti su pareigybe,
 kurios darbą ji perėmė.
 
 </ChangelogNote>
@@ -249,7 +286,7 @@ kurios darbą ji perėmė.
 <ChangelogNote date="2026-10-27" title="Datuota pareigybės istorija">
 
 Pirmtakės susiejamos su data, todėl sujungtas ir vėl atskirtas pareigybes galima susieti iš naujo. Pervadinimą, įrašytą
-kaip naują pareigybę, galima paversti ankstesniu pavadinimu. Būsenos vadinamos „Veikianti“ ir „Nebeveikianti“.
+kaip naują pareigybę, galima paversti ankstesniu pavadinimu.
 
 </ChangelogNote>
 
@@ -260,7 +297,7 @@ Lietuviškas pareigybės pavadinimas prie nario gali būti pritaikytas pagal jo 
 [originalaus pavadinimo parinktį priskyrimo lange](#priskirti-nari).
 
 Pareigybę kurk vienu pavadinimu. Įspėjimas **Aptiktas pareigybės dublikatas** parodo panašų esamą
-įrašą, net jei skiriasi pavadinimo galūnė. Patikrink ir ankstesnius pavadinimus bei nebeveikiančias
+įrašą, net jei skiriasi pavadinimo galūnė. Patikrink ir ankstesnius pavadinimus bei archyvuotas
 pareigybes. Jei tai ta pati pareigybė, naudok esamą įrašą arba jį vėl aktyvuok, kad istorija liktų
 vienoje vietoje.
 
@@ -286,7 +323,6 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
   - *Trūksta LT pavadinimo* – pareigybės be lietuviško pavadinimo.
   - *Pasikartojantys nariai* – pareigybės, kuriose tas pats žmogus turi kelis persidengiančius
     laikotarpius.
-  - *Nebeveikiančios* – pareigybės, kurių nebeinama, bet istorija išlaikoma.
   - *Galimi dublikatai* – tas pats kaip greitasis filtras.
 - **Filtras „Istorija“** (ir greitasis filtras **„Su istorija“**) atrenka pareigybes, kurios buvo
   *pervadintos*, *susietos su kitomis pareigybėmis* (pirmtakėmis ar perėmėjomis) arba turi bet kurį iš šių pakeitimų.
@@ -314,7 +350,7 @@ suskirstytas į skirtukus:
    - Pareigybės aprašymas.
    - Kitos tos pačios institucijos pareigybės ir kiek narių jas eina. Paspaudus eilutę, taip pat ir ties **+N** žyma, atveriamas tos pareigybės puslapis.
    - *Pareigybės istorija*: datuota laiko juosta – pervadinimai, pirmtakės ir pareigybės, perėmusios šios darbą
-     (žr. [Istorija](#istorija)). Mygtukas **Susieti ankstesnę pareigybę** leidžia pasirinkti ir nebeveikiančias pareigybes.
+     (žr. [Istorija](#istorija)). Mygtukas **Susieti ankstesnę pareigybę** leidžia pasirinkti ir archyvuotas pareigybes.
 3. **Atsakomybės**:
    - Padaliniai, institucijų tipai ar konkretūs organai, kuriuos ši pareigybė koordinuoja.
    - Mygtukas **Pridėti atsakomybę** leidžia priskirti naują koordinavimo sritį.
@@ -333,7 +369,7 @@ Istorinis įrašas išlieka. Jei paskutinė pareigų diena buvo vakar, įrašyk 
 ### Nario priskyrimas ir šalinimas {#priskirti-nari}
 
 Paspaudus **Priskirti** pareigybės puslapyje:
-1. Pasirenkamas narys. Paieškoje pirmiausia rodomi dabartiniai nariai, o buvę pažymimi „Buvęs narys · metai“.
+1. Pasirenkamas narys. Buvę nariai paieškoje parodomi paspaudus **Rodyti buvusius** ir pažymimi „Buvęs narys · metai“.
    Jei žmogaus sistemoje dar nėra, jį galima sukurti čia pat – užtenka vardo ir pavardės, o el. paštas
    nebūtinas (aktualu buvusiems nariams; be el. pašto jie tiesiog negauna laiškų). Sukurti naują narį
    gali tie, kurie turi teisę kurti narius.
@@ -341,6 +377,7 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    pabaiga. Pasirinkus ankstesnę kadenciją, datos užpildomos visam jos laikotarpiui. Kadencijos imamos
    iš institucijos [kadencijų](/sistema/nustatymai#kadencijos), o jei institucija savų neturi – iš bendrųjų.
 3. Jei reikia, datos pataisomos ranka – tada pasirinkimas tampa „Kitos datos“.
+   Jei narys tuo metu pareigybę jau eina arba pabaiga ankstesnė už pradžią, klaida parodoma dar prieš išsaugant.
 4. Dalyje **Rodoma vusa.lt** galima nurodyti papildomą el. paštą, nuotrauką, **Papildomą aprašymą**
    (viešame kontaktų sąraše jis rodomas vietoj pareigybės aprašymo) ir pažymėti **Viešame puslapyje
    naudoti originalų pareigybės pavadinimą**. Kuratorių pareigybėms čia pat rodomos ir
@@ -378,7 +415,7 @@ visa pakopa. Jame žymima **Lietuvių**, **Anglų** arba abi. Kai nenurodyta nei
 kuruojama lietuviškai.
 
 Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
-kalbomis rodomi prie kiekvienos. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
+kalbomis rodomi prie kiekvienos. Iš pradžių matomi visi, pirmiausia – kuruojantys puslapio kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,
@@ -432,7 +469,6 @@ viršuje (`/mano/duties/create`):
 
 Redagavimas pasiekiamas pareigybės puslapyje per **⋯ → Redaguoti pareigybę** (`/mano/duties/{id}/edit`).
 Redaguojant papildomai rodoma:
-- **Būsena** – **Veikianti** arba [**Nebeveikianti**](#istorija).
 - **Ankstesni pavadinimai** – išskleidžiamas sąrašas po pavadinimo lauku, su data „Naudotas iki“. Pakeitus
   pavadinimą, senasis pridedamas automatiškai (galiojęs iki vakar) ir pažymimas „Naujas“; jei tai buvo tik rašybos
   klaida, eilutę galima ištrinti.
@@ -469,11 +505,10 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 ### Šiukšliadėžė {#trynimas}
 
 - Pareigybės ištrynimas per **⋯ → Ištrinti pareigybę** perkelia ją į šiukšliadėžę.
-- Pareigybės su dabartiniais ar būsimais nariais ištrinti negalima: pirmiau užbaik jų pareigas.
+- Ištrinti galima tik pareigybę, kurios niekas nėra ėjęs. Kitos [archyvuojamos](#istorija).
 - Ištrintą pareigybę galima bet kada **atkurti** iš šiukšliadėžės sąrašo.
 - **Galutinis ištrynimas visam laikui yra blokuojamas**, jei pareigybė kada nors
   turėjo bent vieną narį. Taip apsaugomas duomenų vientisumas ir studentų atstovavimo istorija.
-  Jei pareigybė nebenaudojama, tiesiog palik ją ištrintą šiukšliadėžėje.
 
 ## Kas ką gali {#teises}
 
@@ -486,10 +521,10 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 | Priskirti narius savo padalinyje | – | ✓ | – | ✓, visų padalinių | ✓ |
 | Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse | – | ✓ | – | ✓ | ✓ |
 | Priskiriant sukurti naują narį | – | ✓ | – | ✓ | ✓ |
-| Pažymėti pareigybę nebeveikiančia, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | – | ✓, visų padalinių | ✓ |
+| Archyvuoti pareigybę, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | – | ✓, visų padalinių | ✓ |
 | Sujungti pareigybes | – | – | – | – | ✓ |
 | Pridėti pareigybės atsakomybes | – | ✓, tik savo turimas | – | ✓, tik savo turimas | ✓ |
-| Ištrinti pareigybę į šiukšliadėžę / atkurti | – | ✓ | – | ✓ | ✓ |
+| Ištrinti pareigybę į šiukšliadėžę (tik be istorijos) / atkurti | – | ✓ | – | ✓ | ✓ |
 | Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | ✓ | ✓ |
 
 **Revizuoti VU SA veiklą** mato visų padalinių pareigybes ir gali redaguoti tik savo pareigybes.

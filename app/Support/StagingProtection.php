@@ -8,6 +8,9 @@ final class StagingProtection
 {
     public const string STAGING_MEDIA_DISK = 'stagingMedia';
 
+    /** @var list<string> Outside public/, so staging has its own copy. */
+    public const array PRIVATE_MEDIA_DISKS = ['supportEvidence', 'commentImages'];
+
     public static function filesAreReadOnly(): bool
     {
         return config('app.env') === 'staging' && (bool) config('app.files_read_only');
@@ -18,7 +21,7 @@ final class StagingProtection
      */
     public static function diskIsWritable(?string $disk): bool
     {
-        return ! self::filesAreReadOnly() || in_array($disk, [self::STAGING_MEDIA_DISK, 'supportEvidence'], true);
+        return ! self::filesAreReadOnly() || in_array($disk, [self::STAGING_MEDIA_DISK, ...self::PRIVATE_MEDIA_DISKS], true);
     }
 
     /**

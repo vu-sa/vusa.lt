@@ -44,6 +44,8 @@ export const UpcomingWithRegistration = meta.story();
 export const LiveOnline = meta.story({ args: { state: 'live' } });
 export const Past = meta.story({ args: { state: 'past' } });
 export const MultiDay = meta.story({ args: { state: 'multiDay' } });
+/** Runs until midnight, so registration stays open after its stored hours. */
+export const AllDayToday = meta.story({ args: { state: 'allDayToday' } });
 export const NoImage = meta.story({ args: { state: 'noImage' } });
 export const MeetingLinked = meta.story({ args: { state: 'meetingLinked' } });
 /** The meeting has no public page, so its decisions are shown on the event. */

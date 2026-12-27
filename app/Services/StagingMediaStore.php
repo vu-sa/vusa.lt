@@ -22,10 +22,14 @@ class StagingMediaStore
      */
     public function rootError(): ?string
     {
-        $privateRoot = realpath((string) config('filesystems.disks.supportEvidence.root'));
         $privateParent = realpath(storage_path('app/private'));
-        if ($privateRoot !== false && ($privateParent === false || ! str_starts_with($privateRoot, $privateParent.DIRECTORY_SEPARATOR))) {
-            return 'The support evidence disk must live inside this application\'s private storage directory.';
+
+        foreach ($this->privateRoots() as $disk => $path) {
+            $privateRoot = realpath($path);
+
+            if ($privateRoot !== false && ($privateParent === false || ! str_starts_with($privateRoot, $privateParent.DIRECTORY_SEPARATOR))) {
+                return "The {$disk} disk must live inside this application's private storage directory.";
+            }
         }
 
         $root = realpath($this->root());
@@ -58,11 +62,20 @@ class StagingMediaStore
             File::cleanDirectory($this->root());
         }
 
-        $privateRoot = (string) config('filesystems.disks.supportEvidence.root');
-        if (File::isDirectory($privateRoot)) {
-            File::cleanDirectory($privateRoot);
+        foreach ($this->privateRoots() as $privateRoot) {
+            if (File::isDirectory($privateRoot)) {
+                File::cleanDirectory($privateRoot);
+            }
         }
 
         return true;
+    }
+
+    /** @return array<string, string> */
+    private function privateRoots(): array
+    {
+        return collect(StagingProtection::PRIVATE_MEDIA_DISKS)
+            ->mapWithKeys(fn (string $disk): array => [$disk => (string) config("filesystems.disks.{$disk}.root")])
+            ->all();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Actions\GetInstitutionManagers;
 use App\Actions\Notifications\RecordNotificationDelivery;
+use App\Actions\Notifications\SendRegistrationConfirmation;
 use App\Events\StudentRepRegistrationCreated;
 use App\Helpers\AddressivizeHelper;
 use App\Mail\ConfirmStudentRepRegistration;
@@ -12,7 +13,6 @@ use App\Models\User;
 use App\Notifications\StudentRepRegistrationNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class SendStudentRepRegistrationNotification implements ShouldQueue
@@ -36,29 +36,14 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
         $fieldResponses = FieldResponse::query()->with('formField')
             ->where('registration_id', $event->registration->id)->get();
 
-        $emailResponse = null;
-        $nameResponse = null;
+        $email = $fieldResponses->first(fn (FieldResponse $response): bool => $response->formField->subtype === 'email')?->getValue();
+        $name = (string) $fieldResponses->first(fn (FieldResponse $response): bool => $response->formField->subtype === 'name')?->getValue();
 
-        foreach ($fieldResponses as $fieldResponse) {
-            $subtype = $fieldResponse->formField->subtype;
-
-            if ($subtype === 'email' && $emailResponse === null) {
-                $emailResponse = $fieldResponse;
-            } elseif ($subtype === 'name' && $nameResponse === null) {
-                $nameResponse = $fieldResponse;
-            }
-
-            if ($emailResponse !== null && $nameResponse !== null) {
-                break;
-            }
-        }
-        if (! $emailResponse || ! $nameResponse) {
+        if (! is_string($email) || $email === '' || $name === '') {
             Log::error('Missing email or name field in student rep registration', [
                 'registration_id' => $event->registration->id,
                 'form_id' => $form->id,
             ]);
-
-            return;
         }
 
         // Get institution managers
@@ -71,8 +56,8 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
                 'institution_name' => $institution->name,
                 'registration_id' => $event->registration->id,
                 ...($form->is_anonymous ? [] : [
-                    'registration_email' => $emailResponse->getValue(),
-                    'registration_name' => $nameResponse->getValue(),
+                    'registration_email' => $email,
+                    'registration_name' => $name,
                 ]),
             ]);
         }
@@ -81,29 +66,30 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
         $primaryManager = $managers->first();
 
         $registrationKey = "student-rep-registration:{$event->registration->id}";
-        RecordNotificationDelivery::execute(
-            "{$registrationKey}:confirmation",
-            fn () => Mail::to($emailResponse->getValue())->send(new ConfirmStudentRepRegistration(
-                AddressivizeHelper::addressivizeEveryWord($nameResponse->getValue()),
-                $institution,
-                $primaryManager,
-            )),
-        );
-
-        $sent = RecordNotificationDelivery::each($managers->map(fn (User $manager) => fn (): bool => RecordNotificationDelivery::execute(
+        $deliveries = $managers->map(fn (User $manager) => fn (): bool => RecordNotificationDelivery::execute(
             "{$registrationKey}:manager:{$manager->id}",
             fn () => Notification::send($manager, new StudentRepRegistrationNotification(
                 (string) $event->registration->id,
-                $nameResponse->getValue(),
+                $name,
                 $institution,
                 $form->id,
             )),
-        )));
+        ));
+
+        if (is_string($email) && $email !== '' && $name !== '') {
+            $deliveries->prepend(fn (): bool => SendRegistrationConfirmation::execute(
+                $registrationKey,
+                $email,
+                new ConfirmStudentRepRegistration(AddressivizeHelper::addressivizeEveryWord($name), $institution, $primaryManager),
+            ));
+        }
+
+        $sent = RecordNotificationDelivery::each($deliveries);
 
         Log::info('Student rep registration notifications sent', [
             'registration_id' => $event->registration->id,
             'institution_id' => $institution->id,
-            'managers_notified' => $sent,
+            'deliveries_recorded' => $sent,
         ]);
     }
 }

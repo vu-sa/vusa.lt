@@ -19,10 +19,10 @@ use App\Http\Requests\IndexDutyRequest;
 use App\Http\Requests\MergeDutiesRequest;
 use App\Http\Requests\StoreDutyRequest;
 use App\Http\Requests\UpdateDutyRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
-use App\Models\DutyName;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
@@ -31,10 +31,10 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\ContactPresentationService;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Duties\DutyPanelPresenter;
 use App\Services\Duties\DutyPresenter;
 use App\Services\Duties\DutyUserWizardPresenter;
 use App\Services\DutyAccessService;
-use App\Services\DutyPanelPresenter;
 use App\Services\DutyResponsibilityPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\ModelAuthorizer as Authorizer;
@@ -54,7 +54,7 @@ use Inertia\Response;
 
 class DutyController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     public function __construct(public Authorizer $authorizer, private TanstackTableService $tableService, private DutyAssignmentService $assignments) {}
 
@@ -107,9 +107,12 @@ class DutyController extends AdminController
     {
         $actor = $request->user();
 
+        $institutions = InstitutionQueries::getInstitutionsForUpserts($actor, $this->authorizer);
+
         return Inertia::render('Admin/People/CreateDuty', [
             'dutyTypes' => GetAttachableTypesForDuty::execute()->values(),
-            'assignableInstitutions' => InstitutionQueries::getInstitutionsForUpserts($actor, $this->authorizer),
+            'assignableInstitutions' => $institutions,
+            'selectableBaseDuties' => DutyPresenter::baseOptions($institutions->pluck('id')),
             'prefillInstitutionId' => $request->validated('institution_id'),
             'assignableTenants' => GetTenantsForUpserts::execute($actor, 'duties.create.padalinys', $this->authorizer),
             'assignableDuties' => GetAssignableExOfficioDuties::execute($actor, $this->authorizer),
@@ -156,7 +159,7 @@ class DutyController extends AdminController
             'studyPrograms' => Inertia::defer(fn () => DutyPanelPresenter::studyPrograms($this->studyProgramsFor($duty)), 'dutyPanels'),
             'lineage' => Inertia::defer(fn () => DutyPanelPresenter::lineage($duty, $user()), 'dutyPanels'),
             'cadences' => Inertia::defer(fn () => DutyPanelPresenter::cadences($duty), 'dutyPanels'),
-            'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty), 'dutyPanels'),
+            'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty, $user()), 'dutyPanels'),
             'quotaTenants' => Inertia::defer(fn () => DutyPanelPresenter::quotaTenants($duty), 'dutyPanels'),
             // Only the add sheet needs these; loaded when it opens.
             'responsibilityOptions' => Inertia::optional(function () use ($user, $duty) {
@@ -180,7 +183,7 @@ class DutyController extends AdminController
         $inUse = DB::table('dutiable_study_program')->whereIn('dutiable_id', Dutiable::where('duty_id', $duty->id)->select('id'))->select('study_program_id');
 
         return StudyProgram::query()
-            ->where(fn ($query) => $query->offered()
+            ->where(fn ($query) => $query->notArchived()
                 ->when($tenantId, fn ($query) => $query->where('tenant_id', $tenantId)))
             ->orWhereIn('id', $inUse)
             ->get();
@@ -201,7 +204,7 @@ class DutyController extends AdminController
             ? collect()
             : $this->authorizer->tenants($user, 'duties.update.padalinys')->pluck('id');
 
-        $baseRelations = ['institution', 'types', 'exOfficioTargetDuties', 'assignableTenants'];
+        $baseRelations = ['institution', 'types', 'formerNames', 'exOfficioTargetDuties', 'assignableTenants'];
 
         // Owning admin sees all current_users (with pivot tenant_id for display split).
         // Cross-tenant admin sees only reps with their tenant_id on the dutiable row.
@@ -239,29 +242,24 @@ class DutyController extends AdminController
             ->groupBy('tenant_id')
             ->map(fn ($rows) => $rows->pluck('dutiable_id')->values()->all());
 
+        $institutions = InstitutionQueries::getInstitutionsForUpserts($user, $this->authorizer);
+        $baseInstitutionIds = $institutions->filter(fn (Institution $institution) => $user->can('update', (new Duty)->setRelation('institution', $institution)))->pluck('id');
+
         return Inertia::render('Admin/People/EditDuty', [
-            'duty' => [
-                ...DutyPresenter::withTermPivots($duty, ['current_users']),
-                // Edited in both languages, so the localized relation serialization will not do.
-                'former_names' => $duty->formerNames
-                    ->map(fn (DutyName $former) => ['name' => $former->getTranslations('name'), 'used_until' => $former->used_until->toDateString()])
-                    ->values()
-                    ->all(),
-            ],
+            'duty' => DutyPresenter::forEdit($duty, $user),
+            'selectableBaseDuties' => $canEditDuty
+                ? DutyPresenter::baseOptions($baseInstitutionIds->push($duty->institution_id)->unique(), $duty) : [],
             'canEditDuty' => $canEditDuty,
             'actingAssignableTenantIds' => $actingAssignableTenantIds->values()->all(),
             'assignableTenantUsers' => $assignableTenantUsers,
             'exOfficioMembers' => $this->exOfficioMembersForDutyForm($duty, $canEditDuty ? null : $actingAssignableTenantIds),
             'dutyTypes' => GetAttachableTypesForDuty::execute()->values(),
-            'assignableInstitutions' => InstitutionQueries::getInstitutionsForUpserts($user, $this->authorizer),
+            'assignableInstitutions' => $institutions,
             'assignableTenants' => GetTenantsForUpserts::execute($user, 'duties.update.padalinys', $this->authorizer),
             'assignableDuties' => $canEditDuty ? GetAssignableExOfficioDuties::execute($user, $this->authorizer, $duty) : collect(),
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     #[Authorize('update', 'duty')]
     public function update(UpdateDutyRequest $request, Duty $duty, UpdateDuty $updateDuty): RedirectResponse
     {
@@ -337,8 +335,8 @@ class DutyController extends AdminController
     #[Authorize('delete', 'duty')]
     public function destroy(Duty $duty, TrashDuty $trashDuty): RedirectResponse
     {
-        if (! $trashDuty->execute($duty)) {
-            return back()->with('error', __('trash.blocked.duty_has_members'));
+        if (($reason = $trashDuty->execute($duty)) !== null) {
+            return back()->with('error', $reason);
         }
 
         return redirect()->route('duties.index')->with('info', $this->entityMessage('deleted', 'duty'));
@@ -389,7 +387,7 @@ class DutyController extends AdminController
         $institutions = InstitutionQueries::getInstitutionsForUpserts($actor, $this->authorizer)
             // Inactive duties keep their history but are not staffed any more.
             ->load(['duties' => function ($query) use ($currentUsersLoad): void {
-                $query->where('is_active', true)->with($currentUsersLoad);
+                $query->notArchived()->with($currentUsersLoad);
             }, 'tenant:id,shortname']);
 
         // Also surface cross-tenant duties the user's tenant may assign reps to.
@@ -407,13 +405,13 @@ class DutyController extends AdminController
                     ->withPivot('start_date', 'end_date', 'tenant_id');
             }];
 
-            $crossTenantInstitutions = Institution::select('id', 'name', 'alias', 'tenant_id', 'is_active')
+            $crossTenantInstitutions = Institution::select('id', 'name', 'alias', 'tenant_id', 'archived_at', 'is_public')
                 ->whereHas('duties.assignableTenants', fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds))
                 ->whereNotIn('id', $institutions->pluck('id'))
                 ->with([
                     'tenant:id,shortname',
                     'duties' => function ($query) use ($tenantScopedCurrentUsers, $adminReadTenantIds): void {
-                        $query->where('is_active', true)
+                        $query->notArchived()
                             ->whereHas('assignableTenants', fn ($q) => $q->whereIn('tenants.id', $adminReadTenantIds))
                             ->with($tenantScopedCurrentUsers);
                     },
@@ -445,7 +443,7 @@ class DutyController extends AdminController
                     ->pluck('current_or_upcoming_users')->collapse()->pluck('pivot.id');
                 $assigned = DB::table('dutiable_study_program')->whereIn('dutiable_id', $termIds)->select('study_program_id');
 
-                return DutyPanelPresenter::studyPrograms(StudyProgram::offered()->orWhereIn('id', $assigned)->get());
+                return DutyPanelPresenter::studyPrograms(StudyProgram::notArchived()->orWhereIn('id', $assigned)->get());
             },
             // Step 2: Duty creation (only needed if user wants to create a new duty)
             'dutyTypes' => Inertia::optional(fn () => GetAttachableTypesForDuty::execute()->values()),
@@ -576,5 +574,17 @@ class DutyController extends AdminController
     public function forceDelete(Duty $duty): RedirectResponse
     {
         return $this->forceDeleteModel($duty);
+    }
+
+    #[Authorize('archive', 'duty')]
+    public function archive(Duty $duty): RedirectResponse
+    {
+        return $this->archiveModel($duty, 'duty', route('duties.edit', $duty), route('duties.show', $duty));
+    }
+
+    #[Authorize('unarchive', 'duty')]
+    public function unarchive(Duty $duty): RedirectResponse
+    {
+        return $this->unarchiveModel($duty, 'duty');
     }
 }

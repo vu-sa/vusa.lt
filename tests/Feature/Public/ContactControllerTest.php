@@ -37,10 +37,10 @@ test('institution contact URLs follow deactivation and reactivation', function (
 
     $this->get($url)->assertOk();
 
-    $institution->update(['is_active' => false]);
+    $institution->forceFill(['archived_at' => now()])->save();
     $this->get($url)->assertNotFound();
 
-    $institution->update(['is_active' => true]);
+    $institution->forceFill(['archived_at' => null])->save();
     $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Public/Contacts/ShowInstitution')
         ->where('institution.id', $institution->id)
@@ -49,7 +49,7 @@ test('institution contact URLs follow deactivation and reactivation', function (
 
 test('logging in does not expose inactive public institution pages', function (): void {
     $tenant = Tenant::main();
-    $institution = Institution::factory()->create(['tenant_id' => $tenant->id, 'is_active' => false]);
+    $institution = Institution::factory()->archived()->create(['tenant_id' => $tenant->id]);
 
     asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant))
         ->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $institution->id]))
@@ -65,7 +65,7 @@ test('duty type contact URLs follow the primary institution visibility', functio
             'alias' => $alias,
             'name' => ['lt' => 'Padalinio institucija', 'en' => 'Unit institution'],
         ]);
-    $institution->update(['is_active' => true]);
+    $institution->forceFill(['archived_at' => null])->save();
     $type = DutyType::firstOrCreate(['id' => 6], ['title' => ['lt' => 'Koordinatoriai', 'en' => 'Coordinators']]);
     $settings = app(DutyTypeSettings::class);
     $settings->coordinator_type_id = $type->id;
@@ -77,17 +77,17 @@ test('duty type contact URLs follow the primary institution visibility', functio
         ->component('Public/Contacts/ShowInstitution')
         ->where('institution.id', $institution->id)
     );
-    $institution->update(['is_active' => false]);
+    $institution->forceFill(['archived_at' => now()])->save();
     $this->get($url)->assertNotFound();
-    $institution->update(['is_active' => true]);
+    $institution->forceFill(['archived_at' => null])->save();
     $this->get($url)->assertOk();
 })->with(['www', 'mif'])->with(['lt', 'en']);
 
 test('padaliniai category lists only active institutions and reflects reactivation', function (): void {
     $tenant = Tenant::where('type', TenantType::Padalinys)->firstOrFail();
     $type = InstitutionType::where('slug', 'padaliniai')->firstOrFail();
-    $active = Institution::factory()->create(['tenant_id' => $tenant->id, 'is_active' => true]);
-    $inactive = Institution::factory()->create(['tenant_id' => $tenant->id, 'is_active' => false]);
+    $active = Institution::factory()->create(['tenant_id' => $tenant->id]);
+    $inactive = Institution::factory()->archived()->create(['tenant_id' => $tenant->id]);
     $active->types()->attach($type);
     $inactive->types()->attach($type);
     $url = route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => $type->slug]);
@@ -98,7 +98,7 @@ test('padaliniai category lists only active institutions and reflects reactivati
             && ! collect($institutions)->pluck('id')->contains($inactive->id))
     );
 
-    $inactive->update(['is_active' => true]);
+    $inactive->forceFill(['archived_at' => null])->save();
     $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('institutions', fn ($institutions) => collect($institutions)->pluck('id')->contains($inactive->id))
     );
@@ -108,7 +108,7 @@ test('padaliniai category provides institution photos and preserves the logo fal
     Storage::fake('spatieMediaLibrary');
     $tenant = Tenant::where('type', TenantType::Padalinys)->firstOrFail();
     $type = InstitutionType::where('slug', 'padaliniai')->firstOrFail();
-    $institution = Institution::factory()->for($tenant)->create(['is_active' => true]);
+    $institution = Institution::factory()->for($tenant)->create();
     $institution->types()->attach($type);
     app(AddImageMedia::class)->execute($institution, UploadedFile::fake()->image('team.jpg'), 'image');
     $institution->getFirstMedia('image')->setCustomProperty('focal_point', '40% 60%')->save();
@@ -167,7 +167,7 @@ test('an institution provides its image in public props', function (): void {
 
 test('an institution’s old alias redirects to its current address in the visitor’s language', function (string $locale): void {
     $tenant = Tenant::query()->where('alias', 'mif')->firstOrFail();
-    $institution = Institution::factory()->for($tenant)->create(['alias' => 'senas-adresas', 'is_active' => true]);
+    $institution = Institution::factory()->for($tenant)->create(['alias' => 'senas-adresas']);
     $institution->update(['alias' => 'naujas-adresas']);
 
     $oldUrl = LocalizedRouteSlugs::route('contacts.alias', ['subdomain' => 'www', 'institution' => 'senas-adresas'], $locale);
@@ -177,7 +177,7 @@ test('an institution’s old alias redirects to its current address in the visit
 })->with(['lt', 'en']);
 
 test('an old alias opened from another unit’s menu leaves for the new address with a full page load', function (): void {
-    $institution = Institution::factory()->for(Tenant::main())->create(['alias' => 'senas-adresas', 'is_active' => true]);
+    $institution = Institution::factory()->for(Tenant::main())->create(['alias' => 'senas-adresas']);
     $institution->update(['alias' => 'naujas-adresas']);
 
     $url = LocalizedRouteSlugs::route('contacts.alias', ['subdomain' => 'mif', 'institution' => 'senas-adresas'], 'lt');
@@ -195,14 +195,14 @@ test('an alias no institution ever held alone is not found', function (): void {
 });
 
 test('an institution id in the alias position still opens the institution', function (): void {
-    $institution = Institution::factory()->create(['tenant_id' => Tenant::main()->id, 'is_active' => true]);
+    $institution = Institution::factory()->create(['tenant_id' => Tenant::main()->id]);
     $url = LocalizedRouteSlugs::route('contacts.alias', ['subdomain' => 'www', 'institution' => $institution->id], 'lt');
 
     $this->get($url)->assertRedirect(LocalizedRouteSlugs::route('contacts.institution', ['subdomain' => 'www', 'institution' => $institution->id], 'lt'));
 });
 
 test('public contacts omit internal tenant and source-term ids from duty pivots', function (): void {
-    $institution = Institution::factory()->for(Tenant::main())->create(['is_active' => true]);
+    $institution = Institution::factory()->for(Tenant::main())->create();
     $sourceDuty = Duty::factory()->for($institution)->create();
     $targetDuty = Duty::factory()->for($institution)->create();
     $sourceDuty->exOfficioTargetDuties()->attach($targetDuty);
@@ -225,7 +225,7 @@ test('public contacts omit internal tenant and source-term ids from duty pivots'
 test('programmes, clubs and projects are shown as full institutions with their descriptions', function (): void {
     $type = InstitutionType::query()->where('slug', 'pkp')->firstOrFail();
     $tenant = Tenant::factory()->create(['type' => TenantType::Pkp]);
-    $institution = Institution::factory()->for($tenant)->create(['is_active' => true, 'description' => ['lt' => '<p>Klubo aprašymas</p>', 'en' => '<p>About the club</p>']]);
+    $institution = Institution::factory()->for($tenant)->create(['description' => ['lt' => '<p>Klubo aprašymas</p>', 'en' => '<p>About the club</p>']]);
     $institution->types()->attach($type);
 
     $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => 'pkp']))
@@ -241,7 +241,7 @@ test('programmes, clubs and projects are shown as full institutions with their d
 
 test('student representative listings send only the card fields of current holders', function (): void {
     $type = InstitutionType::factory()->create(['slug' => 'atstovu-organas']);
-    $institution = Institution::factory()->for(Tenant::main())->create(['is_active' => true]);
+    $institution = Institution::factory()->for(Tenant::main())->create();
     $institution->types()->attach($type);
     $duty = Duty::factory()->for($institution)->create(['email' => null]);
     $holder = User::factory()->create(['email' => 'holder@example.com', 'phone' => '+37060000000', 'facebook_url' => 'https://facebook.com/holder']);
@@ -271,7 +271,7 @@ test('student representative listings send only the card fields of current holde
 
 test('VU SA\'s own bodies carry their scope to the listing and the directory', function (): void {
     $type = InstitutionType::factory()->create(['slug' => 'savas-organas', 'extra_attributes' => ['governance_scope' => 'vusa']]);
-    Institution::factory()->for(Tenant::main())->create(['is_active' => true])->types()->attach($type);
+    Institution::factory()->for(Tenant::main())->create()->types()->attach($type);
 
     $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => $type->slug]))
         ->assertOk()->assertInertia(fn (Assert $page) => $page->where('types.0.institutions.0.governance_scope', 'vusa'));
@@ -286,7 +286,7 @@ describe('unit filter of representative bodies', function (): void {
         $this->unit = Tenant::where('alias', 'mif')->firstOrFail();
 
         foreach (['Centrinis organas' => Tenant::main(), 'MIF organas' => $this->unit] as $name => $tenant) {
-            Institution::factory()->for($tenant)->create(['name' => ['lt' => $name, 'en' => $name], 'is_active' => true])
+            Institution::factory()->for($tenant)->create(['name' => ['lt' => $name, 'en' => $name]])
                 ->types()->attach($this->type);
         }
     });
@@ -321,7 +321,7 @@ describe('unit filter of representative bodies', function (): void {
 
     test('a tab leads to every root type with more than one body and stays on the site', function (): void {
         $single = InstitutionType::factory()->create(['slug' => 'vienintelis']);
-        Institution::factory()->for(Tenant::main())->create(['is_active' => true])->types()->attach($single);
+        Institution::factory()->for(Tenant::main())->create()->types()->attach($single);
 
         $this->get(route('contacts', ['subdomain' => 'mif', 'lang' => 'lt']))
             ->assertOk()
@@ -343,7 +343,7 @@ describe('board tab', function (): void {
         $this->unit = Tenant::where('alias', 'mif')->firstOrFail();
         $this->office = Institution::where('alias', 'mif')->first()
             ?? Institution::factory()->create(['tenant_id' => $this->unit->id, 'alias' => 'mif']);
-        $this->office->update(['is_active' => true]);
+        $this->office->forceFill(['archived_at' => null])->save();
         $this->boardType = InstitutionType::factory()->create();
         app(DutyTypeSettings::class)->fill(['board_institution_type_id' => $this->boardType->id])->save();
         $this->boardUrl = route('contacts.board', ['subdomain' => 'mif', 'lang' => 'lt']);
@@ -351,7 +351,7 @@ describe('board tab', function (): void {
 
     test('lists the board on the padalinys page and links to its own page', function (): void {
         $subtype = InstitutionType::factory()->create(['parent_id' => $this->boardType->id]);
-        $board = Institution::factory()->create(['tenant_id' => $this->unit->id, 'alias' => 'mif-taryba', 'is_active' => true]);
+        $board = Institution::factory()->create(['tenant_id' => $this->unit->id, 'alias' => 'mif-taryba']);
         $board->types()->attach($subtype);
         $member = User::factory()->create();
         Duty::factory()->create(['institution_id' => $board->id])->users()->attach($member, ['start_date' => now()->subDay()]);
@@ -372,7 +372,7 @@ describe('board tab', function (): void {
     });
 
     test('is missing without an active board', function (): void {
-        Institution::factory()->create(['tenant_id' => $this->unit->id, 'is_active' => false])->types()->attach($this->boardType);
+        Institution::factory()->archived()->create(['tenant_id' => $this->unit->id])->types()->attach($this->boardType);
 
         $this->get($this->boardUrl)->assertNotFound();
         $this->get(route('contacts.alias', ['subdomain' => 'mif', 'lang' => 'lt', 'institution' => 'mif']))
@@ -389,7 +389,7 @@ test('the curator page lists both mentoring languages in every locale', function
         'name' => ['lt' => 'Padalinys', 'en' => 'Unit'],
         'is_active' => true,
     ]);
-    $institution->update(['is_active' => true]);
+    $institution->forceFill(['archived_at' => null])->save();
     $curator = DutyType::factory()->create();
     $child = DutyType::factory()->create(['parent_id' => $curator->id]);
     $settings = app(DutyTypeSettings::class);

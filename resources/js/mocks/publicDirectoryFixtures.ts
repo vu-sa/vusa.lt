@@ -164,8 +164,7 @@ function event(id: number, title: string, start: number, end: number, options: {
     main_image_url: picture?.url ?? null,
     main_image_media: picture,
     main_image_focal_point: picture?.focal_point ?? null,
-    images: gallery.map((photo, index) => ({ id: id * 10 + index, original_url: photo.url })),
-    images_media: gallery,
+    images: gallery,
   };
 
   return {
@@ -230,6 +229,13 @@ export const calendarEvents = {
     facebookUrl: 'https://www.facebook.com/events/440044',
     allDay: true,
     description: '<p>Per tris dienas susipažinsi su studijų draugais ir išbandysi darbą komandose.</p>',
+  }),
+  allDayToday: event(47, 'Studentų savanorystės diena', -3, -2, {
+    type: workshop,
+    photo: image(1),
+    allDay: true,
+    callToAction: '/lt/registracija/savanorystes-diena',
+    description: '<p>Prisijunk bet kuriuo dienos metu ir išbandyk skirtingas savanorystės veiklas.</p>',
   }),
   noImage: event(45, 'Konsultacija dėl pasirenkamųjų dalykų', 96, 97, {
     type: discussion,

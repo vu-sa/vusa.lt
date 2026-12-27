@@ -27,12 +27,12 @@ vi.mock('@/Composables/useApi', () => ({
 const formStubs = {
   FormPage: {
     props: ['title', 'barTitle', 'entityType', 'backHref', 'backLabel', 'processing', 'dirty', 'errors', 'fieldIds', 'mode'],
-    template: '<div data-testid="form-page"><form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
+    template: '<div data-testid="form-page"><slot name="title-status" /><form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
   },
   FormPanel: { template: '<div data-testid="form-panel"><slot /></div>' },
   FormCheckboxRow: {
     props: ['modelValue', 'label', 'hint'],
-    template: '<button type="button" data-testid="toggle-important" @click="$emit(\'update:modelValue\', !modelValue)">{{ label }}</button>',
+    template: '<button type="button" @click="$emit(\'update:modelValue\', !modelValue)">{{ label }}</button>',
   },
   FormSegmentedControl: {
     props: ['modelValue', 'options'],
@@ -46,7 +46,7 @@ const formStubs = {
   SingleSelect: { template: '<div />' },
   IconPicker: { template: '<div />' },
   LocaleFlag: { template: '<span />' },
-  StatusBadge: { template: '<span />' },
+  StatusBadge: { props: ['status'], template: '<span data-testid="status">{{ status.label }}</span>' },
   ConfirmDialog: {
     props: ['open'],
     template: '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
@@ -75,7 +75,7 @@ const formStubs = {
 function createWrapper(props: Record<string, unknown> = {}) {
   return mount(QuickLinkForm, {
     props: {
-      quickLink: { id: 1, text: 'Stipendijos', link: '/stipendijos', lang: 'lt', icon: '', is_important: false },
+      quickLink: { id: 1, text: 'Stipendijos', link: '/stipendijos', lang: 'lt', icon: '', is_active: true, is_important: false },
       tenantOptions: [],
       topicOptions: [{ id: 3, name: 'Parama', alias: 'parama' }],
       ...props,
@@ -105,7 +105,7 @@ describe('QuickLinkForm.vue', () => {
   });
 
   it('fills a blank link from a picked record', async () => {
-    wrapper = createWrapper({ quickLink: { text: '', link: '', lang: 'lt', icon: '', is_important: false } });
+    wrapper = createWrapper({ quickLink: { text: '', link: '', lang: 'lt', icon: '', is_active: true, is_important: false } });
     resolveUrlData.value = { url: '/lt/naujiena/nauja-stipendija' };
 
     await wrapper.find('[data-testid="confirm-picker"]').trigger('click');
@@ -126,6 +126,17 @@ describe('QuickLinkForm.vue', () => {
     expect(vm.form.is_important).toBe(false);
     await wrapper.find('[data-testid="toggle-important"]').trigger('click');
     expect(vm.form.is_important).toBe(true);
+  });
+
+  it('turns the link off in the draft, while the badge states what is saved', async () => {
+    wrapper = createWrapper();
+    await wrapper.find('[data-testid="toggle-active"]').trigger('click');
+    expect((wrapper.vm as unknown as { form: { is_active: boolean } }).form.is_active).toBe(false);
+    expect(wrapper.find('[data-testid="status"]').exists()).toBe(false);
+
+    wrapper.unmount();
+    wrapper = createWrapper({ quickLink: { id: 1, text: 'Stipendijos', link: '/stipendijos', lang: 'lt', is_active: false } });
+    expect(wrapper.get('[data-testid="status"]').text()).toBe('navigation.quick_link.inactive');
   });
 
   it('emits delete when confirm delete is clicked', async () => {

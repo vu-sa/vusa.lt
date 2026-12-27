@@ -42,7 +42,7 @@ Pranešimai gali pasiekti tave trimis kanalais:
    - **Suvestinėje** – pranešimas įtraukiamas į periodinę neskaitytų pranešimų santrauką: kasdien pasirinktu laiku (numatytai 15.00) arba kas 4 valandas.
    - **Išjungta** – el. laiškai nesiunčiami. Pranešimai platformoje ir įrenginyje valdomi atskirai.
 3. **Pranešimai į įrenginį („push“)**: siunčiami tiesiai į tavo naršyklę ar telefoną, jei įrenginyje
-   suteikei leidimą.
+   suteikei leidimą. Atsijungus jie tame įrenginyje išjungiami.
 
 Kiekvieno laiško apačioje yra nuorodos į pranešimų nustatymus ir **Mano VU SA**.
 
@@ -71,6 +71,7 @@ pašto dėžutę. Kad organizacija nepraleistų naujų narių, šių pranešimų
 
 - **Ramybės valandos (22:00–07:00)**: nakties metu pranešimai į telefoną („push“) ir el. pašto
   suvestinės laukia ryto. Pavieniai el. laiškai šiomis valandomis neatidedami, jei pranešimai nėra nutildyti.
+  Posėdžio priminimas į telefoną nesiunčiamas, jei ryte posėdis jau būtų prasidėjęs.
 - **Nutildymas**: pranešimų nustatymuose pranešimus galima nutildyti savaitei arba mėnesiui, pvz., per atostogas.
   Tuo metu pavieniai el. laiškai, pranešimai į įrenginį ir suvestinės praleidžiami ir vėliau nebesiunčiami,
   išskyrus privalomus registracijų laiškus. Varpelyje pranešimai kaupiasi įprastai.

@@ -32,6 +32,7 @@ vi.mock('@/Composables/useCollectionSource', () => ({
       activeFilterCount: ref(0),
       setFilter: state.setFilter,
       refresh: state.refresh,
+      hideItems: () => () => undefined,
     };
   },
 }));
@@ -94,7 +95,7 @@ describe('IndexDuty', () => {
     const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
     expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
 
-    options.onSuccess();
+    options.onSuccess(createMockPage());
     await wrapper.vm.$nextTick();
 
     expect(state.refresh).toHaveBeenCalledOnce();
@@ -120,7 +121,7 @@ describe('IndexDuty', () => {
   it('offers editing on the rows the user may edit', () => {
     const wrapper = mount(IndexDuty, {
       props: { duties: { data: [], meta: { total: 0, per_page: 20, current_page: 1, last_page: 1 } }, dutyTypes: [], deletedCount: 0 },
-      global: { stubs: { ...commonStubs, MergeRecordsDialog, CollectionActivityStatus: true, ConfirmDialog: true, CollectionPage: {
+      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionPage: {
         props: ['rowActions'],
         template: `<div>
           <slot name="row" :item="{ ...row, id: 'editable', can_update: true }" :actions="rowActions({ ...row, id: 'editable', can_update: true })" />
@@ -131,7 +132,7 @@ describe('IndexDuty', () => {
     });
 
     const keys = wrapper.findAllComponents({ name: 'CollectionRowActions' }).map(actions => actions.props('actions').map((action: { key: string }) => action.key));
-    expect(keys).toEqual([['open', 'edit'], ['open']]);
+    expect(keys).toEqual([['open', 'edit', 'archive'], ['open']]);
     const actions = wrapper.findAllComponents({ name: 'CollectionRowActions' })[0].props('actions');
     expect(actions.find(action => action.key === 'open')).toMatchObject({ primary: true });
     expect(actions.find(action => action.key === 'edit')?.menuOnly).toBeUndefined();
@@ -141,11 +142,11 @@ describe('IndexDuty', () => {
     wrapper.unmount();
   });
 
-  it('marks inactive duties, filters their status, and edits status only in the preview', () => {
+  it('marks archived duties, hides them by default and states the status only in the preview', () => {
     const item = { ...duty('d1', 'Koordinatorius'), is_active: false, can_update: true };
     const wrapper = mount(IndexDuty, {
       props: { duties: { data: [item as never], meta: { total: 1, per_page: 20, current_page: 1, last_page: 1 } }, dutyTypes: [] },
-      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {
+      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionPage: {
         name: 'CollectionPage',
         props: ['source', 'rowActions', 'columns', 'rowMuted'],
         template: `<div>
@@ -158,17 +159,18 @@ describe('IndexDuty', () => {
     const page = wrapper.findComponent({ name: 'CollectionPage' });
     expect(page.props('rowMuted')(item)).toBe(true);
     expect(page.props('columns').map(column => column.key)).not.toContain('status');
+    expect(state.sourceOptions.defaultFilters).toEqual({ is_archived: '0' });
     expect(state.sourceOptions.facets).toEqual(expect.arrayContaining([
-      expect.objectContaining({ field: 'is_active', label: 'Būsena', values: [
-        expect.objectContaining({ value: '1' }),
-        expect.objectContaining({ value: '0' }),
+      expect.objectContaining({ field: 'is_archived', label: 'Būsena', values: [
+        { value: '0', label: 'archive.live' },
+        { value: '1', label: 'common.archive.status' },
       ] }),
     ]));
     expect(wrapper.get('[data-testid="row"]').find('[data-slot="duty-inactive-mark"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="row"]').find('[data-slot="collection-row-actions"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="row"]').find('collection-activity-status-stub').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="cells"]').find('collection-activity-status-stub').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="preview"]').find('collection-activity-status-stub').exists()).toBe(true);
+    expect(wrapper.get('[data-testid="row"]').find('[data-status-role]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="cells"]').find('[data-status-role]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="preview"]').find('[data-status-role]').exists()).toBe(true);
     wrapper.unmount();
   });
 
@@ -221,13 +223,15 @@ describe('IndexDuty', () => {
     const occupied = duty('d1', 'Pirmininkas', { current_users_count: 2, dutiables_count: 5 });
     const vacant = duty('d2', 'Koordinatorius', { current_users_count: 0, dutiables_count: 3, is_active: true });
     const inactiveVacant = duty('d3', 'Buvusios pareigos', { current_users_count: 0, dutiables_count: 0, is_active: false });
+    const withHistory = duty('d4', 'Atstovas', { current_users_count: 1, members_total: 3, types: [{ id: 1, title: { lt: 'Studentų atstovai', en: 'Student representatives' } }] });
 
     const wrapper = mount(IndexDuty, {
       props: {
-        duties: { data: [occupied as never, vacant as never, inactiveVacant as never], meta: { total: 3, per_page: 20, current_page: 1, last_page: 1 } },
+        duties: { data: [occupied as never, vacant as never, inactiveVacant as never, withHistory as never], meta: { total: 4, per_page: 20, current_page: 1, last_page: 1 } },
         dutyTypes: [],
       },
-      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {
+      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionPage: {
+        name: 'CollectionPage',
         props: ['source', 'rowActions', 'columns'],
         template: `<div>
           <div v-for="item in source.items.value" :key="item.id" :data-duty-id="item.id">
@@ -250,6 +254,12 @@ describe('IndexDuty', () => {
 
     expect(wrapper.get('[data-duty-id="d2"] [data-slot="duty-occupancy-cell"]').text()).toBe('Neužimta');
     expect(wrapper.get('[data-duty-id="d3"] [data-slot="duty-occupancy-cell"]').text()).toBe('—');
+    const history = wrapper.get('[data-duty-id="d4"] [data-testid="cells"]');
+    expect(history.get('[data-testid="member-terms-summary"]').text()).toContain(':count iš viso');
+    expect(history.text()).toContain('Studentų atstovai');
+    expect(wrapper.getComponent({ name: 'CollectionPage' }).props('columns')).toContainEqual(
+      expect.objectContaining({ key: 'types', defaultHidden: true }),
+    );
     wrapper.unmount();
   });
 
@@ -259,7 +269,7 @@ describe('IndexDuty', () => {
         duties: { data: [duty('d1', 'Pirmininkas', { can_view_institution: false }) as never], meta: { total: 1, per_page: 20, current_page: 1, last_page: 1 } },
         dutyTypes: [],
       },
-      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionActivityStatus: true, CollectionPage: {
+      global: { stubs: { ...commonStubs, MergeRecordsDialog, ConfirmDialog: true, CollectionPage: {
         props: ['source', 'rowActions', 'columns'],
         template: `<div>
           <div data-testid="row"><slot name="row" :item="source.items.value[0]" :actions="rowActions(source.items.value[0])" view="rows" /></div>

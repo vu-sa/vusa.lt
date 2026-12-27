@@ -15,6 +15,8 @@ return [
             'cache' => 'Talpykla',
             'typesense' => 'Paieška',
             'scheduler' => 'Planuoklis',
+            'queue' => 'Užduočių eilė',
+            'background_work' => 'Fono darbai',
             'digest' => 'Suvestinių laiškai',
             'mail' => 'Paštas',
             'key_expiry' => 'Raktų galiojimas',
@@ -28,6 +30,21 @@ return [
     ],
     'status' => [
         'database_check_failed' => 'Nepavyko patikrinti duomenų bazės būsenos.',
+    ],
+    'background' => [
+        'title' => 'Fono darbai',
+        'long_running_queue' => 'Ilgų užduočių eilė',
+        'problems' => ':count darbas reikalauja dėmesio|:count darbai reikalauja dėmesio|:count darbų reikalauja dėmesio',
+        'failed_jobs' => 'Nepavykusios užduotys',
+        'last_backup' => 'Paskutinė kopija',
+        'last_success' => 'Paskutinį kartą pavyko',
+        'never' => 'Dar nepavyko',
+        'show_error' => 'Rodyti klaidą',
+        'states' => [
+            'failing' => 'Nepavyko',
+            'skipped' => 'Praleista',
+            'late' => 'Vėluoja',
+        ],
     ],
     'key_expiry' => [
         'expired' => 'Bent vienas raktas nebegalioja.',

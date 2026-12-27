@@ -18,12 +18,12 @@ class AuthorizeDutyAssignment
         }
     }
 
-    public static function allows(User $actor, Duty $duty, string $userId): bool
+    public static function allows(User $actor, Duty $duty, ?string $userId): bool
     {
         return self::denialKey($actor, $duty, $userId) === null;
     }
 
-    private static function denialKey(User $actor, Duty $duty, string $userId): ?string
+    private static function denialKey(User $actor, Duty $duty, ?string $userId): ?string
     {
         if ($actor->isSuperAdmin()) {
             return null;

@@ -192,7 +192,7 @@ class AtstovavimasDashboardService
      */
     public function ganttInstitutionAccess(User $user, array $tenantIds): SupportCollection
     {
-        $inSelection = fn () => Institution::query()->active()
+        $inSelection = fn () => Institution::query()->notArchived()
             ->whereIn('tenant_id', $tenantIds)
             ->whereHas('tenant', fn (Builder $query) => $query->whereIn('type', TenantType::representationalValues()));
 
@@ -216,7 +216,7 @@ class AtstovavimasDashboardService
 
         $institutionAccess = app(InstitutionAccessService::class);
         $dutyIds = $institutionAccess->getUserDutyInstitutionIds($user);
-        $ownIds = Institution::query()->active()
+        $ownIds = Institution::query()->notArchived()
             ->whereKey($dutyIds->merge($institutionAccess->getSecretariedInstitutionIds($user))->unique()->values())
             ->pluck('id');
 
@@ -370,7 +370,7 @@ class AtstovavimasDashboardService
             return [];
         }
 
-        $institutions = Institution::query()->active()
+        $institutions = Institution::query()->notArchived()
             ->select(['institutions.id', 'institutions.name'])
             ->whereIn('institutions.id', $access->keys())
             ->with([
@@ -413,7 +413,7 @@ class AtstovavimasDashboardService
     /** @return array{agenda_items: list<array{id: string, title: string, type: string|null, votes: list<array{student_vote: string|null, decision: string|null, is_consensus: bool}>}|array{id: string, title: string, order: int, is_private: true, is_redacted: true}>, agenda_items_count: int} */
     public function ganttMeetingAgenda(User $actor, string $institutionId, string $meetingId, string $projection): array
     {
-        $institution = Institution::query()->active()->findOrFail($institutionId, ['id']);
+        $institution = Institution::query()->notArchived()->findOrFail($institutionId, ['id']);
         $meeting = $institution->meetings()
             ->select('meetings.id', 'meetings.start_time')
             ->whereKey($meetingId)
@@ -467,7 +467,10 @@ class AtstovavimasDashboardService
         return [
             'id' => (string) $institution->id,
             'name' => $institution->name,
-            'is_active' => (bool) $institution->is_active,
+            'is_active' => ! $institution->isArchived(),
+            'is_archived' => $institution->isArchived(),
+            'archived_at' => $institution->archived_at?->toJSON(),
+            'is_public' => $institution->is_public,
             'tenant_id' => $institution->tenant_id,
             'tenant' => $institution->tenant ? [
                 'id' => $institution->tenant->id,

@@ -47,4 +47,7 @@ export const AnotherBodysMeeting = FromMeeting.extend({
   },
 });
 
+/** The server refuses dates that another cadence already covers. */
+export const Overlapping = Edit.extend({ args: { errors: { start_date: 'Persidengia su kadencija 2025-07-01 – 2026-07-31.' } } });
+
 export const Saving = Edit.extend({ args: { processing: true } });

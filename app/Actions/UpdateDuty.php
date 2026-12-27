@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Dutiables\SyncExOfficioTargets;
+use App\Actions\Duties\ChooseBaseDuty;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
@@ -12,6 +13,7 @@ use App\Rules\SoftDeleteRules;
 use App\Rules\WithinAuthorizedTenantScope;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\ModelAuthorizer;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MorphMap;
 use Illuminate\Support\Arr;
@@ -25,24 +27,32 @@ class UpdateDuty
 
     /**
      * @param array{name: array<string, string|null>|string, institution_id: string, places_to_occupy?: int|string|null, contacts_grouping: string,
-     *     description?: array<string, string|null>|string|null, email?: string|null, current_users?: list<string>|null,
+     *     base_duty_id?: string|null, description?: array<string, string|null>|string|null, email?: string|null, current_users?: list<string>|null,
      *     types?: list<int>|null, ex_officio_target_duty_ids?: list<string>|null, assignable_tenants?: list<array{tenant_id: int, quota?: int|null, user_ids?: list<string>|null}>|null,
-     *     is_active?: bool, former_names?: list<array{name: array<string, string|null>, used_until: string}>|null} $data
+     *     former_names?: list<array{name: array<string, string|null>, used_until: string}>|null} $data
      */
     public function execute(Duty $duty, array $data, ?User $actor = null): void
     {
         DB::transaction(function () use ($duty, $data, $actor): void {
             $relatedDuties = Duty::query()->whereKey($data['ex_officio_target_duty_ids'] ?? [])
                 ->orWhereHas('exOfficioTargetDuties', fn ($query) => $query->whereKey($duty->id))->get();
-            $this->assignments->lockDuties($relatedDuties->push($duty), [$data['institution_id']]);
+            $institutions = $this->assignments->lockDuties($relatedDuties->push($duty), [$data['institution_id']]);
+            $institution = $institutions->get($data['institution_id']);
+            if ($institution === null || $institution->trashed()) {
+                throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.field_models.institution')])]);
+            }
+
             $duty->refreshForUpdate();
+            if ($actor !== null) {
+                ArchiveLock::authorize($duty);
+            }
             $institutionChanged = $duty->institution_id !== $data['institution_id'];
             if ($institutionChanged && $actor === null) {
                 throw ValidationException::withMessages(['institution_id' => __('validation.outside_tenant_scope')]);
             }
             Validator::make($data, [
                 'institution_id' => [
-                    'bail', 'required', 'ulid', SoftDeleteRules::existsLive('institutions'),
+                    'bail', 'required', 'ulid', $actor === null ? SoftDeleteRules::existsLive('institutions') : SoftDeleteRules::existsOpen('institutions'),
                     ...($institutionChanged ? [new WithinAuthorizedTenantScope(Institution::class, 'duties.update.padalinys', $actor)] : []),
                 ],
             ])->validate();
@@ -52,7 +62,7 @@ class UpdateDuty
                 ? $authorizer->tenants($actor, 'duties.update.padalinys')->modelKeys()
                 : null;
 
-            $duty->update(Arr::only($data, ['name', 'description', 'email', 'places_to_occupy', 'contacts_grouping', 'is_active']));
+            $duty->update(Arr::only($data, ['name', 'description', 'email', 'places_to_occupy', 'contacts_grouping']));
 
             if (array_key_exists('former_names', $data)) {
                 $this->syncFormerNames($duty, $data['former_names'] ?? []);
@@ -60,6 +70,7 @@ class UpdateDuty
 
             $duty->institution()->dissociate();
             $duty->institution()->associate($data['institution_id']);
+            ChooseBaseDuty::apply($duty, $data);
             $duty->save();
 
             $duty->syncAudited('types', [
@@ -88,10 +99,6 @@ class UpdateDuty
             ReconcileExOfficioSeats::forDuty($duty);
         }
 
-        if (array_key_exists('is_active', $data) && ! $duty->is_active
-            && $duty->dutiables()->notEnded()->lockForUpdate()->first(['id']) !== null) {
-            throw ValidationException::withMessages(['is_active' => __('dutiables.assign.finish_terms_before_retiring')]);
-        }
     }
 
     /**

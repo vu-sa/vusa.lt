@@ -1,5 +1,5 @@
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
-import { toNaiveDateTimeString } from '@/Utils/dateTime';
+import { toNaiveDateTimeString, toPickerDate } from '@/Utils/dateTime';
 
 /**
  * Shared logic for meeting forms (create and edit)
@@ -59,7 +59,7 @@ export function useMeetingForm() {
 
   // Get initial values from a meeting object
   const getInitialValues = (meeting: { start_time?: string | null; type?: MeetingTypeValue | null; description?: unknown }) => ({
-    start_time: meeting?.start_time ? new Date(meeting.start_time) : undefined,
+    start_time: toPickerDate(meeting?.start_time),
     type: meeting?.type ?? undefined, // Don't preselect any meeting type
     description: toLocaleObject(meeting?.description),
   });

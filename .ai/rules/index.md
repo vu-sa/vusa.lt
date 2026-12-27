@@ -9,6 +9,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/js/Pages/Admin/ShowAdminHome.vue, resources/js/Components/Home/** | .ai/rules/admin-home.md |
 | app/Enums/ModelEnum.php, app/Support/MorphMap.php, app/Services/AdminNavigation/AdminNavigationCatalog.php, app/Policies/ModelPolicy.php | .ai/rules/admin-section.md |
 | app/**, tests/Feature/System/DutiableDetachConventionTest.php | .ai/rules/app.md |
+| app/Contracts/{Archivable,LockedByArchive,KeepsHistory}.php, app/Models/Traits/HasArchive.php, app/Support/Archive/**, app/Actions/Archive/**, app/Http/Traits/ArchivesRecords.php, resources/js/Components/Archive/** | .ai/rules/archiving.md |
 | app/Actions/GetInstitution*.php, app/Actions/{GetMeetingOverseers,ResolveMeetingNotificationAudience,ResolveMailingListMembers,ResolveTaskAssignees,ResolveTaskAudience}.php, app/Services/{MeetingRepresentative,Responsibility,CommentRecipient}Resolver.php, app/Tasks/Subscribers/**, app/Models/InstitutionSecretary.php, app/Services/CommentableMentionResolver.php, app/Console/Commands/SendMeetingReminders.php, app/Notifications/** | .ai/rules/audiences.md |
 | app/Actions/**, app/Services/**, app/Support/**, app/ValueObjects/**, app/Helpers/** | .ai/rules/backend-layout.md |
 | resources/js/Components/**/*.vue, resources/js/Pages/**/*.vue | .ai/rules/base.md |
@@ -58,9 +59,10 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, app/Providers/AppServiceProvider.php | .ai/rules/public-head.md |
 | resources/js/**/Public/** | .ai/rules/public.md |
 | app/Http/Requests/** | .ai/rules/requests.md |
-| app/Models/{Duty,DutyType,Role,ResponsibilityGrant}.php, app/Actions/ProjectDutyResponsibilities.php, app/Actions/MergeDuties.php, app/Http/Requests/DutyTypeRequest.php | .ai/rules/responsibilities.md |
+| app/Models/{Duty,DutyType,Role,ResponsibilityGrant,ResponsibilityExemption}.php, app/Actions/ProjectDutyResponsibilities.php, app/Actions/MergeDuties.php, app/Http/Requests/DutyTypeRequest.php | .ai/rules/responsibilities.md |
 | resources/js/Components/RichContent/** | .ai/rules/rich-content.md |
 | routes/api.php, routes/admin.php, routes/web.php, bootstrap/app.php | .ai/rules/routes.md |
+| routes/console.php, app/Jobs/**, app/Listeners/RecordTaskRuns.php, app/Services/Monitoring/** | .ai/rules/scheduling.md |
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, resources/js/Pages/Public/**, resources/js/Components/Public/**, public/robots.txt, resources/views/app.blade.php | .ai/rules/seo.md |
 | app/Services/** | .ai/rules/services.md |
 | resources/js/Pages/Admin/Settings/**, app/Settings/** | .ai/rules/settings.md |
@@ -69,7 +71,8 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Support/MorphMap.php, app/Support/LocalizedRouteSlugs.php | .ai/rules/support.md |
 | app/Tasks/**, app/Models/Task.php, app/Models/Traits/HasTasks.php, app/Http/Controllers/Admin/TaskController.php, app/Actions/ResolveTaskAssignees.php, app/Actions/ResolveTaskAudience.php, app/Actions/ResyncTaskAssigneesForCadence.php, app/Actions/Schedulable/**, app/Listeners/HandleTaskCreated.php, app/Console/Commands/SendTaskOverdueReminders.php, app/Models/Cadence.php | .ai/rules/tasks.md |
 | tests/**, database/factories/** | .ai/rules/tests.md |
-| app/Services/ResourceCapacityCalculator.php, app/Services/ApprovalService.php, app/Console/Commands/{CancelOwnerlessTasks,RepopulateTasks}.php, app/Actions/HasNoCurrentAgendaAssignees.php, app/Actions/Dutiables/AnalyzeDutiableTimeline.php, app/Http/Requests/StoreDutiableRequest.php | .ai/rules/tolerated-data.md |
+| app/Http/Middleware/ConvertOffsetDatesToAppTimezone.php, app/Http/Requests/**, database/migrations/**, resources/js/Utils/dateTime.ts, resources/js/Components/AdminForms/**, resources/js/Components/ActionWindow/** | .ai/rules/time.md |
+| app/Services/ResourceCapacityCalculator.php, app/Services/ApprovalService.php, app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php, app/Console/Commands/{CancelOwnerlessTasks,RepopulateTasks}.php, app/Actions/HasNoCurrentAgendaAssignees.php, app/Actions/Dutiables/AnalyzeDutiableTimeline.php, app/Http/Requests/StoreDutiableRequest.php, app/ValueObjects/MailingListDiff.php | .ai/rules/tolerated-data.md |
 | app/Services/Typesense/**, app/Console/Commands/GenerateTypesenseSearchKey.php, app/Models/**, config/scout.php, resources/js/Search/** | .ai/rules/typesense.md |
 | app/Http/Controllers/Admin/UserController.php, app/Policies/UserPolicy.php, app/Http/Requests/UpdateUserRequest.php, app/Models/User.php, app/Http/Middleware/UpdateLastAction.php, app/Http/Resources/UserRowResource.php | .ai/rules/users.md |
 | resources/js/Components/Statistics/**, resources/js/Components/Overview/**, resources/js/Components/Analytics/**, resources/js/Features/Admin/**, resources/js/Pages/Admin/** | .ai/rules/visual-text.md |

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EmailDelivery;
+use App\Enums\MeetingType;
 use App\Enums\NotificationCategory;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -19,6 +20,7 @@ use App\Notifications\TaskReminderNotification;
 use App\Notifications\TestPushNotification;
 use App\Notifications\WelcomeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use NotificationChannels\WebPush\WebPushChannel;
 
 pest()->use(RefreshDatabase::class);
 
@@ -345,6 +347,25 @@ describe('DutyExpiringNotification', function (): void {
 */
 
 describe('MeetingReminderNotification', function (): void {
+    test('skips push if quiet hours end at or after the meeting starts', function (): void {
+        $this->travelTo('2026-12-27 22:59:59');
+        $user = User::factory()->make([
+            'notification_preferences' => ['types' => ['meeting_reminder' => ['email' => 'immediate', 'push' => true]]],
+        ]);
+        $emailMeeting = Meeting::factory()->make(['type' => MeetingType::Email, 'start_time' => '2026-12-27 23:59:59']);
+        $atQuietEnd = Meeting::factory()->make(['type' => MeetingType::InPerson, 'start_time' => '2026-12-28 07:00:00']);
+        $laterMeeting = Meeting::factory()->make(['type' => MeetingType::InPerson, 'start_time' => '2026-12-28 10:00:00']);
+
+        $emailReminder = new MeetingReminderNotification($emailMeeting, 1);
+        $quietEndReminder = new MeetingReminderNotification($atQuietEnd, 12);
+        $laterReminder = new MeetingReminderNotification($laterMeeting, 12);
+
+        expect($emailReminder->via($user))->toBe(['database', 'broadcast', 'mail']);
+        expect($quietEndReminder->via($user))->not->toContain(WebPushChannel::class);
+        expect($laterReminder->via($user))->toContain(WebPushChannel::class);
+        expect($laterReminder->withDelay($user, WebPushChannel::class)?->toDateTimeString())->toBe('2026-12-28 07:00:00');
+    });
+
     test('has correct category', function (): void {
         $meeting = Meeting::factory()->create();
         $notification = new MeetingReminderNotification($meeting, 24);

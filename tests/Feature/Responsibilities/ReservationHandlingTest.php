@@ -8,6 +8,7 @@ use App\Enums\ResponsibilityPurpose;
 use App\Events\ApprovalRequested;
 use App\Jobs\ReconcileReservationReviews;
 use App\Models\Approval;
+use App\Models\ApprovalFlow;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\Pivots\ReservationResource;
@@ -28,6 +29,7 @@ use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -57,6 +59,22 @@ function reservationReviewTask(ReservationResource $item): Task
     return Task::query()->where('action_type', ActionType::Approval)
         ->where('metadata->reservation_resource_id', $item->id)->whereNull('completed_at')->firstOrFail();
 }
+
+test('a reservation review deadline stays open through its due day', function (): void {
+    $this->travelTo('2026-12-27 15:30:00');
+    ApprovalFlow::factory()->create([
+        'flowable_type' => (new ReservationResource)->getMorphClass(),
+        'steps' => [['permission' => 'resources.update.padalinys', 'required_count' => 1, 'deadline_days' => 2]],
+    ]);
+    $this->reservation->tasks()->where('action_type', ActionType::Approval)->update(['completed_at' => now()]);
+
+    $this->sync->reconcile($this->reservation, false);
+    $task = reservationReviewTask($this->item);
+    $this->travelTo('2026-12-29 23:59:59');
+
+    expect($task->due_date->toDateTimeString())->toBe('2026-12-29 00:00:00')
+        ->and($task->isOverdue())->toBeFalse();
+});
 
 test('contacts and requests use the purpose, while decisions still require permissions', function (): void {
     $permissionOnly = makeTenantUserWithPermissions(ResponsibilitySeeder::permissions(ResponsibilitySeeder::RESERVATIONS), $this->tenant);
@@ -254,4 +272,64 @@ test('the resource and reservation expose the same compact contacts', function (
         ->assertInertia(fn (Assert $page) => $page->where('managers.0.id', $this->handler->id)->missing('managers.0.roles')->missing('managers.0.phone'));
     asUserWithInertia($this->owner)->get(route('reservations.show', $this->reservation))->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->where('reservation.resources.0.managers.0.id', $this->handler->id)->where('reservation.resources.0.managers.0.phone', $this->handler->phone)->missing('reservation.resources.0.managers.0.roles'));
+});
+
+test('the nightly run cancels the review task of an ended item, and a later date brings it back', function (): void {
+    $this->resource->update(['is_reservable' => true]);
+    $this->item->update(['start_time' => now()->subHour(), 'end_time' => now()->addHour()]);
+    $this->sync->reconcileAll(false);
+    $task = reservationReviewTask($this->item);
+
+    $this->travel(2)->hours();
+    Notification::fake();
+    $this->sync->reconcileAll();
+    $this->sync->reconcileAll();
+
+    expect($task->refresh()->isCancelled())->toBeTrue()
+        ->and($this->item->fresh()->state->getValue())->toBe('created')
+        ->and(Task::query()->where('action_type', ActionType::Approval)->whereNull('completed_at')->exists())->toBeFalse();
+    Notification::assertNothingSent();
+
+    asUser($this->owner)->put(route('reservationResources.update', $this->item), [
+        'resource_id' => $this->resource->id, 'quantity' => 1,
+        'start_time' => now()->addDay()->getTimestampMs(), 'end_time' => now()->addDays(2)->getTimestampMs(),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect(reservationReviewTask($this->item)->is($task))->toBeFalse()
+        ->and($task->refresh()->isCancelled())->toBeTrue();
+});
+
+test('a failed review dispatch rolls back that reservation and the sweep continues', function (): void {
+    $second = Reservation::factory()->create();
+    $second->resources()->attach($this->resource, [
+        'quantity' => 1,
+        'state' => 'created',
+        'start_time' => $second->start_time,
+        'end_time' => $second->end_time,
+    ]);
+    $items = ReservationResource::query()->whereIn('reservation_id', [$this->reservation->id, $second->id])
+        ->orderBy('reservation_id')->get();
+    [$failed, $later] = $items->all();
+    // Attaching already created the tasks; the sweep must be the one creating them here.
+    Task::query()->get()->each->delete();
+
+    Exceptions::fake();
+    $failure = new RuntimeException('Queue unavailable');
+    Notification::shouldReceive('send')->once()->withArgs(
+        fn ($recipients, ApprovalRequestedNotification $notice): bool => $notice->object()['id'] === $failed->id,
+    )->andThrow($failure);
+    Notification::shouldReceive('send')->once()->withArgs(
+        fn ($recipients, ApprovalRequestedNotification $notice): bool => $notice->object()['id'] === $later->id,
+    );
+
+    expect($this->sync->reconcileAll())->toBeFalse();
+
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception === $failure);
+    expect(Task::query()->where('metadata->reservation_resource_id', $failed->id)->exists())->toBeFalse()
+        ->and(reservationReviewTask($later)->users->modelKeys())->toBe([$this->handler->id]);
+
+    Notification::fake();
+    $this->sync->reconcileAll();
+    Notification::assertSentToTimes($this->handler, ApprovalRequestedNotification::class, 1);
+    expect(reservationReviewTask($failed)->users->modelKeys())->toBe([$this->handler->id]);
 });

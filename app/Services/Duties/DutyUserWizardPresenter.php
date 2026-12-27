@@ -29,6 +29,7 @@ class DutyUserWizardPresenter
         foreach ($institutions as $institution) {
             foreach ($institution->duties as $duty) {
                 $duty->setRelation('institution', $institution);
+                $duty->setRelation('institution', $institution);
                 if ($actor->can('managePeople', $duty)) {
                     $managed[$duty->id] = $actor->can('update', $duty);
                 }
@@ -84,6 +85,7 @@ class DutyUserWizardPresenter
             $isExternal = (bool) $institution->getAttribute('is_external');
             $duties = [];
             foreach ($institution->duties as $duty) {
+                $duty->setRelation('institution', $institution);
                 $users = [];
                 foreach ($duty->current_or_upcoming_users as $user) {
                     $managesAll = $managedDutyIds[$duty->id] ?? null;
@@ -101,7 +103,9 @@ class DutyUserWizardPresenter
                     'email' => $duty->email,
                     'contacts_grouping' => $duty->contacts_grouping,
                     'places_to_occupy' => $duty->places_to_occupy,
-                    'is_active' => $duty->is_active,
+                    'is_active' => ! $duty->isArchived(),
+                    'is_archived' => $duty->isArchived(),
+                    'archived_at' => $duty->archived_at?->toJSON(),
                     'created_at' => $duty->created_at->toISOString(),
                     'updated_at' => $duty->updated_at->toISOString(),
                     'deleted_at' => $duty->deleted_at?->toISOString(),
@@ -115,7 +119,10 @@ class DutyUserWizardPresenter
                 'name' => $institution->getRawOriginal('name') === null ? null : (string) $institution->name,
                 'alias' => $institution->alias,
                 'tenant_id' => $institution->tenant_id,
-                'is_active' => (int) $institution->is_active,
+                'is_active' => (int) ! $institution->isArchived(),
+                'is_archived' => $institution->isArchived(),
+                'archived_at' => $institution->archived_at?->toJSON(),
+                'is_public' => $institution->is_public,
                 'is_external' => $isExternal,
                 'tenant' => $institution->tenant === null ? null : [
                     'id' => $institution->tenant->id,
@@ -219,6 +226,7 @@ class DutyUserWizardPresenter
         $delegatedDuties = [];
         foreach ($institutions as $institution) {
             foreach ($institution->duties as $duty) {
+                $duty->setRelation('institution', $institution);
                 $duty->setRelation('institution', $institution);
                 $canUpdate = $actor->can('update', $duty);
                 $duty->unsetRelation('institution');

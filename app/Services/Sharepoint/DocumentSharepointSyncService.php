@@ -3,6 +3,7 @@
 namespace App\Services\Sharepoint;
 
 use App\Enums\SharepointFieldEnum;
+use App\Exceptions\SharepointItemNotFoundException;
 use App\Helpers\InternetShortcutParser;
 use App\Jobs\RevokeSharepointPermissionJob;
 use App\Models\Document;
@@ -181,20 +182,16 @@ class DocumentSharepointSyncService
             }
 
             throw $e;
-        } catch (\RuntimeException $e) {
-            if (str_contains($e->getMessage(), 'not found or inaccessible')) {
-                Log::warning('Document references missing SharePoint item', [
-                    'document_id' => $document->id,
-                    'sharepoint_id' => $document->sharepoint_id,
-                    'title' => $document->title,
-                ]);
+        } catch (SharepointItemNotFoundException $e) {
+            Log::warning('Document references missing SharePoint item', [
+                'document_id' => $document->id,
+                'sharepoint_id' => $document->sharepoint_id,
+                'title' => $document->title,
+            ]);
 
-                $this->markFailed($document, 'SharePoint item not found (may have been deleted)');
+            $this->markFailed($document, 'SharePoint item not found (may have been deleted)');
 
-                return null;
-            }
-
-            throw $e;
+            return null;
         } catch (\Throwable $e) {
             Log::error('SharePoint document sync failed', [
                 'document_id' => $document->id,

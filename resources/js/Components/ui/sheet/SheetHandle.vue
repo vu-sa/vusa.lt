@@ -19,6 +19,7 @@
 import { injectDialogRootContext } from 'reka-ui';
 import { nextTick, onBeforeUnmount, type HTMLAttributes } from 'vue';
 
+import { rubberBand } from '@/Utils/rubberBand';
 import { cn } from '@/Utils/Shadcn/utils';
 
 /**
@@ -29,6 +30,7 @@ const props = defineProps<{
   class?: HTMLAttributes['class'];
 }>();
 
+const STRETCH_LIMIT = 72;
 const CLOSE_SHARE = 0.25;
 const CLOSE_DISTANCE = 120;
 const FLICK_SPEED = 0.5;
@@ -38,7 +40,7 @@ const FLICK_REST = 100;
 
 const dialog = injectDialogRootContext(null);
 
-let drag: { pointerId: number; sheet: HTMLElement; startY: number; lastY: number; lastTime: number; speed: number } | null = null;
+let drag: { pointerId: number; sheet: HTMLElement; fill: string; startY: number; lastY: number; lastTime: number; speed: number } | null = null;
 
 function start(event: PointerEvent): void {
   const grip = event.currentTarget as HTMLElement;
@@ -50,7 +52,7 @@ function start(event: PointerEvent): void {
 
   grip.setPointerCapture?.(event.pointerId);
   sheet.style.transition = 'none';
-  drag = { pointerId: event.pointerId, sheet, startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, speed: 0 };
+  drag = { pointerId: event.pointerId, sheet, fill: getComputedStyle(sheet).backgroundColor, startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, speed: 0 };
 }
 
 function move(event: PointerEvent): void {
@@ -64,12 +66,17 @@ function move(event: PointerEvent): void {
   }
   drag.lastY = event.clientY;
   drag.lastTime = event.timeStamp;
-  drag.sheet.style.transform = `translateY(${Math.max(0, event.clientY - drag.startY)}px)`;
+  const distance = event.clientY - drag.startY;
+  const stretch = rubberBand(-distance, STRETCH_LIMIT);
+  drag.sheet.style.transform = `translateY(${distance > 0 ? distance : -stretch}px)`;
+  // The sheet's own colour fills the gap that opens under a stretched sheet.
+  drag.sheet.style.boxShadow = stretch > 0 ? `0 ${stretch}px 0 0 ${drag.fill}` : '';
 }
 
 function springBack(sheet: HTMLElement): void {
-  sheet.style.transition = 'transform 200ms ease-out';
+  sheet.style.transition = 'transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 300ms cubic-bezier(0.2, 0.9, 0.3, 1)';
   sheet.style.transform = '';
+  sheet.style.boxShadow = '';
 }
 
 async function end(event: PointerEvent): Promise<void> {

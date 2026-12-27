@@ -1,12 +1,12 @@
 import { defineComponent, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast, type ExternalToast } from 'vue-sonner';
 
 import { usePersistentToast, type PersistentToastContent } from '../usePersistentToast';
 import { publicStagingToast, useStagingToast } from '../useStagingToast';
 
-vi.mock('vue-sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }));
+vi.mock('vue-sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn(), warning: vi.fn() }) }));
 
 const STAGING = { isStaging: true, filesReadOnly: true, sharepointReadOnly: true };
 
@@ -22,39 +22,27 @@ const closeByHand = () => lastOptions().onDismiss?.({ id: 'staging-status' } as 
 
 beforeEach(() => {
   vi.clearAllMocks();
-  localStorage.clear();
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date('2026-12-27T10:00:00Z'));
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-  localStorage.clear();
 });
 
 describe('useStagingToast', () => {
   it('waits to be closed and lists the shared resources', () => {
     mountWith(() => useStagingToast(() => publicStagingToast(STAGING)));
 
-    expect(vi.mocked(toast).mock.lastCall![0]).toBe('STAGING ENVIRONMENT');
-    expect(lastOptions()).toMatchObject({
+    expect(vi.mocked(toast.warning).mock.lastCall![0]).toBe('STAGING ENVIRONMENT');
+    expect(vi.mocked(toast.warning).mock.lastCall![1]).toMatchObject({
       duration: Infinity,
       closeButton: true,
       description: 'Changes won\'t be saved — data is refreshed tomorrow · File storage is shared with production (read-only) · SharePoint is shared with production (read-only)',
     });
   });
 
-  it('stays closed for the day and returns the next', () => {
+  it('returns after a reload, like the impersonation toast', () => {
     const show = () => mountWith(() => useStagingToast(() => publicStagingToast(STAGING)));
     show();
-    closeByHand();
+    (vi.mocked(toast.warning).mock.lastCall![1] as ExternalToast).onDismiss?.({ id: 'staging-status' } as never);
 
     show();
-    expect(toast).toHaveBeenCalledTimes(1);
-
-    vi.setSystemTime(new Date('2026-12-28T10:00:00Z'));
-    show();
-    expect(toast).toHaveBeenCalledTimes(2);
+    expect(toast.warning).toHaveBeenCalledTimes(2);
   });
 
   it('neither repeats nor closes when a visit replaces the page props', async () => {
@@ -64,14 +52,14 @@ describe('useStagingToast', () => {
     staging.value = { ...STAGING };
     await nextTick();
 
-    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast.warning).toHaveBeenCalledTimes(1);
     expect(toast.dismiss).not.toHaveBeenCalled();
   });
 
   it('shows nothing outside staging', () => {
     mountWith(() => useStagingToast(() => publicStagingToast({ ...STAGING, isStaging: false })));
 
-    expect(toast).not.toHaveBeenCalled();
+    expect(toast.warning).not.toHaveBeenCalled();
   });
 });
 

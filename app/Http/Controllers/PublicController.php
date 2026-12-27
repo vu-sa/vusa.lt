@@ -103,6 +103,7 @@ class PublicController extends Controller
                 ->where([
                     ['tenant_id', $this->tenant->id],
                     ['lang', $locale],
+                    ['is_active', true],
                 ])
                 ->orderBy('order')
                 ->get(['id', 'link', 'text', 'icon', 'is_important']));

@@ -143,7 +143,7 @@
         'mt-8',
         $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12',
       ]"
-      @submit.prevent="mode !== 'view' && emit('submit')"
+      @submit.prevent="mode !== 'view' && submit()"
     >
       <div class="flex min-w-0 flex-col gap-8" data-slot="form-page-main">
         <slot name="required-note">
@@ -416,12 +416,21 @@ const focusField = async (key: string) => {
   }
 };
 
-// On a failed submit the user is looking at the save button; bring the problem to them.
-watch(() => Object.keys(props.errors).join('|'), async (keys, previous) => {
-  if (!keys || keys === previous) {
+// On a failed save the user is looking at the save button; bring the problem to them.
+// Live checks also add errors, but must not pull anyone out of the field they are typing in.
+let awaitingSave = false;
+
+const submit = () => {
+  awaitingSave = true;
+  emit('submit');
+};
+
+watch(() => [props.processing, Object.keys(props.errors).join('|')] as const, async ([processing, keys], [wasProcessing]) => {
+  if (!awaitingSave || processing || (!keys && !wasProcessing)) {
     return;
   }
 
+  awaitingSave = false;
   await nextTick();
   summary.value?.scrollIntoView({ block: 'start', behavior: preferredScrollBehavior() });
   summary.value?.focus({ preventScroll: true });
@@ -434,7 +443,7 @@ useEventListener(formEl, 'keydown', (event: KeyboardEvent) => {
     event.preventDefault();
 
     if (props.mode !== 'view' && !props.processing && !props.disabled) {
-      emit('submit');
+      submit();
     }
   }
   // Esc only leaves the field, never the page; an open combobox or suggestion list closes first.

@@ -22,6 +22,7 @@ use App\Models\Tag;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
+use App\Support\Archive\ArchiveLock;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\MeetingTitle;
 use Illuminate\Http\RedirectResponse;
@@ -268,6 +269,8 @@ class CalendarController extends AdminController
     #[Authorize('view', 'calendar')]
     public function duplicate(Calendar $calendar)
     {
+        ArchiveLock::authorize($calendar);
+
         abort_unless($this->authorizer->scope(auth()->user(), 'calendars.create.padalinys')->allowsTenant($calendar->tenant), 403);
 
         DuplicateCalendarAction::execute($calendar);

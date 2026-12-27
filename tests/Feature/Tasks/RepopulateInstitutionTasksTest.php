@@ -174,7 +174,7 @@ describe('tasks:repopulate institution', function (): void {
         $this->travelTo('2025-11-15');
 
         $institution = institutionWithRepresentative();
-        $institution->update(['is_active' => false]);
+        $institution->forceFill(['archived_at' => now()])->save();
 
         Meeting::factory()
             ->hasAttached($institution)
@@ -400,7 +400,7 @@ describe('tasks:repopulate institution', function (): void {
  */
 function institutionWithMidTermRepresentative(): array
 {
-    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create(['is_active' => true, 'meeting_periodicity_days' => 30]);
+    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create(['meeting_periodicity_days' => 30]);
     $duty = Duty::factory()->for($institution)->create();
     grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
     [$a, $b, $c] = User::factory()->count(3)->create()->all();
@@ -486,7 +486,7 @@ describe('a representative who joins mid-term', function (): void {
  */
 function staleTaskFromLastTerm(): array
 {
-    $institution = Institution::factory()->for(Tenant::query()->first())->create(['is_active' => true, 'meeting_periodicity_days' => 30]);
+    $institution = Institution::factory()->for(Tenant::query()->first())->create(['meeting_periodicity_days' => 30]);
     $duty = Duty::factory()->for($institution)->create();
     grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
     $oldRep = User::factory()->create();
@@ -563,7 +563,7 @@ describe('open tasks after the people or the institution change', function (): v
         $task = periodicityGapTaskFor($institution);
         expect(InstitutionActivityRequest::query()->open()->where('task_id', $task->id)->count())->toBe(1);
 
-        $institution->update(['is_active' => false]);
+        $institution->forceFill(['archived_at' => now()])->save();
         $this->travelTo('2026-10-16 10:00:00');
         $this->artisan('tasks:repopulate institution')->assertSuccessful();
 

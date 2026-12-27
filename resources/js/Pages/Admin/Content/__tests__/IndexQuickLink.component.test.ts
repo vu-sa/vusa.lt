@@ -8,8 +8,9 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+const abilities = vi.hoisted(() => ({ update: false }));
 vi.mock('@/Composables/useRowAbilities', () => ({
-  useRowAbilities: () => ({ can: () => false, invalidate: vi.fn() }),
+  useRowAbilities: () => ({ can: () => abilities.update, invalidate: vi.fn() }),
 }));
 
 vi.mock('@vueuse/integrations/useSortable', () => ({
@@ -19,12 +20,12 @@ vi.mock('@vueuse/integrations/useSortable', () => ({
 /** The collection shell is covered by its own suite; here it only hands over its slots and events. */
 const CollectionPageStub = {
   name: 'CollectionPage',
-  props: ['source', 'quickFilters', 'trash', 'keepParams', 'title', 'rowActions', 'defaultView', 'columns', 'createAction'],
+  props: ['source', 'quickFilters', 'trash', 'keepParams', 'title', 'rowActions', 'defaultView', 'columns', 'createAction', 'rowMuted'],
   emits: ['quickFilter', 'rowAction'],
   template: `
     <div data-testid="collection-page">
       <div data-testid="actions"><slot name="actions" /></div>
-      <div v-for="item in source.items.value" :key="item.id" data-testid="row"><slot name="row" :item="item" :actions="rowActions?.(item) ?? []" /></div>
+      <div v-for="item in source.items.value" :key="item.id" data-testid="row"><slot name="row" :item="item" :actions="rowActions?.(item) ?? []" /><slot name="cell" :item="item" :column="{ key: 'is_active' }" /></div>
       <div v-if="source.items.value.length === 0"><slot name="empty" /></div>
     </div>
   `,
@@ -43,9 +44,9 @@ const SheetFormStub = {
 };
 
 const links = [
-  { id: 1, text: 'Stipendijos', link: '/stipendijos', icon: null, order: 1, is_important: false, tenant_id: 10, lang: 'lt' },
-  { id: 2, text: 'Bendrabučiai', link: '/bendrabuciai', icon: null, order: 2, is_important: true, tenant_id: 10, lang: 'lt' },
-  { id: 3, text: 'Kontaktai', link: '/kontaktai', icon: null, order: 3, is_important: false, tenant_id: 10, lang: 'lt' },
+  { id: 1, text: 'Stipendijos', link: '/stipendijos', icon: null, order: 1, is_active: true, is_important: false, tenant_id: 10, lang: 'lt' },
+  { id: 2, text: 'Bendrabučiai', link: '/bendrabuciai', icon: null, order: 2, is_active: true, is_important: true, tenant_id: 10, lang: 'lt' },
+  { id: 3, text: 'Kontaktai', link: '/kontaktai', icon: null, order: 3, is_active: true, is_important: false, tenant_id: 10, lang: 'lt' },
 ];
 
 const tenants = [
@@ -56,7 +57,7 @@ const tenants = [
 function createWrapper(props: Record<string, unknown> = {}) {
   return mount(IndexQuickLink, {
     props: {
-      quickLinks: links,
+      quickLinks: links as unknown as App.Entities.QuickLink[],
       tenant: { id: 10, shortname: 'VU SA' },
       tenants,
       reorderTenants: tenants,
@@ -71,6 +72,7 @@ function createWrapper(props: Record<string, unknown> = {}) {
         SheetForm: SheetFormStub,
         CollectionConfirmAction: true,
         CollectionRowActions: true,
+        CollectionStatusMenu: { name: 'CollectionStatusMenu', props: ['status', 'modelValue', 'options', 'editable'], emits: ['update:modelValue'], template: '<span />' },
         NativeSelect: {
           name: 'NativeSelect',
           props: ['modelValue', 'options'],
@@ -87,6 +89,7 @@ describe('IndexQuickLink.vue', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    abilities.update = false;
     sessionStorage.clear();
     localStorage.clear();
     window.history.replaceState({}, '', '/mano/quickLinks');
@@ -103,7 +106,7 @@ describe('IndexQuickLink.vue', () => {
       const collection = wrapper.findComponent({ name: 'CollectionPage' });
       expect(collection.props('defaultView')).toBe('table');
       expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(5);
-      expect(collection.props('source').facets.value.map((facet: { field: string }) => facet.field)).toEqual(['tenant_id', 'language']);
+      expect(collection.props('source').facets.value.map((facet: { field: string }) => facet.field)).toEqual(['tenant_id', 'language', 'is_active']);
       expect(wrapper.findComponent({ name: 'NativeSelect' }).exists()).toBe(false);
     });
 
@@ -125,6 +128,43 @@ describe('IndexQuickLink.vue', () => {
       expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
       expect(wrapper.text()).toContain('MIF English');
       expect(collection.props('keepParams')).toEqual(['tenant_id', 'language']);
+    });
+  });
+
+  describe('status', () => {
+    const inactive = { ...links[0], id: 4, text: 'Registracija', is_active: false };
+
+    it('turns a link off from its row at once and back on when the server refuses', async () => {
+      abilities.update = true;
+      wrapper = createWrapper();
+      const menu = () => wrapper.findAllComponents({ name: 'CollectionStatusMenu' })[0]!;
+
+      menu().vm.$emit('update:modelValue', 'inactive');
+      await nextTick();
+      expect(menu().props('modelValue')).toBe('inactive');
+      expect(router.patch).toHaveBeenCalledWith('/mocked-route/quickLinks.updateStatus', { is_active: false }, expect.any(Object));
+
+      vi.mocked(router.patch).mock.calls[0]![2]!.onNetworkError?.(new Error('Offline'));
+      await nextTick();
+      expect(menu().props('modelValue')).toBe('active');
+    });
+
+    it('is read-only without update rights', () => {
+      wrapper = createWrapper();
+      expect(wrapper.findAllComponents({ name: 'CollectionStatusMenu' })[0]!.props('editable')).toBe(false);
+    });
+
+    it('mutes and marks inactive links, and filters by status', async () => {
+      wrapper = createWrapper({ quickLinks: [...links, inactive] });
+      const collection = wrapper.findComponent({ name: 'CollectionPage' });
+      expect(collection.props('rowMuted')(inactive)).toBe(true);
+      expect(collection.props('rowMuted')(links[0])).toBe(false);
+      expect(wrapper.findAllComponents({ name: 'CollectionStatusIcon' })).toHaveLength(1);
+
+      collection.props('source').setFilter('is_active', ['0']);
+      await nextTick();
+      expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
+      expect(wrapper.text()).toContain('Registracija');
     });
   });
 

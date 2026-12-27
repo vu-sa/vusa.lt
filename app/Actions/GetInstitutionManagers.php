@@ -18,6 +18,6 @@ class GetInstitutionManagers
      */
     public static function execute(Institution $institution): Collection
     {
-        return app(ResponsibilityResolver::class)->usersFor(ResponsibilityPurpose::StudentRepCoordination, $institution);
+        return $institution->isArchived() ? collect() : app(ResponsibilityResolver::class)->usersFor(ResponsibilityPurpose::StudentRepCoordination, $institution);
     }
 }

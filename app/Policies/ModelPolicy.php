@@ -92,4 +92,14 @@ class ModelPolicy
     {
         return $this->commonChecker($user, $model, CRUDEnum::FORCE_DELETE->label());
     }
+
+    public function archive(User $user, Model $model): bool
+    {
+        return $this->update($user, $model);
+    }
+
+    public function unarchive(User $user, Model $model): bool
+    {
+        return $this->update($user, $model);
+    }
 }

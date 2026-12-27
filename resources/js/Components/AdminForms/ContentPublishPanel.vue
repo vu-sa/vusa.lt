@@ -22,6 +22,7 @@
       <DateTimePicker
         id="publish_time"
         v-model="publishTimeDate"
+        :time-zone="VILNIUS_TIMEZONE"
         :clearable
         :disabled
         :placeholder="$t('Pasirinkti paskelbimo laiką...')"
@@ -43,6 +44,7 @@ import { Send } from '@lucide/vue';
 
 import { FormCallout, FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
+import { parseDate, VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 import { contentStatuses, statusRoleClasses, type StatusPresentation } from '@/Constants/statusIcons';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
@@ -87,7 +89,7 @@ function segmentFor(value: boolean, status: StatusPresentation, testId: string):
 }
 
 const publishTimeDate = computed({
-  get: () => (publishTime.value ? new Date(publishTime.value) : undefined),
+  get: () => parseDate(publishTime.value) ?? undefined,
   set: (value: Date | null | undefined) => {
     publishTime.value = value ? value.toISOString() : null;
   },

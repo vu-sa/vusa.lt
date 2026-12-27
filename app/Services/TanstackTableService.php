@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\Archivable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -335,6 +336,20 @@ class TanstackTableService
                     $q->where($column, $value);
                 }
             });
+
+            return;
+        }
+
+        // Transitional(archive): remove is_active when the admin client filters by is_archived.
+        if ($query->getModel() instanceof Archivable && in_array($key, ['is_active', 'is_archived'], true)) {
+            $values = array_unique(array_map(
+                fn ($item) => filter_var($item, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+                (array) $value,
+            ), SORT_REGULAR);
+
+            if (count($values) === 1 && $values[0] !== null) {
+                $query->scopes($values[0] === ($key === 'is_archived') ? 'archived' : 'notArchived');
+            }
 
             return;
         }

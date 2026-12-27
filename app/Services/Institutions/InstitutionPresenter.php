@@ -27,8 +27,8 @@ use App\Models\StudyProgram;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Duties\DutyPanelPresenter;
 use App\Services\Duties\DutyPresenter;
-use App\Services\DutyPanelPresenter;
 use App\Services\FileableFilePresenter;
 use App\Services\InstitutionRelationService;
 use App\Services\Meetings\MeetingPanelPresenter;
@@ -79,7 +79,10 @@ class InstitutionPresenter
         return [
             'id' => $institution->id,
             'name' => trim((string) $institution->name) ?: __('Be pavadinimo').' · '.($institution->alias ?: $institution->id),
-            'is_active' => (bool) $institution->is_active,
+            'is_active' => ! $institution->isArchived(),
+            'is_archived' => $institution->isArchived(),
+            'archived_at' => $institution->archived_at?->toJSON(),
+            'is_public' => $institution->is_public,
             'description' => $institution->description,
             'tenant' => $institution->tenant ? ['id' => $institution->tenant->id, 'shortname' => $institution->tenant->shortname] : null,
             'types' => $types,
@@ -125,6 +128,7 @@ class InstitutionPresenter
         $duties = $institution->duties()->with('users:id')->get();
 
         return $duties->mapWithKeys(function (Duty $duty) use ($institution, $actor): array {
+            $duty->setRelation('institution', $institution);
             $duty->setRelation('institution', $institution);
             if (! $actor->can('managePeople', $duty)) {
                 return [];
@@ -213,6 +217,7 @@ class InstitutionPresenter
 
         $duties = [];
         foreach ($selected as $duty) {
+            $duty->setRelation('institution', $institution);
             $upcoming = [];
             foreach ($withUpcoming ? $duty->current_or_upcoming_users->sortBy('pivot.start_date') : [] as $user) {
                 if ($user->pivot->start_date->isAfter(today())) {
@@ -240,6 +245,8 @@ class InstitutionPresenter
                 'contacts_grouping' => $attributes['contacts_grouping'],
                 'places_to_occupy' => $attributes['places_to_occupy'],
                 'is_active' => $attributes['is_active'],
+                'is_archived' => $attributes['is_archived'],
+                'archived_at' => $attributes['archived_at'],
                 'types' => $duty->types->map(fn (DutyType $type): array => ['id' => $type->id])->values()->all(),
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
@@ -356,7 +363,7 @@ class InstitutionPresenter
         return $rows;
     }
 
-    /** @return list<array{id: string, name: string|null, is_active: bool, direction: 'outgoing'|'incoming'|'mutual', via: 'direct'|'type', kind: InstitutionRelationKind, kind_label: string, cross_tenant: bool, authorized: bool}> */
+    /** @return list<array{id: string, name: string|null, is_active: bool, is_archived: bool, archived_at: string|null, is_public: bool, direction: 'outgoing'|'incoming'|'mutual', via: 'direct'|'type', kind: InstitutionRelationKind, kind_label: string, cross_tenant: bool, authorized: bool}> */
     public static function relatedInstitutions(Institution $institution): array
     {
         $rows = [];
@@ -365,6 +372,9 @@ class InstitutionPresenter
                 'id' => $row['id'],
                 'name' => $row['name'],
                 'is_active' => $row['is_active'],
+                'is_archived' => $row['is_archived'],
+                'archived_at' => $row['archived_at']?->toJSON(),
+                'is_public' => $row['is_public'],
                 'direction' => $row['direction'],
                 'via' => $row['via'],
                 'kind' => InstitutionRelationKind::from($row['kind']),
@@ -407,7 +417,7 @@ class InstitutionPresenter
             ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
             ->select('id');
         $options = StudyProgram::query()
-            ->where(fn ($query) => $query->offered()->where('tenant_id', $institution->tenant_id))
+            ->where(fn ($query) => $query->notArchived()->where('tenant_id', $institution->tenant_id))
             ->orWhereIn('id', DB::table('dutiable_study_program')->whereIn('dutiable_id', $assigned)->select('study_program_id'));
 
         foreach ($options->get(['id', 'name', 'degree', 'tenant_id', 'languages']) as $program) {
@@ -439,17 +449,20 @@ class InstitutionPresenter
         return $options;
     }
 
-    /** @return array{update: bool, delete: bool, recordMeeting: bool, createProblem: bool, createDuty: bool, reportActivity: bool, manageLinks: bool, askAboutActivity: bool} */
+    /** @return array{update: bool, delete: bool, unarchive: bool, recordMeeting: bool, createProblem: bool, createDuty: bool, reportActivity: bool, manageLinks: bool, askAboutActivity: bool} */
     public static function abilities(Institution $institution, User $user, bool $readOnly): array
     {
+        $open = ! $institution->isArchived();
+
         return [
             'update' => $user->can('update', $institution),
             'delete' => $user->can('delete', $institution),
+            'unarchive' => ! $open && $user->can('unarchive', $institution),
             'recordMeeting' => ! $readOnly && $user->can('createFor', [Meeting::class, $institution]),
-            'createProblem' => $user->can('create', Problem::class),
-            'createDuty' => ! $readOnly && $user->can('create', Duty::class),
+            'createProblem' => $open && $user->can('create', Problem::class),
+            'createDuty' => $open && ! $readOnly && $user->can('create', Duty::class),
             'reportActivity' => ! $readOnly && $user->can('create', [InstitutionCheckIn::class, $institution]),
-            'manageLinks' => ! $readOnly && $user->can('create', InstitutionLink::class),
+            'manageLinks' => $open && ! $readOnly && $user->can('create', InstitutionLink::class),
             'askAboutActivity' => ! $readOnly && $user->can('askAboutActivity', [InstitutionCheckIn::class, $institution]),
         ];
     }

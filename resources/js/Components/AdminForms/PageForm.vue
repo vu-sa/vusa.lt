@@ -33,16 +33,14 @@
       :char-count="form.title?.length || 0"
       :max-length="60"
       :error="form.errors.title"
-      :validating="form.validating"
-      :valid="form.valid('title')"
-      :invalid="form.invalid('title')"
+      v-bind="fieldState('title')"
     >
       <Input
         id="title"
         v-model="form.title"
         type="text"
         :placeholder="$t('pvz. Socialinės stipendijos')"
-        @change="form.validate('title')"
+        @change="check('title')"
       />
       <PermalinkPreviewHint
         v-if="isCreate"
@@ -60,11 +58,9 @@
         :view-url="fullPageUrl"
         :changed="permalinkChanged"
         :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį puslapį')"
-        :validating="form.validating"
-        :valid="form.valid('permalink')"
-        :invalid="form.invalid('permalink')"
+        v-bind="fieldState('permalink')"
         @update:permalink="form.permalink = $event"
-        @change="form.validate('permalink')"
+        @change="check('permalink')"
       />
       <PublicUrlHistoryCard
         :urls="page.public_urls ?? []"
@@ -132,9 +128,8 @@
           v-model="form.tenant_id"
           :tenants="assignableTenants"
           :error="form.errors.tenant_id"
-          :valid="form.valid('tenant_id')"
-          :invalid="form.invalid('tenant_id')"
-          @update:model-value="form.validate('tenant_id')"
+          v-bind="fieldState('tenant_id')"
+          @update:model-value="check('tenant_id')"
         />
       </ContentPublishPanel>
 
@@ -150,8 +145,7 @@
           :label="$t('Tėvinis puslapis')"
           :error="form.errors.parent_id"
           :hint="$t('Puslapio vieta struktūroje — neturi įtakos nuorodai')"
-          :valid="form.valid('parent_id')"
-          :invalid="form.invalid('parent_id')"
+          v-bind="fieldState('parent_id')"
         >
           <CollectionSelectDialog
             v-model:open="parentDialogOpen"
@@ -195,10 +189,10 @@
         :record-id="form.id"
         :labels="languageLabels"
         :lang-error="form.errors.lang"
-        :lang-valid="form.valid('lang')"
-        :lang-invalid="form.invalid('lang')"
+        :lang-valid="fieldState('lang').valid"
+        :lang-invalid="fieldState('lang').invalid"
         test-id-prefix="page"
-        @update:lang="form.validate('lang')"
+        @update:lang="check('lang')"
       />
 
       <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
@@ -266,6 +260,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { Input } from '@/Components/ui/input';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -340,8 +335,7 @@ if (isCreate.value && form.tenant_id == null) {
   form.tenant_id = pickDefaultTenantId(props.assignableTenants);
 }
 
-// Set validation timeout to 500ms for faster feedback
-form.setValidationTimeout(500);
+const { check, fieldState } = useLiveValidation<string>(form);
 
 const keepOldUrl = ref(true);
 const editor = useContentEditor('pages', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
@@ -463,5 +457,6 @@ const parentInitialHits = computed<NormalizedSearchHit[]>(() => {
 function onParentConfirm(hits: NormalizedSearchHit[]) {
   form.parent_id = hits[0] ? Number(hits[0].recordId) : null;
   parentLabel.value = hits[0]?.title ?? null;
+  check('parent_id');
 }
 </script>

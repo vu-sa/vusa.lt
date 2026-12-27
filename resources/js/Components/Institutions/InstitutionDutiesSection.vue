@@ -6,6 +6,7 @@
     :icon="Briefcase"
     :count="totalCount ?? duties.length"
     data-slot="institution-duties-section"
+    :data-dirty="reordering || undefined"
   >
     <template v-if="canManage || canCreate || preview" #actions>
       <SectionHeaderAction v-if="preview" :label="remainingCount ? `${entityText('all', 'duty')} · +${remainingCount}` : entityText('all', 'duty')" trailing-chevron @click="$emit('view-all')" />
@@ -169,7 +170,7 @@ const nextHolders = (duty: DutyWithUsers) => {
 const rowFacts = (duty: DutyWithUsers) => {
   const holders = duty.current_users?.length ?? 0;
   const occupancy = holders === 0
-    ? { text: $t('Neužimta'), attention: true }
+    ? (duty.is_active === false ? null : { text: $t('Neužimta'), attention: true })
     : duty.places_to_occupy
       ? { text: $t('Užimta :count iš :places', { count: String(holders), places: String(duty.places_to_occupy) }), attention: false }
       : null;

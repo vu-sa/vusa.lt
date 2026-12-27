@@ -43,7 +43,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Explicit task assignees and the actor's task-read tenant scope.
     'app/Actions/BuildTaskIndexQuery.php' => ['->tenants' => 1, "'users'" => 3],
     // Member history includes past units and terms, with date filters for current and scheduled terms.
-    'app/Actions/BuildUserIndexQuery.php' => ['->tenants' => 1, "'tenants'" => 1, "'duties" => 12],
+    'app/Actions/BuildUserIndexQuery.php' => ['->tenants' => 1, "'tenants'" => 1, "'duties" => 10],
     // Cache key for ex officio integrity findings.
     'app/Actions/Dutiables/CheckExOfficioIntegrity.php' => ["'duties" => 1],
     // Duty table aliases for the source and target of an ex officio term.
@@ -78,8 +78,10 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/GetTenantsForUpserts.php' => ['->tenants' => 1],
     // Duty record route.
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
-    // Duty merge audit event and log message.
-    'app/Actions/MergeDuties.php' => ["'duties" => 2],
+    // Catalog foreign keys moved as a unit, including ended and trashed records.
+    'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 1, "'tenants'" => 1],
+    // Duty merge audit, ex officio projections and the self-referencing duty table.
+    'app/Actions/MergeDuties.php' => ["'duties" => 5],
     // Excludes the reservation's explicit participants.
     'app/Actions/NotifyAffectedReservationDrafts.php' => ['->users' => 1],
     // Purges access caches for anyone linked to a removed permission through a duty.
@@ -93,8 +95,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/Reservations/ReservationMergeSelection.php' => ['->users' => 3, "'users'" => 1],
     // Task assignees come from task_user.
     'app/Actions/ResolveTaskAudience.php' => ['->users' => 1, "'users'" => 1],
-    // Direct role users and role duties intersected with the actor's current duties.
-    'app/Actions/Responsibilities/GrantableResponsibilities.php' => ["'users'" => 1, "'duties" => 3],
+    // Direct role users, role duties intersected with the actor's current duties, and ModelAuthorizer's tenants for a duty permission.
+    'app/Actions/Responsibilities/GrantableResponsibilities.php' => ["'users'" => 1, "'duties" => 4, '->tenants' => 1],
     // Loads the saved agenda roster and writes dated gap-task assignees through task_user.
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1, "'users'" => 1],
     // Eager-loads explicit task assignees from task_user.
@@ -104,7 +106,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Keys of the counted totals.
     'app/Actions/Visak/CalculateStatisticsRates.php' => ["'duties" => 3, "'tenants'" => 1],
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
-    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
+    'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 16, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
     'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 3, "'duties" => 5, '->tenants' => 1],
     // Admin list names, not relations.
@@ -135,8 +137,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/AssignSupportRequestRequest.php' => ["'users'" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and user table validation.
     'app/Http/Requests/BatchUpdateDutyUsersRequest.php' => ['->tenants' => 1, "'users'" => 1, "'duties" => 2],
-    // User table used to validate a content snapshot author.
-    'app/Http/Requests/Concerns/ValidatesContentParts.php' => ["'users'" => 1],
     // Duty table used to validate a learning audience selector.
     'app/Http/Requests/Concerns/ValidatesLearningAudiences.php' => ["'duties" => 1],
     // Tenant and duty tables used to validate goal fields.
@@ -160,10 +160,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/StoreDutiableRequest.php' => ["'users'" => 2, "'duties" => 1],
     // ModelAuthorizer tenant scope, duty permission keys, and duty and user table validation.
     'app/Http/Requests/StoreDutyRequest.php' => ['->tenants' => 1, "'users'" => 1, "'duties" => 3],
-    // Duty permission keys for the responsibility's authorized scope.
-    'app/Http/Requests/StoreDutyResponsibilityRequest.php' => ["'duties" => 2],
     // Duty table used to validate the role grant target.
-    'app/Http/Requests/StoreRoleGrantRequest.php' => ["'duties" => 1],
+    'app/Http/Requests/StoreRoleGrantRequest.php' => ["'duties" => 2],
     // User table used to validate the people involved in a support request.
     'app/Http/Requests/StoreSupportRequestRequest.php' => ["'users'" => 1],
     // User table validation for task assignees.
@@ -225,9 +223,9 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty record, list and search intentionally include duties the actor has held.
     'app/Services/DutyAccessService.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 1, "'users'" => 1, '->duties' => 1, "'duties" => 5],
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
-    'app/Services/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 1],
+    'app/Services/Duties/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 2],
     // Duty record shows every term, and duty rows include the home tenant.
-    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 1, "'users'" => 1],
+    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 2, "'users'" => 1],
     // Duty-update permission key and its resolved tenant options.
     'app/Services/DutyResponsibilityPresenter.php' => ["'tenants'" => 1, "'duties" => 1],
     // Reads permission-scoped tenants for file directories.

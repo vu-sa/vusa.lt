@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
+use App\Contracts\KeepsHistory;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexTrashRequest;
 use App\Http\Requests\Trash\TrashAbilitiesRequest;
@@ -14,6 +16,8 @@ use App\Models\Page;
 use App\Services\MeetingAccessService;
 use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
+use App\Support\Archive\RecordHistory;
+use App\Support\TrashCollections;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -98,6 +102,7 @@ class TrashApiController extends ApiController
                 'restore' => $user->can('restore', $record),
                 'forceDelete' => $user->can('forceDelete', $record)
                     && ! ($record instanceof GuardsForceDelete && $record->forceDeleteBlockedReason() !== null),
+                'archive' => $record instanceof Archivable && $user->can('restore', $record) && $user->can('unarchive', $record),
             ];
 
             if (in_array(true, $abilities, true)) {
@@ -106,6 +111,18 @@ class TrashApiController extends ApiController
         }
 
         return $this->jsonSuccess((object) $data);
+    }
+
+    /** Asked before a live record is deleted: with history it can only be archived. */
+    public function history(string $collection, string $id): JsonResponse
+    {
+        $record = TrashCollections::MODELS[$collection]::query()->findOrFail($id);
+        $this->authorize('delete', $record);
+
+        return $this->jsonSuccess([
+            'history' => $record instanceof KeepsHistory ? RecordHistory::describe($record) : null,
+            'can_archive' => request()->user()->can('archive', $record),
+        ]);
     }
 
     /**

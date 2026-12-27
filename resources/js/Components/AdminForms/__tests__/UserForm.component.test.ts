@@ -252,4 +252,11 @@ describe('UserForm.vue', () => {
       expect(wrapper.find('[data-slot="form-checkbox-row"] input').attributes('disabled')).toBeUndefined();
     });
   });
+
+  it('checks a changed email against the server before saving', async () => {
+    wrapper = mountForm();
+    await wrapper.get('input#user-email').trigger('change');
+
+    expect(formOf(wrapper).validate).toHaveBeenCalledWith('email');
+  });
 });

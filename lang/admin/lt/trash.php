@@ -21,6 +21,7 @@ return [
     'restored' => 'Įrašas atkurtas.',
 
     'bulk_restored' => 'Atkurta įrašų: :count.',
+    'bulk_archived' => 'Perkelta į archyvą įrašų: :count.',
     'bulk_permanently_deleted' => 'Visam laikui ištrinta įrašų: :count.',
     'bulk_skipped' => 'Nepavyko: :count. Pirmo įrašo priežastis: :reason',
     'selection_changed' => 'Dalis pažymėtų įrašų jau atkurta arba ištrinta. Pažymėk juos iš naujo.',
@@ -31,7 +32,6 @@ return [
     'blocked' => [
         'generic' => 'Šio įrašo negalima ištrinti visam laikui – su juo susieta: :blockers. Šie duomenys turi išlikti, todėl įrašas lieka šiukšliadėžėje.',
         'has_related_records' => 'Įrašo negalima ištrinti visam laikui, nes su juo yra susietų kitų įrašų.',
-        'duty_has_members' => 'Pareigybės ištrinti negalima, kol ji turi dabartinių ar būsimų narių. Pirmiau užbaik jų pareigas, tada ištrink pareigybę.',
         'duty_has_membership_history' => 'Pareigybės negalima ištrinti visam laikui – su ja susieta narystės istorija (:count įr.), kurią būtina išsaugoti. Pareigybė lieka šiukšliadėžėje.',
     ],
 

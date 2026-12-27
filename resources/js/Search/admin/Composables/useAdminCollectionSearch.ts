@@ -188,7 +188,8 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   });
 
   let searchGeneration = 0;
-  const executeSearch = async (isLoadMore = false) => {
+  /** `pages` loads that many from the first one on and swaps the rows in once. */
+  const executeSearch = async (isLoadMore = false, pages = 1) => {
     const generation = ++searchGeneration;
     status.value = isLoadMore ? 'loading-more' : 'searching';
     if (initialFacetsPromise) await initialFacetsPromise;
@@ -216,7 +217,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     const effectiveSortBy = resolveSortValue(collection, sortBy.value, page.props.app?.locale, typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null);
 
     try {
-      const searchResult = await adminSearch.searchWithFacets(collection, query.value || '*', {
+      const searchPage = (pageNumber: number) => adminSearch.searchWithFacets(collection, query.value || '*', {
         filterBy: filterString || undefined,
         includeInitialFacets: loadFacetsOnMount && !initialFacetsLoaded.value,
         initialFacetFilterBy: baseFilterBy.value,
@@ -228,17 +229,27 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
         facetBy: facetConfig.facetBy,
         queryBy: facetConfig.queryBy,
         perPage,
-        page: currentPage.value,
+        page: pageNumber,
       });
+      const searchResult = await searchPage(currentPage.value);
+      const hits = [...searchResult.hits];
+      let loadedPage = currentPage.value;
+
+      while (generation === searchGeneration && loadedPage < Math.min(pages, searchResult.totalPages)) {
+        loadedPage += 1;
+        hits.push(...(await searchPage(loadedPage)).hits);
+      }
 
       if (generation !== searchGeneration) return;
 
+      currentPage.value = loadedPage;
+
       // Update results
       if (isLoadMore) {
-        results.value = [...results.value, ...searchResult.hits];
+        results.value = [...results.value, ...hits];
       }
       else {
-        results.value = searchResult.hits;
+        results.value = hits;
       }
 
       totalHits.value = searchResult.totalHits;
@@ -259,6 +270,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
         }
         else {
           syncStateToUrl();
+          if (loadedPage > 1) syncLoadedPagesToUrl();
         }
       }
     }
@@ -290,8 +302,8 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     }
   };
 
-  const performSearch = (isLoadMore = false): Promise<void> => {
-    const request = executeSearch(isLoadMore);
+  const performSearch = (isLoadMore = false, pages = 1): Promise<void> => {
+    const request = executeSearch(isLoadMore, pages);
     if (loadFacetsOnMount && !initialFacetsLoaded.value) {
       const pending = request.finally(() => {
         if (initialFacetsPromise === pending) initialFacetsPromise = null;
@@ -400,11 +412,11 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   };
 
   /**
-   * Refresh search (retry)
+   * Search again, keeping as many pages as are loaded (after a change, or to retry)
    */
   const refresh = async () => {
     clearError();
-    await performSearch(false);
+    await performSearch(false, Math.min(currentPage.value, MAX_RESTORED_PAGES));
   };
 
   /**

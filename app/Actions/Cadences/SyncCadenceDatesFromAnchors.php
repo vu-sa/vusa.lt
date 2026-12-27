@@ -44,20 +44,27 @@ class SyncCadenceDatesFromAnchors
      * Every cadence anchored to this meeting, brought back in line with its new date.
      *
      * Saved through the model rather than a query-builder update so a cadence's own events
-     * still fire — the same reason the calendar announcement is saved that way.
+     * still fire — the same reason the calendar announcement is saved that way. An institution
+     * whose cadences would then overlap keeps all its dates.
      */
     public static function forMeeting(Meeting $meeting): void
     {
-        Cadence::query()
+        $moved = Cadence::query()
             ->where('start_meeting_id', $meeting->id)
             ->orWhere('end_meeting_id', $meeting->id)
             ->with(['startMeeting:id,start_time', 'endMeeting:id,start_time'])
             ->get()
-            ->each(function (Cadence $cadence): void {
-                if (self::execute($cadence)) {
-                    $cadence->save();
-                }
-            });
+            ->filter(fn (Cadence $cadence): bool => self::execute($cadence));
+
+        foreach ($moved->groupBy('institution_id') as $cadences) {
+            $all = Cadence::query()->forInstitution($cadences->first()->institution_id)->whereKeyNot($cadences->modelKeys())->get()->concat($cadences);
+            $overlap = $cadences->contains(fn (Cadence $cadence): bool => $all
+                ->contains(fn (Cadence $other): bool => ! $other->is($cadence) && $cadence->overlaps($other)));
+
+            if (! $overlap) {
+                $cadences->each->save();
+            }
+        }
     }
 
     /** A term ends the day before the meeting that closes it, because the next term opens on that day. */

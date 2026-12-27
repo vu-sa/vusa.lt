@@ -73,7 +73,7 @@ describe('user settings', function (): void {
 
         expect($this->user->getFirstMedia('profile_photo')->id)->toBe($staged->id)
             ->and($this->user->profile_photo_focal_point)->toBe('50% 20%')
-            ->and($this->user->profile_photo_path)->toContain("/{$staged->id}/");
+            ->and($this->user->profile_photo_path)->toContain("/{$staged->id}-");
     });
 
     test('a user cannot take someone else\'s staged upload as their photo', function (): void {

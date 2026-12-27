@@ -43,6 +43,23 @@ describe('useLocalCollectionSource', () => {
     expect(source.total.value).toBe(1);
   });
 
+  it('starts with the default filters until they are cleared, and remembers the clearing', () => {
+    const make = () => useLocalCollectionSource<Row>({
+      items: ref(rows),
+      searchText: row => [row.name],
+      defaultSort: 'name:asc',
+      sortOptions: [{ value: 'name:asc', label: 'A–Z', by: row => row.name }],
+      facets: [{ field: 'degree', label: 'Laipsnis', get: row => row.degree }],
+      defaultFilters: { degree: ['MA'] },
+    });
+    const source = make();
+    expect(source.items.value.map(row => row.id)).toEqual([3]);
+
+    source.clearFilters();
+    expect(source.total.value).toBe(3);
+    expect(make().total.value).toBe(3);
+  });
+
   it('sorts with the Lithuanian collator and flips direction', () => {
     const source = makeSource();
 

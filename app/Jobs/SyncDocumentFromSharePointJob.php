@@ -21,6 +21,9 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
 
     public int $maxExceptions = 3;
 
+    /** @var list<int> */
+    public array $backoff = [60, 300, 900, 1800];
+
     /**
      * Below the default connections' retry_after (90 s), or a second worker would start the same sync.
      */

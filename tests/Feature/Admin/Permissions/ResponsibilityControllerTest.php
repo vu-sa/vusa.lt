@@ -9,6 +9,7 @@ use App\Models\Institution;
 use App\Models\MailingList;
 use App\Models\MailingListSource;
 use App\Models\Permission;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -156,6 +157,30 @@ describe('permissions', function (): void {
 });
 
 describe('grants', function (): void {
+    test('counts only duties reached by each inherited grant', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create();
+        [$exempt, $peer] = Duty::factory()->count(2)->for($institution)->create()->all();
+        $emptyInstitution = Institution::factory()->for($this->tenant)->create();
+        Duty::factory()->for($institution)->create()->delete();
+        $type = DutyType::factory()->create();
+        $exempt->types()->attach($type);
+        $peer->types()->attach($type);
+
+        ResponsibilityGrant::factory()->forDutyType($type)->of($this->role)->create();
+        $populated = ResponsibilityGrant::factory()->forWholeInstitution($institution)->of($this->role)->create();
+        $empty = ResponsibilityGrant::factory()->forWholeInstitution($emptyInstitution)->of($this->role)->create();
+        ResponsibilityGrant::factory()->forDuty($exempt)->of($this->role)->create();
+        ResponsibilityExemption::factory()->for($exempt, 'duty')->for($this->role)->create();
+
+        asUserWithInertia($this->admin)->get(route('responsibilities.show', $this->role))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('grants', fn (Assert $deferred) => $deferred
+                ->where('grants.dutyTypes.0.duties_count', 1)
+                ->has('grants.institutions', 2)
+                ->where('grants.institutions', fn ($grants) => collect($grants)->pluck('duties_count', 'id')->get($populated->id) === 1
+                    && collect($grants)->pluck('duties_count', 'id')->get($empty->id) === 0)
+                ->where('grants.duties.0.duty.id', $exempt->id)));
+    });
+
     test('a duty type is refused a responsibility with Everywhere or permanent-deletion permissions; a duty is not', function (): void {
         $this->role->givePermissionTo('news.update.*');
         $type = DutyType::factory()->create();

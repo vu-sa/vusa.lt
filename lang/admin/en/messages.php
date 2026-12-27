@@ -25,6 +25,14 @@ return [
         'f' => ':Model restored successfully.',
         'm' => ':Model restored successfully.',
     ],
+    'archived' => [
+        'f' => ':Model archived.',
+        'm' => ':Model archived.',
+    ],
+    'unarchived' => [
+        'f' => ':Model unarchived.',
+        'm' => ':Model unarchived.',
+    ],
     'order_updated' => 'Order updated.',
     'merged' => 'Records merged.',
     'linked' => 'Record linked.',
@@ -134,10 +142,6 @@ return [
         'not_assignable_to_duty' => 'This responsibility cannot be given to duties.',
     ],
 
-    'study_program' => [
-        'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s). Its edit page lists where it is used.',
-    ],
-
     'task' => [
         'automatic_not_markable' => 'This task completes automatically and cannot be marked manually.',
         'cannot_reopen_without_subject' => 'Cannot reopen this task because its record has been deleted.',
@@ -177,7 +181,6 @@ return [
 
     'sharepoint' => [
         'file_deleted' => 'File deleted.',
-        'deleted_locally_only' => 'The file was marked as deleted, but the SharePoint operation failed.',
         'uploaded_many' => 'Files uploaded: :count.',
         'uploaded_partially' => 'Uploaded :uploaded of :total. Failed: :failed.',
         'upload_failed' => 'Could not upload: :failed.',

@@ -81,7 +81,7 @@ import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { ContextFact, ContextFacts, PreviewChipList, PreviewPane, PreviewSection, StatusMark, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { usePreviewApi } from '@/Composables/usePreviewApi';
-import { operatingStatuses } from '@/Constants/statusIcons';
+import { archivedStatus, operatingStatuses } from '@/Constants/statusIcons';
 import type { InstitutionSearchResult, MeetingSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
@@ -105,7 +105,7 @@ const { data, isLoading } = usePreviewApi<InstitutionPreviewData>(route('api.v1.
 
 const name = computed(() => getSearchTranslation(props.institution, 'name') || $t('Be pavadinimo'));
 const showHref = computed(() => route('institutions.show', props.institution.id));
-const operatingStatus = computed(() => operatingStatuses[props.institution.is_active === false || props.institution.is_active === 0 ? 'inactive' : 'active']);
+const operatingStatus = computed(() => props.institution.is_active === false || props.institution.is_active === 0 ? archivedStatus : operatingStatuses.active);
 
 // The search document already carries the type titles; the fetched ones replace them when they arrive.
 const types = computed(() => data.value?.types?.map(type => type.title) ?? getSearchTranslations(props.institution, 'type_titles'));

@@ -8,6 +8,7 @@ use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Vote;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Events\Dispatcher;
 
 /**
@@ -22,10 +23,14 @@ class SyncRelationSearchIndex
     {
         $events->listen(SearchRelationChanged::class, fn (SearchRelationChanged $event) => $this->relationChanged($event));
         $events->listen('eloquent.updated: '.Institution::class, function (Institution $institution): void {
-            if ($institution->wasChanged(['is_active', 'tenant_id'])) {
+            if ($institution->wasChanged(['archived_at', 'tenant_id'])) {
                 $this->institutionFactsChanged($institution);
             }
         });
+
+        foreach (['trashed', 'restored'] as $event) {
+            $events->listen("eloquent.{$event}: ".Institution::class, fn (Institution $institution) => $this->reindexInstitutionMeetings($institution));
+        }
 
         foreach (['saved', 'deleted'] as $event) {
             $events->listen("eloquent.{$event}: ".AgendaItem::class, fn (AgendaItem $item) => SyncMeetingOutcomeIndex::dispatch($item->meeting_id));
@@ -56,10 +61,20 @@ class SyncRelationSearchIndex
     {
         $institution->unsetRelation('types')->searchable();
 
-        $meetings = Meeting::query()->withTrashed()->whereHas('institutions', fn ($query) => $query->where('institutions.id', $institution->getKey()));
+        $this->reindexInstitutionMeetings($institution, refreshTitles: true);
+    }
 
-        (clone $meetings)->withSearchableRelations()->chunkById(100, function ($chunk): void {
-            $chunk->each(fn (Meeting $meeting) => $meeting->refreshTitle());
+    /** A deleted institution leaves the index, but its meetings keep the titles they had. */
+    private function reindexInstitutionMeetings(Institution $institution, bool $refreshTitles = false): void
+    {
+        $meetings = Meeting::query()->withTrashed()
+            ->whereHas('institutions', fn ($query) => $query->withoutGlobalScope(SoftDeletingScope::class)->whereKey($institution->getKey()));
+
+        (clone $meetings)->withSearchableRelations()->chunkById(100, function ($chunk) use ($refreshTitles): void {
+            if ($refreshTitles) {
+                $chunk->each(fn (Meeting $meeting) => $meeting->refreshTitle());
+            }
+
             $chunk->searchable();
             $chunk->each(fn (Meeting $meeting) => $meeting->syncPublicSearchIndex());
         });

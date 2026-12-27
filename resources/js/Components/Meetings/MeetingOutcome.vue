@@ -1,5 +1,5 @@
 <template>
-  <div v-if="completion || tag || parts.length || votesLead" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" data-slot="meeting-outcome">
+  <div v-if="completion || tag || parts.length || votesLead || onlyCount" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" data-slot="meeting-outcome">
     <span
       v-if="completion"
       :class="['inline-flex items-center gap-1 font-medium', completionTone]"
@@ -10,6 +10,7 @@
       {{ $t(completion.label) }}
     </span>
     <StatusBadge v-if="tag" :status="tag" />
+    <span v-if="onlyCount" class="text-muted-foreground" data-slot="meeting-outcome-total">{{ onlyCount }}</span>
     <ul
       v-if="parts.length"
       :class="['text-muted-foreground', show === 'counts' ? 'flex flex-col gap-0.5' : 'flex flex-wrap items-center']"
@@ -120,5 +121,15 @@ const parts = computed(() => {
   ];
 
   return candidates.filter((part): part is { label: string; count: number; tone?: string } => Boolean(part.count));
+});
+
+// Private items withhold their results, so a meeting with nothing else to say still shows how many it has.
+const onlyCount = computed(() => {
+  const count = props.outcome.agenda_items_count ?? 0;
+  const said = completion.value || tag.value || parts.value.length > 0 || votesLead.value;
+
+  return (props.show === 'summary' || props.show === 'counts') && count > 0 && !said
+    ? $tChoice('meetings.card.agenda_items', count, { count: String(count) })
+    : null;
 });
 </script>

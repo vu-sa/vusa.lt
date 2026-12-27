@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Middleware\RequireAgendaItemMeeting;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -43,6 +44,7 @@ class AgendaItemConfirmationController extends AdminController
     {
         $actor = $request->user();
         $meeting->load(['agendaItems', 'institutions.types', 'institutions.tenant']);
+        ArchiveLock::authorize($meeting);
         $tenants = $meeting->institutions->pluck('tenant')->filter()->unique('id')->values();
         $editable = $meeting->agendaItems->filter(function (AgendaItem $item) use ($meeting, $actor, $tenants): bool {
             $item->setRelation('meeting', $meeting)->setRelation('tenants', $tenants);

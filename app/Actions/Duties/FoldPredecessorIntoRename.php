@@ -6,8 +6,8 @@ use App\Actions\MergeDuties;
 use App\Actions\Responsibilities\AssignableDutyTypes;
 use App\Models\Duty;
 use App\Models\DutyName;
-use App\Models\DutyType;
 use App\Models\Pivots\DutySuccession;
+use App\Models\ResponsibilityGrant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\MorphMap;
@@ -59,10 +59,10 @@ class FoldPredecessorIntoRename
 
             if ($actor !== null) {
                 abort_unless($actor->can('update', $predecessor) && $actor->can('update', $successor), 403);
+            }
 
-                if (($reason = self::blockedReason($link, $actor, forUpdate: true)) !== null) {
-                    throw ValidationException::withMessages(['succession' => $reason]);
-                }
+            if (($reason = self::blockedReason($link, $actor, forUpdate: true)) !== null) {
+                throw ValidationException::withMessages(['succession' => $reason]);
             }
 
             DutyName::query()->create([
@@ -77,30 +77,73 @@ class FoldPredecessorIntoRename
         });
     }
 
-    public static function blockedReason(DutySuccession $link, User $actor, bool $forUpdate = false): ?string
+    public static function blockedReason(DutySuccession $link, ?User $actor, bool $forUpdate = false): ?string
     {
-        if ($actor->isSuperAdmin()) {
-            return null;
-        }
-
         $predecessor = $link->predecessor;
         $successor = $link->successor;
         if ($predecessor === null || $successor === null) {
             return null;
         }
 
+        $dutyIds = [$predecessor->id, $successor->id];
+        if (MergeDuties::hasDifferentBases($dutyIds, $forUpdate)) {
+            return __('dutiables.nesting.merge_base_conflict', ['field' => __('dutiables.nesting.chosen_from')]);
+        }
+
+        if (MergeDuties::bypassesExemptions($dutyIds, $forUpdate)) {
+            return __('responsibilities.validation.merge_exemption_conflict');
+        }
+
         $lock = $forUpdate ? true : null;
+        if (self::losesInheritedAccess($predecessor, $successor, $lock)
+            || self::losesInheritedAccess($successor, $predecessor, $lock)) {
+            return __('dutiables.fold.exemption_removes_access');
+        }
+
+        if ($actor === null || $actor->isSuperAdmin()) {
+            return null;
+        }
+
+        return self::changesAccess($predecessor, $successor, $actor, $lock) ? __('dutiables.fold.access_changed') : null;
+    }
+
+    private static function changesAccess(Duty $predecessor, Duty $successor, User $actor, ?bool $lock): bool
+    {
         $before = self::accessKeys($predecessor, $lock);
         $after = self::accessKeys($successor, $lock);
 
-        if (self::addsUnassignableType($predecessor, $successor, $actor, $lock)
+        return self::addsUnassignableType($predecessor, $successor, $actor, $lock)
             || self::loosensTenantQuota($predecessor, $successor, $lock)
             || array_diff($before, $after) !== []
-            || (array_diff($after, $before) !== [] && $predecessor->dutiables()->notEnded()->lock($lock)->first(['id']) !== null)) {
-            return __('dutiables.fold.access_changed');
+            || (array_diff($after, $before) !== [] && $predecessor->dutiables()->notEnded()->lock($lock)->first(['id']) !== null);
+    }
+
+    private static function losesInheritedAccess(Duty $duty, Duty $other, ?bool $lock): bool
+    {
+        $otherExemptions = $other->responsibilityExemptions()->lock($lock)->pluck('role_id');
+        if ($otherExemptions->isEmpty()
+            || $duty->dutiables()->notEnded()->where('dutiable_type', MorphMap::alias(User::class))->lock($lock)->first(['id']) === null) {
+            return false;
         }
 
-        return null;
+        if ($lock) {
+            $duty->load(['types' => fn ($types) => $types->lockForUpdate()]);
+        }
+
+        $suppressed = ResponsibilityGrant::inheritedBy($duty)->whereIn('role_id', $otherExemptions)
+            ->whereNotIn('role_id', $duty->responsibilityExemptions()->select('role_id'))
+            ->lock($lock)->get(['role_id', 'scope_type', 'scope_id']);
+        if ($suppressed->isEmpty()) {
+            return false;
+        }
+
+        $direct = ResponsibilityGrant::query()->where('grantee_type', MorphMap::alias(Duty::class))
+            ->whereIn('grantee_id', [$duty->id, $other->id])
+            ->whereIn('role_id', $suppressed->pluck('role_id'))->lock($lock)->get(['role_id', 'scope_type', 'scope_id']);
+
+        return $suppressed->contains(fn (ResponsibilityGrant $grant): bool => ! $direct
+            ->contains(fn (ResponsibilityGrant $kept): bool => $kept->role_id === $grant->role_id
+                && $kept->scope_type === $grant->scope_type && $kept->scope_id === $grant->scope_id));
     }
 
     /** Reads the pivot, so a trashed type counts too: it moves along and works again once restored. */
@@ -125,7 +168,10 @@ class FoldPredecessorIntoRename
     /** @return list<string> */
     private static function accessKeys(Duty $duty, ?bool $lock): array
     {
-        $typeIds = $duty->types()->lock($lock)->pluck('duty_types.id')->all();
+        if ($lock) {
+            $duty->load(['types' => fn ($types) => $types->lockForUpdate()]);
+        }
+
         $dutyMorph = MorphMap::alias(Duty::class);
         $roles = DB::table('model_has_roles')->where('model_type', $dutyMorph)->where('model_id', $duty->id)
             ->lock($lock)->pluck('role_id');
@@ -134,12 +180,9 @@ class FoldPredecessorIntoRename
         $grants = DB::table('responsibility_grants')
             ->where('grantee_type', $dutyMorph)->where('grantee_id', $duty->id)
             ->lock($lock)->get(['role_id', 'scope_type', 'scope_id']);
-        if ($typeIds !== []) {
-            $grants = $grants->concat(DB::table('responsibility_grants')
-                ->where('grantee_type', MorphMap::alias(DutyType::class))
-                ->whereIn('grantee_id', DutyType::withAncestorIds($typeIds))
-                ->lock($lock)->get(['role_id', 'scope_type', 'scope_id']));
-        }
+        $grants = $grants->concat(ResponsibilityGrant::inheritedBy($duty)
+            ->whereNotIn('role_id', $duty->responsibilityExemptions()->select('role_id'))
+            ->lock($lock)->get(['role_id', 'scope_type', 'scope_id']));
 
         $assignableTenants = DB::table('duty_tenant')->where('duty_id', $duty->id)->lock($lock)->pluck('tenant_id');
         $targets = DB::table('ex_officio_duties')->where('source_duty_id', $duty->id)->lock($lock)->pluck('target_duty_id');

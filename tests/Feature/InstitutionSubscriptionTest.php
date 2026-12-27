@@ -182,7 +182,7 @@ describe('institution follow API', function (): void {
     });
 
     test('follows an active institution of another padalinys whose meetings are public', function (): void {
-        $foreign = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $foreign = Institution::factory()->for(Tenant::factory())->create();
         $publicType = InstitutionType::factory()->create();
         app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$publicType->id]])->save();
         $foreign->types()->attach($publicType);
@@ -195,7 +195,7 @@ describe('institution follow API', function (): void {
     });
 
     test('cannot follow another padalinys\' active institution whose meetings are not public', function (): void {
-        $foreign = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $foreign = Institution::factory()->for(Tenant::factory())->create();
 
         asUser($this->reader)->postJson(route('api.v1.admin.institutions.follow', $foreign))->assertForbidden();
 
@@ -203,7 +203,7 @@ describe('institution follow API', function (): void {
     });
 
     test('refuses the whole batch when one institution is not viewable', function (): void {
-        $foreign = Institution::factory()->for(Tenant::factory())->create(['is_active' => 0]);
+        $foreign = Institution::factory()->for(Tenant::factory())->archived()->create();
 
         asUser($this->reader)
             ->postJson(route('api.v1.admin.institutions.follows.store'), [

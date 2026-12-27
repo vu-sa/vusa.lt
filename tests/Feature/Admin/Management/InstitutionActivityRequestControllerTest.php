@@ -27,7 +27,10 @@ use App\Services\InstitutionActivityStatusService;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Queue\Events\JobQueueing;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
 
@@ -528,7 +531,7 @@ test('activity requests exclude upcoming meetings and inactive institutions', fu
     if ($condition === 'upcoming') {
         app(RecordMeeting::class)->execute($this->institution, now()->addWeek());
     } else {
-        $this->institution->update(['is_active' => false]);
+        $this->institution->forceFill(['archived_at' => now()])->save();
     }
     $sender = app(SendInstitutionActivityRequests::class);
     $result = $sender->send([$this->institution], $this->coordinator);
@@ -728,4 +731,30 @@ test('the candidates list stays light: no agendas or votes are loaded before a q
     DB::disableQueryLog();
 
     expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'agenda_items') || str_contains($sql, 'votes')))->toBeEmpty();
+});
+
+test('manual activity requests and their queued notifications roll back together', function (): void {
+    $this->travelTo('2026-11-20 12:00:00');
+    $this->rep->duties()->updateExistingPivot($this->rep->duties->first()->id, ['start_date' => '2026-11-15']);
+    config(['queue.default' => 'database']);
+    Notification::swap(new ChannelManager(app()));
+
+    $fail = true;
+    Event::listen(JobQueueing::class, function (JobQueueing $event) use (&$fail): void {
+        if ($fail && $event->job instanceof SendQueuedNotifications
+            && $event->job->notification instanceof InstitutionActivityNotification) {
+            $fail = false;
+            throw new RuntimeException('Queue unavailable');
+        }
+    });
+
+    $sender = app(SendInstitutionActivityRequests::class);
+    $send = fn () => $sender->send([$this->institution], $this->coordinator);
+    expect($send)->toThrow(RuntimeException::class, 'Queue unavailable')
+        ->and(InstitutionActivityRequest::query()->count())->toBe(0);
+
+    DB::transaction(function () use ($send): void {
+        expect($send()['queued_requests'])->toBe(1)
+            ->and(DB::table('jobs')->where('payload', 'like', '%InstitutionActivityNotification%')->exists())->toBeTrue();
+    });
 });

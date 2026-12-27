@@ -1,7 +1,5 @@
 import type { ExternalToast } from 'vue-sonner';
 
-import { todayIso } from '@/Utils/dateTime';
-
 import { usePersistentToast, type PersistentToastContent } from './usePersistentToast';
 
 export interface PublicStagingState {
@@ -10,9 +8,8 @@ export interface PublicStagingState {
   sharepointReadOnly: boolean;
 }
 
-/** Closed for the day: staging data is replaced every night. Both surfaces share the closed mark. */
 export function useStagingToast(content: () => PersistentToastContent | null, appearance?: Pick<ExternalToast, 'class'>): void {
-  usePersistentToast({ id: 'staging-status', content, closedUntilChanged: () => todayIso(), appearance });
+  usePersistentToast({ id: 'staging-status', content, type: 'warning', appearance });
 }
 
 /** In English whatever the locale: the public site doesn't load the admin translations. */

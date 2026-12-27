@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Fillable(['urlable_type', 'urlable_id', 'locale', 'url'])]
-class PublicUrl extends Model
+class PublicUrl extends Model implements LockedByArchive
 {
     use HasFactory;
 
@@ -34,5 +36,10 @@ class PublicUrl extends Model
     public function urlable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::morphParent($this, 'urlable')];
     }
 }

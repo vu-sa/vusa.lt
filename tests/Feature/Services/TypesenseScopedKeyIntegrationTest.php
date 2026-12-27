@@ -7,6 +7,7 @@ use App\Services\Typesense\TypesenseScopedKeyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Typesense\Client;
+use Typesense\Exceptions\RequestUnauthorized;
 
 pest()->use(RefreshDatabase::class);
 
@@ -32,7 +33,7 @@ beforeEach(function (): void {
 
 test('pinned results obey the user visibility filter', function (string $credential): void {
     $user = User::factory()->create();
-    $institution = Institution::factory()->for(Tenant::query()->first())->create(['is_active' => false]);
+    $institution = Institution::factory()->for(Tenant::query()->first())->archived()->create();
     $collection = $institution->searchableAs();
     expect($this->client->collections[$collection]->documents[$institution->id]->retrieve()['id'])->toBe((string) $institution->id)
         ->and(Gate::forUser($user)->allows('viewSummary', $institution))->toBeFalse();
@@ -61,7 +62,7 @@ test('baseline institution searches omit activity status while global readers re
     $baseline = User::factory()->create();
     $reader = User::factory()->create();
     $reader->givePermissionTo('institutions.read.*');
-    $institution = Institution::factory()->for(Tenant::query()->first())->create(['is_active' => true]);
+    $institution = Institution::factory()->for(Tenant::query()->first())->create();
     $collection = $institution->searchableAs();
     $status = $this->client->collections[$collection]->documents[$institution->id]->retrieve()['activity_status'];
 
@@ -92,7 +93,7 @@ test('baseline institution searches omit activity status while global readers re
 });
 
 test('a key that hides activity status still hides the fields every search profile excludes', function (): void {
-    $institution = Institution::factory()->for(Tenant::query()->first())->create(['is_active' => true]);
+    $institution = Institution::factory()->for(Tenant::query()->first())->create();
     $keys = app(TypesenseScopedKeyService::class)->generateScopedKeysForUser(User::factory()->create());
     $client = new Client(['api_key' => $keys['collections']['institutions']['key'], 'nodes' => config('scout.typesense.client-settings.nodes')]);
 
@@ -118,4 +119,13 @@ test('saving pronoun visibility updates the indexed values', function (): void {
     $user->update(['show_pronouns' => true]);
 
     expect($document->retrieve())->toMatchArray(['pronouns_lt' => 'Jie/jų', 'pronouns_en' => 'They/them']);
+});
+
+test('a key for one collection cannot search another', function (): void {
+    $reader = User::factory()->create();
+    $key = app(TypesenseScopedKeyService::class)->generateScopedKeysForUser($reader)['collections']['resources']['key'];
+    $client = new Client(['api_key' => $key, 'nodes' => config('scout.typesense.client-settings.nodes')]);
+
+    expect(fn () => $client->collections[new User()->searchableAs()]->documents->search(['q' => '*', 'query_by' => 'name']))
+        ->toThrow(RequestUnauthorized::class);
 });

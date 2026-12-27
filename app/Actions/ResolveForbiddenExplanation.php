@@ -19,6 +19,8 @@ class ResolveForbiddenExplanation
         'view' => 'read',
         'create' => 'create',
         'update' => 'update',
+        'archive' => 'update',
+        'unarchive' => 'update',
         'delete' => 'delete',
         'restore' => 'delete',
         'forceDelete' => 'forceDelete',

@@ -42,7 +42,7 @@ final class InstitutionListResolver implements ResolvesContentPart
             : null;
 
         $query = Institution::query()
-            ->where('is_active', true)
+            ->publiclyVisible()
             ->with([
                 'tenant:id,shortname,alias,type',
                 'types:id,slug,title',

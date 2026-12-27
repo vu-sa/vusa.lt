@@ -4,17 +4,19 @@ namespace App\Http\Requests;
 
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreInstitutionCheckInRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
         $institution = $this->route('institution');
 
-        return $this->user()?->can('create', [InstitutionCheckIn::class, $institution]) ?? false;
+        return Gate::inspect('create', [InstitutionCheckIn::class, $institution]);
     }
 
     public function rules(): array

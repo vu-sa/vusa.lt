@@ -220,11 +220,11 @@ class SettingsController extends AdminController
                 'effective_type_id' => $systemDutyTypes->id($part),
             ])->all(),
             'boardTypeId' => $dutyTypeSettings->board_institution_type_id,
-            'institutionTypeOptions' => InstitutionType::query()->get(['id', 'title', 'parent_id'])
+            'institutionTypeOptions' => InstitutionType::query()->notArchived()->get(['id', 'title', 'parent_id'])
                 ->map(fn (InstitutionType $type): array => ['id' => (int) $type->id, 'title' => (string) $type->getTranslation('title', app()->getLocale()), 'parent_id' => $type->parent_id])
                 ->sortBy('title')
                 ->values(),
-            'dutyTypeOptions' => DutyType::query()->get(['id', 'title', 'parent_id'])
+            'dutyTypeOptions' => DutyType::query()->notArchived()->get(['id', 'title', 'parent_id'])
                 ->map(fn (DutyType $type): array => ['id' => (int) $type->id, 'title' => (string) $type->getTranslation('title', app()->getLocale()), 'parent_id' => $type->parent_id])
                 ->sortBy('title')
                 ->values(),

@@ -5,11 +5,14 @@ namespace App\Actions;
 use App\Http\Requests\IndexMailQueueRequest;
 use App\Models\NotificationDigestQueue;
 use App\Models\User;
+use App\Services\Notifications\NotificationRecordAccess;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class BuildMailQueuePage
 {
+    public function __construct(private readonly NotificationRecordAccess $records) {}
+
     public function execute(IndexMailQueueRequest $request): LengthAwarePaginator
     {
         $query = NotificationDigestQueue::query()
@@ -47,11 +50,12 @@ class BuildMailQueuePage
         return $recipientPage->through(fn (NotificationDigestQueue $recipient): array => $this->describeRecipient(
             $itemsByUser->get($recipient->user_id, new Collection),
             (int) $recipient->getAttribute('items_count'),
+            $request->user(),
         ));
     }
 
     /** @param Collection<int, NotificationDigestQueue> $items */
-    private function describeRecipient(Collection $items, int $itemsCount): array
+    private function describeRecipient(Collection $items, int $itemsCount, User $viewer): array
     {
         $first = $items->first();
 
@@ -61,15 +65,18 @@ class BuildMailQueuePage
             'items_count' => $itemsCount,
             'oldest_at' => $items->min('created_at')?->toISOString(),
             'newest_at' => $items->max('created_at')?->toISOString(),
-            'items' => $items->map(fn (NotificationDigestQueue $item): array => [
-                'id' => $item->id,
-                'category' => $item->category,
-                'notification_class' => class_basename($item->notification_class),
-                'title' => $item->data['title'] ?? null,
-                'body' => $item->data['body'] ?? null,
-                'url' => $item->data['url'] ?? null,
-                'created_at' => $item->created_at?->toISOString(),
-            ])->values()->all(),
+            'items' => $items->map(function (NotificationDigestQueue $item) use ($viewer): array {
+                $data = $this->records->dataFor($viewer, $item);
+
+                return [
+                    'id' => $item->id,
+                    'category' => $item->category,
+                    'notification_class' => class_basename($item->notification_class),
+                    'title' => $data['title'] ?? null,
+                    'body' => $data['body'] ?? null,
+                    'created_at' => $item->created_at?->toISOString(),
+                ];
+            })->values()->all(),
         ];
     }
 }

@@ -340,7 +340,7 @@ class AdminNavigationCatalog
                 new Section('padaliniu_apzvalga', 'shell.sections.padaliniu_apzvalga', 'dashboard.atstovavimas.padaliniai', [], null, Visibility::can('viewAny', Meeting::class), matches: ['dashboard.atstovavimas.padaliniai'], descriptionKey: 'shell.section_descriptions.padaliniu_apzvalga'),
                 new Section('statistika', 'shell.sections.statistika', 'dashboard.atstovavimas.statistika', [], null, Visibility::callback(fn (User $user): bool => app(AtstovavimasSettings::class)->getVisibleTenantIds($user)->isNotEmpty()), descriptionKey: 'shell.section_descriptions.statistika'),
                 new Section('uzduociu_suvestine', 'shell.sections.uzduociu_suvestine', 'tasks.summary', [], 'task', Visibility::can('viewAny', Task::class), descriptionKey: 'shell.section_descriptions.uzduociu_suvestine'),
-                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::can('viewAny', Institution::class), descriptionKey: 'shell.section_descriptions.institucijos'),
+                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::can('viewAny', Institution::class), [CollectionAction::merge(Visibility::can('merge', Institution::class))], descriptionKey: 'shell.section_descriptions.institucijos'),
                 new Section('posedziai', 'shell.sections.posedziai', 'meetings.index', [], 'meeting', Visibility::can('viewAny', Meeting::class), descriptionKey: 'shell.section_descriptions.posedziai'),
                 new Section('darbotvarkes_klausimai', 'shell.sections.darbotvarkes_klausimai', 'agendaItems.index', [], 'agenda_item', Visibility::can('viewAny', Meeting::class), matches: ['agendaItems.*'], descriptionKey: 'shell.section_descriptions.darbotvarkes_klausimai'),
                 // Also in Svetainė for its managers; the shell keeps whichever workspace is active.
@@ -468,7 +468,7 @@ class AdminNavigationCatalog
                 new Section('pareigybiu_atnaujinimas', 'shell.sections.pareigybiu_atnaujinimas', 'duties.updateUsersWizard', [], 'duty', Visibility::can('create', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_atnaujinimas'),
                 new Section('pareigybiu_laikotarpiai', 'shell.sections.pareigybiu_laikotarpiai', 'dutiables.timeline', [], 'dutiable', Visibility::can('viewAny', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_laikotarpiai'),
                 // Also in ViSAK, where everyone browses them; here for those who look after a padalinys' institutions.
-                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::permission('institutions.read.padalinys'), descriptionKey: 'shell.section_descriptions.institucijos'),
+                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::permission('institutions.read.padalinys'), [CollectionAction::merge(Visibility::can('merge', Institution::class))], descriptionKey: 'shell.section_descriptions.institucijos'),
                 new Section('padaliniai', 'shell.sections.padaliniai', 'tenants.index', [], 'tenant', Visibility::can('viewAny', Tenant::class), descriptionKey: 'shell.section_descriptions.padaliniai'),
                 new Section(
                     'studiju_programos', 'shell.sections.studiju_programos', 'studyPrograms.index', [],

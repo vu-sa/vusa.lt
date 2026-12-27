@@ -41,7 +41,7 @@ test('duty type contacts show current holders of matching duties once', function
     $tenant = Tenant::main();
     $alias = GenerateInstitutionAlias::CENTRAL_OFFICE_ALIAS;
     $institution = Institution::where('alias', $alias)->first()
-        ?? Institution::factory()->for($tenant)->create(['alias' => $alias, 'is_active' => true]);
+        ?? Institution::factory()->for($tenant)->create(['alias' => $alias]);
 
     $settings = app(DutyTypeSettings::class);
     $settings->coordinator_type_id = $this->type->id;

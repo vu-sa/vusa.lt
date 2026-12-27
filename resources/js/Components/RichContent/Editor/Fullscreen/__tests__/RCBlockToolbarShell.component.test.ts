@@ -39,6 +39,16 @@ function mountShell(overrides: Record<string, unknown> = {}, slots: Record<strin
 }
 
 describe('RCBlockToolbarShell', () => {
+  it('closes the settings under a dialog opened from them, and keeps the dialog mounted', async () => {
+    const { wrapper, hotspots } = mountShell({}, { dialogs: '<div class="dialog" />' });
+    hotspots.openPopover('k1:toolbar');
+
+    await wrapper.setProps({ dialogOpen: true });
+
+    expect(hotspots.isPopoverOpen('k1:toolbar')).toBe(false);
+    expect(wrapper.find('.dialog').exists()).toBe(true);
+  });
+
   it('opens its popover (claims the toolbar hotspot) when the trigger button is clicked', async () => {
     const { wrapper, hotspots } = mountShell();
 
@@ -100,6 +110,15 @@ describe('RCBlockToolbarShell', () => {
     expect(wrapper.emitted('update:content')).toEqual([[
       { ...content, options: { verticalSpacing: 'compact' } },
     ]]);
+  });
+
+  it('takes focus before a dialog opens, so closing the dialog returns it there', async () => {
+    const { wrapper } = mountShell();
+    const focus = vi.spyOn(wrapper.get('button[title="rich-content.block_settings"]').element as HTMLButtonElement, 'focus');
+
+    await wrapper.setProps({ dialogOpen: true });
+
+    expect(focus).toHaveBeenCalledOnce();
   });
 
   it('does not render popover content until the toolbar hotspot is open', () => {

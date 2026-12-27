@@ -28,17 +28,24 @@ class TaskNotifier
             ->where(fn ($query) => $query->whereNull('action_type')->orWhere('action_type', '!=', ActionType::PeriodicityGap))
             ->get();
 
-        foreach ($tasks as $task) {
-            $recipients = $task->notifiableUsers()
-                ->filter(fn (User $user): bool => in_array($daysLeft, $user->getTaskReminderDays(), true));
+        $deliveries = [];
 
+        foreach ($tasks as $task) {
             $deadline = $task->due_date->toDateString();
             $remainingDays = (int) $today->diffInDays($task->due_date->copy()->startOfDay());
+            $recipients = $task->notifiableUsers()->filter(function (User $user) use ($daysLeft, $remainingDays): bool {
+                $intervals = $user->getTaskReminderDays();
 
-            RecordNotificationDelivery::each($recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
+                return in_array($daysLeft, $intervals, true)
+                    && ! array_any($intervals, fn (int $interval): bool => $interval < $daysLeft && $remainingDays <= $interval);
+            });
+
+            array_push($deliveries, ...$recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
                 "task-reminder:{$task->id}:{$deadline}:{$daysLeft}:{$user->id}",
                 fn () => $user->notify(new TaskReminderNotification($task, $remainingDays)),
-            )), rethrow: false);
+            )));
         }
+
+        RecordNotificationDelivery::each($deliveries);
     }
 }

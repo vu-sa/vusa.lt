@@ -6,8 +6,10 @@ use App\Models\Cadence;
 use App\Models\Institution;
 use App\Policies\CadencePolicy;
 use Closure;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -16,9 +18,9 @@ use Illuminate\Validation\Rule;
  */
 class UpdateInstitutionSecretariesRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return $this->user()->can('update', $this->institution());
+        return Gate::inspect('update', $this->institution());
     }
 
     /**

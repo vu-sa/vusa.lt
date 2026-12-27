@@ -161,11 +161,13 @@
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
-      <FormDangerZone
-        entity="resource"
+      <ArchivableDangerZone
+        v-if="props.resource.id"
+        entity="resources"
+        noun="resource"
+        :record-id="props.resource.id"
         :name="resourceTitle"
-        :note="$t('forms.delete_notes.resource')"
-        @confirm="emit('delete')"
+        @delete="emit('delete')"
       />
     </template>
   </FormPage>
@@ -177,8 +179,9 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowRight, Boxes, MapPin } from '@lucide/vue';
 import { capitalize, computed, ref, watch } from 'vue';
 
+import { ArchivableDangerZone } from '@/Components/Archive';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormPanel } from '@/Components/Patterns';
+import { FormPanel } from '@/Components/Patterns';
 import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';

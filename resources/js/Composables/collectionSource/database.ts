@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { apiRequest } from '@/Composables/apiRequest';
+import { onPageRefresh } from '@/Composables/usePullToRefresh';
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
 
 import type { CollectionFacet, CollectionSortOption, CollectionChip, CollectionSource } from './types';
@@ -30,6 +31,8 @@ interface DatabaseCollectionSourceOptions<T> {
    * `$t()` labels following translations.
    */
   facets?: MaybeRefOrGetter<DatabaseFacetDefinition[]>;
+  /** Clearable filters a visit without URL or remembered filters starts with. */
+  defaultFilters?: Record<string, unknown>;
   /** No first page came with the page (a trash view): show the skeleton and fetch it now. */
   fetchOnMount?: boolean;
 }
@@ -79,7 +82,9 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   const facetDefinitions = computed(() => toValue(options.facets) ?? []);
   const fieldsOf = (forget: boolean) => facetDefinitions.value.filter(facet => Boolean(facet.forget) === forget).map(facet => facet.field);
   const filterMemory = useCollectionFilterMemory([...fieldsOf(false), 'sort'], ['q', 'search', ...fieldsOf(true)]);
-  const fetchOnMount = options.fetchOnMount || filterMemory.restore().restored;
+  const remembered = filterMemory.restore();
+  const defaultFilters = remembered.decided ? undefined : options.defaultFilters;
+  const fetchOnMount = options.fetchOnMount || remembered.restored || defaultFilters !== undefined;
   const initialParams = new URLSearchParams(window.location.search);
   const items = ref<T[]>([...options.initial.items]);
   const total = ref(options.initial.total);
@@ -89,7 +94,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   const hasSearched = ref(!fetchOnMount);
   const error = ref<string | null>(null);
   const query = ref(initialParams.get('search') ?? '');
-  const filters = ref<Record<string, unknown>>(readFiltersFromUrl(facetDefinitions.value, initialParams));
+  const filters = ref<Record<string, unknown>>(defaultFilters ?? readFiltersFromUrl(facetDefinitions.value, initialParams));
   const currentPage = ref(options.initial.currentPage);
   const lastPage = ref(options.initial.lastPage);
   const sortBy = ref(initialParams.get('sort') ?? options.defaultSort);
@@ -224,7 +229,8 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   // Two quick filter toggles start two requests; only the latest one may write its rows.
   let latestRequest = 0;
 
-  async function fetchPage(page: number, append: boolean): Promise<void> {
+  /** `pages` loads that many from `page` on and swaps the rows in once, so a longer list never shrinks meanwhile. */
+  async function fetchPage(page: number, append: boolean, pages = 1): Promise<void> {
     const current = ++latestRequest;
 
     if (append) {
@@ -236,13 +242,19 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
     error.value = null;
 
     try {
-      const data = await request(buildRequestUrl(page, options.initial.perPage));
+      let data = await request(buildRequestUrl(page, options.initial.perPage));
+      const rows = [...data.items];
+
+      while (current === latestRequest && data.current_page < Math.min(page + pages - 1, data.last_page)) {
+        data = await request(buildRequestUrl(data.current_page + 1, options.initial.perPage));
+        rows.push(...data.items);
+      }
 
       if (current !== latestRequest) {
         return;
       }
 
-      items.value = append ? [...items.value, ...data.items] : data.items;
+      items.value = append ? [...items.value, ...rows] : rows;
       total.value = data.total;
       currentPage.value = data.current_page;
       lastPage.value = data.last_page;
@@ -317,9 +329,12 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
   const overlay = useOptimisticOverlay<T>();
 
+  const refresh = () => void fetchPage(1, false, Math.min(currentPage.value, MAX_RESTORED_PAGES));
+  onPageRefresh(refresh);
+
   return {
     items: computed(() => overlay.apply(items.value as T[])),
-    total,
+    total: computed(() => total.value - overlay.hiddenCount(items.value as T[])),
     isLoading,
     isLoadingMore,
     hasMore,
@@ -363,7 +378,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
         void fetchPage(currentPage.value + 1, true);
       }
     },
-    refresh: () => void fetchPage(1, false),
+    refresh,
     loadFacets: () => {
       if (!facetsWanted) {
         facetsWanted = true;

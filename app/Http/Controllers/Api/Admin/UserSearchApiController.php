@@ -53,7 +53,7 @@ class UserSearchApiController extends ApiController
             ->withExists(['duties as is_current' => fn (Builder $q) => $q
                 ->whereDate('dutiables.start_date', '<=', today())
                 ->where(fn (Builder $dates) => $dates->whereNull('dutiables.end_date')
-                    ->orWhereDate('dutiables.end_date', '>=', today()))])
+                    ->orWhereDate('dutiables.end_date', '>=', today())), 'current_or_upcoming_duties as has_unended_term'])
             ->withMax('duties as last_term_end', 'dutiables.end_date')
             // Qualify columns because the tenant relation joins several tables with an id.
             ->with('tenants:tenants.id,tenants.shortname')
@@ -71,8 +71,7 @@ class UserSearchApiController extends ApiController
                     ));
             })
             ->orderByDesc('is_current')
-            ->orderBy('name')
-            ->limit(20);
+            ->orderBy('name');
 
         if (! $isAllScope && ! $purpose->searchesAllTenants()) {
             $query->where(function (Builder $outer) use ($actorTenantIds): void {
@@ -84,8 +83,19 @@ class UserSearchApiController extends ApiController
             });
         }
 
-        $users = $query->get()->map(function (User $found) use ($purpose, $actorTenantIds, $isAllScope): array {
+        // Counted from the scoped query, so it never hints at people the actor could not find.
+        $former = (clone $query)->former();
+        $formerCount = (clone $former)->count();
+
+        $people = $query->notFormer()->limit(20)->get();
+
+        if ($request->safe()->boolean('include_former')) {
+            $people = $people->concat($former->limit(20)->get());
+        }
+
+        $users = $people->map(function (User $found) use ($purpose, $actorTenantIds, $isAllScope): array {
             $tenants = $found->tenants;
+            $isFormer = $found->duties_count > 0 && ! $found->getAttribute('has_unended_term');
 
             $result = [
                 'id' => $found->id,
@@ -93,7 +103,8 @@ class UserSearchApiController extends ApiController
                 'profile_photo_path' => $found->profile_photo_path,
                 'duties_count' => $found->duties_count,
                 'is_current' => (bool) $found->getAttribute('is_current'),
-                'last_term_year' => $found->getAttribute('last_term_end')
+                'is_former' => $isFormer,
+                'last_term_year' => $isFormer && $found->getAttribute('last_term_end')
                     ? (int) substr((string) $found->getAttribute('last_term_end'), 0, 4)
                     : null,
                 'tenants' => $tenants->pluck('shortname')->unique()->values(),
@@ -109,7 +120,7 @@ class UserSearchApiController extends ApiController
             return $result;
         });
 
-        return $this->jsonSuccess($users);
+        return $this->jsonSuccess($users, meta: ['former_count' => $formerCount]);
     }
 
     /**

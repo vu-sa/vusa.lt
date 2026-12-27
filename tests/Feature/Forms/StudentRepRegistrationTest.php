@@ -82,6 +82,27 @@ describe('StudentRepRegistrationCreated event dispatch', function (): void {
 });
 
 describe('SendStudentRepRegistrationNotification listener', function (): void {
+    test('one address gets a limited number of confirmations a day, while managers hear of every registration', function (): void {
+        Mail::fake();
+        Notification::fake();
+
+        $manager = createInstitutionManager($this->tenant, $this->institution);
+        $form = createStudentRepForm($this->tenant, $this->institution);
+
+        foreach (['jonas@example.com', 'Jonas@Example.com', 'jonas@example.com ', 'jonas@example.com', 'ona@example.com'] as $email) {
+            $registration = Registration::factory()->for($form)->create();
+            foreach (['name' => 'Jonas Jonaitis', 'email' => $email] as $subtype => $value) {
+                FieldResponse::factory()->for($registration)->for($form->formFields->firstWhere('subtype', $subtype))
+                    ->create(['response' => ['value' => $value]]);
+            }
+            app(SendStudentRepRegistrationNotification::class)->handle(new StudentRepRegistrationCreated($registration, $this->institution));
+        }
+
+        Mail::assertSentCount(4);
+        Mail::assertSent(ConfirmStudentRepRegistration::class, fn ($mail) => $mail->hasTo('ona@example.com'));
+        Notification::assertSentToTimes($manager, StudentRepRegistrationNotification::class, 5);
+    });
+
     test('a retry after a manager dispatch failure sends only the pending manager notification', function (): void {
         Mail::fake();
 
@@ -265,3 +286,20 @@ function createInstitutionManager(Tenant $tenant, Institution $institution): Use
 
     return $user;
 }
+
+test('a rejected applicant address does not hold back the manager notice', function (): void {
+    Notification::fake();
+    $manager = createInstitutionManager($this->tenant, $this->institution);
+    $form = createStudentRepForm($this->tenant, $this->institution);
+    $registration = Registration::factory()->for($form)->create();
+    foreach (['name' => 'Jonas Jonaitis', 'email' => 'rejected@example.com'] as $subtype => $value) {
+        FieldResponse::factory()->for($registration)->for($form->formFields->firstWhere('subtype', $subtype))
+            ->create(['response' => ['value' => $value]]);
+    }
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('Rejected address'));
+
+    expect(fn () => app(SendStudentRepRegistrationNotification::class)->handle(new StudentRepRegistrationCreated($registration, $this->institution)))
+        ->toThrow(RuntimeException::class, 'Rejected address');
+
+    Notification::assertSentTo($manager, StudentRepRegistrationNotification::class);
+});

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Requests\Api\IndexTenantCalendarRequest;
 use App\Models\Calendar;
 use App\Models\Tenant;
+use App\Services\Calendar\CalendarEventPresenter;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 
@@ -60,9 +61,9 @@ class CalendarController extends ApiController
         }
 
         $query = Calendar::query()
-            ->with(['eventType', 'media', 'tenant:id,shortname'])
+            ->with(['eventType', 'media', 'tenant:id,alias,fullname,shortname'])
             ->where('is_draft', false)
-            ->whereBetween('date', [$dateFrom, $dateTo])
+            ->overlapping($dateFrom, $dateTo)
             ->orderByDesc('date');
 
         if ($lang === 'en') {
@@ -71,14 +72,7 @@ class CalendarController extends ApiController
             $query->where('tenant_id', $tenant->id);
         }
 
-        $events = $query->get()->map(function ($event) use ($lang) {
-            // @phpstan-ignore property.notFound
-            $event->images = $event->getMedia('images');
-            // @phpstan-ignore property.notFound
-            $event->public_url = $event->publicUrl($lang);
-
-            return $event;
-        });
+        $events = $query->get()->map(fn (Calendar $event) => CalendarEventPresenter::present($event, $lang));
 
         return $this->jsonSuccess($events, null, [
             'date_from' => $dateFrom->toDateString(),

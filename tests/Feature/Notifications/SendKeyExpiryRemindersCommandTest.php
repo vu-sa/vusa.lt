@@ -19,10 +19,9 @@ beforeEach(function (): void {
     $this->travelTo(Carbon::parse('2026-12-01 09:10:00', 'Europe/Vilnius'));
 });
 
-test('sends each milestone once to active super admins only', function (): void {
+test('sends each milestone once to live super admins only', function (): void {
     $admin = makeAdminUser();
     $reader = User::factory()->create()->givePermissionTo('roles.read.*');
-    $inactiveAdmin = User::factory()->create(['is_active' => false])->assignRole(config('permission.super_admin_role_name'));
     $deletedAdmin = User::factory()->create()->assignRole(config('permission.super_admin_role_name'));
     $deletedAdmin->delete();
     Notification::fake();
@@ -36,7 +35,7 @@ test('sends each milestone once to active super admins only', function (): void 
         Notification::assertSentToTimes($admin, KeyExpiringNotification::class, $sent);
     }
 
-    Notification::assertNotSentTo([$reader, $inactiveAdmin, $deletedAdmin], KeyExpiringNotification::class);
+    Notification::assertNotSentTo([$reader, $deletedAdmin], KeyExpiringNotification::class);
     foreach ([30, 7, 0] as $milestone) {
         $this->assertDatabaseHas('notification_deliveries', [
             'delivery_key' => "key-expiry:microsoft_login:2026-12-31:{$milestone}:{$admin->id}",

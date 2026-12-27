@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'archive' => [
+        'status' => 'Archived',
+        'locked' => 'This record is archived. Unarchive it to make changes.',
+        'upcoming_terms' => 'First cancel, move or correct terms starting today or later.',
+        'upcoming_meetings' => 'First move or cancel the upcoming meetings.',
+        'unarchive_institution' => 'First unarchive the institution.',
+    ],
     'insert' => 'Insert',
     'cancel' => 'Cancel',
     'change_selection' => 'Change selection',
@@ -76,6 +83,7 @@ return [
     'stop_animation' => 'Stop animation',
     'full_screen' => 'Full screen',
     'graph_controls' => 'Graph controls',
+    'reset_column_widths' => 'Reset column widths',
     'reset_view' => 'Reset view',
     'form_input_lost' => 'What you entered in the form will not be saved.',
     'stay_on_page' => 'Stay on the page',

@@ -7,6 +7,7 @@ use App\Enums\MailingListSyncStatus;
 use App\Models\MailingList;
 use App\Models\User;
 use App\Services\Mailman\MailmanClient;
+use App\Services\Mailman\MailmanException;
 use App\ValueObjects\MailingListDiff;
 use App\ValueObjects\MailingListRecipient;
 use Illuminate\Support\Facades\Crypt;
@@ -102,8 +103,7 @@ class SyncMailingList
             }
 
             if (! $diff->isEmpty()) {
-                $this->write($mailingList, $diff);
-                $this->log($mailingList, $diff, $causer);
+                $this->write($mailingList, $diff, $causer);
             }
 
             $this->storeSnapshot($mailingList, $diff->desired);
@@ -117,6 +117,12 @@ class SyncMailingList
 
             return $diff;
         } catch (ValidationException $exception) {
+            $mailingList->update([
+                'last_sync_status' => MailingListSyncStatus::NeedsReview,
+                'last_sync_error' => $exception->getMessage(),
+                'last_synced_at' => now(),
+            ]);
+
             throw $exception;
         } catch (Throwable $exception) {
             try {
@@ -124,7 +130,7 @@ class SyncMailingList
             } catch (Throwable $snapshotException) {
                 report($snapshotException);
             }
-            if ($mailingList->isManaged()) {
+            if ($mailingList->isManaged() || $activate) {
                 $mailingList->update([
                     'last_sync_status' => MailingListSyncStatus::Failed,
                     'last_sync_error' => mb_substr($exception->getMessage(), 0, 1000),
@@ -184,23 +190,61 @@ class SyncMailingList
         }
     }
 
-    private function write(MailingList $mailingList, MailingListDiff $diff): void
+    private function write(MailingList $mailingList, MailingListDiff $diff, ?User $causer): void
     {
         $listId = $mailingList->mailmanListId();
+        $added = [];
+        $removed = [];
+        $rejection = null;
 
         // Leave time to restore delivery settings and refresh the snapshot before the worker timeout.
         $deadline = microtime(true) + 480;
-        $this->mailman->silently($mailingList, function () use ($listId, $diff, $deadline): void {
-            foreach ($diff->toRemove as $member) {
-                $this->ensureWithinDeadline($deadline);
-                $this->mailman->unsubscribe($member['member_id']);
+
+        try {
+            $this->mailman->silently($mailingList, function () use ($listId, $diff, $deadline, &$added, &$removed, &$rejection): void {
+                foreach ($diff->toRemove as $member) {
+                    $this->ensureWithinDeadline($deadline);
+                    $error = $this->applyMembershipChange(fn () => $this->mailman->unsubscribe($member['member_id']));
+                    if ($error === null) {
+                        $removed[] = $member['email'];
+                    }
+                    $rejection ??= $error;
+                }
+
+                foreach ($diff->toAdd as $recipient) {
+                    $this->ensureWithinDeadline($deadline);
+                    $error = $this->applyMembershipChange(fn () => $this->mailman->subscribe($listId, $recipient->email, $recipient->displayName));
+                    if ($error === null) {
+                        $added[] = $recipient->email;
+                    }
+                    $rejection ??= $error;
+                }
+            });
+        } finally {
+            if ($added !== [] || $removed !== []) {
+                $this->log($mailingList, $added, $removed, $causer);
+            }
+        }
+
+        if ($rejection !== null) {
+            throw $rejection;
+        }
+    }
+
+    private function applyMembershipChange(callable $change): ?MailmanException
+    {
+        try {
+            $change();
+
+            return null;
+        } catch (MailmanException $exception) {
+            // Refused access and throttling concern every address, not this one.
+            if ($exception->getCode() < 400 || $exception->getCode() >= 500 || in_array($exception->getCode(), [401, 403, 408, 429], true)) {
+                throw $exception;
             }
 
-            foreach ($diff->toAdd as $recipient) {
-                $this->ensureWithinDeadline($deadline);
-                $this->mailman->subscribe($listId, $recipient->email, $recipient->displayName);
-            }
-        });
+            return $exception;
+        }
     }
 
     private function ensureWithinDeadline(float $deadline): void
@@ -235,14 +279,18 @@ class SyncMailingList
         });
     }
 
-    private function log(MailingList $mailingList, MailingListDiff $diff, ?User $causer): void
+    /**
+     * @param  list<string>  $added
+     * @param  list<string>  $removed
+     */
+    private function log(MailingList $mailingList, array $added, array $removed, ?User $causer): void
     {
         $activity = activity()
             ->performedOn($mailingList)
             ->event('members_synced')
             ->withProperties([
-                'added' => array_map(fn (MailingListRecipient $r) => $r->email, $diff->toAdd),
-                'removed' => array_column($diff->toRemove, 'email'),
+                'added' => $added,
+                'removed' => $removed,
             ]);
 
         if ($causer !== null) {

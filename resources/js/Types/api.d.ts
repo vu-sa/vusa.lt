@@ -1,3 +1,5 @@
+import type { ImageData } from '@/Types/media';
+
 /**
  * API Response Types
  *
@@ -147,24 +149,24 @@ export interface CalendarEventData {
   id: number;
   title: string;
   date: string;
-  end_date: string | null;
-  description?: string;
-  location?: string;
-  is_international: boolean;
-  event_type?: {
-    id: number;
-    name: string;
-    slug: string;
-  };
-  images?: Array<{
-    id: number;
-    url: string;
-    thumbnail_url?: string;
-  }>;
-  tenant?: {
-    id: number;
-    shortname: string;
-  };
+  end_date?: string | null;
+  description?: string | null;
+  location?: string | null;
+  organizer?: string | null;
+  cto_url?: string | null;
+  facebook_url?: string | null;
+  is_international?: boolean;
+  is_all_day?: boolean;
+  is_remote?: boolean;
+  hero_style?: App.Entities.Calendar['hero_style'];
+  main_image_url?: string | null;
+  main_image_media?: ImageData | null;
+  main_image_focal_point?: string | null;
+  event_type?: { id: number; name: string; slug?: string } | null;
+  images?: ImageData[];
+  tenant?: { id: number; alias?: string; shortname: string; fullname?: string } | null;
+  public_url?: string | null;
+  googleLink?: string;
 }
 
 /**

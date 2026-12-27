@@ -17,7 +17,7 @@
 
       <HairlineList as="ul">
         <HairlineRow v-for="pageItem in pages" :key="pageItem.id" as="li" :title="pageItem.title"
-          :meta="pageItem.tenant_name" :href="pageItem.public_url ?? undefined">
+          :meta="pageItem.tenant_name ?? undefined" :href="pageItem.public_url ?? undefined">
           <template #trailing>
             <IFluentChevronRight16Regular class="size-4" />
           </template>

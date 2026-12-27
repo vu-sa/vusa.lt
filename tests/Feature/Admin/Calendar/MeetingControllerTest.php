@@ -78,6 +78,18 @@ describe('authorization tests', function (): void {
                 ->assertInertia(fn ($page) => $page->component('Admin/Representation/IndexMeeting'));
         });
 
+        test('stores a start sent with a UTC offset at its Vilnius hour', function (): void {
+            asUser($this->admin)
+                ->post(route('meetings.store'), [
+                    'start_time' => '2026-07-01T15:00:00.000Z',
+                    'institution_id' => $this->institution->id,
+                    'type' => 'in-person',
+                ])
+                ->assertSessionHasNoErrors();
+
+            expect($this->institution->meetings()->sole()->start_time->format('Y-m-d H:i'))->toBe('2026-07-01 18:00');
+        });
+
         test('can create a meeting with permission', function (): void {
             $startTime = Carbon::now()->addDays(1)->format('Y-m-d H:i:s');
 
@@ -825,6 +837,27 @@ describe('cross-tenant parent scoping', function (): void {
         expect($meeting->end_time?->format('Y-m-d H:i'))->toEqual($event->end_date->format('Y-m-d H:i'));
         expect(Calendar::query()->count())->toEqual(1);
     });
+
+    test('a meeting made from an announcement never ends before it starts', function (?string $type, string $start, string $eventStart, ?string $eventEnd): void {
+        $this->institution->types()->attach(InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create());
+        $event = Calendar::factory()->create(['tenant_id' => $this->tenant->id, 'date' => '2027-03-02 09:00:00', 'end_date' => '2027-03-02 17:00:00']);
+
+        asUser($this->admin)->post(route('meetings.store'), [
+            'start_time' => $start,
+            'type' => $type,
+            'institution_id' => $this->institution->id,
+            'calendar_id' => $event->id,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $event->refresh();
+        expect($event->meeting_id)->not->toBeNull()
+            ->and($event->meeting->end_time)->toBeNull()
+            ->and($event->date->toDateTimeString())->toBe($eventStart)
+            ->and($event->end_date?->toDateTimeString())->toBe($eventEnd);
+    })->with([
+        'email keeps the voting hours on the event' => ['email', '2027-03-02 23:59:59', '2027-03-02 09:00:00', '2027-03-02 17:00:00'],
+        'a start after the announced end drops that end' => ['in-person', '2027-03-02 18:00:00', '2027-03-02 18:00:00', null],
+    ]);
 
     test('refuses to create a meeting of a body VU SA only delegates into from an announcement', function (): void {
         $external = Institution::factory()->for($this->tenant)->create();

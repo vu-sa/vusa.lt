@@ -9,13 +9,22 @@
     :empty-message
     :search-placeholder
     @toggle="$emit('toggle', $event)"
-  />
+  >
+    <template v-if="collection === 'users'" #quick-filters>
+      <CollectionQuickFilters :filters="formerFilter" @toggle="showFormer = !showFormer" />
+    </template>
+  </SearchSelectView>
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+
+import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
+import { withoutFormerPeople } from '@/Search/admin/Utils/formerPeopleFilter';
 import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
 
 import SearchSelectView from './SearchSelectView.vue';
@@ -38,11 +47,17 @@ defineEmits<{
   toggle: [hit: NormalizedSearchHit];
 }>();
 
+const showFormer = ref(false);
+const formerFilter = computed(() => [{ id: 'former', label: $t('users.former.show_all'), active: showFormer.value }]);
+
 const source = useTypesenseCollectionSource({
   collection: props.collection,
   syncToUrl: false,
   perPage: 30,
-  baseFilterBy: () => props.baseFilterBy,
+  baseFilterBy: () => [
+    props.baseFilterBy,
+    props.collection === 'users' && !showFormer.value ? withoutFormerPeople() : undefined,
+  ].filter(Boolean).join(' && ') || undefined,
 });
 
 // Real Typesense documents → the rich per-collection detail preview via

@@ -2,14 +2,15 @@
 
 namespace App\Listeners;
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Enums\CommentKind;
 use App\Events\CommentPosted;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\ReservationResource;
+use App\Models\User;
 use App\Notifications\CommentPostedNotification;
 use App\Services\CommentRecipientResolver;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class NotifyUsersOfComment implements ShouldQueue
@@ -61,19 +62,15 @@ class NotifyUsersOfComment implements ShouldQueue
             : ($comment->threadRoot?->kind === CommentKind::Topic ? $comment->threadRoot->title : null);
 
         $mentioned = $this->recipients->mentioned($comment);
-
-        if ($mentioned->isNotEmpty()) {
-            Notification::send($mentioned, new CommentPostedNotification(
-                $comment->body, $object, $subject, isMention: true, isPoll: $comment->kind === CommentKind::Poll, topicTitle: $topicTitle,
-            ));
-        }
-
         $audience = $this->recipients->audience($comment);
+        $mentionedIds = $mentioned->keyBy('id');
+        $isPoll = $comment->kind === CommentKind::Poll;
 
-        if ($audience->isNotEmpty()) {
-            Notification::send($audience, new CommentPostedNotification(
-                $comment->body, $object, $subject, isPoll: $comment->kind === CommentKind::Poll, topicTitle: $topicTitle,
-            ));
-        }
+        RecordNotificationDelivery::each($mentioned->concat($audience)->map(fn (User $recipient) => fn (): bool => RecordNotificationDelivery::execute(
+            "comment:{$comment->id}:{$recipient->id}",
+            fn () => $recipient->notify((new CommentPostedNotification(
+                $comment->body, $object, $subject, isMention: $mentionedIds->has($recipient->id), isPoll: $isPoll, topicTitle: $topicTitle,
+            ))->forComment($comment)),
+        )));
     }
 }

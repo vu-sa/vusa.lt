@@ -10,6 +10,7 @@ import { withPageProps } from '@/mocks/withPageProps';
 
 import MobileBottomBar from './MobileBottomBar.vue';
 import MobileMenuPanel from './MobileMenuPanel.vue';
+import PullToRefresh from './PullToRefresh.vue';
 import SectionTabs from './SectionTabs.vue';
 import TaskCountBadge from './TaskCountBadge.vue';
 import WorkspacePicker from './WorkspacePicker.vue';
@@ -171,14 +172,11 @@ const onStaging = (impersonating: { impersonator_name: string } | null) => ({
   staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
 });
 
-const clearClosedToasts = () => localStorage.removeItem('toast-closed:staging-status');
-
 /** The two toasts a super admin can close; the account menu keeps what they offered. */
 export const StagingToasts = meta.story({
   ...wholePage,
   tags: ['variant'],
   parameters: { ...wholePage.parameters, pageProps: onStaging(null) },
-  beforeEach: clearClosedToasts,
   play: async () => {
     if (inDocsFrame()) return;
 
@@ -200,7 +198,6 @@ export const Impersonating = meta.story({
     // An open menu hides the page from assistive tech and keeps focus inside, which axe doesn't see.
     a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
   },
-  beforeEach: clearClosedToasts,
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
@@ -389,6 +386,20 @@ export const ShellScrollPhone = meta.story({
       expect(window.scrollY).toBe(0);
     });
   },
+});
+
+export const PullToRefreshPhone = meta.story({
+  ...phoneBar,
+  render: () => ({
+    components: { PullToRefresh },
+    template: `
+      <div class="flex h-24 bg-background">
+        <div class="relative flex-1"><PullToRefresh :distance="40" :progress="0.6" is-pulling :is-refreshing="false" /></div>
+        <div class="relative flex-1"><PullToRefresh :distance="70" :progress="1" is-pulling :is-refreshing="false" /></div>
+        <div class="relative flex-1"><PullToRefresh :distance="0" :progress="0" :is-pulling="false" is-refreshing /></div>
+      </div>
+    `,
+  }),
 });
 
 export const ShellWindowScrollReset = meta.story({

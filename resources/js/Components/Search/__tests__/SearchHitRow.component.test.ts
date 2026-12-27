@@ -4,7 +4,7 @@ import { ChevronRight } from '@lucide/vue';
 
 import { deletedMemberStatus } from '@/Constants/statusIcons';
 import { documentWithMatch } from '@/Search/core/matches';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 import SearchHitRow from '../SearchHitRow.vue';
 
@@ -21,6 +21,20 @@ const hit = {
 } as NormalizedSearchHit;
 
 describe('SearchHitRow', () => {
+  it.each(['named', 'other'])('marks a meeting institution name only when that institution is archived (%s)', (archivedId) => {
+    const meeting = normalizeHit('meetings', {
+      id: 'm1',
+      title: 'Posėdis',
+      institution_name_lt: 'Senatas',
+      institution_ids: ['named', 'other'],
+      inactive_institution_ids: [archivedId],
+    });
+    const wrapper = mount(SearchHitRow, { props: { hit: meeting }, global: { stubs: { EntityTypeMark: true } } });
+
+    expect(wrapper.find('[data-slot="institution-inactive-mark"]').exists()).toBe(archivedId === 'named');
+    expect(wrapper.text()).toContain('Senatas');
+  });
+
   it('keeps the chevron by default and allows pickers to hide it', async () => {
     const wrapper = mount(SearchHitRow, { props: { hit }, global: { stubs: { EntityTypeMark: true } } });
 

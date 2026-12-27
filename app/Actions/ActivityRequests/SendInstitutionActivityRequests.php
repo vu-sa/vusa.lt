@@ -54,11 +54,11 @@ class SendInstitutionActivityRequests
         $end = CarbonImmutable::today();
 
         return $institutions->map(function (Institution $institution) use ($requestedBy, $campaign, $pairs, $candidates, $typedInstitutionIds, $existing, $end): ActivityRequestPlanEntry {
+            if ($institution->isArchived()) {
+                return new ActivityRequestPlanEntry($institution, $campaign, $end, $end, skipReason: ActivityRequestSkipReason::InactiveInstitution);
+            }
             if ($requestedBy !== null && ! $requestedBy->can('askAboutActivity', [InstitutionCheckIn::class, $institution])) {
                 return new ActivityRequestPlanEntry($institution, $campaign, $end, $end, skipReason: ActivityRequestSkipReason::NotAllowed);
-            }
-            if (! $institution->is_active) {
-                return new ActivityRequestPlanEntry($institution, $campaign, $end, $end, skipReason: ActivityRequestSkipReason::InactiveInstitution);
             }
 
             $periods = $this->periodsFor($institution, $candidates[$institution->id], $pairs);
@@ -318,7 +318,7 @@ class SendInstitutionActivityRequests
     private function notify(array $byRecipient): void
     {
         foreach ($byRecipient as ['user' => $recipient, 'requests' => $requests]) {
-            $recipient->notify(new InstitutionActivityNotification(new EloquentCollection($requests))->afterCommit());
+            $recipient->notify(new InstitutionActivityNotification(new EloquentCollection($requests))->beforeCommit());
         }
     }
 

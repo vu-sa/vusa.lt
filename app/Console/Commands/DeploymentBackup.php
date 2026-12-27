@@ -6,6 +6,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
 #[Description('Create a timestamped, compressed MySQL backup')]
@@ -34,6 +35,10 @@ class DeploymentBackup extends Command
         'failed_jobs',
     ];
 
+    private const int DUMP_TIMEOUT_SECONDS = 2700;
+
+    private const int MINIMUM_FREE_BYTES = 512 * 1024 * 1024;
+
     public function handle(): int
     {
         $backupDir = storage_path('backups');
@@ -48,6 +53,12 @@ class DeploymentBackup extends Command
             $this->info("Skipping backup — {$recent} is newer than {$this->option('skip-if-recent')} minutes.");
 
             return self::SUCCESS;
+        }
+
+        $this->sweepAbandonedDumps($backupDir);
+
+        if (! $this->hasRoomForBackup($backupDir)) {
+            return self::FAILURE;
         }
 
         $connection = config('database.default');
@@ -65,6 +76,22 @@ class DeploymentBackup extends Command
         }
 
         $target = $backupDir.'/backup_'.now()->format('Ymd_His').'.sql.gz';
+
+        if (! $this->writeBackup($database, $dbName, $target)) {
+            return self::FAILURE;
+        }
+
+        $megabytes = round(filesize($target) / 1024 / 1024, 1);
+        $this->info("Database backup created: {$target} ({$megabytes} MB)");
+
+        $this->cleanupOldBackups($backupDir);
+
+        return self::SUCCESS;
+    }
+
+    /** @param  array<string, mixed>  $database */
+    private function writeBackup(array $database, string $dbName, string $target): bool
+    {
         $temp = $target.'.tmp';
 
         // Credentials go in a 0600 file, never on the argv: mysqldump's -p<pass> is visible in `ps`
@@ -77,29 +104,29 @@ class DeploymentBackup extends Command
             if (! $this->dump($defaultsFile, $dbName, $temp)) {
                 @unlink($temp);
 
-                return self::FAILURE;
+                return false;
             }
 
             if (! $this->isComplete($temp)) {
                 $this->error('Backup is truncated — mysqldump did not write its completion marker.');
                 @unlink($temp);
 
-                return self::FAILURE;
+                return false;
             }
 
             // Only now does the file get its real name, so a crashed dump can never be mistaken for
             // a good backup (by the retention sweep, by --skip-if-recent, or by a human restoring).
-            rename($temp, $target);
+            if (! rename($temp, $target)) {
+                $this->error("Failed to move the finished backup to {$target}");
+                @unlink($temp);
+
+                return false;
+            }
         } finally {
             @unlink($defaultsFile);
         }
 
-        $megabytes = round(filesize($target) / 1024 / 1024, 1);
-        $this->info("Database backup created: {$target} ({$megabytes} MB)");
-
-        $this->cleanupOldBackups($backupDir);
-
-        return self::SUCCESS;
+        return true;
     }
 
     /**
@@ -158,8 +185,15 @@ class DeploymentBackup extends Command
         );
 
         $process = new Process(['bash', '-c', $script]);
-        $process->setTimeout(null);
-        $process->run();
+        $process->setTimeout(self::DUMP_TIMEOUT_SECONDS);
+
+        try {
+            $process->run();
+        } catch (ProcessTimedOutException) {
+            $this->error('Backup stopped after '.(self::DUMP_TIMEOUT_SECONDS / 60).' minutes.');
+
+            return false;
+        }
 
         if (! $process->isSuccessful()) {
             $this->error('Backup failed: '.trim($process->getErrorOutput() ?: $process->getOutput()));
@@ -232,6 +266,39 @@ class DeploymentBackup extends Command
         }
 
         return null;
+    }
+
+    /** Needs room for twice the newest backup, so a full disk fails here and not halfway through a dump. */
+    private function hasRoomForBackup(string $backupDir): bool
+    {
+        $backups = glob($backupDir.'/backup_*.sql.gz') ?: [];
+        usort($backups, fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
+
+        $needed = max(self::MINIMUM_FREE_BYTES, $backups === [] ? 0 : 2 * (int) filesize($backups[0]));
+        $free = $this->freeDiskSpace($backupDir);
+
+        if ($free === false || $free >= $needed) {
+            return true;
+        }
+
+        $this->error(sprintf('Not enough disk space for a backup: %d MB free, %d MB needed.', $free / 1024 / 1024, $needed / 1024 / 1024));
+
+        return false;
+    }
+
+    protected function freeDiskSpace(string $directory): float|false
+    {
+        return disk_free_space($directory);
+    }
+
+    /** A killed dump leaves its .tmp behind; a day later nothing can still be writing it. */
+    private function sweepAbandonedDumps(string $backupDir): void
+    {
+        foreach (glob($backupDir.'/backup_*.sql.gz.tmp') ?: [] as $file) {
+            if (filemtime($file) < now()->subDay()->timestamp) {
+                @unlink($file);
+            }
+        }
     }
 
     private function cleanupOldBackups(string $backupDir): void

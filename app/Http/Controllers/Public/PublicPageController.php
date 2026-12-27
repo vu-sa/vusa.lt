@@ -17,6 +17,7 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Services\AgendaItemPresenter;
+use App\Services\Calendar\CalendarEventPresenter;
 use App\Services\PublicUrlService;
 use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
@@ -116,7 +117,7 @@ class PublicPageController extends PublicController
         $publicUrls ??= app(PublicUrlService::class);
 
         // Old PKP pages live on as contacts pages.
-        if (Institution::query()->pkpAlias($this->permalink())->exists()) {
+        if (Institution::query()->publiclyVisible()->pkpAlias($this->permalink())->exists()) {
             return redirect()->route('contacts.alias', ['subdomain' => $this->subdomain, 'lang' => app()->getLocale(), 'institution' => $this->permalink()]);
         }
 
@@ -215,57 +216,60 @@ class PublicPageController extends PublicController
         $locale = app()->getLocale();
         $cacheKey = "page_content_{$this->tenant->id}_{$locale}_".md5($this->permalink());
 
-        return Cache::tags(['pages', PublicCacheTags::pages($this->tenant->id, $locale)])
-            ->remember($cacheKey, 3600, function () {
-                $page = Page::query()->where([
-                    ['permalink', '=', $this->permalink()],
-                    ['tenant_id', '=', $this->tenant->id],
-                    ['is_active', '=', true],
-                ])->first();
+        $cache = Cache::tags(['pages', PublicCacheTags::pages($this->tenant->id, $locale)]);
+        $cached = $cache->get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
 
-                // false, not null: the cache treats a stored null as a miss, and page saves
-                // flush this entry when the permalink appears.
-                if ($page === null) {
-                    return false;
-                }
+        $page = Page::query()->where([
+            ['permalink', '=', $this->permalink()],
+            ['tenant_id', '=', $this->tenant->id],
+            ['is_active', '=', true],
+        ])->first();
 
-                $page->load(['tenant', 'content', 'otherLanguagePage.tenant']);
+        if ($page === null) {
+            return false;
+        }
 
-                $navigation_item = $this->menuItemFor($page);
-                $other_lang_page = $page->publicTranslation();
+        $page->load(['tenant', 'content', 'otherLanguagePage.tenant']);
 
-                $children = $page->children()
-                    ->where('is_active', true)
-                    ->get(['id', 'title', 'permalink', 'lang', 'tenant_id', 'meta_description'])
-                    ->map(function (Page $child) use ($page): array {
-                        if ($child->tenant_id === $page->tenant_id) {
-                            $child->setRelation('tenant', $page->tenant);
-                        }
+        $navigation_item = $this->menuItemFor($page);
+        $other_lang_page = $page->publicTranslation();
 
-                        return [
-                            'title' => $child->title,
-                            'url' => $child->publicUrl(),
-                            'meta_description' => $child->meta_description,
-                        ];
-                    })
-                    ->values()
-                    ->all();
-
-                $ancestors = $page->ancestors();
-                foreach ($ancestors as $ancestor) {
-                    $ancestor->setRelation('tenant', $page->tenant);
+        $children = $page->children()
+            ->where('is_active', true)
+            ->get(['id', 'title', 'permalink', 'lang', 'tenant_id', 'meta_description'])
+            ->map(function (Page $child) use ($page): array {
+                if ($child->tenant_id === $page->tenant_id) {
+                    $child->setRelation('tenant', $page->tenant);
                 }
 
                 return [
-                    'page' => $page,
-                    'navigation_item' => $navigation_item,
-                    'other_lang_page' => $other_lang_page,
-                    'ancestors' => $ancestors,
-                    'children' => $children,
-                    'seo_description' => ContentHelper::getDescriptionForSeo($page),
+                    'title' => $child->title,
+                    'url' => $child->publicUrl(),
+                    'meta_description' => $child->meta_description,
                 ];
-            });
+            })
+            ->values()
+            ->all();
 
+        $ancestors = $page->ancestors();
+        foreach ($ancestors as $ancestor) {
+            $ancestor->setRelation('tenant', $page->tenant);
+        }
+
+        $data = [
+            'page' => $page,
+            'navigation_item' => $navigation_item,
+            'other_lang_page' => $other_lang_page,
+            'ancestors' => $ancestors,
+            'children' => $children,
+            'seo_description' => ContentHelper::getDescriptionForSeo($page),
+        ];
+        $cache->put($cacheKey, $data, 3600);
+
+        return $data;
     }
 
     /** The header menu item linking to the page, whatever the menu calls it. */
@@ -434,13 +438,7 @@ class PublicPageController extends PublicController
 
         // Execute pagination
         $events = $query->paginate($perPage)
-            ->through(fn ($event) => [
-                ...$event->toArray(),
-                'googleLink' => $event->googleLink(),
-                'images' => $event->getMedia('images'),
-                'images_media' => $event->imageGallery('images'),
-                'public_url' => $event->publicUrl(app()->getLocale()),
-            ]);
+            ->through(fn (Calendar $event): array => CalendarEventPresenter::present($event));
 
         $filterOptions = $this->getCalendarFilterOptions();
 
@@ -665,13 +663,7 @@ class PublicPageController extends PublicController
                     ->get()
             );
 
-        return $events->map(fn (Calendar $event) => [
-            ...$event->toArray(),
-            'images' => $event->getMedia('images'),
-            'images_media' => $event->imageGallery('images'),
-            'googleLink' => $event->googleLink(),
-            'public_url' => $event->publicUrl(app()->getLocale()),
-        ])->all();
+        return $events->map(fn (Calendar $event): array => CalendarEventPresenter::present($event))->all();
     }
 
     public function calendarEventMain($lang, Calendar $calendar)
@@ -682,7 +674,7 @@ class PublicPageController extends PublicController
         $this->getTenantLinks();
         Inertia::share('otherLangURL', $calendar->publicUrl($this->getOtherLang()));
 
-        $calendar->load(['tenant:id,alias,fullname,shortname', 'eventType']);
+        $calendar->load(['tenant:id,alias,fullname,shortname', 'eventType', 'media']);
 
         $this->sharePublicEditLink($calendar);
 
@@ -722,11 +714,7 @@ class PublicPageController extends PublicController
         Head::schema($calendar->toEventSchema());
 
         return Inertia::render('Public/CalendarEvent', [
-            'event' => [
-                ...$calendar->toArray(),
-                'images' => $calendar->getMedia('images'),
-                'images_media' => $calendar->imageGallery('images'),
-            ],
+            'event' => CalendarEventPresenter::present($calendar),
             'calendar' => $relatedEvents,
             'googleLink' => $calendar->googleLink(),
             'meeting' => $meeting,

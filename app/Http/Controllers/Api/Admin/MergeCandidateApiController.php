@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\Institutions\MergeInstitutions;
 use App\Enums\StudyLanguage;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\MergeCandidatesRequest;
 use App\Models\Duty;
+use App\Models\Institution;
 use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\StudyProgram;
@@ -25,6 +27,10 @@ class MergeCandidateApiController extends ApiController
         $sourceIds = collect($request->validated('source_ids'))->map(fn (mixed $id): string => (string) $id)->values();
         $searchQuery = (string) $request->validated('query');
         $actor = $this->requireAuth($request);
+        if ($type === 'institutions') {
+            return $this->institutionCandidates($sourceIds, $searchQuery);
+        }
+
         $modelClass = $this->modelClass($type);
 
         /** @var Collection<int, Model> $sources */
@@ -50,6 +56,35 @@ class MergeCandidateApiController extends ApiController
             ->take(20)
             ->map(fn (Model $candidate): array => $this->candidate($type, $candidate))
             ->values();
+
+        return $this->jsonSuccess($candidates);
+    }
+
+    /** @param Collection<int, string> $sourceIds */
+    private function institutionCandidates(Collection $sourceIds, string $query): JsonResponse
+    {
+        $sources = Institution::query()->with('types')->whereKey($sourceIds->all())->get();
+        if ($sources->count() !== $sourceIds->count()) {
+            throw ValidationException::withMessages(['source_ids' => __('validation.exists', ['attribute' => 'source ids'])]);
+        }
+
+        $candidates = Institution::query()->notArchived()->with(['tenant:id,shortname', 'types'])
+            ->where('tenant_id', $sources->first()?->tenant_id)
+            ->whereNotIn('id', $sourceIds)
+            ->where(fn (Builder $builder) => $builder
+                ->whereLike('name', "%{$query}%", false)
+                ->orWhereLike('short_name', "%{$query}%", false)
+                ->orWhereLike('alias', "%{$query}%", false))
+            ->orderBy('id')->limit(100)->get()
+            ->filter(fn (Institution $candidate): bool => $sources->every(
+                fn (Institution $source): bool => MergeInstitutions::incompatibility($candidate, $source) === null,
+            ))
+            ->take(20)
+            ->map(fn (Institution $candidate): array => [
+                'id' => $candidate->id,
+                'label' => $candidate->name ?: $candidate->alias ?: $candidate->id,
+                'context' => (string) $candidate->tenant?->shortname,
+            ])->values();
 
         return $this->jsonSuccess($candidates);
     }
@@ -94,16 +129,7 @@ class MergeCandidateApiController extends ApiController
                 'label' => $candidate instanceof User ? $candidate->name : '',
                 'context' => $candidate instanceof User ? $candidate->email : null,
             ],
-            'reservations' => [
-                'id' => $candidate->getKey(),
-                'label' => $candidate instanceof Reservation ? $candidate->name : '',
-                'context' => $candidate instanceof Reservation
-                    ? $candidate->start_time->format('Y-m-d').' – '.$candidate->end_time->format('Y-m-d')
-                    : null,
-                'photos' => $candidate instanceof Reservation
-                    ? $candidate->resources->map(fn (Resource $resource): ?string => $resource->imageData('images')['thumb'] ?? null)->filter()->values()->all()
-                    : [],
-            ],
+            'reservations' => $this->reservationCandidate($candidate),
             'duties' => [
                 'id' => $candidate->getKey(),
                 'label' => $candidate instanceof Duty ? $this->localized($candidate->name) : '',
@@ -122,6 +148,21 @@ class MergeCandidateApiController extends ApiController
             ],
             default => throw new \InvalidArgumentException("Unknown merge candidate type: {$type}"),
         };
+    }
+
+    /** @return array{id: string|int, label: string, context: string|null, photos: list<string>} */
+    private function reservationCandidate(Model $candidate): array
+    {
+        if (! $candidate instanceof Reservation) {
+            return ['id' => $candidate->getKey(), 'label' => '', 'context' => null, 'photos' => []];
+        }
+
+        return [
+            'id' => $candidate->getKey(),
+            'label' => $candidate->name,
+            'context' => $candidate->start_time->format('Y-m-d').' – '.$candidate->end_time->format('Y-m-d'),
+            'photos' => $candidate->resources->map(fn (Resource $resource): ?string => $resource->imageData('images')['thumb'] ?? null)->filter()->values()->all(),
+        ];
     }
 
     private function localized(mixed $value): string

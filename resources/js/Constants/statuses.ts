@@ -147,7 +147,7 @@ export const operatingStatuses = {
   inactive: status('Nebeveikianti', 'neutral', true),
 } satisfies Record<string, StatusPresentation>;
 
-export const inactiveInstitutionStatus: StatusPresentation = status('Nebeveikianti institucija', 'neutral');
+export const archivedStatus: StatusPresentation = status('common.archive.status', 'neutral');
 export const notReservableStatus: StatusPresentation = status('Nerezervuojamas', 'neutral');
 /** Capacity counts items from reservations whose time ended but were not returned. */
 export const resourceAvailabilityDiscrepancyStatus: StatusPresentation = status('Pasibaigęs laikas', 'attention');
@@ -156,6 +156,11 @@ export const deletedMemberStatus: StatusPresentation = status('Ištrintas', 'neu
 export const bannerStatuses = {
   active: status('Aktyvus', 'success', true),
   inactive: status('Neaktyvus', 'neutral', true),
+};
+
+export const quickLinkStatuses = {
+  active: status('navigation.quick_link.active', 'success', true),
+  inactive: status('navigation.quick_link.inactive', 'neutral', true),
 };
 
 /** A SharePoint archive file's publication on vusa.lt; `removed` overrides it once the file is gone. */

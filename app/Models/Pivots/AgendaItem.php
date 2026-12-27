@@ -3,6 +3,7 @@
 namespace App\Models\Pivots;
 
 use App\Contracts\Commentable;
+use App\Contracts\LockedByArchive;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Models\Activity;
@@ -26,6 +27,7 @@ use App\Services\Typesense\MeetingSearchLock;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Meetings\AgendaItemSearchContext;
 use Database\Factories\AgendaItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -102,7 +104,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Table(name: 'agenda_items')]
 #[Touches(['meeting'])]
 #[Unguarded]
-class AgendaItem extends Pivot implements Commentable
+class AgendaItem extends Pivot implements Commentable, LockedByArchive
 {
     use HasComments, HasConfirmation, HasFactory, HasRelationships, HasUlids, LogsModelActivity, Searchable;
     use HasTranslations {
@@ -552,5 +554,10 @@ class AgendaItem extends Pivot implements Commentable
     public function searchableUsing()
     {
         return MeetingSearchEngine::resolve();
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::parent($this, 'meeting')];
     }
 }

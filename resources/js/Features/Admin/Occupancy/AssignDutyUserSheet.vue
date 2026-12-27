@@ -8,7 +8,7 @@
       :title="sheetTitle"
       :description="sheetDescription"
       :save-label
-      :processing="form.processing"
+      :processing="form.processing || checkingBaseTerm"
       :dirty="form.isDirty"
       required-note
       @update:open="emit('update:open', $event)"
@@ -105,6 +105,26 @@
             <FormFieldWrapper id="assign-end-date" :label="$t('Pabaigos data')" :error="form.errors.end_date">
               <DatePicker id="assign-end-date" v-model="endDate" :disabled="isExOfficio" clearable />
             </FormFieldWrapper>
+          </div>
+
+          <div v-if="baseTermMissing || form.errors.add_base_term" class="space-y-2" aria-live="polite">
+            <div v-if="baseTermMissing && canAddBaseTerm" class="flex items-start gap-2.5">
+              <Checkbox
+                id="add_base_term"
+                class="mt-0.5"
+                :model-value="form.add_base_term"
+                @update:model-value="setAddBaseTerm($event === true)"
+              />
+              <Label for="add_base_term" class="cursor-pointer text-sm font-normal">
+                {{ $t('dutiables.nesting.add_base_term', { duty: baseTermMissing.name }) }}
+              </Label>
+            </div>
+            <p v-else-if="baseTermMissing" class="text-sm text-status-attention">
+              {{ $t('dutiables.nesting.base_term_missing', { duty: baseTermMissing.name }) }}
+            </p>
+            <p v-if="form.errors.add_base_term" class="text-sm text-destructive">
+              {{ form.errors.add_base_term }}
+            </p>
           </div>
 
           <FormFieldWrapper
@@ -401,6 +421,7 @@ import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
@@ -563,11 +584,39 @@ const initialValues = () => ({
   tenant_id: (props.dutiable?.tenant_id ?? null) as number | null,
   new_user: null as { name: string; email: string | null } | null,
   acknowledge_access_change: false,
+  add_base_term: false,
 });
 
-const form = useForm(initialValues());
-
 const hasText = (text: DescriptionText) => text.lt.trim() !== '' || text.en.trim() !== '';
+
+const form = useForm(initialValues()).withPrecognition(() => (isEditing.value
+  ? { method: 'patch', url: route('dutiables.update', props.dutiable!.id) }
+  : { method: 'post', url: route('dutiables.store') }));
+const { check } = useLiveValidation(form);
+
+type AssignmentOptions = {
+  base_term_missing: { duty_id: string; name: string } | null;
+  can_add_base_term: boolean;
+};
+
+const baseTermMissing = ref<AssignmentOptions['base_term_missing']>(null);
+const canAddBaseTerm = ref(false);
+const checkingBaseTerm = ref(false);
+let previewVersion = 0;
+const addBaseTermByDefault = ref(true);
+
+function setAddBaseTerm(value: boolean) {
+  addBaseTermByDefault.value = value;
+  form.add_base_term = value;
+}
+
+form.transform(({ new_user: newUser, tenant_id: tenantId, ...data }) => ({
+  ...data,
+  ...(newUser ? { new_user: newUser } : {}),
+  ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
+  description: hasText(data.description) ? data.description : null,
+  study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
+}));
 
 const descriptionLocale = ref<'lt' | 'en'>('lt');
 
@@ -806,6 +855,56 @@ const previewProps = computed(() => ({
   locale: descriptionLocale.value,
 }));
 
+watch(() => [props.open, form.duty_id, form.user_id, form.new_user], () => {
+  addBaseTermByDefault.value = true;
+});
+
+watch(
+  () => [props.open, form.duty_id, form.user_id, form.new_user, form.start_date, form.end_date, form.tenant_id],
+  () => {
+    const version = ++previewVersion;
+    baseTermMissing.value = null;
+    canAddBaseTerm.value = false;
+    form.add_base_term = false;
+    checkingBaseTerm.value = false;
+    form.clearErrors('add_base_term');
+
+    if (!props.open || form.processing || isExOfficio.value
+      || !form.duty_id || !(form.user_id || form.new_user) || !form.start_date) {
+      return;
+    }
+
+    const fields = ['user_id', 'new_user.email', 'start_date', 'end_date', 'tenant_id'] as const;
+    if (isEditing.value) {
+      if (form.isDirty) {
+        check([...fields]);
+      }
+      return;
+    }
+
+    checkingBaseTerm.value = true;
+    form.validate({
+      only: fields,
+      onPrecognitionSuccess: ({ headers }) => {
+        if (version !== previewVersion || !headers['duty-assignment-options']) {
+          return;
+        }
+
+        const options = JSON.parse(headers['duty-assignment-options']) as AssignmentOptions;
+        baseTermMissing.value = options.base_term_missing;
+        canAddBaseTerm.value = options.can_add_base_term;
+        form.add_base_term = options.can_add_base_term && addBaseTermByDefault.value;
+      },
+      onFinish: () => {
+        if (version === previewVersion) {
+          checkingBaseTerm.value = false;
+        }
+      },
+    });
+  },
+  { immediate: true },
+);
+
 const endTermOpen = ref(false);
 const deleteOpen = ref(false);
 
@@ -823,23 +922,20 @@ const finish = () => {
 };
 
 const submit = () => {
+  if (checkingBaseTerm.value) {
+    return;
+  }
+
   guardedSubmit((acknowledge) => {
     form.acknowledge_access_change = acknowledge;
 
     const options = { preserveScroll: true, onSuccess: finish };
-    const payload = form.transform(({ new_user: newUser, tenant_id: tenantId, ...data }) => ({
-      ...data,
-      ...(newUser ? { new_user: newUser } : {}),
-      ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
-      description: hasText(data.description) ? data.description : null,
-      study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
-    }));
 
     if (isEditing.value) {
-      payload.patch(route('dutiables.update', props.dutiable!.id), options);
+      form.patch(route('dutiables.update', props.dutiable!.id), options);
     }
     else {
-      payload.post(route('dutiables.store'), options);
+      form.post(route('dutiables.store'), options);
     }
   });
 };

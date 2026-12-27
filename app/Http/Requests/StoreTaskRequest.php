@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Task;
 use App\Models\User;
 use App\Rules\SoftDeleteRules;
+use App\Support\Archive\ArchiveLock;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,6 +46,8 @@ class StoreTaskRequest extends FormRequest
         }
 
         $taskable = $this->model('taskable_id', $taskableClass);
+
+        ArchiveLock::authorize($taskable);
 
         return $taskable !== null && $this->user()->can('view', $taskable);
     }

@@ -106,7 +106,7 @@ return [
     ],
 
     'grants' => [
-        'intro' => 'Most often you give a responsibility to a duty. Given to a duty type, every duty of that type receives it; given to an institution, every duty in it does.',
+        'intro' => 'Most often you give a responsibility to a duty. Duties can inherit responsibilities from their type or institution unless they have an exemption.',
         'duties' => 'Duties',
         'duties_empty' => 'Not given to any duty directly.',
         'duty_types' => 'Duty types',
@@ -155,6 +155,9 @@ return [
     ],
 
     'duty' => [
+        'exempt' => 'Don\'t apply',
+        'not_applied' => 'Not applied',
+        'unexempt' => 'Apply again',
         'title' => 'Responsibilities',
         'description' => 'What this duty does. Responsibilities also grant the permissions that work needs.',
         'remove_confirm' => 'Remove the responsibility “:name”?',
@@ -196,6 +199,9 @@ return [
     ],
 
     'validation' => [
+        'not_inherited' => 'This duty does not inherit this responsibility.',
+        'no_exemption' => 'This duty has no exemption for this responsibility.',
+        'merge_exemption_conflict' => 'Merging these duties would let a direct grant bypass an inheritance exemption.',
         'not_grantable' => 'You cannot grant this responsibility: only its holders or members who manage responsibilities can.',
         'scope_not_allowed' => 'This responsibility cannot be assigned that way.',
         'target_out_of_reach' => 'You cannot manage this tenant, institution or type.',

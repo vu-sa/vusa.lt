@@ -217,14 +217,14 @@ abstract class BaseNotification extends Notification implements ShouldQueue
 
         return match (true) {
             $notifiable instanceof User => $this->allowsExternalDelivery($notifiable, $channel),
-            $notifiable instanceof Duty => ! $notifiable->trashed() && ($notifiable->is_active ?? true),
+            $notifiable instanceof Duty => ! $notifiable->trashed() && ! $notifiable->isArchived(),
             default => true,
         };
     }
 
     private function allowsExternalDelivery(User $user, string $channel): bool
     {
-        if ($user->trashed() || ! ($user->is_active ?? true)) {
+        if ($user->trashed()) {
             return false;
         }
 
@@ -372,6 +372,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
             'icon' => $this->icon(),
             'context' => $this->context($notifiable),
             'primaryAction' => $this->primaryAction(),
+            'object' => $this->object(),
         ];
     }
 }

@@ -103,10 +103,11 @@ function onConfirm(hits: NormalizedSearchHit[]) {
   const hit = hits[0];
   if (!hit) {
     content.value.snapshot = { name: '' };
+    attributionUserId.value = null;
     return;
   }
 
-  const userId = Number(hit.recordId);
+  const userId = hit.recordId;
   content.value.snapshot = { ...content.value.snapshot, userId, name: hit.title };
   attributionUserId.value = userId;
 }

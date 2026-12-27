@@ -174,7 +174,7 @@ describe('FollowedInstitutionsList', () => {
     expect(wrapper.find('header a').attributes('href')).toContain('institutions.index');
   });
 
-  it('omits activity status for active untracked followed institutions while keeping inactive badges', () => {
+  it('omits activity status for active untracked followed institutions while marking archived institution names', () => {
     const wrapper = mount(FollowedInstitutionsList, {
       props: {
         followed: {
@@ -190,7 +190,8 @@ describe('FollowedInstitutionsList', () => {
 
     const rows = wrapper.findAll('li');
     expect(rows[0]!.find('[data-slot="status-text"]').exists()).toBe(false);
-    expect(rows[1]!.get('[data-slot="status-text"]').text()).toContain('Nebeveikianti institucija');
+    expect(rows[1]!.find('[data-slot="institution-inactive-mark"]').exists()).toBe(true);
+    expect(rows[1]!.text()).toContain('institutions.archived_institution');
     expect(rows[2]!.get('[data-slot="status-text"]').attributes('data-status-role')).toBe('danger');
   });
 });

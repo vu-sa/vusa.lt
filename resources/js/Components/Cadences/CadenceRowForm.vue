@@ -1,7 +1,13 @@
 <template>
   <div data-slot="cadence-row-form" class="space-y-4">
     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
-      <FormFieldWrapper v-for="side in SIDES" :id="`${uid}-${side}`" :key="side" :label="$t(`cadences.fields.${side}_date`)">
+      <FormFieldWrapper
+        v-for="side in SIDES"
+        :id="`${uid}-${side}`"
+        :key="side"
+        :label="$t(`cadences.fields.${side}_date`)"
+        :error="errors[`${side}_date`] ?? errors[`${side}_meeting_id`]"
+      >
         <!-- An anchored boundary is derived from the sitting, so the field reports it rather
              than accepting one: the server takes the date from the meeting either way. -->
         <DatePicker
@@ -116,11 +122,14 @@ const props = withDefaults(defineProps<{
   institutionId?: string | null;
   anchors?: { start: CadenceAnchor | null; end: CadenceAnchor | null };
   processing?: boolean;
+  /** The server's refusal, by field. */
+  errors?: Record<string, string>;
 }>(), {
   modelValue: null,
   institutionId: null,
   anchors: () => ({ start: null, end: null }),
   processing: false,
+  errors: () => ({}),
 });
 
 const emit = defineEmits<{

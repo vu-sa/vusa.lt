@@ -41,7 +41,7 @@ class ReorderDutiesRequest extends FormRequest
     {
         return [
             'duties' => ['required', 'array'],
-            'duties.*.id' => ['required', SoftDeleteRules::existsLive('duties')],
+            'duties.*.id' => ['required', SoftDeleteRules::existsOpen('duties')],
             'duties.*.order' => ['required', 'integer'],
         ];
     }

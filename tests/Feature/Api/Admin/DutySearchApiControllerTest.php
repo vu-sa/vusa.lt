@@ -223,7 +223,7 @@ describe('similar', function (): void {
         $retired = Duty::factory()->create([
             'name' => ['lt' => 'Projektų koordinatorius', 'en' => 'Project Coordinator'],
             'institution_id' => $this->institution->id,
-            'is_active' => false,
+            'archived_at' => now(),
         ]);
 
         $response = asUser($this->dutyManager)

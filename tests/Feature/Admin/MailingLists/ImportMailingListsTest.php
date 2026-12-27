@@ -4,8 +4,10 @@ use App\Actions\ImportMailingLists;
 use App\Jobs\SyncManagedMailingLists;
 use App\Models\MailingList;
 use App\Models\Tenant;
+use App\Services\Mailman\MailmanException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
@@ -33,7 +35,7 @@ it('imports new manual lists and refreshes metadata without replacing managed so
         ]]),
     ]);
 
-    expect(app(ImportMailingLists::class)->execute())->toBe(['created' => 1, 'updated' => 1])
+    expect(app(ImportMailingLists::class)->execute())->toBe(['created' => 1, 'updated' => 1, 'failed' => 0])
         ->and($managed->fresh()->tenant_id)->toBe($tenant->id)
         ->and($managed->fresh()->isManaged())->toBeTrue()
         ->and($managed->fresh()->display_name)->toBe('Remote name')
@@ -49,8 +51,30 @@ it('imports new manual lists and refreshes metadata without replacing managed so
     $lock = cache()->lock('mailing-list:'.$managed->id, 900);
     $lock->get();
     try {
-        expect(app(ImportMailingLists::class)->execute())->toBe(['created' => 0, 'updated' => 1]);
+        expect(app(ImportMailingLists::class)->execute())->toBe(['created' => 0, 'updated' => 1, 'failed' => 0]);
     } finally {
         $lock->release();
     }
+});
+
+it('imports the other lists when one cannot be read', function (): void {
+    Exceptions::fake();
+    config(['services.mailman.enabled' => true, 'services.mailman.api_url' => 'https://konf.test/3.1', 'services.mailman.username' => 'app']);
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://konf.test/3.1/lists?*' => Http::response(['total_size' => 2, 'entries' => [
+            ['fqdn_listname' => 'broken@konf.vusa.lt', 'list_id' => 'broken.konf.vusa.lt'],
+            ['fqdn_listname' => 'new@konf.vusa.lt', 'list_id' => 'new.konf.vusa.lt'],
+        ]]),
+        'https://konf.test/3.1/lists/broken.konf.vusa.lt/config' => Http::response(null, 500),
+        'https://konf.test/3.1/lists/new.konf.vusa.lt/config' => Http::response([
+            'display_name' => 'New', 'description' => '', 'archive_policy' => 'private',
+            'send_welcome_message' => false, 'send_goodbye_message' => false,
+        ]),
+        'https://konf.test/3.1/lists/new.konf.vusa.lt/roster/member*' => Http::response(['total_size' => 0, 'entries' => []]),
+    ]);
+
+    expect(app(ImportMailingLists::class)->execute())->toBe(['created' => 1, 'updated' => 0, 'failed' => 1]);
+
+    Exceptions::assertReported(MailmanException::class);
 });

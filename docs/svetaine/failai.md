@@ -74,6 +74,7 @@ Svetainė parenka nuotraukos dydį pagal ekraną. Jei anksčiau įkelta nuotrauk
 ### Įkėlimų apdorojimas {#ikelimas}
 
 - Vienas failas gali būti iki **50 MB**. JPEG, PNG ir WebP paveikslėliai sumažinami iki 3840 px ilgesniosios kraštinės ir saugomi WebP formatu. GIF animacijos, SVG ir kiti failai grupinio įkėlimo metu nekeičiami.
+- Iš JPEG, PNG ir WebP nuotraukų pašalinama fotografavimo vieta ir kiti paslėpti duomenys. Nuotraukos kraštinės gali būti iki **12 000 px**, o bendras dydis – iki **50 megapikselių**.
 - Jei pavadinimas jau užimtas, naujam failui pridedama laiko žyma, o prireikus – ir skaitiklis. Ankstesnis failas išlieka, net jei keli įkėlimai vyksta vienu metu.
 - Jei dalies failų išsaugoti nepavyksta, sėkmingai įkelti failai išlieka, o pranešime nurodomi nepavykę failai. Jei aplanką tuo metu naudoja kitas įkėlimas, galima bandyti dar kartą.
 - Prieiga peržiūrėti aplanką savaime nesuteikia teisės į jį įkelti failų. Įkėlimui tikrinamos būtent to aplanko kūrimo teisės.

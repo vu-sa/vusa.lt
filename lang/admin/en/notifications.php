@@ -97,6 +97,7 @@ return [
     'meeting_reminder_title' => 'Upcoming meeting: :meeting',
     'meeting_reminder_soon_title' => 'Meeting soon: :meeting',
     'meeting_reminder_body' => ':meeting starts in :hours hours.',
+    'meeting_reminder_body_duration' => ':meeting starts in :duration.',
     'meeting_reminder_body_one_hour' => ':meeting starts in an hour.',
     'meeting_created_title' => 'New meeting: :institution',
     'meeting_created_body' => ':meeting takes place on :date.',
@@ -132,6 +133,9 @@ return [
     'key_expiring_body' => 'The key is valid until :date. Create a new one, set it on the server and update the date in the settings.',
     'key_expired_body' => 'The key expired on :date, so features that use it may not work. Create a new one, set it on the server and update the date in the settings.',
     'action_update_key_date' => 'Update date',
+    'system_failure_title' => 'System task failed: :task',
+    'system_failure_body' => 'System status shows the error and when the task last succeeded.',
+    'action_open_system_status' => 'Open system status',
 
     // System notifications
     'welcome_title' => 'Welcome to My VU SR! 🎉',
@@ -203,7 +207,7 @@ return [
         ],
         'task_overdue' => [
             'label' => 'Overdue tasks',
-            'description' => 'In the Monday digest when a task newly became overdue during the week; otherwise at most every 4 weeks.',
+            'description' => 'In the Monday digest if a task became overdue since your last summary. If nothing new is overdue, at most once every 4 weeks.',
         ],
         'task_auto_completed' => [
             'label' => 'Task completed automatically',
@@ -211,7 +215,7 @@ return [
         ],
         'meeting_reminder' => [
             'label' => 'Upcoming meeting',
-            'description' => 'The chosen number of hours before a meeting of an institution you hold a duty in.',
+            'description' => 'The chosen number of hours before a meeting of an institution you hold a duty in. Reminders set for at least 24 hours ahead can arrive up to 3 hours late.',
         ],
         'institution_activity' => [
             'label' => 'Did the institution meet?',
@@ -296,6 +300,10 @@ return [
         'key_expiring' => [
             'label' => 'A key is about to expire',
             'description' => '30 and 7 days before a system key expires, and on the expiry day.',
+        ],
+        'system_failure' => [
+            'label' => 'A system task failed',
+            'description' => 'When a scheduled or background system task fails, at most once a day for each task.',
         ],
         'season_greeting' => [
             'label' => 'Christmas greeting',

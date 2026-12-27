@@ -139,6 +139,14 @@
     background-color: color-mix(in oklab, var(--background) 75%, transparent);
     backdrop-filter: blur(24px) saturate(1.5);
   }
+
+  /* The installed app's bar meets the phone's status bar, where glass reads as a smudge. */
+  @media (display-mode: standalone) and (width < 48rem) {
+    html:has([data-slot="app-background-scene"]):not(.a11y-contrast) & {
+      background-color: var(--background);
+      backdrop-filter: none;
+    }
+  }
 }
 
 /* A thin scrollbar that stays in view: styling the pseudo-elements opts WebKit and Blink out of
@@ -335,6 +343,13 @@ html[data-surface="admin"] [data-sonner-toast][data-styled='true'] [data-title] 
 
 html[data-surface="admin"] [data-sonner-toast][data-styled='true']:not([data-type='success'], [data-type='info'], [data-type='warning'], [data-type='error']) [data-description] {
   color: var(--muted-foreground);
+}
+
+/* Dark in both themes with the white line inside its edge, or it would melt into the paper. */
+html[data-surface="admin"] [data-sonner-toast][data-styled='true'].impersonation-toast {
+  border-color: color-mix(in oklab, white 18%, var(--ink));
+  background: linear-gradient(white, white) 0 3px / 100% 2px no-repeat var(--ink);
+  color: white;
 }
 
 /* The small outline button, mixed from the toast's own text colour so it fits the coloured ones too. */

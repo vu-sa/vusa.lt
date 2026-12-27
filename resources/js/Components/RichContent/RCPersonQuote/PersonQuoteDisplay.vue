@@ -171,7 +171,7 @@ function onPersonPopoverOpenChange(open: boolean): void {
   else hotspots?.close(personHotspotId.value);
 }
 
-function updateSnapshot(patch: Partial<{ userId: number; name: string; photoUrl?: string; attribution?: string }>): void {
+function updateSnapshot(patch: Partial<{ userId: string; name: string; photoUrl?: string; attribution?: string }>): void {
   emit('update:element', {
     ...props.element,
     json_content: { ...props.element.json_content, snapshot: { ...snapshot.value, ...patch } },
@@ -184,10 +184,11 @@ function onPersonConfirm(hits: NormalizedSearchHit[]): void {
   const hit = hits[0];
   if (!hit) {
     emit('update:element', { ...props.element, json_content: { ...props.element.json_content, snapshot: { name: '' } } });
+    attributionUserId.value = null;
     return;
   }
 
-  const userId = Number(hit.recordId);
+  const userId = hit.recordId;
   updateSnapshot({ userId, name: hit.title });
   attributionUserId.value = userId;
 }
@@ -236,5 +237,5 @@ function updateOptions(patch: { title?: string; subtitle?: string; eyebrow?: str
 }
 
 const showAvatar = computed(() => props.element.options?.showAvatar !== false);
-const snapshot = computed(() => props.element.json_content?.snapshot as { userId?: number; name?: string; photoUrl?: string; attribution?: string } | undefined);
+const snapshot = computed(() => props.element.json_content?.snapshot as { userId?: string; name?: string; photoUrl?: string; attribution?: string } | undefined);
 </script>

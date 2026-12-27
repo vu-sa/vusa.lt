@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Contracts\LockedByArchive;
 use App\Models\Pivots\AgendaItem;
+use App\Support\Archive\ArchiveLock;
 use Database\Factories\AgendaItemHandoffFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -35,7 +37,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['origin_item_id', 'institution_id', 'agenda_item_id', 'dismissed_at', 'dismissed_by', 'notified_at'])]
 #[Hidden(['originItem', 'agendaItem', 'dismissedBy'])]
-class AgendaItemHandoff extends Model
+class AgendaItemHandoff extends Model implements LockedByArchive
 {
     /** @use HasFactory<AgendaItemHandoffFactory> */
     use HasFactory;
@@ -71,5 +73,10 @@ class AgendaItemHandoff extends Model
     public function dismissedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'dismissed_by');
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::parent($this, 'institution')];
     }
 }

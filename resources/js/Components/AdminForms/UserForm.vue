@@ -104,6 +104,7 @@
         :label="$t('El. paštas')"
         :required="isCreating"
         :error="form.errors.email"
+        v-bind="fieldState('email')"
       >
         <InputWithIcon
           id="user-email"
@@ -111,6 +112,7 @@
           :icon="Mail"
           :disabled="!canUpdateIdentity"
           placeholder="vardas.pavarde@stud.vu.lt"
+          @change="check('email')"
         />
         <p v-if="!canUpdateIdentity" class="flex items-start gap-1.5 text-xs text-muted-foreground">
           <Lock class="mt-0.5 size-3 shrink-0" aria-hidden="true" />
@@ -222,6 +224,7 @@ import { Input, InputWithIcon } from '@/Components/ui/input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { ModelEnum } from '@/Types/enums';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
@@ -271,7 +274,11 @@ const initial = () => ({
   ...(isCreating.value ? { current_duties: [] as string[] } : {}),
 });
 
-const form = props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial());
+const form = (props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial()))
+  .withPrecognition(() => (isCreating.value
+    ? { method: 'post', url: route('users.store') }
+    : { method: 'patch', url: route('users.update', props.user.id) }));
+const { check, fieldState } = useLiveValidation(form);
 
 // Error keys that are not the id of the field they belong to.
 const fieldIds = {

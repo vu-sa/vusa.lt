@@ -42,7 +42,7 @@ const cadences = [
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
-    states: { vacant: 'Vacant', occupied: 'Occupied', history: 'With history', inactive: 'Inactive' },
+    states: { vacant: 'Vacant', occupied: 'Occupied', nested: 'Chosen from another duty', unlinkedBase: 'Base duty without a link', history: 'With history', archived: 'Archived' },
     props: (args, title) => {
       const withHistory = args.state === 'history';
 
@@ -51,12 +51,19 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           id: 'duty-1',
           name: title('Komunikacijos koordinatorius'),
           email: 'komunikacija@vusa.lt',
+          base_duty: ['nested', 'unlinkedBase'].includes(args.state)
+            ? { id: 'duty-9', name: 'Tarybos narys', can_view: args.state === 'nested' }
+            : null,
+          nested_marks: withHistory
+            ? { 'user-1': [{ duty_id: 'duty-7', name: 'Pirmininkas', use_original_duty_name: false, duty_pronouns: { lt: '', en: '' } }] }
+            : {},
           places_to_occupy: 2,
           description: '<p>Rūpinasi padalinio komunikacija.</p>',
           institution_id: 'institution-1',
           order: 0,
           contacts_grouping: 'none',
-          is_active: args.state !== 'inactive',
+          is_active: args.state !== 'archived',
+          archived_at: args.state === 'archived' ? '2026-08-31T10:00:00Z' : null,
           former_names: withHistory
             ? [{ id: 'fn-1', duty_id: 'duty-1', name: 'Viešųjų ryšių koordinatorius', used_until: '2024-06-30', created_at: null, updated_at: null }]
             : [],
@@ -67,17 +74,17 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
             ? []
             : withHistory
               ? [
-                  holder,
-                  makeHolder('user-2', 'Jonas Jonaitis', '2025-07-01', '2026-06-30'),
-                  makeHolder('user-3', 'Ieva Petrauskaitė', '2024-07-01', '2025-06-30'),
-                  makeHolder('user-4', 'Lukas Žukauskas', '2023-07-01', '2024-06-30'),
+                  { ...makeHolder('user-1', 'Ona Onaitė', '2024-07-01', null), cadences: [{ id: 'c-2024', ordinal: 1 }, { id: 'c-2025', ordinal: 2 }] },
+                  { ...makeHolder('user-2', 'Jonas Jonaitis', '2025-07-01', '2026-06-30'), cadences: [{ id: 'c-2025', ordinal: 2 }] },
+                  { ...makeHolder('user-3', 'Ieva Petrauskaitė', '2024-07-01', '2025-06-30'), cadences: [{ id: 'c-2024', ordinal: 1 }] },
+                  { ...makeHolder('user-4', 'Lukas Žukauskas', '2023-07-01', '2024-06-30'), cadences: [{ id: 'c-2023', ordinal: 1 }] },
                   makeHolder('user-5', 'Gabija Stankutė', '2020-09-01', '2021-06-30'),
                 ]
               : [holder],
           types: [{ id: 1, title: 'Koordinatoriai' }],
         },
         commentsCount: 0,
-        can: { update: isEditor(args), managePeople: isEditor(args), assignQuota: false, reviewExOfficio: false },
+        can: { update: isEditor(args) && args.state !== 'archived', unarchive: isEditor(args) && args.state === 'archived', managePeople: isEditor(args) && args.state !== 'archived', assignQuota: false, reviewExOfficio: false },
         otherDuties: [],
         studyPrograms: [],
         quotaTenants: [],
@@ -97,6 +104,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
                   pivot: { id: 'pred-1', start_date: '2023-07-01', end_date: '2024-06-30', additional_photo: null, additional_photo_focal_point: null },
                   duty_name: 'Informacijos koordinatorius',
                   via_duty_id: 'duty-0',
+                  cadences: [{ id: 'c-2023', ordinal: 1 }],
                 },
               ],
               suggestedLinkDate: '2026-12-01',
@@ -122,6 +130,11 @@ export const NoFormerMembers = meta.story({ args: { state: 'occupied' } });
 /** Former members grouped into cadences, with a renamed duty and a predecessor. */
 export const WithHistory = meta.story({ args: { state: 'history' } });
 
-export const Inactive = meta.story({ tags: ['variant'], args: { state: 'inactive' } });
+/** A duty held by someone chosen from another duty's members. */
+export const ChosenFromAnotherDuty = meta.story({ args: { state: 'nested' } });
+
+export const BaseDutyWithoutLink = meta.story({ tags: ['variant'], args: { state: 'unlinkedBase' } });
+
+export const Archived = meta.story({ args: { state: 'archived' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });

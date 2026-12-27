@@ -1,20 +1,31 @@
 <template>
-  <SearchMatch v-if="field === 'title'" :match="titleMatch" :title="hit.title" />
+  <InstitutionName v-if="field === 'title' && hit.collection === 'institutions' && hit.inactiveInstitution" :name="hit.title" archived native-title>
+    <SearchMatch :match="titleMatch" :title="hit.title" />
+  </InstitutionName>
+  <SearchMatch v-else-if="field === 'title'" :match="titleMatch" :title="hit.title" />
   <template v-else>
-    <SearchMatch :match="contextMatch" :title="hit.subtitle" />
+    <InstitutionName v-if="hit.archivedInstitutionSubtitle && hit.subtitle" :name="hit.subtitle" archived native-title>
+      <SearchMatch :match="contextMatch" :title="hit.subtitle" />
+    </InstitutionName>
+    <SearchMatch v-else :match="contextMatch" :title="hit.subtitle" />
     <template v-if="hit.meta">
       <span v-if="contextMatch || hit.subtitle" aria-hidden="true"> · </span>
       <SearchMatch :match="metaMatch" :title="hit.meta" />
     </template>
-    <InactiveInstitutionBadge v-if="hit.inactiveInstitution" :active="false" />
+    <StatusBadge
+      v-if="hit.inactiveInstitution && hit.collection !== 'institutions' && (!hit.archivedInstitutionSubtitle || !hit.subtitle)"
+      :status="archivedStatus"
+      voice="sentence"
+    />
     <StatusBadge v-if="hit.statusBadge" :status="hit.statusBadge" />
   </template>
 </template>
 
 <script setup lang="ts">
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { StatusBadge } from '@/Components/Patterns';
+import { archivedStatus } from '@/Constants/statusIcons';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { useSearchHitMatches } from '@/Search/admin/Composables/useSearchHitMatches';

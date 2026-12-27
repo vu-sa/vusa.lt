@@ -72,7 +72,7 @@ Sąraše (`/mano/calendar`) pateikiami visi tavo pasiekiami renginiai:
 Viršuje spausk **Naujas renginys** (arba eik adresu `/mano/calendar/create`):
 
 1. **Pavadinimas** – įrašyk renginio pavadinimą lietuviškai. Kai renginys skirtas visiems studentams, pavadinimas būtinas ir anglų kalba.
-2. **Renginio laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**: pasiūloma valanda po pradžios, o laiką gali pakeisti.
+2. **Renginio laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**: pasiūloma valanda po pradžios, o laiką gali pakeisti. Jei tikslaus laiko nėra, pažymėk, kad renginys vyksta visą dieną: tada kalendoriuose rodomos tik dienos, be valandų. Kai ir pradžia, ir pabaiga yra 00:00, tai pažymima automatiškai.
 3. **Pagrindinė nuotrauka** – rodoma renginio kortelėje ir renginio puslapio viršuje.
 4. **Vieta** – pasirink **Vietoje** ir įrašyk adresą arba **Nuotoliniu**. Po vieta esančiame lauke **Renginio nuoroda** gali įrašyti registracijos formos, renginio puslapio arba nuotolinio prisijungimo nuorodą. Viešame puslapyje prie adreso rodoma nuoroda į „Google Maps“.
 5. **Aprašymas** – pateik programą, registracijos reikalavimus ir kitą svarbią informaciją. Jei renginys skirtas visiems studentams ir turi lietuvišką aprašymą, reikia ir angliško.

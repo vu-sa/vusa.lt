@@ -110,7 +110,7 @@ class PlanExOfficioReview
         $matchesForQuery = [];
 
         foreach ($targets as $target) {
-            if (! $target->institution?->is_active) {
+            if ($target->isArchived() || $target->institution === null) {
                 continue;
             }
             self::planTarget($target, $rows, $actor, $items, $blocked, $candidateIds, $matchesForQuery);
@@ -149,7 +149,7 @@ class PlanExOfficioReview
         array &$matchesForQuery,
     ): void {
         $sourceIds = $target->exOfficioSourceDuties
-            ->filter(fn (Duty $duty): bool => (bool) $duty->institution?->is_active)
+            ->filter(fn (Duty $duty): bool => ! $duty->isArchived() && $duty->institution !== null)
             ->pluck('id')
             ->all();
         $sources = $rows->whereIn('duty_id', $sourceIds)

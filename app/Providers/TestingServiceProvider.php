@@ -96,7 +96,7 @@ class TestingServiceProvider extends ServiceProvider
     {
         $manager = $this->app->make(EngineManager::class);
 
-        $manager->extend('typesense', fn () => $manager->createTypesenseDriver());
+        TypesenseServiceProvider::registerScoutDriver($manager);
         $manager->forgetEngines();
 
         $token = ParallelTesting::token();

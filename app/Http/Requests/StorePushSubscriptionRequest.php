@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PushEndpoints;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use NotificationChannels\WebPush\PushSubscription;
@@ -17,11 +19,18 @@ class StorePushSubscriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'endpoint' => 'required|url|max:'.PushSubscription::ENDPOINT_MAX_LENGTH,
+            'endpoint' => ['required', 'string', 'url:https', 'max:'.PushSubscription::ENDPOINT_MAX_LENGTH, $this->knownPushService(...)],
             'keys.auth' => 'required|string',
             'keys.p256dh' => 'required|string',
             'contentEncoding' => 'nullable|string',
             'deviceName' => 'nullable|string|max:255',
         ];
+    }
+
+    private function knownPushService(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! is_string($value) || ! PushEndpoints::allows($value)) {
+            $fail('validation.url')->translate();
+        }
     }
 }

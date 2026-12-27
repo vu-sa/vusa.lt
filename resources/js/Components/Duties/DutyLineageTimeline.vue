@@ -21,7 +21,7 @@
               <span v-if="linked.institution_name" class="font-normal text-muted-foreground"> · {{ linked.institution_name }}</span>
             </Link>
             <span class="flex flex-wrap items-center gap-1">
-              <StatusBadge v-if="!linked.is_active" :status="operatingStatuses.inactive" />
+              <StatusBadge v-if="!linked.is_active" :status="archivedStatus" />
               <Button
                 v-if="linked.can_fold"
                 size="sm"
@@ -72,7 +72,7 @@ import { Merge, X } from '@lucide/vue';
 import { StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
-import { operatingStatuses } from '@/Constants/statusIcons';
+import { archivedStatus } from '@/Constants/statusIcons';
 
 import InflectedDutyName from './InflectedDutyName.vue';
 

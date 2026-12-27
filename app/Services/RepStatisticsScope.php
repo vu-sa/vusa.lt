@@ -19,7 +19,7 @@ class RepStatisticsScope
     /** @return Builder<Institution> */
     public static function institutions(?array $tenantIds = null, array $typeIds = []): Builder
     {
-        $query = Institution::query()->active()
+        $query = Institution::query()->notArchived()
             ->when($tenantIds !== null, fn ($query) => $query->whereIn('tenant_id', $tenantIds))
             ->when($typeIds !== [], fn ($query) => $query->whereHas('types', fn ($types) => $types->whereKey($typeIds)))
             ->whereHas('tenant', fn ($query) => $query->whereIn('type', TenantType::representationalValues()));
@@ -44,7 +44,7 @@ class RepStatisticsScope
      */
     public static function counts(Institution $institution): bool
     {
-        if (! $institution->is_active) {
+        if ($institution->isArchived()) {
             return false;
         }
 
@@ -62,7 +62,7 @@ class RepStatisticsScope
     {
         $terms->activeOn($at->toDateString())
             ->whereHas('duty', fn ($duties) => $duties
-                ->where('is_active', true)
+                ->notArchived()
                 ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
                 ->whereIn('institution_id', self::institutions($tenantIds, $typeIds)->select('institutions.id')));
     }

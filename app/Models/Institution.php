@@ -7,6 +7,7 @@ use App\Actions\GetInstitutionManagers;
 use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
+use App\Contracts\KeepsHistory;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
@@ -17,6 +18,8 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionInstitutionType;
 use App\Models\Pivots\InstitutionMeeting;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
+use App\Models\Traits\HasActiveFlag;
+use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
@@ -72,7 +75,10 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $facebook_url
  * @property string|null $instagram_url
  * @property int|null $tenant_id
- * @property int $is_active
+ * @property-read bool $is_active
+ * @property-read bool $is_archived
+ * @property Carbon|null $archived_at
+ * @property bool $is_public
  * @property int|null $meeting_periodicity_days
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -116,7 +122,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $tasks_from_meetings_count
  * @property-read int|null $users_count
  *
- * @method static Builder<static>|Institution active()
+ * @method static Builder<static>|Institution archived()
+ * @method static Builder<static>|Institution notArchived()
+ * @method static Builder<static>|Institution publiclyVisible()
  * @method static \Database\Factories\InstitutionFactory factory($count = null, $state = [])
  * @method static Builder<static>|Institution hasActiveDuties()
  * @method static Builder<static>|Institution newModelQuery()
@@ -136,14 +144,20 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class Institution extends Model implements Commentable, GuardsForceDelete, ImageMediaOwner, SharepointFileableContract
+class Institution extends Model implements Commentable, GuardsForceDelete, ImageMediaOwner, KeepsHistory, SharepointFileableContract
 {
-    use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasActiveFlag, HasArchive, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
     public $translatable = ['name', 'short_name', 'description', 'address', 'working_hours'];
 
     #[\Override]
-    protected $attributes = ['is_active' => true];
+    protected $attributes = ['is_public' => true];
+
+    #[\Override]
+    protected function casts(): array
+    {
+        return ['is_public' => 'boolean'];
+    }
 
     /** Off when the old alias was shared by several institutions: it cannot redirect to one of them. */
     public bool $recordsLegacyUrl = true;
@@ -178,9 +192,14 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     }
 
     #[Scope]
-    protected function active(Builder $query): void
+    protected function publiclyVisible(Builder $query): void
     {
-        $query->where('institutions.is_active', true);
+        $query->whereNull($this->qualifyColumn('archived_at'))->where($this->qualifyColumn('is_public'), true);
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return ! $this->trashed() && ! $this->isArchived() && $this->is_public;
     }
 
     /** `/{lang}/{alias}` of these institutions redirects to their contacts page. */
@@ -462,9 +481,10 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
                 ->all(),
             // Self-referential institution_ids for .own permission filtering
             'institution_ids' => [(string) $this->id],
-            // Facts the scoped key and the list's follow check read: active institutions are public,
-            // and the types decide against the current settings whether its meetings are.
-            'is_active' => (bool) $this->is_active,
+            // Transitional(archive): remove when the admin search client uses is_archived.
+            'is_active' => ! $this->isArchived(),
+            'is_archived' => $this->isArchived(),
+            'is_public' => $this->is_public,
             'type_ids' => $this->types->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
             'activity_status' => ! $this->trashed() && RepStatisticsScope::counts($this)
                 ? app(InstitutionActivityStatusService::class)->resolve($this)->status->value
@@ -549,7 +569,7 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
                     ->whereIn('duty_id', $institution->duties()->select('id'))
                     ->pluck('dutiable_id'));
             }
-            if ($institution->wasChanged(['is_active', 'tenant_id'])) {
+            if ($institution->wasChanged(['archived_at', 'tenant_id'])) {
                 $institution->reindexDuties();
             }
         });
@@ -681,6 +701,15 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         });
     }
 
+    /** @return array<string, int> */
+    public function historyCounts(): array
+    {
+        return [
+            'entities.meeting.model' => $this->meetings()->count(),
+            'entities.dutiable.model' => Dutiable::query()->whereIn('duty_id', $this->duties()->withTrashed()->select('id'))->count(),
+        ];
+    }
+
     /**
      * Meetings, trainings, check-ins and the primary-institution link all restrict
      * deletes, and `duties.institution_id` carries no foreign key at all — permanently
@@ -702,6 +731,6 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
      */
     protected function reindexDuties(): void
     {
-        $this->duties()->withTrashed()->get()->each->searchable();
+        $this->duties()->withTrashed()->withSearchableRelations()->get()->searchable();
     }
 }

@@ -123,7 +123,7 @@ test('the SQL scope filter keeps exactly the institutions whose candidate scopes
 test('an institution with two external types tracks periodicity when either scope is counted, as the SQL scope does', function (): void {
     $national = InstitutionType::factory()->withGovernanceScope(InstitutionScope::National)->create();
     $vu = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
-    $institution = Institution::factory()->create(['is_active' => true]);
+    $institution = Institution::factory()->create();
     $institution->types()->attach([$national->id, $vu->id]);
     scopeResolver()->flush();
 

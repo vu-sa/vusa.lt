@@ -43,7 +43,8 @@
     <div class="relative" :data-facing="facing" :style="{ transform: `translateX(${position}px)` }">
       <TurtleMascot
         v-model:hidden="hidden"
-        :class="['turtle-body', facing === 'right' && '-scale-x-100']"
+        :class="['turtle-body', dusk && 'dusk', facing === 'right' && '-scale-x-100']"
+        :mirrored="facing === 'right'"
         :mood
         :busy="errand"
         @eaten="finish"
@@ -55,11 +56,12 @@
 <script setup lang="ts">
 import { useDark, useIntervalFn } from '@vueuse/core';
 import type { HTMLAttributes } from 'vue';
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { cn } from '@/Utils/Shadcn/utils';
 
+import { easeFromCurrent } from './easeFromCurrent';
 import { turtleMood } from './turtle';
 import TurtleMascot from './TurtleMascot.vue';
 import { useTurtleFeeding } from './useTurtleFeeding';
@@ -85,6 +87,16 @@ useIntervalFn(() => {
 
 const lampOn = ref(false);
 const hidden = ref(false);
+
+/** Unlit in the dark theme, the turtle keeps to the dusk. */
+const dusk = computed(() => dark.value && !lampOn.value);
+watch(dusk, async () => {
+  if (isReducedMotion.value) return;
+
+  const light = easeFromCurrent(scene.value?.querySelectorAll('.turtle-body') ?? [], 'filter');
+  await nextTick();
+  light({ duration: 900 });
+});
 
 const mood = computed(() => turtleMood({
   lampOn: lampOn.value,
@@ -120,9 +132,8 @@ function dropLeaf(event: MouseEvent) {
 /* The hand rather than a leaf: the turtle nibbles at its finger. */
 [data-feedable='true'] { cursor: pointer; }
 
-/* Unlit in the dark theme, the turtle keeps to the dusk. */
-.turtle-body { transition: filter 600ms ease, scale 250ms ease; }
-.dark [data-lamp='off'] .turtle-body { filter: brightness(0.72) saturate(0.85); }
+.turtle-body { transition: scale 250ms ease; }
+.dusk { filter: brightness(0.72) saturate(0.85); }
 
 .lamp {
   position: absolute;

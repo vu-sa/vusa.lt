@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\HasNoCurrentAgendaAssignees;
 use App\Actions\ResolveTaskAudience;
+use App\Contracts\LockedByArchive;
+use App\Support\Archive\ArchiveLock;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -58,7 +60,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @mixin \Eloquent
  */
 #[Unguarded]
-class Task extends Model
+class Task extends Model implements LockedByArchive
 {
     use HasFactory, HasRelationships, HasUlids;
 
@@ -143,7 +145,7 @@ class Task extends Model
         $institutionIds = GetInstitutionIdsUserServes::execute($user);
         $recentlyLeftIds = Duty::query()
             ->whereHas('dutiables', fn (Builder $terms) => $terms
-                ->activeOn(today()->subDays(HasNoCurrentAgendaAssignees::GRACE_DAYS)->toDateString())
+                ->overlapping(today()->subDays(HasNoCurrentAgendaAssignees::GRACE_DAYS)->toDateString(), today()->toDateString())
                 ->whereMorphedTo('dutiable', $user))
             ->select('institution_id');
 
@@ -477,5 +479,10 @@ class Task extends Model
     protected function color(): Attribute
     {
         return Attribute::make(get: fn () => $this->action_type?->color() ?? 'zinc');
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [ArchiveLock::morphParent($this, 'taskable')];
     }
 }

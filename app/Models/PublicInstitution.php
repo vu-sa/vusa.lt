@@ -22,7 +22,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 /**
  * PublicInstitution - Extends Institution for public display and search indexing
  *
- * This model filters institutions for public visibility based on is_active status.
  * Only active institutions are indexed and searchable in the public contacts search.
  *
  * @property string $id
@@ -39,7 +38,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $facebook_url
  * @property string|null $instagram_url
  * @property int|null $tenant_id
- * @property int $is_active
+ * @property-read bool $is_active
  * @property int|null $meeting_periodicity_days
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -83,7 +82,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $tasks_from_meetings_count
  * @property-read int|null $users_count
  *
- * @method static Builder<static>|PublicInstitution active()
+ * @method static Builder<static>|PublicInstitution archived()
+ * @method static Builder<static>|PublicInstitution notArchived()
+ * @method static Builder<static>|PublicInstitution publiclyVisible()
  * @method static Builder<static>|PublicInstitution hasActiveDuties()
  * @method static Builder<static>|PublicInstitution newModelQuery()
  * @method static Builder<static>|PublicInstitution newQuery()
@@ -152,7 +153,7 @@ class PublicInstitution extends Institution
     #[\Override]
     public function shouldBeSearchable(): bool
     {
-        return ! $this->trashed() && $this->is_active === 1;
+        return $this->isPubliclyVisible();
     }
 
     #[\Override]
@@ -162,7 +163,7 @@ class PublicInstitution extends Institution
             'tenant',
             'types',
             'media',
-            'duties' => fn ($duties) => $duties->orderBy('order')->with([
+            'duties' => fn ($duties) => $duties->whereNull('duties.archived_at')->orderBy('order')->with([
                 'current_users' => fn ($users) => $users->select([
                     'users.id',
                     'users.name',
@@ -177,7 +178,7 @@ class PublicInstitution extends Institution
     #[\Override]
     protected function makeAllSearchableUsing(Builder $query)
     {
-        return $query->withSearchableRelations();
+        return $query->publiclyVisible()->withSearchableRelations();
     }
 
     /**

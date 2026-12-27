@@ -349,6 +349,7 @@ export interface InstitutionSearchResult {
   type_ids?: number[];
   created_at?: number;
   is_active?: boolean;
+  is_public?: boolean;
 }
 
 /**
@@ -391,6 +392,7 @@ export interface ResourceSearchResult {
   location?: string;
   capacity?: number;
   is_reservable: boolean;
+  is_archived?: boolean;
   tenant_id?: number;
   tenant_shortname?: string;
   category_id?: number;
@@ -472,6 +474,8 @@ export interface UserSearchResult {
   /** Index-aligned term dates (`YYYY-MM-DD`, '' for an open end), for the active-years span. */
   term_start_dates?: string[];
   term_end_dates?: string[];
+  /** Unix day the last term ends; far in the future for an open term and for people without one. */
+  last_term_day?: number;
 }
 
 export type MultiSearchResults<Collection extends string> = Partial<Record<Collection, {

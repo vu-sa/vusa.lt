@@ -433,7 +433,7 @@ test('a page permalink matching a PKP institution alias redirects to its contact
 
 test('a page permalink matching a renamed PKP institution’s old alias redirects to its current contacts page', function (): void {
     $pkpType = InstitutionType::query()->where('slug', 'pkp')->firstOrFail();
-    $institution = Institution::factory()->create(['tenant_id' => Tenant::main()->id, 'alias' => 'senas-pkp', 'is_active' => true]);
+    $institution = Institution::factory()->create(['tenant_id' => Tenant::main()->id, 'alias' => 'senas-pkp']);
     $institution->types()->attach($pkpType);
     $institution->update(['alias' => 'naujas-pkp']);
 

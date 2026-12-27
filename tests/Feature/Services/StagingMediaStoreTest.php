@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\StagingMediaStore;
+use App\Support\StagingProtection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -8,6 +9,11 @@ beforeEach(function (): void {
     $this->root = public_path('staging-media/test-'.Str::random(8));
     File::ensureDirectoryExists($this->root);
     config(['filesystems.disks.stagingMedia.root' => $this->root]);
+
+    // wipe() empties these too, and the real ones hold local uploads.
+    foreach (StagingProtection::PRIVATE_MEDIA_DISKS as $disk) {
+        config(["filesystems.disks.{$disk}.root" => storage_path('app/private/staging-test-missing')]);
+    }
 });
 
 afterEach(function (): void {
@@ -45,10 +51,10 @@ test('a missing root needs no wiping', function (): void {
     expect(app(StagingMediaStore::class)->wipe())->toBeTrue();
 });
 
-test('refresh also empties evidence from its own private storage', function (): void {
+test('refresh also empties private images from their own storage', function (string $disk): void {
     $privateRoot = storage_path('app/private/staging-test-'.Str::random(8));
     File::ensureDirectoryExists($privateRoot.'/12/conversions');
-    config(['filesystems.disks.supportEvidence.root' => $privateRoot]);
+    config(["filesystems.disks.{$disk}.root" => $privateRoot]);
     File::put($privateRoot.'/12/conversions/screenshot.webp', 'contents');
 
     try {
@@ -57,13 +63,13 @@ test('refresh also empties evidence from its own private storage', function (): 
     } finally {
         File::deleteDirectory($privateRoot);
     }
-});
+})->with(StagingProtection::PRIVATE_MEDIA_DISKS);
 
-test('refresh refuses evidence storage outside the private directory', function (): void {
-    config(['filesystems.disks.supportEvidence.root' => $this->root]);
+test('refresh refuses private images outside the private directory', function (string $disk): void {
+    config(["filesystems.disks.{$disk}.root" => $this->root]);
     File::put($this->root.'/screenshot.webp', 'contents');
 
     expect(app(StagingMediaStore::class)->rootError())->toContain('private storage directory')
         ->and(app(StagingMediaStore::class)->wipe())->toBeFalse()
         ->and(File::exists($this->root.'/screenshot.webp'))->toBeTrue();
-});
+})->with(StagingProtection::PRIVATE_MEDIA_DISKS);

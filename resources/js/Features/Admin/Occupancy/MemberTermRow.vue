@@ -19,15 +19,28 @@
         >
           {{ user.name }}
         </component>
+        <Link
+          v-for="mark in nestedMarks"
+          :key="mark.duty_id"
+          :href="route('duties.show', mark.duty_id)"
+          class="relative rounded-sm border border-border bg-card px-1.5 py-0.5 text-xs font-semibold text-foreground hover:underline"
+          data-testid="member-term-nested-duty"
+        >
+          <InflectedDutyName
+            :name="mark.name"
+            :holder="{ name: user.name, pronouns: mark.duty_pronouns }"
+            :use-original-duty-name="mark.use_original_duty_name"
+          />
+        </Link>
         <span v-if="user.pivot?.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
         <span v-if="user.pivot?.tenant_id" :class="chipClass">{{ quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota') }}</span>
       </div>
       <p v-if="contactEmail" class="truncate text-xs text-muted-foreground">
         {{ contactEmail }}
       </p>
-      <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-        <Calendar class="size-3 shrink-0" aria-hidden="true" />
-        <span>{{ tenure }}</span>
+      <p class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
+        <span class="flex items-center gap-1"><Calendar class="size-3 shrink-0" aria-hidden="true" />{{ tenure }}</span>
+        <span v-if="ordinalLabel" class="font-medium text-foreground" data-testid="member-term-cadence">{{ ordinalLabel }}</span>
       </p>
       <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
         {{ studyScope }}
@@ -41,7 +54,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Calendar, CalendarCheck, Edit3 } from '@lucide/vue';
 import { computed } from 'vue';
 
@@ -77,6 +90,9 @@ const props = defineProps<{
     };
   };
   canManage: boolean;
+  cadenceOrdinal?: number;
+  /** Duties chosen from this one that the person holds now. */
+  nestedMarks?: { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[];
   /** The duty's name during this term, when it differs from today's (a former name or a predecessor). */
   dutyName?: string | null;
   /** The padalinys whose quota a delegated seat counts toward. */
@@ -133,6 +149,20 @@ const onSelect = (key: string) => {
     emit('edit');
   }
 };
+
+const englishOrdinals = new Intl.PluralRules('en', { type: 'ordinal' });
+const ordinalLabel = computed(() => {
+  const number = props.cadenceOrdinal ?? 0;
+  if (number < 2) {
+    return null;
+  }
+
+  const ending = getActiveLanguage() === 'lt'
+    ? (number % 10 === 3 && number % 100 !== 13 ? 'ioji' : 'oji')
+    : ({ one: 'st', two: 'nd', few: 'rd', other: 'th', many: 'th', zero: 'th' })[englishOrdinals.select(number)];
+
+  return $t('dutiables.cadence_ordinal', { number: String(number), ending });
+});
 
 const tenure = computed(() => {
   const start = props.user.pivot?.start_date;

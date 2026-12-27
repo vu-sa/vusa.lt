@@ -11,6 +11,7 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\MailingList;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\User;
 use App\Services\Mailman\MailmanClient;
@@ -32,8 +33,8 @@ class QueueMailingListSync
     public function updated(Model $model): void
     {
         $fields = match (true) {
-            $model instanceof Duty => ['email', 'name', 'is_active', 'institution_id'],
-            $model instanceof Institution => ['is_active', 'tenant_id'],
+            $model instanceof Duty => ['email', 'name', 'archived_at', 'institution_id'],
+            $model instanceof Institution => ['archived_at', 'tenant_id'],
             $model instanceof User => ['email', 'name'],
             $model instanceof DutyType, $model instanceof InstitutionType => ['parent_id'],
             $model instanceof ResponsibilityGrant => ['role_id', 'scope_type', 'scope_id'],
@@ -47,7 +48,7 @@ class QueueMailingListSync
     /** A new grant can add holders to a list that takes people by responsibility. */
     public function created(Model $model): void
     {
-        if ($model instanceof ResponsibilityGrant) {
+        if ($model instanceof ResponsibilityGrant || $model instanceof ResponsibilityExemption) {
             self::queueSync();
         }
     }

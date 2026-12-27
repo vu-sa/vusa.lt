@@ -5,6 +5,7 @@ import { ref } from 'vue';
 import UserSearchField from '@/Components/Pickers/UserSearchField.vue';
 
 const data = ref<unknown[] | null>(null);
+const response = ref<{ success: true; data: unknown[]; meta: { former_count: number } } | null>(null);
 const execute = vi.fn();
 const urls: string[] = [];
 
@@ -14,6 +15,7 @@ vi.mock('@/Composables/useApi', () => ({
 
     return {
       data,
+      response,
       isFetching: ref(false),
       execute: () => {
         urls.push(url.value);
@@ -38,6 +40,7 @@ describe('UserSearchField.vue', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     data.value = null;
+    response.value = null;
     execute.mockClear();
     urls.length = 0;
   });
@@ -139,13 +142,32 @@ describe('UserSearchField.vue', () => {
   });
 
   it('dates a former member in the results', async () => {
-    data.value = [{ id: 'u3', name: 'Petras Petraitis', is_current: false, last_term_year: 2020 }];
+    data.value = [{ id: 'u3', name: 'Petras Petraitis', is_former: true, last_term_year: 2020 }];
     const wrapper = mountField();
 
     await wrapper.find('input').setValue('pet');
     await vi.advanceTimersByTimeAsync(400);
 
     expect(wrapper.find('[role="listbox"]').text()).toContain('Buvęs narys · 2020');
+  });
+
+  it('offers former members above creating a new one, and searches for them once asked', async () => {
+    data.value = [];
+    response.value = { success: true, data: [], meta: { former_count: 3 } };
+    const wrapper = mountField({ allowCreate: true });
+
+    await wrapper.find('input').setValue('pet');
+    await vi.advanceTimersByTimeAsync(400);
+
+    expect(urls.at(-1)).not.toContain('include_former');
+    const options = wrapper.findAll('[role="option"]');
+    expect(options[0]!.text()).toBe('users.former.show');
+    expect(options[1]!.attributes('data-testid')).toBe('member-search-create-option');
+
+    await options[0]!.trigger('click');
+
+    expect(urls.at(-1)).toContain('include_former=1');
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(1);
   });
 
   it('creates a person who is not in the system yet, without an email', async () => {

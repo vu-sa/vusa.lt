@@ -17,6 +17,7 @@ paths:
 - Atsakomybė (responsibility) is what the UI calls a Spatie role; "rolė" is retired in the interface. A responsibility's `name` is its stable key, referenced by string in seeders and tests; people see its translatable `title`, which can be renamed freely (`Role::displayTitle()`).
 
 - **Šiukšliadėžė** [šiukšlinė], in English "trash", is where deleted records wait, and the name of the filter that shows them. **Visam laikui** [negrįžtamai] is deleting for good.
+- *Archyvuoti* / *grąžinti iš archyvo* [nebeveikianti, neaktyvi], in English "archive" / "unarchive", makes a record with history read-only. Prefer the verb: *archyvas* alone also means the SharePoint document archive.
 - *Ištrinti* deletes the record; *pašalinti* takes it out of something and the record stays.
 
 ## English glossary

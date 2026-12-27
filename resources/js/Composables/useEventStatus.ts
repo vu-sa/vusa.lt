@@ -3,7 +3,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { usePage } from '@inertiajs/vue3';
 
 import { LocaleEnum } from '@/Types/enums';
-import { formatNearDate, parseDate } from '@/Utils/dateTime';
+import { addDaysIso, formatDate, formatNearDate, parseDate } from '@/Utils/dateTime';
 
 export type EventTone = 'live' | 'past' | 'upcoming';
 
@@ -16,15 +16,25 @@ export type EventTone = 'live' | 'past' | 'upcoming';
  * manufacturing urgency.
  */
 export function useEventStatus(
-  event: MaybeRefOrGetter<{ date: string; end_date?: string | null }>,
+  event: MaybeRefOrGetter<{ date: string; end_date?: string | null; is_all_day?: boolean }>,
   /** The event stands for a meeting, so the past-tense label names one. */
   isMeeting: MaybeRefOrGetter<boolean> = false,
 ) {
   const page = usePage();
   const locale = computed(() => (page.props.app?.locale ?? LocaleEnum.LT) as LocaleEnum);
 
-  const startsAt = computed(() => parseDate(toValue(event).date) ?? new Date(Number.NaN));
-  const endsAt = computed(() => parseDate(toValue(event).end_date) ?? startsAt.value);
+  const statedStart = computed(() => parseDate(toValue(event).date) ?? new Date(Number.NaN));
+  const statedEnd = computed(() => parseDate(toValue(event).end_date) ?? statedStart.value);
+
+  /** Vilnius midnight opening the day `date` falls on, or a later one. */
+  const midnight = (date: Date, daysLater = 0) =>
+    parseDate(addDaysIso(formatDate(date, { format: 'iso' }), daysLater)) ?? date;
+  // Some old events state an end before their start.
+  const lastMoment = computed(() => (statedEnd.value < statedStart.value ? statedStart.value : statedEnd.value));
+  const isWholeDays = computed(() => Boolean(toValue(event).is_all_day) && !Number.isNaN(statedStart.value.getTime()));
+
+  const startsAt = computed(() => (isWholeDays.value ? midnight(statedStart.value) : statedStart.value));
+  const endsAt = computed(() => (isWholeDays.value ? new Date(midnight(lastMoment.value, 1).getTime() - 1) : statedEnd.value));
 
   const isPast = computed(() => endsAt.value.getTime() < Date.now());
   const isLive = computed(() => {

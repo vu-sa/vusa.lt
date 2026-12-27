@@ -55,6 +55,7 @@
         <span class="shrink-0 text-xs text-muted-foreground">{{ $t('discussions.poll.closes_at') }}</span>
         <DateTimePicker
           v-model="closesAt"
+          :time-zone="VILNIUS_TIMEZONE"
           clearable
           :placeholder="$t('discussions.poll.never_closes')"
           :min-date="minCloseDate"
@@ -73,7 +74,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { getLocalTimeZone, today } from '@internationalized/date';
+import { today } from '@internationalized/date';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Plus, Settings2, X } from '@lucide/vue';
 
@@ -83,6 +84,7 @@ import { Input } from '@/Components/ui/input';
 import { Switch } from '@/Components/ui/switch';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import type { PollDraft } from '@/Types/discussions';
+import { VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 
 const MAX_OPTIONS = 10;
 
@@ -93,7 +95,7 @@ const options = ref<string[]>(['', '']);
 const allowMultiple = ref(false);
 const closesAt = ref<Date | null>(null);
 const settingsOpen = ref(false);
-const minCloseDate = today(getLocalTimeZone());
+const minCloseDate = today(VILNIUS_TIMEZONE);
 const { formatNearDate } = useDateFormatter();
 
 const isBlank = computed(() => options.value.every(option => option.trim() === ''));

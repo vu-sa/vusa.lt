@@ -22,10 +22,6 @@
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
   >
-    <template v-if="isEditing" #title-status>
-      <StatusBadge :status="operatingStatuses[(duty.is_active ?? true) ? 'active' : 'inactive']" />
-    </template>
-
     <template #title>
       <InflectedDutyName :name="dutyTitle" :locale="activeLocale" />
     </template>
@@ -106,10 +102,9 @@
               class="w-full"
             >
               <span class="truncate" :class="{ 'text-muted-foreground': !selectedInstitution }">
-                {{ selectedInstitution?.name ?? $t('Pasirinkti instituciją…') }}
+                <InstitutionName :name="getTranslatedValue(selectedInstitution?.name) || $t('Pasirinkti instituciją…')" :archived="selectedInstitution?.is_active === false" native-title />
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <InactiveInstitutionBadge :active="selectedInstitution?.is_active" />
                 <span
                   v-if="selectedInstitution?.tenant?.shortname"
                   class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
@@ -175,20 +170,12 @@
     <FormFillActions v-if="fillActions.length" :actions="fillActions" />
 
     <!-- Aside Slot -->
-    <template v-if="canEditDuty" #aside>
+    <template v-if="canEditDuty || isEditing" #aside>
       <FormPanel
+        v-if="canEditDuty"
         :title="$t('Nustatymai')"
         :icon="Building2"
       >
-        <ActivityStatusField
-          v-if="isEditing"
-          id="duty-active"
-          v-model="form.is_active"
-          :error="form.errors.is_active"
-          :hint="$t('Nebeveikianti pareigybė lieka su istorija, bet nebesiūloma priskiriant narius.')"
-          data-testid="toggle-duty-active"
-        />
-
         <FormFieldWrapper
           v-if="dutyTypes && dutyTypes.length > 0"
           id="duty-types"
@@ -230,17 +217,37 @@
       </FormPanel>
 
       <FormPanel
-        v-if="assignableDuties && assignableDuties.length > 0"
+        v-if="canEditDuty && (assignableDuties.length || baseDutyOptions.length)"
         v-model:open="extrasOpen"
         :title="$t('Papildomi nustatymai')"
         :icon="SlidersHorizontal"
         collapsible
         :summary="extrasSummary"
+        :invalid="Boolean(form.errors.base_duty_id || form.errors.ex_officio_target_duty_ids)"
         data-testid="duty-extras-panel"
       >
+        <FormFieldWrapper
+          v-if="baseDutyOptions.length"
+          id="base_duty_id"
+          :label="$t('dutiables.nesting.chosen_from')"
+          :error="form.errors.base_duty_id"
+        >
+          <NativeSelect
+            id="base_duty_id"
+            :model-value="form.base_duty_id"
+            :options="baseDutyOptions"
+            :placeholder="$t('dutiables.nesting.no_base')"
+            :placeholder-value="null"
+            placeholder-selectable
+            @update:model-value="form.base_duty_id = typeof $event === 'string' ? $event : null"
+          />
+        </FormFieldWrapper>
+
         <!-- Ex-officio Target Duties -->
         <FormFieldWrapper
+          v-if="assignableDuties.length"
           id="ex_officio_duties"
+          :error="form.errors.ex_officio_target_duty_ids"
           :label="$t('forms.fields.ex_officio_duties')"
         >
           <CollectionSelectDialog
@@ -282,14 +289,67 @@
           </CollectionSelectDialog>
         </FormFieldWrapper>
       </FormPanel>
+      <FormPanel
+        v-if="duty?.id && duty.current_users"
+        :title="$t('Dabartiniai nariai')"
+        :icon="Users"
+        :count="duty.current_users.length"
+        flush collapsible :open="true"
+        data-testid="duty-members-panel"
+      >
+        <template #action>
+          <SectionHeaderAction external tone="muted" :icon="ExternalLink" :label="$t('common.open')" :href="route('duties.show', { duty: duty.id, tab: 'members' })" />
+        </template>
+        <CollectionRowList
+          v-if="duty.current_users.length"
+          :items="duty.current_users.slice(0, MEMBER_PREVIEW_LIMIT)"
+          :item-key="user => String(user.pivot?.id ?? user.id)"
+          :row-hover="() => false"
+          frame="flush"
+        >
+          <template #default="{ item: user }">
+            <component
+              :is="user.can_view ? 'a' : 'div'"
+              :href="user.can_view ? route('users.show', user.id) : undefined"
+              :target="user.can_view ? '_blank' : undefined"
+              :rel="user.can_view ? 'noopener noreferrer' : undefined"
+              :class="[ROW_LINK_CLASS, 'items-center text-sm', user.can_view && 'hover:bg-foreground/[0.05]']"
+            >
+              <UserAvatar :user :size="32" decorative class="shrink-0" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate">{{ user.name }}</span>
+                <span v-if="user.pivot?.start_date" class="block text-xs text-muted-foreground tabular-nums">
+                  {{ formatDate(user.pivot.start_date) }} – {{ user.pivot.end_date ? formatDate(user.pivot.end_date) : $t('dabar') }}
+                </span>
+              </span>
+              <ExternalLink v-if="user.can_view" class="size-3.5 shrink-0 self-center text-muted-foreground" aria-hidden="true" />
+            </component>
+          </template>
+        </CollectionRowList>
+        <p v-else class="px-4 py-3 text-sm text-muted-foreground">
+          {{ $t('Šiuo metu nėra priskirtų narių.') }}
+        </p>
+        <a
+          v-if="duty.current_users.length > MEMBER_PREVIEW_LIMIT"
+          :href="route('duties.show', { duty: duty.id, tab: 'members' })"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="[ROW_LINK_CLASS, 'border-t border-border/60 text-xs text-muted-foreground hover:bg-foreground/[0.05]']"
+        >
+          {{ $t('common.show_more') }}
+        </a>
+      </FormPanel>
     </template>
 
     <!-- Danger Zone Slot -->
     <template v-if="isEditing && canEditDuty" #danger-zone>
-      <FormDangerZone
-        entity="duty"
+      <ArchivableDangerZone
+        v-if="duty.id"
+        entity="duties"
+        noun="duty"
+        :record-id="duty.id"
         :name="dutyTitle"
-        @confirm="emit('delete')"
+        @delete="emit('delete')"
       />
     </template>
   </FormPage>
@@ -299,13 +359,16 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Building2, ChevronsUpDown, Hash, History, SlidersHorizontal, Users } from '@lucide/vue';
+import { Building2, ChevronsUpDown, ExternalLink, Hash, History, SlidersHorizontal, Users } from '@lucide/vue';
 
-import { operatingStatuses } from '@/Constants/statusIcons';
-import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { ArchivableDangerZone } from '@/Components/Archive';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormFillActions, FormPanel, type FormFillAction } from '@/Components/Patterns';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { NativeSelect } from '@/Components/ui/native-select';
+import { FormFillActions, FormPanel, SectionHeaderAction, type FormFillAction } from '@/Components/Patterns';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
@@ -326,7 +389,6 @@ import { formatDate, todayIso } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
 
-import ActivityStatusField from './ActivityStatusField.vue';
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';
 import DutyFormerNamesField from './Duty/DutyFormerNamesField.vue';
 import { visibleAssignableTenantRows, type AssignableTenantRow, type FormerNameRow } from './Duty/dutyFormRows';
@@ -337,6 +399,7 @@ interface DutyPropType {
   description?: { lt?: string; en?: string } | string;
   email?: string | null;
   institution_id?: string | null;
+  base_duty_id?: string | null;
   places_to_occupy?: number | null;
   contacts_grouping?: string;
   is_active?: boolean;
@@ -347,7 +410,7 @@ interface DutyPropType {
   created_at?: string | null;
   updated_at?: string | null;
   institution?: { id?: string; name?: string; short_name?: string } | null;
-  current_users?: UserWithPivot[];
+  current_users?: (UserWithPivot & { can_view?: boolean })[];
 }
 
 const props = withDefaults(defineProps<{
@@ -356,6 +419,7 @@ const props = withDefaults(defineProps<{
   assignableInstitutions?: App.Entities.Institution[];
   assignableTenants?: { id: number; shortname: string; type?: string }[];
   assignableDuties?: Array<{ id: string; name: string; institution?: App.Entities.Institution | Record<string, unknown> }>;
+  selectableBaseDuties?: { id: string; name: string; institution_id: string }[];
   assignableTenantUsers?: Record<number, string[]>;
   exOfficioMembers?: Array<{
     dutiable_id: string;
@@ -385,6 +449,7 @@ const props = withDefaults(defineProps<{
   assignableInstitutions: () => [],
   assignableTenants: () => [],
   assignableDuties: () => [],
+  selectableBaseDuties: () => [],
   assignableTenantUsers: () => ({}),
   exOfficioMembers: () => [],
   actingAssignableTenantIds: () => [],
@@ -398,6 +463,8 @@ const emit = defineEmits<{
   (e: 'submit:form', form: ReturnType<typeof useForm>): void;
   (e: 'delete'): void;
 }>();
+
+const MEMBER_PREVIEW_LIMIT = 5;
 
 const isEditing = computed(() => !!props.duty?.id);
 
@@ -425,9 +492,11 @@ const form = useForm({
   },
   email: props.duty?.email ?? '',
   institution_id: props.duty?.institution_id ?? null,
+  base_duty_id: (props.selectableBaseDuties.some(duty => duty.id === props.duty?.base_duty_id)
+    ? props.duty?.base_duty_id ?? null
+    : null) as string | null,
   places_to_occupy: props.duty?.places_to_occupy ?? null,
   contacts_grouping: props.duty?.contacts_grouping ?? 'none',
-  is_active: props.duty?.is_active ?? true,
   former_names: (props.duty?.former_names ?? []).map(former => ({
     name: { lt: former.name?.lt ?? '', en: former.name?.en ?? '' },
     used_until: String(former.used_until).slice(0, 10),
@@ -442,6 +511,14 @@ const form = useForm({
     tenant_id: t.id,
     quota: t.pivot?.quota ?? null,
   })) ?? []) as AssignableTenantRow[],
+});
+
+const baseDutyOptions = computed(() => props.selectableBaseDuties.filter(duty =>
+  duty.institution_id === form.institution_id && !form.ex_officio_target_duty_ids.includes(duty.id))
+  .map(duty => ({ value: duty.id, label: duty.name })));
+
+watch(() => form.institution_id, () => {
+  form.base_duty_id = null;
 });
 
 const seatCountExpanded = ref(form.places_to_occupy != null);
@@ -590,7 +667,8 @@ const exOfficioBaseFilterBy = computed(() => {
   if (!props.duty?.id) return '';
   return `id:!=${props.duty.id}`;
 });
-const exOfficioDisabledIds = computed(() => new Set(props.duty?.id ? [`duties-${props.duty.id}`] : []));
+const exOfficioDisabledIds = computed(() => new Set([props.duty?.id, form.base_duty_id]
+  .filter(Boolean).map(id => `duties-${id}`)));
 
 const selectedExOfficioDuties = computed(() => {
   const ids = new Set(form.ex_officio_target_duty_ids.map(String));
@@ -599,7 +677,10 @@ const selectedExOfficioDuties = computed(() => {
 
 const extrasOpen = ref(false);
 /** What the closed panel holds. */
-const extrasSummary = computed(() => selectedExOfficioDuties.value.map(duty => duty.name).join(' · '));
+const extrasSummary = computed(() => [
+  baseDutyOptions.value.find(option => option.value === form.base_duty_id)?.label,
+  ...selectedExOfficioDuties.value.map(duty => duty.name),
+].filter(Boolean).join(' · '));
 
 const exOfficioInitialHits = computed<NormalizedSearchHit[]>(() =>
   selectedExOfficioDuties.value.map(d => normalizeHit('duties', {

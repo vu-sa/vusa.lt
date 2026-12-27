@@ -12,6 +12,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\Vote;
 use App\Settings\MeetingSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -193,6 +194,23 @@ test('the calendar event page links to the meeting page once settings make it re
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('meeting.is_publicly_visible', true));
+});
+
+test('the calendar event page sends only the public shape of its meeting', function (): void {
+    $event = publishEventFor($this->meeting, $this->tenant);
+    $item = $this->meeting->agendaItems()->firstOrFail();
+    Vote::factory()->for($item, 'agendaItem')->create(['note' => 'Vidinė sekretoriaus pastaba']);
+
+    $this->get(meetingCalendarEventUrl($event))
+        ->assertOk()
+        ->assertDontSee('Vidinė sekretoriaus pastaba')
+        ->assertDontSee(trim((string) json_encode('Vidinė sekretoriaus pastaba'), '"'), false)
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('meeting.agenda_items', 1)
+            ->where('event.id', $event->id)
+            ->has('event.tenant')
+            ->missing('event.meeting')
+            ->missing('event.meeting_id'));
 });
 
 test('an ordinary event carries no meeting', function (): void {

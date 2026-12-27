@@ -1,7 +1,10 @@
+import { expect, screen, userEvent, type Mock } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { people, studyPrograms, text, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
-import { overlayStory } from '@/mocks/overlayStory';
+import { useForm } from '@/mocks/inertia.storybook';
+import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import AssignDutyUserSheet from './AssignDutyUserSheet.vue';
@@ -91,5 +94,60 @@ export const WithQuota = meta.story({
   args: {
     canAssignQuota: true,
     quotaTenants: [{ id: 2, shortname: 'VU SA IF', quota: 2, occupied: 1 }, { id: 3, shortname: 'VU SA MIF', quota: null, occupied: 3 }],
+  },
+});
+
+/** Dates, person and quota are checked together while filling, so a refused term shows before saving. */
+export const RefusedDates = meta.story({
+  args: {
+    dutiable: { id: 'term-4', duty_id: 'duty-1', dutiable_id: people[0]!.id, start_date: '2026-07-01', end_date: '2027-06-30', user: people[0], study_programs: [], description: text(), ...timestamps },
+  },
+  play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await openOverlay(context);
+    const form = useForm.mock.results.at(-1)!.value;
+    form.validate.mockImplementation(() => form.setError('end_date', 'Pabaiga negali būti ankstesnė už pradžią.'));
+
+    const end = await screen.findByLabelText(/Pabaigos data/);
+    await userEvent.clear(end);
+    await userEvent.type(end, '2026-01-01');
+    await userEvent.tab();
+
+    await expect(await screen.findByText('Pabaiga negali būti ankstesnė už pradžią.')).toBeVisible();
+  },
+});
+
+export const AddBaseTerm = meta.story({
+  play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await openOverlay(context);
+    const form = useForm.mock.results.at(-1)!.value;
+    (form.validate as Mock).mockImplementation((config: {
+      onPrecognitionSuccess?: (response: { headers: Record<string, string> }) => void;
+      onFinish?: () => void;
+    }) => {
+      config.onPrecognitionSuccess?.({
+        headers: {
+          'duty-assignment-options': JSON.stringify({
+            base_term_missing: { duty_id: 'base-1', name: 'Tarybos narys' },
+            can_add_base_term: true,
+          }),
+        },
+      });
+      config.onFinish?.();
+      return form;
+    });
+
+    form.user_id = people[0]!.id;
+    const checkbox = await screen.findByRole('checkbox', { name: /Tarybos narys/ });
+    await expect(checkbox).toBeChecked();
+    await userEvent.click(checkbox);
+    await expect(checkbox).not.toBeChecked();
   },
 });

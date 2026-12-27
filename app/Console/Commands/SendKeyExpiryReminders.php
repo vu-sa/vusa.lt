@@ -10,6 +10,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
+use Throwable;
 
 #[Description('Send due key expiry reminders to active super admins')]
 #[Signature('notifications:key-expiry-reminders')]
@@ -19,14 +20,21 @@ class SendKeyExpiryReminders extends Command
     {
         $keys = $keyExpiry->keys();
         $sent = 0;
+        $failed = false;
 
         if ($keys !== []) {
-            $recipients = User::query()->superAdmins()->where('is_active', true)->get();
+            $recipients = User::query()->superAdmins()->get();
             $progress = $this->output->createProgressBar(count($keys));
             $progress->start();
 
             foreach ($keys as $key) {
-                $sent += $this->sendReminders($key, $recipients);
+                try {
+                    $sent += $this->sendReminders($key, $recipients);
+                } catch (Throwable $exception) {
+                    report($exception);
+                    $failed = true;
+                }
+
                 $progress->advance();
             }
 
@@ -36,7 +44,7 @@ class SendKeyExpiryReminders extends Command
 
         $this->info("Sent {$sent} key expiry reminder notifications.");
 
-        return self::SUCCESS;
+        return $failed ? self::FAILURE : self::SUCCESS;
     }
 
     /**
@@ -62,6 +70,6 @@ class SendKeyExpiryReminders extends Command
         return RecordNotificationDelivery::each($recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
             "key-expiry:{$id}:{$date}:{$milestone}:{$user->id}",
             fn () => $user->notify(new KeyExpiringNotification($key['name'], $date, $days, $id)),
-        )), rethrow: false);
+        )));
     }
 }

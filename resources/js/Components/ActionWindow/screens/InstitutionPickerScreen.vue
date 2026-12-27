@@ -11,8 +11,8 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState plain
-      v-else-if="visible.length === 0 && !canSearchAll"
+    <EmptyState v-else-if="visible.length === 0 && !canSearchAll"
+      plain
       :title="emptyTitle"
       :description="emptyDescription"
     >
@@ -32,9 +32,11 @@
         :selected="draft.institution?.id === institution.id"
         @click="pick(institution)"
       >
+        <template #title>
+          <InstitutionName :name="institution.name" :archived="institution.is_active === false" native-title />
+        </template>
         <template #description>
           {{ contextLine(institution) }}
-          <InactiveInstitutionBadge :active="institution.is_active" />
         </template>
       </ActionChoiceButton>
 
@@ -56,7 +58,7 @@ import { computed, onMounted } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark, Search as SearchIcon } from '@lucide/vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData, type ActionWindowInstitution } from '@/Composables/useActionWindowData';
 import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';

@@ -7,6 +7,7 @@ use App\Http\Requests\Goals\LinkAgendaItemGoalRequest;
 use App\Models\Goal;
 use App\Models\Pivots\AgendaItem;
 use App\Services\AgendaItemPresenter;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -40,6 +41,7 @@ class AgendaItemGoalController extends AdminController
     #[Authorize('update', 'goal')]
     public function destroy(AgendaItem $agendaItem, Goal $goal): RedirectResponse
     {
+        ArchiveLock::authorize($agendaItem);
         $goal->steps()->where('agenda_item_id', $agendaItem->id)->get()->each->delete();
 
         return back()->with('success', __('messages.unlinked'));

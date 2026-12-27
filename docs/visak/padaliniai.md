@@ -67,7 +67,7 @@ Institucijų būsenos skaičiuojamos taip pat kaip [Apžvalgoje](/visak/apzvalga
 
 ### Kurios institucijos skaičiuojamos {#skaiciuojamos-institucijos}
 
-Dabartiniuose rodikliuose skaičiuojamos tik **aktyvios institucijos**. Neaktyvių institucijų posėdžiai,
+Dabartiniuose rodikliuose skaičiuojamos tik **nearchyvuotos institucijos**. Archyvuotų institucijų posėdžiai,
 užduotys ir atstovai neprisideda prie dabartinių rodiklių, jei nesusiję ir su kita skaičiuojama institucija.
 Jau užfiksuoti ankstesnių dienų rodikliai išsaugomi.
 
@@ -91,7 +91,7 @@ posėdžius ir neskaičiuojamos.
 
 ### Kurias institucijas matai laiko juostoje {#laiko-juosta}
 
-Neaktyvios institucijos laiko juostoje nerodomos, įskaitant susijusias institucijas.
+Archyvuotos institucijos laiko juostoje nerodomos, įskaitant susijusias institucijas.
 
 
 | Institucija | Kaip rodoma |

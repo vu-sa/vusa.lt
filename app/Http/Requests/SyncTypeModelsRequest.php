@@ -5,8 +5,10 @@ namespace App\Http\Requests;
 use App\Actions\Responsibilities\AssignableDutyTypes;
 use App\Models\Duty;
 use App\Models\DutyType;
+use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Rules\SoftDeleteRules;
+use App\Support\Archive\ArchiveLock;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -35,15 +37,21 @@ class SyncTypeModelsRequest extends FormRequest
         return [function (Validator $validator): void {
             $type = $this->route('type');
 
-            if (! $type instanceof DutyType || $validator->errors()->isNotEmpty()) {
+            if ((! $type instanceof DutyType && ! $type instanceof InstitutionType) || $validator->errors()->isNotEmpty()) {
                 return;
             }
 
-            $current = $type->duties()->pluck('duties.id');
+            $current = $type instanceof DutyType ? $type->duties()->pluck('duties.id') : $type->institutions()->pluck('institutions.id');
             $requested = collect($this->input('models', []));
             $changed = $requested->diff($current)->merge($current->diff($requested));
 
             if ($changed->isEmpty()) {
+                return;
+            }
+
+            if ($type instanceof InstitutionType) {
+                Institution::query()->whereKey($changed->all())->get()->each(ArchiveLock::authorize(...));
+
                 return;
             }
 

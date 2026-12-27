@@ -15,8 +15,8 @@ function makeEvent(overrides: Record<string, unknown> = {}) {
     end_date: null,
     is_all_day: false,
     main_image_url: null,
-    tenant: { shortname: 'VU SA' },
-    event_type: { name: 'Konferencija' },
+    tenant: { id: 1, shortname: 'VU SA' },
+    event_type: { id: 1, name: 'Konferencija' },
     ...overrides,
   };
 }
@@ -87,7 +87,7 @@ describe('Calendar/EventHero.vue', () => {
 
   it('renders event type tag and title in the brand-rule container', () => {
     const wrapper = mountHero({
-      event_type: { name: 'Konferencija' },
+      event_type: { id: 1, name: 'Konferencija' },
       title: 'Nuostabus Renginys',
     });
 

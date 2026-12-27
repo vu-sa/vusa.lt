@@ -153,8 +153,9 @@ test('a settings change moves the list with the policy, without a reindex', func
 
 test('institutions in the list are exactly the ones the member may open', function (): void {
     $institutions = collect([
-        Institution::factory()->for($this->otherTenant)->create(['is_active' => 1]),
-        Institution::factory()->for($this->otherTenant)->create(['is_active' => 0]),
+        Institution::factory()->for($this->otherTenant)->create(),
+        Institution::factory()->for($this->otherTenant)->archived()->create(),
+        Institution::factory()->for($this->otherTenant)->create(['is_public' => false]),
     ]);
 
     expect(parityAdmittedIds(Institution::class, parityKeyFilter($this->member, 'institutions'), $institutions))
@@ -349,8 +350,8 @@ test('authorized institution relationships are searchable without an own read gr
 });
 
 test('a secretary finds the nominated institution without receiving editing rights', function (): void {
-    $institution = Institution::factory()->for($this->otherTenant)->create(['is_active' => 0]);
-    $cadence = Cadence::factory()->for($institution)->create();
+    $institution = Institution::factory()->for($this->otherTenant)->archived()->create();
+    $cadence = Cadence::factory()->current()->for($institution)->create();
     InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
     $meeting = parityMeetingOf($institution);
     $items = $meeting->agendaItems;

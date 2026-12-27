@@ -6,8 +6,8 @@
     :href="showHref"
     :subtitle="getSearchTranslation(resource, 'category_name')"
   >
-    <template v-if="!resource.is_reservable" #badges>
-      <StatusBadge :status="notReservableStatus" />
+    <template v-if="resource.is_archived || !resource.is_reservable" #badges>
+      <StatusBadge :status="resource.is_archived ? archivedStatus : notReservableStatus" />
     </template>
 
     <template v-if="resource.image_url" #media>
@@ -154,7 +154,7 @@ import ReservationResourceStateTag from '@/Components/Reservations/ReservationRe
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
 import { usePreviewApi } from '@/Composables/usePreviewApi';
-import { notReservableStatus } from '@/Constants/statusIcons';
+import { archivedStatus, notReservableStatus } from '@/Constants/statusIcons';
 import type { ResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
 import { formatDateTime } from '@/Utils/dateTime';
@@ -187,7 +187,7 @@ const { data, isLoading } = usePreviewApi<ResourcePreviewData>(
 const name = computed(() => getSearchTranslation(props.resource, 'name') || $t('Be pavadinimo'));
 const showHref = computed(() => route('resources.show', props.resource.id));
 const description = computed(() => getSearchTranslation(props.resource, 'description'));
-const isUnavailable = computed(() => !props.resource.is_reservable || (props.availability != null && props.availability.lowestCapacityAtDateTimeRange <= 0));
+const isUnavailable = computed(() => props.resource.is_archived || !props.resource.is_reservable || (props.availability != null && props.availability.lowestCapacityAtDateTimeRange <= 0));
 const hasDiscrepancies = computed(() => (props.availability?.discrepancies ?? []).length > 0);
 
 const reservationLists = computed(() => [

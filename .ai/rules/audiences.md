@@ -38,7 +38,7 @@ Each action answers one checkable question; do not reuse a name for a union of t
 - `ResolveTaskAssignees` — the single decision point for *task* assignment: nominated secretaries for the term, else date-scoped representatives. A replacement, not a union; that is what keeps a 46-seat body's sitting out of 46 inboxes. `ResolveTaskAudience` (which assignees still hear about it) is distinct — see tasks.md.
 
 ## Secretaries are not members
-`institution_secretaries` is `(institution_id, cadence_id, user_id)`. A secretary must never feed `Institution::users()`, `duties.current_users`, `toSearchableArray()['current_user_names']` or the public contacts. It does widen `InstitutionAccessService::getAccessibleInstitutionIds()` and the dashboard, flagged `is_secretary`.
+`institution_secretaries` is `(institution_id, cadence_id, user_id)`. A secretary must never feed `Institution::users()`, `duties.current_users`, `toSearchableArray()['current_user_names']` or the public contacts. It does widen `InstitutionAccessService::getAccessibleInstitutionIds()` and the dashboard, flagged `is_secretary`, until the cadence ends; read it through `InstitutionAccessService::getSecretariedInstitutionIds()`, since `User::secretariedInstitutions()` spans every term. Meetings held in the cadence stay readable (`MeetingAccessService`).
 
 Write rows through the `InstitutionSecretary` model, never `secretaries()->sync()/attach()/detach()` — BelongsToMany writes go through the raw query builder, so no model events fire and the access-cache invalidation in `booted()` is skipped. Same trap as the dutiables pivot (see app.md).
 

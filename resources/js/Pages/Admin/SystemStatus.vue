@@ -41,6 +41,34 @@
       </p>
     </template>
 
+    <section v-if="workProblems.length" data-testid="background-problems" class="space-y-4">
+      <h2 class="text-lg font-semibold text-foreground">
+        {{ $t('sistema.background.title') }}
+      </h2>
+      <ul class="divide-y divide-border border-y border-border">
+        <li v-for="problem in workProblems" :key="problem.name" class="py-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="break-words font-medium text-foreground">
+                {{ problem.name }}
+              </p>
+              <p class="mt-1 text-sm text-muted-foreground">
+                {{ $t('sistema.background.last_success') }}:
+                <span class="tabular-nums">{{ problem.last_success ? formatNearDate(problem.last_success) : $t('sistema.background.never') }}</span>
+              </p>
+            </div>
+            <StatusBadge :status="problemStates[problem.state]" class="shrink-0" />
+          </div>
+          <details v-if="problem.error" class="mt-1">
+            <summary class="u-touch inline-flex cursor-pointer items-center text-sm font-medium text-brand hover:underline">
+              {{ $t('sistema.background.show_error') }}
+            </summary>
+            <pre class="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words border border-border bg-card p-3 text-xs text-foreground">{{ problem.error }}</pre>
+          </details>
+        </li>
+      </ul>
+    </section>
+
     <section v-if="maintenanceActions?.length" data-testid="maintenance-actions" class="space-y-4">
       <div>
         <h2 class="text-lg font-semibold text-foreground">
@@ -231,6 +259,7 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 const { formatNearDate } = useDateFormatter();
 
 type ServiceStatus = Record<string, unknown> & { status?: string; error?: string; message?: string | null; details?: { key: string; value: string }[] };
+interface WorkProblem { name: string; state: 'failing' | 'skipped' | 'late'; last_success: string | null; last_failure: string | null; error: string | null }
 interface DeviceMetricRow { date: string; phone_logins: number; tablet_logins: number; desktop_logins: number; pwa_launches: number }
 interface DeviceMetrics {
   records: DeviceMetricRow[];
@@ -255,7 +284,7 @@ const props = defineProps<{
   listMetrics?: ListMetrics;
   maintenanceActions?: MaintenanceAction[];
 }>();
-const labels: Record<string, string> = { ex_officio: 'Ex officio', redis: 'Redis', database: 'Duomenų bazė', cache: 'Talpykla', typesense: 'Typesense', scheduler: 'Planuoklė', queue: 'Užduočių eilė', reverb: 'Reverb', digest: 'Laiškų eilė', mail: 'El. paštas', sharepoint_documents: 'SharePoint dokumentai', mailman: 'Konferencijos (Mailman)', key_expiry: $t('sistema.overview.checks.key_expiry'), system: 'Sistema', integrations: 'Integracijos' };
+const labels: Record<string, string> = { ex_officio: 'Ex officio', redis: 'Redis', database: 'Duomenų bazė', cache: 'Talpykla', typesense: 'Typesense', scheduler: 'Planuoklė', queue: 'Užduočių eilė', long_running_queue: $t('sistema.background.long_running_queue'), background_work: $t('sistema.background.title'), reverb: 'Reverb', digest: 'Laiškų eilė', mail: 'El. paštas', sharepoint_documents: 'SharePoint dokumentai', mailman: 'Konferencijos (Mailman)', key_expiry: $t('sistema.overview.checks.key_expiry'), system: 'Sistema', integrations: 'Integracijos' };
 const present = (status?: string): StatusPresentation => {
   if (['healthy', 'connected', 'working', 'configured'].includes(status ?? '')) return { label: $t('Veikia'), role: 'success', icon: CircleCheck };
   if (['warning', 'degraded'].includes(status ?? '')) return { label: $t('Reikia dėmesio'), role: 'attention', icon: TriangleAlert };
@@ -263,6 +292,12 @@ const present = (status?: string): StatusPresentation => {
   if (status === 'disabled') return { label: $t('Išjungta'), role: 'neutral', icon: CircleDashed };
   return { label: $t('Nežinoma'), role: 'neutral', icon: CircleDashed };
 };
+const problemStates: Record<WorkProblem['state'], StatusPresentation> = {
+  failing: { label: $t('sistema.background.states.failing'), role: 'danger', icon: CircleX },
+  skipped: { label: $t('sistema.background.states.skipped'), role: 'attention', icon: TriangleAlert },
+  late: { label: $t('sistema.background.states.late'), role: 'attention', icon: Clock },
+};
+const workProblems = computed(() => (props.status?.background_work?.problems ?? []) as WorkProblem[]);
 const scalarDetails = (check: ServiceStatus) => Object.entries(check)
   .filter(([key, value]) => !['status', 'error', 'message'].includes(key) && ['string', 'number', 'boolean'].includes(typeof value))
   .slice(0, 4)

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskOverdueNotification;
@@ -9,10 +10,11 @@ use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Sends full overdue lists weekly when something became overdue in the last seven days,
+ * Sends the full overdue list weekly when something became overdue since the person's last summary,
  * otherwise at most once every four weeks.
  */
 #[Description('Send overdue summaries for new overdue tasks or after four weeks')]
@@ -36,27 +38,36 @@ class SendTaskOverdueReminders extends Command
             }
         }
 
-        $recentRecipients = DB::table('notifications')
+        $now = now();
+        $isoWeek = $now->format('o-\\WW');
+        $lastSummaries = DB::table('notifications')
             ->where('type', TaskOverdueNotification::class)
             ->where('notifiable_type', (new User)->getMorphClass())
             ->whereIn('notifiable_id', array_keys($tasksByUser))
-            ->where('created_at', '>=', now()->subDays(27))
-            ->pluck('notifiable_id')->flip();
+            ->where('created_at', '>=', $now->copy()->subDays(27))
+            ->groupBy('notifiable_id')
+            ->selectRaw('notifiable_id, MAX(created_at) AS last_summary_at')
+            ->pluck('last_summary_at', 'notifiable_id');
         $users = User::whereKey(array_keys($tasksByUser))->get()->keyBy('id');
-        $newSince = now()->subDays(7);
-        $sentCount = 0;
 
-        foreach ($tasksByUser as $userId => $tasks) {
-            $hasNewTask = collect($tasks)->contains(fn (Task $task): bool => $task->overdueSince()?->max($task->created_at)->gte($newSince) ?? false);
-            $user = $users->get($userId);
+        $sentCount = RecordNotificationDelivery::each(collect($tasksByUser)->map(
+            fn (array $tasks, string $userId) => function () use ($tasks, $userId, $users, $lastSummaries, $isoWeek): bool {
+                $user = $users->get($userId);
+                $lastSummary = $lastSummaries->get($userId);
+                $tasks = collect($tasks);
 
-            if (! $user || (! $hasNewTask && $recentRecipients->has($userId))) {
-                continue;
-            }
+                if ($user === null || ($lastSummary !== null && ! $tasks->contains(
+                    fn (Task $task): bool => $task->overdueSince()?->max($task->created_at)->gt(Carbon::parse($lastSummary)) ?? false,
+                ))) {
+                    return false;
+                }
 
-            $user->notify(new TaskOverdueNotification(collect($tasks)));
-            $sentCount++;
-        }
+                return RecordNotificationDelivery::execute(
+                    "task-overdue:{$userId}:{$isoWeek}",
+                    fn () => $user->notify(new TaskOverdueNotification($tasks)),
+                );
+            },
+        ));
 
         $this->info("Sent {$sentCount} overdue task summaries using recipient delivery preferences.");
 

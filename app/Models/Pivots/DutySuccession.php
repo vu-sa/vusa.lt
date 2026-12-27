@@ -2,6 +2,7 @@
 
 namespace App\Models\Pivots;
 
+use App\Contracts\LockedByArchive;
 use App\Models\Duty;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[Table(name: 'duty_successions')]
-class DutySuccession extends Pivot
+class DutySuccession extends Pivot implements LockedByArchive
 {
     #[\Override]
     public $incrementing = true;
@@ -51,5 +52,10 @@ class DutySuccession extends Pivot
     public function successor(): BelongsTo
     {
         return $this->belongsTo(Duty::class, 'successor_id');
+    }
+
+    public function archiveParents(): iterable
+    {
+        return [$this->loadMissing(['predecessor', 'successor'])->predecessor, $this->successor];
     }
 }

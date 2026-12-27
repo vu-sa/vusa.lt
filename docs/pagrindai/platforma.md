@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Platforma
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/System/AdminNavigationCatalogTest.php
   - resources/js/Components/Layouts/Shell/__tests__/WorkspacePicker.component.test.ts
@@ -235,6 +235,33 @@ pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 
 ## Bendrosios platformos galimybės {#bendrosios-galimybes}
 
+### Archyvuoti ar ištrinti? {#archyvavimas}
+
+**Turi istorijos – archyvuok. Sukurta per klaidą – ištrink.** Archyvuojamos institucijos, pareigybės, studijų
+programos, ištekliai, institucijų ir pareigybių tipai.
+
+| | Archyvuotas įrašas | Ištrintas įrašas |
+|---|---|---|
+| Kada tinka | Nebenaudojamas, bet turi praeitį: laikotarpių, posėdžių, rezervacijų | Sukurtas per klaidą arba pasikartoja |
+| Kur randamas | Tame pačiame sąraše, filtras **Būsena** | Šiukšliadėžėje |
+| Istorija | Matoma | Paslepiama kartu su įrašu |
+| Redagavimas | Negalimas niekam, kol įrašas negrąžintas iš archyvo | Negalimas, kol įrašas neatkurtas |
+
+- **Archyvuoti** gali tie, kas gali įrašą redaguoti: įrašo ar jo eilutės meniu **⋯** arba formos apačioje.
+- Archyvuoto įrašo negali keisti ir superadministratoriai. Prireikus pataisyti istoriją, įrašas grąžinamas mygtuku
+  **Grąžinti iš archyvo**, pataisomas ir vėl archyvuojamas.
+- Archyvuoti įrašai nesiūlomi kuriant naujus, bet lieka ten, kur jau buvo pasirinkti.
+- Institucijos, pareigybės, programos ar ištekliaus, turinčio istorijos, ištrinti negalima: paspaudus **Ištrinti**
+  parodoma, kas jame yra, ir siūloma archyvuoti.
+- Anksčiau ištrintus įrašus su istorija iš šiukšliadėžės galima **Perkelti į archyvą**, po vieną arba pažymėjus kelis.
+- Nariai nearchyvuojami. Pasibaigus pareigoms, narys tampa [buvusiu](/organizacija/nariai#sarasas), nieko daryti nereikia.
+
+<ChangelogNote date="2026-12-27" title="Archyvavimas">
+
+Vietoj būsenos „Nebeveikianti“ įrašai archyvuojami: jie lieka matomi, bet jų keisti nebegalima.
+
+</ChangelogNote>
+
 ### Šiukšliadėžė ir atkūrimas {#siuksline}
 
 Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai,
@@ -242,6 +269,7 @@ ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiu
 
 - Prie kiekvieno įrašo rodoma, kada jis ištrintas.
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
+  Atkūrus vieną įrašą, pranešime rodomas mygtukas **Atidaryti**.
 - **Ištrinti visam laikui** leidžiama tik turint negrįžtamo trynimo teisę (pvz., atsakomybę
   **Pilnai administruoti ir matyti vusa.lt** arba superadministratoriui) ir tik tada, kai nėra tai
   draudžiančių ryšių. Skaičiuojami ir šiukšliadėžėje esantys susiję įrašai.
@@ -342,6 +370,8 @@ kurioms reikia dėmesio.
 Sąraše prie kiekvienos eilutės rodomas pagrindinis veiksmas (pvz., **Darbotvarkė**, **Redaguoti**
 arba **Atidaryti**), o kiti leidžiami veiksmai (tarp jų ištrynimas ir atkūrimas) yra meniu **⋯**.
 Stulpelius su rikiavimo rodyklėmis galima rikiuoti paspaudus antraštę arba per **Rikiuoti**.
+Daugumoje lentelių stulpelio plotis keičiamas tempiant jo antraštės dešinį kraštą, o dukart jį spustelėjus grąžinamas
+pradinis. Plotis įsimenamas toje naršyklėje.
 
 ## Programėlė telefone {#programele-telefone}
 
@@ -351,6 +381,9 @@ Be ryšio atvėrus programėlę, prisijunk prie interneto ir spausk **Bandyti da
 įrenginiuose palaikyk nuspaudęs programėlės piktogramą, kad tiesiai atvertum užduotis ar pranešimus.
 
 </ChangelogNote>
+
+Puslapį ir jo sąrašus atnaujinsi patraukdamas jį žemyn nuo paties viršaus. Formose ir atvertuose languose tai neveikia,
+kad neprarastum įrašyto teksto.
 
 Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu ir ta pačia paskyra grįžk
 į klausimą – galėsi sujungti juodraštį su pastabomis arba jį atmesti.

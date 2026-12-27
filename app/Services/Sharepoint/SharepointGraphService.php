@@ -7,6 +7,7 @@ use App\Enums\SharepointDownloadResult;
 use App\Enums\SharepointPermissionTypeEnum;
 use App\Enums\SharepointScopeEnum;
 use App\Exceptions\SharepointDeltaExpiredException;
+use App\Exceptions\SharepointItemNotFoundException;
 use App\Exceptions\SharepointThrottledException;
 use App\Support\StagingProtection;
 use Illuminate\Http\UploadedFile;
@@ -416,15 +417,11 @@ class SharepointGraphService
 
             return $listItem;
         } catch (ODataError $e) {
-            // List item doesn't exist (404) or access denied (403)
-            $this->logWarning('SharePoint list item not found or inaccessible', [
-                'site_id' => $siteId,
-                'list_id' => $listId,
-                'list_item_id' => $listItemId,
-                'error_message' => $e->getMessage() ?: 'Item not found',
-            ]);
+            if ($e->getResponseStatusCode() === 404 || $e->getError()?->getCode() === 'itemNotFound') {
+                throw new SharepointItemNotFoundException("SharePoint list item {$listItemId} not found", previous: $e);
+            }
 
-            throw new \RuntimeException("SharePoint list item {$listItemId} not found or inaccessible");
+            throw $e;
         }
     }
 
@@ -592,9 +589,9 @@ class SharepointGraphService
 
         $stream = $factory->createStreamFromFile($file->getPathname(), 'r');
 
-        $sharepointPathFinal = $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:'."/{$filePath}:/content?\$expand=listItem&@microsoft.graph.conflictBehavior=rename";
+        $uploadUrl = $this->uploadContentUrl($filePath, 'rename');
 
-        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->withUrl($sharepointPathFinal)->content()->put($stream)->wait();
+        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->content()->withUrl($uploadUrl)->put($stream)->wait();
 
         return $uploadedDriveItem;
     }
@@ -621,12 +618,18 @@ class SharepointGraphService
 
         $stream = $factory->createStream($content);
 
-        // Use fail conflict behavior since we don't want to overwrite existing shortcuts
-        $sharepointPathFinal = $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:'."/{$filePath}:/content?\$expand=listItem&@microsoft.graph.conflictBehavior=fail";
+        $uploadUrl = $this->uploadContentUrl($filePath, 'fail');
 
-        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->withUrl($sharepointPathFinal)->content()->put($stream)->wait();
+        $uploadedDriveItem = $this->graph->drives()->byDriveId($this->driveId)->root()->content()->withUrl($uploadUrl)->put($stream)->wait();
 
         return $uploadedDriveItem;
+    }
+
+    private function uploadContentUrl(string $filePath, string $conflictBehavior): string
+    {
+        $path = implode('/', array_map(rawurlencode(...), explode('/', $filePath)));
+
+        return $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:/'.$path.':/content?$expand=listItem&@microsoft.graph.conflictBehavior='.$conflictBehavior;
     }
 
     /**

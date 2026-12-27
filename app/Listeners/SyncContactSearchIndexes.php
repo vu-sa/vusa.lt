@@ -22,15 +22,15 @@ class SyncContactSearchIndexes implements ShouldQueue
             return;
         }
 
+        $user = User::query()->find($event->modelId);
         $duty = Duty::query()->find($event->dutyId);
 
         if ($duty === null) {
+            $user?->searchable();
+
             return;
         }
 
-        app(ContactSearchIndexSynchronizer::class)->assignmentChanged(
-            $duty,
-            User::query()->find($event->modelId),
-        );
+        app(ContactSearchIndexSynchronizer::class)->assignmentChanged($duty, $user);
     }
 }

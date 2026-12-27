@@ -205,4 +205,17 @@ describe('useTypesenseCollectionSource', () => {
     undo();
     expect(source.items.value).toEqual([{ id: 'a' }, { id: 'b' }]);
   });
+
+  it('stops counting a hidden row until the index drops it too', () => {
+    const { fake, source } = build();
+    fake.results.value = [{ id: 'a' }, { id: 'b' }] as never;
+    fake.totalHits.value = 120;
+
+    source.hideItems(['a']);
+    expect(source.total.value).toBe(119);
+
+    fake.results.value = [{ id: 'b' }] as never;
+    fake.totalHits.value = 119;
+    expect(source.total.value).toBe(119);
+  });
 });

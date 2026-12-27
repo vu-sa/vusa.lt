@@ -2,6 +2,7 @@
 
 namespace App\Services\Media;
 
+use App\Support\Media\ImageConversions;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -20,10 +21,12 @@ class ResizedImageCache
 
     public function __construct(private readonly PdfFirstPageRenderer $pdf) {}
 
-    /** Absolute path of the derivative; never wider than the source. */
-    public function path(string $storagePath, int $width, int $quality): string
+    /** Absolute path of the derivative, never wider than the source, or null when the file is no image. */
+    public function path(string $storagePath, int $width, int $quality): ?string
     {
-        return $this->derivative($storagePath, $width, $quality, fn (): ImageInterface => Image::decodePath(Storage::path($storagePath)));
+        return $this->derivative($storagePath, $width, $quality, fn (): ?ImageInterface => ImageConversions::isRasterFile(Storage::path($storagePath))
+            ? Image::decodePath(Storage::path($storagePath))
+            : null);
     }
 
     /** Absolute path of a PDF's first page as an image, or null when it cannot be drawn. */
@@ -58,7 +61,7 @@ class ResizedImageCache
     private function derivative(string $storagePath, int $width, int $quality, Closure $decode): ?string
     {
         // The source's mtime is part of the key, so a replaced original gets a fresh derivative.
-        $cacheKey = hash('xxh128', $storagePath.'|'.Storage::lastModified($storagePath).'|'.$width.'|'.$quality);
+        $cacheKey = hash('xxh128', 'webp-stripped|'.$storagePath.'|'.Storage::lastModified($storagePath).'|'.$width.'|'.$quality);
         $cachePath = Storage::path('thumbnails/'.$cacheKey.'.webp');
 
         if (! is_file($cachePath)) {
@@ -69,7 +72,7 @@ class ResizedImageCache
 
             Storage::makeDirectory('thumbnails');
             $image->scaleDown(width: $width)
-                ->encodeUsingFileExtension('webp', quality: $quality)
+                ->encodeUsingFileExtension('webp', quality: $quality, strip: true)
                 ->save($cachePath);
         }
 

@@ -3,6 +3,7 @@ doc_status: reviewed
 title: Institucijos
 last_reviewed: 2026-12-25
 tests:
+  - tests/Feature/Admin/Management/InstitutionMergeTest.php
   - tests/Feature/Admin/Taxonomies/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
   - tests/Feature/Search/ListFreshnessTest.php
@@ -76,6 +77,14 @@ puslapį `/mano/institutions/{id}`.
 
 Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. Jei vertimo nėra, rodomas lietuviškas arba kitas turimas pavadinimas. Padalinio trumpinys nesikeičia perjungus kalbą.
 
+### Institucijų sujungimas {#sujungimas}
+
+Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše atverk eilutės meniu ir spausk **Sujungti**, arba pažymėk kelias institucijas ir pasirink **Sujungti**. Pasirink, kuri institucija liks. Archyvuotų institucijų sujungti negalima, todėl pirmiau grąžink jas iš archyvo.
+
+Pareigybės, posėdžiai, dokumentai ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
+
+<ChangelogNote date="2026-12-27" title="Institucijų sujungimas" />
+
 ### Institucijos puslapis {#puslapis}
 
 Atvėrus instituciją rodoma **Santrauka** (aprašymas, veiklos būklė, iki trijų posėdžių ir
@@ -102,12 +111,11 @@ Lentelės stulpeliai:
 |---|---|
 | **Institucija** | Pavadinimas; pagal jį galima rikiuoti |
 | **Padalinys** | Padalinio trumpinys |
-| **Veiklos būklė** | Ar posėdžiai vyksta laiku – rodoma tik [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) pažymėtų organų aktyvioms institucijoms (žr. [periodiškumą](#periodiskumas)); kitoms rodomas brūkšnys `—` |
+| **Veiklos būklė** | Ar posėdžiai vyksta laiku – rodoma tik [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) pažymėtų organų nearchyvuotoms institucijoms (žr. [periodiškumą](#periodiskumas)); kitoms rodomas brūkšnys `—` |
 | **Nariai** | Dabartinių ir visų narių skaičius. Atvėrus nariai su jų laikotarpiais rodomi tik galintiems matyti instituciją |
 | **Tipas**, **Sukurta**, **Atnaujinta** | Paslėpti, įjungiami meniu **Stulpeliai**. Pagal datas galima rikiuoti paspaudus antraštę |
 
-**Nebeveikianti** institucija pažymėta žyma ir neturi veiklos būklės, nes posėdžių iš jos
-nebetikimasi; ją galima atrinkti filtru **Būsena**. Neatskaitomų organų (pvz., VU SA organų, kai
+[Archyvuotos](#aktyvumas) institucijos sąraše iš pradžių nerodomos; jos randamos filtru **Būsena**. Neatskaitomų organų (pvz., VU SA organų, kai
 nustatymuose pažymėti tik VU organai) institucijos taip pat neturi veiklos būklės ir neįtraukiamos
 į filtrą **Aktyvumas**. Eilutės veiksmai ir peržiūra veikia kaip kituose sąrašuose (žr.
 [Platforma](/pagrindai/platforma#eilutes-veiksmai)).
@@ -120,44 +128,38 @@ Institucijos būsena nebekeičiama eilutėje ar lentelėje – tik peržiūros k
 
 Atskiroje formoje sukūrus instituciją, atveriamas jos puslapis. Pareigybių atnaujinimo vedlyje institucija sukuriama liekant vedlyje.
 
-### Veikianti ir nebeveikianti institucija {#aktyvumas}
+### Institucijos archyvavimas {#aktyvumas}
 
-<DocScreenshot name="institution-deactivation" alt="Institucijos redagavimo forma prieš užbaigiant veiklą: įspėjimas apie užbaigiamas pareigas ir paskutinę pareigų dieną" caption="Prieš išsaugant neaktyvią būseną parodomos pasekmės narių pareigoms." />
+<DocScreenshot name="institution-archive" alt="Institucijos archyvavimo patvirtinimas: užbaigiamų laikotarpių skaičius ir paskutinė pareigų diena" caption="Prieš archyvuojant parodoma, kas bus užbaigta." />
 
-Institucijos redagavimo formoje pasirinkus **Nebeveikianti** ir išsaugojus, institucija
-neberodoma viešuose kontaktų sąrašuose ir paieškoje. Jos viešas kontaktų puslapis nepasiekiamas
-nei pagal identifikatorių, nei pagal trumpąjį adresą; padalinio koordinatorių ir kuratorių
-kontaktų puslapiai taip pat nepasiekiami, jei pagrindinė padalinio institucija neaktyvi.
-Prisijungusiam nariui šiuose viešuose adresuose taikoma ta pati taisyklė.
+Nebeveikianti institucija archyvuojama iš meniu **⋯** arba formos apačioje. Bendros taisyklės –
+[Archyvuoti ar ištrinti?](/pagrindai/platforma#archyvavimas) Archyvavus instituciją:
 
-Išsaugojus neaktyvią būseną, dabartinių narių pareigybių laikotarpiai užbaigiami: paskutinė
-pareigų diena įrašoma vakar, todėl iš šių pareigų gaunama prieiga baigiasi iškart. Tai taikoma
-ir kitų padalinių deleguotiems nariams bei automatiškai gaunamoms ex-officio pareigoms.
-Iš institucijos pareigų gaunamos ex-officio pareigos kitose institucijose taip pat užbaigiamos;
-nesusijusios pareigos ir tiesiogiai suteiktos atsakomybės lieka galioti.
+- dabartinių narių laikotarpiai užbaigiami: paskutinė pareigų diena įrašoma vakar, todėl iš jų gaunama prieiga
+  baigiasi iškart. Tai taikoma ir kitų padalinių deleguotiems nariams bei *ex officio* pareigoms, taip pat
+  ir *ex officio* pareigoms, kurios iš šios institucijos gaunamos kitur;
+- neatliktos jos užduotys atšaukiamos, naujų nekuriama;
+- jos viešas kontaktų puslapis nebepasiekiamas, ji neberodoma viešuose sąrašuose ir paieškoje. Posėdžių viešumas
+  priklauso nuo [jų nustatymų](/sistema/nustatymai#atstovavimas);
+- jos pareigybės taip pat tampa tik skaitomos, o puslapyje neberodoma, kas instituciją koordinuoja;
+- laikotarpiai, posėdžiai, failai ir komentarai lieka matomi.
 
-Jei pareigybių laikotarpiai prasideda šiandien ar vėliau, deaktyvavimas neleidžiamas.
-Formoje rodomos trukdančios pareigybės ir jų pradžios datos. Pirmiau šiuos laikotarpius
-reikia atšaukti, perkelti arba pataisyti institucijos puslapyje.
+Jei yra dar neprasidėjusių laikotarpių ar būsimų posėdžių, archyvuoti neleidžiama: lange jie išvardijami, ir pirmiau
+juos reikia sutvarkyti.
 
-Anksčiau užbaigti laikotarpiai ir jų datos nesikeičia. Buvusios pareigos su institucijos
-pavadinimu ir datomis lieka nario puslapyje bei skiltyje **Atsakomybės ir pareigybės**; pastarojoje
-rodoma iki 10 užbaigtų laikotarpių. Pareigybių aprašai ir jų atskira aktyvumo būsena išlieka.
+**Grąžinus iš archyvo**, institucija ir jos pareigybės vėl redaguojamos, bet užbaigti laikotarpiai neatsinaujina –
+grįžtančiam nariui kuriamas naujas. Praeities laikotarpį ar posėdį galima įrašyti tik grąžinus instituciją iš archyvo.
 
-Neaktyviai institucijai galima įrašyti tik buvusias pareigas, kurių pabaigos data ankstesnė
-už šiandieną. Vėl aktyvavus instituciją, viešas kontaktų puslapis, sąrašų ir paieškos įrašai
-tampa prieinami, tačiau užbaigti laikotarpiai neatveriami iš naujo net vykdant ex-officio
-sinchronizavimą. Grįžtančiam nariui kuriamas naujas laikotarpis.
+Bendras posėdis lieka redaguojamas, kol bent viena jo institucija nearchyvuota.
 
-Neaktyviai institucijai nebekuriamos naujos posėdžių periodiškumo užduotys, o esamos užduotys
-automatiškai neužbaigiamos. Ankstesnių posėdžių viešumas ir toliau priklauso nuo posėdžių
-viešumo nustatymų. Teisę valdyti instituciją turintys nariai ją ir toliau gali redaguoti Mano VU SA.
-Anksčiau neaktyviomis pažymėtų institucijų pareigos automatiškai nekeičiamos, nes jų uždarymo datos nežinomos.
+### Rodoma viešai {#rodoma-viesai}
 
-<ChangelogNote date="2026-10-02" title="Neaktyvių institucijų viešumas">
+Išjungus formos jungiklį **Rodoma viešai**, paslepiamas tik institucijos viešas kontaktų puslapis ir jos įrašai viešuose
+sąrašuose. Nariai, posėdžiai ir užduotys tęsiasi kaip įprasta. Tai tinka, kai puslapį reikia paslėpti laikinai.
 
-Pažymėjus instituciją neaktyvia, užbaigiamos dabartinės narių pareigos ir iš jų gaunamos ex-officio pareigos.
-Istorija išsaugoma, o viešas kontaktų puslapis tampa nepasiekiamas.
+<ChangelogNote date="2026-12-27" title="Archyvuotos institucijos">
+
+Būseną „Nebeveikianti“ pakeitė archyvas, o laikinai paslėpti instituciją galima jungikliu **Rodoma viešai**.
 
 </ChangelogNote>
 
@@ -190,34 +192,6 @@ Studijų programos komitetui galima nurodyti jo kuruojamas studijų programas.
 Kai pasirenkamas studijų programos komiteto tipas, po juo formoje atsiranda laukas **Studijų programos**.
 Pasirinktos programos rodomos institucijos puslapio apžvalgoje. Tą patį ryšį galima nurodyti ir
 [studijų programos formoje](/organizacija/studiju-programos#komitetai).
-
-### Veikianti institucija {#aktyvi-institucija}
-
-Formos lauke **Būsena** pasirenkama **Veikianti** arba **Nebeveikianti** – tai nurodo, ar institucija dar veikia ir ar iš jos tikimasi posėdžių.
-Tai ne tas pats, kas institucijos puslapio **Veiklos būklė**, rodanti, ar posėdžiai vyksta laiku. Nebeveikianti
-institucija nerodoma viešame sąraše, jai nekuriamos užduotys dėl posėdžių periodiškumo, o nariai
-be teisės ją matyti jos puslapio neatidaro.
-
-Sąraše būsena keičiama peržiūros kortelėje, o institucijos formoje – lauke **Būsena**.
-Keitimas rodomas tik turint teisę redaguoti konkrečią instituciją. Prieš pažymint ją neaktyvia,
-patvirtinimo lange rodomas užbaigiamų pareigybių laikotarpių skaičius, pabaigos data ir trukdantys laikotarpiai.
-
-Neaktyvios institucijos nepatenka į asmeninę ir padalinių Gantt diagramas bei dabartinę statistiką.
-Jau užfiksuoti istoriniai rodikliai nesikeičia. Administravimo sąrašuose, ryšiuose, paieškoje ir pasirinkimo
-laukuose jos lieka matomos pagal turimas teises, su žyma **Nebeveikianti institucija**. Ši žyma rodoma ir įrašo puslapyje.
-
-<ChangelogNote date="2026-10-25" title="Institucijų aktyvumo būsena">
-
-Aktyvumo būsena keičiama sąraše arba formoje. Neaktyvios institucijos neįtraukiamos į dabartines Gantt diagramas ir statistiką,
-o administravimo vietose pažymimos atskira žyma.
-
-</ChangelogNote>
-
-<ChangelogNote date="2026-10-27" title="Veikianti ir nebeveikianti">
-
-Būsenos „Aktyvi“ ir „Neaktyvi“ pervadintos į „Veikianti“ ir „Nebeveikianti“, kad nesipainiotų su posėdžių veiklos būkle.
-
-</ChangelogNote>
 
 ### Posėdžių periodiškumas ir būklė {#periodiskumas}
 
@@ -554,6 +528,9 @@ sekretoriai**). Sekretoriumi gali būti bet kuris narys, nebūtinai institucijos
   pareigas ėjusiems atstovams.
 - Pakeitus sekretorius, atviros tos kadencijos užduotys perduodamos naujiems, o atliktos lieka
   kaip buvo. Perdavimas pranešimų nesiunčia.
+- Paskyrus sekretorių, sukuriamos ir pastarųjų 90 dienų posėdžių užduotys, jei iki tol nebuvo kam jų skirti.
+- Pasibaigus kadencijai, sekretorius institucijos puslapio nebemato, bet gali skaityti savo kadencijos
+  posėdžius. Būsimos kadencijos sekretorius instituciją mato iš karto.
 - Skirtuke keisti galima dabartinės ir kitos kadencijos sekretorius. Ankstesnių kadencijų sekretoriai
   rodomi tik kaip istorija.
 - Jei institucija turi savo kadencijas, sekretoriai skiriami joms, jei ne – bendroms kadencijoms
@@ -618,9 +595,9 @@ institucijas. Jei toks adresas jau užimtas, priekyje pridedamas padalinio trump
 - Senas adresas toliau nukreipia į instituciją. Ankstesni adresai rodomi po nuoroda, skiltyje
   **Ankstesni vieši adresai**; nebereikalingą galima ištrinti – tada jis nebeveiks.
 - Padalinio pagrindinės institucijos ir centrinio biuro adresas nekeičiamas.
-- **Ištrinta** institucija patenka į [šiukšliadėžę](/pagrindai/platforma#siuksline), o jos
-  pareigybės ir posėdžiai lieka. Institucijos, kurioje einamos pareigos, ištrinti negalima.
-- Šiukšliadėžės veiksmas **Atkurti ir atidaryti** atkuria instituciją ir iškart atidaro jos įrašą. Įrašai be pavadinimo sąraše ir įrašo puslapyje rodomi kaip **Be pavadinimo · nuorodos kodas**, kad juos būtų galima atskirti ir rasti pagal kodą. **Galutinai ištrinti** negalima, kol ji turi
+- **Ištrinti** galima tik instituciją be posėdžių ir laikotarpių; ji patenka į
+  [šiukšliadėžę](/pagrindai/platforma#siuksline), o jos pareigybės lieka. Kitos [archyvuojamos](#aktyvumas).
+- Atkūrus instituciją iš šiukšliadėžės, pranešime rodomas mygtukas **Atidaryti**. Įrašai be pavadinimo sąraše ir įrašo puslapyje rodomi kaip **Be pavadinimo · nuorodos kodas**, kad juos būtų galima atskirti ir rasti pagal kodą. **Galutinai ištrinti** negalima, kol ji turi
   posėdžių, pareigybių ar pranešimų apie veiklą arba yra padalinio pagrindinė institucija.
 - Galutinai ištrynus instituciją, šiukšliadėžės sąrašas atsinaujina automatiškai.
 
@@ -683,7 +660,7 @@ Kasdien 10.00 (dienos skaičiuojamos be akademinių atostogų)
 
 **Užbaigimas ir atšaukimas:** užregistravus posėdį arba pranešus „Posėdžio nebuvo“, užduotis
 užbaigiama automatiškai ir susijusios atviros užklausos uždaromos. Jei prasidėjo nauja kadencija ir
-naujiems atstovams terminas dar nesuėjo (arba institucija tapo nebeveikianti), užduotis atšaukiama.
+naujiems atstovams terminas dar nesuėjo (arba institucija archyvuota), užduotis atšaukiama.
 
 **Mėnesio pertrauka:** automatinė užklausa apie instituciją siunčiama ne dažniau kaip **kartą per
 mėnesį** nuo paskutinės bet kurios užklausos apie ją (automatinės ar koordinatoriaus, net jei jos

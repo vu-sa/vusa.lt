@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Contracts\Archivable;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\UpdateLastAction;
+use App\Support\Media\ImageConversions;
 use App\Support\TrashCollections;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
@@ -103,6 +105,9 @@ Route::softDeletes('users', UserController::class);
 Route::patch('trash/{collection}', [TrashController::class, 'bulkRestore'])
     ->whereIn('collection', array_keys(TrashCollections::MODELS))
     ->name('trash.bulkRestore');
+Route::post('trash/{collection}/archive', [TrashController::class, 'bulkArchive'])
+    ->whereIn('collection', TrashCollections::implementing(Archivable::class))
+    ->name('trash.bulkArchive');
 Route::delete('trash/{collection}', [TrashController::class, 'bulkForceDelete'])
     ->whereIn('collection', array_keys(TrashCollections::MODELS))
     ->name('trash.bulkForceDelete');
@@ -140,6 +145,7 @@ Route::post('tags/merge', [TagController::class, 'processMergeTags'])->name('tag
 
 Route::post('quickLinks/update-order', [QuickLinkController::class, 'updateOrder'])->name('quickLinks.update-order');
 Route::resource('quickLinks', QuickLinkController::class)->except(['show']);
+Route::patch('quickLinks/{quickLink}/status', [QuickLinkController::class, 'updateStatus'])->name('quickLinks.updateStatus');
 Route::resource('banners', BannerController::class)->except(['show']);
 Route::patch('banners/{banner}/status', [BannerController::class, 'updateStatus'])->name('banners.updateStatus');
 Route::resource('navigation', NavigationController::class)->except(['show']);
@@ -148,7 +154,8 @@ Route::post('navigation/updateOrder', [NavigationController::class, 'updateOrder
 /** @deprecated Merge records from the users list instead. */
 Route::get('users/merge', fn () => to_route('users.index')->with('info', __('shell.merge.redirect')))->name('users.merge');
 Route::post('users/merge', [UserController::class, 'mergeUsers'])->name('users.mergeUsers');
-Route::resource('users', UserController::class);
+Route::resource('users', UserController::class)
+    ->middleware(HandlePrecognitiveRequests::class);
 
 Route::put('users/{user}/super-admin', [UserController::class, 'updateSuperAdmin'])->name('users.superAdmin.update');
 Route::post('users/{user}/generate-password', [UserController::class, 'generatePassword'])->name('users.generatePassword');
@@ -198,6 +205,8 @@ Route::post('institutions/activity-requests', [InstitutionActivityRequestControl
 Route::put('institutions/{institution}/secretaries', [InstitutionSecretaryController::class, 'update'])->name('institutions.secretaries.update');
 
 Route::resource('resources', ResourceController::class);
+Route::patch('resources/{resource}/archive', [ResourceController::class, 'archive'])->name('resources.archive');
+Route::patch('resources/{resource}/unarchive', [ResourceController::class, 'unarchive'])->name('resources.unarchive');
 Route::resource('resourceCategories', ResourceCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
 
 Route::put('reservations/{reservation}/add-users', [ReservationController::class, 'addUsers'])->name('reservations.add-users');
@@ -219,6 +228,9 @@ Route::get('my-support-requests', [MySupportRequestController::class, 'index'])-
 Route::get('my-support-requests/create', [MySupportRequestController::class, 'create'])->name('mySupportRequests.create');
 Route::post('my-support-requests', [MySupportRequestController::class, 'store'])->name('mySupportRequests.store');
 
+Route::get('comments/{comment}/images/{media}/{conversion?}', [CommentImageController::class, 'show'])
+    ->whereNumber('media')->whereIn('conversion', ['original', ...array_keys(ImageConversions::WIDTHS)])
+    ->name('comments.image');
 Route::get('support-requests/{supportRequest}/evidence/{media}/{conversion?}', [SupportRequestController::class, 'evidence'])
     ->whereNumber('media')->whereIn('conversion', ['original', 'thumb', 'large'])
     ->name('supportRequests.evidence')->withTrashed();
@@ -261,10 +273,14 @@ Route::get('duties/merge', fn () => to_route('duties.index')->with('info', __('s
 Route::post('duties/merge', [DutyController::class, 'mergeDuties'])->name('duties.mergeDuties');
 Route::get('duties/{duty}/ex-officio-review', [DutyExOfficioReviewController::class, 'preview'])->name('duties.exOfficioReview.preview');
 Route::post('duties/{duty}/ex-officio-review', [DutyExOfficioReviewController::class, 'apply'])->name('duties.exOfficioReview.apply');
+Route::patch('duties/{duty}/archive', [DutyController::class, 'archive'])->name('duties.archive');
+Route::patch('duties/{duty}/unarchive', [DutyController::class, 'unarchive'])->name('duties.unarchive');
 Route::resource('duties', DutyController::class);
 Route::get('duties-update-users', [DutyController::class, 'updateUsersWizard'])->name('duties.updateUsersWizard');
 Route::post('duties/{duty}/batch-update-users', [DutyController::class, 'batchUpdateUsers'])->name('duties.batchUpdateUsers');
 Route::post('duties/{duty}/responsibilities', [DutyResponsibilityController::class, 'store'])->name('duties.responsibilities.store');
+Route::post('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'exempt'])->name('duties.responsibilities.exempt');
+Route::delete('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'unexempt'])->name('duties.responsibilities.unexempt');
 Route::delete('duties/{duty}/responsibilities/{grant}', [DutyResponsibilityController::class, 'destroy'])->name('duties.responsibilities.destroy');
 Route::post('duties/{duty}/predecessors', [DutySuccessionController::class, 'store'])->name('duties.predecessors.store');
 Route::delete('duties/{duty}/predecessors/{succession}', [DutySuccessionController::class, 'destroy'])->name('duties.predecessors.destroy');
@@ -276,7 +292,8 @@ Route::post('dutiables/timeline/apply', [DutiableTimelineController::class, 'app
 Route::post('dutiables/timeline/merge-preview', [DutiableTimelineController::class, 'previewMerge'])->name('dutiables.timeline.mergePreview');
 Route::post('dutiables/timeline/merge', [DutiableTimelineController::class, 'merge'])->name('dutiables.timeline.merge');
 Route::post('dutiables/{dutiable}/review-ex-officio', [DutiableTimelineController::class, 'reviewExOfficio'])->name('dutiables.reviewExOfficio');
-Route::resource('dutiables', DutiableController::class)->only(['store', 'edit', 'update', 'destroy']);
+Route::resource('dutiables', DutiableController::class)->only(['store', 'edit', 'update', 'destroy'])
+    ->middleware(HandlePrecognitiveRequests::class);
 /** @deprecated Merge records from the study-program list instead. */
 Route::get('studyPrograms/merge', fn () => to_route('studyPrograms.index')->with('info', __('shell.merge.redirect')))->name('studyPrograms.merge');
 Route::post('studyPrograms/merge', [StudyProgramController::class, 'mergeStudyPrograms'])->name('studyPrograms.mergeStudyPrograms');
@@ -284,10 +301,17 @@ Route::get('studyPrograms/import', [StudyProgramImportController::class, 'show']
 Route::post('studyPrograms/import/preview', [StudyProgramImportController::class, 'preview'])->name('studyPrograms.import.preview');
 Route::post('studyPrograms/import/apply', [StudyProgramImportController::class, 'apply'])->name('studyPrograms.import.apply');
 Route::delete('studyPrograms/import', [StudyProgramImportController::class, 'discard'])->name('studyPrograms.import.discard');
-Route::resource('studyPrograms', StudyProgramController::class)->except(['show']);
+Route::resource('studyPrograms', StudyProgramController::class)->except(['show'])
+    ->middleware(HandlePrecognitiveRequests::class);
+Route::patch('studyPrograms/{studyProgram}/archive', [StudyProgramController::class, 'archive'])->name('studyPrograms.archive');
+Route::patch('studyPrograms/{studyProgram}/unarchive', [StudyProgramController::class, 'unarchive'])->name('studyPrograms.unarchive');
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');
-Route::resource('institutions', InstitutionController::class);
+Route::post('institutions/merge', [InstitutionController::class, 'mergeInstitutions'])->name('institutions.mergeInstitutions');
+Route::patch('institutions/{institution}/archive', [InstitutionController::class, 'archive'])->name('institutions.archive');
+Route::patch('institutions/{institution}/unarchive', [InstitutionController::class, 'unarchive'])->name('institutions.unarchive');
+Route::resource('institutions', InstitutionController::class)
+    ->middleware(HandlePrecognitiveRequests::class);
 
 Route::get('tenants/{tenant}/main-page/edit', [TenantController::class, 'editMainPage'])->name('tenants.editMainPage');
 Route::post('tenants/{tenant}/main-page', [TenantController::class, 'updateMainPage'])->name('tenants.updateMainPage');
@@ -387,7 +411,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('types', [TypeController::class, 'index'])->name('types.index');
 Route::resource('institutionTypes', InstitutionTypeController::class)->parameters(['institutionTypes' => 'type']);
+Route::patch('institutionTypes/{type}/archive', [InstitutionTypeController::class, 'archive'])->name('institutionTypes.archive');
+Route::patch('institutionTypes/{type}/unarchive', [InstitutionTypeController::class, 'unarchive'])->name('institutionTypes.unarchive');
 Route::resource('dutyTypes', DutyTypeController::class)->parameters(['dutyTypes' => 'type']);
+Route::patch('dutyTypes/{type}/archive', [DutyTypeController::class, 'archive'])->name('dutyTypes.archive');
+Route::patch('dutyTypes/{type}/unarchive', [DutyTypeController::class, 'unarchive'])->name('dutyTypes.unarchive');
 Route::put('institutionTypes/{type}/models', [InstitutionTypeController::class, 'syncModels'])->name('institutionTypes.models.sync');
 Route::put('dutyTypes/{type}/models', [DutyTypeController::class, 'syncModels'])->name('dutyTypes.models.sync');
 

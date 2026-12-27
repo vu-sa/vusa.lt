@@ -129,4 +129,14 @@ describe('StudyProgramForm.vue', () => {
     expect(tenantSelect.exists()).toBe(true);
     expect(tenantSelect.element.value).toBe('1');
   });
+
+  it('checks the name again when the state code changes, as a code allows repeated names', async () => {
+    const wrapper = mountForm();
+    const form = vi.mocked(useForm).mock.results.at(-1)!.value;
+
+    await wrapper.get('#state_code').trigger('change');
+
+    expect(form.validate).toHaveBeenCalledWith({ only: ['state_code', 'name.lt'] });
+    wrapper.unmount();
+  });
 });

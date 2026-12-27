@@ -154,7 +154,7 @@ $settings = [
             ],
             'connection_timeout_seconds' => env('TYPESENSE_CONNECTION_TIMEOUT_SECONDS', 2),
             'healthcheck_interval_seconds' => env('TYPESENSE_HEALTHCHECK_INTERVAL_SECONDS', 30),
-            'num_retries' => env('TYPESENSE_NUM_RETRIES', 3),
+            'num_retries' => env('TYPESENSE_NUM_RETRIES', 1),
             'retry_interval_seconds' => env('TYPESENSE_RETRY_INTERVAL_SECONDS', 1),
         ],
 
@@ -563,7 +563,10 @@ $settings = [
                         ['name' => 'activity_status', 'type' => 'string', 'facet' => true, 'optional' => true],
                         ['name' => 'members_total', 'type' => 'int32', 'optional' => true, 'index' => false],
                         ['name' => 'updated_at', 'type' => 'int64', 'optional' => true, 'sort' => true],
+                        // Transitional(archive): remove is_active fields when the admin search client uses is_archived.
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'is_archived', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'is_public', 'type' => 'bool', 'facet' => true],
                         ['name' => 'type_ids', 'type' => 'int32[]', 'optional' => true],
                         // Linked members and duties for discoverability
                         ['name' => 'current_user_names', 'type' => 'string[]', 'optional' => true],
@@ -741,6 +744,7 @@ $settings = [
                         ['name' => 'location', 'type' => 'string', 'infix' => true, 'optional' => true],
                         ['name' => 'capacity', 'type' => 'int32', 'sort' => true, 'optional' => true],
                         ['name' => 'is_reservable', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'is_archived', 'type' => 'bool', 'facet' => true],
 
                         // Tenant filtering (CRITICAL for scoped API keys)
                         ['name' => 'tenant_id', 'type' => 'int32', 'facet' => true, 'optional' => true],
@@ -787,8 +791,11 @@ $settings = [
                         ['name' => 'name_en', 'type' => 'string', 'infix' => true, 'sort' => true, 'optional' => true],
                         ['name' => 'email', 'type' => 'string', 'optional' => true],
                         // Inactive duties keep their history but are not offered for new assignments.
+                        // Transitional(archive): remove is_active fields when the admin search client uses is_archived.
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true, 'optional' => true],
                         ['name' => 'institution_is_active', 'type' => 'bool', 'optional' => true],
+                        ['name' => 'is_archived', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'institution_is_archived', 'type' => 'bool', 'facet' => true],
                         ['name' => 'former_names', 'type' => 'string[]', 'infix' => true, 'optional' => true],
 
                         // Tenant filtering (CRITICAL for scoped API keys)
@@ -864,6 +871,7 @@ $settings = [
                         ['name' => 'previous_duty_ids', 'type' => 'string[]', 'index' => false, 'optional' => true],
                         ['name' => 'term_start_dates', 'type' => 'string[]', 'index' => false, 'optional' => true],
                         ['name' => 'term_end_dates', 'type' => 'string[]', 'index' => false, 'optional' => true],
+                        ['name' => 'last_term_day', 'type' => 'int64', 'optional' => true],
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true],
 
                         ['name' => 'created_at', 'type' => 'int64', 'sort' => true],

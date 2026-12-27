@@ -46,7 +46,9 @@ class DutySearchApiController extends ApiController
             'current_holder_names' => $match['duty']->relationLoaded('current_users')
                 ? $match['duty']->current_users->pluck('name')->take(2)->values()
                 : [],
-            'is_active' => (bool) $match['duty']->is_active,
+            'is_active' => ! $match['duty']->isArchived(),
+            'is_archived' => $match['duty']->isArchived(),
+            'archived_at' => $match['duty']->archived_at?->toJSON(),
             'can_view' => $actor->can('view', $match['duty']),
             'can_manage' => $actor->can('update', $match['duty']),
             'can_merge' => $canMerge,

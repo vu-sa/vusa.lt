@@ -282,7 +282,7 @@ class GetTenantMeetingStatistics
         $types = $allTypes->only($repTypeIds->all())->keyBy('id');
         $institutions = RepStatisticsScope::institutions($tenantIds)
             ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $repTypeIds))
-            ->get(['id', 'tenant_id', 'name', 'is_active', 'meeting_periodicity_days']);
+            ->get(['id', 'tenant_id', 'name', 'archived_at', 'is_public', 'meeting_periodicity_days']);
         $assignmentColumns = $types->only(array_keys($columns))->keyBy('id')
             ->sortBy(fn (InstitutionType $type) => self::columnOrder($type, 'lt'))
             ->map(fn (InstitutionType $type): string => $columns[$type->id])->all();
@@ -516,7 +516,7 @@ class GetTenantMeetingStatistics
 
         return Duty::query()
             ->whereIn('duties.institution_id', $institutionIds)
-            ->where('duties.is_active', true)
+            ->notArchived()
             ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)
             ->leftJoinSub($occupiedDuties, 'occupied_duties', 'occupied_duties.duty_id', '=', 'duties.id')
             ->groupBy('duties.institution_id')

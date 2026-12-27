@@ -1,6 +1,8 @@
-import { columnVisibilityFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type RowSelectionState, type SortingState, type Table, type Updater, type ColumnVisibilityState } from '@tanstack/vue-table';
+import { columnSizingFeature, columnVisibilityFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type RowSelectionState, type SortingState, type Table, type Updater, type ColumnVisibilityState, type ColumnSizingState } from '@tanstack/vue-table';
 import { useStorage } from '@vueuse/core';
 import { computed, watch, type Ref } from 'vue';
+
+import { columnWidthRem, MIN_COLUMN_WIDTH } from './tableWidth';
 
 import { capitalize } from '@/Utils/String';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -13,6 +15,7 @@ const features = tableFeatures({
   rowSortingFeature,
   rowSelectionFeature,
   columnVisibilityFeature,
+  columnSizingFeature,
 });
 
 interface CollectionTableOptions<T> {
@@ -47,10 +50,20 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
   table: Table<typeof features, T>;
   hideableColumns: Ref<CollectionColumn[]>;
   columnVisibility: Ref<ColumnVisibilityState>;
+  columnWidths: Ref<ColumnSizingState>;
   isSortable: (column: CollectionColumn) => boolean;
   toggleRow: (rowId: string, value: boolean, options?: { range?: boolean }) => void;
 } {
   const columnVisibility = useStorage<ColumnVisibilityState>(`admin-collection-columns:${options.collection}`, {});
+
+  const storedWidths = useStorage<ColumnSizingState>(`admin-collection-widths:${options.collection}`, {});
+  const validWidths = (widths: ColumnSizingState): ColumnSizingState => Object.fromEntries(
+    options.columns.value.flatMap<[string, number]>(({ key }) => {
+      const width = widths?.[key];
+      return typeof width === 'number' && Number.isFinite(width) ? [[key, Math.max(MIN_COLUMN_WIDTH, width)]] : [];
+    }),
+  );
+  const columnWidths = computed(() => validWidths(storedWidths.value));
 
   const effectiveVisibility = computed<ColumnVisibilityState>(() => ({
     ...Object.fromEntries(options.columns.value.filter(column => column.defaultHidden).map(column => [column.key, false])),
@@ -72,6 +85,8 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
       header: capitalize(column.label),
       enableSorting: isSortable(column),
       enableHiding: index > 0 && !column.pinned,
+      size: columnWidthRem(column.class) * 16,
+      minSize: MIN_COLUMN_WIDTH,
       meta: column,
     }));
 
@@ -113,6 +128,9 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
       return options.selectable.value ? row => options.canSelect?.(row.original) ?? true : false;
     },
     state: {
+      get columnSizing() {
+        return columnWidths.value;
+      },
       get sorting() {
         return sorting.value;
       },
@@ -122,6 +140,9 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
       get columnVisibility() {
         return { ...effectiveVisibility.value, [ACTIONS_COLUMN_ID]: true };
       },
+    },
+    onColumnSizingChange: (updater) => {
+      storedWidths.value = validWidths(resolve(updater, columnWidths.value));
     },
     onSortingChange: (updater) => {
       const [next] = resolve(updater, sorting.value);
@@ -178,6 +199,7 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
     toggleRow,
     hideableColumns: computed(() => options.columns.value.filter((column, index) => index > 0 && !column.pinned)),
     columnVisibility,
+    columnWidths,
     isSortable,
   };
 }

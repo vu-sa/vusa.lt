@@ -2,7 +2,9 @@
 
 use App\Models\Banner;
 use App\Models\Calendar;
+use App\Models\DutyType;
 use App\Models\EventType;
+use App\Models\Institution;
 use App\Models\Navigation;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
@@ -137,13 +139,59 @@ describe('bulkForceDelete', function (): void {
 });
 
 describe('bulkRestore', function (): void {
+    test('links to the show route for a single restored type', function (): void {
+        $type = tap(DutyType::factory()->create())->delete();
+
+        asUser(makeAdminUser($this->tenant))
+            ->patch(route('trash.bulkRestore', 'dutyTypes'), ['ids' => [$type->id]])
+            ->assertSessionHas('toast_action', ['url' => route('dutyTypes.show', ['type' => $type], absolute: false)]);
+    });
+
+    test('links to an edit-only record only for a viewer who may edit it', function (bool $mayEdit): void {
+        $permissions = ['banners.read.padalinys', 'banners.delete.padalinys'];
+        if ($mayEdit) {
+            $permissions[] = 'banners.update.padalinys';
+        }
+        $banner = trashedBanner($this->tenant);
+
+        $response = asUser(trashActor($this->tenant, $permissions))
+            ->patch(route('banners.restore', $banner))
+            ->assertSessionHas('success');
+
+        if ($mayEdit) {
+            $response->assertSessionHas('toast_action', ['url' => route('banners.edit', $banner, absolute: false)]);
+        } else {
+            $response->assertSessionMissing('toast_action');
+        }
+    })->with([true, false]);
+
+    test('links to a page the viewer may open without editing it', function (): void {
+        $calendar = tap(Calendar::factory()->for($this->tenant)->create())->delete();
+        $institution = tap(Institution::factory()->for($this->tenant)->create(['is_public' => true]))->delete();
+        $actor = trashActor($this->tenant, ['calendars.read.padalinys', 'calendars.delete.padalinys', 'institutions.delete.padalinys']);
+
+        asUser($actor)->patch(route('calendar.restore', $calendar))
+            ->assertSessionHas('toast_action', ['url' => route('calendar.edit', $calendar, absolute: false)]);
+        asUser($actor)->patch(route('institutions.restore', $institution))
+            ->assertSessionHas('toast_action', ['url' => route('institutions.show', $institution, absolute: false)]);
+    });
+
+    test('omits the action when the collection has no record page', function (): void {
+        $type = tap(EventType::factory()->create())->delete();
+
+        asUser(makeAdminUser($this->tenant))->patch(route('eventTypes.restore', $type))
+            ->assertSessionHas('success')
+            ->assertSessionMissing('toast_action');
+    });
+
     test('restores every selected record with the delete permission', function (): void {
-        $actor = trashActor($this->tenant, ['banners.read.padalinys', 'banners.delete.padalinys']);
+        $actor = trashActor($this->tenant, ['banners.read.padalinys', 'banners.update.padalinys', 'banners.delete.padalinys']);
         $banners = collect([trashedBanner($this->tenant), trashedBanner($this->tenant)]);
 
         asUser($actor)
             ->patch(route('trash.bulkRestore', 'banners'), ['ids' => $banners->pluck('id')->all()])
-            ->assertSessionHas('success', __('trash.bulk_restored', ['count' => 2]));
+            ->assertSessionHas('success', __('trash.bulk_restored', ['count' => 2]))
+            ->assertSessionMissing('toast_action');
 
         expect(Banner::query()->whereKey($banners->pluck('id'))->count())->toBe(2);
     });
@@ -172,7 +220,7 @@ describe('abilities', function (): void {
             ->getJson(route('api.v1.admin.trash.abilities', ['collection' => 'banners', 'ids' => [$own->id, $foreign->id, $live->id]]))
             ->assertOk()
             ->assertExactJsonStructure(['success', 'data' => [$own->id]])
-            ->assertJsonPath("data.{$own->id}", ['restore' => true, 'forceDelete' => false]);
+            ->assertJsonPath("data.{$own->id}", ['restore' => true, 'forceDelete' => false, 'archive' => false]);
     });
 
     test('a blocked record can only be restored', function (): void {
@@ -182,7 +230,7 @@ describe('abilities', function (): void {
 
         asUser(makeAdminUser($this->tenant))
             ->getJson(route('api.v1.admin.trash.abilities', ['collection' => 'eventTypes', 'ids' => [$used->id]]))
-            ->assertJsonPath("data.{$used->id}", ['restore' => true, 'forceDelete' => false]);
+            ->assertJsonPath("data.{$used->id}", ['restore' => true, 'forceDelete' => false, 'archive' => false]);
     });
 
     test('needs access to the collection', function (): void {

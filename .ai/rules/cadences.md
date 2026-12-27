@@ -26,5 +26,8 @@ A row with `institution_id` NULL belongs to the global ladder; any other is an o
 ## A cadence id from a payload is an IDOR
 Resolve it *through* the institution: its own overrides when it has any, otherwise only global rows, as `UpdateInstitutionSecretariesRequest::applicableCadenceRule()` does.
 
+## Cadences of one ladder never overlap
+`CadenceRequest::after()` refuses it and `SyncCadenceDatesFromAnchors::forMeeting()` leaves the dates alone when a moved meeting would cause it; both ask `Cadence::overlaps()`. Rows saved before a term ended the day before its closing meeting share that one day, which is allowed.
+
 ## ResolveCadenceForInstitution never falls forward
 It resolves strictly by containment, unlike the other three. Secretaries must not apply to a meeting held before the term existed; null makes historical meetings fall back to the members active then.

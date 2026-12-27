@@ -4,6 +4,7 @@ use App\Actions\ResolveForbiddenExplanation;
 use App\Http\Controllers\Public\ResizedImageController;
 use App\Http\Middleware\BlockRobotsOnStagingDomains;
 use App\Http\Middleware\CollectLiveRecordChanges;
+use App\Http\Middleware\ConvertOffsetDatesToAppTimezone;
 use App\Http\Middleware\EnsureGoalsExperiment;
 use App\Http\Middleware\ExtendPWASession;
 use App\Http\Middleware\GetNavigationForPublic;
@@ -14,6 +15,7 @@ use App\Http\Middleware\StagingBasicAuth;
 use App\Http\Middleware\StagingEnvironmentWarnings;
 use App\Http\Middleware\StagingReadOnlyMode;
 use App\Http\Middleware\UpdateLastAction;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Media\ResizableImage;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
@@ -78,6 +80,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // providers. See tests/Unit/KernelTest.php.
         $middleware->append([CollectLiveRecordChanges::class, ShareHead::class]);
 
+        $middleware->append(ConvertOffsetDatesToAppTimezone::class);
+
         // Configuration previously carried by app/Http/Middleware subclasses:
         // EncryptCookies (pwa_mode cookie must stay readable client-side), TrustProxies
         // (Sail's docker networks), and the guest/auth redirect targets.
@@ -134,7 +138,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Handle 403 errors with redirect and flash message for Inertia requests.
             // Direct visits get the full 403 error page.
             if ($e instanceof HttpException && $e->getStatusCode() === 403
-                && $request->header('X-Inertia')) {
+                && $request->header('X-Inertia') && ! $request->is('api/*')) {
                 return back()->with([
                     'error' => __($e->getMessage() ?: 'This action is unauthorized.'),
                 ]);
@@ -147,11 +151,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 && ! $request->expectsJson() && $request->user()) {
                 $refused = $e->getPrevious() instanceof AuthorizationException;
 
+                $archived = $refused && $e->getPrevious()->response()?->code() === ArchiveLock::CODE;
+
                 return Inertia::render('Admin/AccessDenied', [
                     ...ResolveForbiddenExplanation::execute(
                         $refused ? $request->attributes->get('denied_ability') : null,
                     ),
-                    'message' => $refused || ! $e->getMessage() ? null : __($e->getMessage()),
+                    'message' => ($refused && ! $archived) || ! $e->getMessage() ? null : __($e->getMessage()),
                 ])->toResponse($request)->setStatusCode(403);
             }
 

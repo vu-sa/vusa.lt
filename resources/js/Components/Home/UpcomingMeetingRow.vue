@@ -13,8 +13,13 @@
           {{ $t('Seki') }}
           <span aria-hidden="true" class="text-border">·</span>
         </span>
-        <span class="truncate">{{ meeting.institution_name }}</span>
-        <StatusText v-if="meeting.institution_is_active === false" :status="inactiveInstitutionStatus" class="shrink-0" />
+        <InstitutionName
+          v-if="meeting.institution_name"
+          :name="meeting.institution_name"
+          :archived="meeting.institution_is_active === false"
+          class="[&_[data-slot=institution-name-text]]:truncate"
+          native-title
+        />
       </span>
     </span>
     <span :class="[ROW_SUB_CLASS, 'shrink-0']">{{ formatNearDate(meeting.start_time, { thresholdDays: 365 }) }}</span>
@@ -27,9 +32,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Eye } from '@lucide/vue';
 
 import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
-import { StatusText } from '@/Components/Patterns';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
-import { inactiveInstitutionStatus } from '@/Constants/statusIcons';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import RowDate from './RowDate.vue';

@@ -25,6 +25,20 @@ final class ImageConversions
     /** @var list<string> */
     public const array MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+    /**
+     * Stored and downloaded files are checked by content before Imagick sees them: it would
+     * otherwise draw a PDF or SVG that is merely named as an image.
+     */
+    public static function isRaster(string $contents): bool
+    {
+        return in_array(new \finfo(FILEINFO_MIME_TYPE)->buffer($contents), [...self::MIME_TYPES, 'image/gif'], true);
+    }
+
+    public static function isRasterFile(string $path): bool
+    {
+        return in_array(new \finfo(FILEINFO_MIME_TYPE)->file($path), [...self::MIME_TYPES, 'image/gif'], true);
+    }
+
     public const int VERSION = 2;
 
     public const int MASTER_QUALITY = 90;

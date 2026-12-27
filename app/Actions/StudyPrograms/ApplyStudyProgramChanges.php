@@ -87,7 +87,7 @@ final class ApplyStudyProgramChanges
                 $retireIds[] = $item->programIds[0];
             }
             foreach (array_unique($retireIds) as $id) {
-                $catalogue->programs->get($id)->update(['retired_at' => now()]);
+                $catalogue->programs->get($id)->forceFill(['archived_at' => now()])->save();
                 $counts['retired']++;
             }
 
@@ -292,7 +292,7 @@ final class ApplyStudyProgramChanges
             $target->fill(['languages' => $languages]);
         }
         if ($item->restores || in_array(['field' => 'offered', 'from' => 'false', 'to' => 'true'], $item->changes, true)) {
-            $target->retired_at = null;
+            $target->archived_at = null;
         }
         $target->save();
     }

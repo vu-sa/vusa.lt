@@ -23,12 +23,6 @@ return [
         'create_institution' => 'Sukurti ir pagrindinę instituciją',
         'create_institution_hint' => 'Ji gaus tą patį pavadinimą, trumpinį ir techninę žymę.',
     ],
-    'activity_status' => [
-        'spotlight_title' => 'Keisk būseną sąraše',
-        'spotlight_description' => 'Pasirink būseną, kad pažymėtum įrašą veikiančiu arba nebeveikiančiu.',
-        'deactivate_title' => 'Pažymėti instituciją nebeveikiančia?',
-        'deactivate' => 'Pažymėti nebeveikiančia',
-    ],
     'duty_type_filter' => [
         'label' => 'Pareigybės tipas',
     ],
@@ -41,6 +35,9 @@ return [
     ],
     'required_note' => 'Žvaigždute (*) pažymėti laukai yra privalomi; kitus gali praleisti.',
     'fields' => [
+        'public_page' => 'Viešas puslapis',
+        'shown_publicly' => 'Rodoma viešai',
+        'not_shown_publicly' => 'Nerodoma viešai',
         'add_duty_seats' => 'Pridėti vietų skaičių',
         'name_and_surname' => 'Vardas ir pavardė',
         'title' => 'Pavadinimas',
@@ -94,16 +91,10 @@ return [
         'duty_type' => 'Pareigybės tipas',
     ],
     'helpers' => [
+        'shown_publicly' => 'Matoma vusa.lt. Paslėpus, narių pareigos ir darbas tęsiasi.',
         'is_anonymous' => 'Neišsaugoma, kas atsakė, net jei žmogus prisijungęs.',
         'more_duties' => 'Dar :count',
-        'institution_active_hint' => 'Išsaugojus nebeveikiančios būseną, institucija neberodoma viešai, o dabartinės narių pareigos užbaigiamos.',
-        'institution_deactivation_title' => 'Bus užbaigti laikotarpiai: :count',
-        'institution_deactivation_detail' => 'Paskutinė diena – :date. Prieiga iš šių pareigų baigsis iškart.',
-        'institution_deactivation_consequence' => 'Išsaugojus bus užbaigti pareigybių laikotarpiai (:count). Paskutinė pareigų diena – :date. Iš šių pareigų gaunama prieiga baigsis iškart.',
-        'institution_deactivation_blocked' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius. Tada galėsi pažymėti instituciją nebeveikiančia.',
-        'institution_assignment_closed' => 'Nebeveikiančiai institucijai galima įrašyti tik buvusias pareigas. Užbaigto laikotarpio neatverk iš naujo – veikiančioje institucijoje sukurk naują laikotarpį.',
-        'institution_reactivation_hint' => 'Vėl pažymėjus instituciją veikiančia, užbaigtos pareigos neatnaujinamos. Nariams reikės naujų pareigybių laikotarpių.',
-        'institution_resolve_terms' => 'Tvarkyti pareigybių laikotarpius',
+        'institution_assignment_closed' => 'Pareigybė arba jos institucija archyvuota. Kad galėtum keisti narius, pirmiau grąžink ją iš archyvo.',
         'registrations_count' => 'Registracijų skaičius: :count',
         'view_registrations' => 'Peržiūrėti registracijas',
         'meeting_periodicity_hint' => 'Rekomenduojamas laikotarpis tarp susitikimų. Jei nenurodyta, naudojamas 30 dienų numatymas.',
@@ -224,9 +215,9 @@ return [
         ],
     ],
     'delete_notes' => [
-        'institution' => 'Pareigybės ir posėdžiai liks.',
+        'institution' => 'Pareigybės liks.',
+        'user' => 'Trink tik per klaidą sukurtus ar pasikartojančius narius. Buvusių narių trinti nereikia.',
         'form' => 'Visi atsakymai bus išsaugoti.',
         'form_forever' => 'Kartu bus ištrinti ir visi formos atsakymai.',
-        'resource' => 'Esamos rezervacijos liks istorijoje.',
     ],
 ];

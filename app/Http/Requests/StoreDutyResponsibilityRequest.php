@@ -4,10 +4,7 @@ namespace App\Http\Requests;
 
 use App\Actions\Responsibilities\GrantableResponsibilities;
 use App\Enums\ResponsibilityScope;
-use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Duty;
-use App\Models\Institution;
-use App\Models\InstitutionType;
 use App\Models\Role;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -19,8 +16,6 @@ use Illuminate\Validation\Rule;
  */
 class StoreDutyResponsibilityRequest extends FormRequest
 {
-    use ValidatesTenantScope;
-
     public function authorize(): bool
     {
         /** @var Duty $duty */
@@ -77,16 +72,10 @@ class StoreDutyResponsibilityRequest extends FormRequest
 
     private function targetWithinReach(string $attribute, mixed $value, Closure $fail): void
     {
-        $allowed = match (ResponsibilityScope::tryFrom((string) $this->input('scope_type'))) {
-            ResponsibilityScope::Tenant => in_array((string) $value, array_map(strval(...), $this->authorizedTenantIds('duties.update.padalinys')), true),
-            ResponsibilityScope::Institution => ($institution = $this->model('scope_id', Institution::class)) !== null
-                && in_array((int) $institution->tenant_id, $this->authorizedTenantIds('duties.update.padalinys'), true),
-            ResponsibilityScope::InstitutionType => ($type = $this->model('scope_id', InstitutionType::class)) !== null
-                && $this->user()->can('update', $type),
-            null => true,
-        };
+        $type = $this->input('scope_type');
+        $scope = is_string($type) ? ResponsibilityScope::tryFrom($type) : null;
 
-        if (! $allowed) {
+        if ($scope !== null && ! GrantableResponsibilities::allowsScope($this->user(), $scope, (string) $value)) {
             $fail(__('responsibilities.validation.target_out_of_reach'));
         }
     }

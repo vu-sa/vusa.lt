@@ -69,3 +69,12 @@ test('document discovery channel membership follows document creation permission
     asUser($creator)->postJson('/broadcasting/auth', $payload)->assertOk();
     asUser(makeUser($tenant))->postJson('/broadcasting/auth', $payload)->assertForbidden();
 });
+
+test('a notification channel belongs to one user, however alike the ids start', function (): void {
+    $owner = User::factory()->create(['id' => '01k9e4zzzzzzzzzzzzzzzzzzz1']);
+    $other = User::factory()->create(['id' => '01k9e4zzzzzzzzzzzzzzzzzzz2']);
+    $payload = ['channel_name' => "private-App.Models.User.{$owner->id}", 'socket_id' => '123.456'];
+
+    asUser($owner)->postJson('/broadcasting/auth', $payload)->assertOk()->assertJsonStructure(['auth']);
+    asUser($other)->postJson('/broadcasting/auth', $payload)->assertForbidden();
+});

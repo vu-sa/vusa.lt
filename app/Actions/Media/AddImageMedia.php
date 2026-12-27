@@ -2,8 +2,10 @@
 
 namespace App\Actions\Media;
 
+use App\Models\PendingUpload;
 use App\Services\ImageUploadService;
 use App\Support\Media\ImageConversions;
+use App\Support\Media\MediaPathGenerator;
 use App\Support\StagingProtection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -35,6 +37,7 @@ class AddImageMedia
             ->usingFileName(self::fileName($name))
             ->withCustomProperties([
                 ...$properties,
+                ...($owner instanceof PendingUpload ? [MediaPathGenerator::TOKEN => Str::random(MediaPathGenerator::TOKEN_LENGTH)] : []),
                 'lossless' => $lossless,
                 'image_policy' => ImageConversions::VERSION,
                 'width' => $normalized['width'],

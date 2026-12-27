@@ -5,9 +5,11 @@ namespace App\Http\Requests;
 use App\Contracts\SharepointFileableContract;
 use App\Enums\AllowedFileablesEnum;
 use App\Models\FileableFile;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -18,9 +20,9 @@ class StoreFileableFilesRequest extends FormRequest
 {
     private ?Model $resolvedFileable = null;
 
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return $this->user()?->can('update', $this->fileable()) ?? false;
+        return Gate::inspect('update', $this->fileable());
     }
 
     /**

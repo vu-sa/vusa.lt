@@ -98,7 +98,6 @@ export function useTurtleFeeding(hidden: Ref<boolean>) {
     }
 
     errand.value = undefined;
-    facing.value = 'left';
     onTrip = false;
   };
 

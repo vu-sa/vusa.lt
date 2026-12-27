@@ -48,14 +48,14 @@ it('queues membership updates after duty attributes change', function (string $f
     Queue::fake([SyncManagedMailingLists::class]);
     config(['services.mailman.enabled' => true, 'services.mailman.api_url' => 'https://konf.test/3.1', 'services.mailman.username' => 'app']);
 
-    $duty->update([$field => match ($field) {
-        'is_active' => false,
+    $duty->forceFill([$field => match ($field) {
+        'archived_at' => now(),
         'institution_id' => $otherInstitution->id,
         'name' => ['lt' => 'Naujos pareigos', 'en' => 'New duty'],
-    }]);
+    }])->save();
 
     Queue::assertPushed(SyncManagedMailingLists::class);
-})->with(['is_active', 'institution_id', 'name']);
+})->with(['archived_at', 'institution_id', 'name']);
 
 it('queues a sync when a duty is deleted or restored', function (string $change): void {
     $duty = Duty::factory()->for(Institution::factory()->for(Tenant::main()))->create();

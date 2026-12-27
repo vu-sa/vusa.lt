@@ -1,6 +1,6 @@
 <template>
   <div
-    class="tiptap-toolbar flex items-start rounded-t-md border-b border-border bg-(--inset)"
+    :class="['tiptap-toolbar flex items-start', !floating && 'rounded-t-md border-b border-border bg-(--inset)']"
     role="toolbar"
     :aria-label="$t('rich-content.toolbar')"
   >
@@ -27,6 +27,11 @@
 import { computed, useTemplateRef } from 'vue';
 import { useResizeObserver, useScroll } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+
+defineProps<{
+  /** Inside a floating panel, which brings its own ground and frame. */
+  floating?: boolean;
+}>();
 
 const row = useTemplateRef<HTMLElement>('row');
 const { arrivedState, measure } = useScroll(row);

@@ -28,8 +28,8 @@ use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\Duties\DutyPanelPresenter;
 use App\Services\Duties\DutyPresenter;
-use App\Services\DutyPanelPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
@@ -202,7 +202,7 @@ class UserController extends AdminController
             // The Priskirti sheet's programme picker: only someone who may act on it needs it, and it
             // does not belong on the first paint.
             'assignment' => Inertia::defer(fn () => $actor()->can('update', $user) ? [
-                'studyPrograms' => DutyPanelPresenter::studyPrograms(StudyProgram::offered()->orWhereIn('id',
+                'studyPrograms' => DutyPanelPresenter::studyPrograms(StudyProgram::notArchived()->orWhereIn('id',
                     DB::table('dutiable_study_program')->whereIn('dutiable_id', $user->dutiables()->select('id'))->select('study_program_id'),
                 )->get()),
             ] : null, 'userPanels'),

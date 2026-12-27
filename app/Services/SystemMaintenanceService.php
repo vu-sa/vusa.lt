@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\SystemMaintenanceAction;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Jobs\ReindexSearchJob;
 use App\Models\User;
 use App\Services\ContentResolution\ContentPartResolver;
 use Illuminate\Console\Command;
@@ -58,21 +59,16 @@ class SystemMaintenanceService
 
     private function clearApplicationCache(): bool
     {
-        // Otherwise the status page reports the scheduler dead until its next minute tick.
-        $heartbeat = Cache::get(SystemMonitorService::HEARTBEAT_CACHE_KEY);
-
-        $exitCode = Artisan::call('cache:clear');
-
-        if ($heartbeat !== null) {
-            Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, $heartbeat);
-        }
-
-        return $exitCode === Command::SUCCESS;
+        return Artisan::call('cache:clear') === Command::SUCCESS;
     }
 
     private function queue(SystemMaintenanceAction $action): bool
     {
-        Artisan::queue((string) $action->command());
+        if ($action === SystemMaintenanceAction::ReindexSearch) {
+            ReindexSearchJob::dispatch();
+        } else {
+            Artisan::queue((string) $action->command());
+        }
 
         return true;
     }

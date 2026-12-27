@@ -62,7 +62,6 @@ const holder = (id: string, name: string, pivot: Partial<DutyHolder['pivot']>): 
   phone: null,
   pronouns: null,
   show_pronouns: false,
-  is_active: 1,
   updated_at: '2026-01-01',
   created_at: '2026-01-01',
   profile_photo_path: null,
@@ -102,6 +101,7 @@ const baseDuty: DutyRecord = {
   order: 0,
   contacts_grouping: 'none',
   is_active: true,
+  archived_at: null,
   created_at: '2026-01-01',
   updated_at: '2026-01-01',
   deleted_at: null,
@@ -136,7 +136,7 @@ const baseDuty: DutyRecord = {
 
 const mountPage = (props: Record<string, unknown> = {}) =>
   mount(ShowDuty, {
-    props: { duty: baseDuty, can: { update: true, managePeople: true, assignQuota: true, reviewExOfficio: false }, ...props },
+    props: { duty: baseDuty, can: { update: true, unarchive: false, managePeople: true, assignQuota: true, reviewExOfficio: false }, ...props },
     global: { stubs },
   });
 
@@ -153,7 +153,7 @@ describe('ShowDuty.vue', () => {
 
   it('renders both gender endings in the record heading', () => {
     const wrapper = mount(ShowDuty, {
-      props: { duty: baseDuty, can: { update: true, managePeople: true, assignQuota: true, reviewExOfficio: false } },
+      props: { duty: baseDuty, can: { update: true, unarchive: false, managePeople: true, assignQuota: true, reviewExOfficio: false } },
       global: { stubs: { ...stubs, InflectedDutyName: false } },
     });
 
@@ -183,7 +183,7 @@ describe('ShowDuty.vue', () => {
     it('does not open the sheet for someone who cannot manage people', () => {
       window.history.replaceState({}, '', '/mano/duties/duty-1?dutiable=dutiable-current');
 
-      const wrapper = mountPage({ can: { update: true, managePeople: false } });
+      const wrapper = mountPage({ can: { update: true, unarchive: false, managePeople: false } });
 
       expect(wrapper.find('[data-testid="assign-sheet"]').attributes('data-open')).toBe('false');
     });
@@ -198,12 +198,12 @@ describe('ShowDuty.vue', () => {
   });
 
   it('offers the ex officio review only when people management and links are available', async () => {
-    const wrapper = mountPage({ can: { update: true, managePeople: true, reviewExOfficio: true } });
+    const wrapper = mountPage({ can: { update: true, unarchive: false, managePeople: true, reviewExOfficio: true } });
     await wrapper.get('[data-testid="overflow-ex-officio-review"]').trigger('click');
     expect(wrapper.findComponent({ name: 'ExOfficioReviewSheet' }).exists()).toBe(true);
-    await wrapper.setProps({ can: { update: true, managePeople: false, assignQuota: false, reviewExOfficio: true } });
+    await wrapper.setProps({ can: { update: true, unarchive: false, managePeople: false, assignQuota: false, reviewExOfficio: true } });
     expect(wrapper.find('[data-testid="overflow-ex-officio-review"]').exists()).toBe(false);
-    await wrapper.setProps({ can: { update: true, managePeople: true, assignQuota: true, reviewExOfficio: false } });
+    await wrapper.setProps({ can: { update: true, unarchive: false, managePeople: true, assignQuota: true, reviewExOfficio: false } });
     expect(wrapper.find('[data-testid="overflow-ex-officio-review"]').exists()).toBe(false);
     wrapper.unmount();
   });
@@ -225,10 +225,11 @@ describe('ShowDuty.vue', () => {
     expect(wrapper.find('[data-testid="fact-members"]').exists()).toBe(false);
   });
 
-  it('marks an inactive duty instead of calling it vacant', () => {
-    const wrapper = mountPage({ duty: { ...baseDuty, users: [], is_active: false } });
+  it('marks an archived duty instead of calling it vacant', () => {
+    const wrapper = mountPage({ duty: { ...baseDuty, users: [], is_active: false, archived_at: '2026-12-01T10:00:00Z' }, can: { update: false, unarchive: true, managePeople: false, assignQuota: false, reviewExOfficio: false } });
 
-    expect(wrapper.find('[data-testid="status"]').text()).toBe('Nebeveikianti');
+    expect(wrapper.find('[data-testid="status"]').text()).toContain('common.archive.status');
+    expect(wrapper.find('[data-slot="archived-record-alert"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="tabs"]').text()).toContain('Nariai:0');
   });
 
@@ -238,7 +239,7 @@ describe('ShowDuty.vue', () => {
         ...baseDuty,
         users: [
           holder('old', 'Senas Narys', { start_date: '2020-07-01', end_date: '2021-06-30', additional_email: 'old@vusa.lt' }),
-          holder('recent', 'Naujesnis Narys', { start_date: '2025-07-01', end_date: '2026-06-30', additional_email: 'recent@vusa.lt' }),
+          { ...holder('recent', 'Naujesnis Narys', { start_date: '2025-07-01', end_date: '2026-06-30', additional_email: 'recent@vusa.lt' }), cadences: [{ id: 'c-2025', ordinal: 2 }] },
         ],
       },
       cadences: [
@@ -250,6 +251,7 @@ describe('ShowDuty.vue', () => {
     expect(groups.map(group => group.attributes('data-cadence-group'))).toEqual(['c-2025', 'other']);
     expect(groups[0]?.text()).toContain('2025–2026');
     expect(groups[0]?.text()).toContain('Naujesnis Narys');
+    expect(groups[0]?.find('[data-testid="member-term-cadence"]').exists()).toBe(true);
     expect(groups[0]?.text()).not.toContain('recent@vusa.lt');
     expect(groups[1]?.text()).toContain('dutiables.other_dates');
     expect(groups[1]?.text()).toContain('Senas Narys');
@@ -395,7 +397,7 @@ describe('ShowDuty.vue', () => {
   });
 
   it('hides every people action without managePeople', () => {
-    const wrapper = mountPage({ can: { update: false, managePeople: false } });
+    const wrapper = mountPage({ can: { update: false, unarchive: false, managePeople: false } });
 
     expect(wrapper.find('[data-testid="primary"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(false);

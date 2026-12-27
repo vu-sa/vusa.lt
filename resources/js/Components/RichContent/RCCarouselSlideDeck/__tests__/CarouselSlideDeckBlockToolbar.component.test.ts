@@ -10,7 +10,7 @@ const stubs = {
   RCBlockToolbarShell: {
     props: ['content', 'blockKey', 'reference', 'canMoveUp', 'canMoveDown', 'canDelete'],
     emits: ['move-up', 'move-down', 'delete', 'open-form'],
-    template: '<div class="shell-stub"><slot /></div>',
+    template: '<div class="shell-stub"><slot /><slot name="dialogs" /></div>',
   },
   RCSectionToolbarOptions: {
     props: ['modelValue', 'presentationDisabled'],
@@ -92,7 +92,7 @@ describe('CarouselSlideDeckBlockToolbar', () => {
     const emitted = wrapper.emitted('update:content');
     expect(emitted).toBeTruthy();
     const updatedContent = emitted!.at(-1)![0] as ContentPart;
-    expect(updatedContent.json_content.map((s: any) => s.title)).toEqual(['Slide 2', 'Slide 1']);
+    expect(updatedContent.json_content.map((slide: { title?: string }) => slide.title)).toEqual(['Slide 2', 'Slide 1']);
   });
 
   it('removes a slide when slides > 1', async () => {

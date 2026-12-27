@@ -31,7 +31,7 @@ beforeEach(function (): void {
     $settings->save();
 
     $this->committee = function (Tenant $tenant, string $name = 'Komitetas'): Institution {
-        $institution = Institution::factory()->for($tenant)->create(['name' => ['lt' => $name, 'en' => $name], 'is_active' => true]);
+        $institution = Institution::factory()->for($tenant)->create(['name' => ['lt' => $name, 'en' => $name]]);
         $institution->types()->attach($this->committeeType);
 
         return $institution;

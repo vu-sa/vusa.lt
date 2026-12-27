@@ -43,6 +43,8 @@ export interface DiscussionMeta {
     default_dutiable_id: string | null;
     /** The viewer may delete others' comments and close topics here. */
     can_moderate?: boolean;
+    /** False on an archived record, whose discussion can only be read. */
+    can_comment?: boolean;
   };
 }
 

@@ -157,9 +157,9 @@ class ResolveMailingListMembers
     private function collectDuties(MailingListSource $source): void
     {
         $duties = $this->dutiesFor($source)
-            ->where('is_active', true)
+            ->notArchived()
             ->whereHas('institution', function (Builder $query) use ($source): void {
-                $query->where('is_active', true);
+                $query->notArchived();
                 $tenantIds = $source->filter('authorized_tenant_ids');
                 if (is_array($tenantIds)) {
                     $query->whereIn('tenant_id', $tenantIds);
@@ -326,7 +326,7 @@ class ResolveMailingListMembers
         $excludedTypeIds = $excludedTypeIds === [] ? [] : TypeTree::withDescendants($this->institutionTypeParents(), $excludedTypeIds);
 
         $query = Institution::query()
-            ->where('is_active', true)
+            ->notArchived()
             ->whereHas('types', fn (Builder $q) => $q->whereIn('institution_types.id', $typeIds));
 
         if ($excludedTypeIds !== []) {
@@ -369,7 +369,7 @@ class ResolveMailingListMembers
             return $query;
         }
 
-        return $query->whereHas('institution', fn (Builder $q) => $q->where('is_active', true)->whereIn('tenant_id', $tenantIds));
+        return $query->whereHas('institution', fn (Builder $q) => $q->notArchived()->whereIn('tenant_id', $tenantIds));
     }
 
     /**

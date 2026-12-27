@@ -270,7 +270,7 @@ export const CALENDAR_FACET_CONFIG: CollectionFacetConfig = {
  * Institution collection facet configuration (for future use)
  */
 export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
-  facetBy: 'tenant_shortname,type_titles,activity_status,is_active',
+  facetBy: 'tenant_shortname,type_titles,activity_status,is_archived',
   queryBy: ADMIN_SEARCH_FALLBACKS.institutions.queryBy,
   defaultSortBy: ADMIN_SEARCH_FALLBACKS.institutions.defaultSort,
   fields: [
@@ -303,7 +303,7 @@ export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
       sortBy: 'count',
     },
     {
-      field: 'is_active',
+      field: 'is_archived',
       label: 'Būsena',
       type: 'checkbox',
       icon: 'CheckCircle',
@@ -317,7 +317,7 @@ export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
  * Resource collection facet configuration
  */
 export const RESOURCE_FACET_CONFIG: CollectionFacetConfig = {
-  facetBy: 'category_name,tenant_shortname,is_reservable',
+  facetBy: 'category_name,tenant_shortname,is_reservable,is_archived',
   queryBy: ADMIN_SEARCH_FALLBACKS.resources.queryBy,
   defaultSortBy: 'main_tenant',
   fields: [
@@ -348,6 +348,14 @@ export const RESOURCE_FACET_CONFIG: CollectionFacetConfig = {
       label: 'search.facets.lendable',
       type: 'checkbox',
       icon: 'CalendarCheck',
+      defaultOpen: false,
+      sortBy: 'count',
+    },
+    {
+      field: 'is_archived',
+      label: 'Būsena',
+      type: 'checkbox',
+      icon: 'CheckCircle',
       defaultOpen: false,
       sortBy: 'count',
     },

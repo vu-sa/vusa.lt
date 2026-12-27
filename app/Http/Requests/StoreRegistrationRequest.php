@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Form;
 use App\Models\FormField;
+use App\Rules\PlainName;
 use App\Services\FormOptionResolver;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
@@ -80,7 +81,11 @@ class StoreRegistrationRequest extends FormRequest
     private function valueRules(FormField $field): array
     {
         return match ($field->type) {
-            'string', 'text' => $field->subtype === 'email' ? ['string', 'max:5000', 'email'] : ['string', 'max:5000'],
+            'string', 'text' => match ($field->subtype) {
+                'email' => ['string', 'max:5000', 'email'],
+                'name' => ['string', 'max:255', new PlainName],
+                default => ['string', 'max:5000'],
+            },
             'email' => ['string', 'email'],
             'number' => ['numeric'],
             'boolean' => $field->is_required ? ['boolean', 'accepted'] : ['boolean'],

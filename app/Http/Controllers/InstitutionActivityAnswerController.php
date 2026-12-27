@@ -12,6 +12,7 @@ use App\Http\Requests\StoreInstitutionActivityAnswerRequest;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
 use App\Services\MeetingCompletionService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -26,7 +27,7 @@ class InstitutionActivityAnswerController extends Controller
     public function show(ShowInstitutionActivityAnswerRequest $request, InstitutionActivityRequest $activityRequest, MeetingCompletionService $completion, ResolveActivityRequestRecipients $recipients): View
     {
         $activityRequest->load(['institution', 'recipient', 'requestedBy', 'meeting', 'checkIn', 'meetings', 'resolvedByRequest.recipient']);
-        if ($activityRequest->institution === null || $activityRequest->recipient === null || $activityRequest->expires_at->isPast()) {
+        if ($activityRequest->institution === null || $activityRequest->institution->isArchived() || $activityRequest->recipient === null || $activityRequest->expires_at->isPast()) {
             return view('activity-answers.unavailable');
         }
         app()->setLocale($activityRequest->pageLocale());
@@ -106,7 +107,7 @@ class InstitutionActivityAnswerController extends Controller
         $others = InstitutionActivityRequest::query()
             ->open()
             ->with('institution')
-            ->whereHas('institution')->whereHas('recipient')
+            ->whereHas('institution', fn (Builder $query) => $query->whereNull('archived_at'))->whereHas('recipient')
             ->where('send_id', $activityRequest->send_id)
             ->where('recipient_id', $activityRequest->recipient_id)
             ->whereKeyNot($activityRequest->id)

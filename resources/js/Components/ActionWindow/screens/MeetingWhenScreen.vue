@@ -37,6 +37,7 @@ import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime } from '@/Composables/useMeetingCreation';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { isDateOnlyMeetingType } from '@/Types/MeetingType';
+import { fromNaiveDateTimeString } from '@/Utils/dateTime';
 
 import { useWindowDates } from '../useWindowDates';
 import ActionWindowScreen from '../ActionWindowScreen.vue';
@@ -94,9 +95,9 @@ const daysFromToday = (offset: number): Date => {
  * The time screen right after lets the user correct it.
  */
 const carriedTime = (): [number, number] => {
-  const existing = draft.meeting.start_time ? new Date(draft.meeting.start_time) : null;
+  const existing = fromNaiveDateTimeString(draft.meeting.start_time);
 
-  if (existing && !Number.isNaN(existing.getTime())) {
+  if (existing) {
     return [existing.getHours(), existing.getMinutes()];
   }
 

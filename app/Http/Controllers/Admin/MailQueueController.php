@@ -11,6 +11,7 @@ use App\Models\NotificationDigestQueue;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\MailPreview\MailPreviewRenderer;
+use App\Services\Notifications\NotificationRecordAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\Auth;
@@ -42,11 +43,12 @@ class MailQueueController extends AdminController
     }
 
     #[Authorize('viewAny', Role::class)]
-    public function previewForUser(RenderMailPreviewRequest $request, User $user, BuildNotificationDigest $builder, MailPreviewRenderer $renderer): \Illuminate\Http\Response
+    public function previewForUser(RenderMailPreviewRequest $request, User $user, BuildNotificationDigest $builder, MailPreviewRenderer $renderer, NotificationRecordAccess $records): \Illuminate\Http\Response
     {
         $items = NotificationDigestQueue::query()->visibleTo($request->user())
             ->where('user_id', $user->id)->orderBy('created_at')->orderBy('id')->get();
         abort_if($items->isEmpty(), 404);
+        $items->each(fn (NotificationDigestQueue $item) => $item->data = $records->dataFor($request->user(), $item));
 
         return $renderer->response($renderer->safely(
             fn (): array => $renderer->render($builder->execute($user, $items)),

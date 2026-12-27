@@ -58,7 +58,7 @@ class ExOfficioReviewDependencies
         $sources = [];
         foreach ($targets as $target) {
             $sourceDutyIds = $target->exOfficioSourceDuties
-                ->filter(fn ($duty): bool => (bool) $duty->institution?->is_active)
+                ->filter(fn ($duty): bool => ! $duty->isArchived() && $duty->institution !== null)
                 ->pluck('id');
             $sources[$target->id] = $rows->whereIn('duty_id', $sourceDutyIds)
                 ->whereNull('via_dutiable_id')

@@ -52,7 +52,7 @@ function createSearchableFixtures(string $modelClass, int $count): array
 
     return collect(range(1, $count))->map(fn (): string|int => match ($modelClass) {
         Institution::class, PublicInstitution::class => (function () use ($tenant, $institutionType): string {
-            $institution = Institution::factory()->for($tenant)->create(['is_active' => 1]);
+            $institution = Institution::factory()->for($tenant)->create();
             $institution->types()->attach($institutionType);
 
             $duty = Duty::factory()->for($institution)->create();
@@ -233,4 +233,26 @@ test('SyncMeetingOutcomeIndex and SyncRelationSearchIndex eager-load searchable 
 
     expect($outcomeQueries->filter(fn (string $sql): bool => preg_match('/[`"]votes[`"]/', $sql) === 1))->toHaveCount(2)
         ->and($relationQueries->filter(fn (string $sql): bool => preg_match('/[`"]votes[`"]/', $sql) === 1))->toHaveCount(2);
+});
+
+test('deleting or restoring an institution reindexes its meetings but keeps their titles', function (): void {
+    $institution = Institution::factory()->for(Tenant::query()->first())->create();
+    $meeting = Meeting::factory()->hasAttached($institution)->create();
+    $item = AgendaItem::factory()->create(['meeting_id' => $meeting->id]);
+    $title = $meeting->fresh()->title;
+
+    foreach (['delete', 'restore'] as $action) {
+        $updated = collect();
+        $engine = Mockery::mock(NullEngine::class)->makePartial();
+        $engine->shouldReceive('update')->andReturnUsing(function ($models) use ($updated): void {
+            $models->each(fn ($model) => $updated->push($model::class.':'.$model->getKey()));
+        });
+        app(EngineManager::class)->extend('typesense', fn () => $engine);
+        app(EngineManager::class)->forgetEngines();
+
+        $institution->{$action}();
+
+        expect($updated)->toContain(Meeting::class.":{$meeting->id}", AgendaItem::class.":{$item->id}")
+            ->and($meeting->fresh()->title)->toBe($title);
+    }
 });

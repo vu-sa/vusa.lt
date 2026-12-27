@@ -135,11 +135,19 @@ test('create-only actors can upload using a relative destination', function (): 
     Storage::assertExists($this->allowedPath.'/new-folder/report.txt');
 });
 
+/** Its header gives a size, so it passes validation and fails only when it is decoded. */
+function undecodablePng(): UploadedFile
+{
+    $header = 'IHDR'.pack('NNC5', 10, 10, 8, 2, 0, 0, 0);
+
+    return UploadedFile::fake()->createWithContent('broken.png', "\x89PNG\r\n\x1a\n".pack('N', 13).$header.pack('N', crc32($header)).'broken');
+}
+
 test('API batch uploads retain successful files and report processing failures', function (): void {
     $response = asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
         'path' => $this->allowedPath,
         'files' => [
-            ['file' => UploadedFile::fake()->create('broken.png', 1, 'image/png')],
+            ['file' => undecodablePng()],
             ['file' => UploadedFile::fake()->create('report.txt', 1, 'text/plain')],
         ],
     ]);
@@ -154,7 +162,7 @@ test('API batch uploads retain successful files and report processing failures',
 test('API reports an all-failed batch as 422', function (): void {
     asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
         'path' => $this->allowedPath,
-        'files' => [['file' => UploadedFile::fake()->create('broken.png', 1, 'image/png')]],
+        'files' => [['file' => undecodablePng()]],
     ])->assertUnprocessable()->assertJsonPath('success', false)
         ->assertJsonPath('errors.files.0', __('files.errors.upload_failed'));
 
@@ -440,6 +448,21 @@ describe('batch upload', function (): void {
 
         Storage::assertMissing('public/files/padaliniai/vusaother/sneaky.pdf');
     });
+
+    test('a file named as an image must contain one', function (string $contents): void {
+        $file = UploadedFile::fake()->createWithContent('photo.jpg', $contents);
+        // The fake guesses its type from the name; a real upload is sniffed.
+        $upload = new UploadedFile($file->getRealPath(), 'photo.jpg', 'image/jpeg', null, true);
+
+        asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
+            'files' => [['file' => $upload]],
+            'path' => $this->allowedPath,
+        ])->assertUnprocessable()->assertJsonValidationErrors('files.0.file');
+    })->with([
+        'a path on the server' => ['images/photos/vusa.jpg'],
+        'a PDF' => ["%PDF-1.4\n1 0 obj\n<<>>\nendobj\n"],
+        'an encoded SVG' => ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4='],
+    ]);
 
     test('a disallowed extension is rejected', function (): void {
         asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [

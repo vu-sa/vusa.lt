@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Dutiables\AssignBaseTerm;
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
@@ -13,6 +14,7 @@ use App\Policies\DutyPolicy;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiableQuotaPeriods;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -35,6 +37,8 @@ class StoreDutiableRequest extends FormRequest
         if ($duty === null || is_array($this->input('user_id'))) {
             return false;
         }
+
+        ArchiveLock::authorize($duty);
 
         // A person created here belongs to no tenant yet, so only the duty side can be checked.
         if ($this->isCreatingMember()) {
@@ -76,7 +80,7 @@ class StoreDutiableRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'duty_id' => ['required', 'ulid', SoftDeleteRules::existsLive('duties')],
+            'duty_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('duties')],
             'user_id' => ['required_without:new_user', 'nullable', 'ulid', SoftDeleteRules::existsLive('users')],
             'new_user' => ['nullable', 'array'],
             'new_user.name' => ['required_with:new_user', 'string', 'max:255'],
@@ -84,11 +88,12 @@ class StoreDutiableRequest extends FormRequest
             'new_user.email' => ['nullable', 'email', UniqueAmongTrashed::of('users', 'email')],
             'new_user.phone' => ['nullable', 'string', 'max:50'],
             'start_date' => ['required', 'date'],
+            'add_base_term' => ['sometimes', 'boolean'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'languages' => ['nullable', 'array', 'list'],
             'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
             'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
-            'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', SoftDeleteRules::existsLive('study_programs')],
+            'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', SoftDeleteRules::existsOpen('study_programs')],
             'study_degrees' => ['nullable', 'array', 'list'],
             'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
             'study_program_note' => ['nullable', 'array'],
@@ -118,7 +123,30 @@ class StoreDutiableRequest extends FormRequest
             }
 
             $this->validateTenantQuota($v);
+
+            if ($v->errors()->isEmpty()) {
+                $this->sendAssignmentOptions();
+            }
         });
+    }
+
+    private function sendAssignmentOptions(): void
+    {
+        $duty = $this->duty();
+        if (! $this->isPrecognitive() || ! $this->headers->has('Precognition-Validate-Only') || $duty === null) {
+            return;
+        }
+
+        $member = $this->model('user_id', User::class);
+        if ($member === null && ! $this->isCreatingMember()) {
+            return;
+        }
+
+        $options = AssignBaseTerm::preview($duty, $member, $this->user(), $this->input('start_date'), $this->input('end_date'));
+        abort(204, headers: [
+            'Precognition-Success' => 'true',
+            'Duty-Assignment-Options' => json_encode($options, JSON_THROW_ON_ERROR),
+        ]);
     }
 
     /**
@@ -134,22 +162,16 @@ class StoreDutiableRequest extends FormRequest
             return $this->filled('tenant_id') ? (int) $this->input('tenant_id') : null;
         }
 
-        if ($duty === null || $this->user()->can('update', $duty)) {
+        if ($duty === null) {
             return null;
         }
 
-        $sharedTenantIds = app(DutyPolicy::class)->sharedAssignableTenantIds($this->user(), $duty);
+        $member = $this->model('user_id', User::class);
+        if ($member === null && ! $this->isCreatingMember()) {
+            return null;
+        }
 
-        // A new member has no tenant of their own yet; they join through the admin's.
-        $tenantId = $this->isCreatingMember()
-            ? $sharedTenantIds->first()
-            : $sharedTenantIds
-                ->intersect(
-                    $this->model('user_id', User::class)?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect()
-                )
-                ->first();
-
-        return $tenantId === null ? null : (int) $tenantId;
+        return app(DutyPolicy::class)->delegatedTenantId($this->user(), $duty, $member);
     }
 
     public function choosesQuotaTenant(): bool

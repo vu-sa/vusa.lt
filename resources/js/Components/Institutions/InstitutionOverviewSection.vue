@@ -1,11 +1,11 @@
 <template>
   <div class="flex flex-col gap-10" data-slot="institution-overview">
     <div
-      v-if="duties || secretaries.length"
-      :class="['grid grid-cols-[minmax(0,1fr)] gap-10', duties && secretaries.length && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-16']"
+      v-if="showDuties || secretaries.length"
+      :class="['grid grid-cols-[minmax(0,1fr)] gap-10', showDuties && secretaries.length && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-16']"
     >
       <InstitutionDutiesSection
-        v-if="duties"
+        v-if="duties && showDuties"
         :duties
         :total-count="institution.duties_count"
         preview
@@ -40,6 +40,7 @@
     </OverviewSection>
 
     <OverviewSection
+      v-if="!isArchived || displayMeetings.length > 0"
       variant="home"
       :title="upcomingMeeting ? $t('Posėdžiai') : $t('Paskutiniai posėdžiai')"
       :icon="CalendarIcon"
@@ -119,7 +120,9 @@ defineEmits<{
   'record-meeting': [];
 }>();
 
-const secretaries = computed(() => props.institution.secretaries ?? []);
+const isArchived = computed(() => props.institution.is_active === false);
+const showDuties = computed(() => Boolean(props.duties) && (!isArchived.value || Boolean(props.duties?.length)));
+const secretaries = computed(() => isArchived.value ? [] : props.institution.secretaries ?? []);
 const hiddenMeetingsDescription = computed(() => $t(
   'Šios institucijos posėdžiai nėra vieši, todėl jų čia nematai. Jei reikia informacijos apie posėdžius, susisiek su institucijos nariais ar koordinatoriais – jie nurodyti viršuje.',
 ));

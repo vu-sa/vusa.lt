@@ -15,6 +15,16 @@ class InstitutionPolicy extends ModelPolicy
         parent::__construct($authorizer);
     }
 
+    public function merge(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
+    public function viewArchiveStatus(User $user, Institution $institution): bool
+    {
+        return $this->update($user, $institution);
+    }
+
     /**
      * Every admin may open the collection: active institutions are public, and the scoped search
      * key adds the user's padalinys and own/related institutions when their permissions allow.
@@ -33,7 +43,7 @@ class InstitutionPolicy extends ModelPolicy
      */
     public function viewSummary(User $user, Model $institution): bool
     {
-        return (bool) $institution->is_active || $this->view($user, $institution);
+        return $institution->isPubliclyVisible() || $this->view($user, $institution);
     }
 
     /**
@@ -44,7 +54,7 @@ class InstitutionPolicy extends ModelPolicy
      */
     public function follow(User $user, Model $institution): bool
     {
-        return ((bool) $institution->is_active && $institution->has_public_meetings) || $this->view($user, $institution);
+        return ($institution->isPubliclyVisible() && $institution->has_public_meetings) || $this->view($user, $institution);
     }
 
     /**

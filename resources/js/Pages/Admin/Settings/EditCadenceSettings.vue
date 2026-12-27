@@ -52,11 +52,12 @@
           :editing-id="crud.editingId.value"
           :adding="crud.adding.value"
           :processing="crud.processing.value"
+          :errors="crud.errors.value"
           :readonly="!canEdit"
           :prefill
-          @edit="crud.editingId.value = $event"
-          @cancel-edit="crud.editingId.value = null"
-          @cancel-add="crud.adding.value = false"
+          @edit="crud.startEditing"
+          @cancel-edit="crud.reset"
+          @cancel-add="crud.reset"
           @create="value => crud.create(value, null)"
           @update="crud.update"
           @delete="crud.destroy"
@@ -213,6 +214,6 @@ const submitDefaults = () => defaultsForm.post(route('settings.cadences.defaults
 
 function startAdding(): void {
   prefill.value = prefillFrom(globalCadences.value, defaultsForm.data());
-  crud.adding.value = true;
+  crud.startAdding();
 }
 </script>

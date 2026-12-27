@@ -75,6 +75,7 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
     name: ['Projector'],
     capacity: 3,
     is_reservable: 1,
+    is_archived: false,
     tenant_id: 1,
     created_at: '2026-07-14T06:00:00Z',
     updated_at: '2026-07-14T06:00:00Z',

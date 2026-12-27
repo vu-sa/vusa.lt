@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ResolveTaskAssignees;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MeetingFullyCreated;
 use App\Models\Cadence;
@@ -52,6 +53,21 @@ beforeEach(function (): void {
 
 test('the open task starts with the members active at the meeting date', function (): void {
     expect($this->task->users()->pluck('users.id')->all())->toBe([$this->member->id]);
+});
+
+test('a meeting on a shared cadence day uses the newer secretary roster', function (): void {
+    $this->travelTo('2026-07-01 14:00:00');
+    $this->cadence->update(['end_date' => '2026-07-01']);
+    $new = Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
+    InstitutionSecretary::create([
+        'institution_id' => $this->institution->id, 'cadence_id' => $this->cadence->id, 'user_id' => $this->member->id,
+    ]);
+    InstitutionSecretary::create([
+        'institution_id' => $this->institution->id, 'cadence_id' => $new->id, 'user_id' => $this->nominee->id,
+    ]);
+    $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()]);
+
+    expect(ResolveTaskAssignees::forMeeting($meeting)->pluck('id')->all())->toBe([$this->nominee->id]);
 });
 
 test('nominating a secretary takes the open task off the membership', function (): void {
@@ -160,3 +176,44 @@ describe('switching between the shared ladder and own terms', function (): void 
         expect($this->task->fresh()->users()->pluck('users.id')->all())->toBe([$this->nominee->id]);
     });
 });
+
+test('tasks follow a boundary meeting shared by a staffed and an unstaffed term', function (bool $staffedSavedFirst): void {
+    $opening = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => '2025-12-01 10:00']);
+    $terms = [
+        'unstaffed' => ['start_date' => '2025-07-01', 'end_date' => '2025-11-30', 'end_meeting_id' => $opening->id],
+        'staffed' => ['start_date' => '2025-12-01', 'end_date' => '2026-06-30', 'start_meeting_id' => $opening->id],
+    ];
+    $this->cadence->delete();
+    $cadences = collect($staffedSavedFirst ? array_reverse($terms) : $terms)
+        ->map(fn (array $term) => Cadence::factory()->create(['institution_id' => $this->institution->id, ...$term]));
+    asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [
+        'cadence_id' => $cadences['staffed']->id, 'user_ids' => [$this->nominee->id],
+    ])->assertRedirect();
+    $carriers = fn (): array => $this->task->fresh()->users()->pluck('users.id')->all();
+    expect($carriers())->toBe([$this->member->id]);
+
+    // The task's meeting is on 2025-11-01.
+    $opening->update(['start_time' => '2025-10-15 10:00']);
+    expect($carriers())->toBe([$this->nominee->id]);
+
+    $opening->update(['start_time' => '2025-12-01 10:00']);
+    expect($carriers())->toBe([$this->member->id]);
+})->with(['staffed saved first' => true, 'unstaffed saved first' => false]);
+
+test('nominating a secretary creates the agenda task of a recent meeting nobody could carry', function (string $day, bool $created): void {
+    $this->travelTo('2026-06-01 12:00');
+    $empty = Institution::factory()->for($this->institution->tenant)->create();
+    $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $empty->id]);
+    $meeting = Meeting::factory()->hasAttached($empty)->create(['start_time' => "{$day} 15:00"]);
+    AgendaItem::factory()->for($meeting)->create();
+    expect($meeting->tasks()->exists())->toBeFalse();
+
+    foreach ([1, 2] as $attempt) {
+        asUser($this->admin)->put(route('institutions.secretaries.update', $empty), [
+            'cadence_id' => $cadence->id, 'user_ids' => [$this->nominee->id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+    }
+
+    expect($meeting->tasks()->with('users')->get()->map(fn (Task $task) => $task->users->modelKeys())->all())
+        ->toBe($created ? [[$this->nominee->id]] : []);
+})->with(['within 90 days' => ['2026-03-03', true], 'older' => ['2026-03-02', false]]);

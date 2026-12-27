@@ -63,7 +63,7 @@ test('queued mail and digests recheck activity eligibility without changing the 
         'recent_meeting' => app(RecordMeeting::class)->execute($this->institution, now()->subDay()),
         'upcoming_meeting' => app(RecordMeeting::class)->execute($this->institution, now()->addWeek()),
         'check_in' => InstitutionCheckIn::factory()->for($this->institution)->create(['start_date' => today()->subDay(), 'end_date' => today()->addWeek()]),
-        'inactive' => $this->institution->update(['is_active' => false]),
+        'inactive' => $this->institution->forceFill(['archived_at' => now()])->save(),
         default => null,
     };
 

@@ -7,6 +7,7 @@ import {
   contentStatuses,
   deletedMemberStatus,
   meetingCompletionStatuses,
+  archivedStatus,
   notReservableStatus,
   statusFor,
   voteStatuses,
@@ -81,6 +82,7 @@ export interface SearchHit<Collection extends string> {
   /** Contextual colored status badge shown on the list row. */
   statusBadge?: StatusPresentation | null;
   inactiveInstitution?: boolean;
+  archivedInstitutionSubtitle?: boolean;
   /** Context shown as a neutral chip rather than a status. */
   contextBadge?: string;
   /** Duties only: the row belongs to a tenant outside the user's own scope. */
@@ -100,6 +102,7 @@ export function normalizeUserApiHit(user: {
   profile_photo_path?: string | null;
   tenants?: string[];
   is_current?: boolean;
+  is_former?: boolean;
   last_term_year?: number | null;
 }, { taken = false, takenLabel = $t('Jau eina šias pareigas') }: { taken?: boolean; takenLabel?: string } = {}): SearchHit<'users'> {
   const tenants = user.tenants?.join(', ') || undefined;
@@ -110,7 +113,7 @@ export function normalizeUserApiHit(user: {
     title: user.name,
     imageUrl: user.profile_photo_path || undefined,
     subtitle: taken ? takenLabel : user.email,
-    meta: user.is_current === false && user.last_term_year ? `${$t('Buvęs narys')} · ${user.last_term_year}` : undefined,
+    meta: user.is_former ? (user.last_term_year ? `${$t('Buvęs narys')} · ${user.last_term_year}` : $t('Buvęs narys')) : undefined,
     badge: tenants,
     contextBadge: tenants,
     raw: user,
@@ -192,6 +195,7 @@ export const mapMeeting: Mapper<MeetingSearchResult> = (m: MeetingSearchResult, 
   editHref: route('meetings.edit', m.id),
   statusBadge: statusFor(meetingCompletionStatuses, m.completion_status),
   inactiveInstitution: Boolean(m.inactive_institution_ids?.length),
+  archivedInstitutionSubtitle: m.inactive_institution_ids?.includes(m.institution_ids?.[0] ?? ''),
   isRelated: computeIsRelated(m.institution_ids, ctx?.directInstitutionIds),
 });
 export const mapAgendaItem: Mapper<AgendaItemSearchResult> = (a: AgendaItemSearchResult, ctx?: MapperContext) => ({
@@ -205,6 +209,7 @@ export const mapAgendaItem: Mapper<AgendaItemSearchResult> = (a: AgendaItemSearc
   editHref: route('agendaItems.edit', a.id),
   statusBadge: statusFor(voteStatuses, a.decision),
   inactiveInstitution: Boolean(a.inactive_institution_ids?.length),
+  archivedInstitutionSubtitle: a.inactive_institution_ids?.includes(a.institution_ids?.[0] ?? ''),
   isRelated: computeIsRelated(a.institution_ids, ctx?.directInstitutionIds),
 });
 export const mapInstitution: Mapper<InstitutionSearchResult> = (i: InstitutionSearchResult) => ({
@@ -226,7 +231,7 @@ export const mapResource: Mapper<ResourceSearchResult> = (r: ResourceSearchResul
   href: route('resources.show', r.id),
   editHref: route('resources.edit', r.id),
   // Reservable is the healthy default and gets no badge.
-  statusBadge: r.is_reservable ? undefined : notReservableStatus,
+  statusBadge: r.is_archived ? archivedStatus : r.is_reservable ? undefined : notReservableStatus,
 });
 export const mapDuty: Mapper<DutySearchResult> = (d: DutySearchResult, ctx?: MapperContext) => {
   const external = isDutyExternal(d, ctx);
@@ -244,6 +249,7 @@ export const mapDuty: Mapper<DutySearchResult> = (d: DutySearchResult, ctx?: Map
     editHref: route('duties.edit', d.id),
     isExternal: external,
     inactiveInstitution: d.institution_is_active === false,
+    archivedInstitutionSubtitle: d.institution_is_active === false,
     contextBadge: external ? d.tenant_shortname : undefined,
   };
 };

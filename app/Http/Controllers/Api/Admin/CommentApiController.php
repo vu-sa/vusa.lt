@@ -16,6 +16,7 @@ use App\Models\Comment;
 use App\Models\Reservation;
 use App\Policies\CommentPolicy;
 use App\Services\CommentableMentionResolver;
+use App\Support\Archive\ArchiveLock;
 use App\Support\Commentables;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,7 @@ class CommentApiController extends ApiController
             'me' => [
                 'duties' => $authorDuty->options($request->user())->map(fn ($option) => ResolveCommentAuthorDuty::data($option))->values()->all(),
                 'default_dutiable_id' => $authorDuty->default($request->user(), $commentable),
+                'can_comment' => ! ArchiveLock::blocks($commentable),
                 // Lets the client keep moderation actions on comments that arrive over the broadcast.
                 'can_moderate' => (bool) $request->attributes->get('comment_can_moderate', false),
             ],
@@ -85,6 +87,8 @@ class CommentApiController extends ApiController
     {
         $commentable = $this->resolveCommentable($commentableType, $commentableId);
         $this->authorize('view', $commentable);
+
+        ArchiveLock::authorize($commentable);
 
         $kind = CommentKind::from($request->validated('kind') ?? CommentKind::Comment->value);
         $capabilities = Commentables::capabilitiesFor($commentableType);

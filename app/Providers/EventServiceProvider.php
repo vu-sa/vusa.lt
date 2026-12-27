@@ -22,6 +22,7 @@ use App\Listeners\QueueMailingListSync;
 use App\Listeners\QueueNotificationForDigest;
 use App\Listeners\QueueReservationReviewSync;
 use App\Listeners\RecordDeviceLogin;
+use App\Listeners\RecordTaskRuns;
 use App\Listeners\RefreshImageCacheAfterConversion;
 use App\Listeners\ReservationResource\HandleReservationResourceCreated;
 use App\Listeners\ReservationResource\HandleReservationResourceStateChanged;
@@ -53,6 +54,7 @@ use App\Models\Pivots\ReservationResource;
 use App\Models\Pivots\ReservationUser;
 use App\Models\Reservation;
 use App\Models\Resource;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Task;
@@ -160,6 +162,7 @@ class EventServiceProvider extends ServiceProvider
         MeetingTaskSubscriber::class,
         InstitutionCheckInTaskSubscriber::class,
         ResolveInstitutionActivityRequests::class,
+        RecordTaskRuns::class,
         // Notification subscribers
         ApprovalNotificationSubscriber::class,
         // Search index subscribers
@@ -190,14 +193,14 @@ class EventServiceProvider extends ServiceProvider
             }
         });
 
-        foreach ([Cadence::class, Institution::class, InstitutionType::class, Duty::class, Role::class, ResponsibilityGrant::class, Meeting::class, InstitutionCheckIn::class, InstitutionActivityRequest::class, Task::class, AgendaItem::class, Vote::class, Dutiable::class, InstitutionSecretary::class, Calendar::class, FileableFile::class] as $model) {
+        foreach ([Cadence::class, Institution::class, InstitutionType::class, Duty::class, Role::class, ResponsibilityGrant::class, ResponsibilityExemption::class, Meeting::class, InstitutionCheckIn::class, InstitutionActivityRequest::class, Task::class, AgendaItem::class, Vote::class, Dutiable::class, InstitutionSecretary::class, Calendar::class, FileableFile::class] as $model) {
             $model::observe(RepStatisticsObserver::class);
         }
-        foreach ([Duty::class, User::class, Institution::class, DutyType::class, InstitutionType::class, ResponsibilityGrant::class] as $model) {
+        foreach ([Duty::class, User::class, Institution::class, DutyType::class, InstitutionType::class, ResponsibilityGrant::class, ResponsibilityExemption::class] as $model) {
             $model::observe(QueueMailingListSync::class);
         }
         Document::observe(DocumentObserver::class);
-        foreach ([Duty::class, User::class, Institution::class, DutyType::class, ResponsibilityGrant::class, Role::class, Resource::class, DutyDutyType::class] as $model) {
+        foreach ([Duty::class, User::class, Institution::class, DutyType::class, ResponsibilityGrant::class, ResponsibilityExemption::class, Role::class, Resource::class, DutyDutyType::class] as $model) {
             $model::observe(QueueReservationReviewSync::class);
         }
         // Permission cache invalidation for users, roles, duties

@@ -31,7 +31,7 @@ class AgendaItemProblemController extends AdminController
             // The meeting's institutions become the problem's too, within its padalinys (ProblemRequest's rule).
             $problem->institutions()->syncWithoutDetaching(
                 $meeting->institutions()
-                    ->where('institutions.tenant_id', $problem->tenant_id)
+                    ->whereNull('institutions.archived_at')->where('institutions.tenant_id', $problem->tenant_id)
                     ->pluck('institutions.id')
                     ->all()
             );

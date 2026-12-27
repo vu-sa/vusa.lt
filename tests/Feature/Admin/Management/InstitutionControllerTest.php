@@ -116,7 +116,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('reads an active institution outside their reach as its public face only', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $institution = Institution::factory()->for(Tenant::factory())->create();
         $institution->tasks()->create(['name' => 'Internal task']);
         FileableFile::factory()->create(['fileable_type' => MorphMap::alias(Institution::class), 'fileable_id' => $institution->id]);
         $duty = Duty::factory()->for($institution)->create();
@@ -163,7 +163,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('says the meetings exist but are hidden when they are not public', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $institution = Institution::factory()->for(Tenant::factory())->create();
         Meeting::factory()->hasAttached($institution)->create();
 
         asUserWithInertia($this->user)->get(route('institutions.show', $institution))
@@ -178,7 +178,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('the public face keeps public meeting summaries typed in both loads', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 1]);
+        $institution = Institution::factory()->for(Tenant::factory())->create();
         $type = InstitutionType::factory()->create();
         $institution->types()->attach($type);
         $settings = app(MeetingSettings::class);
@@ -205,7 +205,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('cannot open an inactive institution outside their reach', function (): void {
-        $institution = Institution::factory()->for(Tenant::factory())->create(['is_active' => 0]);
+        $institution = Institution::factory()->for(Tenant::factory())->archived()->create();
 
         asUser($this->user)->get(route('institutions.show', $institution))->assertForbidden();
     });
@@ -292,7 +292,7 @@ describe('authorized access', function (): void {
     });
 
     test('only someone who can edit the institution sees who takes a duty over next', function (): void {
-        $institution = Institution::factory()->for($this->tenant)->create(['is_active' => 1]);
+        $institution = Institution::factory()->for($this->tenant)->create();
         $duty = Duty::factory()->for($institution)->create();
         [$current, $next] = User::factory()->count(2)->create();
         $duty->users()->attach($current, ['start_date' => today()->subYear(), 'end_date' => today()]);
@@ -367,7 +367,7 @@ describe('authorized access', function (): void {
         usesTypesense();
         config(['scout.queue' => false]);
         $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
-        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'is_active' => true]);
+        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         $institution->types()->attach($vusaType);
         $institution->fresh()->searchable();
         $indexedStatus = fn () => new Client(config('scout.typesense.client-settings'))
@@ -885,18 +885,15 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('can deactivate an institution and keep managing its admin record', function (): void {
-        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'is_active' => true]);
+    test('can archive an institution, which stays readable but not editable', function (): void {
+        $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
-        asUser($this->admin)->put(route('institutions.update', $institution), [
-            'name' => ['lt' => 'Neaktyvi institucija', 'en' => 'Inactive institution'],
-            'tenant_id' => $this->tenant->id,
-            'is_active' => false,
-        ])->assertRedirect()->assertSessionHasNoErrors();
+        asUser($this->admin)->patch(route('institutions.archive', $institution))
+            ->assertRedirect()->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('institutions', ['id' => $institution->id, 'is_active' => false]);
+        expect($institution->fresh()->isArchived())->toBeTrue();
         asUser($this->admin)->get(route('institutions.show', $institution))->assertOk();
-        asUser($this->admin)->get(route('institutions.edit', $institution))->assertOk();
+        asUser($this->admin)->get(route('institutions.edit', $institution))->assertForbidden();
     });
 
     test('can delete institution', function (): void {
@@ -1319,18 +1316,27 @@ describe('padalinys, deletion and trash', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create();
         $institution->delete();
 
-        asUser($this->admin)->patch(route('institutions.restore', $institution))->assertRedirect(route('institutions.show', $institution));
+        $trash = route('institutions.index', ['showDeleted' => 'true']);
+        $url = route('institutions.show', $institution, absolute: false);
+
+        asUser($this->admin)->from($trash)->patch(route('institutions.restore', $institution))
+            ->assertRedirect($trash)
+            ->assertSessionHas('toast_action', ['url' => $url]);
+
+        asUserWithInertia($this->admin)->get($trash)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('flash.toast_action.url', $url));
 
         expect($institution->fresh()->trashed())->toBeFalse();
     });
 
-    test('restoring an untitled legacy institution opens an identifiable record without changing its title', function (): void {
+    test('restoring an untitled legacy institution returns to its record when restored from there', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create();
         $institution->delete();
         DB::table('institutions')->where('id', $institution->id)->update(['name' => null, 'short_name' => null]);
         $institution = $institution->fresh();
 
-        asUser($this->admin)->from(route('institutions.index', ['showDeleted' => true]))
+        asUser($this->admin)->from(route('institutions.show', $institution))
             ->patch(route('institutions.restore', $institution))
             ->assertRedirect(route('institutions.show', $institution))->assertSessionHas('success');
 
@@ -1508,8 +1514,8 @@ test('the institution picker includes retired programmes on current terms from o
     $institution = Institution::factory()->for($this->tenant)->create();
     $duty = Duty::factory()->for($institution)->create();
     $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
-    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-    $assigned = StudyProgram::factory()->retired()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
+    $assigned = StudyProgram::factory()->archived()->create();
     Dutiable::factory()->forDuty($duty)->withStudyProgram($assigned)->create(['end_date' => today()]);
 
     $ids = collect(InstitutionPresenter::management($institution)['studyPrograms'])->pluck('id');

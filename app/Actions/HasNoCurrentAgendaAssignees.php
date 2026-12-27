@@ -2,7 +2,10 @@
 
 namespace App\Actions;
 
+use App\Actions\Cadences\ResolveCadenceForInstitution;
+use App\Models\Cadence;
 use App\Models\Institution;
+use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Task;
@@ -11,7 +14,6 @@ use App\Support\MorphMap;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 final class HasNoCurrentAgendaAssignees
@@ -37,43 +39,38 @@ final class HasNoCurrentAgendaAssignees
         }
 
         $memo ??= collect();
-        $today = today();
-        $graceDate = $today->copy()->subDays(self::GRACE_DAYS);
 
-        foreach ($meeting->institutions as $institution) {
-            if (self::holdersOn($institution, $today, $memo)->intersect($assigneeIds)->isNotEmpty()
-                || self::holdersOn($institution, $graceDate, $memo)->intersect($assigneeIds)->isNotEmpty()
-                || self::nonEndedHolders($institution, $today, $memo)->intersect($assigneeIds)->isNotEmpty()) {
-                return false;
-            }
-        }
-
-        return true;
+        return $meeting->institutions
+            ->every(fn (Institution $institution): bool => self::mayStillFinish($institution, $memo)->intersect($assigneeIds)->isEmpty());
     }
 
-    /** @return Collection<int, string> */
-    private static function holdersOn(Institution $institution, Carbon $date, Collection $memo): Collection
+    /**
+     * Holders and secretaries whose term ended within the grace period, runs now or (for a duty) is yet to begin.
+     *
+     * @return Collection<int, string>
+     */
+    private static function mayStillFinish(Institution $institution, Collection $memo): Collection
     {
-        $key = $institution->id.':'.$date->toDateString();
+        $graceDate = today()->subDays(self::GRACE_DAYS)->toDateString();
+        $key = $institution->id.':'.$graceDate;
         if (! $memo->has($key)) {
-            $memo->put($key, GetInstitutionMembers::execute($institution, $date)
-                ->merge(GetInstitutionSecretaries::execute($institution, $date))->pluck('id'));
-        }
-
-        return $memo->get($key);
-    }
-
-    /** @return Collection<int, string> */
-    private static function nonEndedHolders(Institution $institution, Carbon $today, Collection $memo): Collection
-    {
-        $key = $institution->id.':not-ended:'.$today->toDateString();
-        if (! $memo->has($key)) {
-            $memo->put($key, Dutiable::query()
-                ->notEnded()
+            $holders = Dutiable::query()
+                ->where(fn (Builder $term) => $term->whereNull('end_date')->orWhereDate('end_date', '>=', $graceDate))
                 ->where('dutiable_type', MorphMap::alias(User::class))
                 ->whereHas('duty', fn (Builder $duty) => $duty->whereBelongsTo($institution))
                 ->distinct()
-                ->pluck('dutiable_id'));
+                ->pluck('dutiable_id');
+
+            $candidates = ResolveCadenceForInstitution::candidatesFor(collect([$institution->id]))[$institution->id];
+            $cadences = collect(range(0, self::GRACE_DAYS))
+                ->map(fn (int $daysAgo): ?Cadence => $candidates->first(fn (Cadence $cadence): bool => $cadence->contains(today()->subDays($daysAgo))))
+                ->filter();
+            $secretaries = InstitutionSecretary::query()
+                ->whereBelongsTo($institution)
+                ->whereIn('cadence_id', $cadences->pluck('id')->unique())
+                ->pluck('user_id');
+
+            $memo->put($key, $holders->merge($secretaries)->unique()->values());
         }
 
         return $memo->get($key);

@@ -20,14 +20,20 @@
               :aria-label="directionLabel(link)"
             />
             <span class="min-w-0 flex-1">
-              <Link :href="otherHref(link)" class="block truncate text-sm font-medium text-foreground hover:underline">
+              <InstitutionName
+                v-if="subject === 'institution'"
+                :name="otherName(link)"
+                :archived="link.other.is_active === false"
+                :href="otherHref(link)"
+                class="text-sm font-medium text-foreground"
+              />
+              <Link v-else :href="otherHref(link)" class="block truncate text-sm font-medium text-foreground hover:underline">
                 {{ otherName(link) }}
               </Link>
               <span class="block text-xs text-muted-foreground">
                 {{ link.kind_label }} · {{ directionLabel(link) }}<template v-if="link.scope && link.scope !== InstitutionTypeLinkScope.SameTenant"> · {{ link.scope_label }}</template>
               </span>
             </span>
-            <InactiveInstitutionBadge v-if="subject === 'institution'" :active="link.other.is_active" />
             <template v-if="canManage">
               <Button variant="ghost" size="sm" voice="sentence" data-testid="relationship-link-edit" @click="openEdit(link)">
                 {{ $t('common.edit') }}
@@ -82,7 +88,7 @@ import { ArrowLeft, ArrowLeftRight, ArrowRight, Link2, Plus } from '@lucide/vue'
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { ConfirmDialog, EmptyState, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { InstitutionTypeLinkScope } from '@/Types/enums';

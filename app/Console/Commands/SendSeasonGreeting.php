@@ -151,8 +151,7 @@ class SendSeasonGreeting extends Command
 
     private function getsEmailNow(User $user): bool
     {
-        return ($user->is_active ?? true)
-            && ! $user->isGloballyMuted()
+        return ! $user->isGloballyMuted()
             && $user->emailDeliveryFor(NotificationType::SeasonGreeting) === EmailDelivery::Immediate;
     }
 

@@ -4,36 +4,25 @@ namespace App\Actions;
 
 use App\Models\Duty;
 use App\Models\Institution;
-use App\Models\User;
-use App\Support\MorphMap;
+use App\Support\Archive\RecordHistory;
 use Illuminate\Support\Facades\DB;
 
 class TrashDuty
 {
-    /**
-     * A trashed duty's terms can no longer be ended, and its ex officio seats would keep granting access.
-     *
-     * @return bool whether the duty was trashed
-     */
-    public function execute(Duty $duty): bool
+    /** @return string|null why the duty stays, or null once it is in the trash */
+    public function execute(Duty $duty): ?string
     {
-        return DB::transaction(function () use ($duty): bool {
+        return DB::transaction(function () use ($duty): ?string {
             Institution::withTrashed()->whereKey($duty->institution_id)->lockForUpdate()->first();
             $duty->refreshForUpdate();
 
-            // Terms of deleted people are invisible to the admin, so they must not block.
-            $hasMembers = $duty->dutiables()->notEnded()
-                ->where('dutiable_type', MorphMap::alias(User::class))
-                ->whereIn('dutiable_id', User::query()->select('id'))
-                ->exists();
+            $reason = RecordHistory::deleteBlockedReason($duty);
 
-            if ($hasMembers) {
-                return false;
+            if ($reason === null) {
+                $duty->delete();
             }
 
-            $duty->delete();
-
-            return true;
+            return $reason;
         }, 3);
     }
 }

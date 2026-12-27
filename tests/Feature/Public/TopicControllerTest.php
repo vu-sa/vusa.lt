@@ -127,3 +127,30 @@ test('a topic page lists the newest pages first', function (): void {
             ->where('pages.1.id', $olderPage->id)
         );
 });
+
+test('a topic page names the tenant only for content of other tenants', function (): void {
+    $tag = Tag::factory()->topic()->create();
+    $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+
+    foreach ([$this->tenant, $otherTenant] as $index => $tenant) {
+        $tag->pages()->attach(Page::factory()->create([
+            'tenant_id' => $tenant->id,
+            'lang' => 'lt',
+            'is_active' => true,
+            'created_at' => now()->subDays($index + 1),
+        ]));
+        $tag->calendars()->attach(Calendar::factory()->create([
+            'tenant_id' => $tenant->id,
+            'is_draft' => false,
+            'date' => now()->addWeeks($index + 1),
+        ]));
+    }
+
+    $this->get(route('topic', ['subdomain' => 'www', 'lang' => 'lt', 'tag' => $tag->alias]))
+        ->assertInertia(fn (Assert $inertia) => $inertia
+            ->where('pages.0.tenant_name', null)
+            ->where('pages.1.tenant_name', $otherTenant->shortname)
+            ->where('events.0.tenant_name', null)
+            ->where('events.1.tenant_name', $otherTenant->shortname)
+        );
+});
