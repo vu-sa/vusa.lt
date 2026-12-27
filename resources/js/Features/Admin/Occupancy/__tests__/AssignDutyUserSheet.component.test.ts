@@ -667,4 +667,41 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(wrapper.text()).not.toContain('Ištrinti priskyrimą');
     });
   });
+
+  describe('live checks', () => {
+    const only = ['user_id', 'new_user.email', 'start_date', 'end_date', 'tenant_id'];
+    const endpoint = () => vi.mocked(lastForm().withPrecognition).mock.calls[0]![0] as unknown as () => { method: string };
+
+    it('waits for both the duty and the person', async () => {
+      const wrapper = mountSheet({ duty: null });
+      lastForm().isDirty = true;
+
+      await wrapper.get('[data-testid="member-search"]').trigger('click');
+      expect(lastForm().validate).not.toHaveBeenCalled();
+
+      await wrapper.get('[data-testid="duty-search"]').trigger('click');
+      await nextTick();
+      expect(lastForm().validate).toHaveBeenCalledWith({ only });
+      expect(endpoint()().method).toBe('post');
+    });
+
+    it('checks an edited term against its own record', async () => {
+      mountSheet({ dutiable: { id: 'd-1', duty_id: 'duty-1', dutiable_id: 'u-1', start_date: '2026-07-01', end_date: null, duty }, duty: null });
+      lastForm().isDirty = true;
+      lastForm().end_date = '2026-01-01';
+      await nextTick();
+
+      expect(lastForm().validate).toHaveBeenCalledWith({ only });
+      expect(endpoint()().method).toBe('patch');
+    });
+
+    it('leaves an ex officio term alone', async () => {
+      mountSheet({ dutiable: { id: 'd-1', via_dutiable_id: 'd-0', duty_id: 'duty-1', dutiable_id: 'u-1', start_date: '2026-07-01', end_date: null, duty }, duty: null });
+      lastForm().isDirty = true;
+      lastForm().end_date = '2026-01-01';
+      await nextTick();
+
+      expect(lastForm().validate).not.toHaveBeenCalled();
+    });
+  });
 });

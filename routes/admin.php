@@ -148,7 +148,8 @@ Route::post('navigation/updateOrder', [NavigationController::class, 'updateOrder
 /** @deprecated Merge records from the users list instead. */
 Route::get('users/merge', fn () => to_route('users.index')->with('info', __('shell.merge.redirect')))->name('users.merge');
 Route::post('users/merge', [UserController::class, 'mergeUsers'])->name('users.mergeUsers');
-Route::resource('users', UserController::class);
+Route::resource('users', UserController::class)
+    ->middleware(HandlePrecognitiveRequests::class);
 
 Route::put('users/{user}/super-admin', [UserController::class, 'updateSuperAdmin'])->name('users.superAdmin.update');
 Route::post('users/{user}/generate-password', [UserController::class, 'generatePassword'])->name('users.generatePassword');
@@ -276,7 +277,8 @@ Route::post('dutiables/timeline/apply', [DutiableTimelineController::class, 'app
 Route::post('dutiables/timeline/merge-preview', [DutiableTimelineController::class, 'previewMerge'])->name('dutiables.timeline.mergePreview');
 Route::post('dutiables/timeline/merge', [DutiableTimelineController::class, 'merge'])->name('dutiables.timeline.merge');
 Route::post('dutiables/{dutiable}/review-ex-officio', [DutiableTimelineController::class, 'reviewExOfficio'])->name('dutiables.reviewExOfficio');
-Route::resource('dutiables', DutiableController::class)->only(['store', 'edit', 'update', 'destroy']);
+Route::resource('dutiables', DutiableController::class)->only(['store', 'edit', 'update', 'destroy'])
+    ->middleware(HandlePrecognitiveRequests::class);
 /** @deprecated Merge records from the study-program list instead. */
 Route::get('studyPrograms/merge', fn () => to_route('studyPrograms.index')->with('info', __('shell.merge.redirect')))->name('studyPrograms.merge');
 Route::post('studyPrograms/merge', [StudyProgramController::class, 'mergeStudyPrograms'])->name('studyPrograms.mergeStudyPrograms');
@@ -284,11 +286,13 @@ Route::get('studyPrograms/import', [StudyProgramImportController::class, 'show']
 Route::post('studyPrograms/import/preview', [StudyProgramImportController::class, 'preview'])->name('studyPrograms.import.preview');
 Route::post('studyPrograms/import/apply', [StudyProgramImportController::class, 'apply'])->name('studyPrograms.import.apply');
 Route::delete('studyPrograms/import', [StudyProgramImportController::class, 'discard'])->name('studyPrograms.import.discard');
-Route::resource('studyPrograms', StudyProgramController::class)->except(['show']);
+Route::resource('studyPrograms', StudyProgramController::class)->except(['show'])
+    ->middleware(HandlePrecognitiveRequests::class);
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');
 Route::post('institutions/merge', [InstitutionController::class, 'mergeInstitutions'])->name('institutions.mergeInstitutions');
-Route::resource('institutions', InstitutionController::class);
+Route::resource('institutions', InstitutionController::class)
+    ->middleware(HandlePrecognitiveRequests::class);
 
 Route::get('tenants/{tenant}/main-page/edit', [TenantController::class, 'editMainPage'])->name('tenants.editMainPage');
 Route::post('tenants/{tenant}/main-page', [TenantController::class, 'updateMainPage'])->name('tenants.updateMainPage');

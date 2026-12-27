@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1432,
+  "total": 1418,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -56,15 +56,6 @@
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'tenant_id' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 8,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'title' does not exist on type 'FormDataErrors<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'title' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 4,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"lang\"' is not assignable to parameter of type 'NamedInputEvent | PrecognitionValidationConfig<never> | undefined'.": 1,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"lang\"' is not assignable to parameter of type 'never'.": 2,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"parent_id\"' is not assignable to parameter of type 'never'.": 2,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"permalink\"' is not assignable to parameter of type 'NamedInputEvent | PrecognitionValidationConfig<never> | undefined'.": 1,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"permalink\"' is not assignable to parameter of type 'never'.": 2,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"tenant_id\"' is not assignable to parameter of type 'NamedInputEvent | PrecognitionValidationConfig<never> | undefined'.": 1,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"tenant_id\"' is not assignable to parameter of type 'never'.": 2,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"title\"' is not assignable to parameter of type 'NamedInputEvent | PrecognitionValidationConfig<never> | undefined'.": 1,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type '\"title\"' is not assignable to parameter of type 'never'.": 2,
     "resources/js/Components/AdminForms/PageForm.vue | TS2345 | Argument of type 'Record<string, unknown>' is not assignable to parameter of type '(FormDataType<Record<string, unknown>> & ValidateFormData<Record<string, unknown>>) | (() => FormDataType<Record<string, unknown>> & ValidateFormData<...>)'.": 1,
     "resources/js/Components/AdminForms/PageForm.vue | TS2769 | No overload matches this call.": 1,
     "resources/js/Components/AdminForms/PageForm.vue | TS2783 | 'id' is specified more than once, so this usage will be overwritten.": 1,

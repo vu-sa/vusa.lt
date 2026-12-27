@@ -111,6 +111,29 @@ describe('FormPage.vue', () => {
     expect(wrapper.text()).toContain('Išsaugoti pakeitimus');
   });
 
+  it('moves focus to the errors after a failed save, but not for a live check', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const wrapper = mount(FormPage, {
+      props: { title: 'Test Form' },
+      slots: { default: '<input id="next-field">' },
+      global: { stubs },
+      attachTo: document.body,
+    });
+    const field = wrapper.get<HTMLInputElement>('#next-field').element;
+    field.focus();
+
+    await wrapper.setProps({ errors: { email: 'Užimtas' } });
+    await nextTick();
+    expect(document.activeElement).toBe(field);
+
+    await wrapper.get('form').trigger('submit');
+    await wrapper.setProps({ processing: true });
+    await wrapper.setProps({ processing: false });
+    await nextTick();
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="form-page-errors"]').element);
+    wrapper.unmount();
+  });
+
   it('renders validation error summary when errors prop is populated', () => {
     const wrapper = mount(FormPage, {
       props: {

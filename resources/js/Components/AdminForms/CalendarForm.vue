@@ -57,9 +57,7 @@
       :required="activeLocale === 'lt' || form.is_international"
       :char-count="form.title?.[activeLocale]?.length || 0"
       :error="form.errors[`title.${activeLocale}`]"
-      :validating="form.validating"
-      :valid="form.valid(`title.${activeLocale}`)"
-      :invalid="form.invalid(`title.${activeLocale}`)"
+      v-bind="fieldState(`title.${activeLocale}`)"
     >
       <Input
         id="title"
@@ -67,7 +65,7 @@
         type="text"
         :placeholder="FIELD_EXAMPLES.event[activeLocale]"
         :disabled="readOnly"
-        @change="form.validate(`title.${activeLocale}`)"
+        @change="check(`title.${activeLocale}`)"
       />
       <PermalinkPreviewHint v-if="isCreate" :preview="permalinkPreview" />
     </FormFieldWrapper>
@@ -81,14 +79,13 @@
           required
           :error="form.errors.date"
           :hint="isTimingLocked ? $t('meetings.announce.timing_locked') : undefined"
-          :valid="form.valid('date')"
-          :invalid="form.invalid('date')"
+          v-bind="fieldState('date')"
         >
           <DateTimePicker
             id="date"
             v-model="startDate"
             :disabled="readOnly || isTimingLocked"
-            @update:model-value="form.validate('date')"
+            @update:model-value="check('date')"
           />
         </FormFieldWrapper>
 
@@ -132,11 +129,10 @@
         :disabled="readOnly"
         :changed="permalinkChanged"
         :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį renginį')"
-        :validating="form.validating"
-        :valid="form.valid(`permalink.${activeLocale}`)"
-        :invalid="form.invalid(`permalink.${activeLocale}`) || Boolean(form.errors[`permalink.${activeLocale}`])"
+        v-bind="fieldState(`permalink.${activeLocale}`)"
+        :invalid="fieldState(`permalink.${activeLocale}`).invalid || Boolean(form.errors[`permalink.${activeLocale}`])"
         @update:permalink="form.permalink = { ...form.permalink, [activeLocale]: $event }"
-        @change="form.validate(`permalink.${activeLocale}`)"
+        @change="check(`permalink.${activeLocale}`)"
       />
       <PublicUrlHistoryCard
         :urls="combinedPublicUrls"
@@ -240,8 +236,7 @@
       id="facebook_url"
       :label="$t('forms.fields.facebook_url')"
       :error="form.errors.facebook_url"
-      :valid="form.valid('facebook_url')"
-      :invalid="form.invalid('facebook_url')"
+      v-bind="fieldState('facebook_url')"
     >
       <InputWithIcon
         id="facebook_url"
@@ -251,7 +246,7 @@
         type="url"
         :disabled="readOnly"
         placeholder="https://www.facebook.com/events/..."
-        @change="form.validate('facebook_url')"
+        @change="check('facebook_url')"
       />
     </FormFieldWrapper>
 
@@ -272,18 +267,16 @@
           v-model="form.tenant_id"
           :tenants="assignableTenants"
           :error="form.errors.tenant_id"
-          :valid="form.valid('tenant_id')"
-          :invalid="form.invalid('tenant_id')"
+          v-bind="fieldState('tenant_id')"
           :disabled="readOnly"
-          @update:model-value="form.validate('tenant_id')"
+          @update:model-value="check('tenant_id')"
         />
 
         <FormFieldWrapper
           id="event_type"
           :label="$t('Renginio tipas')"
           :error="form.errors.event_type_id"
-          :valid="form.valid('event_type_id')"
-          :invalid="form.invalid('event_type_id')"
+          v-bind="fieldState('event_type_id')"
         >
           <NativeSelect
             id="event_type"
@@ -439,6 +432,7 @@ import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
 import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { resolveTenantPublicHost } from '@/Composables/useTenantSubdomain';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
@@ -600,8 +594,7 @@ if (isCreate.value && form.tenant_id == null) {
   form.tenant_id = pickDefaultTenantId(props.assignableTenants);
 }
 
-// Set validation timeout
-form.setValidationTimeout(500);
+const { check, fieldState } = useLiveValidation(form);
 
 // Auto-fill the permalink from the title as the user types, for a new event only.
 if (isCreate.value) {
@@ -640,7 +633,7 @@ watch(pickedMeeting, (hit) => {
   form.date = `${start}:00`;
   form.end_date = null;
   revealed.value = revealed.value.filter(field => field !== 'end_date');
-  form.validate('meeting_id');
+  check('meeting_id');
 });
 
 // A newly added end is an hour after the start and follows it until the author sets the end.
@@ -694,7 +687,7 @@ watch([() => form.title?.lt, () => form.title?.en], ([titleLt, titleEn]) => {
 
 function onEventTypePicked(): void {
   isEventTypeTouched.value = true;
-  form.validate('event_type_id');
+  check('event_type_id');
 }
 
 const hasErrorIn = (...fields: string[]) => Object.keys(form.errors)

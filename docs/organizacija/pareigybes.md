@@ -341,6 +341,7 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    pabaiga. Pasirinkus ankstesnę kadenciją, datos užpildomos visam jos laikotarpiui. Kadencijos imamos
    iš institucijos [kadencijų](/sistema/nustatymai#kadencijos), o jei institucija savų neturi – iš bendrųjų.
 3. Jei reikia, datos pataisomos ranka – tada pasirinkimas tampa „Kitos datos“.
+   Jei narys tuo metu pareigybę jau eina arba pabaiga ankstesnė už pradžią, klaida parodoma dar prieš išsaugant.
 4. Dalyje **Rodoma vusa.lt** galima nurodyti papildomą el. paštą, nuotrauką, **Papildomą aprašymą**
    (viešame kontaktų sąraše jis rodomas vietoj pareigybės aprašymo) ir pažymėti **Viešame puslapyje
    naudoti originalų pareigybės pavadinimą**. Kuratorių pareigybėms čia pat rodomos ir
