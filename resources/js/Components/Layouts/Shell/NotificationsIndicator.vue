@@ -64,16 +64,28 @@
           <div
             v-for="notification in notifications"
             :key="notification.id"
-            class="group relative flex items-start gap-3 p-3.5 transition-colors hover:bg-foreground/[0.05] sm:gap-3.5"
-            :class="notification.read_at ? '' : 'bg-(--inset)'"
+            :class="[
+              'group relative flex items-start gap-3 transition-colors hover:bg-foreground/[0.05] sm:gap-3.5',
+              ROW_PADDING_CLASS,
+              !notification.read_at && 'bg-(--inset)',
+            ]"
           >
-            <!-- Square category icon box -->
-            <div
-              class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border"
+            <!-- Model mark when the notification maps to a model; otherwise the same size and rounding. -->
+            <EntityTypeMark
+              v-if="getNotificationModelType(notification)"
+              :type="getNotificationModelType(notification)!"
+              size="lg"
+              icon-only
+              class="mt-0.5"
+            />
+            <span
+              v-else
+              class="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xs"
               :style="familyStyle(getNotificationFamily(notification))"
+              aria-hidden="true"
             >
-              <component :is="getNotificationIcon(notification)" class="size-4" />
-            </div>
+              <component :is="getNotificationIcon(notification)" class="size-5" />
+            </span>
 
             <!-- Content Area -->
             <NotificationLink
@@ -88,7 +100,7 @@
                 </span>
                 <span
                   v-if="!notification.read_at"
-                  class="size-1.5 shrink-0 bg-brand-fill"
+                  class="size-1.5 shrink-0 rounded-sm bg-brand-fill"
                   aria-hidden="true"
                 />
               </div>
@@ -202,11 +214,14 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Bell, Check, Settings } from '@lucide/vue';
 
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { useRealtimeNotifications } from '@/Components/Notifications/useRealtimeNotifications';
 import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
 import {
   getNotificationIcon,
   getNotificationFamily,
+  getNotificationModelType,
   getNotificationTitle,
   getNotificationMessage,
   getNotificationUrl,

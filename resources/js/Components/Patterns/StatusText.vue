@@ -6,7 +6,7 @@
     :data-status-role="status.role"
   >
     <component :is="status.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-    <span>{{ $t(status.label) }}</span>
+    <span><slot>{{ $t(status.label) }}</slot></span>
   </span>
 </template>
 

@@ -14,6 +14,10 @@
       <template #sub>
         {{ subject }}<template v-if="task.cancelled_at">
           · {{ $t('tasks.cancelled') }}
+        </template><template v-else-if="task.is_overdue && !task.completed_at">
+          · <StatusText :status="taskStatuses.overdue" class="align-bottom font-medium" /><template v-if="task.due_date">
+            · {{ formatTaskDueDate(task.due_date, dateLocale) }}
+          </template>
         </template><template v-else-if="task.due_date">
           · <span :class="getDueDateUrgencyClasses(task)">{{ formatTaskDueDate(task.due_date, dateLocale) }}</span>
         </template>
@@ -30,7 +34,9 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
+import { StatusText } from '@/Components/Patterns';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { taskStatuses } from '@/Constants/statusIcons';
 import {
   formatTaskDueDate,
   getDueDateUrgencyClasses,

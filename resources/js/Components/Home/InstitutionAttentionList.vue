@@ -17,7 +17,43 @@
           :title-lines="2"
           class="flex-1 [&>a]:text-[0.9375rem] [&>a]:font-medium!"
         >
-          <template v-if="subParts(institution).length > 0" #sub>
+          <template v-if="institution.activity_request" #sub>
+            <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5" data-slot="institution-request-sub">
+              <template v-if="institution.is_followed">
+                <span class="inline-flex items-center gap-1 text-foreground" data-slot="institution-followed-mark">
+                  <Eye class="size-3.5" aria-hidden="true" />
+                  {{ $t('Seki') }}
+                </span>
+                <span aria-hidden="true">·</span>
+              </template>
+              <span>{{ $t(`activity_requests.campaigns.${institution.activity_request.campaign_type}`) }}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {{ formatDate(institution.activity_request.period_start) }} –
+                {{ institution.activity_request.period_end ? formatDate(institution.activity_request.period_end) : $t('activity_requests.legacy_period') }}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{{ $t('activity_requests.valid_until') }} {{ formatDate(institution.activity_request.expires_at) }}</span>
+              <template v-if="institution.activity_request.incomplete_meetings_count !== null && institution.activity_request.incomplete_meetings_count !== undefined">
+                <span aria-hidden="true">·</span>
+                <span
+                  :class="institution.activity_request.incomplete_meetings_count > 0 ? 'text-status-attention' : 'text-status-success'"
+                  data-slot="home-activity-request-progress"
+                >
+                  {{ institution.activity_request.incomplete_meetings_count > 0
+                    ? $t('activity_requests.complete_locked_badge', { count: String(institution.activity_request.incomplete_meetings_count) })
+                    : $t('activity_requests.ready_to_confirm') }}
+                </span>
+              </template>
+              <template v-if="(institution.activity_request.pending_count ?? 1) > 1">
+                <span aria-hidden="true">·</span>
+                <span class="font-medium text-foreground" data-slot="institution-pending-requests-count">
+                  {{ $tChoice('home.pending_requests_waiting', institution.activity_request.pending_count!, { count: String(institution.activity_request.pending_count) }) }}
+                </span>
+              </template>
+            </span>
+          </template>
+          <template v-else-if="subParts(institution).length > 0" #sub>
             <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <template v-for="(part, index) in subParts(institution)" :key="part">
                 <span v-if="index > 0" aria-hidden="true">·</span>
@@ -30,6 +66,14 @@
                   <NotebookPen class="size-3.5" aria-hidden="true" />
                   {{ $t('secretaries.dashboard.badge') }}
                 </span>
+                <span
+                  v-else-if="part === 'followed'"
+                  class="inline-flex items-center gap-1 text-foreground"
+                  data-slot="institution-followed-mark"
+                >
+                  <Eye class="size-3.5" aria-hidden="true" />
+                  {{ $t('Seki') }}
+                </span>
                 <span v-else-if="part === 'tenant'">{{ institution.tenant_name }}</span>
                 <StatusText v-else-if="part === 'status'" :status="statusOf(institution)!" />
                 <span v-else-if="part === 'detail'">{{ activityDetail(institution) }}</span>
@@ -38,15 +82,25 @@
             </span>
           </template>
         </CollectionPrimaryCell>
-        <CollectionRowActions v-if="institution.can_record !== false" :actions="[recordAction]" stacked @select="emit('record', institution)" />
+        <CollectionRowActions
+          v-if="institution.activity_request"
+          :actions="[answerAction(institution.activity_request)]"
+          stacked
+        />
+        <CollectionRowActions
+          v-else-if="institution.can_record !== false"
+          :actions="[recordAction]"
+          stacked
+          @select="emit('record', institution)"
+        />
       </div>
     </template>
   </CollectionRowList>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-import { NotebookPen, NotebookText } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { Eye, MessageSquareReply, NotebookPen, NotebookText } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -59,6 +113,7 @@ import { StatusText } from '@/Components/Patterns';
 import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { InstitutionActivityStatus } from '@/Types/enums';
+import type { InstitutionPendingRequest } from '@/Types/InstitutionActivity';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import type { InstitutionActivityInsight } from './types';
@@ -80,7 +135,17 @@ const recordAction = computed<AdminRecordAction>(() => ({
   primary: true,
 }));
 
-type SubPart = 'secretary' | 'tenant' | 'status' | 'detail' | 'days';
+// The answer page lives outside the Inertia app, so the action is a plain same-tab link.
+const answerAction = (request: InstitutionPendingRequest): AdminRecordAction => ({
+  key: 'answer',
+  label: $t('activity_requests.personal.answer'),
+  icon: MessageSquareReply,
+  href: request.answer_url,
+  plain: true,
+  primary: true,
+});
+
+type SubPart = 'secretary' | 'followed' | 'tenant' | 'status' | 'detail' | 'days';
 
 const dateFormatters = {
   day: (value: string) => formatDate(value, { format: 'short' }),
@@ -118,6 +183,7 @@ function subParts(institution: InstitutionActivityInsight): SubPart[] {
 
   return [
     (institution.is_secretary ?? institution.is_administered) ? 'secretary' : null,
+    institution.is_followed ? 'followed' : null,
     institution.tenant_name ? 'tenant' : null,
     status ? 'status' : null,
     detail ? 'detail' : (status && institution.is_active !== false && institution.effective_days_since_activity != null ? 'days' : null),

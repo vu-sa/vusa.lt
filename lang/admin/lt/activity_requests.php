@@ -12,7 +12,6 @@ return [
         'title' => 'Veiklos užklausos',
         'lead' => 'Čia matai, ko tavęs klausė apie institucijų veiklą, ir gali atsakyti į dar galiojančias užklausas.',
         'record_title' => 'Veiklos užklausos',
-        'active_title' => 'Laukia tavo atsakymo',
         'answer' => 'Atsakyti',
         'view_all' => 'Visos veiklos užklausos',
         'empty_title' => 'Veiklos užklausų nėra',

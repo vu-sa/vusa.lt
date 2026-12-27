@@ -74,6 +74,18 @@ const notifications: Notification[] = [
       url: '/mano/meetings/meeting-2',
     },
   },
+  {
+    id: 'notif-5',
+    type: 'App\\Notifications\\WelcomeNotification',
+    created_at: at(-8),
+    read_at: at(-7),
+    data: {
+      category: 'system',
+      title: 'Sveiki atvykę į Mano VU SA!',
+      body: 'Baigei pirmą pažintį su platforma.',
+      url: '/mano',
+    },
+  },
 ];
 
 /**

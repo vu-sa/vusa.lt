@@ -8,7 +8,7 @@
           :for="`notification-email-${emailOption.email}`"
           data-slot="digest-email-option"
           :class="[
-            'flex items-center gap-3 border border-border p-3 cursor-pointer select-none transition-colors pointer-coarse:min-h-11',
+            'flex items-center gap-3 rounded-md border border-border p-3 cursor-pointer select-none transition-colors pointer-coarse:min-h-11',
             'hover:bg-accent/60',
             isSelected(emailOption.email) ? 'border-brand/40 bg-brand/5' : '',
           ]"

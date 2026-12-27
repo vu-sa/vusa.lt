@@ -67,6 +67,8 @@ return [
     'validation' => [
         'current_password_required' => 'Dabartinis slaptažodis yra privalomas.',
         'current_password_string' => 'Dabartinis slaptažodis turi būti tekstas.',
+        'current_password_not_set' => 'Negali pakeisti slaptažodžio, nes dabartinis slaptažodis nenustatytas.',
+        'current_password_incorrect' => 'Dabartinis slaptažodis neteisingas.',
         'password_required' => 'Naujas slaptažodis yra privalomas.',
         'password_confirmed' => 'Slaptažodžio patvirtinimas nesutampa.',
         'password_confirmation_required' => 'Slaptažodžio patvirtinimas yra privalomas.',

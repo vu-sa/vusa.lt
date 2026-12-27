@@ -67,6 +67,8 @@ return [
     'validation' => [
         'current_password_required' => 'The current password is required.',
         'current_password_string' => 'The current password must be text.',
+        'current_password_not_set' => 'You cannot change the password because no current password is set.',
+        'current_password_incorrect' => 'The current password is incorrect.',
         'password_required' => 'The new password is required.',
         'password_confirmed' => 'The password confirmation does not match.',
         'password_confirmation_required' => 'The password confirmation is required.',

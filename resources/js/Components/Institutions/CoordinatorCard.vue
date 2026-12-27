@@ -27,9 +27,8 @@ import { UserRound } from '@lucide/vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import PeopleContactList from '@/Components/Avatars/PeopleContactList.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
+import type { HomeCoordinator } from '@/Components/Home/types';
 import { resolveDutyNameGender } from '@/Utils/String';
-
-import type { HomeCoordinator } from './types';
 
 const props = defineProps<{
   /** The institution managers the rep asks when stuck (O22), one per padalinys; empty when none is configured. */

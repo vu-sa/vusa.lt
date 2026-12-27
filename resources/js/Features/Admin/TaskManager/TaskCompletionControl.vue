@@ -27,7 +27,7 @@
 
     <span
       v-else-if="task.can_be_manually_completed === false"
-      class="flex size-6 items-center justify-center border border-border"
+      class="flex size-6 items-center justify-center rounded-xs border border-border"
       :style="familyStyle(getTaskActionFamily(task.action_type))"
       :title="$t('tasks.manager.completes_automatically')"
     >

@@ -139,7 +139,7 @@ import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
-import CoordinatorCard from '@/Components/Home/CoordinatorCard.vue';
+import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
 import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
 import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
 import type { HomeCoordinator, HomeFollowedInstitutions, HomeMeeting, InstitutionActivityInsight } from '@/Components/Home/types';

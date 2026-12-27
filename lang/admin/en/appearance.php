@@ -64,7 +64,7 @@ return [
         'feels_like' => 'feels like :temperature°',
         'show_feels_like' => 'Show the feels-like temperature',
         'show_measured' => 'Show the measured temperature',
-        'source' => 'Meteo LT',
+        'source' => 'Source: Meteo.lt',
         'source_full' => 'Data from the Lithuanian Hydrometeorological Service, CC BY-SA 4.0',
         'city' => 'Whose weather to show',
     ],

@@ -66,9 +66,12 @@
 
       <UsersAvatarGroup v-else-if="column.key === 'users'" :users="item.users ?? []" :size="28" :max="3" />
 
-      <span v-else-if="column.key === 'due_date'" :class="['text-sm tabular-nums', getDueDateUrgencyClasses(item)]">
-        {{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}
-      </span>
+      <div v-else-if="column.key === 'due_date'" class="flex flex-col gap-0.5 text-sm tabular-nums">
+        <StatusText v-if="item.is_overdue && !item.completed_at" :status="taskStatuses.overdue" class="text-xs font-medium" />
+        <span :class="getDueDateUrgencyClasses(item)">
+          {{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}
+        </span>
+      </div>
     </template>
 
     <template #preview="{ item }">
@@ -119,7 +122,8 @@ import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { ConfirmDialog, EmptyState, StatusText } from '@/Components/Patterns';
+import { taskStatuses } from '@/Constants/statusIcons';
 import { Button } from '@/Components/ui/button';
 import { TaskIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';

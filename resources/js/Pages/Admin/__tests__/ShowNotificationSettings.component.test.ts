@@ -149,12 +149,25 @@ describe('ShowNotificationSettings', () => {
     expect(wrapper.findComponent(Select).props('modelValue')).toBe(18);
   });
 
-  it('mutes immediately through its own endpoint', async () => {
+  it('renders extra settings wrapper only for rows that actually have extra settings', () => {
     const wrapper = mountPage();
 
-    await wrapper.find('[data-testid="mute-4"]').trigger('click');
+    expect(wrapper.find('[data-type="task_assigned"] [data-slot="notification-type-extra"]').exists()).toBe(false);
+    expect(wrapper.find('[data-type="task_reminder"] [data-slot="notification-type-extra"]').exists()).toBe(true);
+  });
 
-    expect(router.patch).toHaveBeenCalledWith(route('profile.muteNotifications'), { hours: 4 }, expect.any(Object));
+  it('mutes immediately through its own endpoint for a week or a month only', async () => {
+    const wrapper = mountPage();
+
+    expect(wrapper.find('[data-testid="mute-1"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="mute-4"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="mute-24"]').exists()).toBe(false);
+
+    await wrapper.find('[data-testid="mute-168"]').trigger('click');
+    expect(router.patch).toHaveBeenCalledWith(route('profile.muteNotifications'), { hours: 168 }, expect.any(Object));
+
+    await wrapper.find('[data-testid="mute-720"]').trigger('click');
+    expect(router.patch).toHaveBeenCalledWith(route('profile.muteNotifications'), { hours: 720 }, expect.any(Object));
   });
 
   it('unmutes without submitting the settings form, which would cancel the request', async () => {

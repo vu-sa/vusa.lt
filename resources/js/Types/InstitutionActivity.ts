@@ -24,12 +24,28 @@ export interface InstitutionActivityStatus {
   last_completed_check_in_at?: string | null;
 }
 
+export interface InstitutionPendingRequest {
+  id: string;
+  campaign_type: string;
+  period_start: string;
+  period_end: string | null;
+  expires_at: string;
+  answer_url: string;
+  incomplete_meetings_count?: number | null;
+  /** How many open activity requests wait for this institution (defaults to 1). */
+  pending_count?: number;
+}
+
 export interface InstitutionActivityInsight {
   is_active?: boolean;
   /** False when the institution's scope is excluded from RepMetricSettings::$counted_institution_scopes. */
   tracks_periodicity?: boolean;
   /** False when the viewer may neither record a meeting nor report a check-in there. */
   can_record?: boolean;
+  /** True when the viewer follows this institution. */
+  is_followed?: boolean;
+  /** Oldest open activity request waiting for the viewer on this institution. */
+  activity_request?: InstitutionPendingRequest | null;
   id: string;
   name: string;
   /** Colours the institution's icon. */

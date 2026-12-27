@@ -176,16 +176,30 @@ describe('saving', function (): void {
 });
 
 describe('muting', function (): void {
-    test('applies at once and can be lifted', function (): void {
-        asUser($this->user)->patch(route('profile.muteNotifications'), ['hours' => 4])->assertSessionHas('success');
+    test('applies at once for a week or a month and can be lifted', function (int $hours): void {
+        asUser($this->user)->patch(route('profile.muteNotifications'), ['hours' => $hours])->assertSessionHas('success');
         expect($this->user->refresh()->isGloballyMuted())->toBeTrue();
 
         asUser($this->user)->patch(route('profile.muteNotifications'), ['hours' => null])->assertSessionHas('success');
         expect($this->user->refresh()->isGloballyMuted())->toBeFalse();
-    });
+    })->with([168, 720]);
 
-    test('only offers the listed durations', function (): void {
-        asUser($this->user)->patch(route('profile.muteNotifications'), ['hours' => 10000])->assertSessionHasErrors('hours');
+    test('only offers a week and a month', function (int $hours): void {
+        asUser($this->user)->patch(route('profile.muteNotifications'), ['hours' => $hours])->assertSessionHasErrors('hours');
+    })->with([1, 4, 24, 10000]);
+
+    test('keeps an existing shorter mute until it ends', function (): void {
+        $mutedUntil = now()->addHours(2)->toIso8601String();
+        $this->user->update(['notification_preferences' => ['muted_until' => $mutedUntil]]);
+
+        expect($this->user->refresh()->isGloballyMuted())->toBeTrue();
+
+        asUser($this->user)
+            ->get(route('profile.notifications'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('notificationPreferences.muted_until', $mutedUntil)
+            );
     });
 });
 

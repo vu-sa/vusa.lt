@@ -11,7 +11,7 @@
       <p class="max-w-prose text-xs leading-snug text-pretty text-muted-foreground">
         {{ $t(`notifications.types.${type.value}.description`) }}
       </p>
-      <div v-if="$slots.default" class="pt-2">
+      <div v-if="hasExtraContent()" class="pt-2" data-slot="notification-type-extra">
         <slot />
       </div>
     </div>
@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { Comment, computed, Fragment, Text, useSlots, type VNode } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { BellOff, BellRing, Lock } from '@lucide/vue';
 
@@ -83,6 +83,18 @@ const emit = defineEmits<{
   'update:email': [value: EmailDeliveryValue];
   'update:push': [value: boolean];
 }>();
+
+const slots = useSlots();
+
+const hasRenderableNode = (nodes: VNode[] | undefined): boolean =>
+  (nodes ?? []).some((node) => {
+    if (node.type === Comment) return false;
+    if (node.type === Text) return typeof node.children === 'string' && node.children.trim().length > 0;
+    if (node.type === Fragment) return Array.isArray(node.children) && hasRenderableNode(node.children as VNode[]);
+    return true;
+  });
+
+const hasExtraContent = () => hasRenderableNode(slots.default?.());
 
 // Computed: the admin bundle mounts before its translations load.
 const emailOptions = computed(() => emailDeliveryOptions());
