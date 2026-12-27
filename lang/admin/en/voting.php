@@ -3,7 +3,7 @@
 return [
     'field_decision_tooltip' => "The final decision of the entire body on this issue. Select: adopted (positive vote), not adopted (negative vote), or abstained (no decision was made / didn't vote).",
     'field_student_vote_tooltip' => 'How the student representative(s) voted on this issue.',
-    'field_student_benefit_tooltip' => 'Assess and reflect, whether the decision is beneficial to students. For example: favourable – improves study quality, provides more flexibility; unfavourable – reduces retake opportunities, tightens requirements.',
+    'field_student_benefit_tooltip' => 'The representatives\' own view of whether the decision benefits students. Favourable: for example, it improves study quality or adds flexibility; unfavourable: it tightens requirements. Optional: leave it empty if you are unsure.',
     'field_description_tooltip' => 'Briefly describe what was discussed or decided. Include key points that may be relevant to other representatives (and students, if the meeting is made public).',
     'help_title' => 'How to fill in voting data',
     'help_description' => 'Voting data helps track student representation activities and ensures transparency.',
@@ -11,7 +11,7 @@ return [
     'help_why_important_text' => 'Voting data allows students to see how their representatives vote and whether decisions align with student interests. This promotes accountability and helps evaluate representation effectiveness.',
     'help_tips_title' => 'Tips for filling in',
     'help_tip_1' => 'Fill in immediately after the meeting while information is fresh',
-    'help_tip_2' => "If unsure about student benefit – select 'neutral' and explain in the description",
+    'help_tip_2' => 'If you are unsure about the benefit to students, leave it empty. Choose “Neutral” when the decision neither helps nor harms students',
     'help_tip_3' => 'Mention important arguments or discussions in the description',
     'help_contact' => 'If you have questions – contact your student representative coordinator',
 
@@ -19,7 +19,7 @@ return [
     'help_agenda_status_description' => 'Each agenda item is publicly displayed based on its type and voting result. Here is what each status means:',
     'status_aligned_admin_help' => 'The final decision matches how student representatives voted. Mark when the body agreed with what students voted for.',
     'status_misaligned_admin_help' => 'The final decision differs from how student representatives voted. Mark when the body decided differently than students.',
-    'status_neutral_admin_help' => 'Students abstained or the decision had no clear benefit or harm to students.',
+    'status_neutral_admin_help' => 'The body abstained on the item: it was neither adopted nor rejected.',
     'status_mixed_admin_help' => 'The item has several votes and no main one, and their results differ. If one vote decides the item, mark it as the main vote.',
     'status_no_vote_admin_help' => 'A voting item, but voting data has not been entered yet. Do not forget to fill it in!',
     'status_deferred_admin_help' => 'The item was moved to a later meeting. Select type "Deferred".',

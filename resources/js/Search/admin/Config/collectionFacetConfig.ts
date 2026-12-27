@@ -124,7 +124,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'student_benefit',
-      label: 'Palankumas studentams',
+      label: 'Nauda studentams',
       type: 'checkbox',
       icon: 'Scale',
       defaultOpen: false,

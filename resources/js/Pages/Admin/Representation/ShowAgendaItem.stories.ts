@@ -1,4 +1,7 @@
+import { expect, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
@@ -84,6 +87,7 @@ const scenarios = {
   withdrawn: { label: 'Withdrawn', item: { type: AgendaItemType.Withdrawn } },
   not_voted: { label: 'Voting: nothing answered', item: voting([vote(0, null, null, null)]) },
   partly: { label: 'Voting: partly answered', item: voting([vote(0, 'positive', null, null)]) },
+  without_benefit: { label: 'Voting: student benefit not assessed', item: voting([vote(0, 'positive', 'positive', null)]) },
   voting: { label: 'Voting: students agree', item: voting([vote(0, 'positive', 'positive', 'positive')], filled) },
   misaligned: { label: 'Voting: against the students', item: voting([vote(0, 'positive', 'negative', 'negative')]) },
   rejected: { label: 'Voting: rejected', item: voting([vote(0, 'negative', 'negative', 'positive')]) },
@@ -296,6 +300,25 @@ export const Withdrawn = meta.story({ tags: ['variant'], args: { state: 'withdra
 export const NotVoted = meta.story({ tags: ['variant'], args: { state: 'not_voted' } });
 
 export const PartlyAnswered = meta.story({ tags: ['variant'], args: { state: 'partly' } });
+
+/** Complete without the optional student benefit, which can be added and taken back. */
+export const WithoutBenefit = meta.story({
+  tags: ['variant'],
+  args: { state: 'without_benefit' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const row = within(await within(canvasElement).findByTestId('vote-row-student_benefit'));
+    await userEvent.click(row.getByRole('button', { name: 'Palanku' }));
+    await userEvent.click(row.getByRole('button', { name: /Keisti/ }));
+    await userEvent.click(row.getByRole('button', { name: 'Išvalyti' }));
+    await expect(row.getByRole('button', { name: 'Palanku' })).toHaveAttribute('aria-pressed', 'false');
+  },
+});
+
+export const WithoutBenefitPhone = meta.story({ args: { state: 'without_benefit' }, ...phoneStory, tags: ['variant'] });
+
+/** A reader sees no row for a benefit nobody assessed. */
+export const WithoutBenefitReader = meta.story({ tags: ['variant'], args: { state: 'without_benefit', access: 'reader' } });
 
 export const Voting = meta.story({ tags: ['variant'], args: { state: 'voting' } });
 

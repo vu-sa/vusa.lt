@@ -125,7 +125,7 @@ describe('ShowAgendaItem.vue', () => {
         template: 'staff_evaluation',
         template_schema: staffEvaluationTemplate,
         template_data: { full_name: 'Jonas Jonaitis', position: 'professor', procedure: 'attestation' },
-        votes: [{ id: 'v1', is_main: true, is_consensus: false, decision: 'positive', student_vote: 'positive', student_benefit: null, title: {}, note: {}, order: 0 }],
+        votes: [{ id: 'v1', is_main: true, is_consensus: false, decision: 'positive', student_vote: null, student_benefit: null, title: {}, note: {}, order: 0 }],
       };
       const checks = createWrapper({ agendaItem, confirmation: { ...ready, ready: false } }).findAll(`${row} [data-check]`);
 

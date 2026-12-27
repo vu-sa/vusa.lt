@@ -130,7 +130,6 @@ return [
         'field_type' => 'item type',
         'field_decision' => 'decision',
         'field_student_vote' => 'student position',
-        'field_student_benefit' => 'benefit to students',
         'items_missing' => ':count incomplete item|:count incomplete items',
         'agenda_complete' => 'Agenda complete',
         'agenda_incomplete' => 'Incomplete agenda',
@@ -178,6 +177,7 @@ return [
         'manage_votes' => 'Manage votes',
         'manage_votes_description' => 'Vote questions, notes, order and the main vote.',
         'change_answer' => 'Change',
+        'optional' => 'optional',
         'type_question' => [
             'meeting_past' => 'How was this item handled at the meeting?',
             'meeting_upcoming' => 'How will this item be handled at the meeting?',

@@ -53,7 +53,7 @@ panašios temos.
 Visų posėdžių klausimų sąrašas pasiekiamas adresu `/mano/agendaItems`, o kiekvienas klausimas turi
 savo puslapį `/mano/agendaItems/{id}`.
 
-<DocScreenshot name="agenda-item-record" alt="Darbotvarkės klausimo puslapis: būsena, institucija, posėdis, rezultato laukai Sprendimas, Studentų balsas ir Nauda studentams bei atstovų pastabos" caption="Klausimas, kuriam dar nepažymėta nauda studentams." />
+<DocScreenshot name="agenda-item-record" alt="Darbotvarkės klausimo puslapis: būsena, institucija, posėdis, rezultato laukai Sprendimas, Studentų balsas ir Nauda studentams bei atstovų pastabos" caption="Klausimas, kuriam dar nepažymėtas studentų balsas." />
 
 ## Susitarimai {#susitarimai}
 
@@ -154,23 +154,33 @@ pagrindinį juo tapdavo kitas.
 
 </ChangelogNote>
 
-Kiekviename balsavime žymimi trys laukai:
+Kiekviename balsavime žymimi du pagrindiniai laukai ir neprivalomas vertinimas:
 
 | Laukas | Reikšmės |
 |---|---|
 | **Sprendimas** – ar institucija klausimą priėmė | Priimtas · Nepriimtas · Susilaikyta |
 | **Studentų balsas** – kaip balsavo studentų atstovai | Pritarė · Nepritarė · Susilaikė |
-| **Nauda studentams** – ar sprendimas palankus studentams | Palanku · Nepalanku · Neutralu |
+| **Nauda studentams** (neprivaloma) – ar sprendimas palankus studentams | Palanku · Nepalanku · Neutralu |
 
-Tais pačiais žodžiais reikšmės rodomos ir sąrašo filtruose. **Bendru sutarimu** pažymi visus tris
-laukus teigiamai. Jis išsijungia pats, jei pakeičiamas sprendimas arba studentų balsas (bet ne nauda
-studentams).
+Tais pačiais žodžiais reikšmės rodomos ir sąrašo filtruose. **Bendru sutarimu** teigiamai pažymi
+sprendimą ir studentų balsą. Jis išsijungia pats, jei kuris nors iš jų pakeičiamas.
+
+**Nauda studentams** yra atstovų vertinimas. Jei abejojama, laukas paliekamas tuščias, o **Neutralu**
+reiškia, kad sprendimas įvertintas kaip nei naudingas, nei žalingas. Tuščias laukas klausimo
+užpildymui įtakos neturi ir skaitantiems nerodomas.
+
+<ChangelogNote date="2026-12-27" title="Nauda studentams neprivaloma">
+
+Anksčiau klausimas likdavo neužpildytas, kol nepažymėta nauda studentams, o **Bendru sutarimu** ją
+pažymėdavo kaip palankią.
+
+</ChangelogNote>
 
 ### VU SA darinių išimtis {#vusa-isimtis}
 
 Kai posėdis vyksta **VU SA darinyje** (parlamente, valdyboje ir pan.), atstovai ir yra
 organizacija, todėl žymimas **tik sprendimas**. Jei posėdis bendras VU SA darinio ir VU organo
-(ar kito išorinio organo), reikia visų trijų laukų. Institucijos rūšis aprašyta puslapyje
+(ar kito išorinio organo), reikia ir studentų balso. Institucijos rūšis aprašyta puslapyje
 [ViSAK](/visak/#institucijos-rusis).
 
 ### Kada klausimas užpildytas {#uzpildyta}
@@ -198,8 +208,7 @@ būsena sutampa su tipu (**Aptarimas**, **Atidėtas**, **Išbrauktas**, **Pertra
 **Nepažymėtas**. VU SA darinyje rodomas pats sprendimas: **Priimtas**, **Nepriimtas** arba
 **Neutralus sprendimas**.
 
-Būsena gali būti „Studentų pozicija priimta“, nors dar nepažymėta nauda studentams. Ar klausimui
-dar kažko trūksta, rodo posėdžio darbotvarkė.
+Ar klausimui dar kažko trūksta, rodo posėdžio darbotvarkė.
 
 ### Laikas, aprašymas ir pastabos
 

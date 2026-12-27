@@ -45,7 +45,7 @@
       <PreviewFact v-if="studentVote" :label="$t('Kaip balsavo studentai')">
         <StatusBadge :status="studentVote" />
       </PreviewFact>
-      <PreviewFact v-if="studentBenefit" :label="$t('Palankumas studentams')">
+      <PreviewFact v-if="studentBenefit" :label="$t('Nauda studentams')">
         <StatusBadge :status="studentBenefit" />
       </PreviewFact>
     </PreviewFacts>
