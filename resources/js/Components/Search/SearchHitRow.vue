@@ -34,7 +34,7 @@
           {{ hit.contextBadge }}
         </Badge>
 
-        <InactiveInstitutionBadge v-if="hit.inactiveInstitution" :active="false" />
+        <ArchivedInstitutionBadge v-if="hit.inactiveInstitution" :active="false" />
 
         <StatusBadge v-if="hit.statusBadge" :status="hit.statusBadge" class="shrink-0" />
       </div>
@@ -68,7 +68,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronRight, Link as LinkIcon, Clock } from '@lucide/vue';
 import { computed } from 'vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';

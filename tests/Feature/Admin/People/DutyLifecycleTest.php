@@ -446,16 +446,11 @@ describe('history filter', function (): void {
     });
 });
 
-test('an upcoming term blocks archiving a duty', function (bool $api): void {
+test('an upcoming term blocks archiving a duty', function (): void {
     $row = holdDuty($this->duty, User::factory()->create(), today()->addDay()->toDateString());
 
-    if ($api) {
-        asUser($this->admin)->patchJson(route('api.v1.admin.duties.status.update', $this->duty), ['is_active' => false])
-            ->assertUnprocessable()->assertJsonValidationErrors('archived_at');
-    } else {
-        asUser($this->admin)->patch(route('duties.archive', $this->duty))->assertSessionHasErrors('archived_at');
-    }
+    asUser($this->admin)->patch(route('duties.archive', $this->duty))->assertSessionHasErrors('archived_at');
 
     expect($this->duty->fresh()->is_active)->toBeTrue()
         ->and($row->fresh()->end_date)->toBeNull();
-})->with(['status endpoint' => true, 'archive action' => false]);
+});

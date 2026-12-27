@@ -48,6 +48,14 @@ describe('InstitutionDutiesSection', () => {
     vi.mocked(router.post).mockClear?.();
   });
 
+  it('calls an empty duty vacant only while it is in use', () => {
+    const wrapper = mountSection({ duties: [duties[0], { ...duties[1], is_active: false }], canManage: false });
+    const rows = wrapper.findAll('[data-slot="institution-duty-row"]');
+
+    expect(rows[0]!.text()).toContain('Neužimta');
+    expect(rows[1]!.text()).not.toContain('Neužimta');
+  });
+
   it.each<{ names: string[]; overrides?: Partial<UserWithPivot>; fixed: string | null }>([
     { names: ['Rūta', 'Ona'], fixed: 'Pirmininkė' },
     { names: ['Jonas', 'Petras'], fixed: 'Pirmininkas' },

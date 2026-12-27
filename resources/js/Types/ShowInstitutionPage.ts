@@ -75,6 +75,8 @@ export interface InstitutionPageData {
   id: string;
   name: string;
   is_active: boolean;
+  archived_at: string | null;
+  is_public: boolean;
   description: string | null;
   tenant: { id: number; shortname: string } | null;
   types: InstitutionPageType[];
@@ -268,7 +270,7 @@ export interface ShowInstitutionPageProps {
   overview: InstitutionOverviewData;
   activityRequests?: InstitutionHistory;
   canViewActivityRequests: boolean;
-  can: { update: boolean; delete: boolean; recordMeeting: boolean; reportActivity: boolean; askAboutActivity: boolean; createProblem: boolean; createDuty?: boolean; manageLinks: boolean };
+  can: { update: boolean; delete: boolean; unarchive: boolean; recordMeeting: boolean; reportActivity: boolean; askAboutActivity: boolean; createProblem: boolean; createDuty?: boolean; manageLinks: boolean };
   duties?: InstitutionPageDuty[];
   problems?: InstitutionProblem[];
   tasks?: InstitutionTask[];

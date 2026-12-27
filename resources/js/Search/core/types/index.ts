@@ -349,6 +349,7 @@ export interface InstitutionSearchResult {
   type_ids?: number[];
   created_at?: number;
   is_active?: boolean;
+  is_public?: boolean;
 }
 
 /**

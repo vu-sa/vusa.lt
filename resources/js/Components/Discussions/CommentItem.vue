@@ -46,7 +46,7 @@
         <!-- v-html: sanitized on write (Comment body mutator, sanitizeCommentBody) -->
         <div v-if="comment.body" class="comment-content mt-1 max-w-none text-sm text-foreground" v-html="comment.body" />
         <CommentImages v-if="comment.images?.length" :images="comment.images" />
-        <PollBlock v-if="comment.kind === 'poll' && comment.poll" :poll="comment.poll" @vote="(optionId) => $emit('vote', comment.id, optionId)" />
+        <PollBlock v-if="comment.kind === 'poll' && comment.poll" :poll="comment.poll" @vote="(optionId) => !readOnly && $emit('vote', comment.id, optionId)" />
 
         <footer
           :class="['flex flex-wrap items-center gap-x-1 gap-y-1', comment.reactions.length ? 'mt-1.5' : 'pointer-coarse:mt-1.5']"
@@ -56,6 +56,7 @@
 
           <!-- Pinned to the comment's corner with a mouse; inline under the comment on touch. -->
           <div
+            v-if="!readOnly"
             role="toolbar"
             :aria-label="$t('discussions.comment_actions')"
             data-slot="comment-action-bar"
@@ -132,7 +133,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, inject, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Ban, CheckCircle2, CornerDownRight, MoreHorizontal, Pencil, SmilePlus, ThumbsUp, Trash2 } from '@lucide/vue';
 
@@ -144,6 +145,7 @@ import CommentImages from '@/Components/Discussions/CommentImages.vue';
 import CommentReactions from '@/Components/Discussions/CommentReactions.vue';
 import PollBlock from '@/Components/Discussions/PollBlock.vue';
 import ReactionPicker from '@/Components/Discussions/ReactionPicker.vue';
+import { DISCUSSION_READ_ONLY } from '@/Components/Discussions/readOnly';
 import { authorDutyLabel, authorDutyPeriod, endedBefore } from '@/Components/Discussions/authorDuty';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
@@ -179,6 +181,7 @@ const emit = defineEmits<{
 }>();
 
 const editing = ref(false);
+const readOnly = inject(DISCUSSION_READ_ONLY, computed(() => false));
 
 const avatarUser = computed(() => ({
   id: props.comment.user.id ?? '',
@@ -214,6 +217,7 @@ const hasLikeChip = computed(() => props.comment.reactions.some(tally => tally.e
 const actionClass = 'flex size-8 items-center justify-center transition-[color,background-color,transform] duration-150 motion-safe:active:scale-90 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11';
 
 function toggle(emoji: string) {
+  if (readOnly.value) return;
   emit('toggle-reaction', props.comment.id, emoji);
 }
 

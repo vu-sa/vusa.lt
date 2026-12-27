@@ -110,7 +110,7 @@ import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
 import { StatusText } from '@/Components/Patterns';
-import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
+import { archivedStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { InstitutionActivityStatus } from '@/Types/enums';
 import type { InstitutionPendingRequest } from '@/Types/InstitutionActivity';
@@ -154,7 +154,7 @@ const dateFormatters = {
 
 function statusOf(institution: InstitutionActivityInsight) {
   if (institution.is_active === false) {
-    return inactiveInstitutionStatus;
+    return archivedStatus;
   }
 
   if (institution.tracks_periodicity === false || !institution.status) {

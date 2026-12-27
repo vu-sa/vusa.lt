@@ -130,6 +130,18 @@ describe('DiscussionPanel', () => {
     expect(mocks.fetchThread).toHaveBeenCalledTimes(1);
   });
 
+  it('drops every way to write or react when the record is archived', async () => {
+    const archived = thread([makeComment()]);
+    mocks.fetchThread.mockResolvedValue({ ...archived, meta: { ...archived.meta, me: { ...archived.meta.me, can_comment: false } } });
+
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Root body');
+    expect(wrapper.find('[data-testid="composer-launcher"]').exists()).toBe(false);
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(false);
+  });
+
   it('renders fetched threads with their replies', async () => {
     mocks.fetchThread.mockResolvedValue(thread([
       makeComment({ id: 'root1', body: '<p>Root one</p>', replies: [makeComment({ id: 'rep1', parent_id: 'root1', thread_root_id: 'root1', body: '<p>A reply</p>' })] }),

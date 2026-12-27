@@ -20,7 +20,7 @@
       </p>
     </header>
 
-    <div class="flex items-start gap-3">
+    <div v-if="!readOnly" class="flex items-start gap-3">
       <div v-if="currentUser" class="mt-1.75 hidden shrink-0 sm:block">
         <UserAvatar :user="currentUser" :size="32" />
       </div>
@@ -135,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, useId, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, provide, ref, useId, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ChevronDown, MessagesSquare } from '@lucide/vue';
@@ -143,6 +143,7 @@ import { ChevronDown, MessagesSquare } from '@lucide/vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CommentThread from '@/Components/Discussions/CommentThread.vue';
 import DiscussionTopic from '@/Components/Discussions/DiscussionTopic.vue';
+import { DISCUSSION_READ_ONLY } from '@/Components/Discussions/readOnly';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDiscussionThread } from '@/Composables/useDiscussionThread';
 import type { CommentData, CommentDraft, ComposerMode } from '@/Types/discussions';
@@ -186,6 +187,9 @@ const showClosed = ref(false);
 const composerOpen = ref(false);
 const skeletonRows = computed(() => Math.min(props.initialCount ?? 2, 3));
 const openTopicId = ref<string | null>(null);
+
+const readOnly = computed(() => meta.value.me.can_comment === false);
+provide(DISCUSSION_READ_ONLY, readOnly);
 
 const capabilities = computed(() => meta.value.capabilities);
 const layout = computed(() => capabilities.value.layout);

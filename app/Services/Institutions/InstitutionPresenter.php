@@ -449,17 +449,20 @@ class InstitutionPresenter
         return $options;
     }
 
-    /** @return array{update: bool, delete: bool, recordMeeting: bool, createProblem: bool, createDuty: bool, reportActivity: bool, manageLinks: bool, askAboutActivity: bool} */
+    /** @return array{update: bool, delete: bool, unarchive: bool, recordMeeting: bool, createProblem: bool, createDuty: bool, reportActivity: bool, manageLinks: bool, askAboutActivity: bool} */
     public static function abilities(Institution $institution, User $user, bool $readOnly): array
     {
+        $open = ! $institution->isArchived();
+
         return [
             'update' => $user->can('update', $institution),
             'delete' => $user->can('delete', $institution),
+            'unarchive' => ! $open && $user->can('unarchive', $institution),
             'recordMeeting' => ! $readOnly && $user->can('createFor', [Meeting::class, $institution]),
-            'createProblem' => $user->can('create', Problem::class),
-            'createDuty' => ! $readOnly && $user->can('create', Duty::class),
+            'createProblem' => $open && $user->can('create', Problem::class),
+            'createDuty' => $open && ! $readOnly && $user->can('create', Duty::class),
             'reportActivity' => ! $readOnly && $user->can('create', [InstitutionCheckIn::class, $institution]),
-            'manageLinks' => ! $readOnly && $user->can('create', InstitutionLink::class),
+            'manageLinks' => $open && ! $readOnly && $user->can('create', InstitutionLink::class),
             'askAboutActivity' => ! $readOnly && $user->can('askAboutActivity', [InstitutionCheckIn::class, $institution]),
         ];
     }

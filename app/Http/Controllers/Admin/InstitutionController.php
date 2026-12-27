@@ -31,7 +31,6 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\PublicUrl;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
-use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\Institutions\InstitutionPassTemplatesPresenter;
 use App\Services\Institutions\InstitutionPresenter;
 use App\Services\Meetings\PendingAgendaItems;
@@ -69,10 +68,6 @@ class InstitutionController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/People/IndexInstitution', [
-            'statusUpdateScope' => fn () => [
-                'all' => request()->user()->isSuperAdmin() || $this->authorizer->scope(request()->user(), 'institutions.update.padalinys')->isAllScope,
-                'tenantIds' => $this->authorizer->tenants(request()->user(), 'institutions.update.padalinys')->pluck('id')->values(),
-            ],
             'deletedCount' => $this->scopedTrashedCount(Institution::query(), 'tenant', 'institutions.read.padalinys'),
             // Following and own institutions are per user, so the index cannot carry them; the page filters Typesense by these ids.
             'followedInstitutionIds' => $request->user()->followedInstitutions()->pluck('institutions.id')->map(fn ($id): string => (string) $id)->values(),
@@ -233,7 +228,6 @@ class InstitutionController extends AdminController
         Inertia::share('seo.title', $institution->name);
 
         return Inertia::render('Admin/People/EditInstitution', [
-            'deactivation' => app(InstitutionDeactivationService::class)->summary($institution),
             'duties' => $institution->duties()->with(InstitutionPresenter::DUTY_HOLDERS)->orderBy('order')->get(['id', 'name', 'order', 'institution_id'])
                 ->map(fn (Duty $duty): array => [
                     'id' => $duty->id,
@@ -266,7 +260,10 @@ class InstitutionController extends AdminController
     {
         $action->execute($institution, $request->user());
 
-        return back()->with('success', $this->entityMessage('archived', 'institution'));
+        // The edit form is closed to an archived record, so it leads to the record page.
+        $target = url()->previous() === route('institutions.edit', $institution) ? to_route('institutions.show', $institution) : back();
+
+        return $target->with('success', $this->entityMessage('archived', 'institution'));
     }
 
     #[Authorize('unarchive', 'institution')]

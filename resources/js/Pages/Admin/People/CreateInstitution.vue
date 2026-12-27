@@ -35,7 +35,7 @@ const institution = {
   image_url: null,
   image_focal_point: null,
   logo_url: null,
-  is_active: true,
+  is_public: true,
   tenant_id: null,
   types: [],
 } as unknown as App.Entities.Institution;

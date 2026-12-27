@@ -147,7 +147,7 @@ export const operatingStatuses = {
   inactive: status('Nebeveikianti', 'neutral', true),
 } satisfies Record<string, StatusPresentation>;
 
-export const inactiveInstitutionStatus: StatusPresentation = status('Nebeveikianti institucija', 'neutral');
+export const archivedStatus: StatusPresentation = status('common.archive.status', 'neutral');
 export const notReservableStatus: StatusPresentation = status('Nerezervuojamas', 'neutral');
 /** Capacity counts items from reservations whose time ended but were not returned. */
 export const resourceAvailabilityDiscrepancyStatus: StatusPresentation = status('Pasibaigęs laikas', 'attention');

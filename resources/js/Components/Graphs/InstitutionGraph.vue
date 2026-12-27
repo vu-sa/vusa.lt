@@ -477,7 +477,7 @@ function render() {
     .attr('x', d => nodeRadius(d) + 4)
     .attr('y', '1.7em')
     .attr('class', 'text-xs fill-status-neutral')
-    .text($t('Nebeveikianti institucija'));
+    .text($t('common.archive.status'));
 
   nodeSelection
     .on('mouseenter', (_event: MouseEvent, d) => {

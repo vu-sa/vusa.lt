@@ -24,7 +24,7 @@
           </p>
           <p class="mt-2 text-sm text-muted-foreground">
             {{ $t('forms.tenants.primary_institution') }}: {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
-            <InactiveInstitutionBadge :active="item.primary_institution?.is_active" />
+            <ArchivedInstitutionBadge :active="item.primary_institution?.is_active" />
           </p>
         </div>
       </CollectionRow>
@@ -42,7 +42,7 @@
       <span v-else-if="column.key === 'type'" class="text-muted-foreground">{{ typeLabel(item.type) }}</span>
       <span v-else-if="column.key === 'primary_institution'" class="text-sm">
         {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
-        <InactiveInstitutionBadge :active="item.primary_institution?.is_active" />
+        <ArchivedInstitutionBadge :active="item.primary_institution?.is_active" />
       </span>
     </template>
   </CollectionPage>
@@ -66,7 +66,7 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { ConfirmDialog } from '@/Components/Patterns';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { TenantInstitution } from '@/Components/AdminForms/TenantForm.vue';

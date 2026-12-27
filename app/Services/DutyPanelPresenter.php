@@ -14,6 +14,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Policies\DutyPolicy;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Duties\DutyPresenter;
 use Illuminate\Support\Collection;
 
 class DutyPanelPresenter
@@ -109,6 +110,7 @@ class DutyPanelPresenter
     {
         return [
             'update' => (bool) $user?->can('update', $duty),
+            'unarchive' => $user !== null && DutyPresenter::canUnarchive($duty, $user),
             'managePeople' => (bool) $user?->can('managePeople', $duty),
             'assignQuota' => (bool) $user?->can('assignQuota', [Dutiable::class, $duty]),
             'reviewExOfficio' => (bool) $user?->can('managePeople', $duty)

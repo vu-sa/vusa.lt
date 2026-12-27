@@ -17,6 +17,7 @@ export interface DutyPreviewModel {
   institution: { id?: string; name: string; isActive?: boolean } | null;
   types: string[];
   memberCount: number;
+  inactive?: boolean;
   /** Search documents carry member names; database rows carry only the count. */
   currentMembers?: Member[];
   previousMembers?: Member[];
@@ -29,6 +30,7 @@ export interface DutyPreviewRecord {
   id: string | number;
   name: Translation;
   email?: string | null;
+  is_active?: boolean;
   dutiables_count?: number;
   current_users_count?: number;
   institution?: { id: string | number; name?: Translation; short_name?: Translation; is_active?: boolean } | null;
@@ -48,6 +50,7 @@ export function dutyPreviewFromSearch(duty: DutySearchResult): DutyPreviewModel 
     institution: institutionName ? { id: duty.institution_id, name: institutionName, isActive: duty.institution_is_active } : null,
     types: duty.type_titles ?? [],
     memberCount: duty.current_users_count ?? duty.current_user_names?.length ?? 0,
+    inactive: duty.is_active === false,
     currentMembers: members(duty.current_user_names, duty.current_user_ids),
     previousMembers: members(duty.previous_user_names, duty.previous_user_ids),
   };
@@ -65,5 +68,6 @@ export function dutyPreviewFromRecord(duty: DutyPreviewRecord): DutyPreviewModel
       : null,
     types: (duty.types ?? []).map(type => getTranslatedValue(type.title)).filter(Boolean),
     memberCount: duty.current_users_count ?? duty.dutiables_count ?? 0,
+    inactive: duty.is_active === false,
   };
 }

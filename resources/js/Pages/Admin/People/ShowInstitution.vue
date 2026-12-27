@@ -47,8 +47,9 @@
       </Button>
     </template>
 
-    <template v-if="assignmentLoading" #alert>
-      <p role="status" class="text-sm text-muted-foreground">
+    <template v-if="assignmentLoading || can.unarchive" #alert>
+      <ArchivedRecordAlert v-if="can.unarchive" entity="institutions" :record-id="institution.id" />
+      <p v-else role="status" class="text-sm text-muted-foreground">
         {{ $t('Kraunami duomenys') }}
       </p>
     </template>
@@ -222,8 +223,8 @@
 
     <template v-if="!readOnly" #comments>
       <div data-slot="record-activity">
-        <RecordActivity v-if="showComments" commentable-type="institution" :commentable-id="institution.id" :landmark="false" @cancel-empty="hideComments" />
-        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
+        <RecordActivity v-if="showComments || isArchived" commentable-type="institution" :commentable-id="institution.id" :landmark="false" @cancel-empty="hideComments" />
+        <FillActionButton v-else-if="!isArchived" :label="entityText('add', 'comment')" @click="revealComments" />
       </div>
     </template>
   </RecordPage>
@@ -267,6 +268,8 @@
     @close="closeTaskDetail"
     @report="reportFromDetail"
   />
+
+  <ArchiveRecordDialog v-if="can.update" v-model:open="archiveOpen" entity="institutions" :record-id="institution.id" :name="institution.name" />
 </template>
 
 <script setup lang="ts">
@@ -275,6 +278,7 @@ import { useIntersectionObserver } from '@vueuse/core';
 import { Link, WhenVisible, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
+  Archive,
   Calendar as CalendarIcon,
   CalendarRange,
   Clock,
@@ -291,6 +295,7 @@ import {
   UserCheck,
 } from '@lucide/vue';
 
+import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import InstitutionAbout from '@/Components/Institutions/InstitutionAbout.vue';
 import InstitutionActivityRequestHistory from '@/Components/Institutions/InstitutionActivityRequestHistory.vue';
 import { CadenceSection } from '@/Components/Cadences';
@@ -313,7 +318,7 @@ import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { enterInstitution } from '@/Composables/useRecordTrail';
 import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { inactiveInstitutionStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import { archivedStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
@@ -330,6 +335,8 @@ import { entityText } from '@/Utils/entityText';
 const { formatDate } = useDateFormatter();
 
 const props = defineProps<ShowInstitutionPageProps>();
+const isArchived = computed(() => props.institution.is_active === false);
+const archiveOpen = ref(false);
 const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
 
 watch(() => props.institution.id, () => enterInstitution(props.institution), { immediate: true });
@@ -356,7 +363,11 @@ const canUploadFiles = computed(() => props.can.update && !!props.institution.sh
 
 const tabs = computed<RecordPageSection[]>(() => {
   const overview: RecordPageSection = { value: 'overview', label: $t('Santrauka'), icon: LayoutGrid };
-  const duties: RecordPageSection[] = [{ value: 'duties', label: $t('Pareigybės'), count: props.institution.duties_count, icon: entityIcon(ModelEnum.DUTY) }];
+  // Nothing can be added to an archived record, so its empty sections go.
+  const kept = (count: number) => !isArchived.value || count > 0;
+  const duties: RecordPageSection[] = kept(props.institution.duties_count)
+    ? [{ value: 'duties', label: $t('Pareigybės'), count: props.institution.duties_count, icon: entityIcon(ModelEnum.DUTY) }]
+    : [];
   const meetings: RecordPageSection = { value: 'meetings', label: $t('Posėdžiai'), count: props.institution.meetings_count, icon: entityIcon(ModelEnum.MEETING) };
   const problems: RecordPageSection[] = (props.institution.problems_count ?? 0) > 0
     ? [{ value: 'problems', label: $t('Problemos'), count: props.institution.problems_count, icon: entityIcon(ModelEnum.PROBLEM) }]
@@ -380,8 +391,8 @@ const tabs = computed<RecordPageSection[]>(() => {
   return [
     overview,
     ...duties,
-    meetings,
-    { value: 'tasks', label: $t('Užduotys'), count: props.incompleteTasksCount, icon: entityIcon(ModelEnum.TASK) },
+    ...(kept(props.institution.meetings_count) ? [meetings] : []),
+    ...(isArchived.value ? [] : [{ value: 'tasks', label: $t('Užduotys'), count: props.incompleteTasksCount, icon: entityIcon(ModelEnum.TASK) }]),
     ...problems,
     // An empty Ryšiai gives way to an "add" action (see fillActions); an empty Failai stays for those who can upload into it.
     ...((props.institution.related_institutions_count > 0 || visitedOptionalSections.value.has('related'))
@@ -392,7 +403,7 @@ const tabs = computed<RecordPageSection[]>(() => {
       : []),
     ...activityRequests,
     ...(props.can.update ? [{ value: 'terms', label: $t('Kadencijos ir sekretoriai'), icon: CalendarRange }] : []),
-    { value: 'comments', label: $t('Komentarai'), icon: MessageSquare },
+    ...(kept(props.commentsCount ?? 0) ? [{ value: 'comments', label: $t('Komentarai'), icon: MessageSquare }] : []),
   ];
 });
 
@@ -476,7 +487,7 @@ const statusDateFormatters = {
 };
 
 const untrackedRecord = computed(() => (
-  props.institution.is_active !== false && !tracksPeriodicity.value && props.overview.activity_status
+  !isArchived.value && !tracksPeriodicity.value && props.overview.activity_status
     ? resolveUntrackedRecordActivity(props.overview.activity_status, statusDateFormatters)
     : null
 ));
@@ -485,8 +496,8 @@ const untrackedRecord = computed(() => (
 // only show a positive/factual card (upcoming meeting, active check-in, or last meeting) and omit
 // the card completely when there are no meetings or meetings are withheld.
 const activityStatus = computed<StatusPresentation | undefined>(() => {
-  if (props.institution.is_active === false) {
-    return inactiveInstitutionStatus;
+  if (isArchived.value) {
+    return archivedStatus;
   }
 
   if (!tracksPeriodicity.value) {
@@ -511,7 +522,11 @@ const activityStatus = computed<StatusPresentation | undefined>(() => {
 });
 
 const activityDetail = computed(() => {
-  if (props.institution.is_active === false || !props.overview.activity_status) {
+  if (isArchived.value) {
+    return props.institution.archived_at ? $t('archive.archived_on', { date: formatDate(props.institution.archived_at, { format: 'full' }) }) : null;
+  }
+
+  if (!props.overview.activity_status) {
     return null;
   }
 
@@ -524,6 +539,10 @@ const activityDetail = computed(() => {
 
 /** The date the status names opens its meeting; a date from a check-in has none. */
 const statusMeetingLink = computed(() => {
+  if (isArchived.value) {
+    return null;
+  }
+
   const status = props.overview.activity_status;
   if (status?.next_meeting_at) {
     return props.upcomingMeeting
@@ -551,6 +570,9 @@ const recordFacts = computed<RecordFact[]>(() => [
     icon: props.institution.has_public_meetings ? Globe : Lock,
     value: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
   },
+  ...(props.institution.is_public === false && !isArchived.value
+    ? [{ key: 'public-page', size: 'short' as const, label: $t('forms.fields.public_page'), icon: EyeOff, value: $t('forms.fields.not_shown_publicly') }]
+    : []),
   ...(props.institution.managers.length ? [{ key: 'managers', size: 'long' as const, label: $t('Koordinatoriai') }] : []),
 ]);
 
@@ -619,9 +641,13 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   if (!props.readOnly) {
     actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
-  // The public page of an inactive institution does not exist.
-  if (props.institution.is_active !== false) {
+  // An archived or hidden institution has no public page.
+  if (!isArchived.value && props.institution.is_public !== false) {
     actions.push({ key: 'public', group: 'view', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+  }
+
+  if (props.can.update) {
+    actions.push({ key: 'archive', group: 'change', label: $t('archive.archive'), icon: Archive });
   }
 
   // A member hears about the institution through their seat, so following is not offered.
@@ -650,6 +676,9 @@ const handleRecordAction = (key: string) => {
       break;
     case 'timeline':
       router.visit(route('dutiables.timeline', { institution: props.institution.id }));
+      break;
+    case 'archive':
+      archiveOpen.value = true;
       break;
     case 'follow':
       void toggleFollow();

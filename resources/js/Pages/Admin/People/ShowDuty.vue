@@ -6,6 +6,7 @@
     :title="dutyTitle"
     :entity-type="ModelEnum.DUTY"
     :status="dutyStatus"
+    :status-detail="archivedOn"
     facts-density="compact"
     :facts="recordFacts"
     :sections="tabs"
@@ -14,6 +15,10 @@
     :overflow-actions
     @action="handleRecordAction"
   >
+    <template v-if="can?.unarchive" #alert>
+      <ArchivedRecordAlert entity="duties" :record-id="duty.id" />
+    </template>
+
     <template #fact-institution>
       <div v-if="duty.institution" class="flex min-w-0 items-center gap-2">
         <Landmark class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -24,7 +29,7 @@
           >
             {{ duty.institution.name }}
           </Link>
-          <InactiveInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
+          <ArchivedInstitutionBadge :active="duty.institution?.is_active" class="shrink-0" />
         </div>
       </div>
     </template>
@@ -56,7 +61,7 @@
 
     <template #members>
       <div class="flex min-w-0 flex-col gap-10">
-        <OverviewSection variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
+        <OverviewSection v-if="isActive || currentHolders.length > 0" variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
           <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
           <CollectionRowList
             v-else
@@ -314,6 +319,8 @@
     @confirm="deleteDuty"
   />
 
+  <ArchiveRecordDialog v-if="canManageDuty" v-model:open="archiveOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" />
+
   <AccessChangeWarningDialog
     :open="accessWarningOpen"
     :report="accessWarningReport"
@@ -328,6 +335,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
+  Archive,
   Briefcase,
   CalendarClock,
   CalendarRange,
@@ -350,10 +358,12 @@ import {
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
@@ -365,7 +375,7 @@ import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { operatingStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioReviewSheet.vue';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
@@ -505,6 +515,7 @@ interface DutyFormerName {
 }
 
 interface DutyRecordAttributes {
+  archived_at: string | null;
   id: string;
   name: string | null;
   description: string | null;
@@ -619,7 +630,7 @@ interface DutyResponsibilityOptions {
 const props = defineProps<{
   duty: DutyRecord;
   commentsCount?: number;
-  can: { update: boolean; managePeople: boolean; assignQuota: boolean; reviewExOfficio: boolean };
+  can: { update: boolean; unarchive: boolean; managePeople: boolean; assignQuota: boolean; reviewExOfficio: boolean };
   otherDuties?: DutySibling[];
   studyPrograms?: DutyStudyProgram[];
   lineage?: DutyLineage;
@@ -636,6 +647,7 @@ const assignSheetOpen = ref(false);
 const timelineOpen = ref(false);
 const exOfficioReviewOpen = ref(false);
 const deleteDutyOpen = ref(false);
+const archiveOpen = ref(false);
 const endTenureTarget = ref<DutyHolder | null>(null);
 const selectedDutiable = ref<DutyTerm | null>(null);
 const selectedUserForSheet = ref<DutyHolder | null>(null);
@@ -715,14 +727,16 @@ const formerTimelineGroups = computed(() => {
 const dutyTitle = computed(() => getTranslatedValue(props.duty.name));
 
 // The healthy state (occupied) gets no badge — only what needs attention is painted.
-const inactiveStatus = operatingStatuses.inactive;
 const dutyStatus = computed<StatusPresentation | undefined>(() => {
   if (!isActive.value) {
-    return inactiveStatus;
+    return archivedStatus;
   }
 
   return isVacant.value ? { label: $t('Neužimta'), role: 'attention', icon: UserX } : undefined;
 });
+
+const { formatDate } = useDateFormatter();
+const archivedOn = computed(() => props.duty.archived_at ? $t('archive.archived_on', { date: formatDate(props.duty.archived_at, { format: 'full' }) }) : null);
 
 const otherDuties = computed(() => props.otherDuties ?? []);
 const hasFiles = computed(() => !!props.duty.sharepointPath);
@@ -735,7 +749,7 @@ watch(() => props.duty.id, () => {
   hideComments();
 });
 
-const fillActions = computed<RecordNextAction[]>(() => !showComments.value
+const fillActions = computed<RecordNextAction[]>(() => isActive.value && !showComments.value
   ? [{
       key: 'comment',
       label: entityText('add', 'comment'),
@@ -801,6 +815,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
 
   if (canManageDuty.value) {
     actions.push({ key: 'edit', group: 'edit', label: entityText('edit', 'duty'), icon: Edit3 });
+    actions.push({ key: 'archive', group: 'change', label: $t('archive.archive'), icon: Archive });
     actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'duty'), icon: Trash2, destructive: true });
   }
 
@@ -820,6 +835,9 @@ const handleRecordAction = (actionKey: string) => {
       break;
     case 'edit':
       router.get(route('duties.edit', props.duty.id));
+      break;
+    case 'archive':
+      archiveOpen.value = true;
       break;
     case 'delete':
       deleteDutyOpen.value = true;

@@ -73,6 +73,7 @@ class CommentApiController extends ApiController
             'me' => [
                 'duties' => $authorDuty->options($request->user())->map(fn ($option) => ResolveCommentAuthorDuty::data($option))->values()->all(),
                 'default_dutiable_id' => $authorDuty->default($request->user(), $commentable),
+                'can_comment' => ! ArchiveLock::blocks($commentable),
                 // Lets the client keep moderation actions on comments that arrive over the broadcast.
                 'can_moderate' => (bool) $request->attributes->get('comment_can_moderate', false),
             ],

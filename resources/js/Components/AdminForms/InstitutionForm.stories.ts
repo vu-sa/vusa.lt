@@ -20,7 +20,7 @@ const meta = preview.meta({
   component: InstitutionForm,
   globals: { surface: 'admin' },
   args: {
-    institution: { id: 'inst-1', name: { lt: 'VU Senatas', en: 'VU Senate' }, is_active: true, tenant_id: 1, types: [] } as never,
+    institution: { id: 'inst-1', name: { lt: 'VU Senatas', en: 'VU Senate' }, is_active: true, is_public: true, tenant_id: 1, types: [] } as never,
     institutionTypes: institutionTypes as never,
     assignableTenants: tenants as never,
     duties,
@@ -31,7 +31,7 @@ export default meta;
 
 export const Create = meta.story({
   args: {
-    institution: { name: { lt: '', en: '' }, is_active: true, tenant_id: null, types: [] } as never,
+    institution: { name: { lt: '', en: '' }, is_active: true, is_public: true, tenant_id: null, types: [] } as never,
     aliasBaseUrls: Object.fromEntries(tenants.map(tenant => [
       tenant.id,
       `https://${tenant.type === 'pagrindinis' || tenant.type === 'pkp' ? 'www' : tenant.alias}.vusa.lt/lt/kontaktai`,
@@ -61,6 +61,7 @@ export const WithContacts = meta.story({
       image_media: formImage,
       logo_media: formImage,
       is_active: true,
+      is_public: true,
       tenant_id: 3,
       types: [5],
       ...timestamps,
@@ -80,22 +81,11 @@ export const WithContacts = meta.story({
 /** A committee looks after study programmes, picked beside its type. */
 export const Committee = meta.story({
   args: {
-    institution: { id: 'inst-3', name: text('Informatikos SPK', 'Informatics SPC'), is_active: true, tenant_id: 3, types: [3], study_programs: [{ id: 'program-1' }], ...timestamps } as never,
+    institution: { id: 'inst-3', name: text('Informatikos SPK', 'Informatics SPC'), is_active: true, is_public: true, tenant_id: 3, types: [3], study_programs: [{ id: 'program-1' }], ...timestamps } as never,
     institutionTypes: scopedInstitutionTypes as never,
     committeeTypeIds: [3],
     studyPrograms: studyPrograms.map(program => ({ ...program, tenant: 'VU SA MIF' })),
     duties: duties.slice(0, 3),
-  },
-});
-
-/** Choosing "Nebeveikianti" says what ends with it before anything is saved. */
-export const Deactivation = meta.story({
-  args: {
-    deactivation: { endingCount: 4, blockers: [{ duty: 'Sekretorius', startDate: '2027-02-01' }], effectiveEndDate: '2026-12-24' },
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Nebeveikianti' }));
-    await expect(await canvas.findByTestId('institution-deactivation-warning')).toBeVisible();
   },
 });
 

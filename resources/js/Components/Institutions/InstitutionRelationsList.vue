@@ -18,7 +18,7 @@
                 </template>
                 <div class="flex items-center gap-3">
                   <CollectionPrimaryCell :title="row.name ?? '—'" :href="route('institutions.show', row.id)" :sub="subLine(row)" class="flex-1" />
-                  <InactiveInstitutionBadge :active="row.is_active" />
+                  <ArchivedInstitutionBadge :active="row.is_active" />
                   <Lock v-if="row.authorized === false" class="size-3.5 shrink-0 text-muted-foreground" :aria-label="$t('relationships.not_authorized')" />
                 </div>
               </CollectionRow>
@@ -77,7 +77,7 @@ import { useDocsHref } from '@/Composables/useDocsHref';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { entityText } from '@/Utils/entityText';
 
-import InactiveInstitutionBadge from './InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from './ArchivedInstitutionBadge.vue';
 
 export interface RelatedInstitutionItem {
   id: string | number;

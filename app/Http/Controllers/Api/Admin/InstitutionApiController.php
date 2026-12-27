@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
-use App\Actions\Archive\ArchiveRecord;
-use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\Institutions\CreateInstitution;
 use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\Api\ApiController;
-use App\Http\Requests\Api\Admin\UpdateRecordActivityRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -38,17 +35,7 @@ class InstitutionApiController extends ApiController
                     ...array_map(fn (array $meeting): array => ['kind' => 'meeting', ...$meeting], $summary['meetingBlockers']),
                 ],
             ],
-            // Transitional(archive): remove when the admin client reads archive.
-            'deactivation' => $summary,
         ]);
-    }
-
-    // Transitional(archive): remove when the admin client uses archive and unarchive.
-    public function updateStatus(UpdateRecordActivityRequest $request, Institution $institution, ArchiveRecord $archive, UnarchiveRecord $unarchive): JsonResponse
-    {
-        ($request->boolean('is_active') ? $unarchive : $archive)->execute($institution, $request->user());
-
-        return $this->jsonSuccess($institution->only(['is_active', 'is_archived', 'archived_at', 'is_public']), $this->entityMessage('updated', 'institution'));
     }
 
     /** For the meeting wizard, when the body is not among the caller's own: whoever may create its meeting may read it. */

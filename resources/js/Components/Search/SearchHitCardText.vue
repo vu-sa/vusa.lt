@@ -6,14 +6,14 @@
       <span v-if="contextMatch || hit.subtitle" aria-hidden="true"> · </span>
       <SearchMatch :match="metaMatch" :title="hit.meta" />
     </template>
-    <InactiveInstitutionBadge v-if="hit.inactiveInstitution" :active="false" />
+    <ArchivedInstitutionBadge v-if="hit.inactiveInstitution" :active="false" />
     <StatusBadge v-if="hit.statusBadge" :status="hit.statusBadge" />
   </template>
 </template>
 
 <script setup lang="ts">
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { StatusBadge } from '@/Components/Patterns';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';

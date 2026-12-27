@@ -529,9 +529,9 @@ describe('DutyForm.vue — duty history', () => {
     expect(mountForm(emptyDuty()).find('[data-testid="form-fill-former-names"]').exists()).toBe(false);
   });
 
-  it('offers the active switch only on an existing duty', () => {
-    expect(mountForm(existing()).find('[data-testid="toggle-duty-active"]').exists()).toBe(true);
-    expect(mountForm().find('[data-testid="toggle-duty-active"]').exists()).toBe(false);
+  it('offers archiving only on an existing duty', () => {
+    expect(mountForm(existing()).find('[data-slot="archive-record"]').exists()).toBe(true);
+    expect(mountForm().find('[data-slot="archive-record"]').exists()).toBe(false);
   });
 });
 

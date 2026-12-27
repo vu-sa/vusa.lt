@@ -73,7 +73,7 @@
                 <span v-if="foreignInstitution" class="text-muted-foreground">· {{ institution?.tenant?.shortname }}</span>
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <InactiveInstitutionBadge :active="institution?.is_active" />
+                <ArchivedInstitutionBadge :active="institution?.is_active" />
                 <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
               </span>
             </Button>
@@ -149,7 +149,7 @@ import { ChevronsUpDown, Settings2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';

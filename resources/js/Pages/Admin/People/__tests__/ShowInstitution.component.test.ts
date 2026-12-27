@@ -34,6 +34,7 @@ const stubs = {
         <div data-testid="tabs">{{ sections.map(s => s.value).join('|') }}</div>
         <button v-for="a in fillActions" :key="a.key" :data-testid="'record-fill-action-' + a.key" @click="a.run()">{{ a.label }}</button>
         <div data-testid="facts">{{ facts.map(f => f.key).join('|') }}</div>
+        <slot name="alert" />
         <slot name="fact-managers" />
         <button v-if="primaryAction" data-testid="primary" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button>
         <button v-for="a in overflowActions" :key="a.key" :data-testid="'overflow-' + a.key" @click="$emit('action', a.key)">{{ a.label }}</button>
@@ -100,6 +101,8 @@ const baseInstitution: Institution = {
   id: 'inst1',
   name: 'Studentų atstovybė',
   is_active: true,
+  archived_at: null,
+  is_public: true,
   description: null,
   types: [],
   managers: [],
@@ -171,6 +174,7 @@ const createWrapper = (props: WrapperProps = {}) => {
       can: {
         update: true,
         delete: true,
+        unarchive: false,
         recordMeeting: true,
         reportActivity: true,
         askAboutActivity: false,
@@ -207,9 +211,19 @@ describe('ShowInstitution.vue', () => {
 
   const record = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'RecordPage' });
 
-  it('shows an inactive institution explicitly instead of a healthy meeting status', () => {
-    const wrapper = createWrapper({ is_active: false });
-    expect(wrapper.text()).toContain('Nebeveikianti institucija');
+  it('turns an archived institution into its history, with a way back for whoever may use it', () => {
+    const wrapper = createWrapper({ is_active: false, archived_at: '2026-12-01T10:00:00Z', can: { update: false, delete: false, unarchive: true, recordMeeting: false, reportActivity: false } });
+
+    expect(record(wrapper).props('status')).toMatchObject({ label: 'common.archive.status', role: 'neutral' });
+    expect(record(wrapper).props('statusDetail')).toContain('archive.archived_on');
+    expect(wrapper.find('[data-slot="archived-record-alert"]').exists()).toBe(true);
+    expect(tabs(wrapper).join()).not.toMatch(/Užduotys|Pareigybės|Posėdžiai/);
+  });
+
+  it('names a hidden public page as a fact and drops its link', () => {
+    const wrapper = createWrapper({ is_public: false });
+
+    expect(record(wrapper).props('facts').map((fact: { key: string }) => fact.key)).toContain('public-page');
   });
 
   it('states the activity status under the title, "Aktyvi" included, and not again as a fact', () => {
@@ -679,12 +693,12 @@ describe('ShowInstitution.vue', () => {
       start_time: '2026-12-20T10:00:00Z',
     };
 
-    it('P1: shows inactive operating status for any inactive institution regardless of tracked flag', () => {
+    it('P1: shows the archived status for any archived institution regardless of tracked flag', () => {
       for (const tracksPeriodicity of [true, false]) {
         const wrapper = createWrapper({ is_active: false, overview: { tracks_periodicity: tracksPeriodicity } });
         const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
-        expect(recordPage.props('status')).toMatchObject({ label: 'Nebeveikianti institucija', role: 'neutral' });
+        expect(recordPage.props('status')).toMatchObject({ label: 'common.archive.status', role: 'neutral' });
         expect(recordPage.props('statusDetail')).toBeNull();
       }
     });

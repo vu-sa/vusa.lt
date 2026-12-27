@@ -2,6 +2,7 @@
 
 return [
     'archive' => [
+        'status' => 'Archived',
         'locked' => 'This record is archived. Unarchive it to make changes.',
         'upcoming_terms' => 'First cancel, move or correct terms starting today or later.',
         'upcoming_meetings' => 'First move or cancel the upcoming meetings.',

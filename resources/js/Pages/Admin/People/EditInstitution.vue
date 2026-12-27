@@ -4,7 +4,6 @@
     :assignable-tenants
     :institution
     :institution-types
-    :deactivation
     :duties
     :committee-type-ids
     :study-programs
@@ -16,13 +15,12 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 
-import InstitutionForm, { type InstitutionDeactivationSummary, type InstitutionDutyName, type InstitutionStudyProgram } from '@/Components/AdminForms/InstitutionForm.vue';
+import InstitutionForm, { type InstitutionDutyName, type InstitutionStudyProgram } from '@/Components/AdminForms/InstitutionForm.vue';
 
 defineProps<{
   institution: App.Entities.Institution;
   institutionTypes: Array<App.Entities.InstitutionType>;
   assignableTenants: Array<App.Entities.Tenant>;
-  deactivation: InstitutionDeactivationSummary;
   duties: InstitutionDutyName[];
   committeeTypeIds: number[];
   studyPrograms: InstitutionStudyProgram[];

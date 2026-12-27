@@ -231,7 +231,7 @@ describe('IndexInstitution following', () => {
     const wrapper = mountPage(['i3'], ['i1', 'i2'], ['VU SA MIF']);
 
     expect(baseFilter()).toBe('id:=[i1,i2]');
-    expect(typesense.defaultFilters).toBeUndefined();
+    expect(typesense.defaultFilters).toEqual({ is_archived: ['false'] });
     expect(wrapper.findComponent(CollectionPageStub).props('quickFilters')).toEqual([
       { id: 'mine', label: 'Mano institucijos · 2', active: true },
       { id: 'followed', label: 'Sekamos · 1', active: false },

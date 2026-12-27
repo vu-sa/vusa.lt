@@ -37,7 +37,7 @@
       </ContextFact>
       <ContextFact :label="titleOmitsDate(meeting.title) ? $t('Data') : $t('Laikas')" :value="titleOmitsDate(meeting.title) ? startsAt : startsAtTime" />
       <ContextFact v-if="meeting.tenant_shortname" :label="$t('forms.fields.tenant')" :value="meeting.tenant_shortname" />
-      <ContextFact v-if="meeting.inactive_institution_ids?.length" :label="$t('Institucija')" :value="$t(inactiveInstitutionStatus.label)" />
+      <ContextFact v-if="meeting.inactive_institution_ids?.length" :label="$t('Institucija')" :value="$t(archivedStatus.label)" />
     </ContextFacts>
 
     <PreviewSection
@@ -87,7 +87,7 @@ import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { ContextFact, ContextFacts, PreviewPane, PreviewSection, StatusMark } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { usePreviewApi } from '@/Composables/usePreviewApi';
-import { inactiveInstitutionStatus, meetingCompletionStatuses, statusFor, statusRoleParts, voteStatuses } from '@/Constants/statusIcons';
+import { archivedStatus, meetingCompletionStatuses, statusFor, statusRoleParts, voteStatuses } from '@/Constants/statusIcons';
 import type { MeetingSearchResult } from '@/Search/core/types';
 import { formatDateTime, formatTime } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';

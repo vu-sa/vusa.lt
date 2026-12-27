@@ -46,7 +46,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     routes: state => ({
       ...databaseCollection('duties', rows(state), row => ({
-        is_active: row.is_active ? '1' : '0',
+        is_archived: row.is_active ? '0' : '1',
         duty_type_id: row.types?.map(type => String(type.id)) ?? ['none'],
       })),
       '/mock/api.v1.admin.duties.memberTerms': () => ({

@@ -11,7 +11,7 @@
     </template>
 
     <template #badges>
-      <InactiveInstitutionBadge :active="duty.institution?.isActive" />
+      <ArchivedInstitutionBadge :active="duty.institution?.isActive" />
     </template>
 
     <template v-if="$slots.status" #status>
@@ -50,8 +50,8 @@
       <PreviewFact v-if="duty.types.length" :label="$t('Tipai')" :value="duty.types.join(', ')" />
       <PreviewFact
         :label="$t('Nariai')"
-        :value="duty.memberCount || $t('Neužimta')"
-        :tone="duty.memberCount === 0 ? 'attention' : undefined"
+        :value="duty.memberCount || (duty.inactive ? '—' : $t('Neužimta'))"
+        :tone="duty.memberCount === 0 && !duty.inactive ? 'attention' : undefined"
         tabular
       />
     </PreviewFacts>
@@ -71,7 +71,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Building2 } from '@lucide/vue';
 import { computed } from 'vue';
 
-import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import ArchivedInstitutionBadge from '@/Components/Institutions/ArchivedInstitutionBadge.vue';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';

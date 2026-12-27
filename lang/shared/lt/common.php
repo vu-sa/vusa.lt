@@ -2,6 +2,7 @@
 
 return [
     'archive' => [
+        'status' => 'Archyvuota',
         'locked' => 'Įrašas archyvuotas. Kad galėtum keisti, grąžink jį iš archyvo.',
         'upcoming_terms' => 'Pirmiau atšauk, perkelk arba pataisyk šiandien ar vėliau prasidedančius pareigybių laikotarpius.',
         'upcoming_meetings' => 'Pirmiau perkelk arba atšauk būsimus posėdžius.',
