@@ -25,7 +25,7 @@ class CreateDuty
             $institutions = $this->assignments->lockDuties(Duty::query()->whereKey($data['ex_officio_target_duty_ids'] ?? [])->get(), [$data['institution_id']]);
             $institution = $institutions->get($data['institution_id']);
             if ($institution === null || $institution->trashed()) {
-                throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.fields.institution')])]);
+                throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.field_models.institution')])]);
             }
 
             $duty = new Duty;

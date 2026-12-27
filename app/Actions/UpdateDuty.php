@@ -37,7 +37,7 @@ class UpdateDuty
             $institutions = $this->assignments->lockDuties($relatedDuties->push($duty), [$data['institution_id']]);
             $institution = $institutions->get($data['institution_id']);
             if ($institution === null || $institution->trashed()) {
-                throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.fields.institution')])]);
+                throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.field_models.institution')])]);
             }
 
             $duty->refreshForUpdate();

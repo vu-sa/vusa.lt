@@ -7,7 +7,7 @@ return [
         'inactive_status' => 'Neveikianti',
         'no_match' => 'Nerasta tinkamų institucijų.',
         'search_failed' => 'Nepavyko ieškoti institucijų. Bandyk dar kartą.',
-        'invalid' => 'Pasirink skirtingas institucijas, kurių nėra šiukšlinėje.',
+        'invalid' => 'Pasirink skirtingas institucijas, kurių nėra šiukšliadėžėje.',
         'tenant' => 'Institucijos turi priklausyti tam pačiam padaliniui.',
         'visibility' => 'Institucijų valdymo sritis ir posėdžių viešumas turi sutapti.',
         'inactive' => 'Jei bent viena pareigybė turi vykstančių ar būsimų kadencijų, pasirink veikiančią instituciją.',
