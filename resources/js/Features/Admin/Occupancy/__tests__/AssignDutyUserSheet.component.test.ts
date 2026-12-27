@@ -387,7 +387,7 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(publicWrapper.text()).toContain('Ieva Petrauskaitė');
       expect(publicWrapper.text()).toContain('Studentų atstovė');
       expect(publicWrapper.text()).toContain('Ekonomika, 1 grupė');
-      expect(publicWrapper.text()).toContain('lt / en');
+      expect(publicWrapper.text()).toContain('Lietuvių ir anglų');
       expect(publicWrapper.text()).toContain('duty@vusa.lt');
       expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain('Pareigybės aprašymas');
 
