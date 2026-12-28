@@ -9,7 +9,7 @@
       "
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
 
       <template #actions>

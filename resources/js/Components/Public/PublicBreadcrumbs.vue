@@ -5,7 +5,7 @@
     data-testid="fallback-warning"
     class="inline-flex items-center gap-2 border border-brand bg-brand/10 !px-3 !py-1.5 text-xs text-brand"
   >
-    ⚠️ Breadcrumbs in fallback mode - check console
+    {{ '⚠️ Breadcrumbs in fallback mode - check console' }}
   </div>
 
   <nav
@@ -71,16 +71,6 @@ import { computed } from 'vue';
 
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { useBreadcrumbs } from '@/Composables/useBreadcrumbsUnified';
-
-withDefaults(
-  defineProps<{
-    /** Kept for backwards compatibility across existing pages. */
-    variant?: 'inline';
-  }>(),
-  {
-    variant: 'inline',
-  },
-);
 
 // Get breadcrumbs from unified state with graceful fallback
 const breadcrumbState = useBreadcrumbs();

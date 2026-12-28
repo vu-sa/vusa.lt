@@ -81,9 +81,7 @@ import SearchButton from '../Nav/SearchButton.vue';
 import SecondMenu from '../Nav/SecondMenu.vue';
 import SmartLink from '../SmartLink.vue';
 
-defineProps<{
-  isThemeDark: boolean;
-}>();
+defineProps<{}>();
 
 const page = usePage();
 

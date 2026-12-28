@@ -194,17 +194,12 @@ const managed = [
 ];
 const everyPadalinys = [...managed, { id: '3', shortname: 'VU SA 3', type: 'padalinys' }];
 
-function createWrapper(
-  canViewTenantTasks = true,
-  statsTenants = managed,
-  canScopeByInstitutionType = false,
-) {
+function createWrapper(statsTenants = managed, canScopeByInstitutionType = false) {
   return mount(ShowAtstovavimasPadaliniai, {
     props: {
       statsTenants,
       ganttTenants: everyPadalinys,
       defaultGanttTenantIds: ['1'],
-      canViewTenantTasks,
       canScopeByInstitutionType,
     },
     global: { stubs },
@@ -355,7 +350,7 @@ describe('scopes', () => {
   });
 
   it('combines unit and institution type filters for both indicator requests', async () => {
-    wrapper = createWrapper(true, managed, true);
+    wrapper = createWrapper(managed, true);
 
     expect(wrapper.find('[data-testid="tenant-scope-selector"]').exists()).toBe(true);
     await showEverything();
@@ -376,7 +371,7 @@ describe('scopes', () => {
   });
 
   it('gives a viewer who manages no padalinys only the timeline', async () => {
-    wrapper = createWrapper(true, []);
+    wrapper = createWrapper([]);
     await showEverything();
 
     expect(wrapper.find('[data-testid="tenant-scope-selector"]').exists()).toBe(false);

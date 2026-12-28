@@ -72,7 +72,6 @@ describe('authorized access', function (): void {
                 ->component('Admin/Problems/IndexProblem')
                 ->has('data')
                 ->has('categories')
-                ->has('institutions')
             );
     });
 

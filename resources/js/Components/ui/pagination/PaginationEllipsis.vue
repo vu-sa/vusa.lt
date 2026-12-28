@@ -6,7 +6,7 @@
   >
     <slot>
       <MoreHorizontal class="size-4" />
-      <span class="sr-only">More pages</span>
+      <span class="sr-only">{{ $t('common.more') }}</span>
     </slot>
   </PaginationEllipsis>
 </template>
@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { MoreHorizontal } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import type { PaginationEllipsisProps } from 'reka-ui';
 import { PaginationEllipsis } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

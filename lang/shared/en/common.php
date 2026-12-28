@@ -13,6 +13,9 @@ return [
     'change_selection' => 'Change selection',
     'select' => 'Select',
     'next' => 'Next',
+    'previous' => 'Previous',
+    'first' => 'First',
+    'last' => 'Last',
     'back' => 'Back',
 
     // Share control (Composables/useShareLink.ts, Public/Base/ShareButton.vue)

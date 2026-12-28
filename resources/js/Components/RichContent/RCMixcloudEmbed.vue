@@ -6,7 +6,7 @@
       :src="mounted ? embedUrl : undefined"
       frameborder="0"
       allow="encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share"
-      title="Mixcloud Embed"
+      title="Mixcloud"
       class="block h-[120px] min-h-[120px] w-full"
     />
   </div>

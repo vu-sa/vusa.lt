@@ -28,7 +28,7 @@
 
         <DialogClose class="absolute top-4 right-4 p-0.5 transition-colors hover:bg-accent">
           <X class="h-4 w-4" />
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ $t('common.close') }}</span>
         </DialogClose>
       </DialogContent>
     </DialogOverlay>
@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 import { X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import {
   DialogClose,
   DialogContent,

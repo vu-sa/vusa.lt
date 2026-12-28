@@ -7,7 +7,7 @@
       :lead="$t('seo.news_archive_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 

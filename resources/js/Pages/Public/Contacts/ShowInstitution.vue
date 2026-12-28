@@ -7,7 +7,7 @@
           dutyTypeTabs?.length ? '' : 'pb-10 sm:pb-12',
         ]"
       >
-        <PublicBreadcrumbs variant="inline" class="mb-6" />
+        <PublicBreadcrumbs class="mb-6" />
 
         <div :class="institution.image_url && 'grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14'">
           <div class="min-w-0">

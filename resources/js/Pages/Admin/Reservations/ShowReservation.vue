@@ -183,7 +183,6 @@
             :reservation-resource-form
             :all-resources
             :reservation-resource-form-route-name
-            :currently-used-capacity
             @success="showReservationResourceCreateModal = false"
           />
         </div>
@@ -600,7 +599,6 @@ const reservationResourceForm = useForm({
 });
 
 const reservationResourceFormRouteName = ref('reservationResources.store');
-const currentlyUsedCapacity = ref(0);
 
 const reservationUserForm = useForm({
   users: null as string[] | null,
@@ -618,7 +616,6 @@ watch(
 
 const handleAddResource = () => {
   reservationResourceFormRouteName.value = 'reservationResources.store';
-  currentlyUsedCapacity.value = 0;
   reservationResourceForm.reset();
   showReservationResourceCreateModal.value = true;
 };
@@ -662,7 +659,6 @@ const editReservationResource = ({
     parseDate(pivot.end_time ?? props.reservation.end_time)?.getTime() ?? Date.now();
 
   reservationResourceFormRouteName.value = 'reservationResources.update';
-  currentlyUsedCapacity.value = Number(pivot.quantity);
 
   showReservationResourceCreateModal.value = true;
 };

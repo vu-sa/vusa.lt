@@ -47,12 +47,6 @@ function actionsFor(anonymousUrl: string | null, allowed = true): AdminRecordAct
       defaultTenantShortnames: [],
       titlesReadOnly: false,
       discovery: null,
-      abilities: {
-        create: false,
-        update: allowed,
-        updateTenantShortnames: ['MIF'],
-        updateInstitutionIds: [],
-      },
     },
     global: {
       stubs: {
@@ -109,12 +103,6 @@ describe('document collection actions', () => {
         defaultTenantShortnames: [],
         titlesReadOnly: false,
         discovery: null,
-        abilities: {
-          create: false,
-          update: false,
-          updateTenantShortnames: [],
-          updateInstitutionIds: [],
-        },
       },
       global: {
         stubs: {
@@ -151,12 +139,6 @@ describe('SharePoint check', () => {
         defaultTenantShortnames: [],
         titlesReadOnly: false,
         discovery: { lastRunAt: null, counts: { pending: 1, removed: 0 } },
-        abilities: {
-          create: true,
-          update: true,
-          updateTenantShortnames: [],
-          updateInstitutionIds: [],
-        },
       },
       global: {
         stubs: {

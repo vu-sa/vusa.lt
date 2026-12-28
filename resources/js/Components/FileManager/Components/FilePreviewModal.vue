@@ -119,7 +119,7 @@
               variant="outline"
               size="icon-lg"
               class="absolute top-1/2 left-2 -translate-y-1/2 bg-background/90 sm:left-4"
-              :aria-label="$t('files.ui.previous')"
+              :aria-label="$t('common.previous')"
               @click="step(-1)"
             >
               <ChevronLeft class="size-5" aria-hidden="true" />

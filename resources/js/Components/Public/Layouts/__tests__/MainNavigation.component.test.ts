@@ -30,7 +30,6 @@ describe('MainNavigation.vue', () => {
     );
 
     const wrapper = mount(MainNavigation, {
-      props: { isThemeDark: false },
       global: { stubs: chromeStubs },
     });
 
@@ -43,7 +42,6 @@ describe('MainNavigation.vue', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
 
     const wrapper = mount(MainNavigation, {
-      props: { isThemeDark: false },
       global: { stubs: chromeStubs },
     });
 

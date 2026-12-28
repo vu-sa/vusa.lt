@@ -152,7 +152,7 @@
                   ? 'encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share;'
                   : 'encrypted-media'
               "
-              :title="isMixcloud ? 'Mixcloud Embed' : 'Spotify Embed'"
+              :title="isMixcloud ? 'Mixcloud' : 'Spotify'"
               :class="[
                 'block w-full border-0',
                 isMixcloud ? 'h-[120px] min-h-[120px]' : 'h-[352px]',

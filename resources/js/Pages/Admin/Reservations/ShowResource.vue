@@ -336,6 +336,7 @@ const props = defineProps<{
   managers: ResourceManager[];
   /** Deferred: only the Istorija tab needs it. */
   history?: ResourceBooking[];
+  // eslint-disable-next-line vue/no-unused-properties -- useReservationCart reads it from the page.
   reservationCart: ReservationCart | null;
   can: { update: boolean; unarchive: boolean; delete: boolean; reserve: boolean };
 }>();

@@ -11,7 +11,6 @@ import {
   meetingRepresentatives,
   nextMeeting,
   previousMeeting,
-  publishedMeetingEvent,
 } from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
@@ -66,13 +65,11 @@ const variants = {
     previousMeeting: null,
     nextMeeting: null,
     requiresStudentPerspective: false,
-    calendarEvent: null,
   },
   upcoming: {
     meeting: { ...meeting, ...nextMeeting, description: null, end_time: null, agenda_items: [] },
     previousMeeting: { id: meeting.id, start_time: meeting.start_time, type: meeting.type },
     nextMeeting: null,
-    calendarEvent: null,
   },
 };
 
@@ -97,7 +94,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       nextMeeting,
       documents: [],
       requiresStudentPerspective: true,
-      calendarEvent: publishedMeetingEvent,
       ...variants[state],
     }),
   }),

@@ -21,9 +21,8 @@ describe('FormForm.vue', () => {
     assignableTenants: [
       { id: 1, shortname: 'VU SA' },
       { id: 2, shortname: 'VU IF' },
-    ],
+    ] as App.Entities.Tenant[],
     fieldModelOptions: [{ value: 'App\\Models\\User', label: 'User' }],
-    fieldModelFields: [{ value: 'name', label: 'Name' }],
   };
 
   interface FormFormVm {

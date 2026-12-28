@@ -11,7 +11,6 @@ use App\Models\Role;
 use App\Models\SupportRequest;
 use App\Models\SupportRequestArea;
 use App\Models\SupportRequestType;
-use App\Models\SupportService;
 use App\Models\User;
 use App\Notifications\SupportRequestCreatedNotification;
 use App\Notifications\SupportRequestInvolvedNotification;
@@ -119,7 +118,6 @@ class MySupportRequestController extends AdminController
             'types' => SupportRequestType::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'areas' => SupportRequestArea::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'roles' => $roles,
-            'service' => SupportService::query()->where('slug', 'vusa-lt')->first(),
         ];
     }
 }

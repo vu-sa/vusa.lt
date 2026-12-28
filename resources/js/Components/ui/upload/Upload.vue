@@ -42,8 +42,6 @@ interface Props {
   disabled?: boolean;
   /** Custom class */
   class?: HTMLAttributes['class'];
-  /** Size variant */
-  size?: UploadVariants['size'];
   /** List type display */
   listType?: 'text' | 'image-card';
   /** Deferred mode - don't auto-upload, store files for form submission */
@@ -57,7 +55,6 @@ const props = withDefaults(defineProps<Props>(), {
   accept: '*',
   maxSize: 10 * 1024 * 1024, // 10MB default
   disabled: false,
-  size: 'default',
   listType: 'image-card',
   deferred: false,
 });

@@ -73,8 +73,6 @@ const props = defineProps<{
   blockKey?: string;
 }>();
 
-defineEmits<(e: 'update:element', value: SocialEmbed) => void>();
-
 const isLoading = ref(false);
 const hasRendered = ref(false);
 const fbContainer = ref<HTMLElement | null>(null);

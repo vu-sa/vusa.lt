@@ -290,9 +290,6 @@ describe('own institutions', function (): void {
         asUser($this->bodyMember)->get(route('documents.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->where('abilities.create', true)
-                ->where('abilities.update', true)
-                ->where('abilities.updateInstitutionIds', [$this->bodyDuty->institution_id])
                 ->where('discovery.counts.pending', 1));
     });
 });

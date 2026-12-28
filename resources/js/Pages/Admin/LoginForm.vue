@@ -82,7 +82,7 @@
           <button
             type="button"
             class="absolute top-3 right-3 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
-            aria-label="Dismiss error"
+            :aria-label="$t('common.close')"
             @click="errorDismissed = true"
           >
             <X class="size-4" />

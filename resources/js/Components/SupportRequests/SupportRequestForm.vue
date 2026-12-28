@@ -360,7 +360,6 @@ const props = withDefaults(
     supportRequest?: SupportRequestItem | null;
     context?: { url?: string; viewport?: string; browser?: string };
     backUrl?: string;
-    showCancel?: boolean;
   }>(),
   {
     supportRequest: null,
@@ -370,7 +369,6 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: 'cancel'): void;
   (e: 'success'): void;
 }>();
 

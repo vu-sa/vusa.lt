@@ -6,7 +6,7 @@
       :lead="$t('search.all_search_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 

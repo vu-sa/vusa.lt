@@ -19,6 +19,8 @@ export const run: UserConfig['run'] = {
     lint: `sh -c 'vp lint --no-error-on-unmatched-pattern "$@" && eslint --no-warn-ignored --no-error-on-unmatched-pattern "$@"' lint`,
     storybook: 'STORYBOOK=true storybook dev -p 6006 --host 0.0.0.0',
     'storybook:build': 'STORYBOOK=true storybook build',
+    // Builds, then serves the dashboard until stopped. A recording is ~450 MB, so only the last one stays.
+    devtools: [routes, 'rm -rf node_modules/.rolldown', 'VITE_DEVTOOLS=1 vp build'],
     'docs:dev': 'vitepress dev docs --port 8081',
     'docs:build': 'vitepress build docs',
     'docs:pdf': ['node docs/pdf/build.ts', 'node docs/pdf/build-release.ts'],

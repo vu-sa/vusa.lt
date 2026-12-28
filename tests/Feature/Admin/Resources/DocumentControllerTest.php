@@ -25,7 +25,6 @@ describe('unauthorized access', function (): void {
             ->assertJsonMissingPath('liveProps')
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Files/IndexDocument')
-                ->where('abilities', ['create' => false, 'update' => false, 'updateTenantShortnames' => [], 'updateInstitutionIds' => []])
                 ->where('discovery', null)
                 ->where('defaultTenantShortnames', [$this->tenant->shortname, Tenant::main()->shortname])
             );
@@ -53,7 +52,7 @@ describe('authorized access', function (): void {
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Files/IndexDocument')
                 ->has('importantContentTypes')
-                ->where('abilities.create', true)
+                ->has('discovery.counts')
             );
     });
 
@@ -85,11 +84,6 @@ describe('authorized access', function (): void {
 
         $response = asUser($this->documentManager)->get(route('documents.show', $document));
         $response->assertRedirect(route('documents.index'));
-    });
-
-    test('the archive learns which padaliniai\' rows the manager may change', function (): void {
-        asUserWithInertia($this->documentManager)->get(route('documents.index'))
-            ->assertInertia(fn ($page) => $page->where('abilities.updateTenantShortnames', [$this->tenant->shortname]));
     });
 
     test('document manager can queue a full refresh of a document from SharePoint', function (): void {

@@ -13,6 +13,7 @@
       </p>
     </div>
     <div aria-hidden="true" class="absolute -left-[9999px] size-px overflow-hidden">
+      <!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a trap for bots, never shown -->
       <label :for="`registration-website-${definition.id}`">Website</label>
       <input
         :id="`registration-website-${definition.id}`"

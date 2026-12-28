@@ -7,7 +7,7 @@
     v-bind="forwarded"
   >
     <slot>
-      <span class="hidden sm:block">Next</span>
+      <span class="hidden sm:block">{{ $t('common.next') }}</span>
       <ChevronRightIcon />
     </slot>
   </PaginationNext>
@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import { ChevronRightIcon } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import type { PaginationNextProps } from 'reka-ui';
 import { PaginationNext, useForwardProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

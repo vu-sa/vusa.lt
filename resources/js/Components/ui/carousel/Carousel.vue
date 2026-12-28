@@ -3,7 +3,7 @@
     data-slot="carousel"
     :class="cn('relative', props.class)"
     role="region"
-    aria-roledescription="carousel"
+    :aria-roledescription="$t('accessibility.carousel')"
     tabindex="0"
     @keydown="onKeyDown"
   >
@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
+
 import { cn } from '@/Utils/Shadcn/utils';
 
 import type { CarouselEmits, CarouselProps, WithClassAsProps } from './interface';

@@ -2,7 +2,7 @@
   <div class="registration-page">
     <PageTitleBand :eyebrow="$t('Registracija')" :title="form.name">
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 

@@ -18,24 +18,23 @@
         multiple
         class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         :accept="acceptString"
-        aria-label="Įkelk failus"
+        :aria-label="$t('files.ui.upload')"
         @change="handleFileSelect"
       />
 
       <div class="flex flex-col items-center gap-3">
         <IFluentCloudArrowUp24Regular class="h-12 w-12 text-muted-foreground" />
         <div>
-          <p class="text-base font-medium text-foreground">Įkelk failus</p>
+          <p class="text-base font-medium text-foreground">{{ $t('files.ui.upload') }}</p>
           <p class="mt-1 text-sm text-muted-foreground">
-            Vilk failus čia arba <span class="font-medium text-brand">spustelėk pasirinkimui</span>
+            {{ $t('Vilk arba spustelėk') }}
           </p>
           <div class="mt-2 space-y-1">
             <p class="text-xs text-muted-foreground">
-              <span class="font-medium">Palaikomi formatai:</span> {{ formattedExtensions }}
+              {{ formattedExtensions }}
             </p>
             <p class="text-xs text-muted-foreground">
-              <span class="font-medium">Maksimalus dydis:</span>
-              {{ allowedTypes?.maxSizeMB || maxSizeMB }}MB per failą
+              {{ $t('files.ui.max_size', { size: String(allowedTypes?.maxSizeMB || maxSizeMB) }) }}
             </p>
           </div>
         </div>
@@ -46,11 +45,11 @@
     <div v-if="selectedFiles.length > 0" class="space-y-3">
       <div class="flex items-center justify-between">
         <p class="text-sm font-medium text-foreground">
-          Pasirinkti failai ({{ selectedFiles.length }})
+          {{ $t('files.ui.checked') }} ({{ selectedFiles.length }})
         </p>
         <Button variant="outline" size="sm" @click="clearFiles">
           <IFluentDismiss24Regular class="mr-1 h-4 w-4" />
-          Išvalyti
+          {{ $t('common.clear') }}
         </Button>
       </div>
 
@@ -95,11 +94,11 @@
             <div
               class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
             />
-            Įkeliama...
+            {{ $t('Įkeliama') }}…
           </div>
           <div v-else class="flex items-center gap-2">
             <IFluentCloudArrowUp24Regular class="h-4 w-4" />
-            Įkelti
+            {{ $t('common.upload') }}
           </div>
         </Button>
       </div>
@@ -172,7 +171,7 @@ const formattedExtensions = computed(() => {
   if (allowedTypes.value) {
     return (allowedTypes.value.extensions ?? []).join(', ').toUpperCase();
   }
-  return 'Visi formatai';
+  return $t('files.kinds.all');
 });
 
 onMounted(async () => {

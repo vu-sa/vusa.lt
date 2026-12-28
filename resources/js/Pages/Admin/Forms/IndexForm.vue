@@ -187,8 +187,6 @@ const props = defineProps<{
       to: number | null;
     };
   };
-  filters?: Record<string, unknown>;
-  sorting?: { id: string; desc: boolean }[];
   showDeleted?: boolean;
   deletedCount?: number;
   can: {

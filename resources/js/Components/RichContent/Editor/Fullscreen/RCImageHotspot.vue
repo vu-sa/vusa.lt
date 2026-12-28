@@ -194,7 +194,8 @@ function onImageSubmit(image: { src: string; alt: string; title: string }): void
 }
 
 async function move(direction: -1 | 1): Promise<void> {
-  emit(direction === -1 ? 'move-up' : 'move-down');
+  if (direction === -1) emit('move-up');
+  else emit('move-down');
   await nextTick();
   hotspots.openPopover(`${props.blockKey}:image-${props.imageIndex + direction}`);
 }

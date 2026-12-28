@@ -2,7 +2,6 @@
   <FormForm
     :form
     :assignable-tenants
-    :field-model-fields
     :field-model-options
     enable-delete
     @submit:form="handleFormSubmitted"
@@ -21,7 +20,6 @@ const props = defineProps<{
   form: App.Entities.Form;
   assignableTenants: App.Entities.Tenant[];
   fieldModelOptions: Record<string, unknown>[];
-  fieldModelFields: Record<string, unknown>[];
 }>();
 
 const formTitle = computed(() => {

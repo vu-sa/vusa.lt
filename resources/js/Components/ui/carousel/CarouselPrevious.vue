@@ -17,13 +17,14 @@
   >
     <slot>
       <ArrowLeft />
-      <span class="sr-only">Previous Slide</span>
+      <span class="sr-only">{{ $t('accessibility.carousel_previous_slide') }}</span>
     </slot>
   </Button>
 </template>
 
 <script setup lang="ts">
 import { ArrowLeft } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button, type ButtonVariants } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';

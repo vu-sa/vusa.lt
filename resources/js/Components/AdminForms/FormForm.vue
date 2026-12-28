@@ -358,7 +358,6 @@ const props = defineProps<{
   form: Record<string, unknown>;
   assignableTenants?: Array<App.Entities.Tenant>;
   fieldModelOptions?: Array<{ value: string; label: string }>;
-  fieldModelFields?: Array<{ value: string; label: string }>;
   enableDelete?: boolean;
 }>();
 

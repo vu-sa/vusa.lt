@@ -152,11 +152,9 @@ describe('Calendar/EventHero.vue', () => {
     expect(wrapper.find('.actions-stub').attributes('data-on-image')).toBe('false');
   });
 
-  it('renders inline breadcrumbs inside the container', () => {
+  it('renders breadcrumbs inside the container', () => {
     const wrapper = mountHero();
 
-    const breadcrumbs = wrapper.findComponent(PublicBreadcrumbs);
-    expect(breadcrumbs.exists()).toBe(true);
-    expect(breadcrumbs.props('variant')).toBe('inline');
+    expect(wrapper.findComponent(PublicBreadcrumbs).exists()).toBe(true);
   });
 });

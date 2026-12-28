@@ -39,7 +39,7 @@
         frameborder="0"
         allowtransparency="true"
         allow="encrypted-media"
-        title="Spotify Embed"
+        title="Spotify"
       />
     </div>
   </div>

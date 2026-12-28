@@ -50,6 +50,7 @@ import NodeDetails from './NodeDetails.vue';
 import { useNodeDetails } from './useNodeDetails';
 
 const props = defineProps<{
+  // eslint-disable-next-line vue/no-unused-properties -- Vue Flow passes it; undeclared, it would become the element's id.
   id: string;
   data: StructureNodeData;
 }>();

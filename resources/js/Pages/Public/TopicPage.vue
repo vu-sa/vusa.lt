@@ -2,7 +2,7 @@
   <div class="topic-page">
     <PageTitleBand :title="topic.name">
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
       <template v-if="hasHtmlText(topic.description)" #lead>
         <!-- v-html: sanitized on write (Tag::sanitizedHtmlTranslations) -->

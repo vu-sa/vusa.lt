@@ -88,6 +88,16 @@ export default defineConfig(({ command, isSsrBuild }) => {
         ]
       : [];
 
+  // The build's production mode would reach the tests started from Vite DevTools and break Vue's.
+  const devtoolsPlugins = process.env.VITE_DEVTOOLS
+    ? [
+        {
+          name: 'devtools-drop-node-env',
+          devtools: { setup: () => void delete process.env.NODE_ENV },
+        },
+      ]
+    : [];
+
   // Codecov bundle analysis - only during CI builds with token
   const codecovPlugins =
     command === 'build' && process.env.CODECOV_TOKEN
@@ -261,12 +271,23 @@ export default defineConfig(({ command, isSsrBuild }) => {
     fmt,
     lint,
     run,
+    // On for `vp run devtools` only.
+    devtools: process.env.VITE_DEVTOOLS
+      ? {
+          apply: 'build',
+          host: '0.0.0.0',
+          open: false,
+          // Vite's tab needs a dev server.
+          builtinDevTools: { integrations: { vite: false } },
+        }
+      : false,
     // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
     publicDir: false,
     plugins: [
       ...commonPlugins,
       ...corePlugins,
       ...devPlugins,
+      ...devtoolsPlugins,
       ...codecovPlugins,
       ...(!isSsrBuild ? [pwaPlugin] : []),
     ],

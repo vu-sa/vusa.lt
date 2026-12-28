@@ -8,7 +8,7 @@
   >
     <slot>
       <ChevronLeftIcon />
-      <span class="hidden sm:block">First</span>
+      <span class="hidden sm:block">{{ $t('common.first') }}</span>
     </slot>
   </PaginationFirst>
 </template>
@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import { ChevronLeftIcon } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import type { PaginationFirstProps } from 'reka-ui';
 import { PaginationFirst, useForwardProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

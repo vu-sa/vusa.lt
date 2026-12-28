@@ -176,10 +176,7 @@ const props = defineProps<{
     from: number;
     to: number;
   };
-  filters?: Record<string, unknown>;
-  sorting?: { id: string; desc: boolean }[];
   categories: App.Entities.ProblemCategory[];
-  institutions: App.Entities.Institution[];
   showDeleted?: boolean;
   deletedCount?: number;
 }>();

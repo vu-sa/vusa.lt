@@ -41,7 +41,7 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Create = meta.story({ args: { rememberKey: 'CreateDuty' } });
+export const Create = meta.story();
 
 export const Edit = meta.story({ args: { duty } });
 
