@@ -88,23 +88,26 @@ class UpdatePageRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->has('lang') || $validator->errors()->has('other_lang_id')) {
-                return;
-            }
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->has('lang') || $validator->errors()->has('other_lang_id')) {
+                    return;
+                }
 
-            if ($this->has('other_lang_id') || $this->page->other_lang_id === null) {
-                return;
-            }
+                if ($this->has('other_lang_id') || $this->page->other_lang_id === null) {
+                    return;
+                }
 
-            $counterpart = Page::query()->find($this->page->other_lang_id);
+                $counterpart = Page::query()->find($this->page->other_lang_id);
 
-            if ($counterpart !== null && $counterpart->lang === (string) $this->input('lang', $this->page->lang)) {
-                $validator->errors()->add('lang', __('editor.opposite_language'));
-            }
-        });
+                if ($counterpart !== null && $counterpart->lang === (string) $this->input('lang', $this->page->lang)) {
+                    $validator->errors()->add('lang', __('editor.opposite_language'));
+                }
+            },
+        ];
     }
 
     /**

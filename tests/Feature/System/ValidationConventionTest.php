@@ -24,6 +24,7 @@
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
@@ -274,4 +275,13 @@ test('every Form Request declares rules', function (): void {
     sort($withoutRules);
 
     expect($withoutRules)->toBeEmpty();
+});
+
+test('Form Requests add checks through after(), not withValidator()', function (): void {
+    $offenders = collect(File::allFiles(app_path('Http/Requests')))
+        ->filter(fn (SplFileInfo $file): bool => str_contains((string) file_get_contents($file->getPathname()), 'function withValidator('))
+        ->map(fn (SplFileInfo $file): string => $file->getFilename())->values()->all();
+
+    // It also registers conditional rules with sometimes(), which after() cannot do.
+    expect($offenders)->toBe(['BatchUpdateDutyUsersRequest.php']);
 });

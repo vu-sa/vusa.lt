@@ -40,19 +40,22 @@ class MergeDutiablesRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty()) {
-                return;
-            }
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
 
-            // Checked here rather than in the action so a crafted payload gets a 422 with
-            // a reason, not a silent merge of two different people's seats.
-            if (! MergeDutiables::isMergeable($this->rows())) {
-                $validator->errors()->add('row_ids', __('dutiables.timeline.actions.merge_invalid'));
-            }
-        });
+                // Checked here rather than in the action so a crafted payload gets a 422 with
+                // a reason, not a silent merge of two different people's seats.
+                if (! MergeDutiables::isMergeable($this->rows())) {
+                    $validator->errors()->add('row_ids', __('dutiables.timeline.actions.merge_invalid'));
+                }
+            },
+        ];
     }
 
     /**

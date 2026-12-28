@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Settings\SettingsSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -11,7 +10,7 @@ class UpdateSeasonSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($this->user());
+        return $this->user()->can('manage-settings');
     }
 
     public function rules(): array
@@ -45,25 +44,27 @@ class UpdateSeasonSettingsRequest extends FormRequest
      * across New Year — so 12-01 → 12-25 → 01-06 passes, while a lock before the start no longer
      * slips silently into the next year.
      */
-    public function withValidator(Validator $validator): void
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->hasAny(['starts_on', 'tree_locks_on', 'ends_on'])) {
-                return;
-            }
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->hasAny(['starts_on', 'tree_locks_on', 'ends_on'])) {
+                    return;
+                }
 
-            $start = $this->dayOfYear($this->input('starts_on'));
-            $since = fn (string $monthDay): int => ($this->dayOfYear($monthDay) - $start + 366) % 366;
-            $lock = $since($this->input('tree_locks_on'));
+                $start = $this->dayOfYear($this->input('starts_on'));
+                $since = fn (string $monthDay): int => ($this->dayOfYear($monthDay) - $start + 366) % 366;
+                $lock = $since($this->input('tree_locks_on'));
 
-            if ($lock === 0) {
-                $validator->errors()->add('tree_locks_on', __('season.tree_errors.dates_out_of_order'));
-            } elseif ($since($this->input('ends_on')) < $lock) {
-                // Either could be the wrong one, so both fields say so.
-                $validator->errors()->add('tree_locks_on', __('season.tree_errors.dates_out_of_order'));
-                $validator->errors()->add('ends_on', __('season.tree_errors.dates_out_of_order'));
-            }
-        });
+                if ($lock === 0) {
+                    $validator->errors()->add('tree_locks_on', __('season.tree_errors.dates_out_of_order'));
+                } elseif ($since($this->input('ends_on')) < $lock) {
+                    // Either could be the wrong one, so both fields say so.
+                    $validator->errors()->add('tree_locks_on', __('season.tree_errors.dates_out_of_order'));
+                    $validator->errors()->add('ends_on', __('season.tree_errors.dates_out_of_order'));
+                }
+            },
+        ];
     }
 
     private function dayOfYear(string $monthDay): int

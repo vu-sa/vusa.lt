@@ -22,12 +22,15 @@ class SaveTreePictureRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if (! app(Season::class)->treeIsOpen((int) $this->route('year'))) {
-                $validator->errors()->add('year', __('season.tree_errors.closed'));
-            }
-        });
+        return [
+            function (Validator $validator): void {
+                if (! app(Season::class)->treeIsOpen((int) $this->route('year'))) {
+                    $validator->errors()->add('year', __('season.tree_errors.closed'));
+                }
+            },
+        ];
     }
 }

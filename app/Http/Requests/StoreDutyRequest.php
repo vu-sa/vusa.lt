@@ -46,34 +46,37 @@ class StoreDutyRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $v): void {
-            $this->validateBaseDuty($v);
-            $this->authorizeDutyTypeChanges($v);
+        return [
+            function (Validator $v): void {
+                $this->validateBaseDuty($v);
+                $this->authorizeDutyTypeChanges($v);
 
-            $creatableTenantIds = $this->creatableTenantIds();
+                $creatableTenantIds = $this->creatableTenantIds();
 
-            $institution = $v->errors()->has('institution_id')
-                ? null : Institution::query()->with('tenant')->find($this->input('institution_id'));
-            $sourceTenantId = $institution?->tenant_id;
+                $institution = $v->errors()->has('institution_id')
+                    ? null : Institution::query()->with('tenant')->find($this->input('institution_id'));
+                $sourceTenantId = $institution?->tenant_id;
 
-            // The institution must belong to a tenant the user may create duties in
-            // (unless global scope) — otherwise an admin could create a duty inside
-            // another tenant's institution.
-            if ($creatableTenantIds !== null && ! in_array((int) $sourceTenantId, $creatableTenantIds, true)) {
-                $v->errors()->add('institution_id', __('Negalite kurti pareigybės šiame padalinyje.'));
-            }
+                // The institution must belong to a tenant the user may create duties in
+                // (unless global scope) — otherwise an admin could create a duty inside
+                // another tenant's institution.
+                if ($creatableTenantIds !== null && ! in_array((int) $sourceTenantId, $creatableTenantIds, true)) {
+                    $v->errors()->add('institution_id', __('Negalite kurti pareigybės šiame padalinyje.'));
+                }
 
-            if ($institution !== null && $v->errors()->isEmpty()) {
-                $this->validateQuotas($v, $institution);
-            }
+                if ($institution !== null && $v->errors()->isEmpty()) {
+                    $this->validateQuotas($v, $institution);
+                }
 
-            if ($creatableTenantIds !== null) {
-                $this->validateExOfficioTargets($v, $sourceTenantId);
-                $this->validateAssignableTenants($v, $creatableTenantIds);
-            }
-        });
+                if ($creatableTenantIds !== null) {
+                    $this->validateExOfficioTargets($v, $sourceTenantId);
+                    $this->validateAssignableTenants($v, $creatableTenantIds);
+                }
+            },
+        ];
     }
 
     /** @return list<int>|null null when the user may create duties in every tenant */

@@ -76,46 +76,49 @@ class UpdateDutyRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $v): void {
-            /** @var Duty $duty */
-            $duty = $this->route('duty');
+        return [
+            function (Validator $v): void {
+                /** @var Duty $duty */
+                $duty = $this->route('duty');
 
-            $this->validateBaseDuty($v, $duty);
-            $this->authorizeDutyTypeChanges($v, $duty->types()->pluck('duty_types.id')->all());
+                $this->validateBaseDuty($v, $duty);
+                $this->authorizeDutyTypeChanges($v, $duty->types()->pluck('duty_types.id')->all());
 
-            if ($v->errors()->isNotEmpty()) {
-                return;
-            }
-
-            $authorizer = app(ModelAuthorizer::class);
-            $hasGlobalDutyScope = $authorizer->allows($this->user(), 'duties.update.*');
-            $assignableTenants = collect($this->input('assignable_tenants') ?? []);
-
-            if (! $hasGlobalDutyScope) {
-                $targetIds = array_filter((array) $this->input('ex_officio_target_duty_ids', []));
-
-                if ($targetIds) {
-                    $institutionId = $this->input('institution_id');
-                    $sourceTenantId = $institutionId === null
-                        ? $duty->institution?->tenant_id
-                        : Institution::whereKey($institutionId)->value('tenant_id');
-
-                    if (Duty::whereIn('id', $targetIds)
-                        ->whereHas('institution', fn ($q) => $q->where('tenant_id', '!=', $sourceTenantId))
-                        ->exists()) {
-                        $v->errors()->add('ex_officio_target_duty_ids', __('Ex-officio pareigos turi priklausyti tam pačiam padaliniui.'));
-                    }
+                if ($v->errors()->isNotEmpty()) {
+                    return;
                 }
 
-                $editableTenantIds = $authorizer->tenants($this->user(), 'duties.update.padalinys')->pluck('id');
-                [$assignableTenants, $lockedRows] = $assignableTenants->partition(
-                    fn (array $row) => $editableTenantIds->contains((int) $row['tenant_id']),
-                );
-                $this->validateLockedAssignableTenants($v, $duty, $editableTenantIds->all(), $lockedRows->all());
-            }
-        });
+                $authorizer = app(ModelAuthorizer::class);
+                $hasGlobalDutyScope = $authorizer->allows($this->user(), 'duties.update.*');
+                $assignableTenants = collect($this->input('assignable_tenants') ?? []);
+
+                if (! $hasGlobalDutyScope) {
+                    $targetIds = array_filter((array) $this->input('ex_officio_target_duty_ids', []));
+
+                    if ($targetIds) {
+                        $institutionId = $this->input('institution_id');
+                        $sourceTenantId = $institutionId === null
+                            ? $duty->institution?->tenant_id
+                            : Institution::whereKey($institutionId)->value('tenant_id');
+
+                        if (Duty::whereIn('id', $targetIds)
+                            ->whereHas('institution', fn ($q) => $q->where('tenant_id', '!=', $sourceTenantId))
+                            ->exists()) {
+                            $v->errors()->add('ex_officio_target_duty_ids', __('Ex-officio pareigos turi priklausyti tam pačiam padaliniui.'));
+                        }
+                    }
+
+                    $editableTenantIds = $authorizer->tenants($this->user(), 'duties.update.padalinys')->pluck('id');
+                    [$assignableTenants, $lockedRows] = $assignableTenants->partition(
+                        fn (array $row) => $editableTenantIds->contains((int) $row['tenant_id']),
+                    );
+                    $this->validateLockedAssignableTenants($v, $duty, $editableTenantIds->all(), $lockedRows->all());
+                }
+            },
+        ];
     }
 
     private function validateLockedAssignableTenants(Validator $validator, Duty $duty, array $editableTenantIds, array $rows): void

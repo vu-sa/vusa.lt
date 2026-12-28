@@ -65,36 +65,38 @@ abstract class DutiableTimelineOperationsRequest extends FormRequest
      * `align_to_cadence` deliberately has none: omitting `cadence_id` means "each edge to
      * its own nearest term", which is how a row spanning two cadences is straightened.
      */
-    public function withValidator(Validator $validator): void
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty()) {
-                return;
-            }
-
-            foreach ((array) $this->input('operations', []) as $index => $operation) {
-                $required = match ($operation['type'] ?? null) {
-                    'close_open_ended' => 'end_date',
-                    default => null,
-                };
-
-                if ($required !== null && ($operation[$required] ?? null) === null) {
-                    $validator->errors()->add(
-                        "operations.{$index}.{$required}",
-                        __('validation.required', ['attribute' => $required]),
-                    );
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
                 }
 
-                if (($operation['type'] ?? null) === 'set_dates'
-                    && ($operation['start_date'] ?? null) === null
-                    && ! array_key_exists('end_date', $operation)) {
-                    $validator->errors()->add(
-                        "operations.{$index}.start_date",
-                        __('validation.required', ['attribute' => 'start_date']),
-                    );
+                foreach ((array) $this->input('operations', []) as $index => $operation) {
+                    $required = match ($operation['type'] ?? null) {
+                        'close_open_ended' => 'end_date',
+                        default => null,
+                    };
+
+                    if ($required !== null && ($operation[$required] ?? null) === null) {
+                        $validator->errors()->add(
+                            "operations.{$index}.{$required}",
+                            __('validation.required', ['attribute' => $required]),
+                        );
+                    }
+
+                    if (($operation['type'] ?? null) === 'set_dates'
+                        && ($operation['start_date'] ?? null) === null
+                        && ! array_key_exists('end_date', $operation)) {
+                        $validator->errors()->add(
+                            "operations.{$index}.start_date",
+                            __('validation.required', ['attribute' => 'start_date']),
+                        );
+                    }
                 }
-            }
-        });
+            },
+        ];
     }
 
     /**
