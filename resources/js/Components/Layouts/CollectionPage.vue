@@ -146,6 +146,7 @@
       @confirm="trashActions.confirmDelete"
       @cancel="trashActions.pendingDelete.value = null"
     />
+    <RestoreRelatedDialog v-if="trash?.active" />
   </div>
 </template>
 
@@ -168,6 +169,7 @@ import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionB
 import CollectionTitleBand, { type CollectionCreateAction } from '@/Components/Collection/CollectionTitleBand.vue';
 import CollectionTrashActions from '@/Components/Collection/CollectionTrashActions.vue';
 import CollectionViewToggle from '@/Components/Collection/CollectionViewToggle.vue';
+import RestoreRelatedDialog from '@/Components/Collection/RestoreRelatedDialog.vue';
 import { useTrashBulkActions } from '@/Components/Collection/useTrashBulkActions';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { CollectionColumn, CollectionQuickFilter, CollectionTrash } from '@/Components/Collection/types';

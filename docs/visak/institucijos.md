@@ -596,7 +596,7 @@ institucijas. Jei toks adresas jau užimtas, priekyje pridedamas padalinio trump
   **Ankstesni vieši adresai**; nebereikalingą galima ištrinti – tada jis nebeveiks.
 - Padalinio pagrindinės institucijos ir centrinio biuro adresas nekeičiamas.
 - **Ištrinti** galima tik instituciją be posėdžių ir laikotarpių; ji patenka į
-  [šiukšliadėžę](/pagrindai/platforma#siuksline), o jos pareigybės lieka. Kitos [archyvuojamos](#aktyvumas).
+  [šiukšliadėžę](/pagrindai/platforma#siuksline) kartu su savo pareigybėmis. Kitos [archyvuojamos](#aktyvumas).
 - Atkūrus instituciją iš šiukšliadėžės, pranešime rodomas mygtukas **Atidaryti**. Įrašai be pavadinimo sąraše ir įrašo puslapyje rodomi kaip **Be pavadinimo · nuorodos kodas**, kad juos būtų galima atskirti ir rasti pagal kodą. **Galutinai ištrinti** negalima, kol ji turi
   posėdžių, pareigybių ar pranešimų apie veiklą arba yra padalinio pagrindinė institucija.
 - Galutinai ištrynus instituciją, šiukšliadėžės sąrašas atsinaujina automatiškai.

@@ -337,6 +337,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         },
         canViewActivityRequests: false,
         incompleteTasksCount: 3,
+        trashedDuties: [],
         relationKinds: Object.values(InstitutionRelationKind).map(value => ({ value, label: value })),
         duties: allDuties,
         overviewDuties: allDuties.slice(0, 4),

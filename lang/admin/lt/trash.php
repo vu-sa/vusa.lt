@@ -22,6 +22,22 @@ return [
     'restore_forbidden' => 'Neturi teisės atkurti šio įrašo.',
     'restored' => 'Įrašas atkurtas.',
 
+    // The dialog that asks what else to restore: Components/Collection/RestoreRelatedDialog.vue.
+    'restore_named' => 'Atkurti „:name“?',
+    'restore_selected' => 'Atkurti pažymėtus įrašus (:count)?',
+    'related_hint' => 'Pažymėk, kas dar turėtų grįžti iš šiukšliadėžės.',
+    'related_required' => 'Būtina atkurti kartu',
+    'related_omitted' => 'Dar :count susijusių įrašų čia netilpo. Juos rasi šiukšliadėžėje.',
+    'returns_access' => 'Atgaus pareigų suteiktą prieigą',
+    'returns_responsibilities' => 'Pareigybės atgaus tipo atsakomybes',
+    'deleted_on' => 'ištrinta :date',
+    'deleted_mark' => 'Ištrinta',
+    'in_trash' => 'šiukšliadėžėje',
+    'term_open' => 'neterminuotai',
+    'deleted_duties' => 'Ištrintos · :count',
+    'live_duties' => 'Neištrintos',
+    'duties_go_along' => 'Kartu bus ištrinta: :duties.',
+
     'bulk_restored' => 'Atkurta įrašų: :count.',
     'bulk_archived' => 'Perkelta į archyvą įrašų: :count.',
     'bulk_permanently_deleted' => 'Visam laikui ištrinta įrašų: :count.',

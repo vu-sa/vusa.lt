@@ -105,6 +105,7 @@
           :can-create="can.createDuty"
           :can-manage="can.update"
           :highlight-reorder
+          :trashed-duties
           @assign="openAssignSheet"
           @edit-term="openTermSheet"
         />
@@ -365,7 +366,7 @@ const tabs = computed<RecordPageSection[]>(() => {
   const overview: RecordPageSection = { value: 'overview', label: $t('Santrauka'), icon: LayoutGrid };
   // Nothing can be added to an archived record, so its empty sections go.
   const kept = (count: number) => !isArchived.value || count > 0;
-  const duties: RecordPageSection[] = kept(props.institution.duties_count)
+  const duties: RecordPageSection[] = kept(props.institution.duties_count + props.trashedDuties.length)
     ? [{ value: 'duties', label: $t('Pareigybės'), count: props.institution.duties_count, icon: entityIcon(ModelEnum.DUTY) }]
     : [];
   const meetings: RecordPageSection = { value: 'meetings', label: $t('Posėdžiai'), count: props.institution.meetings_count, icon: entityIcon(ModelEnum.MEETING) };

@@ -270,6 +270,11 @@ ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiu
 - Prie kiekvieno įrašo rodoma, kada jis ištrintas.
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
   Atkūrus vieną įrašą, pranešime rodomas mygtukas **Atidaryti**.
+- Jei šiukšliadėžėje yra ir susijusių įrašų, paspaudus **Atkurti** galima pažymėti, kas grįš kartu
+  (žr. [žemiau](#atkurti-susijusius)).
+- Ištrinta institucija ar posėdis atveriami peržiūroje šalia sąrašo. Prie institucijos matyti jos
+  pareigybės, jas ėję žmonės ir posėdžiai, o ištrintieji pažymėti.
+- Ištrinant instituciją, kartu ištrinamos ir jos pareigybės. Prieš patvirtinant parodoma, kiek jų.
 - **Ištrinti visam laikui** leidžiama tik turint negrįžtamo trynimo teisę (pvz., atsakomybę
   **Pilnai administruoti ir matyti vusa.lt** arba superadministratoriui) ir tik tada, kai nėra tai
   draudžiančių ryšių. Skaičiuojami ir šiukšliadėžėje esantys susiję įrašai.
@@ -279,6 +284,32 @@ ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiu
   ištrinti, nepažymimi.
 - **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšliadėžę nekeliami – jie ištrinami iš karto
   visam laikui.
+
+#### Susijusių įrašų atkūrimas {#atkurti-susijusius}
+
+<ChangelogNote date="2026-12-28" title="Susijusių įrašų atkūrimas">
+
+Atkuriant įrašą, iš karto galima grąžinti ir su juo susijusius ištrintus įrašus.
+
+</ChangelogNote>
+
+| Atkuriama | Kartu siūloma |
+|---|---|
+| Institucija | Pareigybės ir jas ėję žmonės, posėdžiai, tipai |
+| Pareigybė | Institucija, pareigas ėję žmonės, tipai |
+| Narys | Eitos pareigybės ir jų institucijos |
+| Posėdis | Institucijos ir kalendoriaus renginys |
+| Kalendoriaus renginys | Posėdis |
+| Puslapis ar naujiena | Versija kita kalba |
+| Pareigybės ar institucijos tipas | Jį turintys įrašai |
+
+- Žmonės iš pradžių nepažymėti: atkurtas narys, kurio pareigos dar nesibaigė, atgauna jų suteiktą
+  prieigą. Tai parašyta prie jo vardo.
+- Ištrintos institucijos pareigybė grįžta tik kartu su institucija, todėl ši pažymėta ir jos
+  atžymėti negalima.
+- Rodomi tik tie įrašai, kuriuos gali atkurti.
+- Veikiančios institucijos ištrintas pareigybes rasi ir jos puslapyje: skilties **Pareigybės**
+  viršuje paspausk **Ištrintos**.
 
 ### Daugiakalbiškumas ir vertimai {#vertimai}
 

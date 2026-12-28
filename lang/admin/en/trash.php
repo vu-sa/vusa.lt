@@ -22,6 +22,22 @@ return [
     'restore_forbidden' => 'You are not allowed to restore this record.',
     'restored' => 'Record restored.',
 
+    // The dialog that asks what else to restore: Components/Collection/RestoreRelatedDialog.vue.
+    'restore_named' => 'Restore “:name”?',
+    'restore_selected' => 'Restore the selected records (:count)?',
+    'related_hint' => 'Tick what else should come back from the trash.',
+    'related_required' => 'Has to be restored too',
+    'related_omitted' => ':count more related records did not fit here. You can find them in the trash.',
+    'returns_access' => 'Gets back the access this duty gives',
+    'returns_responsibilities' => 'Duties get back the responsibilities of this type',
+    'deleted_on' => 'deleted :date',
+    'deleted_mark' => 'Deleted',
+    'in_trash' => 'in the trash',
+    'term_open' => 'open-ended',
+    'deleted_duties' => 'Deleted · :count',
+    'live_duties' => 'Not deleted',
+    'duties_go_along' => 'Deleted along with it: :duties.',
+
     'bulk_restored' => 'Records restored: :count.',
     'bulk_archived' => 'Records moved to the archive: :count.',
     'bulk_permanently_deleted' => 'Records permanently deleted: :count.',
