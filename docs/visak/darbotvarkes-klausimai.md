@@ -339,16 +339,16 @@ Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo 
 paspaudus akies ženkliuką, matyti šablono laukai, privatumas, klausimo tipai ir ar klausimą reikia
 patvirtinti.
 
-### Užpildyto klausimo patvirtinimas {#patvirtinimas}
+### Užpildyto klausimo duomenų patvirtinimas {#patvirtinimas}
 
-<ChangelogNote date="2026-12-25" title="Klausimo patvirtinimas">
+<ChangelogNote date="2026-12-25" title="Klausimo duomenų patvirtinimas">
 
-Klausimas pagal šabloną laikomas užbaigtu ir perduodamas toliau tik tada, kai jį kas nors patvirtina.
+Klausimas pagal šabloną laikomas užbaigtu ir perduodamas toliau tik tada, kai kas nors patvirtina jo duomenis.
 
 </ChangelogNote>
 
-Darbuotojo atestacijos ar konkurso klausimą, kai jis užpildytas, reikia **patvirtinti**. Taip pažymima, kad
-viskas įrašyta ir daugiau nesikeis. Tai nėra antro žmogaus pritarimas: patvirtinti gali kiekvienas, kas gali
+Užpildyto darbuotojo atestacijos ar konkurso klausimo duomenis reikia **patvirtinti**. Taip pažymima, kad
+viskas įrašyta teisingai. Tai nereiškia, kad klausimui pritarta, ir antro žmogaus nereikia: patvirtinti gali kiekvienas, kas gali
 klausimą redaguoti – jį užpildęs atstovas arba koordinatorius.
 
 Prieš patvirtinimą:
@@ -363,17 +363,17 @@ Prieš patvirtinimą:
 
 Tada:
 
-- **Vienas klausimas** – ten pat spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
-  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**. Kuri institucija klausimą svarstytų
+- **Vienas klausimas** – ten pat spausk **Patvirtinti duomenis**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Perduoti**: perduodant kartu patvirtinama, kad duomenys teisingi. Kuri institucija klausimą svarstytų
   toliau, matyti dar prieš pažymint rezultatą.
-- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
+- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus duomenis, spausk **Patvirtinti visų duomenis**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
-Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvirtinti reikia ir nepriimtus ar
-atidėtus klausimus.
+Kol klausimo duomenys nepatvirtinti, posėdžio darbotvarkė laikoma neužpildyta. Patvirtinti reikia ir nepriimtų ar
+atidėtų klausimų duomenis.
 
-Patvirtintame klausime matyti, kas ir kada jį patvirtino. Pakeitus klausimo tipą, šabloną, jo laukus ar
-balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo – apie tai prieš pakeičiant įspėjama. Pastabos, komentarai ir
+Klausimo puslapyje matyti, kas ir kada patvirtino duomenis. Pakeitus klausimo tipą, šabloną, jo laukus ar
+balsavimo rezultatą, patvirtinimas nuimamas ir duomenis reikia patvirtinti iš naujo – apie tai prieš pakeičiant įspėjama. Pastabos, komentarai ir
 laikas patvirtinimo nekeičia. Suklydus galima spausti **Atšaukti patvirtinimą**.
 
 ### Klausimai iš kitos institucijos {#laukiantys}

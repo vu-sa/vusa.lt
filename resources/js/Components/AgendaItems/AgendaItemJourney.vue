@@ -84,6 +84,7 @@
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p class="min-w-0 max-w-prose flex-1 basis-64 text-sm text-muted-foreground">
             <template v-if="next.length">
+              {{ $t('agenda_confirmation.passing_confirms') }}
               {{ $t(sharesPosition ? 'agenda_confirmation.shares' : 'agenda_confirmation.shares_vote') }}
             </template>
             {{ $t('agenda_confirmation.change_later') }}
@@ -91,7 +92,7 @@
           <Button variant="brand" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
             <Loader2 v-if="processing" class="size-4 animate-spin" aria-hidden="true" />
             <BadgeCheck v-else class="size-4" aria-hidden="true" />
-            {{ $t(next.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
+            {{ $t(next.length ? 'agenda_confirmation.pass_on' : 'agenda_confirmation.confirm') }}
           </Button>
         </div>
       </div>

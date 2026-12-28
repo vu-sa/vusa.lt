@@ -28,6 +28,6 @@ return [
     'next_untold' => 'nobody was notified',
     'revising' => 'Being revised',
     'revising_title' => 'This item is being revised',
-    'revising_body' => 'The institution that passed it on is changing its details or result. Once confirmed again, it will wait here for consideration.',
+    'revising_body' => 'The institution that passed it on is changing its details or result. Once the details are confirmed again, it will wait here for consideration.',
     'next_listed' => 'Added to a meeting',
 ];

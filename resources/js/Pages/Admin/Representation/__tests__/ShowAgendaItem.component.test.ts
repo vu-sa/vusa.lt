@@ -95,7 +95,7 @@ describe('ShowAgendaItem.vue', () => {
       expect(unfilled.find('[data-testid="agenda-item-confirm"]').exists()).toBe(false);
 
       const button = createWrapper({ confirmation: ready }).get('[data-testid="agenda-item-confirm"]');
-      expect(button.text()).toBe('agenda_confirmation.confirm_and_pass');
+      expect(button.text()).toBe('agenda_confirmation.pass_on');
       await button.trigger('click');
 
       expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.store'), {}, expect.objectContaining({ except: ['goalLinks'] }));
@@ -140,7 +140,7 @@ describe('ShowAgendaItem.vue', () => {
       expect(wrapper.findAll('[data-testid^="agenda-item-confirm"]')).toHaveLength(1);
       expect(wrapper.get('[data-testid="agenda-item-confirm"]').classes()).toContain('bg-brand-fill');
       expect(wrapper.get('[data-testid="agenda-item-edit"]').classes()).not.toContain('bg-brand-fill');
-      expect(createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm"]').text()).toBe('common.confirm');
+      expect(createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm"]').text()).toBe('agenda_confirmation.confirm');
     });
 
     it('says who will be told, and warns when nobody will', () => {

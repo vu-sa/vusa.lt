@@ -350,7 +350,7 @@ export const ChangingConfirmed = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
     await userEvent.click(await within(canvasElement).findByTestId('position-edit-student_opinion'));
-    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
+    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus duomenis reikės patvirtinti iš naujo' });
     await waitFor(() => expect(question).toBeVisible());
   },
 });
@@ -365,7 +365,7 @@ export const ChangingConfirmedVote = meta.story({
     await userEvent.click(await canvas.findByTestId('vote-decision-answer'));
     await expect(canvas.getByTestId('vote-decision-positive')).toHaveFocus();
     await userEvent.click(canvas.getByTestId('vote-decision-negative'));
-    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
+    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus duomenis reikės patvirtinti iš naujo' });
     await userEvent.click(within(question).getByRole('button', { name: 'Taisyti' }));
     await expect(await canvas.findByTestId('vote-decision-answer')).toHaveTextContent('Nepriimtas');
   },

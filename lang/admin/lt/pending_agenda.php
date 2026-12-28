@@ -28,6 +28,6 @@ return [
     'next_untold' => 'pranešimo niekas negavo',
     'revising' => 'Tikslinama',
     'revising_title' => 'Klausimas tikslinamas',
-    'revising_body' => 'Jį perdavusi institucija keičia duomenis ar rezultatą. Patvirtintas iš naujo, jis vėl lauks svarstymo čia.',
+    'revising_body' => 'Jį perdavusi institucija keičia duomenis ar rezultatą. Duomenis patvirtinus iš naujo, klausimas vėl lauks svarstymo čia.',
     'next_listed' => 'Įtrauktas į posėdį',
 ];
