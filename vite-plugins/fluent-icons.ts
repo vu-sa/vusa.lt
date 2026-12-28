@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 
-import type { Plugin } from 'vite';
+import type { Plugin } from 'vite-plus';
 import { getIconData } from '@iconify/utils/lib/icon-set/get-icon';
 import type { IconifyIcon, IconifyJSON } from '@iconify/types';
 

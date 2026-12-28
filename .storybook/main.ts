@@ -61,7 +61,7 @@ export default defineMain({
   },
 
   async viteFinal(config) {
-    const { mergeConfig } = await import('vite');
+    const { mergeConfig } = await import('vite-plus');
 
     // Aliased mocks must stay source modules: the app's vite.config pre-bundles these packages, and
     // pre-bundled, the mocks froze the translations (new keys showed raw) and became a second

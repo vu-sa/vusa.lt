@@ -13,7 +13,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { basename, extname, join, resolve } from 'path';
 
-import type { Plugin } from 'vite';
+import type { Plugin } from 'vite-plus';
 import { Engine, type Node } from 'php-parser';
 
 export interface I18nSplitOptions {

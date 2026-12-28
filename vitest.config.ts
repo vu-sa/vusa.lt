@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import { searchForWorkspaceRoot } from 'vite';
-import { defineConfig } from 'vitest/config';
+import { searchForWorkspaceRoot } from 'vite-plus';
+import { defineConfig } from 'vite-plus';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
@@ -11,7 +11,7 @@ import Components from 'unplugin-vue-components/vite';
 import Icons from 'unplugin-icons/vite';
 import IconsResolver from 'unplugin-icons/resolver';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import { playwright } from '@vitest/browser-playwright';
+import { playwright } from 'vite-plus/test/browser-playwright';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { generateI18nTranslationFiles } from './vite-plugins/i18n-split';

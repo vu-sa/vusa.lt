@@ -118,9 +118,9 @@
     "@typescript/native": "npm:typescript@^7.1.2",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vitejs/plugin-vue-jsx": "^5.0.0",
-    "@vitest/browser": "^5.0.1",
-    "@vitest/browser-playwright": "^5.0.1",
-    "@vitest/coverage-v8": "^5.0.1",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "@vue/content-mapper": "4.0.0-alpha.20",
     "@vue/test-utils": "^2.3.2",
     "eslint": "^10.0.0",
@@ -143,19 +143,19 @@
     "typescript-eslint": "^8.4.0",
     "unplugin-icons": "^24.0.0",
     "unplugin-vue-components": "^32.0.0",
-    "vite": "^8.0.8",
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-vue-devtools": "^8.0.0",
     "vite-plugin-ziggy": "^0.3.0",
+    "vite-plus": "1.12.0",
     "vitepress": "^2.0.0-alpha.8",
-    "vitest": "^5.0.1",
+    "vitest": "5.1.2",
     "vue": "^3.5.27",
     "vue-eslint-parser": "^10.1.1",
     "workbox-window": "^7.4.0"
   },
   "overrides": {
-    "@codecov/vite-plugin": {
-      "vite": "$vite"
-    }
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vitest": "5.1.2",
+    "vue-component-meta": "3.4.4"
   }
 }
