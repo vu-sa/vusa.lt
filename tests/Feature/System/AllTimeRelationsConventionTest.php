@@ -286,7 +286,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Queue statistics field for waiting users.
     'app/Services/SystemMonitorService.php' => ['->users' => 1],
     // Relation name checks qualify the tenant ID in scoped table queries.
-    'app/Services/TanstackTableService.php' => ["'tenants'" => 2],
+    'app/Services/TanstackTableService.php' => ["'tenants'" => 1],
     // Typesense collection names and a duty-read permission key.
     'app/Services/Typesense/TypesenseCollectionConfig.php' => ["'users'" => 1, "'duties" => 2],
     // Includes past holders in key invalidation and uses scoped tenants for search.

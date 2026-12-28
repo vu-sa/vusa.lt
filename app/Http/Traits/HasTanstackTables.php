@@ -3,6 +3,8 @@
 namespace App\Http\Traits;
 
 use App\Contracts\GuardsForceDelete;
+use App\Http\Requests\BaseIndexRequest;
+use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +19,7 @@ trait HasTanstackTables
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<TModel>  $query  The query builder to apply filters to
-     * @param  Request  $request  The request object containing filters and sorting
+     * @param  BaseIndexRequest  $request  The request object containing filters and sorting
      * @param  TanstackTableService  $tableService  The service to apply filters with
      * @param  array  $searchableColumns  Columns to search in
      * @param  array  $options  Additional options
@@ -25,15 +27,12 @@ trait HasTanstackTables
      */
     protected function applyTanstackFilters(
         Builder $query,
-        Request $request,
+        BaseIndexRequest $request,
         TanstackTableService $tableService,
         array $searchableColumns = [],
         array $options = []
     ): Builder {
-        // Use getSorting method if available, otherwise decode sorting from request
-        $sorting = method_exists($request, 'getSorting')
-            ? $request->getSorting()
-            : $this->decodeSorting($request->input('sorting'));
+        $sorting = $request->getSorting();
 
         // Apply sorting if provided
         if (! empty($sorting)) {
@@ -47,12 +46,7 @@ trait HasTanstackTables
 
         // Apply filters if provided
         if ($request->has('filters')) {
-            // Use getFilters method if available, otherwise decode filters from request
-            $filters = method_exists($request, 'getFilters')
-                ? $request->getFilters()
-                : $this->decodeFilters($request->input('filters'));
-
-            $filters = array_diff_key($filters, array_flip($options['handledFilters'] ?? []));
+            $filters = array_diff_key($request->getFilters(), array_flip($options['handledFilters'] ?? []));
 
             if (! empty($filters)) {
                 $query = $tableService->applyFiltering($query, $filters);
@@ -69,6 +63,7 @@ trait HasTanstackTables
             $authorizer = app(ModelAuthorizer::class);
             $query = $tableService->applyPermissionFiltering(
                 $query,
+                $request->user(),
                 $options['tenantRelation'],
                 $options['permission'],
                 $authorizer,
@@ -109,12 +104,12 @@ trait HasTanstackTables
      *
      * @param  Builder<TModel>  $query
      */
-    protected function scopedTrashedCount(Builder $query, string $tenantRelation, string $permission): int
+    protected function scopedTrashedCount(Builder $query, User $actor, string $tenantRelation, string $permission): int
     {
         $tableService = app(TanstackTableService::class);
 
         return $tableService->getTrashedCount(
-            $tableService->applyPermissionFiltering($query, $tenantRelation, $permission, app(ModelAuthorizer::class))
+            $tableService->applyPermissionFiltering($query, $actor, $tenantRelation, $permission, app(ModelAuthorizer::class))
         );
     }
 
@@ -159,41 +154,5 @@ trait HasTanstackTables
                 $row->append('force_delete_blocked_reason');
             }
         });
-    }
-
-    /**
-     * Safely decode sorting from JSON string
-     */
-    private function decodeSorting(?string $sorting): array
-    {
-        if (empty($sorting)) {
-            return [];
-        }
-
-        try {
-            $decoded = json_decode($sorting, true);
-
-            return is_array($decoded) ? $decoded : [];
-        } catch (\Exception) {
-            return [];
-        }
-    }
-
-    /**
-     * Safely decode filters from JSON string
-     */
-    private function decodeFilters(?string $filters): array
-    {
-        if (empty($filters)) {
-            return [];
-        }
-
-        try {
-            $decoded = json_decode($filters, true);
-
-            return is_array($decoded) ? $decoded : [];
-        } catch (\Exception) {
-            return [];
-        }
     }
 }

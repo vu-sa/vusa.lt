@@ -68,7 +68,7 @@ class InstitutionController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/People/IndexInstitution', [
-            'deletedCount' => $this->scopedTrashedCount(Institution::query(), 'tenant', 'institutions.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(Institution::query(), $request->user(), 'tenant', 'institutions.read.padalinys'),
             // Following and own institutions are per user, so the index cannot carry them; the page filters Typesense by these ids.
             'followedInstitutionIds' => $request->user()->followedInstitutions()->pluck('institutions.id')->map(fn ($id): string => (string) $id)->values(),
             'ownInstitutionIds' => GetInstitutionIdsUserServes::execute($request->user()),

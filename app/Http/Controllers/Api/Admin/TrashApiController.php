@@ -15,6 +15,7 @@ use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Page;
+use App\Models\User;
 use App\Services\MeetingAccessService;
 use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
@@ -82,10 +83,10 @@ class TrashApiController extends ApiController
         $this->authorize('viewAny', $config['model']);
 
         return match ($collection) {
-            'institutions' => $this->respond($this->tenantScoped(Institution::onlyTrashed()->withCount(Institution::countsWithTrashed('meetings', 'duties')), $config), $request, $config),
+            'institutions' => $this->respond($this->tenantScoped(Institution::onlyTrashed()->withCount(Institution::countsWithTrashed('meetings', 'duties')), $request->user(), $config), $request, $config),
             'meetings' => $this->respond(app(MeetingAccessService::class)->trashedMeetings(Meeting::onlyTrashed(), $request->user()), $request, $config),
-            'news' => $this->respond($this->tenantScoped(News::onlyTrashed(), $config), $request, $config),
-            'pages' => $this->respond($this->tenantScoped(Page::onlyTrashed(), $config), $request, $config),
+            'news' => $this->respond($this->tenantScoped(News::onlyTrashed(), $request->user(), $config), $request, $config),
+            'pages' => $this->respond($this->tenantScoped(Page::onlyTrashed(), $request->user(), $config), $request, $config),
             default => abort(404),
         };
     }
@@ -142,9 +143,9 @@ class TrashApiController extends ApiController
      * @param  array{tenantRelation: string, permission: string}  $config
      * @return Builder<TModel>
      */
-    private function tenantScoped(Builder $query, array $config): Builder
+    private function tenantScoped(Builder $query, User $actor, array $config): Builder
     {
-        return $this->tableService->applyPermissionFiltering($query, $config['tenantRelation'], $config['permission'], $this->authorizer);
+        return $this->tableService->applyPermissionFiltering($query, $actor, $config['tenantRelation'], $config['permission'], $this->authorizer);
     }
 
     /**

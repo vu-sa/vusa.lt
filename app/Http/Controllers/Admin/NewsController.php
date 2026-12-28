@@ -43,7 +43,7 @@ class NewsController extends AdminController
         return Inertia::render('Admin/Content/IndexNews', [
             'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys'])
                 ->contains(fn (string $scope): bool => $this->authorizer->allows($request->user(), "news.{$ability}.{$scope}"))),
-            'deletedCount' => $this->scopedTrashedCount(News::query(), 'tenant', 'news.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(News::query(), $request->user(), 'tenant', 'news.read.padalinys'),
         ]);
     }
 

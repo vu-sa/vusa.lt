@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\Expression;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -169,36 +168,6 @@ class TanstackTableService
     }
 
     /**
-     * Apply tenant-based access restrictions to a query
-     *
-     * @template TModel of \Illuminate\Database\Eloquent\Model
-     *
-     * @param  Builder<TModel>  $query  The query builder
-     * @param  string  $tenantRelation  The relationship name pointing to the tenant
-     * @param  string  $permission  The permission to check
-     * @param  ModelAuthorizer  $authorizer  The authorizer service
-     * @return Builder<TModel>
-     */
-    public function applyTenantRestrictions(
-        Builder $query,
-        string $tenantRelation,
-        string $permission,
-        ModelAuthorizer $authorizer
-    ): Builder {
-        $user = User::find(Auth::id());
-        $scope = $authorizer->scope($user, $permission);
-
-        if ($scope->isAllScope || $user->isSuperAdmin()) {
-            return $query;
-        }
-
-        return $query->whereHas($tenantRelation, function (Builder $q) use ($tenantRelation, $scope): void {
-            $columnName = $tenantRelation === 'tenants' ? 'tenants.id' : 'id';
-            $q->whereIn($columnName, $scope->tenantIds());
-        });
-    }
-
-    /**
      * Determine whether the query's model is soft-deletable.
      *
      * Uses class_uses_recursive because models may pick the trait up from a
@@ -258,7 +227,7 @@ class TanstackTableService
     }
 
     /**
-     * Apply permission-based filtering using the ModelAuthorizer
+     * Keep only the rows the actor's permission reaches.
      *
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
@@ -273,18 +242,17 @@ class TanstackTableService
      */
     public function applyPermissionFiltering(
         Builder $query,
+        User $actor,
         string $tenantRelation,
         string $permission,
         ModelAuthorizer $authorizer,
         ?\Closure $orInclude = null
     ): Builder {
-        $user = auth()->user();
-
-        if ($user?->isSuperAdmin()) {
+        if ($actor->isSuperAdmin()) {
             return $query;
         }
 
-        $scope = $authorizer->scope($user, $permission);
+        $scope = $authorizer->scope($actor, $permission);
 
         if ($scope->isAllScope) {
             return $query;
@@ -373,38 +341,6 @@ class TanstackTableService
                 $query->where($key, $value);
             }
         }
-    }
-
-    /**
-     * Map a frontend sort column ID to a database column
-     */
-    protected function mapSortColumn($model, string $key): ?string
-    {
-        $modelTable = $model->getTable();
-
-        // Allow sorting by actual table columns
-        if ($this->hasColumn($modelTable, $key)) {
-            return $key;
-        }
-
-        // Handle relationship sorts (e.g., tenant.name)
-        if (Str::contains($key, '.')) {
-            $parts = explode('.', $key, 2);
-            $relation = $parts[0];
-            $column = $parts[1];
-
-            $relationObj = $this->resolveRelation($model, $relation);
-
-            if ($relationObj instanceof Relation) {
-                $relatedTable = $relationObj->getRelated()->getTable();
-
-                if ($this->hasColumn($relatedTable, $column)) {
-                    return "{$relatedTable}.{$column}";
-                }
-            }
-        }
-
-        return null;
     }
 
     /**
