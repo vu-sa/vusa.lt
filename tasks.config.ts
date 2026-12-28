@@ -9,6 +9,9 @@ export const run: UserConfig['run'] = {
   tasks: {
     'build:ssr': [routes, 'vp build --ssr'],
     test: 'vp test run --project unit --project component',
+    // Runs nothing until a test is picked; Storybook has its own test panel.
+    'test:ui':
+      'vp test --ui --standalone --watch --no-open --project unit --project component --api.host 0.0.0.0 --api.port 51204 --api.strictPort --api.allowExec',
     'test:storybook': 'vp test run --project storybook',
     coverage:
       'vp test run --coverage --project unit --project component --reporter=default --reporter=junit --outputFile=test-results.junit.xml --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=clover',
