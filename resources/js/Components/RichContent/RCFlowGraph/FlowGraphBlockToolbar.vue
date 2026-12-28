@@ -17,13 +17,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 
 import type { FlowGraph } from '@/Types/contentParts';
 
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import type { ContentPart } from '../Types';
-import FlowGraphEditor from '../Types/FlowGraphEditor.vue';
+
+const FlowGraphEditor = defineAsyncComponent(() => import('../Types/FlowGraphEditor.vue'));
 
 const props = defineProps<{
   content: ContentPart;

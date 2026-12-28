@@ -1,5 +1,8 @@
 import { defineAsyncComponent, type Component } from 'vue';
 
+// The page parser draws sections itself, so this is always loaded.
+import SectionDisplay from '../RCSection/SectionDisplay.vue';
+
 export type BlockWidth = 'prose' | 'content' | 'wide' | 'full';
 export interface ContentTypeSkeleton {
   height: string;
@@ -209,7 +212,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     selfSpaced: true,
     bandRole: 'band',
     usesSectionChrome: true,
-    display: defineAsyncComponent(() => import('../RCSection/SectionDisplay.vue')),
+    display: SectionDisplay,
     skeleton: { height: 'min-h-[120px]' },
   },
   'process-steps': {

@@ -60,9 +60,7 @@ describe('the VU SA bauble', () => {
 describe('logo ornaments', () => {
   it.each(LOGO_KINDS)('cuts %s from wood and paints the logo on it', async (kind) => {
     const wrapper = mount(TreeOrnament, { props: { kind, anchor: { x: 50, y: 50 } } });
-    await vi.dynamicImportSettled();
-    const logo = wrapper.find(`[data-logo="${kind}"]`);
-    expect(logo.exists()).toBe(true);
+    const logo = await vi.waitFor(() => wrapper.get(`[data-logo="${kind}"]`));
     // The plywood edge, its face and at least one painted colour.
     expect(logo.findAll('path').length).toBeGreaterThan(4);
   });
@@ -73,9 +71,9 @@ describe('earned looks', () => {
     const wrapper = mount(TreeOrnament, {
       props: { kind: 'logo-knf', finish, anchor: { x: 50, y: 50 } },
     });
-    await vi.dynamicImportSettled();
-    const logo = wrapper.find(`[data-logo="logo-knf"][data-finish="${finish}"]`);
-    expect(logo.exists()).toBe(true);
+    const logo = await vi.waitFor(() =>
+      wrapper.get(`[data-logo="logo-knf"][data-finish="${finish}"]`),
+    );
     expect(logo.findAll('path').length).toBeGreaterThan(3);
   });
 

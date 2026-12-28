@@ -236,7 +236,6 @@ export default defineConfig(({ command, isSsrBuild }) => {
         'assets/ShowAdminHome-*.js',
         'assets/AdminLayout*.js',
         'assets/Separator*.js',
-        'assets/format-*.js',
         // Translation bundles
         'assets/php_admin_lt-*.js',
         'assets/php_admin_en-*.js',

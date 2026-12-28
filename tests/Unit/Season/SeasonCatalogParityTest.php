@@ -24,9 +24,9 @@ function quotedIn(string $list): array
 }
 
 test('every drawn logo is a kind the server accepts, and the other way round', function (): void {
-    preg_match_all("/^  '(logo-[a-z-]+)': \\{/m", seasonSource('logoOrnaments.ts'), $drawn);
+    $drawn = array_map(fn (string $path): string => basename($path, '.ts'), glob(resource_path('js/Features/Admin/Seasons/tree/ornament/logos/*.ts')) ?: []);
 
-    expect($drawn[1])->toEqualCanonicalizing(ResolveOrnamentKinds::LOGOS);
+    expect($drawn)->toEqualCanonicalizing(ResolveOrnamentKinds::LOGOS);
 });
 
 test('the classic kinds match', function (): void {

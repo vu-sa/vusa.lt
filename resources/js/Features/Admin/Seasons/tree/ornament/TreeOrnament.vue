@@ -45,7 +45,7 @@
       <!-- At night a hung ornament sits in the tree's shade; baubles and stained glass keep their own glow. -->
       <!-- Memoized: the tree turns every frame, and only the string and the transform above move with it. -->
       <g
-        v-memo="[active, kind, color, secondColor, radius, finish, spin, dimAtNight]"
+        v-memo="[active, kind, logoShape, color, secondColor, radius, finish, spin, dimAtNight]"
         :transform="
           active
             ? `translate(0 ${radius * 1.2}) scale(1.12) translate(0 ${-radius * 1.2})`
@@ -59,7 +59,9 @@
         data-slot="ornament-body"
       >
         <CraftOrnament v-if="craftKind" :kind="craftKind" :radius />
-        <LogoOrnament v-else-if="isLogoKind(kind)" :kind :radius :finish />
+        <template v-else-if="isLogoKind(kind)">
+          <LogoOrnament v-if="logoShape" :kind :shape="logoShape" :radius :finish />
+        </template>
         <g v-else-if="!isBulbKind(kind)">
           <line
             v-for="(straw, i) in straws"
@@ -210,6 +212,7 @@ const VusaSealDecal = defineAsyncComponent(() => import('./VusaSealDecal.vue'));
 <script setup lang="ts">
 import type { Point } from '../treeShape';
 import CraftOrnament from './CraftOrnament.vue';
+import { useLogoShape } from './logoOrnaments';
 import OrnamentString from './OrnamentString.vue';
 import type { OrnamentCord, OrnamentFinish } from './premium';
 import { gardenStrawOrnament, strawOrnament, tallStrawOrnament } from './strawOrnament';
@@ -272,6 +275,8 @@ const props = withDefaults(
     cord: 'twine',
   },
 );
+
+const logoShape = useLogoShape(() => (isLogoKind(props.kind) ? props.kind : undefined));
 
 const emit = defineEmits<{
   /** Hovered or focused; `direction` is which way the pointer was moving, for a push. */

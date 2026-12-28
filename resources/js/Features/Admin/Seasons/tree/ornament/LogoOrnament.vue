@@ -288,7 +288,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
-import { LOGO_ORNAMENTS, type LogoOrnamentShape } from './logoOrnaments';
+import type { LogoOrnamentShape } from './logoOrnaments';
 import type { OrnamentFinish } from './premium';
 import type { LogoOrnamentKind } from './types';
 import { GRAIN, WOOD } from './wood';
@@ -296,6 +296,7 @@ import { GRAIN, WOOD } from './wood';
 const props = withDefaults(
   defineProps<{
     kind: LogoOrnamentKind;
+    shape: LogoOrnamentShape;
     radius: number;
     finish?: OrnamentFinish;
   }>(),
@@ -306,8 +307,7 @@ const props = withDefaults(
 
 const uid = useId();
 
-const shape = computed<LogoOrnamentShape>(() => LOGO_ORNAMENTS[props.kind]);
-const gradient = computed(() => shape.value.gradient);
+const gradient = computed(() => props.shape.gradient);
 
 const luminance = (fill: string): number | null => {
   if (!/^#[0-9a-f]{6}$/i.test(fill)) {
@@ -330,7 +330,7 @@ const paintFill = (fill: string) => (gradient.value ? `url(#${uid}-paint)` : fil
 
 // Pick the first luminous colour so stained glass never emits a black/brown halo on dark-ink logos.
 const glowColour = computed(() => {
-  const candidates = [...(gradient.value ?? []), ...shape.value.paths.map((path) => path.fill)];
+  const candidates = [...(gradient.value ?? []), ...props.shape.paths.map((path) => path.fill)];
   const bright = candidates.find((fill) => {
     const lum = luminance(fill);
     return lum !== null && lum >= 65;
@@ -366,11 +366,11 @@ const SEEDS = [
   .join('');
 
 // Wide logos may use a little more width than tall ones use height, so a flat sign stays legible.
-const fit = computed(() => Math.min(56 / (shape.value.width + 10), 50 / (shape.value.height + 10)));
+const fit = computed(() => Math.min(56 / (props.shape.width + 10), 50 / (props.shape.height + 10)));
 
 // Centred on the string, with the screw eye biting into the top of the cut.
 const placed = computed(
   () =>
-    `translate(${-(shape.value.hangX ?? shape.value.width / 2) * fit.value} ${4.6 - shape.value.hang * fit.value}) scale(${fit.value})`,
+    `translate(${-(props.shape.hangX ?? props.shape.width / 2) * fit.value} ${4.6 - props.shape.hang * fit.value}) scale(${fit.value})`,
 );
 </script>
