@@ -180,7 +180,7 @@
                   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- a focusable separator is a widget -->
                   <div
                     v-if="tableFixed && columnOf(header.id)"
-                    class="absolute inset-y-0 right-0 z-1 flex w-3 cursor-col-resize touch-none justify-center outline-none select-none pointer-coarse:w-6"
+                    class="group/handle absolute inset-y-0 right-0 z-1 flex w-3 cursor-col-resize touch-none justify-center outline-none select-none pointer-coarse:w-6"
                     role="separator"
                     tabindex="0"
                     aria-orientation="vertical"
@@ -207,7 +207,7 @@
                     @keydown.right.prevent.stop="resizeWithKey($event, header.id, 16)"
                   >
                     <span
-                      class="my-1 w-px bg-current opacity-0 group-focus-within/resize:opacity-70 group-hover/resize:opacity-70 pointer-coarse:opacity-70"
+                      class="h-4 w-px self-center bg-border opacity-0 group-hover/resize:opacity-100 group-focus-visible/handle:bg-foreground/60 group-focus-visible/handle:opacity-100 pointer-coarse:opacity-100"
                       aria-hidden="true"
                     />
                   </div>
@@ -567,10 +567,21 @@ const { actionGroups, actionsWidth, measureScroll, headClass, cellClass } =
   useActionsColumn(tableEl);
 
 const hasCustomWidths = computed(() => Object.keys(columnWidths.value).length > 0);
+const visibleColumns = computed(() =>
+  props.columns.filter((column) => table.getColumn(column.key)?.getIsVisible() ?? true),
+);
+/** With only fixed columns the browser would stretch every one, the checkbox and actions columns too. */
+const stretchedColumn = computed(() =>
+  visibleColumns.value.every(
+    (column) =>
+      columnWidths.value[column.key] === undefined &&
+      fixedColumnWidthRem(column.class) !== undefined,
+  )
+    ? visibleColumns.value[0]?.key
+    : undefined,
+);
 const tableStyle = computed(() => {
-  const visible = props.columns.filter(
-    (column) => table.getColumn(column.key)?.getIsVisible() ?? true,
-  );
+  const visible = visibleColumns.value;
   const widths = columnWidths.value;
   const minWidth = tableMinWidth(visible, {
     selectable: props.selectable,
@@ -590,6 +601,7 @@ const tableStyle = computed(() => {
 function headerStyle(id: string): { width: string } | undefined {
   if (!props.tableFixed) return;
   if (id === ACTIONS_COLUMN_ID) return { width: actionsWidth.value };
+  if (id === stretchedColumn.value) return { width: 'auto' };
   const width = columnWidths.value[id];
   return width === undefined ? undefined : { width: `${width}px` };
 }
@@ -613,22 +625,15 @@ function resizeColumn(id: string, width: number): void {
 /** Columns sharing the table's spare width absorb every change, so the dragged edge would trail the pointer. */
 function holdFlexibleColumns(event: Event): void {
   const heads = (event.currentTarget as HTMLElement).closest('tr')?.children;
-  const unsized = table.getVisibleLeafColumns().flatMap((column, index) => {
-    const config = columnOf(column.id);
+  const held = table.getVisibleLeafColumns().flatMap(({ id }, index) => {
+    const config = columnOf(id);
+    const isFlexible =
+      id === stretchedColumn.value || fixedColumnWidthRem(config?.class) === undefined;
 
-    return config && heads?.[index] && columnWidths.value[column.id] === undefined
-      ? [
-          {
-            id: column.id,
-            head: heads[index],
-            isFlexible: fixedColumnWidthRem(config.class) === undefined,
-          },
-        ]
+    return config && isFlexible && heads?.[index] && columnWidths.value[id] === undefined
+      ? [{ id, head: heads[index] }]
       : [];
   });
-  // With no flexible column on screen, and no width set yet, the fixed ones stretch to fill the table.
-  const flexible = unsized.filter((column) => column.isFlexible);
-  const held = flexible.length > 0 || tableStyle.value.width !== undefined ? flexible : unsized;
 
   if (held.length > 0) {
     const widths = Object.fromEntries(

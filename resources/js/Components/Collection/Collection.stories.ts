@@ -366,7 +366,7 @@ export const ResizeColumns = WideTable.extend({
     await expect(head).toHaveStyle({ width: `${before + 16}px` });
 
     await userEvent.dblClick(handle);
-    await expect(head.style.width).toBe('');
+    await expect(head.style.width).toBe('auto');
   },
 });
 
