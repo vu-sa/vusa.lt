@@ -73,6 +73,7 @@
       <h1 class="u-display text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
         {{ pageTitle }}
       </h1>
+      <DocsLink :href="docsHref" />
     </header>
 
     <!-- Mobile Stepper Strip (< lg) -->
@@ -351,12 +352,16 @@ import Step4Review from '@/Components/DutyUserWizard/Step4Review.vue';
 import { dropWizardDraft, useDutyWizardSteps, wizardDraft } from '@/Components/DutyUserWizard/useDutyWizardSteps';
 import { DUTY_WIZARD_CONTEXT, type WizardProgram } from '@/Components/DutyUserWizard/wizardContext';
 import { DutyIcon } from '@/Components/icons';
+import DocsLink from '@/Components/Patterns/DocsLink.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { Button } from '@/Components/ui/button';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import { useDutyUserWizard, type DutyAssignmentQuota } from '@/Composables/useDutyUserWizard';
 import { SHELL_FORM_BAR_ID, useShellFocus } from '@/Composables/useShellFocus';
+
+const docsHref = useDocsHref('/darbu-eigos/pareigu-perdavimas');
 
 const props = defineProps<{
   institutions: App.Entities.Institution[];

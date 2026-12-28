@@ -14,6 +14,7 @@
     :field-ids
     :mode="isCreate ? 'create' : 'edit'"
     :available-locales="[]"
+    :docs-href="isCreate ? docsHref : undefined"
     :public-url="publicNewsUrl"
     :activity-subject="news?.id ? { type: 'news', id: news.id } : undefined"
     :created-at="isCreate ? undefined : news?.created_at"
@@ -203,6 +204,7 @@ import { LayoutTemplate, Tags } from '@lucide/vue';
 
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
@@ -234,6 +236,8 @@ import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
 import HighlightsInput from './HighlightsInput.vue';
+
+const docsHref = useDocsHref('/darbu-eigos/naujienos-skelbimas');
 
 const props = withDefaults(defineProps<{
   news?: App.Entities.News;
