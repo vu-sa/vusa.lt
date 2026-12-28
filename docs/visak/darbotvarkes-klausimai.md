@@ -6,6 +6,7 @@ tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
   - tests/Feature/Meetings/AgendaItemHandoffThreadTest.php
+  - tests/Feature/Meetings/ShowPendingAgendaItemTest.php
   - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
   - tests/Feature/Meetings/AgendaItemTemplateTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
@@ -284,16 +285,16 @@ Prieš patvirtinimą:
 1. Peržiūrėk vardą ir pavardę, pareigas, procedūrą ir balsavimo rezultatą. Šiuos duomenis užpildyti būtina.
 2. Papildyk studentų poziciją. Patvirtinti galima ir be jos, bet vėliau ji padeda suprasti, kodėl studentai
    taip balsavo.
-3. Klausimo puslapio dėžutėje **Nepatvirtinta** pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
+3. Klausimo puslapio viršuje, dalyje **Klausimo kelias**, pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
    su veiksmu, pavyzdžiui, **Pažymėti balsus** arba **Įrašyti studentų poziciją**.
 4. Ten pat pažiūrėk, kas gaus pranešimą. Jei parašyta **Niekas kitas pranešimo negaus**, kitos institucijos
    atstovams pranešk pats: sistemoje jai nepriskirtas nei sekretorius, nei studentų atstovai.
 
 Tada:
 
-- **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
-  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam. Kuri institucija klausimą svarstytų
-  toliau, po balsavimu parašyta dar prieš pažymint rezultatą.
+- **Vienas klausimas** – ten pat spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**. Kuri institucija klausimą svarstytų
+  toliau, matyti dar prieš pažymint rezultatą.
 - **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
@@ -323,12 +324,42 @@ Laukiantys klausimai rodomi:
 - fiksuojant posėdį – pasirinkus **Pridėti laukiančius klausimus**;
 - pridedant klausimus prie jau sukurto posėdžio.
 
-Paspaudus klausimą, jo vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
-pataisyti. Balsavimas ir studentų pozicija neperkeliami: naujos institucijos atstovai juos pildo patys.
+#### Klausimo kelias {#kelias}
 
-Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su sprendimu ir studentų balsu,
-o ankstesniame – kas klausimą **Toliau svarsto** ir kada jai pranešta. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
-jo posėdžio.
+<ChangelogNote date="2026-12-28" title="Klausimo kelias">
+
+Abi institucijos vienoje vietoje mato, kur klausimas jau svarstytas, kas jį svarstys toliau ir koks rezultatas.
+
+</ChangelogNote>
+
+Dalis **Klausimo kelias** yra klausimo puslapio viršuje ir abiejose institucijose atrodo taip pat. Joje iš eilės
+surašytos klausimą svarstančios institucijos, o prie kiekvienos – sprendimas ir posėdžio data arba būsena,
+pavyzdžiui, **Laukia svarstymo**. Kitos institucijos klausimą atverti gali tik tie, kas turi prieigą prie jo posėdžio.
+
+#### Laukiančio klausimo puslapis {#laukiancio-puslapis}
+
+Paspaudus laukiantį klausimą sąraše ar pranešime, atsidaro jo puslapis. Jį mato tie, kas fiksuoja klausimą
+gavusios institucijos posėdžius. Puslapyje rodoma:
+
+- ankstesnės institucijos sprendimas ir studentų balsas;
+- studentų pozicija: šablone **Darbuotojo atestacija ar konkursas** – laukai **Studentų nuomonė** ir
+  **Studentų argumentai**. Vertinimo formos pastabos, kitų komisijos narių argumentai, atstovų pastabos ir
+  komentarai neperduodami;
+- vardas ir pavardė, pareigos ir procedūra.
+
+Ką daryti toliau:
+
+- **Įtraukti į … posėdį** – prideda klausimą prie artimiausio suplanuoto posėdžio. Jei tokio nėra, spausk
+  **Fiksuoti posėdį**. Vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
+  pataisyti. Balsavimą ir studentų poziciją naujos institucijos atstovai pildo patys.
+- **Nereikia svarstyti** – meniu **⋯**. Tokie klausimai lieka sąrašo apačioje, iš kur juos galima **Grąžinti**.
+
+Įtrauktas klausimas toliau pildomas kaip įprastas darbotvarkės klausimas, o ankstesnis svarstymas matomas jo kelyje.
+
+Jei patvirtinimas nuimamas, klausimas iš laukiančiųjų dingsta, o jo puslapyje rodoma **Tikslinama**: pokalbis
+lieka, bet vardas, rezultatas ir studentų pozicija paslepiami, kol klausimas bus patvirtintas iš naujo.
+Ištrynus posėdį, laukiantis klausimas dingsta visai. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka.
+Ištrynus naująjį klausimą, ankstesnis vėl laukia.
 
 #### Pokalbis tarp institucijų {#pokalbis}
 
@@ -338,18 +369,12 @@ Prie perduoto klausimo atstovai gali susirašyti su kita institucija.
 
 </ChangelogNote>
 
-Prie perduoto klausimo galima susirašyti su kita institucija, pavyzdžiui, paklausti, kada jis bus svarstomas:
-
-- klausimo puslapyje, skirtuke **Kontekstas**, spausk **Klausti: …** su institucijos pavadinimu;
-- laukiančiųjų sąraše klausimo meniu **⋯** pasirink **Klausti**.
+Prie perduoto klausimo galima susirašyti su kita institucija, pavyzdžiui, paklausti, kada jis bus svarstomas.
+Dalyje **Klausimo kelias**, prie kitos institucijos, spausk **Pradėti pokalbį**, o jei jau rašyta – **Pokalbis**.
 
 Šį pokalbį mato ir rašyti gali abi institucijos: tie, kas mato bent vieną iš susietų klausimų arba fiksuoja
 klausimą gavusios institucijos posėdžius. Pats klausimas ir įprasti jo [komentarai](/visak/komentarai) kitai institucijai
 dėl to neatsiveria. Pokalbis atsiranda, kai kitai institucijai pranešama apie klausimą arba ji pati ką nors su juo padaro.
-
-Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo
-apačioje, iš kur juos galima **Grąžinti**. Jei patvirtinimas nuimamas ar posėdis ištrinamas, klausimas iš
-laukiančiųjų dingsta pats. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka. Ištrynus naująjį klausimą, ankstesnis vėl laukia.
 
 ## Veiksmai
 
@@ -431,7 +456,7 @@ posėdį.
 
 - Kai kita institucija perduoda [klausimų](#laukiantys), pranešimą gauna juos svarstysiančios institucijos
   dabartiniai sekretoriai, o jei jų nėra – studentų atstovai. Jis siunčiamas iš karto, kai klausimas
-  [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Ar pranešimas ateis ir el. paštu, pasirenkama
+  [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Pranešimas apie vieną klausimą atveria jo puslapį, apie kelis – institucijos sąrašą. Ar pranešimas ateis ir el. paštu, pasirenkama
   [pranešimų nustatymuose](/mano/pranesimai).
 - Apie naują žinutę [pokalbyje tarp institucijų](#pokalbis) pranešama abiejų institucijų sekretoriams, o jei jų
   nėra – studentų atstovams, ir klausimą patvirtinusiam žmogui. Žmogaus, dėl kurio svarstoma, vardas antraštėje nerašomas.

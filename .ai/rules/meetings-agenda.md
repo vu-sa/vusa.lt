@@ -9,7 +9,8 @@ paths:
   - 'app/Models/AgendaItemHandoff.php'
   - 'app/Policies/AgendaItemHandoffPolicy.php'
   - 'app/Services/Meetings/**'
-  - 'app/Http/Controllers/Admin/AgendaItemController.php'
+  - 'app/Http/Controllers/Admin/{AgendaItem,PendingAgendaItem}Controller.php'
+  - 'resources/js/Components/AgendaItems/AgendaItemJourney*.vue'
   - 'app/Http/Controllers/Public/{Contact,PublicPage}Controller.php'
   - 'app/Enums/AgendaItemType.php'
   - 'app/Services/{InstitutionScopeResolver,MeetingCompletionService,VoteStatisticsCalculator}.php'
@@ -63,7 +64,8 @@ With `AgendaTemplateDefinition::requiresConfirmation()` a filled-in item is comp
 
 ## Items waiting for the next body are worked out live
 `App\Services\Meetings\PendingAgendaItems` is the only answer: a confirmed templated voting item, every outcome vote accepted, matching the link's `passes` rule. `agenda_item_handoffs` stores only what people did, never that an item waits.
-- Rows carry the template's `carriedFields()`; the earlier vote and reasoning are reached only through the original item and its policy. Whoever records the receiving body's meetings sees the rows without access to the original.
+- Rows carry the template's `carriedFields()`. Whoever records the receiving body's meetings also opens the item's own page (`PendingAgendaItemController`) without access to the original: the decision, the students' vote and `sharedPositionFields()`, nothing else. Without a valid confirmation the page keeps only the conversation.
+- `AgendaItemJourney` is the one place both bodies see the way of an item, and the only one that confirms it on its page. Add a new hand-off state there, never beside it.
 - Notifications never name the person. Creation goes through `CreateAgendaItems`, which locks the origin.
 - `AgendaItemPresenter::confirmation()` shows who will be told before anyone confirms. It reads the same audiences as the sending code (`GetAgendaHandoffRecipients`, `ResolveAgendaCompletionAudience`), so change those, never the preview.
 - The bodies talk in the hand-off's own comments (`agendaItemHandoff` in `Commentables`), read through `AgendaItemHandoffPolicy`. It never opens either item, notices use `AgendaItemHandoff::title`, and there is no `update` ability, so one body cannot delete the other's words.
