@@ -88,6 +88,16 @@ export default defineConfig(({ command, isSsrBuild }) => {
         ]
       : [];
 
+  // The build's production mode would reach the tests started from Vite DevTools and break Vue's.
+  const devtoolsPlugins = process.env.VITE_DEVTOOLS
+    ? [
+        {
+          name: 'devtools-drop-node-env',
+          devtools: { setup: () => void delete process.env.NODE_ENV },
+        },
+      ]
+    : [];
+
   // Codecov bundle analysis - only during CI builds with token
   const codecovPlugins =
     command === 'build' && process.env.CODECOV_TOKEN
@@ -277,6 +287,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
       ...commonPlugins,
       ...corePlugins,
       ...devPlugins,
+      ...devtoolsPlugins,
       ...codecovPlugins,
       ...(!isSsrBuild ? [pwaPlugin] : []),
     ],
