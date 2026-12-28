@@ -11,9 +11,11 @@ export const fmt: UserConfig['fmt'] = {
     functions: ['cn', 'cva'],
   },
   ignorePatterns: [
-    // PHP owns Blade; the rest is vendored, built or generated.
-    '**/*.blade.php',
+    // PHP tools own these; the rest is vendored, built or generated.
     'package-lock.json',
+    'composer.json',
+    'database/data/**',
+    'resources/views/**',
     'vendor/**',
     'public/**',
     'bootstrap/**',
@@ -27,6 +29,7 @@ export const fmt: UserConfig['fmt'] = {
     'boost.json',
     'AGENTS.md',
     'GEMINI.md',
+    '.ai/guidelines/**',
     '.ai/rules/index.md',
     '.ai/rules/boost/**',
     '.{agents,claude}/skills/**',

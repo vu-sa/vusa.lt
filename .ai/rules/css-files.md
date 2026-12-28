@@ -8,14 +8,14 @@ paths:
 ## app.css split into partials — find content by area, not by grepping app.css
 `resources/css/app.css` is now a thin entry that only `@import`s partials (still a single Tailwind build — no bundle-size split between admin/public, see below). Content lives in:
 - `theme/base-tokens.css` — @custom-variant, radius @theme, brand @theme inline, brand/status/category/chart tokens
-- `theme/design-tokens.css` — consolidated @theme inline (fonts, vusa-*/status-* colors, ui/chart mapping, animations)
+- `theme/design-tokens.css` — consolidated @theme inline (fonts, `vusa-*`/`status-*` colors, ui/chart mapping, animations)
 - `theme/surface-palette.css` — the canvas/ink palette and typeface on `:root`/`.dark`, shared by every page
 - `theme/season-tokens.css` — winter-season colour tokens and `@theme inline` season aliases
 - `base/reset.css` — Tailwind v3 border-color compat, base h1-h4, .icon-inline, base layer
 - `base/view-transitions.css` — View Transitions API rules
 - `admin/surface.css` — admin-only rules (table numerals, progress bar, form field height, radius scale, label variables, `u-caps`)
 - `public/surface.css` — reader preferences, toasts and reduced motion (all pages)
-- `public/typography.css` — .typography, .rc-prose(-editing), .rc-lead, .rc-h-*, .rc-tag-*
+- `public/typography.css` — .typography, .rc-prose(-editing), .rc-lead, `.rc-h-*`, `.rc-tag-*`
 - `public/canvas.css` — .band-masthead, .rc-canvas grid, .rc-shell/.rc-aside, .rc-viewport
 - `components/misc.css` — small standalone overrides
 - `components/turtle-loader.css` — page-transition turtle loader and NProgress bar colour

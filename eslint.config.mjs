@@ -50,7 +50,11 @@ export default defineConfig(
   { files: ['**/*.vue'], languageOptions: { parser: vueParser, parserOptions: { parser: tsParser, ecmaFeatures: { jsx: true } } } },
   {
     // Single-word names are the convention for ui/ primitives and pages.
-    rules: { 'vue/multi-word-component-names': 'off' },
+    rules: {
+      'vue/multi-word-component-names': 'off',
+      // Reads `value as string | undefined` as a Vue 2 filter.
+      'vue/no-deprecated-filter': 'off',
+    },
   },
   {
     // A focusable region with arrow keys, and a wrapper delegating to its links. A comment above the root would add a second root.

@@ -179,8 +179,9 @@ import { useAgendaItemNotes } from '@/Composables/useAgendaItemNotes';
 
 const AgendaItemNotesEditor = defineAsyncComponent(() => import('@/Components/AgendaItems/AgendaItemNotesEditor.vue'));
 
-// eslint-disable-next-line admin-redesign/no-legacy-utility -- circular: it sits in a row of avatars
+/* eslint-disable admin-redesign/no-legacy-utility -- circular: it sits in a row of avatars */
 const OVERFLOW_AVATAR_CLASS = 'flex size-6 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ring-2 ring-card';
+/* eslint-enable admin-redesign/no-legacy-utility */
 
 const props = defineProps<{
   agendaItemId: string;
