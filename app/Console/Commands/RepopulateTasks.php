@@ -2,30 +2,22 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\ActivityRequests\ResolveActivityRequestEligibility;
-use App\Actions\ActivityRequests\ResolveActivityRequestRecipients;
-use App\Actions\ActivityRequests\SendInstitutionActivityRequests;
 use App\Actions\ResolveTaskAssignees;
-use App\Enums\InstitutionActivityStatus;
 use App\Models\Institution;
-use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\MeetingCompletionService;
-use App\Services\RepStatisticsScope;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
-use App\Support\MorphMap;
 use App\Support\Reservations\ReservationItemPeriod;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
-use App\Tasks\Handlers\PeriodicityGapTaskHandler;
 use App\Tasks\Handlers\ReservationTaskHandler;
-use App\ValueObjects\InstitutionActivityStatusData;
+use App\Tasks\Synchronizers\InstitutionActivityTaskSynchronizer;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -48,9 +40,6 @@ use Illuminate\Support\Collection;
                             {--dry-run : Show what would be done without changing anything or sending emails}')]
 class RepopulateTasks extends Command
 {
-    /** @var list<array{task: Task, institution: Institution, recipients: Collection<int, User>}> */
-    private array $pendingAsks = [];
-
     /** @var array{completed: int, cancelled: int, reassigned: int, overdue: int, questions: int|null} */
     private array $outcomes = ['completed' => 0, 'cancelled' => 0, 'reassigned' => 0, 'overdue' => 0, 'questions' => null];
 
@@ -64,13 +53,10 @@ class RepopulateTasks extends Command
     ];
 
     public function __construct(
-        protected PeriodicityGapTaskHandler $periodicityGapHandler,
+        protected InstitutionActivityTaskSynchronizer $institutionActivity,
         protected ReservationTaskHandler $reservationHandler,
         protected AgendaCreationTaskHandler $agendaCreationHandler,
         protected AgendaCompletionTaskHandler $agendaCompletionHandler,
-        protected ResolveActivityRequestEligibility $activityEligibility,
-        protected ResolveActivityRequestRecipients $activityRecipients,
-        protected SendInstitutionActivityRequests $activityRequests,
         protected MeetingCompletionService $completionService,
     ) {
         parent::__construct();
@@ -128,197 +114,25 @@ class RepopulateTasks extends Command
         return self::SUCCESS;
     }
 
-    /**
-     * Create periodicity gap tasks for institutions approaching their threshold, reconcile the open
-     * ones, and ask "Ar vyko posėdis?" once an institution turns overdue.
-     *
-     * @return array{created: int, skipped: int}
-     */
+    /** @return array{created: int, skipped: int} */
     protected function repopulateInstitutionTasks(bool $dryRun): array
     {
-        $created = 0;
-        $skipped = 0;
-        $institutions = RepStatisticsScope::institutions()
-            ->with(['types', 'meetings:id,start_time', 'checkIns'])
-            ->get();
-
-        $existingTasks = Task::query()
-            ->with('users')
-            ->where('taskable_type', MorphMap::alias(Institution::class))
-            ->whereIn('taskable_id', $institutions->modelKeys())
-            ->where('action_type', ActionType::PeriodicityGap)
-            ->whereNull('completed_at')
-            ->get()
-            ->keyBy('taskable_id');
-        $audienceMemo = collect();
-
-        $candidates = $this->activityRecipients->forInstitutions($institutions->pluck('id'));
-        $bar = $this->output->createProgressBar($institutions->count());
-        foreach ($bar->iterate($institutions) as $institution) {
-            $roles = $candidates[$institution->id];
-            $tenureStart = collect($roles['secretaries'] ?: $roles['representatives'])->min('held_since');
-            $activityStatus = $this->activityEligibility->status($institution, $tenureStart);
-            $existingTask = $existingTasks->get($institution->getKey());
-
-            if ($existingTask) {
-                $skipped++;
-                $this->reconcilePeriodicityTask($existingTask, $institution, $activityStatus, $dryRun, $audienceMemo);
-
-                continue;
-            }
-
-            $created += (int) $this->createPeriodicityTask($institution, $activityStatus, $dryRun, $audienceMemo);
-        }
-        $this->newLine();
-
-        $this->cancelTasksOfInactiveInstitutions($institutions->modelKeys(), $dryRun);
-
-        $this->outcomes['overdue'] += count($this->pendingAsks);
-        if (! $dryRun) {
-            $before = InstitutionActivityRequest::query()->count();
-            $this->activityRequests->forTasks($this->pendingAsks);
-            $this->outcomes['questions'] = InstitutionActivityRequest::query()->count() - $before;
-        }
-        $this->pendingAsks = [];
-
-        return ['created' => $created, 'skipped' => $skipped];
-    }
-
-    /**
-     * A task for an institution approaching or past its threshold; overdue ones are also asked.
-     *
-     * @param  Collection<string, Collection<int, User>>  $audienceMemo
-     */
-    private function createPeriodicityTask(
-        Institution $institution,
-        InstitutionActivityStatusData $activityStatus,
-        bool $dryRun,
-        Collection $audienceMemo,
-    ): bool {
-        $isOverdue = $activityStatus->status === InstitutionActivityStatus::Overdue;
-        if (! $isOverdue && $activityStatus->status !== InstitutionActivityStatus::Approaching) {
-            return false;
-        }
-
-        // Administrators for the current term, else today's representatives.
-        $representatives = ResolveTaskAssignees::forInstitution($institution);
-        if ($representatives->isEmpty()) {
-            return false;
-        }
-
-        $this->detail($dryRun, ($dryRun ? 'Would create: ' : 'Created: ').$institution->name.($isOverdue ? ' (and ask)' : ''));
-        if ($dryRun) {
-            $this->outcomes['overdue'] += (int) $isOverdue;
-
-            return true;
-        }
-
-        $task = $this->periodicityGapHandler->findOrCreate(
-            institution: $institution,
-            users: $representatives,
-            dueDate: $this->periodicityGapHandler->dueDateFor($activityStatus),
-            activityStatus: $activityStatus,
+        $result = $this->institutionActivity->synchronize(
+            $dryRun,
+            // Per-item lines are for -v; a dry run always shows them, since they are its whole point.
+            report: fn (string $line) => $this->line('    '.$line, verbosity: $dryRun ? null : 'v'),
+            track: function (Collection $institutions): iterable {
+                yield from $this->output->createProgressBar($institutions->count())->iterate($institutions);
+                $this->newLine();
+            },
         );
 
-        if ($isOverdue) {
-            $this->askAboutActivity($task, $institution, $dryRun, $audienceMemo);
+        foreach (['completed', 'cancelled', 'reassigned', 'overdue'] as $outcome) {
+            $this->outcomes[$outcome] += $result[$outcome];
         }
+        $this->outcomes['questions'] = $result['questions'];
 
-        return true;
-    }
-
-    /**
-     * Collected and sent together after the loop, so each assignee gets one email for the whole run.
-     * Idempotent per task and recipient, so the daily run asks each assignee once.
-     *
-     * @param  Collection<string, Collection<int, User>>  $audienceMemo
-     */
-    private function askAboutActivity(Task $task, Institution $institution, bool $dryRun, Collection $audienceMemo): void
-    {
-        if ($dryRun) {
-            $this->detail($dryRun, "Overdue, would ask unless already asked: {$institution->name}");
-            $this->outcomes['overdue']++;
-
-            return;
-        }
-
-        $this->pendingAsks[] = ['task' => $task, 'institution' => $institution, 'recipients' => $task->notifiableUsers($audienceMemo)];
-    }
-
-    /**
-     * An open task keeps the people from the day it was made. Once its gap is closed by a meeting or a
-     * report it is completed; once only a new term made it moot (nothing was reported, but the new
-     * people have not been in office long enough to owe anything) it is cancelled. While it stands,
-     * it follows the current people, so its question never goes to last term's.
-     *
-     * @param  Collection<string, Collection<int, User>>  $audienceMemo
-     */
-    private function reconcilePeriodicityTask(
-        Task $task,
-        Institution $institution,
-        InstitutionActivityStatusData $status,
-        bool $dryRun,
-        Collection $audienceMemo,
-    ): void {
-        if (! $status->status->requiresAction()) {
-            $resolvedByActivity = ! $this->activityEligibility->status($institution)->status->requiresAction();
-            $outcome = $resolvedByActivity ? 'completed' : 'cancelled';
-            $this->outcomes[$outcome]++;
-            $this->detail($dryRun, ($dryRun ? 'Would mark ' : 'Marked ')."{$outcome}: {$institution->name}");
-
-            if (! $dryRun) {
-                $resolvedByActivity
-                    ? $this->periodicityGapHandler->completeForInstitution($institution)
-                    : $this->periodicityGapHandler->cancelTask($task);
-            }
-
-            return;
-        }
-
-        $current = ResolveTaskAssignees::forInstitution($institution)->pluck('id');
-        if ($current->isNotEmpty() && $current->sort()->values()->all() !== $task->users->pluck('id')->sort()->values()->all()) {
-            $this->outcomes['reassigned']++;
-            $this->detail($dryRun, ($dryRun ? 'Would reassign: ' : 'Reassigned: ').$institution->name);
-
-            if (! $dryRun) {
-                $task->users()->sync($current);
-                $task->load('users');
-            }
-        }
-
-        if ($status->status === InstitutionActivityStatus::Overdue) {
-            $this->askAboutActivity($task, $institution, $dryRun, $audienceMemo);
-        }
-    }
-
-    /**
-     * A deactivated institution owes no more reports. Deleted ones drop their open tasks (HasTasks).
-     *
-     * @param  list<string>  $activeInstitutionIds
-     */
-    private function cancelTasksOfInactiveInstitutions(array $activeInstitutionIds, bool $dryRun): void
-    {
-        $tasks = Task::query()
-            ->where('taskable_type', MorphMap::alias(Institution::class))
-            ->where('action_type', ActionType::PeriodicityGap)
-            ->whereNull('completed_at')
-            ->whereNotIn('taskable_id', $activeInstitutionIds)
-            ->get();
-
-        foreach ($tasks as $task) {
-            $this->outcomes['cancelled']++;
-            $this->detail($dryRun, ($dryRun ? 'Would mark' : 'Marked')." cancelled (institution inactive): {$task->name}");
-
-            if (! $dryRun) {
-                $this->periodicityGapHandler->cancelTask($task);
-            }
-        }
-    }
-
-    /** Per-item lines are for -v; a dry run always shows them, since they are its whole point. */
-    private function detail(bool $dryRun, string $line): void
-    {
-        $this->line('    '.$line, verbosity: $dryRun ? null : 'v');
+        return ['created' => $result['created'], 'skipped' => $result['skipped']];
     }
 
     /**
