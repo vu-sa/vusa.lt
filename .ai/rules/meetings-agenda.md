@@ -11,7 +11,7 @@ paths:
   - 'app/Services/Meetings/**'
   - 'app/Http/Controllers/Admin/{AgendaItem,PendingAgendaItem}Controller.php'
   - 'resources/js/Components/AgendaItems/AgendaItemJourney*.vue'
-  - 'app/Http/Controllers/Public/{Contact,PublicPage}Controller.php'
+  - 'app/Http/Controllers/Public/{Contact,Calendar}Controller.php'
   - 'app/Enums/AgendaItemType.php'
   - 'app/Services/{InstitutionScopeResolver,MeetingCompletionService,VoteStatisticsCalculator}.php'
   - 'app/Tasks/Handlers/AgendaCompletionTaskHandler.php'
@@ -34,7 +34,7 @@ paths:
 
 ## Meeting-page visibility is settings-only; a published event is a separate display
 - `Meeting::isPubliclyVisible()` is the only answer to "may the public see the meeting page and its search entry". It depends on `MeetingSettings::public_meeting_institution_type_ids`, never on a linked calendar event.
-- A published event shows the agenda and documents inline on the *event* page regardless (`PublicPageController::meetingBehind()`). A link from the event to the meeting page checks its `is_publicly_visible` first.
+- A published event shows the agenda and documents inline on the *event* page regardless (`Public\CalendarController::meetingBehind()`). A link from the event to the meeting page checks its `is_publicly_visible` first.
 - The meeting owns the timing: `start_time`/`end_time` push to `calendar.date`, never back. `calendar.meeting_id` has no rule in `CalendarRequest`, on purpose.
 
 ## Translatable meeting content: LT fallback, LT-pinned writes

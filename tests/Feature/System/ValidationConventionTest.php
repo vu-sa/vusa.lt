@@ -86,7 +86,7 @@ const RAW_INPUT_EXEMPTIONS = [
     'app/Http/Controllers/Admin/AuthController.php::storeFromMicrosoft' => 'Socialite reads the OAuth callback; the controller only checks whether it carries an error.',
     'app/Http/Controllers/AdminController.php::guardSelfLockout' => 'Shared helper behind many Form Requests; reads a confirmation flag as a boolean from body or query.',
     'app/Http/Controllers/Public/DocumentRedirectController.php::redirect' => 'Forwards SharePoint viewer parameters to an external URL; nothing reaches a query.',
-    'app/Http/Controllers/Public/PublicPageController.php::calendarListLegacy' => '301 to calendar.list, whose IndexPublicCalendarRequest validates the forwarded query.',
+    'app/Http/Controllers/Public/CalendarController.php::legacyIndex' => '301 to calendar.list, whose IndexPublicCalendarRequest validates the forwarded query.',
     'app/Http/Controllers/PublicController.php::getCanonicalUrl' => 'Copies an allowlisted query string into the canonical URL.',
     'app/Http/Controllers/PublicController.php::sharePaginationSeoMeta' => 'Copies the query string into rel=prev/next links.',
 ];

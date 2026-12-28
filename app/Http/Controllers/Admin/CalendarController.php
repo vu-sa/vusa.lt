@@ -134,7 +134,7 @@ class CalendarController extends AdminController
                     ]
                 ),
                 'public_urls' => $calendar->publicUrls()->get(['id', 'url', 'locale', 'created_at']),
-                // Informational only — still resolves live (PublicPageController::calendarLegacy()),
+                // Informational only — still resolves live (Public\CalendarController::redirectLegacy()),
                 // never stored, so nothing to delete here.
                 'legacy_date_urls' => $this->legacyDateUrls($calendar),
                 'tags' => $calendar->tags->pluck('id')->toArray(),

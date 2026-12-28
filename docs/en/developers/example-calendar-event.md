@@ -81,19 +81,20 @@ Typesense index through the queue. Only published events are indexed (`shouldBeS
 
 ## 5. A student opens the event
 
-`GET /en/calendar/2026/{permalink}` reaches `PublicPageController::calendarCanonical()`. The
+`GET /en/calendar/2026/{permalink}` reaches `Public\CalendarController::show()`. The
 `PublicController` constructor has already resolved the tenant from the subdomain.
 
 ```php
-// app/Http/Controllers/Public/PublicPageController.php
+// app/Http/Controllers/Public/CalendarController.php
 $calendar = Calendar::query()
+    ->published()
     ->whereYear('date', $year)
     ->where("permalink->{$lang}", $permalink)
     ->first();
 ```
 
 If no event matches, `PublicUrlService` checks whether the address was changed (301), otherwise
-it returns 404. When the event is found, `calendarEventMain()` returns
+it returns 404. When the event is found, `renderEvent()` returns
 `Inertia::render('Public/CalendarEvent', [...])` with SEO data, and `public.ts` renders
 `resources/js/Pages/Public/CalendarEvent.vue` in the public layout.
 

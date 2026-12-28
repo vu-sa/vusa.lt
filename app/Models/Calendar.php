@@ -513,7 +513,7 @@ class Calendar extends Model implements ImageMediaOwner, LockedByArchive
             'tenant_name' => $this->tenant->fullname,
             'tenant_shortname' => $this->tenant->shortname,
             'event_type_id' => $this->event_type_id ? (int) $this->event_type_id : null,
-            // Lithuanian whatever the indexing locale, so public filters can match it (PublicPageController).
+            // Lithuanian whatever the indexing locale, so public filters can match it (Public\CalendarController).
             'event_type_name' => $this->eventType?->getTranslation('name', 'lt'),
             'tag_names' => $this->tags->map(fn ($tag) => $tag->getTranslation('name', app()->getLocale()) ?? $tag->name)->filter()->values()->all(),
             'location' => $this->getTranslation('location', app()->getLocale()) ?: $this->location,

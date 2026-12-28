@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * Links a meeting to the calendar event that announces it.
  *
  * Publishing that event shows the agenda inline on the event page (see
- * PublicPageController::meetingBehind()) regardless of settings — but does not by itself open
+ * Public\CalendarController::meetingBehind()) regardless of settings — but does not by itself open
  * the meeting page or search entry, which stay gated on Meeting::isPubliclyVisible().
  */
 class MeetingCalendarController extends AdminController
