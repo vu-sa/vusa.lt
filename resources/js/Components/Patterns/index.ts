@@ -12,6 +12,7 @@
 
 export { default as ChangeMark } from './ChangeMark.vue';
 export { default as InfoHint } from './InfoHint.vue';
+export { default as DatedTimeline } from './DatedTimeline.vue';
 export { default as DateBadge } from './DateBadge.vue';
 export { default as EntityLinkCard } from './EntityLinkCard.vue';
 export { default as NavigationTiles } from './NavigationTiles.vue';
@@ -46,6 +47,7 @@ export { default as RecordSkeleton } from './Skeletons/RecordSkeleton.vue';
 export { default as FormSkeleton } from './Skeletons/FormSkeleton.vue';
 export { default as SectionCardSkeleton } from './Skeletons/SectionCardSkeleton.vue';
 export { default as TopProgressBar } from './TopProgressBar.vue';
+export { default as ChangeSummary } from './ChangeSummary.vue';
 export { default as ConfirmDialog } from './ConfirmDialog.vue';
 export { default as FormDangerZone } from './FormDangerZone.vue';
 export { default as SheetForm } from './SheetForm.vue';

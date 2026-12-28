@@ -538,6 +538,18 @@ describe('DutyForm.vue — duty history', () => {
 describe('DutyForm.vue — institution picker', () => {
   const institution = { id: 'inst-1', name: 'VU SA MIF', tenant: { id: 3, shortname: 'MIF' } };
 
+  it('asks why only when a duty with past members changes institution', async () => {
+    for (const hasPastTerms of [true, false]) {
+      const wrapper = mountForm(emptyDuty({ id: 'duty-1', institution_id: 'inst-1', has_past_terms: hasPastTerms }), { assignableInstitutions: [institution] });
+      expect(wrapper.find('[data-testid="duty-history-split"]').exists()).toBe(false);
+
+      wrapper.findComponent({ name: 'InstitutionSelectDialog' }).vm.$emit('confirm', [{ recordId: 'inst-2' }]);
+      await nextTick();
+      expect(wrapper.find('[data-testid="duty-history-split"]').exists()).toBe(hasPastTerms);
+      wrapper.unmount();
+    }
+  });
+
   it('pins the current institution as a real search hit and stores the record id on confirm', async () => {
     const wrapper = mountForm(emptyDuty({ id: 'duty-1', institution_id: 'inst-1' }), { assignableInstitutions: [institution] });
     const picker = wrapper.findComponent({ name: 'InstitutionSelectDialog' });

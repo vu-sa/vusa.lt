@@ -308,6 +308,12 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
         return $this->hasMany(Dutiable::class);
     }
 
+    /** Whether someone already served before today, so moving the duty would move history. */
+    public function hasPastTerms(): bool
+    {
+        return $this->dutiables()->whereDate('start_date', '<', today())->exists();
+    }
+
     /** @return array<string, int> */
     public function historyCounts(): array
     {

@@ -4,6 +4,8 @@ title: Institucijos
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Management/InstitutionMergeTest.php
+  - tests/Feature/Admin/Management/InstitutionSuccessionTest.php
+  - tests/Feature/Admin/People/InstitutionPastMembersTest.php
   - tests/Feature/Admin/Taxonomies/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
   - tests/Feature/Search/ListFreshnessTest.php
@@ -138,7 +140,7 @@ Nebeveikianti institucija archyvuojama iš meniu **⋯** arba formos apačioje. 
   baigiasi iškart. Tai taikoma ir kitų padalinių deleguotiems nariams bei *ex officio* pareigoms, taip pat
   ir *ex officio* pareigoms, kurios iš šios institucijos gaunamos kitur;
 - neatliktos jos užduotys atšaukiamos, naujų nekuriama;
-- jos viešas kontaktų puslapis nebepasiekiamas, ji neberodoma viešuose sąrašuose ir paieškoje. Posėdžių viešumas
+- jos viešas kontaktų puslapis nebepasiekiamas arba nukreipia į [veiklą tęsiančią instituciją](#pertvarkymas), ji neberodoma viešuose sąrašuose ir paieškoje. Posėdžių viešumas
   priklauso nuo [jų nustatymų](/sistema/nustatymai#posedziai);
 - jos pareigybės taip pat tampa tik skaitomos, o puslapyje neberodoma, kas instituciją koordinuoja;
 - laikotarpiai, posėdžiai, failai ir komentarai lieka matomi.
@@ -150,6 +152,39 @@ juos reikia sutvarkyti.
 grįžtančiam nariui kuriamas naujas. Praeities laikotarpį ar posėdį galima įrašyti tik grąžinus instituciją iš archyvo.
 
 Bendras posėdis lieka redaguojamas, kol bent viena jo institucija nearchyvuota.
+
+### Institucijos pertvarkymas {#pertvarkymas}
+
+Kai kelios institucijos tampa viena, viena padalijama į kelias ar jos darbą perima nauja, ankstesnė institucija lieka
+su savo nariais ir posėdžiais, o naujosios puslapyje nurodoma, kieno veiklą ji tęsia. Jei keitėsi tik pavadinimas ar kuruojamos studijų programos,
+naujos institucijos nereikia: pakeisk esamą.
+
+1. Sukurk naują instituciją, jei jos dar nėra.
+2. Pareigybes, kurias perima naujoji, perkelk į ją: pareigybės formoje pakeisk instituciją, pasirink
+   **Institucija pertvarkyta** ir nurodyk datą **Nuo**. Buvę nariai lieka ankstesnėje institucijoje, žr.
+   [Pareigybė pereina į kitą instituciją](/organizacija/pareigybiu-istorija#atskyrimas).
+3. Naujosios institucijos puslapyje spausk **Nurodyti ankstesnę instituciją**, pasirink ją ir datą **Nuo**. Jei
+   ankstesnių institucijų kelios, nurodyk kiekvieną.
+4. Ankstesnę instituciją [archyvuok](#aktyvumas).
+
+Abiejų institucijų santraukoje atsiranda skiltis **Institucijos istorija**: **Perėmė iš** arba **Veiklą tęsia** ir data.
+Joje rodomos tik tos institucijos, kurių puslapį gali atverti. Ankstesnės institucijos nariai ir posėdžiai lieka jos
+puslapyje. Istoriją keisti gali tie, kurie gali redaguoti naująją instituciją ir matyti ankstesnę. **Pašalinti iš
+istorijos** pirmiau paprašo patvirtinti; nariai, posėdžiai ir pareigybės nesikeičia.
+
+Istorija prieigos nesuteikia. Jei vienos institucijos nariai turi matyti kitos posėdžius, sukurk
+[ryšį](/sistema/rysiai).
+
+Archyvuotos institucijos viešas adresas nukreipia į veiklą tęsiančią instituciją, jei ji viena ir rodoma viešai. Kitu
+atveju puslapis nerandamas. Grąžinant iš archyvo instituciją, kurios veiklą tęsia kita, paprašoma patvirtinti.
+
+[Sujungimas](#sujungimas) pertvarkymui netinka: jis skirtas pasikartojantiems įrašams ir ankstesnę instituciją ištrina.
+
+<ChangelogNote date="2026-12-28" title="Institucijos pertvarkymas">
+
+Naujos institucijos puslapyje galima nurodyti ankstesnes, kurių veiklą ji tęsia.
+
+</ChangelogNote>
 
 ### Rodoma viešai {#rodoma-viesai}
 
@@ -351,6 +386,16 @@ Asmenį pridėti galima ir eilutės veiksmu. Pirmą kartą atvėrus puslapį, re
 nuotraukas parodo trumpas patarimas. Redaguoti galintys taip pat keičia pareigybių tvarką
 (**Keisti tvarką**, rodyklėmis, tada **Išsaugoti tvarką**). Pareigybės kuriamos ir tvarkomos
 [Pareigybių](/organizacija/pareigybes) skiltyje.
+
+Skirtuko **Pareigybės** apačioje yra **Buvę nariai**: pasibaigę laikotarpiai pagal pareigybę, naujausi viršuje. Jei
+pareigybė tada vadinosi kitaip, rodomas ir ankstesnis pavadinimas. Archyvuotos institucijos sąrašas išskleistas iš karto.
+Jį mato tie, kas gali matyti visą institucijos puslapį.
+
+<ChangelogNote date="2026-12-28" title="Buvę nariai">
+
+Institucijos puslapyje matyti, kas joje ėjo pareigas anksčiau.
+
+</ChangelogNote>
 
 ### Sekti ir nebesekti {#sekti}
 

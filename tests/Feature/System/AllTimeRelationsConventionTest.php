@@ -240,8 +240,10 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/FormAccessService.php' => ['->tenants' => 1],
     // Registration options check vacancies through duties.current_users.
     'app/Services/FormOptionResolver.php' => ["'duties" => 1],
+    // Former members of an institution, ended terms only.
+    'app/Services/Institutions/InstitutionPastMembersPresenter.php' => ['->duties' => 1, '->users' => 1, "'users'" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 8, "'duties" => 4, '->users' => 2, "'users'" => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 11, "'duties" => 4, '->users' => 2, "'users'" => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.

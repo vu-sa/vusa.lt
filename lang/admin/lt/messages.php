@@ -36,6 +36,7 @@ return [
         'm' => ':Model grąžintas iš archyvo.',
     ],
     'order_updated' => 'Tvarka atnaujinta.',
+    'history_updated' => 'Istorija atnaujinta.',
     'merged' => 'Įrašai sujungti.',
     'linked' => 'Įrašas susietas.',
     'unlinked' => 'Susiejimas panaikintas.',

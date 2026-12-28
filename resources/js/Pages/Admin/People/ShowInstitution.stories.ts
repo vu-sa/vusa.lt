@@ -1,11 +1,11 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { multiSearchRoutes } from '@/mocks/apiFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
-import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
+import { at, dayAt, duties, duty, filesOf, pastMembers, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import {
   InstitutionActivityAnswer,
@@ -193,7 +193,7 @@ const scenarios: Record<string, Scenario> = {
     label: 'Archived',
     institution: { is_active: false, archived_at: at(-120), managers: [] },
     page: {
-      duties: duties.map(item => ({ ...item, is_active: false, current_users: [], upcoming_users: [] })),
+      duties: duties.map(item => ({ ...item, is_active: false, current_users: [], upcoming_users: [], last_members: [{ id: 'user-90', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }] })),
       can: { update: false, delete: false, unarchive: true, recordMeeting: false, reportActivity: false, askAboutActivity: false, createProblem: false, createDuty: false, manageLinks: false },
     },
   },
@@ -253,6 +253,19 @@ const scenarios: Record<string, Scenario> = {
     label: 'Agenda items waiting',
     institution: { name: handoffCase.central.name, types: [{ id: 2, title: 'Priėmimo-atestacijos komisija' }] as InstitutionPageData['types'], tenant: { id: 2, shortname: 'VU SA' }, meetings_count: 0 },
     page: { pendingAgendaItems: pendingForCentral({ dismissed: [] }) },
+  },
+  reorganised: {
+    label: 'Took over from two institutions',
+    page: {
+      successions: [{
+        kind: 'took_over',
+        date: '2024-11-05',
+        institutions: [
+          { id: 'institution-8', link_id: 1, name: 'Chemijos studijų programos komitetas', is_active: false },
+          { id: 'institution-9', link_id: 2, name: 'Nanomedžiagų chemijos studijų programos komitetas', is_active: false },
+        ],
+      }],
+    },
   },
   no_folder: { label: 'No upload folder', institution: { sharepointPath: null } },
   requests: { label: 'Activity requests', page: { canViewActivityRequests: true, activityRequests } },
@@ -337,6 +350,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         },
         canViewActivityRequests: false,
         incompleteTasksCount: 3,
+        pastMembers,
         trashedDuties: [],
         relationKinds: Object.values(InstitutionRelationKind).map(value => ({ value, label: value })),
         duties: allDuties,
@@ -427,6 +441,21 @@ export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_d
 /** No "+ Pridėti ryšį": the tab is there once links are. */
 export const Connected = meta.story({ tags: ['variant'], args: { state: 'connected' } });
 
+export const Reorganised = meta.story({ tags: ['variant'], args: { state: 'reorganised' } });
+
+/** Removing says what changes before it happens. */
+export const UnlinkPreviousInstitution = meta.story({
+  tags: ['variant'],
+  args: { state: 'reorganised' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Pašalinti iš istorijos: Chemijos studijų programos komitetas' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Pašalinti „Chemijos studijų programos komitetas“ iš istorijos?' });
+    await waitFor(() => expect(dialog).toBeVisible());
+  },
+});
+
+export const ReorganisedPhone = meta.story({ args: { state: 'reorganised' }, ...phoneStory, tags: ['variant'] });
+
 /** Items a faculty commission accepted, waiting for this body's next meeting. */
 export const WaitingAgendaItems = meta.story({ tags: ['variant'], args: { state: 'waiting' } });
 
@@ -446,6 +475,9 @@ export const NoType = meta.story({ tags: ['variant'], args: { state: 'no_type' }
 export const MayOnlyRecord = meta.story({ tags: ['variant'], args: { state: 'members_only' } });
 
 export const DutiesTab = meta.story({ tags: ['variant'], args: { state: 'many_duties', tab: 'duties' } });
+
+/** Nobody serves here any more, so the past members are open. */
+export const ArchivedDutiesTab = meta.story({ tags: ['variant'], args: { state: 'archived', tab: 'duties' } });
 
 export const DutiesTabPhone = meta.story({ args: { state: 'many_duties', tab: 'duties' }, ...phoneStory, tags: ['variant'] });
 

@@ -125,6 +125,9 @@ Bendrų pareigybių [padalinių kvotos](#bendros-pareigybes) tikrinamos atskirai
 
 - Pareigybė be dabartinių narių laikoma **neužimta**. Sąrašuose ji žymima perspėjimo
   ženklu, o pareigybės puslapyje pirmoje kortelėje rodoma būsena **Neužimta**. Klausimo ženklo mygtukas šalia būsenos atveria paaiškinimą.
+- Kai pareigybės šiuo metu niekas neeina, prie jos rodomas paskutinis narys ir jo paskutinė diena, pvz., „Vardenis
+  Pavardenis · iki 2024-11-04“. Jei tą dieną baigė keli, rodomi visi. Taip yra pareigybių sąraše, institucijos ir
+  pareigybės puslapiuose, taip pat ir archyvuotose.
 - [Archyvuota](/organizacija/pareigybiu-istorija#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
 
 <ChangelogNote date="2026-10-25" title="Vietų skaičius – tik informacijai">
@@ -273,7 +276,7 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
     laikotarpius.
   - *Galimi dublikatai* – tas pats kaip greitasis filtras.
 - **Filtras „Istorija“** (ir greitasis filtras **„Su istorija“**) atrenka pareigybes, kurios buvo
-  *pervadintos*, *susietos su kitomis pareigybėmis* (pirmtakėmis ar perėmėjomis) arba turi bet kurį iš šių pakeitimų.
+  *pervadintos*, *perėmė ar perdavė darbą* kitai pareigybei arba turi bet kurį iš šių pakeitimų.
 - **Šiukšliadėžė** viršuje leidžia peržiūrėti ištrintas pareigybes ir jas atkurti.
 
 ### Pareigybės puslapis {#puslapis}
@@ -297,7 +300,7 @@ jei įrašytas, [vietų skaičių](#uzimtumas). Puslapis suskirstytas į skirtuk
    - Pareigybės aprašymas.
    - Kitos tos pačios institucijos pareigybės ir kiek narių jas eina. Paspaudus eilutę, taip pat ir ties **+N** žyma, atveriamas tos pareigybės puslapis.
    - *Pareigybės istorija*: datuota laiko juosta – pervadinimai, pirmtakės ir pareigybės, perėmusios šios darbą
-     (žr. [Istorija](/organizacija/pareigybiu-istorija#istorija)). Mygtukas **Susieti ankstesnę pareigybę** leidžia pasirinkti ir archyvuotas pareigybes.
+     (žr. [Istorija](/organizacija/pareigybiu-istorija#istorija)). Mygtukas **Nurodyti ankstesnę pareigybę** leidžia pasirinkti ir archyvuotas pareigybes.
 3. **Atsakomybės**:
    - Padaliniai, institucijų tipai ar konkretūs organai, kuriuos ši pareigybė koordinuoja.
    - Mygtukas **Pridėti atsakomybę** leidžia priskirti naują koordinavimo sritį.

@@ -20,3 +20,6 @@ paths:
 - Write exemptions through `ResponsibilityExemption`. The projection and resolver skip that duty for all type and institution grants of the role. Direct grants still apply.
 - Keep the exemption if its grant or type goes away. An institution merge keeps it with the duty. A duty merge or rename fold keeps the union and rejects a direct grant that would bypass either duty's exemption.
 - Both actions require duty update and the ability to grant the role. Exempting a duty uses the self-lockout guard.
+
+## Moving a duty moves its history; a reorganisation splits it
+A term's institution is its duty's current one, so changing `duties.institution_id` takes past members and old meetings' representatives along. `UpdateDutyRequest` makes the actor say which it is: a correction moves everything, a reorganisation goes through `SplitDutyHistory`. Institutions are linked by `InstitutionSuccession`, which grants no access, unlike `InstitutionLink`.

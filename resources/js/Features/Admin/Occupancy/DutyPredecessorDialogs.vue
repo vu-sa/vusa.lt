@@ -1,14 +1,17 @@
 <template>
   <SheetForm
     :open
-    :title="$t('Susieti ankstesnę pareigybę')"
-    :description="$t('Pasirink pareigybę, kurios darbą perėmė ši. Jos nariai bus rodomi šios pareigybės istorijoje.')"
-    :save-label="$t('Susieti')"
+    :title="$t('dutiables.lineage.link')"
     :processing="form.processing"
     :dirty="!!choice"
     @update:open="open = $event"
     @submit="link"
   >
+    <ChangeSummary
+      :changes="[$t('dutiables.lineage.changes.members'), $t('dutiables.lineage.changes.shown')]"
+      :stays="[$t('dutiables.lineage.stays.periods'), $t('dutiables.lineage.stays.access'), $t('dutiables.lineage.stays.archive')]"
+      :docs-href="docsHref"
+    />
     <DutySearchField v-model="choice" include-inactive :error="form.errors.predecessor_id" />
     <FormFieldWrapper
       id="predecessor-effective-on"
@@ -42,8 +45,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import type { LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
-import { ConfirmDialog, SheetForm } from '@/Components/Patterns';
+import { ChangeSummary, ConfirmDialog, SheetForm } from '@/Components/Patterns';
 import { DatePicker } from '@/Components/ui/date-picker';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
@@ -53,6 +57,7 @@ const props = defineProps<{
   suggestedLinkDate?: string | null;
 }>();
 
+const docsHref = useDocsHref('/organizacija/pareigybiu-istorija#istorija');
 const open = defineModel<boolean>('open', { required: true });
 const foldTarget = defineModel<LineageLinkedDuty | null>('foldTarget', { default: null });
 

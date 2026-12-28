@@ -97,6 +97,7 @@ final class MergeInstitutions
             self::moveCadences($targetId, $ids);
             self::moveLinks($targetId, $ids);
             self::moveHandoffs($targetId, $ids);
+            self::moveSuccessions($targetId, $ids);
 
             foreach ($sources as $source) {
                 self::moveReferences($target, $source, $ids);
@@ -201,6 +202,20 @@ final class MergeInstitutions
                     app(PublicUrlService::class)->recordLegacyUrl($target, $locale, $url);
                 }
             }
+        }
+    }
+
+    /**
+     * Links between the merged institutions would point the kept one at itself, so they go.
+     *
+     * @param  list<string>  $ids
+     */
+    private static function moveSuccessions(string $target, array $ids): void
+    {
+        DB::table('institution_successions')->whereIn('predecessor_id', $ids)->whereIn('successor_id', $ids)->delete();
+        foreach (array_diff($ids, [$target]) as $source) {
+            MergeRepointer::deduped('institution_successions', 'predecessor_id', ['successor_id', 'effective_on'], $target, $source);
+            MergeRepointer::deduped('institution_successions', 'successor_id', ['predecessor_id', 'effective_on'], $target, $source);
         }
     }
 

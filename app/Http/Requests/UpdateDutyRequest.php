@@ -50,6 +50,9 @@ class UpdateDutyRequest extends FormRequest
                     ? [new WithinAuthorizedTenantScope(Institution::class, 'duties.update.padalinys', $this->user())]
                     : []),
             ],
+            // Moving a duty takes its past along, so a duty with one has to say which it is.
+            'history' => [Rule::requiredIf(fn (): bool => $this->movesPastTerms($duty)), 'nullable', 'in:move,split'],
+            'effective_on' => ['exclude_unless:history,split', 'required', 'date', 'before_or_equal:today'],
             'places_to_occupy' => 'sometimes|nullable|integer|min:1',
             'base_duty_id' => 'nullable|ulid',
             'contacts_grouping' => 'required|in:none,study_program,tenant',
@@ -86,6 +89,7 @@ class UpdateDutyRequest extends FormRequest
                 $duty = $this->route('duty');
 
                 $this->validateBaseDuty($v, $duty);
+                $this->authorizeHistorySplit($v, $duty);
                 $this->authorizeDutyTypeChanges($v, $duty->types()->pluck('duty_types.id')->all());
 
                 if ($v->errors()->isNotEmpty()) {
@@ -120,6 +124,19 @@ class UpdateDutyRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    private function movesPastTerms(Duty $duty): bool
+    {
+        return $this->input('institution_id') !== $duty->institution_id && $duty->hasPastTerms();
+    }
+
+    private function authorizeHistorySplit(Validator $validator, Duty $duty): void
+    {
+        if ($this->input('history') === 'split' && $this->input('institution_id') !== $duty->institution_id
+            && ! $this->user()->can('update', $duty->institution)) {
+            $validator->errors()->add('history', __('validation.outside_tenant_scope'));
+        }
     }
 
     private function validateLockedAssignableTenants(Validator $validator, Duty $duty, array $editableTenantIds, array $rows): void

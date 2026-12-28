@@ -28,6 +28,7 @@ use App\Models\User;
 use App\Services\Cadences\CadencePresenter;
 use App\Services\Duties\DutyPanelPresenter;
 use App\Services\Duties\DutyPresenter;
+use App\Services\Duties\LastDutyMembers;
 use App\Services\FileableFilePresenter;
 use App\Services\InstitutionRelationService;
 use App\Services\Meetings\MeetingPanelPresenter;
@@ -198,8 +199,8 @@ class InstitutionPresenter
         return $term;
     }
 
-    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, types: list<array{id: int}>, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>, upcoming_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>}> */
-    public static function duties(Institution $institution, ?int $limit = null, bool $withUpcoming = false): array
+    /** @return list<array{id: string, name: string|null, description: string|null, institution_id: string, order: int, email: string|null, contacts_grouping: string, places_to_occupy: int|null, is_active: bool, types: list<array{id: int}>, created_at: string, updated_at: string, deleted_at: string|null, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, duty_pronouns: array{lt: string, en: string}, pivot: array{id: string, start_date: string, end_date: string|null, use_original_duty_name: bool}}>, upcoming_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, last_members: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, end_date: string}>}> */
+    public static function duties(Institution $institution, ?int $limit = null, bool $withUpcoming = false, bool $withLastMembers = false): array
     {
         if ($institution->relationLoaded('duties')) {
             $ordered = $institution->duties->sortBy('order');
@@ -214,6 +215,7 @@ class InstitutionPresenter
             $selected->loadMissing('current_or_upcoming_users:id,name,profile_photo_path,profile_photo_focal_point');
         }
 
+        $lastMembers = $withLastMembers ? LastDutyMembers::for($selected) : [];
         $duties = [];
         foreach ($selected as $duty) {
             $duty->setRelation('institution', $institution);
@@ -252,10 +254,48 @@ class InstitutionPresenter
                 'deleted_at' => $attributes['deleted_at'],
                 'current_users' => $users,
                 'upcoming_users' => $upcoming,
+                'last_members' => $lastMembers[$duty->id] ?? [],
             ];
         }
 
         return $duties;
+    }
+
+    /** @return list<array{id: string, name: string|null, can_view: bool, current_users: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, last_members: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, end_date: string}>}> */
+    public static function formDuties(Institution $institution, User $actor): array
+    {
+        $duties = $institution->duties()->with(self::DUTY_HOLDERS)->orderBy('order')->get(['id', 'name', 'order', 'institution_id']);
+        $lastMembers = LastDutyMembers::for($duties);
+
+        $rows = [];
+        foreach ($duties as $duty) {
+            $canView = $actor->can('view', $duty->setRelation('institution', $institution));
+            $rows[] = [
+                'id' => $duty->id,
+                'name' => $duty->getRawOriginal('name') === null ? null : (string) $duty->name,
+                'can_view' => $canView,
+                'current_users' => array_values($duty->current_users->map(self::member(...))->all()),
+                'last_members' => $canView ? $lastMembers[$duty->id] ?? [] : [],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The last people to represent students here, the latest first, once nobody does.
+     *
+     * @return list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, end_date: string}>
+     */
+    public static function lastRepresentatives(Institution $institution): array
+    {
+        if ($institution->duties->contains(fn (Duty $duty): bool => $duty->current_users->isNotEmpty())) {
+            return [];
+        }
+
+        $members = array_merge(...array_values(LastDutyMembers::for($institution->duties)));
+
+        return collect($members)->sortByDesc('end_date')->unique('id')->take(5)->values()->all();
     }
 
     /**

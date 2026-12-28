@@ -226,6 +226,7 @@ return [
     'institution' => [
         'model' => 'institution|institutions',
         'gender' => 'f',
+        'predecessors' => 'previous institutions',
         'secretaries' => 'secretaries',
         'description' => 'description',
         'is_active' => 'active?',

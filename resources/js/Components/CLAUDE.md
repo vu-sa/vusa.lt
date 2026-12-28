@@ -129,6 +129,7 @@ Rules for anything added there:
 | A titled group of fields inside a form | `FormSection` | `@/Components/Patterns` |
 | A settings box in a form's `#aside` (+ switch rows) | `FormPanel`, `FormToggleRow` | `@/Components/Patterns` |
 | A small create/edit over its collection or record | `SheetForm` | `@/Components/Patterns` |
+| What an action changes and leaves alone | `ChangeSummary` | `@/Components/Patterns` |
 | "Are you sure?" before ending, discarding or deleting | `ConfirmDialog` | `@/Components/Patterns` |
 | A status (reservation, vote, task, content…) | `StatusBadge` + the enum's icon-bound map in `Constants/statusIcons.ts` | `@/Components/Patterns` |
 | An entity type's icon + category colour | `EntityTypeMark` / `getEntityTypeDefinition` | `@/Components/Patterns/EntityTypeMark.vue`, `@/Constants/entityTypes` |

@@ -53,6 +53,9 @@
         :tone="duty.memberCount === 0 && !duty.inactive ? 'attention' : undefined"
         tabular
       />
+      <PreviewFact v-if="duty.lastMembers?.length" :label="$t('dutiables.last_member')">
+        <LastDutyMembers :members="duty.lastMembers" />
+      </PreviewFact>
     </PreviewFacts>
 
     <PreviewSection v-if="duty.currentMembers?.length" :title="$t('Nariai')">
@@ -77,6 +80,7 @@ import { Button } from '@/Components/ui/button';
 import { entityText } from '@/Utils/entityText';
 
 import InflectedDutyName from './InflectedDutyName.vue';
+import LastDutyMembers from './LastDutyMembers.vue';
 import type { DutyPreviewModel } from './dutyPreview';
 
 const MEMBER_LIMIT = 8;

@@ -43,6 +43,7 @@ final class MorphMap
         'document_content' => Models\DocumentContent::class,
         'dutiable' => Models\Pivots\Dutiable::class,
         'duty_succession' => Models\Pivots\DutySuccession::class,
+        'institution_succession' => Models\Pivots\InstitutionSuccession::class,
         'duty' => Models\Duty::class,
         'duty_name' => Models\DutyName::class,
         'event_type' => Models\EventType::class,

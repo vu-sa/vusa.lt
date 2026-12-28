@@ -35,15 +35,18 @@ class DutyPanelPresenter
         return $payload;
     }
 
-    /** @return list<array{id: string, name: string|null, institution_id: string, order: int, current_users: list<array{id: string, name: string, profile_photo_path: string|null}>}> */
-    public static function otherDuties(Duty $duty): array
+    /** @return list<array{id: string, name: string|null, institution_id: string, order: int, current_users: list<array{id: string, name: string, profile_photo_path: string|null}>, last_members: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, end_date: string}>}> */
+    public static function otherDuties(Duty $duty, User $viewer): array
     {
         $payload = [];
         if ($duty->institution === null) {
             return $payload;
         }
-        foreach ($duty->institution->duties()->where('id', '!=', $duty->id)->orderBy('order')
-            ->with('current_users:id,name,profile_photo_path')->get(['id', 'name', 'institution_id', 'order']) as $sibling) {
+        $siblings = $duty->institution->duties()->where('id', '!=', $duty->id)->orderBy('order')
+            ->with('current_users:id,name,profile_photo_path')->get(['id', 'name', 'institution_id', 'order']);
+        $lastMembers = LastDutyMembers::for($siblings);
+        foreach ($siblings as $sibling) {
+            $sibling->setRelation('institution', $duty->institution);
             $users = [];
             foreach ($sibling->current_users as $user) {
                 $item = UserPresenter::avatar($user);
@@ -55,6 +58,7 @@ class DutyPanelPresenter
                 'institution_id' => $sibling->institution_id,
                 'order' => $sibling->order,
                 'current_users' => $users,
+                'last_members' => isset($lastMembers[$sibling->id]) && $viewer->can('view', $sibling) ? $lastMembers[$sibling->id] : [],
             ];
         }
 

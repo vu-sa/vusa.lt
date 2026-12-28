@@ -31,6 +31,7 @@ class InstitutionApiController extends ApiController
             'archive' => [
                 'endingCount' => $summary['endingCount'],
                 'effectiveEndDate' => $summary['effectiveEndDate'],
+                'hasSuccessor' => $institution->successors()->exists(),
                 'blockers' => [
                     ...array_map(fn (array $term): array => ['kind' => 'term', ...$term], $summary['blockers']),
                     ...array_map(fn (array $meeting): array => ['kind' => 'meeting', ...$meeting], $summary['meetingBlockers']),
@@ -99,6 +100,7 @@ class InstitutionApiController extends ApiController
                     'name' => $user->name,
                     'profile_photo_path' => $user->profile_photo_path,
                 ])->values(),
+            'last_representatives' => InstitutionPresenter::lastRepresentatives($institution),
             // Decides what to restore with it; a live institution lists its duties on its page.
             'duties' => $institution->trashed() ? InstitutionPresenter::dutiesInTrashPreview($institution) : [],
             'related_institutions' => app(InstitutionRelationService::class)->summaryFor($institution),

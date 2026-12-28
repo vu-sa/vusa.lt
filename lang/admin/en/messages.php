@@ -34,6 +34,7 @@ return [
         'm' => ':Model unarchived.',
     ],
     'order_updated' => 'Order updated.',
+    'history_updated' => 'History updated.',
     'merged' => 'Records merged.',
     'linked' => 'Record linked.',
     'unlinked' => 'Link removed.',

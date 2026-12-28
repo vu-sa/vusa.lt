@@ -6,6 +6,8 @@ use App\Actions\Archive\ArchiveRecord;
 use App\Actions\Archive\UnarchiveRecord;
 use App\Contracts\Archivable;
 use App\Contracts\KeepsHistory;
+use App\Models\Duty;
+use App\Models\Institution;
 use App\Support\Archive\RecordHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -31,8 +33,30 @@ trait ArchivesRecords
 
     protected function unarchiveModel(Model&Archivable $record, string $entity): RedirectResponse
     {
+        $succession = self::successionNotice($record);
+
+        if ($succession !== null && ! request()->boolean('acknowledge_successor')) {
+            return back()->withErrors(['successor' => $succession]);
+        }
+
         app(UnarchiveRecord::class)->execute($record, request()->user());
 
         return back()->with('success', $this->entityMessage('unarchived', $entity));
+    }
+
+    private static function successionNotice(Model $record): ?string
+    {
+        if (! $record instanceof Duty && ! $record instanceof Institution) {
+            return null;
+        }
+
+        $successors = $record->successors()->get()
+            ->groupBy(fn (Model $successor): string => $successor->getRelationValue('pivot')->effective_on->toDateString())
+            ->sortKeysDesc();
+
+        return $successors->isEmpty() ? null : __('archive.taken_over', [
+            'date' => $successors->keys()->first(),
+            'names' => $successors->first()->map(fn (Model $successor): string => "„{$successor->getAttribute('name')}“")->join(', '),
+        ]);
     }
 }

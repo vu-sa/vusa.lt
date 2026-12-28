@@ -20,10 +20,12 @@ use App\Services\ContactPresentationService;
 use App\Services\Contacts\ContactDirectoryPresenter;
 use App\Services\Contacts\PublicContactPresenter;
 use App\Services\PublicAssetService;
+use App\Services\PublicUrlService;
 use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\DutyTypeSettings;
 use App\Settings\FormSettings;
+use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\MeetingTitle;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,6 +97,13 @@ class ContactController extends PublicController
 
     public function institutionContacts($subdomain, $lang, $contactsString, Institution $institution)
     {
+        if (! $institution->isPubliclyVisible()) {
+            $destination = app(PublicUrlService::class)->visibleInstitution($institution)?->publicUrl(app()->getLocale());
+            abort_if($destination === null, 404);
+
+            return CanonicalRedirect::respond(request(), $destination);
+        }
+
         $this->getTenantLinks();
 
         Inertia::share('otherLangURL', $institution->publicUrl($this->getOtherLang())

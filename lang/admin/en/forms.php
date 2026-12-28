@@ -214,6 +214,14 @@ return [
             'all_mimes' => 'Images must be in JPEG, PNG or WebP format.',
         ],
     ],
+    'history_remove' => [
+        'action' => 'Remove from history',
+        'title' => 'Remove “:name” from the history?',
+    ],
+    'change_summary' => [
+        'changes' => 'What changes',
+        'stays' => 'What stays the same',
+    ],
     'delete_notes' => [
         'institution' => 'Its duties will remain.',
         'user' => 'Delete only members created by mistake or twice. Former members don’t need deleting.',

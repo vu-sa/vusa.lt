@@ -35,6 +35,11 @@ const confirm = (wrapper: Awaited<ReturnType<typeof mountDialog>>) => wrapper.fi
 describe('ArchiveRecordDialog', () => {
   beforeEach(() => vi.mocked(router.patch).mockReset());
 
+  it('says where to record a successor only while there is none', async () => {
+    expect((await mountDialog({ hasSuccessor: false })).find('[data-testid="archive-successor-hint"]').exists()).toBe(true);
+    expect((await mountDialog({ hasSuccessor: true })).find('[data-testid="archive-successor-hint"]').exists()).toBe(false);
+  });
+
   it('says how many terms end, and archives', async () => {
     const wrapper = await mountDialog({ endingCount: 3 });
     expect(wrapper.find('[data-testid="archive-ending-terms"]').exists()).toBe(true);
@@ -88,5 +93,26 @@ describe('ArchivedRecordAlert', () => {
     const wrapper = mount(ArchivedRecordAlert, { props: { entity: 'duties', recordId: 'd1' }, global: { stubs: commonStubs } });
     await wrapper.get('button').trigger('click');
     expect(vi.mocked(router.patch).mock.calls.at(-1)![0]).toBe(route('duties.unarchive', 'd1'));
+  });
+});
+
+describe('unarchiving a record whose work was taken over', () => {
+  beforeEach(() => vi.mocked(router.patch).mockReset());
+
+  it('asks first, then repeats the request acknowledged', async () => {
+    const wrapper = mount(ArchivedRecordAlert, {
+      props: { entity: 'duties', recordId: 'd1' },
+      global: { stubs: { ...commonStubs, ConfirmDialog: { ...ConfirmDialog, props: ['open', 'description'] } } },
+    });
+    const dialog = () => wrapper.findComponent({ name: 'ConfirmDialog' });
+
+    await wrapper.get('button').trigger('click');
+    expect(dialog().props('open')).toBe(false);
+    (vi.mocked(router.patch).mock.calls[0]![2] as { onError: (errors: object) => void }).onError({ successor: 'Perėmė „Atstovas“.' });
+    await flushPromises();
+    expect(dialog().props()).toMatchObject({ open: true, description: 'Perėmė „Atstovas“.' });
+
+    dialog().vm.$emit('confirm');
+    expect(vi.mocked(router.patch).mock.calls[1]!.slice(0, 2)).toEqual([route('duties.unarchive', 'd1'), { acknowledge_successor: true }]);
   });
 });

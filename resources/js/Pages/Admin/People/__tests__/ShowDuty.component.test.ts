@@ -303,7 +303,7 @@ describe('ShowDuty.vue', () => {
       },
     });
 
-    expect(wrapper.findAll('[data-slot="duty-lineage-timeline"] > li').map(event => event.attributes('data-testid')))
+    expect(wrapper.findAll('[data-slot="dated-timeline"] > li').map(event => event.attributes('data-testid')))
       .toEqual(['lineage-event-handed_over', 'lineage-event-took_over', 'lineage-event-rename']);
     expect(wrapper.text()).toContain('Informacijos koordinatorius');
     expect(wrapper.findAll('[data-testid="lineage-fold"]')).toHaveLength(1);
@@ -441,7 +441,7 @@ describe('ShowDuty.vue', () => {
 
   it('lists sibling duties once the deferred panel has loaded', () => {
     const wrapper = mountPage({
-      otherDuties: [{ id: 'duty-2', name: 'Sekretorius', current_users: [{ id: 'u' }] }],
+      otherDuties: [{ id: 'duty-2', name: 'Sekretorius', current_users: [{ id: 'u' }], last_members: [] }],
     });
 
     expect(wrapper.text()).toContain('Kitos pareigybės šioje institucijoje');

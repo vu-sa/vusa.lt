@@ -6,6 +6,7 @@ use App\Actions\BuildDutyIndexQuery;
 use App\Actions\Duties\ApplyDutyUserChanges;
 use App\Actions\Duties\CreateDuty;
 use App\Actions\Duties\GetAssignableExOfficioDuties;
+use App\Actions\Duties\SuggestDutyHistorySplit;
 use App\Actions\GetAttachableTypesForDuty;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\MergeDuties;
@@ -75,7 +76,7 @@ class DutyController extends AdminController
 
         return Inertia::render('Admin/People/IndexDuty', [
             'duties' => [
-                'data' => $duties->getCollection()->map(fn (Duty $duty): array => DutyPresenter::forIndex($duty, $request->user()))->values(),
+                'data' => DutyPresenter::indexRows($duties->getCollection(), $request->user()),
                 'meta' => [
                     'total' => $duties->total(),
                     'per_page' => $duties->perPage(),
@@ -150,8 +151,9 @@ class DutyController extends AdminController
             'files' => Inertia::defer(fn () => DutyPanelPresenter::files($duty->availableFiles()->orderByDesc('file_date')->get()), 'files'),
             'can' => fn (): array => DutyPanelPresenter::abilities($duty, $user()),
             'delegatedSeatTenants' => fn () => DutyPanelPresenter::delegatedSeatTenants($loadDuty(), $user()),
-            'otherDuties' => Inertia::defer(fn () => DutyPanelPresenter::otherDuties($duty), 'dutyPanels'),
+            'otherDuties' => Inertia::defer(fn () => DutyPanelPresenter::otherDuties($duty, $user()), 'dutyPanels'),
             'studyPrograms' => Inertia::defer(fn () => DutyPanelPresenter::studyPrograms($this->studyProgramsFor($duty)), 'dutyPanels'),
+            'splitSuggestion' => Inertia::defer(fn () => SuggestDutyHistorySplit::execute($duty, $user()), 'dutyPanels'),
             'lineage' => Inertia::defer(fn () => DutyPanelPresenter::lineage($duty, $user()), 'dutyPanels'),
             'cadences' => Inertia::defer(fn () => DutyPanelPresenter::cadences($duty), 'dutyPanels'),
             'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty, $user()), 'dutyPanels'),

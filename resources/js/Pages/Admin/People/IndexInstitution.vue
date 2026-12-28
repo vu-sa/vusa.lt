@@ -164,6 +164,7 @@
     :name="nameOf(archiving)"
     @archived="archiveChanged(archiving.id, false)"
   />
+  <UnarchiveConfirmDialog v-model:confirmation="unarchive.confirmation.value" @confirm="unarchive.confirm" />
   <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
 </template>
 
@@ -175,7 +176,7 @@ import { computed, ref } from 'vue';
 
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
-import { ArchiveRecordDialog, useUnarchive } from '@/Components/Archive';
+import { ArchiveRecordDialog, UnarchiveConfirmDialog, useUnarchive } from '@/Components/Archive';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';

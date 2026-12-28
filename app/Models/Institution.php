@@ -17,6 +17,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionInstitutionType;
 use App\Models\Pivots\InstitutionMeeting;
+use App\Models\Pivots\InstitutionSuccession;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasActiveFlag;
 use App\Models\Traits\HasArchive;
@@ -92,7 +93,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, Duty> $duties
  * @property-read Collection<int, FileableFile> $fileableFiles
- * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionFollow|null $pivot
+ * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionFollow|InstitutionSuccession|null $pivot
  * @property-read Collection<int, User> $followers
  * @property-read string|null $force_delete_blocked_reason
  * @property-read bool $has_protocol
@@ -402,6 +403,34 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function incomingLinks(): HasMany
     {
         return $this->hasMany(InstitutionLink::class, 'target_institution_id');
+    }
+
+    /**
+     * The institutions whose work this one took over; grants no access to them.
+     *
+     * @return BelongsToMany<Institution, $this, InstitutionSuccession>
+     */
+    public function predecessors(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class, 'institution_successions', 'successor_id', 'predecessor_id')
+            ->using(InstitutionSuccession::class)->withPivot(['id', 'effective_on'])->withTimestamps();
+    }
+
+    /**
+     * Resolve a succession id through this, so a crafted id cannot reach another institution's history.
+     *
+     * @return HasMany<InstitutionSuccession, $this>
+     */
+    public function predecessorLinks(): HasMany
+    {
+        return $this->hasMany(InstitutionSuccession::class, 'successor_id');
+    }
+
+    /** @return BelongsToMany<Institution, $this, InstitutionSuccession> */
+    public function successors(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class, 'institution_successions', 'predecessor_id', 'successor_id')
+            ->using(InstitutionSuccession::class)->withPivot(['id', 'effective_on'])->withTimestamps();
     }
 
     /**
