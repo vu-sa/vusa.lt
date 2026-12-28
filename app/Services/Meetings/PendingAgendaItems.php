@@ -22,9 +22,10 @@ use Illuminate\Support\Facades\Gate;
  * @phpstan-import-type PassRules from InstitutionRelationService
  *
  * @phpstan-type Thread array{id: int, comments_count: int}
- * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate|null, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null, thread: Thread|null}
+ * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate|null, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null, can_handle: bool, thread: Thread|null}
  * @phpstan-type OpenEntry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon|null, handoff: AgendaItemHandoff|null}
  * @phpstan-type Entry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon, handoff: AgendaItemHandoff|null}
+ * @phpstan-type Received array{status: 'waiting'|'dismissed'|'revising', item: AgendaItem, origin: Institution|null, handoff: AgendaItemHandoff|null}
  */
 final readonly class PendingAgendaItems
 {
@@ -244,6 +245,40 @@ final readonly class PendingAgendaItems
         }
 
         return $this->oldestFirst($entries);
+    }
+
+    /**
+     * One item as the receiving body meets it; `revising` once its confirmation or result was taken back.
+     *
+     * @return Received|null
+     */
+    public function received(Institution $receiver, string $itemId): ?array
+    {
+        $handoff = AgendaItemHandoff::query()
+            ->where(['origin_item_id' => $itemId, 'institution_id' => $receiver->id])
+            ->with(['agendaItem.meeting', 'originItem' => fn ($query) => $query->with(self::ITEM_RELATIONS)])
+            ->first();
+        $waiting = $this->waiting([$receiver->id], [$itemId])[0] ?? null;
+
+        if ($waiting !== null) {
+            $item = AgendaItem::query()->with(self::ITEM_RELATIONS)->findOrFail($itemId);
+
+            return ['status' => 'waiting', 'item' => $item, 'origin' => $waiting['origin'], 'handoff' => $handoff];
+        }
+
+        $meeting = $handoff?->originItem->meeting;
+        if ($meeting === null || ($meeting->trashed() && $handoff->agendaItem === null)) {
+            return null;
+        }
+
+        $dismissed = array_find($this->dismissed($receiver), fn (array $entry): bool => $entry['item']->id === $itemId);
+
+        return [
+            'status' => $dismissed === null ? 'revising' : 'dismissed',
+            'item' => $handoff->originItem,
+            'origin' => $this->sourceInstitution($handoff->originItem, $receiver->id),
+            'handoff' => $handoff,
+        ];
     }
 
     public function sourceInstitution(AgendaItem $item, string $receiverId): ?Institution

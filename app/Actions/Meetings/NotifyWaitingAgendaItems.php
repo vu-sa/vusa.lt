@@ -62,19 +62,21 @@ final readonly class NotifyWaitingAgendaItems
                 ], ['notified_at' => now()]);
             }
 
-            $byCount = $recipients->toBase()
+            // Whoever confirmed an item is not told about it, so people may hear about different ones.
+            $byItems = $recipients->toBase()
                 ->reject(fn (User $recipient): bool => $actor?->is($recipient) ?? false)
-                ->groupBy(fn (User $recipient): int => count(array_filter(
-                    $stillWaiting,
-                    fn (array $entry): bool => $entry['item']->confirmed_by !== $recipient->id,
+                ->groupBy(fn (User $recipient): string => implode('|', array_map(
+                    fn (array $entry): string => $entry['item']->id,
+                    array_filter($stillWaiting, fn (array $entry): bool => $entry['item']->confirmed_by !== $recipient->id),
                 )))
-                ->except([0]);
+                ->except(['']);
 
-            foreach ($byCount as $count => $audience) {
-                Notification::send($audience, new AgendaItemsWaitingNotification($receiver, $origin, $count)->beforeCommit());
+            foreach ($byItems as $key => $audience) {
+                $ids = explode('|', (string) $key);
+                Notification::send($audience, new AgendaItemsWaitingNotification($receiver, $origin, count($ids), count($ids) === 1 ? $ids[0] : null)->beforeCommit());
             }
 
-            return $byCount->isNotEmpty();
+            return $byItems->isNotEmpty();
         });
     }
 }

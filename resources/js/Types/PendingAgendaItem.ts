@@ -18,6 +18,8 @@ export interface PendingAgendaItem {
   confirmed_at: string;
   /** The earlier item, for viewers who may open it. */
   url: string | null;
+  /** The viewer records the receiving body's meetings, so the item has a page for them. */
+  can_handle: boolean;
   thread: HandoffThread | null;
 }
 
@@ -51,15 +53,22 @@ export interface AgendaItemConfirmation {
   completes_agenda: { recipients: ConfirmationPerson[]; followers: number } | null;
 }
 
+export type SharedPosition = Array<{ label: string; value: string }>;
+
+/** The institution that passed the item on; without a decision while it is changing the item. */
+export interface HandoffSource {
+  institution: string;
+  meeting_date: string;
+  decision: string | null;
+  student_vote: string | null;
+  /** What the students wrote there. */
+  student_position: SharedPosition;
+  url: string | null;
+  thread: HandoffThread | null;
+}
+
 export interface AgendaItemHandoff {
-  from: {
-    institution: string;
-    meeting_date: string;
-    decision: string | null;
-    student_vote: string | null;
-    url: string | null;
-    thread: HandoffThread | null;
-  } | null;
+  from: HandoffSource | null;
   to: Array<{
     institution: string;
     status: 'waiting' | 'dismissed' | 'listed';

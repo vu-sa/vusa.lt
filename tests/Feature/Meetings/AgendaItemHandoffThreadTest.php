@@ -79,10 +79,10 @@ test('a comment reaches the other body without naming the person considered', fu
 
 test('its link takes each reader to the page they may open', function (): void {
     $link = route('agendaItemHandoffs.show', $this->handoff);
-    $page = fn (AgendaItem $item): string => route('agendaItems.show', ['agendaItem' => $item->id, 'tab' => 'context']);
+    $page = fn (AgendaItem $item): string => route('agendaItems.show', ['agendaItem' => $item->id, 'thread' => $this->handoff->id]);
 
     asUser($this->sender)->get($link)->assertRedirect($page($this->item));
-    asUser($this->colleague)->get($link)->assertRedirect(route('institutions.show', ['institution' => $this->receiver->id, 'handoff' => $this->handoff->id]));
+    asUser($this->colleague)->get($link)->assertRedirect(route('institutions.pendingAgendaItems.show', ['institution' => $this->receiver->id, 'agendaItem' => $this->item->id, 'thread' => $this->handoff->id]));
 
     $listed = AgendaItem::factory()->for(Meeting::factory()->hasAttached($this->receiver)->create())->create();
     $this->handoff->update(['agenda_item_id' => $listed->id]);

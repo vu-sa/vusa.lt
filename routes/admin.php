@@ -356,6 +356,7 @@ Route::delete('mailingLists/{mailingList}/sources/{source}', [MailingListSourceC
 Route::post('mailingLists/{mailingList}/exclusions', [MailingListExclusionController::class, 'store'])->name('mailingLists.exclusions.store');
 Route::delete('mailingLists/{mailingList}/exclusions/{exclusion}', [MailingListExclusionController::class, 'destroy'])->name('mailingLists.exclusions.destroy');
 
+Route::get('institutions/{institution}/pending-agenda-items/{agendaItem}', [PendingAgendaItemController::class, 'show'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.show');
 Route::post('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'store'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.dismiss');
 Route::delete('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'destroy'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.restore');
 Route::post('institutions/{institution}/links', [InstitutionLinkController::class, 'store'])->name('institutions.links.store');

@@ -40,6 +40,16 @@ abstract class AgendaTemplateDefinition
         return array_column(array_filter($this->fields(), fn (TemplateField $field): bool => $field->required), 'key');
     }
 
+    /**
+     * The students' own words the next body may read before it takes the item up.
+     *
+     * @return list<string>
+     */
+    public function sharedPositionFields(): array
+    {
+        return [];
+    }
+
     /** @return array<string, mixed> */
     public function carriedRules(string $prefix): array
     {
