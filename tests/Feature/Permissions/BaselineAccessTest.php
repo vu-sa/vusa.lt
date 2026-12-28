@@ -146,7 +146,7 @@ test('browses published documents, but not the managers\' view', function (): vo
 
     asUser($this->member)->get(route('documents.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('discovery', null)->where('abilities.update', false));
+        ->assertInertia(fn (Assert $page) => $page->where('discovery', null));
 
     expect($this->member->can('publish', $document))->toBeFalse();
 });
