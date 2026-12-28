@@ -83,7 +83,6 @@ const RUNTIME_TRANSLATION_KEYS = [
     'notifications\.preferences\.how_(?:list|bell|email|tasks|meetings|followed|reservations|self|quiet|mute)' => 'resources/js/Pages/Admin/ShowNotificationSettings.vue',
     'notifications\.preferences\.summary_(?:digest|immediate|off|push)' => 'resources/js/Pages/Admin/ShowNotificationSettings.vue',
     'notifications\.types\.[^.]+\.(?:label|description)' => 'app/Enums/NotificationType.php',
-    'pending_agenda\.next_(?:dismissed|waiting)' => 'resources/js/Components/AgendaItems/AgendaItemHandoffSections.vue',
     'radio\.(?:connecting|error|idle|paused|playing)' => 'resources/js/Components/Shared/StartFmPlayer.vue',
     'relationships\.group_(?:incoming|mutual|other|outgoing)' => 'resources/js/Components/Institutions/InstitutionRelationsList.vue',
     'reservations\.(?:bulk\.(?:hand_over|return|approve|resolve|lend|reject|cancel|backtrack|not_collected)_title|actions\.(?:mark_lent|reject|cancel_reservation|resolve|backtrack|not_collected|notes_placeholder|reject_notes_placeholder|backtrack_notes_placeholder))' => 'resources/js/Components/Reservations/ReservationDecisionDialog.vue',

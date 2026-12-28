@@ -1,40 +1,41 @@
 <template>
-  <div data-slot="agenda-item-handoff-thread">
-    <template v-if="opened">
+  <Collapsible v-model:open="open" data-slot="agenda-item-handoff-thread">
+    <CollapsibleTrigger :class="TOGGLE_CLASS" data-testid="handoff-thread-toggle">
+      <MessageSquare class="size-4" aria-hidden="true" />
+      {{ count ? `${$t('pending_agenda.thread')} · ${count}` : $t('pending_agenda.thread_start') }}
+      <ChevronDown class="size-4 transition-transform group-data-[state=open]/toggle:rotate-180" aria-hidden="true" />
+    </CollapsibleTrigger>
+    <CollapsibleContent class="space-y-3 pt-3">
+      <p class="flex items-start gap-1.5 text-sm text-muted-foreground">
+        <Eye class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {{ $t('pending_agenda.thread_readers') }}
+      </p>
       <DiscussionPanel
         commentable-type="agendaItemHandoff"
         :commentable-id="String(thread.id)"
-        :title="$t('pending_agenda.thread')"
-        :show-title
+        :show-title="false"
         :initial-count="thread.comments_count"
-        @cancel-empty="opened = alwaysOpen"
+        @count="count = $event"
+        @cancel-empty="open = false"
       />
-      <p class="mt-4 flex items-start gap-1.5 text-xs text-muted-foreground">
-        <Eye class="mt-px size-3.5 shrink-0" aria-hidden="true" />
-        {{ $t('pending_agenda.thread_readers', { institution }) }}
-      </p>
-    </template>
-    <FillActionButton v-else :label="$t('pending_agenda.ask', { institution })" :icon="MessageSquare" class="h-auto max-w-full py-2 whitespace-normal" @click="opened = true" />
-  </div>
+    </CollapsibleContent>
+  </Collapsible>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Eye, MessageSquare } from '@lucide/vue';
+import { ChevronDown, Eye, MessageSquare } from '@lucide/vue';
 
 import DiscussionPanel from '@/Components/Discussions/DiscussionPanel.vue';
-import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import type { HandoffThread } from '@/Types/PendingAgendaItem';
 
-/** The conversation two bodies share about a passed-on item, apart from either item's own comments. */
-const props = withDefaults(defineProps<{
-  thread: HandoffThread;
-  /** The other body, named because it reads along. */
-  institution: string;
-  alwaysOpen?: boolean;
-  showTitle?: boolean;
-}>(), { showTitle: true });
+import { TOGGLE_CLASS } from './journey';
 
-const opened = ref(props.alwaysOpen || props.thread.comments_count > 0);
+/** The conversation two institutions share about a passed-on item, apart from either item's own comments. */
+const props = defineProps<{ thread: HandoffThread; defaultOpen?: boolean }>();
+
+const open = ref(props.defaultOpen);
+const count = ref(props.thread.comments_count);
 </script>

@@ -3,9 +3,8 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { multiSearchRoutes } from '@/mocks/apiFixtures';
-import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { handoffCase, handoffThreadRoutes, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
+import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import {
@@ -294,11 +293,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowInstitution, {
     states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
     tabs: ['duties', 'meetings', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms', 'comments'],
-    apiRoutes: args => ({
-      ...multiSearchRoutes({
-        meetings: scenarios[args.state]?.institution?.meetings_count === 0 ? [] : searchableMeetings,
-      }),
-      ...handoffThreadRoutes,
+    apiRoutes: args => multiSearchRoutes({
+      meetings: scenarios[args.state]?.institution?.meetings_count === 0 ? [] : searchableMeetings,
     }),
     props: (args, title) => {
       const scenario = scenarios[args.state] ?? { label: '' };
@@ -433,13 +429,6 @@ export const Connected = meta.story({ tags: ['variant'], args: { state: 'connect
 
 /** Items a faculty commission accepted, waiting for this body's next meeting. */
 export const WaitingAgendaItems = meta.story({ tags: ['variant'], args: { state: 'waiting' } });
-
-/** The conversation with the commission that passed the item on, opened from its row's menu. */
-export const HandoffThread = meta.story({
-  tags: ['variant'],
-  args: { state: 'waiting' },
-  play: openHandoffThread,
-});
 
 export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, ...phoneStory, tags: ['variant'] });
 

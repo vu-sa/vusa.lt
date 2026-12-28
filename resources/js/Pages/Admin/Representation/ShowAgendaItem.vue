@@ -95,31 +95,6 @@
       </Button>
     </template>
 
-    <template v-if="readyToConfirm" #alert>
-      <RecordAlert
-        :icon="BadgeCheck"
-        :title="$t(confirmation?.passes_to.length ? 'agenda_confirmation.item_alert_pass_title' : 'agenda_confirmation.item_alert_title')"
-        data-testid="agenda-item-confirm-alert"
-      >
-        <template v-if="confirmAlertBody" #default>
-          {{ confirmAlertBody }} {{ confirmAlertPeople }}
-        </template>
-        <template #actions>
-          <Button
-            variant="brand"
-            class="max-sm:w-full"
-            :disabled="confirming || (confirmationQueued && form.processing)"
-            data-testid="agenda-item-confirm-top"
-            @click="confirmItem"
-          >
-            <Loader2 v-if="confirming || (confirmationQueued && form.processing)" class="size-4 animate-spin" aria-hidden="true" />
-            <BadgeCheck v-else class="size-4" aria-hidden="true" />
-            {{ $t(confirmation?.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
-          </Button>
-        </template>
-      </RecordAlert>
-    </template>
-
     <template #fact-people>
       <LabelledUsersFact :label="$t('Atstovauja')" :popover-title="$t('Atstovai')" :users="representatives" />
     </template>
@@ -179,11 +154,25 @@
         {{ $t('meetings.privacy.placeholder') }}
       </p>
       <div v-else class="space-y-10">
+        <AgendaItemJourney
+          v-if="hasJourney"
+          :here="journeyHere"
+          :handoff
+          :confirmation
+          :checks="confirmationChecks"
+          :editable="canUpdate"
+          :refused
+          :shares-position
+          :open-thread="requestedThread"
+          :processing="confirming || (confirmationQueued && form.processing)"
+          @confirm="confirmItem"
+          @undo="undoConfirmation"
+        />
+
         <AgendaItemBody
           :form
           :editable="canUpdate"
           :requires-student-perspective
-          :next-if-adopted
           @manage-votes="votesSheetOpen = true"
           @unexpected-benefit="askForReason"
         />
@@ -262,18 +251,6 @@
           </p>
         </OverviewSection>
 
-        <!-- After everything it asks to look over. -->
-        <AgendaItemConfirmationRow
-          v-if="confirmation && (confirmation.confirmed_at || canUpdate)"
-          :confirmation
-          :checks="confirmationChecks"
-          :editable="canUpdate"
-          :quiet="readyToConfirm"
-          :processing="confirming || (confirmationQueued && form.processing)"
-          @confirm="confirmItem"
-          @undo="undoConfirmation"
-        />
-
         <!-- What is missing is offered after what is there; the steps stay above the tabs. -->
         <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
       </div>
@@ -281,9 +258,6 @@
 
     <template v-if="hasContextTab" #context>
       <div class="space-y-10" data-slot="agenda-item-context">
-        <AgendaItemHandoffSections v-if="handoff?.from" :handoff part="from" />
-        <AgendaItemHandoffSections v-if="handoff?.to.length" :handoff part="to" />
-
         <OverviewSection
           v-for="former in formerTexts"
           :id="`agenda-item-former-${former.key}`"
@@ -427,7 +401,7 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provi
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { BadgeCheck, Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
+import { Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
 import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
 import { useLiveChanges } from '@/Composables/useLiveChanges';
@@ -436,8 +410,8 @@ import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
-import AgendaItemConfirmationRow, { type ConfirmationCheck } from '@/Components/AgendaItems/AgendaItemConfirmation.vue';
-import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
+import AgendaItemJourney, { type JourneyCheck } from '@/Components/AgendaItems/AgendaItemJourney.vue';
+import { useJourneyDate } from '@/Components/AgendaItems/journey';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
@@ -452,7 +426,7 @@ import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection 
 import type { AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
 import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
-import { ConfirmDialog, OverviewSection, RecordAlert, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import { createOverviewStatusRegistry, OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import ProblemLinkSheet from '@/Components/Problems/ProblemLinkSheet.vue';
 import AgendaItemGoalsPanel from '@/Features/Admin/Goals/AgendaItemGoalsPanel.vue';
@@ -461,7 +435,7 @@ import ProblemSummaryList, { type ProblemSummary } from '@/Components/Problems/P
 import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
+import { agendaHandoffStatuses, agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
 import { getAgendaItemStatus, getOutcomeVotes, isVoteComplete } from '@/Composables/useAgendaItemStyling';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
@@ -724,9 +698,7 @@ const formerTexts = computed(() => (canUpdate.value
 const contextCount = computed(() => {
   if (props.isRedacted) return 0;
 
-  return (props.handoff?.from ? 1 : 0)
-    + (props.handoff?.to.length ?? 0)
-    + formerTexts.value.length
+  return formerTexts.value.length
     + props.problems.length
     + (props.goalsExperiment ? (props.goalLinks?.goals.length ?? 0) : 0);
 });
@@ -831,6 +803,11 @@ const requestedFocus = typeof window !== 'undefined'
   ? new URLSearchParams(window.location.search).get('focus')
   : null;
 
+/** The conversation with another institution a notification points at. */
+const requestedThread = typeof window !== 'undefined'
+  ? Number(new URLSearchParams(window.location.search).get('thread')) || null
+  : null;
+
 // The meeting's completion checklist links here with `?focus=type` to ask for a missing type.
 const typeDialogOpen = ref(canUpdate.value && requestedFocus === 'type');
 
@@ -865,7 +842,7 @@ const confirmItem = () => saveThenVisit(() => router.post(route('agendaItems.con
 const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaItems.confirmation.destroy', props.agendaItem.id), confirmationVisit));
 
 const scrollToVotes = () => document.getElementById('agenda-item-votes')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-const confirmationChecks = computed<ConfirmationCheck[]>(() => {
+const confirmationChecks = computed<JourneyCheck[]>(() => {
   if (!templateSchema.value) return [];
   const outcomeVotes = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision, student_vote, student_benefit }) => ({ is_main, decision, student_vote, student_benefit })) });
 
@@ -887,37 +864,40 @@ const confirmationChecks = computed<ConfirmationCheck[]>(() => {
 });
 
 const readyToConfirm = computed(() => !props.isRedacted && canUpdate.value && Boolean(props.confirmation?.ready && !props.confirmation.confirmed_at));
-const confirmAlertBody = computed(() => (props.confirmation?.passes_to.length
-  ? $t('agenda_confirmation.item_alert_pass_body', { institutions: props.confirmation.passes_to.map(({ institution }) => institution).join(', ') })
-  : null));
-const MAX_NAMES = 3;
-const confirmAlertPeople = computed(() => {
-  const names = [...new Map((props.confirmation?.passes_to ?? [])
-    .flatMap(({ recipients, already_notified: notified }) => (notified ? [] : recipients))
-    .map(({ id, name }) => [id, name])).values()];
-  const shown = { names: names.slice(0, MAX_NAMES).join(', ') };
-  if (names.length === 0) {
-    const unheard = props.confirmation?.passes_to.some(({ already_notified: notified }) => !notified);
-    return unheard ? `${$t('agenda_confirmation.notified_none')}.` : null;
-  }
+/** Read from the form, so a tap answers before it is saved. */
+const refused = computed(() => getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) })
+  .some(({ decision }) => decision && decision !== 'positive'));
+const sharesPosition = computed(() => (replacesField('student_position')
+  ? templateGroups.value.some(group => group.key === 'student_position' && group.fields.length > 0)
+  : Boolean(studentPositionText.value)));
 
-  return names.length > MAX_NAMES
-    ? $t('agenda_confirmation.item_alert_people_more', { ...shown, count: String(names.length - MAX_NAMES) })
-    : $t('agenda_confirmation.item_alert_people', shown);
-});
-/** The alert already names them once the item is ready. */
-const nextIfAdopted = computed(() => {
-  const refused = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) })
-    .some(({ decision }) => decision && decision !== 'positive');
+const hasJourney = computed(() => Boolean(props.confirmation && (props.confirmation.confirmed_at || canUpdate.value)) || Boolean(props.handoff?.from || props.handoff?.to.length));
+const journeyDate = useJourneyDate();
+const journeyHere = computed(() => {
+  const { confirmation } = props;
+  const institution = institutions.value.map(({ name }) => name).join(', ');
+  if (confirmation && !confirmation.confirmed_at) return { institution, status: agendaHandoffStatuses.unconfirmed };
 
-  return refused || readyToConfirm.value ? [] : props.confirmation?.if_adopted ?? [];
+  const decisions = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) }).map(({ decision }) => decision);
+  const [first] = decisions;
+  const decided = decisions.every(decision => decision === first) && first
+    ? { positive: agendaItemStatuses.decision_positive, negative: agendaItemStatuses.decision_negative, neutral: agendaItemStatuses.neutral_decided }[first]
+    : agendaItemStatuses.mixed;
+
+  return {
+    institution,
+    status: decisions.length && decisions.every(Boolean) ? decided : undefined,
+    detail: confirmation?.confirmed_at
+      ? $t('agenda_confirmation.confirmed_by', { name: confirmation.confirmed_by ?? '', date: journeyDate(confirmation.confirmed_at) })
+      : null,
+  };
 });
 
 const nextActions = computed<RecordNextAction[]>(() => [
-  ...(canUpdate.value && !templateFilled.value
+  ...(canUpdate.value && !templateFilled.value && !hasJourney.value
     ? [{ key: 'fill-details', label: fillDetailsLabel.value, icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
     : []),
-  ...(canUpdate.value && !form.type
+  ...(canUpdate.value && !form.type && !hasJourney.value
     ? [{ key: 'change-type', label: $t('common.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
     : []),
 ]);
@@ -1073,7 +1053,7 @@ const stopGuard = router.on('before', (event) => {
 });
 onUnmounted(stopGuard);
 
-const CONTEXT_HASH_PREFIXES = ['agenda-item-handoff-', 'agenda-item-former-', 'agenda-item-problems', 'agenda-item-goals'];
+const CONTEXT_HASH_PREFIXES = ['agenda-item-former-', 'agenda-item-problems', 'agenda-item-goals'];
 const pendingContextTarget = ref<string | null>(null);
 
 const openContextTarget = (elementId: string | null) => {
@@ -1110,7 +1090,7 @@ onMounted(() => {
     return;
   }
 
-  const itemFocusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-confirmation' }[requestedFocus ?? ''];
+  const itemFocusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-journey', handoff: 'agenda-item-journey' }[requestedFocus ?? ''];
   if (itemFocusTarget) {
     section.value = 'item';
     void nextTick(() => {
@@ -1119,10 +1099,9 @@ onMounted(() => {
     return;
   }
 
-  if (requestedFocus === 'context' || requestedFocus === 'handoff' || requestedFocus === 'problems' || requestedFocus === 'goals') {
+  if (requestedFocus === 'context' || requestedFocus === 'problems' || requestedFocus === 'goals') {
     const contextTarget = {
       context: null,
-      handoff: props.handoff?.from ? 'agenda-item-handoff-from' : 'agenda-item-handoff-to',
       problems: 'agenda-item-problems',
       goals: 'agenda-item-goals',
     }[requestedFocus];

@@ -28,6 +28,7 @@ const waiting = (id: string, name: string, origin: { id: string; name: string },
   receiver: { ...handoffCase.central },
   confirmed_at: confirmedAt,
   url,
+  can_handle: true,
   thread: { id: url ? 2 : 1, comments_count: url ? 2 : 0 },
 });
 
@@ -73,8 +74,9 @@ export const handoffAtCentral: AgendaItemHandoff = {
     meeting_date: handoffCase.facultyMeeting,
     decision: 'positive',
     student_vote: 'positive',
+    student_position: [{ label: 'Studentų nuomonė', value: 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.' }],
     url: `/mano/agendaItems/${handoffCase.facultyItemId}`,
-    thread: { id: 2, comments_count: 0 },
+    thread: { id: 2, comments_count: 2 },
   },
   to: [],
 };
@@ -118,7 +120,7 @@ export const waitingNotification: Notification = {
     category: 'meeting',
     title: `${handoffCase.faculty.name} perdavė 1 klausimą`,
     body: `Laukia svarstymo: ${handoffCase.central.name}`,
-    url: `/mano/institutions/${handoffCase.central.id}`,
+    url: `/mano/institutions/${handoffCase.central.id}/pending-agenda-items/${handoffCase.facultyItemId}`,
   },
 };
 

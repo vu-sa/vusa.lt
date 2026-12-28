@@ -107,6 +107,17 @@ export const agendaItemStatuses: Record<AgendaItemStatus, StatusPresentation> = 
   unset: status('Nepažymėtas', 'attention'),
 };
 
+export type AgendaHandoffStatus = 'waiting' | 'dismissed' | 'listed' | 'revising' | 'unconfirmed';
+
+/** Where an item passed on to another institution stands there. */
+export const agendaHandoffStatuses: Record<AgendaHandoffStatus, StatusPresentation> = {
+  waiting: status('pending_agenda.title', 'info'),
+  dismissed: status('pending_agenda.next_dismissed', 'neutral'),
+  listed: status('pending_agenda.next_listed', 'info'),
+  revising: status('pending_agenda.revising', 'attention'),
+  unconfirmed: status('agenda_confirmation.unconfirmed', 'attention'),
+};
+
 /** The ink, surface, border and dot of one role, for places that colour a part rather than render a StatusBadge. */
 export const statusRoleParts: Record<StatusRole, { text: string; surface: string; border: string; dot: string }> = {
   neutral: { text: 'text-status-neutral', surface: 'bg-status-neutral-surface', border: 'border-status-neutral-border', dot: 'bg-status-neutral' },

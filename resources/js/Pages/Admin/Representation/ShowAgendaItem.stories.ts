@@ -4,6 +4,7 @@ import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes } from '@/mocks/agendaHandoffFixtures';
+import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -162,10 +163,10 @@ const scenarios = {
   passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
   considered_before: {
     label: 'Considered by another body before',
-    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
+    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [], if_adopted: [] } }),
   },
   context: {
-    label: 'With handoff, former text, problems and goals',
+    label: 'With former text, problems and goals',
     ...evaluation(
       handoffCase.central,
       handoffCase.centralMeeting,
@@ -297,15 +298,15 @@ export const NobodyToNotify = meta.story({ tags: ['variant'], args: { state: 're
 export const BeforeTheVote = meta.story({ tags: ['variant'], args: { state: 'details_missing' } });
 
 /** Both commissions read and write this conversation; the item's own comments stay apart. */
-export const SharedThread = meta.story({ tags: ['variant'], args: { state: 'passed_on_decided', tab: 'context' } });
+export const SharedThread = meta.story({ tags: ['variant'], args: { state: 'passed_on_decided' }, play: openHandoffThread });
 
 /** Nothing said yet: one tap opens the conversation. */
 export const AskTheNextBody = meta.story({
   tags: ['variant'],
-  args: { state: 'passed_on', tab: 'context' },
+  args: { state: 'passed_on' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: `Klausti: ${handoffCase.central.name}` }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Pradėti pokalbį' }));
     await expect(await canvas.findByTestId('composer-launcher')).toBeVisible();
   },
 });

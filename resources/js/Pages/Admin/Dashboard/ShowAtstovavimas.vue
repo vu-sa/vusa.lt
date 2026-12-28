@@ -41,7 +41,6 @@
             :pending="pendingAgendaItems"
             :total="pendingAgendaItems.total"
             show-receiver
-            :href-for="item => route('institutions.show', item.receiver.id)"
           />
         </Deferred>
         <UpcomingMeetingsList :meetings="scopedUpcoming" :total="scopedUpcomingTotal" :href="route('meetings.index')" />

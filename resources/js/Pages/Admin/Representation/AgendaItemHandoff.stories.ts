@@ -9,15 +9,16 @@ import { Button } from '@/Components/ui/button';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import NotificationCard from '@/Features/Admin/Notifications/NotificationCard.vue';
 import { handoffCase, pendingForCentral, relationshipSetUp, waitingNotification } from '@/mocks/agendaHandoffFixtures';
+import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { actionWindowRoutes } from '@/mocks/adminToolFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { inDocsFrame, openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import { processSteps } from '@/mocks/processStep';
 import institutionPage from '@/Pages/Admin/People/ShowInstitution.stories';
-import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { InstitutionRelationKind } from '@/Types/enums';
 
 import agendaItemPage from './ShowAgendaItem.stories';
+import pendingPage from './ShowPendingAgendaItem.stories';
 
 /**
  * One professor on the way from a faculty commission to the central one. Read the steps in order: each is the real
@@ -38,7 +39,7 @@ const meta = preview.meta({
     { id: 'confirmed-at-the-faculty', title: 'Confirming passes the item on', who: 'Faculty representative' },
     { id: 'notification', title: 'A notice, without the name', who: 'Central representative' },
     { id: 'waiting', title: 'The item waits', who: 'Central representative' },
-    { id: 'conversation', title: 'The two commissions talk', who: 'Central representative' },
+    { id: 'conversation', title: 'What was decided, and the conversation', who: 'Central representative' },
     { id: 'suggested-in-a-new-meeting', title: 'Suggested while recording the meeting', who: 'Central representative' },
     { id: 'linked-item', title: 'The new item knows the earlier one', who: 'Central representative' },
     { id: 'outcome-comes-back', title: 'The outcome comes back', who: 'Faculty representative' },
@@ -47,7 +48,7 @@ const meta = preview.meta({
 
 export default meta;
 
-type RecordPage = typeof agendaItemPage | typeof institutionPage;
+type RecordPage = typeof agendaItemPage | typeof institutionPage | typeof pendingPage;
 type RenderParameters = Parameters<NonNullable<RecordPage['input']['render']>>;
 
 /** A record page as its own stories draw it, in one of their states. */
@@ -87,8 +88,8 @@ export const Waiting = meta.story({
 });
 
 export const Conversation = meta.story({
-  name: '6. Conversation',
-  render: recordPage(institutionPage, 'waiting'),
+  name: '6. Waiting item',
+  render: recordPage(pendingPage, 'waiting'),
   play: openHandoffThread,
 });
 

@@ -12,7 +12,7 @@
       <CollectionRowList v-if="pending.items.length" :items="pending.items" :item-key="item => item.id" frame="panel">
         <template #default="{ item }">
           <CollectionRow :actions="actionsFor(item)" :class="ROW_PADDING_CLASS" @select="key => select(key, item)">
-            <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefFor?.(item)" :sub="subLine(item)" :sub-lines="3" />
+            <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefOf(item)" :sub="subLine(item)" :sub-lines="3" />
           </CollectionRow>
         </template>
       </CollectionRowList>
@@ -26,7 +26,7 @@
           <CollectionRowList :items="pending.dismissed" :item-key="item => item.id" frame="box" :row-muted="() => true">
             <template #default="{ item }">
               <CollectionRow :actions="restoreActions" :class="ROW_PADDING_CLASS" @select="key => select(key, item)">
-                <CollectionPrimaryCell :title="item.title" title-lines="wrap" :sub="subLine(item)" :sub-lines="3" />
+                <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefOf(item)" :sub="subLine(item)" :sub-lines="3" />
               </CollectionRow>
             </template>
           </CollectionRowList>
@@ -40,7 +40,7 @@
 import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarPlus, ChevronDown, ExternalLink, Inbox, ListPlus, MessageSquare, Undo2, X } from '@lucide/vue';
+import { CalendarPlus, ChevronDown, ExternalLink, Inbox, ListPlus, Undo2, X } from '@lucide/vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -58,8 +58,6 @@ const props = withDefaults(defineProps<{
   variant?: 'default' | 'home';
   /** The body's next meeting, offered as the place to add an item. */
   upcomingMeeting?: { id: string; start_time: string } | null;
-  /** Where the row's title leads; without it the title is plain text. */
-  hrefFor?: (item: PendingAgendaItem) => string;
   /** Name the receiving body on each row, where the list covers several. */
   showReceiver?: boolean;
   /** All waiting items, where the server sent only the first few. */
@@ -67,24 +65,27 @@ const props = withDefaults(defineProps<{
 }>(), {
   variant: 'home',
   upcomingMeeting: null,
-  hrefFor: undefined,
   total: undefined,
 });
 
 const emit = defineEmits<{
   /** Record a new meeting that starts with this item. */
   record: [item: PendingAgendaItem];
-  /** Open the conversation shared with the body that passed it on. */
-  discuss: [threadId: number];
 }>();
 
 const showDismissed = ref(false);
 const { formatNearDate, formatDate } = useDateFormatter();
 
+/** Its page here for those who record this body's meetings, else the original item. */
+const hrefOf = (item: PendingAgendaItem) => (item.can_handle
+  ? route('institutions.pendingAgendaItems.show', { institution: item.receiver.id, agendaItem: item.id })
+  : item.url ?? undefined);
+
 const subLine = (item: PendingAgendaItem) => [
   item.origin.name,
   formatNearDate(item.confirmed_at),
   ...(props.showReceiver ? [`→ ${item.receiver.name}`] : []),
+  ...(item.thread?.comments_count ? [`${$t('pending_agenda.thread')} ${item.thread.comments_count}`] : []),
 ].join(' · ');
 
 const restoreActions = computed<AdminRecordAction[]>(() => [{ key: 'restore', label: $t('pending_agenda.restore'), icon: Undo2, primary: true }]);
@@ -104,14 +105,6 @@ const actionsFor = (item: PendingAgendaItem): AdminRecordAction[] => [
         { key: 'record', label: $t('pending_agenda.record'), icon: CalendarPlus, primary: !props.upcomingMeeting },
       ]
     : []),
-  ...(props.pending.can_handle && item.thread
-    ? [{
-        key: 'discuss',
-        group: 'work' as const,
-        label: item.thread.comments_count ? `${$t('pending_agenda.thread')} · ${item.thread.comments_count}` : $t('pending_agenda.ask_short'),
-        icon: MessageSquare,
-      }]
-    : []),
   ...(item.url ? [{ key: 'origin', group: 'view' as const, label: $t('pending_agenda.open_origin'), icon: ExternalLink, href: item.url }] : []),
   ...(props.pending.can_handle ? [{ key: 'dismiss', group: 'change' as const, label: $t('pending_agenda.dismiss'), icon: X }] : []),
 ];
@@ -121,7 +114,6 @@ const select = (key: string, item: PendingAgendaItem) => {
   const options = { preserveScroll: true, only: ['pendingAgendaItems', 'flash'] };
 
   if (key === 'record') emit('record', item);
-  if (key === 'discuss' && item.thread) emit('discuss', item.thread.id);
   if (key === 'dismiss') router.post(route('institutions.pendingAgendaItems.dismiss', parameters), {}, options);
   if (key === 'restore') router.delete(route('institutions.pendingAgendaItems.restore', parameters), options);
 };

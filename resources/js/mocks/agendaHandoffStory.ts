@@ -1,14 +1,12 @@
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { inDocsFrame } from '@/mocks/overlayStory';
 
-/** Opens the conversation from the last waiting item's menu, as the receiving commission does. */
+/** Opens the conversation inside the item's journey, where both institutions find it. */
 export async function openHandoffThread({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> {
   if (inDocsFrame()) return;
 
-  const section = within(await within(canvasElement).findByTestId('pending-agenda-section'));
-  await userEvent.click(section.getAllByTestId('record-overflow-trigger').at(-1)!);
-  await userEvent.click(await screen.findByRole('menuitem', { name: /Pokalbis tarp institucijų/ }));
-  const sheet = within(await screen.findByTestId('handoff-thread-sheet'));
-  await expect(await sheet.findByText(/posėdis kitą antradienį/)).toBeVisible();
+  const journey = within(await within(canvasElement).findByTestId('agenda-item-journey'));
+  await userEvent.click(await journey.findByTestId('handoff-thread-toggle'));
+  await expect(await journey.findByText(/posėdis kitą antradienį/)).toBeVisible();
 }

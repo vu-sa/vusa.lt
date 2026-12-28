@@ -86,12 +86,12 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
 describe('ShowAgendaItem.vue', () => {
   describe('confirming', () => {
     const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{ institution: 'Centrinė komisija', recipients: [{ id: 'u1', name: 'Luna Meilūnaitė', profile_photo_path: null }], already_notified: false }], if_adopted: ['Centrinė komisija'], completes_agenda: null };
-    const row = '[data-slot="agenda-item-confirmation"]';
+    const row = '[data-testid="agenda-item-journey"]';
 
     it('offers to confirm once the item is filled in', async () => {
       expect(createWrapper().find(row).exists()).toBe(false);
       const unfilled = createWrapper({ confirmation: { ...ready, ready: false } }).get(row);
-      expect(unfilled.text()).toContain('agenda_confirmation.fill_first');
+      expect(unfilled.text()).toContain('pending_agenda.if_adopted');
       expect(unfilled.find('[data-testid="agenda-item-confirm"]').exists()).toBe(false);
 
       const button = createWrapper({ confirmation: ready }).get('[data-testid="agenda-item-confirm"]');
@@ -118,7 +118,7 @@ describe('ShowAgendaItem.vue', () => {
       expect(router.delete).not.toHaveBeenCalled();
     });
 
-    it('lists what to look over, and what is still empty', () => {
+    it('lists only what is missing', () => {
       const agendaItem = {
         ...baseAgendaItem,
         type: 'voting',
@@ -129,62 +129,49 @@ describe('ShowAgendaItem.vue', () => {
       };
       const checks = createWrapper({ agendaItem, confirmation: { ...ready, ready: false } }).findAll(`${row} [data-check]`);
 
-      expect(checks.map(check => [check.attributes('data-check'), check.attributes('data-done')])).toEqual([['details', 'true'], ['votes', 'false'], ['student_position', 'false']]);
-      expect(checks[1]!.text()).toContain('agenda_confirmation.check_missing');
-      expect(checks[2]!.text()).toContain('agenda_confirmation.check_empty');
+      expect(checks.map(check => check.attributes('data-check'))).toEqual(['votes', 'student_position']);
+      expect(checks[0]!.text()).toContain('agenda_confirmation.check_missing');
+      expect(checks[1]!.text()).toContain('agenda_confirmation.check_empty');
     });
 
-    it('shows a top RecordAlert with the one brand confirm action and demotes header edit to outline when ready to confirm', async () => {
-      vi.mocked(router.post).mockClear();
-      const transSpy = vi.spyOn(i18n, 'trans');
-      try {
-        const wrapper = createWrapper({ confirmation: ready });
-        const alert = wrapper.get('[data-testid="agenda-item-confirm-alert"]');
-        const topConfirm = wrapper.get('[data-testid="agenda-item-confirm-top"]');
+    it('offers one confirm button on the page, the only brand action', () => {
+      const wrapper = createWrapper({ confirmation: ready });
 
-        expect(alert.text()).toContain('agenda_confirmation.item_alert_pass_title');
-        expect(alert.text()).toContain('agenda_confirmation.item_alert_pass_body');
-        expect(transSpy).toHaveBeenCalledWith('agenda_confirmation.item_alert_pass_body', { institutions: 'Centrinė komisija' });
-        expect(topConfirm.classes()).toContain('bg-brand-fill');
-        expect(topConfirm.classes()).toContain('max-sm:w-full');
-        expect(wrapper.get('[data-testid="agenda-item-edit"]').classes()).not.toContain('bg-brand-fill');
-        expect(wrapper.get('[data-testid="agenda-item-confirm"]').classes()).not.toContain('bg-brand-fill');
-
-        await topConfirm.trigger('click');
-        expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.store'), {}, expect.objectContaining({ except: ['goalLinks'] }));
-
-        const withoutPass = createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm-alert"]');
-        expect(withoutPass.text()).toContain('agenda_confirmation.item_alert_title');
-        expect(withoutPass.text()).not.toContain('agenda_confirmation.item_alert_pass_body');
-      }
-      finally {
-        transSpy.mockRestore();
-      }
+      expect(wrapper.findAll('[data-testid^="agenda-item-confirm"]')).toHaveLength(1);
+      expect(wrapper.get('[data-testid="agenda-item-confirm"]').classes()).toContain('bg-brand-fill');
+      expect(wrapper.get('[data-testid="agenda-item-edit"]').classes()).not.toContain('bg-brand-fill');
+      expect(createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm"]').text()).toBe('common.confirm');
     });
 
     it('says who will be told, and warns when nobody will', () => {
-      const recipients = (confirmation: unknown) => createWrapper({ confirmation }).get('[data-testid="agenda-item-recipients"]').text();
+      const journey = (confirmation: unknown) => createWrapper({ confirmation }).get(row).text();
 
-      expect(recipients(ready)).toContain('Luna Meilūnaitė');
-      expect(recipients({ ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] })).toContain('agenda_confirmation.notified_none');
-      expect(createWrapper({ confirmation: { ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] } }).get('[data-testid="agenda-item-confirm-alert"]').text()).toContain('agenda_confirmation.notified_none');
-      expect(recipients({ ...ready, passes_to: [{ ...ready.passes_to[0], already_notified: true }] })).toContain('agenda_confirmation.notified_already');
-      expect(recipients({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.agenda_completed');
+      expect(journey(ready)).toContain('Luna Meilūnaitė');
+      expect(journey({ ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] })).toContain('agenda_confirmation.notified_none');
+      expect(journey({ ...ready, passes_to: [{ ...ready.passes_to[0], already_notified: true }] })).toContain('agenda_confirmation.notified_already');
+      expect(journey({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.agenda_completed');
     });
 
-    it('names the next body before the vote, until the item is refused', () => {
-      const line = (decision: string | null) => createWrapper({
+    it('says before confirming whether the student position goes along', () => {
+      const note = (studentPosition: string) => createWrapper({ confirmation: ready, agendaItem: { ...baseAgendaItem, student_position: { lt: studentPosition, en: '' } } }).get(row).text();
+
+      expect(note('Pritariame')).toContain('agenda_confirmation.shares ');
+      expect(note('')).toContain('agenda_confirmation.shares_vote');
+    });
+
+    it('names the next institution before the vote, until the item is refused', () => {
+      const named = (decision: string | null) => createWrapper({
         agendaItem: { ...baseAgendaItem, votes: [vote({ decision })] },
         confirmation: { ...ready, ready: false, passes_to: [] },
-      }).find('[data-testid="agenda-item-if-adopted"]').exists();
+      }).find(`${row} [data-step="next"]`).exists();
 
-      expect([line(null), line('positive'), line('negative')]).toEqual([true, true, false]);
+      expect([named(null), named('positive'), named('negative')]).toEqual([true, true, false]);
     });
 
     it('says who confirmed it and lets only an editor undo that', async () => {
       const confirmation = { ready: true, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė', passes_to: [], if_adopted: [], completes_agenda: null };
       const reader = createWrapper({ confirmation, abilities: { update: false, delete: false } });
-      expect(reader.get(row).text()).toContain('Luna Meilūnaitė');
+      expect(reader.get(row).text()).toContain('agenda_confirmation.confirmed_by');
       expect(reader.find(`${row} button`).exists()).toBe(false);
 
       await createWrapper({ confirmation }).get(`${row} button`).trigger('click');
@@ -353,8 +340,8 @@ describe('ShowAgendaItem.vue', () => {
       const withContext = createWrapper({
         problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
         handoff: {
-          from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', url: null },
-          to: [{ institution: 'Centrinė', status: 'waiting', meeting_date: null, decision: null, url: null }],
+          from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', student_position: [], url: null, thread: null },
+          to: [{ institution: 'Centrinė', status: 'waiting', meeting_date: null, decision: null, url: null, notified_at: null, thread: null }],
         },
         goalsExperiment: true,
         goalLinks: { goals: [{ id: 'g1', title: 'Tikslas', status: 'in_progress', tenant: 'VU SA', can_update: true }], options: [] },
@@ -363,7 +350,7 @@ describe('ShowAgendaItem.vue', () => {
       expect(tabs).toHaveLength(2);
       expect(tabs[0]!.text()).toContain('meetings.item.tab_item');
       expect(tabs[1]!.text()).toContain('meetings.item.tab_context');
-      expect(tabs[1]!.text()).toContain('4');
+      expect(tabs[1]!.text()).toContain('2');
     });
 
     it('opens Kontekstas after linking the first problem', async () => {
@@ -378,7 +365,7 @@ describe('ShowAgendaItem.vue', () => {
 
     it.each([
       ['?focus=problems', 'context'],
-      ['?focus=handoff', 'context'],
+      ['?focus=handoff', 'item'],
       ['#agenda-item-problems', 'context'],
       ['?focus=votes', 'item'],
       ['?focus=confirm', 'item'],
@@ -387,7 +374,7 @@ describe('ShowAgendaItem.vue', () => {
       const wrapper = createWrapper({
         problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
         handoff: {
-          from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', url: null },
+          from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', student_position: [], url: null, thread: null },
           to: [],
         },
       });
