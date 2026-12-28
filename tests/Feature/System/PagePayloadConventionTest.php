@@ -26,7 +26,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'AtstovavimasDashboardController@padaliniai',
     'BannerController@edit',
     'BannerController@index',
-    'CadenceController@index',
     'CalendarController@create',
     'CalendarController@edit',
     'CalendarController@index',

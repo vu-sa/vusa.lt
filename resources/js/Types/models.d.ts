@@ -596,6 +596,7 @@ declare global {
       ex_officio_source_duties?: Duty[]
       former_names?: DutyName[]
       predecessors?: Duty[]
+      predecessor_links?: DutySuccession[]
       successors?: Duty[]
       assignable_tenants?: Tenant[]
       comments?: Comment[]
@@ -619,6 +620,7 @@ declare global {
       ex_officio_source_duties_count: number
       former_names_count: number
       predecessors_count: number
+      predecessor_links_count: number
       successors_count: number
       assignable_tenants_count: number
       comments_count: number
@@ -643,6 +645,7 @@ declare global {
       ex_officio_source_duties_exists: boolean
       former_names_exists: boolean
       predecessors_exists: boolean
+      predecessor_links_exists: boolean
       successors_exists: boolean
       assignable_tenants_exists: boolean
       comments_exists: boolean

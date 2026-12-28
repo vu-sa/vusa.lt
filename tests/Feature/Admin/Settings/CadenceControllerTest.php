@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\CadenceController;
 use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Tenant;
+use App\Services\Cadences\CadencePresenter;
 use App\Settings\CadenceSettings;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -423,7 +423,7 @@ describe('meeting anchors', function (): void {
             'end_date' => '2026-05-17',
         ]);
 
-        $payload = CadenceController::payload($this->institution->id);
+        $payload = CadencePresenter::forInstitution($this->institution->id);
 
         expect($payload[0]['start_meeting']['id'])->toBe($this->conference->id)
             ->and($payload[0]['start_meeting']['institution_id'])->toBe($this->institution->id)

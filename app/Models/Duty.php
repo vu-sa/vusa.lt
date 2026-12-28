@@ -610,6 +610,16 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             ->using(DutySuccession::class)->withPivot(['id', 'effective_on'])->withTimestamps();
     }
 
+    /**
+     * Resolve a succession id through this, so a crafted id cannot reach another duty's history.
+     *
+     * @return HasMany<DutySuccession, $this>
+     */
+    public function predecessorLinks(): HasMany
+    {
+        return $this->hasMany(DutySuccession::class, 'successor_id');
+    }
+
     /** @return BelongsToMany<Duty, $this, DutySuccession> */
     public function successors(): BelongsToMany
     {

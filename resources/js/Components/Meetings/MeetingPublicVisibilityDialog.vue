@@ -74,7 +74,7 @@ const INTRO_KEYS = {
   internal: 'meetings.visibility.internal_intro',
 } as const;
 
-// The lists follow ContactController::showMeeting() and PublicPageController::meetingBehind().
+// The lists follow ContactController::showMeeting() and Public\CalendarController::meetingBehind().
 const shownKeys = computed(() => {
   if (props.mode === 'public_page') {
     return ['basics', 'agenda', 'representatives', 'documents'];

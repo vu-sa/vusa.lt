@@ -332,7 +332,7 @@ test('an ordinary event can still be moved from the calendar form', function ():
 
 test('publishing an event does not, by itself, make a VU SA meeting publicly visible', function (): void {
     // Settings-only — see Meeting::isPubliclyVisible(). Publishing the event still shows the
-    // agenda inline on the event page (PublicPageController::meetingBehind()), but does not open
+    // agenda inline on the event page (Public\CalendarController::meetingBehind()), but does not open
     // the meeting page/search entry unless the institution's type is on MeetingSettings.
     expect($this->meeting->fresh()->isPubliclyVisible())->toBeFalse();
 

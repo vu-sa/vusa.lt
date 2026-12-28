@@ -166,7 +166,7 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
      * The single answer to "may the public see this meeting" — the meeting page, institution
      * meeting lists and the public search index all gate on this. Settings-only, deliberately:
      * a published calendar announcement still shows the agenda inline on the event page (see
-     * PublicPageController::meetingBehind()), but does not by itself open the meeting page or
+     * Public\CalendarController::meetingBehind()), but does not by itself open the meeting page or
      * search entry — those stay behind MeetingSettings::public_meeting_institution_type_ids.
      */
     public function isPubliclyVisible(): bool

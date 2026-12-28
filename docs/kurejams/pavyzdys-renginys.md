@@ -87,19 +87,20 @@ indeksą. Indeksuojami tik paskelbti renginiai (`shouldBeSearchable()`).
 
 ## 5. Studentas atidaro renginį
 
-`GET /lt/kalendorius/2026/{permalink}` pasiekia `PublicPageController::calendarCanonical()`.
+`GET /lt/kalendorius/2026/{permalink}` pasiekia `Public\CalendarController::show()`.
 `PublicController` konstruktorius jau nustatė padalinį iš subdomeno.
 
 ```php
-// app/Http/Controllers/Public/PublicPageController.php
+// app/Http/Controllers/Public/CalendarController.php
 $calendar = Calendar::query()
+    ->published()
     ->whereYear('date', $year)
     ->where("permalink->{$lang}", $permalink)
     ->first();
 ```
 
 Jei renginys nerastas, `PublicUrlService` patikrina, ar adresas nebuvo pakeistas (301), kitaip
-grąžinama 404. Radus renginį, `calendarEventMain()` grąžina
+grąžinama 404. Radus renginį, `renderEvent()` grąžina
 `Inertia::render('Public/CalendarEvent', [...])` su SEO duomenimis, o `public.ts` parodo
 `resources/js/Pages/Public/CalendarEvent.vue` viešame makete.
 

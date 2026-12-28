@@ -7,7 +7,6 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\FoldDutyRenameRequest;
 use App\Http\Requests\StoreDutyPredecessorRequest;
 use App\Models\Duty;
-use App\Models\Pivots\DutySuccession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -27,7 +26,7 @@ class DutySuccessionController extends AdminController
     #[Authorize('update', 'duty')]
     public function destroy(Duty $duty, string $succession): RedirectResponse
     {
-        static::linkOf($duty, $succession)->delete();
+        $duty->predecessorLinks()->findOrFail($succession)->delete();
 
         return back()->with('success', __('Ankstesnė pareigybė atsieta.'));
     }
@@ -38,11 +37,5 @@ class DutySuccessionController extends AdminController
         FoldPredecessorIntoRename::execute($request->link(), $request->user());
 
         return back()->with('success', __('Ankstesnė pareigybė sujungta su šia kaip senas pavadinimas.'));
-    }
-
-    /** Resolved through the duty so a crafted id cannot reach another duty's history. */
-    public static function linkOf(Duty $duty, string $succession): DutySuccession
-    {
-        return DutySuccession::query()->where('successor_id', $duty->id)->findOrFail($succession);
     }
 }
