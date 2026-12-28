@@ -22,7 +22,7 @@ class MeetingSearchEngine extends TypesenseEngine
 
         $config = config('scout.typesense');
 
-        return new self(new Client($config['client-settings']), $config['max_total_results'] ?? 1000, $config);
+        return new self(app(Client::class), $config['max_total_results'] ?? 1000, $config);
     }
 
     public function update($models): void
