@@ -84,8 +84,10 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   const filterMemory = useCollectionFilterMemory([...fieldsOf(false), 'sort'], ['q', 'search', ...fieldsOf(true)]);
   const remembered = filterMemory.restore();
   const defaultFilters = remembered.decided ? undefined : options.defaultFilters;
-  const fetchOnMount = options.fetchOnMount || remembered.restored || defaultFilters !== undefined;
   const initialParams = new URLSearchParams(window.location.search);
+  const initialFilters = defaultFilters ?? readFiltersFromUrl(facetDefinitions.value, initialParams);
+  // Not every index applies these filters to the page it renders.
+  const fetchOnMount = options.fetchOnMount || remembered.restored || Object.keys(initialFilters).length > 0;
   const items = ref<T[]>([...options.initial.items]);
   const total = ref(options.initial.total);
   const isLoading = ref(false);
@@ -94,7 +96,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   const hasSearched = ref(!fetchOnMount);
   const error = ref<string | null>(null);
   const query = ref(initialParams.get('search') ?? '');
-  const filters = ref<Record<string, unknown>>(defaultFilters ?? readFiltersFromUrl(facetDefinitions.value, initialParams));
+  const filters = ref<Record<string, unknown>>(initialFilters);
   const currentPage = ref(options.initial.currentPage);
   const lastPage = ref(options.initial.lastPage);
   const sortBy = ref(initialParams.get('sort') ?? options.defaultSort);
