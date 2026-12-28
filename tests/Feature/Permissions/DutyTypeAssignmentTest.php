@@ -211,6 +211,27 @@ test('moving a type under a parent is refused when its duties would gain a respo
     expect($child->fresh()->parent_id)->toBe($this->type->id);
 });
 
+test('moving a type is refused when the same responsibility would reach a padalinys the actor does not manage', function (): void {
+    $coordination = RoleFactory::forPurpose(ResponsibilityPurpose::StudentRepCoordination);
+    $this->manager->attachable_types()->attach($this->type);
+    $this->actorDuty->assignRole($coordination);
+    [$from, $to] = DutyType::factory()->count(2)->create();
+    ResponsibilityGrant::factory()->forDutyType($from)->of($coordination)->forTenant($this->tenant)->create();
+    $grant = ResponsibilityGrant::factory()->forDutyType($to)->of($coordination)->forTenant(Tenant::factory()->create())->create();
+    $child = DutyType::factory()->create(['parent_id' => $from->id]);
+    $this->actorDuty->types()->attach($child);
+    $payload = ['title' => ['lt' => 'Potipis', 'en' => 'Subtype'], 'parent_id' => $to->id];
+
+    asUser($this->actor)->put(route('dutyTypes.update', $child), $payload)->assertSessionHasErrors('parent_id');
+    expect($child->fresh()->parent_id)->toBe($from->id);
+
+    $grant->delete();
+    ResponsibilityGrant::factory()->forDutyType($to)->of($coordination)->forTenant($this->tenant)->create();
+
+    asUser($this->actor)->put(route('dutyTypes.update', $child), $payload)->assertSessionHasNoErrors();
+    expect($child->fresh()->parent_id)->toBe($to->id);
+});
+
 test('the type record lists what a subtype inherits from its parent', function (): void {
     $child = DutyType::factory()->create(['parent_id' => $this->type->id]);
 

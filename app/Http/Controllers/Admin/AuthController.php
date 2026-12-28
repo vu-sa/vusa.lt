@@ -36,21 +36,17 @@ class AuthController extends Controller
 
         $microsoftProvider = Socialite::driver('microsoft');
 
-        // The stateless retry sits inside the outer try so its failures (e.g. a callback without a code) are handled too.
         try {
-            try {
-                $microsoftUser = $microsoftProvider->user();
-            } catch (InvalidStateException) {
-                Log::warning('Microsoft OAuth InvalidStateException, retrying with stateless', [
-                    'user_ip' => $request->ip(),
-                    'user_agent' => $request->userAgent(),
-                    'referer' => $request->headers->get('referer'),
-                ]);
+            $microsoftUser = $microsoftProvider->user();
+        } catch (InvalidStateException) {
+            // Never retry statelessly: that would sign this browser in with a login another browser started.
+            Log::warning('Microsoft OAuth state mismatch', [
+                'user_ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'referer' => $request->headers->get('referer'),
+            ]);
 
-                /** @phpstan-ignore-next-line */
-                $microsoftProvider = Socialite::driver('microsoft')->stateless();
-                $microsoftUser = $microsoftProvider->user();
-            }
+            return $this->failLogin($isPopup, __('messages.auth.login_failed'));
         } catch (ClientException $e) {
             // e.g. a 400 from the token exchange
             Log::error('Microsoft OAuth ClientException', [

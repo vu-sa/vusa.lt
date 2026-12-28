@@ -72,6 +72,30 @@ class NotificationRecordAccess
     }
 
     /**
+     * Drops lines about a meeting that was deleted, or that the recipient can no longer open, after they were queued.
+     *
+     * @param  Collection<int, NotificationDigestQueue>  $items
+     * @return Collection<int, NotificationDigestQueue>
+     */
+    public function withoutWithdrawnMeetings(Collection $items, User $recipient): Collection
+    {
+        $meetingId = fn (NotificationDigestQueue $item): ?string => ($item->data['object']['modelClass'] ?? null) === 'Meeting'
+            ? ($item->data['object']['id'] ?? null)
+            : null;
+        $meetingIds = $items->map($meetingId)->filter()->unique();
+
+        if ($meetingIds->isEmpty()) {
+            return $items;
+        }
+
+        $readable = Meeting::query()->whereKey($meetingIds)->get()
+            ->filter(fn (Meeting $meeting): bool => $recipient->can('viewSummary', $meeting))
+            ->keyBy('id');
+
+        return $items->filter(fn (NotificationDigestQueue $item): bool => $meetingId($item) === null || $readable->has($meetingId($item)));
+    }
+
+    /**
      * A digest line as someone other than its recipient may read it: no signed links, and only the
      * kind of message when they may not open the record.
      *

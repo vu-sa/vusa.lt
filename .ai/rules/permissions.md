@@ -26,7 +26,7 @@ Labels, workspace grouping and row order are presentation metadata in `Permissio
 - `PermissionCatalog::RESERVED` (`supportRequests`) is strictly unseeded and ungrantable; it only prevents `permissions:sync` from sweeping a super-admin-only policy's name. Reconcile reserved entries when touching their policies.
 
 ## A term grants access before it starts, and nothing else
-A future-dated term grants its permissions immediately, on purpose: `User::current_or_upcoming_duties` has no start check, so an incoming holder can prepare. It carries no responsibility until it starts. Contacts, mailing lists, tasks and any mail use started-and-not-ended (`current_duties`, `Dutiable::activeOn()`); `Dutiable::notEnded()` counts future terms: seats, quotas and upcoming reps, never contacts or mail. Tests: `ScheduledDutyAuthorizationTest`, `InstitutionActivityRequestControllerTest`.
+A future-dated term grants its permissions immediately, on purpose: `User::current_or_upcoming_duties` has no start check, so an incoming holder can prepare. It carries no responsibility until it starts. Contacts, mailing lists, tasks and any mail use started-and-not-ended (`current_duties`, `Dutiable::activeOn()`); `Dutiable::notEnded()` counts future terms: seats, quotas and upcoming reps, never contacts or mail. The change history hides incoming holders from anyone who cannot update the institution (`HideUpcomingHolders`). Tests: `ScheduledDutyAuthorizationTest`, `InstitutionActivityRequestControllerTest`.
 
 ## Policies that bind super admins too
 `Gate::before` in `AuthServiceProvider` grants a super admin everything except the models it lists

@@ -4,6 +4,8 @@ use App\Actions\EnsureReservationCapacity;
 use App\Actions\Reservations\MergeReservations;
 use App\Actions\Reservations\ReservationMergeSelection;
 use App\Enums\ApprovalDecision;
+use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
@@ -171,4 +173,28 @@ test('a participant merge waits for a decision and rechecks source delete access
     expect(fn () => app(MergeReservations::class)->execute(...[...$inputs, null, $preview]))
         ->toThrow(AuthorizationException::class)
         ->and($item->fresh()->reservation_id)->toBe($this->reservation->id);
+});
+
+test('removing a meeting\'s institution waits for another removal and keeps the last one', function (): void {
+    [$first, $second] = Institution::factory()->for($this->tenant)->count(2)->create();
+    $meeting = Meeting::factory()->create();
+    $meeting->institutions()->attach([$first->id, $second->id]);
+    $admin = makeAdminUser($this->tenant);
+    $url = route('meetings.institutions.detach', [$meeting, $second]);
+
+    $owner = DB::connection('mysql_lock_owner');
+    $owner->beginTransaction();
+    Meeting::query()->lockForUpdate()->find($meeting->id)->institutions()->detach($first->id);
+
+    DB::setDefaultConnection('mysql_lock_contender');
+    try {
+        $this->withoutExceptionHandling()->actingAs($admin)->delete($url);
+        test()->fail('The second removal must wait for the meeting lock.');
+    } catch (QueryException $exception) {
+        expect($exception->errorInfo[1])->toBe(1205);
+    }
+
+    $owner->commit();
+    $this->actingAs($admin)->delete($url)->assertSessionHas('error', __('messages.meeting.institution_required'));
+    expect($meeting->institutions()->pluck('institutions.id')->all())->toBe([$second->id]);
 });

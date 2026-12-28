@@ -98,6 +98,7 @@ describe('followed institutions', function (): void {
     test('upcoming meetings include followed institutions, marked as followed', function (): void {
         $followed = Institution::factory()->for($this->tenant)->create();
         $ownInstitutionId = $this->user->current_duties->first()->institution_id;
+        $this->user->current_duties->first()->givePermissionTo('meetings.read.padalinys');
 
         Meeting::factory()->hasAttached($followed)->create(['start_time' => now()->addDays(2)]);
         Meeting::factory()->hasAttached(Institution::find($ownInstitutionId))->create(['start_time' => now()->addDay()]);
@@ -111,6 +112,19 @@ describe('followed institutions', function (): void {
                 ->where('upcomingMeetings.0.is_followed', false)
                 ->where('upcomingMeetings.1.is_followed', true)
                 ->where('upcomingMeetings.1.institution_id', $followed->id)
+            );
+    });
+
+    test('a follow kept after losing access shows no meetings', function (): void {
+        $foreign = Institution::factory()->for(Tenant::factory())->create();
+        Meeting::factory()->hasAttached($foreign)->create(['start_time' => now()->addDays(2)]);
+        $this->user->followedInstitutions()->attach($foreign);
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('upcomingMeetingsTotal', 0)
+                ->where('upcomingMeetings', [])
             );
     });
 

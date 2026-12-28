@@ -36,7 +36,7 @@ Route::get('/auth/redirect', function () {
     }
 
     /** @phpstan-ignore-next-line */
-    return Socialite::driver('microsoft')->stateless()->with(['prompt' => 'select_account'])->redirect();
+    return Socialite::driver('microsoft')->with(['prompt' => 'select_account'])->redirect();
 })->name('microsoft.redirect');
 
 Route::get('/auth/microsoft/callback', [Admin\AuthController::class, 'storeFromMicrosoft'])

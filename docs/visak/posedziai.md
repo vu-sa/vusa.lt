@@ -305,7 +305,8 @@ Posėdžių kūrimas ir perkėlimas į šiukšliadėžę reikalauja atskirų tei
 
 Automatiškai prieinami posėdžiai randami sąraše ir paieškoje be papildomos atsakomybės, taip pat
 ir pasibaigus pareigoms. Kiti institucijos posėdžiai ir ankstesnės darbotvarkės siūlomi tik tada,
-kai narys gali juos matyti. Turintiems teisę atkurti posėdį jis rodomas šiukšliadėžėje; kūrimo teisės tam nereikia.
+kai narys gali juos matyti. Pagal žmogaus vardą randami tie posėdžiai, kurių puslapyje jis nurodytas kaip
+studentų atstovas. Turintiems teisę atkurti posėdį jis rodomas šiukšliadėžėje; kūrimo teisės tam nereikia.
 
 </ChangelogNote>
 

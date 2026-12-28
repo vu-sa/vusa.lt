@@ -11,6 +11,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Step;
 use App\Models\Vote;
+use App\Services\Activity\HideUpcomingHolders;
 use App\Services\ActivityChangeFormatter;
 use App\Services\AgendaItemPresenter;
 use App\Support\Auditables;
@@ -28,7 +29,7 @@ use Illuminate\Http\JsonResponse;
  */
 class ActivityLogApiController extends ApiController
 {
-    public function __construct(protected ActivityChangeFormatter $formatter) {}
+    public function __construct(protected ActivityChangeFormatter $formatter, private readonly HideUpcomingHolders $upcomingHolders) {}
 
     /**
      * Cursor-paginated activity feed for a subject. By default returns the
@@ -102,6 +103,7 @@ class ActivityLogApiController extends ApiController
 
             return $item === null || ! $item->is_private || AgendaItemPresenter::canRead($item, $user);
         })->values();
+        $visible = $this->upcomingHolders->hide($visible, $user);
 
         $this->formatter->prepare($visible);
 

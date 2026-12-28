@@ -463,12 +463,24 @@ class MeetingController extends AdminController
     #[Authorize('update', 'meeting')]
     public function detachInstitution(Meeting $meeting, Institution $institution): RedirectResponse
     {
-        if ($meeting->institutions()->count() <= 1) {
+        $detached = DB::transaction(function () use ($meeting, $institution): bool {
+            // Two people removing different institutions at once must not leave the meeting with none.
+            $locked = Meeting::query()->lockForUpdate()->findOrFail($meeting->id);
+
+            if ($locked->institutions()->count() <= 1) {
+                return false;
+            }
+
+            $this->authorize('detachInstitution', [$locked, $institution]);
+            $locked->detachAudited('institutions', $institution->id);
+
+            return true;
+        });
+
+        if (! $detached) {
             return back()->with('error', __('messages.meeting.institution_required'));
         }
 
-        $this->authorize('detachInstitution', [$meeting, $institution]);
-        DB::transaction(fn () => $meeting->detachAudited('institutions', $institution->id));
         SeasonRewards::forgetTenant($institution->tenant_id);
 
         return back()->with('success', __('messages.unlinked'));

@@ -415,3 +415,35 @@ test('the meeting feed batches access checks for private agenda and vote entries
 
     expect($measure([...$first, ...$addEntries(4)]))->toBe($small);
 });
+
+describe('holders whose term has not started', function (): void {
+    beforeEach(function (): void {
+        $this->duty = Duty::factory()->for($this->institution)->create();
+        $this->reader = makeTenantUserWithPermissions(['institutions.read.padalinys', 'duties.read.padalinys', 'users.read.padalinys'], $this->tenant);
+        $this->incoming = User::factory()->create(['name' => 'Būsimas Narys']);
+        $this->current = User::factory()->create(['name' => 'Esamas Narys']);
+        $this->duty->attachAudited('current_or_upcoming_users', [
+            $this->incoming->id => ['start_date' => today()->addMonth()],
+            $this->current->id => ['start_date' => today()],
+        ]);
+        $this->names = fn (User $viewer, string $type, string $id): array => collect(asUser($viewer)
+            ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => $type, 'subjectId' => $id]))
+            ->assertOk()->json('data'))
+            ->where('event', 'relation_updated')->flatMap(fn (array $entry): array => $entry['relation_change']['attached'])->pluck('label')->all();
+    });
+
+    test('are left out of the institution and duty history for a reader', function (): void {
+        expect(($this->names)($this->reader, 'institution', $this->institution->id))->toBe(['Esamas Narys'])
+            ->and(($this->names)($this->reader, 'duty', $this->duty->id))->toBe(['Esamas Narys']);
+    });
+
+    test('are shown to whoever manages the institution', function (): void {
+        expect(($this->names)($this->admin, 'institution', $this->institution->id))->toEqualCanonicalizing(['Būsimas Narys', 'Esamas Narys']);
+    });
+
+    test('are shown once the term starts', function (): void {
+        $this->travelTo(today()->addMonth()->addHour());
+
+        expect(($this->names)($this->reader, 'duty', $this->duty->id))->toEqualCanonicalizing(['Būsimas Narys', 'Esamas Narys']);
+    });
+});

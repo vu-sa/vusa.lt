@@ -170,7 +170,8 @@ Profilis suskirstytas į skirtukus:
    - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos.
 Nario įrašo pakeitimų istorija peržiūrima veiklos žurnalo lange; tai nėra atskiras profilio skirtukas.
 Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
-abiejuose veiklos žurnaluose. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
+abiejuose veiklos žurnaluose. Kol pareigos neprasidėjo, jas žurnale mato pats narys ir galintys redaguoti
+instituciją. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
 
 Per meniu **⋯** profilio viršuje pasiekiami veiksmai: **Redaguoti**, laikotarpių tvarkyklė,
 **Generuoti naują slaptažodį** (tik Superadministratoriui) ir **Ištrinti narį**.

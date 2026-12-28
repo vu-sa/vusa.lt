@@ -719,6 +719,7 @@ describe('meeting search indexing', function (): void {
         $duty = Duty::factory()->for($this->institution)->create([
             'name' => ['lt' => 'Pirmininkas', 'en' => 'Chair'],
         ]);
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
         $member = User::factory()->create(['name' => 'Jonas Jonaitis']);
         $duty->users()->attach($member->id, ['start_date' => now()->subYear(), 'end_date' => null]);
 
@@ -732,11 +733,21 @@ describe('meeting search indexing', function (): void {
         $meeting = Meeting::factory()->create(['start_time' => now()->subYear()]);
         $meeting->institutions()->attach($this->institution->id);
         $duty = Duty::factory()->for($this->institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
         $duty->users()->attach(User::factory()->create(['name' => 'Tada Buvęs'])->id, ['start_date' => now()->subYears(2), 'end_date' => now()->subYear()->subMonth()]);
         $duty->users()->attach(User::factory()->create(['name' => 'Tada Esantis'])->id, ['start_date' => now()->subYears(2), 'end_date' => null]);
         $duty->users()->attach(User::factory()->create(['name' => 'Vėliau Atėjęs'])->id, ['start_date' => now()->subMonth(), 'end_date' => null]);
 
         expect($meeting->fresh()->toSearchableArray()['user_names'])->toBe(['Tada Esantis']);
+    });
+
+    test('a meeting is not found by the names of members its page does not list', function (): void {
+        $meeting = Meeting::factory()->create(['start_time' => now()]);
+        $meeting->institutions()->attach($this->institution->id);
+        $duty = Duty::factory()->for($this->institution)->create();
+        $duty->users()->attach(User::factory()->create()->id, ['start_date' => now()->subYear(), 'end_date' => null]);
+
+        expect($meeting->fresh()->toSearchableArray()['user_names'])->toBe([]);
     });
 });
 
