@@ -22,16 +22,9 @@ class MailPreviewRenderer
             return $mail->subject;
         }
 
-        if ($mail instanceof Mailable) {
-            if (method_exists($mail, 'envelope')) {
-                return $mail->envelope()->subject ?? '';
-            }
-            if (method_exists($mail, 'build')) {
-                $mail->build();
-            }
-        }
-
-        return $mail->subject ?? '';
+        return $mail instanceof Mailable && method_exists($mail, 'envelope')
+            ? $mail->envelope()->subject ?? ''
+            : '';
     }
 
     public function safely(Closure $render, string $locale): array

@@ -66,14 +66,14 @@ describe('ConfirmMemberRegistration Mail', function (): void {
             $this->duty
         );
 
-        $builtMail = $mail->build();
+        $envelope = $mail->envelope();
 
-        expect($builtMail->subject)->toStartWith('Gavome tavo registraciją: ')
+        expect($envelope->subject)->toStartWith('Gavome tavo registraciją: ')
             ->not->toContain('📝')
             ->toContain($this->institution->maybe_short_name)
-            ->and(mb_strlen($builtMail->subject))->toBeLessThanOrEqual(60)
-            ->and($builtMail->replyTo[0]['address'])->toBe($this->duty->email)
-            ->and($builtMail->markdown)->toBe('emails.memberRegistration.confirm');
+            ->and(mb_strlen($envelope->subject))->toBeLessThanOrEqual(60)
+            ->and($envelope->replyTo[0]->address)->toBe($this->duty->email)
+            ->and($mail->content()->markdown)->toBe('emails.memberRegistration.confirm');
     });
 
 });

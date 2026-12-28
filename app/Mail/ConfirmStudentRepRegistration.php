@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Support\GenitivizeHelper;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Str;
 
@@ -40,20 +42,16 @@ class ConfirmStudentRepRegistration extends Mailable
             && filter_var($this->contactEmail, FILTER_VALIDATE_EMAIL) !== false;
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
-    public function build()
+    public function envelope(): Envelope
     {
-        $mail = $this->subject(Str::limit(__('mail.student_rep.confirm.title', ['institution' => $this->institution->maybe_short_name]), 59, '…'))
-            ->markdown('emails.studentRepRegistration.confirm');
+        return new Envelope(
+            replyTo: array_filter([$this->contactEmail]),
+            subject: Str::limit(__('mail.student_rep.confirm.title', ['institution' => $this->institution->maybe_short_name]), 59, '…'),
+        );
+    }
 
-        if ($this->contactEmail) {
-            $mail->replyTo($this->contactEmail);
-        }
-
-        return $mail;
+    public function content(): Content
+    {
+        return new Content(markdown: 'emails.studentRepRegistration.confirm');
     }
 }
