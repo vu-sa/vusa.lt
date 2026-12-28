@@ -1,15 +1,20 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import FilePicker from '../FilePicker.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const passthrough = { template: '<div><slot /></div>' };
-const stubs = { Dialog: passthrough, DialogTrigger: passthrough, DialogContent: passthrough, DialogTitle: passthrough };
+const stubs = {
+  Dialog: passthrough,
+  DialogTrigger: passthrough,
+  DialogContent: passthrough,
+  DialogTitle: passthrough,
+};
 
 describe('FilePicker', () => {
-  it('renders the caller\'s own trigger button', () => {
+  it("renders the caller's own trigger button", () => {
     const wrapper = mount(FilePicker, {
       slots: { trigger: '<button data-testid="own-trigger">Įkelti iš SharePoint</button>' },
       global: { stubs },

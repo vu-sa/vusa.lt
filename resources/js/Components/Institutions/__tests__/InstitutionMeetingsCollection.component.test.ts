@@ -6,7 +6,9 @@ import InstitutionMeetingsCollection from '../InstitutionMeetingsCollection.vue'
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const sourceOptions = vi.hoisted(() => ({ value: undefined as Record<string, unknown> | undefined }));
+const sourceOptions = vi.hoisted(() => ({
+  value: undefined as Record<string, unknown> | undefined,
+}));
 
 vi.mock('@/Composables/useCollectionSource', () => ({
   useTypesenseCollectionSource: (options: Record<string, unknown>) => {

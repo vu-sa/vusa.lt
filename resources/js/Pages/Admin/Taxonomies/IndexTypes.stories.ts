@@ -1,6 +1,6 @@
 import preview from '#storybook/preview';
-import { ModelEnum } from '@/Types/enums';
 import { pageForm } from '@/mocks/formStory';
+import { ModelEnum } from '@/Types/enums';
 
 import IndexTypes from './IndexTypes.vue';
 

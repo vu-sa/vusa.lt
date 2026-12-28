@@ -1,5 +1,4 @@
 import { LocaleEnum, TenantType } from '@/Types/enums';
-
 import type { PageProps } from '@/Types/index';
 
 import { storyLocale } from './storyLocale';
@@ -41,7 +40,10 @@ export function defaultPageProps(): PageProps {
       legal: {
         company_code: '193077294',
         vat_code: 'LT100015645710',
-        address: { street: 'Universiteto g. 3, Observatorijos kiemelis', city: '01513, Vilnius, Lietuva' },
+        address: {
+          street: 'Universiteto g. 3, Observatorijos kiemelis',
+          city: '01513, Vilnius, Lietuva',
+        },
       },
       privacyPageUrl: null,
     },

@@ -3,14 +3,14 @@ import { onUnmounted } from 'vue';
 import { toast } from 'vue-sonner';
 
 import preview from '#storybook/preview';
+import { Button } from '@/Components/ui/button';
+import { Toaster } from '@/Components/ui/sonner';
+import { createActionWindowProvider, type OpenOptions } from '@/Composables/useActionWindow';
 import { everyWorkspace } from '@/mocks/adminPageStory';
 import { actionWindowRoutes } from '@/mocks/adminToolFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { inDocsFrame, openOverlay } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { createActionWindowProvider, type OpenOptions } from '@/Composables/useActionWindow';
-import { Button } from '@/Components/ui/button';
-import { Toaster } from '@/Components/ui/sonner';
 
 import ActionWindow from './ActionWindow.vue';
 
@@ -21,24 +21,41 @@ interface Args {
 
 /** The real flows with answered requests: choose a flow, open it and click through. */
 const meta = preview.type<{ args: Args }>().meta({
-  ...sheetForm({ apiRoutes: actionWindowRoutes, pageProps: { adminNavigation: { workspaces: everyWorkspace } } }),
+  ...sheetForm({
+    apiRoutes: actionWindowRoutes,
+    pageProps: { adminNavigation: { workspaces: everyWorkspace } },
+  }),
   title: 'Admin UI/Action window/Flows',
   component: ActionWindow,
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, docs: { story: { inline: false, height: '640px' } } },
   argTypes: {
-    flow: { control: 'select', options: ['meeting.create', 'check-in', 'meeting.complete', 'institution.report', 'activity.request'] },
-    knownInstitution: { control: 'boolean', description: 'Opened from an institution: skips the first step of a meeting, a check-in or a report' },
+    flow: {
+      control: 'select',
+      options: [
+        'meeting.create',
+        'check-in',
+        'meeting.complete',
+        'institution.report',
+        'activity.request',
+      ],
+    },
+    knownInstitution: {
+      control: 'boolean',
+      description:
+        'Opened from an institution: skips the first step of a meeting, a check-in or a report',
+    },
   },
   args: { flow: 'meeting.create', knownInstitution: false },
-  render: args => ({
+  render: (args) => ({
     components: { ActionWindow, Button },
     setup() {
       const actionWindow = createActionWindowProvider();
-      const open = () => actionWindow.open({
-        flow: args.flow,
-        institution: args.knownInstitution ? { id: 'inst-1', name: 'MIF taryba' } : null,
-      });
+      const open = () =>
+        actionWindow.open({
+          flow: args.flow,
+          institution: args.knownInstitution ? { id: 'inst-1', name: 'MIF taryba' } : null,
+        });
 
       return { open };
     },
@@ -80,7 +97,13 @@ export const OtherDay = meta.story({
     await screen.findByText('Kaip vyks posėdis?');
     await choose(/Gyvas/);
     await choose(/kitą datą/);
-    await waitFor(() => expect(document.querySelectorAll('[data-slot="action-window-progress"] > span:nth-child(3) > span')).toHaveLength(2));
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll(
+          '[data-slot="action-window-progress"] > span:nth-child(3) > span',
+        ),
+      ).toHaveLength(2),
+    );
   },
 });
 
@@ -115,7 +138,10 @@ export const WithLastingToast = meta.story({
   },
 });
 
-export const WithLastingToastPhone = WithLastingToast.extend({ ...phoneStory, parameters: { ...phoneStory.parameters, controls: { disable: true } } });
+export const WithLastingToastPhone = WithLastingToast.extend({
+  ...phoneStory,
+  parameters: { ...phoneStory.parameters, controls: { disable: true } },
+});
 
 /** A toast that stays can be closed while the window is open, and the window stays open. */
 export const CloseLastingToast = WithLastingToast.extend({
@@ -125,19 +151,36 @@ export const CloseLastingToast = WithLastingToast.extend({
 
     await openOverlay(context);
     const message = await screen.findByText('Darbotvarkė atnaujinta');
-    await userEvent.click(message.closest('[data-sonner-toast]')!.querySelector('[data-close-button]')!);
+    await userEvent.click(
+      message.closest('[data-sonner-toast]')!.querySelector('[data-close-button]')!,
+    );
 
     await waitFor(() => expect(screen.queryByText('Darbotvarkė atnaujinta')).toBeNull());
     await expect(await screen.findByRole('button', { name: /MIF taryba/ })).toBeVisible();
   },
 });
 
-export const NoMeetings = meta.story({ args: { flow: 'check-in', knownInstitution: true }, play: openOverlay });
+export const NoMeetings = meta.story({
+  args: { flow: 'check-in', knownInstitution: true },
+  play: openOverlay,
+});
 
-export const CompleteMeeting = meta.story({ args: { flow: 'meeting.complete' }, play: openOverlay });
+export const CompleteMeeting = meta.story({
+  args: { flow: 'meeting.complete' },
+  play: openOverlay,
+});
 
-export const ReportActivity = meta.story({ args: { flow: 'institution.report', knownInstitution: true }, play: openOverlay });
+export const ReportActivity = meta.story({
+  args: { flow: 'institution.report', knownInstitution: true },
+  play: openOverlay,
+});
 
-export const AskRepresentatives = meta.story({ args: { flow: 'activity.request' }, play: openOverlay });
+export const AskRepresentatives = meta.story({
+  args: { flow: 'activity.request' },
+  play: openOverlay,
+});
 
-export const NewMeetingPhone = NewMeeting.extend({ ...phoneStory, parameters: { ...phoneStory.parameters, controls: { disable: true } } });
+export const NewMeetingPhone = NewMeeting.extend({
+  ...phoneStory,
+  parameters: { ...phoneStory.parameters, controls: { disable: true } },
+});

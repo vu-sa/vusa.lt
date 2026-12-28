@@ -33,12 +33,15 @@ import CollectionRowActions from './CollectionRowActions.vue';
  * same row runs full-width, beside a preview and inside a record section, and a menu item in a
  * portal cannot follow a container query.
  */
-withDefaults(defineProps<{
-  actions?: AdminRecordAction[];
-  keepPrimary?: boolean;
-}>(), {
-  actions: () => [],
-});
+withDefaults(
+  defineProps<{
+    actions?: AdminRecordAction[];
+    keepPrimary?: boolean;
+  }>(),
+  {
+    actions: () => [],
+  },
+);
 
 const emit = defineEmits<{
   select: [key: string];

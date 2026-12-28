@@ -21,13 +21,26 @@
 
     <WorkspaceSectionTiles workspace-key="svetaine" />
 
-    <section v-if="tenants.length > 0" id="lankomumas" aria-labelledby="lankomumas-heading" class="flex min-w-0 flex-col gap-6 lg:gap-8">
-      <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-2" data-slot="statistics-chapter-heading">
+    <section
+      v-if="tenants.length > 0"
+      id="lankomumas"
+      aria-labelledby="lankomumas-heading"
+      class="flex min-w-0 flex-col gap-6 lg:gap-8"
+    >
+      <header
+        class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-2"
+        data-slot="statistics-chapter-heading"
+      >
         <div class="flex min-w-0 items-center gap-2">
-          <h2 id="lankomumas-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+          <h2
+            id="lankomumas-heading"
+            class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
+          >
             {{ $t('svetaine.overview.traffic.title') }}
           </h2>
-          <span v-if="tenants.length === 1" class="text-sm text-muted-foreground">{{ tenants[0]?.shortname }}</span>
+          <span v-if="tenants.length === 1" class="text-sm text-muted-foreground">{{
+            tenants[0]?.shortname
+          }}</span>
           <InfoHint :title="$t('svetaine.overview.traffic.title')">
             <p v-if="analytics?.hostname">
               {{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}
@@ -39,11 +52,16 @@
           :options="periodOptions"
           :label="$t('svetaine.overview.period')"
           test-id-prefix="traffic-period"
-          @toggle="id => period = id as AnalyticsOverviewData['period']"
+          @toggle="(id) => (period = id as AnalyticsOverviewData['period'])"
         />
       </header>
 
-      <div v-if="isFetchingAnalytics && !analytics" class="flex flex-col gap-6" aria-hidden="true" data-slot="traffic-skeleton">
+      <div
+        v-if="isFetchingAnalytics && !analytics"
+        class="flex flex-col gap-6"
+        aria-hidden="true"
+        data-slot="traffic-skeleton"
+      >
         <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
           <Skeleton v-for="figure in 5" :key="figure" class="h-14" />
         </div>
@@ -76,12 +94,16 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { ChartArea } from '@lucide/vue';
-import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
-import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import TrafficFigures, { type TrafficFigure } from '@/Components/Analytics/TrafficFigures.vue';
-import { averageVisitSeconds, formatDuration, oneTimeVisitShare } from '@/Components/Analytics/trafficSources';
+import {
+  averageVisitSeconds,
+  formatDuration,
+  oneTimeVisitShare,
+} from '@/Components/Analytics/trafficSources';
+import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewAlerts, { type OverviewAlert } from '@/Components/Overview/OverviewAlerts.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
 import { EmptyState } from '@/Components/Patterns';
@@ -102,10 +124,11 @@ const props = defineProps<{
 }>();
 
 const tenantOptions = computed(() =>
-  props.tenants.map(tenant => ({
+  props.tenants.map((tenant) => ({
     value: tenant.id,
     label: tenant.shortname,
-  })));
+  })),
+);
 
 const selectedTenantId = computed(() => props.providedTenant?.id ?? undefined);
 
@@ -150,16 +173,20 @@ const alerts = computed(() => {
  */
 const period = ref<AnalyticsOverviewData['period']>('30d');
 
-const periodOptions = computed(() => (['7d', '30d', '12m'] as const).map(id => ({
-  id,
-  label: $t(`analytics.period_${id}`),
-  active: period.value === id,
-})));
+const periodOptions = computed(() =>
+  (['7d', '30d', '12m'] as const).map((id) => ({
+    id,
+    label: $t(`analytics.period_${id}`),
+    active: period.value === id,
+  })),
+);
 
-const analyticsUrl = computed(() => route('api.v1.admin.analytics.overview', {
-  tenant_id: props.providedTenant?.id,
-  period: period.value,
-}));
+const analyticsUrl = computed(() =>
+  route('api.v1.admin.analytics.overview', {
+    tenant_id: props.providedTenant?.id,
+    period: period.value,
+  }),
+);
 
 const { data: analytics, isFetching: isFetchingAnalytics } = useApi<AnalyticsOverviewData>(
   analyticsUrl,
@@ -203,8 +230,16 @@ const trafficFigures = computed<TrafficFigure[]>(() => {
     { key: 'pageviews', label: $t('analytics.pageviews'), value: totals.pageviews },
     { key: 'visitors', label: $t('analytics.visitors'), value: totals.visitors },
     { key: 'visits', label: $t('analytics.visits'), value: totals.visits },
-    { key: 'avg_visit', label: $t('analytics.avg_visit'), value: averageVisit === null ? '–' : formatDuration(averageVisit) },
-    { key: 'one_page', label: $t('analytics.one_page_visits'), value: onePage === null ? '–' : `${onePage}%` },
+    {
+      key: 'avg_visit',
+      label: $t('analytics.avg_visit'),
+      value: averageVisit === null ? '–' : formatDuration(averageVisit),
+    },
+    {
+      key: 'one_page',
+      label: $t('analytics.one_page_visits'),
+      value: onePage === null ? '–' : `${onePage}%`,
+    },
   ];
 });
 </script>

@@ -27,8 +27,12 @@
     <template #aprasymas>
       <div class="max-w-3xl space-y-4">
         <!-- v-html: sanitized on write (Problem::sanitizedHtmlTranslations) -->
-        <div v-if="localizedDescription" class="prose prose-zinc dark:prose-invert max-w-none text-sm" v-html="localizedDescription" />
-        <p v-else class="text-sm italic text-muted-foreground">
+        <div
+          v-if="localizedDescription"
+          class="prose prose-zinc dark:prose-invert max-w-none text-sm"
+          v-html="localizedDescription"
+        />
+        <p v-else class="text-sm text-muted-foreground italic">
           {{ $t('problems.show.no_description') }}
         </p>
       </div>
@@ -38,7 +42,11 @@
       <!-- Goals pilot: steps are the record of what was done; the older free text stays above as a summary. -->
       <div v-if="goalsExperiment" class="space-y-8">
         <!-- v-html: sanitized on write (Problem::sanitizedHtmlTranslations) -->
-        <div v-if="hasStepsTaken" class="prose prose-zinc dark:prose-invert max-w-3xl text-sm" v-html="localizedStepsTaken" />
+        <div
+          v-if="hasStepsTaken"
+          class="prose prose-zinc dark:prose-invert max-w-3xl text-sm"
+          v-html="localizedStepsTaken"
+        />
         <Deferred data="goalLinks">
           <template #fallback>
             <div class="space-y-2">
@@ -57,7 +65,11 @@
       </div>
       <div v-else class="max-w-3xl space-y-4">
         <!-- v-html: sanitized on write (Problem::sanitizedHtmlTranslations) -->
-        <div v-if="hasStepsTaken" class="prose prose-zinc dark:prose-invert max-w-none text-sm" v-html="localizedStepsTaken" />
+        <div
+          v-if="hasStepsTaken"
+          class="prose prose-zinc dark:prose-invert max-w-none text-sm"
+          v-html="localizedStepsTaken"
+        />
         <EmptyState
           v-else
           :title="$t('problems.show.no_steps_title')"
@@ -72,7 +84,11 @@
     <template #sprendimas>
       <div class="max-w-3xl space-y-4">
         <!-- v-html: sanitized on write (Problem::sanitizedHtmlTranslations) -->
-        <div v-if="hasSolution" class="border border-status-success-border bg-status-success-surface p-4 text-sm text-foreground" v-html="localizedSolution" />
+        <div
+          v-if="hasSolution"
+          class="border border-status-success-border bg-status-success-surface p-4 text-sm text-foreground"
+          v-html="localizedSolution"
+        />
         <EmptyState
           v-else
           :icon="Lightbulb"
@@ -94,7 +110,12 @@
             :href="route('institutions.show', inst.id)"
             class="flex min-h-11 items-center justify-between gap-3 px-2 py-2 transition-colors hover:bg-accent"
           >
-            <InstitutionName :name="getTranslatedValue(inst.name, getActiveLanguage())" :archived="inst.is_active === false" native-title class="text-sm font-medium" />
+            <InstitutionName
+              :name="getTranslatedValue(inst.name, getActiveLanguage())"
+              :archived="inst.is_active === false"
+              native-title
+              class="text-sm font-medium"
+            />
             <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
         </div>
@@ -114,12 +135,18 @@
             :href="route('agendaItems.show', item.id)"
             class="flex min-h-11 items-center gap-4 px-2 py-3 transition-colors hover:bg-accent sm:px-3"
           >
-            <span class="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">
+            <span class="w-24 shrink-0 text-sm text-muted-foreground tabular-nums">
               {{ item.start_time ? formatDate(new Date(item.start_time)) : '—' }}
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium text-foreground">{{ item.title }}</span>
-              <span v-if="item.institutions.length" class="block truncate text-xs text-muted-foreground">{{ item.institutions.join(', ') }}</span>
+              <span class="block truncate text-sm font-medium text-foreground">{{
+                item.title
+              }}</span>
+              <span
+                v-if="item.institutions.length"
+                class="block truncate text-xs text-muted-foreground"
+                >{{ item.institutions.join(', ') }}</span
+              >
             </span>
             <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
@@ -140,7 +167,12 @@
     </template>
 
     <template #activity>
-      <RecordActivity v-if="showComments" commentable-type="problem" :commentable-id="problem.id" @cancel-empty="hideComments" />
+      <RecordActivity
+        v-if="showComments"
+        commentable-type="problem"
+        :commentable-id="problem.id"
+        @cancel-empty="hideComments"
+      />
       <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
     </template>
   </RecordPage>
@@ -154,26 +186,24 @@
 
 <script setup lang="ts">
 import { Deferred, Link, router } from '@inertiajs/vue3';
+import { Building2, ChevronRight, Edit, Lightbulb, Trash2 } from '@lucide/vue';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import {
-  Building2,
-  ChevronRight,
-  Edit,
-  Lightbulb,
-  Trash2,
-} from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, {
+  type RecordAction,
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, EmptyState, RecordStatusMenu } from '@/Components/Patterns';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { Button } from '@/Components/ui/button';
+import { Skeleton } from '@/Components/ui/skeleton';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
-import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
-import { useRevealedComments } from '@/Composables/useRevealedComments';
-import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
-import { Skeleton } from '@/Components/ui/skeleton';
 import LinkedGoalList from '@/Features/Admin/Goals/LinkedGoalList.vue';
 import ProblemStepsPanel from '@/Features/Admin/Goals/ProblemStepsPanel.vue';
 import type { ProblemGoalLinks } from '@/Features/Admin/Goals/types';
@@ -186,14 +216,22 @@ const props = defineProps<{
   commentsCount?: number;
   problem: App.Entities.Problem;
   /** Where representatives raised the problem, limited to meetings the reader may open. */
-  agendaItems?: { id: string; title: string; meeting_id: string; start_time: string | null; institutions: string[] }[];
+  agendaItems?: {
+    id: string;
+    title: string;
+    meeting_id: string;
+    start_time: string | null;
+    institutions: string[];
+  }[];
   canUpdate: boolean;
   canDelete: boolean;
   /** Goals pilot: set only inside it, with `goalLinks` deferred. */
   goalsExperiment?: boolean;
   goalLinks?: ProblemGoalLinks;
 }>();
-const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
+const { showComments, revealComments, hideComments } = useRevealedComments(
+  () => props.commentsCount ?? 0,
+);
 
 const agendaItems = computed(() => props.agendaItems ?? []);
 const showDeleteDialog = ref(false);
@@ -209,10 +247,18 @@ const getLocalized = (field: string[] | Record<string, string> | null | undefine
   return String(field);
 };
 
-const localizedTitle = computed(() => getLocalized(props.problem.title as Record<string, string>) || '—');
-const localizedDescription = computed(() => getLocalized(props.problem.description as Record<string, string>));
-const localizedStepsTaken = computed(() => getLocalized(props.problem.steps_taken as Record<string, string>));
-const localizedSolution = computed(() => getLocalized(props.problem.solution as Record<string, string>));
+const localizedTitle = computed(
+  () => getLocalized(props.problem.title as Record<string, string>) || '—',
+);
+const localizedDescription = computed(() =>
+  getLocalized(props.problem.description as Record<string, string>),
+);
+const localizedStepsTaken = computed(() =>
+  getLocalized(props.problem.steps_taken as Record<string, string>),
+);
+const localizedSolution = computed(() =>
+  getLocalized(props.problem.solution as Record<string, string>),
+);
 
 const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, '').trim();
 
@@ -236,24 +282,103 @@ const durationText = computed(() => {
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'occurred_at', size: 'short', label: $t('entities.problem.occurred_at'), value: formatDate(new Date(props.problem.occurred_at)) },
-  ...(props.problem.resolved_at ? [{ key: 'resolved_at', size: 'short' as const, label: $t('entities.problem.resolved_at'), value: formatDate(new Date(props.problem.resolved_at)) }] : []),
-  ...(props.problem.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.problem.tenant.shortname }] : []),
-  { key: 'responsible', label: $t('entities.problem.responsible_user'), value: props.problem.responsible_user?.name ?? '—' },
-  ...(createdByUser.value ? [{ key: 'creator', label: $t('problems.show.created_by_label'), value: createdByUser.value.name }] : []),
-  ...(props.problem.categories?.length ? [{ key: 'categories', size: 'long' as const, label: $t('Kategorijos'), value: props.problem.categories.map(category => category.name).join(', ') }] : []),
+  {
+    key: 'occurred_at',
+    size: 'short',
+    label: $t('entities.problem.occurred_at'),
+    value: formatDate(new Date(props.problem.occurred_at)),
+  },
+  ...(props.problem.resolved_at
+    ? [
+        {
+          key: 'resolved_at',
+          size: 'short' as const,
+          label: $t('entities.problem.resolved_at'),
+          value: formatDate(new Date(props.problem.resolved_at)),
+        },
+      ]
+    : []),
+  ...(props.problem.tenant
+    ? [
+        {
+          key: 'tenant',
+          size: 'short' as const,
+          label: $tChoice('entities.tenant.model', 1),
+          value: props.problem.tenant.shortname,
+        },
+      ]
+    : []),
+  {
+    key: 'responsible',
+    label: $t('entities.problem.responsible_user'),
+    value: props.problem.responsible_user?.name ?? '—',
+  },
+  ...(createdByUser.value
+    ? [
+        {
+          key: 'creator',
+          label: $t('problems.show.created_by_label'),
+          value: createdByUser.value.name,
+        },
+      ]
+    : []),
+  ...(props.problem.categories?.length
+    ? [
+        {
+          key: 'categories',
+          size: 'long' as const,
+          label: $t('Kategorijos'),
+          value: props.problem.categories.map((category) => category.name).join(', '),
+        },
+      ]
+    : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
   { value: 'aprasymas', label: $t('problems.show.tab_description') },
-  { value: 'veiksmai', label: $t('problems.show.tab_steps'), count: props.goalLinks ? props.goalLinks.steps.length : hasStepsTaken.value ? 1 : 0 },
-  { value: 'sprendimas', label: $t('problems.show.tab_solution'), count: hasSolution.value ? 1 : 0 },
-  ...(agendaItems.value.length ? [{ value: 'posedziai', label: $t('problems.show.tab_meetings'), count: agendaItems.value.length }] : []),
-  ...(props.problem.institutions?.length ? [{ value: 'institucijos', label: $tChoice('entities.institution.model', 2), count: props.problem.institutions.length }] : []),
-  ...(props.goalsExperiment ? [{ value: 'tikslai', label: $t('goals.problem_panel.goals'), count: props.goalLinks?.goals.length }] : []),
+  {
+    value: 'veiksmai',
+    label: $t('problems.show.tab_steps'),
+    count: props.goalLinks ? props.goalLinks.steps.length : hasStepsTaken.value ? 1 : 0,
+  },
+  {
+    value: 'sprendimas',
+    label: $t('problems.show.tab_solution'),
+    count: hasSolution.value ? 1 : 0,
+  },
+  ...(agendaItems.value.length
+    ? [
+        {
+          value: 'posedziai',
+          label: $t('problems.show.tab_meetings'),
+          count: agendaItems.value.length,
+        },
+      ]
+    : []),
+  ...(props.problem.institutions?.length
+    ? [
+        {
+          value: 'institucijos',
+          label: $tChoice('entities.institution.model', 2),
+          count: props.problem.institutions.length,
+        },
+      ]
+    : []),
+  ...(props.goalsExperiment
+    ? [
+        {
+          value: 'tikslai',
+          label: $t('goals.problem_panel.goals'),
+          count: props.goalLinks?.goals.length,
+        },
+      ]
+    : []),
 ]);
 
-const statusOptions = (['open', 'in_progress', 'resolved'] as const).map(value => ({ value, status: problemStatuses[value] }));
+const statusOptions = (['open', 'in_progress', 'resolved'] as const).map((value) => ({
+  value,
+  status: problemStatuses[value],
+}));
 
 const primaryAction = computed<RecordAction | undefined>(() => {
   if (props.canUpdate) {
@@ -292,13 +417,17 @@ function handleRecordAction(key: string): void {
 
 const handleStatusChange = (status: string) => {
   statusChanging.value = true;
-  router.patch(route('problems.updateStatus', props.problem.id), { status }, {
-    preserveScroll: true,
-    except: ['goalLinks'],
-    onFinish: () => {
-      statusChanging.value = false;
+  router.patch(
+    route('problems.updateStatus', props.problem.id),
+    { status },
+    {
+      preserveScroll: true,
+      except: ['goalLinks'],
+      onFinish: () => {
+        statusChanging.value = false;
+      },
     },
-  });
+  );
 };
 
 const handleDelete = () => {
@@ -308,5 +437,4 @@ const handleDelete = () => {
     },
   });
 };
-
 </script>

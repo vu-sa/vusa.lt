@@ -1,11 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import SeasonCountdown from '../countdown/SeasonCountdown.vue';
 import { useSeasonSnow } from '../useSeasonSnow';
 
 const START = '2026-12-01T00:00:00+02:00';
-const time = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-slot="season-countdown-time"]');
+const time = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.find('[data-slot="season-countdown-time"]');
 
 describe('SeasonCountdown', () => {
   beforeEach(() => {
@@ -29,7 +30,11 @@ describe('SeasonCountdown', () => {
   it('is gone once the season has started', () => {
     vi.setSystemTime(new Date('2026-12-01T00:00:30+02:00'));
 
-    expect(mount(SeasonCountdown, { props: { startsAt: START } }).find('[data-slot="season-countdown-hero"]').exists()).toBe(false);
+    expect(
+      mount(SeasonCountdown, { props: { startsAt: START } })
+        .find('[data-slot="season-countdown-hero"]')
+        .exists(),
+    ).toBe(false);
   });
 
   it('toggles the snow and greens the fir while it falls', async () => {

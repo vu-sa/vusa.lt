@@ -15,7 +15,10 @@
     @failed="onFailed"
   >
     <template #record-media="{ record }">
-      <ResourceThumbStack :photos="record.photos ?? []" :class="['min-w-10 shrink-0', mediaWidth]" />
+      <ResourceThumbStack
+        :photos="record.photos ?? []"
+        :class="['min-w-10 shrink-0', mediaWidth]"
+      />
     </template>
     <template #details>
       <p v-if="loading" role="status" class="text-sm text-muted-foreground">
@@ -29,24 +32,44 @@
       </div>
       <div v-if="preview" class="space-y-4 text-sm">
         <div class="space-y-2">
-          <Label for="reservation-merge-description">{{ $t('reservations.merge.description') }}</Label>
-          <Textarea id="reservation-merge-description" v-model="description" rows="3" maxlength="16383" />
+          <Label for="reservation-merge-description">{{
+            $t('reservations.merge.description')
+          }}</Label>
+          <Textarea
+            id="reservation-merge-description"
+            v-model="description"
+            rows="3"
+            maxlength="16383"
+          />
         </div>
         <div v-if="preview.participants.length" class="space-y-2">
           <p class="font-medium">
             {{ $t('reservations.merge.participants') }}
           </p>
           <ul class="flex flex-wrap gap-x-4 gap-y-2" data-slot="merge-participants">
-            <li v-for="participant in preview.participants" :key="participant.id" class="flex min-w-0 items-center gap-2">
+            <li
+              v-for="participant in preview.participants"
+              :key="participant.id"
+              class="flex min-w-0 items-center gap-2"
+            >
               <UserAvatar :user="participant" size="xs" />
               <span class="min-w-0 break-words">
-                {{ participant.deleted ? $t('reservations.merge.deleted_participant', { name: participant.name }) : participant.name }}
+                {{
+                  participant.deleted
+                    ? $t('reservations.merge.deleted_participant', { name: participant.name })
+                    : participant.name
+                }}
               </span>
             </li>
           </ul>
           <ul v-if="accessChanges.length" class="space-y-1 text-xs text-muted-foreground">
             <li v-for="record in accessChanges" :key="record.id">
-              {{ $t('reservations.merge.access', { reservation: record.name, participants: record.gains.join(', ') }) }}
+              {{
+                $t('reservations.merge.access', {
+                  reservation: record.name,
+                  participants: record.gains.join(', '),
+                })
+              }}
             </li>
           </ul>
         </div>
@@ -84,8 +107,15 @@ const targetId = ref<string | number | null>(null);
 const loading = ref(false);
 const error = ref('');
 /** As wide as the longest stack, so the names line up without a gap after single photos. */
-const mediaWidth = computed(() => ['', '', 'sm:min-w-16', 'sm:min-w-22'][Math.min(3, Math.max(...props.records.map(record => record.photos?.length ?? 0)))]);
-const accessChanges = computed(() => preview.value?.records.filter(record => record.gains.length) ?? []);
+const mediaWidth = computed(
+  () =>
+    ['', '', 'sm:min-w-16', 'sm:min-w-22'][
+      Math.min(3, Math.max(...props.records.map((record) => record.photos?.length ?? 0)))
+    ],
+);
+const accessChanges = computed(
+  () => preview.value?.records.filter((record) => record.gains.length) ?? [],
+);
 let request: AbortController | undefined;
 onBeforeUnmount(() => request?.abort());
 
@@ -100,27 +130,29 @@ async function loadPreview(id: string | number | null): Promise<void> {
   const controller = new AbortController();
   request = controller;
   try {
-    const { data, message } = await apiRequest<Preview>(route('api.v1.admin.reservations.mergePreview'), {
-      method: 'POST',
-      signal: controller.signal,
-      body: {
-        target_reservation_id: id,
-        source_reservation_ids: props.records.filter(record => record.id !== id).map(record => record.id),
+    const { data, message } = await apiRequest<Preview>(
+      route('api.v1.admin.reservations.mergePreview'),
+      {
+        method: 'POST',
+        signal: controller.signal,
+        body: {
+          target_reservation_id: id,
+          source_reservation_ids: props.records
+            .filter((record) => record.id !== id)
+            .map((record) => record.id),
+        },
       },
-    });
+    );
     if (controller.signal.aborted) return;
     if (data) {
       preview.value = data;
       description.value = data.description ?? '';
-    }
-    else {
+    } else {
       error.value = message ?? $t('reservations.merge.preview_failed');
     }
-  }
-  catch {
+  } catch {
     if (!controller.signal.aborted) error.value = $t('reservations.merge.preview_failed');
-  }
-  finally {
+  } finally {
     if (!controller.signal.aborted) loading.value = false;
   }
 }

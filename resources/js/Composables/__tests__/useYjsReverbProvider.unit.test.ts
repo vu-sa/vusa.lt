@@ -13,7 +13,7 @@ function createWhisperPair(): { a: WhisperTransport; b: WhisperTransport } {
 
   const make = (own: typeof listenersA, peer: typeof listenersB): WhisperTransport => ({
     whisper: (event, data) => {
-      (peer[event] ?? []).forEach(cb => cb(data));
+      (peer[event] ?? []).forEach((cb) => cb(data));
     },
     listenForWhisper: (event, cb) => {
       (own[event] ??= []).push(cb);

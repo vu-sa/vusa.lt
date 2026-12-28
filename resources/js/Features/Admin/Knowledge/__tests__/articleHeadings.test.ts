@@ -17,6 +17,8 @@ describe('articleHeadings', () => {
     const root = document.createElement('div');
     root.innerHTML = html;
     assignHeadingIds(root);
-    expect([...root.querySelectorAll('h2[id], h3[id]')].map(element => element.id)).toEqual(articleHeadings(html).map(heading => heading.id));
+    expect([...root.querySelectorAll('h2[id], h3[id]')].map((element) => element.id)).toEqual(
+      articleHeadings(html).map((heading) => heading.id),
+    );
   });
 });

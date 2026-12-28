@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import FooterNavigationManager from '@/Features/Admin/NavigationBuilder/FooterNavigationManager.vue';
 import type { AdminFooterColumn } from '@/Features/Admin/NavigationBuilder/types';
@@ -15,7 +15,10 @@ const alertDialogStubs = {
   AlertDialogDescription: { template: '<div><slot /></div>' },
   AlertDialogFooter: { template: '<div><slot /></div>' },
   AlertDialogTrigger: { template: '<div><slot /></div>' },
-  AlertDialogAction: { template: '<button class="confirm-delete" @click="$emit(\'click\')"><slot /></button>', emits: ['click'] },
+  AlertDialogAction: {
+    template: '<button class="confirm-delete" @click="$emit(\'click\')"><slot /></button>',
+    emits: ['click'],
+  },
   AlertDialogCancel: { template: '<button class="cancel-delete"><slot /></button>' },
 };
 
@@ -30,7 +33,16 @@ function makeColumn(overrides: Partial<AdminFooterColumn> = {}): AdminFooterColu
     is_active: true,
     extra_attributes: { location: 'footer', type: 'heading' },
     links: [
-      { id: 10, name: 'Kontaktai', url: '/kontaktai', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { location: 'footer', type: 'link' } },
+      {
+        id: 10,
+        name: 'Kontaktai',
+        url: '/kontaktai',
+        parent_id: 1,
+        lang: 'lt',
+        order: 0,
+        is_active: true,
+        extra_attributes: { location: 'footer', type: 'link' },
+      },
     ],
     ...overrides,
   };
@@ -75,7 +87,15 @@ describe('FooterNavigationManager.vue', () => {
   });
 
   it('hides "add footer column" once maxColumns is reached', () => {
-    const wrapper = createWrapper({ columns: [makeColumn({ id: 1 }), makeColumn({ id: 2 }), makeColumn({ id: 3 }), makeColumn({ id: 4 })], maxColumns: 4 });
+    const wrapper = createWrapper({
+      columns: [
+        makeColumn({ id: 1 }),
+        makeColumn({ id: 2 }),
+        makeColumn({ id: 3 }),
+        makeColumn({ id: 4 }),
+      ],
+      maxColumns: 4,
+    });
 
     expect(wrapper.text()).not.toContain('navigation.builder.add_footer_column');
   });

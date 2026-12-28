@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -26,13 +30,14 @@
       <!-- Platform detection badge -->
       <div v-if="url.trim()" class="flex items-center gap-2 text-xs">
         <template v-if="detectedPlatform">
-          <div class="flex items-center gap-1.5 rounded-full px-2.5 py-0.5" :class="platformBadgeClass">
+          <div
+            class="flex items-center gap-1.5 rounded-full px-2.5 py-0.5"
+            :class="platformBadgeClass"
+          >
             <component :is="platformIcon" class="size-3.5" />
             <span class="font-medium">{{ platformLabel }}</span>
           </div>
-          <span class="text-status-success">
-            ✓ {{ $t('Nuoroda atpažinta') }}
-          </span>
+          <span class="text-status-success"> ✓ {{ $t('Nuoroda atpažinta') }} </span>
         </template>
         <span v-else class="text-status-attention">
           {{ $t('Patikrink nuorodą') }}
@@ -62,22 +67,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import FacebookIcon from '~icons/simple-icons/facebook';
+import InstagramIcon from '~icons/simple-icons/instagram';
 
 import { Field, FieldDescription, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { Switch } from '@/Components/ui/switch';
 import type { SocialEmbed } from '@/Types/contentParts';
 
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
 import { detectSocialPlatform } from '../embedUrl';
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-
-import FacebookIcon from '~icons/simple-icons/facebook';
-import InstagramIcon from '~icons/simple-icons/instagram';
 
 const props = defineProps<{
   content: ContentPart;
@@ -131,8 +135,12 @@ const platformLabel = computed(() => {
 });
 
 const contentType = computed(() => getContentType('social-embed'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (options.value?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (options.value?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function updateUrl(newUrl: string): void {
   emit('update:content', {
@@ -145,7 +153,10 @@ function updateUrl(newUrl: string): void {
   });
 }
 
-function updateOption<K extends keyof NonNullable<SocialEmbed['options']>>(key: K, value: NonNullable<SocialEmbed['options']>[K]): void {
+function updateOption<K extends keyof NonNullable<SocialEmbed['options']>>(
+  key: K,
+  value: NonNullable<SocialEmbed['options']>[K],
+): void {
   emit('update:content', {
     ...props.content,
     options: {

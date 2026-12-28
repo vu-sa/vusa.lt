@@ -1,10 +1,15 @@
-import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 import { useDiscussionApi } from '@/Composables/useDiscussionApi';
 import { useDiscussionChannel } from '@/Composables/useDiscussionChannel';
 import { useToasts } from '@/Composables/useToasts';
-import type { CommentData, CommentDraft, DiscussionMeta, MentionableUser } from '@/Types/discussions';
+import type {
+  CommentData,
+  CommentDraft,
+  DiscussionMeta,
+  MentionableUser,
+} from '@/Types/discussions';
 
 const FALLBACK_META: DiscussionMeta = {
   capabilities: { layout: 'comments', topics: false, polls: true, images: false },
@@ -14,7 +19,9 @@ const FALLBACK_META: DiscussionMeta = {
 export function useDiscussionThread(commentableType: string, commentableId: string) {
   const api = useDiscussionApi(commentableType, commentableId);
   const toasts = useToasts();
-  const currentUserId = computed(() => (usePage().props.auth as { user?: { id: string } } | undefined)?.user?.id ?? null);
+  const currentUserId = computed(
+    () => (usePage().props.auth as { user?: { id: string } } | undefined)?.user?.id ?? null,
+  );
 
   const comments = ref<CommentData[]>([]);
   const mentionables = ref<MentionableUser[]>([]);
@@ -26,7 +33,7 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
   function findComment(id: string): CommentData | undefined {
     for (const root of comments.value) {
       if (root.id === id) return root;
-      const reply = root.replies?.find(candidate => candidate.id === id);
+      const reply = root.replies?.find((candidate) => candidate.id === id);
       if (reply) return reply;
     }
     return undefined;
@@ -34,26 +41,29 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
 
   function upsertComment(incoming: CommentData): void {
     if (!incoming.parent_id) {
-      const index = comments.value.findIndex(comment => comment.id === incoming.id);
+      const index = comments.value.findIndex((comment) => comment.id === incoming.id);
       if (index === -1) {
         comments.value.push(incoming);
-      }
-      else {
-        comments.value[index] = { ...incoming, replies: incoming.replies ?? comments.value[index]!.replies };
+      } else {
+        comments.value[index] = {
+          ...incoming,
+          replies: incoming.replies ?? comments.value[index]!.replies,
+        };
       }
       return;
     }
 
-    const root = comments.value.find(comment => comment.id === (incoming.thread_root_id ?? incoming.parent_id));
+    const root = comments.value.find(
+      (comment) => comment.id === (incoming.thread_root_id ?? incoming.parent_id),
+    );
     if (!root) {
       return;
     }
     root.replies = root.replies ?? [];
-    const replyIndex = root.replies.findIndex(reply => reply.id === incoming.id);
+    const replyIndex = root.replies.findIndex((reply) => reply.id === incoming.id);
     if (replyIndex === -1) {
       root.replies.push(incoming);
-    }
-    else {
+    } else {
       root.replies[replyIndex] = incoming;
     }
   }
@@ -68,7 +78,9 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
     const moderates = meta.value.me.can_moderate === true;
     let can = known?.can;
     if (!can) {
-      can = isMine ? incoming.can : { update: false, delete: moderates, resolve: moderates && incoming.kind === 'topic' };
+      can = isMine
+        ? incoming.can
+        : { update: false, delete: moderates, resolve: moderates && incoming.kind === 'topic' };
     }
     upsertComment({ ...incoming, can });
   }
@@ -85,18 +97,19 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
     state.value = true;
     try {
       return await operation();
-    }
-    catch (error) {
+    } catch (error) {
       toasts.error((error as Error).message);
       return null;
-    }
-    finally {
+    } finally {
       state.value = false;
     }
   }
 
   async function post(draft: CommentDraft, parentId?: string): Promise<CommentData | null> {
-    const comment = await run(() => api.postComment(draft, parentId), parentId ? mutating : posting);
+    const comment = await run(
+      () => api.postComment(draft, parentId),
+      parentId ? mutating : posting,
+    );
     if (comment) upsertComment(comment);
     return comment;
   }
@@ -112,11 +125,9 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
       comments.value = thread.comments;
       meta.value = thread.meta ?? FALLBACK_META;
       mentionables.value = mentions;
-    }
-    catch (error) {
+    } catch (error) {
       toasts.error((error as Error).message);
-    }
-    finally {
+    } finally {
       loading.value = false;
     }
 
@@ -126,8 +137,7 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
   async function reloadMentionables(): Promise<void> {
     try {
       mentionables.value = await api.fetchMentionables();
-    }
-    catch (error) {
+    } catch (error) {
       toasts.error((error as Error).message);
     }
   }

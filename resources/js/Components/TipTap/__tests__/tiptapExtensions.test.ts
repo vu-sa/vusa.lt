@@ -1,14 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { Editor } from '@tiptap/core';
 import { StarterKit } from '@tiptap/starter-kit';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { elements } from '@/mocks/editorFixtures';
 
 import { CustomHeading } from '../CustomHeading';
-import { TextAlign } from '../TextAlign';
-import { RCTag } from '../RCTag';
 import { createFullExtensions, createMarksExtensions } from '../extensions/presets';
 import { toCssWidth } from '../imageResizeNodeView';
+import { RCTag } from '../RCTag';
+import { TextAlign } from '../TextAlign';
 
 /**
  * Headless extension tests, not component tests — TiptapEditor.vue itself is stubbed
@@ -39,7 +39,7 @@ function makeEditor() {
 }
 
 afterEach(() => {
-  editors.splice(0).forEach(editor => editor.destroy());
+  editors.splice(0).forEach((editor) => editor.destroy());
 });
 
 describe('CustomHeading', () => {
@@ -55,7 +55,11 @@ describe('CustomHeading', () => {
   it('renders size and accent as classes, never inline style', () => {
     const editor = makeEditor();
     editor.commands.setContent('<h2>Title</h2>');
-    editor.chain().setNodeSelection(0).updateAttributes('heading', { size: 'md', accent: 'yellow' }).run();
+    editor
+      .chain()
+      .setNodeSelection(0)
+      .updateAttributes('heading', { size: 'md', accent: 'yellow' })
+      .run();
 
     const html = editor.getHTML();
     expect(html).toContain('rc-h-md');
@@ -150,7 +154,9 @@ describe('RCTag', () => {
     const editor = makeEditor();
     editor.commands.setContent('<p><span class="rc-tag rc-tag-plain rc-tag-green">Live</span></p>');
     const marks = editor.getJSON().content?.[0]?.content?.[0]?.marks;
-    expect(marks).toEqual([expect.objectContaining({ type: 'rcTag', attrs: { variant: 'plain', color: 'green' } })]);
+    expect(marks).toEqual([
+      expect.objectContaining({ type: 'rcTag', attrs: { variant: 'plain', color: 'green' } }),
+    ]);
   });
 
   it('unsetRCTag removes the mark', () => {
@@ -173,20 +179,28 @@ describe('createFullExtensions with text stored by the former compact preset', (
     const editor = new Editor({ extensions: createFullExtensions() });
     editors.push(editor);
 
-    expect(() => editor.commands.setContent({
-      type: 'doc',
-      content: [
-        {
-          type: 'heading',
-          attrs: { level: 2, size: 'md', align: 'start' },
-          content: [{ type: 'text', text: 'Susipažink su Lijana!' }],
-        },
-        {
-          type: 'paragraph',
-          content: [{ type: 'text', text: 'Maskotė', marks: [{ type: 'rcTag', attrs: { variant: 'filled', color: 'yellow' } }] }],
-        },
-      ],
-    })).not.toThrow();
+    expect(() =>
+      editor.commands.setContent({
+        type: 'doc',
+        content: [
+          {
+            type: 'heading',
+            attrs: { level: 2, size: 'md', align: 'start' },
+            content: [{ type: 'text', text: 'Susipažink su Lijana!' }],
+          },
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'text',
+                text: 'Maskotė',
+                marks: [{ type: 'rcTag', attrs: { variant: 'filled', color: 'yellow' } }],
+              },
+            ],
+          },
+        ],
+      }),
+    ).not.toThrow();
 
     const html = editor.getHTML();
     expect(html).toContain('rc-h-md');
@@ -209,14 +223,22 @@ describe('createFullExtensions with text stored by the former compact preset', (
 
 describe('stored HTML', () => {
   // Regression: some extensions write wrappers they have no rule to read, so saved tables and videos opened locked.
-  it.each(Object.entries({
-    ...elements,
-    tableWithHead: '<table><colgroup><col></colgroup><thead><tr><th><p>a</p></th></tr></thead><tbody><tr><td><p>b</p></td></tr></tbody></table>',
-    video: '<video src="/a.mp4" controls="true"></video>',
-  }))('reopens its own output: %s', (_name, content) => {
+  it.each(
+    Object.entries({
+      ...elements,
+      tableWithHead:
+        '<table><colgroup><col></colgroup><thead><tr><th><p>a</p></th></tr></thead><tbody><tr><td><p>b</p></td></tr></tbody></table>',
+      video: '<video src="/a.mp4" controls="true"></video>',
+    }),
+  )('reopens its own output: %s', (_name, content) => {
     const saved = new Editor({ extensions: createFullExtensions(), content });
     const onContentError = vi.fn();
-    const reopened = new Editor({ extensions: createFullExtensions(), content: saved.getHTML(), enableContentCheck: true, onContentError });
+    const reopened = new Editor({
+      extensions: createFullExtensions(),
+      content: saved.getHTML(),
+      enableContentCheck: true,
+      onContentError,
+    });
     editors.push(saved, reopened);
 
     expect(onContentError).not.toHaveBeenCalled();
@@ -227,7 +249,10 @@ describe('stored HTML', () => {
 describe('createMarksExtensions (hero fields, process steps, etc.)', () => {
   it('preserves a legacy introduction over the limit while preventing additional characters', () => {
     const text = 'ą'.repeat(201);
-    const editor = new Editor({ extensions: createMarksExtensions({ maxCharacters: 200 }), content: `<p>${text}</p>` });
+    const editor = new Editor({
+      extensions: createMarksExtensions({ maxCharacters: 200 }),
+      content: `<p>${text}</p>`,
+    });
     editors.push(editor);
     editor.commands.setTextSelection(1);
     expect(editor.getText()).toBe(text);

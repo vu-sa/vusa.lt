@@ -17,7 +17,11 @@ const Host = defineComponent({
     pull = usePullToRefresh(root, () => canPull.value);
     onPageRefresh(refreshList);
 
-    return () => h('div', { ref: root }, [h('p', 'Turinys'), h('div', { class: 'canvas', style: 'touch-action: none' })]);
+    return () =>
+      h('div', { ref: root }, [
+        h('p', 'Turinys'),
+        h('div', { class: 'canvas', style: 'touch-action: none' }),
+      ]);
   },
 });
 
@@ -25,7 +29,9 @@ let wrapper: ReturnType<typeof mount>;
 
 function touch(type: string, y = 0, x = 0, target = 'p') {
   const event = new Event(type, { bubbles: true, cancelable: true });
-  Object.defineProperty(event, 'touches', { value: type === 'touchend' ? [] : [{ clientX: x, clientY: y }] });
+  Object.defineProperty(event, 'touches', {
+    value: type === 'touchend' ? [] : [{ clientX: x, clientY: y }],
+  });
   wrapper.get(target).element.dispatchEvent(event);
 
   return event;
@@ -34,7 +40,7 @@ function touch(type: string, y = 0, x = 0, target = 'p') {
 beforeEach(() => {
   canPull.value = true;
   vi.clearAllMocks();
-  vi.mocked(router.reload).mockImplementation(options => options?.onStart?.({} as never));
+  vi.mocked(router.reload).mockImplementation((options) => options?.onStart?.({} as never));
   wrapper = mount(Host, { attachTo: document.body });
 });
 
@@ -74,8 +80,22 @@ describe('usePullToRefresh', () => {
   });
 
   it.each([
-    ['the page is scrolled down', () => { wrapper.element.scrollTop = 50; }, 'p', 0],
-    ['a form or an open sheet holds the page', () => { canPull.value = false; }, 'p', 0],
+    [
+      'the page is scrolled down',
+      () => {
+        wrapper.element.scrollTop = 50;
+      },
+      'p',
+      0,
+    ],
+    [
+      'a form or an open sheet holds the page',
+      () => {
+        canPull.value = false;
+      },
+      'p',
+      0,
+    ],
     ['the finger moves sideways', () => undefined, 'p', 400],
     ['the finger is on something that drags by itself', () => undefined, '.canvas', 0],
   ])('leaves the touch alone when %s', (_, arrange, target, x) => {

@@ -16,6 +16,9 @@ const props = defineProps<{
 }>();
 function submit(form: unknown): void {
   const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'dutyTypes';
-  (form as InertiaForm<Record<string, unknown>>).patch(route(`${resource}.update`, props.contentType.id), { preserveScroll: true });
+  (form as InertiaForm<Record<string, unknown>>).patch(
+    route(`${resource}.update`, props.contentType.id),
+    { preserveScroll: true },
+  );
 }
 </script>

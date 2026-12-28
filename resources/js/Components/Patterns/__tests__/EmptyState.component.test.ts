@@ -1,6 +1,6 @@
-import { defineComponent, markRaw } from 'vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
+import { defineComponent, markRaw } from 'vue';
 
 import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
 
@@ -38,9 +38,11 @@ describe('EmptyState (Patterns)', () => {
   });
 
   it('renders a custom icon in a square hairline chip rather than rounded-full', () => {
-    const TestIcon = markRaw(defineComponent({
-      template: '<svg data-testid="test-icon" />',
-    }));
+    const TestIcon = markRaw(
+      defineComponent({
+        template: '<svg data-testid="test-icon" />',
+      }),
+    );
 
     const wrapper = mount(EmptyState, {
       props: {

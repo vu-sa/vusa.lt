@@ -1,4 +1,14 @@
-import { DocumentStatus, GoalStatus, InstitutionActivityStatus, LearningImportance, LearningStepKind, MailingListMode, MailingListSyncStatus, SupportRequestStatus, VoteValue } from '@/Types/enums';
+import {
+  DocumentStatus,
+  GoalStatus,
+  InstitutionActivityStatus,
+  LearningImportance,
+  LearningStepKind,
+  MailingListMode,
+  MailingListSyncStatus,
+  SupportRequestStatus,
+  VoteValue,
+} from '@/Types/enums';
 
 export type StatusRole = 'neutral' | 'info' | 'progress' | 'attention' | 'success' | 'danger';
 
@@ -18,7 +28,13 @@ export const statusRoleClasses: Record<StatusRole, string> = {
   danger: 'border-status-danger-border bg-status-danger-surface text-status-danger',
 };
 
-export type ReservationResourceStatus = 'created' | 'reserved' | 'lent' | 'returned' | 'rejected' | 'cancelled';
+export type ReservationResourceStatus =
+  | 'created'
+  | 'reserved'
+  | 'lent'
+  | 'returned'
+  | 'rejected'
+  | 'cancelled';
 export type MeetingCompletionStatus = 'complete' | 'incomplete' | 'no_items';
 export type TaskStatus = 'completed' | 'cancelled' | 'open' | 'due_soon' | 'overdue';
 export type ContentStatus = 'published' | 'scheduled' | 'draft';
@@ -83,12 +99,13 @@ export const voteStatuses: Record<VoteValue | MissingVoteStatus, StatusPresentat
   not_recorded: status('Nebalsuota', 'attention'),
 };
 
-export const studentBenefitStatuses: Record<VoteValue | UnknownBenefitStatus, StatusPresentation> = {
-  [VoteValue.Positive]: status('Palanku', 'success'),
-  [VoteValue.Negative]: status('Nepalanku', 'danger'),
-  [VoteValue.Neutral]: status('Neutralu', 'neutral'),
-  unknown: status('Nežinoma', 'attention'),
-};
+export const studentBenefitStatuses: Record<VoteValue | UnknownBenefitStatus, StatusPresentation> =
+  {
+    [VoteValue.Positive]: status('Palanku', 'success'),
+    [VoteValue.Negative]: status('Nepalanku', 'danger'),
+    [VoteValue.Neutral]: status('Neutralu', 'neutral'),
+    unknown: status('Nežinoma', 'attention'),
+  };
 
 /** One word and role per agenda item outcome — admin records, lists and the public meeting page alike. */
 export const agendaItemStatuses: Record<AgendaItemStatus, StatusPresentation> = {
@@ -119,13 +136,46 @@ export const agendaHandoffStatuses: Record<AgendaHandoffStatus, StatusPresentati
 };
 
 /** The ink, surface, border and dot of one role, for places that colour a part rather than render a StatusBadge. */
-export const statusRoleParts: Record<StatusRole, { text: string; surface: string; border: string; dot: string }> = {
-  neutral: { text: 'text-status-neutral', surface: 'bg-status-neutral-surface', border: 'border-status-neutral-border', dot: 'bg-status-neutral' },
-  info: { text: 'text-status-info', surface: 'bg-status-info-surface', border: 'border-status-info-border', dot: 'bg-status-info' },
-  progress: { text: 'text-status-progress', surface: 'bg-status-progress-surface', border: 'border-status-progress-border', dot: 'bg-status-progress' },
-  attention: { text: 'text-status-attention', surface: 'bg-status-attention-surface', border: 'border-status-attention-border', dot: 'bg-status-attention' },
-  success: { text: 'text-status-success', surface: 'bg-status-success-surface', border: 'border-status-success-border', dot: 'bg-status-success' },
-  danger: { text: 'text-status-danger', surface: 'bg-status-danger-surface', border: 'border-status-danger-border', dot: 'bg-status-danger' },
+export const statusRoleParts: Record<
+  StatusRole,
+  { text: string; surface: string; border: string; dot: string }
+> = {
+  neutral: {
+    text: 'text-status-neutral',
+    surface: 'bg-status-neutral-surface',
+    border: 'border-status-neutral-border',
+    dot: 'bg-status-neutral',
+  },
+  info: {
+    text: 'text-status-info',
+    surface: 'bg-status-info-surface',
+    border: 'border-status-info-border',
+    dot: 'bg-status-info',
+  },
+  progress: {
+    text: 'text-status-progress',
+    surface: 'bg-status-progress-surface',
+    border: 'border-status-progress-border',
+    dot: 'bg-status-progress',
+  },
+  attention: {
+    text: 'text-status-attention',
+    surface: 'bg-status-attention-surface',
+    border: 'border-status-attention-border',
+    dot: 'bg-status-attention',
+  },
+  success: {
+    text: 'text-status-success',
+    surface: 'bg-status-success-surface',
+    border: 'border-status-success-border',
+    dot: 'bg-status-success',
+  },
+  danger: {
+    text: 'text-status-danger',
+    surface: 'bg-status-danger-surface',
+    border: 'border-status-danger-border',
+    dot: 'bg-status-danger',
+  },
 };
 
 /** Translucent status surfaces for backdrop-blurred cards, falling back to solid in high contrast. */
@@ -161,7 +211,10 @@ export const operatingStatuses = {
 export const archivedStatus: StatusPresentation = status('common.archive.status', 'neutral');
 export const notReservableStatus: StatusPresentation = status('Nerezervuojamas', 'neutral');
 /** Capacity counts items from reservations whose time ended but were not returned. */
-export const resourceAvailabilityDiscrepancyStatus: StatusPresentation = status('Pasibaigęs laikas', 'attention');
+export const resourceAvailabilityDiscrepancyStatus: StatusPresentation = status(
+  'Pasibaigęs laikas',
+  'attention',
+);
 export const deletedMemberStatus: StatusPresentation = status('Ištrintas', 'neutral');
 
 export const bannerStatuses = {
@@ -204,7 +257,10 @@ export const mailingListModes: Record<MailingListMode, StatusPresentation> = {
 
 export const mailingListSyncStatuses: Record<MailingListSyncStatus, StatusPresentation> = {
   [MailingListSyncStatus.Synced]: status('mailing_lists.sync_statuses.synced', 'success'),
-  [MailingListSyncStatus.NeedsReview]: status('mailing_lists.sync_statuses.needs_review', 'attention'),
+  [MailingListSyncStatus.NeedsReview]: status(
+    'mailing_lists.sync_statuses.needs_review',
+    'attention',
+  ),
   [MailingListSyncStatus.Failed]: status('mailing_lists.sync_statuses.failed', 'danger'),
 };
 
@@ -260,7 +316,10 @@ function status(label: string, role: StatusRole, uppercase = false): StatusPrese
 }
 
 /** A value from an untyped source (a search document, a facet) mapped to its status, or none when unnamed. */
-export function statusFor<K extends string, T extends StatusPresentation>(map: Record<K, T>, value: string | null | undefined): T | null {
+export function statusFor<K extends string, T extends StatusPresentation>(
+  map: Record<K, T>,
+  value: string | null | undefined,
+): T | null {
   return value && Object.hasOwn(map, value) ? map[value as K]! : null;
 }
 

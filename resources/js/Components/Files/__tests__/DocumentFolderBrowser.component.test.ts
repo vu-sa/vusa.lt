@@ -1,14 +1,14 @@
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { Checkbox } from '@/Components/ui/checkbox';
-import { DocumentStatus } from '@/Types/enums';
-import { commonStubs } from '@/tests/stubs';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { commonStubs } from '@/tests/stubs';
+import { DocumentStatus } from '@/Types/enums';
 
-import type { DocumentFolderListing, DocumentFolderRow } from '../types';
 import DocumentFolderBrowser from '../DocumentFolderBrowser.vue';
+import type { DocumentFolderListing, DocumentFolderRow } from '../types';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 
@@ -38,9 +38,27 @@ const file = (overrides: Partial<DocumentFolderRow> = {}): DocumentFolderRow => 
 
 const listing = (overrides: Partial<DocumentFolderListing> = {}): DocumentFolderListing => ({
   path: 'Dokumentų sistema/MIF',
-  breadcrumbs: [{ name: 'Dokumentų sistema', path: 'Dokumentų sistema' }, { name: 'MIF', path: 'Dokumentų sistema/MIF' }],
-  folders: [{ name: 'Protokolai', path: 'Dokumentų sistema/MIF/Protokolai', counts: { published: 12, pending: 2, hidden: 0 } }],
-  files: [file(), file({ id: 2, name: 'Planas.pdf', title: 'Planas', status: DocumentStatus.Pending, public_url: null })],
+  breadcrumbs: [
+    { name: 'Dokumentų sistema', path: 'Dokumentų sistema' },
+    { name: 'MIF', path: 'Dokumentų sistema/MIF' },
+  ],
+  folders: [
+    {
+      name: 'Protokolai',
+      path: 'Dokumentų sistema/MIF/Protokolai',
+      counts: { published: 12, pending: 2, hidden: 0 },
+    },
+  ],
+  files: [
+    file(),
+    file({
+      id: 2,
+      name: 'Planas.pdf',
+      title: 'Planas',
+      status: DocumentStatus.Pending,
+      public_url: null,
+    }),
+  ],
   next_offset: null,
   content_types: ['Nuostatai', 'Protokolai'],
   ...overrides,
@@ -54,17 +72,23 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/mano/documents');
   stubGlobal('route', (name: string) => `http://localhost/mocked/${name}`);
   responses = [listing()];
-  stubGlobal('fetch', vi.fn().mockImplementation(async (url: string | URL, init?: RequestInit) => {
-    const request = url.toString().includes('api.v1.admin.documents.status')
-      ? JSON.parse(String(init?.body)) as { document_ids: number[]; status: DocumentStatus }
-      : null;
-    const body = request
-      ? { success: true, data: request.document_ids.map(id => file({ id, status: request.status })) }
-      : { success: true, data: responses.shift() ?? listing() };
-    const text = JSON.stringify(body);
+  stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (url: string | URL, init?: RequestInit) => {
+      const request = url.toString().includes('api.v1.admin.documents.status')
+        ? (JSON.parse(String(init?.body)) as { document_ids: number[]; status: DocumentStatus })
+        : null;
+      const body = request
+        ? {
+            success: true,
+            data: request.document_ids.map((id) => file({ id, status: request.status })),
+          }
+        : { success: true, data: responses.shift() ?? listing() };
+      const text = JSON.stringify(body);
 
-    return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json' } });
-  }));
+      return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }),
+  );
   vi.mocked(router.post).mockClear();
   vi.mocked(router.reload).mockClear();
 });
@@ -79,44 +103,70 @@ afterEach(() => {
 
 async function mountBrowser(props: Record<string, unknown> = {}) {
   const wrapper = mount(DocumentFolderBrowser, {
-    props: { eyebrow: 'Svetainė · Dokumentai', title: 'Dokumentai', pendingCount: 2, removedCount: 0, ...props },
-    global: { stubs: {
-      ...commonStubs,
-      Head: true,
-      CollectionTitleBand: true,
-      SpotlightPopover: { template: '<div><slot /></div>' },
-      // A reka dropdown; its own tests cover it. Here only what it is given and what it emits matter.
-      CollectionStatusMenu: { name: 'CollectionStatusMenu', props: ['status', 'modelValue', 'options', 'editable', 'pending'], emits: ['update:modelValue'], template: '<span />' },
-    } },
+    props: {
+      eyebrow: 'Svetainė · Dokumentai',
+      title: 'Dokumentai',
+      pendingCount: 2,
+      removedCount: 0,
+      ...props,
+    },
+    global: {
+      stubs: {
+        ...commonStubs,
+        Head: true,
+        CollectionTitleBand: true,
+        SpotlightPopover: { template: '<div><slot /></div>' },
+        // A reka dropdown; its own tests cover it. Here only what it is given and what it emits matter.
+        CollectionStatusMenu: {
+          name: 'CollectionStatusMenu',
+          props: ['status', 'modelValue', 'options', 'editable', 'pending'],
+          emits: ['update:modelValue'],
+          template: '<span />',
+        },
+      },
+    },
   });
   await flushPromises();
 
   return wrapper;
 }
 
-const folderCalls = () => vi.mocked(fetch).mock.calls.filter(([url]) => url.toString().includes('api.v1.admin.documents.folder'));
+const folderCalls = () =>
+  vi
+    .mocked(fetch)
+    .mock.calls.filter(([url]) => url.toString().includes('api.v1.admin.documents.folder'));
 const lastFolderParams = () => new URL(folderCalls().at(-1)![0].toString()).searchParams;
-const statusCalls = () => vi.mocked(fetch).mock.calls.filter(([url]) => url.toString().includes('api.v1.admin.documents.status'));
+const statusCalls = () =>
+  vi
+    .mocked(fetch)
+    .mock.calls.filter(([url]) => url.toString().includes('api.v1.admin.documents.status'));
 const setStatus = (wrapper: ReturnType<typeof mount>, index: number, value: DocumentStatus) =>
-  wrapper.findAll('[data-slot="document-file"]')[index].findComponent({ name: 'CollectionStatusMenu' }).vm.$emit('update:modelValue', value);
+  wrapper
+    .findAll('[data-slot="document-file"]')
+    [index].findComponent({ name: 'CollectionStatusMenu' })
+    .vm.$emit('update:modelValue', value);
 const segment = (wrapper: ReturnType<typeof mount>, group: string, label: string) =>
-  wrapper.get(`[data-slot="${group}"]`).findAll('button').find(button => button.text().startsWith(label))!;
+  wrapper
+    .get(`[data-slot="${group}"]`)
+    .findAll('button')
+    .find((button) => button.text().startsWith(label))!;
 
 describe('DocumentFolderBrowser', () => {
   it.each([
     [991, 'document-folder-list', 'document-folder-table'],
     [992, 'document-folder-table', 'document-folder-list'],
   ])('chooses the listing layout at a container width of %i px', async (width, visible, hidden) => {
-    const measure = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.dataset.slot === 'document-folder-browser' ? width : 0;
-    });
+    const measure = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.dataset.slot === 'document-folder-browser' ? width : 0;
+      });
 
     try {
       const wrapper = await mountBrowser();
       expect(wrapper.get(`[data-slot="${visible}"]`).text()).toContain('Nuostatai 2024');
       expect(wrapper.find(`[data-slot="${hidden}"]`).exists()).toBe(false);
-    }
-    finally {
+    } finally {
       measure.mockRestore();
     }
   });
@@ -166,7 +216,9 @@ describe('DocumentFolderBrowser', () => {
   it('offers the removed filter only while there is something removed', async () => {
     const wrapper = await mountBrowser();
 
-    expect(wrapper.get('[data-slot="document-status-filter"]').text()).not.toContain('Pašalinti iš SharePoint');
+    expect(wrapper.get('[data-slot="document-status-filter"]').text()).not.toContain(
+      'Pašalinti iš SharePoint',
+    );
   });
 
   it('says when a published file has no public link yet', async () => {
@@ -199,12 +251,26 @@ describe('DocumentFolderBrowser', () => {
     await flushPromises();
 
     expect(router.post).not.toHaveBeenCalled();
-    expect(JSON.parse(String((statusCalls()[0][1] as RequestInit).body))).toEqual({ document_ids: [2], status: 'published' });
+    expect(JSON.parse(String((statusCalls()[0][1] as RequestInit).body))).toEqual({
+      document_ids: [2],
+      status: 'published',
+    });
     expect(router.reload).toHaveBeenCalledWith({ only: ['discovery'] });
   });
 
   it('asks first when metadata is missing', async () => {
-    responses = [listing({ files: [file({ id: 3, status: DocumentStatus.Hidden, problems: ['document_date'], public_url: null })] })];
+    responses = [
+      listing({
+        files: [
+          file({
+            id: 3,
+            status: DocumentStatus.Hidden,
+            problems: ['document_date'],
+            public_url: null,
+          }),
+        ],
+      }),
+    ];
     const wrapper = await mountBrowser();
 
     setStatus(wrapper, 0, DocumentStatus.Published);
@@ -221,7 +287,7 @@ describe('DocumentFolderBrowser', () => {
       if (!url.toString().includes('api.v1.admin.documents.status')) return fetchListing(url, init);
 
       const request = JSON.parse(String(init?.body)) as { document_ids: number[] };
-      await new Promise<void>(resolve => finish.set(request.document_ids[0]!, resolve));
+      await new Promise<void>((resolve) => finish.set(request.document_ids[0]!, resolve));
 
       return fetchListing(url, init);
     });
@@ -254,13 +320,23 @@ describe('DocumentFolderBrowser', () => {
 
   it('keeps checking a newly published file until its link exists, then stops', async () => {
     vi.useFakeTimers();
-    responses = [listing({ files: [file({ id: 2, status: DocumentStatus.Pending, public_url: null })] })];
+    responses = [
+      listing({ files: [file({ id: 2, status: DocumentStatus.Pending, public_url: null })] }),
+    ];
     vi.mocked(fetch).mockImplementation(async (url: string | URL) => {
       const body = url.toString().includes('api.v1.admin.documents.status')
         ? { success: true, data: [file({ id: 2, public_url: null, sync_status: 'pending' })] }
-        : { success: true, data: responses.shift() ?? listing({ files: [file({ id: 2, public_url: null, sync_status: 'pending' })] }) };
+        : {
+            success: true,
+            data:
+              responses.shift() ??
+              listing({ files: [file({ id: 2, public_url: null, sync_status: 'pending' })] }),
+          };
 
-      return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     });
     const wrapper = await mountBrowser();
 
@@ -268,7 +344,11 @@ describe('DocumentFolderBrowser', () => {
     await flushPromises();
     const afterPublish = folderCalls().length;
 
-    responses = [listing({ files: [file({ id: 2, public_url: 'https://vusa.lt/d/x', sync_status: 'success' })] })];
+    responses = [
+      listing({
+        files: [file({ id: 2, public_url: 'https://vusa.lt/d/x', sync_status: 'success' })],
+      }),
+    ];
     await vi.advanceTimersByTimeAsync(3000);
     await flushPromises();
 
@@ -280,7 +360,10 @@ describe('DocumentFolderBrowser', () => {
   });
 
   it('adds the next files on "common.show_more"', async () => {
-    responses = [listing({ next_offset: 100 }), listing({ folders: [], files: [file({ id: 9, title: 'Kitas' })], next_offset: null })];
+    responses = [
+      listing({ next_offset: 100 }),
+      listing({ folders: [], files: [file({ id: 9, title: 'Kitas' })], next_offset: null }),
+    ];
     const wrapper = await mountBrowser();
 
     await wrapper.get('[data-slot="document-folder-more"]').trigger('click');
@@ -302,11 +385,16 @@ describe('DocumentFolderBrowser', () => {
     await wrapper.get('[data-slot="document-bulk-publish"]').trigger('click');
     await flushPromises();
 
-    expect(JSON.parse(String((statusCalls()[0][1] as RequestInit).body))).toEqual({ document_ids: [1, 2], status: 'published' });
+    expect(JSON.parse(String((statusCalls()[0][1] as RequestInit).body))).toEqual({
+      document_ids: [1, 2],
+      status: 'published',
+    });
   });
 
   it('offers hiding waiting files as well as publishing them', async () => {
-    responses = [listing({ files: [file({ id: 2, status: DocumentStatus.Pending, public_url: null })] })];
+    responses = [
+      listing({ files: [file({ id: 2, status: DocumentStatus.Pending, public_url: null })] }),
+    ];
     const wrapper = await mountBrowser();
 
     wrapper.findComponent(Checkbox).vm.$emit('update:modelValue', true);
@@ -316,23 +404,31 @@ describe('DocumentFolderBrowser', () => {
     expect(wrapper.find('[data-slot="document-bulk-hide"]').exists()).toBe(true);
   });
 
-  it('names a file\'s folder relative to the open one, shortening deep paths', async () => {
-    responses = [listing({ files: [
-      file({ id: 1, sharepoint_path: 'Dokumentų sistema/MIF' }),
-      file({ id: 2, sharepoint_path: 'Dokumentų sistema/MIF/Protokolai' }),
-      file({ id: 3, sharepoint_path: 'Dokumentų sistema/MIF/Ataskaitos/2025/Metinės' }),
-    ] })];
+  it("names a file's folder relative to the open one, shortening deep paths", async () => {
+    responses = [
+      listing({
+        files: [
+          file({ id: 1, sharepoint_path: 'Dokumentų sistema/MIF' }),
+          file({ id: 2, sharepoint_path: 'Dokumentų sistema/MIF/Protokolai' }),
+          file({ id: 3, sharepoint_path: 'Dokumentų sistema/MIF/Ataskaitos/2025/Metinės' }),
+        ],
+      }),
+    ];
     const wrapper = await mountBrowser();
     const rows = wrapper.findAll('[data-slot="document-file"]');
 
     expect(rows[0].text()).not.toContain('Dokumentų sistema');
     expect(rows[1].text()).toContain('Protokolai');
     expect(rows[2].text()).toContain('Ataskaitos / … / Metinės');
-    expect(rows[2].find('[title="Dokumentų sistema/MIF/Ataskaitos/2025/Metinės"]').exists()).toBe(true);
+    expect(rows[2].find('[title="Dokumentų sistema/MIF/Ataskaitos/2025/Metinės"]').exists()).toBe(
+      true,
+    );
   });
 
   it('deletes a removed file after asking', async () => {
-    responses = [listing({ files: [file({ id: 4, removed_from_sharepoint_at: '2026-10-01T00:00:00Z' })] })];
+    responses = [
+      listing({ files: [file({ id: 4, removed_from_sharepoint_at: '2026-10-01T00:00:00Z' })] }),
+    ];
     const wrapper = await mountBrowser({ removedCount: 1 });
 
     wrapper.findComponent({ name: 'CollectionRowActions' }).vm.$emit('select', 'delete');
@@ -343,7 +439,9 @@ describe('DocumentFolderBrowser', () => {
     dialog.vm.$emit('confirm');
     await flushPromises();
 
-    const call = vi.mocked(fetch).mock.calls.find(([url]) => url.toString().includes('api.v1.admin.documents.destroyRemoved'));
+    const call = vi
+      .mocked(fetch)
+      .mock.calls.find(([url]) => url.toString().includes('api.v1.admin.documents.destroyRemoved'));
     expect((call![1] as RequestInit).method).toBe('DELETE');
     expect(JSON.parse(String((call![1] as RequestInit).body))).toEqual({ document_ids: [4] });
   });

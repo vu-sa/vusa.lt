@@ -5,7 +5,7 @@ import { siteAnalytics, tenantOptions } from '@/mocks/statisticsFixtures';
 
 import ShowSvetaine from './ShowSvetaine.vue';
 
-const mif = tenantOptions.find(tenant => tenant.shortname === 'VU SA MIF');
+const mif = tenantOptions.find((tenant) => tenant.shortname === 'VU SA MIF');
 
 /** Svetainė overview: what waits for the editor, then the site's traffic. */
 const meta = preview.meta({
@@ -27,7 +27,13 @@ export const SeveralUnits = meta.story();
 export const OneUnit = meta.story({ args: { tenants: [mif] as never } });
 
 export const Unavailable = meta.story({
-  parameters: { apiRoutes: { 'analytics.overview': { data: { ...siteAnalytics, available: false, totals: null, series: [], topPages: [] } } } },
+  parameters: {
+    apiRoutes: {
+      'analytics.overview': {
+        data: { ...siteAnalytics, available: false, totals: null, series: [], topPages: [] },
+      },
+    },
+  },
 });
 
 export const Phone = meta.story({ ...phoneStory });

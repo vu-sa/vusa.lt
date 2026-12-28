@@ -45,20 +45,34 @@ export function isMonthEndAligned(date: Date): boolean {
  *   glance rather than something you discover by opening the inspector.
  */
 export function renderDutiableBars(ctx: DutiableBarContext): void {
-  const { g, x, colors, timelineColors, layoutRows, innerWidth, selectedIds, staged, onSelect, onHover } = ctx;
+  const {
+    g,
+    x,
+    colors,
+    timelineColors,
+    layoutRows,
+    innerWidth,
+    selectedIds,
+    staged,
+    onSelect,
+    onHover,
+  } = ctx;
 
-  const bars = layoutRows.filter((r): r is TimelineLayoutRow & { row: ParsedRow } => r.row !== undefined);
+  const bars = layoutRows.filter(
+    (r): r is TimelineLayoutRow & { row: ParsedRow } => r.row !== undefined,
+  );
 
   const layer = g.append('g').attr('class', 'dutiable-bars');
 
-  const groups = layer.selectAll<SVGGElement, typeof bars[number]>('g.dutiable-bar')
-    .data(bars, d => d.row.id)
+  const groups = layer
+    .selectAll<SVGGElement, (typeof bars)[number]>('g.dutiable-bar')
+    .data(bars, (d) => d.row.id)
     .join('g')
     .attr('class', 'dutiable-bar')
-    .attr('data-row-id', d => d.row.id)
-    .style('cursor', d => (d.row.editable ? 'grab' : 'pointer'));
+    .attr('data-row-id', (d) => d.row.id)
+    .style('cursor', (d) => (d.row.editable ? 'grab' : 'pointer'));
 
-  const resolved = (d: typeof bars[number]) => {
+  const resolved = (d: (typeof bars)[number]) => {
     const override = staged.get(d.row.id);
 
     if (!override) return { start: d.row.startDate, end: d.row.endDate };
@@ -71,23 +85,24 @@ export function renderDutiableBars(ctx: DutiableBarContext): void {
 
   // An open-ended bar runs to the right edge; it is capped with an arrow rather than
   // a hard end so it never reads as "ends here".
-  const barX = (d: typeof bars[number]) => x(resolved(d).start);
-  const barW = (d: typeof bars[number]) => {
+  const barX = (d: (typeof bars)[number]) => x(resolved(d).start);
+  const barW = (d: (typeof bars)[number]) => {
     const { start, end } = resolved(d);
     const right = end ? x(end) : innerWidth;
 
     return Math.max(2, right - x(start));
   };
 
-  groups.selectAll('rect.bar-body')
-    .data(d => [d])
+  groups
+    .selectAll('rect.bar-body')
+    .data((d) => [d])
     .join('rect')
     .attr('class', 'bar-body')
     .attr('x', barX)
-    .attr('y', d => d.top + BAR_INSET / 2)
+    .attr('y', (d) => d.top + BAR_INSET / 2)
     .attr('width', barW)
-    .attr('height', d => d.height - BAR_INSET)
-    .attr('fill', d => barFill(d.row, timelineColors, staged.get(d.row.id)))
+    .attr('height', (d) => d.height - BAR_INSET)
+    .attr('fill', (d) => barFill(d.row, timelineColors, staged.get(d.row.id)))
     // Selection wins the stroke, then a cross-tenant representative's outline, so tenant and
     // active/former read off the same bar at once. Ex officio is the dashed edge alone.
     .attr('stroke', (d) => {
@@ -101,10 +116,11 @@ export function renderDutiableBars(ctx: DutiableBarContext): void {
 
       return d.row.tenant_id !== null || d.row.is_derived ? 1.5 : 0;
     })
-    .attr('stroke-dasharray', d => (d.row.is_derived ? '4,3' : null));
+    .attr('stroke-dasharray', (d) => (d.row.is_derived ? '4,3' : null));
 
-  groups.selectAll('polygon.open-ended-cap')
-    .data(d => (resolved(d).end === null ? [d] : []))
+  groups
+    .selectAll('polygon.open-ended-cap')
+    .data((d) => (resolved(d).end === null ? [d] : []))
     .join('polygon')
     .attr('class', 'open-ended-cap')
     .attr('points', (d) => {
@@ -114,7 +130,7 @@ export function renderDutiableBars(ctx: DutiableBarContext): void {
 
       return `${right - 8},${top} ${right},${mid} ${right - 8},${top + d.height - BAR_INSET}`;
     })
-    .attr('fill', d => barFill(d.row, timelineColors, staged.get(d.row.id)))
+    .attr('fill', (d) => barFill(d.row, timelineColors, staged.get(d.row.id)))
     .attr('pointer-events', 'none');
 
   renderOffBoundaryMarks(groups, x, colors, resolved);
@@ -138,21 +154,25 @@ function renderEdgeHandles(
   barX: (d: TimelineLayoutRow & { row: ParsedRow }) => number,
   barW: (d: TimelineLayoutRow & { row: ParsedRow }) => number,
 ): void {
-  const edges: Array<{ handle: 'start' | 'end'; offset: (d: TimelineLayoutRow & { row: ParsedRow }) => number }> = [
-    { handle: 'start', offset: d => barX(d) - HANDLE_WIDTH_PX / 2 },
-    { handle: 'end', offset: d => barX(d) + barW(d) - HANDLE_WIDTH_PX / 2 },
+  const edges: Array<{
+    handle: 'start' | 'end';
+    offset: (d: TimelineLayoutRow & { row: ParsedRow }) => number;
+  }> = [
+    { handle: 'start', offset: (d) => barX(d) - HANDLE_WIDTH_PX / 2 },
+    { handle: 'end', offset: (d) => barX(d) + barW(d) - HANDLE_WIDTH_PX / 2 },
   ];
 
   for (const edge of edges) {
-    groups.selectAll(`rect.bar-handle-${edge.handle}`)
-      .data(d => (d.row.editable ? [d] : []))
+    groups
+      .selectAll(`rect.bar-handle-${edge.handle}`)
+      .data((d) => (d.row.editable ? [d] : []))
       .join('rect')
       .attr('class', `bar-handle-${edge.handle}`)
       .attr('data-handle', edge.handle)
       .attr('x', edge.offset)
-      .attr('y', d => d.top)
+      .attr('y', (d) => d.top)
       .attr('width', HANDLE_WIDTH_PX)
-      .attr('height', d => d.height)
+      .attr('height', (d) => d.height)
       .attr('fill', 'transparent')
       .style('cursor', 'ew-resize');
   }
@@ -171,7 +191,11 @@ function parseLocal(value: string): Date {
  * Ended outranks ex-officio deliberately: a mirrored seat that ended in 2019 is history
  * like any other. The dashed stroke still says ex-officio either way.
  */
-export function barFill(row: ParsedRow, colors: TimelineColors, staged: StagedDates | undefined): string {
+export function barFill(
+  row: ParsedRow,
+  colors: TimelineColors,
+  staged: StagedDates | undefined,
+): string {
   if (staged?.projected) return colors.projected;
   if (staged) return colors.staged;
   if (!isActivePeriod(row.endDate)) return colors.former;
@@ -205,12 +229,17 @@ function renderOffBoundaryMarks(
 
     if (marks.length === 0) return;
 
-    const layer = d3.select(this).append('g').attr('class', 'off-boundary').attr('pointer-events', 'none');
+    const layer = d3
+      .select(this)
+      .append('g')
+      .attr('class', 'off-boundary')
+      .attr('pointer-events', 'none');
     const top = d.top + BAR_INSET / 2;
     const bottom = top + d.height - BAR_INSET;
 
     for (const mark of marks) {
-      layer.append('line')
+      layer
+        .append('line')
         .attr('x1', x(mark.date))
         .attr('x2', x(mark.date))
         .attr('y1', top - 2)
@@ -218,7 +247,8 @@ function renderOffBoundaryMarks(
         .attr('stroke', colors.yearMarker)
         .attr('stroke-width', 2);
 
-      layer.append('line')
+      layer
+        .append('line')
         .attr('x1', x(mark.anchor))
         .attr('x2', x(mark.date))
         .attr('y1', (top + bottom) / 2)

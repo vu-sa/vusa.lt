@@ -5,7 +5,7 @@ last_reviewed: 2026-09-30
 layout: home
 
 hero:
-  name: "vusa.lt gidas"
+  name: 'vusa.lt gidas'
   tagline: Mano VU SA platformos gidas administratoriams – kaip veikia kiekviena darbo sritis, puslapis ir teisė
   actions:
     - theme: brand

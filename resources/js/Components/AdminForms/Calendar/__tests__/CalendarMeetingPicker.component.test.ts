@@ -5,18 +5,20 @@ import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollect
 
 import CalendarMeetingPicker from '../CalendarMeetingPicker.vue';
 
-const mountPicker = (raw: Record<string, unknown> | null) => mount(CalendarMeetingPicker, {
-  props: {
-    isDraft: true,
-    modelValue: raw && { recordId: 'meeting-1', title: raw.title, raw } as unknown as NormalizedSearchHit,
-  },
-  global: {
-    stubs: {
-      FormPanel: { template: '<div><slot /></div>' },
-      CollectionSelectDialog: { template: '<div><slot name="trigger" /></div>' },
+const mountPicker = (raw: Record<string, unknown> | null) =>
+  mount(CalendarMeetingPicker, {
+    props: {
+      isDraft: true,
+      modelValue:
+        raw && ({ recordId: 'meeting-1', title: raw.title, raw } as unknown as NormalizedSearchHit),
     },
-  },
-});
+    global: {
+      stubs: {
+        FormPanel: { template: '<div><slot /></div>' },
+        CollectionSelectDialog: { template: '<div><slot name="trigger" /></div>' },
+      },
+    },
+  });
 
 describe('CalendarMeetingPicker', () => {
   it('names the chosen meeting as its own page does', () => {

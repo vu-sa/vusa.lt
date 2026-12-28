@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { contentStatuses } from '@/Constants/statusIcons';
 
-import CollectionStatusIcon from '../CollectionStatusIcon.vue';
 import CollectionRow from '../CollectionRow.vue';
+import CollectionStatusIcon from '../CollectionStatusIcon.vue';
 
 describe('compact collection row status', () => {
   it('shows an accessible green eye without badge chrome for published content', async () => {
@@ -18,7 +18,9 @@ describe('compact collection row status', () => {
   });
 
   it('centers the lead, content and action group vertically', () => {
-    const wrapper = mount(CollectionRow, { slots: { lead: '<span>status</span>', default: '<p>Title</p><p>Date</p>' } });
+    const wrapper = mount(CollectionRow, {
+      slots: { lead: '<span>status</span>', default: '<p>Title</p><p>Date</p>' },
+    });
     expect(wrapper.get('article > div').classes()).toContain('items-center');
   });
 });

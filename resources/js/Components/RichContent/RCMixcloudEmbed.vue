@@ -5,16 +5,16 @@
     <iframe
       :src="mounted ? embedUrl : undefined"
       frameborder="0"
-      allow="encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share;"
+      allow="encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share"
       title="Mixcloud Embed"
-      class="block w-full h-[120px] min-h-[120px]"
+      class="block h-[120px] min-h-[120px] w-full"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useDark, useMounted } from '@vueuse/core';
+import { computed } from 'vue';
 
 import type { SpotifyEmbed } from '@/Types/contentParts';
 

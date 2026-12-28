@@ -1,11 +1,13 @@
-import { describe, test, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, test, expect } from 'vite-plus/test';
 
 import ActivityTextDiff from '../ActivityTextDiff.vue';
 
 describe('ActivityTextDiff', () => {
   test('renders unchanged words as plain text, without ins/del', () => {
-    const wrapper = mount(ActivityTextDiff, { props: { old: 'the quick fox', new: 'the quick fox' } });
+    const wrapper = mount(ActivityTextDiff, {
+      props: { old: 'the quick fox', new: 'the quick fox' },
+    });
 
     expect(wrapper.find('ins').exists()).toBe(false);
     expect(wrapper.find('del').exists()).toBe(false);
@@ -62,7 +64,9 @@ describe('ActivityTextDiff', () => {
   });
 
   test('a short unchanged run is not collapsed', () => {
-    const wrapper = mount(ActivityTextDiff, { props: { old: 'a short old run', new: 'a short new run' } });
+    const wrapper = mount(ActivityTextDiff, {
+      props: { old: 'a short old run', new: 'a short new run' },
+    });
 
     expect(wrapper.find('button').exists()).toBe(false);
   });

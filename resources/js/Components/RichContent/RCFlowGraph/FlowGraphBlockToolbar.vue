@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -18,8 +22,8 @@ import { computed } from 'vue';
 import type { FlowGraph } from '@/Types/contentParts';
 
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
-import FlowGraphEditor from '../Types/FlowGraphEditor.vue';
 import type { ContentPart } from '../Types';
+import FlowGraphEditor from '../Types/FlowGraphEditor.vue';
 
 const props = defineProps<{
   content: ContentPart;
@@ -40,6 +44,6 @@ const emit = defineEmits<{
 
 const graph = computed<FlowGraph['json_content']>({
   get: () => props.content.json_content as FlowGraph['json_content'],
-  set: json_content => emit('update:content', { ...props.content, json_content }),
+  set: (json_content) => emit('update:content', { ...props.content, json_content }),
 });
 </script>

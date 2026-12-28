@@ -9,7 +9,10 @@
   >
     <template #default="{ item: institution }">
       <!-- Not CollectionRow: it folds a narrow row's action into ⋯, and this row's one job is that action. -->
-      <div :class="['flex items-center gap-3', ROW_PADDING_CLASS]" data-slot="institution-attention-row">
+      <div
+        :class="['flex items-center gap-3', ROW_PADDING_CLASS]"
+        data-slot="institution-attention-row"
+      >
         <InstitutionIcon :scope="institution.governance_scope" />
         <CollectionPrimaryCell
           :title="institution.name"
@@ -21,37 +24,74 @@
             <InstitutionName :name="institution.name" archived />
           </template>
           <template v-if="institution.activity_request" #sub>
-            <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5" data-slot="institution-request-sub">
+            <span
+              class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"
+              data-slot="institution-request-sub"
+            >
               <template v-if="institution.is_followed">
-                <span class="inline-flex items-center gap-1 text-foreground" data-slot="institution-followed-mark">
+                <span
+                  class="inline-flex items-center gap-1 text-foreground"
+                  data-slot="institution-followed-mark"
+                >
                   <Eye class="size-3.5" aria-hidden="true" />
                   {{ $t('Seki') }}
                 </span>
                 <span aria-hidden="true">·</span>
               </template>
-              <span>{{ $t(`activity_requests.campaigns.${institution.activity_request.campaign_type}`) }}</span>
+              <span>{{
+                $t(`activity_requests.campaigns.${institution.activity_request.campaign_type}`)
+              }}</span>
               <span aria-hidden="true">·</span>
               <span>
                 {{ formatDate(institution.activity_request.period_start) }} –
-                {{ institution.activity_request.period_end ? formatDate(institution.activity_request.period_end) : $t('activity_requests.legacy_period') }}
+                {{
+                  institution.activity_request.period_end
+                    ? formatDate(institution.activity_request.period_end)
+                    : $t('activity_requests.legacy_period')
+                }}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{{ $t('activity_requests.valid_until') }} {{ formatDate(institution.activity_request.expires_at) }}</span>
-              <template v-if="institution.activity_request.incomplete_meetings_count !== null && institution.activity_request.incomplete_meetings_count !== undefined">
+              <span
+                >{{ $t('activity_requests.valid_until') }}
+                {{ formatDate(institution.activity_request.expires_at) }}</span
+              >
+              <template
+                v-if="
+                  institution.activity_request.incomplete_meetings_count !== null &&
+                  institution.activity_request.incomplete_meetings_count !== undefined
+                "
+              >
                 <span aria-hidden="true">·</span>
                 <span
-                  :class="institution.activity_request.incomplete_meetings_count > 0 ? 'text-status-attention' : 'text-status-success'"
+                  :class="
+                    institution.activity_request.incomplete_meetings_count > 0
+                      ? 'text-status-attention'
+                      : 'text-status-success'
+                  "
                   data-slot="home-activity-request-progress"
                 >
-                  {{ institution.activity_request.incomplete_meetings_count > 0
-                    ? $t('activity_requests.complete_locked_badge', { count: String(institution.activity_request.incomplete_meetings_count) })
-                    : $t('activity_requests.ready_to_confirm') }}
+                  {{
+                    institution.activity_request.incomplete_meetings_count > 0
+                      ? $t('activity_requests.complete_locked_badge', {
+                          count: String(institution.activity_request.incomplete_meetings_count),
+                        })
+                      : $t('activity_requests.ready_to_confirm')
+                  }}
                 </span>
               </template>
               <template v-if="(institution.activity_request.pending_count ?? 1) > 1">
                 <span aria-hidden="true">·</span>
-                <span class="font-medium text-foreground" data-slot="institution-pending-requests-count">
-                  {{ $tChoice('home.pending_requests_waiting', institution.activity_request.pending_count!, { count: String(institution.activity_request.pending_count) }) }}
+                <span
+                  class="font-medium text-foreground"
+                  data-slot="institution-pending-requests-count"
+                >
+                  {{
+                    $tChoice(
+                      'home.pending_requests_waiting',
+                      institution.activity_request.pending_count!,
+                      { count: String(institution.activity_request.pending_count) },
+                    )
+                  }}
                 </span>
               </template>
             </span>
@@ -80,7 +120,11 @@
                 <span v-else-if="part === 'tenant'">{{ institution.tenant_name }}</span>
                 <StatusText v-else-if="part === 'status'" :status="statusOf(institution)!" />
                 <span v-else-if="part === 'detail'">{{ activityDetail(institution) }}</span>
-                <span v-else>{{ $t('Paskutinė veikla prieš :days d.', { days: String(institution.effective_days_since_activity) }) }}</span>
+                <span v-else>{{
+                  $t('Paskutinė veikla prieš :days d.', {
+                    days: String(institution.effective_days_since_activity),
+                  })
+                }}</span>
               </template>
             </span>
           </template>
@@ -102,23 +146,23 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Eye, MessageSquareReply, NotebookPen, NotebookText } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
-import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
 import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import InstitutionIcon from '@/Components/Institutions/InstitutionIcon.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { StatusText } from '@/Components/Patterns';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { institutionActivityStatuses } from '@/Constants/statusIcons';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { InstitutionActivityStatus } from '@/Types/enums';
 import type { InstitutionPendingRequest } from '@/Types/InstitutionActivity';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import type { InstitutionActivityInsight } from './types';
 
@@ -169,12 +213,19 @@ function statusOf(institution: InstitutionActivityInsight) {
 }
 
 function activityDetail(institution: InstitutionActivityInsight): string | null {
-  if (institution.is_active === false || institution.tracks_periodicity === false || !institution.status) {
+  if (
+    institution.is_active === false ||
+    institution.tracks_periodicity === false ||
+    !institution.status
+  ) {
     return null;
   }
 
   if (institution.next_meeting_at || institution.active_check_in_until) {
-    return describeInstitutionActivity(institution as Parameters<typeof describeInstitutionActivity>[0], dateFormatters);
+    return describeInstitutionActivity(
+      institution as Parameters<typeof describeInstitutionActivity>[0],
+      dateFormatters,
+    );
   }
 
   return null;
@@ -190,7 +241,13 @@ function subParts(institution: InstitutionActivityInsight): SubPart[] {
     institution.is_followed ? 'followed' : null,
     institution.tenant_name ? 'tenant' : null,
     status ? 'status' : null,
-    detail ? 'detail' : (status && institution.is_active !== false && institution.effective_days_since_activity != null ? 'days' : null),
+    detail
+      ? 'detail'
+      : status &&
+          institution.is_active !== false &&
+          institution.effective_days_since_activity != null
+        ? 'days'
+        : null,
   ].filter((part): part is SubPart => part !== null);
 }
 </script>

@@ -18,12 +18,15 @@ const meta = preview.type<{ args: { element: keyof typeof elements } }>().meta({
   decorators: [formStage()],
   args: { element: 'marks' },
   argTypes: { element: { control: 'select', options: Object.keys(elements) } },
-  render: args => ({
+  render: (args) => ({
     components: { FormFieldWrapper, TiptapEditor },
     setup: () => {
       const html = elements[args.element];
 
-      return { html, published: generateHTML(generateJSON(html, createFullExtensions()), createFullExtensions()) };
+      return {
+        html,
+        published: generateHTML(generateJSON(html, createFullExtensions()), createFullExtensions()),
+      };
     },
     template: `
       <div class="grid grid-cols-1 items-start gap-8 p-4 lg:grid-cols-2">
@@ -65,7 +68,8 @@ const noteStory = (nodes: typeof noteElements.taskList) => ({
 
       return { doc, awareness: new Awareness(doc) };
     },
-    template: '<div class="max-w-xl p-4"><FormFieldWrapper id="element-notes" label="Pastabos"><AgendaItemNotesEditor :doc :awareness user-name="Ieva Petrauskaitė" user-color="#7b1c1c" /></FormFieldWrapper></div>',
+    template:
+      '<div class="max-w-xl p-4"><FormFieldWrapper id="element-notes" label="Pastabos"><AgendaItemNotesEditor :doc :awareness user-name="Ieva Petrauskaitė" user-color="#7b1c1c" /></FormFieldWrapper></div>',
   }),
 });
 

@@ -34,17 +34,17 @@ Duomenys saugomi **MySQL**, talpykla, sesijos ir eilės veikia per **Redis**, pa
 
 ## Kur kas yra
 
-| Aplankas | Kas jame |
-| --- | --- |
-| `bootstrap/app.php` | Middleware grupės, maršrutų failų registracija, klaidų apdorojimas |
-| `routes/admin.php`, `routes/web.php`, `routes/api.php` | `/mano/*`, viešų puslapių ir `/api/v1/*` maršrutai |
-| `app/Http/Controllers` | Valdikliai: `Admin/`, `Public/`, `Api/` |
-| `app/Http/Requests` | FormRequest klasės – teisės (`authorize()`) ir validacija (`rules()`) |
-| `app/Policies`, `app/Services/ModelAuthorizer.php` | Kas ką gali daryti |
-| `app/Models` | Eloquent modeliai |
-| `app/Services`, `app/Actions` | Logika, kurią naudoja keli valdikliai |
-| `resources/js/Pages` | Vue puslapiai, kuriuos grąžina `Inertia::render()` |
-| `resources/js/Components` | Komponentai: `ui/` → `Patterns/` → srities aplankai → `Layouts/` |
+| Aplankas                                               | Kas jame                                                              |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| `bootstrap/app.php`                                    | Middleware grupės, maršrutų failų registracija, klaidų apdorojimas    |
+| `routes/admin.php`, `routes/web.php`, `routes/api.php` | `/mano/*`, viešų puslapių ir `/api/v1/*` maršrutai                    |
+| `app/Http/Controllers`                                 | Valdikliai: `Admin/`, `Public/`, `Api/`                               |
+| `app/Http/Requests`                                    | FormRequest klasės – teisės (`authorize()`) ir validacija (`rules()`) |
+| `app/Policies`, `app/Services/ModelAuthorizer.php`     | Kas ką gali daryti                                                    |
+| `app/Models`                                           | Eloquent modeliai                                                     |
+| `app/Services`, `app/Actions`                          | Logika, kurią naudoja keli valdikliai                                 |
+| `resources/js/Pages`                                   | Vue puslapiai, kuriuos grąžina `Inertia::render()`                    |
+| `resources/js/Components`                              | Komponentai: `ui/` → `Patterns/` → srities aplankai → `Layouts/`      |
 
 ## Kaip skaityti diagramas
 

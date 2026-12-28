@@ -20,7 +20,11 @@ export function meetingRecordTitleParts({ start_time, type, noun, institution }:
   const name = getTranslatedValue(institution, locale);
 
   return {
-    before: formatMeetingDateTime({ start_time, type } as Parameters<typeof formatMeetingDateTime>[0], { year: 'numeric', month: 'long', day: 'numeric' }, locale),
+    before: formatMeetingDateTime(
+      { start_time, type } as Parameters<typeof formatMeetingDateTime>[0],
+      { year: 'numeric', month: 'long', day: 'numeric' },
+      locale,
+    ),
     institution: name ? (locale === LocaleEnum.LT ? genitivizeEveryWord(name) : name) : null,
     after: noun,
   };

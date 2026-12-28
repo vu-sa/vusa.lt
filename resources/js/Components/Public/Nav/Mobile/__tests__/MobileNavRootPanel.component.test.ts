@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
-import { usePage } from '@inertiajs/vue3';
 import { Icon } from '@iconify/vue';
+import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -11,25 +11,44 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const mainNavigation = [
   { id: '1', name: 'VU SA', cols: 1, links: [[{ name: 'Struktūra', url: '/struktura' }]] },
-  { id: '2', name: 'Studijos ir mokslas', cols: 1, links: [[{ name: 'Stipendijos', url: '/stipendijos' }]] },
+  {
+    id: '2',
+    name: 'Studijos ir mokslas',
+    cols: 1,
+    links: [[{ name: 'Stipendijos', url: '/stipendijos' }]],
+  },
 ];
 
 const tenantLinks = [
-  { id: 1, text: 'Tapk nariu', link: '/nariu-anketa', icon: 'people-24-regular', is_important: true },
-  { id: 2, text: 'Renginių kalendorius', link: '/kalendorius', icon: 'calendar-24-regular', is_important: false },
+  {
+    id: 1,
+    text: 'Tapk nariu',
+    link: '/nariu-anketa',
+    icon: 'people-24-regular',
+    is_important: true,
+  },
+  {
+    id: 2,
+    text: 'Renginių kalendorius',
+    link: '/kalendorius',
+    icon: 'calendar-24-regular',
+    is_important: false,
+  },
 ];
 
 function mountPanel(overrides: Record<string, unknown> = {}) {
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    mainNavigation,
-    tenant: { alias: 'mif', shortname: 'VU MIF', links: tenantLinks },
-    app: { path: 'lt' },
-    tenants: [
-      { id: 1, alias: 'vusa', fullname: 'VU studentų atstovybė', type: 'pagrindinis' },
-      { id: 2, alias: 'mif', fullname: 'VU MIF studentų atstovybė VU MIF', type: 'padalinys' },
-    ],
-    ...overrides,
-  }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      mainNavigation,
+      tenant: { alias: 'mif', shortname: 'VU MIF', links: tenantLinks },
+      app: { path: 'lt' },
+      tenants: [
+        { id: 1, alias: 'vusa', fullname: 'VU studentų atstovybė', type: 'pagrindinis' },
+        { id: 2, alias: 'mif', fullname: 'VU MIF studentų atstovybė VU MIF', type: 'padalinys' },
+      ],
+      ...overrides,
+    }),
+  );
 
   return mount(MobileNavRootPanel, {
     global: {
@@ -98,10 +117,14 @@ describe('MobileNavRootPanel.vue', () => {
 
   it('draws quick-link icons from the data shared with the page, fetching only the rest', () => {
     const calendar = { body: '<path d="M1 2h3v4H1z"/>', width: 24, height: 24 };
-    const wrapper = mountPanel({ publicAssets: { logoSrc: '/logo.svg', icons: { 'calendar-24-regular': calendar } } });
+    const wrapper = mountPanel({
+      publicAssets: { logoSrc: '/logo.svg', icons: { 'calendar-24-regular': calendar } },
+    });
 
-    expect(wrapper.findAllComponents(Icon).map(icon => icon.props('icon')))
-      .toEqual(['fluent:people-24-regular', calendar]);
+    expect(wrapper.findAllComponents(Icon).map((icon) => icon.props('icon'))).toEqual([
+      'fluent:people-24-regular',
+      calendar,
+    ]);
   });
 
   it('offers the tenants as their own section', async () => {

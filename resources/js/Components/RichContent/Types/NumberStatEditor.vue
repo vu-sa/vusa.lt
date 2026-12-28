@@ -9,7 +9,8 @@
       :empty-text="$t('rich-content.no_stats')"
       :add-first-text="$t('rich-content.add_first_stat')"
       :add-text="$t('rich-content.add_stat')"
-      allow-empty>
+      allow-empty
+    >
       <template #item="{ item, update }">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field>
@@ -33,7 +34,10 @@
               <FieldLabel class="mb-0">
                 {{ $t('rich-content.stat_show_plus') }}
               </FieldLabel>
-              <Switch :model-value="item.showPlus" @update:model-value="update({ ...item, showPlus: $event })" />
+              <Switch
+                :model-value="item.showPlus"
+                @update:model-value="update({ ...item, showPlus: $event })"
+              />
             </div>
           </Field>
         </div>
@@ -43,13 +47,12 @@
 </template>
 
 <script setup lang="ts">
-
-import type { NumberStatSection } from '@/Types/contentParts';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { NumberField } from '@/Components/ui/number-field';
 import { Switch } from '@/Components/ui/switch';
+import type { NumberStatSection } from '@/Types/contentParts';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
 

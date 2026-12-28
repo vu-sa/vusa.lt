@@ -1,16 +1,19 @@
 import '../css/app.css';
 import '../css/admin/tour.css';
-import { type DefineComponent, createApp, h } from 'vue';
-import { ZiggyVue } from 'ziggy-js';
 import { createInertiaApp, http, router } from '@inertiajs/vue3';
-import { defineAsyncComponent } from 'vue';
-import { i18nVue } from 'laravel-vue-i18n';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { i18nVue } from 'laravel-vue-i18n';
+import { type DefineComponent, createApp, h } from 'vue';
+import { defineAsyncComponent } from 'vue';
+import { ZiggyVue } from 'ziggy-js';
 
 import { notifySessionExpired } from './Composables/apiRequest';
+import {
+  isReducedMotionActive,
+  useAccessibilityPreferences,
+} from './Composables/useAccessibilityPreferences';
 import { initPWA } from './Composables/usePWA';
 import { initProgress } from './Composables/useTutorialProgress';
-import { isReducedMotionActive, useAccessibilityPreferences } from './Composables/useAccessibilityPreferences';
 import { createLiveTransport } from './Plugins/inertiaLive';
 import { mountTranslatedApp } from './Utils/mountTranslatedApp';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
@@ -28,14 +31,11 @@ http.onError((error) => {
   }
 });
 // Without this, a visit's 419 also opens Laravel's error page in Inertia's modal, over the toast.
-router.on('httpException', event => event.detail.response.status !== 419);
+router.on('httpException', (event) => event.detail.response.status !== 419);
 
-const AdminLayout = defineAsyncComponent(
-  () => import('./Components/Layouts/AdminLayout.vue'),
-);
+const AdminLayout = defineAsyncComponent(() => import('./Components/Layouts/AdminLayout.vue'));
 
-const metaTitle
-  = window.document.getElementsByTagName('title')[0]?.innerText || 'VU SA';
+const metaTitle = window.document.getElementsByTagName('title')[0]?.innerText || 'VU SA';
 
 // get title from appTitle by removing the suffix
 const pageTitle = metaTitle.replace(' - VU SA', '');
@@ -58,7 +58,11 @@ void createInertiaApp({
 
     void page.then((module) => {
       // A page that declares its own layout (even `null`, for a full-screen page) keeps it.
-      if (name.startsWith('Admin/') && name !== 'Admin/LoginForm' && !('layout' in module.default)) {
+      if (
+        name.startsWith('Admin/') &&
+        name !== 'Admin/LoginForm' &&
+        !('layout' in module.default)
+      ) {
         module.default.layout = AdminLayout;
       }
     });

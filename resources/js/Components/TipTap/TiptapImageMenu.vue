@@ -15,9 +15,16 @@
     class="z-50 flex items-center gap-1 rounded-md border border-border bg-popover p-1 shadow-md"
   >
     <ButtonGroup>
-      <Button v-for="option in alignments" :key="option.value" type="button" size="sm" class="h-8 w-8 p-0"
-        :variant="isAlignmentActive(option.value) ? 'default' : 'ghost'" :title="option.label"
-        @click="setAlignment(option.value)">
+      <Button
+        v-for="option in alignments"
+        :key="option.value"
+        type="button"
+        size="sm"
+        class="h-8 w-8 p-0"
+        :variant="isAlignmentActive(option.value) ? 'default' : 'ghost'"
+        :title="option.label"
+        @click="setAlignment(option.value)"
+      >
         <component :is="option.icon" class="h-4 w-4" />
       </Button>
     </ButtonGroup>
@@ -26,20 +33,35 @@
 
     <DropdownMenu>
       <DropdownMenuTrigger as-child>
-        <Button size="sm" variant="ghost" class="h-8 gap-1 px-2" :title="$t('rich-content.image_size')">
+        <Button
+          size="sm"
+          variant="ghost"
+          class="h-8 gap-1 px-2"
+          :title="$t('rich-content.image_size')"
+        >
           <IFluentResize20Regular class="h-4 w-4" />
           <span class="text-xs">{{ currentSizeLabel }}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        <DropdownMenuItem v-for="size in sizes" :key="size.value" @click="setSizePreset(size.value)">
+        <DropdownMenuItem
+          v-for="size in sizes"
+          :key="size.value"
+          @click="setSizePreset(size.value)"
+        >
           {{ size.label }}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
 
-    <Button type="button" size="sm" variant="ghost" class="h-8 gap-1 px-2" :title="$t('rich-content.image_alt_text')"
-      @click="openAccessibilityDialog">
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      class="h-8 gap-1 px-2"
+      :title="$t('rich-content.image_alt_text')"
+      @click="openAccessibilityDialog"
+    >
       <IFluentAccessibility24Regular class="h-4 w-4" />
       <!-- Missing alt is the one thing worth nagging about inline; everything else is
            discoverable from the icons. -->
@@ -50,8 +72,14 @@
 
     <Separator orientation="vertical" class="mx-1 h-5" />
 
-    <Button type="button" size="sm" variant="ghost" class="h-8 w-8 p-0 text-destructive hover:text-destructive/80"
-      :title="$t('rich-content.image_remove')" @click="removeImage">
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      class="h-8 w-8 p-0 text-destructive hover:text-destructive/80"
+      :title="$t('rich-content.image_remove')"
+      @click="removeImage"
+    >
       <IFluentDelete24Regular class="h-4 w-4" />
     </Button>
   </BubbleMenu>
@@ -64,31 +92,34 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { BubbleMenu } from '@tiptap/vue-3/menus';
 import type { Editor } from '@tiptap/vue-3';
+import { BubbleMenu } from '@tiptap/vue-3/menus';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import IFluentAccessibility24Regular from '~icons/fluent/accessibility24-regular';
+import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
+import IFluentResize20Regular from '~icons/fluent/resize20-regular';
+import IFluentTextAlignCenter24Regular from '~icons/fluent/text-align-center24-regular';
+import IFluentTextAlignLeft24Regular from '~icons/fluent/text-align-left24-regular';
+import IFluentTextAlignRight24Regular from '~icons/fluent/text-align-right24-regular';
 
 import { Button } from '@/Components/ui/button';
 import { ButtonGroup } from '@/Components/ui/button-group';
-import { Separator } from '@/Components/ui/separator';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { Separator } from '@/Components/ui/separator';
 
 import { bubbleMenuParent, shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
-import { useTiptapImageControls, type ImageAlignment, type ImageSizePreset } from './composables/useTiptapImageControls';
+import {
+  useTiptapImageControls,
+  type ImageAlignment,
+  type ImageSizePreset,
+} from './composables/useTiptapImageControls';
 import ImageAccessibilityDialog from './ImageAccessibilityDialog.vue';
-
-import IFluentTextAlignLeft24Regular from '~icons/fluent/text-align-left24-regular';
-import IFluentTextAlignCenter24Regular from '~icons/fluent/text-align-center24-regular';
-import IFluentTextAlignRight24Regular from '~icons/fluent/text-align-right24-regular';
-import IFluentResize20Regular from '~icons/fluent/resize20-regular';
-import IFluentAccessibility24Regular from '~icons/fluent/accessibility24-regular';
-import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 
 const props = defineProps<{
   editor: Editor | undefined;
@@ -108,11 +139,19 @@ const {
 } = useTiptapImageControls(editor);
 
 /** `crossAxis` lets the menu slide over the image itself when its top edge is scrolled out of view. */
-const menuPosition = { placement: 'top', offset: 8, shift: { crossAxis: true, padding: 8 } } as const;
+const menuPosition = {
+  placement: 'top',
+  offset: 8,
+  shift: { crossAxis: true, padding: 8 },
+} as const;
 
 const alignments: { value: ImageAlignment; label: string; icon: unknown }[] = [
   { value: 'left', label: $t('rich-content.align_left'), icon: IFluentTextAlignLeft24Regular },
-  { value: 'center', label: $t('rich-content.align_center'), icon: IFluentTextAlignCenter24Regular },
+  {
+    value: 'center',
+    label: $t('rich-content.align_center'),
+    icon: IFluentTextAlignCenter24Regular,
+  },
   { value: 'right', label: $t('rich-content.align_right'), icon: IFluentTextAlignRight24Regular },
 ];
 
@@ -131,10 +170,13 @@ const currentSizeLabel = computed(() => {
     return $t('rich-content.size_auto');
   }
 
-  const preset = (Object.keys(IMAGE_SIZE_PRESETS) as ImageSizePreset[])
-    .find(key => IMAGE_SIZE_PRESETS[key] === String(width));
+  const preset = (Object.keys(IMAGE_SIZE_PRESETS) as ImageSizePreset[]).find(
+    (key) => IMAGE_SIZE_PRESETS[key] === String(width),
+  );
 
-  return preset ? sizes.find(size => size.value === preset)!.label.replace(/\s*\(.*\)$/, '') : String(width);
+  return preset
+    ? sizes.find((size) => size.value === preset)!.label.replace(/\s*\(.*\)$/, '')
+    : String(width);
 });
 
 const hasAltText = computed(() => Boolean(props.editor?.getAttributes('image').alt));

@@ -26,10 +26,16 @@ describe('useRemoteCarries', () => {
   it('stops the loop once settled at the exact target and wakes again on a move without a time jump', async () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
     const list = ref<CarriedOrnament[]>([carryAt(0.4, 0.5)]);
-    const wrapper = mount(defineComponent({
-      setup: () => useRemoteCarries(() => list.value, point => point),
-      render: () => h('div'),
-    }));
+    const wrapper = mount(
+      defineComponent({
+        setup: () =>
+          useRemoteCarries(
+            () => list.value,
+            (point) => point,
+          ),
+        render: () => h('div'),
+      }),
+    );
 
     try {
       // First placement starts at rest and stops immediately after one frame.
@@ -70,8 +76,7 @@ describe('useRemoteCarries', () => {
       // One 1/60s step at FOLLOW=14 moves ~21 % of the 200-unit gap (~42 units), not a full jump.
       expect(movedGoal.x - afterPause).toBeGreaterThan(20);
       expect(movedGoal.x - afterPause).toBeLessThan(70);
-    }
-    finally {
+    } finally {
       wrapper.unmount();
     }
   });
@@ -81,10 +86,12 @@ describe('useRemoteCarries', () => {
     const list = ref<CarriedOrnament[]>([carryAt(0.5, 0.5)]);
     const shift = ref(0);
     const project = (point: Point): Point => ({ x: point.x + shift.value, y: point.y });
-    const wrapper = mount(defineComponent({
-      setup: () => useRemoteCarries(() => list.value, project),
-      render: () => h('div'),
-    }));
+    const wrapper = mount(
+      defineComponent({
+        setup: () => useRemoteCarries(() => list.value, project),
+        render: () => h('div'),
+      }),
+    );
 
     try {
       vi.advanceTimersToNextFrame();
@@ -96,15 +103,17 @@ describe('useRemoteCarries', () => {
 
       vi.advanceTimersByTime(10_000);
       expect(vi.getTimerCount()).toBe(0);
-      expect(wrapper.vm.shown.get('u2')?.anchor).toEqual({ x: 0.5 * TREE_VIEWBOX.width + 60, y: 0.5 * TREE_VIEWBOX.height });
+      expect(wrapper.vm.shown.get('u2')?.anchor).toEqual({
+        x: 0.5 * TREE_VIEWBOX.width + 60,
+        y: 0.5 * TREE_VIEWBOX.height,
+      });
 
       list.value = [];
       await nextTick();
       vi.advanceTimersToNextFrame();
       expect(wrapper.vm.shown.size).toBe(0);
       expect(vi.getTimerCount()).toBe(0);
-    }
-    finally {
+    } finally {
       wrapper.unmount();
     }
   });

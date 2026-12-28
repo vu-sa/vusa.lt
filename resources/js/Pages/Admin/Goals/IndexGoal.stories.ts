@@ -1,11 +1,7 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import {
-  collectionStates,
-  collectionStory,
-  goalRows,
-} from '@/mocks/adminCollectionFixtures';
+import { collectionStates, collectionStory, goalRows } from '@/mocks/adminCollectionFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import IndexGoal from './IndexGoal.vue';
@@ -29,7 +25,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'goal',
     states,
     initial: 'results',
-    props: state => ({
+    props: (state) => ({
       goals: state === 'empty' ? [] : goalRows(state !== 'reader'),
       canCreate: state !== 'reader',
     }),

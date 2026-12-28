@@ -21,7 +21,8 @@ export const toPickerDate = (date: Date): Date =>
 export function useWindowDates() {
   const locale = useDateLocale();
 
-  const toDate = (value: Date | string): Date => (typeof value === 'string' ? new Date(value) : value);
+  const toDate = (value: Date | string): Date =>
+    typeof value === 'string' ? new Date(value) : value;
 
   const at = (value: Date | string, pattern: string): string =>
     format(toDate(value), pattern, { locale: locale.value });

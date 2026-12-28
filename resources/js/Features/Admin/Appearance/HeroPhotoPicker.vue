@@ -20,7 +20,7 @@
             decoding="async"
             class="absolute inset-0 size-full object-cover"
             :style="{ objectPosition: option.photo.focalPoint ?? '50% 30%' }"
-          >
+          />
         </template>
       </PictureChoice>
     </div>
@@ -45,14 +45,17 @@ const props = defineProps<{
 
 const { heroPhoto, setHeroPhoto } = useUIPreferences();
 
-const known = computed(() => new Set([...props.tenantPhotos, ...props.communityPhotos].map(photo => photo.key)));
+const known = computed(
+  () => new Set([...props.tenantPhotos, ...props.communityPhotos].map((photo) => photo.key)),
+);
 /** A chosen photo that is gone falls back to the automatic one, as Pradžia does. */
 const choice = computed({
   get: () => (known.value.has(heroPhoto.value) ? heroPhoto.value : 'auto'),
   set: setHeroPhoto,
 });
 
-const toOptions = (photos: HeroPhoto[]) => photos.map(photo => ({ key: photo.key, label: photo.label ?? '', photo }));
+const toOptions = (photos: HeroPhoto[]) =>
+  photos.map((photo) => ({ key: photo.key, label: photo.label ?? '', photo }));
 
 const groups = computed(() => {
   const automatic = props.ownPhoto ?? props.communityPhotos[0];
@@ -61,11 +64,19 @@ const groups = computed(() => {
     {
       label: $t('appearance.background.auto'),
       options: automatic
-        ? [{ key: 'auto', label: $t(props.ownPhoto ? 'appearance.hero_photo.own' : 'appearance.hero_photo.daily'), photo: automatic }]
+        ? [
+            {
+              key: 'auto',
+              label: $t(
+                props.ownPhoto ? 'appearance.hero_photo.own' : 'appearance.hero_photo.daily',
+              ),
+              photo: automatic,
+            },
+          ]
         : [],
     },
     { label: $t('appearance.hero_photo.community'), options: toOptions(props.communityPhotos) },
     { label: $t('appearance.hero_photo.tenants'), options: toOptions(props.tenantPhotos) },
-  ].filter(group => group.options.length > 0);
+  ].filter((group) => group.options.length > 0);
 });
 </script>

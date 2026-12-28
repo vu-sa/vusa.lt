@@ -1,11 +1,11 @@
 import { useForm } from '@inertiajs/vue3';
-import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { defineComponent } from 'vue';
 
-import type { MockForm } from '@/tests/helpers/createMockForm';
-import EditSiteSettings from '@/Pages/Admin/Settings/EditSiteSettings.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import EditSiteSettings from '@/Pages/Admin/Settings/EditSiteSettings.vue';
+import type { MockForm } from '@/tests/helpers/createMockForm';
 
 /**
  * Stands in for CollectionSelectDialog — the real Typesense search flow is out of scope
@@ -50,16 +50,26 @@ const hitFor = (id: string, title: string): NormalizedSearchHit => ({
 });
 
 function createWrapper(props: {
-  selectedPages: { lt: ReturnType<typeof selectedPage> | null; en: ReturnType<typeof selectedPage> | null };
+  selectedPages: {
+    lt: ReturnType<typeof selectedPage> | null;
+    en: ReturnType<typeof selectedPage> | null;
+  };
 }) {
   return mount(EditSiteSettings, {
     props: { canEdit: true, ...props },
     global: {
       stubs: {
         CollectionSelectDialog: CollectionSelectDialogStub,
-        FormPage: { emits: ['submit'], props: ['title'], template: `<form @submit.prevent="$emit('submit')"><slot /></form>` },
+        FormPage: {
+          emits: ['submit'],
+          props: ['title'],
+          template: `<form @submit.prevent="$emit('submit')"><slot /></form>`,
+        },
         FormPanel: { template: '<section><slot /></section>' },
-        FormFieldWrapper: { props: ['id', 'label', 'error'], template: '<div><label>{{ label }}</label><slot /></div>' },
+        FormFieldWrapper: {
+          props: ['id', 'label', 'error'],
+          template: '<div><label>{{ label }}</label><slot /></div>',
+        },
         Button: { template: '<button type="button"><slot /></button>' },
       },
     },
@@ -105,7 +115,7 @@ describe('EditSiteSettings.vue — per-language privacy page pickers', () => {
   it('labels each picker with its language code instead of an externally hosted flag', () => {
     wrapper = createWrapper({ selectedPages: { lt: null, en: null } });
 
-    const labels = wrapper.findAll('label').map(label => label.text());
+    const labels = wrapper.findAll('label').map((label) => label.text());
     expect(labels[0]).toContain('· LT');
     expect(labels[1]).toContain('· EN');
     expect(wrapper.find('img').exists()).toBe(false);

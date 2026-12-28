@@ -7,7 +7,13 @@
       </radialGradient>
     </defs>
     <!-- At night the sun on top glows. -->
-    <circle class="hidden dark:inline" :cx="sun.center.x" :cy="sun.center.y" :r="sun.radius * 1.6" :fill="`url(#${uid}-glow)`" />
+    <circle
+      class="hidden dark:inline"
+      :cx="sun.center.x"
+      :cy="sun.center.y"
+      :r="sun.radius * 1.6"
+      :fill="`url(#${uid}-glow)`"
+    />
     <g v-for="(straw, i) in sun.straws" :key="i">
       <line
         :x1="straw.from.x"
@@ -37,12 +43,15 @@ import { computed, useId } from 'vue';
 import { saulute } from './sauluteGeometry';
 import type { TreeShape } from './treeShape';
 
-const props = withDefaults(defineProps<{
-  shape: TreeShape;
-  rotation?: number;
-}>(), {
-  rotation: 0,
-});
+const props = withDefaults(
+  defineProps<{
+    shape: TreeShape;
+    rotation?: number;
+  }>(),
+  {
+    rotation: 0,
+  },
+);
 
 const uid = useId();
 const sun = computed(() => saulute(props.shape, props.rotation));

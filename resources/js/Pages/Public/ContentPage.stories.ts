@@ -16,22 +16,31 @@ import { renderPage } from '@/mocks/renderPage';
 
 import ContentPage from './ContentPage.vue';
 
-type State = 'default' | 'noContentsList' | 'longTitle' | 'sectionWidths' | 'sectionWidthsNoContentsList';
+type State =
+  | 'default'
+  | 'noContentsList'
+  | 'longTitle'
+  | 'sectionWidths'
+  | 'sectionWidthsNoContentsList';
 
 const SUPPORT_NAV_ITEM_ID = 22;
 
-const contentPageNavigation = publicPageProps().mainNavigation.map(item =>
+const contentPageNavigation = publicPageProps().mainNavigation.map((item) =>
   item.name === 'Studijos ir mokslas'
     ? {
         ...item,
         id: 20,
         parent_id: 0,
-        links: item.links.map(column => column.map(link =>
-          link.url === '/lt/finansine-parama'
-            ? { ...link, id: SUPPORT_NAV_ITEM_ID, parent_id: 20 }
-            : link)),
+        links: item.links.map((column) =>
+          column.map((link) =>
+            link.url === '/lt/finansine-parama'
+              ? { ...link, id: SUPPORT_NAV_ITEM_ID, parent_id: 20 }
+              : link,
+          ),
+        ),
       }
-    : item);
+    : item,
+);
 
 const pageConfig = publicPage({
   component: 'Public/ContentPage',
@@ -84,13 +93,22 @@ export const LongTitle = meta.story({
 /** Where a section's content starts, inside whatever side padding it has. */
 function contentLeft(canvas: HTMLElement, id: number): number {
   const inner = canvas.querySelector<HTMLElement>(`#rc-${id} > div`)!;
-  return Math.round(inner.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(inner).paddingLeft));
+  return Math.round(
+    inner.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(inner).paddingLeft),
+  );
 }
 
-const textLeft = (canvas: HTMLElement) => Math.round(canvas.querySelector('.rc-canvas > .rc-prose, .rc-canvas .rc-prose')!.getBoundingClientRect().left);
+const textLeft = (canvas: HTMLElement) =>
+  Math.round(
+    canvas.querySelector('.rc-canvas > .rc-prose, .rc-canvas .rc-prose')!.getBoundingClientRect()
+      .left,
+  );
 
 async function sectionsReady(canvas: HTMLElement) {
-  await waitFor(() => expect(canvas.querySelectorAll('.rc-canvas [id^="rc-40"] > div')).toHaveLength(5), { timeout: 5000 });
+  await waitFor(
+    () => expect(canvas.querySelectorAll('.rc-canvas [id^="rc-40"] > div')).toHaveLength(5),
+    { timeout: 5000 },
+  );
 }
 
 async function onlyFullWidthHasLines(canvas: HTMLElement) {
@@ -108,7 +126,8 @@ export const SectionWidths = meta.story({
   args: { state: 'sectionWidths' },
   play: async ({ canvasElement }) => {
     await sectionsReady(canvasElement);
-    for (const id of [401, 402, 403, 404, 405]) await expect(contentLeft(canvasElement, id)).toBe(textLeft(canvasElement));
+    for (const id of [401, 402, 403, 404, 405])
+      await expect(contentLeft(canvasElement, id)).toBe(textLeft(canvasElement));
     await onlyFullWidthHasLines(canvasElement);
   },
 });
@@ -120,7 +139,9 @@ export const SectionWidthsWithoutContentsList = meta.story({
   play: async ({ canvasElement }) => {
     await sectionsReady(canvasElement);
     await expect(contentLeft(canvasElement, 401)).toBe(textLeft(canvasElement));
-    await expect(contentLeft(canvasElement, 403)).toBeLessThanOrEqual(contentLeft(canvasElement, 402));
+    await expect(contentLeft(canvasElement, 403)).toBeLessThanOrEqual(
+      contentLeft(canvasElement, 402),
+    );
     await onlyFullWidthHasLines(canvasElement);
   },
 });

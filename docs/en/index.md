@@ -3,7 +3,7 @@
 layout: home
 
 hero:
-  name: "vusa.lt guide"
+  name: 'vusa.lt guide'
   tagline: The guide to the My VU SR platform is written in Lithuanian. The changelog is available in English.
   actions:
     - theme: brand

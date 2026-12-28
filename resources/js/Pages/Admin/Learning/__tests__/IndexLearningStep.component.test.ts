@@ -2,12 +2,18 @@ import { usePage } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import IndexLearningStep from '@/Pages/Admin/Learning/IndexLearningStep.vue';
-import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
-import type { LearningLibraryStep } from '@/Types/learning';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
+import {
+  LearningAudienceType,
+  LearningImportance,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+} from '@/Types/enums';
+import type { LearningLibraryStep } from '@/Types/learning';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -21,7 +27,15 @@ const steps: LearningLibraryStep[] = [
     title: 'Read the guide',
     kind: LearningStepKind.MeetingPrep,
     area: LearningStepArea.Representation,
-    audiences: [{ id: 'a1', type: LearningAudienceType.Everyone, label: 'Visi', stage: LearningStage.BeforeStart, importance: LearningImportance.Essential }],
+    audiences: [
+      {
+        id: 'a1',
+        type: LearningAudienceType.Everyone,
+        label: 'Visi',
+        stage: LearningStage.BeforeStart,
+        importance: LearningImportance.Essential,
+      },
+    ],
     audienceTypes: [LearningAudienceType.Everyone],
     order: 0,
     isActive: true,
@@ -32,7 +46,15 @@ const steps: LearningLibraryStep[] = [
     title: 'Meet your team',
     kind: LearningStepKind.Action,
     area: LearningStepArea.Representation,
-    audiences: [{ id: 'a2', type: LearningAudienceType.InstitutionType, label: 'Taryba', stage: LearningStage.BeforeStart, importance: LearningImportance.Recommended }],
+    audiences: [
+      {
+        id: 'a2',
+        type: LearningAudienceType.InstitutionType,
+        label: 'Taryba',
+        stage: LearningStage.BeforeStart,
+        importance: LearningImportance.Recommended,
+      },
+    ],
     audienceTypes: [LearningAudienceType.InstitutionType],
     order: 1,
     isActive: true,
@@ -65,25 +87,29 @@ afterEach(() => {
 function render(canCreate = false) {
   return mount(IndexLearningStep, {
     props: { steps, canCreate },
-    global: { stubs: {
-      ...commonStubs,
-      Sheet: commonStubs.Dialog,
-      SheetContent: commonStubs.DialogContent,
-      SheetHeader: commonStubs.DialogHeader,
-      SheetTitle: commonStubs.DialogTitle,
-      SheetDescription: commonStubs.DialogDescription,
-    } },
+    global: {
+      stubs: {
+        ...commonStubs,
+        Sheet: commonStubs.Dialog,
+        SheetContent: commonStubs.DialogContent,
+        SheetHeader: commonStubs.DialogHeader,
+        SheetTitle: commonStubs.DialogTitle,
+        SheetDescription: commonStubs.DialogDescription,
+      },
+    },
   });
 }
 
 const rowTitles = (wrapper: ReturnType<typeof render>) =>
-  wrapper.findAll('[data-slot="collection-row"]').map(row => row.get('a').text());
+  wrapper.findAll('[data-slot="collection-row"]').map((row) => row.get('a').text());
 
 describe('learning library', () => {
   it('offers only the main splits as quick filters', async () => {
     const wrapper = render();
     await flushPromises();
-    expect(wrapper.findAll('[data-filter-id]').map(chip => chip.attributes('data-filter-id'))).toEqual(['kind:action', 'kind:meeting_prep']);
+    expect(
+      wrapper.findAll('[data-filter-id]').map((chip) => chip.attributes('data-filter-id')),
+    ).toEqual(['kind:action', 'kind:meeting_prep']);
     wrapper.unmount();
   });
 
@@ -113,7 +139,10 @@ describe('learning library', () => {
     await wrapper.get('[data-filter-id="kind:action"]').trigger('click');
     expect(rowTitles(wrapper)).toEqual(['Meet your team']);
     expect(new URLSearchParams(window.location.search).get('kind')).toBe('action');
-    const clear = wrapper.get('[data-slot="collection-active-chips"]').findAll('button').find(button => button.text() === 'Išvalyti visus');
+    const clear = wrapper
+      .get('[data-slot="collection-active-chips"]')
+      .findAll('button')
+      .find((button) => button.text() === 'Išvalyti visus');
     expect(clear).toBeDefined();
     await clear!.trigger('click');
     expect(rowTitles(wrapper)).toEqual(['Read the guide', 'Meet your team']);
@@ -125,7 +154,7 @@ describe('learning library', () => {
   it('offers reordering only when every step may be changed', async () => {
     const wrapper = render();
     expect(wrapper.find('[data-testid="reorder-steps"]').exists()).toBe(false);
-    await wrapper.setProps({ steps: steps.map(step => ({ ...step, canUpdate: true })) });
+    await wrapper.setProps({ steps: steps.map((step) => ({ ...step, canUpdate: true })) });
     expect(wrapper.find('[data-testid="reorder-steps"]').exists()).toBe(true);
     wrapper.unmount();
   });
@@ -134,7 +163,9 @@ describe('learning library', () => {
     const wrapper = render();
     expect(wrapper.find('[data-slot="collection-create-action"]').exists()).toBe(false);
     await wrapper.setProps({ canCreate: true });
-    expect(wrapper.get('[data-slot="collection-create-action"]').attributes('href')).toContain('learningSteps.create');
+    expect(wrapper.get('[data-slot="collection-create-action"]').attributes('href')).toContain(
+      'learningSteps.create',
+    );
     wrapper.unmount();
   });
 });
@@ -142,11 +173,28 @@ describe('learning library', () => {
 it('shows only two audience labels plus a remainder and uses the highest importance', async () => {
   const wrapper = render();
   const base = steps[1]!;
-  await wrapper.setProps({ steps: [{ ...base, audiences: [
-    { ...base.audiences[0]!, label: 'Viena', importance: LearningImportance.Optional },
-    { ...base.audiences[0]!, id: 'a3', label: 'Antra', importance: LearningImportance.Essential },
-    { ...base.audiences[0]!, id: 'a4', label: 'Trečia', importance: LearningImportance.Recommended },
-  ] }] });
+  await wrapper.setProps({
+    steps: [
+      {
+        ...base,
+        audiences: [
+          { ...base.audiences[0]!, label: 'Viena', importance: LearningImportance.Optional },
+          {
+            ...base.audiences[0]!,
+            id: 'a3',
+            label: 'Antra',
+            importance: LearningImportance.Essential,
+          },
+          {
+            ...base.audiences[0]!,
+            id: 'a4',
+            label: 'Trečia',
+            importance: LearningImportance.Recommended,
+          },
+        ],
+      },
+    ],
+  });
   await flushPromises();
   const row = wrapper.get('[data-slot="collection-row"]');
   expect(row.text()).toContain('Viena, Antra +1');

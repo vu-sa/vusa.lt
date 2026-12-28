@@ -1,5 +1,5 @@
-import { onScopeDispose, reactive, ref, watch, type Ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { onScopeDispose, reactive, ref, watch, type Ref } from 'vue';
 
 import { useApiMutation } from '@/Composables/useApi';
 import type { InstitutionActivityStatus } from '@/Types/InstitutionActivity';
@@ -41,7 +41,10 @@ export const skipLabel = (reason: string) => $t(`activity_requests.skip.${reason
  * Runs the review's own preview for the rows a picker shows, so a row that would be left out
  * is disabled with its reason before it is picked. `pairsFor` asks about picked people instead.
  */
-export function useActivityRequestAskability(campaign: Ref<string | null>, pairsFor?: (institutionId: string) => ActivityRecipientPair[]) {
+export function useActivityRequestAskability(
+  campaign: Ref<string | null>,
+  pairsFor?: (institutionId: string) => ActivityRecipientPair[],
+) {
   const payload = ref<PreviewPayload>({ institution_ids: [], campaign_type: null });
   const { data, error, execute, abort } = useApiMutation<ActivityPreviewEntry[], PreviewPayload>(
     route('api.v1.admin.activityRequests.preview'),
@@ -54,11 +57,15 @@ export function useActivityRequestAskability(campaign: Ref<string | null>, pairs
   let generation = 0;
   let queue = Promise.resolve();
 
-  watch(campaign, () => {
-    generation++;
-    entries.clear();
-    requested.clear();
-  }, { flush: 'sync' });
+  watch(
+    campaign,
+    () => {
+      generation++;
+      entries.clear();
+      requested.clear();
+    },
+    { flush: 'sync' },
+  );
 
   onScopeDispose(() => {
     generation++;
@@ -66,9 +73,9 @@ export function useActivityRequestAskability(campaign: Ref<string | null>, pairs
   });
 
   const ensure = (ids: string[]) => {
-    const missing = ids.filter(id => !requested.has(id));
+    const missing = ids.filter((id) => !requested.has(id));
     if (!campaign.value || missing.length === 0) return queue;
-    missing.forEach(id => requested.add(id));
+    missing.forEach((id) => requested.add(id));
     const current = generation;
     queue = queue.then(async () => {
       for (let index = 0; index < missing.length; index += CHUNK) {
@@ -82,9 +89,11 @@ export function useActivityRequestAskability(campaign: Ref<string | null>, pairs
         await execute();
         if (current !== generation) return;
         if (!error.value) {
-          (data.value ?? []).filter(entry => chunk.includes(entry.institution.id)).forEach(entry => entries.set(entry.institution.id, entry));
+          (data.value ?? [])
+            .filter((entry) => chunk.includes(entry.institution.id))
+            .forEach((entry) => entries.set(entry.institution.id, entry));
         }
-        chunk.filter(id => !entries.has(id)).forEach(id => requested.delete(id));
+        chunk.filter((id) => !entries.has(id)).forEach((id) => requested.delete(id));
       }
     });
     return queue;

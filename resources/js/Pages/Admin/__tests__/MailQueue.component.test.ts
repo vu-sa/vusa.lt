@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
-import { commonStubs } from '@/tests/stubs';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
+import { commonStubs } from '@/tests/stubs';
 
 import MailQueue from '../MailQueue.vue';
 
@@ -19,23 +19,35 @@ const recipient = {
   items_count: 1,
   oldest_at: '2026-09-27T10:00:00Z',
   newest_at: '2026-09-27T10:00:00Z',
-  items: [{ id: 17, category: 'task', notification_class: 'Test', title: 'Task', body: 'Body', url: null, created_at: '2026-09-27T10:00:00Z' }],
+  items: [
+    {
+      id: 17,
+      category: 'task',
+      notification_class: 'Test',
+      title: 'Task',
+      body: 'Body',
+      url: null,
+      created_at: '2026-09-27T10:00:00Z',
+    },
+  ],
 };
 
 const CollectionPageStub = defineComponent({
   props: ['rowActions', 'eyebrow', 'title', 'lead'],
   setup(props, { slots }) {
-    return () => h('div', [
-      h(CollectionTitleBand, { eyebrow: props.eyebrow, title: props.title, lead: props.lead }),
-      slots.actions?.(),
-      slots.row?.({ item: recipient, actions: props.rowActions(recipient), index: 0 }),
-    ]);
+    return () =>
+      h('div', [
+        h(CollectionTitleBand, { eyebrow: props.eyebrow, title: props.title, lead: props.lead }),
+        slots.actions?.(),
+        slots.row?.({ item: recipient, actions: props.rowActions(recipient), index: 0 }),
+      ]);
   },
 });
 
 const ConfirmDialogStub = {
   props: ['open', 'title', 'description'],
-  template: '<div v-if="open" data-testid="discard-confirmation"><span>{{ title }}</span><button type="button" data-testid="confirm-discard" @click="$emit(\'confirm\')">Confirm</button><button type="button" data-testid="cancel-discard" @click="$emit(\'update:open\', false)">Cancel</button></div>',
+  template:
+    '<div v-if="open" data-testid="discard-confirmation"><span>{{ title }}</span><button type="button" data-testid="confirm-discard" @click="$emit(\'confirm\')">Confirm</button><button type="button" data-testid="cancel-discard" @click="$emit(\'update:open\', false)">Cancel</button></div>',
 };
 
 function factory(canManage = true) {
@@ -45,7 +57,13 @@ function factory(canManage = true) {
       recipients: { data: [recipient], current_page: 1, last_page: 1, total: 1, per_page: 50 },
       totals: { items: 1, recipients: 1 },
     },
-    global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub, ConfirmDialog: ConfirmDialogStub } },
+    global: {
+      stubs: {
+        ...commonStubs,
+        CollectionPage: CollectionPageStub,
+        ConfirmDialog: ConfirmDialogStub,
+      },
+    },
   });
 }
 
@@ -72,7 +90,9 @@ describe('MailQueue', () => {
 
   it('can cancel the recipient discard without a request', async () => {
     const wrapper = factory();
-    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="discard"]').trigger('click');
+    await wrapper
+      .get('[data-testid="dropdown-menu-content"] [data-action="discard"]')
+      .trigger('click');
     await wrapper.find('[data-testid="cancel-discard"]').trigger('click');
 
     expect(wrapper.find('[data-testid="discard-confirmation"]').exists()).toBe(false);
@@ -81,11 +101,16 @@ describe('MailQueue', () => {
 
   it('confirms recipient discard through the shared menu before sending the request', async () => {
     const wrapper = factory();
-    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="discard"]').trigger('click');
+    await wrapper
+      .get('[data-testid="dropdown-menu-content"] [data-action="discard"]')
+      .trigger('click');
     expect(wrapper.find('[data-testid="discard-confirmation"]').exists()).toBe(true);
     expect(router.delete).not.toHaveBeenCalled();
     await wrapper.get('[data-testid="confirm-discard"]').trigger('click');
-    expect(router.delete).toHaveBeenCalledWith(route('mailQueue.destroyForUser', recipient.user_id), expect.any(Object));
+    expect(router.delete).toHaveBeenCalledWith(
+      route('mailQueue.destroyForUser', recipient.user_id),
+      expect.any(Object),
+    );
   });
 
   it('offers the real digest preview in a new tab for read-only viewers', () => {

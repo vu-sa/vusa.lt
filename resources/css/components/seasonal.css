@@ -1,6 +1,10 @@
 /* Seasonal decorations stay off pages where people are filling something in or working closely:
    forms, sheet forms (portaled to body) and workbenches keep the background but lose the falling snow, rain and ornaments. */
-:is([data-slot='admin-shell']:has(:is([data-slot='form-page'], [data-slot='workbench'])), body:has([data-slot='sheet-form'])) :is([data-seasonal-quiet], [data-seasonal-anchor]) {
+:is(
+    [data-slot='admin-shell']:has(:is([data-slot='form-page'], [data-slot='workbench'])),
+    body:has([data-slot='sheet-form'])
+  )
+  :is([data-seasonal-quiet], [data-seasonal-anchor]) {
   display: none;
 }
 
@@ -16,17 +20,25 @@ html:has([data-slot='app-background'][data-background='winter']):not(.a11y-contr
 
 /* Lazy pieces ease in instead of popping up when their chunk arrives. Reduced motion skips straight to the end. */
 @keyframes season-enter-fade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 /* An ornament lowered onto its string. */
 @keyframes season-enter-drop {
-  from { opacity: 0; transform: translateY(-6px); }
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 /* A bough reaching in from its corner. */
 @keyframes season-enter-reach {
-  from { opacity: 0; transform: translate(-18px, -14px) rotate(-2deg); }
+  from {
+    opacity: 0;
+    transform: translate(-18px, -14px) rotate(-2deg);
+  }
 }
 
 .season-enter-fade {

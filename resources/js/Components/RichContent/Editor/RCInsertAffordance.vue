@@ -1,15 +1,41 @@
 <template>
-  <div :class="['pointer-events-none absolute inset-x-0 z-20 flex items-center justify-center', compact ? '-top-2.5 h-5' : '-top-6 h-12']">
-    <div :class="['group/insert pointer-events-auto relative flex items-center justify-center', compact ? 'h-5 w-28' : 'h-12 w-32']">
-      <div class="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-transparent transition-colors group-hover/insert:bg-border" />
+  <div
+    :class="[
+      'pointer-events-none absolute inset-x-0 z-20 flex items-center justify-center',
+      compact ? '-top-2.5 h-5' : '-top-6 h-12',
+    ]"
+  >
+    <div
+      :class="[
+        'group/insert pointer-events-auto relative flex items-center justify-center',
+        compact ? 'h-5 w-28' : 'h-12 w-32',
+      ]"
+    >
+      <div
+        class="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-transparent transition-colors group-hover/insert:bg-border"
+      />
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
-          <button type="button" :aria-label="$t('rich-content.insert_content_block')" :class="['relative z-10 flex items-center justify-center rounded-full border border-border bg-popover text-muted-foreground shadow-sm transition-opacity hover:border-foreground/30 hover:text-foreground', alwaysVisible ? 'opacity-100' : 'opacity-0 group-hover/insert:opacity-100 focus-visible:opacity-100', compact ? 'h-4 w-4' : 'h-5 w-5']">
+          <button
+            type="button"
+            :aria-label="$t('rich-content.insert_content_block')"
+            :class="[
+              'relative z-10 flex items-center justify-center rounded-full border border-border bg-popover text-muted-foreground shadow-sm transition-opacity hover:border-foreground/30 hover:text-foreground',
+              alwaysVisible
+                ? 'opacity-100'
+                : 'opacity-0 group-hover/insert:opacity-100 focus-visible:opacity-100',
+              compact ? 'h-4 w-4' : 'h-5 w-5',
+            ]"
+          >
             <IFluentAdd24Regular :class="compact ? 'h-2.5 w-2.5' : 'h-3 w-3'" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center" class="w-56">
-          <DropdownMenuItem v-for="type in quickAddTypes" :key="type.value" @click="$emit('insert', type.value)">
+          <DropdownMenuItem
+            v-for="type in quickAddTypes"
+            :key="type.value"
+            @click="$emit('insert', type.value)"
+          >
             <component :is="type.icon" class="mr-2 h-4 w-4" />
             {{ $t(type.label) }}
             <Badge v-if="type.isNew" variant="success" class="ml-auto">
@@ -40,14 +66,19 @@
  * horizontal footprint) to reveal it, rather than anywhere along the seam between blocks.
  */
 import { trans as $t } from 'laravel-vue-i18n';
-
-import { Badge } from '@/Components/ui/badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
-
-import type { ContentType } from '../Types';
-
 import IFluentAdd24Regular from '~icons/fluent/add24-regular';
 import IFluentMoreHorizontal24Regular from '~icons/fluent/more-horizontal24-regular';
+
+import { Badge } from '@/Components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
+
+import type { ContentType } from '../Types';
 
 defineProps<{
   quickAddTypes: ContentType[];

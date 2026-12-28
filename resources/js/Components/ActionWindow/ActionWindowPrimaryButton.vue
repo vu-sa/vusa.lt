@@ -3,7 +3,7 @@
     variant="brand"
     size="lg"
     data-slot="action-window-primary"
-    class="w-full text-xs font-semibold uppercase tracking-wide"
+    class="w-full text-xs font-semibold tracking-wide uppercase"
     :disabled="disabled || loading"
   >
     <Loader2 v-if="loading" class="size-4 animate-spin" aria-hidden="true" />

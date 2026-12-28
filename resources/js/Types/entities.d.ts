@@ -6,7 +6,16 @@ declare namespace App.Entities {
   export type Content = models.Content;
   export type EventType = models.EventType;
 
-  export type Document = Omit<models.Document, 'sharepoint_id' | 'eTag' | 'public_url_created_at' | 'sharepoint_site_id' | 'sharepoint_list_id' | 'created_at' | 'updated_at'>;
+  export type Document = Omit<
+    models.Document,
+    | 'sharepoint_id'
+    | 'eTag'
+    | 'public_url_created_at'
+    | 'sharepoint_site_id'
+    | 'sharepoint_list_id'
+    | 'created_at'
+    | 'updated_at'
+  >;
 
   export type Dutiable = models.Dutiable;
 
@@ -47,29 +56,21 @@ declare namespace App.Entities {
   export type Problem = models.Problem;
   export type ProblemCategory = models.ProblemCategory;
   export type Registration = models.Registration;
-  export type Reservation
-    = Omit<models.Reservation, 'resources' | 'users'> & {
-      comments?: Array<models.Comment> | null;
-      resources?: Array<App.Entities.Resource> | null;
-      users?: Array<App.Entities.User> | null;
-    };
+  export type Reservation = Omit<models.Reservation, 'resources' | 'users'> & {
+    comments?: Array<models.Comment> | null;
+    resources?: Array<App.Entities.Resource> | null;
+    users?: Array<App.Entities.User> | null;
+  };
   export type Resource = Omit<models.Resource, 'is_reservable'> & {
     is_reservable: 0 | 1;
     pivot?: App.Entities.ReservationResource | null;
     media?: App.Entities.Media[] | null;
   };
   export type ResourceCategory = models.ResourceCategory;
-  export type ReservationResource
-    = Omit<models.ReservationResource, 'state'> & {
-      state:
-        | 'created'
-        | 'reserved'
-        | 'lent'
-        | 'returned'
-        | 'rejected'
-        | 'cancelled';
-      comments?: Array<models.Comment> | [];
-    };
+  export type ReservationResource = Omit<models.ReservationResource, 'state'> & {
+    state: 'created' | 'reserved' | 'lent' | 'returned' | 'rejected' | 'cancelled';
+    comments?: Array<models.Comment> | [];
+  };
   export type FileableFile = models.FileableFile;
   export type Role = models.Role;
   export type StudyProgram = models.StudyProgram;
@@ -80,12 +81,11 @@ declare namespace App.Entities {
   export type DutyType = models.DutyType;
   export type Vote = models.Vote;
 
-  export type User
-    = Omit<models.User, 'tenants' | 'reservations'> & {
-      tenants?: Array<models.Tenant> | null;
-      reservations?: Array<App.Entities.Reservation> | null;
-      roles?: Array<models.Role> | null;
-      roles_count?: number | null;
-      pivot?: models.Dutiable | null;
-    };
+  export type User = Omit<models.User, 'tenants' | 'reservations'> & {
+    tenants?: Array<models.Tenant> | null;
+    reservations?: Array<App.Entities.Reservation> | null;
+    roles?: Array<models.Role> | null;
+    roles_count?: number | null;
+    pivot?: models.Dutiable | null;
+  };
 }

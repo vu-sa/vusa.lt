@@ -19,16 +19,16 @@ tests:
 
 # Mano
 
-Darbo sritis **Mano** – pirmas puslapis po prisijungimo (`/mano`). Ji atsako į klausimą *kas laukia
-manęs?*: tau priskirtos užduotys, artimiausi tavo posėdžiai, tavo rezervacijos ir nauji pranešimai.
+Darbo sritis **Mano** – pirmas puslapis po prisijungimo (`/mano`). Ji atsako į klausimą _kas laukia
+manęs?_: tau priskirtos užduotys, artimiausi tavo posėdžiai, tavo rezervacijos ir nauji pranešimai.
 Sritis rodoma **visiems** naudotojams.
 
-| Skiltis | Adresas | Kas mato |
-|---|---|---|
-| Apžvalga | `/mano` | Visi |
-| Užduotys | `/mano/tasks` | Visi – tik savo užduotis |
-| Pranešimai (varpelis) | `/mano/notifications` | Visi – tik savo pranešimus |
-| [Pagalbos užklausos](/sistema/pagalbos-uzklausos) | `/mano/tickets` | Visi – savo pateiktas užklausas |
+| Skiltis                                           | Adresas               | Kas mato                        |
+| ------------------------------------------------- | --------------------- | ------------------------------- |
+| Apžvalga                                          | `/mano`               | Visi                            |
+| Užduotys                                          | `/mano/tasks`         | Visi – tik savo užduotis        |
+| Pranešimai (varpelis)                             | `/mano/notifications` | Visi – tik savo pranešimus      |
+| [Pagalbos užklausos](/sistema/pagalbos-uzklausos) | `/mano/tickets`       | Visi – savo pateiktas užklausas |
 
 <DocScreenshot name="admin-home" alt="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai" caption="Mano VU SA pradžia: tavo užduotys, greiti veiksmai ir artimiausi posėdžiai." href="/mano" />
 

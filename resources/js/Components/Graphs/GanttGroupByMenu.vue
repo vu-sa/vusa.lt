@@ -27,8 +27,15 @@
       <DropdownMenuContent align="end" class="w-56">
         <DropdownMenuLabel>{{ $t('visak.gantt.group_by') }}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup :model-value @update:model-value="value => emit('update:modelValue', value as GanttGroupBy)">
-          <DropdownMenuRadioItem v-for="option in GANTT_GROUP_BY_OPTIONS" :key="option" :value="option">
+        <DropdownMenuRadioGroup
+          :model-value
+          @update:model-value="(value) => emit('update:modelValue', value as GanttGroupBy)"
+        >
+          <DropdownMenuRadioItem
+            v-for="option in GANTT_GROUP_BY_OPTIONS"
+            :key="option"
+            :value="option"
+          >
             {{ $t(`visak.gantt.group_by_options.${option}`) }}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
@@ -38,10 +45,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Group } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
+import {
+  GANTT_GROUP_BY_OPTIONS,
+  type GanttGroupBy,
+} from '@/Components/Graphs/composables/useGanttSettings';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { Button } from '@/Components/ui/button';
 import {
@@ -54,7 +65,6 @@ import {
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
-import { GANTT_GROUP_BY_OPTIONS, type GanttGroupBy } from '@/Components/Graphs/composables/useGanttSettings';
 
 const props = defineProps<{
   modelValue: GanttGroupBy;

@@ -10,7 +10,6 @@ import phpAdminEn from '../../../lang/php_admin_en.json';
 import phpAdminLt from '../../../lang/php_admin_lt.json';
 import phpPublicEn from '../../../lang/php_public_en.json';
 import phpPublicLt from '../../../lang/php_public_lt.json';
-
 import { type StoryLocale, storyLocale } from './storyLocale';
 
 // Merge translations - admin overrides base
@@ -28,9 +27,13 @@ const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text
 function replaceParameters(message: string, replace: Record<string, string | number>): string {
   return Object.entries(replace ?? {})
     .sort(([a], [b]) => b.length - a.length)
-    .reduce((text, [name, value]) => text
-      .replaceAll(`:${name}`, String(value))
-      .replaceAll(`:${capitalize(name)}`, capitalize(String(value))), message);
+    .reduce(
+      (text, [name, value]) =>
+        text
+          .replaceAll(`:${name}`, String(value))
+          .replaceAll(`:${capitalize(name)}`, capitalize(String(value))),
+      message,
+    );
 }
 
 /**
@@ -77,7 +80,7 @@ function resolveChoice(message: string, count: number): string {
     }
 
     if (range !== undefined) {
-      const [from, to] = range.split(',').map(part => part.trim());
+      const [from, to] = range.split(',').map((part) => part.trim());
       const lower = Number(from);
       const upper = to === '*' ? Infinity : Number(to);
 
@@ -92,19 +95,24 @@ function resolveChoice(message: string, count: number): string {
   }
 
   if (plainSegments.length === 3) {
-    const form = { one: 0, few: 1 }[new Intl.PluralRules(storyLocale.value).select(count) as string] ?? 2;
+    const form =
+      { one: 0, few: 1 }[new Intl.PluralRules(storyLocale.value).select(count) as string] ?? 2;
 
     return plainSegments[form]!.trim();
   }
 
-  return (count === 1 ? plainSegments[0] : plainSegments[1] ?? plainSegments[0]).trim();
+  return (count === 1 ? plainSegments[0] : (plainSegments[1] ?? plainSegments[0])).trim();
 }
 
 /**
  * Plural translation function.
  * Supports Laravel's pipe-separated plural syntax: "one item|:count items"
  */
-export function transChoice(key: string, count: number, replace: Record<string, string | number> = {}): string {
+export function transChoice(
+  key: string,
+  count: number,
+  replace: Record<string, string | number> = {},
+): string {
   let translation = translate(key);
 
   // Handle pipe-separated plurals (Laravel style)

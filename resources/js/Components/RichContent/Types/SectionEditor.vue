@@ -8,7 +8,10 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel>{{ $t('rich-content.section_inner_width') }}</FieldLabel>
-                <Select :model-value="options.inner ?? 'full'" @update:model-value="options.inner = $event">
+                <Select
+                  :model-value="options.inner ?? 'full'"
+                  @update:model-value="options.inner = $event"
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -30,7 +33,10 @@
               </Field>
               <Field>
                 <FieldLabel>{{ $t('rich-content.section_wraps') }}</FieldLabel>
-                <Select :model-value="options.wraps ?? 'following'" @update:model-value="options.wraps = $event">
+                <Select
+                  :model-value="options.wraps ?? 'following'"
+                  @update:model-value="options.wraps = $event"
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -72,7 +78,10 @@
               </Field>
             </div>
 
-            <RCPresentationPicker v-model="options.presentation" v-model:plain-padding="options.plainPadding" />
+            <RCPresentationPicker
+              v-model="options.presentation"
+              v-model:plain-padding="options.plainPadding"
+            />
           </div>
         </AccordionContent>
       </AccordionItem>
@@ -83,12 +92,20 @@
           <div class="flex flex-col gap-5">
             <Field>
               <FieldLabel>{{ $t('rich-content.section_eyebrow') }}</FieldLabel>
-              <Input v-model="options.eyebrow" type="text" :placeholder="$t('rich-content.example_section_eyebrow')" />
+              <Input
+                v-model="options.eyebrow"
+                type="text"
+                :placeholder="$t('rich-content.example_section_eyebrow')"
+              />
             </Field>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
               <Field>
                 <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-                <Input v-model="options.title" type="text" :placeholder="$t('rich-content.example_section_title')" />
+                <Input
+                  v-model="options.title"
+                  type="text"
+                  :placeholder="$t('rich-content.example_section_title')"
+                />
               </Field>
               <Field>
                 <FieldLabel>{{ $t('rich-content.section_heading_level') }}</FieldLabel>
@@ -112,7 +129,11 @@
             </div>
             <Field>
               <FieldLabel>{{ $t('rich-content.subtitle') }}</FieldLabel>
-              <Input v-model="options.subtitle" type="text" :placeholder="$t('rich-content.example_section_subtitle')" />
+              <Input
+                v-model="options.subtitle"
+                type="text"
+                :placeholder="$t('rich-content.example_section_subtitle')"
+              />
             </Field>
           </div>
         </AccordionContent>
@@ -137,12 +158,23 @@
  */
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { Section } from '@/Types/contentParts';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/Components/ui/accordion';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
+import type { Section } from '@/Types/contentParts';
 
 import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
 

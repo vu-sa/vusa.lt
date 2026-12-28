@@ -1,14 +1,16 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { waitForSelector } from '@/tests/helpers/waitForSelector';
 import type { CarouselSlideDeck } from '@/Types/contentParts';
 
 import CarouselSlideDeckDisplay from '../CarouselSlideDeckDisplay.vue';
 
-function makeElement(slides: Partial<CarouselSlideDeck['json_content'][number]>[] = []): CarouselSlideDeck {
+function makeElement(
+  slides: Partial<CarouselSlideDeck['json_content'][number]>[] = [],
+): CarouselSlideDeck {
   return {
-    json_content: slides.map(slide => ({
+    json_content: slides.map((slide) => ({
       icon: 'info',
       badge: 'Badge',
       title: 'Title',

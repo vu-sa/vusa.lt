@@ -20,9 +20,15 @@
       >
         <span class="flex w-full min-w-0 items-baseline gap-2">
           <span class="truncate text-sm font-semibold text-foreground">{{ item.title }}</span>
-          <span v-if="item.abbreviation" class="shrink-0 text-xs font-semibold tracking-wide text-muted-foreground">{{ item.abbreviation }}</span>
+          <span
+            v-if="item.abbreviation"
+            class="shrink-0 text-xs font-semibold tracking-wide text-muted-foreground"
+            >{{ item.abbreviation }}</span
+          >
         </span>
-        <span v-if="item.summary" class="line-clamp-1 text-xs text-muted-foreground">{{ item.summary }}</span>
+        <span v-if="item.summary" class="line-clamp-1 text-xs text-muted-foreground">{{
+          item.summary
+        }}</span>
       </button>
     </template>
     <p v-else class="px-2.5 py-2 text-xs text-muted-foreground">
@@ -44,9 +50,12 @@ const props = defineProps<{
 
 const selectedIndex = ref(0);
 
-watch(() => props.items, () => {
-  selectedIndex.value = 0;
-});
+watch(
+  () => props.items,
+  () => {
+    selectedIndex.value = 0;
+  },
+);
 
 function selectItem(index: number) {
   const item = props.items[index];

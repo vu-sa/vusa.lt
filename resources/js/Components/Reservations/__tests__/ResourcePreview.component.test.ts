@@ -112,7 +112,14 @@ describe('ResourcePreview', () => {
         lowestCapacityAtDateTimeRange: 2,
         reservations: [],
         discrepancies: [
-          { id: 'res-1', name: 'Old booking', quantity: 1, state: 'lent', start_time: 1_600_000_000, end_time: 1_600_010_000 },
+          {
+            id: 'res-1',
+            name: 'Old booking',
+            quantity: 1,
+            state: 'lent',
+            start_time: 1_600_000_000,
+            end_time: 1_600_010_000,
+          },
         ],
       },
     });
@@ -121,7 +128,9 @@ describe('ResourcePreview', () => {
   });
 
   it('opens the resource unless the page supplies its own actions', () => {
-    expect(mountDetail().find('[data-slot="preview-actions"] a').attributes('href')).toMatch(/^\/mocked-route\/resources\.show/);
+    expect(mountDetail().find('[data-slot="preview-actions"] a').attributes('href')).toMatch(
+      /^\/mocked-route\/resources\.show/,
+    );
 
     const custom = mountDetail({}, { actions: '<button class="reserve">Rezervuoti</button>' });
     expect(custom.find('[data-slot="preview-actions"] .reserve').exists()).toBe(true);
@@ -144,7 +153,14 @@ describe('ResourcePreview', () => {
   it('renders active reservations with state and period when data is loaded', () => {
     mockController.data.value = {
       upcoming_reservations: [
-        { id: 'res-1', name: 'Renginys', quantity: 2, state: 'reserved', start_time: 1_700_000_000, end_time: 1_700_010_000 },
+        {
+          id: 'res-1',
+          name: 'Renginys',
+          quantity: 2,
+          state: 'reserved',
+          start_time: 1_700_000_000,
+          end_time: 1_700_010_000,
+        },
       ],
       previous_reservations: [],
       managers: [],
@@ -161,7 +177,14 @@ describe('ResourcePreview', () => {
   it('flags active reservations whose window ended with an unresolved indicator', () => {
     mockController.data.value = {
       upcoming_reservations: [
-        { id: 'res-1', name: 'Old active', quantity: 1, state: 'reserved', start_time: 1_600_000_000, end_time: 1_600_010_000 },
+        {
+          id: 'res-1',
+          name: 'Old active',
+          quantity: 1,
+          state: 'reserved',
+          start_time: 1_600_000_000,
+          end_time: 1_600_010_000,
+        },
       ],
       previous_reservations: [],
       managers: [],
@@ -182,7 +205,14 @@ describe('ResourcePreview', () => {
     mockController.data.value = {
       upcoming_reservations: [],
       previous_reservations: [
-        { id: 'res-2', name: 'Senas renginys', quantity: 1, state: 'returned', start_time: 1_600_000_000, end_time: 1_600_010_000 },
+        {
+          id: 'res-2',
+          name: 'Senas renginys',
+          quantity: 1,
+          state: 'returned',
+          start_time: 1_600_000_000,
+          end_time: 1_600_010_000,
+        },
       ],
       managers: [],
     };
@@ -197,7 +227,15 @@ describe('ResourcePreview', () => {
   it('shows a reservation the viewer cannot open without its name or a link', () => {
     mockController.data.value = {
       upcoming_reservations: [
-        { key: 7, id: null, name: null, quantity: 1, state: 'reserved', start_time: 1_700_000_000, end_time: 1_700_010_000 },
+        {
+          key: 7,
+          id: null,
+          name: null,
+          quantity: 1,
+          state: 'reserved',
+          start_time: 1_700_000_000,
+          end_time: 1_700_010_000,
+        },
       ],
       previous_reservations: [],
       managers: [],
@@ -213,7 +251,9 @@ describe('ResourcePreview', () => {
     mockController.data.value = {
       upcoming_reservations: [],
       previous_reservations: [],
-      managers: [{ id: 'u1', name: 'Jonas Jonaitis', email: 'jonas@example.com', profile_photo_path: null }],
+      managers: [
+        { id: 'u1', name: 'Jonas Jonaitis', email: 'jonas@example.com', profile_photo_path: null },
+      ],
     };
 
     const wrapper = mountDetail({ showManagers: true });

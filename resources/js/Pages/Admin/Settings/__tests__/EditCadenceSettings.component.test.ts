@@ -1,10 +1,10 @@
 import { useForm } from '@inertiajs/vue3';
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
-import type { MockForm } from '@/tests/helpers/createMockForm';
 import EditCadenceSettings from '@/Pages/Admin/Settings/EditCadenceSettings.vue';
+import type { MockForm } from '@/tests/helpers/createMockForm';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -12,7 +12,8 @@ const SheetFormStub = {
   name: 'SheetForm',
   props: ['open', 'title'],
   emits: ['submit', 'update:open', 'cancel'],
-  template: '<div v-if="open" data-testid="defaults-sheet"><slot /><button data-testid="save-defaults" @click="$emit(\'submit\')">save</button></div>',
+  template:
+    '<div v-if="open" data-testid="defaults-sheet"><slot /><button data-testid="save-defaults" @click="$emit(\'submit\')">save</button></div>',
 };
 
 function createWrapper(canEdit = true) {
@@ -44,7 +45,9 @@ describe('EditCadenceSettings.vue — cadence defaults', () => {
   it('shows the saved window on the page, spanning the new year', () => {
     wrapper = createWrapper();
 
-    expect(wrapper.find('[data-testid="cadence-defaults"]').text()).toContain('2026-07-01 → 2027-06-30');
+    expect(wrapper.find('[data-testid="cadence-defaults"]').text()).toContain(
+      '2026-07-01 → 2027-06-30',
+    );
     expect(wrapper.find('[data-testid="defaults-sheet"]').exists()).toBe(false);
   });
 
@@ -69,7 +72,10 @@ describe('EditCadenceSettings.vue — cadence defaults', () => {
     await wrapper.get('[data-testid="save-defaults"]').trigger('click');
 
     expect(submit).toHaveReturnedWith(['08-01', '07-31']);
-    expect(form.post).toHaveBeenCalledWith('/mocked-route/settings.cadences.defaults', expect.objectContaining({ preserveScroll: true }));
+    expect(form.post).toHaveBeenCalledWith(
+      '/mocked-route/settings.cadences.defaults',
+      expect.objectContaining({ preserveScroll: true }),
+    );
 
     form.post.mock.calls[0]?.[1].onSuccess();
     await nextTick();

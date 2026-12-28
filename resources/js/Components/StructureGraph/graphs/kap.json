@@ -1,48 +1,350 @@
 {
   "nodes": [
-    {"id":"node-taryba","kind":"council","label":{"lt":"Taryba","en":"Council"},"handles":["top-left","top","right","right-bottom","left","bottom","bottom-right"],"position":{"x":0,"y":0}},
-    {"id":"node-tarybos-pirmininkas","kind":"leader","label":{"lt":"Tarybos pirmininkas","en":"Council Chairperson"},"handles":["right"],"position":{"x":-180,"y":-80}},
-    {"id":"node-aek","kind":"body","label":{"lt":"Akademinės etikos komisija","en":"Academic Ethics Committee"},"url":"https://www.vu.lt/site_files/SPN-55_KAP_AEK_nuostatai.pdf","handles":["left","right"],"width":180,"position":{"x":-215,"y":50}},
-    {"id":"node-gnk","kind":"body","label":{"lt":"Ginčų nagrinėjimo komisija","en":"Dispute Resolution Commission"},"handles":["left","right"],"width":180,"position":{"x":-215,"y":110}},
-    {"id":"node-pak","kind":"body","label":{"lt":"Priėmimo-atestacijos komisija","en":"Appointments and Certification Commission"},"handles":["left","right"],"width":210,"position":{"x":-215,"y":170}},
-    {"id":"node-vusa","kind":"assembly","label":{"lt":"Vilniaus universiteto studentų atstovybė","en":"Vilnius University Students’ Representation (VU SR)"},"handles":["left","right","top","bottom"],"width":240,"position":{"x":0,"y":260}},
-    {"id":"node-studentai","kind":"assembly","label":{"lt":"Studentai","en":"Students"},"handles":["top"],"position":{"x":0,"y":360}},
-    {"id":"node-spk","kind":"body","label":{"lt":"Studijų programos komitetas","en":"Study Programme Committee"},"handles":["top","right","bottom"],"width":180,"position":{"x":100,"y":175}},
-    {"id":"node-studiju-kolegija","kind":"council","label":{"lt":"Studijų kolegija","en":"Studies Board"},"handles":["left","bottom","right"],"position":{"x":350,"y":185}},
-    {"id":"node-rk","kind":"body","label":{"lt":"Rinkimų komisija","en":"Electoral Commission"},"handles":["bottom","right"],"position":{"x":200,"y":-50}},
-    {"id":"node-sap","kind":"body","label":{"lt":"Šakiniai akademiniai padaliniai","en":"Academic Subunits"},"handles":["left","right"],"width":180,"position":{"x":200,"y":-140}},
-    {"id":"node-doktoranturos-mokykla","kind":"body","label":{"lt":"Doktorantūros mokykla","en":"Doctoral School"},"handles":["left"],"position":{"x":350,"y":50}},
-    {"id":"parent-node-dekanatas","kind":"group","label":{"lt":"Dekanatas / direktoratas","en":"Dean’s / Director’s Office"},"width":240,"height":400,"targetPosition":"bottom","position":{"x":530,"y":-140}},
-    {"id":"node-sap-vadovas","kind":"leader","label":{"lt":"ŠAP vadovas","en":"Head of Academic Subunit"},"handles":["left","bottom"],"width":180,"position":{"x":45,"y":50},"parentNode":"parent-node-dekanatas"},
-    {"id":"node-kap-vadovas","kind":"leader","label":{"lt":"KAP vadovas","en":"Head of Core Academic Unit"},"handles":["left","left-top","bottom","top"],"width":180,"position":{"x":45,"y":120},"parentNode":"parent-node-dekanatas"},
-    {"id":"parent-node-dekano-pavaduotojai","kind":"group","handles":["left","top"],"label":{"lt":"Dekano pavaduotojai","en":"Vice-Deans"},"width":180,"height":190,"targetPosition":"left","position":{"x":30,"y":195},"parentNode":"parent-node-dekanatas"},
-    {"id":"node-pavaduotojas-studijoms","kind":"leader","label":{"lt":"Pavaduotojas studijoms","en":"Vice-Dean for Studies"},"handles":["left"],"position":{"x":15,"y":125},"parentNode":"parent-node-dekano-pavaduotojai"},
-    {"id":"node-kiti-pavaduotojai","kind":"leader","label":{"lt":"Bendrųjų reikalų / mokslo / kiti pavaduotojai","en":"Vice-Deans for General Affairs / Research / Other Areas"},"handles":[],"width":155,"position":{"x":15,"y":50},"parentNode":"parent-node-dekano-pavaduotojai"}
+    {
+      "id": "node-taryba",
+      "kind": "council",
+      "label": { "lt": "Taryba", "en": "Council" },
+      "handles": ["top-left", "top", "right", "right-bottom", "left", "bottom", "bottom-right"],
+      "position": { "x": 0, "y": 0 }
+    },
+    {
+      "id": "node-tarybos-pirmininkas",
+      "kind": "leader",
+      "label": { "lt": "Tarybos pirmininkas", "en": "Council Chairperson" },
+      "handles": ["right"],
+      "position": { "x": -180, "y": -80 }
+    },
+    {
+      "id": "node-aek",
+      "kind": "body",
+      "label": { "lt": "Akademinės etikos komisija", "en": "Academic Ethics Committee" },
+      "url": "https://www.vu.lt/site_files/SPN-55_KAP_AEK_nuostatai.pdf",
+      "handles": ["left", "right"],
+      "width": 180,
+      "position": { "x": -215, "y": 50 }
+    },
+    {
+      "id": "node-gnk",
+      "kind": "body",
+      "label": { "lt": "Ginčų nagrinėjimo komisija", "en": "Dispute Resolution Commission" },
+      "handles": ["left", "right"],
+      "width": 180,
+      "position": { "x": -215, "y": 110 }
+    },
+    {
+      "id": "node-pak",
+      "kind": "body",
+      "label": {
+        "lt": "Priėmimo-atestacijos komisija",
+        "en": "Appointments and Certification Commission"
+      },
+      "handles": ["left", "right"],
+      "width": 210,
+      "position": { "x": -215, "y": 170 }
+    },
+    {
+      "id": "node-vusa",
+      "kind": "assembly",
+      "label": {
+        "lt": "Vilniaus universiteto studentų atstovybė",
+        "en": "Vilnius University Students’ Representation (VU SR)"
+      },
+      "handles": ["left", "right", "top", "bottom"],
+      "width": 240,
+      "position": { "x": 0, "y": 260 }
+    },
+    {
+      "id": "node-studentai",
+      "kind": "assembly",
+      "label": { "lt": "Studentai", "en": "Students" },
+      "handles": ["top"],
+      "position": { "x": 0, "y": 360 }
+    },
+    {
+      "id": "node-spk",
+      "kind": "body",
+      "label": { "lt": "Studijų programos komitetas", "en": "Study Programme Committee" },
+      "handles": ["top", "right", "bottom"],
+      "width": 180,
+      "position": { "x": 100, "y": 175 }
+    },
+    {
+      "id": "node-studiju-kolegija",
+      "kind": "council",
+      "label": { "lt": "Studijų kolegija", "en": "Studies Board" },
+      "handles": ["left", "bottom", "right"],
+      "position": { "x": 350, "y": 185 }
+    },
+    {
+      "id": "node-rk",
+      "kind": "body",
+      "label": { "lt": "Rinkimų komisija", "en": "Electoral Commission" },
+      "handles": ["bottom", "right"],
+      "position": { "x": 200, "y": -50 }
+    },
+    {
+      "id": "node-sap",
+      "kind": "body",
+      "label": { "lt": "Šakiniai akademiniai padaliniai", "en": "Academic Subunits" },
+      "handles": ["left", "right"],
+      "width": 180,
+      "position": { "x": 200, "y": -140 }
+    },
+    {
+      "id": "node-doktoranturos-mokykla",
+      "kind": "body",
+      "label": { "lt": "Doktorantūros mokykla", "en": "Doctoral School" },
+      "handles": ["left"],
+      "position": { "x": 350, "y": 50 }
+    },
+    {
+      "id": "parent-node-dekanatas",
+      "kind": "group",
+      "label": { "lt": "Dekanatas / direktoratas", "en": "Dean’s / Director’s Office" },
+      "width": 240,
+      "height": 400,
+      "targetPosition": "bottom",
+      "position": { "x": 530, "y": -140 }
+    },
+    {
+      "id": "node-sap-vadovas",
+      "kind": "leader",
+      "label": { "lt": "ŠAP vadovas", "en": "Head of Academic Subunit" },
+      "handles": ["left", "bottom"],
+      "width": 180,
+      "position": { "x": 45, "y": 50 },
+      "parentNode": "parent-node-dekanatas"
+    },
+    {
+      "id": "node-kap-vadovas",
+      "kind": "leader",
+      "label": { "lt": "KAP vadovas", "en": "Head of Core Academic Unit" },
+      "handles": ["left", "left-top", "bottom", "top"],
+      "width": 180,
+      "position": { "x": 45, "y": 120 },
+      "parentNode": "parent-node-dekanatas"
+    },
+    {
+      "id": "parent-node-dekano-pavaduotojai",
+      "kind": "group",
+      "handles": ["left", "top"],
+      "label": { "lt": "Dekano pavaduotojai", "en": "Vice-Deans" },
+      "width": 180,
+      "height": 190,
+      "targetPosition": "left",
+      "position": { "x": 30, "y": 195 },
+      "parentNode": "parent-node-dekanatas"
+    },
+    {
+      "id": "node-pavaduotojas-studijoms",
+      "kind": "leader",
+      "label": { "lt": "Pavaduotojas studijoms", "en": "Vice-Dean for Studies" },
+      "handles": ["left"],
+      "position": { "x": 15, "y": 125 },
+      "parentNode": "parent-node-dekano-pavaduotojai"
+    },
+    {
+      "id": "node-kiti-pavaduotojai",
+      "kind": "leader",
+      "label": {
+        "lt": "Bendrųjų reikalų / mokslo / kiti pavaduotojai",
+        "en": "Vice-Deans for General Affairs / Research / Other Areas"
+      },
+      "handles": [],
+      "width": 155,
+      "position": { "x": 15, "y": 50 },
+      "parentNode": "parent-node-dekano-pavaduotojai"
+    }
   ],
   "edges": [
-    {"id":"edge-vusa-spk","source":"node-vusa","target":"node-spk","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-vusa-pak","source":"node-vusa","target":"node-pak","sourceHandle":"left","targetHandle":"left","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-vusa-gnk","source":"node-vusa","target":"node-gnk","sourceHandle":"left","targetHandle":"left","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-vusa-aek","source":"node-vusa","target":"node-aek","sourceHandle":"left","targetHandle":"left","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-vusa-taryba","source":"node-vusa","target":"node-taryba","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-vusa-dekanatas","source":"node-vusa","target":"parent-node-dekanatas","sourceHandle":"right"},
-    {"id":"edge-vusa-rk","source":"node-vusa","target":"node-rk","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-vusa-studiju-kolegija","source":"node-vusa","target":"node-studiju-kolegija","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-spk-studiju-kolegija","source":"node-spk","target":"node-studiju-kolegija","sourceHandle":"right","targetHandle":"left","label":{"lt":"Įeina","en":"Is part of"}},
-    {"id":"edge-taryba-spk","source":"node-taryba","target":"node-spk","sourceHandle":"bottom-right","targetHandle":"top","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-taryba-gnk","source":"node-taryba","target":"node-gnk","sourceHandle":"left","targetHandle":"right"},
-    {"id":"edge-taryba-pak","source":"node-taryba","target":"node-pak","sourceHandle":"left","targetHandle":"right"},
-    {"id":"edge-taryba-aek","source":"node-taryba","target":"node-aek","sourceHandle":"left","targetHandle":"right","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-taryba-pirmininkas","source":"node-taryba","target":"node-tarybos-pirmininkas","sourceHandle":"top-left","targetHandle":"right","label":{"lt":"Renka","en":"Elects"}},
-    {"id":"edge-sap-taryba","source":"node-sap","target":"node-taryba","sourceHandle":"left","targetHandle":"top","label":{"lt":"Renka","en":"Elects"}},
-    {"id":"edge-vadovas-sap","source":"node-sap-vadovas","target":"node-sap","sourceHandle":"left","targetHandle":"right","label":{"lt":"Vadovauja","en":"Leads"}},
-    {"id":"edge-kap-sap","source":"node-kap-vadovas","target":"node-sap-vadovas","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Teikia","en":"Submits"}},
-    {"id":"edge-kap-pavaduotojai","source":"node-kap-vadovas","target":"parent-node-dekano-pavaduotojai","sourceHandle":"bottom","targetHandle":"top","label":{"lt":"Teikia","en":"Submits"}},
-    {"id":"edge-taryba-dekano-pavaduotojai","source":"node-taryba","target":"parent-node-dekano-pavaduotojai","sourceHandle":"bottom-right","targetHandle":"left","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-kolegija-studijoms","source":"node-studiju-kolegija","target":"node-pavaduotojas-studijoms","sourceHandle":"right","targetHandle":"left","label":{"lt":"Pataria","en":"Advises"},"variant":"dashed"},
-    {"id":"edge-taryba-dekanas","source":"node-taryba","target":"node-kap-vadovas","sourceHandle":"right","targetHandle":"left","label":{"lt":"Renka","en":"Elects"}},
-    {"id":"edge-taryba-doktoranturos-mokykla","source":"node-taryba","target":"node-doktoranturos-mokykla","sourceHandle":"right-bottom","targetHandle":"left","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-kap-vadovas-rk","source":"node-kap-vadovas","target":"node-rk","sourceHandle":"left-top","targetHandle":"right","label":{"lt":"Skiria","en":"Appoints"}},
-    {"id":"node-studentai-vusa","source":"node-studentai","target":"node-vusa","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Renka","en":"Elects"}}
+    {
+      "id": "edge-vusa-spk",
+      "source": "node-vusa",
+      "target": "node-spk",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-vusa-pak",
+      "source": "node-vusa",
+      "target": "node-pak",
+      "sourceHandle": "left",
+      "targetHandle": "left",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-vusa-gnk",
+      "source": "node-vusa",
+      "target": "node-gnk",
+      "sourceHandle": "left",
+      "targetHandle": "left",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-vusa-aek",
+      "source": "node-vusa",
+      "target": "node-aek",
+      "sourceHandle": "left",
+      "targetHandle": "left",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-vusa-taryba",
+      "source": "node-vusa",
+      "target": "node-taryba",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-vusa-dekanatas",
+      "source": "node-vusa",
+      "target": "parent-node-dekanatas",
+      "sourceHandle": "right"
+    },
+    {
+      "id": "edge-vusa-rk",
+      "source": "node-vusa",
+      "target": "node-rk",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-vusa-studiju-kolegija",
+      "source": "node-vusa",
+      "target": "node-studiju-kolegija",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-spk-studiju-kolegija",
+      "source": "node-spk",
+      "target": "node-studiju-kolegija",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Įeina", "en": "Is part of" }
+    },
+    {
+      "id": "edge-taryba-spk",
+      "source": "node-taryba",
+      "target": "node-spk",
+      "sourceHandle": "bottom-right",
+      "targetHandle": "top",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-taryba-gnk",
+      "source": "node-taryba",
+      "target": "node-gnk",
+      "sourceHandle": "left",
+      "targetHandle": "right"
+    },
+    {
+      "id": "edge-taryba-pak",
+      "source": "node-taryba",
+      "target": "node-pak",
+      "sourceHandle": "left",
+      "targetHandle": "right"
+    },
+    {
+      "id": "edge-taryba-aek",
+      "source": "node-taryba",
+      "target": "node-aek",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-taryba-pirmininkas",
+      "source": "node-taryba",
+      "target": "node-tarybos-pirmininkas",
+      "sourceHandle": "top-left",
+      "targetHandle": "right",
+      "label": { "lt": "Renka", "en": "Elects" }
+    },
+    {
+      "id": "edge-sap-taryba",
+      "source": "node-sap",
+      "target": "node-taryba",
+      "sourceHandle": "left",
+      "targetHandle": "top",
+      "label": { "lt": "Renka", "en": "Elects" }
+    },
+    {
+      "id": "edge-vadovas-sap",
+      "source": "node-sap-vadovas",
+      "target": "node-sap",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": { "lt": "Vadovauja", "en": "Leads" }
+    },
+    {
+      "id": "edge-kap-sap",
+      "source": "node-kap-vadovas",
+      "target": "node-sap-vadovas",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": { "lt": "Teikia", "en": "Submits" }
+    },
+    {
+      "id": "edge-kap-pavaduotojai",
+      "source": "node-kap-vadovas",
+      "target": "parent-node-dekano-pavaduotojai",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": { "lt": "Teikia", "en": "Submits" }
+    },
+    {
+      "id": "edge-taryba-dekano-pavaduotojai",
+      "source": "node-taryba",
+      "target": "parent-node-dekano-pavaduotojai",
+      "sourceHandle": "bottom-right",
+      "targetHandle": "left",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-kolegija-studijoms",
+      "source": "node-studiju-kolegija",
+      "target": "node-pavaduotojas-studijoms",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Pataria", "en": "Advises" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-taryba-dekanas",
+      "source": "node-taryba",
+      "target": "node-kap-vadovas",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Renka", "en": "Elects" }
+    },
+    {
+      "id": "edge-taryba-doktoranturos-mokykla",
+      "source": "node-taryba",
+      "target": "node-doktoranturos-mokykla",
+      "sourceHandle": "right-bottom",
+      "targetHandle": "left",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-kap-vadovas-rk",
+      "source": "node-kap-vadovas",
+      "target": "node-rk",
+      "sourceHandle": "left-top",
+      "targetHandle": "right",
+      "label": { "lt": "Skiria", "en": "Appoints" }
+    },
+    {
+      "id": "node-studentai-vusa",
+      "source": "node-studentai",
+      "target": "node-vusa",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": { "lt": "Renka", "en": "Elects" }
+    }
   ]
 }

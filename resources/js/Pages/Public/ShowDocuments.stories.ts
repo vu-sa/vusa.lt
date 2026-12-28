@@ -3,15 +3,28 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { directorySearchRoutes, documentTypes, withDirectorySettings } from '@/mocks/publicDirectoryFixtures';
+import {
+  directorySearchRoutes,
+  documentTypes,
+  withDirectorySettings,
+} from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 import { DOCUMENT_COLLECTION } from '@/Search/public/documents';
 
 import ShowDocuments from './ShowDocuments.vue';
 
-const states = ['results', 'pinned', 'summaries', 'compact', 'expired', 'onlyExpired', 'empty', 'loading'] as const;
-type State = typeof states[number];
+const states = [
+  'results',
+  'pinned',
+  'summaries',
+  'compact',
+  'expired',
+  'onlyExpired',
+  'empty',
+  'loading',
+] as const;
+type State = (typeof states)[number];
 const queries: Partial<Record<State, string>> = {
   empty: 'Povandeniniai šachmatai',
   pinned: 'tvarkos',
@@ -21,7 +34,11 @@ const queries: Partial<Record<State, string>> = {
 const importantContentTypes = ['Aprašas', 'Nutarimas'];
 const page = publicPage({
   component: 'Public/ShowDocuments',
-  pageProps: { tenantSwitchTarget: 'same-page', importantContentTypes, hasDocumentRecommendations: true },
+  pageProps: {
+    tenantSwitchTarget: 'same-page',
+    importantContentTypes,
+    hasDocumentRecommendations: true,
+  },
 });
 
 /**
@@ -39,13 +56,19 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   render: withDirectorySettings(
     renderPage<{ state: State }>(ShowDocuments, {
       props: () => ({ allContentTypes: documentTypes, importantContentTypes }),
-      apiRoutes: ({ state }) => directorySearchRoutes(DOCUMENT_COLLECTION, state === 'loading', { summaries: state === 'summaries' }),
+      apiRoutes: ({ state }) =>
+        directorySearchRoutes(DOCUMENT_COLLECTION, state === 'loading', {
+          summaries: state === 'summaries',
+        }),
     }),
     ({ state }) => ({
       query: { q: queries[state] ?? '' },
       storage: {
         'document-search-state': null,
-        'document-search-preferences': { viewMode: state === 'compact' ? 'compact' : 'list', recentSearches: [] },
+        'document-search-preferences': {
+          viewMode: state === 'compact' ? 'compact' : 'list',
+          recentSearches: [],
+        },
       },
     }),
   ),

@@ -13,7 +13,7 @@
       href="#main-content"
       :class="[
         'sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999]',
-        'focus:bg-background focus:text-foreground focus:px-4 focus:py-2 focus:border-2 focus:border-brand',
+        'focus:border-2 focus:border-brand focus:bg-background focus:px-4 focus:py-2 focus:text-foreground',
       ]"
     >
       {{ $t('accessibility.skip_to_main_content') }}
@@ -32,7 +32,7 @@
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        class="u-shell-chrome absolute inset-x-0 top-0 z-40 max-md:fixed max-md:pt-[env(safe-area-inset-top,0px)] [view-transition-name:admin-chrome]"
+        class="absolute inset-x-0 top-0 z-40 u-shell-chrome [view-transition-name:admin-chrome] max-md:fixed max-md:pt-[env(safe-area-inset-top,0px)]"
       >
         <ShellTopBar
           :workspaces
@@ -56,7 +56,7 @@
         scroll-region
         data-slot="admin-scroll-area"
         :class="[
-          '@container/shell min-h-0 flex flex-1 flex-col overflow-auto overscroll-y-contain',
+          '@container/shell flex min-h-0 flex-1 flex-col overflow-auto overscroll-y-contain',
           focused
             ? '[--shell-chrome-height:3.5625rem] md:[--shell-chrome-height:4.0625rem]'
             : hasSectionTabs
@@ -65,8 +65,15 @@
         ]"
         :style="scrollAreaStyle"
       >
-        <main id="main-content" tabindex="-1" class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none">
-          <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 lg:px-12 md:pt-6 md:pb-32" data-slot="admin-page-measure">
+        <main
+          id="main-content"
+          tabindex="-1"
+          class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none"
+        >
+          <div
+            class="mx-auto min-h-full w-full max-w-7xl min-w-0 px-5 pt-4 pb-24 sm:px-8 md:pt-6 md:pb-32 lg:px-12"
+            data-slot="admin-page-measure"
+          >
             <slot />
           </div>
         </main>
@@ -87,12 +94,7 @@
         @menu="menuOpen = true"
       />
     </div>
-    <MobileMenuPanel
-      v-model:open="menuOpen"
-      :workspaces
-      :active-workspace
-      :active-section
-    />
+    <MobileMenuPanel v-model:open="menuOpen" :workspaces :active-workspace :active-section />
   </div>
 </template>
 
@@ -101,23 +103,27 @@ import { useElementSize, useEventListener } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 
 import StagingWatermark from '@/Components/Shared/StagingWatermark.vue';
+import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
-import { usePullToRefresh } from '@/Composables/usePullToRefresh';
 import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
-import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
+import { usePullToRefresh } from '@/Composables/usePullToRefresh';
+import {
+  SHELL_BOTTOM_ACTIONS_ID,
+  SHELL_MOBILE_ACTIONS_ID,
+  useShellFocus,
+} from '@/Composables/useShellFocus';
 import { useStartFm } from '@/Composables/useStartFm';
 import { AppBackground } from '@/Features/Admin/Appearance';
 import { SeasonSnowGust, SeasonalRoot, useSeasonSnow } from '@/Features/Admin/Seasons';
 import { isReaderBusy } from '@/Plugins/inertiaLive';
-import { SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 
-import ShellTopBar from './ShellTopBar.vue';
-import SectionTabs from './SectionTabs.vue';
-import MobileMenuPanel from './MobileMenuPanel.vue';
-import MobileContextBar from './MobileContextBar.vue';
 import MobileBottomBar from './MobileBottomBar.vue';
+import MobileContextBar from './MobileContextBar.vue';
+import MobileMenuPanel from './MobileMenuPanel.vue';
 import PullToRefresh from './PullToRefresh.vue';
+import SectionTabs from './SectionTabs.vue';
+import ShellTopBar from './ShellTopBar.vue';
 
 const radio = useStartFm();
 const { started: snowStarted } = useSeasonSnow();
@@ -136,7 +142,9 @@ const actionWindow = useActionWindow();
 
 const shellFocus = useShellFocus();
 const focused = computed(() => shellFocus?.isFocused.value ?? false);
-const hasSectionTabs = computed(() => !focused.value && (activeWorkspace.value?.sections.length ?? 0) > 1);
+const hasSectionTabs = computed(
+  () => !focused.value && (activeWorkspace.value?.sections.length ?? 0) > 1,
+);
 const scrollAreaStyle = computed(() => {
   const vars: Record<string, string> = {};
   if (chromeHeight.value > 0) {
@@ -149,7 +157,10 @@ const scrollAreaStyle = computed(() => {
 });
 
 const menuOpen = ref(false);
-const { distance, progress, isPulling, isRefreshing } = usePullToRefresh(scrollArea, () => !focused.value && !isReaderBusy());
+const { distance, progress, isPulling, isRefreshing } = usePullToRefresh(
+  scrollArea,
+  () => !focused.value && !isReaderBusy(),
+);
 const { hasAnyAction: canCreate } = useActionWindowCatalog();
 // Visi skyriai lists only what the user may open, so it is never a dead end and is offered to everyone.
 const showAllSections = true;
@@ -161,5 +172,9 @@ const resetWindowScroll = () => {
   }
 };
 useEventListener(typeof document === 'undefined' ? null : document, 'focusout', resetWindowScroll);
-useEventListener(typeof window === 'undefined' ? null : window.visualViewport, 'resize', resetWindowScroll);
+useEventListener(
+  typeof window === 'undefined' ? null : window.visualViewport,
+  'resize',
+  resetWindowScroll,
+);
 </script>

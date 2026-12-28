@@ -14,8 +14,9 @@ describe('TagChip', () => {
 
   it('uses the brand fill for the solid variant only', () => {
     expect(mount(TagChip, { props: { label: 'A' } }).classes()).toContain('bg-brand-fill');
-    expect(mount(TagChip, { props: { label: 'A', variant: 'muted' } }).classes())
-      .not.toContain('bg-brand-fill');
+    expect(mount(TagChip, { props: { label: 'A', variant: 'muted' } }).classes()).not.toContain(
+      'bg-brand-fill',
+    );
   });
   it('renders label or slot text', () => {
     const fromProp = mount(TagChip, { props: { label: 'Atstovavimas' } });

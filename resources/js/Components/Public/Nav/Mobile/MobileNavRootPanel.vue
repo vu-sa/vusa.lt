@@ -9,12 +9,18 @@
         prefetch
         :href="safeHref(link?.link) ?? '#'"
         class="inline-flex items-center gap-1.5 border px-3 py-2 text-sm transition-colors"
-        :class="link?.is_important
-          ? 'border-brand font-bold text-brand'
-          : 'border-border font-medium text-muted-foreground hover:text-foreground'"
+        :class="
+          link?.is_important
+            ? 'border-brand font-bold text-brand'
+            : 'border-border font-medium text-muted-foreground hover:text-foreground'
+        "
         @click="$emit('close')"
       >
-        <Icon v-if="link?.icon" :icon="quickLinkIcons?.[link.icon] ?? `fluent:${link.icon}`" class="size-3.5 shrink-0" />
+        <Icon
+          v-if="link?.icon"
+          :icon="quickLinkIcons?.[link.icon] ?? `fluent:${link.icon}`"
+          class="size-3.5 shrink-0"
+        />
         {{ link?.text }}
       </SmartLink>
     </div>
@@ -62,21 +68,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import { Icon } from '@iconify/vue';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+import IFluentAdd24Regular from '~icons/fluent/add-24-regular';
+import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
 
 import { useTenantOptions } from '@/Composables/useTenantOptions';
 import { safeHref } from '@/Utils/safeHref';
 
 import SmartLink from '../../SmartLink.vue';
-
 import MobileNavSectionPanel from './MobileNavSectionPanel.vue';
 import MobileTenantPanel from './MobileTenantPanel.vue';
-
-import IFluentAdd24Regular from '~icons/fluent/add-24-regular';
-import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
 
 defineEmits<{
   close: [];
@@ -100,9 +104,10 @@ const toggle = (index: number) => {
   openSection.value = openSection.value === index ? null : index;
 };
 
-const sectionTriggerClass = 'flex w-full items-center justify-between gap-3 px-4 py-4 text-left '
-  + 'text-base font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand '
-  + 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
+const sectionTriggerClass =
+  'flex w-full items-center justify-between gap-3 px-4 py-4 text-left ' +
+  'text-base font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand ' +
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
 
 /** A plus that rotates into a cross — one mark for both states, as in the design. */
 const togglerClass = (index: number) => [

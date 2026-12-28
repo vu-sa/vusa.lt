@@ -13,7 +13,11 @@
       @vote="(id, optionId) => $emit('vote', id, optionId)"
     />
 
-    <div v-if="replies.length || replyOpen" :class="['space-y-4 border-l border-border pl-4', hideRoot ? '' : 'mt-3 ml-4']" data-slot="comment-replies">
+    <div
+      v-if="replies.length || replyOpen"
+      :class="['space-y-4 border-l border-border pl-4', hideRoot ? '' : 'mt-3 ml-4']"
+      data-slot="comment-replies"
+    >
       <button
         v-if="hiddenCount > 0"
         type="button"
@@ -22,7 +26,9 @@
         @click="showAll = true"
       >
         <ChevronUp class="size-3.5" aria-hidden="true" />
-        {{ $tChoice('discussions.show_earlier_replies', hiddenCount, { count: String(hiddenCount) }) }}
+        {{
+          $tChoice('discussions.show_earlier_replies', hiddenCount, { count: String(hiddenCount) })
+        }}
       </button>
       <CommentItem
         v-for="reply in visibleReplies"
@@ -60,45 +66,55 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ChevronUp } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, defineAsyncComponent, ref } from 'vue';
 
 import CommentItem from '@/Components/Discussions/CommentItem.vue';
-import type { CommentAuthorDuty, CommentData, CommentDraft, MentionableUser } from '@/Types/discussions';
+import type {
+  CommentAuthorDuty,
+  CommentData,
+  CommentDraft,
+  MentionableUser,
+} from '@/Types/discussions';
 
-const CommentComposer = defineAsyncComponent(() => import('@/Components/Discussions/CommentComposer.vue'));
+const CommentComposer = defineAsyncComponent(
+  () => import('@/Components/Discussions/CommentComposer.vue'),
+);
 
 /** Replies past this many fold behind "Rodyti ankstesnius"; the latest stay in view. */
 const VISIBLE_REPLIES = 2;
 
-const props = withDefaults(defineProps<{
-  comment: CommentData;
-  mentionables?: MentionableUser[];
-  submitting?: boolean;
-  /** A topic draws its own opening post, so the thread shows replies only. */
-  hideRoot?: boolean;
-  /** Topics show every reply once opened. */
-  expandReplies?: boolean;
-  images?: boolean;
-  duties?: CommentAuthorDuty[];
-  defaultDutiableId?: string | null;
-}>(), {
-  mentionables: () => [],
-  submitting: false,
-  hideRoot: false,
-  expandReplies: false,
-  images: false,
-  duties: () => [],
-  defaultDutiableId: null,
-});
+const props = withDefaults(
+  defineProps<{
+    comment: CommentData;
+    mentionables?: MentionableUser[];
+    submitting?: boolean;
+    /** A topic draws its own opening post, so the thread shows replies only. */
+    hideRoot?: boolean;
+    /** Topics show every reply once opened. */
+    expandReplies?: boolean;
+    images?: boolean;
+    duties?: CommentAuthorDuty[];
+    defaultDutiableId?: string | null;
+  }>(),
+  {
+    mentionables: () => [],
+    submitting: false,
+    hideRoot: false,
+    expandReplies: false,
+    images: false,
+    duties: () => [],
+    defaultDutiableId: null,
+  },
+);
 
 const emit = defineEmits<{
-  'reply': [parentId: string, draft: CommentDraft];
-  'update': [id: string, body: string];
-  'delete': [id: string];
+  reply: [parentId: string, draft: CommentDraft];
+  update: [id: string, body: string];
+  delete: [id: string];
   'toggle-reaction': [id: string, emoji: string];
-  'vote': [id: string, optionId: string];
+  vote: [id: string, optionId: string];
 }>();
 
 const replyOpen = ref(false);
@@ -108,7 +124,9 @@ const showAll = ref(false);
 const replyComposer = ref<{ focus: () => void } | null>(null);
 
 const replies = computed(() => props.comment.replies ?? []);
-const hiddenCount = computed(() => (showAll.value || props.expandReplies ? 0 : Math.max(0, replies.value.length - VISIBLE_REPLIES)));
+const hiddenCount = computed(() =>
+  showAll.value || props.expandReplies ? 0 : Math.max(0, replies.value.length - VISIBLE_REPLIES),
+);
 const visibleReplies = computed(() => replies.value.slice(hiddenCount.value));
 
 function openReply(target: string = props.comment.id) {

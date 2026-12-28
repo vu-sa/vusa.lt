@@ -1,6 +1,6 @@
+import { useSortable } from '@vueuse/integrations/useSortable';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, nextTick, ref } from 'vue';
-import { useSortable } from '@vueuse/integrations/useSortable';
 
 import { useAccessibilityPreferences } from '../useAccessibilityPreferences';
 import { useMotionAwareSortable } from '../useMotionAwareSortable';
@@ -17,9 +17,15 @@ describe('motion-aware sorting', () => {
     preferences.reduceMotion.value = true;
     const scope = effectScope();
     const target = ref<HTMLElement | null>(null);
-    const sortable = scope.run(() => useMotionAwareSortable(target, ref([1, 2]), { animation: 150 }))!;
+    const sortable = scope.run(() =>
+      useMotionAwareSortable(target, ref([1, 2]), { animation: 150 }),
+    )!;
     try {
-      expect(useSortable).toHaveBeenLastCalledWith(target, expect.anything(), expect.objectContaining({ animation: 0 }));
+      expect(useSortable).toHaveBeenLastCalledWith(
+        target,
+        expect.anything(),
+        expect.objectContaining({ animation: 0 }),
+      );
       preferences.reduceMotion.value = false;
       await nextTick();
       expect(sortable.option).toHaveBeenLastCalledWith('animation', 150);
@@ -29,8 +35,7 @@ describe('motion-aware sorting', () => {
       preferences.reduceMotion.value = true;
       await nextTick();
       expect(sortable.option).toHaveBeenLastCalledWith('animation', 0);
-    }
-    finally {
+    } finally {
       scope.stop();
     }
   });

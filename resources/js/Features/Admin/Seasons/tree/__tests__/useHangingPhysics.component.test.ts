@@ -13,10 +13,12 @@ it('keeps quiet ornaments stable while a pushed ornament swings and settles', ()
     { id: 'left', anchor: { x: 50, y: 100 }, length: 40 },
     { id: 'right', anchor: { x: 150, y: 100 }, length: 60 },
   ];
-  const wrapper = mount(defineComponent({
-    setup: () => useHangingPhysics(() => hung),
-    render: () => h('div'),
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup: () => useHangingPhysics(() => hung),
+      render: () => h('div'),
+    }),
+  );
   const { top, push, wake, swinging } = wrapper.vm;
 
   try {
@@ -49,53 +51,58 @@ it('keeps quiet ornaments stable while a pushed ornament swings and settles', ()
 
     vi.advanceTimersToNextFrame();
     expect(top('swing')).toBe(settled);
-  }
-  finally {
+  } finally {
     wrapper.unmount();
   }
 });
 
-it.each([0.02, 0.2])('follows a tree turning %s units a frame without sticking or snapping under its tie point', (speed) => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
-  // Each turn hands over new placements, as the tree stage does.
-  let hung = [{ id: 'turning', anchor: { x: 100, y: 100 }, length: 50 }];
-  const wrapper = mount(defineComponent({
-    setup: () => useHangingPhysics(() => hung),
-    render: () => h('div'),
-  }));
-  const { top, wake } = wrapper.vm;
+it.each([0.02, 0.2])(
+  'follows a tree turning %s units a frame without sticking or snapping under its tie point',
+  (speed) => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    // Each turn hands over new placements, as the tree stage does.
+    let hung = [{ id: 'turning', anchor: { x: 100, y: 100 }, length: 50 }];
+    const wrapper = mount(
+      defineComponent({
+        setup: () => useHangingPhysics(() => hung),
+        render: () => h('div'),
+      }),
+    );
+    const { top, wake } = wrapper.vm;
 
-  try {
-    wake();
-    vi.advanceTimersToNextFrame();
-    const steps: number[] = [];
-    const lags: number[] = [];
-    let previous = top('turning')!.x;
-    for (let frame = 0; frame < 240; frame++) {
-      hung = [{ ...hung[0]!, anchor: { x: hung[0]!.anchor.x + speed, y: 100 } }];
+    try {
       wake();
       vi.advanceTimersToNextFrame();
-      const { x } = (top('turning')!);
-      steps.push(x - previous);
-      lags.push(hung[0]!.anchor.x - x);
-      previous = x;
+      const steps: number[] = [];
+      const lags: number[] = [];
+      let previous = top('turning')!.x;
+      for (let frame = 0; frame < 240; frame++) {
+        hung = [{ ...hung[0]!, anchor: { x: hung[0]!.anchor.x + speed, y: 100 } }];
+        wake();
+        vi.advanceTimersToNextFrame();
+        const { x } = top('turning')!;
+        steps.push(x - previous);
+        lags.push(hung[0]!.anchor.x - x);
+        previous = x;
+      }
+      // It moves on every frame the tree does, and is never yanked back straight under its tie point.
+      expect(steps.filter((step) => step === 0)).toHaveLength(0);
+      expect(lags.slice(30).filter((lag) => lag === 0)).toHaveLength(0);
+    } finally {
+      wrapper.unmount();
     }
-    // It moves on every frame the tree does, and is never yanked back straight under its tie point.
-    expect(steps.filter(step => step === 0)).toHaveLength(0);
-    expect(lags.slice(30).filter(lag => lag === 0)).toHaveLength(0);
-  }
-  finally {
-    wrapper.unmount();
-  }
-});
+  },
+);
 
 it('never jumps while a turn eases out and stops', () => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   let hung = [{ id: 'turning', anchor: { x: 100, y: 100 }, length: 50 }];
-  const wrapper = mount(defineComponent({
-    setup: () => useHangingPhysics(() => hung),
-    render: () => h('div'),
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup: () => useHangingPhysics(() => hung),
+      render: () => h('div'),
+    }),
+  );
   const { top, wake } = wrapper.vm;
 
   try {
@@ -117,10 +124,9 @@ it('never jumps while a turn eases out and stops', () => {
     }
     expect(vi.getTimerCount()).toBe(0);
     // It falls asleep moving slower than the rest threshold (2 units/s); a snap onto the rest point jumps.
-    const lastMove = steps.filter(step => step > 0).at(-1) ?? 0;
+    const lastMove = steps.filter((step) => step > 0).at(-1) ?? 0;
     expect(lastMove).toBeLessThan(0.05);
-  }
-  finally {
+  } finally {
     wrapper.unmount();
   }
 });

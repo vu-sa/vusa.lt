@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -18,7 +18,10 @@ function makeParts(count: number) {
   return Array.from({ length: count }, (_, i) => ({
     id: i + 1,
     type: 'tiptap',
-    json_content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: `Block ${i + 1}` }] }] },
+    json_content: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: `Block ${i + 1}` }] }],
+    },
     options: {},
   }));
 }
@@ -37,15 +40,36 @@ describe('RichContentEditor', () => {
     const rows = wrapper.findAll('[data-testid="content-overview-block"]');
 
     expect(wrapper.find('.fullscreen-editor-stub').exists()).toBe(false);
-    expect(rows.map(row => row.text())).toEqual([expect.stringContaining('Block 1'), expect.stringContaining('Block 2')]);
+    expect(rows.map((row) => row.text())).toEqual([
+      expect.stringContaining('Block 1'),
+      expect.stringContaining('Block 2'),
+    ]);
   });
 
   it('lists the headings of a text block once', () => {
-    const heading = (level: number, text: string) => ({ type: 'heading', attrs: { level, id: text }, content: [{ type: 'text', text }] });
-    const wrapper = mountEditor([{ id: 1, type: 'tiptap', json_content: { type: 'doc', content: [heading(2, 'Kas gali gauti'), heading(3, 'Terminai')] }, options: {} }] as never);
+    const heading = (level: number, text: string) => ({
+      type: 'heading',
+      attrs: { level, id: text },
+      content: [{ type: 'text', text }],
+    });
+    const wrapper = mountEditor([
+      {
+        id: 1,
+        type: 'tiptap',
+        json_content: {
+          type: 'doc',
+          content: [heading(2, 'Kas gali gauti'), heading(3, 'Terminai')],
+        },
+        options: {},
+      },
+    ] as never);
 
-    expect(wrapper.findAll('[data-testid="content-overview-block"] li').map(item => item.text())).toEqual(['Kas gali gauti', 'Terminai']);
-    expect(wrapper.find('[data-testid="content-overview-block"] .truncate').text()).toBe('Kas gali gauti');
+    expect(
+      wrapper.findAll('[data-testid="content-overview-block"] li').map((item) => item.text()),
+    ).toEqual(['Kas gali gauti', 'Terminai']);
+    expect(wrapper.find('[data-testid="content-overview-block"] .truncate').text()).toBe(
+      'Kas gali gauti',
+    );
   });
 
   it('offers to add content when there is none', async () => {

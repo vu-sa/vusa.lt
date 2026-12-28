@@ -12,9 +12,14 @@ const meta = preview.meta({
   title: 'Admin UI/Overlays/Spotlight popover',
   component: SpotlightPopover,
   globals: { surface: 'admin' },
-  args: { title: 'Greitieji filtrai', description: 'Rodyk tik savo padalinio įrašus.', side: 'top', align: 'end' },
+  args: {
+    title: 'Greitieji filtrai',
+    description: 'Rodyk tik savo padalinio įrašus.',
+    side: 'top',
+    align: 'end',
+  },
   parameters: { docs: { story: { inline: false, height: '460px' } } },
-  render: args => ({
+  render: (args) => ({
     components: { Button, SpotlightPopover },
     setup: () => ({ args }),
     template: `
@@ -73,7 +78,7 @@ export const AutoOpenWhileInView = meta.story({
   ...phoneStory,
   tags: ['variant'],
   args: { side: 'bottom', align: 'start' },
-  render: args => ({
+  render: (args) => ({
     components: { Button, SpotlightPopover },
     setup: () => ({ args }),
     template: `
@@ -95,7 +100,8 @@ export const AutoOpenWhileInView = meta.story({
     }
 
     const { matchMedia } = window;
-    window.matchMedia = query => matchMedia.call(window, query === '(hover: hover)' ? 'not all' : query);
+    window.matchMedia = (query) =>
+      matchMedia.call(window, query === '(hover: hover)' ? 'not all' : query);
     try {
       const canvas = await mount();
       const scroller = canvas.getByTestId('spotlight-scroll');
@@ -128,8 +134,7 @@ export const AutoOpenWhileInView = meta.story({
       await waitFor(() => expect(reopened).toBeVisible());
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(reopened).not.toBeInTheDocument());
-    }
-    finally {
+    } finally {
       window.matchMedia = matchMedia;
     }
   },

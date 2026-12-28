@@ -1,10 +1,10 @@
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 import { useToasts } from '@/Composables/useToasts';
 
-import type { DirectoryEntry, FileEntry, ListingPayload } from './types';
 import { getFilesJson } from './fileApi';
+import type { DirectoryEntry, FileEntry, ListingPayload } from './types';
 import { useFileSearch } from './useFileSearch';
 
 export type { DirectoryEntry, FileEntry } from './types';
@@ -54,16 +54,14 @@ export function useFileListing(initialPath = 'public/files', extensions?: string
       if (data?.redirected) {
         router.reload({ only: ['flash'] });
       }
-    }
-    catch (e: unknown) {
+    } catch (e: unknown) {
       if (request !== latestRequest) return;
       // Keep a failed listing distinct from an empty folder.
       error.value = e instanceof Error ? e.message : 'Failed to load files';
       toasts.error(error.value);
       filesRaw.value = [];
       directoriesRaw.value = [];
-    }
-    finally {
+    } finally {
       // In finally: a throw once pinned FileSelector's overlay spinner for the session.
       if (request === latestRequest) loading.value = false;
     }

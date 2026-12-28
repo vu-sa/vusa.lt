@@ -87,14 +87,14 @@ the page under test resolves a tenant from the subdomain.
 
 `resources/js/admin.ts` registers the PWA service worker (workbox, `scope: '/mano'`) on every
 admin page boot — including `/login`. Its install precaches ~20 assets through the plugin's
-in-process test server, which is slow enough that on a CI runner the *activation* can land in
+in-process test server, which is slow enough that on a CI runner the _activation_ can land in
 the middle of a later `navigate()`. Chromium then restarts the navigation so the now-active
 worker can handle it, and Playwright's `goto` fails with `Navigation to "…" is interrupted by
 another navigation to "…"` — to the very same URL, which makes it look nonsensical. Locally the
 install always finishes before the next `goto`, so this failure mode **only reproduces in CI**.
 
 `loginAsAdmin()` (in `tests/Pest.php`) therefore calls `disableServiceWorker()`, which stubs
-`navigator.serviceWorker.register` in the live document *and* as a context init script for every
+`navigator.serviceWorker.register` in the live document _and_ as a context init script for every
 future document, and unregisters anything the page already managed to register.
 
 ## The client-render gotcha (and why waitForURL won't help)
@@ -113,7 +113,7 @@ GitHub Actions.
 
 **Assets must be same-origin, or nothing runs.** `LaravelHttpServer::bootstrap()` points the asset
 origin at `127.0.0.1:$port` while `visitPublicSubdomain()` loads the page from `<sub>.vusa.test:$port`.
-A `<script type="module">` is *always* fetched in CORS mode, and the plugin serves files under
+A `<script type="module">` is _always_ fetched in CORS mode, and the plugin serves files under
 `public/` by short-circuiting **before** the HTTP kernel — so `HandleCors` never runs and the
 response has no `Access-Control-Allow-Origin`. Chromium blocks the Vite entry outright: `#app` stays
 empty forever, and neither `consoleLogs()` nor `javaScriptErrors()` reports a thing. The helper

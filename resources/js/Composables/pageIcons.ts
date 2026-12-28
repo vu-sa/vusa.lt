@@ -1,5 +1,5 @@
-import type { Component } from 'vue';
 import { FileCog, Home, LayoutDashboard, Settings } from '@lucide/vue';
+import type { Component } from 'vue';
 
 import {
   AgendaItemIcon,
@@ -75,8 +75,7 @@ function iconFromPath(url: string): Component | undefined {
   let pathname = url;
   try {
     pathname = new URL(url, 'http://localhost').pathname;
-  }
-  catch {
+  } catch {
     // `url` was already a bare path.
   }
 

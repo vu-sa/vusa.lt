@@ -1,19 +1,41 @@
-import type { DriveItem, ItemReference, NullableOption, SharepointIds } from '@microsoft/microsoft-graph-types';
+import type {
+  DriveItem,
+  ItemReference,
+  NullableOption,
+  SharepointIds,
+} from '@microsoft/microsoft-graph-types';
 
-type ExtFilter = 'folder' | 'site' | 'documentLibrary' | 'list' | 'onenote' | 'file' | 'media' | 'photo' | 'video' | 'audio' | 'document' | 'listItem' | 'playlist' | 'syntexTemplate' | 'syntexSnippet' | 'syntexField' | `.${string}`;
+type ExtFilter =
+  | 'folder'
+  | 'site'
+  | 'documentLibrary'
+  | 'list'
+  | 'onenote'
+  | 'file'
+  | 'media'
+  | 'photo'
+  | 'video'
+  | 'audio'
+  | 'document'
+  | 'listItem'
+  | 'playlist'
+  | 'syntexTemplate'
+  | 'syntexSnippet'
+  | 'syntexField'
+  | `.${string}`;
 
 export interface Item {
   '@sharepoint.embedUrl': string;
   '@sharepoint.endpoint': string;
   '@sharepoint.listUrl': string;
-  'folder'?: string;
-  'id': string;
-  'name': string;
-  'parentReference': NullableOption<ItemReference>;
-  'sharepointIds': NullableOption<SharepointIds>;
-  'size': number;
-  'webDavUrl': string;
-  'webUrl': string;
+  folder?: string;
+  id: string;
+  name: string;
+  parentReference: NullableOption<ItemReference>;
+  sharepointIds: NullableOption<SharepointIds>;
+  size: number;
+  webDavUrl: string;
+  webUrl: string;
 }
 
 export interface FilePickerOptions {
@@ -188,16 +210,16 @@ export interface FilePickerOptions {
      */
     tokens?: {
       /**
-        * @defaultValue true
-        */
+       * @defaultValue true
+       */
       graph?: boolean;
       /**
-        * @defaultValue true
-        */
+       * @defaultValue true
+       */
       sharePoint?: boolean;
       /**
-        * @defaultValue false
-        */
+       * @defaultValue false
+       */
       substrate?: boolean;
     };
     /**
@@ -514,12 +536,7 @@ export interface FilePickerOptions {
      * Configures a component to render in the picker tray to the left of the commands.
      * @default 'selection-summary'
      */
-    prompt?:
-      | 'keep-sharing'
-      | 'selection-summary'
-      | 'selection-editor'
-      | 'save-as'
-      | 'none';
+    prompt?: 'keep-sharing' | 'selection-summary' | 'selection-editor' | 'save-as' | 'none';
     /**
      * Configures use of the 'save-as' prompt.
      */
@@ -645,12 +662,18 @@ export interface FilePickerOptions {
  * opened over http in local dev, so the browser decides.
  */
 export function isPickerAvailable(appUrl: unknown): boolean {
-  return typeof window !== 'undefined' && window.isSecureContext && String(appUrl ?? '').startsWith('https');
+  return (
+    typeof window !== 'undefined' &&
+    window.isSecureContext &&
+    String(appUrl ?? '').startsWith('https')
+  );
 }
 
 /** What the server needs to find a picked file among the documents: its SharePoint list item. */
-export function pickedDocuments(items: Item[]): { site_id?: string | null; list_id?: string | null; list_item_unique_id?: string | null }[] {
-  return items.map(item => ({
+export function pickedDocuments(
+  items: Item[],
+): { site_id?: string | null; list_id?: string | null; list_item_unique_id?: string | null }[] {
+  return items.map((item) => ({
     site_id: item.sharepointIds?.siteId,
     list_id: item.sharepointIds?.listId,
     list_item_unique_id: item.sharepointIds?.listItemUniqueId,

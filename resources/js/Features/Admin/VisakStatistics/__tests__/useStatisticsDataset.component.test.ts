@@ -10,7 +10,16 @@ import { useStatisticsDataset, type StatisticsQuery } from '../useStatisticsData
 vi.mock('@/Composables/useApi', () => ({ apiRequest: vi.fn() }));
 
 function response(data: StatisticsMeetings | null): ApiResult<StatisticsMeetings> {
-  return { ok: data !== null, status: data ? 200 : 503, headers: null, data, body: null, message: null, errors: null, meta: null };
+  return {
+    ok: data !== null,
+    status: data ? 200 : 503,
+    headers: null,
+    data,
+    body: null,
+    message: null,
+    errors: null,
+    meta: null,
+  };
 }
 
 function meetings(total: number): StatisticsMeetings {
@@ -18,10 +27,35 @@ function meetings(total: number): StatisticsMeetings {
     period: { cadence_id: null, label: '', from: '2026-01-01', to: '2026-10-01' },
     total_meetings: total,
     meetings_by_type: [],
-    formats_by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', in_person: total, remote: 0, email: 0, unset: 0, total }],
-    outcomes: { totals: { aligned: 0, misaligned: 0, mixed: 0, neutral: 0, unknown: 0, discussed: 0, deferred: 0 }, by_tenant: [], by_type: [] },
+    formats_by_tenant: [
+      {
+        tenant_id: 1,
+        shortname: 'VU SA IF',
+        in_person: total,
+        remote: 0,
+        email: 0,
+        unset: 0,
+        total,
+      },
+    ],
+    outcomes: {
+      totals: {
+        aligned: 0,
+        misaligned: 0,
+        mixed: 0,
+        neutral: 0,
+        unknown: 0,
+        discussed: 0,
+        deferred: 0,
+      },
+      by_tenant: [],
+      by_type: [],
+    },
     timeliness: { totals: { within_week: 0, late: 0, total: 0 }, by_tenant: [] },
-    activity_requests: { totals: { answered: 0, resolved: 0, pending: 0, expired: 0, total: 0 }, by_tenant: [] },
+    activity_requests: {
+      totals: { answered: 0, resolved: 0, pending: 0, expired: 0, total: 0 },
+      by_tenant: [],
+    },
   };
 }
 
@@ -62,9 +96,12 @@ describe('useStatisticsDataset', () => {
   it('discards an old scope response and retries the active scope after a failure', async () => {
     let finishOld!: (result: ApiResult<StatisticsMeetings>) => void;
     vi.mocked(apiRequest)
-      .mockImplementationOnce(() => new Promise((resolve) => {
-        finishOld = resolve;
-      }))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishOld = resolve;
+          }),
+      )
       .mockResolvedValueOnce(response(null))
       .mockResolvedValueOnce(response(meetings(2)));
 

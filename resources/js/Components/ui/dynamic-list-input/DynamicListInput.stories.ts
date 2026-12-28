@@ -3,8 +3,8 @@ import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { ref, watch, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
-import { inDocsFrame } from '@/mocks/overlayStory';
 import { Input } from '@/Components/ui/input';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import DynamicListInput from './DynamicListInput.vue';
 
@@ -23,11 +23,12 @@ interface DynamicListStoryArgs {
   initialCount: number;
 }
 
-const seedItems = (count: number): AgendaPoint[] => [
-  { title: 'Studijų programos vertinimo išvados' },
-  { title: 'Studentų atstovų delegavimas į komisiją' },
-  { title: 'Kiti aktualūs semestro klausimai' },
-].slice(0, count);
+const seedItems = (count: number): AgendaPoint[] =>
+  [
+    { title: 'Studijų programos vertinimo išvados' },
+    { title: 'Studentų atstovų delegavimas į komisiją' },
+    { title: 'Kiti aktualūs semestro klausimai' },
+  ].slice(0, count);
 
 /**
  * Use this input when a form needs a repeatable group of fields that people can add, remove or reorder.
@@ -46,7 +47,10 @@ const meta = preview.type<{ args: DynamicListStoryArgs }>().meta({
     emptyText: { control: 'text' },
     addFirstText: { control: 'text' },
     addText: { control: 'text' },
-    initialCount: { control: { type: 'range', min: 0, max: 3 }, description: 'Zero shows the empty state' },
+    initialCount: {
+      control: { type: 'range', min: 0, max: 3 },
+      description: 'Zero shows the empty state',
+    },
   },
   args: {
     compact: false,
@@ -59,15 +63,29 @@ const meta = preview.type<{ args: DynamicListStoryArgs }>().meta({
     initialCount: 2,
   },
   parameters: {
-    controls: { include: ['compact', 'disabled', 'allowEmpty', 'max', 'emptyText', 'addFirstText', 'addText', 'initialCount'] },
+    controls: {
+      include: [
+        'compact',
+        'disabled',
+        'allowEmpty',
+        'max',
+        'emptyText',
+        'addFirstText',
+        'addText',
+        'initialCount',
+      ],
+    },
   },
-  render: args => ({
+  render: (args) => ({
     components: { DynamicListInput: DynamicListInput as unknown as ConcreteComponent, Input },
     setup() {
       const items = ref<AgendaPoint[]>(seedItems(args.initialCount));
-      watch(() => args.initialCount, (count) => {
-        items.value = seedItems(count);
-      });
+      watch(
+        () => args.initialCount,
+        (count) => {
+          items.value = seedItems(count);
+        },
+      );
       const createItem = (): AgendaPoint => ({ title: '' });
 
       return { args, items, createItem, ListPlus };
@@ -154,12 +172,15 @@ export const Reorder = meta.story({
       let step = 0;
       await waitFor(async () => {
         step += 1;
-        await fireEvent.pointerMove(document, { ...destination, clientY: destination.clientY - (step % 2) * 4, buttons: 1 });
+        await fireEvent.pointerMove(document, {
+          ...destination,
+          clientY: destination.clientY - (step % 2) * 4,
+          buttons: 1,
+        });
         expect(firstRow).toHaveClass('opacity-40');
         expect(secondRow.nextElementSibling).toBe(firstRow);
       });
-    }
-    finally {
+    } finally {
       await fireEvent.pointerUp(secondRow, { ...destination, buttons: 0 });
     }
     await waitFor(() => expect(canvas.getAllByRole('textbox')).toEqual([secondInput, firstInput]));

@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -15,11 +15,12 @@ const stubs = {
   },
 };
 
-const makeMember = (pivot: Record<string, unknown>) => ({
-  id: '1',
-  name: 'Jane Doe',
-  pivot,
-}) as App.Entities.User;
+const makeMember = (pivot: Record<string, unknown>) =>
+  ({
+    id: '1',
+    name: 'Jane Doe',
+    pivot,
+  }) as App.Entities.User;
 
 describe('DutyHolderCard', () => {
   beforeEach(() => {
@@ -59,10 +60,12 @@ describe('DutyHolderCard', () => {
   });
 
   it('links the card in admin context with permission and opts the nested UserPopover out', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { path: 'mano/duties/1' },
-      auth: { can: { index: { user: true } } },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { path: 'mano/duties/1' },
+        auth: { can: { index: { user: true } } },
+      }),
+    );
 
     const wrapper = mount(DutyHolderCard, {
       props: { member: makeMember({ start_date: '2023-09-01', end_date: null, tenant_id: null }) },
@@ -76,10 +79,12 @@ describe('DutyHolderCard', () => {
   });
 
   it('renders a non-link container without user view permission', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { path: 'mano/duties/1' },
-      auth: { can: { index: { user: false } } },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { path: 'mano/duties/1' },
+        auth: { can: { index: { user: false } } },
+      }),
+    );
 
     const wrapper = mount(DutyHolderCard, {
       props: { member: makeMember({ start_date: '2023-09-01', end_date: null, tenant_id: null }) },

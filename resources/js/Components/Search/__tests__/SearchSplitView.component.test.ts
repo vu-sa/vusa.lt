@@ -27,7 +27,8 @@ function mountWithRows() {
     props: { hits: [hit, secondHit], selectedHit: hit, selectable: true },
     slots: {
       toolbar: '<input aria-label="Filtras">',
-      detail: () => h(PreviewLink, { action: true, href: '/mano/resources/1' }, () => 'Atidaryti išteklių'),
+      detail: () =>
+        h(PreviewLink, { action: true, href: '/mano/resources/1' }, () => 'Atidaryti išteklių'),
     },
   });
 }

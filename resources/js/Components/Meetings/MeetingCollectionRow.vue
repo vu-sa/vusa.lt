@@ -38,8 +38,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { MeetingSearchResult } from '@/Search/core/types';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { MeetingType } from '@/Types/MeetingType';
 
 import MeetingOutcome from './MeetingOutcome.vue';
@@ -68,16 +68,20 @@ const formatLabel = computed(() => {
   return props.meeting.type === MeetingType.Remote ? $t('Nuotolinis posėdis') : null;
 });
 
-const institutionName = computed(() => props.hideInstitution
-  ? null
-  : props.meeting.institution_name_lt || props.meeting.institution_name_en);
+const institutionName = computed(() =>
+  props.hideInstitution
+    ? null
+    : props.meeting.institution_name_lt || props.meeting.institution_name_en,
+);
 
 const heading = computed(() => institutionName.value || props.meeting.title || $t('Be pavadinimo'));
 
 // The title carries the date, so the sub-line only adds what tells two meetings apart.
-const facts = computed(() => [
-  institutionName.value ? props.meeting.title || $t('Be pavadinimo') : null,
-  formatLabel.value,
-  props.hideInstitution ? null : props.meeting.tenant_shortname,
-].filter((part): part is string => Boolean(part)));
+const facts = computed(() =>
+  [
+    institutionName.value ? props.meeting.title || $t('Be pavadinimo') : null,
+    formatLabel.value,
+    props.hideInstitution ? null : props.meeting.tenant_shortname,
+  ].filter((part): part is string => Boolean(part)),
+);
 </script>

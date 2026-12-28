@@ -7,20 +7,28 @@ import { computed, nextTick, ref } from 'vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import PageTabs from '@/Components/Patterns/PageTabs.vue';
-import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
-import { createMockPage } from '@/tests/helpers/createMockPage';
-import InstitutionStatusTrendChart from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendChart.vue';
-import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUnitChart.vue';
-import StatisticsFilterBar from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
 import MeetingRhythm from '@/Components/Statistics/charts/MeetingRhythm.vue';
 import RateProfile from '@/Components/Statistics/charts/RateProfile.vue';
 import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 import UnitLine from '@/Components/Statistics/charts/UnitLine.vue';
+import InstitutionStatusTrendChart from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendChart.vue';
+import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUnitChart.vue';
+import StatisticsFilterBar from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue';
-import type { StatisticsCell, StatisticsComparison, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsRecords, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
+import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
+import type {
+  StatisticsCell,
+  StatisticsComparison,
+  StatisticsInstitution,
+  StatisticsCoverage,
+  StatisticsMeetings,
+  StatisticsRecords,
+  StatisticsTenant,
+} from '@/Features/Admin/VisakStatistics/types';
 import { useStatisticsDataset } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { useTenantStatusHistory } from '@/Features/Admin/VisakStatistics/useTenantStatusHistory';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import ShowAtstovavimasStatistika from '../ShowAtstovavimasStatistika.vue';
 
@@ -29,9 +37,24 @@ vi.mock('@/Features/Admin/VisakStatistics/useStatisticsDataset');
 
 const routeName = 'dashboard.atstovavimas.statistika';
 const pagePath = '/mano/dashboard/atstovavimas/statistika';
-const cadence = { id: 'term', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30' };
-const previous = { id: 'previous', label: '2024–2025', start_date: '2024-07-01', end_date: '2025-06-30' };
-const period = { cadence_id: cadence.id, label: cadence.label, from: cadence.start_date, to: '2026-03-04' };
+const cadence = {
+  id: 'term',
+  label: '2025–2026',
+  start_date: '2025-07-01',
+  end_date: '2026-06-30',
+};
+const previous = {
+  id: 'previous',
+  label: '2024–2025',
+  start_date: '2024-07-01',
+  end_date: '2025-06-30',
+};
+const period = {
+  cadence_id: cadence.id,
+  label: cadence.label,
+  from: cadence.start_date,
+  to: '2026-03-04',
+};
 const types = [
   { id: 11, title: 'Taryba', short_name: null, per_body: false },
   { id: 12, title: 'SPK', short_name: null, per_body: true },
@@ -71,7 +94,14 @@ const metBody: StatisticsInstitution = {
   duties_total: 2,
   duties_vacant: 1,
 };
-const committee: StatisticsInstitution = { ...metBody, id: 'committee', name: 'Studijų komitetas', type_id: 12, meetings_count: 3, duties_vacant: 0 };
+const committee: StatisticsInstitution = {
+  ...metBody,
+  id: 'committee',
+  name: 'Studijų komitetas',
+  type_id: 12,
+  meetings_count: 3,
+  duties_vacant: 0,
+};
 const unrepresented: StatisticsInstitution = {
   ...committee,
   id: 'vacant',
@@ -100,9 +130,28 @@ const tenants: StatisticsTenant[] = [
     duties_total: 4,
     duties_vacant: 1,
     institutions: [metBody, committee, unrepresented],
-    cells: [councilCell, { ...councilCell, type_id: 12, meetings_count: 3, institutions_total: 2, no_info: 1, duties_vacant: 0 }],
+    cells: [
+      councilCell,
+      {
+        ...councilCell,
+        type_id: 12,
+        meetings_count: 3,
+        institutions_total: 2,
+        no_info: 1,
+        duties_vacant: 0,
+      },
+    ],
   },
-  { id: 2, shortname: 'VU SA FF', meetings_count: 0, representatives, duties_total: 0, duties_vacant: 0, institutions: [], cells: [] },
+  {
+    id: 2,
+    shortname: 'VU SA FF',
+    meetings_count: 0,
+    representatives,
+    duties_total: 0,
+    duties_vacant: 0,
+    institutions: [],
+    cells: [],
+  },
 ];
 const statistics: StatisticsCoverage & StatisticsMeetings = {
   period,
@@ -111,16 +160,72 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
   tenants,
   totals,
   meetings_by_type: [
-    { type_id: 11, title: 'Taryba', total: 4, complete: 3, incomplete: 1, no_items: 0, unavailable: 0, in_person: 2, remote: 1, email: 1, unset: 0 },
-    { type_id: 12, title: 'SPK', total: 3, complete: 2, incomplete: 0, no_items: 1, unavailable: 0, in_person: 1, remote: 1, email: 1, unset: 0 },
+    {
+      type_id: 11,
+      title: 'Taryba',
+      total: 4,
+      complete: 3,
+      incomplete: 1,
+      no_items: 0,
+      unavailable: 0,
+      in_person: 2,
+      remote: 1,
+      email: 1,
+      unset: 0,
+    },
+    {
+      type_id: 12,
+      title: 'SPK',
+      total: 3,
+      complete: 2,
+      incomplete: 0,
+      no_items: 1,
+      unavailable: 0,
+      in_person: 1,
+      remote: 1,
+      email: 1,
+      unset: 0,
+    },
   ],
   formats_by_tenant: [
     { tenant_id: 1, shortname: 'VU SA IF', in_person: 3, remote: 2, email: 2, unset: 0, total: 7 },
   ],
   outcomes: {
-    totals: { aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 },
-    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 }],
-    by_type: [{ type_id: 11, title: 'Taryba', aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2, discussed: 5, deferred: 1 }],
+    totals: {
+      aligned: 10,
+      misaligned: 1,
+      mixed: 0,
+      neutral: 0,
+      unknown: 2,
+      discussed: 5,
+      deferred: 1,
+    },
+    by_tenant: [
+      {
+        tenant_id: 1,
+        shortname: 'VU SA IF',
+        aligned: 10,
+        misaligned: 1,
+        mixed: 0,
+        neutral: 0,
+        unknown: 2,
+        discussed: 5,
+        deferred: 1,
+      },
+    ],
+    by_type: [
+      {
+        type_id: 11,
+        title: 'Taryba',
+        aligned: 10,
+        misaligned: 1,
+        mixed: 0,
+        neutral: 0,
+        unknown: 2,
+        discussed: 5,
+        deferred: 1,
+      },
+    ],
   },
   timeliness: {
     totals: { within_week: 5, late: 2, total: 7 },
@@ -128,7 +233,17 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
   },
   activity_requests: {
     totals: { answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 },
-    by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 }],
+    by_tenant: [
+      {
+        tenant_id: 1,
+        shortname: 'VU SA IF',
+        answered: 2,
+        resolved: 1,
+        pending: 1,
+        expired: 0,
+        total: 4,
+      },
+    ],
   },
 };
 
@@ -137,15 +252,36 @@ const none = { aligned: 0, misaligned: 0, mixed: 0, neutral: 0, unknown: 0 };
 const records: StatisticsRecords = {
   period,
   meetings: [
-    { id: 'm1', date: '2025-09-10', format: 'in_person', institution_ids: ['council'], filled: false, votes, discussed: 1 },
-    { id: 'm2', date: '2025-10-10', format: 'remote', institution_ids: ['committee'], filled: true, votes: none, discussed: 0 },
+    {
+      id: 'm1',
+      date: '2025-09-10',
+      format: 'in_person',
+      institution_ids: ['council'],
+      filled: false,
+      votes,
+      discussed: 1,
+    },
+    {
+      id: 'm2',
+      date: '2025-10-10',
+      format: 'remote',
+      institution_ids: ['committee'],
+      filled: true,
+      votes: none,
+      discussed: 0,
+    },
   ],
 };
 const comparison: StatisticsComparison = {
   period,
   rates: { met: 67, aligned: 77, timely: 71, filled: 75, active: 80 },
   averages: { units: 15, rates: { met: 60, aligned: 70, timely: 50, filled: 70, active: null } },
-  previous: { label: '2024–2025', rates: { met: 50, aligned: 60, timely: 40, filled: 70 }, meetings_count: 5, units: [{ tenant_id: 1, aligned: 60, votes: 12 }] },
+  previous: {
+    label: '2024–2025',
+    rates: { met: 50, aligned: 60, timely: 40, filled: 70 },
+    meetings_count: 5,
+    units: [{ tenant_id: 1, aligned: 60, votes: 12 }],
+  },
 };
 
 const loadHistory = vi.fn();
@@ -159,18 +295,32 @@ function setPageQuery(query = '') {
 
 type PageProps = InstanceType<typeof ShowAtstovavimasStatistika>['$props'];
 
-function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 'empty' = 'ready', meetings = records.meetings) {
+function mountPage(
+  props: Partial<PageProps> = {},
+  state: 'ready' | 'loading' | 'empty' = 'ready',
+  meetings = records.meetings,
+) {
   vi.mocked(useStatisticsDataset).mockImplementation((group) => {
     const datasets = {
-      coverage: state === 'empty'
-        ? { ...statistics, totals: { ...totals, institutions_total: 0 } }
-        : { ...statistics, tenants: tenants.filter(tenant => (props.selectedTenantIds ?? [1, 2]).includes(tenant.id)) },
+      coverage:
+        state === 'empty'
+          ? { ...statistics, totals: { ...totals, institutions_total: 0 } }
+          : {
+              ...statistics,
+              tenants: tenants.filter((tenant) =>
+                (props.selectedTenantIds ?? [1, 2]).includes(tenant.id),
+              ),
+            },
       meetings: state === 'empty' ? { ...statistics, total_meetings: 0 } : statistics,
       records: { period, meetings: state === 'empty' ? [] : meetings },
       comparison,
       templates: undefined,
     };
-    return { data: ref(state === 'loading' ? undefined : datasets[group]) as never, failed: ref(false), retry: vi.fn() };
+    return {
+      data: ref(state === 'loading' ? undefined : datasets[group]) as never,
+      failed: ref(false),
+      retry: vi.fn(),
+    };
   });
   return shallowMount(ShowAtstovavimasStatistika, {
     props: {
@@ -208,7 +358,13 @@ function expectVisit(params: Record<string, string | number[]>) {
   expect(router.get).toHaveBeenLastCalledWith(`/mocked-route/${routeName}`, params, {
     preserveState: true,
     preserveScroll: true,
-    only: ['period', 'selectedTenantIds', 'selectedTypeIds', 'canViewStatistics', 'canScopeStatusHistoryByType'],
+    only: [
+      'period',
+      'selectedTenantIds',
+      'selectedTypeIds',
+      'canViewStatistics',
+      'canScopeStatusHistoryByType',
+    ],
   });
 }
 
@@ -261,7 +417,9 @@ describe('statistics access and loading', () => {
 
     setPageQuery('?view=posedziai');
     const meetings = mountPage({ selectedTenantIds: [] }, 'empty');
-    expect(meetings.findAllComponents(EmptyState).map(state => state.props('title'))).toContain('visak.statistics.empty_title');
+    expect(meetings.findAllComponents(EmptyState).map((state) => state.props('title'))).toContain(
+      'visak.statistics.empty_title',
+    );
     expect(meetings.find('[data-testid="votes-panel"]').exists()).toBe(false);
   });
 });
@@ -273,13 +431,28 @@ describe('statistics filters', () => {
 
     expect(filters.props('part')).toBe('whole');
     expect(filters.props('canClear')).toBe(false);
-    expect(filters.props('tenants')).toEqual([{ id: 1, shortname: 'VU SA IF' }, { id: 2, shortname: 'VU SA FF' }]);
+    expect(filters.props('tenants')).toEqual([
+      { id: 1, shortname: 'VU SA IF' },
+      { id: 2, shortname: 'VU SA FF' },
+    ]);
 
     filters.vm.$emit('part', 'autumn');
-    expectVisit({ cadence_id: 'term', from: '2025-07-01', to: '2026-01-31', tenant_ids: [2], type_ids: [11] });
+    expectVisit({
+      cadence_id: 'term',
+      from: '2025-07-01',
+      to: '2026-01-31',
+      tenant_ids: [2],
+      type_ids: [11],
+    });
 
     filters.vm.$emit('part', 'spring');
-    expectVisit({ cadence_id: 'term', from: '2026-02-01', to: '2026-06-30', tenant_ids: [2], type_ids: [11] });
+    expectVisit({
+      cadence_id: 'term',
+      from: '2026-02-01',
+      to: '2026-06-30',
+      tenant_ids: [2],
+      type_ids: [11],
+    });
   });
 
   it.each([
@@ -292,9 +465,18 @@ describe('statistics filters', () => {
 
     expect(filters.props('part')).toBe(part);
     expect(filters.props('canClear')).toBe(true);
-    const exportUrl = new URL(wrapper.get('[data-testid="statistics-export"]').attributes('href') ?? '', 'https://www.vusa.test');
+    const exportUrl = new URL(
+      wrapper.get('[data-testid="statistics-export"]').attributes('href') ?? '',
+      'https://www.vusa.test',
+    );
     expect(exportUrl.pathname).toBe(`/mocked-route/${routeName}.export`);
-    expect(Object.fromEntries(exportUrl.searchParams)).toEqual({ cadence_id: 'term', from, to, tenant_ids: '2', type_ids: '12' });
+    expect(Object.fromEntries(exportUrl.searchParams)).toEqual({
+      cadence_id: 'term',
+      from,
+      to,
+      tenant_ids: '2',
+      type_ids: '12',
+    });
 
     filters.vm.$emit('part', 'whole');
     expectVisit({ cadence_id: 'term', tenant_ids: [2], type_ids: [12] });
@@ -343,24 +525,46 @@ describe('statistics navigation', () => {
     expect(tabs.props()).toMatchObject({ modelValue: 'apzvalga' });
 
     tabs.vm.$emit('update:modelValue', 'atstovai');
-    expect(router.push).toHaveBeenLastCalledWith({ url: `${pagePath}?view=atstovai`, preserveState: true, preserveScroll: true });
+    expect(router.push).toHaveBeenLastCalledWith({
+      url: `${pagePath}?view=atstovai`,
+      preserveState: true,
+      preserveScroll: true,
+    });
 
     window.location.hash = '#zmones';
     mountPage();
-    expect(router.replace).toHaveBeenLastCalledWith({ url: `${pagePath}?view=atstovai`, preserveState: true, preserveScroll: true });
+    expect(router.replace).toHaveBeenLastCalledWith({
+      url: `${pagePath}?view=atstovai`,
+      preserveState: true,
+      preserveScroll: true,
+    });
     window.location.hash = '';
   });
 
   it('asks only for what the open tab shows', () => {
     setPageQuery('?view=atstovai');
     mountPage();
-    const needed = Object.fromEntries(vi.mocked(useStatisticsDataset).mock.calls.map(([group, , enabled]) => [group, enabled.value]));
+    const needed = Object.fromEntries(
+      vi
+        .mocked(useStatisticsDataset)
+        .mock.calls.map(([group, , enabled]) => [group, enabled.value]),
+    );
 
-    expect(needed).toEqual({ coverage: true, meetings: false, records: false, comparison: false, templates: false });
+    expect(needed).toEqual({
+      coverage: true,
+      meetings: false,
+      records: false,
+      comparison: false,
+      templates: false,
+    });
   });
 
   it('asks for template statistics only once a type is picked', () => {
-    const wanted = () => vi.mocked(useStatisticsDataset).mock.calls.filter(([group]) => group === 'templates').at(-1)![2].value;
+    const wanted = () =>
+      vi
+        .mocked(useStatisticsDataset)
+        .mock.calls.filter(([group]) => group === 'templates')
+        .at(-1)![2].value;
 
     mountPage();
     expect(wanted()).toBe(false);
@@ -372,10 +576,17 @@ describe('statistics navigation', () => {
     setPageQuery('?cadence_id=term&from=2025-07-01&to=2026-01-31&type_ids%5B0%5D=12');
     const wrapper = mountPage({ selectedTenantIds: [1], selectedTypeIds: [12] });
 
-    const count = (label: string) => trans('visak.statistics.filters_summary_count', { label, count: '1' });
+    const count = (label: string) =>
+      trans('visak.statistics.filters_summary_count', { label, count: '1' });
 
-    expect((wrapper.vm as unknown as { filterSummary: string }).filterSummary)
-      .toBe([cadence.label, trans('visak.statistics.part.autumn'), count(trans('Padaliniai')), count(trans('visak.statistics.types_filter'))].join(' · '));
+    expect((wrapper.vm as unknown as { filterSummary: string }).filterSummary).toBe(
+      [
+        cadence.label,
+        trans('visak.statistics.part.autumn'),
+        count(trans('Padaliniai')),
+        count(trans('visak.statistics.types_filter')),
+      ].join(' · '),
+    );
   });
 });
 
@@ -386,16 +597,23 @@ describe('statistics charts', () => {
     expect(wrapper.findComponent(RateProfile).exists()).toBe(false);
 
     const grid = wrapper.getComponent(TenantTypeGrid);
-    expect(grid.props('columns').map(({ id, perBody }) => [id, perBody])).toEqual([[11, false], [12, true]]);
+    expect(grid.props('columns').map(({ id, perBody }) => [id, perBody])).toEqual([
+      [11, false],
+      [12, true],
+    ]);
     expect(wrapper.find('[data-testid="tenants-without-institutions"]').exists()).toBe(true);
 
     // The per-body panel starts open, and a jump from the grid opens it again once collapsed.
     expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(true);
-    await wrapper.get('[data-multi-type="12"] [data-slot="statistics-panel-toggle"]').trigger('click');
+    await wrapper
+      .get('[data-multi-type="12"] [data-slot="statistics-panel-toggle"]')
+      .trigger('click');
     expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(false);
     grid.vm.$emit('jumpMulti', '12');
     await nextTick();
-    expect(wrapper.getComponent(InstitutionUnitChart).props('rows')).toEqual([{ key: '1', label: 'IF', institutions: [committee, unrepresented] }]);
+    expect(wrapper.getComponent(InstitutionUnitChart).props('rows')).toEqual([
+      { key: '1', label: 'IF', institutions: [committee, unrepresented] },
+    ]);
 
     setPageQuery('?view=posedziai');
     const line = mountPage().getComponent(UnitLine);
@@ -410,22 +628,49 @@ describe('statistics charts', () => {
 
     expect(wrapper.findComponent(TenantTypeGrid).exists()).toBe(false);
     expect(wrapper.findComponent(UnitLine).exists()).toBe(false);
-    expect(wrapper.getComponent(RateProfile).props('rates').map(({ key, value, before, average }) => [key, value, before, average]))
-      .toEqual([['met', 67, 50, 60], ['aligned', 77, 60, 70], ['filled', 75, 70, 70], ['active', 80, null, null]]);
+    expect(
+      wrapper
+        .getComponent(RateProfile)
+        .props('rates')
+        .map(({ key, value, before, average }) => [key, value, before, average]),
+    ).toEqual([
+      ['met', 67, 50, 60],
+      ['aligned', 77, 60, 70],
+      ['filled', 75, 70, 70],
+      ['active', 80, null, null],
+    ]);
 
     setPageQuery('?view=posedziai');
     const meetings = mountPage({ selectedTenantIds: [1] });
-    expect(meetings.getComponent(MeetingRhythm).props('rows').map(({ key }) => key)).toEqual(['council', 'committee', 'vacant']);
-    expect(meetings.getComponent(StateClusters).props('groups').map(({ key, figure }) => [key, figure])).toEqual([['council', '10 / 13']]);
+    expect(
+      meetings
+        .getComponent(MeetingRhythm)
+        .props('rows')
+        .map(({ key }) => key),
+    ).toEqual(['council', 'committee', 'vacant']);
+    expect(
+      meetings
+        .getComponent(StateClusters)
+        .props('groups')
+        .map(({ key, figure }) => [key, figure]),
+    ).toEqual([['council', '10 / 13']]);
 
-    const fill = new URL(meetings.get('[data-testid="votes-open"]').attributes('href') ?? '', 'https://www.vusa.test');
-    expect(Object.fromEntries(fill.searchParams)).toEqual({ completion_status: 'incomplete', tenant_shortnames: 'VU SA IF' });
+    const fill = new URL(
+      meetings.get('[data-testid="votes-open"]').attributes('href') ?? '',
+      'https://www.vusa.test',
+    );
+    expect(Object.fromEntries(fill.searchParams)).toEqual({
+      completion_status: 'incomplete',
+      tenant_shortnames: 'VU SA IF',
+    });
   });
 
   it('gives counts instead of a percentage when there are fewer than ten votes', () => {
     const few = [{ ...records.meetings[0]!, votes: { ...none, aligned: 3, unknown: 4 } }];
 
-    const aligned = mountPage({ selectedTenantIds: [1] }, 'ready', few).getComponent(RateProfile).props('rates')[1];
+    const aligned = mountPage({ selectedTenantIds: [1] }, 'ready', few)
+      .getComponent(RateProfile)
+      .props('rates')[1];
     expect(aligned?.value).toBeNull();
     expect(aligned?.instead).toBe('3 / 7');
 
@@ -440,14 +685,24 @@ describe('statistics charts', () => {
     const wrapper = mountPage({ selectedTenantIds: [1] });
     const story = wrapper.getComponent(TermStory);
 
-    expect(story.props()).toMatchObject({ name: 'VU SA IF', single: true, average: 70, tenantIds: [1], records: records.meetings });
+    expect(story.props()).toMatchObject({
+      name: 'VU SA IF',
+      single: true,
+      average: 70,
+      tenantIds: [1],
+      records: records.meetings,
+    });
     expect(wrapper.findComponent(RateProfile).exists()).toBe(false);
 
     wrapper.getComponent(StatisticsFilterBar).vm.$emit('part', 'autumn');
     expect(vi.mocked(router.get).mock.lastCall?.[1]).toMatchObject({ view: 'eiga' });
 
     story.vm.$emit('close');
-    expect(router.push).toHaveBeenLastCalledWith({ url: pagePath, preserveState: true, preserveScroll: true });
+    expect(router.push).toHaveBeenLastCalledWith({
+      url: pagePath,
+      preserveState: true,
+      preserveScroll: true,
+    });
   });
 
   it('follows the page period in the status history and notes when types cannot narrow it', async () => {
@@ -458,7 +713,9 @@ describe('statistics charts', () => {
     expect(wrapper.find('[data-testid="trend-all-types-note"]').exists()).toBe(false);
 
     await wrapper.setProps({ period: { ...period, to: '2026-01-31' } });
-    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], period.from, '2026-01-31', false, ['12']);
+    expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], period.from, '2026-01-31', false, [
+      '12',
+    ]);
 
     await wrapper.setProps({ canScopeStatusHistoryByType: false });
     expect(loadHistory).toHaveBeenLastCalledWith(['1', '2'], period.from, '2026-01-31', false, []);

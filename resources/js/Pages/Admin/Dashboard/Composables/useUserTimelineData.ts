@@ -41,7 +41,9 @@ interface UseUserTimelineDataOptions {
   /** Base institution names map */
   baseInstitutionNames?: Ref<Record<string, string>> | ComputedRef<Record<string, string>>;
   /** Base has public meetings map */
-  baseInstitutionHasPublicMeetings?: Ref<Record<string, boolean>> | ComputedRef<Record<string, boolean>>;
+  baseInstitutionHasPublicMeetings?:
+    | Ref<Record<string, boolean>>
+    | ComputedRef<Record<string, boolean>>;
   /** Base institution periodicity map */
   baseInstitutionPeriodicity?: Ref<Record<string, number>> | ComputedRef<Record<string, number>>;
 }
@@ -60,8 +62,9 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
     baseInstitutionPeriodicity,
   } = options;
 
-  const directInstitutionIds = computed(() =>
-    new Set(institutions.value.map(institution => String(institution.id))));
+  const directInstitutionIds = computed(
+    () => new Set(institutions.value.map((institution) => String(institution.id))),
+  );
 
   const visibleRelatedInstitutions = computed(() =>
     relatedInstitutions.value.filter((institution) => {
@@ -70,7 +73,8 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
       }
 
       return directInstitutionIds.value.has(String(institution.source_institution_id));
-    }));
+    }),
+  );
 
   // Merged institutions: user's + related (when enabled)
   const mergedInstitutions = computed<GanttInstitution[]>(() => {
@@ -117,7 +121,10 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
     }
 
     const relatedMembers = extractDutyMembers(visibleRelatedInstitutions.value);
-    const relatedPeriods = calculateInactivePeriods(visibleRelatedInstitutions.value, relatedMembers);
+    const relatedPeriods = calculateInactivePeriods(
+      visibleRelatedInstitutions.value,
+      relatedMembers,
+    );
     return [...base, ...relatedPeriods];
   });
 
@@ -135,7 +142,9 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
 
   // Merged has public meetings map
   const mergedInstitutionHasPublicMeetings = computed<Record<string, boolean>>(() => {
-    const base = baseInstitutionHasPublicMeetings?.value ?? buildInstitutionPublicMeetingsMap(institutions.value);
+    const base =
+      baseInstitutionHasPublicMeetings?.value ??
+      buildInstitutionPublicMeetingsMap(institutions.value);
 
     if (!showRelatedInstitutions.value || !visibleRelatedInstitutions.value.length) {
       return base;
@@ -147,7 +156,8 @@ export function useUserTimelineData(options: UseUserTimelineDataOptions) {
 
   // Merged institution periodicity map
   const mergedInstitutionPeriodicity = computed<Record<string, number>>(() => {
-    const base = baseInstitutionPeriodicity?.value ?? buildInstitutionPeriodicityMap(institutions.value);
+    const base =
+      baseInstitutionPeriodicity?.value ?? buildInstitutionPeriodicityMap(institutions.value);
 
     if (!showRelatedInstitutions.value || !visibleRelatedInstitutions.value.length) {
       return base;

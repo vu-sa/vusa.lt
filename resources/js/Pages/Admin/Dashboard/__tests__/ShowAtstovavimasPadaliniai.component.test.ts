@@ -1,10 +1,10 @@
+import { mount } from '@vue/test-utils';
 import type * as VueUse from '@vueuse/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { computed, nextTick, ref } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowAtstovavimasPadaliniai from '@/Pages/Admin/Dashboard/ShowAtstovavimasPadaliniai.vue';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 import { InstitutionScope } from '@/Types/enums';
 
@@ -16,7 +16,12 @@ const tenantInstitution = (id: string, priority: number) => ({
   name: `Institucija ${id}`,
   tenant_id: '1',
   types: [{ id: priority === 0 ? '11' : '12' }],
-  activity_status: { status: 'overdue', requires_action: true, priority, effective_days_since_activity: 40 },
+  activity_status: {
+    status: 'overdue',
+    requires_action: true,
+    priority,
+    effective_days_since_activity: 40,
+  },
 });
 
 const tenantLoaded = ref(true);
@@ -60,7 +65,10 @@ vi.mock('@/Components/Graphs/composables/useGanttSettings', () => ({
   provideGanttSettings: vi.fn(),
 }));
 
-const viewport = vi.hoisted(() => ({ wide: { value: true }, observers: [] as Array<(entries: Array<{ isIntersecting: boolean }>) => void> }));
+const viewport = vi.hoisted(() => ({
+  wide: { value: true },
+  observers: [] as Array<(entries: Array<{ isIntersecting: boolean }>) => void>,
+}));
 
 vi.mock('@vueuse/core', async (importOriginal) => {
   const { ref: vueRef } = await import('vue');
@@ -68,15 +76,19 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 
   return {
     ...(await importOriginal<typeof VueUse>()),
-    useMediaQuery: (query: string) => query === '(min-width: 48rem)' ? viewport.wide : computed(() => false),
-    useIntersectionObserver: (_target: unknown, callback: (entries: Array<{ isIntersecting: boolean }>) => void) => {
+    useMediaQuery: (query: string) =>
+      query === '(min-width: 48rem)' ? viewport.wide : computed(() => false),
+    useIntersectionObserver: (
+      _target: unknown,
+      callback: (entries: Array<{ isIntersecting: boolean }>) => void,
+    ) => {
       viewport.observers.push(callback);
     },
   };
 });
 
 const showEverything = async () => {
-  viewport.observers.forEach(callback => callback([{ isIntersecting: true }]));
+  viewport.observers.forEach((callback) => callback([{ isIntersecting: true }]));
   await nextTick();
 };
 
@@ -88,7 +100,12 @@ const loadedTypeKey = ref('');
 vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantTimelineData', () => ({
   useTenantTimelineData: (routeName?: string) => {
     if (routeName === 'api.v1.admin.visak.repMetrics') {
-      return { loadedResult: ref(null), isFetching: ref(false), error: ref(null), load: metricsLoad };
+      return {
+        loadedResult: ref(null),
+        isFetching: ref(false),
+        error: ref(null),
+        load: metricsLoad,
+      };
     }
     if (routeName) {
       return {
@@ -107,7 +124,9 @@ vi.mock('@/Pages/Admin/Dashboard/Composables/useTenantTimelineData', () => ({
           tenantKey: [...loadedTenantIds.value].sort().join(','),
           typeKey: loadedTypeKey.value,
           data: {
-            representative_activity: { stats: { total: 8, activeLast7Days: 2, activeLast30Days: 5, neverLoggedIn: 1 } },
+            representative_activity: {
+              stats: { total: 8, activeLast7Days: 2, activeLast30Days: 5, neverLoggedIn: 1 },
+            },
             institutions: [
               ...Array.from({ length: 7 }, (_, i) => tenantInstitution(String(i + 1), i)),
               { ...tenantInstitution('excluded', 99), in_summary: false },
@@ -152,19 +171,34 @@ const marker = (name: string) => ({ name, template: `<div data-testid="${name}" 
 
 const stubs = {
   ...commonStubs,
-  InstitutionsNeedingAttention: { name: 'InstitutionsNeedingAttention', props: { institutions: Array, limit: Number, title: String, href: String }, template: '<div data-testid="attention" />' },
+  InstitutionsNeedingAttention: {
+    name: 'InstitutionsNeedingAttention',
+    props: { institutions: Array, limit: Number, title: String, href: String },
+    template: '<div data-testid="attention" />',
+  },
   TenantTimelineSection: marker('tenant-timeline'),
   TimelineGanttSkeleton: marker('timeline-skeleton'),
   MultiSelect: marker('institution-type-picker'),
-  TenantScopeSelector: { name: 'TenantScopeSelector', props: ['tenants', 'label'], template: '<div data-testid="tenant-scope-selector" />' },
+  TenantScopeSelector: {
+    name: 'TenantScopeSelector',
+    props: ['tenants', 'label'],
+    template: '<div data-testid="tenant-scope-selector" />',
+  },
   AddCheckInDialog: marker('check-in'),
   WorkspaceSectionTiles: marker('section-tiles'),
 };
 
-const managed = [{ id: '1', shortname: 'VU SA 1', type: 'padalinys' }, { id: '2', shortname: 'VU SA 2', type: 'padalinys' }];
+const managed = [
+  { id: '1', shortname: 'VU SA 1', type: 'padalinys' },
+  { id: '2', shortname: 'VU SA 2', type: 'padalinys' },
+];
 const everyPadalinys = [...managed, { id: '3', shortname: 'VU SA 3', type: 'padalinys' }];
 
-function createWrapper(canViewTenantTasks = true, statsTenants = managed, canScopeByInstitutionType = false) {
+function createWrapper(
+  canViewTenantTasks = true,
+  statsTenants = managed,
+  canScopeByInstitutionType = false,
+) {
   return mount(ShowAtstovavimasPadaliniai, {
     props: {
       statsTenants,
@@ -188,9 +222,11 @@ beforeEach(() => {
   loadedTypeKey.value = '';
   tenantLoaded.value = true;
   selectedTenants.value = ['1'];
-  stubGlobal('route', (name: string, params?: Record<string, string>) => name === 'institutions.index'
-    ? `/mano/institutions?${new URLSearchParams(params)}`
-    : `/mano/${name}`);
+  stubGlobal('route', (name: string, params?: Record<string, string>) =>
+    name === 'institutions.index'
+      ? `/mano/institutions?${new URLSearchParams(params)}`
+      : `/mano/${name}`,
+  );
 });
 
 afterEach(() => {
@@ -227,11 +263,22 @@ describe('attention list', () => {
     wrapper = createWrapper();
 
     const list = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' });
-    const institutions = list.props('institutions') as Array<{ id: string; tenant_name: string | null }>;
+    const institutions = list.props('institutions') as Array<{
+      id: string;
+      tenant_name: string | null;
+    }>;
 
     expect(list.props('limit')).toBe(4);
     expect(list.props('href')).toBe('/mano/institutions?attention=1&attention_tenants=1');
-    expect(institutions.map(institution => institution.id)).toEqual(['7', '6', '5', '4', '3', '2', '1']);
+    expect(institutions.map((institution) => institution.id)).toEqual([
+      '7',
+      '6',
+      '5',
+      '4',
+      '3',
+      '2',
+      '1',
+    ]);
     expect(institutions[0]!.tenant_name).toBeNull();
   });
 
@@ -240,7 +287,9 @@ describe('attention list', () => {
     wrapper = createWrapper();
     await nextTick();
 
-    const institutions = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' }).props('institutions') as Array<{ tenant_name: string | null }>;
+    const institutions = wrapper
+      .getComponent({ name: 'InstitutionsNeedingAttention' })
+      .props('institutions') as Array<{ tenant_name: string | null }>;
 
     expect(institutions[0]!.tenant_name).toBe('VU SA 1');
   });
@@ -252,7 +301,12 @@ describe('representative indicators', () => {
 
     await nextTick();
     const primary = wrapper.get('[data-slot="atstovavimas-tenant-primary-section"]');
-    expect(primary.get('[data-slot="representative-activity"]').findAll('[data-legend]').map(legend => [legend.attributes('data-legend'), legend.get('span').text()])).toEqual([
+    expect(
+      primary
+        .get('[data-slot="representative-activity"]')
+        .findAll('[data-legend]')
+        .map((legend) => [legend.attributes('data-legend'), legend.get('span').text()]),
+    ).toEqual([
       ['week', '2'],
       ['month', '3'],
       ['stale', '2'],
@@ -261,7 +315,12 @@ describe('representative indicators', () => {
     expect(wrapper.find('[data-testid="counted-scopes-note"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="atstovavimas-statistics-link"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="atstovavimas-representatives-link"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="timeline-skeleton"]').element.closest('section')?.nextElementSibling?.getAttribute('data-slot')).toBe('representative-metrics');
+    expect(
+      wrapper
+        .get('[data-testid="timeline-skeleton"]')
+        .element.closest('section')
+        ?.nextElementSibling?.getAttribute('data-slot'),
+    ).toBe('representative-metrics');
     expect(metricsLoad).not.toHaveBeenCalled();
 
     await showEverything();
@@ -277,10 +336,15 @@ describe('scopes', () => {
     const attention = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' });
     attention.vm.$emit('ask', attention.props('institutions'));
     await nextTick();
-    expect(openActionWindow).toHaveBeenLastCalledWith(expect.objectContaining({
-      flow: 'activity.request',
-      activityRequestFilters: { tenantIds: ['1', '2'], governanceScope: InstitutionScope.University },
-    }));
+    expect(openActionWindow).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        flow: 'activity.request',
+        activityRequestFilters: {
+          tenantIds: ['1', '2'],
+          governanceScope: InstitutionScope.University,
+        },
+      }),
+    );
   });
   it('scopes the header selector to the managed padaliniai and names it as the statistics scope', () => {
     wrapper = createWrapper();
@@ -295,12 +359,18 @@ describe('scopes', () => {
 
     expect(wrapper.find('[data-testid="tenant-scope-selector"]').exists()).toBe(true);
     await showEverything();
-    wrapper.getComponent({ name: 'institution-type-picker' }).vm.$emit('update:modelValue', [{ id: '12', label: 'Taryba' }]);
+    wrapper
+      .getComponent({ name: 'institution-type-picker' })
+      .vm.$emit('update:modelValue', [{ id: '12', label: 'Taryba' }]);
     await nextTick();
 
     const list = wrapper.getComponent({ name: 'InstitutionsNeedingAttention' });
-    expect((list.props('institutions') as Array<{ id: string }>).map(institution => institution.id)).toEqual(['7', '6', '5', '4', '3', '2']);
-    expect(list.props('href')).toBe('/mano/institutions?attention=1&attention_tenants=1&attention_types=12');
+    expect(
+      (list.props('institutions') as Array<{ id: string }>).map((institution) => institution.id),
+    ).toEqual(['7', '6', '5', '4', '3', '2']);
+    expect(list.props('href')).toBe(
+      '/mano/institutions?attention=1&attention_tenants=1&attention_types=12',
+    );
     expect(statsLoad).toHaveBeenLastCalledWith(['1'], false, ['12']);
     expect(metricsLoad).toHaveBeenLastCalledWith(['1'], false, ['12']);
   });

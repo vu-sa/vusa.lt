@@ -31,10 +31,14 @@
  * - USE Inertia lazy/defer: Page-bound data, browser history state, initial page render
  */
 
-import { computed, type Ref, type ComputedRef, unref } from 'vue';
 import { useFetch, type UseFetchOptions, type UseFetchReturn } from '@vueuse/core';
+import { computed, type Ref, type ComputedRef, unref } from 'vue';
 
-import { jsonHeaders, notifySessionExpired, SESSION_EXPIRED_STATUS } from '@/Composables/apiRequest';
+import {
+  jsonHeaders,
+  notifySessionExpired,
+  SESSION_EXPIRED_STATUS,
+} from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
 import type { ApiResponse } from '@/Types/api.d';
 
@@ -43,7 +47,10 @@ export { apiRequest, type ApiRequestOptions, type ApiResult } from '@/Composable
 /**
  * Options for useApi composable
  */
-export interface UseApiOptions<T = unknown> extends Omit<UseFetchOptions, 'beforeFetch' | 'afterFetch' | 'onFetchError'> {
+export interface UseApiOptions<T = unknown> extends Omit<
+  UseFetchOptions,
+  'beforeFetch' | 'afterFetch' | 'onFetchError'
+> {
   /**
    * Show toast notification on error (default: true)
    */
@@ -158,8 +165,7 @@ function useApiFetch<T, B>(
       if (typeof ctx.data === 'string') {
         try {
           ctx.data = JSON.parse(ctx.data);
-        }
-        catch {
+        } catch {
           // Keep as-is if not JSON
         }
       }
@@ -174,8 +180,7 @@ function useApiFetch<T, B>(
       if (typeof ctx.data === 'object') {
         if (ctx.data.success === true && showSuccessToast) {
           toasts.success(successMessage || ctx.data.message || 'Success');
-        }
-        else if (ctx.data.success === false && showErrorToast) {
+        } else if (ctx.data.success === false && showErrorToast) {
           toasts.error(errorMessage || ctx.data.message || 'An error occurred');
         }
       }
@@ -192,16 +197,14 @@ function useApiFetch<T, B>(
       if (typeof ctx.data === 'string') {
         try {
           ctx.data = JSON.parse(ctx.data);
-        }
-        catch {
+        } catch {
           ctx.data = {
             success: false,
             message: ctx.error?.message || 'Network error',
             code: 'SERVER_ERROR',
           };
         }
-      }
-      else if (!ctx.data) {
+      } else if (!ctx.data) {
         // Handle case where data is null/undefined on error
         ctx.data = {
           success: false,
@@ -212,9 +215,13 @@ function useApiFetch<T, B>(
 
       const isAbort = (ctx.error as { name?: string } | null | undefined)?.name === 'AbortError';
       if (!isSessionExpired && !isAbort && showErrorToast) {
-        const dataMessage = typeof ctx.data === 'object' && ctx.data !== null && 'message' in ctx.data && typeof ctx.data.message === 'string'
-          ? ctx.data.message
-          : undefined;
+        const dataMessage =
+          typeof ctx.data === 'object' &&
+          ctx.data !== null &&
+          'message' in ctx.data &&
+          typeof ctx.data.message === 'string'
+            ? ctx.data.message
+            : undefined;
         toasts.error(errorMessage || dataMessage || ctx.error?.message || 'An error occurred');
       }
 
@@ -225,7 +232,13 @@ function useApiFetch<T, B>(
   // Computed: unwrap data from successful response
   const data = computed<T | null>(() => {
     const rawData = unref(fetchReturn.data);
-    if (rawData && typeof rawData === 'object' && 'success' in rawData && rawData.success === true && 'data' in rawData) {
+    if (
+      rawData &&
+      typeof rawData === 'object' &&
+      'success' in rawData &&
+      rawData.success === true &&
+      'data' in rawData
+    ) {
       const responseData = rawData.data as T;
       return transform ? transform(responseData) : responseData;
     }

@@ -5,11 +5,19 @@ import { pageForm } from '@/mocks/formStory';
 
 import IndexDomainTypes from './IndexDomainTypes.vue';
 
-const rows = (types: { title: string }[]) => types.map(type => ({ ...type, title: text(type.title), ...timestamps }));
+const rows = (types: { title: string }[]) =>
+  types.map((type) => ({ ...type, title: text(type.title), ...timestamps }));
 
 /** Institution and duty types share one list page. */
 const meta = preview.meta({
-  ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { institutionType: true, dutyType: true }, forceDelete: {} } } } }),
+  ...pageForm({
+    pageProps: {
+      auth: {
+        ...defaultPageProps().auth,
+        can: { index: {}, create: { institutionType: true, dutyType: true }, forceDelete: {} },
+      },
+    },
+  }),
   title: 'Admin/Types and categories/Institution and duty type list',
   component: IndexDomainTypes,
   globals: { surface: 'admin' },
@@ -29,4 +37,6 @@ export default meta;
 
 export const InstitutionTypes = meta.story();
 
-export const DutyTypes = meta.story({ args: { typeKind: 'dutyType', types: rows(dutyTypes) as never } });
+export const DutyTypes = meta.story({
+  args: { typeKind: 'dutyType', types: rows(dutyTypes) as never },
+});

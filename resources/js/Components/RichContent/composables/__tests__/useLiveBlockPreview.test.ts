@@ -7,11 +7,11 @@ vi.mock('../useContentPartPreview', () => ({
   useContentPartPreview: () => ({ debouncedFetchPreview: fetchPreviewMock }),
 }));
 
-import { useLiveBlockPreview } from '../useLiveBlockPreview';
 import type { ContentPart } from '../../Types';
+import { useLiveBlockPreview } from '../useLiveBlockPreview';
 
 function flushMicrotasks() {
-  return new Promise(resolve => setTimeout(resolve, 0));
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 describe('useLiveBlockPreview', () => {
@@ -20,7 +20,11 @@ describe('useLiveBlockPreview', () => {
   });
 
   it('applies a successful preview fetch', async () => {
-    const content = ref<ContentPart | undefined>({ type: 'event-list', json_content: {}, options: { limit: 3 } });
+    const content = ref<ContentPart | undefined>({
+      type: 'event-list',
+      json_content: {},
+      options: { limit: 3 },
+    });
     fetchPreviewMock.mockResolvedValueOnce({ preview: { type: 'event-list', items: ['first'] } });
 
     const { previewResolved } = useLiveBlockPreview(content, () => 1);
@@ -33,7 +37,11 @@ describe('useLiveBlockPreview', () => {
     // vueuse's `useDebounceFn` (default `rejectOnCancel: false`) resolves an
     // older, cancelled call's promise to `undefined` rather than the newer call's
     // result — reproduced here directly instead of faking timers.
-    const content = ref<ContentPart | undefined>({ type: 'event-list', json_content: {}, options: { limit: 3 } });
+    const content = ref<ContentPart | undefined>({
+      type: 'event-list',
+      json_content: {},
+      options: { limit: 3 },
+    });
     fetchPreviewMock.mockResolvedValueOnce({ preview: { type: 'event-list', items: ['first'] } });
 
     const { previewResolved } = useLiveBlockPreview(content, () => 1);

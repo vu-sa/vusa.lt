@@ -18,7 +18,7 @@
           :src="image.url"
           :alt="image.name ?? ''"
           class="aspect-[4/3] w-full rounded-md border border-border object-cover"
-        >
+        />
       </div>
     </div>
   </FormFieldWrapper>
@@ -29,16 +29,19 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
-withDefaults(defineProps<{
-  id: string;
-  label: string;
-  hint?: string;
-  existing: { id: string | number; url: string; name?: string }[];
-  max: number;
-  readOnly?: boolean;
-  accept?: string;
-  compress?: boolean;
-}>(), { compress: undefined });
+withDefaults(
+  defineProps<{
+    id: string;
+    label: string;
+    hint?: string;
+    existing: { id: string | number; url: string; name?: string }[];
+    max: number;
+    readOnly?: boolean;
+    accept?: string;
+    compress?: boolean;
+  }>(),
+  { compress: undefined },
+);
 
 const files = defineModel<File[]>('files', { required: true });
 const emit = defineEmits<{ 'remove:existing': [image: { id: string | number }] }>();

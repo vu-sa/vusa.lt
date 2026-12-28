@@ -1,5 +1,5 @@
-import type { InstitutionStatusSummaryData } from '@/Features/Admin/VisakStatistics/types';
 import type { RepresentativeActivityCategory } from '@/Components/Graphs/types';
+import type { InstitutionStatusSummaryData } from '@/Features/Admin/VisakStatistics/types';
 import type { InstitutionScope } from '@/Types/enums';
 
 export type { RepresentativeActivityCategory } from '@/Components/Graphs/types';

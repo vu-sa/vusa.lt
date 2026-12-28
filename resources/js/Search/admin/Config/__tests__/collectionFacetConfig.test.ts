@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { buildProfileParams } from '@/Search/core/profiles';
 import { institutionActivityStatuses } from '@/Constants/statusIcons';
+import { buildProfileParams } from '@/Search/core/profiles';
 
 import {
   getCollectionFacetConfig,
@@ -12,45 +12,55 @@ import {
 } from '../collectionFacetConfig';
 
 describe('getCollectionSortOptions', () => {
-  it.each(['meetings', 'institutions', 'news', 'pages'])('offers both directions of the record dates, so their %s table headers can sort', (collection) => {
-    const values = getCollectionSortOptions(collection).map(option => option.value);
+  it.each(['meetings', 'institutions', 'news', 'pages'])(
+    'offers both directions of the record dates, so their %s table headers can sort',
+    (collection) => {
+      const values = getCollectionSortOptions(collection).map((option) => option.value);
 
-    expect(values).toEqual(expect.arrayContaining(['created_at:asc', 'created_at:desc', 'updated_at:asc', 'updated_at:desc']));
-  });
+      expect(values).toEqual(
+        expect.arrayContaining([
+          'created_at:asc',
+          'created_at:desc',
+          'updated_at:asc',
+          'updated_at:desc',
+        ]),
+      );
+    },
+  );
 
   it('prepends the relevance option for known collections', () => {
     const options = getCollectionSortOptions('meetings');
 
     expect(options[0].value).toBe(RELEVANCE_SORT_VALUE);
-    expect(options.some(o => o.value === 'start_time:desc')).toBe(true);
-    expect(options.some(o => o.value === 'title:asc')).toBe(true);
-    expect(options.some(o => o.value === 'title:desc')).toBe(true);
-    expect(options.some(o => o.value === 'agenda_items_count:asc')).toBe(true);
+    expect(options.some((o) => o.value === 'start_time:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'title:asc')).toBe(true);
+    expect(options.some((o) => o.value === 'title:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'agenda_items_count:asc')).toBe(true);
   });
 
   it('provides sort options for agenda items', () => {
     const options = getCollectionSortOptions('agenda_items');
 
-    expect(options.some(o => o.value === 'title:asc')).toBe(true);
-    expect(options.some(o => o.value === 'title:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'title:asc')).toBe(true);
+    expect(options.some((o) => o.value === 'title:desc')).toBe(true);
   });
 
   it('provides sort options for resources', () => {
     const options = getCollectionSortOptions('resources');
 
     expect(options[0].value).toBe(RELEVANCE_SORT_VALUE);
-    expect(options.some(o => o.value === 'name_lt:asc')).toBe(true);
-    expect(options.some(o => o.value === 'name_lt:desc')).toBe(true);
-    expect(options.some(o => o.value === 'capacity:desc')).toBe(true);
-    expect(options.some(o => o.value === 'capacity:asc')).toBe(true);
-    expect(options.some(o => o.value === 'created_at:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'name_lt:asc')).toBe(true);
+    expect(options.some((o) => o.value === 'name_lt:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'capacity:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'capacity:asc')).toBe(true);
+    expect(options.some((o) => o.value === 'created_at:desc')).toBe(true);
   });
 
   it('prepends the relevance option for the generic fallback', () => {
     const options = getCollectionSortOptions('unknown_collection');
 
     expect(options[0].value).toBe(RELEVANCE_SORT_VALUE);
-    expect(options.some(o => o.value === 'created_at:desc')).toBe(true);
+    expect(options.some((o) => o.value === 'created_at:desc')).toBe(true);
   });
 });
 
@@ -59,7 +69,9 @@ describe('page facets', () => {
     const config = getCollectionFacetConfig('pages');
 
     expect(config?.facetBy).toContain('tenant_shortname');
-    expect(config?.fields.find(field => field.label === 'forms.fields.tenant')?.field).toBe('tenant_shortname');
+    expect(config?.fields.find((field) => field.label === 'forms.fields.tenant')?.field).toBe(
+      'tenant_shortname',
+    );
   });
 });
 
@@ -68,7 +80,9 @@ describe('news facets', () => {
     const config = getCollectionFacetConfig('news');
 
     expect(config?.facetBy).toContain('tenant_shortname');
-    expect(config?.fields.find(field => field.label === 'forms.fields.tenant')?.field).toBe('tenant_shortname');
+    expect(config?.fields.find((field) => field.label === 'forms.fields.tenant')?.field).toBe(
+      'tenant_shortname',
+    );
   });
 });
 
@@ -76,12 +90,20 @@ describe('resolveSortValue', () => {
   it('resolves the resource default into a main-tenant boost and localized names', () => {
     const defaultSort = getCollectionFacetConfig('resources')!.defaultSortBy;
 
-    expect(getCollectionSortOptions('resources').some(option => option.value === defaultSort)).toBe(true);
-    expect(resolveSortValue('resources', defaultSort, 'lt', 7)).toBe('_eval(tenant_id:=[7]):desc,name_lt:asc');
-    expect(resolveSortValue('resources', defaultSort, 'en', 7)).toBe('_eval(tenant_id:=[7]):desc,name_en:asc');
+    expect(
+      getCollectionSortOptions('resources').some((option) => option.value === defaultSort),
+    ).toBe(true);
+    expect(resolveSortValue('resources', defaultSort, 'lt', 7)).toBe(
+      '_eval(tenant_id:=[7]):desc,name_lt:asc',
+    );
+    expect(resolveSortValue('resources', defaultSort, 'en', 7)).toBe(
+      '_eval(tenant_id:=[7]):desc,name_en:asc',
+    );
     expect(resolveSortValue('resources', defaultSort, 'lt', null)).toBe('name_lt:asc');
     expect(resolveSortValue('resources', 'created_at:desc', 'lt', 7)).toBe('created_at:desc');
-    expect(resolveSortValue('resources', RELEVANCE_SORT_VALUE, 'en', 7)).toBe('_text_match:desc,name_en:asc');
+    expect(resolveSortValue('resources', RELEVANCE_SORT_VALUE, 'en', 7)).toBe(
+      '_text_match:desc,name_en:asc',
+    );
   });
 
   it('builds a main-tenant sort the search profile accepts', () => {
@@ -94,14 +116,18 @@ describe('resolveSortValue', () => {
     };
     const sortBy = resolveSortValue('resources', 'main_tenant', 'lt', 7);
 
-    expect(buildProfileParams(profile, { q: '*', query_by: 'name_lt', sort_by: sortBy }).sort_by).toBe(sortBy);
+    expect(
+      buildProfileParams(profile, { q: '*', query_by: 'name_lt', sort_by: sortBy }).sort_by,
+    ).toBe(sortBy);
   });
 
   it('expands the relevance sentinel into a text_match sort with a date tiebreak', () => {
-    expect(resolveSortValue('meetings', RELEVANCE_SORT_VALUE))
-      .toBe('_text_match:desc,start_time:desc');
-    expect(resolveSortValue('institutions', RELEVANCE_SORT_VALUE))
-      .toBe('_text_match:desc,created_at:desc');
+    expect(resolveSortValue('meetings', RELEVANCE_SORT_VALUE)).toBe(
+      '_text_match:desc,start_time:desc',
+    );
+    expect(resolveSortValue('institutions', RELEVANCE_SORT_VALUE)).toBe(
+      '_text_match:desc,created_at:desc',
+    );
   });
 
   it('passes concrete sort values through unchanged', () => {

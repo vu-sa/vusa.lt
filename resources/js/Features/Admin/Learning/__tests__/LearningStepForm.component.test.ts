@@ -1,17 +1,22 @@
+import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
-import { useForm } from '@inertiajs/vue3';
 
 import LearningAudienceSheet from '../LearningAudienceSheet.vue';
-
 import { audience, editStep } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import LearningStepForm from '@/Features/Admin/Learning/LearningStepForm.vue';
-import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
 import { commonStubs } from '@/tests/stubs';
+import {
+  LearningAudienceType,
+  LearningImportance,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+} from '@/Types/enums';
 
 const stubs = {
   ...commonStubs,
@@ -25,7 +30,8 @@ const stubs = {
   TiptapEditor: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+    template:
+      '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },
 };
 
@@ -46,18 +52,22 @@ describe('LearningStepForm', () => {
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
     await nextTick();
     expect(wrapper.findAll('[data-slot="audience-row"]')).toHaveLength(1);
-    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.audience_types.everyone');
+    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain(
+      'learning.audience_types.everyone',
+    );
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const transform = stepForm.transform.mock.calls[0]![0];
     const payload = transform(stepForm);
-    expect(payload.audiences).toEqual([{
-      type: LearningAudienceType.Everyone,
-      source_id: null,
-      tenant_id: null,
-      importance: LearningImportance.Essential,
-      stage: LearningStage.BeforeStart,
-      order: 0,
-    }]);
+    expect(payload.audiences).toEqual([
+      {
+        type: LearningAudienceType.Everyone,
+        source_id: null,
+        tenant_id: null,
+        importance: LearningImportance.Essential,
+        stage: LearningStage.BeforeStart,
+        order: 0,
+      },
+    ]);
     expect(stepForm.post).toHaveBeenCalled();
     wrapper.unmount();
   });
@@ -77,8 +87,13 @@ describe('LearningStepForm', () => {
     await sheet.get('select#audience-target').setValue('10');
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
     await nextTick();
-    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.audience_types.institution_type: Taryba · MIF');
-    stepForm.errors = { 'audiences': 'Pridėk auditoriją', 'audiences.0.source_id': 'Pasirink kitą instituciją' };
+    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain(
+      'learning.audience_types.institution_type: Taryba · MIF',
+    );
+    stepForm.errors = {
+      audiences: 'Pridėk auditoriją',
+      'audiences.0.source_id': 'Pasirink kitą instituciją',
+    };
     await nextTick();
     expect(wrapper.get('[data-testid="step-audiences"]').text()).toContain('Pridėk auditoriją');
     expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('Pasirink kitą instituciją');
@@ -87,7 +102,12 @@ describe('LearningStepForm', () => {
 
   it('clears stages for meeting prep and keeps knowledge fields off step forms', async () => {
     const wrapper = mount(LearningStepForm, {
-      props: { step: editStep({ audiences: [audience({ type: LearningAudienceType.InstitutionType, source_id: '10' })] }), institutionTypes: [{ id: 10, title: 'Taryba', parent_id: null }] },
+      props: {
+        step: editStep({
+          audiences: [audience({ type: LearningAudienceType.InstitutionType, source_id: '10' })],
+        }),
+        institutionTypes: [{ id: 10, title: 'Taryba', parent_id: null }],
+      },
       global: { stubs },
     });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
@@ -110,11 +130,19 @@ describe('LearningStepForm', () => {
 
   it('offers an action button only for tasks and submits its text and link per language', async () => {
     const wrapper = mount(LearningStepForm, {
-      props: { step: editStep({ kind: LearningStepKind.Action, action_label: { lt: 'Atverti', en: '' }, action_url: { lt: '/mano/profile', en: '' } }) },
+      props: {
+        step: editStep({
+          kind: LearningStepKind.Action,
+          action_label: { lt: 'Atverti', en: '' },
+          action_url: { lt: '/mano/profile', en: '' },
+        }),
+      },
       global: { stubs },
     });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
-    expect(wrapper.get<HTMLInputElement>('[data-testid="step-action-url"]').element.value).toBe('/mano/profile');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="step-action-url"]').element.value).toBe(
+      '/mano/profile',
+    );
     await wrapper.get('[data-testid="step-action-label"]').setValue(' Nustatyti pranešimus ');
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = stepForm.transform.mock.calls[0]![0](stepForm);
@@ -127,11 +155,20 @@ describe('LearningStepForm', () => {
 
   it('locks system audiences and submits only their id, stage and order', async () => {
     const wrapper = mount(LearningStepForm, {
-      props: { step: editStep({ key: 'meet_coordinator', is_system: true, kind: LearningStepKind.Action, audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })] }) },
+      props: {
+        step: editStep({
+          key: 'meet_coordinator',
+          is_system: true,
+          kind: LearningStepKind.Action,
+          audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })],
+        }),
+      },
       global: { stubs },
     });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
-    expect(wrapper.get('[data-testid="system-step-title"]').text()).toBe('learning.system_steps.meet_coordinator.title');
+    expect(wrapper.get('[data-testid="system-step-title"]').text()).toBe(
+      'learning.system_steps.meet_coordinator.title',
+    );
     expect(wrapper.find('[data-testid="step-title"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="add-audience"]').exists()).toBe(false);
     expect(wrapper.get('[data-slot="audience-row"]').findAll('button')).toHaveLength(1);
@@ -145,26 +182,41 @@ describe('LearningStepForm', () => {
     await nextTick();
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = stepForm.transform.mock.calls[0]![0](stepForm);
-    expect(payload).toEqual({ audiences: [{ id: 'audience-1', stage: LearningStage.TermEnd, order: 0 }], is_active: true });
+    expect(payload).toEqual({
+      audiences: [{ id: 'audience-1', stage: LearningStage.TermEnd, order: 0 }],
+      is_active: true,
+    });
     wrapper.unmount();
   });
 
   it('puts a step in the setup checklist without asking for a stage', async () => {
-    const wrapper = mount(LearningStepForm, { props: { step: editStep({ audiences: [audience()] }) }, global: { stubs } });
+    const wrapper = mount(LearningStepForm, {
+      props: { step: editStep({ audiences: [audience()] }) },
+      global: { stubs },
+    });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
-    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.stages.before_start');
+    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain(
+      'learning.stages.before_start',
+    );
     await wrapper.get('[data-testid="step-place-setup"]').trigger('click');
     expect(wrapper.get('[data-slot="audience-row"]').text()).not.toContain('learning.stages');
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = stepForm.transform.mock.calls[0]![0](stepForm);
-    expect(payload).toMatchObject({ kind: LearningStepKind.Action, area: LearningStepArea.Platform });
+    expect(payload).toMatchObject({
+      kind: LearningStepKind.Action,
+      area: LearningStepArea.Platform,
+    });
     expect(payload).not.toHaveProperty('order');
     wrapper.unmount();
   });
 
   it('keeps a purpose target fixed while allowing its importance to change', async () => {
     const wrapper = mount(LearningStepForm, {
-      props: { step: editStep({ audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })] }) },
+      props: {
+        step: editStep({
+          audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })],
+        }),
+      },
       global: { stubs },
     });
     await wrapper.get('[data-slot="audience-row"] button').trigger('click');
@@ -174,7 +226,9 @@ describe('LearningStepForm', () => {
     await sheet.get('#audience-importance').setValue(LearningImportance.Optional);
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
     await nextTick();
-    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.importance.optional');
+    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain(
+      'learning.importance.optional',
+    );
     wrapper.unmount();
   });
 });

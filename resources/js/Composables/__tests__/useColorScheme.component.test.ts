@@ -14,12 +14,14 @@ afterEach(() => {
 
 it('stores the theme as chosen, even when it matches the device', async () => {
   let theme!: ReturnType<typeof useColorScheme>;
-  const wrapper = mount(defineComponent({
-    setup: () => {
-      theme = useColorScheme();
-      return () => h('i');
-    },
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup: () => {
+        theme = useColorScheme();
+        return () => h('i');
+      },
+    }),
+  );
   expect(theme.isDark.value).toBe(true);
 
   // The test device is light, which `useDark` would have stored as `auto`.

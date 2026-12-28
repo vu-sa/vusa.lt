@@ -1,11 +1,11 @@
 import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import { createStartFmProvider, type StartFmContext } from '@/Composables/useStartFm';
 
-import StartFmPlayer from '../StartFmPlayer.vue';
 import StartFM from '../../Public/Nav/StartFM.vue';
+import StartFmPlayer from '../StartFmPlayer.vue';
 
 let radio: StartFmContext;
 let wrapper: ReturnType<typeof mount>;
@@ -14,12 +14,14 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
-  wrapper = mount(defineComponent({
-    setup() {
-      radio = createStartFmProvider();
-      return () => h('div', [h(StartFM), h(StartFmPlayer)]);
-    },
-  }));
+  wrapper = mount(
+    defineComponent({
+      setup() {
+        radio = createStartFmProvider();
+        return () => h('div', [h(StartFM), h(StartFmPlayer)]);
+      },
+    }),
+  );
 });
 
 afterEach(() => {
@@ -47,12 +49,16 @@ describe('shared START FM player', () => {
     expect(disclosure.attributes('aria-expanded')).toBe('false');
     await disclosure.trigger('click');
     expect(disclosure.attributes('aria-expanded')).toBe('true');
-    expect(wrapper.get(`#${disclosure.attributes('aria-controls')}`).classes()).not.toContain('hidden');
+    expect(wrapper.get(`#${disclosure.attributes('aria-controls')}`).classes()).not.toContain(
+      'hidden',
+    );
     await wrapper.get('input[type="range"]').setValue('0.7');
     expect(radio.volume.value).toBe(0.7);
     expect(wrapper.get('audio').element.volume).toBe(0.7);
     await wrapper.get('button[aria-label="radio.mute"]').trigger('click');
-    expect(wrapper.get('button[aria-label="radio.unmute"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('button[aria-label="radio.unmute"]').attributes('aria-pressed')).toBe(
+      'true',
+    );
     await wrapper.get('button[aria-label="radio.close"]').trigger('click');
     expect(wrapper.find('[data-slot="start-fm-player"]').exists()).toBe(false);
     expect(wrapper.get('audio').attributes('src')).toBeUndefined();

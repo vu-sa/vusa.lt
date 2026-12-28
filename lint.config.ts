@@ -2,18 +2,33 @@ import type { UserConfig } from 'vite-plus';
 
 const dateFormatting = {
   name: 'date-fns',
-  importNames: ['format', 'formatDistance', 'formatDistanceToNow', 'formatDistanceStrict', 'formatRelative'],
-  message: 'Display dates with @/Utils/dateTime or useDateFormatter (Europe/Vilnius). date-fns is for date arithmetic.',
+  importNames: [
+    'format',
+    'formatDistance',
+    'formatDistanceToNow',
+    'formatDistanceStrict',
+    'formatRelative',
+  ],
+  message:
+    'Display dates with @/Utils/dateTime or useDateFormatter (Europe/Vilnius). date-fns is for date arithmetic.',
 };
 
 const http = 'Use apiRequest / useApi from @/Composables/useApi (.ai/rules/frontend.md).';
 const vueUseFetch = { name: '@vueuse/core', importNames: ['useFetch'], message: http };
 
 /** Overrides replace a rule instead of merging it, so every surface repeats the shared ban through here. */
-const restrictedImports = ({ paths = [], patterns = [] }: { paths?: object[]; patterns?: object[] } = {}): ['error', object] =>
-  ['error', { paths: [dateFormatting, vueUseFetch, ...paths], patterns }];
+const restrictedImports = ({
+  paths = [],
+  patterns = [],
+}: { paths?: object[]; patterns?: object[] } = {}): ['error', object] => [
+  'error',
+  { paths: [dateFormatting, vueUseFetch, ...paths], patterns },
+];
 
-const noFluent = { group: ['~icons/fluent/*'], message: 'Admin uses Lucide (@lucide/vue). Fluent is reserved for Public surfaces.' };
+const noFluent = {
+  group: ['~icons/fluent/*'],
+  message: 'Admin uses Lucide (@lucide/vue). Fluent is reserved for Public surfaces.',
+};
 
 /** Scripts, including `<script>` in Vue files. Templates, Tailwind and import tiers are in eslint.config.mjs. */
 export const lint = {
@@ -50,22 +65,33 @@ export const lint = {
     'typescript/unbound-method': 'off',
     'unicorn/no-useless-fallback-in-spread': 'off',
     'unicorn/no-useless-spread': 'off',
-    'eslint/no-unused-vars': ['error', { args: 'none', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true }],
+    'eslint/no-unused-vars': [
+      'error',
+      { args: 'none', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
+    ],
     'eslint/no-restricted-imports': restrictedImports(),
   },
   overrides: [
     {
-      files: ['resources/js/Pages/Admin/**', 'resources/js/Features/Admin/**', 'resources/js/Components/{AdminForms,Search,Pickers,ActivityLog,FileManager}/**'],
+      files: [
+        'resources/js/Pages/Admin/**',
+        'resources/js/Features/Admin/**',
+        'resources/js/Components/{AdminForms,Search,Pickers,ActivityLog,FileManager}/**',
+      ],
       rules: { 'eslint/no-restricted-imports': restrictedImports({ patterns: [noFluent] }) },
     },
     {
       files: ['resources/js/Pages/Admin/**'],
       rules: {
         'eslint/no-restricted-imports': restrictedImports({
-          patterns: [noFluent, {
-            group: ['@/Components/ui/card', '@/Components/ui/card/*'],
-            message: 'Use SectionCard from @/Components/Patterns for titled panels, or an entity component. Raw ui/card belongs in Components/**, not in a page.',
-          }],
+          patterns: [
+            noFluent,
+            {
+              group: ['@/Components/ui/card', '@/Components/ui/card/*'],
+              message:
+                'Use SectionCard from @/Components/Patterns for titled panels, or an entity component. Raw ui/card belongs in Components/**, not in a page.',
+            },
+          ],
         }),
       },
     },
@@ -74,8 +100,17 @@ export const lint = {
       rules: {
         'eslint/no-restricted-imports': restrictedImports({
           paths: [
-            { name: '@lucide/vue', message: 'Public uses Fluent (~icons/fluent/*). Lucide is reserved for Admin surfaces.' },
-            { name: '@inertiajs/vue3', importNames: ['Head'], message: 'Public <head> comes from PublicController::applyPageHead() (.ai/rules/seo.md).' },
+            {
+              name: '@lucide/vue',
+              message:
+                'Public uses Fluent (~icons/fluent/*). Lucide is reserved for Admin surfaces.',
+            },
+            {
+              name: '@inertiajs/vue3',
+              importNames: ['Head'],
+              message:
+                'Public <head> comes from PublicController::applyPageHead() (.ai/rules/seo.md).',
+            },
           ],
         }),
       },
@@ -83,9 +118,17 @@ export const lint = {
     {
       files: ['resources/js/**'],
       rules: {
-        'eslint/no-restricted-globals': ['error', { name: 'fetch', message: http }, { name: 'XMLHttpRequest', message: http }],
-        'eslint/no-restricted-properties': ['error', ...['window', 'globalThis', 'self'].flatMap(object =>
-          ['fetch', 'XMLHttpRequest'].map(property => ({ object, property, message: http })))],
+        'eslint/no-restricted-globals': [
+          'error',
+          { name: 'fetch', message: http },
+          { name: 'XMLHttpRequest', message: http },
+        ],
+        'eslint/no-restricted-properties': [
+          'error',
+          ...['window', 'globalThis', 'self'].flatMap((object) =>
+            ['fetch', 'XMLHttpRequest'].map((property) => ({ object, property, message: http })),
+          ),
+        ],
       },
     },
     {
@@ -103,7 +146,12 @@ export const lint = {
       rules: { 'eslint/no-restricted-imports': 'off' },
     },
     {
-      files: ['**/__tests__/**', '**/*.{test,spec,stories}.*', 'tests/**', 'resources/js/{tests,mocks}/**'],
+      files: [
+        '**/__tests__/**',
+        '**/*.{test,spec,stories}.*',
+        'tests/**',
+        'resources/js/{tests,mocks}/**',
+      ],
       rules: {
         'eslint/no-restricted-globals': 'off',
         'eslint/no-restricted-properties': 'off',

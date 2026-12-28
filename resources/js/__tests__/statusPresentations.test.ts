@@ -30,7 +30,13 @@ describe('status presentation maps', () => {
   });
 
   it('covers the task and content state contracts', () => {
-    expect(Object.keys(taskStatuses)).toEqual(['completed', 'cancelled', 'open', 'due_soon', 'overdue']);
+    expect(Object.keys(taskStatuses)).toEqual([
+      'completed',
+      'cancelled',
+      'open',
+      'due_soon',
+      'overdue',
+    ]);
     expect(Object.keys(contentStatuses)).toEqual(['published', 'scheduled', 'draft']);
   });
 
@@ -39,7 +45,9 @@ describe('status presentation maps', () => {
   });
 
   it('covers every institution activity status enum value', () => {
-    expect(Object.keys(institutionActivityStatuses)).toEqual(Object.values(InstitutionActivityStatus));
+    expect(Object.keys(institutionActivityStatuses)).toEqual(
+      Object.values(InstitutionActivityStatus),
+    );
   });
 
   it('covers every meeting completion status the backend can return', () => {
@@ -50,7 +58,11 @@ describe('status presentation maps', () => {
     expect(taskStatuses.completed.icon).not.toBe(taskStatuses.overdue.icon);
     expect(voteStatuses.positive.icon).not.toBe(voteStatuses.negative.icon);
     expect(studentBenefitStatuses.positive.icon).not.toBe(studentBenefitStatuses.negative.icon);
-    expect(institutionActivityStatuses.healthy.icon).not.toBe(institutionActivityStatuses.overdue.icon);
-    expect(meetingCompletionStatuses.complete.icon).not.toBe(meetingCompletionStatuses.incomplete.icon);
+    expect(institutionActivityStatuses.healthy.icon).not.toBe(
+      institutionActivityStatuses.overdue.icon,
+    );
+    expect(meetingCompletionStatuses.complete.icon).not.toBe(
+      meetingCompletionStatuses.incomplete.icon,
+    );
   });
 });

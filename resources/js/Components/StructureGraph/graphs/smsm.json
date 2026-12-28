@@ -1,43 +1,390 @@
 {
   "nodes": [
-    {"id":"node-smsm-ministras","kind":"leader","label":{"lt":"ŠMSM ministras","en":"Minister of Education, Science and Sport"},"handles":["left","right","bottom","bottom-right"],"width":210,"position":{"x":-30,"y":25}},
-    {"id":"node-smsm-viceministrai","kind":"leader","label":{"lt":"ŠMSM viceministrai","en":"Vice-Ministers of Education, Science and Sport"},"handles":["top","bottom"],"width":240,"position":{"x":-100,"y":130}},
-    {"id":"node-patarejai","kind":"body","label":{"lt":"Patarėjai","en":"Advisers"},"handles":["bottom"],"position":{"x":160,"y":90},"width":150,"height":40},
-    {"id":"node-komisijos","kind":"body","label":{"lt":"Komisijos ir darbo grupės","en":"Commissions and Working Groups"},"handles":["bottom"],"width":180,"position":{"x":530,"y":90},"height":40},
-    {"id":"node-skyriai","kind":"body","label":{"lt":"Kiti skyriai ir grupės","en":"Other Divisions and Groups"},"handles":["bottom"],"width":180,"position":{"x":330,"y":90},"height":40},
-    {"id":"parent-node-pavaldzios-institucijos","kind":"group","label":{"lt":"Pavaldžios institucijos","en":"Subordinate Institutions"},"width":768,"height":220,"sourcePosition":"left","targetPosition":"left","position":{"x":116,"y":220}},
-    {"id":"node-esfa","kind":"body","label":{"lt":"Europos socialinio fondo agentūra","en":"European Social Fund Agency"},"handles":[],"width":180,"position":{"x":12,"y":30},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-svietimo-centras","kind":"body","label":{"lt":"Lietuvos mokinių neformaliojo švietimo centras","en":"Lithuanian Centre of Non-formal Youth Education"},"handles":[],"width":180,"position":{"x":388,"y":30},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-nsa","kind":"body","label":{"lt":"Nacionalinė švietimo agentūra","en":"National Agency for Education"},"handles":[],"width":180,"position":{"x":200,"y":92},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-kpmpc","kind":"body","label":{"lt":"Kvalifikacijų ir profesinio mokymo plėtros centras","en":"Qualifications and Vocational Education and Training Development Centre"},"handles":[],"width":180,"position":{"x":200,"y":30},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-melc","kind":"body","label":{"lt":"Mokslo ir enciklopedijų leidybos centras","en":"Science and Encyclopaedia Publishing Centre"},"url":"https://www.melc.lt/lt/","handles":[],"width":180,"position":{"x":12,"y":92},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-skvc","kind":"body","label":{"lt":"Studijų kokybės vertinimo centras","en":"Centre for Quality Assessment in Higher Education"},"handles":[],"width":180,"position":{"x":576,"y":92},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-lvjc","kind":"body","label":{"lt":"Lietuvos vaikų ir jaunimo centras","en":"Lithuanian Children and Youth Centre"},"handles":[],"width":180,"position":{"x":576,"y":30},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-nvi","kind":"body","label":{"lt":"Nacionalinis vėžio institutas","en":"National Cancer Institute"},"url":"https://www.nvi.lt/","handles":[],"width":180,"position":{"x":388,"y":92},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-smpf","kind":"body","label":{"lt":"Švietimo mainų paramos fondas","en":"Education Exchanges Support Foundation"},"url":"https://www.smpf.lt/wp-content/uploads/2020/10/AR_2020-05-08.pdf","handles":[],"width":180,"position":{"x":12,"y":154},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-vsf","kind":"body","label":{"lt":"Valstybinis studijų fondas","en":"State Studies Foundation"},"handles":[],"width":180,"position":{"x":200,"y":154},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-vln","kind":"body","label":{"lt":"Vilniaus lietuvių namai","en":"Vilnius Lithuanian House"},"handles":[],"width":180,"position":{"x":388,"y":154},"parentNode":"parent-node-pavaldzios-institucijos","height":54},
-    {"id":"node-sao","kind":"assembly","label":{"lt":"Studentams atstovaujančios organizacijos","en":"Student Representative Organisations"},"handles":["left","right"],"width":210,"position":{"x":-440,"y":65}},
-    {"id":"node-studentai","kind":"assembly","label":{"lt":"Studentai","en":"Students"},"handles":["right"],"position":{"x":-660,"y":82}},
-    {"id":"parent-node-departamentai","kind":"group","label":{"lt":"Departamentai","en":"Departments"},"width":550,"height":220,"sourcePosition":"top","targetPosition":"top","position":{"x":-455,"y":220}},
-    {"id":"node-bud","kind":"body","label":{"lt":"Bendrojo ugdymo departamentas","en":"General Education Department"},"handles":[],"width":170,"position":{"x":12,"y":30},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-ed","kind":"body","label":{"lt":"Ekonomikos departamentas","en":"Economics Department"},"handles":[],"width":170,"position":{"x":190,"y":30},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-es","kind":"body","label":{"lt":"ES paramos koordinavimo departamentas","en":"EU Assistance Coordination Department"},"handles":[],"width":170,"position":{"x":368,"y":30},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-mvg","kind":"body","label":{"lt":"Mokymosi visą gyvenimą departamentas","en":"Lifelong Learning Department"},"handles":[],"width":170,"position":{"x":12,"y":92},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-smtd","kind":"body","label":{"lt":"Studijų mokslo ir technologijų departamentas","en":"Higher Education, Research and Technology Department"},"handles":[],"width":170,"position":{"x":190,"y":92},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-skrpd","kind":"body","label":{"lt":"Švietimo kokybės ir regioninės plėtros departamentas","en":"Education Quality and Regional Development Department"},"handles":[],"width":170,"position":{"x":368,"y":92},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-tbeid","kind":"body","label":{"lt":"Tarptautinio bendradarbiavimo grupė","en":"International Cooperation Group"},"handles":[],"width":170,"position":{"x":12,"y":154},"parentNode":"parent-node-departamentai","height":54},
-    {"id":"node-tad","kind":"body","label":{"lt":"Teisės ir administravimo departamentas","en":"Legal and Administration Department"},"handles":[],"width":170,"position":{"x":190,"y":154},"parentNode":"parent-node-departamentai","height":54}
+    {
+      "id": "node-smsm-ministras",
+      "kind": "leader",
+      "label": { "lt": "ŠMSM ministras", "en": "Minister of Education, Science and Sport" },
+      "handles": ["left", "right", "bottom", "bottom-right"],
+      "width": 210,
+      "position": { "x": -30, "y": 25 }
+    },
+    {
+      "id": "node-smsm-viceministrai",
+      "kind": "leader",
+      "label": {
+        "lt": "ŠMSM viceministrai",
+        "en": "Vice-Ministers of Education, Science and Sport"
+      },
+      "handles": ["top", "bottom"],
+      "width": 240,
+      "position": { "x": -100, "y": 130 }
+    },
+    {
+      "id": "node-patarejai",
+      "kind": "body",
+      "label": { "lt": "Patarėjai", "en": "Advisers" },
+      "handles": ["bottom"],
+      "position": { "x": 160, "y": 90 },
+      "width": 150,
+      "height": 40
+    },
+    {
+      "id": "node-komisijos",
+      "kind": "body",
+      "label": { "lt": "Komisijos ir darbo grupės", "en": "Commissions and Working Groups" },
+      "handles": ["bottom"],
+      "width": 180,
+      "position": { "x": 530, "y": 90 },
+      "height": 40
+    },
+    {
+      "id": "node-skyriai",
+      "kind": "body",
+      "label": { "lt": "Kiti skyriai ir grupės", "en": "Other Divisions and Groups" },
+      "handles": ["bottom"],
+      "width": 180,
+      "position": { "x": 330, "y": 90 },
+      "height": 40
+    },
+    {
+      "id": "parent-node-pavaldzios-institucijos",
+      "kind": "group",
+      "label": { "lt": "Pavaldžios institucijos", "en": "Subordinate Institutions" },
+      "width": 768,
+      "height": 220,
+      "sourcePosition": "left",
+      "targetPosition": "left",
+      "position": { "x": 116, "y": 220 }
+    },
+    {
+      "id": "node-esfa",
+      "kind": "body",
+      "label": { "lt": "Europos socialinio fondo agentūra", "en": "European Social Fund Agency" },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-svietimo-centras",
+      "kind": "body",
+      "label": {
+        "lt": "Lietuvos mokinių neformaliojo švietimo centras",
+        "en": "Lithuanian Centre of Non-formal Youth Education"
+      },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 388, "y": 30 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-nsa",
+      "kind": "body",
+      "label": { "lt": "Nacionalinė švietimo agentūra", "en": "National Agency for Education" },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 200, "y": 92 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-kpmpc",
+      "kind": "body",
+      "label": {
+        "lt": "Kvalifikacijų ir profesinio mokymo plėtros centras",
+        "en": "Qualifications and Vocational Education and Training Development Centre"
+      },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 200, "y": 30 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-melc",
+      "kind": "body",
+      "label": {
+        "lt": "Mokslo ir enciklopedijų leidybos centras",
+        "en": "Science and Encyclopaedia Publishing Centre"
+      },
+      "url": "https://www.melc.lt/lt/",
+      "handles": [],
+      "width": 180,
+      "position": { "x": 12, "y": 92 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-skvc",
+      "kind": "body",
+      "label": {
+        "lt": "Studijų kokybės vertinimo centras",
+        "en": "Centre for Quality Assessment in Higher Education"
+      },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 576, "y": 92 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-lvjc",
+      "kind": "body",
+      "label": {
+        "lt": "Lietuvos vaikų ir jaunimo centras",
+        "en": "Lithuanian Children and Youth Centre"
+      },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 576, "y": 30 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-nvi",
+      "kind": "body",
+      "label": { "lt": "Nacionalinis vėžio institutas", "en": "National Cancer Institute" },
+      "url": "https://www.nvi.lt/",
+      "handles": [],
+      "width": 180,
+      "position": { "x": 388, "y": 92 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-smpf",
+      "kind": "body",
+      "label": {
+        "lt": "Švietimo mainų paramos fondas",
+        "en": "Education Exchanges Support Foundation"
+      },
+      "url": "https://www.smpf.lt/wp-content/uploads/2020/10/AR_2020-05-08.pdf",
+      "handles": [],
+      "width": 180,
+      "position": { "x": 12, "y": 154 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-vsf",
+      "kind": "body",
+      "label": { "lt": "Valstybinis studijų fondas", "en": "State Studies Foundation" },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 200, "y": 154 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-vln",
+      "kind": "body",
+      "label": { "lt": "Vilniaus lietuvių namai", "en": "Vilnius Lithuanian House" },
+      "handles": [],
+      "width": 180,
+      "position": { "x": 388, "y": 154 },
+      "parentNode": "parent-node-pavaldzios-institucijos",
+      "height": 54
+    },
+    {
+      "id": "node-sao",
+      "kind": "assembly",
+      "label": {
+        "lt": "Studentams atstovaujančios organizacijos",
+        "en": "Student Representative Organisations"
+      },
+      "handles": ["left", "right"],
+      "width": 210,
+      "position": { "x": -440, "y": 65 }
+    },
+    {
+      "id": "node-studentai",
+      "kind": "assembly",
+      "label": { "lt": "Studentai", "en": "Students" },
+      "handles": ["right"],
+      "position": { "x": -660, "y": 82 }
+    },
+    {
+      "id": "parent-node-departamentai",
+      "kind": "group",
+      "label": { "lt": "Departamentai", "en": "Departments" },
+      "width": 550,
+      "height": 220,
+      "sourcePosition": "top",
+      "targetPosition": "top",
+      "position": { "x": -455, "y": 220 }
+    },
+    {
+      "id": "node-bud",
+      "kind": "body",
+      "label": { "lt": "Bendrojo ugdymo departamentas", "en": "General Education Department" },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-ed",
+      "kind": "body",
+      "label": { "lt": "Ekonomikos departamentas", "en": "Economics Department" },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 190, "y": 30 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-es",
+      "kind": "body",
+      "label": {
+        "lt": "ES paramos koordinavimo departamentas",
+        "en": "EU Assistance Coordination Department"
+      },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 368, "y": 30 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-mvg",
+      "kind": "body",
+      "label": {
+        "lt": "Mokymosi visą gyvenimą departamentas",
+        "en": "Lifelong Learning Department"
+      },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 12, "y": 92 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-smtd",
+      "kind": "body",
+      "label": {
+        "lt": "Studijų mokslo ir technologijų departamentas",
+        "en": "Higher Education, Research and Technology Department"
+      },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 190, "y": 92 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-skrpd",
+      "kind": "body",
+      "label": {
+        "lt": "Švietimo kokybės ir regioninės plėtros departamentas",
+        "en": "Education Quality and Regional Development Department"
+      },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 368, "y": 92 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-tbeid",
+      "kind": "body",
+      "label": {
+        "lt": "Tarptautinio bendradarbiavimo grupė",
+        "en": "International Cooperation Group"
+      },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 12, "y": 154 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    },
+    {
+      "id": "node-tad",
+      "kind": "body",
+      "label": {
+        "lt": "Teisės ir administravimo departamentas",
+        "en": "Legal and Administration Department"
+      },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 190, "y": 154 },
+      "parentNode": "parent-node-departamentai",
+      "height": 54
+    }
   ],
   "edges": [
-    {"id":"edge-studentai-sao","source":"node-studentai","target":"node-sao","sourceHandle":"right","targetHandle":"left","label":{"lt":"Renka","en":"Elects"}},
-    {"id":"edge-sao-ministras","source":"node-sao","target":"node-smsm-ministras","sourceHandle":"right","targetHandle":"left","label":{"lt":"Kreipiasi","en":"Contacts"},"variant":"dashed"},
-    {"id":"edge-sao-departamentai","source":"node-sao","target":"parent-node-departamentai","sourceHandle":"right","label":{"lt":"Kreipiasi","en":"Contacts"},"variant":"dashed"},
-    {"id":"edge-ministras-institucijos","source":"node-smsm-ministras","target":"parent-node-pavaldzios-institucijos","sourceHandle":"bottom-right","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-ministras-komisijos","source":"node-smsm-ministras","target":"node-komisijos","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Formuoja","en":"Forms"}},
-    {"id":"edge-ministras-skyriai","source":"node-smsm-ministras","target":"node-skyriai","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Vadovauja","en":"Leads"}},
-    {"id":"edge-ministras-patarejai","source":"node-smsm-ministras","target":"node-patarejai","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Skiria","en":"Appoints"}},
-    {"id":"edge-ministras-viceministrai","source":"node-smsm-ministras","target":"node-smsm-viceministrai","sourceHandle":"bottom","targetHandle":"top","label":{"lt":"Skiria","en":"Appoints"}},
-    {"id":"edge-viceministrai-departamentai","source":"node-smsm-viceministrai","target":"parent-node-departamentai","sourceHandle":"bottom","label":{"lt":"Vadovauja","en":"Leads"}}
+    {
+      "id": "edge-studentai-sao",
+      "source": "node-studentai",
+      "target": "node-sao",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Renka", "en": "Elects" }
+    },
+    {
+      "id": "edge-sao-ministras",
+      "source": "node-sao",
+      "target": "node-smsm-ministras",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Kreipiasi", "en": "Contacts" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-sao-departamentai",
+      "source": "node-sao",
+      "target": "parent-node-departamentai",
+      "sourceHandle": "right",
+      "label": { "lt": "Kreipiasi", "en": "Contacts" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-ministras-institucijos",
+      "source": "node-smsm-ministras",
+      "target": "parent-node-pavaldzios-institucijos",
+      "sourceHandle": "bottom-right",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-ministras-komisijos",
+      "source": "node-smsm-ministras",
+      "target": "node-komisijos",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Formuoja", "en": "Forms" }
+    },
+    {
+      "id": "edge-ministras-skyriai",
+      "source": "node-smsm-ministras",
+      "target": "node-skyriai",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Vadovauja", "en": "Leads" }
+    },
+    {
+      "id": "edge-ministras-patarejai",
+      "source": "node-smsm-ministras",
+      "target": "node-patarejai",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Skiria", "en": "Appoints" }
+    },
+    {
+      "id": "edge-ministras-viceministrai",
+      "source": "node-smsm-ministras",
+      "target": "node-smsm-viceministrai",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": { "lt": "Skiria", "en": "Appoints" }
+    },
+    {
+      "id": "edge-viceministrai-departamentai",
+      "source": "node-smsm-viceministrai",
+      "target": "parent-node-departamentai",
+      "sourceHandle": "bottom",
+      "label": { "lt": "Vadovauja", "en": "Leads" }
+    }
   ]
 }

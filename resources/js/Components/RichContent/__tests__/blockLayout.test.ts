@@ -14,7 +14,9 @@ describe('blockLayoutClasses', () => {
   });
 
   it('lets options.width override the registry default', () => {
-    expect(blockLayoutClasses({ type: 'hero', options: { width: 'content' } })).toEqual(['rc-content']);
+    expect(blockLayoutClasses({ type: 'hero', options: { width: 'content' } })).toEqual([
+      'rc-content',
+    ]);
   });
 
   it('falls back to tiptap for an unknown type', () => {
@@ -22,16 +24,29 @@ describe('blockLayoutClasses', () => {
   });
 
   it('is flush only where the block itself makes the gap', () => {
-    const [first, second] = [{ type: 'link-list' }, { type: 'process-steps', options: { width: 'full' } }];
+    const [first, second] = [
+      { type: 'link-list' },
+      { type: 'process-steps', options: { width: 'full' } },
+    ];
     const bands = resolveBands([first, second]);
 
     expect(blockLayoutClasses(first, bands.get(first))).toEqual(['rc-full', 'rc-flush', 'rc-edge']);
     // The second band is tinted, so the text beside it needs room before the tint starts.
-    expect(blockLayoutClasses(second, bands.get(second))).toEqual(['rc-full', 'rc-flush', 'rc-edge', 'rc-ground']);
+    expect(blockLayoutClasses(second, bands.get(second))).toEqual([
+      'rc-full',
+      'rc-flush',
+      'rc-edge',
+      'rc-ground',
+    ]);
     // A band narrower than the page and a flow variant have no outer padding of their own.
     expect(blockLayoutClasses({ type: 'process-steps' })).toEqual(['rc-wide']);
     expect(blockLayoutClasses({ type: 'spotify-embed' })).toEqual([]);
-    expect(blockLayoutClasses({ type: 'link-list', options: { presentation: 'plain', plainPadding: 'compact' } })).toEqual(['rc-full', 'rc-flush']);
+    expect(
+      blockLayoutClasses({
+        type: 'link-list',
+        options: { presentation: 'plain', plainPadding: 'compact' },
+      }),
+    ).toEqual(['rc-full', 'rc-flush']);
   });
 
   it('keeps the ordinary flow between blocks inside a section', () => {
@@ -46,7 +61,11 @@ describe('blockLayoutClasses', () => {
   });
 
   it('adds selected vertical spacing for every block type', () => {
-    expect(blockLayoutClasses({ type: 'image-grid', options: { verticalSpacing: 'compact' } })).toEqual(['rc-wide', 'py-8']);
-    expect(blockLayoutClasses({ type: 'hero', options: { verticalSpacing: 'default' } })).toEqual(expect.arrayContaining(['rc-flush', 'py-16']));
+    expect(
+      blockLayoutClasses({ type: 'image-grid', options: { verticalSpacing: 'compact' } }),
+    ).toEqual(['rc-wide', 'py-8']);
+    expect(blockLayoutClasses({ type: 'hero', options: { verticalSpacing: 'default' } })).toEqual(
+      expect.arrayContaining(['rc-flush', 'py-16']),
+    );
   });
 });

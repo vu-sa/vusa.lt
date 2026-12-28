@@ -32,11 +32,11 @@ Padalinių valdymo skiltis pasiekiama adresu `/mano/tenants`.
 
 Sistemoje kiekvienas padalinys turi nustatytą **tipą**:
 
-| Tipas | Reikšmė | Paskirtis |
-|---|---|---|
-| **Padalinys** | Fakultetinis padalinys | Studentų atstovybės padalinys (MIF, TF, TSPMI, FF ir kt.). Dalyvauja studentų atstovavime, turi koordinatorius ir kuratorius. |
-| **PKP** | Programos, klubai, projektai | Studentų iniciatyvos ir organizacijos (pvz., VU debatų klubas, Teisės klinika ir kt.). Neturi formalaus fakultetinio atstovavimo valdymo organų. |
-| **Pagrindinis** | Centrinis biuras | Visos organizacijos lygmens padalinys (VU SA bendrai). Sistemoje yra tik vienas toks padalinys. |
+| Tipas           | Reikšmė                      | Paskirtis                                                                                                                                        |
+| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Padalinys**   | Fakultetinis padalinys       | Studentų atstovybės padalinys (MIF, TF, TSPMI, FF ir kt.). Dalyvauja studentų atstovavime, turi koordinatorius ir kuratorius.                    |
+| **PKP**         | Programos, klubai, projektai | Studentų iniciatyvos ir organizacijos (pvz., VU debatų klubas, Teisės klinika ir kt.). Neturi formalaus fakultetinio atstovavimo valdymo organų. |
+| **Pagrindinis** | Centrinis biuras             | Visos organizacijos lygmens padalinys (VU SA bendrai). Sistemoje yra tik vienas toks padalinys.                                                  |
 
 Atstovavimo rodikliai, posėdžių ataskaitos ir valdymo suvestinės apima tik Centrinį biurą ir
 fakultetinius padalinius (be PKP).
@@ -76,15 +76,15 @@ Padalinių sąraše (`/mano/tenants`) pateikiami visi sistemos padaliniai:
 Naujas padalinys kuriamas paspaudus **Naujas padalinys**, o esamas redaguojamas paspaudus jo
 pavadinimą arba **Redaguoti**. Forma atsiveria atskirame puslapyje:
 
-| Laukas | Kur naudojamas |
-|---|---|
-| **Pavadinimas** | Padalinių sąrašuose ir lietuviško viešo pradžios puslapio antraštėje. |
-| **Trumpas pavadinimas**, pvz., VU SA MIF | Navigacijoje, filtruose ir kontaktų kortelėse. |
-| **Tipas** | Atskiriami fakultetiniai padaliniai, PKP ir Centrinis biuras. |
-| **Subdomenas**, pvz., `mif` | Viešos svetainės adresui ir padalinio turinio parinkimui. |
-| **Trumpinys VU**, pvz., MIF | Fakulteto pavadinimui studijų medžiagos puslapyje ir padalinių pasirinkimų rikiavimui. |
-| **Pagrindinė institucija** | Viešam padalinio pasirinkimui, pradžios nuotraukai, kontaktų paieškai ir narių registracijos laiškams; žr. [paskirtį](#pagrindine-institucija). |
-| **Įjungti tikslus** | Įjungia tikslus padalinio nariams ir viešą padalinio tikslų puslapį. |
+| Laukas                                   | Kur naudojamas                                                                                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pavadinimas**                          | Padalinių sąrašuose ir lietuviško viešo pradžios puslapio antraštėje.                                                                           |
+| **Trumpas pavadinimas**, pvz., VU SA MIF | Navigacijoje, filtruose ir kontaktų kortelėse.                                                                                                  |
+| **Tipas**                                | Atskiriami fakultetiniai padaliniai, PKP ir Centrinis biuras.                                                                                   |
+| **Subdomenas**, pvz., `mif`              | Viešos svetainės adresui ir padalinio turinio parinkimui.                                                                                       |
+| **Trumpinys VU**, pvz., MIF              | Fakulteto pavadinimui studijų medžiagos puslapyje ir padalinių pasirinkimų rikiavimui.                                                          |
+| **Pagrindinė institucija**               | Viešam padalinio pasirinkimui, pradžios nuotraukai, kontaktų paieškai ir narių registracijos laiškams; žr. [paskirtį](#pagrindine-institucija). |
+| **Įjungti tikslus**                      | Įjungia tikslus padalinio nariams ir viešą padalinio tikslų puslapį.                                                                            |
 
 Pagrindinės institucijos laukas atveria paieškos langą. **Pasirinkti** patvirtina pasirinkimą,
 **Išvalyti** jį pašalina, o **Atšaukti** uždaro paiešką nieko nepakeitus.
@@ -118,14 +118,14 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Padalinio administratoriai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
-|---|---|---|---|---|
-| Matyti padalinių sąrašą | – | – | – | ✓ |
-| Sukurti naują padalinį | – | – | – | ✓ |
-| Redaguoti padalinio nustatymus | – | – | – | ✓ |
-| Redaguoti padalinio pagrindinį puslapį | – | ✓, tik savo padalinio | ✓, visų padalinių | ✓ |
-| Ištrinti tuščią padalinį | – | – | – | ✓ |
-| Ištrinti VU SA padalinį | – | – | – | – (blokuojama) |
+| Veiksmas                               | Bet kuris narys | Padalinio administratoriai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| -------------------------------------- | --------------- | -------------------------- | -------------------------------------- | --------------------- |
+| Matyti padalinių sąrašą                | –               | –                          | –                                      | ✓                     |
+| Sukurti naują padalinį                 | –               | –                          | –                                      | ✓                     |
+| Redaguoti padalinio nustatymus         | –               | –                          | –                                      | ✓                     |
+| Redaguoti padalinio pagrindinį puslapį | –               | ✓, tik savo padalinio      | ✓, visų padalinių                      | ✓                     |
+| Ištrinti tuščią padalinį               | –               | –                          | –                                      | ✓                     |
+| Ištrinti VU SA padalinį                | –               | –                          | –                                      | – (blokuojama)        |
 
 Šias atsakomybes turi:
 
@@ -139,10 +139,10 @@ ir narius, tačiau pačios padalinio struktūros nekeičia.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas nutinka | Kas gauna |
-|---|---|---|
-| Išsaugomas padalinys ar pakeičiami jo duomenys | Pakeitimai iškart atsinaujina paieškoje ir sąrašuose | – |
-| Atnaujinamas padalinio pagrindinis puslapis | Atnaujintas pagrindinis puslapis viešoje svetainėje matomas iš karto | – |
-| Pateikiama nario registracija | Pagrindinė institucija naudojama patvirtinimo laiške ir pranešimuose; ji turi būti priskirta | Registruojantis asmuo ir narių registracijos atsakomybę turinčios pareigybės |
+| Kada                                           | Kas nutinka                                                                                  | Kas gauna                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Išsaugomas padalinys ar pakeičiami jo duomenys | Pakeitimai iškart atsinaujina paieškoje ir sąrašuose                                         | –                                                                            |
+| Atnaujinamas padalinio pagrindinis puslapis    | Atnaujintas pagrindinis puslapis viešoje svetainėje matomas iš karto                         | –                                                                            |
+| Pateikiama nario registracija                  | Pagrindinė institucija naudojama patvirtinimo laiške ir pranešimuose; ji turi būti priskirta | Registruojantis asmuo ir narių registracijos atsakomybę turinčios pareigybės |
 
 Padalinių kūrimas ar redagavimas **nesiunčia** el. laiškų ar automatinių pranešimų nariams.

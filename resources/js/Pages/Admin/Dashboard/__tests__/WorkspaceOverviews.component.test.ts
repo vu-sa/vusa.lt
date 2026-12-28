@@ -1,10 +1,10 @@
-import { describe, expect, it, vi, afterEach, beforeEach } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi, afterEach, beforeEach } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowOrganizacija from '@/Pages/Admin/Dashboard/ShowOrganizacija.vue';
 import ShowSistema from '@/Pages/Admin/Dashboard/ShowSistema.vue';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -14,7 +14,9 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 beforeEach(() => {
   stubGlobal('route', (name: string, params: Record<string, unknown> = {}) => {
-    const query = Object.entries(params).map(([key, value]) => `${key}=${value}`).join('&');
+    const query = Object.entries(params)
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
     return `/mocked/${name}${query ? `?${query}` : ''}`;
   });
 });
@@ -23,33 +25,79 @@ const mountPage = (component: object, props: Record<string, unknown>) =>
   mount(component, { props, global: { stubs: { ...commonStubs } } });
 
 const alerts = (wrapper: ReturnType<typeof mount>) =>
-  Object.fromEntries(wrapper.findAll('[data-alert]').map(link => [link.attributes('data-alert'), link.attributes('href')]));
+  Object.fromEntries(
+    wrapper
+      .findAll('[data-alert]')
+      .map((link) => [link.attributes('data-alert'), link.attributes('href')]),
+  );
 
 describe('ShowOrganizacija overview', () => {
   const counts = { emptyDuties: 1 };
-  const ending = { id: 'a', duty_id: 'd1', duty: 'Pirmininkas', user: 'Jonas', ends_on: '2026-10-01' };
+  const ending = {
+    id: 'a',
+    duty_id: 'd1',
+    duty: 'Pirmininkas',
+    user: 'Jonas',
+    ends_on: '2026-10-01',
+  };
 
   it('links empty duties when above zero and hides the row at zero', () => {
-    expect(alerts(mountPage(ShowOrganizacija, { canSeeDuties: true, counts, endingTerms: [ending], coordinatorGaps: [], recentlyEdited: [] }))).toEqual({
+    expect(
+      alerts(
+        mountPage(ShowOrganizacija, {
+          canSeeDuties: true,
+          counts,
+          endingTerms: [ending],
+          coordinatorGaps: [],
+          recentlyEdited: [],
+        }),
+      ),
+    ).toEqual({
       empty_duties: '/mocked/duties.index',
     });
-    expect(alerts(mountPage(ShowOrganizacija, { canSeeDuties: true, counts: { emptyDuties: 0 }, endingTerms: [], coordinatorGaps: [], recentlyEdited: [] }))).toEqual({});
+    expect(
+      alerts(
+        mountPage(ShowOrganizacija, {
+          canSeeDuties: true,
+          counts: { emptyDuties: 0 },
+          endingTerms: [],
+          coordinatorGaps: [],
+          recentlyEdited: [],
+        }),
+      ),
+    ).toEqual({});
   });
 
   it('lists the terms that end soon, each opening its duty', () => {
-    const wrapper = mountPage(ShowOrganizacija, { canSeeDuties: true, counts, endingTerms: [ending], coordinatorGaps: [], recentlyEdited: [] });
+    const wrapper = mountPage(ShowOrganizacija, {
+      canSeeDuties: true,
+      counts,
+      endingTerms: [ending],
+      coordinatorGaps: [],
+      recentlyEdited: [],
+    });
 
-    expect(wrapper.find('[data-slot="ending-terms"] a').attributes('href')).toContain('duties.show');
+    expect(wrapper.find('[data-slot="ending-terms"] a').attributes('href')).toContain(
+      'duties.show',
+    );
     expect(wrapper.text()).toContain('Pirmininkas');
     expect(wrapper.text()).toContain('Jonas');
   });
 
   it('moves the attention band to the status list when no term ends', async () => {
-    const wrapper = mountPage(ShowOrganizacija, { canSeeDuties: true, counts, endingTerms: [], coordinatorGaps: [], recentlyEdited: [] });
+    const wrapper = mountPage(ShowOrganizacija, {
+      canSeeDuties: true,
+      counts,
+      endingTerms: [],
+      coordinatorGaps: [],
+      recentlyEdited: [],
+    });
     await nextTick();
 
     expect(wrapper.find('[data-slot="ending-terms"]').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="overview-status-list"]').text()).toContain('organizacija.overview.ending_empty');
+    expect(wrapper.get('[data-slot="overview-status-list"]').text()).toContain(
+      'organizacija.overview.ending_empty',
+    );
   });
 
   it('hides the attention band and alerts when the user may not open duties', () => {
@@ -82,15 +130,41 @@ describe('ShowSistema overview', () => {
   const counts = { queuedMail: 7, futureDutyHolders: 8 };
 
   it('links queued mail and future duty holders when above zero and hides them at zero', () => {
-    expect(alerts(mountPage(ShowSistema, { canSeeRequests: true, canSeeRoles: true, counts, newRequests: [], problems: [] }))).toEqual({
+    expect(
+      alerts(
+        mountPage(ShowSistema, {
+          canSeeRequests: true,
+          canSeeRoles: true,
+          counts,
+          newRequests: [],
+          problems: [],
+        }),
+      ),
+    ).toEqual({
       queued_mail: '/mocked/mailQueue',
       future_duty_holders: '/mocked/users.index?future_duty=scheduled',
     });
-    expect(alerts(mountPage(ShowSistema, { canSeeRequests: true, canSeeRoles: true, counts: { queuedMail: 0, futureDutyHolders: 0 }, newRequests: [], problems: [] }))).toEqual({});
+    expect(
+      alerts(
+        mountPage(ShowSistema, {
+          canSeeRequests: true,
+          canSeeRoles: true,
+          counts: { queuedMail: 0, futureDutyHolders: 0 },
+          newRequests: [],
+          problems: [],
+        }),
+      ),
+    ).toEqual({});
   });
 
   it('says everything runs when no check is failing', () => {
-    const wrapper = mountPage(ShowSistema, { canSeeRequests: true, canSeeRoles: true, counts, newRequests: [], problems: [] });
+    const wrapper = mountPage(ShowSistema, {
+      canSeeRequests: true,
+      canSeeRoles: true,
+      counts,
+      newRequests: [],
+      problems: [],
+    });
 
     expect(wrapper.find('[data-slot="system-ok"]').exists()).toBe(true);
     expect(wrapper.find('[data-slot="system-problems"]').exists()).toBe(false);
@@ -102,7 +176,10 @@ describe('ShowSistema overview', () => {
       canSeeRoles: true,
       counts,
       newRequests: [],
-      problems: [{ check: 'mail', status: 'error' }, { check: 'digest', status: 'warning' }],
+      problems: [
+        { check: 'mail', status: 'error' },
+        { check: 'digest', status: 'warning' },
+      ],
     });
 
     const [mail, digest] = wrapper.findAll('[data-slot="system-problems"] li');
@@ -115,7 +192,9 @@ describe('ShowSistema overview', () => {
       canSeeRequests: true,
       canSeeRoles: true,
       counts,
-      newRequests: [{ id: 'r1', title: 'Neveikia prisijungimas', reporter: 'Ona', created_at: null }],
+      newRequests: [
+        { id: 'r1', title: 'Neveikia prisijungimas', reporter: 'Ona', created_at: null },
+      ],
       problems: [],
     });
 

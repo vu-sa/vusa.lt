@@ -1,5 +1,5 @@
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 import {
   formatDate,
@@ -22,7 +22,9 @@ import {
  */
 export function useDateFormatter() {
   const page = usePage();
-  const locale = computed(() => (page?.props?.app as { locale?: string } | undefined)?.locale ?? 'lt');
+  const locale = computed(
+    () => (page?.props?.app as { locale?: string } | undefined)?.locale ?? 'lt',
+  );
 
   return {
     locale,
@@ -36,8 +38,11 @@ export function useDateFormatter() {
       formatNearDate(input, { locale: locale.value, ...options }),
     formatDateFact: (input: DateInput, options?: FormatNearOptions) =>
       formatDateFact(input, { locale: locale.value, ...options }),
-    formatDateWith: (input: DateInput, fields: Intl.DateTimeFormatOptions, options?: ZoneLocaleOptions) =>
-      formatDateWith(input, fields, { locale: locale.value, ...options }),
+    formatDateWith: (
+      input: DateInput,
+      fields: Intl.DateTimeFormatOptions,
+      options?: ZoneLocaleOptions,
+    ) => formatDateWith(input, fields, { locale: locale.value, ...options }),
     formatMonthAbbr: (input: DateInput, options?: ZoneLocaleOptions) =>
       formatMonthAbbr(input, { locale: locale.value, ...options }),
   };

@@ -4,28 +4,91 @@
     content-ruled
     :title="$t('Pareigybės')"
     :icon="Briefcase"
-    :count="showsTrashed ? trashedDuties.length : totalCount ?? duties.length"
+    :count="showsTrashed ? trashedDuties.length : (totalCount ?? duties.length)"
     data-slot="institution-duties-section"
     :data-dirty="reordering || undefined"
   >
     <template v-if="canManage || canCreate || preview || trashedDuties.length" #actions>
-      <SectionHeaderAction v-if="preview" :label="remainingCount ? `${entityText('all', 'duty')} · +${remainingCount}` : entityText('all', 'duty')" trailing-chevron @click="$emit('view-all')" />
+      <SectionHeaderAction
+        v-if="preview"
+        :label="
+          remainingCount
+            ? `${entityText('all', 'duty')} · +${remainingCount}`
+            : entityText('all', 'duty')
+        "
+        trailing-chevron
+        @click="$emit('view-all')"
+      />
       <template v-if="reordering">
-        <SectionHeaderAction tone="muted" :label="$t('common.cancel')" :disabled="saving" @click="cancelReorder" />
-        <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
+        <SectionHeaderAction
+          tone="muted"
+          :label="$t('common.cancel')"
+          :disabled="saving"
+          @click="cancelReorder"
+        />
+        <SectionHeaderAction
+          :icon="Save"
+          :label="$t('Išsaugoti tvarką')"
+          :disabled="saving || !changed"
+          @click="saveOrder"
+        />
       </template>
-      <SectionHeaderAction v-else-if="showsTrashed" tone="muted" :label="$t('trash.live_duties')" data-slot="duties-trash-toggle" @click="trashOpen = false" />
+      <SectionHeaderAction
+        v-else-if="showsTrashed"
+        tone="muted"
+        :label="$t('trash.live_duties')"
+        data-slot="duties-trash-toggle"
+        @click="trashOpen = false"
+      />
       <template v-else-if="!preview">
-        <SectionHeaderAction v-if="trashedDuties.length" tone="muted" :icon="Trash2" :label="$t('trash.deleted_duties', { count: String(trashedDuties.length) })" data-slot="duties-trash-toggle" @click="trashOpen = true" />
-        <SectionHeaderAction v-if="canManage && duties.length > 1" ref="reorderAction" tone="muted" :icon="ArrowDownUp" :label="$t('Keisti tvarką')" :attention="pointToReorder" @click="startReorder" />
-        <SectionHeaderAction v-if="canCreate" :icon="Plus" :label="entityText('new', 'duty')" :href="route('duties.create', { institution_id: institutionId })" />
+        <SectionHeaderAction
+          v-if="trashedDuties.length"
+          tone="muted"
+          :icon="Trash2"
+          :label="$t('trash.deleted_duties', { count: String(trashedDuties.length) })"
+          data-slot="duties-trash-toggle"
+          @click="trashOpen = true"
+        />
+        <SectionHeaderAction
+          v-if="canManage && duties.length > 1"
+          ref="reorderAction"
+          tone="muted"
+          :icon="ArrowDownUp"
+          :label="$t('Keisti tvarką')"
+          :attention="pointToReorder"
+          @click="startReorder"
+        />
+        <SectionHeaderAction
+          v-if="canCreate"
+          :icon="Plus"
+          :label="entityText('new', 'duty')"
+          :href="route('duties.create', { institution_id: institutionId })"
+        />
       </template>
     </template>
 
-    <CollectionRowList v-if="showsTrashed" :items="trashedDuties" frame="panel" :item-key="(duty: TrashedDuty) => duty.id">
+    <CollectionRowList
+      v-if="showsTrashed"
+      :items="trashedDuties"
+      frame="panel"
+      :item-key="(duty: TrashedDuty) => duty.id"
+    >
       <template #default="{ item: duty }">
-        <CollectionRow :actions="[restoreAction]" :class="ROW_PADDING_CLASS" data-slot="institution-trashed-duty-row" @select="restore(duty)">
-          <CollectionPrimaryCell :title="duty.name || $t('Be pavadinimo')" title-lines="wrap" :sub="duty.deleted_at ? $t('trash.deleted_on', { date: formatDate(duty.deleted_at) }) : undefined" />
+        <CollectionRow
+          :actions="[restoreAction]"
+          :class="ROW_PADDING_CLASS"
+          data-slot="institution-trashed-duty-row"
+          @select="restore(duty)"
+        >
+          <CollectionPrimaryCell
+            :title="duty.name || $t('Be pavadinimo')"
+            title-lines="wrap"
+            :sub="
+              duty.deleted_at
+                ? $t('trash.deleted_on', { date: formatDate(duty.deleted_at) })
+                : undefined
+            "
+          />
           <TrashedHolders :holders="duty.holders" />
         </CollectionRow>
       </template>
@@ -37,7 +100,9 @@
       :description="$t('Šiai institucijai dar nėra priskirta pareigybių.')"
       :icon="preview ? Briefcase : undefined"
       :action-label="canCreate ? $t('Sukurti pirmą pareigybę') : undefined"
-      :action-href="canCreate ? route('duties.create', { institution_id: institutionId }) : undefined"
+      :action-href="
+        canCreate ? route('duties.create', { institution_id: institutionId }) : undefined
+      "
     />
 
     <component
@@ -51,10 +116,23 @@
       @update:items="draft = $event"
     >
       <template #default="{ item: duty }">
-        <CollectionRow :actions="reordering ? [] : rowActions(duty)" :class="ROW_PADDING_CLASS" data-slot="institution-duty-row" @select="key => selectRowAction(key, duty)">
+        <CollectionRow
+          :actions="reordering ? [] : rowActions(duty)"
+          :class="ROW_PADDING_CLASS"
+          data-slot="institution-duty-row"
+          @select="(key) => selectRowAction(key, duty)"
+        >
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
-            <CollectionPrimaryCell :title="dutyName(duty)" title-lines="wrap" :href="route('duties.show', duty.id)" class="min-w-0 flex-1">
-              <InflectedDutyName :name="dutyName(duty)" :use-original-duty-name="fixedDutyNames.has(duty.id)" />
+            <CollectionPrimaryCell
+              :title="dutyName(duty)"
+              title-lines="wrap"
+              :href="route('duties.show', duty.id)"
+              class="min-w-0 flex-1"
+            >
+              <InflectedDutyName
+                :name="dutyName(duty)"
+                :use-original-duty-name="fixedDutyNames.has(duty.id)"
+              />
               <template #sub>
                 <template v-for="(part, index) in rowFacts(duty)" :key="part.text">
                   <span v-if="index > 0" aria-hidden="true"> · </span>
@@ -62,7 +140,11 @@
                 </template>
               </template>
             </CollectionPrimaryCell>
-            <LastDutyMembers v-if="(duty as DutyWithUsers).last_members?.length" :members="(duty as DutyWithUsers).last_members!" class="order-last basis-full sm:order-none sm:max-w-1/2 sm:basis-auto" />
+            <LastDutyMembers
+              v-if="(duty as DutyWithUsers).last_members?.length"
+              :members="(duty as DutyWithUsers).last_members!"
+              class="order-last basis-full sm:order-none sm:max-w-1/2 sm:basis-auto"
+            />
             <!-- Term editing used to sit beside each person; the first row says where it went. -->
             <SpotlightPopover
               v-if="canManage && !reordering && duty === duties[0]"
@@ -77,7 +159,7 @@
                 can-manage
                 @opened="holdersSpotlight.dismiss()"
                 @assign="$emit('assign', duty)"
-                @edit-term="user => $emit('edit-term', duty, user)"
+                @edit-term="(user) => $emit('edit-term', duty, user)"
               />
             </SpotlightPopover>
             <DutyHoldersPopover
@@ -85,7 +167,7 @@
               :holders="duty.current_users ?? []"
               :can-manage="canManage && !reordering"
               @assign="$emit('assign', duty)"
-              @edit-term="user => $emit('edit-term', duty, user)"
+              @edit-term="(user) => $emit('edit-term', duty, user)"
             />
           </div>
         </CollectionRow>
@@ -96,31 +178,44 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
+import {
+  ArrowDownUp,
+  Briefcase,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+  UserPlus,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDownUp, Briefcase, Pencil, Plus, RotateCcw, Save, Trash2, UserPlus } from '@lucide/vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import RestoreRelatedDialog from '@/Components/Collection/RestoreRelatedDialog.vue';
-import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { useRestoreWithRelated } from '@/Components/Collection/useRestoreWithRelated';
 import DutyHoldersPopover from '@/Components/Duties/DutyHoldersPopover.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
 import TrashedHolders, { type TrashedHolder } from '@/Components/Institutions/TrashedHolders.vue';
+import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { DutyWithUsers, UserWithPivot } from '@/Types/DutyAssignment';
-import { changeDutyNameEndings, getDutyNameGenderVariants, resolveDutyNameGender } from '@/Utils/String';
-import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
+import {
+  changeDutyNameEndings,
+  getDutyNameGenderVariants,
+  resolveDutyNameGender,
+} from '@/Utils/String';
 
 export interface TrashedDuty {
   id: string;
@@ -129,32 +224,38 @@ export interface TrashedDuty {
   holders: TrashedHolder[];
 }
 
-const props = withDefaults(defineProps<{
-  duties: DutyWithUsers[];
-  institutionId: string | number;
-  /** `institutions.update` on this record: reordering and assigning both hang off it. */
-  canManage?: boolean;
-  canCreate?: boolean;
-  preview?: boolean;
-  totalCount?: number;
-  /** The reader came here to reorder: scroll to "Keisti tvarką" and point it out. */
-  highlightReorder?: boolean;
-  /** Deleted duties the reader may restore. */
-  trashedDuties?: TrashedDuty[];
-}>(), { trashedDuties: () => [] });
+const props = withDefaults(
+  defineProps<{
+    duties: DutyWithUsers[];
+    institutionId: string | number;
+    /** `institutions.update` on this record: reordering and assigning both hang off it. */
+    canManage?: boolean;
+    canCreate?: boolean;
+    preview?: boolean;
+    totalCount?: number;
+    /** The reader came here to reorder: scroll to "Keisti tvarką" and point it out. */
+    highlightReorder?: boolean;
+    /** Deleted duties the reader may restore. */
+    trashedDuties?: TrashedDuty[];
+  }>(),
+  { trashedDuties: () => [] },
+);
 
 const emit = defineEmits<{
   'view-all': [];
-  'assign': [duty: DutyWithUsers];
+  assign: [duty: DutyWithUsers];
   'edit-term': [duty: DutyWithUsers, user: UserWithPivot];
 }>();
 
-const remainingCount = computed(() => Math.max(0, (props.totalCount ?? props.duties.length) - props.duties.length));
+const remainingCount = computed(() =>
+  Math.max(0, (props.totalCount ?? props.duties.length) - props.duties.length),
+);
 
 const holdersSpotlight = useFeatureSpotlight('duty-holders-popover-v1');
 
 const page = usePage();
-const baseDutyName = (duty: DutyWithUsers) => getTranslatedValue(duty.name, page.props.app.locale, '—');
+const baseDutyName = (duty: DutyWithUsers) =>
+  getTranslatedValue(duty.name, page.props.app.locale, '—');
 
 const fixedDutyNames = computed(() => {
   const names = new Map<DutyWithUsers['id'], string>();
@@ -166,11 +267,15 @@ const fixedDutyNames = computed(() => {
     const name = baseDutyName(duty);
     if (!first || !getDutyNameGenderVariants(name)) continue;
 
-    const genderOf = (holder: UserWithPivot) => holder.pivot?.use_original_duty_name
-      ? null
-      : resolveDutyNameGender(holder, 'lt', holder.duty_pronouns);
+    const genderOf = (holder: UserWithPivot) =>
+      holder.pivot?.use_original_duty_name
+        ? null
+        : resolveDutyNameGender(holder, 'lt', holder.duty_pronouns);
     const gender = genderOf(first);
-    if ((gender === 'feminine' || gender === 'masculine') && holders.every(holder => genderOf(holder) === gender)) {
+    if (
+      (gender === 'feminine' || gender === 'masculine') &&
+      holders.every((holder) => genderOf(holder) === gender)
+    ) {
       names.set(duty.id, changeDutyNameEndings(first, name, 'lt', first.duty_pronouns));
     }
   }
@@ -186,32 +291,57 @@ const nextHolders = (duty: DutyWithUsers) => {
   const start = upcoming[0]?.pivot?.start_date;
   if (!start) return null;
 
-  const names = upcoming.filter(user => user.pivot?.start_date === start).map(user => user.name);
+  const names = upcoming
+    .filter((user) => user.pivot?.start_date === start)
+    .map((user) => user.name);
   const shown = names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '');
 
-  return { text: $t('dutiables.next_holders', { date: formatDate(start), names: shown }), attention: false };
+  return {
+    text: $t('dutiables.next_holders', { date: formatDate(start), names: shown }),
+    attention: false,
+  };
 };
 
 /** The institution is the page itself, so a row says only how full the duty is and where to write. */
 const rowFacts = (duty: DutyWithUsers) => {
   const holders = duty.current_users?.length ?? 0;
-  const occupancy = holders === 0
-    ? (duty.is_active === false ? null : { text: $t('Neužimta'), attention: true })
-    : duty.places_to_occupy
-      ? { text: $t('Užimta :count iš :places', { count: String(holders), places: String(duty.places_to_occupy) }), attention: false }
-      : null;
+  const occupancy =
+    holders === 0
+      ? duty.is_active === false
+        ? null
+        : { text: $t('Neužimta'), attention: true }
+      : duty.places_to_occupy
+        ? {
+            text: $t('Užimta :count iš :places', {
+              count: String(holders),
+              places: String(duty.places_to_occupy),
+            }),
+            attention: false,
+          }
+        : null;
 
-  return [occupancy, nextHolders(duty), duty.email ? { text: duty.email, attention: false } : null]
-    .filter((part): part is { text: string; attention: boolean } => part !== null);
+  return [
+    occupancy,
+    nextHolders(duty),
+    duty.email ? { text: duty.email, attention: false } : null,
+  ].filter((part): part is { text: string; attention: boolean } => part !== null);
 };
 
 // The same set as a duty's row in the collection, with assigning as the step a manager takes here.
-const rowActions = (duty: DutyWithUsers): AdminRecordAction[] => props.canManage
-  ? [
-      { key: 'assign', label: $t('Pridėti asmenį'), icon: UserPlus, primary: true },
-      { key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', menuOnly: true, href: route('duties.edit', duty.id) },
-    ]
-  : [];
+const rowActions = (duty: DutyWithUsers): AdminRecordAction[] =>
+  props.canManage
+    ? [
+        { key: 'assign', label: $t('Pridėti asmenį'), icon: UserPlus, primary: true },
+        {
+          key: 'edit',
+          label: $t('common.edit'),
+          icon: Pencil,
+          role: 'edit',
+          menuOnly: true,
+          href: route('duties.edit', duty.id),
+        },
+      ]
+    : [];
 
 const selectRowAction = (key: string, duty: DutyWithUsers) => {
   if (key === 'assign') {
@@ -222,26 +352,34 @@ const selectRowAction = (key: string, duty: DutyWithUsers) => {
 const trashOpen = ref(false);
 /** Closes by itself once the last one is restored. */
 const showsTrashed = computed(() => trashOpen.value && props.trashedDuties.length > 0);
-const restoreAction: AdminRecordAction = { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: true };
+const restoreAction: AdminRecordAction = {
+  key: 'restore',
+  label: $t('common.restore'),
+  icon: RotateCcw,
+  primary: true,
+};
 const { restoreWithRelated } = useRestoreWithRelated();
 
-const restore = (duty: TrashedDuty) => restoreWithRelated({
-  collection: 'duties',
-  ids: [duty.id],
-  name: duty.name,
-  restore: related => router.patch(
-    related ? route('trash.bulkRestore', 'duties') : route('duties.restore', duty.id),
-    related ? { ids: [duty.id], related } : {},
-    { preserveScroll: true },
-  ),
-});
+const restore = (duty: TrashedDuty) =>
+  restoreWithRelated({
+    collection: 'duties',
+    ids: [duty.id],
+    name: duty.name,
+    restore: (related) =>
+      router.patch(
+        related ? route('trash.bulkRestore', 'duties') : route('duties.restore', duty.id),
+        related ? { ids: [duty.id], related } : {},
+        { preserveScroll: true },
+      ),
+  });
 
 const reordering = ref(false);
 const saving = ref(false);
 const draft = ref<DutyWithUsers[]>([]);
 
 const changed = computed(() =>
-  draft.value.some((duty, index) => String(duty.id) !== String(props.duties[index]?.id)));
+  draft.value.some((duty, index) => String(duty.id) !== String(props.duties[index]?.id)),
+);
 
 const reorderAction = useTemplateRef<{ $el: HTMLElement }>('reorderAction');
 const pointToReorder = ref(props.highlightReorder);
@@ -254,7 +392,7 @@ onMounted(() => {
 
 const startReorder = () => {
   pointToReorder.value = false;
-  draft.value = props.duties.map(duty => ({ ...duty }));
+  draft.value = props.duties.map((duty) => ({ ...duty }));
   reordering.value = true;
 };
 

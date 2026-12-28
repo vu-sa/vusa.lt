@@ -1,7 +1,7 @@
 import { getActiveLanguage } from 'laravel-vue-i18n';
 
-import { EXTENSIONS_BY_KIND, getFileExtension, getFileKind } from '@/Utils/fileIcons';
 import { formatDateWith } from '@/Utils/dateTime';
+import { EXTENSIONS_BY_KIND, getFileExtension, getFileKind } from '@/Utils/fileIcons';
 
 import type { FileEntry, TypeFilter } from './types';
 
@@ -25,9 +25,16 @@ export function formatBytes(bytes?: number | null): string {
 
 export function formatDate(timestamp: number | string | Date): string {
   if (!timestamp) return '—';
-  const value = typeof timestamp === 'number' && timestamp < 10000000000 ? timestamp * 1000 : timestamp;
+  const value =
+    typeof timestamp === 'number' && timestamp < 10000000000 ? timestamp * 1000 : timestamp;
 
-  return formatDateWith(value, { year: 'numeric', month: 'short', day: 'numeric' }, { locale: getActiveLanguage() }) || '—';
+  return (
+    formatDateWith(
+      value,
+      { year: 'numeric', month: 'short', day: 'numeric' },
+      { locale: getActiveLanguage() },
+    ) || '—'
+  );
 }
 
 export function publicUrl(path: string): string {

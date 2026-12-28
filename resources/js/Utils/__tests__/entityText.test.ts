@@ -20,7 +20,9 @@ vi.mock('laravel-vue-i18n', () => ({
 
 /** The real package, so the test covers its plural rules and `:Many` capitals. */
 async function speak(lang: 'lt' | 'en'): Promise<void> {
-  const { I18n } = await vi.importActual<{ I18n: new (options: object) => Translator }>('laravel-vue-i18n');
+  const { I18n } = await vi.importActual<{ I18n: new (options: object) => Translator }>(
+    'laravel-vue-i18n',
+  );
   const translator = new I18n({ lang, resolve: () => ({ default: catalogues[lang] }) });
   // The constructor starts its own load; let it settle so it cannot overwrite ours.
   await flushPromises();
@@ -49,7 +51,14 @@ describe('entityText in Lithuanian', () => {
     expect(entityText(action, entity)).toBe(text);
   });
 
-  it.each([[1, 'žyma'], [2, 'žymos'], [10, 'žymų'], [11, 'žymų'], [21, 'žyma'], [22, 'žymos']])('counts %i %s', (count, noun) => {
+  it.each([
+    [1, 'žyma'],
+    [2, 'žymos'],
+    [10, 'žymų'],
+    [11, 'žymų'],
+    [21, 'žyma'],
+    [22, 'žymos'],
+  ])('counts %i %s', (count, noun) => {
     expect(active.translator!.transChoice('entities.tag.model', count)).toBe(noun);
   });
 });

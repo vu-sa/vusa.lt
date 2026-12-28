@@ -1,7 +1,11 @@
 <template>
   <FormPage
     :title="localizedTitle || (isCreate ? entityText('new', typeKind) : $t('Tipas'))"
-    :bar-title="isCreate ? entityText('new', typeKind) : getTranslatedValue(type.title, undefined, $t('Tipas'))"
+    :bar-title="
+      isCreate
+        ? entityText('new', typeKind)
+        : getTranslatedValue(type.title, undefined, $t('Tipas'))
+    "
     :entity-type
     required-note
     :back-href="route(`${resource}.index`)"
@@ -53,7 +57,14 @@
         :label="$t('forms.fields.description')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor v-if="editorReady" :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
+        <TiptapEditor
+          v-if="editorReady"
+          :key="activeLocale"
+          v-model="form.description[activeLocale]"
+          :lang="activeLocale"
+          tools="description"
+          html
+        />
       </FormFieldWrapper>
     </div>
 
@@ -78,11 +89,7 @@
         :label="$t('forms.fields.meeting_kind')"
         :hint="$t('forms.helpers.meeting_kind_hint')"
       >
-        <NativeSelect
-          id="meeting_kind"
-          v-model="meetingKind"
-          :options="meetingKindOptions()"
-        />
+        <NativeSelect id="meeting_kind" v-model="meetingKind" :options="meetingKindOptions()" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -101,7 +108,11 @@
         :error="agendaTemplatesError"
       >
         <div id="agenda_templates" role="group" :aria-label="$t('agenda_templates.ui.type_field')">
-          <CollectionRowList :items="agendaTemplates" :item-key="template => template.key" frame="panel">
+          <CollectionRowList
+            :items="agendaTemplates"
+            :item-key="(template) => template.key"
+            frame="panel"
+          >
             <template #default="{ item: template }">
               <div class="flex items-center">
                 <FormCheckboxRow
@@ -132,7 +143,11 @@
 
     <template #aside>
       <FormPanel :title="$t('forms.sections.type_parameters')" :icon="SlidersHorizontal">
-        <FormFieldWrapper id="parent_id" :label="$t('forms.fields.parent_type')" :error="form.errors.parent_id">
+        <FormFieldWrapper
+          id="parent_id"
+          :label="$t('forms.fields.parent_type')"
+          :error="form.errors.parent_id"
+        >
           <TypeTreeSelect
             id="parent_id"
             v-model="form.parent_id"
@@ -155,27 +170,31 @@
         <Input id="slug" v-model="form.slug" type="text" placeholder="turinio-tipas" />
       </FormFieldWrapper>
     </template>
-    <AgendaTemplateSheet v-if="viewedTemplate" v-model:open="templateSheetOpen" :schema="viewedTemplate" />
+    <AgendaTemplateSheet
+      v-if="viewedTemplate"
+      v-model:open="templateSheetOpen"
+      :schema="viewedTemplate"
+    />
   </FormPage>
 </template>
 
 <script setup lang="ts">
 import { useForm, usePage } from '@inertiajs/vue3';
-import { isLoaded, loadLanguageAsync, trans as $t } from 'laravel-vue-i18n';
 import { Eye, SlidersHorizontal } from '@lucide/vue';
+import { isLoaded, loadLanguageAsync, trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref } from 'vue';
 
+import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import AgendaTemplateSheet from '@/Components/AgendaItems/AgendaTemplateSheet.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
+import FormSection from '@/Components/Patterns/FormSection.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { NumberField } from '@/Components/ui/number-field';
-import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { meetingKindOptions } from '@/Constants/meetingKinds';
 import type { AgendaTemplateSchema } from '@/Types/AgendaTemplate';
@@ -183,25 +202,32 @@ import { InstitutionScope, MeetingKind, ModelEnum } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
 import TiptapEditor from '../TipTap/TiptapEditor.vue';
-
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
 defineEmits<(event: 'submit:form', form: unknown) => void>();
 
-const props = withDefaults(defineProps<{
-  typeKind: 'institutionType' | 'dutyType';
-  type: (App.Entities.InstitutionType | App.Entities.DutyType);
-  contentTypes: Array<{ id: number; parent_id?: number | null; title: string | { lt?: string; en?: string } | null }>;
-  rememberKey?: string;
-  /** Every template defined in code; institution types choose which of them they offer. */
-  agendaTemplates?: AgendaTemplateSchema[];
-}>(), {
-  rememberKey: undefined,
-  agendaTemplates: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    typeKind: 'institutionType' | 'dutyType';
+    type: App.Entities.InstitutionType | App.Entities.DutyType;
+    contentTypes: Array<{
+      id: number;
+      parent_id?: number | null;
+      title: string | { lt?: string; en?: string } | null;
+    }>;
+    rememberKey?: string;
+    /** Every template defined in code; institution types choose which of them they offer. */
+    agendaTemplates?: AgendaTemplateSchema[];
+  }>(),
+  {
+    rememberKey: undefined,
+    agendaTemplates: () => [],
+  },
+);
 
 const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'dutyTypes';
-const entityType = props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
+const entityType =
+  props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
 
 const isCreate = computed(() => Boolean(props.rememberKey));
 const activeLocale = ref<'lt' | 'en'>('lt');
@@ -219,11 +245,14 @@ const fieldIds = {
   'short_name.en': 'short_name',
   'description.lt': 'description',
   'description.en': 'description',
-  'parent_id': 'parent_id',
-  'slug': 'slug',
+  parent_id: 'parent_id',
+  slug: 'slug',
 };
 
-interface Translations { lt: string; en: string }
+interface Translations {
+  lt: string;
+  en: string;
+}
 interface TypeExtraAttributes {
   governance_scope?: string | null;
   meeting_kind?: string | null;
@@ -243,7 +272,7 @@ interface TypeFormData {
 const asTranslations = (value: unknown): Translations => ({
   lt: '',
   en: '',
-  ...(value && typeof value === 'object' ? value as Partial<Translations> : {}),
+  ...(value && typeof value === 'object' ? (value as Partial<Translations>) : {}),
 });
 
 const rawType = props.type as Partial<App.Entities.InstitutionType>;
@@ -254,12 +283,17 @@ const initialData: TypeFormData = {
   short_name: asTranslations(rawType.short_name),
   description: asTranslations(props.type.description),
   slug: rawType.slug ?? '',
-  extra_attributes: (rawType.extra_attributes && typeof rawType.extra_attributes === 'object' && !Array.isArray(rawType.extra_attributes)
-    ? rawType.extra_attributes as TypeExtraAttributes
-    : {}),
+  extra_attributes:
+    rawType.extra_attributes &&
+    typeof rawType.extra_attributes === 'object' &&
+    !Array.isArray(rawType.extra_attributes)
+      ? (rawType.extra_attributes as TypeExtraAttributes)
+      : {},
 };
 
-const form = props.rememberKey ? useForm<TypeFormData>(props.rememberKey, initialData) : useForm<TypeFormData>(initialData);
+const form = props.rememberKey
+  ? useForm<TypeFormData>(props.rememberKey, initialData)
+  : useForm<TypeFormData>(initialData);
 
 /** `__inherit__` stands in for a null scope: the type takes its parent's. */
 const INHERIT = '__inherit__';
@@ -269,7 +303,10 @@ const governanceScopeOptions = [
   { value: InstitutionScope.Vusa, label: $t('forms.options.governance_scope_vusa') },
   { value: InstitutionScope.University, label: $t('forms.options.governance_scope_vu') },
   { value: InstitutionScope.National, label: $t('forms.options.governance_scope_national') },
-  { value: InstitutionScope.International, label: $t('forms.options.governance_scope_international') },
+  {
+    value: InstitutionScope.International,
+    label: $t('forms.options.governance_scope_international'),
+  },
 ];
 
 const governanceScope = computed({
@@ -290,16 +327,27 @@ const meetingKind = computed({
 });
 
 // The form's precognitive type loses `extra_attributes`, so the field reads it through this narrow view.
-const extraAttributesForm = form as unknown as { extra_attributes: { agenda_templates?: string[] | null } | null; errors: Record<string, string | undefined> };
+const extraAttributesForm = form as unknown as {
+  extra_attributes: { agenda_templates?: string[] | null } | null;
+  errors: Record<string, string | undefined>;
+};
 
-const selectedTemplates = computed(() => extraAttributesForm.extra_attributes?.agenda_templates ?? []);
-const agendaTemplatesError = computed(() => Object.entries(extraAttributesForm.errors)
-  .find(([key]) => key.startsWith('extra_attributes.agenda_templates'))?.[1]);
+const selectedTemplates = computed(
+  () => extraAttributesForm.extra_attributes?.agenda_templates ?? [],
+);
+const agendaTemplatesError = computed(
+  () =>
+    Object.entries(extraAttributesForm.errors).find(([key]) =>
+      key.startsWith('extra_attributes.agenda_templates'),
+    )?.[1],
+);
 
 const toggleTemplate = (key: string, enabled: boolean) => {
   extraAttributesForm.extra_attributes = {
     ...(extraAttributesForm.extra_attributes ?? {}),
-    agenda_templates: enabled ? [...selectedTemplates.value, key] : selectedTemplates.value.filter(value => value !== key),
+    agenda_templates: enabled
+      ? [...selectedTemplates.value, key]
+      : selectedTemplates.value.filter((value) => value !== key),
   };
 };
 
@@ -326,7 +374,7 @@ const extraAttributesPeriodicityDays = computed({
 const localizedTitle = computed(() => getTranslatedValue(form.title));
 
 const missingLocaleCounts = computed(() => ({
-  lt: [form.title?.lt].filter(value => !value).length,
-  en: [form.title?.en].filter(value => !value).length,
+  lt: [form.title?.lt].filter((value) => !value).length,
+  en: [form.title?.en].filter((value) => !value).length,
 }));
 </script>

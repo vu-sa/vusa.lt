@@ -1,5 +1,13 @@
+import {
+  ArrowUpRight,
+  Check,
+  FileCheck,
+  FilePlus2,
+  Megaphone,
+  RotateCcw,
+  Trash2,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, Check, FileCheck, FilePlus2, Megaphone, RotateCcw, Trash2 } from '@lucide/vue';
 
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import {
@@ -29,7 +37,12 @@ export interface TaskAction extends CollectionRowAction {
 export function getTaskActions(task: TaskDisplayData): TaskAction[] {
   const actions: TaskAction[] = [];
 
-  if (!task.completed_at && isPeriodicityGapTask(task) && isInstitutionTask(task) && !isOrphanedTask(task)) {
+  if (
+    !task.completed_at &&
+    isPeriodicityGapTask(task) &&
+    isInstitutionTask(task) &&
+    !isOrphanedTask(task)
+  ) {
     // The action window then asks whether a meeting took place or there was none.
     actions.push({
       key: 'report',
@@ -40,13 +53,18 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
     });
   }
 
-  const agendaUrl = !task.completed_at && isAgendaTask(task) && isMeetingTask(task) && !isOrphanedTask(task) ? getMeetingAgendaUrl(task) : null;
+  const agendaUrl =
+    !task.completed_at && isAgendaTask(task) && isMeetingTask(task) && !isOrphanedTask(task)
+      ? getMeetingAgendaUrl(task)
+      : null;
   if (agendaUrl) {
     const isCreation = isAgendaCreationTask(task);
     actions.push({
       key: 'agenda',
       label: isCreation ? entityText('add', 'agendaItem') : $t('tasks.agenda.action_view_agenda'),
-      shortLabel: isCreation ? $t('tasks.short_actions.agenda_add') : $t('tasks.short_actions.agenda_view'),
+      shortLabel: isCreation
+        ? $t('tasks.short_actions.agenda_add')
+        : $t('tasks.short_actions.agenda_view'),
       icon: isCreation ? FilePlus2 : FileCheck,
       href: agendaUrl,
       primary: true,
@@ -54,9 +72,22 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
   }
 
   if (canCompleteByHand(task)) {
-    actions.push(task.completed_at
-      ? { key: 'complete', label: $t('tasks.collection.reopen'), shortLabel: $t('tasks.short_actions.reopen'), icon: RotateCcw }
-      : { key: 'complete', label: $t('tasks.collection.complete'), shortLabel: $t('tasks.short_actions.complete'), icon: Check, primary: actions.length === 0 });
+    actions.push(
+      task.completed_at
+        ? {
+            key: 'complete',
+            label: $t('tasks.collection.reopen'),
+            shortLabel: $t('tasks.short_actions.reopen'),
+            icon: RotateCcw,
+          }
+        : {
+            key: 'complete',
+            label: $t('tasks.collection.complete'),
+            shortLabel: $t('tasks.short_actions.complete'),
+            icon: Check,
+            primary: actions.length === 0,
+          },
+    );
   }
 
   if (task.can_delete) {
@@ -74,11 +105,19 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
 
 /** Completion stays on the row checkbox, so Atidaryti leads unless a workflow step is due. */
 export function getTaskRowActions(task: TaskDisplayData): TaskAction[] {
-  const actions = getTaskActions(task).filter(action => action.key !== 'complete');
-  const stepDue = actions.some(action => action.primary);
+  const actions = getTaskActions(task).filter((action) => action.key !== 'complete');
+  const stepDue = actions.some((action) => action.primary);
 
   return [
-    { key: 'open', label: $t('common.open'), shortLabel: $t('common.open'), role: 'open', icon: ArrowUpRight, primary: !stepDue, menuOnly: stepDue },
+    {
+      key: 'open',
+      label: $t('common.open'),
+      shortLabel: $t('common.open'),
+      role: 'open',
+      icon: ArrowUpRight,
+      primary: !stepDue,
+      menuOnly: stepDue,
+    },
     ...actions,
   ];
 }

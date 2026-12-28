@@ -1,19 +1,30 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import HeroWeather from '@/Features/Admin/Appearance/weather/HeroWeather.vue';
 import WeatherNote from '@/Features/Admin/Appearance/weather/WeatherNote.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const mountWeather = async (heroWeather: boolean, body: unknown = { success: true, data: null }) => {
-  vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(JSON.stringify(body))));
+const mountWeather = async (
+  heroWeather: boolean,
+  body: unknown = { success: true, data: null },
+) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async () => new Response(JSON.stringify(body))),
+  );
   vi.stubGlobal('route', (name: string) => `/mocked/${name}`);
-  vi.mocked(usePage).mockReturnValue(createMockPage({ season: null, auth: { user: { ui_preferences: { background: 'plain', hero_weather: heroWeather } } } }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      season: null,
+      auth: { user: { ui_preferences: { background: 'plain', hero_weather: heroWeather } } },
+    }),
+  );
   const Host = defineComponent({
     setup: () => {
       createUIPreferencesProvider();

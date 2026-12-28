@@ -34,5 +34,8 @@ export function unprojectFromCone(shape: TreeShape, seen: Point, rotation: numbe
   if (radius < 1) {
     return seen;
   }
-  return { x: shape.centerX + radius * Math.sin(angleOn(shape, seen, radius) - rotation), y: seen.y };
+  return {
+    x: shape.centerX + radius * Math.sin(angleOn(shape, seen, radius) - rotation),
+    y: seen.y,
+  };
 }

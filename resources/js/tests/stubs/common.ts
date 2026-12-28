@@ -91,7 +91,8 @@ export const stubDropdownMenuItem = defineComponent({
   name: 'DropdownMenuItemStub',
   props: ['disabled'],
   emits: ['select'],
-  template: '<button type="button" :disabled="disabled" @click="$emit(\'select\', $event)"><slot /></button>',
+  template:
+    '<button type="button" :disabled="disabled" @click="$emit(\'select\', $event)"><slot /></button>',
 });
 
 export const stubDropdownMenuSeparator = defineComponent({
@@ -126,10 +127,11 @@ export const stubDropdownMenuGroup = defineComponent({
   template: '<div><slot /></div>',
 });
 
-export const stubIcon = (className: string) => defineComponent({
-  name: 'IconStub',
-  template: `<span class="${className}" />`,
-});
+export const stubIcon = (className: string) =>
+  defineComponent({
+    name: 'IconStub',
+    template: `<span class="${className}" />`,
+  });
 
 /**
  * Popover stubs — NOT part of `commonStubs` (unlike Dialog/Tooltip): most of this

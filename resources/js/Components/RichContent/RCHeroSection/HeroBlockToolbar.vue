@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -12,19 +16,34 @@
       <Field>
         <FieldLabel>{{ $t('rich-content.hero_variant') }}</FieldLabel>
         <div class="grid grid-cols-4 gap-1.5">
-          <button v-for="variantOption in variantOptions" :key="variantOption.value" type="button"
+          <button
+            v-for="variantOption in variantOptions"
+            :key="variantOption.value"
+            type="button"
             class="group relative overflow-visible rounded-lg border-2 p-1.5 text-left transition-all duration-200"
             :class="[
               variant === variantOption.value
                 ? 'border-brand bg-brand/5 ring-2 ring-brand/20'
-                : 'border-border hover:border-foreground/30'
-            ]" @click="setVariant(variantOption.value)">
-            <div class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
-              :class="variant === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'">
+                : 'border-border hover:border-foreground/30',
+            ]"
+            @click="setVariant(variantOption.value)"
+          >
+            <div
+              class="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
+              :class="
+                variant === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+              "
+            >
               <IFluentCheckmark12Regular class="h-2 w-2" />
             </div>
-            <div class="flex justify-center transition-opacity"
-              :class="variant === variantOption.value ? 'opacity-100' : 'opacity-50 group-hover:opacity-75'">
+            <div
+              class="flex justify-center transition-opacity"
+              :class="
+                variant === variantOption.value
+                  ? 'opacity-100'
+                  : 'opacity-50 group-hover:opacity-75'
+              "
+            >
               <component :is="variantOption.icon" class="h-8 w-14" />
             </div>
           </button>
@@ -49,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Hero's whole-block toolbar: `RCBlockToolbarShell`'s generic chrome plus the variant
  * picker (markup lifted verbatim from `HeroForm.vue`), `RCWidthPicker`, and
@@ -56,22 +76,24 @@
  * gate `HeroForm.vue` already uses).
  */
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import IFluentCheckmark12Regular from '~icons/fluent/checkmark12-regular';
 
-import type { Hero } from '@/Types/contentParts';
 import { Field, FieldLabel } from '@/Components/ui/field';
+import type { Hero } from '@/Types/contentParts';
 
+import type { BlockPresentation } from '../bandLayout';
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import type { BlockPresentation } from '../bandLayout';
 import type { PlainPadding } from '../sectionClasses';
-
-import { BannerVariantIcon, CenteredVariantIcon, PanelVariantIcon, SplitVariantIcon } from './heroVariantIcons';
-
-import IFluentCheckmark12Regular from '~icons/fluent/checkmark12-regular';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
+import {
+  BannerVariantIcon,
+  CenteredVariantIcon,
+  PanelVariantIcon,
+  SplitVariantIcon,
+} from './heroVariantIcons';
 
 const props = defineProps<{
   content: ContentPart;
@@ -92,13 +114,19 @@ const emit = defineEmits<{
 }>();
 
 const heroOptions = computed(() => (props.content.options ?? {}) as Hero['options']);
-const variant = computed<NonNullable<Hero['options']['variant']>>(() => heroOptions.value.variant ?? 'split');
+const variant = computed<NonNullable<Hero['options']['variant']>>(
+  () => heroOptions.value.variant ?? 'split',
+);
 const presentation = computed<BlockPresentation | undefined>(() => heroOptions.value.presentation);
 const plainPadding = computed<PlainPadding | undefined>(() => heroOptions.value.plainPadding);
 
 const contentType = computed(() => getContentType('hero'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (heroOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (heroOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function setWidth(width: BlockWidth): void {
   emit('update:content', withWidth(props.content, width));
@@ -109,11 +137,17 @@ function setVariant(value: NonNullable<Hero['options']['variant']>): void {
 }
 
 function setPresentation(value: BlockPresentation): void {
-  emit('update:content', { ...props.content, options: { ...heroOptions.value, presentation: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...heroOptions.value, presentation: value },
+  });
 }
 
 function setPlainPadding(value: PlainPadding): void {
-  emit('update:content', { ...props.content, options: { ...heroOptions.value, plainPadding: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...heroOptions.value, plainPadding: value },
+  });
 }
 
 const variantOptions: { value: NonNullable<Hero['options']['variant']>; icon: unknown }[] = [

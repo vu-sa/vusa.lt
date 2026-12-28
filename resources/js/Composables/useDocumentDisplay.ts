@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 
-import type { SearchMatchDocument } from '@/Search/core/matches';
 import { trackEvent } from '@/Plugins/umami';
+import type { SearchMatchDocument } from '@/Search/core/matches';
 import { formatDate, parseDate } from '@/Utils/dateTime';
 
 // Document interface
@@ -98,24 +98,24 @@ export const useDocumentDisplay = (document: DocumentDisplayItem) => {
 
     // Return iconify icon names for better file type representation
     const iconMap = {
-      'pdf': 'ant-design:file-pdf-filled',
-      'doc': 'ant-design:file-word-filled',
-      'docx': 'ant-design:file-word-filled',
-      'xls': 'ant-design:file-excel-filled',
-      'xlsx': 'ant-design:file-excel-filled',
-      'ppt': 'ant-design:file-ppt-filled',
-      'pptx': 'ant-design:file-ppt-filled',
-      'jpg': 'ant-design:file-image-filled',
-      'jpeg': 'ant-design:file-image-filled',
-      'png': 'ant-design:file-image-filled',
-      'gif': 'ant-design:file-image-filled',
-      'zip': 'ant-design:file-zip-filled',
-      'rar': 'ant-design:file-zip-filled',
+      pdf: 'ant-design:file-pdf-filled',
+      doc: 'ant-design:file-word-filled',
+      docx: 'ant-design:file-word-filled',
+      xls: 'ant-design:file-excel-filled',
+      xlsx: 'ant-design:file-excel-filled',
+      ppt: 'ant-design:file-ppt-filled',
+      pptx: 'ant-design:file-ppt-filled',
+      jpg: 'ant-design:file-image-filled',
+      jpeg: 'ant-design:file-image-filled',
+      png: 'ant-design:file-image-filled',
+      gif: 'ant-design:file-image-filled',
+      zip: 'ant-design:file-zip-filled',
+      rar: 'ant-design:file-zip-filled',
       '7z': 'ant-design:file-zip-filled',
-      'html': 'ant-design:link',
-      'url': 'ant-design:link',
-      'txt': 'ant-design:file-text-filled',
-      'md': 'ant-design:file-markdown-filled',
+      html: 'ant-design:link',
+      url: 'ant-design:link',
+      txt: 'ant-design:file-text-filled',
+      md: 'ant-design:file-markdown-filled',
     } as const;
 
     return iconMap[extension as keyof typeof iconMap] || 'ant-design:file-filled';
@@ -159,9 +159,7 @@ export const useDocumentDisplay = (document: DocumentDisplayItem) => {
 
   // Metadata utilities
   const hasAdditionalMetadata = computed(() => {
-    return !!(document.effective_date
-      || document.expiration_date
-      || document.institution_name_lt);
+    return !!(document.effective_date || document.expiration_date || document.institution_name_lt);
   });
 
   // Shortcut (.url) utilities

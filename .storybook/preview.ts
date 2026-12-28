@@ -41,7 +41,12 @@ setup((app) => {
   }
 });
 
-interface ToolbarGlobals { surface?: string; theme?: string; background?: string; locale?: string }
+interface ToolbarGlobals {
+  surface?: string;
+  theme?: string;
+  background?: string;
+  locale?: string;
+}
 
 interface PreviewWindow extends Window {
   __STORYBOOK_ADDONS_CHANNEL__?: ReturnType<typeof addons.getChannel>;
@@ -49,11 +54,13 @@ interface PreviewWindow extends Window {
 }
 
 /** The Docs page around a framed story; Storybook never tells the frame about that page's toolbar. */
-const docsPage = typeof window !== 'undefined' && window.frameElement?.id.startsWith('iframe--')
-  ? window.parent as PreviewWindow
-  : null;
+const docsPage =
+  typeof window !== 'undefined' && window.frameElement?.id.startsWith('iframe--')
+    ? (window.parent as PreviewWindow)
+    : null;
 
-const docsPageGlobals = (): ToolbarGlobals => docsPage?.__STORYBOOK_PREVIEW__?.storyStoreValue?.userGlobals.get() ?? {};
+const docsPageGlobals = (): ToolbarGlobals =>
+  docsPage?.__STORYBOOK_PREVIEW__?.storyStoreValue?.userGlobals.get() ?? {};
 
 /** Above Tailwind's `lg` (1024px), where a page's aside drops under its main column. */
 const DESKTOP_FRAME_WIDTH = 1152;
@@ -98,21 +105,21 @@ function applyToolbar({ surface, theme, background, locale }: ToolbarGlobals) {
 
   if (surface === 'public' || surface === 'admin') {
     root.setAttribute('data-surface', surface);
-  }
-  else {
+  } else {
     root.removeAttribute('data-surface');
   }
 
   try {
     const key = 'vueuse-color-scheme';
     localStorage.setItem(key, theme ?? 'light');
-    window.dispatchEvent(new StorageEvent('storage', {
-      key,
-      newValue: theme ?? 'light',
-      storageArea: localStorage,
-    }));
-  }
-  catch {
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key,
+        newValue: theme ?? 'light',
+        storageArea: localStorage,
+      }),
+    );
+  } catch {
     // Storage unavailable: the class toggle below still gets the story mostly right.
   }
 
@@ -125,23 +132,28 @@ if (docsPage) {
   // Read only: a frame that emitted its own change would set the page and every other frame off again.
   const follow = () => applyToolbar({ ...docsPageGlobals(), ...pinnedGlobals });
   docsPage.__STORYBOOK_ADDONS_CHANNEL__?.on('globalsUpdated', follow);
-  window.addEventListener('pagehide', () => docsPage.__STORYBOOK_ADDONS_CHANNEL__?.off('globalsUpdated', follow));
+  window.addEventListener('pagehide', () =>
+    docsPage.__STORYBOOK_ADDONS_CHANNEL__?.off('globalsUpdated', follow),
+  );
 }
 
 const withSurfaceAndTheme: Decorator = (story, context) => {
   if (typeof document !== 'undefined') {
     // Only the admin roots offer the background, so it must not follow the user to other ones.
-    pinnedGlobals = { ...(/^Admin( UI)?\//.test(context.title) ? {} : { background: 'plain' }), ...context.storyGlobals };
+    pinnedGlobals = {
+      ...(/^Admin( UI)?\//.test(context.title) ? {} : { background: 'plain' }),
+      ...context.storyGlobals,
+    };
     applyToolbar({ ...context.globals, ...docsPageGlobals(), ...pinnedGlobals });
   }
 
   // Docs pages ignore the viewport, so a phone story shown there in its own frame (`phoneStory`) sets the width itself.
-  const frame = typeof window === 'undefined' ? null : window.frameElement as HTMLIFrameElement | null;
+  const frame =
+    typeof window === 'undefined' ? null : (window.frameElement as HTMLIFrameElement | null);
   if (frame?.id.startsWith('iframe--')) {
     if (context.globals.viewport?.value === 'phone') {
       frame.style.width = '390px';
-    }
-    else if (context.parameters.desktopFrame) {
+    } else if (context.parameters.desktopFrame) {
       fitDesktopFrame(frame);
     }
   }
@@ -168,8 +180,11 @@ export default definePreview({
 
   // Stories measure text, so they wait for the font (`ž` pulls in the Lithuanian letters). A failed load only warns.
   beforeAll: async () => {
-    await document.fonts.load('400 16px "Atkinson Hyperlegible Next"', 'ažĖ')
-      .catch((error: unknown) => console.warn('Atkinson did not load; stories use the fallback font.', error));
+    await document.fonts
+      .load('400 16px "Atkinson Hyperlegible Next"', 'ažĖ')
+      .catch((error: unknown) =>
+        console.warn('Atkinson did not load; stories use the fallback font.', error),
+      );
   },
 
   // `manager.ts` offers `surface` on `Shared/` stories and `background` on admin ones.
@@ -226,9 +241,21 @@ export default definePreview({
     viewport: {
       options: {
         phone: { name: 'Phone (390)', styles: { width: '390px', height: '844px' }, type: 'mobile' },
-        tablet: { name: 'Tablet (820)', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
-        laptop: { name: 'Laptop (1180)', styles: { width: '1180px', height: '800px' }, type: 'desktop' },
-        desktop: { name: 'Desktop (1440)', styles: { width: '1440px', height: '900px' }, type: 'desktop' },
+        tablet: {
+          name: 'Tablet (820)',
+          styles: { width: '820px', height: '1180px' },
+          type: 'tablet',
+        },
+        laptop: {
+          name: 'Laptop (1180)',
+          styles: { width: '1180px', height: '800px' },
+          type: 'desktop',
+        },
+        desktop: {
+          name: 'Desktop (1440)',
+          styles: { width: '1440px', height: '900px' },
+          type: 'desktop',
+        },
       },
     },
 

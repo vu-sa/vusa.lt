@@ -40,7 +40,16 @@
       >
         <CalendarIcon class="size-4" aria-hidden="true" />
       </Button>
-      <Button v-else as-child variant="outline" size="icon-lg" voice="sentence" :aria-label="entityText('edit', 'institution')" :title="entityText('edit', 'institution')" data-testid="institution-edit">
+      <Button
+        v-else
+        as-child
+        variant="outline"
+        size="icon-lg"
+        voice="sentence"
+        :aria-label="entityText('edit', 'institution')"
+        :title="entityText('edit', 'institution')"
+        data-testid="institution-edit"
+      >
         <Link :href="route('institutions.edit', institution.id)">
           <Edit3 class="size-4" aria-hidden="true" />
         </Link>
@@ -55,7 +64,11 @@
     </template>
 
     <template #fact-managers>
-      <LabelledUsersFact :label="$t('Koordinuoja')" :popover-title="$t('Koordinatoriai')" :users="institution.managers" />
+      <LabelledUsersFact
+        :label="$t('Koordinuoja')"
+        :popover-title="$t('Koordinatoriai')"
+        :users="institution.managers"
+      />
     </template>
 
     <template #overview>
@@ -64,7 +77,7 @@
         :pending="pendingAgendaItems"
         :upcoming-meeting
         class="mb-10"
-        @record="item => openMeetingWindow(item.id)"
+        @record="(item) => openMeetingWindow(item.id)"
       />
       <InstitutionOverviewSection
         :institution
@@ -76,7 +89,7 @@
         :can-manage="can.update"
         :can-create-duty="can.createDuty"
         :can-record-meeting="can.recordMeeting"
-        :meetings-tab="tabs.some(tab => tab.value === 'meetings')"
+        :meetings-tab="tabs.some((tab) => tab.value === 'meetings')"
         @navigate-tab="currentSection = $event"
         @assign="openAssignSheet"
         @edit-term="openTermSheet"
@@ -91,7 +104,11 @@
         <template #fallback>
           <Skeleton class="h-32" />
         </template>
-        <InstitutionActivityRequestHistory v-if="activityRequests" :key="institution.id" :history="activityRequests" />
+        <InstitutionActivityRequestHistory
+          v-if="activityRequests"
+          :key="institution.id"
+          :history="activityRequests"
+        />
       </WhenVisible>
     </template>
 
@@ -113,11 +130,23 @@
           @edit-term="openTermSheet"
         />
       </WhenVisible>
-      <WhenVisible v-if="!readOnly" :key="`past-${institution.id}`" :buffer="0" :always="false" data="pastMembers">
+      <WhenVisible
+        v-if="!readOnly"
+        :key="`past-${institution.id}`"
+        :buffer="0"
+        :always="false"
+        data="pastMembers"
+      >
         <template #fallback>
           <Skeleton class="mt-10 h-14" data-testid="past-members-skeleton" />
         </template>
-        <InstitutionPastMembers v-if="pastMembers" :key="institution.id" class="mt-10" :duties="pastMembers" :open="isArchived" />
+        <InstitutionPastMembers
+          v-if="pastMembers"
+          :key="institution.id"
+          class="mt-10"
+          :duties="pastMembers"
+          :open="isArchived"
+        />
       </WhenVisible>
     </template>
 
@@ -145,12 +174,29 @@
             <Skeleton v-for="n in 2" :key="n" class="h-16" />
           </div>
         </template>
-        <div v-if="management" class="grid gap-10 xl:grid-cols-2 xl:gap-16" data-testid="institution-terms">
-          <OverviewSection variant="home" content-ruled :title="$t('secretaries.institution.title')" :icon="UserCheck">
-            <SecretariesSection :institution-id="institution.id" :rosters="management.secretaryRosters" />
+        <div
+          v-if="management"
+          class="grid gap-10 xl:grid-cols-2 xl:gap-16"
+          data-testid="institution-terms"
+        >
+          <OverviewSection
+            variant="home"
+            content-ruled
+            :title="$t('secretaries.institution.title')"
+            :icon="UserCheck"
+          >
+            <SecretariesSection
+              :institution-id="institution.id"
+              :rosters="management.secretaryRosters"
+            />
           </OverviewSection>
 
-          <OverviewSection variant="home" content-ruled :title="$t('cadences.institution.title')" :icon="CalendarRange">
+          <OverviewSection
+            variant="home"
+            content-ruled
+            :title="$t('cadences.institution.title')"
+            :icon="CalendarRange"
+          >
             <CadenceSection
               :institution-id="institution.id"
               :own-cadences="management.cadences"
@@ -164,7 +210,12 @@
     </template>
 
     <template #related>
-      <WhenVisible :key="institution.id" :buffer="0" :always="false" :data="['relatedInstitutions', 'institutionLinks']">
+      <WhenVisible
+        :key="institution.id"
+        :buffer="0"
+        :always="false"
+        :data="['relatedInstitutions', 'institutionLinks']"
+      >
         <template #fallback>
           <div class="space-y-3">
             <Skeleton v-for="n in 3" :key="n" class="h-12" />
@@ -190,9 +241,20 @@
             <Skeleton v-for="n in 2" :key="n" class="h-12" />
           </div>
         </template>
-        <OverviewSection variant="home" content-ruled :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
+        <OverviewSection
+          variant="home"
+          content-ruled
+          :title="$t('Problemos')"
+          :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon"
+          :count="problems?.length"
+          data-testid="institution-problems"
+        >
           <template v-if="can.createProblem" #actions>
-            <SectionHeaderAction :icon="Plus" :label="entityText('new', 'problem')" :href="route('problems.create', { institution: institution.id })" />
+            <SectionHeaderAction
+              :icon="Plus"
+              :label="entityText('new', 'problem')"
+              :href="route('problems.create', { institution: institution.id })"
+            />
           </template>
           <ProblemSummaryList :problems="problems ?? []" frame="panel" />
         </OverviewSection>
@@ -233,8 +295,18 @@
 
     <template v-if="!readOnly" #comments>
       <div data-slot="record-activity">
-        <RecordActivity v-if="showComments || isArchived" commentable-type="institution" :commentable-id="institution.id" :landmark="false" @cancel-empty="hideComments" />
-        <FillActionButton v-else-if="!isArchived" :label="entityText('add', 'comment')" @click="revealComments" />
+        <RecordActivity
+          v-if="showComments || isArchived"
+          commentable-type="institution"
+          :commentable-id="institution.id"
+          :landmark="false"
+          @cancel-empty="hideComments"
+        />
+        <FillActionButton
+          v-else-if="!isArchived"
+          :label="entityText('add', 'comment')"
+          @click="revealComments"
+        />
       </div>
     </template>
   </RecordPage>
@@ -286,14 +358,17 @@
     @report="reportFromDetail"
   />
 
-  <ArchiveRecordDialog v-if="can.update" v-model:open="archiveOpen" entity="institutions" :record-id="institution.id" :name="institution.name" />
+  <ArchiveRecordDialog
+    v-if="can.update"
+    v-model:open="archiveOpen"
+    entity="institutions"
+    :record-id="institution.id"
+    :name="institution.name"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue';
-import { useIntersectionObserver } from '@vueuse/core';
 import { Link, WhenVisible, router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   Archive,
   Calendar as CalendarIcon,
@@ -312,45 +387,58 @@ import {
   Plus,
   UserCheck,
 } from '@lucide/vue';
+import { useIntersectionObserver } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 
+import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
-import InstitutionAbout from '@/Components/Institutions/InstitutionAbout.vue';
-import InstitutionActivityRequestHistory from '@/Components/Institutions/InstitutionActivityRequestHistory.vue';
+import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import { CadenceSection } from '@/Components/Cadences';
+import { SecretariesSection } from '@/Components/Institutions';
+import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
+import InstitutionAbout from '@/Components/Institutions/InstitutionAbout.vue';
+import {
+  describeInstitutionRecordActivity,
+  resolveUntrackedRecordActivity,
+} from '@/Components/Institutions/institutionActivity';
+import InstitutionActivityRequestHistory from '@/Components/Institutions/InstitutionActivityRequestHistory.vue';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
-import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
-import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
-import { SecretariesSection } from '@/Components/Institutions';
 import LinkInstitutionPredecessorSheet from '@/Components/Institutions/LinkInstitutionPredecessorSheet.vue';
-import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
-import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
-import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
+import RecordPage, {
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
 import { OverviewSection, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import ProblemSummaryList from '@/Components/Problems/ProblemSummaryList.vue';
 import { Button } from '@/Components/ui/button';
-import { useActionWindow } from '@/Composables/useActionWindow';
-import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
-import { enterInstitution } from '@/Composables/useRecordTrail';
-import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/useTaskPresentation';
-import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { archivedStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
-import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
-import { useRevealedComments } from '@/Composables/useRevealedComments';
-import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
+import { useActionWindow } from '@/Composables/useActionWindow';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
+import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
+import { enterInstitution } from '@/Composables/useRecordTrail';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
+import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/useTaskPresentation';
+import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
+import {
+  archivedStatus,
+  institutionActivityStatuses,
+  type StatusPresentation,
+} from '@/Constants/statusIcons';
 import InstitutionPastMembers from '@/Features/Admin/Occupancy/InstitutionPastMembers.vue';
 import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssignmentSheet';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
-import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
-import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
+import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { InstitutionActivityStatus, InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { LinkedInstitution } from '@/Types/InstitutionPage';
 import type { ShowInstitutionPageProps } from '@/Types/ShowInstitutionPage';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { entityText } from '@/Utils/entityText';
 
 const { formatDate } = useDateFormatter();
@@ -358,43 +446,98 @@ const { formatDate } = useDateFormatter();
 const props = defineProps<ShowInstitutionPageProps>();
 const isArchived = computed(() => props.institution.is_active === false);
 const archiveOpen = ref(false);
-const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
+const { showComments, revealComments, hideComments } = useRevealedComments(
+  () => props.commentsCount ?? 0,
+);
 
-watch(() => props.institution.id, () => enterInstitution(props.institution), { immediate: true });
+watch(
+  () => props.institution.id,
+  () => enterInstitution(props.institution),
+  { immediate: true },
+);
 
-const AssignDutyUserSheet = defineAsyncComponent(() => import('@/Features/Admin/Occupancy/AssignDutyUserSheet.vue'));
-const FileableFilesPanel = defineAsyncComponent(() => import('@/Components/Files/FileableFilesPanel.vue'));
-const RelationshipLinkSheet = defineAsyncComponent(() => import('@/Components/Relationships/RelationshipLinkSheet.vue'));
-const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
-const InstitutionRelationsList = defineAsyncComponent(() => import('@/Components/Institutions/InstitutionRelationsList.vue'));
+const AssignDutyUserSheet = defineAsyncComponent(
+  () => import('@/Features/Admin/Occupancy/AssignDutyUserSheet.vue'),
+);
+const FileableFilesPanel = defineAsyncComponent(
+  () => import('@/Components/Files/FileableFilesPanel.vue'),
+);
+const RelationshipLinkSheet = defineAsyncComponent(
+  () => import('@/Components/Relationships/RelationshipLinkSheet.vue'),
+);
+const TaskDetailDialog = defineAsyncComponent(
+  () => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'),
+);
+const InstitutionRelationsList = defineAsyncComponent(
+  () => import('@/Components/Institutions/InstitutionRelationsList.vue'),
+);
 
 // --- Sections ---------------------------------------------------------------------------------
 
-const highlightReorder = new URL(usePage().url, 'http://localhost').searchParams.get('highlight') === 'reorder';
-const currentSection = ref(new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview');
+const highlightReorder =
+  new URL(usePage().url, 'http://localhost').searchParams.get('highlight') === 'reorder';
+const currentSection = ref(
+  new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview',
+);
 
 const entityIcon = (type: ModelEnum) => getEntityTypeDefinition(type)?.icon;
 
 const visitedOptionalSections = ref(new Set<string>());
-watch(currentSection, (value) => {
-  if (value === 'files' || value === 'related') visitedOptionalSections.value.add(value);
-}, { immediate: true });
+watch(
+  currentSection,
+  (value) => {
+    if (value === 'files' || value === 'related') visitedOptionalSections.value.add(value);
+  },
+  { immediate: true },
+);
 
 const canUploadFiles = computed(() => props.can.update && !!props.institution.sharepointPath);
 
 const tabs = computed<RecordPageSection[]>(() => {
-  const overview: RecordPageSection = { value: 'overview', label: $t('Santrauka'), icon: LayoutGrid };
+  const overview: RecordPageSection = {
+    value: 'overview',
+    label: $t('Santrauka'),
+    icon: LayoutGrid,
+  };
   // Nothing can be added to an archived record, so its empty sections go.
   const kept = (count: number) => !isArchived.value || count > 0;
-  const duties: RecordPageSection[] = kept(props.institution.duties_count + props.trashedDuties.length)
-    ? [{ value: 'duties', label: $t('Pareigybės'), count: props.institution.duties_count, icon: entityIcon(ModelEnum.DUTY) }]
+  const duties: RecordPageSection[] = kept(
+    props.institution.duties_count + props.trashedDuties.length,
+  )
+    ? [
+        {
+          value: 'duties',
+          label: $t('Pareigybės'),
+          count: props.institution.duties_count,
+          icon: entityIcon(ModelEnum.DUTY),
+        },
+      ]
     : [];
-  const meetings: RecordPageSection = { value: 'meetings', label: $t('Posėdžiai'), count: props.institution.meetings_count, icon: entityIcon(ModelEnum.MEETING) };
-  const problems: RecordPageSection[] = (props.institution.problems_count ?? 0) > 0
-    ? [{ value: 'problems', label: $t('Problemos'), count: props.institution.problems_count, icon: entityIcon(ModelEnum.PROBLEM) }]
-    : [];
+  const meetings: RecordPageSection = {
+    value: 'meetings',
+    label: $t('Posėdžiai'),
+    count: props.institution.meetings_count,
+    icon: entityIcon(ModelEnum.MEETING),
+  };
+  const problems: RecordPageSection[] =
+    (props.institution.problems_count ?? 0) > 0
+      ? [
+          {
+            value: 'problems',
+            label: $t('Problemos'),
+            count: props.institution.problems_count,
+            icon: entityIcon(ModelEnum.PROBLEM),
+          },
+        ]
+      : [];
   const activityRequests: RecordPageSection[] = props.canViewActivityRequests
-    ? [{ value: 'activityRequests', label: $t('activity_requests.history_title'), icon: MailQuestion }]
+    ? [
+        {
+          value: 'activityRequests',
+          label: $t('activity_requests.history_title'),
+          icon: MailQuestion,
+        },
+      ]
     : [];
 
   // A reader outside the institution gets its public face; meetings only where they are public.
@@ -413,18 +556,49 @@ const tabs = computed<RecordPageSection[]>(() => {
     overview,
     ...duties,
     ...(kept(props.institution.meetings_count) ? [meetings] : []),
-    ...(isArchived.value ? [] : [{ value: 'tasks', label: $t('Užduotys'), count: props.incompleteTasksCount, icon: entityIcon(ModelEnum.TASK) }]),
+    ...(isArchived.value
+      ? []
+      : [
+          {
+            value: 'tasks',
+            label: $t('Užduotys'),
+            count: props.incompleteTasksCount,
+            icon: entityIcon(ModelEnum.TASK),
+          },
+        ]),
     ...problems,
     // An empty Ryšiai gives way to an "add" action (see fillActions); an empty Failai stays for those who can upload into it.
-    ...((props.institution.related_institutions_count > 0 || visitedOptionalSections.value.has('related'))
-      ? [{ value: 'related', label: $t('Ryšiai'), count: props.institution.related_institutions_count, icon: entityIcon(ModelEnum.RELATIONSHIP) }]
+    ...(props.institution.related_institutions_count > 0 ||
+    visitedOptionalSections.value.has('related')
+      ? [
+          {
+            value: 'related',
+            label: $t('Ryšiai'),
+            count: props.institution.related_institutions_count,
+            icon: entityIcon(ModelEnum.RELATIONSHIP),
+          },
+        ]
       : []),
-    ...((props.institution.has_files || canUploadFiles.value || visitedOptionalSections.value.has('files'))
-      ? [{ value: 'files', label: $t('Failai'), count: props.files === undefined ? (props.institution.files_count ?? 0) : props.files.length, icon: entityIcon(ModelEnum.FILE) }]
+    ...(props.institution.has_files ||
+    canUploadFiles.value ||
+    visitedOptionalSections.value.has('files')
+      ? [
+          {
+            value: 'files',
+            label: $t('Failai'),
+            count:
+              props.files === undefined ? (props.institution.files_count ?? 0) : props.files.length,
+            icon: entityIcon(ModelEnum.FILE),
+          },
+        ]
       : []),
     ...activityRequests,
-    ...(props.can.update ? [{ value: 'terms', label: $t('Kadencijos ir sekretoriai'), icon: CalendarRange }] : []),
-    ...(kept(props.commentsCount ?? 0) ? [{ value: 'comments', label: $t('Komentarai'), icon: MessageSquare }] : []),
+    ...(props.can.update
+      ? [{ value: 'terms', label: $t('Kadencijos ir sekretoriai'), icon: CalendarRange }]
+      : []),
+    ...(kept(props.commentsCount ?? 0)
+      ? [{ value: 'comments', label: $t('Komentarai'), icon: MessageSquare }]
+      : []),
   ];
 });
 
@@ -436,58 +610,69 @@ const linkSheetMounted = ref(false);
 const revealRelated = ref(false);
 
 const predecessorSheetOpen = ref(false);
-const tookOver = computed(() => props.successions?.find(event => event.kind === 'took_over'));
+const tookOver = computed(() => props.successions?.find((event) => event.kind === 'took_over'));
 
 const unlinkPredecessor = (linked: LinkedInstitution) => {
-  router.delete(route('institutions.predecessors.destroy', [props.institution.id, linked.link_id]), { preserveScroll: true });
+  router.delete(
+    route('institutions.predecessors.destroy', [props.institution.id, linked.link_id]),
+    { preserveScroll: true },
+  );
 };
 
 const fillActions = computed<RecordNextAction[]>(() => [
   ...(props.can.manageLinks && props.institution.related_institutions_count === 0
-    ? [{
-        key: 'add-link',
-        label: entityText('add', 'relationship'),
-        icon: entityIcon(ModelEnum.RELATIONSHIP),
-        run: () => {
-          linkSheetMounted.value = true;
-          linkSheetOpen.value = true;
-          revealRelated.value = true;
+    ? [
+        {
+          key: 'add-link',
+          label: entityText('add', 'relationship'),
+          icon: entityIcon(ModelEnum.RELATIONSHIP),
+          run: () => {
+            linkSheetMounted.value = true;
+            linkSheetOpen.value = true;
+            revealRelated.value = true;
+          },
         },
-      }]
+      ]
     : []),
   // With either side recorded, the section's own header offers it.
   ...(props.can.update && !props.successions?.length
-    ? [{
-        key: 'link-predecessor',
-        label: $t('institutions.succession.link'),
-        icon: GitBranch,
-        run: () => {
-          predecessorSheetOpen.value = true;
+    ? [
+        {
+          key: 'link-predecessor',
+          label: $t('institutions.succession.link'),
+          icon: GitBranch,
+          run: () => {
+            predecessorSheetOpen.value = true;
+          },
         },
-      }]
+      ]
     : []),
 ]);
 
 // Closed without adding anything: nothing to reveal. A save closes the sheet after the reload, so the tab is back by then.
 watch(linkSheetOpen, (open) => {
-  if (!open && !tabs.value.some(tab => tab.value === 'related')) {
+  if (!open && !tabs.value.some((tab) => tab.value === 'related')) {
     revealRelated.value = false;
   }
 });
 
 watch(tabs, (current) => {
-  if (revealRelated.value && current.some(tab => tab.value === 'related')) {
+  if (revealRelated.value && current.some((tab) => tab.value === 'related')) {
     currentSection.value = 'related';
     revealRelated.value = false;
   }
 });
 
 // A tab remembered from a fuller visit may not exist here.
-watch([tabs, currentSection], () => {
-  if (!tabs.value.some(tab => tab.value === currentSection.value)) {
-    currentSection.value = 'overview';
-  }
-}, { immediate: true });
+watch(
+  [tabs, currentSection],
+  () => {
+    if (!tabs.value.some((tab) => tab.value === currentSection.value)) {
+      currentSection.value = 'overview';
+    }
+  },
+  { immediate: true },
+);
 
 const optionalProps = [
   'duties',
@@ -503,15 +688,23 @@ const optionalProps = [
   'assignmentPicker',
 ] as const;
 
-useOptionalPanelProps({ keys: optionalProps, isLoaded: key => props[key] !== undefined });
+useOptionalPanelProps({ keys: optionalProps, isLoaded: (key) => props[key] !== undefined });
 
-watch(() => props.institution.id, () => {
-  currentSection.value = new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview';
-});
+watch(
+  () => props.institution.id,
+  () => {
+    currentSection.value =
+      new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview';
+  },
+);
 
 // --- Title band -------------------------------------------------------------------------------
 
-const hasDescription = computed(() => typeof props.institution.description === 'string' && props.institution.description.trim() !== '');
+const hasDescription = computed(
+  () =>
+    typeof props.institution.description === 'string' &&
+    props.institution.description.trim() !== '',
+);
 
 const primaryType = computed(() => {
   const type = props.institution.types?.[0];
@@ -526,11 +719,11 @@ const statusDateFormatters = {
   fullDay: (value: string) => formatDate(value, { format: 'full' }),
 };
 
-const untrackedRecord = computed(() => (
+const untrackedRecord = computed(() =>
   !isArchived.value && !tracksPeriodicity.value && props.overview.activity_status
     ? resolveUntrackedRecordActivity(props.overview.activity_status, statusDateFormatters)
-    : null
-));
+    : null,
+);
 
 // Tracked institutions show the full status (or withheld when private). Untracked ones
 // only show a positive/factual card (upcoming meeting, active check-in, or last meeting) and omit
@@ -557,13 +750,19 @@ const activityStatus = computed<StatusPresentation | undefined>(() => {
   }
 
   return props.overview.activity_status
-    ? institutionActivityStatuses[props.overview.activity_status.status as InstitutionActivityStatus]
+    ? institutionActivityStatuses[
+        props.overview.activity_status.status as InstitutionActivityStatus
+      ]
     : { label: 'visak.institution_summary.status_withheld', role: 'neutral', icon: EyeOff };
 });
 
 const activityDetail = computed(() => {
   if (isArchived.value) {
-    return props.institution.archived_at ? $t('archive.archived_on', { date: formatDate(props.institution.archived_at, { format: 'full' }) }) : null;
+    return props.institution.archived_at
+      ? $t('archive.archived_on', {
+          date: formatDate(props.institution.archived_at, { format: 'full' }),
+        })
+      : null;
   }
 
   if (!props.overview.activity_status) {
@@ -586,21 +785,35 @@ const statusMeetingLink = computed(() => {
   const status = props.overview.activity_status;
   if (status?.next_meeting_at) {
     return props.upcomingMeeting
-      ? { text: formatDate(status.next_meeting_at, { format: 'short' }), href: route('meetings.show', props.upcomingMeeting.id) }
+      ? {
+          text: formatDate(status.next_meeting_at, { format: 'short' }),
+          href: route('meetings.show', props.upcomingMeeting.id),
+        }
       : null;
   }
 
   const lastMeeting = props.overview.recentMeetings[0];
   const showingLastMeeting = tracksPeriodicity.value
-    ? Boolean(status?.last_meeting_at && lastMeeting && status.last_activity_type !== 'check_in' && !status.active_check_in_until)
-    : untrackedRecord.value?.kind === 'last_meeting' && Boolean(status?.last_meeting_at && lastMeeting);
+    ? Boolean(
+        status?.last_meeting_at &&
+        lastMeeting &&
+        status.last_activity_type !== 'check_in' &&
+        !status.active_check_in_until,
+      )
+    : untrackedRecord.value?.kind === 'last_meeting' &&
+      Boolean(status?.last_meeting_at && lastMeeting);
 
   return showingLastMeeting && status?.last_meeting_at && lastMeeting
-    ? { text: formatDate(status.last_meeting_at, { format: 'full' }), href: route('meetings.show', lastMeeting.id) }
+    ? {
+        text: formatDate(status.last_meeting_at, { format: 'full' }),
+        href: route('meetings.show', lastMeeting.id),
+      }
     : null;
 });
 
-const scopeLabel = computed(() => $t(`forms.options.governance_scope_${props.institution.governance_scope}`));
+const scopeLabel = computed(() =>
+  $t(`forms.options.governance_scope_${props.institution.governance_scope}`),
+);
 
 const recordFacts = computed<RecordFact[]>(() => [
   {
@@ -611,9 +824,19 @@ const recordFacts = computed<RecordFact[]>(() => [
     value: props.institution.has_public_meetings ? $t('Vieši posėdžiai') : $t('Nevieši posėdžiai'),
   },
   ...(props.institution.is_public === false && !isArchived.value
-    ? [{ key: 'public-page', size: 'short' as const, label: $t('forms.fields.public_page'), icon: EyeOff, value: $t('forms.fields.not_shown_publicly') }]
+    ? [
+        {
+          key: 'public-page',
+          size: 'short' as const,
+          label: $t('forms.fields.public_page'),
+          icon: EyeOff,
+          value: $t('forms.fields.not_shown_publicly'),
+        },
+      ]
     : []),
-  ...(props.institution.managers.length ? [{ key: 'managers', size: 'long' as const, label: $t('Koordinatoriai') }] : []),
+  ...(props.institution.managers.length
+    ? [{ key: 'managers', size: 'long' as const, label: $t('Koordinatoriai') }]
+    : []),
 ]);
 
 // --- Subscription (Sekti / Nebesekti) ---------------------------------------------------------
@@ -633,7 +856,9 @@ const toggleFollow = async () => {
     return;
   }
 
-  const next = await doToggleFollow(String(props.institution.id), subscriptionState.value, ['subscription']);
+  const next = await doToggleFollow(String(props.institution.id), subscriptionState.value, [
+    'subscription',
+  ]);
   isFollowed.value = next;
 };
 
@@ -647,7 +872,12 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
   }
 
   return props.can.update
-    ? { key: 'edit', label: $t('common.edit'), icon: Edit3, href: route('institutions.edit', props.institution.id) }
+    ? {
+        key: 'edit',
+        label: $t('common.edit'),
+        icon: Edit3,
+        href: route('institutions.edit', props.institution.id),
+      }
     : undefined;
 });
 
@@ -661,11 +891,13 @@ const secondaryAction = computed<'activity' | 'edit' | null>(() => {
 });
 
 /** By id, so it resolves whatever the institution's alias is (same as the old form's status link). */
-const publicUrl = computed(() => route('contacts.institution', {
-  institution: props.institution.id,
-  subdomain: resolveTenantSubdomain(props.institution.tenant?.id ?? undefined),
-  lang: usePage().props.app?.locale || 'lt',
-}));
+const publicUrl = computed(() =>
+  route('contacts.institution', {
+    institution: props.institution.id,
+    subdomain: resolveTenantSubdomain(props.institution.tenant?.id ?? undefined),
+    lang: usePage().props.app?.locale || 'lt',
+  }),
+);
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
@@ -675,15 +907,32 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   }
 
   if (props.can.askAboutActivity) {
-    actions.push({ key: 'ask-activity', group: 'work', label: $t('shell.actions.ask_activity.title'), icon: MailQuestion });
+    actions.push({
+      key: 'ask-activity',
+      group: 'work',
+      label: $t('shell.actions.ask_activity.title'),
+      icon: MailQuestion,
+    });
   }
 
   if (!props.readOnly) {
-    actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
+    actions.push({
+      key: 'timeline',
+      group: 'view',
+      label: $t('dutiables.timeline.open'),
+      icon: CalendarRange,
+    });
   }
   // An archived or hidden institution has no public page.
   if (!isArchived.value && props.institution.is_public !== false) {
-    actions.push({ key: 'public', group: 'view', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+    actions.push({
+      key: 'public',
+      group: 'view',
+      label: $t('Atidaryti vusa.lt'),
+      icon: ExternalLink,
+      href: publicUrl.value,
+      external: true,
+    });
   }
 
   if (props.can.update) {
@@ -712,7 +961,11 @@ const handleRecordAction = (key: string) => {
       openCheckInModal();
       break;
     case 'ask-activity':
-      actionWindow.open({ flow: 'activity.request', institutions: [{ id: props.institution.id, name: props.institution.name }], lockActivityRequestInstitutions: true });
+      actionWindow.open({
+        flow: 'activity.request',
+        institutions: [{ id: props.institution.id, name: props.institution.name }],
+        lockActivityRequestInstitutions: true,
+      });
       break;
     case 'timeline':
       router.visit(route('dutiables.timeline', { institution: props.institution.id }));
@@ -730,24 +983,26 @@ const handleRecordAction = (key: string) => {
 
 const actionWindow = useActionWindow();
 
-const openMeetingWindow = (pendingItemId?: string) => actionWindow.open({
-  flow: 'meeting.create',
-  pendingItemId,
-  institution: {
-    id: props.institution.id,
-    name: props.institution.name,
-    isInternal: props.institution.governance_scope === InstitutionScope.Vusa,
-  },
-});
+const openMeetingWindow = (pendingItemId?: string) =>
+  actionWindow.open({
+    flow: 'meeting.create',
+    pendingItemId,
+    institution: {
+      id: props.institution.id,
+      name: props.institution.name,
+      isInternal: props.institution.governance_scope === InstitutionScope.Vusa,
+    },
+  });
 
-const openActivityWindow = () => actionWindow.open({
-  flow: 'institution.report',
-  institution: {
-    id: props.institution.id,
-    name: props.institution.name,
-    isInternal: props.institution.governance_scope === InstitutionScope.Vusa,
-  },
-});
+const openActivityWindow = () =>
+  actionWindow.open({
+    flow: 'institution.report',
+    institution: {
+      id: props.institution.id,
+      name: props.institution.name,
+      isInternal: props.institution.governance_scope === InstitutionScope.Vusa,
+    },
+  });
 
 const showCheckInModal = ref(false);
 const checkInRange = computed(() => getSuggestedCheckInRange(null));
@@ -756,9 +1011,7 @@ const openCheckInModal = () => {
   showCheckInModal.value = true;
 };
 
-const taskManagerTasks = computed(
-  () => props.tasks ?? [],
-);
+const taskManagerTasks = computed(() => props.tasks ?? []);
 
 const showTaskDetail = ref(false);
 const selectedDetailTask = ref<TaskDisplayData | null>(null);
@@ -792,7 +1045,8 @@ useIntersectionObserver(meetingsAnchor, ([entry]) => {
 // --- Duties tab and the Priskirti sheet (O21) -------------------------------------------------
 
 const sortedDuties = computed(() =>
-  [...(props.duties ?? [])].sort((a, b) => (a.order || 0) - (b.order || 0)));
+  [...(props.duties ?? [])].sort((a, b) => (a.order || 0) - (b.order || 0)),
+);
 
 const {
   open: assignSheetOpen,
@@ -807,5 +1061,7 @@ const {
   needsManagement: () => props.management === undefined,
   needsPicker: () => props.assignmentPicker === undefined,
 });
-const sheetPicker = computed(() => (sheetDuty.value ? props.assignmentPicker?.[String(sheetDuty.value.id)] : null));
+const sheetPicker = computed(() =>
+  sheetDuty.value ? props.assignmentPicker?.[String(sheetDuty.value.id)] : null,
+);
 </script>

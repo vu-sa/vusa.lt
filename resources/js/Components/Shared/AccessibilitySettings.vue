@@ -1,6 +1,8 @@
 <template>
   <div data-slot="accessibility-settings">
-    <div class="flex min-h-13 items-center justify-between gap-4 border-b border-border px-4 py-3 pr-12">
+    <div
+      class="flex min-h-13 items-center justify-between gap-4 border-b border-border px-4 py-3 pr-12"
+    >
       <p class="u-eyebrow flex items-center gap-2">
         <IFluentAccessibility24Regular class="size-4" aria-hidden="true" />
         {{ $t('accessibility.menu_title') }}
@@ -17,7 +19,10 @@
     </div>
 
     <div class="border-b border-border px-4 py-4">
-      <p id="a11y-text-size-label" class="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+      <p
+        id="a11y-text-size-label"
+        class="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"
+      >
         <IFluentTextFontSize24Regular class="size-4 text-brand" aria-hidden="true" />
         {{ $t('accessibility.text_size') }}
       </p>
@@ -32,7 +37,7 @@
       >
         <button
           type="button"
-          class="flex w-11 shrink-0 items-center justify-center border-r border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          class="flex w-11 shrink-0 items-center justify-center border-r border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-40 disabled:hover:bg-transparent"
           :disabled="scaleIndex === 0"
           :aria-label="$t('accessibility.text_size_decrease')"
           @click="step(-1)"
@@ -45,10 +50,7 @@
             <span
               v-for="(option, index) in fontScaleOptions"
               :key="option.value"
-              :class="[
-                'h-1.5 flex-1',
-                index <= scaleIndex ? 'bg-brand-fill' : 'bg-secondary',
-              ]"
+              :class="['h-1.5 flex-1', index <= scaleIndex ? 'bg-brand-fill' : 'bg-secondary']"
             />
           </span>
           <span class="w-7 shrink-0 text-right text-sm font-bold text-foreground">
@@ -58,7 +60,7 @@
 
         <button
           type="button"
-          class="flex w-11 shrink-0 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          class="flex w-11 shrink-0 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-40 disabled:hover:bg-transparent"
           :disabled="scaleIndex === fontScaleOptions.length - 1"
           :aria-label="$t('accessibility.text_size_increase')"
           @click="step(1)"
@@ -73,30 +75,51 @@
       </p>
     </div>
 
-    <CheckControl v-model="contrast" data-preference="contrast" :label="$t('accessibility.high_contrast')" class="border-b border-border" />
-    <CheckControl v-model="underlineLinks" data-preference="underline-links" :label="$t('accessibility.underline_links')" class="border-b border-border" />
-    <CheckControl v-model="reduceMotion" data-preference="reduce-motion" :label="$t('accessibility.reduce_motion')" />
-    <p v-if="isReducedMotion && !reduceMotion" class="px-4 pb-3.5 text-xs text-muted-foreground" data-slot="system-reduced-motion-hint">
+    <CheckControl
+      v-model="contrast"
+      data-preference="contrast"
+      :label="$t('accessibility.high_contrast')"
+      class="border-b border-border"
+    />
+    <CheckControl
+      v-model="underlineLinks"
+      data-preference="underline-links"
+      :label="$t('accessibility.underline_links')"
+      class="border-b border-border"
+    />
+    <CheckControl
+      v-model="reduceMotion"
+      data-preference="reduce-motion"
+      :label="$t('accessibility.reduce_motion')"
+    />
+    <p
+      v-if="isReducedMotion && !reduceMotion"
+      class="px-4 pb-3.5 text-xs text-muted-foreground"
+      data-slot="system-reduced-motion-hint"
+    >
       {{ $t('accessibility.system_reduced_motion') }}
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import { type FontScaleKey, useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
-
-import CheckControl from './CheckControl.vue';
-
+import { computed } from 'vue';
 import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
 import IFluentAdd24Regular from '~icons/fluent/add-24-regular';
 import IFluentArrowReset24Regular from '~icons/fluent/arrow-reset-24-regular';
 import IFluentSubtract24Regular from '~icons/fluent/subtract-24-regular';
 import IFluentTextFontSize24Regular from '~icons/fluent/text-font-size-24-regular';
 
-const { fontScale, contrast, underlineLinks, reduceMotion, isReducedMotion, isDefault, reset } = useAccessibilityPreferences();
+import {
+  type FontScaleKey,
+  useAccessibilityPreferences,
+} from '@/Composables/useAccessibilityPreferences';
+
+import CheckControl from './CheckControl.vue';
+
+const { fontScale, contrast, underlineLinks, reduceMotion, isReducedMotion, isDefault, reset } =
+  useAccessibilityPreferences();
 
 const fontScaleOptions: { value: FontScaleKey; label: string }[] = [
   { value: 's', label: 'S' },
@@ -105,7 +128,9 @@ const fontScaleOptions: { value: FontScaleKey; label: string }[] = [
   { value: 'xl', label: 'XL' },
 ];
 
-const scaleIndex = computed(() => fontScaleOptions.findIndex(option => option.value === fontScale.value));
+const scaleIndex = computed(() =>
+  fontScaleOptions.findIndex((option) => option.value === fontScale.value),
+);
 
 const currentOption = computed(() => fontScaleOptions[scaleIndex.value] ?? fontScaleOptions[1]);
 

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import AccessDenied from '@/Pages/Admin/AccessDenied.vue';
 
@@ -21,7 +21,11 @@ function createWrapper(props: Partial<typeof base> = {}) {
 
 describe('AccessDenied', () => {
   it('names the missing permission when the denial is known', () => {
-    const wrapper = createWrapper({ permission: 'news.update', action: 'Redaguoti', resource: 'naujienos' });
+    const wrapper = createWrapper({
+      permission: 'news.update',
+      action: 'Redaguoti',
+      resource: 'naujienos',
+    });
 
     expect(wrapper.find('[data-testid="forbidden-missing"]').text()).toBe('Redaguoti · naujienos');
     expect(wrapper.text()).toContain('news.update');

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { EntityLinkCard } from '..';
 
@@ -45,12 +45,12 @@ describe('EntityLinkCard', () => {
 
   it('renders the optional subtitle only when provided', () => {
     const without = mount(EntityLinkCard, { props: { href: '/x', title: 'T' } });
-    expect(without.findAll('p').map(line => line.text())).toEqual(['T']);
+    expect(without.findAll('p').map((line) => line.text())).toEqual(['T']);
 
     const withSubtitle = mount(EntityLinkCard, {
       props: { href: '/x', title: 'T', subtitle: 'Sub' },
     });
-    expect(withSubtitle.findAll('p').map(line => line.text())).toEqual(['T', 'Sub']);
+    expect(withSubtitle.findAll('p').map((line) => line.text())).toEqual(['T', 'Sub']);
   });
 
   it('merges caller classes onto the root', () => {

@@ -9,9 +9,10 @@ import PublicSortMenu from '../PublicSortMenu.vue';
 enableAutoUnmount(afterEach);
 
 describe('PublicSearchInput', () => {
-  const mountInput = (modelValue: string) => mount(PublicSearchInput, {
-    props: { modelValue, 'placeholder': 'Ieškoti naujienų', 'onUpdate:modelValue': () => {} },
-  });
+  const mountInput = (modelValue: string) =>
+    mount(PublicSearchInput, {
+      props: { modelValue, placeholder: 'Ieškoti naujienų', 'onUpdate:modelValue': () => {} },
+    });
 
   it('names the field by its placeholder and offers clearing only with text', async () => {
     const wrapper = mountInput('');
@@ -36,10 +37,11 @@ describe('PublicSortMenu', () => {
     { value: 'relevance', label: 'Pagal aktualumą' },
     { value: 'newest', label: 'Naujausi viršuje' },
   ];
-  const mountMenu = (modelValue: string) => mount(PublicSortMenu, {
-    props: { modelValue, options, defaultValue: 'relevance' },
-    attachTo: document.body,
-  });
+  const mountMenu = (modelValue: string) =>
+    mount(PublicSortMenu, {
+      props: { modelValue, options, defaultValue: 'relevance' },
+      attachTo: document.body,
+    });
 
   it('marks the chosen order and emits a new one', async () => {
     const wrapper = mountMenu('relevance');
@@ -47,7 +49,7 @@ describe('PublicSortMenu', () => {
     await trigger.trigger('click');
     await flushPromises();
     const radios = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'));
-    expect(radios.map(radio => radio.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(radios.map((radio) => radio.getAttribute('aria-checked'))).toEqual(['true', 'false']);
 
     radios[1]!.click();
     await flushPromises();

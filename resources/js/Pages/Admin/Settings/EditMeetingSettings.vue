@@ -15,7 +15,11 @@
       :description="$t('settings.meeting_settings.types_description')"
       :icon="Users"
     >
-      <FormFieldWrapper id="type_ids" :label="$t('settings.meeting_settings.types_label')" :error="form.errors.type_ids">
+      <FormFieldWrapper
+        id="type_ids"
+        :label="$t('settings.meeting_settings.types_label')"
+        :error="form.errors.type_ids"
+      >
         <TypeTreeMultiSelect
           v-model="form.type_ids"
           :types="available_types"
@@ -32,9 +36,9 @@ import { useForm } from '@inertiajs/vue3';
 import { Users } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { entityText } from '@/Utils/entityText';
 
 interface InstitutionType {

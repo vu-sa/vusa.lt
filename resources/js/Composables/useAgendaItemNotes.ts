@@ -31,7 +31,16 @@ const HYDRATE_ORIGIN = 'hydrate';
 
 /** Deterministic, pleasant cursor color from a user id. */
 function colorForUser(id: string | number): string {
-  const palette = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+  const palette = [
+    '#ef4444',
+    '#f59e0b',
+    '#10b981',
+    '#3b82f6',
+    '#8b5cf6',
+    '#ec4899',
+    '#14b8a6',
+    '#f97316',
+  ];
   const str = String(id);
   let hash = 0;
   for (let i = 0; i < str.length; i += 1) {
@@ -47,12 +56,20 @@ interface StoredNote {
   representatives?: NotesMentionUser[];
 }
 
-const BLOCK_XML_NODES = new Set(['paragraph', 'heading', 'listItem', 'taskItem', 'bulletList', 'orderedList', 'taskList']);
+const BLOCK_XML_NODES = new Set([
+  'paragraph',
+  'heading',
+  'listItem',
+  'taskItem',
+  'bulletList',
+  'orderedList',
+  'taskList',
+]);
 
 function extractXmlNodeText(node: Y.XmlElement | Y.XmlText | Y.XmlHook): string {
   if (node instanceof Y.XmlText) {
     const delta = node.toDelta() as Array<{ insert?: unknown }>;
-    return delta.map(op => (typeof op.insert === 'string' ? op.insert : '')).join('');
+    return delta.map((op) => (typeof op.insert === 'string' ? op.insert : '')).join('');
   }
   if (node instanceof Y.XmlElement) {
     if (node.nodeName === 'mention') {
@@ -63,15 +80,21 @@ function extractXmlNodeText(node: Y.XmlElement | Y.XmlText | Y.XmlHook): string 
       return '\n';
     }
     const children = node.toArray();
-    const hasBlockChildren = children.some(child => child instanceof Y.XmlElement && BLOCK_XML_NODES.has(child.nodeName));
-    const parts = children.map(child => extractXmlNodeText(child));
+    const hasBlockChildren = children.some(
+      (child) => child instanceof Y.XmlElement && BLOCK_XML_NODES.has(child.nodeName),
+    );
+    const parts = children.map((child) => extractXmlNodeText(child));
     return hasBlockChildren ? parts.filter(Boolean).join('\n') : parts.join('');
   }
   return '';
 }
 
 function extractXmlFragmentText(fragment: Y.XmlFragment): string {
-  return fragment.toArray().map(node => extractXmlNodeText(node)).filter(Boolean).join('\n');
+  return fragment
+    .toArray()
+    .map((node) => extractXmlNodeText(node))
+    .filter(Boolean)
+    .join('\n');
 }
 
 export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUser) {
@@ -82,7 +105,12 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
     color: colorForUser(currentUser.id),
   });
 
-  const draft = useStorage<string | null>(`agenda-note:${currentUser.id}:${agendaItemId}`, null, undefined, { flush: 'sync', writeDefaults: false });
+  const draft = useStorage<string | null>(
+    `agenda-note:${currentUser.id}:${agendaItemId}`,
+    null,
+    undefined,
+    { flush: 'sync', writeDefaults: false },
+  );
   const recoveredDraft = ref(draft.value ?? '');
   const recoveredAt = ref<number | null>(null);
   const recoveredText = ref('');
@@ -94,14 +122,13 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
         throw new Error('Invalid draft snapshot');
       }
       Y.applyUpdate(preview, base64ToBytes(snapshot.state));
-      recoveredAt.value = typeof snapshot.time === 'number' && snapshot.time > 0 ? snapshot.time : null;
+      recoveredAt.value =
+        typeof snapshot.time === 'number' && snapshot.time > 0 ? snapshot.time : null;
       recoveredText.value = extractXmlFragmentText(preview.getXmlFragment('default'));
-    }
-    catch {
+    } catch {
       recoveredDraft.value = '';
       draft.value = null;
-    }
-    finally {
+    } finally {
       preview.destroy();
     }
   }
@@ -117,11 +144,9 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
       const diff = Y.encodeStateAsUpdate(preview, Y.encodeStateVector(doc));
       // An empty Yjs v1 update encodes as two zero bytes (0 structs, 0 delete-set clients).
       return diff.length > 2 || diff[0] !== 0 || diff[1] !== 0;
-    }
-    catch {
+    } catch {
       return false;
-    }
-    finally {
+    } finally {
       preview.destroy();
     }
   }
@@ -208,15 +233,18 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
     saving = true;
     saveStatus.value = 'saving';
     try {
-      const result = await apiRequest<StoredNote>(route('api.v1.admin.agendaItems.note.update', agendaItemId), {
-        method: 'PUT',
-        keepalive: opts.keepalive ?? false,
-        body: {
-          yjs_state: bytesToBase64(Y.encodeStateAsUpdate(doc)),
-          notes_html: savingHtml,
-          base_version: baseVersion,
+      const result = await apiRequest<StoredNote>(
+        route('api.v1.admin.agendaItems.note.update', agendaItemId),
+        {
+          method: 'PUT',
+          keepalive: opts.keepalive ?? false,
+          body: {
+            yjs_state: bytesToBase64(Y.encodeStateAsUpdate(doc)),
+            notes_html: savingHtml,
+            base_version: baseVersion,
+          },
         },
-      });
+      );
       if (result.status === 409 && result.body !== null) {
         mergeStoredState(result.body as { data?: StoredNote });
         return;
@@ -229,11 +257,9 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
         baseVersion = typeof version === 'number' ? version : baseVersion;
       }
       saveStatus.value = result.ok && result.body !== null ? 'saved' : 'dirty';
-    }
-    catch {
+    } catch {
       saveStatus.value = 'dirty';
-    }
-    finally {
+    } finally {
       saving = false;
       if (saveAgain && !destroyed) {
         saveAgain = false;
@@ -289,7 +315,10 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
     if (origin === HYDRATE_ORIGIN || (provider.value && origin === provider.value)) {
       return;
     }
-    authoredSnapshot = JSON.stringify({ time: Date.now(), state: bytesToBase64(Y.encodeStateAsUpdate(doc)) });
+    authoredSnapshot = JSON.stringify({
+      time: Date.now(),
+      state: bytesToBase64(Y.encodeStateAsUpdate(doc)),
+    });
     draft.value = authoredSnapshot;
     scheduleSave();
   };
@@ -299,7 +328,9 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
     isHydrating.value = true;
     loadFailed.value = false;
     try {
-      const { ok, data, body } = await apiRequest<StoredNote>(route('api.v1.admin.agendaItems.note.show', agendaItemId));
+      const { ok, data, body } = await apiRequest<StoredNote>(
+        route('api.v1.admin.agendaItems.note.show', agendaItemId),
+      );
       if (ok && body !== null) {
         if (data?.yjs_state) {
           Y.applyUpdate(doc, base64ToBytes(data.yjs_state), HYDRATE_ORIGIN);
@@ -318,22 +349,19 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
           recoveredDraft.value = '';
           if (draft.value === snapshot) draft.value = null;
         }
-      }
-      else {
+      } else {
         loadFailed.value = true;
       }
-    }
-    catch {
+    } catch {
       loadFailed.value = true;
-    }
-    finally {
+    } finally {
       isHydrating.value = false;
     }
   }
 
   function syncParticipants(members: NotesParticipant[]): void {
     const unique = new Map<string, NotesParticipant>();
-    members.forEach(member => unique.set(String(member.id), member));
+    members.forEach((member) => unique.set(String(member.id), member));
     participants.value = [...unique.values()];
   }
 
@@ -363,13 +391,12 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
           syncParticipants([...participants.value, member]);
         })
         .leaving((member: NotesParticipant) => {
-          participants.value = participants.value.filter(p => String(p.id) !== String(member.id));
+          participants.value = participants.value.filter((p) => String(p.id) !== String(member.id));
         })
         .error(() => {
           connectionState.value = 'error';
         });
-    }
-    catch {
+    } catch {
       connectionState.value = 'error';
     }
   }

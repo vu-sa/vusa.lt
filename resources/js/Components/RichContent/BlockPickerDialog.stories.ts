@@ -15,7 +15,11 @@ const meta = preview.meta({
   component: BlockPickerDialog,
   tags: ['play-fn'],
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, controls: { include: ['insertLabel'] }, docs: { story: { inline: false, height: '720px' } } },
+  parameters: {
+    a11y: { test: 'error' },
+    controls: { include: ['insertLabel'] },
+    docs: { story: { inline: false, height: '720px' } },
+  },
   argTypes: { insertLabel: { control: 'text' } },
   args: { open: false },
 });

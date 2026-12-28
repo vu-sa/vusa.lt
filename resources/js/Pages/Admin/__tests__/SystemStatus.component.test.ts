@@ -1,6 +1,6 @@
+import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { router } from '@inertiajs/vue3';
 
 import { ConfirmDialog } from '@/Components/Patterns';
 import SystemStatus from '@/Pages/Admin/SystemStatus.vue';
@@ -15,7 +15,14 @@ const props = {
   },
   deviceMetrics: {
     records: [
-      { date: '2026-09-22', phone_logins: 5, tablet_logins: 1, desktop_logins: 9, pwa_launches: 2, total_logins: 15 },
+      {
+        date: '2026-09-22',
+        phone_logins: 5,
+        tablet_logins: 1,
+        desktop_logins: 9,
+        pwa_launches: 2,
+        total_logins: 15,
+      },
     ],
     summary: {
       days: 30,
@@ -44,10 +51,15 @@ describe('SystemStatus', () => {
     vi.mocked(router.reload).mockClear();
     const wrapper = mount(SystemStatus, { props });
 
-    await wrapper.findAll('button').find(button => button.text().includes('Atnaujinti'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Atnaujinti'))!
+      .trigger('click');
 
     expect(router.reload).toHaveBeenCalledOnce();
-    expect(router.reload).toHaveBeenCalledWith({ only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'] });
+    expect(router.reload).toHaveBeenCalledWith({
+      only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'],
+    });
   });
 
   it('renders every check from the eagerly loaded status prop', () => {
@@ -59,7 +71,9 @@ describe('SystemStatus', () => {
   });
 
   it('marks a service unused in this environment as disabled, not unknown', () => {
-    const wrapper = mount(SystemStatus, { props: { ...props, status: { reverb: { status: 'disabled' } } } });
+    const wrapper = mount(SystemStatus, {
+      props: { ...props, status: { reverb: { status: 'disabled' } } },
+    });
 
     expect(wrapper.get('article').text()).toContain('Išjungta');
     expect(wrapper.get('article').text()).not.toContain('Nežinoma');
@@ -70,13 +84,18 @@ describe('SystemStatus', () => {
       props: {
         ...props,
         status: {
-          key_expiry: { status: 'warning', message: 'Baigiasi', details: [{ key: 'SharePoint', value: '2027-01-16 (liko 20 d.)' }], last_check: '2026-12-27' },
+          key_expiry: {
+            status: 'warning',
+            message: 'Baigiasi',
+            details: [{ key: 'SharePoint', value: '2027-01-16 (liko 20 d.)' }],
+            last_check: '2026-12-27',
+          },
         },
       },
     });
     const card = wrapper.get('article');
 
-    expect(card.findAll('dt').map(term => term.text())).toEqual(['SharePoint']);
+    expect(card.findAll('dt').map((term) => term.text())).toEqual(['SharePoint']);
     expect(card.get('dd').text()).toBe('2027-01-16 (liko 20 d.)');
     expect(card.get('a').attributes('href')).toContain('settings.keys.edit');
   });
@@ -84,20 +103,30 @@ describe('SystemStatus', () => {
   it('lists background problems with the error only where there is one', () => {
     const problem = { last_success: null, last_failure: null, error: null };
     const wrapper = mount(SystemStatus, {
-      props: { ...props, status: { background_work: { status: 'warning', problems: [
-        { ...problem, name: 'database-backup', state: 'failing', error: 'Disk full' },
-        { ...problem, name: 'meeting-reminders', state: 'late' },
-      ] } } },
+      props: {
+        ...props,
+        status: {
+          background_work: {
+            status: 'warning',
+            problems: [
+              { ...problem, name: 'database-backup', state: 'failing', error: 'Disk full' },
+              { ...problem, name: 'meeting-reminders', state: 'late' },
+            ],
+          },
+        },
+      },
     });
     const rows = wrapper.findAll('[data-testid="background-problems"] li');
 
-    expect(rows.map(row => row.find('pre').exists())).toEqual([true, false]);
+    expect(rows.map((row) => row.find('pre').exists())).toEqual([true, false]);
     expect(rows[0]!.text()).toContain('sistema.background.states.failing');
     expect(rows[1]!.text()).toContain('sistema.background.never');
   });
 
   it('hides the background section while everything runs', () => {
-    const wrapper = mount(SystemStatus, { props: { ...props, status: { background_work: { status: 'healthy', problems: [] } } } });
+    const wrapper = mount(SystemStatus, {
+      props: { ...props, status: { background_work: { status: 'healthy', problems: [] } } },
+    });
 
     expect(wrapper.find('[data-testid="background-problems"]').exists()).toBe(false);
   });
@@ -117,7 +146,7 @@ describe('SystemStatus', () => {
 
     expect(section.text()).toContain('14');
     expect(rows).toHaveLength(2);
-    expect(rows[0]!.findAll('td').map(cell => cell.text())).toEqual([
+    expect(rows[0]!.findAll('td').map((cell) => cell.text())).toEqual([
       'shell.sections.posedziai',
       '8',
       '2',
@@ -125,7 +154,7 @@ describe('SystemStatus', () => {
       '—',
       '10',
     ]);
-    expect(rows[1]!.findAll('td').map(cell => cell.text())).toEqual([
+    expect(rows[1]!.findAll('td').map((cell) => cell.text())).toEqual([
       'custom-list',
       '—',
       '4',

@@ -33,12 +33,16 @@ export const Uploadable = meta.story({
     const file = new File(['protocol'], 'protokolas.pdf', { type: 'application/pdf' });
     transfer.items.add(file);
 
-    target.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    target.dispatchEvent(
+      new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+    );
     await waitFor(() => expect(target).toHaveAttribute('data-drag-over', 'true'));
     const parent = target.parentElement!;
     const onParentDrop = fn();
     parent.addEventListener('drop', onParentDrop);
-    target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    target.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+    );
     parent.removeEventListener('drop', onParentDrop);
     await waitFor(() => expect(target).not.toHaveAttribute('data-drag-over'));
     await expect(args.onFiles).toHaveBeenCalledWith([file]);

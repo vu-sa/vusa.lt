@@ -1,29 +1,28 @@
 export {};
 
 declare global {
-  interface CalendarEventForm
-    extends Pick<
-      App.Entities.Calendar,
-      | 'title'
-      | 'permalink'
-      | 'date'
-      | 'end_date'
-      | 'description'
-      | 'location'
-      | 'is_remote'
-      | 'organizer'
-      | 'cto_url'
-      | 'facebook_url'
-      | 'main_image_focal_point'
-      | 'is_draft'
-      | 'is_all_day'
-      | 'is_international'
-      | 'hero_style'
-      | 'tenant_id'
-      | 'event_type_id'
-      | 'tenant'
-      | 'public_urls'
-    > {
+  interface CalendarEventForm extends Pick<
+    App.Entities.Calendar,
+    | 'title'
+    | 'permalink'
+    | 'date'
+    | 'end_date'
+    | 'description'
+    | 'location'
+    | 'is_remote'
+    | 'organizer'
+    | 'cto_url'
+    | 'facebook_url'
+    | 'main_image_focal_point'
+    | 'is_draft'
+    | 'is_all_day'
+    | 'is_international'
+    | 'hero_style'
+    | 'tenant_id'
+    | 'event_type_id'
+    | 'tenant'
+    | 'public_urls'
+  > {
     id?: number;
     updated_at?: string;
     // Form-specific properties (not in base model)
@@ -41,11 +40,10 @@ declare global {
     tags?: number[];
   }
 
-  interface InstitutionForm
-    extends Pick<
-      App.Entities.Institution,
-      'name' | 'short_name' | 'alias' | 'description' | 'tenant_id'
-    > {
+  interface InstitutionForm extends Pick<
+    App.Entities.Institution,
+    'name' | 'short_name' | 'alias' | 'description' | 'tenant_id'
+  > {
     id?: number;
   }
 }

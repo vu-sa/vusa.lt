@@ -127,7 +127,11 @@ describe('.rc-prose readability rules', () => {
   });
 
   it.each(['red', 'yellow', 'zinc'])('keeps a %s heading coloured on the public site', (accent) => {
-    expect(css).toMatch(new RegExp(`\\[data-surface=['"]public['"]\\]\\s+:is\\(\\.rc-prose, \\.rc-prose-editing\\)\\s+\\.rc-h-accent-${accent}\\s*\\{`));
+    expect(css).toMatch(
+      new RegExp(
+        `\\[data-surface=['"]public['"]\\]\\s+:is\\(\\.rc-prose, \\.rc-prose-editing\\)\\s+\\.rc-h-accent-${accent}\\s*\\{`,
+      ),
+    );
   });
 
   it('spaces consecutive paragraphs inside a blockquote', () => {
@@ -173,7 +177,7 @@ describe('text scaling', () => {
    * The site-wide setting scales the root font size, so it only reaches `rem`-based type. A
    * `text-[11px]` chip ignores the reader's choice entirely — and the public surface had twenty
    * of them.
-  */
+   */
   it('sizes public type in rem, never in px', () => {
     const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..');
     const publicFiles = [
@@ -182,7 +186,9 @@ describe('text scaling', () => {
       ...vueFilesIn(resolve(projectRoot, 'resources/js/Components/RichContent')),
     ];
 
-    const offenders = publicFiles.filter(file => /text-\[\d+px\]/.test(readFileSync(file, 'utf-8')));
+    const offenders = publicFiles.filter((file) =>
+      /text-\[\d+px\]/.test(readFileSync(file, 'utf-8')),
+    );
 
     expect(offenders).toEqual([]);
   });

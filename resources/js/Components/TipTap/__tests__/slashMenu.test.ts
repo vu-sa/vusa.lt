@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { Editor } from '@tiptap/core';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createFullExtensions } from '../extensions/presets';
 import { editorSlashItems, filterSlashItems } from '../slashMenu';
 import { toolsFor } from '../toolbarProfiles';
 
-const titles = (items: ReturnType<typeof editorSlashItems>) => items.map(item => item.title);
+const titles = (items: ReturnType<typeof editorSlashItems>) => items.map((item) => item.title);
 
 describe('slash menu items', () => {
   it('offers what the toolbar offers', () => {
@@ -14,7 +14,13 @@ describe('slash menu items', () => {
 
     expect(description).toContain('rich-content.blockquote');
     expect(description).not.toContain('rich-content.insert_table');
-    expect(page).toEqual(expect.arrayContaining(['rich-content.insert_table', 'rich-content.insert_video', 'rich-content.insert_horizontal_rule']));
+    expect(page).toEqual(
+      expect.arrayContaining([
+        'rich-content.insert_table',
+        'rich-content.insert_video',
+        'rich-content.insert_horizontal_rule',
+      ]),
+    );
   });
 
   it('leaves out media where no dialog can open', () => {
@@ -31,7 +37,9 @@ describe('slash menu items', () => {
   it('replaces the typed query and hands media over to its dialog', () => {
     const open = vi.fn();
     const editor = new Editor({ extensions: createFullExtensions(), content: '<p>/pav</p>' });
-    const image = editorSlashItems(toolsFor('full'), open).find(item => item.title === 'rich-content.select_image')!;
+    const image = editorSlashItems(toolsFor('full'), open).find(
+      (item) => item.title === 'rich-content.select_image',
+    )!;
 
     image.command({ editor, range: { from: 1, to: 5 } });
 

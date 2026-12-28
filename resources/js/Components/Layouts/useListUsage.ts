@@ -3,7 +3,6 @@ import { onMounted, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 import type { CollectionViewMode } from '@/Composables/useCollectionView';
-
 import type { PageProps } from '@/Types/index';
 
 interface UseListUsageOptions {

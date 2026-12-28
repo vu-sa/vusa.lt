@@ -33,8 +33,10 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'meeting',
     states,
     initial: 'results',
-    props: state => ({ defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames }),
-    routes: state => searchCollection('agenda_items', agendaRows, state),
+    props: (state) => ({
+      defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
+    }),
+    routes: (state) => searchCollection('agenda_items', agendaRows, state),
   }),
   title: 'Admin/Meetings/Agenda item list',
   component: IndexAgendaItem as Component,

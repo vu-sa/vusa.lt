@@ -65,7 +65,12 @@ describe('CollectionConfirmAction', () => {
       title: '',
       confirmLabel: '',
       destructive: true,
-      keepsHistory: { entity: 'institutions' as const, id: 'i1', name: 'Taryba', onArchived: vi.fn() },
+      keepsHistory: {
+        entity: 'institutions' as const,
+        id: 'i1',
+        name: 'Taryba',
+        onArchived: vi.fn(),
+      },
     };
     const wrapper = mount(CollectionConfirmAction, { props: { dialog }, global: { stubs } });
     await flushPromises();

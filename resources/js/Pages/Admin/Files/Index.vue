@@ -55,11 +55,12 @@
 
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
+import { FolderPlus, Upload } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { FolderPlus, Upload } from '@lucide/vue';
 import { ref } from 'vue';
 
+import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import FileManager from '@/Components/FileManager/FileManager.vue';
 import type {
   DirectoryEntry,
@@ -70,7 +71,6 @@ import type {
   TypeFilter,
 } from '@/Components/FileManager/types';
 import { useFileSearch } from '@/Components/FileManager/useFileSearch';
-import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import StagingNote from '@/Components/StagingNote.vue';
 import { Button } from '@/Components/ui/button';
 import { entityText } from '@/Utils/entityText';
@@ -88,7 +88,12 @@ const navigating = ref(false);
 const refreshing = ref(false);
 const { results: searchResults, searching, search, clear: clearSearch } = useFileSearch();
 
-const DEFAULT_STATE: Omit<FileManagerViewState, 'view'> = { q: '', type: 'all', sort: 'name:asc', file: null };
+const DEFAULT_STATE: Omit<FileManagerViewState, 'view'> = {
+  q: '',
+  type: 'all',
+  sort: 'name:asc',
+  file: null,
+};
 
 function readInitialState(): Partial<FileManagerViewState> {
   const query = new URL(usePage().url, 'http://localhost').searchParams;
@@ -96,8 +101,10 @@ function readInitialState(): Partial<FileManagerViewState> {
 
   if (query.get('q')) state.q = query.get('q')!;
   if (query.get('type')) state.type = query.get('type') as TypeFilter;
-  if (/^(name|modified|size):(asc|desc)$/.test(query.get('sort') ?? '')) state.sort = query.get('sort') as FileManagerViewState['sort'];
-  if (query.get('view') === 'cards' || query.get('view') === 'table') state.view = query.get('view') as FileViewMode;
+  if (/^(name|modified|size):(asc|desc)$/.test(query.get('sort') ?? ''))
+    state.sort = query.get('sort') as FileManagerViewState['sort'];
+  if (query.get('view') === 'cards' || query.get('view') === 'table')
+    state.view = query.get('view') as FileViewMode;
   if (query.get('file')) state.file = query.get('file');
 
   return state;
@@ -115,7 +122,9 @@ function visitPath(nextPath: string) {
 
   // The type, sort and view carry over to the next folder; the search and open file do not.
   const current = new URL(window.location.href).searchParams;
-  const kept = Object.fromEntries(['type', 'sort', 'view'].flatMap(key => (current.get(key) ? [[key, current.get(key)!]] : [])));
+  const kept = Object.fromEntries(
+    ['type', 'sort', 'view'].flatMap((key) => (current.get(key) ? [[key, current.get(key)!]] : [])),
+  );
 
   router.get(
     route('files.index'),
@@ -156,8 +165,7 @@ function syncUrl(state: FileManagerViewState) {
   Object.entries(params).forEach(([key, value]) => {
     if (value) {
       url.searchParams.set(key, value);
-    }
-    else {
+    } else {
       url.searchParams.delete(key);
     }
   });

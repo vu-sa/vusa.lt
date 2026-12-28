@@ -1,6 +1,10 @@
 import { seededRandom } from '@/Utils/seededRandom';
 
-export interface Bend { from: [number, number]; control: [number, number]; to: [number, number] }
+export interface Bend {
+  from: [number, number];
+  control: [number, number];
+  to: [number, number];
+}
 
 /** Drawn reaching in from the right and mirrored, so it comes from the top-left corner. */
 export const STEM_BEND: Bend = { from: [330, -6], control: [210, 10], to: [60, 34] };
@@ -11,7 +15,8 @@ export const along = ({ from, control, to }: Bend, t: number): [number, number] 
   (1 - t) ** 2 * from[1] + 2 * (1 - t) * t * control[1] + t ** 2 * to[1],
 ];
 
-const pathOf = (bend: Bend) => `M ${bend.from.join(' ')} Q ${bend.control.join(' ')} ${bend.to.join(' ')}`;
+const pathOf = (bend: Bend) =>
+  `M ${bend.from.join(' ')} Q ${bend.control.join(' ')} ${bend.to.join(' ')}`;
 export const STEM = pathOf(STEM_BEND);
 export const TWIG = pathOf(TWIG_BEND);
 
@@ -36,4 +41,7 @@ const needlesOn = (bend: Bend, count: number, length: number, random: () => numb
   }).flat();
 
 const random = seededRandom(1225);
-export const NEEDLES = [...needlesOn(STEM_BEND, 70, 20, random), ...needlesOn(TWIG_BEND, 16, 12, random)];
+export const NEEDLES = [
+  ...needlesOn(STEM_BEND, 70, 20, random),
+  ...needlesOn(TWIG_BEND, 16, 12, random),
+];

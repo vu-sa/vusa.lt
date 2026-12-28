@@ -31,7 +31,7 @@ export const Playground = meta.type<{ args: PickerArgs }>().story({
     disabled: { control: 'boolean' },
   },
   args: { clearable: true, minuteStep: 15, disabled: false },
-  render: args => ({
+  render: (args) => ({
     components: { DatePicker, DateTimePicker, TimePicker },
     setup: () => ({
       args,

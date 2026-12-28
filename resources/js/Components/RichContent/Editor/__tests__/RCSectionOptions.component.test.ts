@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RCSectionOptions from '../RCSectionOptions.vue';
 
@@ -20,7 +20,7 @@ function makeOptions(): SectionOptions {
  *  flat mode that heading is a <label>, so no button matches. That distinguishes the
  *  two render modes without depending on reka-ui internals shared with Select. */
 function findTrigger(wrapper: ReturnType<typeof mount>) {
-  return wrapper.findAll('button').find(b => b.text().includes('rich-content.section_options'));
+  return wrapper.findAll('button').find((b) => b.text().includes('rich-content.section_options'));
 }
 
 describe('RCSectionOptions', () => {
@@ -64,18 +64,27 @@ describe('RCSectionOptions', () => {
 
     await wrapper.findAll('input[type="text"]')[0]!.setValue('Mano antraštė');
 
-    expect(wrapper.emitted('update:modelValue')).toEqual([[{ ...options, title: 'Mano antraštė' }]]);
+    expect(wrapper.emitted('update:modelValue')).toEqual([
+      [{ ...options, title: 'Mano antraštė' }],
+    ]);
   });
 
   it.each([
     [undefined, true, 'true'],
     [undefined, false, 'false'],
     [true, false, 'true'],
-  ])('shows the separator switch as the page does: chosen %s, block default %s', (showSeparator, separatorDefault, checked) => {
-    const wrapper = mount(RCSectionOptions, {
-      props: { modelValue: { title: '', subtitle: '', showSeparator }, collapsible: false, separatorDefault },
-    });
+  ])(
+    'shows the separator switch as the page does: chosen %s, block default %s',
+    (showSeparator, separatorDefault, checked) => {
+      const wrapper = mount(RCSectionOptions, {
+        props: {
+          modelValue: { title: '', subtitle: '', showSeparator },
+          collapsible: false,
+          separatorDefault,
+        },
+      });
 
-    expect(wrapper.get('button[role="switch"]').attributes('aria-checked')).toBe(checked);
-  });
+      expect(wrapper.get('button[role="switch"]').attributes('aria-checked')).toBe(checked);
+    },
+  );
 });

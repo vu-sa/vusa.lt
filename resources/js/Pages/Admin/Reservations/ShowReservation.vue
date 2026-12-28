@@ -19,7 +19,10 @@
           {{ periodSummary }}
         </span>
         <span class="text-xs text-muted-foreground">
-          · {{ $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) }) }}
+          ·
+          {{
+            $t('reservations.record.submitted_on', { date: formatNearDate(reservation.created_at) })
+          }}
         </span>
       </template>
 
@@ -32,7 +35,11 @@
             :title="overdueAlertTitle"
             data-testid="reservation-overdue-alert"
           >
-            {{ overdueAction ? $t('reservations.record.overdue_hint_admin') : $t('reservations.record.overdue_hint_requester') }}
+            {{
+              overdueAction
+                ? $t('reservations.record.overdue_hint_admin')
+                : $t('reservations.record.overdue_hint_requester')
+            }}
             <template v-if="overdueAction" #actions>
               <Button
                 variant="outline"
@@ -60,8 +67,15 @@
 
       <template #content>
         <div class="space-y-8">
-          <section v-if="reservation.description?.trim()" :aria-label="$t('reservations.record.purpose')" data-slot="reservation-description">
-            <p class="max-w-prose whitespace-pre-wrap text-base leading-relaxed text-foreground" v-text="reservation.description.trim()" />
+          <section
+            v-if="reservation.description?.trim()"
+            :aria-label="$t('reservations.record.purpose')"
+            data-slot="reservation-description"
+          >
+            <p
+              class="max-w-prose text-base leading-relaxed whitespace-pre-wrap text-foreground"
+              v-text="reservation.description.trim()"
+            />
           </section>
 
           <section class="space-y-4" aria-labelledby="reservation-items-heading">
@@ -69,12 +83,24 @@
               {{ capitalize($tChoice('entities.resource.model', 2)) }}
             </h2>
             <ReservationProgress :states="reservationStates" />
-            <div v-if="resourceTenants.length > 1" class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="$t('reservations.dashboard.filters.tenant')" data-testid="tenant-filter">
+            <div
+              v-if="resourceTenants.length > 1"
+              class="flex flex-wrap items-center gap-1.5"
+              role="group"
+              :aria-label="$t('reservations.dashboard.filters.tenant')"
+              data-testid="tenant-filter"
+            >
               <button
                 v-for="option in tenantFilterOptions"
                 :key="option.value"
                 type="button"
-                :class="controlVariants({ size: 'sm', active: tenantFilter === option.value, voice: 'sentence' })"
+                :class="
+                  controlVariants({
+                    size: 'sm',
+                    active: tenantFilter === option.value,
+                    voice: 'sentence',
+                  })
+                "
                 :aria-pressed="tenantFilter === option.value"
                 :data-tenant-filter="option.value"
                 @click="tenantFilter = option.value"
@@ -82,7 +108,11 @@
                 {{ option.label }}
               </button>
             </div>
-            <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 u-panel py-8" data-testid="filtered-out">
+            <div
+              v-if="hasNoResourcesForTenant"
+              class="flex flex-col items-center gap-3 u-panel py-8"
+              data-testid="filtered-out"
+            >
               <p class="text-sm text-muted-foreground">
                 {{ $t('reservations.show.no_resources_for_tenant') }}
               </p>
@@ -108,10 +138,13 @@
       </template>
 
       <template #activity>
-        <RecordActivity v-if="showComments"
+        <RecordActivity
+          v-if="showComments"
           commentable-type="reservation"
           :commentable-id="reservation.id"
-          :mentionables-key="reservation.users.map(user => user.id).join(',')" @cancel-empty="hideComments" />
+          :mentionables-key="reservation.users.map((user) => user.id).join(',')"
+          @cancel-empty="hideComments"
+        />
         <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
       </template>
 
@@ -127,7 +160,10 @@
       </template>
     </RecordPage>
 
-    <Sheet :open="showReservationResourceCreateModal" @update:open="showReservationResourceCreateModal = $event">
+    <Sheet
+      :open="showReservationResourceCreateModal"
+      @update:open="showReservationResourceCreateModal = $event"
+    >
       <SheetContent
         :side
         :class="['flex flex-col p-0', sizeClasses]"
@@ -135,7 +171,11 @@
       >
         <SheetHeader class="border-b border-border px-6 py-4">
           <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
-            {{ RESERVATION_CARD_MODAL_TITLES.create_reservation_resource[$page.props.app.locale][reservationResourceFormRouteName] }}
+            {{
+              RESERVATION_CARD_MODAL_TITLES.create_reservation_resource[$page.props.app.locale][
+                reservationResourceFormRouteName
+              ]
+            }}
           </SheetTitle>
         </SheetHeader>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
@@ -180,9 +220,6 @@
 </template>
 
 <script setup lang="ts">
-import { useClipboard } from '@vueuse/core';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { computed, ref, watch, capitalize } from 'vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import {
   AlertCircle,
@@ -197,33 +234,42 @@ import {
   UserPlus,
   X,
 } from '@lucide/vue';
+import { useClipboard } from '@vueuse/core';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, ref, watch, capitalize } from 'vue';
 import { toast } from 'vue-sonner';
 
-import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
-import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
 import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
 import RecordPage, { type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, RecordAlert, SheetForm } from '@/Components/Patterns';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationDetailsSidebar from '@/Components/Reservations/ReservationDetailsSidebar.vue';
 import ReservationProgress from '@/Components/Reservations/ReservationProgress.vue';
 import ReservationResourceList from '@/Components/Reservations/ReservationResourceList.vue';
-import type { ReservationDecision, ReservationRecordPayload, ReservationTableRow } from '@/Components/Reservations/types';
+import type {
+  ReservationDecision,
+  ReservationRecordPayload,
+  ReservationTableRow,
+} from '@/Components/Reservations/types';
 import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
-import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useLiveChanges } from '@/Composables/useLiveChanges';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useSheetSide } from '@/Composables/useSheetSide';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
+import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
 import {
   getCancellablePivotIds,
   getLendablePivotIds,
@@ -235,8 +281,6 @@ import {
   summarizeStates,
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
-import { entityText } from '@/Utils/entityText';
-import { deleteDialog } from '@/Utils/deleteDialog';
 
 const { formatNearDate } = useDateFormatter();
 
@@ -248,11 +292,14 @@ const props = defineProps<{
   can: { update: boolean; delete: boolean; addUsers?: boolean };
   allResources?: App.Entities.Resource[];
 }>();
-const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
+const { showComments, revealComments, hideComments } = useRevealedComments(
+  () => props.commentsCount ?? 0,
+);
 
 const { change, changedIds, waiting } = useLiveChanges(
   () => `records.reservation.${props.reservation.id}`,
-  () => props.reservation.resources.map(resource => ({ ...resource, id: String(resource.pivot.id) })),
+  () =>
+    props.reservation.resources.map((resource) => ({ ...resource, id: String(resource.pivot.id) })),
 );
 
 const { side, sizeClasses } = useSheetSide();
@@ -271,26 +318,34 @@ const sections = computed<RecordPageSection[]>(() => [
 
 // --- Status, timing & alerts -------------------------------------------------------------------
 
-const reservationStates = computed(() => summarizeStates(
-  (props.reservation.resources ?? [])
-    .map(resource => resource.pivot?.state)
-    .filter((state): state is ReservationResourceState => state != null),
-));
+const reservationStates = computed(() =>
+  summarizeStates(
+    (props.reservation.resources ?? [])
+      .map((resource) => resource.pivot?.state)
+      .filter((state): state is ReservationResourceState => state != null),
+  ),
+);
 
-const isUnresolved = computed(() => (props.reservation.resources ?? []).some(
-  resource => resource.pivot != null && isPivotUnresolved(resource.pivot),
-));
+const isUnresolved = computed(() =>
+  (props.reservation.resources ?? []).some(
+    (resource) => resource.pivot != null && isPivotUnresolved(resource.pivot),
+  ),
+);
 
-const unresolvedItemCount = computed(() => (props.reservation.resources ?? []).filter(
-  resource => resource.pivot != null && isPivotUnresolved(resource.pivot),
-).length);
+const unresolvedItemCount = computed(
+  () =>
+    (props.reservation.resources ?? []).filter(
+      (resource) => resource.pivot != null && isPivotUnresolved(resource.pivot),
+    ).length,
+);
 
 const daysLate = computed(() => reservationDaysUnresolved(props.decisionTarget));
 
 const overdueAlertTitle = computed(() => {
-  const latePart = daysLate.value > 0
-    ? $tChoice('reservations.unresolved_days', daysLate.value, { count: String(daysLate.value) })
-    : $t('reservations.record.overdue_today');
+  const latePart =
+    daysLate.value > 0
+      ? $tChoice('reservations.unresolved_days', daysLate.value, { count: String(daysLate.value) })
+      : $t('reservations.record.overdue_today');
 
   return $tChoice('reservations.record.overdue_title', unresolvedItemCount.value, {
     count: String(unresolvedItemCount.value),
@@ -298,15 +353,23 @@ const overdueAlertTitle = computed(() => {
   });
 });
 
-const hasOverbooked = computed(() => (props.reservation.resources ?? []).some(
-  resource => ['created', 'reserved'].includes(resource.pivot.state) && (resource.lowestCapacityAtDateTimeRange ?? 0) < 0,
-));
+const hasOverbooked = computed(() =>
+  (props.reservation.resources ?? []).some(
+    (resource) =>
+      ['created', 'reserved'].includes(resource.pivot.state) &&
+      (resource.lowestCapacityAtDateTimeRange ?? 0) < 0,
+  ),
+);
 
 const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
 
-const periodSummary = computed(() =>
-  formatEventDateSpan(props.reservation.start_time, props.reservation.end_time, { locale: locale.value }).primary);
+const periodSummary = computed(
+  () =>
+    formatEventDateSpan(props.reservation.start_time, props.reservation.end_time, {
+      locale: locale.value,
+    }).primary,
+);
 
 // --- Unit filter -------------------------------------------------------------------------------
 
@@ -318,7 +381,11 @@ const resourceTenants = computed(() => {
   props.reservation.resources?.forEach((resource) => {
     if (resource.tenant) {
       const id = String(resource.tenant.id);
-      const current = tenants.get(id) ?? { id, shortname: resource.tenant.shortname ?? '', count: 0 };
+      const current = tenants.get(id) ?? {
+        id,
+        shortname: resource.tenant.shortname ?? '',
+        count: 0,
+      };
       current.count += 1;
       tenants.set(id, current);
     }
@@ -329,18 +396,22 @@ const resourceTenants = computed(() => {
 
 const tenantFilterOptions = computed(() => [
   { value: 'all', label: `${entityText('all', 'tenant')} · ${props.reservation.resources.length}` },
-  ...resourceTenants.value.map(tenant => ({
+  ...resourceTenants.value.map((tenant) => ({
     value: tenant.id,
     label: `${$t(tenant.shortname)} · ${tenant.count}`,
   })),
 ]);
 
-const visibleResources = computed(() => (props.reservation.resources ?? []).filter(
-  resource => tenantFilter.value === 'all' || String(resource.tenant?.id) === tenantFilter.value,
-));
+const visibleResources = computed(() =>
+  (props.reservation.resources ?? []).filter(
+    (resource) =>
+      tenantFilter.value === 'all' || String(resource.tenant?.id) === tenantFilter.value,
+  ),
+);
 
-const hasNoResourcesForTenant = computed(() =>
-  Boolean(props.reservation.resources?.length) && visibleResources.value.length === 0);
+const hasNoResourcesForTenant = computed(
+  () => Boolean(props.reservation.resources?.length) && visibleResources.value.length === 0,
+);
 
 // --- Actions -----------------------------------------------------------------------------------
 
@@ -352,7 +423,9 @@ const decisionScope = ref<ReservationTableRow>(props.decisionTarget);
 const primaryDecision = computed(() => {
   const primary = getPrimaryAction({
     ...props.decisionTarget,
-    resources: props.decisionTarget.resources.filter(resource => !isPivotUnresolved(resource.pivot)),
+    resources: props.decisionTarget.resources.filter(
+      (resource) => !isPivotUnresolved(resource.pivot),
+    ),
   });
 
   return primary?.kind === 'close' ? null : primary;
@@ -364,7 +437,7 @@ const cancellablePivotIds = computed(() => getCancellablePivotIds(props.decision
 // The overdue alert acts on the overdue items alone, never on the rest of the reservation.
 const overdueTarget = computed<ReservationTableRow>(() => ({
   ...props.decisionTarget,
-  resources: props.decisionTarget.resources.filter(resource => isPivotUnresolved(resource.pivot)),
+  resources: props.decisionTarget.resources.filter((resource) => isPivotUnresolved(resource.pivot)),
 }));
 const overdueAction = computed(() => getPrimaryAction(overdueTarget.value));
 
@@ -375,8 +448,12 @@ const showDecisionAsPrimary = computed(() => {
 });
 
 /** A manager's step comes first; otherwise several collected items are marked together. */
-const showLendAsPrimary = computed(() => !showDecisionAsPrimary.value
-  && (lendablePivotIds.value.length > 1 || (lendablePivotIds.value.length === 1 && !props.can.update)));
+const showLendAsPrimary = computed(
+  () =>
+    !showDecisionAsPrimary.value &&
+    (lendablePivotIds.value.length > 1 ||
+      (lendablePivotIds.value.length === 1 && !props.can.update)),
+);
 
 const primaryAction = computed<ActionDescriptor | undefined>(() => {
   if (showDecisionAsPrimary.value && primaryDecision.value) {
@@ -397,7 +474,9 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
     return { key: 'lend-all', label: count > 1 ? `${verb} (${count})` : verb, icon: PackageCheck };
   }
 
-  return props.can.update ? { key: 'add-resource', label: entityText('add', 'resource'), icon: Plus } : undefined;
+  return props.can.update
+    ? { key: 'add-resource', label: entityText('add', 'resource'), icon: Plus }
+    : undefined;
 });
 
 /** What the header and the overdue alert act on, so the list does not offer the same again. */
@@ -411,31 +490,63 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (props.can.update && (showDecisionAsPrimary.value || showLendAsPrimary.value)) {
-    actions.push({ key: 'add-resource', group: 'work', label: entityText('add', 'resource'), icon: Plus });
+    actions.push({
+      key: 'add-resource',
+      group: 'work',
+      label: entityText('add', 'resource'),
+      icon: Plus,
+    });
   }
 
   if (canAddUsers.value) {
-    actions.push({ key: 'add-user', group: 'work', label: $t('reservations.record.add_participant'), icon: UserPlus });
+    actions.push({
+      key: 'add-user',
+      group: 'work',
+      label: $t('reservations.record.add_participant'),
+      icon: UserPlus,
+    });
   }
 
   if (rejectablePivotIds.value.length > 1) {
-    actions.push({ key: 'reject-all', group: 'change', label: $t('reservations.actions.reject'), icon: X, destructive: true });
+    actions.push({
+      key: 'reject-all',
+      group: 'change',
+      label: $t('reservations.actions.reject'),
+      icon: X,
+      destructive: true,
+    });
   }
 
   if (cancellablePivotIds.value.length > 0) {
-    actions.push({ key: 'cancel-all', group: 'change', label: $t('reservations.actions.cancel_reservation'), icon: Ban, destructive: true });
+    actions.push({
+      key: 'cancel-all',
+      group: 'change',
+      label: $t('reservations.actions.cancel_reservation'),
+      icon: Ban,
+      destructive: true,
+    });
   }
 
   actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Link2 });
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'reservation'), icon: Trash2, destructive: true });
+    actions.push({
+      key: 'delete',
+      group: 'delete',
+      role: 'delete',
+      label: entityText('delete', 'reservation'),
+      icon: Trash2,
+      destructive: true,
+    });
   }
 
   return actions;
 });
 
-function openDecision(next: ReservationDecision, scope: ReservationTableRow = props.decisionTarget): void {
+function openDecision(
+  next: ReservationDecision,
+  scope: ReservationTableRow = props.decisionTarget,
+): void {
   decisionKind.value = next;
   decisionScope.value = scope;
   decideAllOpen.value = true;
@@ -497,9 +608,13 @@ const reservationUserForm = useForm({
 
 const selectedUsersList = ref<MemberHit[]>([]);
 
-watch(selectedUsersList, (users) => {
-  reservationUserForm.users = users.map(user => user.id);
-}, { deep: true });
+watch(
+  selectedUsersList,
+  (users) => {
+    reservationUserForm.users = users.map((user) => user.id);
+  },
+  { deep: true },
+);
 
 const handleAddResource = () => {
   reservationResourceFormRouteName.value = 'reservationResources.store';
@@ -524,16 +639,27 @@ const handleSubmitUserForm = () => {
   });
 };
 
-const editReservationResource = ({ id, pivot }: {
+const editReservationResource = ({
+  id,
+  pivot,
+}: {
   id: string;
-  pivot: { id: number | string; resource_id?: string; quantity: number; start_time: string | null; end_time: string | null };
+  pivot: {
+    id: number | string;
+    resource_id?: string;
+    quantity: number;
+    start_time: string | null;
+    end_time: string | null;
+  };
 }) => {
   reservationResourceForm.reset();
   reservationResourceForm.id = String(pivot.id);
   reservationResourceForm.resource_id = String(pivot.resource_id ?? id);
   reservationResourceForm.quantity = Number(pivot.quantity);
-  reservationResourceForm.start_time = parseDate(pivot.start_time ?? props.reservation.start_time)?.getTime() ?? Date.now();
-  reservationResourceForm.end_time = parseDate(pivot.end_time ?? props.reservation.end_time)?.getTime() ?? Date.now();
+  reservationResourceForm.start_time =
+    parseDate(pivot.start_time ?? props.reservation.start_time)?.getTime() ?? Date.now();
+  reservationResourceForm.end_time =
+    parseDate(pivot.end_time ?? props.reservation.end_time)?.getTime() ?? Date.now();
 
   reservationResourceFormRouteName.value = 'reservationResources.update';
   currentlyUsedCapacity.value = Number(pivot.quantity);

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RCSection from '../RCSection.vue';
 
@@ -34,7 +34,9 @@ describe('RCSection — editable (full-screen editor)', () => {
   });
 
   it('renders the title at the configured heading level', () => {
-    const wrapper = mount(RCSection, { props: { title: 'Nariai', headingLevel: 3, editable: true } });
+    const wrapper = mount(RCSection, {
+      props: { title: 'Nariai', headingLevel: 3, editable: true },
+    });
     expect(wrapper.find('h3[contenteditable]').exists()).toBe(true);
     expect(wrapper.find('h2').exists()).toBe(false);
   });

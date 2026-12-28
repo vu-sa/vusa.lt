@@ -45,7 +45,14 @@
 import { Clock } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ListboxContent, ListboxItem, ListboxRoot, type AcceptableValue } from 'reka-ui';
-import { computed, ref, useTemplateRef, watch, type ComponentPublicInstance, type HTMLAttributes } from 'vue';
+import {
+  computed,
+  ref,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+  type HTMLAttributes,
+} from 'vue';
 
 import type { InputVariants } from '@/Components/ui/input';
 import { PickerField } from '@/Components/ui/picker-field';
@@ -56,33 +63,36 @@ import type { TimeValue } from './types';
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  modelValue?: TimeValue;
-  class?: HTMLAttributes['class'];
-  minuteStep?: number;
-  hourRange?: [number, number]; // [min, max]
-  disabled?: boolean;
-  /** Shown when no time is set. */
-  placeholder?: string;
-  /** Adds an inline clear affordance that emits `undefined`. */
-  clearable?: boolean;
-  size?: InputVariants['size'];
-  /** `ghost` for editing in place, without an icon or a list. */
-  variant?: InputVariants['variant'];
-  /** Starts the suggestion list here and runs it `suggestionHours` forward, instead of the whole day. */
-  suggestFrom?: TimeValue;
-  suggestionHours?: number;
-}>(), {
-  suggestFrom: undefined,
-  suggestionHours: 6,
-  minuteStep: 5,
-  hourRange: () => [0, 23] as [number, number],
-  disabled: false,
-  placeholder: '--:--',
-  size: 'default',
-  variant: 'default',
-  clearable: false,
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue?: TimeValue;
+    class?: HTMLAttributes['class'];
+    minuteStep?: number;
+    hourRange?: [number, number]; // [min, max]
+    disabled?: boolean;
+    /** Shown when no time is set. */
+    placeholder?: string;
+    /** Adds an inline clear affordance that emits `undefined`. */
+    clearable?: boolean;
+    size?: InputVariants['size'];
+    /** `ghost` for editing in place, without an icon or a list. */
+    variant?: InputVariants['variant'];
+    /** Starts the suggestion list here and runs it `suggestionHours` forward, instead of the whole day. */
+    suggestFrom?: TimeValue;
+    suggestionHours?: number;
+  }>(),
+  {
+    suggestFrom: undefined,
+    suggestionHours: 6,
+    minuteStep: 5,
+    hourRange: () => [0, 23] as [number, number],
+    disabled: false,
+    placeholder: '--:--',
+    size: 'default',
+    variant: 'default',
+    clearable: false,
+  },
+);
 
 const emit = defineEmits<(e: 'update:modelValue', value: TimeValue | undefined) => void>();
 
@@ -94,10 +104,13 @@ const selectedTime = ref<TimeValue | undefined>(props.modelValue);
 /** What the field shows while typing; it snaps back to a saved time on blur. */
 const text = ref(format(selectedTime.value));
 
-watch(() => format(props.modelValue), () => {
-  selectedTime.value = props.modelValue ? { ...props.modelValue } : undefined;
-  text.value = format(selectedTime.value);
-});
+watch(
+  () => format(props.modelValue),
+  () => {
+    selectedTime.value = props.modelValue ? { ...props.modelValue } : undefined;
+    text.value = format(selectedTime.value);
+  },
+);
 
 const minutesOf = (time: TimeValue) => time.hour * 60 + time.minute;
 
@@ -126,10 +139,10 @@ watch(list, async (mounted) => {
   }
 
   // After reka's own focus pass, which scrolls to the first item when nothing is chosen.
-  await new Promise(resolve => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   const element = list.value?.$el as HTMLElement | undefined;
   const target = format(selectedTime.value ?? { hour: 8, minute: 0 });
-  const index = Math.max(0, suggestions.value.filter(time => time <= target).length - 1);
+  const index = Math.max(0, suggestions.value.filter((time) => time <= target).length - 1);
   const item = element?.querySelectorAll<HTMLElement>('[role="option"]')[index];
   if (element && item) {
     element.scrollTop = item.offsetTop - item.offsetHeight * 2;
@@ -187,8 +200,7 @@ function commit(): void {
   const time = parseTimeValue(text.value, props.hourRange);
   if (time) {
     select(time);
-  }
-  else {
+  } else {
     text.value = format(selectedTime.value);
   }
 }

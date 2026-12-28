@@ -36,18 +36,32 @@ export interface PrefilledValue {
 export function localizedLabel(label: LocalizedLabel | undefined, locale: string): string {
   if (label === null || label === undefined) return '';
   if (typeof label !== 'object') return String(label);
-  return String(label[locale] ?? label.lt ?? Object.values(label).find(value => value !== null) ?? '');
+  return String(
+    label[locale] ?? label.lt ?? Object.values(label).find((value) => value !== null) ?? '',
+  );
 }
 
-export function initialValue(field: RegistrationFieldDefinition, locale: string, prefill?: PrefilledValue): RegistrationValue {
-  const value = prefill?.value ?? (typeof field.default_value === 'boolean' ? field.default_value : localizedLabel(field.default_value, locale));
+export function initialValue(
+  field: RegistrationFieldDefinition,
+  locale: string,
+  prefill?: PrefilledValue,
+): RegistrationValue {
+  const value =
+    prefill?.value ??
+    (typeof field.default_value === 'boolean'
+      ? field.default_value
+      : localizedLabel(field.default_value, locale));
   if (field.type === 'boolean') return [true, 'true', 1, '1'].includes(value);
   if (value === '') return null;
-  if (field.type === 'number') return Number.isFinite(Number(value)) ? Number(value) : String(value);
+  if (field.type === 'number')
+    return Number.isFinite(Number(value)) ? Number(value) : String(value);
   if (['enum', 'select'].includes(field.type)) {
     const options = field.options ?? [];
-    const option = options.find(option => String(option.value) === String(value))
-      ?? (!prefill ? options.find(option => localizedLabel(option.label, locale) === String(value)) : undefined);
+    const option =
+      options.find((option) => String(option.value) === String(value)) ??
+      (!prefill
+        ? options.find((option) => localizedLabel(option.label, locale) === String(value))
+        : undefined);
     return option?.value ?? value;
   }
   return String(value);

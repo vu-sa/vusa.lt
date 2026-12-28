@@ -6,7 +6,11 @@
     :cancel-label="$t('meetings.item.leave_unsaved.stay')"
     :confirm-label="$t('meetings.item.leave_unsaved.leave')"
     destructive
-    @update:open="value => { if (!value) $emit('stay') }"
+    @update:open="
+      (value) => {
+        if (!value) $emit('stay');
+      }
+    "
     @confirm="$emit('leave')"
   />
 </template>

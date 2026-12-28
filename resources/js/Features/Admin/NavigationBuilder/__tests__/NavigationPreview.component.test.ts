@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import NavigationPreview from '@/Features/Admin/NavigationBuilder/NavigationPreview.vue';
 import type { AdminNavigationRoot } from '@/Features/Admin/NavigationBuilder/types';
@@ -22,7 +22,18 @@ function makeRoot(): AdminNavigationRoot {
     extra_attributes: {},
     cols: 3,
     links: [
-      [{ id: 10, name: 'Hero', url: '/a', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' } }],
+      [
+        {
+          id: 10,
+          name: 'Hero',
+          url: '/a',
+          parent_id: 1,
+          lang: 'lt',
+          order: 0,
+          is_active: true,
+          extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' },
+        },
+      ],
       [],
       [],
     ],

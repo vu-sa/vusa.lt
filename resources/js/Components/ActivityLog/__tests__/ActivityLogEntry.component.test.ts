@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, test, expect } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 import type { ActivityEntry, ActivityEvent } from '@/Types/activityLog';
@@ -53,7 +53,11 @@ describe('ActivityLogEntry', () => {
 
   test('a non-root subject renders the subject badge', () => {
     const wrapper = mount(ActivityLogEntry, {
-      props: { entry: makeEntry({ subject: { type: 'vote', id: '1', label: 'Balsavimas', is_root: false } }) },
+      props: {
+        entry: makeEntry({
+          subject: { type: 'vote', id: '1', label: 'Balsavimas', is_root: false },
+        }),
+      },
       global: { stubs: commonStubs },
     });
 
@@ -62,7 +66,11 @@ describe('ActivityLogEntry', () => {
 
   test('a root subject does not render the subject badge', () => {
     const wrapper = mount(ActivityLogEntry, {
-      props: { entry: makeEntry({ subject: { type: 'meeting', id: '1', label: 'Posėdis', is_root: true } }) },
+      props: {
+        entry: makeEntry({
+          subject: { type: 'meeting', id: '1', label: 'Posėdis', is_root: true },
+        }),
+      },
       global: { stubs: commonStubs },
     });
 
@@ -77,7 +85,15 @@ describe('ActivityLogEntry', () => {
         entry: makeEntry({
           event: 'updated',
           changes: [
-            { key: 'status', label: 'būsena', type: 'text', old: 'open', new: 'resolved', old_display: 'open', new_display: 'resolved' },
+            {
+              key: 'status',
+              label: 'būsena',
+              type: 'text',
+              old: 'open',
+              new: 'resolved',
+              old_display: 'open',
+              new_display: 'resolved',
+            },
           ],
         }),
       },

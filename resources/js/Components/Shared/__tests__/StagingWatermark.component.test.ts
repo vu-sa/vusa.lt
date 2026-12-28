@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import StagingWatermark from '@/Components/Shared/StagingWatermark.vue';
@@ -22,7 +22,9 @@ describe('StagingWatermark', () => {
     const watermark = mount(StagingWatermark).get('[data-slot="staging-watermark"]');
 
     expect(watermark.attributes('aria-hidden')).toBe('true');
-    expect(watermark.classes()).toEqual(expect.arrayContaining(['fixed', 'inset-0', 'pointer-events-none', 'print:hidden']));
+    expect(watermark.classes()).toEqual(
+      expect.arrayContaining(['fixed', 'inset-0', 'pointer-events-none', 'print:hidden']),
+    );
     expect(watermark.attributes('style')).toContain('STAGING');
     expect(watermark.attributes('style')).toContain(encodeURIComponent('BANDOMOJI APLINKA'));
   });

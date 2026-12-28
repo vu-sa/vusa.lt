@@ -3,7 +3,6 @@ import { onBeforeUnmount, shallowReactive, watch } from 'vue';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import type { Point } from '../treeShape';
-
 import { isAtRest, restingWeight, stepWeight, type Weight } from './stringPhysics';
 
 export interface Hung {
@@ -52,8 +51,7 @@ export function useHangingPhysics(hung: () => Hung[]) {
     }
     if (!active.size) {
       stop();
-    }
-    else if (frame === null && typeof requestAnimationFrame !== 'undefined') {
+    } else if (frame === null && typeof requestAnimationFrame !== 'undefined') {
       frame = requestAnimationFrame(tick);
     }
   };
@@ -70,7 +68,10 @@ export function useHangingPhysics(hung: () => Hung[]) {
       stepped.set(id, anchor);
       const anchorMoved = before !== undefined && (anchor.x !== before.x || anchor.y !== before.y);
       const previous = weights.get(id);
-      const weight = previous && !reducedMotion ? stepWeight(previous, anchor, length, dt) : restingWeight(anchor, length);
+      const weight =
+        previous && !reducedMotion
+          ? stepWeight(previous, anchor, length, dt)
+          : restingWeight(anchor, length);
       // Sleeps only once its tie point stops too, and where the swing left it: snapping it under a
       // still-turning tree, or onto its rest point at the end, made the motion judder.
       if (!previous || reducedMotion || (!anchorMoved && isAtRest(weight, anchor, length))) {
@@ -95,7 +96,12 @@ export function useHangingPhysics(hung: () => Hung[]) {
       seen.add(id);
       const previous = anchors.get(id);
       // Any move wakes it: holding back small ones until they added up made a slow turn's tail stutter.
-      if (!previous || length !== previous.length || anchor.x !== previous.anchor.x || anchor.y !== previous.anchor.y) {
+      if (
+        !previous ||
+        length !== previous.length ||
+        anchor.x !== previous.anchor.x ||
+        anchor.y !== previous.anchor.y
+      ) {
         active.add(id);
       }
       anchors.set(id, placement);

@@ -1,6 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils';
-import { ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { ref } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 import type { CommentData, DiscussionLayout } from '@/Types/discussions';
@@ -16,7 +16,10 @@ const mocks = vi.hoisted(() => ({
   updateComment: vi.fn(),
   deleteComment: vi.fn(),
   resetComposer: vi.fn(),
-  nextDraft: { body: '<p>new</p>', mode: 'comment', imageIds: [], dutiableId: null } as Record<string, unknown>,
+  nextDraft: { body: '<p>new</p>', mode: 'comment', imageIds: [], dutiableId: null } as Record<
+    string,
+    unknown
+  >,
   channel: {} as Record<string, (comment: CommentData) => void>,
 }));
 
@@ -27,7 +30,11 @@ vi.mock('@/Composables/useDiscussionApi', () => ({
 }));
 
 vi.mock('@/Composables/useDiscussionChannel', () => ({
-  useDiscussionChannel: (_type: string, _id: string, handlers: Record<string, (comment: CommentData) => void>) => {
+  useDiscussionChannel: (
+    _type: string,
+    _id: string,
+    handlers: Record<string, (comment: CommentData) => void>,
+  ) => {
     mocks.channel = handlers;
     return { members: ref([]), connect: vi.fn(), disconnect: vi.fn(), whisperTyping: vi.fn() };
   },
@@ -45,7 +52,8 @@ vi.mock('@/Components/Discussions/CommentComposer.vue', async () => {
       emits: ['submit', 'cancel'],
       data: () => ({ draft: mocks.nextDraft }),
       methods: { reset: mocks.resetComposer },
-      template: '<button class="composer-stub" :data-modes="(modes || []).join(\',\')" @click="$emit(\'submit\', draft)">composer</button>',
+      template:
+        '<button class="composer-stub" :data-modes="(modes || []).join(\',\')" @click="$emit(\'submit\', draft)">composer</button>',
     }),
   };
 });
@@ -86,20 +94,30 @@ const stubs = {
   DropdownMenuItem: { template: '<div><slot /></div>' },
 };
 
-function thread(comments: CommentData[], layout: DiscussionLayout = 'comments', canModerate = false) {
+function thread(
+  comments: CommentData[],
+  layout: DiscussionLayout = 'comments',
+  canModerate = false,
+) {
   return {
     comments,
     meta: {
-      capabilities: { layout, topics: layout !== 'conversation', polls: layout !== 'conversation', images: true },
+      capabilities: {
+        layout,
+        topics: layout !== 'conversation',
+        polls: layout !== 'conversation',
+        images: true,
+      },
       me: { duties: [], default_dutiable_id: null, can_moderate: canModerate },
     },
   };
 }
 
-const mountPanel = (commentableType = 'meeting', extraProps: Record<string, unknown> = {}) => mount(DiscussionPanel, {
-  props: { commentableType, commentableId: 'x1', ...extraProps },
-  global: { stubs },
-});
+const mountPanel = (commentableType = 'meeting', extraProps: Record<string, unknown> = {}) =>
+  mount(DiscussionPanel, {
+    props: { commentableType, commentableId: 'x1', ...extraProps },
+    global: { stubs },
+  });
 
 /** The root composer mounts when its stand-in field takes focus. */
 async function openComposer(wrapper: ReturnType<typeof mountPanel>) {
@@ -107,7 +125,8 @@ async function openComposer(wrapper: ReturnType<typeof mountPanel>) {
   await flushPromises();
 }
 
-const topic = (overrides: Partial<CommentData> = {}) => makeComment({ kind: 'topic', title: 'Kaip ruoštis posėdžiui?', ...overrides });
+const topic = (overrides: Partial<CommentData> = {}) =>
+  makeComment({ kind: 'topic', title: 'Kaip ruoštis posėdžiui?', ...overrides });
 
 describe('DiscussionPanel', () => {
   beforeEach(() => {
@@ -116,7 +135,7 @@ describe('DiscussionPanel', () => {
     mocks.nextDraft = { body: '<p>new</p>', mode: 'comment', imageIds: [], dutiableId: null };
   });
 
-  it('refetches the mention list when the parent\'s people change', async () => {
+  it("refetches the mention list when the parent's people change", async () => {
     mocks.fetchThread.mockResolvedValue(thread([]));
 
     const wrapper = mountPanel('supportRequest', { mentionablesKey: 'u1' });
@@ -132,7 +151,10 @@ describe('DiscussionPanel', () => {
 
   it('drops every way to write or react when the record is archived', async () => {
     const archived = thread([makeComment()]);
-    mocks.fetchThread.mockResolvedValue({ ...archived, meta: { ...archived.meta, me: { ...archived.meta.me, can_comment: false } } });
+    mocks.fetchThread.mockResolvedValue({
+      ...archived,
+      meta: { ...archived.meta, me: { ...archived.meta.me, can_comment: false } },
+    });
 
     const wrapper = mountPanel();
     await flushPromises();
@@ -143,9 +165,22 @@ describe('DiscussionPanel', () => {
   });
 
   it('renders fetched threads with their replies', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([
-      makeComment({ id: 'root1', body: '<p>Root one</p>', replies: [makeComment({ id: 'rep1', parent_id: 'root1', thread_root_id: 'root1', body: '<p>A reply</p>' })] }),
-    ]));
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        makeComment({
+          id: 'root1',
+          body: '<p>Root one</p>',
+          replies: [
+            makeComment({
+              id: 'rep1',
+              parent_id: 'root1',
+              thread_root_id: 'root1',
+              body: '<p>A reply</p>',
+            }),
+          ],
+        }),
+      ]),
+    );
 
     const wrapper = mountPanel('agendaItem');
     await flushPromises();
@@ -155,7 +190,14 @@ describe('DiscussionPanel', () => {
   });
 
   it('shows the latest replies and folds the earlier ones', async () => {
-    const replies = [1, 2, 3, 4].map(n => makeComment({ id: `r${n}`, parent_id: 'root1', thread_root_id: 'root1', body: `<p>Reply ${n}</p>` }));
+    const replies = [1, 2, 3, 4].map((n) =>
+      makeComment({
+        id: `r${n}`,
+        parent_id: 'root1',
+        thread_root_id: 'root1',
+        body: `<p>Reply ${n}</p>`,
+      }),
+    );
     mocks.fetchThread.mockResolvedValue(thread([makeComment({ id: 'root1', replies })]));
 
     const wrapper = mountPanel();
@@ -205,7 +247,9 @@ describe('DiscussionPanel', () => {
     await flushPromises();
     await openComposer(learning);
     expect(learning.find('.composer-stub').attributes('data-modes')).toBe('comment,topic,poll');
-    expect(learning.find('[data-testid="discussion-empty"]').text()).toBe('discussions.empty_topics');
+    expect(learning.find('[data-testid="discussion-empty"]').text()).toBe(
+      'discussions.empty_topics',
+    );
 
     mocks.fetchThread.mockResolvedValue(thread([], 'conversation'));
     const support = mountPanel('supportRequest');
@@ -215,11 +259,13 @@ describe('DiscussionPanel', () => {
   });
 
   it('lists open topics above comments and keeps closed topics folded away', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([
-      makeComment({ id: 'c1', body: '<p>Plain comment</p>' }),
-      topic({ id: 't1', title: 'Atvira tema' }),
-      topic({ id: 't2', title: 'Užbaigta tema', is_closed: true }),
-    ]));
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        makeComment({ id: 'c1', body: '<p>Plain comment</p>' }),
+        topic({ id: 't1', title: 'Atvira tema' }),
+        topic({ id: 't2', title: 'Užbaigta tema', is_closed: true }),
+      ]),
+    );
 
     const wrapper = mountPanel();
     await flushPromises();
@@ -234,9 +280,20 @@ describe('DiscussionPanel', () => {
   });
 
   it('heads a topic with its title and author only, in body tracking', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([
-      topic({ id: 't1', title: 'Atvira tema', author_duty: { dutiable_id: 'd1', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: true } }),
-    ]));
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        topic({
+          id: 't1',
+          title: 'Atvira tema',
+          author_duty: {
+            dutiable_id: 'd1',
+            name: 'Koordinatorius',
+            institution: 'MIF SA',
+            use_original_duty_name: true,
+          },
+        }),
+      ]),
+    );
 
     const wrapper = mountPanel();
     await flushPromises();
@@ -250,9 +307,29 @@ describe('DiscussionPanel', () => {
 
   it('opens a topic the author just started, and closes it from its body', async () => {
     mocks.fetchThread.mockResolvedValue(thread([], 'topics'));
-    mocks.nextDraft = { body: '<p>Body</p>', mode: 'topic', title: 'Nauja tema', imageIds: [], dutiableId: null };
-    mocks.postComment.mockResolvedValue(topic({ id: 't9', title: 'Nauja tema', body: '<p>Body</p>', can: { update: true, delete: true, resolve: true } }));
-    mocks.closeTopic.mockResolvedValue(topic({ id: 't9', title: 'Nauja tema', is_closed: true, can: { update: true, delete: true, resolve: true } }));
+    mocks.nextDraft = {
+      body: '<p>Body</p>',
+      mode: 'topic',
+      title: 'Nauja tema',
+      imageIds: [],
+      dutiableId: null,
+    };
+    mocks.postComment.mockResolvedValue(
+      topic({
+        id: 't9',
+        title: 'Nauja tema',
+        body: '<p>Body</p>',
+        can: { update: true, delete: true, resolve: true },
+      }),
+    );
+    mocks.closeTopic.mockResolvedValue(
+      topic({
+        id: 't9',
+        title: 'Nauja tema',
+        is_closed: true,
+        can: { update: true, delete: true, resolve: true },
+      }),
+    );
 
     const wrapper = mountPanel('learningStep');
     await flushPromises();
@@ -269,19 +346,33 @@ describe('DiscussionPanel', () => {
   });
 
   it('leaves a "Komentaras ištrintas" placeholder where a deleted comment was, replies kept', async () => {
-    const reply = makeComment({ id: 'rep1', parent_id: 'root1', thread_root_id: 'root1', body: '<p>Rugsėjo 30 d.</p>' });
-    mocks.fetchThread.mockResolvedValue(thread([
-      makeComment({ id: 'root1', body: '<p>Kada kitas posėdis?</p>', can: { update: true, delete: true, resolve: false }, replies: [reply] }),
-    ]));
-    mocks.deleteComment.mockResolvedValue(makeComment({
-      id: 'root1',
-      body: '',
-      is_erased: true,
-      user: { id: null, name: null, profile_photo_path: null },
-      can: { update: false, delete: false, resolve: false },
-      // The destroy endpoint returns the comment alone; its replies stay where they are.
-      replies: undefined,
-    }));
+    const reply = makeComment({
+      id: 'rep1',
+      parent_id: 'root1',
+      thread_root_id: 'root1',
+      body: '<p>Rugsėjo 30 d.</p>',
+    });
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        makeComment({
+          id: 'root1',
+          body: '<p>Kada kitas posėdis?</p>',
+          can: { update: true, delete: true, resolve: false },
+          replies: [reply],
+        }),
+      ]),
+    );
+    mocks.deleteComment.mockResolvedValue(
+      makeComment({
+        id: 'root1',
+        body: '',
+        is_erased: true,
+        user: { id: null, name: null, profile_photo_path: null },
+        can: { update: false, delete: false, resolve: false },
+        // The destroy endpoint returns the comment alone; its replies stay where they are.
+        replies: undefined,
+      }),
+    );
 
     const wrapper = mountPanel();
     await flushPromises();
@@ -296,14 +387,25 @@ describe('DiscussionPanel', () => {
   });
 
   it('shows the duty the author wrote as', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([
-      makeComment({ author_duty: { dutiable_id: 'd1', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: true } }),
-    ]));
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        makeComment({
+          author_duty: {
+            dutiable_id: 'd1',
+            name: 'Koordinatorius',
+            institution: 'MIF SA',
+            use_original_duty_name: true,
+          },
+        }),
+      ]),
+    );
 
     const wrapper = mountPanel();
     await flushPromises();
 
-    expect(wrapper.find('[data-testid="comment-author-duty"]').text()).toBe('Koordinatorius · MIF SA');
+    expect(wrapper.find('[data-testid="comment-author-duty"]').text()).toBe(
+      'Koordinatorius · MIF SA',
+    );
   });
 
   it('marks the reply button while its reply box is open and closes the box on a second press', async () => {
@@ -328,7 +430,14 @@ describe('DiscussionPanel', () => {
     const wrapper = mountPanel();
     await flushPromises();
 
-    mocks.channel.onCreated!(topic({ id: 't-live', title: 'Live topic', user: { id: 'someone-else', name: 'Ona', profile_photo_path: null }, can: { update: true, delete: true, resolve: true } }));
+    mocks.channel.onCreated!(
+      topic({
+        id: 't-live',
+        title: 'Live topic',
+        user: { id: 'someone-else', name: 'Ona', profile_photo_path: null },
+        can: { update: true, delete: true, resolve: true },
+      }),
+    );
     await flushPromises();
     await wrapper.find('[data-testid="topic-toggle"]').trigger('click');
 
@@ -338,8 +447,12 @@ describe('DiscussionPanel', () => {
   });
 
   it('closes an open reply box when its topic is closed', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([topic({ id: 't1', can: { update: false, delete: false, resolve: true } })]));
-    mocks.closeTopic.mockResolvedValue(topic({ id: 't1', is_closed: true, can: { update: false, delete: false, resolve: true } }));
+    mocks.fetchThread.mockResolvedValue(
+      thread([topic({ id: 't1', can: { update: false, delete: false, resolve: true } })]),
+    );
+    mocks.closeTopic.mockResolvedValue(
+      topic({ id: 't1', is_closed: true, can: { update: false, delete: false, resolve: true } }),
+    );
     const wrapper = mountPanel();
     await flushPromises();
     await wrapper.find('[data-testid="topic-toggle"]').trigger('click');
@@ -355,7 +468,14 @@ describe('DiscussionPanel', () => {
 
   it('likes a comment from its action bar', async () => {
     mocks.fetchThread.mockResolvedValue(thread([makeComment({ id: 'c1' })]));
-    mocks.toggleReaction.mockResolvedValue(makeComment({ id: 'c1', reactions: [{ emoji: '👍', count: 1, reacted_by_me: true, users: [{ id: 'u1', name: 'Author' }] }] }));
+    mocks.toggleReaction.mockResolvedValue(
+      makeComment({
+        id: 'c1',
+        reactions: [
+          { emoji: '👍', count: 1, reacted_by_me: true, users: [{ id: 'u1', name: 'Author' }] },
+        ],
+      }),
+    );
 
     const wrapper = mountPanel();
     await flushPromises();
@@ -367,21 +487,53 @@ describe('DiscussionPanel', () => {
   });
 
   it('dates a duty that had already ended when the comment was written', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([
-      makeComment({ id: 'c1', created_at: '2026-10-01T10:00:00Z', author_duty: { dutiable_id: 'd1', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: true, start_date: '2024-09-01', end_date: '2025-06-30', is_current: false } }),
-      makeComment({ id: 'c2', created_at: '2025-03-01T10:00:00Z', author_duty: { dutiable_id: 'd1', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: true, start_date: '2024-09-01', end_date: '2025-06-30', is_current: false } }),
-    ]));
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        makeComment({
+          id: 'c1',
+          created_at: '2026-10-01T10:00:00Z',
+          author_duty: {
+            dutiable_id: 'd1',
+            name: 'Koordinatorius',
+            institution: 'MIF SA',
+            use_original_duty_name: true,
+            start_date: '2024-09-01',
+            end_date: '2025-06-30',
+            is_current: false,
+          },
+        }),
+        makeComment({
+          id: 'c2',
+          created_at: '2025-03-01T10:00:00Z',
+          author_duty: {
+            dutiable_id: 'd1',
+            name: 'Koordinatorius',
+            institution: 'MIF SA',
+            use_original_duty_name: true,
+            start_date: '2024-09-01',
+            end_date: '2025-06-30',
+            is_current: false,
+          },
+        }),
+      ]),
+    );
 
     const wrapper = mountPanel();
     await flushPromises();
 
-    const lines = wrapper.findAll('[data-testid="comment-author-duty"]').map(line => line.text());
+    const lines = wrapper.findAll('[data-testid="comment-author-duty"]').map((line) => line.text());
     expect(lines[0]).toBe('Koordinatorius · MIF SA · discussions.author_duty.period');
     expect(lines[1]).toBe('Koordinatorius · MIF SA');
   });
 
   it('renders stored nested lists with the comment content styling hook', async () => {
-    mocks.fetchThread.mockResolvedValue(thread([makeComment({ body: '<ul><li><p>First</p><ol start="3"><li><p>Nested</p></li></ol></li></ul>' })]));
+    mocks.fetchThread.mockResolvedValue(
+      thread([
+        makeComment({
+          body: '<ul><li><p>First</p><ol start="3"><li><p>Nested</p></li></ol></li></ul>',
+        }),
+      ]),
+    );
     const wrapper = mountPanel();
     await flushPromises();
 
@@ -392,7 +544,14 @@ describe('DiscussionPanel', () => {
 
   it('posts replies with the correct parent on the support request surface', async () => {
     mocks.fetchThread.mockResolvedValue(thread([makeComment({ id: 'root1' })], 'conversation'));
-    mocks.postComment.mockResolvedValue(makeComment({ id: 'reply1', body: '<p>new</p>', parent_id: 'root1', thread_root_id: 'root1' }));
+    mocks.postComment.mockResolvedValue(
+      makeComment({
+        id: 'reply1',
+        body: '<p>new</p>',
+        parent_id: 'root1',
+        thread_root_id: 'root1',
+      }),
+    );
     const wrapper = mountPanel('supportRequest');
     await flushPromises();
     await wrapper.find('[data-testid="comment-reply"]').trigger('click');

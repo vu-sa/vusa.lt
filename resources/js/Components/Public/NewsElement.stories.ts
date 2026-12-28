@@ -29,7 +29,8 @@ const articles: NewsItem[] = [
     id: 1,
     title: '„AD ASTRA“ kviečia atrasti daugiau nei studijas',
     lang: 'lt',
-    short: '<p>Rugsėjo 4 d. VU Didžiajame kieme septintąjį kartą vyks integracijos festivalis, kuriame studentai susipažįsta su iniciatyvomis ir viena kita.</p>',
+    short:
+      '<p>Rugsėjo 4 d. VU Didžiajame kieme septintąjį kartą vyks integracijos festivalis, kuriame studentai susipažįsta su iniciatyvomis ir viena kita.</p>',
     publish_time: '2026-08-19T16:26:31.000000Z',
     permalink: 'ad-astra',
     image: PLACEHOLDER_IMAGES[0]!,
@@ -78,8 +79,14 @@ const meta = preview.type<{ args: NewsElementStoryArgs }>().meta({
   globals: { surface: 'public' },
   decorators: [withPageProps(pageProps)],
   argTypes: {
-    title: { control: 'text', description: 'Authored section title (empty uses default eyebrow/title)' },
-    itemCount: { control: { type: 'range', min: 0, max: 4, step: 1 }, description: 'Number of resolved news items' },
+    title: {
+      control: 'text',
+      description: 'Authored section title (empty uses default eyebrow/title)',
+    },
+    itemCount: {
+      control: { type: 'range', min: 0, max: 4, step: 1 },
+      description: 'Number of resolved news items',
+    },
   },
   args: {
     element: { json_content: { title: '' } } as never,
@@ -87,7 +94,7 @@ const meta = preview.type<{ args: NewsElementStoryArgs }>().meta({
     itemCount: 4,
   },
   parameters: { controls: { include: ['title', 'itemCount'] } },
-  render: args => ({
+  render: (args) => ({
     components: { NewsElement },
     setup() {
       const element = computed(() => ({ json_content: { title: args.title } }));

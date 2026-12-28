@@ -19,10 +19,17 @@ export function onPageRefresh(refresh: () => void): void {
 
 /** Something under the finger scrolls or drags on its own, so the pull belongs to it. */
 function ownsTouch(target: EventTarget | null, root: HTMLElement): boolean {
-  for (let element = target instanceof Element ? target : null; element && element !== root; element = element.parentElement) {
+  for (
+    let element = target instanceof Element ? target : null;
+    element && element !== root;
+    element = element.parentElement
+  ) {
     const { overflowY, touchAction } = getComputedStyle(element);
 
-    if (touchAction === 'none' || (/auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight + 1)) {
+    if (
+      touchAction === 'none' ||
+      (/auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight + 1)
+    ) {
       return true;
     }
   }
@@ -47,7 +54,7 @@ export function usePullToRefresh(root: Readonly<Ref<HTMLElement | null>>, canPul
       // A page may cancel the visit to save first; then nothing starts and `onFinish` never comes.
       onStart: () => {
         isRefreshing.value = true;
-        refreshers.forEach(run => run());
+        refreshers.forEach((run) => run());
       },
       onFinish: () => {
         isRefreshing.value = false;
@@ -55,52 +62,71 @@ export function usePullToRefresh(root: Readonly<Ref<HTMLElement | null>>, canPul
     });
   }
 
-  useEventListener(root, 'touchstart', (event: TouchEvent) => {
-    const touch = event.touches[0];
+  useEventListener(
+    root,
+    'touchstart',
+    (event: TouchEvent) => {
+      const touch = event.touches[0];
 
-    if (event.touches.length !== 1 || !touch || !root.value) {
+      if (event.touches.length !== 1 || !touch || !root.value) {
+        release();
+        return;
+      }
+
+      const isFree =
+        !isRefreshing.value &&
+        root.value.scrollTop <= 0 &&
+        canPull() &&
+        !ownsTouch(event.target, root.value);
+      start = isFree ? { x: touch.clientX, y: touch.clientY } : null;
+    },
+    { passive: true },
+  );
+
+  useEventListener(
+    root,
+    'touchmove',
+    (event: TouchEvent) => {
+      const touch = event.touches[0];
+
+      if (!start || !touch) {
+        return;
+      }
+
+      const down = touch.clientY - start.y;
+
+      if (!isPulling.value) {
+        if (Math.abs(touch.clientX - start.x) > Math.max(SLOP, down) || down < 0) {
+          start = null;
+          return;
+        }
+        if (down < SLOP) {
+          return;
+        }
+        isPulling.value = true;
+      }
+
+      // Also stops iOS from bouncing the page under the indicator.
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      distance.value = rubberBand(Math.max(0, down - SLOP), LIMIT);
+    },
+    { passive: false },
+  );
+
+  useEventListener(
+    root,
+    'touchend',
+    () => {
+      const isFarEnough = isPulling.value && distance.value >= THRESHOLD;
       release();
-      return;
-    }
-
-    const isFree = !isRefreshing.value && root.value.scrollTop <= 0 && canPull() && !ownsTouch(event.target, root.value);
-    start = isFree ? { x: touch.clientX, y: touch.clientY } : null;
-  }, { passive: true });
-
-  useEventListener(root, 'touchmove', (event: TouchEvent) => {
-    const touch = event.touches[0];
-
-    if (!start || !touch) {
-      return;
-    }
-
-    const down = touch.clientY - start.y;
-
-    if (!isPulling.value) {
-      if (Math.abs(touch.clientX - start.x) > Math.max(SLOP, down) || down < 0) {
-        start = null;
-        return;
+      if (isFarEnough) {
+        refresh();
       }
-      if (down < SLOP) {
-        return;
-      }
-      isPulling.value = true;
-    }
-
-    // Also stops iOS from bouncing the page under the indicator.
-    if (event.cancelable) {
-      event.preventDefault();
-    }
-    distance.value = rubberBand(Math.max(0, down - SLOP), LIMIT);
-  }, { passive: false });
-
-  useEventListener(root, 'touchend', () => {
-    const isFarEnough = isPulling.value && distance.value >= THRESHOLD;
-    release();
-    if (isFarEnough) {
-      refresh();
-    }
-  }, { passive: true });
+    },
+    { passive: true },
+  );
 
   useEventListener(root, 'touchcancel', release, { passive: true });
 

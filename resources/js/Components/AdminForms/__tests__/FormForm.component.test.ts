@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import FormForm from '@/Components/AdminForms/FormForm.vue';
@@ -22,12 +22,8 @@ describe('FormForm.vue', () => {
       { id: 1, shortname: 'VU SA' },
       { id: 2, shortname: 'VU IF' },
     ],
-    fieldModelOptions: [
-      { value: 'App\\Models\\User', label: 'User' },
-    ],
-    fieldModelFields: [
-      { value: 'name', label: 'Name' },
-    ],
+    fieldModelOptions: [{ value: 'App\\Models\\User', label: 'User' }],
+    fieldModelFields: [{ value: 'name', label: 'Name' }],
   };
 
   interface FormFormVm {
@@ -37,7 +33,13 @@ describe('FormForm.vue', () => {
       data: unknown;
       name: Record<'lt' | 'en', string>;
       path: Record<'lt' | 'en', string>;
-      form_fields: Array<{ id: string; type: string; label: Record<string, string>; order: number; is_required: boolean }>;
+      form_fields: Array<{
+        id: string;
+        type: string;
+        label: Record<string, string>;
+        order: number;
+        is_required: boolean;
+      }>;
     };
     showFormFieldModal: boolean;
     pathChangedOnExistingForm: boolean;
@@ -58,12 +60,14 @@ describe('FormForm.vue', () => {
         stubs: {
           // Complex third-party components that may break in jsdom
           TiptapEditor: {
-            template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></textarea>',
+            template:
+              '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></textarea>',
             props: ['modelValue'],
           },
           FormFieldForm: {
             props: ['open'],
-            template: '<form v-if="open" class="card-modal" @submit.prevent="$emit(\'submit\', { id: \'new-id\', type: \'string\', label: { lt: \'New\' } })"><button type="submit">Submit Field</button></form>',
+            template:
+              '<form v-if="open" class="card-modal" @submit.prevent="$emit(\'submit\', { id: \'new-id\', type: \'string\', label: { lt: \'New\' } })"><button type="submit">Submit Field</button></form>',
           },
           // Icons: stubbed to reduce noise and avoid auto-import complexity
           IFluentAdd24Filled: {
@@ -128,7 +132,7 @@ describe('FormForm.vue', () => {
       wrapper = createWrapper();
       const vm = wrapper.vm as unknown as FormFormVm;
 
-      const addButton = wrapper.findAll('button').find(b => b.text().includes('common.add'));
+      const addButton = wrapper.findAll('button').find((b) => b.text().includes('common.add'));
       expect(addButton).toBeDefined();
 
       await addButton!.trigger('click');
@@ -145,7 +149,7 @@ describe('FormForm.vue', () => {
       };
       wrapper = createWrapper({ form: formWithRegistrations });
 
-      const addButton = wrapper.findAll('button').find(b => b.text().includes('common.add'));
+      const addButton = wrapper.findAll('button').find((b) => b.text().includes('common.add'));
       expect(addButton).toBeUndefined();
     });
 
@@ -158,7 +162,9 @@ describe('FormForm.vue', () => {
       };
       wrapper = createWrapper({ form: formWithFields });
 
-      expect(wrapper.findAll('[data-slot="collection-row-list"] [data-collection-row]')).toHaveLength(1);
+      expect(
+        wrapper.findAll('[data-slot="collection-row-list"] [data-collection-row]'),
+      ).toHaveLength(1);
       expect(wrapper.text()).toContain('Field 1');
     });
 
@@ -188,19 +194,28 @@ describe('FormForm.vue', () => {
       expect(wrapper.find('#form-closed-message').exists()).toBe(false);
       wrapper.unmount();
 
-      wrapper = createWrapper({ form: { ...defaultProps.form, close_time: '2026-12-31T10:00:00Z', closed_message: null } });
+      wrapper = createWrapper({
+        form: { ...defaultProps.form, close_time: '2026-12-31T10:00:00Z', closed_message: null },
+      });
       expect(wrapper.find('#form-closed-message').exists()).toBe(true);
     });
 
     it('shows the closing time in Vilnius time and keeps the moment', () => {
-      wrapper = createWrapper({ form: { ...defaultProps.form, close_time: '2026-12-31T10:00:00Z', closed_message: null } });
-      const picker = wrapper.findAllComponents({ name: 'DateTimePicker' }).find(item => item.props('id') === 'form-close-time');
+      wrapper = createWrapper({
+        form: { ...defaultProps.form, close_time: '2026-12-31T10:00:00Z', closed_message: null },
+      });
+      const picker = wrapper
+        .findAllComponents({ name: 'DateTimePicker' })
+        .find((item) => item.props('id') === 'form-close-time');
 
       expect(picker?.props('timeZone')).toBe('Europe/Vilnius');
       expect(picker?.props('modelValue')).toEqual(new Date('2026-12-31T10:00:00Z'));
     });
 
-    it.each([[0, false], [5, true]])('with %s answers, locks anonymity: %s', (count, locked) => {
+    it.each([
+      [0, false],
+      [5, true],
+    ])('with %s answers, locks anonymity: %s', (count, locked) => {
       wrapper = createWrapper({ form: { ...defaultProps.form, registrations_count: count } });
 
       expect(wrapper.getComponent({ name: 'FormCheckboxRow' }).props('disabled')).toBe(locked);

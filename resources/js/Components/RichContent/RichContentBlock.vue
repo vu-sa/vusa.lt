@@ -6,10 +6,7 @@
   <div v-if="isAsyncComponent" :class="blockClasses">
     <Suspense>
       <template #default>
-        <component :is="displayComponent" :element :html
-          :anchor-id="element.id"
-          :resolved
-          :band>
+        <component :is="displayComponent" :element :html :anchor-id="element.id" :resolved :band>
           <!-- shadcn-card renders its body through a default slot. This must be provided
                for both public pages and the editor's global preview; otherwise the card
                body appears empty even though json_content is present. -->
@@ -29,10 +26,19 @@
   <!-- Synchronous component rendering (tiptap only). Prefer the server-rendered HTML
        when it exists; fall back to live json_content so unsaved editor blocks still
        preview instead of rendering blank. -->
-  <component :is="displayComponent" v-else-if="element.html !== undefined" :element :html
-    :class="blockClasses" />
-  <component :is="RichContentTiptapHTML" v-else :json_content="element.json_content"
-    :class="blockClasses" />
+  <component
+    :is="displayComponent"
+    v-else-if="element.html !== undefined"
+    :element
+    :html
+    :class="blockClasses"
+  />
+  <component
+    :is="RichContentTiptapHTML"
+    v-else
+    :json_content="element.json_content"
+    :class="blockClasses"
+  />
 </template>
 
 <script setup lang="ts">
@@ -46,10 +52,10 @@
  */
 import { computed, defineAsyncComponent } from 'vue';
 
-import { blockLayoutClasses } from './blockLayout';
-import { getDisplayType, getSkeletonForType } from './Types/display';
-import { getSkeletonComponent } from './skeletonComponents';
 import type { BandResolution } from './bandLayout';
+import { blockLayoutClasses } from './blockLayout';
+import { getSkeletonComponent } from './skeletonComponents';
+import { getDisplayType, getSkeletonForType } from './Types/display';
 
 const RichContentTiptapHTML = defineAsyncComponent(() => import('./RichContentTiptapHTML.vue'));
 

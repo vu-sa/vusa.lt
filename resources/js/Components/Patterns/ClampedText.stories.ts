@@ -9,8 +9,14 @@ const meta = preview.meta({
   title: 'Admin UI/Record parts/Clamped text',
   component: ClampedText,
   globals: { surface: 'admin' },
-  args: { text: 'Svarstomi pasirenkamųjų dalykų pakeitimai nuo kitų mokslo metų. '.repeat(12).trim() },
-  render: args => ({ components: { ClampedText }, setup: () => ({ args }), template: '<div class="max-w-md"><ClampedText v-bind="args" /></div>' }),
+  args: {
+    text: 'Svarstomi pasirenkamųjų dalykų pakeitimai nuo kitų mokslo metų. '.repeat(12).trim(),
+  },
+  render: (args) => ({
+    components: { ClampedText },
+    setup: () => ({ args }),
+    template: '<div class="max-w-md"><ClampedText v-bind="args" /></div>',
+  }),
 });
 
 export default meta;

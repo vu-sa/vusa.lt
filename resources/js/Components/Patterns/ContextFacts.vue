@@ -1,6 +1,11 @@
 <template>
   <dl
-    :class="cn('grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-t border-border/60 pt-2 text-xs', props.class)"
+    :class="
+      cn(
+        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-t border-border/60 pt-2 text-xs',
+        props.class,
+      )
+    "
     data-slot="context-facts"
   >
     <slot />

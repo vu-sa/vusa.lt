@@ -3,13 +3,13 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
-import { inDocsFrame } from '@/mocks/overlayStory';
-import { pageForm } from '@/mocks/formStory';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
+import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { Input } from '@/Components/ui/input';
 import { SingleSelect } from '@/Components/ui/single-select';
+import { pageForm } from '@/mocks/formStory';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import FormPage from './FormPage.vue';
 
@@ -82,7 +82,12 @@ export const EscapeFromField = meta.story({
   tags: ['variant'],
   render: () => ({
     components: { FormFieldWrapper, FormPage, Input, SingleSelect },
-    setup: () => ({ units: [{ id: 'vusa', label: 'VU SA' }, { id: 'mif', label: 'VU SA MIF' }] }),
+    setup: () => ({
+      units: [
+        { id: 'vusa', label: 'VU SA' },
+        { id: 'mif', label: 'VU SA MIF' },
+      ],
+    }),
     template: `
       <FormPage title="Institucija" back-href="/mano/institutions" back-label="Institucijos">
         ${fields('keyboard-story', 'MIF taryba')}
@@ -123,7 +128,7 @@ export const ValidationFocus = meta.story({
     setup() {
       const errors = ref<Record<string, string>>({});
       const submit = () => {
-        errors.value = { 'name.lt': 'Įrašyk pavadinimą', 'publish_time': 'Nurodyk paskelbimo laiką' };
+        errors.value = { 'name.lt': 'Įrašyk pavadinimą', publish_time: 'Nurodyk paskelbimo laiką' };
       };
 
       return { errors, submit };
@@ -165,7 +170,9 @@ export const ValidationFocus = meta.story({
     await userEvent.click(within(summary).getByRole('button', { name: 'Įrašyk pavadinimą' }));
     await expect(document.activeElement).toBe(canvas.getByRole('textbox', { name: /Pavadinimas/ }));
 
-    await userEvent.click(within(summary).getByRole('button', { name: 'Nurodyk paskelbimo laiką' }));
+    await userEvent.click(
+      within(summary).getByRole('button', { name: 'Nurodyk paskelbimo laiką' }),
+    );
     await waitFor(() => {
       expect(document.activeElement).toBe(time);
       expect(time.getBoundingClientRect().top).toBeGreaterThan(0);

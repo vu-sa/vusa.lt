@@ -17,19 +17,19 @@ priklauso ir jų teisės platformoje.
 
 ## Kas mato šią sritį
 
-| Skiltis | Adresas | Kas mato |
-|---|---|---|
-| Apžvalga | `/mano/dashboard/organizacija` | Visi, kurie mato bent vieną kitą skiltį |
-| Nariai | `/mano/users` | Turintys teisę matyti naudotojus |
-| Pareigybės | `/mano/duties` | Turintys teisę matyti pareigybes |
-| Pareigybių atnaujinimas | `/mano/duties-update-users` | Turintys teisę kurti pareigybes |
-| [Laikotarpių tvarkyklė](/visak/pareigybiu-laikotarpiai) | `/mano/dutiables/timeline` | Turintys teisę matyti pareigybes |
-| [Institucijos](/visak/institucijos) | `/mano/institutions` | Turintys teisę matyti padalinio institucijas; visi kiti jas randa srityje ViSAK |
-| Padaliniai | `/mano/tenants` | Turintys teisę matyti padalinius |
-| Studijų programos | `/mano/studyPrograms` | Turintys teisę matyti studijų programas |
-| Konferencijos | `/mano/mailingLists` | Turintys teisę matyti konferencijas |
-| Narių / studentų atstovų registracija | `/mano/forms/{id}` | Galintys peržiūrėti atitinkamą formą (nustatoma nustatymuose) |
-| Formos | `/mano/forms` | Turintys teisę matyti formas |
+| Skiltis                                                 | Adresas                        | Kas mato                                                                        |
+| ------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
+| Apžvalga                                                | `/mano/dashboard/organizacija` | Visi, kurie mato bent vieną kitą skiltį                                         |
+| Nariai                                                  | `/mano/users`                  | Turintys teisę matyti naudotojus                                                |
+| Pareigybės                                              | `/mano/duties`                 | Turintys teisę matyti pareigybes                                                |
+| Pareigybių atnaujinimas                                 | `/mano/duties-update-users`    | Turintys teisę kurti pareigybes                                                 |
+| [Laikotarpių tvarkyklė](/visak/pareigybiu-laikotarpiai) | `/mano/dutiables/timeline`     | Turintys teisę matyti pareigybes                                                |
+| [Institucijos](/visak/institucijos)                     | `/mano/institutions`           | Turintys teisę matyti padalinio institucijas; visi kiti jas randa srityje ViSAK |
+| Padaliniai                                              | `/mano/tenants`                | Turintys teisę matyti padalinius                                                |
+| Studijų programos                                       | `/mano/studyPrograms`          | Turintys teisę matyti studijų programas                                         |
+| Konferencijos                                           | `/mano/mailingLists`           | Turintys teisę matyti konferencijas                                             |
+| Narių / studentų atstovų registracija                   | `/mano/forms/{id}`             | Galintys peržiūrėti atitinkamą formą (nustatoma nustatymuose)                   |
+| Formos                                                  | `/mano/forms`                  | Turintys teisę matyti formas                                                    |
 
 Mygtukas **Veiksmai** šioje srityje siūlo **Pareigybių atnaujinimas**, **Pareigybių
 laikotarpiai** ir **Konferencija**.

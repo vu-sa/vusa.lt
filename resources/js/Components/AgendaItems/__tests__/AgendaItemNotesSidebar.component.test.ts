@@ -42,7 +42,10 @@ function mountSidebar() {
     global: {
       stubs: {
         ...commonStubs,
-        AgendaItemNotesEditor: { name: 'AgendaItemNotesEditor', template: '<div class="notes-editor-stub" />' },
+        AgendaItemNotesEditor: {
+          name: 'AgendaItemNotesEditor',
+          template: '<div class="notes-editor-stub" />',
+        },
         UserAvatar: { name: 'UserAvatar', template: '<span class="user-avatar-stub" />' },
       },
     },

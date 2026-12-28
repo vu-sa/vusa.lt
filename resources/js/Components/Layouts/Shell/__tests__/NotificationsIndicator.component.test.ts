@@ -1,12 +1,12 @@
-import { mount } from '@vue/test-utils';
 import { Link, router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, nextTick } from 'vue';
 
 import NotificationsIndicator from '@/Components/Layouts/Shell/NotificationsIndicator.vue';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useRealtimeNotifications } from '@/Components/Notifications/useRealtimeNotifications';
 import { markNotificationRead } from '@/Composables/markNotificationRead';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -28,21 +28,33 @@ const popoverStubs = {
 };
 
 describe('NotificationsIndicator', () => {
-  it.each(['body', 'text', 'message'] as const)('renders a stored notification %s as text', (field) => {
-    const body = '<strong>Ataskaita</strong> & aptarimas';
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: { user: { unreadNotificationsCount: 1, unreadNotifications: [{
-        id: 'text-body',
-        type: 'App\\Notifications\\TaskOverdueNotification',
-        data: { title: 'Užduotis', category: 'task', [field]: body },
-        created_at: '2026-11-06T10:00:00Z',
-        read_at: null,
-      }] } },
-    }));
-    const wrapper = mount(NotificationsIndicator, { global: { stubs: popoverStubs } });
-    expect(wrapper.text()).toContain(body);
-    expect(wrapper.find('strong').exists()).toBe(false);
-  });
+  it.each(['body', 'text', 'message'] as const)(
+    'renders a stored notification %s as text',
+    (field) => {
+      const body = '<strong>Ataskaita</strong> & aptarimas';
+      vi.mocked(usePage).mockReturnValue(
+        createMockPage({
+          auth: {
+            user: {
+              unreadNotificationsCount: 1,
+              unreadNotifications: [
+                {
+                  id: 'text-body',
+                  type: 'App\\Notifications\\TaskOverdueNotification',
+                  data: { title: 'Užduotis', category: 'task', [field]: body },
+                  created_at: '2026-11-06T10:00:00Z',
+                  read_at: null,
+                },
+              ],
+            },
+          },
+        }),
+      );
+      const wrapper = mount(NotificationsIndicator, { global: { stubs: popoverStubs } });
+      expect(wrapper.text()).toContain(body);
+      expect(wrapper.find('strong').exists()).toBe(false);
+    },
+  );
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -54,7 +66,10 @@ describe('NotificationsIndicator', () => {
       connect: vi.fn().mockResolvedValue(undefined),
       disconnect: vi.fn(),
     });
-    stubGlobal('route', vi.fn((name: string, id?: string) => id ? `/routes/${name}/${id}` : `/routes/${name}`));
+    stubGlobal(
+      'route',
+      vi.fn((name: string, id?: string) => (id ? `/routes/${name}/${id}` : `/routes/${name}`)),
+    );
   });
 
   afterEach(() => {
@@ -63,46 +78,52 @@ describe('NotificationsIndicator', () => {
   });
 
   it('renders indicator with unread count badge when there are unread notifications', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        user: {
-          id: 'user-1',
-          name: 'Test Rep',
-          unreadNotificationsCount: 1,
-          unreadNotifications: [
-            {
-              id: 'notif-1',
-              type: 'App\\Notifications\\TaskAssigned',
-              data: {
-                title: 'New Task Assigned',
-                category: 'task',
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            id: 'user-1',
+            name: 'Test Rep',
+            unreadNotificationsCount: 1,
+            unreadNotifications: [
+              {
+                id: 'notif-1',
+                type: 'App\\Notifications\\TaskAssigned',
+                data: {
+                  title: 'New Task Assigned',
+                  category: 'task',
+                },
+                read_at: null,
+                created_at: '2026-09-24T12:00:00Z',
               },
-              read_at: null,
-              created_at: '2026-09-24T12:00:00Z',
-            },
-          ],
+            ],
+          },
         },
-      },
-    }));
+      }),
+    );
 
     const wrapper = mount(NotificationsIndicator, {
       global: { stubs: popoverStubs },
     });
 
     expect(wrapper.text()).toContain('1');
-    expect(wrapper.get('[data-tour="notifications-indicator"]').attributes('aria-label')).toBe('shell.badges.notifications_unread');
+    expect(wrapper.get('[data-tour="notifications-indicator"]').attributes('aria-label')).toBe(
+      'shell.badges.notifications_unread',
+    );
   });
 
   it('renders empty state when there are no unread notifications', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        user: {
-          id: 'user-1',
-          name: 'Test Rep',
-          unreadNotifications: [],
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            id: 'user-1',
+            name: 'Test Rep',
+            unreadNotifications: [],
+          },
         },
-      },
-    }));
+      }),
+    );
 
     const wrapper = mount(NotificationsIndicator, {
       global: { stubs: popoverStubs },
@@ -112,37 +133,39 @@ describe('NotificationsIndicator', () => {
   });
 
   it('renders notification items and scroll container inside popover content', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        user: {
-          id: 'user-1',
-          name: 'Test Rep',
-          unreadNotificationsCount: 2,
-          unreadNotifications: [
-            {
-              id: 'notif-1',
-              type: 'App\\Notifications\\CommentPosted',
-              data: {
-                title: 'Komentaras apie posėdį',
-                category: 'comment',
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            id: 'user-1',
+            name: 'Test Rep',
+            unreadNotificationsCount: 2,
+            unreadNotifications: [
+              {
+                id: 'notif-1',
+                type: 'App\\Notifications\\CommentPosted',
+                data: {
+                  title: 'Komentaras apie posėdį',
+                  category: 'comment',
+                },
+                read_at: null,
+                created_at: '2026-09-24T12:00:00Z',
               },
-              read_at: null,
-              created_at: '2026-09-24T12:00:00Z',
-            },
-            {
-              id: 'notif-2',
-              type: 'App\\Notifications\\TaskAssigned',
-              data: {
-                title: 'Užduotis: paruošti ataskaitą',
-                category: 'task',
+              {
+                id: 'notif-2',
+                type: 'App\\Notifications\\TaskAssigned',
+                data: {
+                  title: 'Užduotis: paruošti ataskaitą',
+                  category: 'task',
+                },
+                read_at: null,
+                created_at: '2026-09-24T11:00:00Z',
               },
-              read_at: null,
-              created_at: '2026-09-24T11:00:00Z',
-            },
-          ],
+            ],
+          },
         },
-      },
-    }));
+      }),
+    );
 
     const wrapper = mount(NotificationsIndicator, {
       global: { stubs: popoverStubs },
@@ -163,27 +186,29 @@ describe('NotificationsIndicator', () => {
   });
 
   it('marks single notification as read when clicking mark-as-read check button', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        user: {
-          id: 'user-1',
-          name: 'Test Rep',
-          unreadNotificationsCount: 1,
-          unreadNotifications: [
-            {
-              id: 'notif-123',
-              type: 'App\\Notifications\\TaskAssigned',
-              data: {
-                title: 'Užduotis',
-                category: 'task',
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            id: 'user-1',
+            name: 'Test Rep',
+            unreadNotificationsCount: 1,
+            unreadNotifications: [
+              {
+                id: 'notif-123',
+                type: 'App\\Notifications\\TaskAssigned',
+                data: {
+                  title: 'Užduotis',
+                  category: 'task',
+                },
+                read_at: null,
+                created_at: '2026-09-24T12:00:00Z',
               },
-              read_at: null,
-              created_at: '2026-09-24T12:00:00Z',
-            },
-          ],
+            ],
+          },
         },
-      },
-    }));
+      }),
+    );
 
     const wrapper = mount(NotificationsIndicator, {
       global: { stubs: popoverStubs },
@@ -203,27 +228,31 @@ describe('NotificationsIndicator', () => {
   });
 
   it('places an accessible icon action beside the read control and links to its own destination', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        user: {
-          id: 'user-1',
-          name: 'Test Rep',
-          unreadNotificationsCount: 1,
-          unreadNotifications: [{
-            id: 'notif-action',
-            type: 'App\\Notifications\\TaskAssignedNotification',
-            data: {
-              category: 'task',
-              title: 'Užduotis',
-              url: '/mano/record',
-              primaryAction: { label: 'Peržiūrėti užduotis', url: '/mano/tasks' },
-            },
-            read_at: null,
-            created_at: '2026-09-24T12:00:00Z',
-          }],
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            id: 'user-1',
+            name: 'Test Rep',
+            unreadNotificationsCount: 1,
+            unreadNotifications: [
+              {
+                id: 'notif-action',
+                type: 'App\\Notifications\\TaskAssignedNotification',
+                data: {
+                  category: 'task',
+                  title: 'Užduotis',
+                  url: '/mano/record',
+                  primaryAction: { label: 'Peržiūrėti užduotis', url: '/mano/tasks' },
+                },
+                read_at: null,
+                created_at: '2026-09-24T12:00:00Z',
+              },
+            ],
+          },
         },
-      },
-    }));
+      }),
+    );
     const wrapper = mount(NotificationsIndicator, { global: { stubs: popoverStubs } });
     const controls = wrapper.get('[data-slot="notification-row-actions"]');
     const action = controls.get('[data-slot="notification-primary-action"]');
@@ -248,28 +277,37 @@ describe('NotificationsIndicator', () => {
     '/lt/naujiena/sveiki',
     'https://other.example/mano/meetings/1',
   ])('uses browser navigation for the bell entry and its action at %s', async (url) => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: { user: { unreadNotificationsCount: 1, unreadNotifications: [{
-        id: 'notif-answer',
-        type: 'App\\Notifications\\InstitutionActivityNotification',
-        data: {
-          title: 'Ar vyko posėdis?',
-          category: 'meeting',
-          url,
-          primaryAction: { label: 'Registruoti posėdį', url: `${url}&answer=met` },
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            unreadNotificationsCount: 1,
+            unreadNotifications: [
+              {
+                id: 'notif-answer',
+                type: 'App\\Notifications\\InstitutionActivityNotification',
+                data: {
+                  title: 'Ar vyko posėdis?',
+                  category: 'meeting',
+                  url,
+                  primaryAction: { label: 'Registruoti posėdį', url: `${url}&answer=met` },
+                },
+                read_at: null,
+                created_at: '2026-10-08T10:00:00Z',
+              },
+            ],
+          },
         },
-        read_at: null,
-        created_at: '2026-10-08T10:00:00Z',
-      }] } },
-    }));
+      }),
+    );
     const wrapper = mount(NotificationsIndicator, { global: { stubs: popoverStubs } });
     const action = wrapper.get('[data-slot="notification-primary-action"]');
-    const entry = wrapper.findAll('a').find(link => link.attributes('href') === url)!;
+    const entry = wrapper.findAll('a').find((link) => link.attributes('href') === url)!;
 
     expect(entry.findComponent(Link).exists()).toBe(false);
     expect(action.findComponent(Link).exists()).toBe(false);
     expect(action.attributes('href')).toBe(`${url}&answer=met`);
-    action.element.addEventListener('click', event => event.preventDefault());
+    action.element.addEventListener('click', (event) => event.preventDefault());
     await action.trigger('click');
 
     expect(router.visit).not.toHaveBeenCalled();
@@ -278,15 +316,17 @@ describe('NotificationsIndicator', () => {
   });
 
   it('provides a prominent link to all notifications page in footer', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        user: {
-          id: 'user-1',
-          name: 'Test Rep',
-          unreadNotifications: [],
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          user: {
+            id: 'user-1',
+            name: 'Test Rep',
+            unreadNotifications: [],
+          },
         },
-      },
-    }));
+      }),
+    );
 
     const wrapper = mount(NotificationsIndicator, {
       global: { stubs: popoverStubs },

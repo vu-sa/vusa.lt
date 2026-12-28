@@ -1,6 +1,14 @@
 <template>
-  <div v-if="states.length > 0" class="flex flex-wrap items-center gap-x-6 gap-y-3" data-slot="reservation-progress">
-    <ol v-if="onPath > 0" class="grid min-w-0 flex-1 basis-80 grid-cols-4 sm:flex sm:max-w-3xl sm:items-center" :aria-label="$t('reservations.step.progress')">
+  <div
+    v-if="states.length > 0"
+    class="flex flex-wrap items-center gap-x-6 gap-y-3"
+    data-slot="reservation-progress"
+  >
+    <ol
+      v-if="onPath > 0"
+      class="grid min-w-0 flex-1 basis-80 grid-cols-4 sm:flex sm:max-w-3xl sm:items-center"
+      :aria-label="$t('reservations.step.progress')"
+    >
       <li
         v-for="(state, index) in PATH"
         :key="state"
@@ -11,13 +19,24 @@
         <span
           :class="[
             'flex size-8 shrink-0 items-center justify-center rounded-md border',
-            countOf(state) > 0 ? statusRoleClasses[reservationResourceStatuses[state].role] : 'border-border text-muted-foreground/70',
+            countOf(state) > 0
+              ? statusRoleClasses[reservationResourceStatuses[state].role]
+              : 'border-border text-muted-foreground/70',
             countOf(state) > 0 && 'max-sm:border-border max-sm:bg-transparent',
           ]"
         >
-          <component :is="reservationResourceStatuses[state].icon" class="size-4" aria-hidden="true" />
+          <component
+            :is="reservationResourceStatuses[state].icon"
+            class="size-4"
+            aria-hidden="true"
+          />
         </span>
-        <span :class="['text-xs whitespace-nowrap', countOf(state) > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground']">
+        <span
+          :class="[
+            'text-xs whitespace-nowrap',
+            countOf(state) > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground',
+          ]"
+        >
           {{ $t(reservationResourceStatuses[state].label) }}
           <span class="tabular-nums">{{ countOf(state) }}</span>
         </span>
@@ -31,9 +50,22 @@
     </ol>
 
     <!-- Rejected and cancelled items left the path, so they stand beside it. -->
-    <ul v-if="offPath.length > 0" class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      <li v-for="{ state, count } in offPath" :key="state" class="inline-flex items-center gap-1" :data-step="state" :data-count="count">
-        <component :is="reservationResourceStatuses[state].icon" class="size-3.5 shrink-0" aria-hidden="true" />
+    <ul
+      v-if="offPath.length > 0"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+    >
+      <li
+        v-for="{ state, count } in offPath"
+        :key="state"
+        class="inline-flex items-center gap-1"
+        :data-step="state"
+        :data-count="count"
+      >
+        <component
+          :is="reservationResourceStatuses[state].icon"
+          class="size-3.5 shrink-0"
+          aria-hidden="true"
+        />
         {{ $t(reservationResourceStatuses[state].label) }}
         <span class="tabular-nums">{{ count }}</span>
       </li>
@@ -53,7 +85,10 @@ const PATH = ['created', 'reserved', 'lent', 'returned'] as const;
 /** The four steps in order and how many items are at each. On a phone only the icon is coloured: the step headings stand right below. */
 const props = defineProps<{ states: ReservationStateCount[] }>();
 
-const countOf = (state: ReservationResourceState) => props.states.find(entry => entry.state === state)?.count ?? 0;
+const countOf = (state: ReservationResourceState) =>
+  props.states.find((entry) => entry.state === state)?.count ?? 0;
 const onPath = computed(() => PATH.reduce((sum, state) => sum + countOf(state), 0));
-const offPath = computed(() => props.states.filter(({ state }) => state === 'rejected' || state === 'cancelled'));
+const offPath = computed(() =>
+  props.states.filter(({ state }) => state === 'rejected' || state === 'cancelled'),
+);
 </script>

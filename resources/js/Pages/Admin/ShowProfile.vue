@@ -20,32 +20,16 @@
   >
     <!-- Asmens duomenys ir kontaktai -->
     <div class="space-y-6">
-      <FormFieldWrapper
-        id="user-name"
-        :label="$t('forms.fields.name_and_surname')"
-        required
-      >
-        <Input
-          id="user-name"
-          :model-value="user.name"
-          disabled
-        />
+      <FormFieldWrapper id="user-name" :label="$t('forms.fields.name_and_surname')" required>
+        <Input id="user-name" :model-value="user.name" disabled />
         <p class="flex items-start gap-1.5 text-xs text-muted-foreground">
           <Lock class="mt-0.5 size-3 shrink-0" aria-hidden="true" />
           {{ $t('Jei vardas ar pavardė neteisingi, kreipkis į administratorių.') }}
         </p>
       </FormFieldWrapper>
 
-      <FormFieldWrapper
-        id="user-email"
-        :label="$t('El. paštas')"
-        required
-      >
-        <Input
-          id="user-email"
-          :model-value="user.email"
-          disabled
-        />
+      <FormFieldWrapper id="user-email" :label="$t('El. paštas')" required>
+        <Input id="user-email" :model-value="user.email" disabled />
         <p class="flex items-start gap-1.5 text-xs text-muted-foreground">
           <Lock class="mt-0.5 size-3 shrink-0" aria-hidden="true" />
           {{ $t('users.identity_locked_hint') }}
@@ -66,7 +50,11 @@
           :label="$t('forms.fields.facebook_url')"
           :error="form.errors.facebook_url"
         >
-          <Input id="user-facebook" v-model="form.facebook_url" placeholder="https://www.facebook.com/..." />
+          <Input
+            id="user-facebook"
+            v-model="form.facebook_url"
+            placeholder="https://www.facebook.com/..."
+          />
         </FormFieldWrapper>
       </div>
 
@@ -95,10 +83,7 @@
         @click="openPasswordSection"
       />
 
-      <FormSection
-        v-else
-        :title="$t('Slaptažodžio keitimas')"
-      >
+      <FormSection v-else :title="$t('Slaptažodžio keitimas')">
         <FormFieldWrapper
           id="current-password"
           :label="$t('Dabartinis slaptažodis')"
@@ -155,8 +140,8 @@
             data-slot="password-submit-button"
             @click="handlePasswordUpdate"
           >
-            <Loader2 v-if="passwordForm.processing" class="size-4 mr-1.5 animate-spin" />
-            <Lock v-else class="size-4 mr-1.5" />
+            <Loader2 v-if="passwordForm.processing" class="mr-1.5 size-4 animate-spin" />
+            <Lock v-else class="mr-1.5 size-4" />
             {{ $t('Keisti slaptažodį') }}
           </Button>
           <Button
@@ -174,10 +159,7 @@
 
     <template #aside>
       <!-- Įvardžiai ir kreipinys -->
-      <FormPanel
-        :title="$t('Kreipinys ir įvardžiai')"
-        :icon="UserCheck"
-      >
+      <FormPanel :title="$t('Kreipinys ir įvardžiai')" :icon="UserCheck">
         <FormFieldWrapper
           id="user-pronouns"
           :label="$t('forms.fields.pronouns')"
@@ -212,11 +194,8 @@
 
       <!-- Prieinamumas -->
       <Dialog v-model:open="accessibilityOpen">
-        <FormPanel
-          :title="$t('accessibility.menu_title')"
-          :icon="Eye"
-        >
-          <p class="text-xs text-muted-foreground leading-relaxed">
+        <FormPanel :title="$t('accessibility.menu_title')" :icon="Eye">
+          <p class="text-xs leading-relaxed text-muted-foreground">
             {{ $t('accessibility.settings_description') }}
           </p>
 
@@ -229,14 +208,18 @@
                 voice="sentence"
                 data-slot="profile-accessibility-trigger"
               >
-                <Eye class="size-3.5 mr-1.5" />
+                <Eye class="mr-1.5 size-3.5" />
                 {{ $t('accessibility.manage_settings') }}
               </Button>
             </DialogTrigger>
           </div>
         </FormPanel>
 
-        <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="admin-accessibility-dialog">
+        <DialogContent
+          close-at="corner"
+          class="w-80 gap-0 p-0"
+          data-slot="admin-accessibility-dialog"
+        >
           <DialogTitle class="sr-only">
             {{ $t('accessibility.menu_title') }}
           </DialogTitle>
@@ -245,12 +228,13 @@
       </Dialog>
 
       <!-- Vadovų nustatymai -->
-      <FormPanel
-        :title="$t('Vadovų nustatymai')"
-        :icon="RefreshCw"
-      >
-        <p class="text-xs text-muted-foreground leading-relaxed">
-          {{ $t('Gali iš naujo peržiūrėti interaktyvius vadovus, kurie padeda susipažinti su sistema.') }}
+      <FormPanel :title="$t('Vadovų nustatymai')" :icon="RefreshCw">
+        <p class="text-xs leading-relaxed text-muted-foreground">
+          {{
+            $t(
+              'Gali iš naujo peržiūrėti interaktyvius vadovus, kurie padeda susipažinti su sistema.',
+            )
+          }}
         </p>
 
         <div class="flex items-center gap-3 pt-1">
@@ -262,10 +246,10 @@
             voice="sentence"
             @click="handleResetTutorials"
           >
-            <RefreshCw class="size-3.5 mr-1.5" :class="{ 'animate-spin': tutorialResetLoading }" />
+            <RefreshCw class="mr-1.5 size-3.5" :class="{ 'animate-spin': tutorialResetLoading }" />
             {{ $t('Atstatyti vadovus') }}
           </Button>
-          <span v-if="tutorialResetSuccess" class="text-xs text-status-success font-medium">
+          <span v-if="tutorialResetSuccess" class="text-xs font-medium text-status-success">
             {{ $t('Vadovai atstatyti!') }}
           </span>
         </div>
@@ -273,18 +257,27 @@
 
       <!-- Susiję puslapiai -->
       <FormPanel :title="$t('Susiję puslapiai')" :icon="Settings" flush>
-        <CollectionRowList :items="relatedPages" frame="flush" :item-key="item => item.href">
+        <CollectionRowList :items="relatedPages" frame="flush" :item-key="(item) => item.href">
           <template #default="{ item }">
             <Link
               :href="item.href"
               :class="cn(ROW_LINK_CLASS, 'group items-center justify-between text-sm')"
               :data-slot="item.slot"
             >
-              <span class="flex items-center gap-2.5 font-medium text-foreground group-hover:text-brand">
-                <component :is="item.icon" class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" aria-hidden="true" />
+              <span
+                class="flex items-center gap-2.5 font-medium text-foreground group-hover:text-brand"
+              >
+                <component
+                  :is="item.icon"
+                  class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand"
+                  aria-hidden="true"
+                />
                 <span>{{ item.label }}</span>
               </span>
-              <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-loading:invisible" aria-hidden="true" />
+              <ChevronRight
+                class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-loading:invisible"
+                aria-hidden="true"
+              />
             </Link>
           </template>
         </CollectionRowList>
@@ -294,9 +287,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   Bell,
   ChevronRight,
@@ -309,24 +300,26 @@ import {
   ShieldCheck,
   UserCheck,
 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FillActionButton, FormPanel, FormSection } from '@/Components/Patterns';
+import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import type { ImageData } from '@/Types/media';
-import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { useApiMutation } from '@/Composables/useApi';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
 import { ModelEnum } from '@/Types/enums';
+import type { ImageData } from '@/Types/media';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
@@ -334,7 +327,9 @@ const props = defineProps<{
 }>();
 
 const userTitle = computed(() => props.user.name || $t('Profilis'));
-const userHeadTitle = computed(() => (props.user.name ? `${props.user.name} · ${$t('Profilis')}` : $t('Profilis')));
+const userHeadTitle = computed(() =>
+  props.user.name ? `${props.user.name} · ${$t('Profilis')}` : $t('Profilis'),
+);
 
 const tutorialResetLoading = ref(false);
 const tutorialResetSuccess = ref(false);
@@ -342,18 +337,37 @@ const accessibilityOpen = ref(false);
 const passwordSection = useTemplateRef<HTMLElement>('passwordSection');
 
 const relatedPages = computed(() => [
-  { href: route('profile.appearance'), label: $t('appearance.title'), icon: Palette, slot: 'profile-appearance-link' },
-  { href: route('profile.notifications'), label: $t('shell.account.notifications'), icon: Bell, slot: 'profile-notifications-link' },
-  { href: route('profile.roles'), label: $t('shell.account.roles'), icon: ShieldCheck, slot: 'profile-roles-link' },
+  {
+    href: route('profile.appearance'),
+    label: $t('appearance.title'),
+    icon: Palette,
+    slot: 'profile-appearance-link',
+  },
+  {
+    href: route('profile.notifications'),
+    label: $t('shell.account.notifications'),
+    icon: Bell,
+    slot: 'profile-notifications-link',
+  },
+  {
+    href: route('profile.roles'),
+    label: $t('shell.account.roles'),
+    icon: ShieldCheck,
+    slot: 'profile-roles-link',
+  },
 ]);
 
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
-  profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ?? null) as ImageData | null,
+  profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ??
+    null) as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
-    : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<'lt' | 'en', string>,
+    : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<
+    'lt' | 'en',
+    string
+  >,
   show_pronouns: Boolean(props.user.show_pronouns),
 });
 
@@ -446,8 +460,7 @@ const handleResetTutorials = async () => {
         tutorialResetSuccess.value = false;
       }, 3000);
     }
-  }
-  finally {
+  } finally {
     tutorialResetLoading.value = false;
   }
 };

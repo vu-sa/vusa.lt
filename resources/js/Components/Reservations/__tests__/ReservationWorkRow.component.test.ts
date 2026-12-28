@@ -9,9 +9,17 @@ import ReservationWorkRow from '../ReservationWorkRow.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const open = vi.fn();
-const PhotoLightbox = { name: 'PhotoLightbox', props: ['images'], setup: (_: unknown, { expose }: { expose: (api: object) => void }) => expose({ open }), template: '<i />' };
+const PhotoLightbox = {
+  name: 'PhotoLightbox',
+  props: ['images'],
+  setup: (_: unknown, { expose }: { expose: (api: object) => void }) => expose({ open }),
+  template: '<i />',
+};
 const render = (reservation: typeof reservations.manyItems) =>
-  mount(ReservationWorkRow, { props: { reservation }, global: { stubs: { ...commonStubs, PhotoLightbox } } });
+  mount(ReservationWorkRow, {
+    props: { reservation },
+    global: { stubs: { ...commonStubs, PhotoLightbox } },
+  });
 
 describe('ReservationWorkRow', () => {
   it('opens the pressed photo of the stack in the lightbox', async () => {
@@ -26,7 +34,10 @@ describe('ReservationWorkRow', () => {
 
   it('has nothing to open without photos', () => {
     const { resources, ...rest } = reservations.manyItems;
-    const wrapper = render({ ...rest, resources: resources.map(resource => ({ ...resource, image_url: null })) });
+    const wrapper = render({
+      ...rest,
+      resources: resources.map((resource) => ({ ...resource, image_url: null })),
+    });
 
     expect(wrapper.find('[data-testid="open-photo"]').exists()).toBe(false);
   });

@@ -49,7 +49,19 @@ export const activityStates: Record<InstitutionActivityBucket, SquareStatePresen
   },
 };
 
-export const activityStateOrder: InstitutionActivityBucket[] = ['current', 'recent_check_in', 'approaching', 'overdue', 'no_activity'];
+export const activityStateOrder: InstitutionActivityBucket[] = [
+  'current',
+  'recent_check_in',
+  'approaching',
+  'overdue',
+  'no_activity',
+];
 
 /** Highest severity wins when summing multiple bodies into one cell under Būklės pokyčiai coloring. */
-export const activitySeverityOrder: InstitutionActivityBucket[] = ['overdue', 'approaching', 'no_activity', 'recent_check_in', 'current'];
+export const activitySeverityOrder: InstitutionActivityBucket[] = [
+  'overdue',
+  'approaching',
+  'no_activity',
+  'recent_check_in',
+  'current',
+];

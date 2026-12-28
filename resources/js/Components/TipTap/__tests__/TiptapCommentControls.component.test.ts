@@ -1,33 +1,40 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test';
-import { mount, flushPromises } from '@vue/test-utils';
 import { Editor } from '@tiptap/core';
+import { mount, flushPromises } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { markRaw } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 
-import TiptapFormattingButtons from '../TiptapFormattingButtons.vue';
-import TiptapListButtons from '../TiptapListButtons.vue';
-import TiptapLinkPopover from '../TiptapLinkPopover.vue';
 import { createCommentExtensions, createMarksExtensions } from '../extensions/presets';
+import TiptapFormattingButtons from '../TiptapFormattingButtons.vue';
+import TiptapLinkPopover from '../TiptapLinkPopover.vue';
+import TiptapListButtons from '../TiptapListButtons.vue';
 
 const editors: Editor[] = [];
 const wrappers: ReturnType<typeof mount>[] = [];
 
 function makeEditor(content = '<p>Original label</p>', marksOnly = false) {
-  const editor = markRaw(new Editor({ extensions: marksOnly ? createMarksExtensions() : createCommentExtensions(), content }));
+  const editor = markRaw(
+    new Editor({
+      extensions: marksOnly ? createMarksExtensions() : createCommentExtensions(),
+      content,
+    }),
+  );
   editors.push(editor);
   return editor;
 }
 
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
-  editors.splice(0).forEach(editor => editor.destroy());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
+  editors.splice(0).forEach((editor) => editor.destroy());
 });
 
 describe('shared comment controls', () => {
   it('shows only registered marks and lists, preserving the default marks selection', () => {
     const editor = makeEditor('', true);
-    const formatting = mount(TiptapFormattingButtons, { props: { editor, marks: ['bold', 'italic', 'underline', 'strike'] } });
+    const formatting = mount(TiptapFormattingButtons, {
+      props: { editor, marks: ['bold', 'italic', 'underline', 'strike'] },
+    });
     const lists = mount(TiptapListButtons, { props: { editor } });
     wrappers.push(formatting, lists);
 
@@ -38,7 +45,9 @@ describe('shared comment controls', () => {
 
   it('formats a selection and converts it to a list without submitting a surrounding form', async () => {
     const editor = makeEditor();
-    const formatting = mount(TiptapFormattingButtons, { props: { editor, marks: ['bold', 'strike'] } });
+    const formatting = mount(TiptapFormattingButtons, {
+      props: { editor, marks: ['bold', 'strike'] },
+    });
     const lists = mount(TiptapListButtons, { props: { editor } });
     wrappers.push(formatting, lists);
     editor.commands.selectAll();
@@ -59,7 +68,14 @@ describe('shared comment controls', () => {
     editor.commands.setTextSelection(4);
     const wrapper = mount(TiptapLinkPopover, {
       props: { editor },
-      global: { stubs: { ...commonStubs, Popover: { template: '<div><slot /></div>' }, PopoverContent: { template: '<div><slot /></div>' }, PopoverTrigger: { template: '<div><slot /></div>' } } },
+      global: {
+        stubs: {
+          ...commonStubs,
+          Popover: { template: '<div><slot /></div>' },
+          PopoverContent: { template: '<div><slot /></div>' },
+          PopoverTrigger: { template: '<div><slot /></div>' },
+        },
+      },
     });
     wrappers.push(wrapper);
     await wrapper.find('[data-testid="tiptap-link"]').trigger('click');
@@ -78,7 +94,10 @@ describe('shared comment controls', () => {
     editor.commands.setTextSelection(2);
     (wrapper.vm as unknown as { open: () => void }).open();
     await flushPromises();
-    await wrapper.findAll('button').find(button => button.text() === 'rich-content.remove_link')!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'rich-content.remove_link')!
+      .trigger('click');
 
     expect(editor.getHTML()).not.toContain('<a');
     expect(editor.getText()).toBe('Meeting');

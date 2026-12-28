@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
-import { commonStubs } from '@/tests/stubs';
 import DataTableFilter from '@/Components/ui/data-table/DataTableFilter.vue';
+import { commonStubs } from '@/tests/stubs';
 
 const passThrough = { template: '<div><slot /></div>' };
 
@@ -15,11 +15,19 @@ function mountFilter(value: number[] = []) {
         { label: 'Filosofijos fakultetas', value: 2 },
       ],
     },
-    global: { stubs: { ...commonStubs, DropdownMenu: passThrough, DropdownMenuTrigger: passThrough, DropdownMenuContent: passThrough } },
+    global: {
+      stubs: {
+        ...commonStubs,
+        DropdownMenu: passThrough,
+        DropdownMenuTrigger: passThrough,
+        DropdownMenuContent: passThrough,
+      },
+    },
   });
 }
 
-const buttonNamed = (wrapper: ReturnType<typeof mountFilter>, name: string) => wrapper.findAll('button').find(button => button.text() === name)!;
+const buttonNamed = (wrapper: ReturnType<typeof mountFilter>, name: string) =>
+  wrapper.findAll('button').find((button) => button.text() === name)!;
 
 describe('DataTableFilter', () => {
   it('sends ticked values only once they are applied', async () => {

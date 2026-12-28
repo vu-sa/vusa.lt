@@ -6,17 +6,24 @@
       :src="slide.imageSrc"
       :alt="slide.imageAlt"
       :style="slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined"
-      :class="['absolute inset-0 size-full object-cover object-center', grayscale && 'grayscale', SCRIM_IMAGE_OPACITY[effectiveScrim]]"
+      :class="[
+        'absolute inset-0 size-full object-cover object-center',
+        grayscale && 'grayscale',
+        SCRIM_IMAGE_OPACITY[effectiveScrim],
+      ]"
       :loading="isFirstSlide || preloadImage ? 'eager' : 'lazy'"
       :fetchpriority="isFirstSlide ? 'high' : undefined"
-      draggable="false" />
+      draggable="false"
+    />
 
     <!-- Empty image placeholder in edit mode -->
     <div
       v-else-if="editable"
       class="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center"
     >
-      <div class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/25 bg-ink/50 p-6 text-white/70 backdrop-blur-sm">
+      <div
+        class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/25 bg-ink/50 p-6 text-white/70 backdrop-blur-sm"
+      >
         <IFluentImage24Regular class="size-8 text-white/50" />
         <span class="text-sm font-medium">{{ $t('rich-content.slide_image') }}</span>
         <Button
@@ -39,7 +46,10 @@
          centered on the text so it isn't the least-darkened spot on the image. -->
     <div :class="['absolute inset-0 bg-gradient-to-r', SCRIM_GRADIENT_X[effectiveScrim]]" />
     <div :class="['absolute inset-0 bg-gradient-to-t', SCRIM_GRADIENT_Y[effectiveScrim]]" />
-    <div v-if="slideAlign === 'center'" :class="['absolute inset-0 bg-radial', SCRIM_GRADIENT_RADIAL[effectiveScrim]]" />
+    <div
+      v-if="slideAlign === 'center'"
+      :class="['absolute inset-0 bg-radial', SCRIM_GRADIENT_RADIAL[effectiveScrim]]"
+    />
 
     <!-- Slide actions / hotspots when editable. Top-left, not top-right: the block's own
          "more options" trigger (RCBlockToolbarShell) sits at top-6 right-3 z-30 and would
@@ -87,20 +97,12 @@
         </EyebrowLabel>
 
         <!-- Title -->
-        <h2
-          v-if="!editable"
-          :class="titleClass"
-        >
+        <h2 v-if="!editable" :class="titleClass">
           <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
           <span v-if="hasTitle" v-html="slide.title" />
           <span v-else>{{ slide.title }}</span>
         </h2>
-        <div
-          v-else-if="!isTitleLive"
-          :class="titleClass"
-          role="heading"
-          aria-level="2"
-        >
+        <div v-else-if="!isTitleLive" :class="titleClass" role="heading" aria-level="2">
           <button
             type="button"
             class="block w-full cursor-text text-inherit"
@@ -126,7 +128,13 @@
         </div>
 
         <!-- Subtitle -->
-        <p v-if="slide.subtitle || editable" :class="['mt-5 max-w-xl text-pretty leading-relaxed text-white/85', slideAlign === 'center' && 'mx-auto']">
+        <p
+          v-if="slide.subtitle || editable"
+          :class="[
+            'mt-5 max-w-xl leading-relaxed text-pretty text-white/85',
+            slideAlign === 'center' && 'mx-auto',
+          ]"
+        >
           <RCInlineText
             as="span"
             :model-value="slide.subtitle ?? ''"
@@ -137,21 +145,44 @@
         </p>
 
         <!-- Description -->
-        <div v-if="hasDesc || editable" :class="['mt-3 max-w-xl', slideAlign === 'center' && 'mx-auto']">
-          <div v-if="!isDescriptionLive" class="rc-prose rc-prose-invert text-sm leading-relaxed text-white/85 @xl/rc-block:text-base">
-            <button v-if="editable" type="button" class="block w-full cursor-text text-left text-inherit" data-rc-interactive @click="claimDescription">
-              <RichContentTiptapHTML v-if="hasTiptapContent(slide.description)" :json_content="slide.description" />
+        <div
+          v-if="hasDesc || editable"
+          :class="['mt-3 max-w-xl', slideAlign === 'center' && 'mx-auto']"
+        >
+          <div
+            v-if="!isDescriptionLive"
+            class="rc-prose rc-prose-invert text-sm leading-relaxed text-white/85 @xl/rc-block:text-base"
+          >
+            <button
+              v-if="editable"
+              type="button"
+              class="block w-full cursor-text text-left text-inherit"
+              data-rc-interactive
+              @click="claimDescription"
+            >
+              <RichContentTiptapHTML
+                v-if="hasTiptapContent(slide.description)"
+                :json_content="slide.description"
+              />
               <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
               <span v-else-if="hasHtmlContent(slide.description)" v-html="slide.description" />
               <span v-else class="text-white/40">{{ $t('rich-content.description') }}</span>
             </button>
             <template v-else>
-              <RichContentTiptapHTML v-if="hasTiptapContent(slide.description)" :json_content="slide.description" />
+              <RichContentTiptapHTML
+                v-if="hasTiptapContent(slide.description)"
+                :json_content="slide.description"
+              />
               <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
               <span v-else-if="hasHtmlContent(slide.description)" v-html="slide.description" />
             </template>
           </div>
-          <div v-else class="rc-prose rc-prose-invert text-sm leading-relaxed @xl/rc-block:text-base" data-rc-interactive @focusout="releaseDescription">
+          <div
+            v-else
+            class="rc-prose rc-prose-invert text-sm leading-relaxed @xl/rc-block:text-base"
+            data-rc-interactive
+            @focusout="releaseDescription"
+          >
             <TiptapEditor
               :model-value="slide.description"
               preset="full"
@@ -164,7 +195,13 @@
         </div>
 
         <!-- Call to action buttons -->
-        <HeroButtons v-if="!editable" :buttons="slide.buttons" on-dark :center="slideAlign === 'center'" class="mt-7" />
+        <HeroButtons
+          v-if="!editable"
+          :buttons="slide.buttons"
+          on-dark
+          :center="slideAlign === 'center'"
+          class="mt-7"
+        />
         <HeroButtonsEditable
           v-else
           :buttons="slide.buttons"
@@ -180,35 +217,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, inject } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
+import { computed, defineAsyncComponent, inject } from 'vue';
 // NOT lazy-loaded, unlike its siblings below: eyebrow/subtitle show it whenever they
 // have content, on public pages too (`v-if="slide.eyebrow || editable"`), not only
 // while editable. RCInlineText is zero-cost when `editable` is false anyway (see its
 // own docblock) — async-loading it here would only delay public rendering.
+import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
+import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
-import { Button } from '@/Components/ui/button';
 import { EyebrowLabel } from '@/Components/Public/Base';
+import { Button } from '@/Components/ui/button';
 import type { HeroCarousel } from '@/Types/contentParts';
 import { hasHtmlText, stripHtmlTags } from '@/Utils/String';
 
-import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
 import RCInlineText from '../Editor/Fullscreen/RCInlineText.vue';
+import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
 import HeroButtons from '../RCHeroSection/HeroButtons.vue';
 import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
-
-import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
-import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
 // editable buttons row and the image hotspot's picker/focal-point UI into every public
 // page that renders a hero carousel.
-const HeroButtonsEditable = defineAsyncComponent(() => import('../RCHeroSection/HeroButtonsEditable.vue'));
-const HeroCarouselImageHotspot = defineAsyncComponent(() => import('./HeroCarouselImageHotspot.vue'));
-const HeroCarouselSlideSettingsHotspot = defineAsyncComponent(() => import('./HeroCarouselSlideSettingsHotspot.vue'));
+const HeroButtonsEditable = defineAsyncComponent(
+  () => import('../RCHeroSection/HeroButtonsEditable.vue'),
+);
+const HeroCarouselImageHotspot = defineAsyncComponent(
+  () => import('./HeroCarouselImageHotspot.vue'),
+);
+const HeroCarouselSlideSettingsHotspot = defineAsyncComponent(
+  () => import('./HeroCarouselSlideSettingsHotspot.vue'),
+);
 
 type Slide = HeroCarousel['json_content'][number];
 
@@ -276,7 +317,9 @@ const slideAlign = computed(() => props.slide.align ?? 'start');
 const effectiveScrim = computed(() => props.slide.scrim ?? props.scrimStrength);
 
 const titleHotspotId = computed(() => `${props.blockKey ?? ''}:slide-${props.slideIndex}:title`);
-const descriptionHotspotId = computed(() => `${props.blockKey ?? ''}:slide-${props.slideIndex}:description`);
+const descriptionHotspotId = computed(
+  () => `${props.blockKey ?? ''}:slide-${props.slideIndex}:description`,
+);
 const imageHotspotId = computed(() => `${props.blockKey ?? ''}:slide-${props.slideIndex}:image`);
 
 const hasTitle = computed(() => hasHtmlText(props.slide.title));
@@ -284,21 +327,30 @@ const hasTitle = computed(() => hasHtmlText(props.slide.title));
 // Full-bleed display caps overwhelm the photo once a title runs past a couple of lines.
 const titleClass = computed(() => {
   const { length } = stripHtmlTags(props.slide.title ?? '').trim();
-  const size = length > 60
-    ? 'text-[1.75rem] @xl/rc-block:text-4xl @min-[52rem]/rc-block:text-5xl'
-    : length > 35
-      ? 'text-3xl @xl/rc-block:text-5xl @min-[52rem]/rc-block:text-[3.5rem]'
-      : 'text-3xl @xl/rc-block:text-5xl @min-[52rem]/rc-block:text-6xl';
+  const size =
+    length > 60
+      ? 'text-[1.75rem] @xl/rc-block:text-4xl @min-[52rem]/rc-block:text-5xl'
+      : length > 35
+        ? 'text-3xl @xl/rc-block:text-5xl @min-[52rem]/rc-block:text-[3.5rem]'
+        : 'text-3xl @xl/rc-block:text-5xl @min-[52rem]/rc-block:text-6xl';
   return ['rc-hero-title u-display mt-4 text-pretty text-white', size];
 });
-const hasDesc = computed(() => hasTiptapContent(props.slide.description) || hasHtmlContent(props.slide.description));
+const hasDesc = computed(
+  () => hasTiptapContent(props.slide.description) || hasHtmlContent(props.slide.description),
+);
 
-const isTitleLive = computed(() => !!props.editable && !!hotspots?.isTextFieldLive(titleHotspotId.value));
-const isDescriptionLive = computed(() => !!props.editable && !!hotspots?.isTextFieldLive(descriptionHotspotId.value));
+const isTitleLive = computed(
+  () => !!props.editable && !!hotspots?.isTextFieldLive(titleHotspotId.value),
+);
+const isDescriptionLive = computed(
+  () => !!props.editable && !!hotspots?.isTextFieldLive(descriptionHotspotId.value),
+);
 
 function slideContainerClass(align: 'start' | 'center'): string {
-  const base = 'relative z-10 mx-auto flex min-h-[inherit] max-w-7xl flex-col px-5 pt-24 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8';
-  const bottomPadding = props.height === 'sm' ? 'pb-16 @xl/rc-block:pb-20' : 'pb-20 @xl/rc-block:pb-24';
+  const base =
+    'relative z-10 mx-auto flex min-h-[inherit] max-w-7xl flex-col px-5 pt-24 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8';
+  const bottomPadding =
+    props.height === 'sm' ? 'pb-16 @xl/rc-block:pb-20' : 'pb-20 @xl/rc-block:pb-24';
   const map = {
     start: `justify-end items-start ${bottomPadding} text-left`,
     center: 'items-center justify-center pb-16 text-center',

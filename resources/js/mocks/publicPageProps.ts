@@ -5,9 +5,19 @@ import { publicTypesenseConfig } from './publicSearch';
 import { otherStoryLocale, storyLocale } from './storyLocale';
 
 /** `NavItem.links` is an array of columns, each an array of links — not a flat list. */
-export const navItem = (name: string, columns: NavLink[][]): NavItem => ({ id: name, name, cols: columns.length, links: columns });
+export const navItem = (name: string, columns: NavLink[][]): NavItem => ({
+  id: name,
+  name,
+  cols: columns.length,
+  links: columns,
+});
 
-export const navLink = (name: string, url: string, description: string, extra: Partial<NavLink> = {}): NavLink => ({
+export const navLink = (
+  name: string,
+  url: string,
+  description: string,
+  extra: Partial<NavLink> = {},
+): NavLink => ({
   name,
   description,
   url,
@@ -23,8 +33,26 @@ const quickLinks = [
 
 /** The site a visitor is on: the central one, or a unit's own subdomain. */
 export const publicTenants = {
-  central: { id: 1, alias: 'vusa', shortname: 'VU SA', type: 'pagrindinis', subdomain: 'www', homeUrl: '/lt', links: quickLinks, banners: [] },
-  unit: { id: 3, alias: 'mif', shortname: 'VU SA MIF', type: 'padalinys', subdomain: 'mif', homeUrl: '/lt', links: quickLinks.slice(0, 2), banners: [] },
+  central: {
+    id: 1,
+    alias: 'vusa',
+    shortname: 'VU SA',
+    type: 'pagrindinis',
+    subdomain: 'www',
+    homeUrl: '/lt',
+    links: quickLinks,
+    banners: [],
+  },
+  unit: {
+    id: 3,
+    alias: 'mif',
+    shortname: 'VU SA MIF',
+    type: 'padalinys',
+    subdomain: 'mif',
+    homeUrl: '/lt',
+    links: quickLinks.slice(0, 2),
+    banners: [],
+  },
 };
 
 /** What every public page receives, for a guest. */
@@ -33,7 +61,12 @@ export function publicPageProps(tenant: keyof typeof publicTenants = 'central') 
 
   return {
     ...defaults,
-    app: { ...defaults.app, path: storyLocale.value, subdomain: publicTenants[tenant].subdomain, name: 'VU SA' },
+    app: {
+      ...defaults.app,
+      path: storyLocale.value,
+      subdomain: publicTenants[tenant].subdomain,
+      name: 'VU SA',
+    },
     auth: null,
     adminNavigation: null,
     typesenseConfig: publicTypesenseConfig,
@@ -43,11 +76,26 @@ export function publicPageProps(tenant: keyof typeof publicTenants = 'central') 
     tenant: { ...publicTenants[tenant], homeUrl: `/${storyLocale.value}` },
     mainNavigation: [
       navItem('VU SA', [
-        [navLink('Kas yra VU SA?', '/lt/apie-mus', 'Daugiau nei 30 metų atstovaujame studentams'), navLink('Struktūra', '/lt/struktura', 'Kaip veikia organizacija')],
-        [navLink('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { type: 'card', image: '/images/placeholders/foto1.jpg' }), navLink('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia')],
+        [
+          navLink('Kas yra VU SA?', '/lt/apie-mus', 'Daugiau nei 30 metų atstovaujame studentams'),
+          navLink('Struktūra', '/lt/struktura', 'Kaip veikia organizacija'),
+        ],
+        [
+          navLink('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', {
+            type: 'card',
+            image: '/images/placeholders/foto1.jpg',
+          }),
+          navLink('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia'),
+        ],
       ]),
       navItem('Studijos ir mokslas', [
-        [navLink('Akademinė informacija', '/lt/akademine-informacija', 'Ką verta žinoti apie studijas')],
+        [
+          navLink(
+            'Akademinė informacija',
+            '/lt/akademine-informacija',
+            'Ką verta žinoti apie studijas',
+          ),
+        ],
         [navLink('Finansinė parama', '/lt/finansine-parama', 'Stipendijos ir parama')],
       ]),
       navItem('Iniciatyvos', [
@@ -79,9 +127,7 @@ export function publicPageProps(tenant: keyof typeof publicTenants = 'central') 
         id: 3,
         name: 'Iniciatyvos',
         url: '#',
-        links: [
-          { id: 31, name: 'START FM', url: 'https://startfm.lt', new_tab: true },
-        ],
+        links: [{ id: 31, name: 'START FM', url: 'https://startfm.lt', new_tab: true }],
       },
     ],
   };

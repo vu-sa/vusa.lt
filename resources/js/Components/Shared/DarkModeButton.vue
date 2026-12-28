@@ -9,15 +9,16 @@
     <IFluentWeatherMoon24Regular v-if="shownDark" class="h-4 w-4" />
     <IFluentWeatherSunny24Regular v-else class="h-4 w-4" />
     <span class="sr-only">
-      {{ $t('Tamsaus režimo perjungimas') }} - {{ shownDark ? $t('Dabar tamsus režimas') : $t('Dabar šviesus režimas') }}
+      {{ $t('Tamsaus režimo perjungimas') }} -
+      {{ shownDark ? $t('Dabar tamsus režimas') : $t('Dabar šviesus režimas') }}
     </span>
   </Button>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import type { ButtonVariants } from '@/Components/ui/button';

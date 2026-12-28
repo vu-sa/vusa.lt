@@ -2,13 +2,12 @@ import { expect, userEvent, within } from 'storybook/test';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import preview from '#storybook/preview';
-import { phoneStory } from '@/mocks/phoneStory';
 import { createStartFmProvider, type StartFmStatus } from '@/Composables/useStartFm';
+import { phoneStory } from '@/mocks/phoneStory';
 
-import MobileBottomBar from '../Layouts/Shell/MobileBottomBar.vue';
 import { pradzia } from '../Layouts/Shell/__tests__/fixtures';
+import MobileBottomBar from '../Layouts/Shell/MobileBottomBar.vue';
 import StartFM from '../Public/Nav/StartFM.vue';
-
 import StartFmPlayer from './StartFmPlayer.vue';
 
 interface PlayerArgs {
@@ -50,9 +49,12 @@ const meta = preview.type<{ args: PlayerArgs }>().meta({
         radio.isOpen.value = true;
         radio.status.value = args.status;
       });
-      watch(() => args.status, (next) => {
-        radio.status.value = next;
-      });
+      watch(
+        () => args.status,
+        (next) => {
+          radio.status.value = next;
+        },
+      );
       return { host, args, pradzia, surface };
     },
     template: `
@@ -82,7 +84,9 @@ export const Public = meta.story({
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', { name: 'Start FM' });
     await userEvent.hover(trigger);
-    await expect(await within(canvasElement.ownerDocument.body).findByRole('tooltip')).toHaveTextContent('Klausyti START FM');
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByRole('tooltip'),
+    ).toHaveTextContent('Klausyti START FM');
     await userEvent.unhover(trigger);
   },
 });
@@ -107,7 +111,9 @@ export const PlaybackControls = meta.story({
     await userEvent.click(await canvas.findByRole('button', { name: 'Pristabdyti START FM' }));
     await expect(canvas.getByRole('status')).toHaveTextContent('Pristabdyta');
     await userEvent.click(canvas.getByRole('button', { name: 'Sustabdyti ir užverti START FM' }));
-    await expect(canvas.queryByRole('complementary', { name: 'START FM grotuvas' })).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('complementary', { name: 'START FM grotuvas' }),
+    ).not.toBeInTheDocument();
   },
 });
 

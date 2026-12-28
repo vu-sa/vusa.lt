@@ -14,11 +14,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 import { useActionWindow } from '@/Composables/useActionWindow';
-import { useActionWindowCatalog, type ActionWindowAction, type PersonaKey } from '@/Composables/useActionWindowCatalog';
+import {
+  useActionWindowCatalog,
+  type ActionWindowAction,
+  type PersonaKey,
+} from '@/Composables/useActionWindowCatalog';
 
 import ActionChoiceButton from '../ActionChoiceButton.vue';
 import ActionChoiceList from '../ActionChoiceList.vue';

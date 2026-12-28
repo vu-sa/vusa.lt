@@ -1,8 +1,13 @@
 import { computed, type Ref } from 'vue';
 
 import { applicableCadences as poolFor } from '../cadencePools';
-import type { ParsedCadence, ParsedRow, StagedDates, TimelineDiagnostic, TimelineOperation } from '../types';
-
+import type {
+  ParsedCadence,
+  ParsedRow,
+  StagedDates,
+  TimelineDiagnostic,
+  TimelineOperation,
+} from '../types';
 import { parseTimelineDate, toDateString } from './useDutiableTimelineData';
 
 /** Mirrors AnalyzeDutiableTimeline::OFF_CADENCE_MAX_DAYS. */
@@ -17,20 +22,30 @@ export function resolveCadenceFor(
   const pool = poolFor(cadences, row.institution_id);
   const at = parseTimelineDate(date);
 
-  return pool.find(cadence => at >= cadence.startDate && at <= cadence.endDate)
-    ?? [...pool].sort(
-      (a, b) => Math.abs(a.startDate.getTime() - at.getTime()) - Math.abs(b.startDate.getTime() - at.getTime()),
-    )[0]
-    ?? null;
+  return (
+    pool.find((cadence) => at >= cadence.startDate && at <= cadence.endDate) ??
+    [...pool].sort(
+      (a, b) =>
+        Math.abs(a.startDate.getTime() - at.getTime()) -
+        Math.abs(b.startDate.getTime() - at.getTime()),
+    )[0] ??
+    null
+  );
 }
 
 /** Dated links and closure history are resolved by the server planner. */
-const SERVER_ONLY_CODES = new Set(['orphan_derived_suspect', 'ex_officio_drift', 'outside_base_term']);
+const SERVER_ONLY_CODES = new Set([
+  'orphan_derived_suspect',
+  'ex_officio_drift',
+  'outside_base_term',
+]);
 
 const MS_PER_DAY = 86_400_000;
 
 function daysBetween(a: string, b: string): number {
-  return Math.round(Math.abs(parseTimelineDate(a).getTime() - parseTimelineDate(b).getTime()) / MS_PER_DAY);
+  return Math.round(
+    Math.abs(parseTimelineDate(a).getTime() - parseTimelineDate(b).getTime()) / MS_PER_DAY,
+  );
 }
 
 function dayBefore(date: string): string {
@@ -78,7 +93,12 @@ export function useDutiableDiagnostics(
       const period = periods.value.get(row.id)!;
 
       if (period.end !== null && period.end < period.start) {
-        result.push({ code: 'inverted', severity: 'error', row_ids: [row.id], duty_id: row.duty_id });
+        result.push({
+          code: 'inverted',
+          severity: 'error',
+          row_ids: [row.id],
+          duty_id: row.duty_id,
+        });
       }
 
       if (row.via_dutiable_id !== null) continue;
@@ -135,8 +155,9 @@ export function useDutiableDiagnostics(
 
       if (period.end !== null) {
         const covered = applicableCadences(row).filter(
-          entry => entry.startDate <= parseTimelineDate(period.end!)
-            && entry.endDate >= parseTimelineDate(period.start),
+          (entry) =>
+            entry.startDate <= parseTimelineDate(period.end!) &&
+            entry.endDate >= parseTimelineDate(period.start),
         );
 
         if (covered.length >= 2) {
@@ -147,7 +168,7 @@ export function useDutiableDiagnostics(
             duty_id: row.duty_id,
             detail: {
               count: covered.length,
-              cadence_ids: covered.map(entry => entry.id),
+              cadence_ids: covered.map((entry) => entry.id),
               suggested_start: covered[0].start_date,
               suggested_end: covered[covered.length - 1].end_date,
             },
@@ -157,7 +178,9 @@ export function useDutiableDiagnostics(
     }
 
     result.push(...consecutiveStintFindings());
-    result.push(...serverDiagnostics.value.filter(finding => SERVER_ONLY_CODES.has(finding.code)));
+    result.push(
+      ...serverDiagnostics.value.filter((finding) => SERVER_ONLY_CODES.has(finding.code)),
+    );
 
     return result;
   });
@@ -175,8 +198,7 @@ export function useDutiableDiagnostics(
       const bucket = groups.get(key);
       if (bucket) {
         bucket.push(row);
-      }
-      else {
+      } else {
         groups.set(key, [row]);
       }
     }
@@ -184,8 +206,8 @@ export function useDutiableDiagnostics(
     const result: TimelineDiagnostic[] = [];
 
     for (const group of groups.values()) {
-      const sorted = [...group].sort(
-        (a, b) => periods.value.get(a.id)!.start.localeCompare(periods.value.get(b.id)!.start),
+      const sorted = [...group].sort((a, b) =>
+        periods.value.get(a.id)!.start.localeCompare(periods.value.get(b.id)!.start),
       );
 
       for (let i = 1; i < sorted.length; i++) {
@@ -203,8 +225,7 @@ export function useDutiableDiagnostics(
             duty_id: earlier.duty_id,
             detail,
           });
-        }
-        else if (earlierEnd === laterStart) {
+        } else if (earlierEnd === laterStart) {
           result.push({
             code: 'boundary_shared',
             severity: 'warning',
@@ -219,12 +240,14 @@ export function useDutiableDiagnostics(
     return result;
   }
 
-  const affectedRowIds = computed(() => new Set(findings.value.flatMap(finding => finding.row_ids)));
+  const affectedRowIds = computed(
+    () => new Set(findings.value.flatMap((finding) => finding.row_ids)),
+  );
 
   const counts = computed(() => ({
-    error: findings.value.filter(finding => finding.severity === 'error').length,
-    warning: findings.value.filter(finding => finding.severity === 'warning').length,
-    info: findings.value.filter(finding => finding.severity === 'info').length,
+    error: findings.value.filter((finding) => finding.severity === 'error').length,
+    warning: findings.value.filter((finding) => finding.severity === 'warning').length,
+    info: findings.value.filter((finding) => finding.severity === 'info').length,
   }));
 
   return { findings, affectedRowIds, counts };

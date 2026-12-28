@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
@@ -13,14 +13,27 @@ afterEach(restoreGlobals);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  stubGlobal('route', (name?: string, params?: Record<string, string>) =>
-    `/mocked/${name}${params ? `?${new URLSearchParams(params).toString()}` : ''}`);
+  stubGlobal(
+    'route',
+    (name?: string, params?: Record<string, string>) =>
+      `/mocked/${name}${params ? `?${new URLSearchParams(params).toString()}` : ''}`,
+  );
 });
 
 const siblings = [
   { id: 'item-1', order: 1, title: 'Darbotvarkės tvirtinimas', missing: null },
   { id: 'item-2', order: 2, title: 'Dėl studijų programos', missing: null },
-  { id: 'item-3', order: 3, title: 'Kiti klausimai', missing: { type: 'agenda_item_type_missing' as const, agenda_item_id: 'item-3', title: 'Kiti klausimai', position: 3 } },
+  {
+    id: 'item-3',
+    order: 3,
+    title: 'Kiti klausimai',
+    missing: {
+      type: 'agenda_item_type_missing' as const,
+      agenda_item_id: 'item-3',
+      title: 'Kiti klausimai',
+      position: 3,
+    },
+  },
 ];
 
 const createWrapper = (props: Record<string, unknown> = {}) =>
@@ -50,7 +63,9 @@ describe('AgendaItemPlate', () => {
     const previous = wrapper.get('[data-step="previous"]');
     const next = wrapper.get('[data-step="next"]');
     expect(previous.attributes('href')).toBe('/mocked/agendaItems.show?agendaItem=item-1');
-    expect(previous.get('.sr-only').text()).toBe('meetings.item.previous_item: 1. Darbotvarkės tvirtinimas');
+    expect(previous.get('.sr-only').text()).toBe(
+      'meetings.item.previous_item: 1. Darbotvarkės tvirtinimas',
+    );
     expect(next.attributes('href')).toBe('/mocked/agendaItems.show?agendaItem=item-3');
     expect(next.get('.sr-only').text()).toBe('meetings.item.next_item: 3. Kiti klausimai');
     expect(wrapper.findAll('.tooltip-content')).toHaveLength(2);
@@ -68,7 +83,9 @@ describe('AgendaItemPlate', () => {
     expect(wrapper.find('[data-step="previous"]').exists()).toBe(false);
     expect(wrapper.findAll('[data-step]')).toHaveLength(1);
     expect(wrapper.get('[role="group"]').element.children).toHaveLength(2);
-    expect(wrapper.get('[role="group"]').element.lastElementChild?.querySelector('[data-step="next"]')).not.toBeNull();
+    expect(
+      wrapper.get('[role="group"]').element.lastElementChild?.querySelector('[data-step="next"]'),
+    ).not.toBeNull();
   });
 
   it('renders a plain position plate without navigation when it is the only item', () => {
@@ -88,7 +105,9 @@ describe('AgendaItemPlate', () => {
     expect(shortSpan.find('[data-span="minutes"]').exists()).toBe(true);
 
     const longSpan = createWrapper({ startTime: '13:00', endTime: '15:00' });
-    expect(longSpan.get('[data-slot="agenda-item-plate-time"]').attributes('title')).toBe('13:00–15:00');
+    expect(longSpan.get('[data-slot="agenda-item-plate-time"]').attributes('title')).toBe(
+      '13:00–15:00',
+    );
     expect(longSpan.find('[data-span="hours"]').exists()).toBe(true);
 
     const single = createWrapper({ startTime: '13:30', endTime: null });

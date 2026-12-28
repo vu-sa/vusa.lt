@@ -69,7 +69,10 @@ interface FilterableInstitution {
 }
 
 /** Date sorts: which field, and whether the soonest (next meeting) or the latest comes first. */
-const DATE_SORTS: Record<Exclude<GanttSortBy, 'name'>, { field: 'last_activity_at' | 'next_meeting_date' | 'last_meeting_date'; ascending: boolean }> = {
+const DATE_SORTS: Record<
+  Exclude<GanttSortBy, 'name'>,
+  { field: 'last_activity_at' | 'next_meeting_date' | 'last_meeting_date'; ascending: boolean }
+> = {
   last_activity: { field: 'last_activity_at', ascending: false },
   next_meeting: { field: 'next_meeting_date', ascending: true },
   last_meeting: { field: 'last_meeting_date', ascending: false },
@@ -87,19 +90,19 @@ export interface GanttFilteringData {
 export function useGanttFiltering(options: GanttFilteringOptions, data: GanttFilteringData) {
   const activeInstitutionIds = computed(() => {
     const ids = new Set<string>();
-    data.parsedMeetings.value.forEach(m => ids.add(String(m.institution_id)));
-    data.parsedGaps.value.forEach(g => ids.add(String(g.institution_id)));
+    data.parsedMeetings.value.forEach((m) => ids.add(String(m.institution_id)));
+    data.parsedGaps.value.forEach((g) => ids.add(String(g.institution_id)));
     return ids;
   });
 
   const getInstitutionName = (id: string | number): string => {
     const fromNames = data.institutionNames()?.[id];
     if (fromNames) return String(fromNames);
-    const fromList = data.institutions()?.find(i => String(i.id) === String(id))?.name;
+    const fromList = data.institutions()?.find((i) => String(i.id) === String(id))?.name;
     return String(fromList ?? id);
   };
 
-  const byId = computed(() => new Map((data.institutions() ?? []).map(i => [String(i.id), i])));
+  const byId = computed(() => new Map((data.institutions() ?? []).map((i) => [String(i.id), i])));
 
   const compareInstitutions = (a: string | number, b: string | number): number => {
     const byName = getInstitutionName(a).localeCompare(getInstitutionName(b));
@@ -115,7 +118,7 @@ export function useGanttFiltering(options: GanttFilteringOptions, data: GanttFil
 
     // Rows without the date go last, whichever the direction.
     if (timeA === null || timeB === null) {
-      return timeA === timeB ? byName : (timeA === null ? 1 : -1);
+      return timeA === timeB ? byName : timeA === null ? 1 : -1;
     }
 
     return (ascending ? timeA - timeB : timeB - timeA) || byName;
@@ -123,21 +126,27 @@ export function useGanttFiltering(options: GanttFilteringOptions, data: GanttFil
 
   /** Institution ids after filters, in the chosen sort order */
   const institutions = computed(() => {
-    let ids = (data.institutions() ?? []).map(i => i.id);
+    let ids = (data.institutions() ?? []).map((i) => i.id);
 
     if (options.showOnlyWithActivity()) {
       const hasActivity = options.institutionHasActivity?.();
-      ids = ids.filter(id => (hasActivity ? Boolean(hasActivity[id] ?? hasActivity[String(id)]) : activeInstitutionIds.value.has(String(id))));
+      ids = ids.filter((id) =>
+        hasActivity
+          ? Boolean(hasActivity[id] ?? hasActivity[String(id)])
+          : activeInstitutionIds.value.has(String(id)),
+      );
     }
 
     const publicMeetings = options.institutionHasPublicMeetings();
     if (options.showOnlyWithPublicMeetings() && publicMeetings) {
-      ids = ids.filter(id => publicMeetings[id] || publicMeetings[String(id)]);
+      ids = ids.filter((id) => publicMeetings[id] || publicMeetings[String(id)]);
     }
 
     if (options.hideInternalInstitutions?.()) {
-      const internal = new Set((data.institutions() ?? []).filter(i => i.is_internal).map(i => String(i.id)));
-      ids = ids.filter(id => !internal.has(String(id)));
+      const internal = new Set(
+        (data.institutions() ?? []).filter((i) => i.is_internal).map((i) => String(i.id)),
+      );
+      ids = ids.filter((id) => !internal.has(String(id)));
     }
 
     return ids.sort(compareInstitutions);
@@ -145,12 +154,16 @@ export function useGanttFiltering(options: GanttFilteringOptions, data: GanttFil
 
   const visibleIds = computed(() => new Set(institutions.value.map(String)));
   const onVisibleInstitution = <T extends { institution_id: string | number }>(items: T[]) =>
-    items.filter(item => visibleIds.value.has(String(item.institution_id)));
+    items.filter((item) => visibleIds.value.has(String(item.institution_id)));
 
   const filteredMeetings = computed(() => onVisibleInstitution(data.parsedMeetings.value));
   const filteredGaps = computed(() => onVisibleInstitution(data.parsedGaps.value));
-  const filteredDutyMembers = computed(() => (options.showDutyMembers() ? onVisibleInstitution(data.parsedDutyMembers.value) : []));
-  const filteredInactivePeriods = computed(() => (options.showDutyMembers() ? onVisibleInstitution(data.parsedInactivePeriods.value) : []));
+  const filteredDutyMembers = computed(() =>
+    options.showDutyMembers() ? onVisibleInstitution(data.parsedDutyMembers.value) : [],
+  );
+  const filteredInactivePeriods = computed(() =>
+    options.showDutyMembers() ? onVisibleInstitution(data.parsedInactivePeriods.value) : [],
+  );
 
   return {
     institutions,

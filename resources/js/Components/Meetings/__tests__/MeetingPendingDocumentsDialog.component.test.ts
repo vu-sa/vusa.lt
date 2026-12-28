@@ -29,7 +29,8 @@ const searchSelectDialogStub = {
   name: 'SearchSelectDialog',
   props: ['open', 'multiple', 'title', 'description', 'confirmLabel'],
   emits: ['update:open', 'confirm'],
-  template: '<div><slot name="trigger" /><slot :selected-ids="new Set()" :toggle="() => {}" /></div>',
+  template:
+    '<div><slot name="trigger" /><slot :selected-ids="new Set()" :toggle="() => {}" /></div>',
 };
 
 const pending = {
@@ -53,10 +54,11 @@ const pending = {
   can: { update: true },
 };
 
-const factory = () => mount(MeetingPendingDocumentsDialog, {
-  props: { meetingId: 'm1', suggestions: [pending] },
-  global: { stubs: { SearchSelectDialog: searchSelectDialogStub } },
-});
+const factory = () =>
+  mount(MeetingPendingDocumentsDialog, {
+    props: { meetingId: 'm1', suggestions: [pending] },
+    global: { stubs: { SearchSelectDialog: searchSelectDialogStub } },
+  });
 
 describe('MeetingPendingDocumentsDialog', () => {
   it('lists the suggested files with their SharePoint folder and date', () => {
@@ -69,21 +71,26 @@ describe('MeetingPendingDocumentsDialog', () => {
   it('confirms with the chosen document ids', () => {
     const wrapper = factory();
 
-    wrapper.findComponent({ name: 'SearchSelectDialog' }).vm.$emit('confirm', [{ id: 'documents-42', recordId: '42' }]);
+    wrapper
+      .findComponent({ name: 'SearchSelectDialog' })
+      .vm.$emit('confirm', [{ id: 'documents-42', recordId: '42' }]);
 
     expect(wrapper.emitted('confirm')).toEqual([[[42]]]);
   });
 
   it('does not refetch or toast when closing the dialog resets the query', async () => {
     vi.useFakeTimers();
-    const mockFetch = vi.fn()
+    const mockFetch = vi
+      .fn()
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
         headers: new Headers({ 'content-type': 'application/json' }),
         json: () => Promise.resolve({ success: true, data: [] }),
         text: () => Promise.resolve(JSON.stringify({ success: true, data: [] })),
-        clone() { return this; },
+        clone() {
+          return this;
+        },
       })
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
     stubGlobal('fetch', mockFetch);
@@ -109,8 +116,7 @@ describe('MeetingPendingDocumentsDialog', () => {
 
       expect(mockFetch).toHaveBeenCalledTimes(1);
       expect(toast.error).not.toHaveBeenCalled();
-    }
-    finally {
+    } finally {
       wrapper.unmount();
       vi.useRealTimers();
     }

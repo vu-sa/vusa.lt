@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import PermissionMatrix from '../PermissionMatrix.vue';
 import type { PermissionCatalog } from '../types';
@@ -11,15 +11,36 @@ const catalog: PermissionCatalog = {
       key: 'meetings',
       model: 'meeting',
       area: 'atstovavimas',
-      abilities: { read: ['padalinys', '*'], update: ['own', 'padalinys', '*'], delete: ['own', 'padalinys', '*'] },
+      abilities: {
+        read: ['padalinys', '*'],
+        update: ['own', 'padalinys', '*'],
+        delete: ['own', 'padalinys', '*'],
+      },
       baselineLabels: null,
       baseline: 'Posėdžius tavo pareigų laikotarpiu gali redaguoti.',
-      baselineSegments: [{ text: 'Posėdžius ', strong: false }, { text: 'tavo pareigų laikotarpiu', strong: true }, { text: ' gali redaguoti.', strong: false }],
+      baselineSegments: [
+        { text: 'Posėdžius ', strong: false },
+        { text: 'tavo pareigų laikotarpiu', strong: true },
+        { text: ' gali redaguoti.', strong: false },
+      ],
       scopeLabels: { own: 'Savo institucijų, visų kadencijų' },
-      scopeDescriptions: { update: { own: 'Visi teisę suteikiančių pareigybių institucijų posėdžiai, ir už tavo pareigų laikotarpio ribų.', padalinys: 'Visi padalinio posėdžiai.' } },
+      scopeDescriptions: {
+        update: {
+          own: 'Visi teisę suteikiančių pareigybių institucijų posėdžiai, ir už tavo pareigų laikotarpio ribų.',
+          padalinys: 'Visi padalinio posėdžiai.',
+        },
+      },
       softDeletes: true,
     },
-    { key: 'mailingLists', model: 'mailing_list', area: 'organizacija', abilities: { read: ['padalinys', '*'], delete: ['padalinys', '*'] }, baseline: null, baselineLabels: null, softDeletes: false },
+    {
+      key: 'mailingLists',
+      model: 'mailing_list',
+      area: 'organizacija',
+      abilities: { read: ['padalinys', '*'], delete: ['padalinys', '*'] },
+      baseline: null,
+      baselineLabels: null,
+      softDeletes: false,
+    },
   ],
   retired: ['meetings.read.own'],
 };
@@ -32,7 +53,7 @@ describe('PermissionMatrix', () => {
   it('emphasizes the automatic editing period on desktop and phone', () => {
     const wrapper = mountMatrix();
 
-    expect(wrapper.findAll('strong').map(element => element.text())).toEqual([
+    expect(wrapper.findAll('strong').map((element) => element.text())).toEqual([
       'tavo pareigų laikotarpiu',
       'tavo pareigų laikotarpiu',
     ]);
@@ -43,29 +64,37 @@ describe('PermissionMatrix', () => {
     const row = wrapper.get('[data-resource="meetings"]');
 
     expect(row.get('option[value="own"]').text()).toBe('Savo institucijų, visų kadencijų');
-    expect(row.get('[data-testid="cell-scope-description"]').text()).toContain('už tavo pareigų laikotarpio ribų');
+    expect(row.get('[data-testid="cell-scope-description"]').text()).toContain(
+      'už tavo pareigų laikotarpio ribų',
+    );
 
     await row.get('[data-cell="meetings.update"]').setValue('padalinys');
 
-    expect(row.get('[data-testid="cell-scope-description"]').text()).toBe('Visi padalinio posėdžiai.');
+    expect(row.get('[data-testid="cell-scope-description"]').text()).toBe(
+      'Visi padalinio posėdžiai.',
+    );
   });
 
   it('keeps scope explanations visible in read-only mode', () => {
     const row = mountMatrix(['meetings.update.own'], true).get('[data-resource="meetings"]');
 
     expect(row.text()).toContain('Savo institucijų, visų kadencijų');
-    expect(row.get('[data-testid="cell-scope-description"]').text()).toContain('už tavo pareigų laikotarpio ribų');
+    expect(row.get('[data-testid="cell-scope-description"]').text()).toContain(
+      'už tavo pareigų laikotarpio ribų',
+    );
   });
 
   it('keeps column headings below the sticky shell with an opaque background', () => {
     const header = mountMatrix().get('[data-testid="matrix-table"] thead');
 
-    expect(header.classes()).toEqual(expect.arrayContaining([
-      'sticky',
-      'top-[var(--shell-chrome-height,0px)]',
-      'z-20',
-      'bg-background',
-    ]));
+    expect(header.classes()).toEqual(
+      expect.arrayContaining([
+        'sticky',
+        'top-[var(--shell-chrome-height,0px)]',
+        'z-20',
+        'bg-background',
+      ]),
+    );
     expect(header.findAll('th[scope="col"]')).toHaveLength(6);
   });
 
@@ -76,30 +105,60 @@ describe('PermissionMatrix', () => {
     expect(table.find('[data-resource="mailingLists"]').exists()).toBe(true);
   });
 
-  it.each(['Piloto dalyviai', 'Pilot members'])('shows %s for goals and keeps the generic label for other locked cells', (label) => {
-    const wrapper = mount(PermissionMatrix, {
-      props: {
-        catalog: {
-          ...catalog,
-          resources: [
-            ...catalog.resources,
-            { key: 'goals', model: 'goal', area: 'atstovavimas', abilities: {}, baseline: null, baselineLabels: { read: label }, softDeletes: false },
-            { key: 'problems', model: 'problem', area: 'atstovavimas', abilities: {}, baseline: null, baselineLabels: null, softDeletes: false },
-          ],
-          retired: ['goals.read.*', 'problems.read.*'],
+  it.each(['Piloto dalyviai', 'Pilot members'])(
+    'shows %s for goals and keeps the generic label for other locked cells',
+    (label) => {
+      const wrapper = mount(PermissionMatrix, {
+        props: {
+          catalog: {
+            ...catalog,
+            resources: [
+              ...catalog.resources,
+              {
+                key: 'goals',
+                model: 'goal',
+                area: 'atstovavimas',
+                abilities: {},
+                baseline: null,
+                baselineLabels: { read: label },
+                softDeletes: false,
+              },
+              {
+                key: 'problems',
+                model: 'problem',
+                area: 'atstovavimas',
+                abilities: {},
+                baseline: null,
+                baselineLabels: null,
+                softDeletes: false,
+              },
+            ],
+            retired: ['goals.read.*', 'problems.read.*'],
+          },
+          granted: [],
         },
-        granted: [],
-      },
-    });
+      });
 
-    const lockedLabels = wrapper.findAll('[data-testid="cell-baseline"]').map(cell => cell.text());
-    expect(lockedLabels).toEqual([label, 'responsibilities.matrix.everyone', label, 'responsibilities.matrix.everyone']);
-  });
+      const lockedLabels = wrapper
+        .findAll('[data-testid="cell-baseline"]')
+        .map((cell) => cell.text());
+      expect(lockedLabels).toEqual([
+        label,
+        'responsibilities.matrix.everyone',
+        label,
+        'responsibilities.matrix.everyone',
+      ]);
+    },
+  );
 
   it('offers only the scopes an ability allows', () => {
     const cell = mountMatrix().get('[data-testid="matrix-table"] [data-cell="meetings.read"]');
 
-    expect(cell.findAll('option').map(option => option.attributes('value'))).toEqual(['', 'padalinys', '*']);
+    expect(cell.findAll('option').map((option) => option.attributes('value'))).toEqual([
+      '',
+      'padalinys',
+      '*',
+    ]);
   });
 
   it('shows a save bar with the diff and emits the whole set', async () => {
@@ -107,18 +166,28 @@ describe('PermissionMatrix', () => {
 
     expect(wrapper.find('[data-testid="matrix-save-bar"]').exists()).toBe(false);
 
-    await wrapper.get('[data-testid="matrix-table"] [data-cell="mailingLists.read"]').setValue('padalinys');
+    await wrapper
+      .get('[data-testid="matrix-table"] [data-cell="mailingLists.read"]')
+      .setValue('padalinys');
     await wrapper.get('[data-testid="matrix-save"]').trigger('click');
 
-    expect(wrapper.emitted('save')?.[0]).toEqual([['mailingLists.read.padalinys', 'meetings.read.padalinys']]);
+    expect(wrapper.emitted('save')?.[0]).toEqual([
+      ['mailingLists.read.padalinys', 'meetings.read.padalinys'],
+    ]);
   });
 
   it('says plainly when deleting has no trash', () => {
     const wrapper = mountMatrix();
 
-    expect(wrapper.find('[data-resource="meetings"] [data-testid="cell-permanent"]').exists()).toBe(false);
-    expect(wrapper.find('[data-resource="mailingLists"] [data-testid="cell-permanent"]').exists()).toBe(true);
-    expect(wrapper.get('[data-cell="mailingLists.delete"]').attributes('aria-label')).toMatch(/visam laikui|permanently|delete_permanent/);
+    expect(wrapper.find('[data-resource="meetings"] [data-testid="cell-permanent"]').exists()).toBe(
+      false,
+    );
+    expect(
+      wrapper.find('[data-resource="mailingLists"] [data-testid="cell-permanent"]').exists(),
+    ).toBe(true);
+    expect(wrapper.get('[data-cell="mailingLists.delete"]').attributes('aria-label')).toMatch(
+      /visam laikui|permanently|delete_permanent/,
+    );
   });
 
   it('opens read-only on the granted resources, without anything to save', () => {

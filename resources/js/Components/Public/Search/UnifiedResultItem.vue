@@ -15,7 +15,7 @@
           alt=""
           class="size-full object-cover"
           @error="imageFailed = true"
-        >
+        />
         <component :is="icon" v-else class="size-4 text-muted-foreground" />
       </div>
     </template>
@@ -25,11 +25,13 @@
     <template #meta>
       <!-- A search excerpt stands in for the subtitle, so the row never grows a line. -->
       <template v-if="subtitle || subtitleMatch">
-        <span v-if="foundInText" class="font-medium text-foreground">{{ $t('search.document_found_in_text') }}: </span>
+        <span v-if="foundInText" class="font-medium text-foreground"
+          >{{ $t('search.document_found_in_text') }}:
+        </span>
         <SearchMatch :match="subtitleMatch" :title="subtitle" /><template v-if="formattedDate">
           ·
-        </template>
-      </template><time v-if="formattedDate" :datetime="isoDate">{{ formattedDate }}</time>
+        </template> </template
+      ><time v-if="formattedDate" :datetime="isoDate">{{ formattedDate }}</time>
     </template>
 
     <template #trailing>
@@ -42,21 +44,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { descriptionMatch, fileTextMatch, highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
-import HairlineRow from '@/Components/Public/Base/HairlineRow.vue';
-import { getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
-import type { SearchCollectionId } from '@/Composables/usePublicMultiSearch';
-import { localizedRoute } from '@/Utils/LocalizedRoutes';
-import { formatDate, formatDateWith, parseDate } from '@/Utils/dateTime';
-import { stripHtml } from '@/Utils/html';
-
+import { computed, ref, type Component } from 'vue';
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 import IFluentArrowUpRight16Regular from '~icons/fluent/arrow-up-right-16-regular';
+
+import HairlineRow from '@/Components/Public/Base/HairlineRow.vue';
+import SearchMatch from '@/Components/ui/SearchMatch.vue';
+import { getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
+import type { SearchCollectionId } from '@/Composables/usePublicMultiSearch';
+import {
+  descriptionMatch,
+  fileTextMatch,
+  highlightText,
+  matchTitle,
+  type SearchMatchDocument,
+} from '@/Search/core/matches';
+import { formatDate, formatDateWith, parseDate } from '@/Utils/dateTime';
+import { stripHtml } from '@/Utils/html';
+import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 interface Props {
   collection: SearchCollectionId;
@@ -101,7 +108,11 @@ const subtitle = computed(() => {
       break;
     case 'institutions':
       // Not the alias/slug — it reads as noise, not helpful context, next to the name.
-      return (locale.value === 'en' ? doc.type_titles_en : doc.type_titles_lt)?.[0] || doc.type_titles_lt?.[0] || '';
+      return (
+        (locale.value === 'en' ? doc.type_titles_en : doc.type_titles_lt)?.[0] ||
+        doc.type_titles_lt?.[0] ||
+        ''
+      );
     case 'meetings':
       return doc.institution_name_lt || doc.institution_name_en || '';
     case 'pages':
@@ -132,20 +143,28 @@ const timestamp = computed<number | null>(() => {
   return typeof raw === 'number' ? raw : null;
 });
 
-const date = computed(() => timestamp.value === null ? null : parseDate(timestamp.value * 1000));
-const isoDate = computed(() => props.collection === 'calendar' || props.collection === 'news'
-  ? date.value?.toISOString()
-  : formatDate(date.value));
+const date = computed(() => (timestamp.value === null ? null : parseDate(timestamp.value * 1000)));
+const isoDate = computed(() =>
+  props.collection === 'calendar' || props.collection === 'news'
+    ? date.value?.toISOString()
+    : formatDate(date.value),
+);
 
 const formattedDate = computed(() => {
-  return formatDateWith(date.value, { year: 'numeric', month: 'short', day: 'numeric' }, {
-    locale: locale.value === 'en' ? 'en-GB' : 'lt-LT',
-  });
+  return formatDateWith(
+    date.value,
+    { year: 'numeric', month: 'short', day: 'numeric' },
+    {
+      locale: locale.value === 'en' ? 'en-GB' : 'lt-LT',
+    },
+  );
 });
 
 const metaText = computed(() => [subtitle.value, formattedDate.value].filter(Boolean).join(' · '));
 
-const titleMatch = computed(() => matchTitle(title.value, (props.doc as SearchMatchDocument)._searchTitleMatches));
+const titleMatch = computed(() =>
+  matchTitle(title.value, (props.doc as SearchMatchDocument)._searchTitleMatches),
+);
 
 /** The field each collection's subtitle comes from; prose fields may be replaced by a body excerpt. */
 const subtitleField: Partial<Record<SearchCollectionId, { field: string; prose: boolean }>> = {
@@ -159,7 +178,8 @@ const subtitleMatch = computed(() => {
   const source = subtitleField[props.collection];
   const doc = props.doc as SearchMatchDocument;
   if (!source) return undefined;
-  if (props.collection === 'documents') return descriptionMatch(doc, source.field) ?? fileTextMatch(doc);
+  if (props.collection === 'documents')
+    return descriptionMatch(doc, source.field) ?? fileTextMatch(doc);
 
   return source.prose
     ? descriptionMatch(doc, source.field)
@@ -167,7 +187,9 @@ const subtitleMatch = computed(() => {
 });
 
 /** A document's file text is not on the page it links from, so say where the excerpt comes from. */
-const foundInText = computed(() => props.collection === 'documents' && subtitleMatch.value?.field === 'body');
+const foundInText = computed(
+  () => props.collection === 'documents' && subtitleMatch.value?.field === 'body',
+);
 
 // -- URL / routing -----------------------------------------------------------
 
@@ -192,16 +214,32 @@ const href = computed(() => {
         }
         return route('contacts.institution', { ...base, institution: doc.id });
       case 'news':
-        return (doc.public_url as string | undefined) || localizedRoute('news', { subdomain: base.subdomain, news: doc.permalink }, (doc.lang as string | undefined) || base.lang);
+        return (
+          (doc.public_url as string | undefined) ||
+          localizedRoute(
+            'news',
+            { subdomain: base.subdomain, news: doc.permalink },
+            (doc.lang as string | undefined) || base.lang,
+          )
+        );
       case 'pages':
-        return (doc.public_url as string | undefined) || route('page', { ...base, lang: (doc.lang as string | undefined) || base.lang, permalink: doc.permalink });
+        return (
+          (doc.public_url as string | undefined) ||
+          route('page', {
+            ...base,
+            lang: (doc.lang as string | undefined) || base.lang,
+            permalink: doc.permalink,
+          })
+        );
       case 'calendar':
-        return (doc.public_url as string | undefined) || route('calendar.event', { ...base, calendar: doc.id });
+        return (
+          (doc.public_url as string | undefined) ||
+          route('calendar.event', { ...base, calendar: doc.id })
+        );
       default:
         return '#';
     }
-  }
-  catch {
+  } catch {
     return '#';
   }
 });

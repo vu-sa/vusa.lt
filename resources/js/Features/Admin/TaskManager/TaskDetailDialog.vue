@@ -5,7 +5,7 @@
       :class="[
         'flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl',
         'max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-x-0 max-sm:border-b-0',
-        'max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=open]:zoom-in-100',
+        'max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=open]:slide-in-from-bottom',
       ]"
     >
       <SheetHandle class="sm:hidden" />
@@ -44,7 +44,13 @@ const emit = defineEmits<{
   (e: 'action', key: TaskActionKey): void;
 }>();
 
-const paneActions = computed(() => props.actions ?? getTaskActions(props.task).filter(action => action.key === 'report' || action.key === 'agenda'));
+const paneActions = computed(
+  () =>
+    props.actions ??
+    getTaskActions(props.task).filter(
+      (action) => action.key === 'report' || action.key === 'agenda',
+    ),
+);
 
 const handleOpenChange = (value: boolean) => {
   if (!value) {
@@ -55,8 +61,7 @@ const handleOpenChange = (value: boolean) => {
 function select(key: TaskActionKey): void {
   if (key === 'report') {
     emit('report');
-  }
-  else {
+  } else {
     emit('action', key);
   }
 }

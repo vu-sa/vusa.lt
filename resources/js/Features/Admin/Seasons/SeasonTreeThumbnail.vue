@@ -2,7 +2,11 @@
   <!-- The shared tree as it stands, small and still: a picture, not a place to hang anything. -->
   <SeasonTree :label fill :snow>
     <template #default="{ project }">
-      <g v-for="(ornament, i) in ornaments" :key="i" :opacity="visibility(project(toTree(ornament)).depth)">
+      <g
+        v-for="(ornament, i) in ornaments"
+        :key="i"
+        :opacity="visibility(project(toTree(ornament)).depth)"
+      >
         <TreeOrnament
           :anchor="project(toTree(ornament))"
           :kind="ornament.kind"
@@ -32,16 +36,22 @@ export interface ThumbnailOrnament {
   y: number;
 }
 
-withDefaults(defineProps<{
-  label: string;
-  ornaments?: ThumbnailOrnament[];
-  snow?: number;
-}>(), {
-  ornaments: () => [],
-  snow: 0,
-});
+withDefaults(
+  defineProps<{
+    label: string;
+    ornaments?: ThumbnailOrnament[];
+    snow?: number;
+  }>(),
+  {
+    ornaments: () => [],
+    snow: 0,
+  },
+);
 
-const toTree = (rest: { x: number; y: number }): Point => ({ x: rest.x * TREE_VIEWBOX.width, y: rest.y * TREE_VIEWBOX.height });
+const toTree = (rest: { x: number; y: number }): Point => ({
+  x: rest.x * TREE_VIEWBOX.width,
+  y: rest.y * TREE_VIEWBOX.height,
+});
 /** Ornaments round the back of the cone fade out, as on the tree page. */
 const visibility = (depth: number) => Math.max(0, Math.min(1, depth * 3));
 </script>

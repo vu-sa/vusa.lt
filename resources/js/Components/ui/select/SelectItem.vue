@@ -2,11 +2,13 @@
   <SelectItem
     data-slot="select-item"
     v-bind="forwardedProps"
-    :class="cn(
-      menuRowClass,
-      'w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2',
-      props.class,
-    )"
+    :class="
+      cn(
+        menuRowClass,
+        'w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2',
+        props.class,
+      )
+    "
   >
     <span class="absolute right-2 flex size-3.5 items-center justify-center">
       <SelectItemIndicator>
@@ -42,7 +44,9 @@ import { computed, type Component, type HTMLAttributes } from 'vue';
 import { menuRowClass } from '@/Components/ui/menu';
 import { cn } from '@/Utils/Shadcn/utils';
 
-const props = defineProps<SelectItemProps & { class?: HTMLAttributes['class']; label?: string; icon?: Component }>();
+const props = defineProps<
+  SelectItemProps & { class?: HTMLAttributes['class']; label?: string; icon?: Component }
+>();
 
 const delegatedProps = computed(() => {
   const { class: _, icon: __, ...delegated } = props;

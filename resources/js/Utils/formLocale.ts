@@ -12,7 +12,10 @@ export function missingTranslationCounts(fields: Translation[]): Record<FormLoca
 
   for (const field of fields) {
     for (const loc of LOCALES) {
-      if (!filled(field?.[loc]) && LOCALES.some(other => other !== loc && filled(field?.[other]))) {
+      if (
+        !filled(field?.[loc]) &&
+        LOCALES.some((other) => other !== loc && filled(field?.[other]))
+      ) {
         counts[loc]++;
       }
     }
@@ -25,5 +28,5 @@ export function missingTranslationCounts(fields: Translation[]): Record<FormLoca
 export function localeOfErrors(errors: Record<string, string>): FormLocale | null {
   const keys = Object.keys(errors);
 
-  return LOCALES.find(loc => keys.some(key => key.endsWith(`.${loc}`))) ?? null;
+  return LOCALES.find((loc) => keys.some((key) => key.endsWith(`.${loc}`))) ?? null;
 }

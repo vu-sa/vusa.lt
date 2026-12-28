@@ -1,5 +1,5 @@
-import { flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, ref } from 'vue';
 
@@ -11,8 +11,18 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.stubGlobal('route', (name: string, id?: string) => `/mocked-route/${name}${id ? `/${id}` : ''}`);
 
 const items = ref([
-  { id: 'linked', title: { lt: 'Jau susieta', en: 'Already linked' }, status: 'open', tenant: null },
-  { id: 'free', title: { lt: 'Laisva problema', en: 'Free problem' }, status: 'in_progress', tenant: { shortname: 'VU SA MIF' } },
+  {
+    id: 'linked',
+    title: { lt: 'Jau susieta', en: 'Already linked' },
+    status: 'open',
+    tenant: null,
+  },
+  {
+    id: 'free',
+    title: { lt: 'Laisva problema', en: 'Free problem' },
+    status: 'in_progress',
+    tenant: { shortname: 'VU SA MIF' },
+  },
 ]);
 const requestedUrls: string[] = [];
 
@@ -28,19 +38,20 @@ vi.mock('@/Composables/useApi', () => ({
 
 const SheetStub = { props: ['open'], template: '<div v-if="open"><slot /></div>' };
 
-const mountSheet = () => mount(ProblemLinkSheet, {
-  props: { open: true, agendaItemId: 'item-1', linkedIds: ['linked'], except: ['goalLinks'] },
-  global: {
-    stubs: {
-      ...commonStubs,
-      Sheet: SheetStub,
-      SheetContent: { template: '<div><slot /></div>' },
-      SheetHeader: { template: '<div><slot /></div>' },
-      SheetTitle: { template: '<h2><slot /></h2>' },
-      SheetDescription: { template: '<p><slot /></p>' },
+const mountSheet = () =>
+  mount(ProblemLinkSheet, {
+    props: { open: true, agendaItemId: 'item-1', linkedIds: ['linked'], except: ['goalLinks'] },
+    global: {
+      stubs: {
+        ...commonStubs,
+        Sheet: SheetStub,
+        SheetContent: { template: '<div><slot /></div>' },
+        SheetHeader: { template: '<div><slot /></div>' },
+        SheetTitle: { template: '<h2><slot /></h2>' },
+        SheetDescription: { template: '<p><slot /></p>' },
+      },
     },
-  },
-});
+  });
 
 describe('ProblemLinkSheet.vue', () => {
   beforeEach(() => {
@@ -60,7 +71,7 @@ describe('ProblemLinkSheet.vue', () => {
     expect(options[0]?.text()).toContain('Laisva problema');
   });
 
-  it('links the chosen problem to the agenda item, keeping the page\'s deferred props out of the reload', async () => {
+  it("links the chosen problem to the agenda item, keeping the page's deferred props out of the reload", async () => {
     const wrapper = mountSheet();
     await flushPromises();
 

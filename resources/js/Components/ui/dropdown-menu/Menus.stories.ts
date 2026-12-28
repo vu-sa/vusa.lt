@@ -3,8 +3,8 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
-import { inDocsFrame } from '@/mocks/overlayStory';
 import { Button } from '@/Components/ui/button';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import * as Menu from '.';
 
@@ -26,7 +26,18 @@ const { DropdownMenu, ...parts } = Menu;
 
 export const AllRows = meta.story({
   render: () => ({
-    components: { DropdownMenu, ...parts, Button, Archive, Bell, Copy, Languages, Palette, Pencil, Trash2 },
+    components: {
+      DropdownMenu,
+      ...parts,
+      Button,
+      Archive,
+      Bell,
+      Copy,
+      Languages,
+      Palette,
+      Pencil,
+      Trash2,
+    },
     setup: () => ({ follow: ref(true), sort: ref('date') }),
     template: `
       <DropdownMenu>

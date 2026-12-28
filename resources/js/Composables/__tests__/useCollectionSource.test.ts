@@ -1,5 +1,5 @@
-import { computed, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { computed, ref } from 'vue';
 
 import { useTypesenseCollectionSource } from '../useCollectionSource';
 
@@ -33,11 +33,19 @@ function makeController(filters: Record<string, unknown> = { query: '' }) {
     isLoadingMore: ref(false),
     hasMoreResults: ref(false),
     facets: computed(() => [
-      { field: 'completion_status', remote: true, label: 'Būsena', type: 'checkbox', values: [{ value: 'incomplete', count: 3, isSelected: true }] },
+      {
+        field: 'completion_status',
+        remote: true,
+        label: 'Būsena',
+        type: 'checkbox',
+        values: [{ value: 'incomplete', count: 3, isSelected: true }],
+      },
       { field: 'date-range', label: 'x', type: 'date-range', values: [] },
     ]),
     sortBy: ref('start_time:desc'),
-    sortOptions: computed(() => [{ value: 'start_time:desc', label: 'Naujausi pirmi', icon: 'ArrowDown' }]),
+    sortOptions: computed(() => [
+      { value: 'start_time:desc', label: 'Naujausi pirmi', icon: 'ArrowDown' },
+    ]),
     adminSearch: { getDirectInstitutionIds: () => ['i1', 'i2'] },
     search: vi.fn(),
     setFilter: vi.fn(),
@@ -53,7 +61,13 @@ const build = (filters?: Record<string, unknown>) => {
   const fake = makeController(filters);
   controller.current = fake;
 
-  return { fake, source: useTypesenseCollectionSource({ collection: 'meetings', collapsedChips: { institution_ids: 'Mano institucijos' } }) };
+  return {
+    fake,
+    source: useTypesenseCollectionSource({
+      collection: 'meetings',
+      collapsedChips: { institution_ids: 'Mano institucijos' },
+    }),
+  };
 };
 
 beforeEach(() => {
@@ -100,7 +114,13 @@ describe('useTypesenseCollectionSource', () => {
     const { source } = build();
 
     expect(source.facets.value).toEqual([
-      { field: 'completion_status', remote: true, label: 'Būsena', type: 'checkbox', values: [{ value: 'incomplete', label: 'Neužpildyta', count: 3, isSelected: true }] },
+      {
+        field: 'completion_status',
+        remote: true,
+        label: 'Būsena',
+        type: 'checkbox',
+        values: [{ value: 'incomplete', label: 'Neužpildyta', count: 3, isSelected: true }],
+      },
     ]);
   });
 
@@ -109,7 +129,8 @@ describe('useTypesenseCollectionSource', () => {
     controller.current = fake;
     const source = useTypesenseCollectionSource({
       collection: 'meetings',
-      valueLabel: (field, value) => (field === 'completion_status' && value === 'incomplete' ? 'Laukia užpildymo' : undefined),
+      valueLabel: (field, value) =>
+        field === 'completion_status' && value === 'incomplete' ? 'Laukia užpildymo' : undefined,
     });
 
     expect(source.chips.value[0].label).toBe('Būsena: Laukia užpildymo');
@@ -149,13 +170,22 @@ describe('useTypesenseCollectionSource', () => {
 
   it('overlays an optimistic patch on the loaded rows until undone', () => {
     const { fake, source } = build();
-    fake.results.value = [{ id: 'a', is_active: true }, { id: 'b', is_active: true }] as never;
+    fake.results.value = [
+      { id: 'a', is_active: true },
+      { id: 'b', is_active: true },
+    ] as never;
 
     const undo = source.patchItems(['a'], { is_active: false } as never);
-    expect(source.items.value).toEqual([{ id: 'a', is_active: false }, { id: 'b', is_active: true }]);
+    expect(source.items.value).toEqual([
+      { id: 'a', is_active: false },
+      { id: 'b', is_active: true },
+    ]);
 
     // A lagging index returning the old value must not win over the change the user made.
-    fake.results.value = [{ id: 'a', is_active: true }, { id: 'b', is_active: true }] as never;
+    fake.results.value = [
+      { id: 'a', is_active: true },
+      { id: 'b', is_active: true },
+    ] as never;
     expect(source.items.value[0]).toEqual({ id: 'a', is_active: false });
 
     undo();

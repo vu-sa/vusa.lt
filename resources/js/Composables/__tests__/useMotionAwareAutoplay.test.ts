@@ -46,8 +46,7 @@ describe('motion-aware autoplay', () => {
       query.dispatchEvent(Object.assign(new Event('change'), { matches: false }));
       await vi.advanceTimersByTimeAsync(1000);
       expect(autoplay.advance).toHaveBeenCalledOnce();
-    }
-    finally {
+    } finally {
       scope.stop();
       window.matchMedia = originalMatchMedia;
     }
@@ -88,7 +87,10 @@ describe('motion-aware autoplay', () => {
     await vi.advanceTimersByTimeAsync(2000);
     expect(autoplay.advance).not.toHaveBeenCalled();
     const region = document.createElement('div');
-    autoplay.events.focusout({ currentTarget: region, relatedTarget: null } as unknown as FocusEvent);
+    autoplay.events.focusout({
+      currentTarget: region,
+      relatedTarget: null,
+    } as unknown as FocusEvent);
     await vi.advanceTimersByTimeAsync(1000);
     expect(autoplay.advance).toHaveBeenCalledOnce();
   });
@@ -99,7 +101,10 @@ describe('motion-aware autoplay', () => {
     const button = document.createElement('button');
     region.append(button);
     autoplay.events.focusin();
-    autoplay.events.focusout({ currentTarget: region, relatedTarget: button } as unknown as FocusEvent);
+    autoplay.events.focusout({
+      currentTarget: region,
+      relatedTarget: button,
+    } as unknown as FocusEvent);
     await vi.advanceTimersByTimeAsync(2000);
     expect(autoplay.advance).not.toHaveBeenCalled();
   });

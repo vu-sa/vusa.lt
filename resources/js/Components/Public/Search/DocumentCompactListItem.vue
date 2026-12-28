@@ -11,13 +11,19 @@
       ]"
       @click="trackDocumentClick"
     >
-      <Icon :icon="getDocumentIcon()" class="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" aria-hidden="true" />
+      <Icon
+        :icon="getDocumentIcon()"
+        class="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0"
+        aria-hidden="true"
+      />
       <div class="min-w-0 flex-1 gap-x-6 sm:flex sm:items-center">
         <h3
-          class="min-w-0 flex-1 text-sm font-bold leading-snug text-foreground transition-colors line-clamp-2 group-hover:text-brand sm:line-clamp-1"
+          class="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-bold text-foreground transition-colors group-hover:text-brand sm:line-clamp-1"
           :title="document.title"
         >
-          <SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>{{ document.title }}</template>
+          <SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>{{
+            document.title
+          }}</template>
         </h3>
         <DocumentMeta :document class="max-sm:mt-0.5 sm:shrink-0" />
       </div>
@@ -31,24 +37,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import IFluentWarning20Regular from '~icons/fluent/warning-20-regular';
 
-import { matchTitle } from '@/Search/core/matches';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { useDocumentDisplay, getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
+import {
+  useDocumentDisplay,
+  getDocumentTargetUrl,
+  type DocumentDisplayItem,
+} from '@/Composables/useDocumentDisplay';
+import { matchTitle } from '@/Search/core/matches';
 import { safeHref } from '@/Utils/safeHref';
 
 import DocumentMeta from './DocumentMeta.vue';
-
-import IFluentWarning20Regular from '~icons/fluent/warning-20-regular';
 
 const props = defineProps<{
   document: DocumentDisplayItem;
 }>();
 
-const titleMatch = computed(() => matchTitle(props.document.title, props.document._searchTitleMatches));
-const { getDocumentIcon, isShortcut, isUnresolvedShortcut, trackDocumentClick } = useDocumentDisplay(props.document);
+const titleMatch = computed(() =>
+  matchTitle(props.document.title, props.document._searchTitleMatches),
+);
+const { getDocumentIcon, isShortcut, isUnresolvedShortcut, trackDocumentClick } =
+  useDocumentDisplay(props.document);
 const documentUrl = computed(() => getDocumentTargetUrl(props.document));
 </script>

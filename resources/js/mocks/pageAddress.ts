@@ -9,7 +9,8 @@ export function trackPageAddress(): () => void {
 
   return () => {
     const url = new URL(window.location.href);
-    const pageParameters = (parameters: URLSearchParams) => [...parameters].filter(([key]) => !STORYBOOK_PARAMETERS.includes(key));
+    const pageParameters = (parameters: URLSearchParams) =>
+      [...parameters].filter(([key]) => !STORYBOOK_PARAMETERS.includes(key));
 
     pageParameters(url.searchParams).forEach(([key]) => url.searchParams.delete(key));
     pageParameters(original).forEach(([key, value]) => url.searchParams.append(key, value));

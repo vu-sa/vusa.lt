@@ -26,7 +26,11 @@ const meta = preview.meta({
     study_program_committee_type_ids: [3],
     institution_types: institutionTypes,
     counted_institution_scopes: ['vu'],
-    institution_scopes: [{ value: 'vusa', label: 'VU SA' }, { value: 'vu', label: 'Universiteto' }, { value: 'national', label: 'Nacionalinės' }],
+    institution_scopes: [
+      { value: 'vusa', label: 'VU SA' },
+      { value: 'vu', label: 'Universiteto' },
+      { value: 'national', label: 'Nacionalinės' },
+    ],
   },
 });
 

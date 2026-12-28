@@ -21,10 +21,11 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
   args: { label: 'Eglutė 2026' },
-  render: args => ({
+  render: (args) => ({
     components: { SeasonTree },
     setup: () => ({ args }),
-    template: '<div class="mx-auto max-w-xl p-6"><SeasonTree :key="String(args.spin)" v-bind="args" /></div>',
+    template:
+      '<div class="mx-auto max-w-xl p-6"><SeasonTree :key="String(args.spin)" v-bind="args" /></div>',
   }),
 });
 
@@ -55,12 +56,76 @@ interface HungOrnament extends Point {
 }
 
 const othersOrnaments: HungOrnament[] = [
-  { x: 470, y: 330, kind: 'straw', thread: 40, spin: 0.3, name: 'Gabija Petrauskaitė', tenant: 'VU SA MIF', hungAt: '2026-12-02 18:40', greeting: 'Ramių švenčių visiems atstovams!', hearts: 4 },
-  { x: 560, y: 520, kind: 'bulb', thread: 58, color: 'oklch(0.7 0.17 25)', name: 'Lukas Jankauskas', tenant: 'VU SA FsF', hungAt: '2026-12-04 09:12', greeting: 'Ačiū už metus, iki sesijos!', hearts: 2 },
-  { x: 390, y: 690, kind: 'bulb', thread: 46, color: 'oklch(0.7 0.14 250)', name: 'Austėja Kazlauskė', tenant: 'VU SA', hungAt: '2026-12-05 21:03', hearts: 0 },
-  { x: 640, y: 830, kind: 'straw', thread: 66, spin: 1.7, name: 'Mantas Vaitkus', tenant: 'VU SA EVAF', hungAt: '2026-12-07 12:30', greeting: 'Gražių švenčių ir sėkmės egzaminuose.', hearts: 7 },
-  { x: 300, y: 960, kind: 'bulb', thread: 38, color: 'oklch(0.78 0.15 150)', name: 'Ieva Stankevičiūtė', tenant: 'VU SA ChGF', hungAt: '2026-12-08 16:55', hearts: 1 },
-  { x: 720, y: 980, kind: 'bulb', thread: 52, color: 'oklch(0.82 0.15 85)', name: 'Jonas Žukauskas', tenant: 'VU SA KF', hungAt: '2026-12-09 10:05', greeting: 'Happy holidays from KF!', hearts: 3 },
+  {
+    x: 470,
+    y: 330,
+    kind: 'straw',
+    thread: 40,
+    spin: 0.3,
+    name: 'Gabija Petrauskaitė',
+    tenant: 'VU SA MIF',
+    hungAt: '2026-12-02 18:40',
+    greeting: 'Ramių švenčių visiems atstovams!',
+    hearts: 4,
+  },
+  {
+    x: 560,
+    y: 520,
+    kind: 'bulb',
+    thread: 58,
+    color: 'oklch(0.7 0.17 25)',
+    name: 'Lukas Jankauskas',
+    tenant: 'VU SA FsF',
+    hungAt: '2026-12-04 09:12',
+    greeting: 'Ačiū už metus, iki sesijos!',
+    hearts: 2,
+  },
+  {
+    x: 390,
+    y: 690,
+    kind: 'bulb',
+    thread: 46,
+    color: 'oklch(0.7 0.14 250)',
+    name: 'Austėja Kazlauskė',
+    tenant: 'VU SA',
+    hungAt: '2026-12-05 21:03',
+    hearts: 0,
+  },
+  {
+    x: 640,
+    y: 830,
+    kind: 'straw',
+    thread: 66,
+    spin: 1.7,
+    name: 'Mantas Vaitkus',
+    tenant: 'VU SA EVAF',
+    hungAt: '2026-12-07 12:30',
+    greeting: 'Gražių švenčių ir sėkmės egzaminuose.',
+    hearts: 7,
+  },
+  {
+    x: 300,
+    y: 960,
+    kind: 'bulb',
+    thread: 38,
+    color: 'oklch(0.78 0.15 150)',
+    name: 'Ieva Stankevičiūtė',
+    tenant: 'VU SA ChGF',
+    hungAt: '2026-12-08 16:55',
+    hearts: 1,
+  },
+  {
+    x: 720,
+    y: 980,
+    kind: 'bulb',
+    thread: 52,
+    color: 'oklch(0.82 0.15 85)',
+    name: 'Jonas Žukauskas',
+    tenant: 'VU SA KF',
+    hungAt: '2026-12-09 10:05',
+    greeting: 'Happy holidays from KF!',
+    hearts: 3,
+  },
 ];
 
 const HangingPlayground = defineComponent({
@@ -68,18 +133,33 @@ const HangingPlayground = defineComponent({
   props: { label: { type: String, required: true } },
   setup() {
     const stage = ref<HTMLElement | null>(null);
-    const tree = ref<{ layer: SVGGElement | null; rotation: number; unproject: (p: Point) => Point; project: (p: Point) => Point & { depth: number } } | null>(null);
+    const tree = ref<{
+      layer: SVGGElement | null;
+      rotation: number;
+      unproject: (p: Point) => Point;
+      project: (p: Point) => Point & { depth: number };
+    } | null>(null);
     const layer = computed(() => tree.value?.layer ?? null);
-    const ornament = useHangingOrnament(layer, seen => tree.value?.unproject(seen) ?? seen);
+    const ornament = useHangingOrnament(layer, (seen) => tree.value?.unproject(seen) ?? seen);
     const kind = ref<OrnamentKind>('straw');
     const color = ref('#e0a03a');
     const inspected = ref<number | null>(null);
     const pinned = ref<number | null>(null);
     const physics = useHangingPhysics(() => {
       const current = tree.value;
-      return current ? othersOrnaments.map((other, i) => ({ id: String(i), anchor: current.project(other), length: other.thread })) : [];
+      return current
+        ? othersOrnaments.map((other, i) => ({
+            id: String(i),
+            anchor: current.project(other),
+            length: other.thread,
+          }))
+        : [];
     });
-    watch(() => tree.value?.rotation, () => physics.wake(), { immediate: true });
+    watch(
+      () => tree.value?.rotation,
+      () => physics.wake(),
+      { immediate: true },
+    );
     onMounted(() => ornament.pickUp());
 
     const shown = computed(() => pinned.value ?? inspected.value);
@@ -97,8 +177,7 @@ const HangingPlayground = defineComponent({
     const onStageClick = (event: MouseEvent) => {
       if (ornament.carrying.value) {
         ornament.hang(event);
-      }
-      else {
+      } else {
         pinned.value = null;
       }
     };
@@ -216,7 +295,7 @@ const HangingPlayground = defineComponent({
 export const HangOrnament = meta.story({
   name: 'Hang an ornament',
   parameters: { controls: { include: ['label'] } },
-  render: args => ({
+  render: (args) => ({
     components: { HangingPlayground },
     setup: () => ({ args }),
     template: '<HangingPlayground :label="args.label" />',
@@ -231,10 +310,11 @@ export const SnowRotation = meta.type<{ args: { rotation: number; snow: number }
     snow: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
   },
   parameters: { controls: { include: ['rotation', 'snow'] } },
-  render: args => ({
+  render: (args) => ({
     components: { FirTree },
     setup: () => ({ args, shape: treeShape() }),
-    template: '<svg viewBox="0 0 1000 1200" height="800" role="img" aria-label="Eglutė"><FirTree :shape :rotation="args.rotation" :snow="args.snow" /></svg>',
+    template:
+      '<svg viewBox="0 0 1000 1200" height="800" role="img" aria-label="Eglutė"><FirTree :shape :rotation="args.rotation" :snow="args.snow" /></svg>',
   }),
 });
 

@@ -10,7 +10,7 @@ import { createBreadcrumbState, usePageBreadcrumbs } from '../useBreadcrumbsUnif
 function renderPage(trail: string[]) {
   const Page = defineComponent({
     setup() {
-      usePageBreadcrumbs(() => trail.map(label => ({ label })));
+      usePageBreadcrumbs(() => trail.map((label) => ({ label })));
 
       return () => h(PublicBreadcrumbs);
     },
@@ -35,7 +35,7 @@ describe('breadcrumbs in server rendering', () => {
     expect(html).toContain('Straipsnis');
   });
 
-  it('does not carry one render\'s trail into the next', async () => {
+  it("does not carry one render's trail into the next", async () => {
     await renderPage(['Naujienos', 'Kito lankytojo straipsnis']);
 
     const html = await renderPage([]);

@@ -1,12 +1,17 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { PreviewChipList, PreviewFact, PreviewPane, PreviewSection } from '..';
 
 describe('PreviewPane', () => {
   it('links the title to the canonical page when given an href', () => {
     const wrapper = mount(PreviewPane, {
-      props: { eyebrow: 'Posėdis', title: 'Senato posėdis', href: '/mano/meetings/1', subtitle: 'Senatas' },
+      props: {
+        eyebrow: 'Posėdis',
+        title: 'Senato posėdis',
+        href: '/mano/meetings/1',
+        subtitle: 'Senatas',
+      },
     });
 
     expect(wrapper.text()).toContain('Posėdis');
@@ -70,7 +75,11 @@ describe('PreviewSection', () => {
 });
 
 describe('PreviewChipList', () => {
-  const items = Array.from({ length: 8 }, (_, i) => ({ id: i, name: `Institucija ${i}`, href: `/i/${i}` }));
+  const items = Array.from({ length: 8 }, (_, i) => ({
+    id: i,
+    name: `Institucija ${i}`,
+    href: `/i/${i}`,
+  }));
 
   it('caps the list and counts the rest', () => {
     const wrapper = mount(PreviewChipList, { props: { items, max: 6, moreHref: '/i' } });

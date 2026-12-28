@@ -45,34 +45,47 @@
               <TableHead scope="col" class="w-[30%]">
                 {{ $t(`shell.workspaces.${area.key}.title`) }}
               </TableHead>
-              <TableHead
-                v-for="ability in ABILITIES"
-                :key="ability"
-                scope="col"
-                class="px-1"
-              >
+              <TableHead v-for="ability in ABILITIES" :key="ability" scope="col" class="px-1">
                 {{ abilityLabel(ability) }}
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="resource in area.resources" :key="resource.key" class="border-b border-border/70 align-top" :data-resource="resource.key">
-              <TableHead scope="row" class="h-auto px-4 py-2.5 align-top font-normal whitespace-normal">
+            <TableRow
+              v-for="resource in area.resources"
+              :key="resource.key"
+              class="border-b border-border/70 align-top"
+              :data-resource="resource.key"
+            >
+              <TableHead
+                scope="row"
+                class="h-auto px-4 py-2.5 align-top font-normal whitespace-normal"
+              >
                 <span class="flex items-center gap-2 font-medium text-foreground">
-                  <component :is="resourceIcon(resource.key, resource.model)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <component
+                    :is="resourceIcon(resource.key, resource.model)"
+                    class="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   {{ resourceLabel(resource.key, resource.model) }}
                 </span>
                 <span v-if="resource.baseline" class="mt-0.5 block text-xs text-muted-foreground">
                   <Lock class="mr-1 inline size-3 align-[-1px]" aria-hidden="true" />
                   <template v-if="resource.baselineSegments?.length">
                     <template v-for="(segment, index) in resource.baselineSegments" :key="index">
-                      <strong v-if="segment.strong" class="font-semibold text-foreground">{{ segment.text }}</strong><template v-else>{{ segment.text }}</template>
+                      <strong v-if="segment.strong" class="font-semibold text-foreground">{{
+                        segment.text
+                      }}</strong><template v-else>{{ segment.text }}</template>
                     </template>
                   </template>
                   <template v-else>{{ resource.baseline }}</template>
                 </span>
               </TableHead>
-              <TableCell v-for="ability in ABILITIES" :key="ability" class="px-1 py-2 align-top whitespace-normal last:pr-3">
+              <TableCell
+                v-for="ability in ABILITIES"
+                :key="ability"
+                class="px-1 py-2 align-top whitespace-normal last:pr-3"
+              >
                 <PermissionCell
                   :resource
                   :ability
@@ -80,7 +93,7 @@
                   :changed="isChanged(resource.key, ability)"
                   :retired="retiredScopes(resource.key, ability)"
                   :readonly
-                  @update="scope => draft.setScope(resource.key, ability, scope)"
+                  @update="(scope) => draft.setScope(resource.key, ability, scope)"
                 />
               </TableCell>
             </TableRow>
@@ -97,13 +110,19 @@
         </h3>
         <div v-for="resource in area.resources" :key="resource.key" :class="[PANEL_CLASS, 'p-3']">
           <p class="flex items-center gap-2 text-sm font-medium text-foreground">
-            <component :is="resourceIcon(resource.key, resource.model)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <component
+              :is="resourceIcon(resource.key, resource.model)"
+              class="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
             {{ resourceLabel(resource.key, resource.model) }}
           </p>
           <p v-if="resource.baseline" class="mt-0.5 text-xs text-muted-foreground">
             <template v-if="resource.baselineSegments?.length">
               <template v-for="(segment, index) in resource.baselineSegments" :key="index">
-                <strong v-if="segment.strong" class="font-semibold text-foreground">{{ segment.text }}</strong>
+                <strong v-if="segment.strong" class="font-semibold text-foreground">{{
+                  segment.text
+                }}</strong>
                 <template v-else>
                   {{ segment.text }}
                 </template>
@@ -114,7 +133,11 @@
             </template>
           </p>
           <dl class="mt-2">
-            <div v-for="ability in ABILITIES" :key="ability" class="grid min-h-11 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div
+              v-for="ability in ABILITIES"
+              :key="ability"
+              class="grid min-h-11 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+            >
               <dt class="text-sm text-muted-foreground sm:pt-2">
                 {{ abilityLabel(ability, resource.softDeletes) }}
               </dt>
@@ -126,7 +149,7 @@
                   :changed="isChanged(resource.key, ability)"
                   :retired="retiredScopes(resource.key, ability)"
                   :readonly
-                  @update="scope => draft.setScope(resource.key, ability, scope)"
+                  @update="(scope) => draft.setScope(resource.key, ability, scope)"
                 />
               </dd>
             </div>
@@ -143,12 +166,19 @@
     >
       <p class="min-w-0 flex-1 text-sm">
         <span class="font-medium text-foreground">{{ changeSummary }}</span>
-        <span class="block truncate text-xs text-muted-foreground" :title="changeDetail">{{ changeDetail }}</span>
+        <span class="block truncate text-xs text-muted-foreground" :title="changeDetail">{{
+          changeDetail
+        }}</span>
       </p>
       <Button variant="outline" voice="sentence" :disabled="processing" @click="draft.reset()">
         {{ $t('responsibilities.matrix.discard') }}
       </Button>
-      <Button variant="brand" :disabled="processing" data-testid="matrix-save" @click="emit('save', draft.names.value)">
+      <Button
+        variant="brand"
+        :disabled="processing"
+        data-testid="matrix-save"
+        @click="emit('save', draft.names.value)"
+      >
         {{ $t('common.save') }}
       </Button>
     </div>
@@ -156,21 +186,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, toRef } from 'vue';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Lock } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, ref, toRef } from 'vue';
 
 import TableFrame from '@/Components/Collection/TableFrame.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { controlCountClass, controlVariants } from '@/Components/ui/control';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/Components/ui/table';
 
 import PermissionCell from './PermissionCell.vue';
-import { ABILITIES, abilityLabel, permissionLabel, resourceIcon, resourceLabel } from './permissionLabels';
-import type { CatalogResource, PermissionAbility, PermissionCatalog, PermissionScope } from './types';
+import {
+  ABILITIES,
+  abilityLabel,
+  permissionLabel,
+  resourceIcon,
+  resourceLabel,
+} from './permissionLabels';
+import type {
+  CatalogResource,
+  PermissionAbility,
+  PermissionCatalog,
+  PermissionScope,
+} from './types';
 import { usePermissionDraft } from './usePermissionDraft';
 
 const props = defineProps<{
@@ -194,43 +242,64 @@ function clearFilters(): void {
   activeArea.value = null;
 }
 
-const holdsAny = (resource: CatalogResource) => draft.names.value.some(name => name.startsWith(`${resource.key}.`));
+const holdsAny = (resource: CatalogResource) =>
+  draft.names.value.some((name) => name.startsWith(`${resource.key}.`));
 
 const grantedResourceCount = computed(() => props.catalog.resources.filter(holdsAny).length);
 
 const matches = (resource: CatalogResource) => {
   const query = search.value.trim().toLocaleLowerCase();
 
-  return (!query || resourceLabel(resource.key, resource.model).toLocaleLowerCase().includes(query) || resource.key.toLowerCase().includes(query))
-    && (!onlyGranted.value || holdsAny(resource));
+  return (
+    (!query ||
+      resourceLabel(resource.key, resource.model).toLocaleLowerCase().includes(query) ||
+      resource.key.toLowerCase().includes(query)) &&
+    (!onlyGranted.value || holdsAny(resource))
+  );
 };
 
-const areaHasRows = (area: string) => props.catalog.resources.some(resource => resource.area === area);
+const areaHasRows = (area: string) =>
+  props.catalog.resources.some((resource) => resource.area === area);
 
-const visibleAreas = computed(() => props.catalog.areas
-  .filter(area => !activeArea.value || activeArea.value === area)
-  .map(area => ({ key: area, resources: props.catalog.resources.filter(resource => resource.area === area && matches(resource)) }))
-  .filter(area => area.resources.length > 0));
+const visibleAreas = computed(() =>
+  props.catalog.areas
+    .filter((area) => !activeArea.value || activeArea.value === area)
+    .map((area) => ({
+      key: area,
+      resources: props.catalog.resources.filter(
+        (resource) => resource.area === area && matches(resource),
+      ),
+    }))
+    .filter((area) => area.resources.length > 0),
+);
 
 function retiredScopes(resource: string, ability: PermissionAbility): PermissionScope[] {
   const prefix = `${resource}.${ability}.`;
 
-  return props.catalog.retired.filter(name => name.startsWith(prefix)).map(name => name.slice(prefix.length) as PermissionScope);
+  return props.catalog.retired
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => name.slice(prefix.length) as PermissionScope);
 }
 
-const isChanged = (resource: string, ability: PermissionAbility) => [...draft.added.value, ...draft.removed.value]
-  .some(name => name.startsWith(`${resource}.${ability}.`));
+const isChanged = (resource: string, ability: PermissionAbility) =>
+  [...draft.added.value, ...draft.removed.value].some((name) =>
+    name.startsWith(`${resource}.${ability}.`),
+  );
 
-const changeSummary = computed(() => $tChoice(
-  'responsibilities.matrix.changes',
-  draft.added.value.length + draft.removed.value.length,
-  { added: draft.added.value.length, removed: draft.removed.value.length },
-));
+const changeSummary = computed(() =>
+  $tChoice(
+    'responsibilities.matrix.changes',
+    draft.added.value.length + draft.removed.value.length,
+    { added: draft.added.value.length, removed: draft.removed.value.length },
+  ),
+);
 
-const changeDetail = computed(() => [
-  ...draft.added.value.map(name => `+ ${permissionLabel(name)}`),
-  ...draft.removed.value.map(name => `− ${permissionLabel(name)}`),
-].join(', '));
+const changeDetail = computed(() =>
+  [
+    ...draft.added.value.map((name) => `+ ${permissionLabel(name)}`),
+    ...draft.removed.value.map((name) => `− ${permissionLabel(name)}`),
+  ].join(', '),
+);
 
 defineExpose({ draft });
 </script>

@@ -1,6 +1,6 @@
 <template>
-  <div v-if="institutions.length > 0" :class="{ 'h-full flex flex-col': height === '100%' }">
-    <div :class="{ 'flex-1 min-h-0': height === '100%' }">
+  <div v-if="institutions.length > 0" :class="{ 'flex h-full flex-col': height === '100%' }">
+    <div :class="{ 'min-h-0 flex-1': height === '100%' }">
       <MeetingsGantt
         :meetings
         :gaps
@@ -44,9 +44,13 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import MeetingsGantt from '@/Components/Graphs/MeetingsGantt.vue';
 import GanttLegendModal from '@/Components/Graphs/GanttLegendModal.vue';
-import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
+import MeetingsGantt from '@/Components/Graphs/MeetingsGantt.vue';
+import type {
+  GanttAgendaLoader,
+  GanttLoadingSegment,
+  GanttTimelineBounds,
+} from '@/Components/Graphs/types';
 
 import type {
   GanttMeeting,
@@ -92,9 +96,11 @@ defineProps<{
 }>();
 
 defineEmits<{
-  'create-meeting': [payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string }];
+  'create-meeting': [
+    payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string },
+  ];
   'create-check-in': [payload: { institution_id: string | number; startDate: Date; endDate: Date }];
-  'fullscreen': [];
+  fullscreen: [];
   'range-changed': [min: Date, max: Date];
 }>();
 

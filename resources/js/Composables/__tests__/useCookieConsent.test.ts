@@ -1,5 +1,5 @@
-import { nextTick } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 // The composable holds a module-level singleton, so we reset modules per test to get a
 // clean state seeded from localStorage.

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vite-plus/test';
 import { trans } from 'laravel-vue-i18n';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -15,7 +15,15 @@ describe('file usage details', () => {
           total_usages: 3,
           hidden_usages: 2,
           scanned_models: ['news'],
-          usage_details: [{ model_type: 'news', model_class: 'News', id: 1, title: 'Matomas įrašas', url: '/mano/news/1/edit' }],
+          usage_details: [
+            {
+              model_type: 'news',
+              model_class: 'News',
+              id: 1,
+              title: 'Matomas įrašas',
+              url: '/mano/news/1/edit',
+            },
+          ],
         },
       },
       global: { stubs: commonStubs },
@@ -29,7 +37,13 @@ describe('file usage details', () => {
   it('keeps a file with only restricted references marked as used', () => {
     const wrapper = mount(FileUsageList, {
       props: {
-        usage: { is_safe_to_delete: false, total_usages: 1, hidden_usages: 1, scanned_models: ['news'], usage_details: [] },
+        usage: {
+          is_safe_to_delete: false,
+          total_usages: 1,
+          hidden_usages: 1,
+          scanned_models: ['news'],
+          usage_details: [],
+        },
       },
       global: { stubs: commonStubs },
     });

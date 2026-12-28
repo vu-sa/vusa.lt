@@ -11,15 +11,17 @@ describe('GoalStepList', () => {
       props: {
         canUpdate: false,
         otherSide: 'goal',
-        steps: [{
-          id: 'step-1',
-          title: { lt: 'Susitarimas', en: 'Agreement' },
-          description: null,
-          happened_on: '2026-01-01',
-          goal_id: null,
-          problem_id: null,
-          url: 'javascript:void(0)',
-        }],
+        steps: [
+          {
+            id: 'step-1',
+            title: { lt: 'Susitarimas', en: 'Agreement' },
+            description: null,
+            happened_on: '2026-01-01',
+            goal_id: null,
+            problem_id: null,
+            url: 'javascript:void(0)',
+          },
+        ],
       },
     });
 

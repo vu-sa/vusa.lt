@@ -1,10 +1,14 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { ref, toValue } from 'vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const mockAttributionData = ref<{ name: string; photoUrl: string | null; attributions: string[] } | null>(null);
+const mockAttributionData = ref<{
+  name: string;
+  photoUrl: string | null;
+  attributions: string[];
+} | null>(null);
 const mockExecute = vi.fn(async () => {});
 
 vi.mock('@/Composables/useApi', () => ({
@@ -36,7 +40,10 @@ const stubs = {
   TiptapEditor: { props: ['modelValue'], template: '<div class="tiptap-stub" />' },
 };
 
-function makeItem(): { json_content: PersonQuote['json_content']; options: PersonQuote['options'] } {
+function makeItem(): {
+  json_content: PersonQuote['json_content'];
+  options: PersonQuote['options'];
+} {
   return {
     json_content: { quote: {}, snapshot: { name: '' } },
     options: { align: 'center', showAvatar: true },
@@ -49,7 +56,7 @@ describe('PersonQuoteEditor', () => {
   // editor's convention — see ContentEditorFactory's "mutate in place to preserve
   // object identity" comment), so the passed-in object reflects changes directly
   // without needing to assert on an emitted event.
-  it('snapshots a picked user\'s id and name', async () => {
+  it("snapshots a picked user's id and name", async () => {
     const item = makeItem();
     const wrapper = mount(PersonQuoteEditor, {
       props: { modelValue: item.json_content, options: item.options },
@@ -71,7 +78,11 @@ describe('PersonQuoteEditor', () => {
     });
 
     await wrapper.find('.confirm-pick').trigger('click');
-    mockAttributionData.value = { name: 'Vardenė Pavardenė', photoUrl: '/photo.jpg', attributions: ['Koordinatorė, VU SA MIF'] };
+    mockAttributionData.value = {
+      name: 'Vardenė Pavardenė',
+      photoUrl: '/photo.jpg',
+      attributions: ['Koordinatorė, VU SA MIF'],
+    };
     await wrapper.vm.$nextTick();
 
     expect(item.json_content.snapshot.attribution).toBe('Koordinatorė, VU SA MIF');

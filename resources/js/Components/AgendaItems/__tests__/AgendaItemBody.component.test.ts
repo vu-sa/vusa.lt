@@ -17,13 +17,26 @@ function makeForm(overrides: Partial<AgendaItemFormData> = {}) {
     start_time: null,
     end_time: null,
     votes: [
-      { id: '1', is_main: true, is_consensus: false, title: { lt: '', en: '' }, note: { lt: '', en: '' }, student_vote: 'positive', decision: 'positive', student_benefit: 'positive', order: 0 },
+      {
+        id: '1',
+        is_main: true,
+        is_consensus: false,
+        title: { lt: '', en: '' },
+        note: { lt: '', en: '' },
+        student_vote: 'positive',
+        decision: 'positive',
+        student_benefit: 'positive',
+        order: 0,
+      },
     ],
     ...overrides,
   });
 }
 
-function factory(props: { editable?: boolean; requiresStudentPerspective?: boolean } = {}, formOverrides: Partial<AgendaItemFormData> = {}) {
+function factory(
+  props: { editable?: boolean; requiresStudentPerspective?: boolean } = {},
+  formOverrides: Partial<AgendaItemFormData> = {},
+) {
   const form = makeForm(formOverrides);
   const wrapper = mount(AgendaItemBody, {
     props: { form, editable: true, ...props },
@@ -51,7 +64,9 @@ describe('AgendaItemBody', () => {
 
   it('shows the outcome only for a voting item', () => {
     expect(factory().wrapper.find('#agenda-item-votes').exists()).toBe(true);
-    expect(factory({}, { type: 'informational' }).wrapper.find('#agenda-item-votes').exists()).toBe(false);
+    expect(factory({}, { type: 'informational' }).wrapper.find('#agenda-item-votes').exists()).toBe(
+      false,
+    );
   });
 
   it('never renders a duplicate type section — the record eyebrow carries it', () => {

@@ -1,6 +1,6 @@
+import { ClipboardList } from '@lucide/vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import { ClipboardList } from '@lucide/vue';
 
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -54,20 +54,42 @@ describe('RecentlyEditedList', () => {
 
   it('lists records with their entity mark, linking to where they open', () => {
     const wrapper = mount(RecentlyEditedList, {
-      props: { records: [{ type: 'meeting', id: 'm1', title: 'Senato posėdis', href: '/mano/meetings/m1', changed_at: new Date().toISOString() }] },
+      props: {
+        records: [
+          {
+            type: 'meeting',
+            id: 'm1',
+            title: 'Senato posėdis',
+            href: '/mano/meetings/m1',
+            changed_at: new Date().toISOString(),
+          },
+        ],
+      },
     });
 
     const link = wrapper.find('a');
     expect(link.attributes('href')).toBe('/mano/meetings/m1');
     expect(link.text()).toContain('Senato posėdis');
-    expect(link.find('[data-slot="entity-type-mark"]').attributes('data-entity-type')).toBe('meeting');
+    expect(link.find('[data-slot="entity-type-mark"]').attributes('data-entity-type')).toBe(
+      'meeting',
+    );
   });
 });
 
 describe('RecentlyEditedList on Pradžia', () => {
   it('keeps each record on one line with its type readable to screen readers', () => {
     const wrapper = mount(RecentlyEditedList, {
-      props: { records: [{ type: 'meeting', id: 'm1', title: 'Senato posėdis', href: '/mano/meetings/m1', changed_at: new Date().toISOString() }] },
+      props: {
+        records: [
+          {
+            type: 'meeting',
+            id: 'm1',
+            title: 'Senato posėdis',
+            href: '/mano/meetings/m1',
+            changed_at: new Date().toISOString(),
+          },
+        ],
+      },
     });
 
     expect(wrapper.find('h2 svg').exists()).toBe(false);
@@ -86,7 +108,16 @@ describe('UpcomingMeetingsList', () => {
 
   it('links each meeting to its record', () => {
     const wrapper = mount(UpcomingMeetingsList, {
-      props: { meetings: [{ id: 'm1', title: 'Senato posėdis', start_time: '2026-09-25T07:00:00Z', institution_name: 'Senato atstovai' }] },
+      props: {
+        meetings: [
+          {
+            id: 'm1',
+            title: 'Senato posėdis',
+            start_time: '2026-09-25T07:00:00Z',
+            institution_name: 'Senato atstovai',
+          },
+        ],
+      },
     });
 
     expect(wrapper.find('ul a').attributes('href')).toContain('meetings.show');
@@ -102,11 +133,14 @@ describe('UpcomingMeetingsList', () => {
   });
 
   it('shows three and offers the rest in a dialog only when there are more', async () => {
-    const three = mount(UpcomingMeetingsList, { props: { meetings: [1, 2, 3].map(index => meeting(index)) }, global: { stubs: commonStubs } });
+    const three = mount(UpcomingMeetingsList, {
+      props: { meetings: [1, 2, 3].map((index) => meeting(index)) },
+      global: { stubs: commonStubs },
+    });
     expect(three.find('[data-slot="upcoming-meetings-more"]').exists()).toBe(false);
 
     const five = mount(UpcomingMeetingsList, {
-      props: { meetings: [1, 2, 3, 4, 5].map(index => meeting(index)), total: 12 },
+      props: { meetings: [1, 2, 3, 4, 5].map((index) => meeting(index)), total: 12 },
       global: { stubs: commonStubs },
     });
     expect(five.findAll('[data-slot="upcoming-meetings"] li')).toHaveLength(3);
@@ -117,7 +151,9 @@ describe('UpcomingMeetingsList', () => {
   });
 
   it('marks a meeting reached only through a follow', () => {
-    const wrapper = mount(UpcomingMeetingsList, { props: { meetings: [meeting(1, true), meeting(2)] } });
+    const wrapper = mount(UpcomingMeetingsList, {
+      props: { meetings: [meeting(1, true), meeting(2)] },
+    });
 
     expect(wrapper.findAll('[data-slot="upcoming-meeting-followed"]')).toHaveLength(1);
   });
@@ -129,7 +165,12 @@ describe('institution icons', () => {
       props: {
         followed: {
           items: [
-            { id: 'i1', name: 'VU SA Parlamentas', governance_scope: 'vusa', activity_status: null },
+            {
+              id: 'i1',
+              name: 'VU SA Parlamentas',
+              governance_scope: 'vusa',
+              activity_status: null,
+            },
             { id: 'i2', name: 'VU Senatas', governance_scope: 'vu', activity_status: null },
           ],
           total: 2,
@@ -139,7 +180,7 @@ describe('institution icons', () => {
     const icons = followed.findAll('li [data-slot="institution-icon"]');
 
     expect(followed.find('h2 svg').exists()).toBe(true);
-    expect(icons.map(icon => icon.attributes('data-scope'))).toEqual(['vusa', 'vu']);
+    expect(icons.map((icon) => icon.attributes('data-scope'))).toEqual(['vusa', 'vu']);
     expect(icons[0]!.classes()).toContain('text-brand');
     expect(icons[1]!.classes()).not.toContain('text-brand');
 
@@ -147,8 +188,22 @@ describe('institution icons', () => {
     const recent = mount(RecentlyEditedList, {
       props: {
         records: [
-          { type: 'institution', id: 'i1', title: 'VU SA Parlamentas', href: '/i1', governance_scope: 'vusa', changed_at },
-          { type: 'meeting', id: 'm1', title: 'Posėdis', href: '/m1', governance_scope: null, changed_at },
+          {
+            type: 'institution',
+            id: 'i1',
+            title: 'VU SA Parlamentas',
+            href: '/i1',
+            governance_scope: 'vusa',
+            changed_at,
+          },
+          {
+            type: 'meeting',
+            id: 'm1',
+            title: 'Posėdis',
+            href: '/m1',
+            governance_scope: null,
+            changed_at,
+          },
         ],
       },
     });
@@ -238,35 +293,57 @@ describe('InstitutionsNeedingAttention', () => {
       global: { stubs: { ...commonStubs, SpotlightPopover: { template: '<div><slot /></div>' } } },
     });
 
-    expect(wrapper.get('[data-slot="institutions-needing-attention-actions"]').find('[data-slot="institutions-needing-attention-ask"]').exists()).toBe(true);
+    expect(
+      wrapper
+        .get('[data-slot="institutions-needing-attention-actions"]')
+        .find('[data-slot="institutions-needing-attention-ask"]')
+        .exists(),
+    ).toBe(true);
     expect(wrapper.get('header a').attributes('href')).toBe('/mano/institutions?attention=1');
     wrapper.unmount();
   });
 
   it('offers no overflow link when none is provided', () => {
-    const wrapper = mount(InstitutionsNeedingAttention, { props: { institutions: [institution], limit: 5 } });
+    const wrapper = mount(InstitutionsNeedingAttention, {
+      props: { institutions: [institution], limit: 5 },
+    });
 
     expect(wrapper.find('header a').exists()).toBe(false);
   });
 
   it('marks an institution the user runs as secretary rather than sits in', () => {
-    const administered = mount(InstitutionsNeedingAttention, { props: { institutions: [{ ...institution, is_secretary: true }] } });
+    const administered = mount(InstitutionsNeedingAttention, {
+      props: { institutions: [{ ...institution, is_secretary: true }] },
+    });
     const member = mount(InstitutionsNeedingAttention, { props: { institutions: [institution] } });
 
-    expect(administered.find('[data-slot="institution-secretary-badge"]').text()).toContain('secretaries.dashboard.badge');
+    expect(administered.find('[data-slot="institution-secretary-badge"]').text()).toContain(
+      'secretaries.dashboard.badge',
+    );
     expect(member.find('[data-slot="institution-secretary-badge"]').exists()).toBe(false);
   });
 
   it('names the padalinys when the row carries one', () => {
-    const wrapper = mount(InstitutionsNeedingAttention, { props: { institutions: [{ ...institution, tenant_name: 'VU SA MIF' }] } });
+    const wrapper = mount(InstitutionsNeedingAttention, {
+      props: { institutions: [{ ...institution, tenant_name: 'VU SA MIF' }] },
+    });
 
     expect(wrapper.text()).toContain('VU SA MIF');
   });
 
   it('links to a filtered institutions page instead of opening a dialog when href is provided', () => {
-    const institutions = Array.from({ length: 5 }, (_, i) => ({ ...institution, id: `i${i}`, name: `Institucija ${i}` }));
+    const institutions = Array.from({ length: 5 }, (_, i) => ({
+      ...institution,
+      id: `i${i}`,
+      name: `Institucija ${i}`,
+    }));
     const wrapper = mount(InstitutionsNeedingAttention, {
-      props: { institutions, limit: 3, href: '/mano/institutions?mine=1', hrefLabel: 'Visos institucijos (5)' },
+      props: {
+        institutions,
+        limit: 3,
+        href: '/mano/institutions?mine=1',
+        hrefLabel: 'Visos institucijos (5)',
+      },
     });
 
     expect(wrapper.findAll('[data-slot="institution-attention-row"]')).toHaveLength(3);
@@ -277,7 +354,9 @@ describe('InstitutionsNeedingAttention', () => {
   it('omits status text and days-since-activity for untracked institutions', () => {
     const wrapper = mount(InstitutionsNeedingAttention, {
       props: {
-        institutions: [{ id: 'i2', name: 'VU SA Valdyba', tracks_periodicity: false, status: null }],
+        institutions: [
+          { id: 'i2', name: 'VU SA Valdyba', tracks_periodicity: false, status: null },
+        ],
       },
     });
     const row = wrapper.get('[data-slot="institution-attention-row"]');
@@ -291,7 +370,13 @@ describe('InstitutionsNeedingAttention', () => {
     const wrapper = mount(InstitutionsNeedingAttention, {
       props: {
         institutions: [
-          { id: 'i2', name: 'VU SA Valdyba', tracks_periodicity: false, status: null, can_record: true },
+          {
+            id: 'i2',
+            name: 'VU SA Valdyba',
+            tracks_periodicity: false,
+            status: null,
+            can_record: true,
+          },
           { id: 'i3', name: 'Senatas', status: 'healthy', can_record: false },
         ],
       },

@@ -23,12 +23,20 @@ import type { DialogRootEmits, DialogRootProps } from 'reka-ui';
 import { useForwardPropsEmits } from 'reka-ui';
 
 import { Command } from '@/Components/ui/command';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 
-const props = defineProps<DialogRootProps & {
-  title: string;
-  description: string;
-}>();
+const props = defineProps<
+  DialogRootProps & {
+    title: string;
+    description: string;
+  }
+>();
 const emits = defineEmits<DialogRootEmits>();
 
 const forwarded = useForwardPropsEmits(props, emits);

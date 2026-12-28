@@ -3,7 +3,7 @@
        keeps the content measure. `rc-viewport` escapes the rich-content canvas (see canvas.css). -->
   <section
     :id="anchorId ? `rc-${anchorId}` : undefined"
-    class="@container/rc-block rc-viewport relative isolate scroll-mt-32 overflow-hidden border-b border-border bg-ink"
+    class="rc-viewport @container/rc-block relative isolate scroll-mt-32 overflow-hidden border-b border-border bg-ink"
     data-slot="hero-carousel"
     v-on="autoplay.events"
   >
@@ -25,11 +25,7 @@
 
     <!-- Multiple slides: rendered via Carousel -->
     <template v-else-if="slides.length > 1">
-      <Carousel
-        class="w-full"
-        :opts="{ loop: true }"
-        @init-api="(val) => carouselApi = val"
-      >
+      <Carousel class="w-full" :opts="{ loop: true }" @init-api="(val) => (carouselApi = val)">
         <CarouselContent class="ml-0">
           <!-- `:inert` uses `|| undefined` so the attribute is fully removed on the
                active slide — a literal inert="false" attribute still inert-ifies per
@@ -41,7 +37,10 @@
             :inert="index !== currentSlide || undefined"
             :aria-hidden="index !== currentSlide ? 'true' : undefined"
             :aria-label="
-              $t('accessibility.carousel_slide_position', { current: String(index + 1), total: String(slides.length) })
+              $t('accessibility.carousel_slide_position', {
+                current: String(index + 1),
+                total: String(slides.length),
+              })
             "
           >
             <HeroCarouselSlideView
@@ -67,7 +66,9 @@
            right, both inside the content measure so they line up with the copy above them.
            The bar itself is click-through so it never steals a drag from the carousel. -->
       <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 pb-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
+        <div
+          class="mx-auto flex max-w-7xl items-center justify-between px-5 pb-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8"
+        >
           <div v-if="indicatorsEnabled" class="pointer-events-auto flex items-center gap-2">
             <button
               v-for="(slide, index) in slides"
@@ -79,7 +80,12 @@
               ]"
               :aria-label="$t('accessibility.carousel_go_to_slide', { index: String(index + 1) })"
               :aria-current="currentSlide === index ? 'true' : undefined"
-              @click="() => { carouselApi?.scrollTo(index, isReducedMotion); autoplay.restart(); }"
+              @click="
+                () => {
+                  carouselApi?.scrollTo(index, isReducedMotion);
+                  autoplay.restart();
+                }
+              "
             />
           </div>
           <!-- Placeholder keeps the arrows right-aligned when indicators are switched off. -->
@@ -93,7 +99,12 @@
                 'backdrop-blur transition-colors hover:border-brand-fill hover:text-brand-fill',
               ]"
               data-slot="hero-carousel-previous"
-              @click="() => { carouselApi?.scrollPrev(isReducedMotion); autoplay.restart(); }"
+              @click="
+                () => {
+                  carouselApi?.scrollPrev(isReducedMotion);
+                  autoplay.restart();
+                }
+              "
             >
               <IFluentArrowLeft24Regular class="size-4" />
               <span class="sr-only">{{ $t('accessibility.carousel_previous_slide') }}</span>
@@ -105,7 +116,12 @@
                 'backdrop-blur transition-colors hover:border-brand-fill hover:text-brand-fill',
               ]"
               data-slot="hero-carousel-next"
-              @click="() => { carouselApi?.scrollNext(isReducedMotion); autoplay.restart(); }"
+              @click="
+                () => {
+                  carouselApi?.scrollNext(isReducedMotion);
+                  autoplay.restart();
+                }
+              "
             >
               <IFluentArrowRight24Regular class="size-4" />
               <span class="sr-only">{{ $t('accessibility.carousel_next_slide') }}</span>
@@ -128,7 +144,10 @@
     <!-- Zero slides empty state in edit mode -->
     <div
       v-else-if="editable"
-      :class="['relative flex flex-col items-center justify-center p-8 text-center text-white/60', slideHeightClass]"
+      :class="[
+        'relative flex flex-col items-center justify-center p-8 text-center text-white/60',
+        slideHeightClass,
+      ]"
     >
       <p class="mb-4 text-sm">
         {{ $t('rich-content.no_slides') }}
@@ -142,24 +161,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
+import IFluentAdd12Regular from '~icons/fluent/add12-regular';
+import IFluentArrowLeft24Regular from '~icons/fluent/arrow-left24-regular';
+import IFluentArrowRight24Regular from '~icons/fluent/arrow-right24-regular';
 
-import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
-import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { Button } from '@/Components/ui/button';
 import { Carousel, CarouselContent, CarouselItem } from '@/Components/ui/carousel';
 import type { UnwrapRefCarouselApi } from '@/Components/ui/carousel/interface';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
 import type { HeroCarousel } from '@/Types/contentParts';
 
 import type { BandResolution } from '../bandLayout';
 import { asBoolean } from '../booleanish';
-
 import HeroCarouselSlideView from './HeroCarouselSlideView.vue';
-
-import IFluentAdd12Regular from '~icons/fluent/add12-regular';
-import IFluentArrowLeft24Regular from '~icons/fluent/arrow-left24-regular';
-import IFluentArrowRight24Regular from '~icons/fluent/arrow-right24-regular';
 
 type Slide = HeroCarousel['json_content'][number];
 
@@ -190,10 +207,14 @@ const HEIGHT_CLASS = {
 const carouselApi = ref<UnwrapRefCarouselApi>();
 const currentSlide = ref(0);
 
-const slides = computed<Slide[]>(() => (Array.isArray(props.element.json_content) ? props.element.json_content : []));
+const slides = computed<Slide[]>(() =>
+  Array.isArray(props.element.json_content) ? props.element.json_content : [],
+);
 const hasMultipleSlides = computed(() => slides.value.length > 1);
 const scrimStrength = computed(() => props.element.options?.scrim ?? 'medium');
-const height = computed<NonNullable<HeroCarousel['options']['height']>>(() => props.element.options?.height ?? 'md');
+const height = computed<NonNullable<HeroCarousel['options']['height']>>(
+  () => props.element.options?.height ?? 'md',
+);
 const grayscale = computed(() => asBoolean(props.element.options?.grayscale ?? true));
 const slideHeightClass = computed(() => HEIGHT_CLASS[height.value]);
 const arrowsEnabled = computed(() => asBoolean(props.element.options?.showArrows ?? true));
@@ -240,7 +261,11 @@ function addSlide(): void {
 const { isReducedMotion } = useAccessibilityPreferences();
 const autoplay = useMotionAwareAutoplay(
   () => carouselApi.value?.scrollNext(),
-  () => !props.editable && asBoolean(props.element.options?.autoplay) && hasMultipleSlides.value && !!carouselApi.value,
+  () =>
+    !props.editable &&
+    asBoolean(props.element.options?.autoplay) &&
+    hasMultipleSlides.value &&
+    !!carouselApi.value,
   () => props.element.options?.autoplayDelay || 8000,
 );
 

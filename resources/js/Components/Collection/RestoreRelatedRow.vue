@@ -1,6 +1,12 @@
 <template>
   <li>
-    <label :for="inputId" :class="['flex items-start gap-3 py-2 text-sm pointer-coarse:min-h-11', disabled ? 'text-muted-foreground' : 'cursor-pointer']">
+    <label
+      :for="inputId"
+      :class="[
+        'flex items-start gap-3 py-2 text-sm pointer-coarse:min-h-11',
+        disabled ? 'text-muted-foreground' : 'cursor-pointer',
+      ]"
+    >
       <Checkbox
         :id="inputId"
         class="mt-0.5"
@@ -12,9 +18,17 @@
         <span class="block break-words">{{ item.name || $t('Be pavadinimo') }}</span>
         <span class="block text-xs text-muted-foreground tabular-nums">{{ facts }}</span>
         <span v-if="item.gives_access" class="block text-xs text-status-attention">
-          {{ $t(item.collection === 'users' ? 'trash.returns_access' : 'trash.returns_responsibilities') }}
+          {{
+            $t(
+              item.collection === 'users'
+                ? 'trash.returns_access'
+                : 'trash.returns_responsibilities',
+            )
+          }}
         </span>
-        <span v-if="item.required" class="block text-xs text-muted-foreground">{{ $t('trash.related_required') }}</span>
+        <span v-if="item.required" class="block text-xs text-muted-foreground">{{
+          $t('trash.related_required')
+        }}</span>
       </span>
     </label>
     <ul v-if="item.children.length" class="mb-1 ml-2 border-l border-border pl-4">
@@ -25,7 +39,7 @@
         :ticked
         nested
         :disabled="disabled || !checked"
-        @toggle="key => emit('toggle', key)"
+        @toggle="(key) => emit('toggle', key)"
       />
     </ul>
   </li>
@@ -35,7 +49,11 @@
 import { trans as $t, transChoice } from 'laravel-vue-i18n';
 import { computed, useId } from 'vue';
 
-import { RELATED_TRASH_ENTITIES, relatedKey, type RelatedTrashItem } from '@/Components/Collection/relatedTrash';
+import {
+  RELATED_TRASH_ENTITIES,
+  relatedKey,
+  type RelatedTrashItem,
+} from '@/Components/Collection/relatedTrash';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { formatDate } from '@/Utils/dateTime';
 import { capitalize } from '@/Utils/String';
@@ -52,12 +70,26 @@ const props = defineProps<{
 const emit = defineEmits<{ toggle: [key: string] }>();
 
 const inputId = useId();
-const checked = computed(() => !props.disabled && (props.item.required || props.ticked.has(relatedKey(props.item))));
+const checked = computed(
+  () => !props.disabled && (props.item.required || props.ticked.has(relatedKey(props.item))),
+);
 
-const facts = computed(() => [
-  props.nested ? capitalize(transChoice(`entities.${RELATED_TRASH_ENTITIES[props.item.collection]}.model`, 1)) : null,
-  props.item.context,
-  props.item.start_date ? `${formatDate(props.item.start_date)} – ${props.item.end_date ? formatDate(props.item.end_date) : $t('trash.term_open')}` : null,
-  props.item.deleted_at ? $t('trash.deleted_on', { date: formatDate(props.item.deleted_at) }) : null,
-].filter(Boolean).join(' · '));
+const facts = computed(() =>
+  [
+    props.nested
+      ? capitalize(
+          transChoice(`entities.${RELATED_TRASH_ENTITIES[props.item.collection]}.model`, 1),
+        )
+      : null,
+    props.item.context,
+    props.item.start_date
+      ? `${formatDate(props.item.start_date)} – ${props.item.end_date ? formatDate(props.item.end_date) : $t('trash.term_open')}`
+      : null,
+    props.item.deleted_at
+      ? $t('trash.deleted_on', { date: formatDate(props.item.deleted_at) })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · '),
+);
 </script>

@@ -81,19 +81,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Compass, Users } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 
-interface Purpose { key: string; label: string; drives: string; responsibility_id: string | null }
-interface DutyTypePart { key: string; label: string; drives: string; type_id: number | null; effective_type_id: number | null }
+interface Purpose {
+  key: string;
+  label: string;
+  drives: string;
+  responsibility_id: string | null;
+}
+interface DutyTypePart {
+  key: string;
+  label: string;
+  drives: string;
+  type_id: number | null;
+  effective_type_id: number | null;
+}
 
 const props = defineProps<{
   canEdit: boolean;
@@ -105,11 +116,18 @@ const props = defineProps<{
   institutionTypeOptions: { id: number; title: string; parent_id: number | null }[];
 }>();
 
-const responsibilityOptions = computed(() => props.responsibilities.map(item => ({ value: item.id, label: item.title })));
+const responsibilityOptions = computed(() =>
+  props.responsibilities.map((item) => ({ value: item.id, label: item.title })),
+);
 
 const form = useForm({
-  purposes: Object.fromEntries(props.purposes.map(purpose => [purpose.key, purpose.responsibility_id])) as Record<string, string | null>,
-  duty_types: Object.fromEntries(props.dutyTypes.map(part => [part.key, part.type_id])) as Record<string, number | null>,
+  purposes: Object.fromEntries(
+    props.purposes.map((purpose) => [purpose.key, purpose.responsibility_id]),
+  ) as Record<string, string | null>,
+  duty_types: Object.fromEntries(props.dutyTypes.map((part) => [part.key, part.type_id])) as Record<
+    string,
+    number | null
+  >,
   board_institution_type_id: props.boardTypeId,
 });
 

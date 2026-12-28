@@ -33,16 +33,31 @@
           />
         </Link>
         <span v-if="user.pivot?.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
-        <span v-if="user.pivot?.tenant_id" :class="chipClass">{{ quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota') }}</span>
+        <span v-if="user.pivot?.tenant_id" :class="chipClass">{{
+          quotaTenantName ? `${$t('Deleguota')} · ${quotaTenantName}` : $t('Deleguota')
+        }}</span>
       </div>
       <p v-if="contactEmail" class="truncate text-xs text-muted-foreground">
         {{ contactEmail }}
       </p>
-      <p class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
-        <span class="flex items-center gap-1"><Calendar class="size-3 shrink-0" aria-hidden="true" />{{ tenure }}</span>
-        <span v-if="ordinalLabel" class="font-medium text-foreground" data-testid="member-term-cadence">{{ ordinalLabel }}</span>
+      <p
+        class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums"
+      >
+        <span class="flex items-center gap-1"
+          ><Calendar class="size-3 shrink-0" aria-hidden="true" />{{ tenure }}</span
+        >
+        <span
+          v-if="ordinalLabel"
+          class="font-medium text-foreground"
+          data-testid="member-term-cadence"
+          >{{ ordinalLabel }}</span
+        >
       </p>
-      <p v-if="studyScope" class="mt-1 text-xs text-muted-foreground" data-testid="member-term-study-scope">
+      <p
+        v-if="studyScope"
+        class="mt-1 text-xs text-muted-foreground"
+        data-testid="member-term-study-scope"
+      >
         {{ studyScope }}
       </p>
       <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
@@ -54,8 +69,8 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Calendar, CalendarCheck, Edit3 } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
@@ -92,7 +107,12 @@ const props = defineProps<{
   canManage: boolean;
   cadenceOrdinal?: number;
   /** Duties chosen from this one that the person holds now. */
-  nestedMarks?: { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[];
+  nestedMarks?: {
+    duty_id: string;
+    name: string;
+    use_original_duty_name: boolean;
+    duty_pronouns: { lt: string; en: string };
+  }[];
   /** The duty's name during this term, when it differs from today's (a former name or a predecessor). */
   dutyName?: string | null;
   /** The padalinys whose quota a delegated seat counts toward. */
@@ -115,15 +135,18 @@ const assignmentPhoto = computed(() => {
     : undefined;
 });
 
-const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass =
+  'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
 const studyScope = computed(() => studyScopeLabel(props.user.pivot));
 
 const status = computed(() => termStatus(props.user.pivot ?? {}));
 
-const contactEmail = computed(() => (props.hideContacts || status.value === 'ended'
-  ? null
-  : (props.user.pivot?.additional_email || props.user.email || null)));
+const contactEmail = computed(() =>
+  props.hideContacts || status.value === 'ended'
+    ? null
+    : props.user.pivot?.additional_email || props.user.email || null,
+);
 
 // Ex-officio terms follow their source, and a term that is over has nothing left to end.
 const canEnd = computed(() => status.value === 'current' && !props.user.pivot?.via_dutiable_id);
@@ -135,7 +158,9 @@ const rowActions = computed<CollectionRowAction[]>(() => {
 
   return [
     { key: 'edit', label: $t('common.edit'), icon: Edit3, role: 'edit' },
-    ...(canEnd.value ? [{ key: 'end', label: $t('Užbaigti pareigas'), icon: CalendarCheck, menuOnly: true }] : []),
+    ...(canEnd.value
+      ? [{ key: 'end', label: $t('Užbaigti pareigas'), icon: CalendarCheck, menuOnly: true }]
+      : []),
   ];
 });
 
@@ -157,9 +182,14 @@ const ordinalLabel = computed(() => {
     return null;
   }
 
-  const ending = getActiveLanguage() === 'lt'
-    ? (number % 10 === 3 && number % 100 !== 13 ? 'ioji' : 'oji')
-    : ({ one: 'st', two: 'nd', few: 'rd', other: 'th', many: 'th', zero: 'th' })[englishOrdinals.select(number)];
+  const ending =
+    getActiveLanguage() === 'lt'
+      ? number % 10 === 3 && number % 100 !== 13
+        ? 'ioji'
+        : 'oji'
+      : { one: 'st', two: 'nd', few: 'rd', other: 'th', many: 'th', zero: 'th' }[
+          englishOrdinals.select(number)
+        ];
 
   return $t('dutiables.cadence_ordinal', { number: String(number), ending });
 });

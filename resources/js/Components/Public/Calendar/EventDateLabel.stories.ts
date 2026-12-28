@@ -16,5 +16,10 @@ export const SingleDay = meta.story({
 });
 
 export const MultiDay = meta.story({
-  args: { start: '2026-08-25', end: '2026-08-27', label: '2026 m. rugpjūčio 25–27 d.', dateOnly: true },
+  args: {
+    start: '2026-08-25',
+    end: '2026-08-27',
+    label: '2026 m. rugpjūčio 25–27 d.',
+    dateOnly: true,
+  },
 });

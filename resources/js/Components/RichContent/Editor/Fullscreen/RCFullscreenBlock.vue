@@ -1,10 +1,19 @@
 <template>
   <div class="group/rc-block relative">
     <div ref="rootRef" class="rc-fullscreen-block-display">
-      <SectionDisplay v-if="content.type === 'section'" :element="content" :anchor-id="content.id ?? content.key" :editable="!preview" :has-children="Boolean($slots.default)" :band @update:element="$emit('update:content', $event)">
+      <SectionDisplay
+        v-if="content.type === 'section'"
+        :element="content"
+        :anchor-id="content.id ?? content.key"
+        :editable="!preview"
+        :has-children="Boolean($slots.default)"
+        :band
+        @update:element="$emit('update:content', $event)"
+      >
         <slot />
       </SectionDisplay>
-      <BlockPreviewRenderer v-else
+      <BlockPreviewRenderer
+        v-else
         :element="content"
         :resolved
         :band
@@ -36,7 +45,11 @@
       <template v-if="activeToolbar === RCBlockToolbarShell">
         <div v-if="allowedWidths.length > 1" class="flex items-center justify-between gap-2">
           <FieldLabel>{{ $t('rich-content.width') }}</FieldLabel>
-          <RCWidthPicker :model-value="currentWidth" :allowed-widths @update:model-value="setWidth" />
+          <RCWidthPicker
+            :model-value="currentWidth"
+            :allowed-widths
+            @update:model-value="setWidth"
+          />
         </div>
         <RCPresentationPicker
           v-if="isBand && !contentType.usesSectionChrome"
@@ -59,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Per-block wrapper for the full-screen editor: the real rendered output
  * (`BlockPreviewRenderer`, same component forms-mode preview and the picker use) plus
@@ -75,43 +89,41 @@
  * Hero's hotspots without `BlockPreviewRenderer.vue` needing to know the composable.
  */
 import { computed, ref, type Component } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { SectionOptions } from '@/Types/contentParts';
 import { FieldLabel } from '@/Components/ui/field';
+import type { SectionOptions } from '@/Types/contentParts';
 
-import SectionDisplay from '../../RCSection/SectionDisplay.vue';
-import BlockPreviewRenderer from '../BlockPreviewRenderer.vue';
-import RCPresentationPicker from '../RCPresentationPicker.vue';
-import RCWidthPicker from '../RCWidthPicker.vue';
-import { withWidth } from '../blockWidth';
-import HeroBlockToolbar from '../../RCHeroSection/HeroBlockToolbar.vue';
-import SectionBlockToolbar from '../../RCSection/SectionBlockToolbar.vue';
-import LinkListBlockToolbar from '../../RCLinkList/LinkListBlockToolbar.vue';
-import EventListBlockToolbar from '../../RCEventList/EventListBlockToolbar.vue';
+import { resolveBandRole, type BandResolution, type BlockPresentation } from '../../bandLayout';
 import CalendarBlockToolbar from '../../RCCalendar/CalendarBlockToolbar.vue';
-import NewsBlockToolbar from '../../RCNews/NewsBlockToolbar.vue';
-import InstitutionListBlockToolbar from '../../RCInstitutionList/InstitutionListBlockToolbar.vue';
-import HeroCarouselBlockToolbar from '../../RCHeroCarousel/HeroCarouselBlockToolbar.vue';
 import CardBlockToolbar from '../../RCCard/CardBlockToolbar.vue';
-import NumberStatBlockToolbar from '../../RCNumberStatSection/NumberStatBlockToolbar.vue';
-import FlowGraphBlockToolbar from '../../RCFlowGraph/FlowGraphBlockToolbar.vue';
 import CardStackBlockToolbar from '../../RCCardStack/CardStackBlockToolbar.vue';
 import CarouselSlideDeckBlockToolbar from '../../RCCarouselSlideDeck/CarouselSlideDeckBlockToolbar.vue';
-import ProcessStepsBlockToolbar from '../../RCProcessSteps/ProcessStepsBlockToolbar.vue';
 import ContentGridBlockToolbar from '../../RCContentGrid/ContentGridBlockToolbar.vue';
-import SpotifyBlockToolbar from '../../RCSpotify/SpotifyBlockToolbar.vue';
-import SocialEmbedBlockToolbar from '../../RCSocialEmbed/SocialEmbedBlockToolbar.vue';
+import EventListBlockToolbar from '../../RCEventList/EventListBlockToolbar.vue';
+import FlowGraphBlockToolbar from '../../RCFlowGraph/FlowGraphBlockToolbar.vue';
 import FormBlockToolbar from '../../RCForm/FormBlockToolbar.vue';
+import HeroCarouselBlockToolbar from '../../RCHeroCarousel/HeroCarouselBlockToolbar.vue';
+import HeroBlockToolbar from '../../RCHeroSection/HeroBlockToolbar.vue';
+import InstitutionListBlockToolbar from '../../RCInstitutionList/InstitutionListBlockToolbar.vue';
+import LinkListBlockToolbar from '../../RCLinkList/LinkListBlockToolbar.vue';
+import NewsBlockToolbar from '../../RCNews/NewsBlockToolbar.vue';
+import NumberStatBlockToolbar from '../../RCNumberStatSection/NumberStatBlockToolbar.vue';
+import ProcessStepsBlockToolbar from '../../RCProcessSteps/ProcessStepsBlockToolbar.vue';
+import SectionBlockToolbar from '../../RCSection/SectionBlockToolbar.vue';
+import SectionDisplay from '../../RCSection/SectionDisplay.vue';
+import SocialEmbedBlockToolbar from '../../RCSocialEmbed/SocialEmbedBlockToolbar.vue';
+import SpotifyBlockToolbar from '../../RCSpotify/SpotifyBlockToolbar.vue';
 import TimetableBlockToolbar from '../../RCTimetable/TimetableBlockToolbar.vue';
-import { getContentType, type BlockWidth, type ContentPart } from '../../Types';
-import { resolveBandRole, type BandResolution, type BlockPresentation } from '../../bandLayout';
 import type { PlainPadding } from '../../sectionClasses';
+import { getContentType, type BlockWidth, type ContentPart } from '../../Types';
+import BlockPreviewRenderer from '../BlockPreviewRenderer.vue';
+import { withWidth } from '../blockWidth';
+import RCPresentationPicker from '../RCPresentationPicker.vue';
 import RCSectionToolbarOptions from '../RCSectionToolbarOptions.vue';
-
+import RCWidthPicker from '../RCWidthPicker.vue';
+import RCBlockToolbarShell from './RCBlockToolbarShell.vue';
 import RCImageListBlockToolbar from './RCImageListBlockToolbar.vue';
 import { injectActiveHotspot } from './useActiveHotspot';
-import RCBlockToolbarShell from './RCBlockToolbarShell.vue';
 
 const props = defineProps<{
   content: ContentPart;
@@ -135,7 +147,9 @@ const emit = defineEmits<{
 const rootRef = ref<HTMLElement | null>(null);
 const hotspots = injectActiveHotspot();
 
-const activeInlineField = computed<string | null>(() => (hotspots.active.value?.kind === 'text' ? hotspots.active.value.id : null));
+const activeInlineField = computed<string | null>(() =>
+  hotspots.active.value?.kind === 'text' ? hotspots.active.value.id : null,
+);
 
 function onClaimInlineField(field: string | null): void {
   if (field) hotspots.openTextField(field);
@@ -143,12 +157,12 @@ function onClaimInlineField(field: string | null): void {
 }
 
 const blockToolbars: Record<string, Component> = {
-  'hero': HeroBlockToolbar,
-  'section': SectionBlockToolbar,
+  hero: HeroBlockToolbar,
+  section: SectionBlockToolbar,
   'link-list': LinkListBlockToolbar,
   'event-list': EventListBlockToolbar,
-  'calendar': CalendarBlockToolbar,
-  'news': NewsBlockToolbar,
+  calendar: CalendarBlockToolbar,
+  news: NewsBlockToolbar,
   'institution-list': InstitutionListBlockToolbar,
   'hero-carousel': HeroCarouselBlockToolbar,
   'shadcn-card': CardBlockToolbar,
@@ -162,34 +176,55 @@ const blockToolbars: Record<string, Component> = {
   'content-grid': ContentGridBlockToolbar,
   'spotify-embed': SpotifyBlockToolbar,
   'social-embed': SocialEmbedBlockToolbar,
-  'form': FormBlockToolbar,
-  'timetable': TimetableBlockToolbar,
+  form: FormBlockToolbar,
+  timetable: TimetableBlockToolbar,
 };
 
 const activeToolbar = computed(() => blockToolbars[props.content.type] ?? RCBlockToolbarShell);
 
 const contentType = computed(() => getContentType(props.content.type));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (props.content.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
-const isBand = computed(() => resolveBandRole(props.content.type, props.content.options) === 'band');
-const presentation = computed<BlockPresentation | undefined>(() => props.content.options?.presentation as BlockPresentation | undefined);
-const plainPadding = computed<PlainPadding | undefined>(() => props.content.options?.plainPadding as PlainPadding | undefined);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (props.content.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
+const isBand = computed(
+  () => resolveBandRole(props.content.type, props.content.options) === 'band',
+);
+const presentation = computed<BlockPresentation | undefined>(
+  () => props.content.options?.presentation as BlockPresentation | undefined,
+);
+const plainPadding = computed<PlainPadding | undefined>(
+  () => props.content.options?.plainPadding as PlainPadding | undefined,
+);
 
 function setWidth(width: BlockWidth): void {
   emit('update:content', withWidth(props.content, width));
 }
 
 function setPresentation(value: BlockPresentation): void {
-  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), presentation: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...(props.content.options ?? {}), presentation: value },
+  });
 }
 
 function setPlainPadding(value: PlainPadding): void {
-  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), plainPadding: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...(props.content.options ?? {}), plainPadding: value },
+  });
 }
 
-const sectionOptions = computed<SectionOptions>(() => (props.content.options ?? {}) as SectionOptions);
+const sectionOptions = computed<SectionOptions>(
+  () => (props.content.options ?? {}) as SectionOptions,
+);
 
 function setSectionOptions(value: SectionOptions): void {
-  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), ...value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...(props.content.options ?? {}), ...value },
+  });
 }
 </script>

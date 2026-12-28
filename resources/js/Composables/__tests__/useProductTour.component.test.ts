@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent } from 'vue';
 import { driver, type Config } from 'driver.js';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent } from 'vue';
 
-import { useProductTour } from '../useProductTour';
 import { useAccessibilityPreferences } from '../useAccessibilityPreferences';
+import { useProductTour } from '../useProductTour';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('driver.js', () => ({
@@ -14,7 +14,9 @@ vi.mock('driver.js', () => ({
       drive: vi.fn(),
       destroy: vi.fn(),
       getConfig: () => current,
-      setConfig: vi.fn((next: Config) => { current = next; }),
+      setConfig: vi.fn((next: Config) => {
+        current = next;
+      }),
     };
   }),
 }));
@@ -62,8 +64,7 @@ describe('useProductTour anchors', () => {
       preferences.reduceMotion.value = true;
       await flushPromises();
       expect(instance.getConfig()).toMatchObject({ animate: false, smoothScroll: false });
-    }
-    finally {
+    } finally {
       preferences.reset();
       await flushPromises();
     }
@@ -73,9 +74,11 @@ describe('useProductTour anchors', () => {
     anchor('search', false);
     const shown = anchor('search', true);
 
-    const steps = await startWith([{ element: '[data-tour="search"]', popover: { title: 'Search' } }]);
+    const steps = await startWith([
+      { element: '[data-tour="search"]', popover: { title: 'Search' } },
+    ]);
 
-    expect(steps.map(step => step.element)).toEqual([shown]);
+    expect(steps.map((step) => step.element)).toEqual([shown]);
   });
 
   it('skips a step whose anchor is missing or hidden, and keeps one without an anchor', async () => {
@@ -87,6 +90,6 @@ describe('useProductTour anchors', () => {
       { element: '[data-tour="missing"]', popover: { title: 'Missing' } },
     ]);
 
-    expect(steps.map(step => step.popover?.title)).toEqual(['Welcome']);
+    expect(steps.map((step) => step.popover?.title)).toEqual(['Welcome']);
   });
 });

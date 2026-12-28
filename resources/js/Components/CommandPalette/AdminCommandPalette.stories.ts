@@ -12,11 +12,31 @@ const meta = preview.meta({
   ...adminPage({
     routeName: 'dashboard',
     apiRoutes: {
-      'commandPalette.personalRecords': { data: [
-        { id: 'inst-1', kind: 'assigned', title: 'MIF taryba', context: 'VU SA MIF', href: '/mano/institutions/inst-1' },
-        { id: 'inst-2', kind: 'followed', title: 'VU Senatas', context: 'VU SA', href: '/mano/institutions/inst-2' },
-        { id: 'duty-1', kind: 'duty', title: 'Studentų atstovas', context: 'MIF taryba', href: '/mano/duties/duty-1' },
-      ] },
+      'commandPalette.personalRecords': {
+        data: [
+          {
+            id: 'inst-1',
+            kind: 'assigned',
+            title: 'MIF taryba',
+            context: 'VU SA MIF',
+            href: '/mano/institutions/inst-1',
+          },
+          {
+            id: 'inst-2',
+            kind: 'followed',
+            title: 'VU Senatas',
+            context: 'VU SA',
+            href: '/mano/institutions/inst-2',
+          },
+          {
+            id: 'duty-1',
+            kind: 'duty',
+            title: 'Studentų atstovas',
+            context: 'MIF taryba',
+            href: '/mano/duties/duty-1',
+          },
+        ],
+      },
       'knowledgeItems.linkOptions': { data: [] },
     },
   }),
@@ -30,7 +50,7 @@ export default meta;
 
 const openPalette = async () => {
   const trigger = await screen.findAllByRole('button', { name: /Ieškoti|Paieška/ });
-  await userEvent.click(trigger.find(button => button.offsetParent !== null)!);
+  await userEvent.click(trigger.find((button) => button.offsetParent !== null)!);
 
   return screen.findByRole('dialog');
 };

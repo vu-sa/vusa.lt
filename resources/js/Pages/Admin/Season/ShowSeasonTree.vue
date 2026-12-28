@@ -10,7 +10,10 @@
   >
     <Head :title="$t('season.tree.label', { year: String(year) })" />
     <ForestBackdrop class="absolute inset-0 h-full w-full" />
-    <SkyClouds :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-0 h-[60svh] w-full md:right-(--tree-side-space) md:w-auto" />
+    <SkyClouds
+      :cover="shownCloudCover(weather)"
+      class="absolute inset-x-0 top-0 h-[60svh] w-full md:right-(--tree-side-space) md:w-auto"
+    />
 
     <!-- The tree takes the page; on wider screens it centres in the space left of the cards. -->
     <main class="relative z-10 h-[55svh] shrink-0 md:h-full md:pr-(--tree-side-space)">
@@ -60,10 +63,20 @@
         class="absolute bottom-3 left-3 z-10 max-w-[calc(50%-2.75rem)] flex-wrap md:max-w-xs"
         @choose="sky.choose"
       />
-      <div class="absolute right-3 bottom-3 z-10 flex max-w-[calc(50%-2.75rem)] flex-col items-end gap-1.5 text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs">
-        <TreePictureButton v-if="canModerate && !locked && !carrying" :year :page class="hidden md:block" />
+      <div
+        class="absolute right-3 bottom-3 z-10 flex max-w-[calc(50%-2.75rem)] flex-col items-end gap-1.5 text-right md:right-[calc(var(--tree-side-space)+0.75rem)] md:max-w-xs"
+      >
+        <TreePictureButton
+          v-if="canModerate && !locked && !carrying"
+          :year
+          :page
+          class="hidden md:block"
+        />
         <!-- Only a mouse ever turns the tree, so a phone has nothing to switch. -->
-        <label class="hidden cursor-pointer items-center gap-1.5 text-xs text-muted-foreground pointer-fine:inline-flex" data-slot="tree-turn-toggle">
+        <label
+          class="hidden cursor-pointer items-center gap-1.5 text-xs text-muted-foreground pointer-fine:inline-flex"
+          data-slot="tree-turn-toggle"
+        >
           <Checkbox v-model="turnTree" class="size-3.5" />
           {{ $t('season.tree.turn_toggle') }}
         </label>
@@ -71,7 +84,9 @@
       </div>
     </main>
 
-    <aside class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-t border-foreground/20 p-3 md:absolute md:inset-y-6 md:right-10 md:w-(--tree-panel-width) md:border-t-0 md:p-0">
+    <aside
+      class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-t border-foreground/20 p-3 md:absolute md:inset-y-6 md:right-10 md:w-(--tree-panel-width) md:border-t-0 md:p-0"
+    >
       <TreePanel
         ref="panel"
         v-model:draft="tree.draft"
@@ -99,8 +114,8 @@
         :me-id="me.id"
         @turtle="tree.setAsTurtle"
         @heart="tree.toggleHeart"
-        @inspect="id => (pointedAt = id)"
-        @release="id => pointedAt === id && (pointedAt = null)"
+        @inspect="(id) => (pointedAt = id)"
+        @release="(id) => pointedAt === id && (pointedAt = null)"
         @start="carrying = true"
         @cancel="cancel"
         @focus="focusOrnament"
@@ -118,37 +133,45 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, provide, ref, useTemplateRef, watch } from 'vue';
 
 import { Checkbox } from '@/Components/ui/checkbox';
-import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
-import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
-import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLauncher.vue';
-import { emblemTextsKey, type EmblemTexts } from '@/Features/Admin/Seasons/tree/ornament/ornamentText';
-import TreePictureButton from '@/Features/Admin/Seasons/tree/picture/TreePictureButton.vue';
-import TreePanel from '@/Features/Admin/Seasons/tree/panel/TreePanel.vue';
 import ForestBackdrop from '@/Features/Admin/Appearance/scenes/ForestBackdrop.vue';
-import TreeCountdown from '@/Features/Admin/Seasons/tree/TreeCountdown.vue';
-import TreeStage from '@/Features/Admin/Seasons/tree/TreeStage.vue';
-import type { Point } from '@/Features/Admin/Seasons/tree/treeShape';
 import SkyClouds from '@/Features/Admin/Appearance/scenes/SkyClouds.vue';
 import { shownCloudCover, type CityWeather } from '@/Features/Admin/Appearance/weather/types';
 import { useCityWeather } from '@/Features/Admin/Appearance/weather/useCityWeather';
 import WeatherNote from '@/Features/Admin/Appearance/weather/WeatherNote.vue';
 import WeatherSource from '@/Features/Admin/Appearance/weather/WeatherSource.vue';
+import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLauncher.vue';
+import type { SeasonTreeProps } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
+import { useSeasonTree } from '@/Features/Admin/Seasons/tree/live/useSeasonTree';
+import {
+  emblemTextsKey,
+  type EmblemTexts,
+} from '@/Features/Admin/Seasons/tree/ornament/ornamentText';
+import TreePanel from '@/Features/Admin/Seasons/tree/panel/TreePanel.vue';
+import TreePictureButton from '@/Features/Admin/Seasons/tree/picture/TreePictureButton.vue';
+import TreeCountdown from '@/Features/Admin/Seasons/tree/TreeCountdown.vue';
+import type { Point } from '@/Features/Admin/Seasons/tree/treeShape';
+import TreeStage from '@/Features/Admin/Seasons/tree/TreeStage.vue';
 import { isSameDay } from '@/Utils/dateTime';
 
 // A page of its own: declaring the layout (as none) keeps admin.ts from wrapping it in the shell.
 defineOptions({ layout: undefined });
 
-const props = defineProps<SeasonTreeProps & {
-  emblems: EmblemTexts;
-  /** 0 at the season's start, 1 at the lock: how much snow has settled. */
-  snowCover?: number;
-  /** Preview only (Storybook): weather to show instead of fetching the chosen city's. */
-  weather?: CityWeather | null;
-}>();
+const props = defineProps<
+  SeasonTreeProps & {
+    emblems: EmblemTexts;
+    /** 0 at the season's start, 1 at the lock: how much snow has settled. */
+    snowCover?: number;
+    /** Preview only (Storybook): weather to show instead of fetching the chosen city's. */
+    weather?: CityWeather | null;
+  }
+>();
 
 const tree = useSeasonTree(props);
 const { locked } = tree;
-provide(emblemTextsKey, computed(() => ({ ...props.emblems, ...tree.revealedEmblems })));
+provide(
+  emblemTextsKey,
+  computed(() => ({ ...props.emblems, ...tree.revealedEmblems })),
+);
 const liveSeason = computed(() => Boolean(tree.advent.value));
 const sky = useCityWeather(() => liveSeason.value && props.weather === undefined);
 const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
@@ -167,15 +190,22 @@ const calendar = computed(() => {
   if (!data) {
     return null;
   }
-  const today = data.doors.find(door => Date.parse(door.opensAt) <= now.value && isSameDay(door.opensAt, now.value));
+  const today = data.doors.find(
+    (door) => Date.parse(door.opensAt) <= now.value && isSameDay(door.opensAt, now.value),
+  );
   return { ...data, today: today?.day ?? null };
 });
 
 /** Doors whose day has come and that are still shut, and whether today's is one of them. */
 const advent = computed(() => {
-  const waiting = (calendar.value?.doors ?? []).filter(door => !door.opened && !door.empty && Date.parse(door.opensAt) <= now.value);
+  const waiting = (calendar.value?.doors ?? []).filter(
+    (door) => !door.opened && !door.empty && Date.parse(door.opensAt) <= now.value,
+  );
   const today = calendar.value?.today ?? null;
-  return { waiting: waiting.length, today: waiting.some(door => door.day === today) ? today : null };
+  return {
+    waiting: waiting.length,
+    today: waiting.some((door) => door.day === today) ? today : null,
+  };
 });
 const focus = ref<string | null>(null);
 /** The ornament whose line in the history is being pointed at. */
@@ -198,11 +228,15 @@ const cancel = () => {
 };
 
 // Sync so a carry in progress drops before the lock disconnects the channel.
-watch(locked, (isLocked) => {
-  if (isLocked && carrying.value) {
-    cancel();
-  }
-}, { flush: 'sync' });
+watch(
+  locked,
+  (isLocked) => {
+    if (isLocked && carrying.value) {
+      cancel();
+    }
+  },
+  { flush: 'sync' },
+);
 
 /** "Rasti mano": the ornament swings and lights up for a moment, nothing opens. */
 const found = ref<{ id: string; at: number } | null>(null);

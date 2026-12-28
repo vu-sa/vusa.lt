@@ -33,12 +33,26 @@ describe('NewsCard', () => {
 
   it('titles itself with the heading level the page asks for', () => {
     expect(mount(NewsCard, { props: { news } }).find('h3').text()).toBe('Naujiena');
-    expect(mount(NewsCard, { props: { news, headingTag: 'h2' } }).find('h2').text()).toBe('Naujiena');
+    expect(
+      mount(NewsCard, { props: { news, headingTag: 'h2' } })
+        .find('h2')
+        .text(),
+    ).toBe('Naujiena');
   });
 });
 
 it('keeps responsive image candidates on featured and grid cards', () => {
-  const image = { id: 1, url: '/master.webp', thumb: '/thumb.webp', srcset: '/thumb.webp 400w, /large.webp 1600w', width: 1600, height: 900, focal_point: '40% 30%', alt: null, author: null };
+  const image = {
+    id: 1,
+    url: '/master.webp',
+    thumb: '/thumb.webp',
+    srcset: '/thumb.webp 400w, /large.webp 1600w',
+    width: 1600,
+    height: 900,
+    focal_point: '40% 30%',
+    alt: null,
+    author: null,
+  };
   for (const size of ['sm', 'featured'] as const) {
     const wrapper = mount(NewsCard, { props: { news: { ...news, image_media: image }, size } });
     const img = wrapper.get('img');

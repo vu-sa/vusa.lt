@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { contentTypeRegistry, getAllContentTypes, getContentType, getSkeletonForType, createContentItem } from '../index';
+import {
+  contentTypeRegistry,
+  getAllContentTypes,
+  getContentType,
+  getSkeletonForType,
+  createContentItem,
+} from '../index';
 
 /**
  * Registry consistency guard. The rich-content system used to spread each type's

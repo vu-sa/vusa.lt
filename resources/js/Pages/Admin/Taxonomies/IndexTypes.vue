@@ -1,5 +1,9 @@
 <template>
-  <OverviewPage :eyebrow="$t('shell.workspaces.sistema.title')" :title="$t('types.directory_title')" :lead="$t('types.directory_lead')">
+  <OverviewPage
+    :eyebrow="$t('shell.workspaces.sistema.title')"
+    :title="$t('types.directory_title')"
+    :lead="$t('types.directory_lead')"
+  >
     <NavigationTiles :items="tiles" :columns="3" />
   </OverviewPage>
 </template>

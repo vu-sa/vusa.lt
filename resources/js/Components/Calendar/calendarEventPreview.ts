@@ -17,8 +17,11 @@ export interface CalendarEventPreviewModel {
   isDraft?: boolean;
 }
 
-export function calendarEventPreviewFromSearch(event: CalendarSearchResult): CalendarEventPreviewModel {
-  const title = getActiveLanguage() === 'en' && event.title_en ? event.title_en : (event.title_lt || event.title);
+export function calendarEventPreviewFromSearch(
+  event: CalendarSearchResult,
+): CalendarEventPreviewModel {
+  const title =
+    getActiveLanguage() === 'en' && event.title_en ? event.title_en : event.title_lt || event.title;
 
   // Search documents store Unix seconds.
   return {
@@ -30,7 +33,9 @@ export function calendarEventPreviewFromSearch(event: CalendarSearchResult): Cal
   };
 }
 
-export function calendarEventPreviewFromRecord(event: App.Entities.Calendar): CalendarEventPreviewModel {
+export function calendarEventPreviewFromRecord(
+  event: App.Entities.Calendar,
+): CalendarEventPreviewModel {
   return {
     id: String(event.id),
     title: getTranslatedValue(event.title) || $t('Be pavadinimo'),

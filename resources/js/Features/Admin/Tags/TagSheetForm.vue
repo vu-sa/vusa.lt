@@ -33,7 +33,7 @@
         id="tag-alias"
         :model-value="form.alias ?? ''"
         placeholder="stipendijos"
-        @update:model-value="value => form.alias = String(value) || null"
+        @update:model-value="(value) => (form.alias = String(value) || null)"
       />
     </FormFieldWrapper>
 
@@ -42,7 +42,13 @@
       :label="$t('Aprašymas')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <TiptapEditor :key="locale" v-model="form.description[locale]" :lang="locale" tools="description" html />
+      <TiptapEditor
+        :key="locale"
+        v-model="form.description[locale]"
+        :lang="locale"
+        tools="description"
+        html
+      />
     </FormFieldWrapper>
 
     <div class="flex items-center gap-2 border-y border-border py-3">
@@ -50,7 +56,9 @@
         <Checkbox id="tag-is-topic" v-model="form.is_topic" />
         <span>
           <span class="block font-medium">{{ $t('Teminė žyma') }}</span>
-          <span class="block text-muted-foreground">{{ $t('Rodoma kaip turinio tema svetainėje.') }}</span>
+          <span class="block text-muted-foreground">{{
+            $t('Rodoma kaip turinio tema svetainėje.')
+          }}</span>
         </span>
       </label>
       <!-- The saved topic's page, so an unsaved tick never links to a page that does not exist yet. -->
@@ -75,34 +83,55 @@
       <h3 class="text-sm font-semibold text-foreground">
         {{ $t('svetaine.tags.usage') }}
       </h3>
-      <p v-if="usage.data.value && usageGroups.every(group => group.total === 0)" class="text-sm text-muted-foreground">
+      <p
+        v-if="usage.data.value && usageGroups.every((group) => group.total === 0)"
+        class="text-sm text-muted-foreground"
+      >
         {{ $t('svetaine.tags.usage_empty') }}
       </p>
       <template v-else>
         <!-- Only the kinds that carry the tag; while loading, a skeleton per kind. -->
         <PreviewSection
-          v-for="group in usageGroups.filter(group => !usage.data.value || group.total > 0)"
+          v-for="group in usageGroups.filter((group) => !usage.data.value || group.total > 0)"
           :key="group.key"
           :title="group.title"
           :count="usage.data.value ? group.total : undefined"
           :loading="!usage.data.value"
           :data-testid="`tag-usage-${group.key}`"
         >
-          <CollectionRowList :items="group.items" frame="box" :item-key="(item: TagUsageItem) => item.id">
+          <CollectionRowList
+            :items="group.items"
+            frame="box"
+            :item-key="(item: TagUsageItem) => item.id"
+          >
             <template #default="{ item }">
               <div :class="ROW_PADDING_CLASS">
-                <Link v-if="item.edit_url" :href="item.edit_url" class="font-medium text-foreground hover:underline">
+                <Link
+                  v-if="item.edit_url"
+                  :href="item.edit_url"
+                  class="font-medium text-foreground hover:underline"
+                >
                   {{ item.title }}
                 </Link>
                 <span v-else class="font-medium text-foreground">{{ item.title }}</span>
                 <p class="text-xs text-muted-foreground">
-                  {{ [item.tenant, item.lang?.toUpperCase(), item.date ? formatRecordDate(item.date) : null].filter(Boolean).join(' · ') }}
+                  {{
+                    [
+                      item.tenant,
+                      item.lang?.toUpperCase(),
+                      item.date ? formatRecordDate(item.date) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  }}
                 </p>
               </div>
             </template>
           </CollectionRowList>
           <p v-if="group.total > group.items.length" class="mt-2 text-xs text-muted-foreground">
-            {{ $t('svetaine.tags.usage_more', { count: String(group.total - group.items.length) }) }}
+            {{
+              $t('svetaine.tags.usage_more', { count: String(group.total - group.items.length) })
+            }}
           </p>
         </PreviewSection>
       </template>
@@ -111,9 +140,9 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import { ExternalLink } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -127,8 +156,8 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { useApi } from '@/Composables/useApi';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { formatRecordDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 interface TagInput {
@@ -142,9 +171,23 @@ interface TagInput {
   public_url?: string | null;
 }
 
-interface TagUsageItem { id: number; title: string; tenant: string | null; lang: string | null; date: string | null; edit_url: string | null }
-interface TagUsageGroup { total: number; items: TagUsageItem[] }
-interface TagUsage { news: TagUsageGroup; pages: TagUsageGroup; calendar: TagUsageGroup }
+interface TagUsageItem {
+  id: number;
+  title: string;
+  tenant: string | null;
+  lang: string | null;
+  date: string | null;
+  edit_url: string | null;
+}
+interface TagUsageGroup {
+  total: number;
+  items: TagUsageItem[];
+}
+interface TagUsage {
+  news: TagUsageGroup;
+  pages: TagUsageGroup;
+  calendar: TagUsageGroup;
+}
 
 interface TagFormData {
   id?: string | number;
@@ -155,15 +198,23 @@ interface TagFormData {
 }
 
 const props = defineProps<{ open: boolean; tag?: TagInput | null }>();
-const emit = defineEmits<{ 'update:open': [value: boolean]; 'saved': [] }>();
+const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [] }>();
 
-const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<TagFormData, TagInput>({
+const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<
+  TagFormData,
+  TagInput
+>({
   open: () => props.open,
-  onUpdateOpen: value => emit('update:open', value),
+  onUpdateOpen: (value) => emit('update:open', value),
   onSaved: () => emit('saved'),
   record: () => props.tag,
-  blank: () => ({ name: { lt: '', en: '' }, description: { lt: '', en: '' }, alias: null, is_topic: false }),
-  fromRecord: raw => ({
+  blank: () => ({
+    name: { lt: '', en: '' },
+    description: { lt: '', en: '' },
+    alias: null,
+    is_topic: false,
+  }),
+  fromRecord: (raw) => ({
     id: raw.id,
     name: { ...raw.name },
     description: { lt: raw.description?.lt ?? '', en: raw.description?.en ?? '' },
@@ -172,24 +223,35 @@ const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudF
   }),
   translatableFields: ['name', 'description'],
   storeUrl: () => route('tags.store'),
-  updateUrl: id => route('tags.update', id),
+  updateUrl: (id) => route('tags.update', id),
 });
 
-const usage = useApi<TagUsage>(computed(() => (props.tag?.id ? route('api.v1.admin.tags.usage', props.tag.id) : '')), { immediate: false });
+const usage = useApi<TagUsage>(
+  computed(() => (props.tag?.id ? route('api.v1.admin.tags.usage', props.tag.id) : '')),
+  { immediate: false },
+);
 
-watch(() => [props.open, props.tag?.id] as const, ([isOpen, id]) => {
-  if (isOpen && id) {
-    usage.execute();
-  }
-}, { immediate: true });
+watch(
+  () => [props.open, props.tag?.id] as const,
+  ([isOpen, id]) => {
+    if (isOpen && id) {
+      usage.execute();
+    }
+  },
+  { immediate: true },
+);
 
-const usageGroups = computed(() => ([
-  { key: 'news', title: $t('svetaine.tags.usage_news') },
-  { key: 'pages', title: $t('svetaine.tags.usage_pages') },
-  { key: 'calendar', title: $t('svetaine.tags.usage_calendar') },
-] as const).map(group => ({
-  ...group,
-  total: usage.data.value?.[group.key].total ?? 0,
-  items: usage.data.value?.[group.key].items ?? [],
-})));
+const usageGroups = computed(() =>
+  (
+    [
+      { key: 'news', title: $t('svetaine.tags.usage_news') },
+      { key: 'pages', title: $t('svetaine.tags.usage_pages') },
+      { key: 'calendar', title: $t('svetaine.tags.usage_calendar') },
+    ] as const
+  ).map((group) => ({
+    ...group,
+    total: usage.data.value?.[group.key].total ?? 0,
+    items: usage.data.value?.[group.key].items ?? [],
+  })),
+);
 </script>

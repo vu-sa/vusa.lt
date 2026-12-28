@@ -9,4 +9,5 @@ export interface FormUsage {
   edit_url: string | null;
 }
 
-export const formUsageType = (usage: FormUsage): string => $t(`files.usage.models.${usage.type === 'homepage' ? 'tenant' : usage.type}`);
+export const formUsageType = (usage: FormUsage): string =>
+  $t(`files.usage.models.${usage.type === 'homepage' ? 'tenant' : usage.type}`);

@@ -19,7 +19,7 @@
 
         <p
           v-if="page.meta_description"
-          class="mt-7 max-w-xl text-pretty pl-5 text-lg leading-relaxed text-muted-foreground sm:pl-7"
+          class="mt-7 max-w-xl pl-5 text-lg leading-relaxed text-pretty text-muted-foreground sm:pl-7"
         >
           {{ page.meta_description }}
         </p>
@@ -44,13 +44,13 @@
   <!-- `.rc-shell` keeps the contents list from clipping full-width blocks to a second, narrower measure. -->
   <div class="rc-shell pt-12 pb-16 md:pb-24">
     <!-- `text-base md:text-[1.0625rem]` keeps a line near 75 characters across the measure. -->
-    <div
-      class="rc-canvas text-base md:text-[1.0625rem]"
-      :data-align="hasToc ? 'start' : undefined"
-    >
+    <div class="rc-canvas text-base md:text-[1.0625rem]" :data-align="hasToc ? 'start' : undefined">
       <HighlightsCallout v-if="page.highlights?.length" :highlights="page.highlights" />
 
-      <RichContentParser :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []" :resolved="resolvedParts" />
+      <RichContentParser
+        :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []"
+        :resolved="resolvedParts"
+      />
 
       <!-- Subpages: a plain listing; the permalink hierarchy stays flat, this is presentation only. -->
       <section v-if="page.children?.length" data-slot="page-children">
@@ -58,8 +58,15 @@
           {{ $t('Šiame skyriuje') }}
         </EyebrowLabel>
         <HairlineList as="ul" class="border-b-0">
-          <HairlineRow v-for="child in page.children" :key="child.url" as="li" :href="child.url"
-            :title="child.title" :meta="child.meta_description ?? undefined" class="py-4" />
+          <HairlineRow
+            v-for="child in page.children"
+            :key="child.url"
+            as="li"
+            :href="child.url"
+            :title="child.title"
+            :meta="child.meta_description ?? undefined"
+            class="py-4"
+          />
         </HairlineList>
       </section>
 
@@ -74,17 +81,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
+import { EyebrowLabel, HairlineList, HairlineRow, MediaFrame } from '@/Components/Public/Base';
 import FeedbackPopover from '@/Components/Public/FeedbackPopover.vue';
-import LastUpdatedFooter from '@/Components/Public/LastUpdatedFooter.vue';
 import HighlightsCallout from '@/Components/Public/HighlightsCallout.vue';
+import LastUpdatedFooter from '@/Components/Public/LastUpdatedFooter.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import TableOfContents from '@/Components/Public/TableOfContents.vue';
 import RichContentParser from '@/Components/RichContent/RichContentParser.vue';
 import { extractAnchorLinks, type AnchorablePart } from '@/Components/RichContent/tocAnchors';
-import TableOfContents from '@/Components/Public/TableOfContents.vue';
-import { EyebrowLabel, HairlineList, HairlineRow, MediaFrame } from '@/Components/Public/Base';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { providePageHeading } from '@/Composables/usePageHeading';
 import type { ImageData } from '@/Types/media';
@@ -122,14 +129,13 @@ const inertiaPage = usePage();
 
 const pageTitleClass = computed(() => [
   'u-display',
-  props.page.title.length > 52
-    ? 'text-3xl sm:text-4xl lg:text-5xl'
-    : 'text-3xl sm:text-5xl',
+  props.page.title.length > 52 ? 'text-3xl sm:text-4xl lg:text-5xl' : 'text-3xl sm:text-5xl',
 ]);
 
 // The sidebar ToC requires at least one anchor and can be turned off per-page (Advanced Settings in PageForm).
-const hasToc = computed(() =>
-  props.page.show_table_of_contents !== false && anchorLinks.value.length > 0);
+const hasToc = computed(
+  () => props.page.show_table_of_contents !== false && anchorLinks.value.length > 0,
+);
 
 // An author can hide the page's own title — e.g. when the page opens directly on a
 // hero/section block that already carries one. The whole masthead goes with it.
@@ -149,38 +155,47 @@ const lastUpdatedDate = computed(() => props.page.last_edited_at || props.page.u
 //
 // The trail lives inside the masthead when there is one; without a title band there is nowhere
 // to put it, so it falls back to the bar PublicLayout draws above page content.
-usePageBreadcrumbs(() => {
-  // Author disabled breadcrumbs for this page — an empty trail clears the previous page's.
-  if (!showBreadcrumbs.value) return [];
+usePageBreadcrumbs(
+  () => {
+    // Author disabled breadcrumbs for this page — an empty trail clears the previous page's.
+    if (!showBreadcrumbs.value) return [];
 
-  const mainNavigation = inertiaPage.props.mainNavigation || [];
+    const mainNavigation = inertiaPage.props.mainNavigation || [];
 
-  // Build breadcrumb items for the content page
-  const navigationPath = BreadcrumbHelpers.buildNavigationPath(props.navigationItemId, mainNavigation);
+    // Build breadcrumb items for the content page
+    const navigationPath = BreadcrumbHelpers.buildNavigationPath(
+      props.navigationItemId,
+      mainNavigation,
+    );
 
-  // If we have navigation path, use it for breadcrumbs
-  if (navigationPath.length > 0) {
-    return BreadcrumbHelpers.publicContent(navigationPath);
-  }
+    // If we have navigation path, use it for breadcrumbs
+    if (navigationPath.length > 0) {
+      return BreadcrumbHelpers.publicContent(navigationPath);
+    }
 
-  // If the page has hierarchical ancestors, display the parent trail
-  if (props.page.ancestors && props.page.ancestors.length > 0) {
-    const ancestorItems = props.page.ancestors.map(ancestor =>
-      BreadcrumbHelpers.createBreadcrumbItem(ancestor.title, ancestor.url));
+    // If the page has hierarchical ancestors, display the parent trail
+    if (props.page.ancestors && props.page.ancestors.length > 0) {
+      const ancestorItems = props.page.ancestors.map((ancestor) =>
+        BreadcrumbHelpers.createBreadcrumbItem(ancestor.title, ancestor.url),
+      );
+      return BreadcrumbHelpers.publicContent([
+        ...ancestorItems,
+        BreadcrumbHelpers.createBreadcrumbItem(props.page.title),
+      ]);
+    }
+
+    // Otherwise just show the current page title
     return BreadcrumbHelpers.publicContent([
-      ...ancestorItems,
       BreadcrumbHelpers.createBreadcrumbItem(props.page.title),
     ]);
-  }
-
-  // Otherwise just show the current page title
-  return BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createBreadcrumbItem(props.page.title),
-  ]);
-}, { placement: showTitle.value ? 'band' : 'layout' });
+  },
+  { placement: showTitle.value ? 'band' : 'layout' },
+);
 
 // Tiptap h2/h3(/h4) headings + titled section blocks (hero, accordion, card-stack, …) —
 // see tocAnchors.ts. A page built entirely from section blocks used to get an empty
 // ToC because only tiptap headings were ever indexed.
-const anchorLinks = computed(() => extractAnchorLinks(props.page.content?.parts as PageContentPart[] | undefined));
+const anchorLinks = computed(() =>
+  extractAnchorLinks(props.page.content?.parts as PageContentPart[] | undefined),
+);
 </script>

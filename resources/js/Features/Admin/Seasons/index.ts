@@ -13,14 +13,18 @@ export { default as SeasonSettingsButton } from './SeasonSettingsButton.vue';
 export { default as SeasonProfileFields } from './SeasonProfileFields.vue';
 export { useSeason } from './useSeason';
 /** The ornament someone hung this season, in the corner of their avatar. */
-export const SeasonAvatarBadge = defineAsyncComponent(() => import('./avatar/AvatarOrnamentBadge.vue'));
+export const SeasonAvatarBadge = defineAsyncComponent(
+  () => import('./avatar/AvatarOrnamentBadge.vue'),
+);
 export type { SeasonTreeSummary } from './SeasonTreeCard.vue';
 
 /** Pradžia's tree: the card on phones and the hero's tree on wider screens, loaded only in season. */
 export const SeasonTreeCard = defineAsyncComponent(() => import('./SeasonTreeCard.vue'));
 export const SeasonTreeHero = defineAsyncComponent(() => import('./SeasonTreeHero.vue'));
 /** The week before the season on Pradžia: the time left. */
-export const SeasonCountdown = defineAsyncComponent(() => import('./countdown/SeasonCountdown.vue'));
+export const SeasonCountdown = defineAsyncComponent(
+  () => import('./countdown/SeasonCountdown.vue'),
+);
 
 /** The fir's snowfall: a shared flag the countdown toggles, and the shell's one layer that answers it across pages. */
 export { useSeasonSnow } from './useSeasonSnow';

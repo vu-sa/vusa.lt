@@ -4,7 +4,11 @@ import { defineComponent, onBeforeUnmount } from 'vue';
 
 import ShellTopBar from '@/Components/Layouts/Shell/ShellTopBar.vue';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
-import { createShellFocusProvider, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID } from '@/Composables/useShellFocus';
+import {
+  createShellFocusProvider,
+  SHELL_BOTTOM_ACTIONS_ID,
+  SHELL_MOBILE_ACTIONS_ID,
+} from '@/Composables/useShellFocus';
 import { globalProgress, initProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { clearAdminSearchSession } from '@/Search/admin/searchSession';
@@ -13,8 +17,8 @@ import { defaultHistory } from './activityFixtures';
 import { analyticsRoutes, editorRoutes, peopleRoutes } from './apiFixtures';
 import { defaultPageProps } from './defaultPageProps';
 import { type ApiRoutes, stubApi } from './emptyApi';
-import { inDocsFrame } from './overlayStory';
 import { usePage } from './inertia.storybook';
+import { inDocsFrame } from './overlayStory';
 
 interface FormStageOptions {
   /** `$page.props` on top of the defaults. */
@@ -43,32 +47,47 @@ function mergeRoutes(...layers: Array<ApiRoutes | undefined>): ApiRoutes {
 }
 
 /** What the admin shell gives a form: page props, its providers, answered requests and no "new feature" frames. */
-export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator => (_story, { parameters }) => {
-  const FormStage = defineComponent({
-    setup(_, { slots }) {
-      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps, ...parameters.pageProps } }));
-      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorRoutes, defaultHistory, peopleRoutes));
-      // The search setup outlives a story, so one without search would leave the next without access.
-      clearAdminSearchSession();
-      // Text typed into a story would otherwise come back as unsaved changes on the next visit.
-      indexedDB.deleteDatabase('vusa-content-editor');
-      createUIPreferencesProvider();
-      createActionWindowProvider();
-      // First, or the welcome tour reads its progress from the page props later and starts over the story.
-      initProgress();
-      globalProgress.value = everySpotlightDismissed;
+export const formStage =
+  ({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator =>
+  (_story, { parameters }) => {
+    const FormStage = defineComponent({
+      setup(_, { slots }) {
+        usePage.mockImplementation(() => ({
+          url: parameters.pageUrl ?? '/mano',
+          props: { ...defaultPageProps(), ...pageProps, ...parameters.pageProps },
+        }));
+        const fetchSpy = stubApi(
+          apiData,
+          mergeRoutes(
+            parameters.apiRoutes,
+            apiRoutes,
+            analyticsRoutes,
+            editorRoutes,
+            defaultHistory,
+            peopleRoutes,
+          ),
+        );
+        // The search setup outlives a story, so one without search would leave the next without access.
+        clearAdminSearchSession();
+        // Text typed into a story would otherwise come back as unsaved changes on the next visit.
+        indexedDB.deleteDatabase('vusa-content-editor');
+        createUIPreferencesProvider();
+        createActionWindowProvider();
+        // First, or the welcome tour reads its progress from the page props later and starts over the story.
+        initProgress();
+        globalProgress.value = everySpotlightDismissed;
 
-      onBeforeUnmount(() => {
-        fetchSpy.mockRestore();
-        globalProgress.value = {};
-      });
+        onBeforeUnmount(() => {
+          fetchSpy.mockRestore();
+          globalProgress.value = {};
+        });
 
-      return () => slots.default?.();
-    },
-  });
+        return () => slots.default?.();
+      },
+    });
 
-  return { components: { FormStage }, template: '<FormStage><story /></FormStage>' };
-};
+    return { components: { FormStage }, template: '<FormStage><story /></FormStage>' };
+  };
 
 /** The admin shell around a page: a form's bar goes into the real top bar, its save button to the phone's bottom edge. */
 const FormShell = defineComponent({
@@ -91,7 +110,10 @@ const FormShell = defineComponent({
   `,
 });
 
-const formShell: Decorator = () => ({ components: { FormShell }, template: '<FormShell><story /></FormShell>' });
+const formShell: Decorator = () => ({
+  components: { FormShell },
+  template: '<FormShell><story /></FormShell>',
+});
 
 /** Spread into the meta of a full-page form, or of a list page. Two copies on one Docs page would share field ids, so each gets a frame. */
 export const pageForm = (options?: FormStageOptions) => ({

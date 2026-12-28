@@ -3,7 +3,11 @@
     <div class="flex flex-col gap-3 border-b border-border px-4 py-3">
       <div class="flex items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-2">
-          <component :is="currentDeviceIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <component
+            :is="currentDeviceIcon"
+            class="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
           <p class="truncate text-sm font-semibold text-foreground">
             {{ $t('notifications.push_devices.this_device') }}
           </p>
@@ -14,7 +18,10 @@
         </span>
       </div>
 
-      <p v-if="pushSupported && !serviceWorkerReady && !hasPushSubscription" class="text-xs leading-snug text-muted-foreground text-pretty">
+      <p
+        v-if="pushSupported && !serviceWorkerReady && !hasPushSubscription"
+        class="text-xs leading-snug text-pretty text-muted-foreground"
+      >
         {{ $t('notifications.push_devices.worker_missing') }}
       </p>
 
@@ -61,7 +68,9 @@
         :disabled="isLoading || isRefreshingSubscriptionStatus"
         @click="refreshDevices"
       >
-        <RefreshCw :class="['size-3.5', { 'animate-spin': isLoading || isRefreshingSubscriptionStatus }]" />
+        <RefreshCw
+          :class="['size-3.5', { 'animate-spin': isLoading || isRefreshingSubscriptionStatus }]"
+        />
         {{ $t('Atnaujinti') }}
       </Button>
     </div>
@@ -70,7 +79,10 @@
       <Loader2 class="size-5 animate-spin text-muted-foreground" />
     </div>
 
-    <p v-else-if="devices.length === 0" class="flex items-center gap-2 px-4 pb-3 text-xs text-muted-foreground">
+    <p
+      v-else-if="devices.length === 0"
+      class="flex items-center gap-2 px-4 pb-3 text-xs text-muted-foreground"
+    >
       <PhoneOff class="size-4 shrink-0" aria-hidden="true" />
       {{ $t('notifications.push_devices.no_devices') }}
     </p>
@@ -82,11 +94,20 @@
         class="flex items-center justify-between gap-2 border-b border-border px-4 py-2 last:border-b-0"
       >
         <div class="flex min-w-0 items-center gap-2.5">
-          <component :is="getDeviceIcon(device.device_name)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <component
+            :is="getDeviceIcon(device.device_name)"
+            class="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
           <div class="min-w-0">
             <p class="truncate text-sm text-foreground">
-              {{ deviceLabel(device.device_name, device.endpoint) || $t('notifications.push_devices.unknown_device') }}
-              <span v-if="device.isCurrentDevice" class="text-xs text-muted-foreground">· {{ $t('notifications.push_devices.current_badge') }}</span>
+              {{
+                deviceLabel(device.device_name, device.endpoint) ||
+                $t('notifications.push_devices.unknown_device')
+              }}
+              <span v-if="device.isCurrentDevice" class="text-xs text-muted-foreground"
+                >· {{ $t('notifications.push_devices.current_badge') }}</span
+              >
             </p>
             <p v-if="device.created_at" class="text-xs text-muted-foreground">
               {{ formatDate(device.created_at) }}
@@ -127,8 +148,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   BellPlus,
   BellOff,
@@ -144,17 +163,18 @@ import {
   Tablet,
   Trash2,
 } from '@lucide/vue';
-
-import { useApiMutation } from '@/Composables/useApi';
-import { usePWA, type PushSubscriptionDevice } from '@/Composables/usePWA';
-import { FormPanel } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
-import { formatDateTime } from '@/Utils/dateTime';
-import { deviceLabel } from '@/Utils/pushDevice';
-
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref, computed, onMounted } from 'vue';
 import ISimpleIconsApple from '~icons/simple-icons/apple';
 import ISimpleIconsLinux from '~icons/simple-icons/linux';
 import ISimpleIconsWindows from '~icons/simple-icons/windows';
+
+import { FormPanel } from '@/Components/Patterns';
+import { Button } from '@/Components/ui/button';
+import { useApiMutation } from '@/Composables/useApi';
+import { usePWA, type PushSubscriptionDevice } from '@/Composables/usePWA';
+import { formatDateTime } from '@/Utils/dateTime';
+import { deviceLabel } from '@/Utils/pushDevice';
 
 const {
   pushSupported,
@@ -222,8 +242,7 @@ const loadDevices = async () => {
   isLoading.value = true;
   try {
     devices.value = await fetchPushSubscriptions();
-  }
-  finally {
+  } finally {
     isLoading.value = false;
   }
 };
@@ -255,10 +274,9 @@ const handleRemoveDevice = async (device: PushSubscriptionDevice) => {
       ? await unsubscribeFromPush()
       : await removeSubscriptionById(device.id);
     if (success) {
-      devices.value = devices.value.filter(d => d.id !== device.id);
+      devices.value = devices.value.filter((d) => d.id !== device.id);
     }
-  }
-  finally {
+  } finally {
     removingDeviceId.value = null;
   }
 };
@@ -271,8 +289,7 @@ const handleSendTestNotification = async () => {
     const { execute } = useApiMutation(route('api.v1.admin.pushSubscriptions.test'));
     await execute();
     await loadDevices();
-  }
-  finally {
+  } finally {
     isSendingTest.value = false;
   }
 };

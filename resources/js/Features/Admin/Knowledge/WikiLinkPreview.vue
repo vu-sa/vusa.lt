@@ -28,8 +28,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
 import type { WikiPageSummary } from '@/Types/learning';
@@ -39,13 +39,17 @@ import WikiLinkCard from './WikiLinkCard.vue';
 const props = defineProps<{ pages: Record<string, WikiPageSummary> }>();
 const anchor = ref<HTMLAnchorElement | null>(null);
 const open = ref(false);
-const active = computed(() => anchor.value ? props.pages[anchor.value.dataset.knowledgeId ?? ''] ?? null : null);
+const active = computed(() =>
+  anchor.value ? (props.pages[anchor.value.dataset.knowledgeId ?? ''] ?? null) : null,
+);
 const lastPointer = ref('mouse');
 let openTimer: ReturnType<typeof setTimeout> | undefined;
 let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
 const linkFrom = (event: Event): HTMLAnchorElement | null => {
-  const link = (event.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a[data-knowledge-id]');
+  const link = (event.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>(
+    'a[data-knowledge-id]',
+  );
   return link && props.pages[link.dataset.knowledgeId ?? ''] ? link : null;
 };
 
@@ -57,7 +61,9 @@ function show(link: HTMLAnchorElement): void {
 
 function scheduleClose(): void {
   clearTimeout(openTimer);
-  closeTimer = setTimeout(() => { open.value = false; }, 200);
+  closeTimer = setTimeout(() => {
+    open.value = false;
+  }, 200);
 }
 
 function keepOpen(): void {
@@ -83,7 +89,15 @@ function onFocusIn(event: FocusEvent): void {
 
 function onClick(event: MouseEvent): void {
   const link = linkFrom(event);
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  if (
+    !link ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  )
+    return;
   event.preventDefault();
   event.stopPropagation();
   if (lastPointer.value !== 'mouse' && !(open.value && anchor.value === link)) {

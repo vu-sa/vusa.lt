@@ -22,5 +22,5 @@ export interface CityWeather {
 
 /** The cloud cover the sky draws: none when the weather reads clear (giedra), so the sky matches its label. */
 export function shownCloudCover(weather: CityWeather | null | undefined): number {
-  return weather?.condition === 'clear' ? 0 : weather?.cloudCover ?? 0;
+  return weather?.condition === 'clear' ? 0 : (weather?.cloudCover ?? 0);
 }

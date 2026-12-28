@@ -6,7 +6,7 @@
         :key="row.id ?? row.url"
         class="flex items-center justify-between gap-3 px-3 py-2 text-xs"
       >
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex min-w-0 items-center gap-2">
           <Badge variant="outline">
             {{ row.locale.toUpperCase() }}
           </Badge>
@@ -33,7 +33,7 @@
         >
           <Trash2 class="size-3.5" />
         </Button>
-        <span v-else class="shrink-0 text-xs italic text-muted-foreground">
+        <span v-else class="shrink-0 text-xs text-muted-foreground italic">
           {{ $t('Pasenusi nuoroda') }}
         </span>
       </li>
@@ -42,7 +42,11 @@
     <ConfirmDialog
       v-model:open="isOpen"
       :title="$t('Ištrinti šį adresą?')"
-      :description="$t('Šis adresas nustos veikti ir nukreipti į dabartinį puslapį. Šio veiksmo negalima atšaukti.')"
+      :description="
+        $t(
+          'Šis adresas nustos veikti ir nukreipti į dabartinį puslapį. Šio veiksmo negalima atšaukti.',
+        )
+      "
       :confirm-label="$t('common.delete')"
       destructive
       @confirm="executeDelete"
@@ -51,10 +55,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { ConfirmDialog, FieldHistoryDisclosure } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';

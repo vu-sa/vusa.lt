@@ -1,6 +1,6 @@
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
-import { flushPromises, mount } from '@vue/test-utils';
 
 import TenantTimelineSection from '../TenantTimelineSection.vue';
 
@@ -72,11 +72,11 @@ describe('TenantTimelineSection', () => {
         },
       },
     });
-    await new Promise(resolve => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     await flushPromises();
   }
 
-  it('picks the Gantt\'s padaliniai in their own control, not in the filters', async () => {
+  it("picks the Gantt's padaliniai in their own control, not in the filters", async () => {
     await createWrapper();
 
     const picker = wrapper.getComponent(TenantScopeSelectorStub);

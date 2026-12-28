@@ -10,7 +10,10 @@ import { MEETING_COLLECTION } from '@/Search/public/meetings';
 import ShowMeetings from './ShowMeetings.vue';
 
 type State = 'results' | 'loading' | 'empty';
-const page = publicPage({ component: 'Public/Meetings/ShowMeetings', pageProps: { tenantSwitchTarget: 'same-page' } });
+const page = publicPage({
+  component: 'Public/Meetings/ShowMeetings',
+  pageProps: { tenantSwitchTarget: 'same-page' },
+});
 
 /**
  * Visitors use this public directory to find meetings across institutions by search and filters.

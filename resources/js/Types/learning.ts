@@ -1,5 +1,14 @@
 import type { FileableFileItem } from '@/Components/Files/types';
-import type { DocumentStatus, KnowledgeItemKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepArea, LearningStepKind } from './enums';
+
+import type {
+  DocumentStatus,
+  KnowledgeItemKind,
+  LearningImportance,
+  LearningAudienceType,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+} from './enums';
 
 export interface LearningSource {
   type: 'document' | 'url';
@@ -49,7 +58,13 @@ export interface LearningLibraryStep {
   title: string;
   kind: LearningStepKind;
   area: LearningStepArea;
-  audiences: { id: string; type: LearningAudienceType; label: string; importance: LearningImportance; stage: LearningStage | null }[];
+  audiences: {
+    id: string;
+    type: LearningAudienceType;
+    label: string;
+    importance: LearningImportance;
+    stage: LearningStage | null;
+  }[];
   audienceTypes: LearningAudienceType[];
   order: number;
   isActive: boolean;

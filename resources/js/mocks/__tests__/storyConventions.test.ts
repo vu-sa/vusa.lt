@@ -50,51 +50,74 @@ const WITHOUT_STORY = [
   'Components/Brand/TagChip.vue',
 ];
 
-const filesUnder = (directory: string, suffix: string) => readdirSync(path.join(ROOT, directory), { recursive: true, encoding: 'utf8' })
-  .filter(file => file.endsWith(suffix))
-  .map(file => path.posix.join(directory, file))
-  .sort();
+const filesUnder = (directory: string, suffix: string) =>
+  readdirSync(path.join(ROOT, directory), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith(suffix))
+    .map((file) => path.posix.join(directory, file))
+    .sort();
 
 const files = filesUnder('.', '.stories.ts').map((file) => {
   const source = readFileSync(path.join(ROOT, file), 'utf8');
-  const meta = source.slice(source.search(/^const meta = /m), source.search(/^export default meta/m));
-  const stories = source.split(/^(?=export const )/m).slice(1).map(block => ({
-    name: block.match(/^export const (\w+)/)![1]!,
-    hidden: /tags: \[[^\]]*'(variant|dark-check)'/.test(block),
-    darkCheck: /tags: \[[^\]]*'dark-check'/.test(block),
-  }));
+  const meta = source.slice(
+    source.search(/^const meta = /m),
+    source.search(/^export default meta/m),
+  );
+  const stories = source
+    .split(/^(?=export const )/m)
+    .slice(1)
+    .map((block) => ({
+      name: block.match(/^export const (\w+)/)![1]!,
+      hidden: /tags: \[[^\]]*'(variant|dark-check)'/.test(block),
+      darkCheck: /tags: \[[^\]]*'dark-check'/.test(block),
+    }));
 
   return { file, source, meta, stories, title: meta.match(/^ {2}title: '([^']+)'/m)?.[1] };
 });
 
-const failing = (check: (story: typeof files[number]) => boolean) => files.filter(check).map(({ file }) => file);
+const failing = (check: (story: (typeof files)[number]) => boolean) =>
+  files.filter(check).map(({ file }) => file);
 
 const entries = Object.entries(taxonomy).flatMap(([root, groups]) =>
-  Object.entries(groups).flatMap(([group, { entries }]) => entries.map(entry => `${root}/${group}/${entry}`)));
+  Object.entries(groups).flatMap(([group, { entries }]) =>
+    entries.map((entry) => `${root}/${group}/${entry}`),
+  ),
+);
 
 describe('story conventions', () => {
   it('files every story under an entry of .storybook/taxonomy.ts, one file each', () => {
-    expect(files.map(({ title, file }) => title ?? `no literal title: ${file}`).sort()).toEqual([...entries].sort());
+    expect(files.map(({ title, file }) => title ?? `no literal title: ${file}`).sort()).toEqual(
+      [...entries].sort(),
+    );
   });
 
   it('keeps groups short enough to scan', () => {
-    const long = Object.values(taxonomy).flatMap(groups => Object.entries(groups)).filter(([, { entries }]) => entries.length > MAX_ENTRIES);
+    const long = Object.values(taxonomy)
+      .flatMap((groups) => Object.entries(groups))
+      .filter(([, { entries }]) => entries.length > MAX_ENTRIES);
 
     expect(long.map(([group]) => group)).toEqual([]);
   });
 
   it('writes entries in sentence case, not as component names', () => {
-    expect(entries.filter(entry => /\/[A-Z][a-z]+[A-Z][a-z]+[^/]*$/.test(entry))).toEqual([]);
+    expect(entries.filter((entry) => /\/[A-Z][a-z]+[A-Z][a-z]+[^/]*$/.test(entry))).toEqual([]);
   });
 
   it('shows at most twelve stories per file; the rest are tagged `variant`', () => {
-    expect(failing(({ file, stories }) => !LONG_FILES.includes(file) && stories.filter(({ hidden }) => !hidden).length > MAX_VISIBLE_STORIES)).toEqual([]);
+    expect(
+      failing(
+        ({ file, stories }) =>
+          !LONG_FILES.includes(file) &&
+          stories.filter(({ hidden }) => !hidden).length > MAX_VISIBLE_STORIES,
+      ),
+    ).toEqual([]);
   });
 
   it('keeps record Docs to six representative stories', () => {
     const records = files.filter(({ meta }) => meta.includes(`tags: ['record-page']`));
     expect(records.length).toBeGreaterThan(0);
-    expect(records.filter(({ stories }) => stories.filter(({ hidden }) => !hidden).length > 6)).toEqual([]);
+    expect(
+      records.filter(({ stories }) => stories.filter(({ hidden }) => !hidden).length > 6),
+    ).toEqual([]);
   });
 
   it('describes every component above its meta', () => {
@@ -102,22 +125,31 @@ describe('story conventions', () => {
   });
 
   it('names the component the docs are generated from', () => {
-    expect(failing(({ meta }) => !/^ {2}(component\b|\.\.\.recordPageMeta\()/m.test(meta))).toEqual([...WITHOUT_COMPONENT].sort());
+    expect(failing(({ meta }) => !/^ {2}(component\b|\.\.\.recordPageMeta\()/m.test(meta))).toEqual(
+      [...WITHOUT_COMPONENT].sort(),
+    );
   });
 
   it('names dark checks `DarkCheck` or `<State>DarkCheck`', () => {
-    const misnamed = files.flatMap(({ file, stories }) => stories
-      .filter(({ name, darkCheck }) => darkCheck !== name.endsWith('DarkCheck'))
-      .map(({ name }) => `${file}: ${name}`));
+    const misnamed = files.flatMap(({ file, stories }) =>
+      stories
+        .filter(({ name, darkCheck }) => darkCheck !== name.endsWith('DarkCheck'))
+        .map(({ name }) => `${file}: ${name}`),
+    );
 
     expect(misnamed).toEqual([]);
   });
 
   it('has a story for every shared part', () => {
     const imported = files.map(({ source }) => source).join('\n');
-    const missing = ['Components/Patterns', 'Components/Shared', 'Components/Brand', 'Components/Public/Base']
-      .flatMap(directory => filesUnder(directory, '.vue'))
-      .filter(file => !new RegExp(`/${path.basename(file, '.vue')}\\.vue'`).test(imported));
+    const missing = [
+      'Components/Patterns',
+      'Components/Shared',
+      'Components/Brand',
+      'Components/Public/Base',
+    ]
+      .flatMap((directory) => filesUnder(directory, '.vue'))
+      .filter((file) => !new RegExp(`/${path.basename(file, '.vue')}\\.vue'`).test(imported));
 
     expect(missing.sort()).toEqual([...WITHOUT_STORY].sort());
   });

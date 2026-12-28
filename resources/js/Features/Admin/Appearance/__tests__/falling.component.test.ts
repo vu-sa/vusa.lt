@@ -10,23 +10,32 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it.each([['snow', SnowFall], ['rain', RainFall]])('schedules %s only while the canvas has a visible size', async (_, Falling) => {
+it.each([
+  ['snow', SnowFall],
+  ['rain', RainFall],
+])('schedules %s only while the canvas has a visible size', async (_, Falling) => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   let resize: ResizeObserverCallback | undefined;
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(callback: ResizeObserverCallback) {
-      resize = callback;
-    }
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        resize = callback;
+      }
 
-    observe() {}
-    disconnect() {}
-  });
+      observe() {}
+      disconnect() {}
+    },
+  );
   const wrapper = mount(Falling, { props: { intensity: 1 } });
   await nextTick();
   expect(vi.getTimerCount()).toBe(0);
 
   const measure = async (width: number, height: number) => {
-    resize!([{ contentRect: new DOMRect(0, 0, width, height) } as ResizeObserverEntry], {} as ResizeObserver);
+    resize!(
+      [{ contentRect: new DOMRect(0, 0, width, height) } as ResizeObserverEntry],
+      {} as ResizeObserver,
+    );
     await nextTick();
   };
 
@@ -44,29 +53,42 @@ it.each([['snow', SnowFall], ['rain', RainFall]])('schedules %s only while the c
 it('paints at most 30 times a second, with several canvases on the same frames', async () => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   const resizes: ResizeObserverCallback[] = [];
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(callback: ResizeObserverCallback) {
-      resizes.push(callback);
-    }
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        resizes.push(callback);
+      }
 
-    observe() {}
-    disconnect() {}
-  });
+      observe() {}
+      disconnect() {}
+    },
+  );
   let frame = 0;
   const painted = new Map<unknown, number[]>();
-  const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-    return {
-      setTransform() {},
-      clearRect: () => painted.set(this, [...(painted.get(this) ?? []), frame]),
-      beginPath() {},
-      arc() {},
-      fill() {},
-    } as unknown as CanvasRenderingContext2D;
-  } as never);
+  const getContext = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockImplementation(function (this: HTMLCanvasElement) {
+      return {
+        setTransform() {},
+        clearRect: () => painted.set(this, [...(painted.get(this) ?? []), frame]),
+        beginPath() {},
+        arc() {},
+        fill() {},
+      } as unknown as CanvasRenderingContext2D;
+    } as never);
 
-  const wrappers = [mount(SnowFall, { props: { intensity: 1 } }), mount(SnowFall, { props: { intensity: 1 } })];
+  const wrappers = [
+    mount(SnowFall, { props: { intensity: 1 } }),
+    mount(SnowFall, { props: { intensity: 1 } }),
+  ];
   await nextTick();
-  resizes.forEach(resize => resize([{ contentRect: new DOMRect(0, 0, 320, 200) } as ResizeObserverEntry], {} as ResizeObserver));
+  resizes.forEach((resize) =>
+    resize(
+      [{ contentRect: new DOMRect(0, 0, 320, 200) } as ResizeObserverEntry],
+      {} as ResizeObserver,
+    ),
+  );
   await nextTick();
   // The fake clock runs at 60 frames a second.
   for (frame = 0; frame < 60; frame++) vi.advanceTimersToNextFrame();
@@ -76,6 +98,6 @@ it('paints at most 30 times a second, with several canvases on the same frames',
   expect(first!.length).toBeLessThanOrEqual(32);
   expect(second).toEqual(first);
 
-  wrappers.forEach(wrapper => wrapper.unmount());
+  wrappers.forEach((wrapper) => wrapper.unmount());
   getContext.mockRestore();
 });

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { CalendarPlus } from '@lucide/vue';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import ActionChoiceButton from '@/Components/ActionWindow/ActionChoiceButton.vue';
 
@@ -26,7 +26,9 @@ describe('ActionChoiceButton.vue', () => {
   });
 
   it('renders an icon when given one', () => {
-    expect(mountButton({ icon: CalendarPlus }).find('svg.lucide-calendar-plus').exists()).toBe(true);
+    expect(mountButton({ icon: CalendarPlus }).find('svg.lucide-calendar-plus').exists()).toBe(
+      true,
+    );
   });
 
   it('emits a click', async () => {

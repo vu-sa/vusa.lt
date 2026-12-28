@@ -1,11 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 
-import type { Plugin } from 'vite-plus';
-import { getIconData } from '@iconify/utils/lib/icon-set/get-icon';
 import type { IconifyIcon, IconifyJSON } from '@iconify/types';
+import { getIconData } from '@iconify/utils/lib/icon-set/get-icon';
+import type { Plugin } from 'vite-plus';
 
 export function normalizeFluentIcons(collection: IconifyJSON): Record<string, IconifyIcon> {
   const icons: Record<string, IconifyIcon> = {};
@@ -25,7 +25,9 @@ export default function fluentIcons(): Plugin {
   const catalogueSource = () => {
     if (!source) {
       const require = createRequire(resolve(root, 'package.json'));
-      const collection = JSON.parse(readFileSync(require.resolve('@iconify-json/fluent/icons.json'), 'utf8')) as IconifyJSON;
+      const collection = JSON.parse(
+        readFileSync(require.resolve('@iconify-json/fluent/icons.json'), 'utf8'),
+      ) as IconifyJSON;
       source = JSON.stringify(normalizeFluentIcons(collection));
     }
     return source;

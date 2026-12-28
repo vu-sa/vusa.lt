@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -22,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * `link-list`'s whole-block toolbar: `RCBlockToolbarShell`'s generic chrome plus the
  * width/presentation pickers and — the field this type actually needs full-screen —
@@ -31,18 +36,17 @@
  * click into, same rationale as Hero's variant picker.
  */
 import { computed, onMounted } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { LinkList } from '@/Types/contentParts';
 import { FieldLabel } from '@/Components/ui/field';
+import type { LinkList } from '@/Types/contentParts';
 
+import type { BlockPresentation } from '../bandLayout';
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCSectionToolbarOptions from '../Editor/RCSectionToolbarOptions.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import type { BlockPresentation } from '../bandLayout';
 import type { PlainPadding } from '../sectionClasses';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 import LinkListOptionsFields from '../Types/LinkListOptionsFields.vue';
 
 const props = defineProps<{
@@ -64,12 +68,18 @@ const emit = defineEmits<{
 }>();
 
 const linkListOptions = computed(() => (props.content.options ?? {}) as LinkList['options']);
-const presentation = computed<BlockPresentation | undefined>(() => linkListOptions.value.presentation);
+const presentation = computed<BlockPresentation | undefined>(
+  () => linkListOptions.value.presentation,
+);
 const plainPadding = computed<PlainPadding | undefined>(() => linkListOptions.value.plainPadding);
 
 const contentType = computed(() => getContentType('link-list'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (linkListOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (linkListOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 // `LinkListOptionsFields` mutates the `options` object it's handed in place (same
 // contract the regular side-form editor relies on) — it needs a real, persisted object
@@ -78,18 +88,21 @@ const currentWidth = computed<BlockWidth>(() => (linkListOptions.value.width as 
 // `CalendarEditor.vue` already does for its own options.
 onMounted(() => {
   if (!props.content.options) {
-    emit('update:content', { ...props.content, options: (contentType.value.defaultOptions?.() ?? {}) as LinkList['options'] });
+    emit('update:content', {
+      ...props.content,
+      options: (contentType.value.defaultOptions?.() ?? {}) as LinkList['options'],
+    });
   }
 });
 
 const content = computed<LinkList['json_content']>({
   get: () => props.content.json_content as LinkList['json_content'],
-  set: value => emit('update:content', { ...props.content, json_content: value }),
+  set: (value) => emit('update:content', { ...props.content, json_content: value }),
 });
 
 const options = computed<LinkList['options']>({
   get: () => linkListOptions.value,
-  set: value => emit('update:content', { ...props.content, options: value }),
+  set: (value) => emit('update:content', { ...props.content, options: value }),
 });
 
 function setWidth(width: BlockWidth): void {
@@ -97,10 +110,16 @@ function setWidth(width: BlockWidth): void {
 }
 
 function setPresentation(value: BlockPresentation): void {
-  emit('update:content', { ...props.content, options: { ...linkListOptions.value, presentation: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...linkListOptions.value, presentation: value },
+  });
 }
 
 function setPlainPadding(value: PlainPadding): void {
-  emit('update:content', { ...props.content, options: { ...linkListOptions.value, plainPadding: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...linkListOptions.value, plainPadding: value },
+  });
 }
 </script>

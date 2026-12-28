@@ -14,7 +14,8 @@ import { renderPage } from './renderPage';
 import type { route as mockRoute } from './route';
 import { answerSearch, type SearchParams } from './searchAnswer';
 
-export const at = (days: number, hours = 0) => new Date(Date.now() + (days * 24 + hours) * 3_600_000).toISOString();
+export const at = (days: number, hours = 0) =>
+  new Date(Date.now() + (days * 24 + hours) * 3_600_000).toISOString();
 export const dayAt = (days: number) => at(days).slice(0, 10);
 const seconds = (iso: string) => Math.floor(Date.parse(iso) / 1000);
 const instant = (days: number) => seconds(at(days));
@@ -61,9 +62,17 @@ interface CollectionOptions<State extends string> {
 const storybookParams = new Set(['id', 'viewMode', 'args', 'globals', 'shortcuts', 'refId']);
 
 export function resetCollectionState(collection: string) {
-  const extraStorage = collection === 'files'
-    ? ['fileManager-view', 'fileManager-foldersCollapsed', 'fileManager-starredFiles', 'fileManager-starred']
-    : collection === 'documents' ? ['documents-layout'] : [];
+  const extraStorage =
+    collection === 'files'
+      ? [
+          'fileManager-view',
+          'fileManager-foldersCollapsed',
+          'fileManager-starredFiles',
+          'fileManager-starred',
+        ]
+      : collection === 'documents'
+        ? ['documents-layout']
+        : [];
   const user = useInertiaPage().props.auth?.user?.id ?? 'guest';
   const base = new URL(window.location.href);
   for (const key of [...base.searchParams.keys()]) {
@@ -74,7 +83,7 @@ export function resetCollectionState(collection: string) {
     localStorage.removeItem(`collection-filters:${user}:${base.pathname}`);
     localStorage.removeItem(`admin-collection-view:${user}:${collection}`);
     localStorage.removeItem(`admin-collection-filters:${user}:${collection}`);
-    extraStorage.forEach(key => localStorage.removeItem(key));
+    extraStorage.forEach((key) => localStorage.removeItem(key));
   };
 
   clearStorage();
@@ -92,13 +101,32 @@ export function resetCollectionState(collection: string) {
   };
 }
 
-export function collectionStory<State extends string>(page: Component, options: CollectionOptions<State>) {
-  const { routeName, collection, entity, states, initial, props, routes, trashRows = [], query, sharedProps, rememberedSort, readOnly = state => state === 'reader' } = options;
+export function collectionStory<State extends string>(
+  page: Component,
+  options: CollectionOptions<State>,
+) {
+  const {
+    routeName,
+    collection,
+    entity,
+    states,
+    initial,
+    props,
+    routes,
+    trashRows = [],
+    query,
+    sharedProps,
+    rememberedSort,
+    readOnly = (state) => state === 'reader',
+  } = options;
   const current = shallowRef<State>(initial);
   const reader = computed(() => readOnly(current.value));
   const member = computed(() => current.value === 'member');
   const defaults = defaultPageProps();
-  const editable = { ...(entity && { [entity]: true }), ...(collection === 'resources' && { reservation: true }) };
+  const editable = {
+    ...(entity && { [entity]: true }),
+    ...(collection === 'resources' && { reservation: true }),
+  };
   const pageProps = {
     auth: {
       ...defaults.auth,
@@ -117,10 +145,12 @@ export function collectionStory<State extends string>(page: Component, options: 
       get workspaces() {
         if (!reader.value && !member.value) return everyWorkspace;
 
-        return everyWorkspace.map(workspace => ({
+        return everyWorkspace.map((workspace) => ({
           ...workspace,
-          createActions: member.value ? workspace.createActions.filter(action => action.key === 'new_reservation') : [],
-          sections: workspace.sections.map(section => ({ ...section, collectionActions: [] })),
+          createActions: member.value
+            ? workspace.createActions.filter((action) => action.key === 'new_reservation')
+            : [],
+          sections: workspace.sections.map((section) => ({ ...section, collectionActions: [] })),
         }));
       },
     },
@@ -133,12 +163,18 @@ export function collectionStory<State extends string>(page: Component, options: 
       const state = storyState as State;
       current.value = state;
       const setQuery = resetCollectionState(collection);
-      setQuery(query?.(state) ?? (state === 'trash' ? trashQuery : state === 'noMatch' ? noMatchQuery : {}));
+      setQuery(
+        query?.(state) ??
+          (state === 'trash' ? trashQuery : state === 'noMatch' ? noMatchQuery : {}),
+      );
 
       // Database lists fetch over their initial Inertia rows when restoring a remembered sort.
       if (state === 'loading' && rememberedSort) {
         const user = useInertiaPage().props.auth?.user?.id ?? 'guest';
-        localStorage.setItem(`collection-filters:${user}:${window.location.pathname}`, new URLSearchParams({ sort: rememberedSort }).toString());
+        localStorage.setItem(
+          `collection-filters:${user}:${window.location.pathname}`,
+          new URLSearchParams({ sort: rememberedSort }).toString(),
+        );
       }
 
       if (collection === 'files') localFileThumbnails();
@@ -171,19 +207,30 @@ export function collectionStory<State extends string>(page: Component, options: 
         ...recordAbilities(readOnly(state)),
         '/mock/api.v1.admin.trash.abilities': (_, url) => {
           const ids = new Set((url.searchParams.get('ids') ?? '').split(','));
-          const eligible = readOnly(state) ? [] : trashRows.filter(row => ids.has(String(row.id)));
+          const eligible = readOnly(state)
+            ? []
+            : trashRows.filter((row) => ids.has(String(row.id)));
           return {
-            data: Object.fromEntries(eligible.map(row => [row.id, {
-              restore: true,
-              forceDelete: row.force_delete_blocked_reason == null,
-            }])),
+            data: Object.fromEntries(
+              eligible.map((row) => [
+                row.id,
+                {
+                  restore: true,
+                  forceDelete: row.force_delete_blocked_reason == null,
+                },
+              ]),
+            ),
           };
         },
         ...analyticsRoutes,
         '/mock/api.v1.admin.analytics.views': (_, url) => ({
           data: {
             available: true,
-            views: readOnly(state) ? {} : Object.fromEntries(url.searchParams.getAll('ids[]').map((id, index) => [id, 84 + 23 * index])),
+            views: readOnly(state)
+              ? {}
+              : Object.fromEntries(
+                  url.searchParams.getAll('ids[]').map((id, index) => [id, 84 + 23 * index]),
+                ),
           },
         }),
       }),
@@ -194,13 +241,21 @@ export function collectionStory<State extends string>(page: Component, options: 
 function recordAbilities(reader: boolean): ApiRoutes {
   return {
     '/mock/api.v1.admin.recordAbilities': (_, url) => ({
-      data: Object.fromEntries((url.searchParams.get('ids') ?? '').split(',').filter(Boolean).map(id => [id, {
-        update: !reader,
-        delete: !reader,
-        recordMeeting: !reader,
-        reportActivity: !reader,
-        isInternal: false,
-      }])),
+      data: Object.fromEntries(
+        (url.searchParams.get('ids') ?? '')
+          .split(',')
+          .filter(Boolean)
+          .map((id) => [
+            id,
+            {
+              update: !reader,
+              delete: !reader,
+              recordMeeting: !reader,
+              reportActivity: !reader,
+              isInternal: false,
+            },
+          ]),
+      ),
     }),
   };
 }
@@ -214,14 +269,17 @@ export function searchCollection(
   const hits = state === 'empty' ? [] : rows;
   return {
     ...multiSearchRoutes({ [collection]: hits }),
-    'multi_search': state === 'loading'
-      ? 'pending'
-      : ({ searches = [] }: { searches?: SearchParams[] }) => ({
-          results: searches.map(params => answerSearch(hits, {
-            ...params,
-            query_by: getCollectionFacetConfig(collection)?.queryBy ?? params.query_by,
-          })),
-        }),
+    multi_search:
+      state === 'loading'
+        ? 'pending'
+        : ({ searches = [] }: { searches?: SearchParams[] }) => ({
+            results: searches.map((params) =>
+              answerSearch(hits, {
+                ...params,
+                query_by: getCollectionFacetConfig(collection)?.queryBy ?? params.query_by,
+              }),
+            ),
+          }),
     '/mock/api.v1.admin.trash.index': (_, url) => databaseAnswer(trash, url),
   };
 }
@@ -261,36 +319,60 @@ interface DatabaseRow {
 
 type RowFacets<Row> = (row: Row) => Record<string, string | string[]>;
 
-function databaseAnswer<Row extends DatabaseRow>(rows: Row[], url: URL, rowFacets?: RowFacets<Row>) {
+function databaseAnswer<Row extends DatabaseRow>(
+  rows: Row[],
+  url: URL,
+  rowFacets?: RowFacets<Row>,
+) {
   const needle = (url.searchParams.get('search') ?? '').trim().toLocaleLowerCase('lt');
   const matched = rows.filter((row) => {
-    const title = typeof row.title === 'string'
-      ? row.title
-      : row.title?.lt ?? (typeof row.name === 'string' ? row.name : row.name?.lt) ?? row.name_lt ?? '';
+    const title =
+      typeof row.title === 'string'
+        ? row.title
+        : (row.title?.lt ??
+          (typeof row.name === 'string' ? row.name : row.name?.lt) ??
+          row.name_lt ??
+          '');
     return title.toLocaleLowerCase('lt').includes(needle);
   });
   const facets: Record<string, Record<string, number>> = {};
   const filters = rowFacets && rows[0] ? rowFacets(rows[0]) : {};
   for (const field of Object.keys(filters)) {
-    const selected = [url.searchParams.get(field), ...url.searchParams.getAll(`${field}[]`)].filter(Boolean);
+    const selected = [url.searchParams.get(field), ...url.searchParams.getAll(`${field}[]`)].filter(
+      Boolean,
+    );
     const counts: Record<string, number> = {};
     for (const row of matched) {
       const values = [rowFacets?.(row)[field] ?? []].flat();
       for (const value of values) counts[value] = (counts[value] ?? 0) + 1;
     }
     facets[field] = counts;
-    if (selected.length) matched.splice(0, matched.length, ...matched.filter(row =>
-      [rowFacets?.(row)[field] ?? []].flat().some(value => selected.includes(value))));
+    if (selected.length)
+      matched.splice(
+        0,
+        matched.length,
+        ...matched.filter((row) =>
+          [rowFacets?.(row)[field] ?? []].flat().some((value) => selected.includes(value)),
+        ),
+      );
   }
 
-  const sorting = JSON.parse(url.searchParams.get('sorting') ?? '[]') as { id: string; desc: boolean }[];
+  const sorting = JSON.parse(url.searchParams.get('sorting') ?? '[]') as {
+    id: string;
+    desc: boolean;
+  }[];
   const sort = sorting[0];
   if (sort) {
     const valueOf = (row: Row) => {
       const value = (row as Record<string, unknown>)[sort.id];
-      return typeof value === 'object' && value !== null && 'lt' in value ? String(value.lt) : String(value ?? '');
+      return typeof value === 'object' && value !== null && 'lt' in value
+        ? String(value.lt)
+        : String(value ?? '');
     };
-    matched.sort((a, b) => valueOf(a).localeCompare(valueOf(b), 'lt', { numeric: true }) * (sort.desc ? -1 : 1));
+    matched.sort(
+      (a, b) =>
+        valueOf(a).localeCompare(valueOf(b), 'lt', { numeric: true }) * (sort.desc ? -1 : 1),
+    );
   }
 
   const { meta } = paginated(matched);
@@ -298,13 +380,25 @@ function databaseAnswer<Row extends DatabaseRow>(rows: Row[], url: URL, rowFacet
   return { data: { ...meta, items: matched.slice(0, perPage), per_page: perPage, facets } };
 }
 
-export function databaseCollection<Row extends DatabaseRow>(collection: string, rows: Row[] | 'pending', facets?: RowFacets<Row>): ApiRoutes {
+export function databaseCollection<Row extends DatabaseRow>(
+  collection: string,
+  rows: Row[] | 'pending',
+  facets?: RowFacets<Row>,
+): ApiRoutes {
   return {
-    [`/mock/api.v1.admin.${collection}.index`]: rows === 'pending' ? 'pending' : (_, url) => databaseAnswer(rows, url, facets),
+    [`/mock/api.v1.admin.${collection}.index`]:
+      rows === 'pending' ? 'pending' : (_, url) => databaseAnswer(rows, url, facets),
   };
 }
 
-function news(id: string, title: string, permalink: string, days: number, draft: boolean, photo: number) {
+function news(
+  id: string,
+  title: string,
+  permalink: string,
+  days: number,
+  draft: boolean,
+  photo: number,
+) {
   const publish_time = instant(days);
   return {
     ...indexed,
@@ -328,30 +422,82 @@ export const newsRows = [
   news('news-2', 'Kviečiame į užrašų mainus', 'uzrasu-mainai', 6, false, 2),
   news('news-3', 'Rengiame studijų įgūdžių savaitę', 'studiju-igudziu-savaite', -1, true, 3),
 ];
-export const newsTrash = [trashed({ ...news('news-4', 'Pavasario pažintinis žygis', 'pavasario-zygis', -100, false, 4), abilities: trashAbilities })];
+export const newsTrash = [
+  trashed({
+    ...news('news-4', 'Pavasario pažintinis žygis', 'pavasario-zygis', -100, false, 4),
+    abilities: trashAbilities,
+  }),
+];
 
 function sitePage(id: string, title: string, permalink: string, is_active: boolean) {
-  return { ...indexed, ...tenantSearch, id, title, permalink, is_active, lang: 'lt', tag_names: [], meta_description: 'Sužinok, kur kreiptis ir ką pasiruošti.' };
+  return {
+    ...indexed,
+    ...tenantSearch,
+    id,
+    title,
+    permalink,
+    is_active,
+    lang: 'lt',
+    tag_names: [],
+    meta_description: 'Sužinok, kur kreiptis ir ką pasiruošti.',
+  };
 }
 
 export const pageRows = [
   sitePage('page-1', 'Akademinių atostogų gidas', 'akademines-atostogos', true),
   sitePage('page-2', 'Klausimai prieš pirmą sesiją', 'pirma-sesija', false),
 ];
-export const pageTrash = [trashed({ ...sitePage('page-3', 'Senasis bibliotekų žemėlapis', 'biblioteku-zemelapis', false), abilities: trashAbilities })];
+export const pageTrash = [
+  trashed({
+    ...sitePage('page-3', 'Senasis bibliotekų žemėlapis', 'biblioteku-zemelapis', false),
+    abilities: trashAbilities,
+  }),
+];
 
 function banner(id: number, title: string, link_url: string, is_active: number) {
-  return { ...stamps, id, title, link_url, is_active, order: id, tenant_id: tenant.id, tenant, lang: 'lt', image_url: image(id), deleted_at: null };
+  return {
+    ...stamps,
+    id,
+    title,
+    link_url,
+    is_active,
+    order: id,
+    tenant_id: tenant.id,
+    tenant,
+    lang: 'lt',
+    image_url: image(id),
+    deleted_at: null,
+  };
 }
 
 export const bannerRows = [
   banner(1, 'Pasitikrink konsultacijų laiką', '/lt/konsultacijos', 1),
   banner(2, 'Išsirink pavasario dirbtuves', '/lt/dirbtuves', 0),
 ];
-export const bannerTrash = [trashed(banner(3, 'Pratęstas skaityklos darbo laikas', '/lt/skaitykla', 0))];
+export const bannerTrash = [
+  trashed(banner(3, 'Pratęstas skaityklos darbo laikas', '/lt/skaitykla', 0)),
+];
 
-function quickLink(id: number, text: string, link: string, is_active: boolean, is_important: boolean) {
-  return { ...stamps, id, text, link, is_active, is_important, icon: null, order: id, tenant_id: tenant.id, lang: 'lt', deleted_at: null };
+function quickLink(
+  id: number,
+  text: string,
+  link: string,
+  is_active: boolean,
+  is_important: boolean,
+) {
+  return {
+    ...stamps,
+    id,
+    text,
+    link,
+    is_active,
+    is_important,
+    icon: null,
+    order: id,
+    tenant_id: tenant.id,
+    lang: 'lt',
+    deleted_at: null,
+  };
 }
 
 export const quickLinkRows = [
@@ -359,13 +505,22 @@ export const quickLinkRows = [
   quickLink(2, 'Užduok klausimą apie studijas', '/lt/klausimai', true, false),
   quickLink(3, 'Registruokis į konsultaciją', '/lt/konsultacija', false, false),
 ];
-export const quickLinkTrash = [trashed(quickLink(4, 'Užpildyk skaityklos apklausą', '/lt/skaityklos-apklausa', false, false))];
+export const quickLinkTrash = [
+  trashed(quickLink(4, 'Užpildyk skaityklos apklausą', '/lt/skaityklos-apklausa', false, false)),
+];
 
 const eventType = { id: 1, name: 'Dirbtuvės', slug: 'dirbtuves' };
 export const eventTypes = [eventType];
 const dateTime = (iso: string, length: 16 | 19 = 16) => iso.slice(0, length).replace('T', ' ');
 
-function event(id: number, title: string, slug: string, days: number, is_draft: boolean, typed: boolean) {
+function event(
+  id: number,
+  title: string,
+  slug: string,
+  days: number,
+  is_draft: boolean,
+  typed: boolean,
+) {
   return {
     created_at: dateTime(stamps.created_at, 19),
     updated_at: dateTime(stamps.updated_at, 19),
@@ -397,7 +552,9 @@ export const eventRows = [
   event(2, 'Atvira skaityklos popietė', 'skaityklos-popiete', -6, false, false),
   event(3, 'Pasiruošimas pirmam pristatymui', 'pirmas-pristatymas', 15, true, true),
 ];
-export const eventTrash = [trashed(event(4, 'Vakarinis skaitymo klubas', 'skaitymo-klubas', -35, false, false))];
+export const eventTrash = [
+  trashed(event(4, 'Vakarinis skaitymo klubas', 'skaitymo-klubas', -35, false, false)),
+];
 
 const institutionNames = [
   ['Studijų prieinamumo komisija', 'no_activity'],
@@ -429,11 +586,19 @@ export const institutionRows = institutionNames.map(([name_lt, activity_status],
   };
 });
 
-export const institutionTrash = [{
-  ...trashed({ ...institutionRows[0], id: 'institution-8', name_lt: 'Laikinoji skaityklų komisija', is_active: false, is_archived: true }),
-  activity_status: null,
-  force_delete_blocked_reason: 'Pirmiausia pašalink su šia institucija susietus pasitikrinimus.',
-}];
+export const institutionTrash = [
+  {
+    ...trashed({
+      ...institutionRows[0],
+      id: 'institution-8',
+      name_lt: 'Laikinoji skaityklų komisija',
+      is_active: false,
+      is_archived: true,
+    }),
+    activity_status: null,
+    force_delete_blocked_reason: 'Pirmiausia pašalink su šia institucija susietus pasitikrinimus.',
+  },
+];
 
 const institutionContext = {
   institution_id: institutionRows[1]!.id,
@@ -461,7 +626,13 @@ function meetingOutcome(status: 'complete' | 'incomplete' | 'no_items') {
   };
 }
 
-function meeting(id: string, title: string, days: number, status: 'complete' | 'incomplete' | 'no_items', type: string) {
+function meeting(
+  id: string,
+  title: string,
+  days: number,
+  status: 'complete' | 'incomplete' | 'no_items',
+  type: string,
+) {
   const date = new Date(at(days));
   return {
     ...indexed,
@@ -502,10 +673,12 @@ export const recentMeeting = {
   tenant_shortname: tenant.shortname,
   agenda_items_count: 3,
 };
-export const meetingTrash = [trashed({
-  ...meeting('meeting-5', 'Pakartotinis darbo grupės susitikimas', -22, 'no_items', 'remote'),
-  abilities: trashAbilities,
-})];
+export const meetingTrash = [
+  trashed({
+    ...meeting('meeting-5', 'Pakartotinis darbo grupės susitikimas', -22, 'no_items', 'remote'),
+    abilities: trashAbilities,
+  }),
+];
 
 const agendaTypes = [
   ['Ilgesnis skaityklos darbo laikas', 'voting'],
@@ -552,7 +725,14 @@ export const agendaRows = agendaTypes.map(([title, type], index) => {
   };
 });
 
-function resource(id: string, name_lt: string, category: string, capacity: number, is_reservable: boolean, photo: number) {
+function resource(
+  id: string,
+  name_lt: string,
+  category: string,
+  capacity: number,
+  is_reservable: boolean,
+  photo: number,
+) {
   return {
     ...indexed,
     ...tenantSearch,
@@ -585,20 +765,30 @@ export const resourceRows = [
 
 export const resourceAvailability: ApiRoutes = {
   '/mock/api.v1.admin.resources.availability': {
-    data: Object.fromEntries(resourceRows.slice(0, 2).map((row, index) => [row.id, {
-      id: row.id,
-      capacity: row.capacity,
-      is_reservable: row.is_reservable,
-      lowestCapacityAtDateTimeRange: index === 0 ? 1 : 0,
-      strictLowestCapacityAtDateTimeRange: index === 0 ? 1 : 0,
-      reservations: [],
-      discrepancies: [],
-    }])),
+    data: Object.fromEntries(
+      resourceRows.slice(0, 2).map((row, index) => [
+        row.id,
+        {
+          id: row.id,
+          capacity: row.capacity,
+          is_reservable: row.is_reservable,
+          lowestCapacityAtDateTimeRange: index === 0 ? 1 : 0,
+          strictLowestCapacityAtDateTimeRange: index === 0 ? 1 : 0,
+          reservations: [],
+          discrepancies: [],
+        },
+      ]),
+    ),
   },
 };
 
 const participant = { ...storyUser, profile_photo_path: null };
-const secondParticipant = { id: 'participant-2', name: 'Marius Pavyzdys', email: null, profile_photo_path: null };
+const secondParticipant = {
+  id: 'participant-2',
+  name: 'Marius Pavyzdys',
+  email: null,
+  profile_photo_path: null,
+};
 type ReservationState = ReservationTableRow['resources'][number]['pivot']['state'];
 
 const pivotStatuses = {
@@ -610,7 +800,14 @@ const pivotStatuses = {
   cancelled: { tagType: 'error', description: 'Rezervacija atšaukta.' },
 } satisfies Record<ReservationState, { tagType: string; description: string }>;
 
-function reservation(id: string, name: string, days: number, states: ReservationState[], manager: boolean, canRemove = true): ReservationTableRow {
+function reservation(
+  id: string,
+  name: string,
+  days: number,
+  states: ReservationState[],
+  manager: boolean,
+  canRemove = true,
+): ReservationTableRow {
   const start_time = at(days);
   const end_time = at(days, 3);
   const isParticipant = !manager || id === 'reservation-1';
@@ -652,12 +849,19 @@ function reservation(id: string, name: string, days: number, states: Reservation
 }
 
 export const managedReservationScope = (row: ReservationTableRow) => [
-  ...(row.users.some(user => user.id === storyUser.id) ? ['mine'] : []),
-  ...(row.resources.some(resource => resource.pivot.approvable) ? ['administered'] : []),
+  ...(row.users.some((user) => user.id === storyUser.id) ? ['mine'] : []),
+  ...(row.resources.some((resource) => resource.pivot.approvable) ? ['administered'] : []),
 ];
 
 export const reservationRows = (manager: boolean) => [
-  reservation('reservation-1', 'Skaityklos popietės įranga', 4, ['created', 'reserved'], manager, false),
+  reservation(
+    'reservation-1',
+    'Skaityklos popietės įranga',
+    4,
+    ['created', 'reserved'],
+    manager,
+    false,
+  ),
   reservation('reservation-2', 'Garso įranga užrašų mainams', 1, ['reserved'], manager),
   reservation('reservation-3', 'Projektorius studijų dirbtuvėms', -4, ['lent'], manager),
   reservation('reservation-4', 'Skaitytojų susitikimo įranga', -10, ['returned'], manager),
@@ -688,18 +892,25 @@ export const cartFixture: ReservationCart = {
   })),
 };
 
-export const mergeRecords = reservationRows(true).slice(0, 2).map(row => ({
-  id: row.id,
-  label: row.name,
-  context: row.resources.map(resource => resource.name).join(' · '),
-  photos: row.resources.map((_, index) => image(4 + index)),
-}));
+export const mergeRecords = reservationRows(true)
+  .slice(0, 2)
+  .map((row) => ({
+    id: row.id,
+    label: row.name,
+    context: row.resources.map((resource) => resource.name).join(' · '),
+    photos: row.resources.map((_, index) => image(4 + index)),
+  }));
 
 export const mergePreviewRoutes: ApiRoutes = {
   '/mock/api.v1.admin.reservations.mergePreview': {
     data: {
       description: 'Projektorių ir garso įrangą atsiimsime kartu.',
-      participants: [participant, secondParticipant].map(({ id, name }) => ({ id, name, profile_photo_path: null, deleted: false })),
+      participants: [participant, secondParticipant].map(({ id, name }) => ({
+        id,
+        name,
+        profile_photo_path: null,
+        deleted: false,
+      })),
       records: mergeRecords.map((record, index) => ({
         id: record.id,
         name: record.label,
@@ -721,20 +932,64 @@ export const manyFileFolders: DirectoryEntry[] = Array.from({ length: 48 }, (_, 
   return { path: `${fileRoot}/${name}`, name, type: 'directory', items: index % 9 };
 });
 export const fileRows: FileEntry[] = [
-  { path: `${fileRoot}/skaitykla.jpg`, name: 'skaitykla.jpg', type: 'file', size: 184_492, modified: indexed.updated_at, mimeType: 'image/jpeg', url: image(4) },
-  { path: `${fileRoot}/dirbtuves.jpg`, name: 'dirbtuves.jpg', type: 'file', size: 396_132, modified: indexed.updated_at, mimeType: 'image/jpeg', url: image(5) },
-  { path: `${fileRoot}/skaityklos-tvarka.pdf`, name: 'skaityklos-tvarka.pdf', type: 'file', size: 88_492, modified: indexed.updated_at, mimeType: 'application/pdf', url: '/mock/files/skaityklos-tvarka.pdf' },
+  {
+    path: `${fileRoot}/skaitykla.jpg`,
+    name: 'skaitykla.jpg',
+    type: 'file',
+    size: 184_492,
+    modified: indexed.updated_at,
+    mimeType: 'image/jpeg',
+    url: image(4),
+  },
+  {
+    path: `${fileRoot}/dirbtuves.jpg`,
+    name: 'dirbtuves.jpg',
+    type: 'file',
+    size: 396_132,
+    modified: indexed.updated_at,
+    mimeType: 'image/jpeg',
+    url: image(5),
+  },
+  {
+    path: `${fileRoot}/skaityklos-tvarka.pdf`,
+    name: 'skaityklos-tvarka.pdf',
+    type: 'file',
+    size: 88_492,
+    modified: indexed.updated_at,
+    mimeType: 'application/pdf',
+    url: '/mock/files/skaityklos-tvarka.pdf',
+  },
 ];
 
-const manyFileKinds = [['jpg', 'image/jpeg'], ['pdf', 'application/pdf'], ['docx', 'application/msword'], ['jpg', 'image/jpeg'], ['xlsx', 'application/vnd.ms-excel']] as const;
+const manyFileKinds = [
+  ['jpg', 'image/jpeg'],
+  ['pdf', 'application/pdf'],
+  ['docx', 'application/msword'],
+  ['jpg', 'image/jpeg'],
+  ['xlsx', 'application/vnd.ms-excel'],
+] as const;
 /** More than one page of the list, in mixed types. */
 export const manyFileRows: FileEntry[] = Array.from({ length: 64 }, (_, index) => {
   const [extension, mimeType] = manyFileKinds[index % manyFileKinds.length]!;
   const name = `${['susitikimas', 'protokolas', 'kvietimas', 'renginys'][index % 4]}-${String(index + 1).padStart(2, '0')}.${extension}`;
-  return { path: `${fileRoot}/${name}`, name, type: 'file', size: 48_000 + index * 37_123, modified: indexed.updated_at, mimeType, url: image(index % 6) };
+  return {
+    path: `${fileRoot}/${name}`,
+    name,
+    type: 'file',
+    size: 48_000 + index * 37_123,
+    modified: indexed.updated_at,
+    mimeType,
+    url: image(index % 6),
+  };
 });
 
-export const fileAbilities = (edit: boolean) => ({ upload: edit, createDirectory: edit, deleteDirectory: edit, update: edit, delete: edit });
+export const fileAbilities = (edit: boolean) => ({
+  upload: edit,
+  createDirectory: edit,
+  deleteDirectory: edit,
+  update: edit,
+  delete: edit,
+});
 
 const pdfFirstPage = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"><path fill="#fff" d="M0 0h210v297H0z"/><path fill="#222" d="M45 30h120v8H45z"/><path fill="#999" d="M25 60h160v4H25zm0 12h160v4H25zm0 12h130v4H25zm0 24h160v4H25zm0 12h160v4H25zm0 12h90v4H25z"/></svg>')}`;
 
@@ -745,8 +1000,12 @@ export function localFileThumbnails() {
     name === 'api.v1.admin.files.thumbnail'
       ? String(params?.path).endsWith('.pdf')
         ? pdfFirstPage
-        : fileRows.find(file => typeof params?.path === 'string' && params.path.endsWith(`/${file.name}`))?.url ?? image(4)
-      : name === undefined ? original() : original(name, params, absolute)) as typeof mockRoute;
+        : (fileRows.find(
+            (file) => typeof params?.path === 'string' && params.path.endsWith(`/${file.name}`),
+          )?.url ?? image(4))
+      : name === undefined
+        ? original()
+        : original(name, params, absolute)) as typeof mockRoute;
   onBeforeUnmount(() => {
     browser.route = original;
   });
@@ -768,7 +1027,9 @@ export const fileRoutes: ApiRoutes = {
       data: {
         path,
         directories: path === fileRoot ? fileFolders : [],
-        files: filesIn(path).filter(file => !extensions || extensions.includes(file.name.split('.').at(-1) ?? '')),
+        files: filesIn(path).filter(
+          (file) => !extensions || extensions.includes(file.name.split('.').at(-1) ?? ''),
+        ),
       },
     };
   },
@@ -776,13 +1037,22 @@ export const fileRoutes: ApiRoutes = {
     data: {
       path: url.searchParams.get('path') ?? fileRoot,
       files: fileRows
-        .filter(file => file.name.includes(url.searchParams.get('q') ?? ''))
-        .filter(file => !url.searchParams.has('extensions') || url.searchParams.get('extensions')?.split(',').includes(file.name.split('.').at(-1) ?? ''))
-        .map(file => ({ ...file, directory: fileRoot })),
+        .filter((file) => file.name.includes(url.searchParams.get('q') ?? ''))
+        .filter(
+          (file) =>
+            !url.searchParams.has('extensions') ||
+            url.searchParams
+              .get('extensions')
+              ?.split(',')
+              .includes(file.name.split('.').at(-1) ?? ''),
+        )
+        .map((file) => ({ ...file, directory: fileRoot })),
     },
     meta: { truncated: false },
   }),
-  '/mock/api.v1.admin.files.allowedTypes': { data: { extensions: ['jpg', 'pdf'], accept: '.jpg,.pdf', maxSizeMB: 50 } },
+  '/mock/api.v1.admin.files.allowedTypes': {
+    data: { extensions: ['jpg', 'pdf'], accept: '.jpg,.pdf', maxSizeMB: 50 },
+  },
   '/mock/api.v1.admin.files.store': {
     httpStatus: 422,
     message: uploadError,
@@ -793,38 +1063,88 @@ export const fileRoutes: ApiRoutes = {
 const documentFolder = 'Studijų medžiaga';
 const protocolTitle = 'Skaityklų darbo grupės protokolas';
 const date = '2025-11-18';
-export const documentRows = [{
-  ...indexed,
-  institution_id: institutionContext.institution_id,
-  institution_name_lt: institutionContext.institution_name_lt,
-  institution_name_en: '',
-  id: '41',
-  title: protocolTitle,
-  summary: 'Susitarėme pratęsti skaityklos darbo laiką per sesiją.',
-  name: 'skaityklu-protokolas.pdf',
-  tenant_shortname: tenant.shortname,
-  language: 'Lietuvių',
-  language_code: 'lt',
-  content_type: 'Protokolas',
-  content_type_category: 'Kita',
-  document_date: seconds(stamps.created_at),
-  document_year: '2025',
-  document_date_formatted: date,
-  anonymous_url: '/mock/d/skaityklu-protokolas',
-  share_url: '/mock/d/skaityklu-protokolas',
-  is_active: true,
-  is_in_effect: true,
-  sync_status: 'success',
-}];
+export const documentRows = [
+  {
+    ...indexed,
+    institution_id: institutionContext.institution_id,
+    institution_name_lt: institutionContext.institution_name_lt,
+    institution_name_en: '',
+    id: '41',
+    title: protocolTitle,
+    summary: 'Susitarėme pratęsti skaityklos darbo laiką per sesiją.',
+    name: 'skaityklu-protokolas.pdf',
+    tenant_shortname: tenant.shortname,
+    language: 'Lietuvių',
+    language_code: 'lt',
+    content_type: 'Protokolas',
+    content_type_category: 'Kita',
+    document_date: seconds(stamps.created_at),
+    document_year: '2025',
+    document_date_formatted: date,
+    anonymous_url: '/mock/d/skaityklu-protokolas',
+    share_url: '/mock/d/skaityklu-protokolas',
+    is_active: true,
+    is_in_effect: true,
+    sync_status: 'success',
+  },
+];
 
 const folderFiles = [
-  { id: 41, title: protocolTitle, name: 'skaityklu-protokolas.pdf', status: 'published', document_date: date, content_type: 'Protokolas', language: 'Lietuvių', problems: [], public_url: '/mock/d/skaityklu-protokolas', sharepoint_path: documentFolder },
-  { id: 42, title: 'Skaityklos lankytojų atmintinė', name: 'skaityklos-atmintine.pdf', status: 'pending', document_date: null, content_type: 'Atmintinė', language: 'Lietuvių', problems: ['document_date'], public_url: null, sharepoint_path: documentFolder },
-  { id: 43, title: 'Ankstesnė skaityklų darbo tvarka', name: 'sena-skaityklu-tvarka.pdf', status: 'hidden', document_date: date, content_type: 'Atmintinė', language: 'Lietuvių', problems: [], public_url: null, sharepoint_path: `${documentFolder}/Ankstesnės redakcijos` },
-  { id: 44, title: 'Skaityklos inventoriaus aprašas', name: 'inventorius.pdf', status: 'published', document_date: date, content_type: 'Atmintinė', language: 'Lietuvių', problems: [], public_url: '/mock/d/inventorius', sharepoint_path: `${documentFolder}/Inventorius/2026/Ruduo` },
-].map(row => ({
+  {
+    id: 41,
+    title: protocolTitle,
+    name: 'skaityklu-protokolas.pdf',
+    status: 'published',
+    document_date: date,
+    content_type: 'Protokolas',
+    language: 'Lietuvių',
+    problems: [],
+    public_url: '/mock/d/skaityklu-protokolas',
+    sharepoint_path: documentFolder,
+  },
+  {
+    id: 42,
+    title: 'Skaityklos lankytojų atmintinė',
+    name: 'skaityklos-atmintine.pdf',
+    status: 'pending',
+    document_date: null,
+    content_type: 'Atmintinė',
+    language: 'Lietuvių',
+    problems: ['document_date'],
+    public_url: null,
+    sharepoint_path: documentFolder,
+  },
+  {
+    id: 43,
+    title: 'Ankstesnė skaityklų darbo tvarka',
+    name: 'sena-skaityklu-tvarka.pdf',
+    status: 'hidden',
+    document_date: date,
+    content_type: 'Atmintinė',
+    language: 'Lietuvių',
+    problems: [],
+    public_url: null,
+    sharepoint_path: `${documentFolder}/Ankstesnės redakcijos`,
+  },
+  {
+    id: 44,
+    title: 'Skaityklos inventoriaus aprašas',
+    name: 'inventorius.pdf',
+    status: 'published',
+    document_date: date,
+    content_type: 'Atmintinė',
+    language: 'Lietuvių',
+    problems: [],
+    public_url: '/mock/d/inventorius',
+    sharepoint_path: `${documentFolder}/Inventorius/2026/Ruduo`,
+  },
+].map((row) => ({
   ...row,
-  institution: { id: institutionContext.institution_id, name: institutionContext.institution_name_lt, tenant_shortname: tenant.shortname },
+  institution: {
+    id: institutionContext.institution_id,
+    name: institutionContext.institution_name_lt,
+    tenant_shortname: tenant.shortname,
+  },
   sharepoint_institution_label: institutionContext.institution_name_lt,
   sharepoint_web_url: `/mock/sharepoint/${row.id}`,
   sharepoint_modified_at: stamps.updated_at,
@@ -834,18 +1154,27 @@ const folderFiles = [
   can: { update: true, edit_title: true },
 }));
 
-export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed' | 'titleConflict' | 'titlesReadOnly'): ApiRoutes {
+export function documentFolderRoutes(
+  state: 'ready' | 'pending' | 'removed' | 'titleConflict' | 'titlesReadOnly',
+): ApiRoutes {
   const endpoint = '/mock/api.v1.admin.documents.folder';
   if (state === 'pending') return { [endpoint]: 'pending' };
 
   const removed = { ...folderFiles[2]!, removed_from_sharepoint_at: at(-3) };
-  const rows = folderFiles.filter(row => state !== 'removed' || row.id !== removed.id).map(row => ({ ...row, can: { ...row.can, edit_title: state !== 'titlesReadOnly' } }));
+  const rows = folderFiles
+    .filter((row) => state !== 'removed' || row.id !== removed.id)
+    .map((row) => ({ ...row, can: { ...row.can, edit_title: state !== 'titlesReadOnly' } }));
 
   return {
-    '/mock/api.v1.admin.documents.editTitle': () => ({ data: { title: rows[0]!.title, version: 'version-1' } }),
+    '/mock/api.v1.admin.documents.editTitle': () => ({
+      data: { title: rows[0]!.title, version: 'version-1' },
+    }),
     '/mock/api.v1.admin.documents.title': (body) => {
       if (state === 'titleConflict') {
-        return { httpStatus: 409, message: 'Failas pasikeitė SharePoint. Atidaryk pavadinimo formą iš naujo.' };
+        return {
+          httpStatus: 409,
+          message: 'Failas pasikeitė SharePoint. Atidaryk pavadinimo formą iš naujo.',
+        };
       }
 
       const file = rows[0]!;
@@ -859,22 +1188,44 @@ export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed' | 't
       const search = (url.searchParams.get('search') ?? '').toLocaleLowerCase('lt');
       const flat = url.searchParams.get('flat') === '1';
       const scopedRows = show === 'removed' ? (state === 'removed' ? [removed] : []) : rows;
-      const files = scopedRows.filter(row =>
-        (show === 'removed' || row.sharepoint_path === path || ((flat || search) && (!path || row.sharepoint_path.startsWith(`${path}/`))))
-        && (!show || show === 'all' || show === 'removed' || row.status === show)
-        && (!type || row.content_type === type)
-        && [row.title, row.name].some(value => value.toLocaleLowerCase('lt').includes(search)));
+      const files = scopedRows.filter(
+        (row) =>
+          (show === 'removed' ||
+            row.sharepoint_path === path ||
+            ((flat || search) && (!path || row.sharepoint_path.startsWith(`${path}/`)))) &&
+          (!show || show === 'all' || show === 'removed' || row.status === show) &&
+          (!type || row.content_type === type) &&
+          [row.title, row.name].some((value) => value.toLocaleLowerCase('lt').includes(search)),
+      );
       const segments = path.split('/').filter(Boolean);
       return {
         data: {
           path,
-          breadcrumbs: segments.map((name, index) => ({ name, path: segments.slice(0, index + 1).join('/') })),
+          breadcrumbs: segments.map((name, index) => ({
+            name,
+            path: segments.slice(0, index + 1).join('/'),
+          })),
           files,
-          folders: flat || search || show === 'removed'
-            ? []
-            : path === documentFolder
-              ? [{ name: 'Ankstesnės redakcijos', path: `${documentFolder}/Ankstesnės redakcijos`, counts: { published: 0, pending: 0, hidden: 1 } }]
-              : path === '' ? [{ name: documentFolder, path: documentFolder, counts: { published: 1, pending: 1, hidden: 1 } }] : [],
+          folders:
+            flat || search || show === 'removed'
+              ? []
+              : path === documentFolder
+                ? [
+                    {
+                      name: 'Ankstesnės redakcijos',
+                      path: `${documentFolder}/Ankstesnės redakcijos`,
+                      counts: { published: 0, pending: 0, hidden: 1 },
+                    },
+                  ]
+                : path === ''
+                  ? [
+                      {
+                        name: documentFolder,
+                        path: documentFolder,
+                        counts: { published: 1, pending: 1, hidden: 1 },
+                      },
+                    ]
+                  : [],
           next_offset: null,
           content_types: search ? [] : ['Protokolas', 'Atmintinė'],
         },
@@ -907,13 +1258,21 @@ export const userRows = [
       {
         id: 'duty-1',
         name: 'Studentų atstovas',
-        institution: { id: 'institution-2', name: 'Bibliotekų taryba', short_name: 'Bibliotekų taryba' },
+        institution: {
+          id: 'institution-2',
+          name: 'Bibliotekų taryba',
+          short_name: 'Bibliotekų taryba',
+        },
         pivot: { id: 'term-1', start_date: dayAt(-320), end_date: dayAt(180) },
       },
       {
         id: 'duty-2',
         name: 'Kuratorius',
-        institution: { id: 'institution-1', name: 'Studijų prieinamumo komisija', short_name: null },
+        institution: {
+          id: 'institution-1',
+          name: 'Studijų prieinamumo komisija',
+          short_name: null,
+        },
         pivot: { id: 'term-2', start_date: dayAt(-700), end_date: dayAt(-360) },
       },
     ],
@@ -970,12 +1329,15 @@ export const userRows = [
 ];
 
 export const userTrash = [
-  trashed({
-    ...userRows[1]!,
-    id: 'user-4',
-    name: 'Tomas Vaitkus',
-    email: 'tomas.vaitkus@evaf.stud.vu.lt',
-  }, 'Paskyra turi sukurtų komentarų arba problemų.'),
+  trashed(
+    {
+      ...userRows[1]!,
+      id: 'user-4',
+      name: 'Tomas Vaitkus',
+      email: 'tomas.vaitkus@evaf.stud.vu.lt',
+    },
+    'Paskyra turi sukurtų komentarų arba problemų.',
+  ),
 ];
 
 export const dutyTypeOptions = [
@@ -1028,7 +1390,15 @@ export const dutyRows = (editable = true) => [
     dutiables_count: 0,
     current_users_count: 0,
     members_total: 1,
-    last_members: [{ id: 'user-90', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }],
+    last_members: [
+      {
+        id: 'user-90',
+        name: 'Rokas Urbonas',
+        profile_photo_path: null,
+        profile_photo_focal_point: null,
+        end_date: '2024-11-04',
+      },
+    ],
     can_update: editable,
     can_delete: editable,
     can_view_institution: true,
@@ -1040,7 +1410,13 @@ export const dutyRows = (editable = true) => [
       tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
     },
     types: [dutyTypeOptions[2]!],
-    tenants: [{ id: facultyTenant.id, shortname: facultyTenant.shortname, laravel_through_key: 'institution-1' }],
+    tenants: [
+      {
+        id: facultyTenant.id,
+        shortname: facultyTenant.shortname,
+        laravel_through_key: 'institution-1',
+      },
+    ],
   },
   {
     ...stamps,
@@ -1108,8 +1484,20 @@ export const formRows = (editable = true) => [
     deleted_at: null,
     registrations_count: 0,
     usages: [
-      { type: 'page' as const, id: 1, title: 'Pirmakursių stovykla', public_url: 'https://mif.vusa.lt/lt/stovykla', edit_url: '/mano/pages/1/edit' },
-      { type: 'news' as const, id: 2, title: 'Kviečiame į stovyklą', public_url: null, edit_url: null },
+      {
+        type: 'page' as const,
+        id: 1,
+        title: 'Pirmakursių stovykla',
+        public_url: 'https://mif.vusa.lt/lt/stovykla',
+        edit_url: '/mano/pages/1/edit',
+      },
+      {
+        type: 'news' as const,
+        id: 2,
+        title: 'Kviečiame į stovyklą',
+        public_url: null,
+        edit_url: null,
+      },
     ],
     force_delete_blocked_reason: null,
     tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
@@ -1118,20 +1506,26 @@ export const formRows = (editable = true) => [
 ];
 
 export const formTrash = [
-  trashed({
-    ...formRows(true)[0]!,
-    id: 'form-3',
-    name: { lt: 'Ankstesnės konferencijos registracija', en: '' },
-    path: { lt: 'konferencija-2025', en: '' },
-    public_url: null,
-    registrations_count: 52,
-  }, 'Forma turi pateiktų registracijų.'),
+  trashed(
+    {
+      ...formRows(true)[0]!,
+      id: 'form-3',
+      name: { lt: 'Ankstesnės konferencijos registracija', en: '' },
+      path: { lt: 'konferencija-2025', en: '' },
+      public_url: null,
+      registrations_count: 52,
+    },
+    'Forma turi pateiktų registracijų.',
+  ),
 ];
 
 export const goalRows = (editable = true) => [
   {
     id: 'goal-1',
-    title: { lt: 'Aiškesnė pasirenkamųjų dalykų registracijos tvarka', en: 'Clearer elective course registration process' },
+    title: {
+      lt: 'Aiškesnė pasirenkamųjų dalykų registracijos tvarka',
+      en: 'Clearer elective course registration process',
+    },
     status: 'in_progress' as const,
     is_public: true,
     public_url: 'https://www.vusa.lt/lt/tikslai/goal-1',
@@ -1147,7 +1541,10 @@ export const goalRows = (editable = true) => [
   },
   {
     id: 'goal-2',
-    title: { lt: 'Ilgesnis skaityklų darbo laikas sesijos metu', en: 'Extended reading room hours during exams' },
+    title: {
+      lt: 'Ilgesnis skaityklų darbo laikas sesijos metu',
+      en: 'Extended reading room hours during exams',
+    },
     status: 'planned' as const,
     is_public: false,
     public_url: null,
@@ -1163,7 +1560,10 @@ export const goalRows = (editable = true) => [
   },
   {
     id: 'goal-3',
-    title: { lt: 'Sklandesnis grįžtamasis ryšys po tarpinių atsiskaitymų', en: 'Timely feedback after midterms' },
+    title: {
+      lt: 'Sklandesnis grįžtamasis ryšys po tarpinių atsiskaitymų',
+      en: 'Timely feedback after midterms',
+    },
     status: 'achieved' as const,
     is_public: true,
     public_url: 'https://www.vusa.lt/lt/tikslai/goal-3',
@@ -1194,8 +1594,14 @@ export const problemRows = (editable = true) => [
   {
     ...stamps,
     id: 'problem-1',
-    title: { lt: 'Egzaminų tvarkaraščiai skelbiami per vėlai', en: 'Exam schedules published too late' },
-    description: { lt: '<p>Studentai sužino egzaminų datas likus mažiau nei dviem savaitėms iki sesijos.</p>', en: '' },
+    title: {
+      lt: 'Egzaminų tvarkaraščiai skelbiami per vėlai',
+      en: 'Exam schedules published too late',
+    },
+    description: {
+      lt: '<p>Studentai sužino egzaminų datas likus mažiau nei dviem savaitėms iki sesijos.</p>',
+      en: '',
+    },
     status: 'open',
     occurred_at: dayAt(-18),
     resolved_at: null,
@@ -1211,7 +1617,10 @@ export const problemRows = (editable = true) => [
   {
     ...stamps,
     id: 'problem-2',
-    title: { lt: 'Trūksta rakinamų spintelių skaitykloje', en: 'Not enough lockers in the reading room' },
+    title: {
+      lt: 'Trūksta rakinamų spintelių skaitykloje',
+      en: 'Not enough lockers in the reading room',
+    },
     description: { lt: '<p>Sesijos metu spintelės užimtos jau nuo ryto.</p>', en: '' },
     status: 'in_progress',
     occurred_at: dayAt(-40),
@@ -1229,7 +1638,10 @@ export const problemRows = (editable = true) => [
     ...stamps,
     id: 'problem-3',
     title: { lt: 'Neprieinami paskaitų įrašai sergantiems studentams', en: '' },
-    description: { lt: '<p>Dėstytojai susitarė skelbti konspektus ir skaidres VMA aplinkoje.</p>', en: '' },
+    description: {
+      lt: '<p>Dėstytojai susitarė skelbti konspektus ir skaidres VMA aplinkoje.</p>',
+      en: '',
+    },
     status: 'resolved',
     occurred_at: dayAt(-95),
     resolved_at: dayAt(-12),

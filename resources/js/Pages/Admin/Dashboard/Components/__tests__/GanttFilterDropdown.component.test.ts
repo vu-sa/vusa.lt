@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -33,11 +33,11 @@ describe('GanttFilterDropdown', () => {
     expect(wrapper.text()).not.toContain('Rodyti padalinių sekcijas');
   });
 
-  it('offers hiding VU SA\'s own bodies, unticked', async () => {
+  it("offers hiding VU SA's own bodies, unticked", async () => {
     wrapper = createWrapper();
 
     const items = wrapper.findAll('[role="menuitemcheckbox"]');
-    const hideItem = items.find(item => item.text() === 'Slėpti VU SA darinius');
+    const hideItem = items.find((item) => item.text() === 'Slėpti VU SA darinius');
 
     expect(hideItem).toBeDefined();
     expect(hideItem!.attributes('aria-checked')).toBe('false');

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RCBlockItemList from '../RCBlockItemList.vue';
 
@@ -22,7 +22,7 @@ function mountList(items: TestItem[], addButtonAttr?: string) {
       getSubtitle: (item: unknown) => (item as TestItem).subtitle,
     },
     slots: {
-      'thumbnail': '<span class="thumb" />',
+      thumbnail: '<span class="thumb" />',
       'action-icon': '<span class="action" />',
     },
   });
@@ -50,7 +50,10 @@ describe('RCBlockItemList', () => {
 
     await upButtons[1]!.trigger('click');
 
-    expect(wrapper.emitted('update:items')?.at(-1)?.[0]).toEqual([{ title: 'Second' }, { title: 'First' }]);
+    expect(wrapper.emitted('update:items')?.at(-1)?.[0]).toEqual([
+      { title: 'Second' },
+      { title: 'First' },
+    ]);
   });
 
   it('emits select from both the thumbnail and action button', async () => {

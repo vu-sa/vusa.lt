@@ -20,7 +20,11 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="category-name" v-model="form.name[locale]" :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.name[locale]" />
+      <Input
+        id="category-name"
+        v-model="form.name[locale]"
+        :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.name[locale]"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -28,15 +32,20 @@
       :label="$t('forms.fields.description')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <Textarea id="category-description" v-model="form.description[locale]" rows="3" :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.description[locale]" />
+      <Textarea
+        id="category-description"
+        v-model="form.description[locale]"
+        rows="3"
+        :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.description[locale]"
+      />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
-      id="category-icon"
-      :label="$t('Ikona')"
-      :error="form.errors.icon"
-    >
-      <IconPicker id="category-icon" :icon="form.icon" @update:icon="value => form.icon = value" />
+    <FormFieldWrapper id="category-icon" :label="$t('Ikona')" :error="form.errors.icon">
+      <IconPicker
+        id="category-icon"
+        :icon="form.icon"
+        @update:icon="(value) => (form.icon = value)"
+      />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -69,15 +78,18 @@ interface CategoryFormData {
 }
 
 const props = defineProps<{ open: boolean; category?: CategoryInput | null }>();
-const emit = defineEmits<{ 'update:open': [value: boolean]; 'saved': [] }>();
+const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [] }>();
 
-const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<CategoryFormData, CategoryInput>({
+const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<
+  CategoryFormData,
+  CategoryInput
+>({
   open: () => props.open,
-  onUpdateOpen: value => emit('update:open', value),
+  onUpdateOpen: (value) => emit('update:open', value),
   onSaved: () => emit('saved'),
   record: () => props.category,
   blank: () => ({ name: { lt: '', en: '' }, description: { lt: '', en: '' }, icon: null }),
-  fromRecord: raw => ({
+  fromRecord: (raw) => ({
     id: raw.id,
     name: raw.name,
     description: raw.description ?? { lt: '', en: '' },
@@ -85,6 +97,6 @@ const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudF
   }),
   translatableFields: ['name', 'description'],
   storeUrl: () => route('resourceCategories.store'),
-  updateUrl: id => route('resourceCategories.update', id),
+  updateUrl: (id) => route('resourceCategories.update', id),
 });
 </script>

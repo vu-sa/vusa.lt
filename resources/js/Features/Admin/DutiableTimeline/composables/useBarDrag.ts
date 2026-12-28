@@ -1,11 +1,10 @@
-import { computed, onUnmounted, type ComputedRef, type Ref } from 'vue';
 import type * as d3 from 'd3';
 import { addMonths, startOfDay, startOfMonth } from 'date-fns';
+import { computed, onUnmounted, type ComputedRef, type Ref } from 'vue';
 
 import { applicableCadences } from '../cadencePools';
 import { DRAG_THRESHOLD_PX, SNAP_PX } from '../constants';
 import type { ParsedCadence, ParsedRow, StagedDates } from '../types';
-
 import { parseTimelineDate, toDateString } from './useDutiableTimelineData';
 
 export type DragMode = 'body' | 'start' | 'end';
@@ -107,7 +106,8 @@ interface BarDragOptions {
  * meetings chart and re-purposing it here would be a cross-feature trap.
  */
 export function useBarDrag(options: BarDragOptions) {
-  const { svg, scale, monthWidthPx, rows, cadences, staged, selectedIds, onUpdate, onCommit } = options;
+  const { svg, scale, monthWidthPx, rows, cadences, staged, selectedIds, onUpdate, onCommit } =
+    options;
 
   const rowsById = computed(() => {
     const map = new Map<string, ParsedRow>();
@@ -124,8 +124,10 @@ export function useBarDrag(options: BarDragOptions) {
   function cadenceSnapTargets(rowId: string): Date[] {
     const row = rowsById.value.get(rowId);
 
-    return applicableCadences(cadences.value, row?.institution_id ?? null)
-      .flatMap(cadence => [cadence.startDate, cadence.endDate]);
+    return applicableCadences(cadences.value, row?.institution_id ?? null).flatMap((cadence) => [
+      cadence.startDate,
+      cadence.endDate,
+    ]);
   }
 
   function resolved(row: ParsedRow): { start: Date; end: Date | null } {
@@ -145,7 +147,10 @@ export function useBarDrag(options: BarDragOptions) {
     if (!row) return [];
 
     return rows.value
-      .filter(other => other.id !== rowId && other.duty_id === row.duty_id && other.holder_id === row.holder_id)
+      .filter(
+        (other) =>
+          other.id !== rowId && other.duty_id === row.duty_id && other.holder_id === row.holder_id,
+      )
       .flatMap((other) => {
         const { start, end } = resolved(other);
 
@@ -161,7 +166,7 @@ export function useBarDrag(options: BarDragOptions) {
 
     if (!applyToSelection) return [rowId];
 
-    const ids = [...selectedIds.value].filter(id => rowsById.value.get(id)?.editable);
+    const ids = [...selectedIds.value].filter((id) => rowsById.value.get(id)?.editable);
 
     return ids.includes(rowId) ? ids : [...ids, rowId];
   }
@@ -194,9 +199,10 @@ export function useBarDrag(options: BarDragOptions) {
     // selection nudge a date.
     if (state === null && Math.abs(dx) < DRAG_THRESHOLD_PX) return;
 
-    state = armed.mode === 'body'
-      ? planBodyDrag(armed.rowIds, armed.rowId, dx)
-      : planEdgeDrag(armed.rowIds, armed.rowId, armed.mode, dx, event.altKey);
+    state =
+      armed.mode === 'body'
+        ? planBodyDrag(armed.rowIds, armed.rowId, dx)
+        : planEdgeDrag(armed.rowIds, armed.rowId, armed.mode, dx, event.altKey);
 
     onUpdate(state);
   }
@@ -213,7 +219,13 @@ export function useBarDrag(options: BarDragOptions) {
     return { mode: 'body', anchorRowId, entries, snapTarget: null, freehand: false };
   }
 
-  function planEdgeDrag(rowIds: string[], anchorRowId: string, mode: DragMode, dx: number, freehand: boolean): BarDragState {
+  function planEdgeDrag(
+    rowIds: string[],
+    anchorRowId: string,
+    mode: DragMode,
+    dx: number,
+    freehand: boolean,
+  ): BarDragState {
     const anchor = rowsById.value.get(anchorRowId)!;
     const { start, end } = resolved(anchor);
     const base = mode === 'start' ? start : (end ?? start);
@@ -228,9 +240,10 @@ export function useBarDrag(options: BarDragOptions) {
       if (!row) return [];
 
       const current = resolved(row);
-      const next = mode === 'start'
-        ? { rowId, start: date, end: current.end }
-        : { rowId, start: current.start, end: date };
+      const next =
+        mode === 'start'
+          ? { rowId, start: date, end: current.end }
+          : { rowId, start: current.start, end: date };
 
       // An inverted row is refused server-side anyway; refusing it here keeps the ghost
       // from ever drawing a bar with negative width.
@@ -251,7 +264,7 @@ export function useBarDrag(options: BarDragOptions) {
         ...monthBoundariesAround(px),
       ],
       px,
-      date => scale.value(date),
+      (date) => scale.value(date),
       SNAP_PX,
     );
   }

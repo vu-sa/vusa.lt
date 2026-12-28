@@ -6,7 +6,5 @@ import type { VisitOptions } from '@inertiajs/core';
  * `options.viewTransition` is ignored: `<Link>` always sends `false`, so it says nothing.
  */
 export function wantsViewTransition(options: VisitOptions): boolean {
-  return !options.preserveState
-    && !options.async
-    && !options.only?.length;
+  return !options.preserveState && !options.async && !options.only?.length;
 }

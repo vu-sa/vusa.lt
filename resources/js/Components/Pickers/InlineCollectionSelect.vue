@@ -27,36 +27,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
-import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
-import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
 import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
+import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
 
 import SearchSelectView from './SearchSelectView.vue';
 
-const props = withDefaults(defineProps<{
-  collection: AdminCollection;
-  multiple?: boolean;
-  /** Always-on Typesense filter scoping the collection to the candidate set. */
-  baseFilterBy?: string;
-  /** Hits selected on mount (pre-checked + pinned first). */
-  initialHits?: NormalizedSearchHit[];
-  /** Allow confirming with nothing selected (single-select "clear" support). */
-  allowEmpty?: boolean;
-  disabledIds?: Set<string>;
-  /** Optional mapper context (e.g. duties' cross-tenant flag). */
-  mapperCtx?: MapperContext;
-  emptyMessage?: string;
-  searchPlaceholder?: string;
-  /** When provided, a confirm button is rendered that emits `confirm`. */
-  confirmLabel?: string;
-}>(), {
-  multiple: false,
-});
+const props = withDefaults(
+  defineProps<{
+    collection: AdminCollection;
+    multiple?: boolean;
+    /** Always-on Typesense filter scoping the collection to the candidate set. */
+    baseFilterBy?: string;
+    /** Hits selected on mount (pre-checked + pinned first). */
+    initialHits?: NormalizedSearchHit[];
+    /** Allow confirming with nothing selected (single-select "clear" support). */
+    allowEmpty?: boolean;
+    disabledIds?: Set<string>;
+    /** Optional mapper context (e.g. duties' cross-tenant flag). */
+    mapperCtx?: MapperContext;
+    emptyMessage?: string;
+    searchPlaceholder?: string;
+    /** When provided, a confirm button is rendered that emits `confirm`. */
+    confirmLabel?: string;
+  }>(),
+  {
+    multiple: false,
+  },
+);
 
 const emit = defineEmits<{
   confirm: [hits: NormalizedSearchHit[]];
@@ -69,17 +72,20 @@ const source = useTypesenseCollectionSource({
   baseFilterBy: () => props.baseFilterBy,
 });
 
-const mapHit = (doc: unknown): NormalizedSearchHit => normalizeHit(props.collection, doc, props.mapperCtx);
+const mapHit = (doc: unknown): NormalizedSearchHit =>
+  normalizeHit(props.collection, doc, props.mapperCtx);
 
 // Selection state mirrors SearchSelectDialog: a Set of record ids + a Map to keep
 // the full hit objects around even after a new search removes them from the list.
-const selectedIds = ref<Set<string>>(new Set(props.initialHits?.map(hit => hit.id) ?? []));
-const selectedMap = ref<Map<string, NormalizedSearchHit>>(new Map((props.initialHits ?? []).map(hit => [hit.id, hit])));
+const selectedIds = ref<Set<string>>(new Set(props.initialHits?.map((hit) => hit.id) ?? []));
+const selectedMap = ref<Map<string, NormalizedSearchHit>>(
+  new Map((props.initialHits ?? []).map((hit) => [hit.id, hit])),
+);
 const selectedHits = ref<NormalizedSearchHit[]>(props.initialHits ? [...props.initialHits] : []);
 
 const syncSelectedHits = () => {
   selectedHits.value = Array.from(selectedIds.value)
-    .map(id => selectedMap.value.get(id))
+    .map((id) => selectedMap.value.get(id))
     .filter((hit): hit is NormalizedSearchHit => hit != null);
 };
 
@@ -87,8 +93,7 @@ const onToggle = (hit: NormalizedSearchHit) => {
   const next = new Set(selectedIds.value);
   if (next.has(hit.id)) {
     next.delete(hit.id);
-  }
-  else {
+  } else {
     if (!props.multiple) {
       next.clear();
     }

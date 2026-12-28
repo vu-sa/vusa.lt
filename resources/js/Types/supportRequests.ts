@@ -37,7 +37,14 @@ export interface SupportRequestItem {
   reporter_name?: string | null;
   reporter_email?: string | null;
   visibility: 'private' | 'roles' | 'public' | { value: string; label?: string };
-  status: 'new' | 'reviewing' | 'planned' | 'in_progress' | 'done' | 'declined' | { value: string; label?: string };
+  status:
+    | 'new'
+    | 'reviewing'
+    | 'planned'
+    | 'in_progress'
+    | 'done'
+    | 'declined'
+    | { value: string; label?: string };
   title: string;
   description: string;
   context_url?: string | null;

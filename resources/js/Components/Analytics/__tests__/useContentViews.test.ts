@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -19,11 +19,16 @@ beforeEach(() => {
   stubGlobal('route', () => '/api/views');
 });
 
-const answer = (views: Record<string, number | null>, available = true) => ({ ok: true, data: { available, days: 30, views } });
+const answer = (views: Record<string, number | null>, available = true) => ({
+  ok: true,
+  data: { available, days: 30, views },
+});
 
 describe('useContentViews', () => {
   it('asks only for rendered rows it has not loaded yet, in one batch per tick', async () => {
-    apiRequest.mockResolvedValueOnce(answer({ 1: 12, 2: null })).mockResolvedValueOnce(answer({ 3: 4 }));
+    apiRequest
+      .mockResolvedValueOnce(answer({ 1: 12, 2: null }))
+      .mockResolvedValueOnce(answer({ 3: 4 }));
 
     const { stateOf } = useContentViews('news');
     expect(stateOf(1)).toEqual({ status: 'loading' });

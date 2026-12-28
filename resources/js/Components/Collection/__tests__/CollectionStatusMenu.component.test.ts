@@ -7,12 +7,20 @@ import { commonStubs } from '@/tests/stubs';
 
 import CollectionStatusMenu from '../CollectionStatusMenu.vue';
 
-const passthrough = defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) });
+const passthrough = defineComponent({
+  setup:
+    (_, { slots }) =>
+    () =>
+      h('div', slots.default?.()),
+});
 const RadioGroup = defineComponent({
   name: 'DropdownMenuRadioGroup',
   props: { modelValue: { type: String, default: '' } },
   emits: ['update:modelValue'],
-  setup: (_, { slots }) => () => h('div', slots.default?.()),
+  setup:
+    (_, { slots }) =>
+    () =>
+      h('div', slots.default?.()),
 });
 
 const options = [
@@ -54,7 +62,9 @@ describe('CollectionStatusMenu', () => {
   it('offers every option and emits a different choice only', async () => {
     const wrapper = mountMenu({ editable: true });
 
-    expect(wrapper.find('[data-slot="collection-status-menu"]').attributes('aria-label')).toContain('Paskelbta');
+    expect(wrapper.find('[data-slot="collection-status-menu"]').attributes('aria-label')).toContain(
+      'Paskelbta',
+    );
     expect(wrapper.text()).toContain('Juodraštis');
 
     const group = wrapper.findComponent(RadioGroup);

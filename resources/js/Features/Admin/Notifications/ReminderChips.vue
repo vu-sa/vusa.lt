@@ -6,7 +6,9 @@
       :key="option"
       type="button"
       :aria-pressed="modelValue.includes(option)"
-      :class="controlVariants({ size: 'sm', active: modelValue.includes(option), voice: 'sentence' })"
+      :class="
+        controlVariants({ size: 'sm', active: modelValue.includes(option), voice: 'sentence' })
+      "
       @click="toggle(option)"
     >
       {{ option }} {{ unit }}
@@ -30,9 +32,12 @@ const emit = defineEmits<{
 
 const toggle = (option: number) => {
   const next = props.modelValue.includes(option)
-    ? props.modelValue.filter(value => value !== option)
+    ? props.modelValue.filter((value) => value !== option)
     : [...props.modelValue, option];
 
-  emit('update:modelValue', next.sort((a, b) => b - a));
+  emit(
+    'update:modelValue',
+    next.sort((a, b) => b - a),
+  );
 };
 </script>

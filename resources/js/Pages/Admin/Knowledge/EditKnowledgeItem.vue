@@ -19,7 +19,11 @@
 import KnowledgeItemForm from '@/Features/Admin/Learning/KnowledgeItemForm.vue';
 import type { LearningSectionOption } from '@/Features/Admin/Learning/types';
 import type { LearningAudienceType } from '@/Types/enums';
-import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import type {
+  KnowledgeItemEditData,
+  LearningTenantOption,
+  LearningTypeOption,
+} from '@/Types/learning';
 
 defineProps<{
   item: KnowledgeItemEditData;

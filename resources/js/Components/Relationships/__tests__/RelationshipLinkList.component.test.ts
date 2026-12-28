@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 
@@ -10,20 +10,50 @@ import type { RelationshipLinkRow } from '../types';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const links: RelationshipLinkRow[] = [
-  { id: 1, other: { id: '7', name: 'KAP Taryba' }, direction: 'outgoing', kind: 'approves_composition', kind_label: 'Tvirtina sudėtį', mutual: false },
-  { id: 2, other: { id: '3', name: 'Senatas' }, direction: 'outgoing', kind: 'related', kind_label: 'Susijusi', mutual: true, scope: InstitutionTypeLinkScope.AllTenants, scope_label: 'Tarp visų padalinių' },
+  {
+    id: 1,
+    other: { id: '7', name: 'KAP Taryba' },
+    direction: 'outgoing',
+    kind: 'approves_composition',
+    kind_label: 'Tvirtina sudėtį',
+    mutual: false,
+  },
+  {
+    id: 2,
+    other: { id: '3', name: 'Senatas' },
+    direction: 'outgoing',
+    kind: 'related',
+    kind_label: 'Susijusi',
+    mutual: true,
+    scope: InstitutionTypeLinkScope.AllTenants,
+    scope_label: 'Tarp visų padalinių',
+  },
 ];
 
 const stubs = {
   Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
   RelationshipLinkSheet: true,
-  ConfirmDialog: { name: 'ConfirmDialog', props: ['open'], emits: ['confirm', 'update:open'], template: '<div />' },
+  ConfirmDialog: {
+    name: 'ConfirmDialog',
+    props: ['open'],
+    emits: ['confirm', 'update:open'],
+    template: '<div />',
+  },
 };
 
-const mountList = (props: Record<string, unknown> = {}) => mount(RelationshipLinkList, {
-  props: { subject: 'type', recordId: '3', recordName: 'Senatas', links, canManage: true, kinds: [], ...props },
-  global: { stubs },
-});
+const mountList = (props: Record<string, unknown> = {}) =>
+  mount(RelationshipLinkList, {
+    props: {
+      subject: 'type',
+      recordId: '3',
+      recordName: 'Senatas',
+      links,
+      canManage: true,
+      kinds: [],
+      ...props,
+    },
+    global: { stubs },
+  });
 
 describe('RelationshipLinkList', () => {
   it('names a self-link by what it relates, not by the type itself', () => {
@@ -51,6 +81,9 @@ describe('RelationshipLinkList', () => {
 
     wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
 
-    expect(router.delete).toHaveBeenCalledWith(expect.stringContaining('institutionLinks.destroy'), expect.anything());
+    expect(router.delete).toHaveBeenCalledWith(
+      expect.stringContaining('institutionLinks.destroy'),
+      expect.anything(),
+    );
   });
 });

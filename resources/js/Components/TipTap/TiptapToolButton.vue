@@ -19,13 +19,16 @@
 <script setup lang="ts">
 import { Button } from '@/Components/ui/button';
 
-withDefaults(defineProps<{
-  label: string;
-  active?: boolean;
-  /** Announce pressed state; off for one-shot actions like undo or insert. */
-  toggle?: boolean;
-}>(), {
-  active: false,
-  toggle: false,
-});
+withDefaults(
+  defineProps<{
+    label: string;
+    active?: boolean;
+    /** Announce pressed state; off for one-shot actions like undo or insert. */
+    toggle?: boolean;
+  }>(),
+  {
+    active: false,
+    toggle: false,
+  },
+);
 </script>

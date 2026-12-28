@@ -15,14 +15,18 @@
       :placeholder
       :aria-label="ariaLabel ?? ($attrs.id ? undefined : placeholder)"
       autocomplete="off"
-      :class="cn(
-        searchFieldClass,
-        size === 'sm' ? 'h-9 pl-8 pr-9 pointer-coarse:h-11 pointer-coarse:pr-11' : 'pr-10 pointer-coarse:pr-12',
-        '[&::-webkit-search-cancel-button]:hidden',
-        inputClass,
-      )"
+      :class="
+        cn(
+          searchFieldClass,
+          size === 'sm'
+            ? 'h-9 pr-9 pl-8 pointer-coarse:h-11 pointer-coarse:pr-11'
+            : 'pr-10 pointer-coarse:pr-12',
+          '[&::-webkit-search-cancel-button]:hidden',
+          inputClass,
+        )
+      "
       @keydown.enter="emit('submit', model)"
-    >
+    />
     <button
       v-if="model"
       type="button"
@@ -49,25 +53,28 @@ import { cn } from '@/Utils/Shadcn/utils';
 /** The one search field: listing searches on both surfaces and the search inside filter popovers. */
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  placeholder?: string;
-  /** Defaults to the placeholder, which names what is searched. */
-  ariaLabel?: string;
-  clearLabel?: string;
-  /** `sm` sits inside popovers and lists. */
-  size?: 'default' | 'sm';
-  /** A search is in flight; the results stay visible meanwhile, so the field says so. */
-  loading?: boolean;
-  class?: HTMLAttributes['class'];
-  inputClass?: HTMLAttributes['class'];
-}>(), {
-  placeholder: undefined,
-  ariaLabel: undefined,
-  clearLabel: undefined,
-  size: 'default',
-  class: undefined,
-  inputClass: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    placeholder?: string;
+    /** Defaults to the placeholder, which names what is searched. */
+    ariaLabel?: string;
+    clearLabel?: string;
+    /** `sm` sits inside popovers and lists. */
+    size?: 'default' | 'sm';
+    /** A search is in flight; the results stay visible meanwhile, so the field says so. */
+    loading?: boolean;
+    class?: HTMLAttributes['class'];
+    inputClass?: HTMLAttributes['class'];
+  }>(),
+  {
+    placeholder: undefined,
+    ariaLabel: undefined,
+    clearLabel: undefined,
+    size: 'default',
+    class: undefined,
+    inputClass: undefined,
+  },
+);
 
 const model = defineModel<string>({ required: true });
 

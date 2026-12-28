@@ -23,7 +23,8 @@ const meta = preview.meta({
         preferences.reset();
         onBeforeUnmount(() => preferences.reset());
       },
-      template: '<div class="max-w-sm border border-border bg-card text-foreground"><story /></div>',
+      template:
+        '<div class="max-w-sm border border-border bg-card text-foreground"><story /></div>',
     }),
   ],
 });

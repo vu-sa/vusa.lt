@@ -1,5 +1,9 @@
 <template>
-  <FocusModeFrame v-slot="{ active, toggle }" v-model:active="fullscreen" :label="$t('visak.overview.timeline.title')">
+  <FocusModeFrame
+    v-slot="{ active, toggle }"
+    v-model:active="fullscreen"
+    :label="$t('visak.overview.timeline.title')"
+  >
     <OverviewSection
       :class="active && 'h-full'"
       :title="$t('visak.overview.timeline.title')"
@@ -16,46 +20,77 @@
           :has-related-institutions
           :show-activity-requests="filters.showActivityRequestsUser.value"
           :show-activity-requests-option="activityRequests.length > 0"
-          @update:show-only-with-activity="(val: boolean) => filters.showOnlyWithActivityUser.value = val"
-          @update:show-only-with-public-meetings="(val: boolean) => filters.showOnlyWithPublicMeetingsUser.value = val"
-          @update:hide-internal-institutions="(val: boolean) => filters.hideInternalInstitutionsUser.value = val"
-          @update:show-duty-members="(val: boolean) => filters.showDutyMembersUser.value = val"
-          @update:show-activity-requests="(val: boolean) => filters.showActivityRequestsUser.value = val"
-          @update:show-related-institutions="(val: boolean) => filters.showRelatedInstitutionsUser.value = val"
+          @update:show-only-with-activity="
+            (val: boolean) => (filters.showOnlyWithActivityUser.value = val)
+          "
+          @update:show-only-with-public-meetings="
+            (val: boolean) => (filters.showOnlyWithPublicMeetingsUser.value = val)
+          "
+          @update:hide-internal-institutions="
+            (val: boolean) => (filters.hideInternalInstitutionsUser.value = val)
+          "
+          @update:show-duty-members="(val: boolean) => (filters.showDutyMembersUser.value = val)"
+          @update:show-activity-requests="
+            (val: boolean) => (filters.showActivityRequestsUser.value = val)
+          "
+          @update:show-related-institutions="
+            (val: boolean) => (filters.showRelatedInstitutionsUser.value = val)
+          "
           @reset="filters.resetUserFilters()"
         />
       </template>
 
       <TimelineGanttSkeleton v-if="!isReady" :rows="formattedInstitutions.length" />
-      <TimelineGanttChart v-else :class="active && 'min-h-0 flex-1'" :height="active ? '100%' : undefined" :fullscreen-active="active"
-        :institutions="formattedInstitutions" :meetings="allMeetings" :gaps="allGaps"
+      <TimelineGanttChart
+        v-else
+        :class="active && 'min-h-0 flex-1'"
+        :height="active ? '100%' : undefined"
+        :fullscreen-active="active"
+        :institutions="formattedInstitutions"
+        :meetings="allMeetings"
+        :gaps="allGaps"
         :show-only-with-activity="filters.showOnlyWithActivityUser.value"
         :show-only-with-public-meetings="filters.showOnlyWithPublicMeetingsUser.value"
         :hide-internal-institutions="filters.hideInternalInstitutionsUser.value"
-        :institution-names="allInstitutionNames" :tenant-names :institution-has-public-meetings="allInstitutionHasPublicMeetings"
-        :institution-has-activity :loading-segments :meetings-loading :agenda-loader
+        :institution-names="allInstitutionNames"
+        :tenant-names
+        :institution-has-public-meetings="allInstitutionHasPublicMeetings"
+        :institution-has-activity
+        :loading-segments
+        :meetings-loading
+        :agenda-loader
         :institution-periodicity="allInstitutionPeriodicity"
-        :duty-members="mergedDutyMembers" :inactive-periods="mergedInactivePeriods"
+        :duty-members="mergedDutyMembers"
+        :inactive-periods="mergedInactivePeriods"
         :show-duty-members="filters.showDutyMembersUser.value"
-        :activity-requests :show-activity-requests="filters.showActivityRequestsUser.value"
+        :activity-requests
+        :show-activity-requests="filters.showActivityRequestsUser.value"
         :timeline-bounds
-        :empty-message="$t('Neturi tiesiogiai priskirtų institucijų')" @create-meeting="$emit('create-meeting', $event)"
+        :empty-message="$t('Neturi tiesiogiai priskirtų institucijų')"
+        @create-meeting="$emit('create-meeting', $event)"
         @create-check-in="$emit('create-check-in', $event)"
         @fullscreen="toggle"
-        @range-changed="(min: Date, max: Date) => $emit('range-changed', min, max)" />
+        @range-changed="(min: Date, max: Date) => $emit('range-changed', min, max)"
+      />
     </OverviewSection>
   </FocusModeFrame>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, watch, toRef } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarRange } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, onMounted, watch, toRef } from 'vue';
 
+import type {
+  GanttAgendaLoader,
+  GanttLoadingSegment,
+  GanttTimelineBounds,
+} from '@/Components/Graphs/types';
 import FocusModeFrame from '@/Components/Patterns/FocusModeFrame.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 
+import { useTimelineFilters } from '../Composables/useTimelineFilters';
+import { useUserTimelineData } from '../Composables/useUserTimelineData';
 import type {
   AtstovavimasInstitution,
   GanttMeeting,
@@ -64,12 +99,9 @@ import type {
   GanttDutyMember,
   InactivePeriod,
 } from '../types';
-import { useTimelineFilters } from '../Composables/useTimelineFilters';
-import { useUserTimelineData } from '../Composables/useUserTimelineData';
-
+import GanttFilterDropdown from './GanttFilterDropdown.vue';
 import TimelineGanttChart from './TimelineGanttChart.vue';
 import TimelineGanttSkeleton from './TimelineGanttSkeleton.vue';
-import GanttFilterDropdown from './GanttFilterDropdown.vue';
 
 interface Props {
   institutions: AtstovavimasInstitution[];
@@ -111,9 +143,11 @@ onMounted(() => {
   });
 
   // If filter was persisted as ON, trigger lazy load on mount
-  if (filters.showRelatedInstitutionsUser.value
-    && !filters.relatedInstitutionsLoaded.value
-    && (props.relatedInstitutions?.length ?? 0) === 0) {
+  if (
+    filters.showRelatedInstitutionsUser.value &&
+    !filters.relatedInstitutionsLoaded.value &&
+    (props.relatedInstitutions?.length ?? 0) === 0
+  ) {
     filters.loadRelatedInstitutions();
   }
 });
@@ -134,12 +168,19 @@ const hasRelatedInstitutions = computed(() => {
 });
 
 // When "show related institutions" filter is toggled on, trigger lazy load if not already loaded
-watch(() => filters.showRelatedInstitutionsUser.value, (newValue) => {
-  // Load if: filter is ON, data hasn't been loaded yet, and no data exists yet
-  if (newValue && !filters.relatedInstitutionsLoaded.value && (props.relatedInstitutions?.length ?? 0) === 0) {
-    filters.loadRelatedInstitutions();
-  }
-});
+watch(
+  () => filters.showRelatedInstitutionsUser.value,
+  (newValue) => {
+    // Load if: filter is ON, data hasn't been loaded yet, and no data exists yet
+    if (
+      newValue &&
+      !filters.relatedInstitutionsLoaded.value &&
+      (props.relatedInstitutions?.length ?? 0) === 0
+    ) {
+      filters.loadRelatedInstitutions();
+    }
+  },
+);
 
 // Use composable for merged timeline data (handles related institutions merging)
 const relatedInstitutionsRef = computed(() => props.relatedInstitutions ?? []);
@@ -148,7 +189,9 @@ const meetingsRef = toRef(props, 'meetings');
 const baseDutyMembersRef = computed(() => props.dutyMembers ?? []);
 const baseInactivePeriodsRef = computed(() => props.inactivePeriods ?? []);
 const baseInstitutionNamesRef = toRef(props, 'institutionNames');
-const baseInstitutionHasPublicMeetingsRef = computed(() => props.institutionHasPublicMeetings ?? {});
+const baseInstitutionHasPublicMeetingsRef = computed(
+  () => props.institutionHasPublicMeetings ?? {},
+);
 const baseInstitutionPeriodicityRef = computed(() => props.institutionPeriodicity ?? {});
 
 const {

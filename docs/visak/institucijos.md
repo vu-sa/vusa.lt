@@ -108,13 +108,13 @@ Eilutėje rodomas pavadinimas, padalinys, tipai ir narių skaičius. Greitieji f
 
 Lentelės stulpeliai:
 
-| Stulpelis | Ką rodo |
-|---|---|
-| **Institucija** | Pavadinimas; pagal jį galima rikiuoti |
-| **Padalinys** | Padalinio trumpinys |
-| **Veiklos būklė** | Ar posėdžiai vyksta laiku – rodoma tik [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) pažymėtų organų nearchyvuotoms institucijoms (žr. [periodiškumą](#periodiskumas)); kitoms rodomas brūkšnys `—` |
-| **Nariai** | Dabartinių ir visų narių skaičius. Atvėrus nariai su jų laikotarpiais rodomi tik galintiems matyti instituciją |
-| **Tipas**, **Sukurta**, **Atnaujinta** | Paslėpti, įjungiami meniu **Stulpeliai**. Pagal datas galima rikiuoti paspaudus antraštę |
+| Stulpelis                              | Ką rodo                                                                                                                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Institucija**                        | Pavadinimas; pagal jį galima rikiuoti                                                                                                                                                                              |
+| **Padalinys**                          | Padalinio trumpinys                                                                                                                                                                                                |
+| **Veiklos būklė**                      | Ar posėdžiai vyksta laiku – rodoma tik [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) pažymėtų organų nearchyvuotoms institucijoms (žr. [periodiškumą](#periodiskumas)); kitoms rodomas brūkšnys `—` |
+| **Nariai**                             | Dabartinių ir visų narių skaičius. Atvėrus nariai su jų laikotarpiais rodomi tik galintiems matyti instituciją                                                                                                     |
+| **Tipas**, **Sukurta**, **Atnaujinta** | Paslėpti, įjungiami meniu **Stulpeliai**. Pagal datas galima rikiuoti paspaudus antraštę                                                                                                                           |
 
 [Archyvuotos](#aktyvumas) institucijos sąraše iš pradžių nerodomos; jos randamos filtru **Būsena**. Neatskaitomų organų (pvz., VU SA organų, kai
 nustatymuose pažymėti tik VU organai) institucijos taip pat neturi veiklos būklės ir neįtraukiamos
@@ -137,8 +137,8 @@ Nebeveikianti institucija archyvuojama iš meniu **⋯** arba formos apačioje. 
 [Archyvuoti ar ištrinti?](/pagrindai/platforma#archyvavimas) Archyvavus instituciją:
 
 - dabartinių narių laikotarpiai užbaigiami: paskutinė pareigų diena įrašoma vakar, todėl iš jų gaunama prieiga
-  baigiasi iškart. Tai taikoma ir kitų padalinių deleguotiems nariams bei *ex officio* pareigoms, taip pat
-  ir *ex officio* pareigoms, kurios iš šios institucijos gaunamos kitur;
+  baigiasi iškart. Tai taikoma ir kitų padalinių deleguotiems nariams bei _ex officio_ pareigoms, taip pat
+  ir _ex officio_ pareigoms, kurios iš šios institucijos gaunamos kitur;
 - neatliktos jos užduotys atšaukiamos, naujų nekuriama;
 - jos viešas kontaktų puslapis nebepasiekiamas arba nukreipia į [veiklą tęsiančią instituciją](#pertvarkymas), ji neberodoma viešuose sąrašuose ir paieškoje. Posėdžių viešumas
   priklauso nuo [jų nustatymų](/sistema/nustatymai#posedziai);
@@ -280,17 +280,17 @@ Jei posėdžių matyti negali, jų duomenys kortelėje taip pat nerodomi.
 
 Skirtukai:
 
-| Skirtukas | Kas jame |
-|---|---|
-| **Santrauka** | Trys paskutiniai posėdžiai (ar užpildyti, kaip sutapo balsavimai, protokolas ir ataskaita), pareigybės (jei jų ne daugiau kaip trys), dabartiniai sekretoriai |
-| **Pareigybės** | Rodomas, kai pareigybių yra keturios ar daugiau: pareigybės ir jų nariai; čia keičiama pareigybių tvarka |
-| **Posėdžiai** | Institucijos posėdžiai su paieška, filtrais (metai, būsena, balsavimo atitikimas) ir eilučių arba lentelės vaizdu – kaip [posėdžių sąraše](/visak/posedziai) |
-| **Užduotys** | Institucijos ir jos posėdžių užduotys; skaičius rodo neatliktas. Greitieji filtrai **Vėluoja**, **Automatinės** ir **Atliktos** – kaip užduočių sąraše |
-| **Problemos** | Su institucija susietos problemos, pirmiau neišspręstos (tik jei jų yra, žr. [Problemos](/visak/problemos#posedziai)) |
-| **Ryšiai** | Visos susijusios institucijos viename sąraše, sugrupuotos pagal kryptį; rodomas, kai ryšių yra (žr. [Ryšiai](/sistema/rysiai)) |
-| **Failai** | Institucijos darbo failai SharePoint; viešai nerodomi, skirtukas rodomas, kai failų yra arba gali juos įkelti (žr. [Įrašų failai](/visak/failai)) |
-| **Užklausos atstovams** | Išsiųsti klausimai, ar vyko posėdis, ir atsakymai (žr. [Užklausos atstovams](/visak/veiklos-uzklausos#uzklausos)) |
-| **Kadencijos ir sekretoriai** | Kadencijos ir kiekvienos jų sekretoriai (tik galintiems redaguoti) |
+| Skirtukas                     | Kas jame                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Santrauka**                 | Trys paskutiniai posėdžiai (ar užpildyti, kaip sutapo balsavimai, protokolas ir ataskaita), pareigybės (jei jų ne daugiau kaip trys), dabartiniai sekretoriai |
+| **Pareigybės**                | Rodomas, kai pareigybių yra keturios ar daugiau: pareigybės ir jų nariai; čia keičiama pareigybių tvarka                                                      |
+| **Posėdžiai**                 | Institucijos posėdžiai su paieška, filtrais (metai, būsena, balsavimo atitikimas) ir eilučių arba lentelės vaizdu – kaip [posėdžių sąraše](/visak/posedziai)  |
+| **Užduotys**                  | Institucijos ir jos posėdžių užduotys; skaičius rodo neatliktas. Greitieji filtrai **Vėluoja**, **Automatinės** ir **Atliktos** – kaip užduočių sąraše        |
+| **Problemos**                 | Su institucija susietos problemos, pirmiau neišspręstos (tik jei jų yra, žr. [Problemos](/visak/problemos#posedziai))                                         |
+| **Ryšiai**                    | Visos susijusios institucijos viename sąraše, sugrupuotos pagal kryptį; rodomas, kai ryšių yra (žr. [Ryšiai](/sistema/rysiai))                                |
+| **Failai**                    | Institucijos darbo failai SharePoint; viešai nerodomi, skirtukas rodomas, kai failų yra arba gali juos įkelti (žr. [Įrašų failai](/visak/failai))             |
+| **Užklausos atstovams**       | Išsiųsti klausimai, ar vyko posėdis, ir atsakymai (žr. [Užklausos atstovams](/visak/veiklos-uzklausos#uzklausos))                                             |
+| **Kadencijos ir sekretoriai** | Kadencijos ir kiekvienos jų sekretoriai (tik galintiems redaguoti)                                                                                            |
 
 Kol ryšių nėra, tuščio skirtuko nerodoma: kas gali juos pridėti, po
 kortelėmis mato **Pridėti ryšį**. Išsaugojus pirmąjį ryšį, skirtukas atsiranda ir atveriamas.
@@ -447,16 +447,16 @@ institucijas. Jei toks adresas jau užimtas, priekyje pridedamas padalinio trump
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Institucijos narys | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
-|---|---|---|---|---|---|---|
-| Matyti sąrašą ir aktyvių institucijų viešą pusę | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti visą institucijos puslapį | – | ✓ | ✓, savo ir su jomis susietų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Fiksuoti posėdį | – | – | ✓, savo institucijose | ✓, savo padalinio | – | ✓ |
-| Pranešti „Posėdžio nebuvo“ | – | ✓ | ✓, savo institucijose | ✓, savo padalinio | – | ✓ |
-| Paklausti atstovų, ar vyko posėdis | – | – | – | ✓, savo padalinio | – | ✓ |
-| Sukurti, redaguoti, skirti sekretorius | – | – | – | ✓, savo padalinio | – | ✓ |
-| Ištrinti ir atkurti | – | – | – | ✓, savo padalinio | – | ✓ |
-| Galutinai ištrinti | – | – | – | – | – | ✓ |
+| Veiksmas                                        | Bet kuris narys | Institucijos narys | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+| ----------------------------------------------- | --------------- | ------------------ | ------------------------------------------ | -------------------------- | -------------------------------------- | -------------------------------------- |
+| Matyti sąrašą ir aktyvių institucijų viešą pusę | ✓               | ✓                  | ✓                                          | ✓                          | ✓                                      | ✓                                      |
+| Matyti visą institucijos puslapį                | –               | ✓                  | ✓, savo ir su jomis susietų                | ✓, savo padalinio          | ✓, visų padalinių                      | ✓                                      |
+| Fiksuoti posėdį                                 | –               | –                  | ✓, savo institucijose                      | ✓, savo padalinio          | –                                      | ✓                                      |
+| Pranešti „Posėdžio nebuvo“                      | –               | ✓                  | ✓, savo institucijose                      | ✓, savo padalinio          | –                                      | ✓                                      |
+| Paklausti atstovų, ar vyko posėdis              | –               | –                  | –                                          | ✓, savo padalinio          | –                                      | ✓                                      |
+| Sukurti, redaguoti, skirti sekretorius          | –               | –                  | –                                          | ✓, savo padalinio          | –                                      | ✓                                      |
+| Ištrinti ir atkurti                             | –               | –                  | –                                          | ✓, savo padalinio          | –                                      | ✓                                      |
+| Galutinai ištrinti                              | –               | –                  | –                                          | –                          | –                                      | ✓                                      |
 
 Šias atsakomybes turi:
 
@@ -478,11 +478,11 @@ Artėjant ir praėjus posėdžio terminui, sistema pati sukuria užduotį ir pak
 
 ### Kiti pranešimai ir atnaujinimai
 
-| Kada | Kas gauna | Ką |
-|---|---|---|
-| Koordinatorius [paklausia atstovų](/visak/veiklos-uzklausos#paklausti) | Dabartiniai atstovai (arba kadencijos sekretoriai) | Vieną laišką apie visas pasirinktas jų institucijas su koordinatoriaus žinute |
-| Gavėjas atsako „Neatstovauju šiai institucijai“ | Klausęs koordinatorius (automatinės užklausos atveju – institucijos koordinatoriai) | Pranešimą patikrinti institucijos atstovus |
-| Seki instituciją ir sukuriamas jos posėdis ar užpildoma darbotvarkė | Sekėjai, galintys matyti posėdį | Pranešimą |
+| Kada                                                                   | Kas gauna                                                                           | Ką                                                                            |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Koordinatorius [paklausia atstovų](/visak/veiklos-uzklausos#paklausti) | Dabartiniai atstovai (arba kadencijos sekretoriai)                                  | Vieną laišką apie visas pasirinktas jų institucijas su koordinatoriaus žinute |
+| Gavėjas atsako „Neatstovauju šiai institucijai“                        | Klausęs koordinatorius (automatinės užklausos atveju – institucijos koordinatoriai) | Pranešimą patikrinti institucijos atstovus                                    |
+| Seki instituciją ir sukuriamas jos posėdis ar užpildoma darbotvarkė    | Sekėjai, galintys matyti posėdį                                                     | Pranešimą                                                                     |
 
 - Veiklos būklė sąrašui perskaičiuojama kas naktį, o užregistravus posėdį ar pranešimą – iš karto.
 - Pridėjus ar pakeitus nario laikotarpį, sąrašo nariai atsinaujina iš karto; savaime pasibaigę

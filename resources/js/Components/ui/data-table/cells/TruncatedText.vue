@@ -1,12 +1,6 @@
 <template>
   <CellTooltip :text="tooltipText" :enabled="isTruncated">
-    <span
-      ref="el"
-      :class="[
-        lineClass,
-        props.class,
-      ]"
-    >
+    <span ref="el" :class="[lineClass, props.class]">
       {{ displayText }}
     </span>
   </CellTooltip>
@@ -19,13 +13,16 @@ import { useIsTruncated } from '@/Composables/useIsTruncated';
 
 import CellTooltip from './CellTooltip.vue';
 
-const props = withDefaults(defineProps<{
-  text?: string | null;
-  lines?: 1 | 2 | 3;
-  class?: string;
-}>(), {
-  lines: 1,
-});
+const props = withDefaults(
+  defineProps<{
+    text?: string | null;
+    lines?: 1 | 2 | 3;
+    class?: string;
+  }>(),
+  {
+    lines: 1,
+  },
+);
 
 const displayText = computed(() => props.text ?? '—');
 const tooltipText = computed(() => props.text ?? undefined);

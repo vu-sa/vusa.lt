@@ -1,9 +1,12 @@
 /**
  * Deep merge two objects
  */
-export function mergeObjects(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
+export function mergeObjects(
+  target: Record<string, unknown>,
+  source: Record<string, unknown>,
+): Record<string, unknown> {
   const merged = { ...target };
-  
+
   for (const key in source) {
     if (isObject(source[key]) && isObject(target[key])) {
       merged[key] = mergeObjects(target[key], source[key]);
@@ -11,7 +14,7 @@ export function mergeObjects(target: Record<string, unknown>, source: Record<str
       merged[key] = source[key];
     }
   }
-  
+
   return merged;
 }
 

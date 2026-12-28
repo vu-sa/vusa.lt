@@ -20,12 +20,15 @@ import { cn } from '@/Utils/Shadcn/utils';
  * grouping, so a page of ten items reads as one column rather than ten boxes. Fill it with
  * `HairlineRow`, or with `<li>`s of your own when the row shape does not fit.
  */
-const props = withDefaults(defineProps<{
-  /** `ul` when the children are `HairlineRow as="li"`; `div` for arbitrary content. */
-  as?: string;
-  class?: HTMLAttributes['class'];
-}>(), {
-  as: 'div',
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    /** `ul` when the children are `HairlineRow as="li"`; `div` for arbitrary content. */
+    as?: string;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    as: 'div',
+    class: undefined,
+  },
+);
 </script>

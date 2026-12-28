@@ -51,7 +51,10 @@ export const FormerNames = meta.story({
       ...duty,
       former_names: [
         { name: text('Tarybos narys', 'Council member'), used_until: '2024-06-30' },
-        { name: text('Fakulteto tarybos atstovas', 'Faculty council representative'), used_until: '2021-06-30' },
+        {
+          name: text('Fakulteto tarybos atstovas', 'Faculty council representative'),
+          used_until: '2021-06-30',
+        },
       ],
     },
   },
@@ -62,8 +65,17 @@ export const DelegatedUnits = meta.story({
   args: {
     duty: {
       ...duty,
-      assignable_tenants: [{ id: 2, pivot: { quota: 2 } }, { id: 3, pivot: { quota: null } }] as never,
-      current_users: [{ id: 'user-1', name: 'Ieva Petrauskaitė', pivot: { id: 'term-1', tenant_id: 2, start_date: '2026-09-01' } }] as never,
+      assignable_tenants: [
+        { id: 2, pivot: { quota: 2 } },
+        { id: 3, pivot: { quota: null } },
+      ] as never,
+      current_users: [
+        {
+          id: 'user-1',
+          name: 'Ieva Petrauskaitė',
+          pivot: { id: 'term-1', tenant_id: 2, start_date: '2026-09-01' },
+        },
+      ] as never,
     },
     assignableTenantUsers: { 2: ['user-1'], 3: [] },
   },
@@ -82,19 +94,24 @@ export const NestedWithMembers = meta.story({
     duty: {
       ...duty,
       base_duty_id: 'base-1',
-      current_users: [{
-        id: 'user-1',
-        name: 'Ieva Petrauskaitė',
-        can_view: true,
-        pivot: { id: 'term-1', start_date: '2026-09-01', end_date: null },
-      }] as never,
+      current_users: [
+        {
+          id: 'user-1',
+          name: 'Ieva Petrauskaitė',
+          can_view: true,
+          pivot: { id: 'term-1', start_date: '2026-09-01', end_date: null },
+        },
+      ] as never,
     },
     selectableBaseDuties: [{ id: 'base-1', name: 'Tarybos narys', institution_id: 'inst-1' }],
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const members = within(canvas.getByTestId('duty-members-panel'));
-    await expect(members.getByRole('link', { name: /Ieva Petrauskaitė/ })).toHaveAttribute('target', '_blank');
+    await expect(members.getByRole('link', { name: /Ieva Petrauskaitė/ })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
     const extraSettings = within(canvas.getByTestId('duty-extras-panel'));
     await userEvent.click(extraSettings.getByRole('button'));
     await expect(extraSettings.getByRole('combobox')).toHaveValue('base-1');

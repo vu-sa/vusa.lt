@@ -11,7 +11,10 @@
       {{ $t('files.ui.folders') }}
     </p>
 
-    <ul class="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3" :aria-label="$t('files.ui.folder_tree')">
+    <ul
+      class="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3"
+      :aria-label="$t('files.ui.folder_tree')"
+    >
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <li
         v-for="node in tree"
@@ -41,7 +44,9 @@
             aria-hidden="true"
           />
           <span class="truncate" :title="node.name">{{ node.name }}</span>
-          <span v-if="node.items === 0" class="ml-auto shrink-0 text-xs text-muted-foreground">{{ $t('files.ui.folder_empty_short') }}</span>
+          <span v-if="node.items === 0" class="ml-auto shrink-0 text-xs text-muted-foreground">{{
+            $t('files.ui.folder_empty_short')
+          }}</span>
         </button>
         <ItemActionsMenu
           v-if="node.child && actionsFor"
@@ -56,13 +61,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Folder, FolderOpen, Home } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import type { DirectoryEntry, ItemAction } from '../types';
 import { relativeToRoot, ROOT_PATH } from '../utils';
-
 import ItemActionsMenu from './ItemActionsMenu.vue';
 
 interface TreeNode {
@@ -78,7 +82,10 @@ interface TreeNode {
 const props = defineProps<{
   directories: DirectoryEntry[];
   currentPath: string;
-  actionsFor?: (directory: Pick<DirectoryEntry, 'path' | 'name' | 'items'>) => { actions: ItemAction[]; note?: string };
+  actionsFor?: (directory: Pick<DirectoryEntry, 'path' | 'name' | 'items'>) => {
+    actions: ItemAction[];
+    note?: string;
+  };
   /** Dropping OS files onto a folder uploads them there. */
   acceptsDrop?: boolean;
 }>();
@@ -95,7 +102,8 @@ const dropTarget = ref<string | null>(null);
 const acceptsFiles = (node: TreeNode) => Boolean(props.acceptsDrop) && !node.ancestor;
 
 function handleDragLeave(event: DragEvent) {
-  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) dropTarget.value = null;
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
+    dropTarget.value = null;
 }
 
 function handleDrop(event: DragEvent, node: TreeNode) {
@@ -109,14 +117,16 @@ function handleDrop(event: DragEvent, node: TreeNode) {
 /** Root → each ancestor → the open folder → its subfolders, so every level up stays one click away. */
 const tree = computed<TreeNode[]>(() => {
   const segments = relativeToRoot(props.currentPath).split('/').filter(Boolean);
-  const chain: TreeNode[] = [{
-    path: ROOT_PATH,
-    name: $t('files.ui.root'),
-    depth: 0,
-    current: segments.length === 0,
-    ancestor: segments.length > 0,
-    child: false,
-  }];
+  const chain: TreeNode[] = [
+    {
+      path: ROOT_PATH,
+      name: $t('files.ui.root'),
+      depth: 0,
+      current: segments.length === 0,
+      ancestor: segments.length > 0,
+      child: false,
+    },
+  ];
 
   segments.forEach((segment, index) => {
     const isCurrent = index === segments.length - 1;
@@ -134,7 +144,7 @@ const tree = computed<TreeNode[]>(() => {
 
   return [
     ...chain,
-    ...props.directories.map(directory => ({
+    ...props.directories.map((directory) => ({
       path: directory.path,
       name: directory.name,
       depth: childDepth,

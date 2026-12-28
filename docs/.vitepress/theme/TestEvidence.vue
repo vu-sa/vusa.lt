@@ -14,29 +14,41 @@
 </template>
 
 <script setup lang="ts">
-import { useData } from 'vitepress'
-import { computed } from 'vue'
+import { useData } from 'vitepress';
+import { computed } from 'vue';
 
-const repository = 'https://github.com/vu-sa/vusa.lt'
+const repository = 'https://github.com/vu-sa/vusa.lt';
 
-const { frontmatter } = useData()
+const { frontmatter } = useData();
 
-const paths = (field: string): string[] => [frontmatter.value[field] ?? []].flat().filter((item): item is string => typeof item === 'string')
-const isBrowserTest = (test: string) => test.startsWith('tests/Browser/')
+const paths = (field: string): string[] =>
+  [frontmatter.value[field] ?? []]
+    .flat()
+    .filter((item): item is string => typeof item === 'string');
+const isBrowserTest = (test: string) => test.startsWith('tests/Browser/');
 
 const groups = computed(() => {
-  const tests = paths('tests')
+  const tests = paths('tests');
 
   return [
-    { label: 'Eiga tikruose ekranuose – daro šio puslapio nuotraukas', files: paths('walkthrough') },
+    {
+      label: 'Eiga tikruose ekranuose – daro šio puslapio nuotraukas',
+      files: paths('walkthrough'),
+    },
     { label: 'Eiga „Storybook“ – išgalvoti duomenys', files: paths('story') },
-    { label: 'Serveris – taisyklės ir teisės', files: tests.filter(test => test.startsWith('tests/') && !isBrowserTest(test)) },
-    { label: 'Sąsaja – ką rodo ir leidžia ekranas', files: tests.filter(test => test.startsWith('resources/js/')) },
+    {
+      label: 'Serveris – taisyklės ir teisės',
+      files: tests.filter((test) => test.startsWith('tests/') && !isBrowserTest(test)),
+    },
+    {
+      label: 'Sąsaja – ką rodo ir leidžia ekranas',
+      files: tests.filter((test) => test.startsWith('resources/js/')),
+    },
     { label: 'Naršyklė – kaip veikia tikrame ekrane', files: tests.filter(isBrowserTest) },
-  ].filter(group => group.files.length > 0)
-})
+  ].filter((group) => group.files.length > 0);
+});
 
-const count = computed(() => groups.value.reduce((total, group) => total + group.files.length, 0))
+const count = computed(() => groups.value.reduce((total, group) => total + group.files.length, 0));
 </script>
 
 <style scoped>

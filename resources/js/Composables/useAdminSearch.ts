@@ -1,11 +1,11 @@
 import { computed, watch } from 'vue';
 
-import { useAdminSearchSession } from '@/Search/admin/searchSession';
 import { buildAdminSearchParams } from '@/Search/admin/Config/collectionSearchConfig';
-import { documentWithMatch, type HighlightedHit } from '@/Search/core/matches';
+import { useAdminSearchSession } from '@/Search/admin/searchSession';
 import { facetSearches, mergeDisjunctiveFacets } from '@/Search/core/facets';
-import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
+import { documentWithMatch, type HighlightedHit } from '@/Search/core/matches';
 import { buildProfileParams } from '@/Search/core/profiles';
+import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
 import type { AdminSearchConfig, MultiSearchResults } from '@/Search/core/types';
 
 /** The part of a Typesense search result the admin search reads. */
@@ -26,7 +26,16 @@ const RATE_LIMITED = 'Too many requests. Please wait a moment.';
 
 export const useAdminSearch = () => {
   const session = useAdminSearchSession();
-  const { config, isConfigLoading, configError, rateLimitedUntil, isRateLimited, hasExpired, fetchConfig, refreshConfig } = session;
+  const {
+    config,
+    isConfigLoading,
+    configError,
+    rateLimitedUntil,
+    isRateLimited,
+    hasExpired,
+    fetchConfig,
+    refreshConfig,
+  } = session;
   let searchAbortController: AbortController | null = null;
 
   watch(session.generation, () => searchAbortController?.abort(), { flush: 'sync' });
@@ -109,7 +118,9 @@ export const useAdminSearch = () => {
   };
 
   /** Sends a request, and once more when its keys were refused; `send` builds the body so the retry carries the new keys. */
-  const sendWithCurrentKeys = async <R extends { status: number }>(send: (requestConfig: AdminSearchConfig) => Promise<R>): Promise<R> => {
+  const sendWithCurrentKeys = async <R extends { status: number }>(
+    send: (requestConfig: AdminSearchConfig) => Promise<R>,
+  ): Promise<R> => {
     const response = await send(await currentConfig());
     if (response.status !== 401) return response;
 
@@ -121,7 +132,8 @@ export const useAdminSearch = () => {
 
   /** Aborts the previous search; a retry keeps its turn only while no newer search has taken it. */
   const claimSearch = (request: { controller?: AbortController }): AbortSignal => {
-    if (request.controller && searchAbortController !== request.controller) throw new DOMException('Search was cancelled', 'AbortError');
+    if (request.controller && searchAbortController !== request.controller)
+      throw new DOMException('Search was cancelled', 'AbortError');
     searchAbortController?.abort();
     request.controller = searchAbortController = new AbortController();
 
@@ -171,25 +183,53 @@ export const useAdminSearch = () => {
     requestConfig: AdminSearchConfig,
     collection: string,
     params: Record<string, string>,
-    { signal, facetFilters = {}, initialFacetFilterBy }: {
+    {
+      signal,
+      facetFilters = {},
+      initialFacetFilterBy,
+    }: {
       signal?: AbortSignal;
       facetFilters?: Record<string, string>;
       initialFacetFilterBy?: string;
     } = {},
-  ): Promise<{ status: number; data?: CollectionSearchResult; initialFacets?: CollectionSearchResult['facet_counts']; errorText?: string }> => {
+  ): Promise<{
+    status: number;
+    data?: CollectionSearchResult;
+    initialFacets?: CollectionSearchResult['facet_counts'];
+    errorText?: string;
+  }> => {
     const entry = requestConfig.collections[collection];
     if (!entry?.key?.trim()) throw new Error(`No API key available for collection: ${collection}`);
 
     const profiled = buildAdminSearchParams(collection, requestConfig, params);
-    const searches: Array<Record<string, unknown>> = facetSearches(profiled, facetFilters)
-      .map(search => ({ 'collection': entry.name || collection, 'x-typesense-api-key': entry.key, ...search }));
-    const needsFacetUniverse = initialFacetFilterBy !== undefined
-      && (String(profiled.q).trim() !== '*' || String(profiled.filter_by ?? '') !== initialFacetFilterBy);
+    const searches: Array<Record<string, unknown>> = facetSearches(profiled, facetFilters).map(
+      (search) => ({
+        collection: entry.name || collection,
+        'x-typesense-api-key': entry.key,
+        ...search,
+      }),
+    );
+    const needsFacetUniverse =
+      initialFacetFilterBy !== undefined &&
+      (String(profiled.q).trim() !== '*' ||
+        String(profiled.filter_by ?? '') !== initialFacetFilterBy);
     if (needsFacetUniverse) {
-      searches.push({ ...searches[0], q: '*', filter_by: initialFacetFilterBy, per_page: 0, page: 1, max_facet_values: 100 });
+      searches.push({
+        ...searches[0],
+        q: '*',
+        filter_by: initialFacetFilterBy,
+        per_page: 0,
+        page: 1,
+        max_facet_values: 100,
+      });
     }
 
-    const { status, results, errorText } = await postMultiSearch(requestConfig, requestConfig.headerKey || entry.key, searches, signal);
+    const { status, results, errorText } = await postMultiSearch(
+      requestConfig,
+      requestConfig.headerKey || entry.key,
+      searches,
+      signal,
+    );
     if (status !== 200) return { status, errorText };
 
     // multi_search answers 200 and reports each search's failure inside its result.
@@ -201,8 +241,14 @@ export const useAdminSearch = () => {
     }
 
     const universe = needsFacetUniverse ? results.at(-1) : result;
-    const initialFacets = initialFacetFilterBy !== undefined ? universe?.facet_counts ?? [] : undefined;
-    if (Object.keys(facetFilters).length) result.facet_counts = mergeDisjunctiveFacets(result.facet_counts ?? [], Object.keys(facetFilters), results.slice(1));
+    const initialFacets =
+      initialFacetFilterBy !== undefined ? (universe?.facet_counts ?? []) : undefined;
+    if (Object.keys(facetFilters).length)
+      result.facet_counts = mergeDisjunctiveFacets(
+        result.facet_counts ?? [],
+        Object.keys(facetFilters),
+        results.slice(1),
+      );
 
     return { status: 200, data: result, initialFacets };
   };
@@ -242,8 +288,8 @@ export const useAdminSearch = () => {
 
           searches.push({
             ...buildProfileParams(profile, { q: query || '*' }, requestConfig.searchLocale),
-            'collection': entry.name,
-            'per_page': limit,
+            collection: entry.name,
+            per_page: limit,
             ...(filterBy && { filter_by: filterBy }),
             'x-typesense-api-key': entry.key,
           });
@@ -266,7 +312,8 @@ export const useAdminSearch = () => {
         throw new Error('Neturi prieigos prie paieškos. Pabandyk perkrauti puslapį.');
       }
       if (response.status === 429) throw new Error(RATE_LIMITED);
-      if (response.status !== 200) throw new Error(`Search request failed: ${response.status} - ${response.errorText}`);
+      if (response.status !== 200)
+        throw new Error(`Search request failed: ${response.status} - ${response.errorText}`);
       if (searchOrder.length === 0) return {};
 
       // Initialize empty results
@@ -281,19 +328,21 @@ export const useAdminSearch = () => {
         }
 
         // The int64 score exceeds JS's safe-integer range; keep it as a string for BigInt comparison.
-        const hits = searchResult?.hits?.map(
-          (hit: {
-            document: Record<string, unknown>;
-            highlights?: HighlightedHit['highlights'];
-            text_match?: number;
-            text_match_info?: { score?: string; tokens_matched?: number };
-          }) => ({
-            ...documentWithMatch(hit),
-            _text_match: hit.text_match_info?.score
-              ?? (hit.text_match != null ? String(hit.text_match) : '0'),
-            _tokens_matched: hit.text_match_info?.tokens_matched ?? 0,
-          }),
-        ) || [];
+        const hits =
+          searchResult?.hits?.map(
+            (hit: {
+              document: Record<string, unknown>;
+              highlights?: HighlightedHit['highlights'];
+              text_match?: number;
+              text_match_info?: { score?: string; tokens_matched?: number };
+            }) => ({
+              ...documentWithMatch(hit),
+              _text_match:
+                hit.text_match_info?.score ??
+                (hit.text_match != null ? String(hit.text_match) : '0'),
+              _tokens_matched: hit.text_match_info?.tokens_matched ?? 0,
+            }),
+          ) || [];
         results[collectionKey] = {
           hits,
           found: typeof searchResult?.found === 'number' ? searchResult.found : hits.length,
@@ -301,8 +350,7 @@ export const useAdminSearch = () => {
       });
 
       return results;
-    }
-    catch (error: unknown) {
+    } catch (error: unknown) {
       // Don't throw for aborted requests (user typed new query)
       if (ErrorUtils.isAbortError(error)) {
         return {};
@@ -310,8 +358,7 @@ export const useAdminSearch = () => {
       // Use ErrorUtils for consistent error handling
       const searchError = ErrorUtils.fromError(error, 'multi-search');
       throw new Error(searchError.userMessage, { cause: error });
-    }
-    finally {
+    } finally {
       if (searchAbortController === request.controller) searchAbortController = null;
     }
   };
@@ -345,14 +392,7 @@ export const useAdminSearch = () => {
     page: number;
     totalPages: number;
   }> => {
-    const {
-      filterBy,
-      sortBy,
-      facetBy,
-      queryBy,
-      perPage = 24,
-      page = 1,
-    } = options;
+    const { filterBy, sortBy, facetBy, queryBy, perPage = 24, page = 1 } = options;
 
     const request: { controller?: AbortController } = {};
 
@@ -360,39 +400,48 @@ export const useAdminSearch = () => {
       const response = await sendWithCurrentKeys(async (requestConfig) => {
         const signal = claimSearch(request);
 
-        return postCollectionSearch(requestConfig, collection, {
-          q: query || '*',
-          ...(queryBy ? { query_by: queryBy } : {}),
-          per_page: String(perPage),
-          page: String(page),
-          facet_by: facetBy,
-          max_facet_values: options.includeInitialFacets ? '100' : '50',
-          ...(filterBy ? { filter_by: filterBy } : {}),
-          ...(sortBy ? { sort_by: sortBy } : {}),
-        }, {
-          signal,
-          facetFilters: options.facetFilters,
-          initialFacetFilterBy: options.includeInitialFacets ? options.initialFacetFilterBy ?? '' : undefined,
-        });
+        return postCollectionSearch(
+          requestConfig,
+          collection,
+          {
+            q: query || '*',
+            ...(queryBy ? { query_by: queryBy } : {}),
+            per_page: String(perPage),
+            page: String(page),
+            facet_by: facetBy,
+            max_facet_values: options.includeInitialFacets ? '100' : '50',
+            ...(filterBy ? { filter_by: filterBy } : {}),
+            ...(sortBy ? { sort_by: sortBy } : {}),
+          },
+          {
+            signal,
+            facetFilters: options.facetFilters,
+            initialFacetFilterBy: options.includeInitialFacets
+              ? (options.initialFacetFilterBy ?? '')
+              : undefined,
+          },
+        );
       });
 
-      if (response.status === 401) throw new Error('Search authentication failed. Please reload the page.');
+      if (response.status === 401)
+        throw new Error('Search authentication failed. Please reload the page.');
       if (response.status === 429) throw new Error(RATE_LIMITED);
-      if (response.status !== 200) throw new Error(`Search failed: ${response.status} - ${response.errorText}`);
+      if (response.status !== 200)
+        throw new Error(`Search failed: ${response.status} - ${response.errorText}`);
 
-      if (request.controller?.signal.aborted) throw new DOMException('Search was cancelled', 'AbortError');
+      if (request.controller?.signal.aborted)
+        throw new DOMException('Search was cancelled', 'AbortError');
       const data = response.data ?? {};
 
       return {
-        hits: (data.hits?.map(hit => documentWithMatch(hit)) || []) as T[],
+        hits: (data.hits?.map((hit) => documentWithMatch(hit)) || []) as T[],
         initialFacets: response.initialFacets,
         totalHits: data.found || 0,
         facets: data.facet_counts || [],
         page: data.page || page,
         totalPages: Math.ceil((data.found || 0) / perPage),
       };
-    }
-    catch (error: unknown) {
+    } catch (error: unknown) {
       // Don't throw for aborted requests
       if (ErrorUtils.isAbortError(error)) {
         throw error;
@@ -400,8 +449,7 @@ export const useAdminSearch = () => {
       // Re-throw with consistent error handling
       const searchError = ErrorUtils.fromError(error, 'faceted-search');
       throw new Error(searchError.userMessage, { cause: error });
-    }
-    finally {
+    } finally {
       if (searchAbortController === request.controller) searchAbortController = null;
     }
   };
@@ -431,7 +479,7 @@ export const useAdminSearch = () => {
     if (directIds.length === 0) return false;
 
     // If any of the result's institutions are in the direct list, it's not "related"
-    const hasDirectMatch = institutionIds.some(id => directIds.includes(id));
+    const hasDirectMatch = institutionIds.some((id) => directIds.includes(id));
 
     return !hasDirectMatch;
   };
@@ -444,18 +492,30 @@ export const useAdminSearch = () => {
     return config.value?.collections?.[collection]?.directInstitutionIds || [];
   };
 
-  const searchFacetValues = async (collection: string, field: string, text: string, options: { query: string; filterBy?: string; queryBy?: string; signal?: AbortSignal }) => {
-    const response = await sendWithCurrentKeys(requestConfig => postCollectionSearch(requestConfig, collection, {
-      q: options.query,
-      ...(options.queryBy ? { query_by: options.queryBy } : {}),
-      facet_by: field,
-      facet_query: `${field}:${text}`,
-      per_page: '0',
-      max_facet_values: '100',
-      filter_by: options.filterBy || '',
-    }, { signal: options.signal }));
+  const searchFacetValues = async (
+    collection: string,
+    field: string,
+    text: string,
+    options: { query: string; filterBy?: string; queryBy?: string; signal?: AbortSignal },
+  ) => {
+    const response = await sendWithCurrentKeys((requestConfig) =>
+      postCollectionSearch(
+        requestConfig,
+        collection,
+        {
+          q: options.query,
+          ...(options.queryBy ? { query_by: options.queryBy } : {}),
+          facet_by: field,
+          facet_query: `${field}:${text}`,
+          per_page: '0',
+          max_facet_values: '100',
+          filter_by: options.filterBy || '',
+        },
+        { signal: options.signal },
+      ),
+    );
     if (response.status !== 200) throw new Error(response.errorText || 'Facet search failed');
-    return response.data?.facet_counts?.find(facet => facet.field_name === field)?.counts ?? [];
+    return response.data?.facet_counts?.find((facet) => facet.field_name === field)?.counts ?? [];
   };
 
   return {

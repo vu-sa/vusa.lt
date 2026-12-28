@@ -8,12 +8,14 @@ afterEach(() => vi.useRealTimers());
 
 it('stops scheduling frames when the ornament is put down', async () => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
-  const wrapper = mount(defineComponent({
-    setup() {
-      return useHangingOrnament(ref<SVGGraphicsElement | null>(null));
-    },
-    render: () => h('div'),
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        return useHangingOrnament(ref<SVGGraphicsElement | null>(null));
+      },
+      render: () => h('div'),
+    }),
+  );
 
   wrapper.vm.pickUp();
   expect(vi.getTimerCount()).toBe(0);

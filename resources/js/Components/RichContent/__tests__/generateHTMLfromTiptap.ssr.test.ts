@@ -14,15 +14,24 @@ describe('generateHTMLfromTiptap without a DOM', () => {
         { type: 'paragraph', content: [{ type: 'text', text: 'Server text' }] },
         {
           type: 'table',
-          content: [{
-            type: 'tableRow',
-            content: [{ type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Cell' }] }] }],
-          }],
+          content: [
+            {
+              type: 'tableRow',
+              content: [
+                {
+                  type: 'tableCell',
+                  content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Cell' }] }],
+                },
+              ],
+            },
+          ],
         },
       ],
     });
 
     expect(html).toContain('<p>Server text</p>');
-    expect(html).toMatch(/<div class="tableWrapper"><table class="rc-table"[^>]*>.*Cell.*<\/table><\/div>/);
+    expect(html).toMatch(
+      /<div class="tableWrapper"><table class="rc-table"[^>]*>.*Cell.*<\/table><\/div>/,
+    );
   });
 });

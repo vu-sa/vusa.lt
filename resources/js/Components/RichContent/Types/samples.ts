@@ -18,7 +18,7 @@ const PLACEHOLDER_IMAGES = [
 function tiptapDoc(paragraphs: string[]) {
   return {
     type: 'doc',
-    content: paragraphs.map(text => ({
+    content: paragraphs.map((text) => ({
       type: 'paragraph',
       content: [{ type: 'text', text }],
     })),
@@ -42,7 +42,7 @@ export interface ContentSample {
 }
 
 export const contentSamples: Record<string, () => ContentSample> = {
-  'tiptap': () => ({
+  tiptap: () => ({
     json_content: tiptapDoc(LOREM),
   }),
   'shadcn-accordion': () => ({
@@ -61,7 +61,7 @@ export const contentSamples: Record<string, () => ContentSample> = {
       { colspan: 'col-span-3', image: PLACEHOLDER_IMAGES[1], alt: 'Bendruomenės susitikimas' },
     ],
   }),
-  'hero': () => ({
+  hero: () => ({
     json_content: {
       title: 'Prisijunk prie bendruomenės',
       description: 'Atrask naujas galimybes ir rask bendraminčių.',
@@ -84,7 +84,7 @@ export const contentSamples: Record<string, () => ContentSample> = {
     ],
     options: { title: 'VU SA skaičiais' },
   }),
-  'form': () => ({
+  form: () => ({
     json_content: {},
     options: { formId: 'sample' },
     resolved: {
@@ -95,8 +95,20 @@ export const contentSamples: Record<string, () => ContentSample> = {
         name: 'Pasiūlyk idėją',
         description: null,
         form_fields: [
-          { id: 'sample-1', label: 'Tavo idėja', type: 'string', subtype: 'textarea', is_required: true },
-          { id: 'sample-2', label: 'El. paštas', type: 'string', subtype: 'email', is_required: false },
+          {
+            id: 'sample-1',
+            label: 'Tavo idėja',
+            type: 'string',
+            subtype: 'textarea',
+            is_required: true,
+          },
+          {
+            id: 'sample-2',
+            label: 'El. paštas',
+            type: 'string',
+            subtype: 'email',
+            is_required: false,
+          },
         ],
       },
     },
@@ -161,36 +173,90 @@ export const contentSamples: Record<string, () => ContentSample> = {
       },
     ],
     // Autoplay off — the picker previews must never start rotating on their own.
-    options: { autoplay: false, autoplayDelay: 8000, showArrows: true, showIndicators: true, scrim: 'medium', height: 'md' },
+    options: {
+      autoplay: false,
+      autoplayDelay: 8000,
+      showArrows: true,
+      showIndicators: true,
+      scrim: 'medium',
+      height: 'md',
+    },
   }),
   'card-stack': () => ({
     json_content: [
-      { icon: 'book-open', title: 'Studijos', description: 'Kokybiškos studijos ir joms pritaikyta aplinka.' },
-      { icon: 'users', title: 'Bendruomenė', description: 'Stipri ir vieninga universiteto bendruomenė.' },
-      { icon: 'trending-up', title: 'Tobulėjimas', description: 'Asmeninis ir profesinis augimas.' },
+      {
+        icon: 'book-open',
+        title: 'Studijos',
+        description: 'Kokybiškos studijos ir joms pritaikyta aplinka.',
+      },
+      {
+        icon: 'users',
+        title: 'Bendruomenė',
+        description: 'Stipri ir vieninga universiteto bendruomenė.',
+      },
+      {
+        icon: 'trending-up',
+        title: 'Tobulėjimas',
+        description: 'Asmeninis ir profesinis augimas.',
+      },
     ],
     options: { autoplay: false, autoplayDelay: 5000, hintText: 'Spustelėk kortelę' },
   }),
   'photo-gallery': () => ({
-    json_content: PLACEHOLDER_IMAGES.map((src, i) => ({ src, alt: `Nuotrauka ${i + 1}`, heightClass: 'h-40', decorations: [] })),
+    json_content: PLACEHOLDER_IMAGES.map((src, i) => ({
+      src,
+      alt: `Nuotrauka ${i + 1}`,
+      heightClass: 'h-40',
+      decorations: [],
+    })),
     options: { columns: '3', gap: 'medium', showLightbox: false },
   }),
   'link-list': () => ({
     json_content: { links: [] },
-    options: { title: 'Naujausios naujienos', source: 'news', mode: 'latest', limit: 3, style: 'photo' },
+    options: {
+      title: 'Naujausios naujienos',
+      source: 'news',
+      mode: 'latest',
+      limit: 3,
+      style: 'photo',
+    },
     resolved: {
       type: 'link-list',
       items: [
-        { id: 1, title: 'Prasideda studentų atstovų rinkimai', href: '#', imageUrl: PLACEHOLDER_IMAGES[0], publishedAt: '2026-01-10T00:00:00+00:00' },
-        { id: 2, title: 'Naujas bendradarbiavimas su fakultetais', href: '#', imageUrl: PLACEHOLDER_IMAGES[1], publishedAt: '2026-01-05T00:00:00+00:00' },
-        { id: 3, title: 'Kviečiame į metinį susitikimą', href: '#', imageUrl: PLACEHOLDER_IMAGES[2], publishedAt: '2025-12-20T00:00:00+00:00' },
+        {
+          id: 1,
+          title: 'Prasideda studentų atstovų rinkimai',
+          href: '#',
+          imageUrl: PLACEHOLDER_IMAGES[0],
+          publishedAt: '2026-01-10T00:00:00+00:00',
+        },
+        {
+          id: 2,
+          title: 'Naujas bendradarbiavimas su fakultetais',
+          href: '#',
+          imageUrl: PLACEHOLDER_IMAGES[1],
+          publishedAt: '2026-01-05T00:00:00+00:00',
+        },
+        {
+          id: 3,
+          title: 'Kviečiame į metinį susitikimą',
+          href: '#',
+          imageUrl: PLACEHOLDER_IMAGES[2],
+          publishedAt: '2025-12-20T00:00:00+00:00',
+        },
       ],
       meta: { total: 3, truncated: false, droppedForLocale: 0 },
     },
   }),
   'event-list': () => ({
     json_content: {},
-    options: { title: 'Pirmakursių stovyklos', mode: 'upcoming', groupBy: 'tenant', limit: 12, style: 'cards' },
+    options: {
+      title: 'Pirmakursių stovyklos',
+      mode: 'upcoming',
+      groupBy: 'tenant',
+      limit: 12,
+      style: 'cards',
+    },
     resolved: {
       type: 'event-list',
       groups: [
@@ -198,14 +264,34 @@ export const contentSamples: Record<string, () => ContentSample> = {
           key: '1',
           label: 'VU SA MIF',
           items: [
-            { id: 1, title: 'MIF stovykla', date: '2026-08-25T09:00:00+00:00', endDate: '2026-08-27T18:00:00+00:00', location: 'Trakai', isAllDay: false, ctoUrl: null, imageUrl: PLACEHOLDER_IMAGES[0], href: '#' },
+            {
+              id: 1,
+              title: 'MIF stovykla',
+              date: '2026-08-25T09:00:00+00:00',
+              endDate: '2026-08-27T18:00:00+00:00',
+              location: 'Trakai',
+              isAllDay: false,
+              ctoUrl: null,
+              imageUrl: PLACEHOLDER_IMAGES[0],
+              href: '#',
+            },
           ],
         },
         {
           key: '2',
           label: 'VU SA FF',
           items: [
-            { id: 2, title: 'FF stovykla', date: '2026-08-20T09:00:00+00:00', endDate: '2026-08-22T18:00:00+00:00', location: 'Druskininkai', isAllDay: false, ctoUrl: null, imageUrl: PLACEHOLDER_IMAGES[1], href: '#' },
+            {
+              id: 2,
+              title: 'FF stovykla',
+              date: '2026-08-20T09:00:00+00:00',
+              endDate: '2026-08-22T18:00:00+00:00',
+              location: 'Druskininkai',
+              isAllDay: false,
+              ctoUrl: null,
+              imageUrl: PLACEHOLDER_IMAGES[1],
+              href: '#',
+            },
           ],
         },
       ],
@@ -213,26 +299,53 @@ export const contentSamples: Record<string, () => ContentSample> = {
       meta: { total: 2, truncated: false, style: 'cards' },
     },
   }),
-  'section': () => ({
+  section: () => ({
     json_content: {},
-    options: { title: 'VU SA skaičiais', subtitle: 'Sužinok daugiau apie mus', background: 'muted', padding: 'lg' },
+    options: {
+      title: 'VU SA skaičiais',
+      subtitle: 'Sužinok daugiau apie mus',
+      background: 'muted',
+      padding: 'lg',
+    },
   }),
   'process-steps': () => ({
     json_content: [
-      { title: 'Užpildyk anketą', text: 'Trumpa registracija – užtenka penkių minučių ir studento pažymėjimo.' },
-      { title: 'Susitikime pokalbiui', text: 'Pasikalbėsime apie tai, kas tau įdomu, ir kur galėtum prisidėti.' },
-      { title: 'Pradėk veikti', text: 'Prisijungsi prie komandos ir gausi mentorių pirmiesiems mėnesiams.' },
+      {
+        title: 'Užpildyk anketą',
+        text: 'Trumpa registracija – užtenka penkių minučių ir studento pažymėjimo.',
+      },
+      {
+        title: 'Susitikime pokalbiui',
+        text: 'Pasikalbėsime apie tai, kas tau įdomu, ir kur galėtum prisidėti.',
+      },
+      {
+        title: 'Pradėk veikti',
+        text: 'Prisijungsi prie komandos ir gausi mentorių pirmiesiems mėnesiams.',
+      },
     ],
-    options: { title: 'Kaip prisijungti', eyebrow: 'Procesas', columns: 3, align: 'start', background: 'none', padding: 'lg' },
+    options: {
+      title: 'Kaip prisijungti',
+      eyebrow: 'Procesas',
+      columns: 3,
+      align: 'start',
+      background: 'none',
+      padding: 'lg',
+    },
   }),
   'person-quote': () => ({
     json_content: {
-      quote: tiptapDoc(['Narystė VU SA man atvėrė galimybę prisidėti prie realių pokyčių universitete.']),
-      snapshot: { name: 'Vardenė Pavardenė', photoUrl: PLACEHOLDER_IMAGES[4], attribution: 'Koordinatorė, VU SA MIF' },
+      quote: tiptapDoc([
+        'Narystė VU SA man atvėrė galimybę prisidėti prie realių pokyčių universitete.',
+      ]),
+      snapshot: {
+        name: 'Vardenė Pavardenė',
+        photoUrl: PLACEHOLDER_IMAGES[4],
+        attribution: 'Koordinatorė, VU SA MIF',
+      },
     },
     options: { showAvatar: true },
   }),
-  'timetable': () => ({
+  timetable: () => ({
     json_content: [
       { startTime: '10:00', endTime: '10:30', title: 'Registracija ir kava' },
       { startTime: '10:30', endTime: '11:15', title: 'Įvadinė pristatymas' },

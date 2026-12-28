@@ -4,7 +4,11 @@
     left selection, suggestions and save competing for the bottom of the screen.
   -->
   <Sheet v-if="isCompact" :open @update:open="emit('update:open', $event)">
-    <SheetContent side="bottom" class="flex max-h-[80dvh] flex-col gap-0 p-0" data-slot="dutiable-timeline-side-panel">
+    <SheetContent
+      side="bottom"
+      class="flex max-h-[80dvh] flex-col gap-0 p-0"
+      data-slot="dutiable-timeline-side-panel"
+    >
       <SheetHeader class="sr-only">
         <SheetTitle>{{ $t('dutiables.timeline.dock.open_panel') }}</SheetTitle>
         <SheetDescription>{{ $t('dutiables.timeline.help.title') }}</SheetDescription>
@@ -31,8 +35,14 @@
 </template>
 
 <script setup lang="ts">
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/Components/ui/sheet';
 import { useBelow } from '@/Composables/useAtLeast';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 
 defineProps<{
   /** Only the phone sheet opens and closes; the desktop column is always there. */

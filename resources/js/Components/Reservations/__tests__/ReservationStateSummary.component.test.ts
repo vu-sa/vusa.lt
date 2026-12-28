@@ -63,7 +63,7 @@ describe('ReservationStateSummary', () => {
 
     expect(breakdown.text()).toContain('Pateikta');
     expect(breakdown.text()).toContain('Paskolinta');
-    expect(breakdown.findAll('li').map(item => item.text())).toEqual([
+    expect(breakdown.findAll('li').map((item) => item.text())).toEqual([
       'Pateikta2',
       'Paskolinta1',
     ]);

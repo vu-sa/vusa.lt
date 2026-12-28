@@ -16,9 +16,22 @@ export const INFIX_FIELDS: Record<string, Set<string>> = {
   pages: new Set(['title', 'meta_description']),
   calendar: new Set(['title', 'title_lt', 'title_en']),
   institutions: new Set(['name_lt', 'name_en', 'short_name_lt', 'short_name_en', 'alias']),
-  documents: new Set(['title', 'summary', 'name', 'content_type', 'document_year', 'document_date_formatted']),
+  documents: new Set([
+    'title',
+    'summary',
+    'name',
+    'content_type',
+    'document_year',
+    'document_date_formatted',
+  ]),
   resources: new Set(['name_lt', 'name_en', 'description_lt', 'description_en', 'location']),
-  duties: new Set(['name_lt', 'name_en', 'former_names', 'institution_name_lt', 'institution_name_en']),
+  duties: new Set([
+    'name_lt',
+    'name_en',
+    'former_names',
+    'institution_name_lt',
+    'institution_name_en',
+  ]),
 };
 
 /**
@@ -37,6 +50,6 @@ export function buildInfix(queryBy: string, collection: string): string {
 
   return queryBy
     .split(',')
-    .map(field => (infixFields.has(field.trim()) ? 'fallback' : 'off'))
+    .map((field) => (infixFields.has(field.trim()) ? 'fallback' : 'off'))
     .join(',');
 }

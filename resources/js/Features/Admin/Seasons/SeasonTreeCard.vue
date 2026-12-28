@@ -9,14 +9,27 @@
       ]"
     >
       <div class="pointer-events-none h-28 w-24 shrink-0" aria-hidden="true">
-        <SeasonTreeThumbnail :label="$t('season.tree.label', { year: String(tree.year) })" :ornaments="tree.ornaments" :snow="tree.snowCover" />
+        <SeasonTreeThumbnail
+          :label="$t('season.tree.label', { year: String(tree.year) })"
+          :ornaments="tree.ornaments"
+          :snow="tree.snowCover"
+        />
       </div>
       <span class="flex min-w-0 flex-col gap-1">
-        <span class="text-sm text-muted-foreground">{{ $t('season.card.count', { count: String(tree.count) }) }}</span>
-        <span class="font-bold text-foreground underline-offset-4 group-hover:underline" data-slot="season-tree-card-action">
+        <span class="text-sm text-muted-foreground">{{
+          $t('season.card.count', { count: String(tree.count) })
+        }}</span>
+        <span
+          class="font-bold text-foreground underline-offset-4 group-hover:underline"
+          data-slot="season-tree-card-action"
+        >
           {{ tree.locked || tree.mineHung ? $t('season.card.view') : $t('season.card.hang') }}
         </span>
-        <span v-if="tree.unopenedDoors" class="flex items-center gap-1.5 text-xs text-muted-foreground" data-slot="season-tree-unopened-doors">
+        <span
+          v-if="tree.unopenedDoors"
+          class="flex items-center gap-1.5 text-xs text-muted-foreground"
+          data-slot="season-tree-unopened-doors"
+        >
           <Gift class="size-3.5 shrink-0" aria-hidden="true" />
           {{ $t('season.calendar.home_doors') }}
         </span>

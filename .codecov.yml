@@ -1,13 +1,13 @@
 codecov:
-  require_ci_to_pass: no  # Allow reports even if some CI jobs fail
+  require_ci_to_pass: no # Allow reports even if some CI jobs fail
   notify:
-    wait_for_ci: no        # Don't wait for all CI jobs
-    manual_trigger: true   # Sent by ci.yml's codecov-notify job; without it Codecov posts nothing
+    wait_for_ci: no # Don't wait for all CI jobs
+    manual_trigger: true # Sent by ci.yml's codecov-notify job; without it Codecov posts nothing
 
 coverage:
   precision: 2
   round: down
-  range: "60...100"
+  range: '60...100'
   status:
     project: off
     patch:
@@ -19,9 +19,9 @@ coverage:
 component_management:
   individual_components:
     - component_id: laravel_controllers
-      name: "Laravel Controllers"
+      name: 'Laravel Controllers'
       paths:
-        - "app/Http/Controllers/**"
+        - 'app/Http/Controllers/**'
       statuses:
         - type: patch
           target: 70%
@@ -29,9 +29,9 @@ component_management:
           if_ci_failed: ignore
           informational: true
     - component_id: laravel_models
-      name: "Laravel Models"
+      name: 'Laravel Models'
       paths:
-        - "app/Models/**"
+        - 'app/Models/**'
       statuses:
         - type: patch
           target: 80%
@@ -39,10 +39,10 @@ component_management:
           if_ci_failed: ignore
           informational: true
     - component_id: laravel_services
-      name: "Laravel Services"
+      name: 'Laravel Services'
       paths:
-        - "app/Services/**"
-        - "app/Actions/**"
+        - 'app/Services/**'
+        - 'app/Actions/**'
       statuses:
         - type: patch
           target: 75%
@@ -50,12 +50,12 @@ component_management:
           if_ci_failed: ignore
           informational: true
     - component_id: laravel_features
-      name: "Laravel Features"
+      name: 'Laravel Features'
       paths:
-        - "app/Jobs/**"
-        - "app/Console/**"
-        - "app/Traits/**"
-        - "app/Http/Requests/**"
+        - 'app/Jobs/**'
+        - 'app/Console/**'
+        - 'app/Traits/**'
+        - 'app/Http/Requests/**'
       statuses:
         - type: patch
           target: 65%
@@ -63,9 +63,9 @@ component_management:
           if_ci_failed: ignore
           informational: true
     - component_id: vue_components
-      name: "Vue Components"
+      name: 'Vue Components'
       paths:
-        - "resources/js/Components/**"
+        - 'resources/js/Components/**'
       statuses:
         - type: patch
           target: 60%
@@ -73,9 +73,9 @@ component_management:
           if_ci_failed: ignore
           informational: true
     - component_id: vue_pages
-      name: "Vue Pages"
+      name: 'Vue Pages'
       paths:
-        - "resources/js/Pages/**"
+        - 'resources/js/Pages/**'
       statuses:
         - type: patch
           target: 55%
@@ -83,10 +83,10 @@ component_management:
           if_ci_failed: ignore
           informational: true
     - component_id: vue_composables
-      name: "Vue Composables"
+      name: 'Vue Composables'
       paths:
-        - "resources/js/Composables/**"
-        - "resources/js/Utils/**"
+        - 'resources/js/Composables/**'
+        - 'resources/js/Utils/**'
       statuses:
         - type: patch
           target: 75%
@@ -95,22 +95,22 @@ component_management:
           informational: true
 
 comment:
-  layout: "condensed_header, condensed_files, condensed_footer"
+  layout: 'condensed_header, condensed_files, condensed_footer'
   behavior: default
   require_changes: false
   require_base: no
-  require_head: no      # Don't require head report for comments
+  require_head: no # Don't require head report for comments
   show_carryforward_flags: true
 
 # CI skips the PHP or JS tests when a change doesn't touch that side; carry its last coverage forward.
 flags:
   backend:
     paths:
-      - "app/"
+      - 'app/'
     carryforward: true
   frontend:
     paths:
-      - "resources/js/"
+      - 'resources/js/'
     carryforward: true
 
 # Bundle analysis configuration

@@ -39,12 +39,7 @@
         @confirm="onConfirm"
       >
         <template #trigger>
-          <Button
-            id="other_lang"
-            type="button"
-            variant="field"
-            class="w-full"
-          >
+          <Button id="other_lang" type="button" variant="field" class="w-full">
             <span class="truncate" :class="{ 'text-muted-foreground': !selected }">
               {{ selected ? selected.title : `-- ${$t('Nepasirinkta')} --` }}
             </span>
@@ -90,29 +85,33 @@
     :confirm-label="$t('editor.confirm_pairing')"
     @confirm="applySelection"
   />
-  <ContentTranslationWorkspace v-if="workspaceOpen" v-model:open="workspaceOpen" :counterpart-id="otherLangId" />
+  <ContentTranslationWorkspace
+    v-if="workspaceOpen"
+    v-model:open="workspaceOpen"
+    :counterpart-id="otherLangId"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowUpRight, ChevronsUpDown, Columns2, Languages, Plus } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, inject, ref, watch } from 'vue';
 
-import { apiRequest } from '@/Composables/apiRequest';
-import { contentEditorRequestError } from '@/Composables/useContentEditor';
-import { CONTENT_EDITOR_CONTEXT } from '@/Components/RichContent/contentEditorContext';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog } from '@/Components/Patterns';
 import { FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { CollectionSelectDialog } from '@/Components/Pickers';
+import { CONTENT_EDITOR_CONTEXT } from '@/Components/RichContent/contentEditorContext';
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
-import { CollectionSelectDialog } from '@/Components/Pickers';
-import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { apiRequest } from '@/Composables/apiRequest';
+import { contentEditorRequestError } from '@/Composables/useContentEditor';
+import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 
-import FormFieldWrapper from './FormFieldWrapper.vue';
 import ContentTranslationWorkspace from './ContentTranslationWorkspace.vue';
+import FormFieldWrapper from './FormFieldWrapper.vue';
 
 type ContentLang = 'lt' | 'en';
 
@@ -159,7 +158,9 @@ const otherLang = computed<ContentLang>(() => (lang.value === 'lt' ? 'en' : 'lt'
 const selected = ref<OtherLangCandidate | null>(null);
 const context = inject(CONTENT_EDITOR_CONTEXT, null);
 const page = usePage();
-const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.[props.collection === 'pages' ? 'page' : 'news']));
+const canCreate = computed(() =>
+  Boolean(page.props.auth?.can?.create?.[props.collection === 'pages' ? 'page' : 'news']),
+);
 const workspaceOpen = ref(false);
 const spotlight = useFeatureSpotlight('content-editor-translation-v1');
 const confirmOpen = ref(false);
@@ -168,38 +169,46 @@ const pairDescription = ref('');
 const pairingConfirmation = defineModel<string | undefined>('pairingConfirmation');
 let pendingId: number | null = null;
 let pendingToken: string | undefined;
-watch(otherLangId, async (id) => {
-  if (!id) {
-    selected.value = null;
-    return;
-  }
-  try {
-    const result = await apiRequest<OtherLangCandidate>(route('api.v1.admin.contentEditor.show', { kind: props.collection, record: id }));
-    if (!result.ok || !result.data) {
+watch(
+  otherLangId,
+  async (id) => {
+    if (!id) {
+      selected.value = null;
+      return;
+    }
+    try {
+      const result = await apiRequest<OtherLangCandidate>(
+        route('api.v1.admin.contentEditor.show', { kind: props.collection, record: id }),
+      );
+      if (!result.ok || !result.data) {
+        pairError.value = $t('editor.counterpart_unavailable');
+      } else if (otherLangId.value === id) {
+        selected.value = result.data;
+      }
+    } catch {
       pairError.value = $t('editor.counterpart_unavailable');
     }
-    else if (otherLangId.value === id) {
-      selected.value = result.data;
-    }
-  }
-  catch {
-    pairError.value = $t('editor.counterpart_unavailable');
-  }
-}, { immediate: true });
+  },
+  { immediate: true },
+);
 
 // Tenant filtering is a convenience; the save endpoint checks every affected record.
-const baseFilterBy = computed(() => `${props.tenantId ? `tenant_ids:[${props.tenantId}] && ` : ''}lang:=${otherLang.value}`);
+const baseFilterBy = computed(
+  () => `${props.tenantId ? `tenant_ids:[${props.tenantId}] && ` : ''}lang:=${otherLang.value}`,
+);
 
 const initialHits = computed<NormalizedSearchHit[]>(() => {
   if (!selected.value) {
     return [];
   }
-  return [normalizeHit(props.collection, {
-    id: selected.value.id,
-    title: selected.value.title,
-    tenant_name: selected.value.tenant?.shortname,
-    lang: otherLang.value,
-  })];
+  return [
+    normalizeHit(props.collection, {
+      id: selected.value.id,
+      title: selected.value.title,
+      tenant_name: selected.value.tenant?.shortname,
+      lang: otherLang.value,
+    }),
+  ];
 });
 
 async function onConfirm(hits: NormalizedSearchHit[]) {
@@ -221,14 +230,12 @@ async function onConfirm(hits: NormalizedSearchHit[]) {
     const { token, confirmation_required, records } = result.data;
     pendingToken = token;
     if (confirmation_required) {
-      pairDescription.value = `${$t('editor.pairing_changes')}\n${records.map(record => `${record.title} (${record.lang}) → ${records.find(candidate => candidate.id === record.other_lang_id)?.title ?? $t('editor.unpaired')}`).join('\n')}`;
+      pairDescription.value = `${$t('editor.pairing_changes')}\n${records.map((record) => `${record.title} (${record.lang}) → ${records.find((candidate) => candidate.id === record.other_lang_id)?.title ?? $t('editor.unpaired')}`).join('\n')}`;
       confirmOpen.value = true;
-    }
-    else {
+    } else {
       applySelection();
     }
-  }
-  catch (error) {
+  } catch (error) {
     pairError.value = String(error);
   }
 }

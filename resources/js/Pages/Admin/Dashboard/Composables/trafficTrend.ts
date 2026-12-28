@@ -8,14 +8,17 @@ export interface TrafficTrendSummary {
 }
 
 /** Null when the series is too short to say anything about a trend. */
-export function summarizeTrafficTrend(series: AnalyticsOverviewData['series']): TrafficTrendSummary | null {
+export function summarizeTrafficTrend(
+  series: AnalyticsOverviewData['series'],
+): TrafficTrendSummary | null {
   if (series.length < 2) {
     return null;
   }
 
   const peak = series.reduce((best, point) => (point.pageviews > best.pageviews ? point : best));
   const middle = Math.floor(series.length / 2);
-  const sum = (points: AnalyticsOverviewData['series']) => points.reduce((total, point) => total + point.pageviews, 0);
+  const sum = (points: AnalyticsOverviewData['series']) =>
+    points.reduce((total, point) => total + point.pageviews, 0);
   const first = sum(series.slice(0, middle));
   const second = sum(series.slice(middle));
 

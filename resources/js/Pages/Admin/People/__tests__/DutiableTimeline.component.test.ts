@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -26,7 +26,10 @@ const stubs = {
   },
 };
 
-interface Inst { id: string; name: string }
+interface Inst {
+  id: string;
+  name: string;
+}
 
 function mountPage(initialInstitution: Inst | null, userInstitutions: Inst[] = []) {
   return mount(DutiableTimeline, {
@@ -55,8 +58,9 @@ describe('Admin/People/DutiableTimeline', () => {
   });
 
   it('opens on the institution the URL named', () => {
-    const editor = mountPage({ id: 'inst-1', name: 'Parlamentas' })
-      .findComponent({ name: 'DutiableTimelineEditor' });
+    const editor = mountPage({ id: 'inst-1', name: 'Parlamentas' }).findComponent({
+      name: 'DutiableTimelineEditor',
+    });
 
     expect(editor.props('scopeType')).toBe('institution');
     expect(editor.props('scopeId')).toBe('inst-1');
@@ -66,12 +70,14 @@ describe('Admin/People/DutiableTimeline', () => {
     const visit = vi.spyOn(router, 'visit');
     const wrapper = mountPage(null);
 
-    await wrapper.findComponent({ name: 'CollectionSelectDialog' }).vm.$emit('confirm', [
-      { id: 'institution-inst-2', recordId: 'inst-2', title: 'MIF' },
-    ]);
+    await wrapper
+      .findComponent({ name: 'CollectionSelectDialog' })
+      .vm.$emit('confirm', [{ id: 'institution-inst-2', recordId: 'inst-2', title: 'MIF' }]);
 
     // `recordId`, not `id`: the latter is the collection-prefixed search row key.
-    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('scopeId')).toBe('inst-2');
+    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('scopeId')).toBe(
+      'inst-2',
+    );
     expect(visit).toHaveBeenCalled();
   });
 
@@ -88,7 +94,9 @@ describe('Admin/People/DutiableTimeline', () => {
     const wrapper = mountPage({ id: 'inst-1', name: 'Parlamentas' });
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('scopeId')).toBe('inst-9');
+    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('scopeId')).toBe(
+      'inst-9',
+    );
     expect(visit).toHaveBeenCalled();
   });
 
@@ -99,14 +107,18 @@ describe('Admin/People/DutiableTimeline', () => {
     const wrapper = mountPage({ id: 'inst-1', name: 'Parlamentas' });
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('scopeId')).toBe('inst-1');
+    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('scopeId')).toBe(
+      'inst-1',
+    );
   });
 
   it('names the institution in the title band instead of the chart toolbar', () => {
     const wrapper = mountPage({ id: 'inst-1', name: 'Parlamentas' });
 
     expect(wrapper.get('h1').text()).toBe('Parlamentas');
-    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('showScope')).toBe(false);
+    expect(wrapper.findComponent({ name: 'DutiableTimelineEditor' }).props('showScope')).toBe(
+      false,
+    );
   });
 
   it('takes the chart full screen from the toolbar and back', async () => {

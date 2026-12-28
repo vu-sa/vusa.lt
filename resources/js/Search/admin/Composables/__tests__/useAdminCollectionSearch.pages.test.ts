@@ -1,7 +1,7 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { usePage, useRemember } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, ref } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -22,34 +22,45 @@ vi.mock('@/Composables/useAdminSearch', () => ({
   }),
 }));
 
-async function mountController(options: Partial<Parameters<typeof useAdminCollectionSearch>[0]> = {}) {
+async function mountController(
+  options: Partial<Parameters<typeof useAdminCollectionSearch>[0]> = {},
+) {
   let controller!: ReturnType<typeof useAdminCollectionSearch>;
 
-  mount(defineComponent({
-    setup() {
-      controller = useAdminCollectionSearch({ collection: 'meetings', syncToUrl: true, perPage: 2, ...options });
+  mount(
+    defineComponent({
+      setup() {
+        controller = useAdminCollectionSearch({
+          collection: 'meetings',
+          syncToUrl: true,
+          perPage: 2,
+          ...options,
+        });
 
-      return () => null;
-    },
-  }));
+        return () => null;
+      },
+    }),
+  );
   await flushPromises();
 
   return controller;
 }
 
-const pagesCalled = () => search.searchWithFacets.mock.calls.map(call => call[2].page);
+const pagesCalled = () => search.searchWithFacets.mock.calls.map((call) => call[2].page);
 
 beforeEach(() => {
   vi.mocked(usePage).mockReturnValue(createMockPage({ mainTenantId: 7 }));
   localStorage.clear();
   search.totalPages = 20;
   search.searchWithFacets.mockReset();
-  search.searchWithFacets.mockImplementation(async (_collection: string, _query: string, options: { page: number }) => ({
-    hits: [{ id: `a${options.page}` }, { id: `b${options.page}` }],
-    totalHits: search.totalPages * 2,
-    totalPages: search.totalPages,
-    facets: [],
-  }));
+  search.searchWithFacets.mockImplementation(
+    async (_collection: string, _query: string, options: { page: number }) => ({
+      hits: [{ id: `a${options.page}` }, { id: `b${options.page}` }],
+      totalHits: search.totalPages * 2,
+      totalPages: search.totalPages,
+      facets: [],
+    }),
+  );
   window.history.replaceState({}, '', '/mano/meetings');
 });
 
@@ -58,8 +69,12 @@ describe('resource collection filters and sorting', () => {
     window.history.replaceState({}, '', '/mano/resources');
     const controller = await mountController({ collection: 'resources' });
 
-    expect(search.searchWithFacets.mock.calls.at(-1)?.[2].sortBy).toBe('_eval(tenant_id:=[7]):desc,name_lt:asc');
-    expect(controller.sortOptions.value.some(option => option.value === controller.sortBy.value)).toBe(true);
+    expect(search.searchWithFacets.mock.calls.at(-1)?.[2].sortBy).toBe(
+      '_eval(tenant_id:=[7]):desc,name_lt:asc',
+    );
+    expect(
+      controller.sortOptions.value.some((option) => option.value === controller.sortBy.value),
+    ).toBe(true);
     expect(window.location.search).not.toContain('_eval');
   });
 
@@ -90,7 +105,9 @@ describe('resource collection filters and sorting', () => {
     controller.setSortBy('main_tenant');
     await flushPromises();
 
-    expect(search.searchWithFacets.mock.calls.at(-1)?.[2].sortBy).toBe('_eval(tenant_id:=[7]):desc,name_lt:asc');
+    expect(search.searchWithFacets.mock.calls.at(-1)?.[2].sortBy).toBe(
+      '_eval(tenant_id:=[7]):desc,name_lt:asc',
+    );
     expect(new URLSearchParams(window.location.search).has('sort')).toBe(false);
   });
 
@@ -101,7 +118,9 @@ describe('resource collection filters and sorting', () => {
     first.search('', true);
     await flushPromises();
 
-    expect(search.searchWithFacets.mock.calls.at(-1)?.[2].filterBy).toBe('tenant_id:=[2,7] && is_reservable:=[true]');
+    expect(search.searchWithFacets.mock.calls.at(-1)?.[2].filterBy).toBe(
+      'tenant_id:=[2,7] && is_reservable:=[true]',
+    );
     expect(new URLSearchParams(window.location.search).get('tenant_id')).toBe('2,7');
 
     const reloaded = await mountController({ collection: 'resources' });
@@ -127,7 +146,14 @@ describe('useAdminCollectionSearch — restoring loaded pages', () => {
     const controller = await mountController();
 
     expect(pagesCalled()).toEqual([1, 2, 3]);
-    expect((controller.results.value as { id: string }[]).map(hit => hit.id)).toEqual(['a1', 'b1', 'a2', 'b2', 'a3', 'b3']);
+    expect((controller.results.value as { id: string }[]).map((hit) => hit.id)).toEqual([
+      'a1',
+      'b1',
+      'a2',
+      'b2',
+      'a3',
+      'b3',
+    ]);
     expect(new URLSearchParams(window.location.search).get('pages')).toBe('3');
   });
 
@@ -206,21 +232,25 @@ describe('useAdminCollectionSearch — reactive base filter', () => {
     baseFilterBy.value = 'id:=[a,b]';
     await flushPromises();
 
-    const filters = search.searchWithFacets.mock.calls.map(call => call[2].filterBy);
+    const filters = search.searchWithFacets.mock.calls.map((call) => call[2].filterBy);
     expect(filters).toEqual([undefined, 'id:=[a,b]']);
   });
 });
 
 describe('useAdminCollectionSearch — default filters', () => {
   it('starts a visit without URL filters on the defaults', async () => {
-    const controller = await mountController({ defaultFilters: { tenant_shortnames: ['VU SA MIF'] } });
+    const controller = await mountController({
+      defaultFilters: { tenant_shortnames: ['VU SA MIF'] },
+    });
 
     expect(controller.filters.value.tenant_shortnames).toEqual(['VU SA MIF']);
   });
 
   it('lets the URL win over the defaults', async () => {
     window.history.replaceState({}, '', '/mano/meetings?year=2025');
-    const controller = await mountController({ defaultFilters: { tenant_shortnames: ['VU SA MIF'] } });
+    const controller = await mountController({
+      defaultFilters: { tenant_shortnames: ['VU SA MIF'] },
+    });
 
     expect(controller.filters.value.tenant_shortnames).toBeUndefined();
     expect(controller.filters.value.year).toEqual([2025]);
@@ -268,8 +298,18 @@ describe('overlapping collection searches', () => {
     let resolveOld!: (value: ReturnType<typeof response>) => void;
     let resolveNew!: (value: ReturnType<typeof response>) => void;
     search.searchWithFacets
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }))
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveNew = resolve; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveOld = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveNew = resolve;
+          }),
+      );
     controller.search('old', true);
 
     vi.useFakeTimers();
@@ -284,8 +324,7 @@ describe('overlapping collection searches', () => {
       await flushPromises();
 
       expect(controller.results.value).toEqual([{ id: 'new' }]);
-    }
-    finally {
+    } finally {
       vi.useRealTimers();
     }
   });
@@ -295,8 +334,18 @@ describe('overlapping collection searches', () => {
     let resolveMore!: (value: ReturnType<typeof response>) => void;
     let resolveReset!: (value: ReturnType<typeof response>) => void;
     search.searchWithFacets
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveMore = resolve; }))
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveReset = resolve; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveMore = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveReset = resolve;
+          }),
+      );
 
     const more = controller.loadMore();
     controller.search('reset', true);
@@ -316,8 +365,18 @@ describe('overlapping collection searches', () => {
 
 it('restores embedded search and loaded pages without changing the record URL', async () => {
   window.history.replaceState({}, '', '/mano/institutions/1?tab=meetings');
-  vi.mocked(useRemember).mockReturnValueOnce(ref({ query: 'senatas', filters: { query: 'senatas', year: ['2026'] }, sortBy: 'start_time:desc', pages: 3 }));
-  const controller = await mountController({ syncToUrl: false, rememberKey: 'institution-meetings:1' });
+  vi.mocked(useRemember).mockReturnValueOnce(
+    ref({
+      query: 'senatas',
+      filters: { query: 'senatas', year: ['2026'] },
+      sortBy: 'start_time:desc',
+      pages: 3,
+    }),
+  );
+  const controller = await mountController({
+    syncToUrl: false,
+    rememberKey: 'institution-meetings:1',
+  });
   expect(controller.query.value).toBe('senatas');
   expect(controller.filters.value.year).toEqual(['2026']);
   expect(pagesCalled()).toEqual([1, 2, 3]);

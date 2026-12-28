@@ -1,12 +1,16 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref, toValue } from 'vue';
 
-import type { PersonQuote } from '@/Types/contentParts';
 import { waitForSelector } from '@/tests/helpers/waitForSelector';
 import { stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
+import type { PersonQuote } from '@/Types/contentParts';
 
-const mockAttributionData = ref<{ name: string; photoUrl: string | null; attributions: string[] } | null>(null);
+const mockAttributionData = ref<{
+  name: string;
+  photoUrl: string | null;
+  attributions: string[];
+} | null>(null);
 const mockExecute = vi.fn(async () => {});
 
 afterEach(() => {
@@ -23,8 +27,8 @@ vi.mock('@/Composables/useApi', () => ({
 
 import { useApi } from '@/Composables/useApi';
 
-import PersonQuoteDisplay from '../PersonQuoteDisplay.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import PersonQuoteDisplay from '../PersonQuoteDisplay.vue';
 
 /** Stands in for CollectionSelectDialog — a real search-backed dialog is out of scope here. */
 const collectionSelectDialogStub = {
@@ -47,8 +51,17 @@ function makeElement(overrides: Record<string, unknown> = {}) {
   return {
     type: 'person-quote',
     json_content: {
-      quote: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Narystė man daug davė.' }] }] },
-      snapshot: { name: 'Vardenė Pavardenė', photoUrl: null, attribution: 'Koordinatorė, VU SA MIF' },
+      quote: {
+        type: 'doc',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'Narystė man daug davė.' }] },
+        ],
+      },
+      snapshot: {
+        name: 'Vardenė Pavardenė',
+        photoUrl: null,
+        attribution: 'Koordinatorė, VU SA MIF',
+      },
     },
     options: { align: 'center', showAvatar: true },
     ...overrides,
@@ -59,7 +72,8 @@ const editableStubs = {
   TiptapEditor: {
     props: ['modelValue', 'preset', 'placeholder'],
     emits: ['update:modelValue'],
-    template: '<div class="tiptap-editor-stub" :data-preset="preset"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></div>',
+    template:
+      '<div class="tiptap-editor-stub" :data-preset="preset"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></div>',
   },
   CollectionSelectDialog: collectionSelectDialogStub,
   Popover: stubPopover,
@@ -133,13 +147,20 @@ describe('PersonQuoteDisplay — editable (full-screen editor)', () => {
 
     await wrapper.find('.tiptap-editor-stub input').setValue('Naujas tekstas');
     const emitted = wrapper.emitted('update:element');
-    expect((emitted!.at(-1)![0].json_content as PersonQuote['json_content']).quote).toBe('Naujas tekstas');
+    expect((emitted!.at(-1)![0].json_content as PersonQuote['json_content']).quote).toBe(
+      'Naujas tekstas',
+    );
   });
 
   it('shows a placeholder when an editable quote is empty', async () => {
-    const { wrapper } = mountEditable(makeElement({
-      json_content: { quote: { type: 'doc', content: [] }, snapshot: { name: 'Vardenė Pavardenė' } },
-    }));
+    const { wrapper } = mountEditable(
+      makeElement({
+        json_content: {
+          quote: { type: 'doc', content: [] },
+          snapshot: { name: 'Vardenė Pavardenė' },
+        },
+      }),
+    );
 
     expect(wrapper.find('blockquote').text()).toContain('rich-content.person_quote_quote');
   });
@@ -168,9 +189,11 @@ describe('PersonQuoteDisplay — person popover (full-screen editor)', () => {
   });
 
   it('shows an "add person" placeholder when editable and no person is picked yet', async () => {
-    const { wrapper } = mountEditable(makeElement({
-      json_content: { quote: { type: 'doc', content: [] }, snapshot: { name: '' } },
-    }));
+    const { wrapper } = mountEditable(
+      makeElement({
+        json_content: { quote: { type: 'doc', content: [] }, snapshot: { name: '' } },
+      }),
+    );
 
     expect(wrapper.get('figcaption').text()).toContain('rich-content.select_person');
   });
@@ -203,14 +226,20 @@ describe('PersonQuoteDisplay — person popover (full-screen editor)', () => {
   });
 
   it('seeds the attribution from the first suggestion after picking a person, without clobbering an existing one', async () => {
-    const { wrapper, hotspots } = mountEditable(makeElement({
-      json_content: { quote: { type: 'doc', content: [] }, snapshot: { name: '' } },
-    }));
+    const { wrapper, hotspots } = mountEditable(
+      makeElement({
+        json_content: { quote: { type: 'doc', content: [] }, snapshot: { name: '' } },
+      }),
+    );
     hotspots.openPopover('quote-1:person');
     await wrapper.vm.$nextTick();
 
     await wrapper.find('.confirm-pick').trigger('click');
-    mockAttributionData.value = { name: 'Naujas Asmuo', photoUrl: '/photo.jpg', attributions: ['Koordinatorius'] };
+    mockAttributionData.value = {
+      name: 'Naujas Asmuo',
+      photoUrl: '/photo.jpg',
+      attributions: ['Koordinatorius'],
+    };
     await wrapper.vm.$nextTick();
 
     const emitted = wrapper.emitted('update:element');

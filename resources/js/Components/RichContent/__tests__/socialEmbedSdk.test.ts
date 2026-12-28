@@ -73,7 +73,9 @@ describe('socialEmbedSdk', () => {
     vi.useFakeTimers();
     const failed = loadInstagramSdk();
     const assertion = expect(failed).rejects.toThrow('Instagram embed init timeout');
-    (document.getElementById('instagram-embed-js') as HTMLScriptElement).onload?.(new Event('load'));
+    (document.getElementById('instagram-embed-js') as HTMLScriptElement).onload?.(
+      new Event('load'),
+    );
     await vi.advanceTimersByTimeAsync(5000);
     await assertion;
 

@@ -13,7 +13,8 @@ const SheetFormStub = {
   name: 'SheetForm',
   props: ['open', 'dirty', 'processing'],
   emits: ['submit', 'cancel', 'update:open'],
-  template: '<form @submit.prevent="$emit(\'submit\')"><slot /><button class="save" type="submit" /></form>',
+  template:
+    '<form @submit.prevent="$emit(\'submit\')"><slot /><button class="save" type="submit" /></form>',
 };
 
 const vote = (id: string, overrides: Partial<EditableVote> = {}): EditableVote => ({
@@ -35,7 +36,9 @@ function factory() {
   const saveThen = vi.fn((callback: () => void) => callback());
   const wrapper = mount(AgendaItemVotesSheetForm, {
     props: { open: true, form, saveThen },
-    global: { stubs: { ...commonStubs, SheetForm: SheetFormStub, LocaleFlag: { template: '<span />' } } },
+    global: {
+      stubs: { ...commonStubs, SheetForm: SheetFormStub, LocaleFlag: { template: '<span />' } },
+    },
   });
 
   return { wrapper, form, saveThen };
@@ -48,7 +51,7 @@ describe('AgendaItemVotesSheetForm', () => {
     await wrapper.findAll('[aria-label="common.move_down"]')[0]!.trigger('click');
     await wrapper.findAll('[data-testid="manage-vote-main"]')[0]!.trigger('click');
     await wrapper.findAll('input')[0]!.setValue('Pirmas');
-    expect(form.votes.map(v => v.id)).toEqual(['a', 'b']);
+    expect(form.votes.map((v) => v.id)).toEqual(['a', 'b']);
 
     await wrapper.find('form').trigger('submit');
 
@@ -92,6 +95,6 @@ describe('AgendaItemVotesSheetForm', () => {
     await wrapper.findAll('[data-testid="manage-vote-main"]')[0]!.trigger('click');
     await wrapper.find('form').trigger('submit');
 
-    expect(form.votes.map(vote => vote.is_main)).toEqual([false, false]);
+    expect(form.votes.map((vote) => vote.is_main)).toEqual([false, false]);
   });
 });

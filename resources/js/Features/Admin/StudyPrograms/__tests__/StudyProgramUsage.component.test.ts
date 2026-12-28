@@ -15,10 +15,13 @@ const term = (id: string, linked = true): StudyProgramTerm => ({
   duty: { id: linked ? `duty-${id}` : null, name: 'Kuratorius', institution: 'VU SA MIF' },
 });
 
-const rows = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('[data-testid="study-program-term"]');
+const rows = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.findAll('[data-testid="study-program-term"]');
 
 it('links each term to its duty and leaves deleted records unlinked', () => {
-  const wrapper = mount(StudyProgramUsage, { props: { usage: { terms: [term('a'), term('b', false)], hidden_count: 1 } } });
+  const wrapper = mount(StudyProgramUsage, {
+    props: { usage: { terms: [term('a'), term('b', false)], hidden_count: 1 } },
+  });
 
   expect(rows(wrapper)[0]!.find('a[href*="duties.show"]').exists()).toBe(true);
   expect(rows(wrapper)[1]!.find('a').exists()).toBe(false);

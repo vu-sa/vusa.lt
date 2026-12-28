@@ -22,7 +22,13 @@ function makeItem(overrides: Record<string, unknown> = {}) {
 
 function decided(overrides: Record<string, unknown> = {}) {
   return makeItem({
-    main_vote: { id: 'v1', is_main: true, decision: 'positive', student_vote: 'positive', student_benefit: 'positive' },
+    main_vote: {
+      id: 'v1',
+      is_main: true,
+      decision: 'positive',
+      student_vote: 'positive',
+      student_benefit: 'positive',
+    },
     ...overrides,
   });
 }
@@ -36,7 +42,9 @@ function factory(props: Record<string, unknown> = {}) {
 
 describe('PublicAgendaList', () => {
   it('renders one row per agenda item with its number and title', () => {
-    const wrapper = factory({ items: [makeItem(), makeItem({ id: 'a2', order: 2, title: 'Kitas klausimas' })] });
+    const wrapper = factory({
+      items: [makeItem(), makeItem({ id: 'a2', order: 2, title: 'Kitas klausimas' })],
+    });
 
     expect(wrapper.text()).toContain('Dėl studijų programos atnaujinimo');
     expect(wrapper.text()).toContain('Kitas klausimas');
@@ -52,7 +60,9 @@ describe('PublicAgendaList', () => {
   });
 
   it('renders a start–end range when the item carries both', () => {
-    const wrapper = factory({ items: [makeItem({ start_time: '18:30:00', end_time: '19:15:00' })] });
+    const wrapper = factory({
+      items: [makeItem({ start_time: '18:30:00', end_time: '19:15:00' })],
+    });
 
     expect(wrapper.text()).toContain('18:30–19:15');
   });
@@ -77,7 +87,9 @@ describe('PublicAgendaList', () => {
     const plain = factory({ items: [makeItem({ type: 'informational' })] });
     expect(plain.find('details').exists()).toBe(false);
 
-    const withDescription = factory({ items: [makeItem({ type: 'informational', description: 'Ilgesnis aprašymas' })] });
+    const withDescription = factory({
+      items: [makeItem({ type: 'informational', description: 'Ilgesnis aprašymas' })],
+    });
     expect(withDescription.find('details').exists()).toBe(true);
   });
 
@@ -98,9 +110,17 @@ describe('PublicAgendaList', () => {
 
   it('shows a decision-only vote as decided for a VU SA body, not "Nėra balsavimo rezultato"', () => {
     const wrapper = factory({
-      items: [makeItem({
-        main_vote: { id: 'v1', is_main: true, decision: 'positive', student_vote: null, student_benefit: null },
-      })],
+      items: [
+        makeItem({
+          main_vote: {
+            id: 'v1',
+            is_main: true,
+            decision: 'positive',
+            student_vote: null,
+            student_benefit: null,
+          },
+        }),
+      ],
       requiresStudentPerspective: false,
     });
 
@@ -110,12 +130,14 @@ describe('PublicAgendaList', () => {
 
   it('renders an empty state that reads differently before the meeting happens', () => {
     expect(factory({ items: [] }).text()).toContain('Darbotvarkė dar neįvesta');
-    expect(factory({ items: [], isUpcoming: true }).text()).toContain('Darbotvarkė dar nepaskelbta');
+    expect(factory({ items: [], isUpcoming: true }).text()).toContain(
+      'Darbotvarkė dar nepaskelbta',
+    );
   });
 
   it('groups the disclosures so opening one row closes the others', () => {
     const wrapper = factory({ items: [decided(), decided({ id: 'a2', order: 2 })] });
-    const names = wrapper.findAll('details').map(d => d.attributes('name'));
+    const names = wrapper.findAll('details').map((d) => d.attributes('name'));
 
     expect(names).toHaveLength(2);
     expect(new Set(names).size).toBe(1);

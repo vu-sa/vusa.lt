@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!hasSection" class="border-t border-border pt-3 space-y-3">
+  <div v-if="!hasSection" class="space-y-3 border-t border-border pt-3">
     <Button
       type="button"
       variant="outline"
@@ -20,9 +20,9 @@
     />
   </div>
 
-  <div v-else class="border-t border-border pt-3 space-y-3" data-rc-toolbar-section-fields>
+  <div v-else class="space-y-3 border-t border-border pt-3" data-rc-toolbar-section-fields>
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         {{ $t('rich-content.section_options') }}
       </span>
       <Button
@@ -38,30 +38,36 @@
       </Button>
     </div>
 
-    <RCSectionOptionsFields v-model="options" :presentation-disabled :fixed-align :separator-default />
+    <RCSectionOptionsFields
+      v-model="options"
+      :presentation-disabled
+      :fixed-align
+      :separator-default
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import type { SectionOptions } from '@/Types/contentParts';
-import { Button } from '@/Components/ui/button';
-
-import RCSectionOptionsFields from './RCSectionOptionsFields.vue';
-import RCPresentationPicker from './RCPresentationPicker.vue';
-
+import { computed, ref, watch } from 'vue';
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 
-withDefaults(defineProps<{
-  presentationDisabled?: boolean;
-  fixedAlign?: boolean;
-  /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
-  separatorDefault?: boolean;
-   
-}>(), { separatorDefault: true });
+import { Button } from '@/Components/ui/button';
+import type { SectionOptions } from '@/Types/contentParts';
+
+import RCPresentationPicker from './RCPresentationPicker.vue';
+import RCSectionOptionsFields from './RCSectionOptionsFields.vue';
+
+withDefaults(
+  defineProps<{
+    presentationDisabled?: boolean;
+    fixedAlign?: boolean;
+    /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
+    separatorDefault?: boolean;
+  }>(),
+  { separatorDefault: true },
+);
 
 const options = defineModel<SectionOptions>({ required: true });
 
@@ -71,19 +77,25 @@ function patchOptions(patch: Partial<SectionOptions>): void {
 
 const isSectionActive = ref(false);
 
-const hasSectionContent = computed(() => Boolean(
-  options.value?.title?.trim()
-  || options.value?.subtitle?.trim()
-  || options.value?.eyebrow?.trim(),
-));
+const hasSectionContent = computed(() =>
+  Boolean(
+    options.value?.title?.trim() ||
+    options.value?.subtitle?.trim() ||
+    options.value?.eyebrow?.trim(),
+  ),
+);
 
 const hasSection = computed(() => hasSectionContent.value || isSectionActive.value);
 
-watch(hasSectionContent, (hasContent) => {
-  if (hasContent) {
-    isSectionActive.value = true;
-  }
-}, { immediate: true });
+watch(
+  hasSectionContent,
+  (hasContent) => {
+    if (hasContent) {
+      isSectionActive.value = true;
+    }
+  },
+  { immediate: true },
+);
 
 function addSection(): void {
   isSectionActive.value = true;

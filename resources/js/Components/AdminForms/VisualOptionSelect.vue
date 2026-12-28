@@ -25,7 +25,11 @@
         </div>
         <div
           class="mb-2 flex justify-center transition-opacity"
-          :class="option.value === modelValue ? 'opacity-100 text-brand' : 'opacity-50 group-hover:opacity-75 text-muted-foreground'"
+          :class="
+            option.value === modelValue
+              ? 'text-brand opacity-100'
+              : 'text-muted-foreground opacity-50 group-hover:opacity-75'
+          "
         >
           <component :is="option.icon" :class="iconClass" />
         </div>
@@ -41,8 +45,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
 import { Check } from '@lucide/vue';
+import { computed, type Component } from 'vue';
 
 export interface VisualOption {
   value: string;
@@ -52,17 +56,20 @@ export interface VisualOption {
   disabled?: boolean;
 }
 
-const props = withDefaults(defineProps<{
-  modelValue: string;
-  options: VisualOption[];
-  /** Grid columns from `md:` breakpoint up. Below that it's always 2 columns. */
-  columns?: number;
-  iconClass?: string;
-  disabled?: boolean;
-}>(), {
-  columns: 3,
-  iconClass: 'h-10 w-16',
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue: string;
+    options: VisualOption[];
+    /** Grid columns from `md:` breakpoint up. Below that it's always 2 columns. */
+    columns?: number;
+    iconClass?: string;
+    disabled?: boolean;
+  }>(),
+  {
+    columns: 3,
+    iconClass: 'h-10 w-16',
+  },
+);
 
 defineEmits<(e: 'update:modelValue', value: string) => void>();
 

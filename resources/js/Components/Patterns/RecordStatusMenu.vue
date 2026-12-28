@@ -1,5 +1,13 @@
 <template>
-  <span v-if="!editable || !current" :class="['flex items-center gap-1.5 text-[13px] leading-snug font-semibold', statusRoleParts[shown.role].text]" :data-status-role="shown.role" data-slot="record-status">
+  <span
+    v-if="!editable || !current"
+    :class="[
+      'flex items-center gap-1.5 text-[13px] leading-snug font-semibold',
+      statusRoleParts[shown.role].text,
+    ]"
+    :data-status-role="shown.role"
+    data-slot="record-status"
+  >
     <component :is="shown.icon" class="size-3.5 shrink-0" aria-hidden="true" />
     {{ $t(shown.label) }}
   </span>
@@ -9,9 +17,10 @@
       <button
         type="button"
         :class="[
-          'relative inline-flex items-center gap-1.5 rounded-md border bg-background/80 px-2 py-1 text-[13px] font-semibold leading-none transition-colors hover:bg-background before:absolute before:-inset-y-3 before:inset-x-0',
+          'relative inline-flex items-center gap-1.5 rounded-md border bg-background/80 px-2 py-1 text-[13px] leading-none font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-3 hover:bg-background',
           'focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-60',
-          statusRoleParts[current.role].border, statusRoleParts[current.role].text,
+          statusRoleParts[current.role].border,
+          statusRoleParts[current.role].text,
         ]"
         :aria-disabled="pending || undefined"
         :aria-busy="pending || undefined"
@@ -32,7 +41,11 @@
         :aria-current="option.value === value || undefined"
         @select="pick(option.value)"
       >
-        <component :is="option.status.icon" :class="['size-4', statusRoleParts[option.status.role].text]" aria-hidden="true" />
+        <component
+          :is="option.status.icon"
+          :class="['size-4', statusRoleParts[option.status.role].text]"
+          aria-hidden="true"
+        />
         {{ $t(option.status.label) }}
         <Check v-if="option.value === value" class="ml-auto size-4" aria-hidden="true" />
       </DropdownMenuItem>
@@ -41,11 +54,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Check, ChevronDown, CircleDashed } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 import { statusRoleParts, type StatusPresentation } from '@/Constants/statusIcons';
 
 interface RecordStatusOption {
@@ -65,8 +83,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [value: string] }>();
 
-const current = computed(() => props.options.find(option => option.value === props.value)?.status);
-const shown = computed<StatusPresentation>(() => current.value ?? ({ label: props.value, role: 'neutral', icon: CircleDashed }));
+const current = computed(
+  () => props.options.find((option) => option.value === props.value)?.status,
+);
+const shown = computed<StatusPresentation>(
+  () => current.value ?? { label: props.value, role: 'neutral', icon: CircleDashed },
+);
 
 function pick(value: string): void {
   if (!props.pending && value !== props.value) emit('change', value);

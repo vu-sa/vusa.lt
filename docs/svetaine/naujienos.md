@@ -39,7 +39,6 @@ Paieška randa išsaugotą pavadinimą, aprašymą, žymas ir turinio tekstą. I
 
 Viešame naujienų archyve išvalius padalinio filtrą rodomos visų padalinių naujienos. Kiekvienos naujienos nuoroda veda į ją paskelbusio padalinio svetainės dalį.
 
-
 ### Naujienos duomenys ir skelbimo laikas
 
 <ChangelogNote date="2026-11-30" title="Suplanuotos naujienos">
@@ -59,11 +58,11 @@ Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esmini
 
 ### Būsenos
 
-| Būsena | Reikšmė | Matomumas |
-|---|---|---|
+| Būsena         | Reikšmė                                 | Matomumas                                          |
+| -------------- | --------------------------------------- | -------------------------------------------------- |
 | **Juodraštis** | Straipsnis ruošiamas arba koreguojamas. | Matomas tik administravimo aplinkoje redaktoriams. |
-| **Suplanuota** | Naujiena paruošta paskelbti ateityje. | Vieša nuo nurodytos datos ir laiko. |
-| **Paskelbta** | Paskelbimo laikas jau atėjo. | Pasiekiama visiems lankytojams. |
+| **Suplanuota** | Naujiena paruošta paskelbti ateityje.   | Vieša nuo nurodytos datos ir laiko.                |
+| **Paskelbta**  | Paskelbimo laikas jau atėjo.            | Pasiekiama visiems lankytojams.                    |
 
 ## Turinio redagavimas {#turinio-redagavimas}
 
@@ -132,14 +131,14 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti naujienų sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
-| Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) |
-| Redaguoti, dubliuoti, skelbti | – | ✓ (savo padalinio) | ✓ (visų) |
-| Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ |
-| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                        | Narys be atsakomybės | Padalinio administratoriai        | vusa.lt administratoriai |
+| ------------------------------- | -------------------- | --------------------------------- | ------------------------ |
+| Matyti naujienų sąrašą          | –                    | ✓ (savo padalinio)                | ✓ (visus padalinius)     |
+| Kurti naujienas                 | –                    | ✓ (savo padaliniui)               | ✓ (visiems)              |
+| Redaguoti, dubliuoti, skelbti   | –                    | ✓ (savo padalinio)                | ✓ (visų)                 |
+| Susieti kalbų versijas          | –                    | ✓ (jei gali redaguoti abu įrašus) | ✓                        |
+| Trinti į šiukšliadėžę / atkurti | –                    | ✓ (savo padalinio)                | ✓ (visų)                 |
+| Ištrinti visam laikui           | –                    | –                                 | ✓                        |
 
 Šias atsakomybes turi:
 

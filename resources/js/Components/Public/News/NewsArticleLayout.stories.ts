@@ -62,7 +62,8 @@ const related: NonNullable<LayoutProps['relatedArticles']> = [
 const baseArticle = {
   id: 1,
   title: 'Pradedama kandidatų (-čių) į VU Senato studentų (-čių) atstovus (-es) registracija',
-  short: '<p>VU SA skelbia studentų (-čių) atstovų (-ių) rinkimus į Vilniaus universiteto Senatą ir kviečia VU studentus (-es) kelti savo kandidatūras.</p>',
+  short:
+    '<p>VU SA skelbia studentų (-čių) atstovų (-ių) rinkimus į Vilniaus universiteto Senatą ir kviečia VU studentus (-es) kelti savo kandidatūras.</p>',
   publish_time: '2026-09-01T09:00:00.000000Z',
   image: PLACEHOLDER_IMAGES[0]!,
   image_author: 'Ugniaus Bagdonavičiaus nuotr.',
@@ -119,8 +120,14 @@ const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
   globals: { surface: 'public' },
   decorators: [withPageProps(pageProps)],
   argTypes: {
-    otherLangURL: { control: 'text', description: 'URL of translated counterpart (shows language chip when set)' },
-    minimal: { control: 'boolean', description: 'Strip optional tags, photo credit, and highlights' },
+    otherLangURL: {
+      control: 'text',
+      description: 'URL of translated counterpart (shows language chip when set)',
+    },
+    minimal: {
+      control: 'boolean',
+      description: 'Strip optional tags, photo credit, and highlights',
+    },
     showRelated: { control: 'boolean', description: 'Show related articles section at the bottom' },
   },
   args: {
@@ -130,12 +137,20 @@ const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
     showRelated: true,
   },
   parameters: { controls: { include: ['otherLangURL', 'minimal', 'showRelated'] } },
-  render: args => ({
+  render: (args) => ({
     components: { NewsArticleLayout },
     setup() {
-      const article = computed(() => (args.minimal
-        ? { ...baseArticle, tags: [], image_author: null, image_media: { ...baseArticle.image_media, author: null }, highlights: [] }
-        : baseArticle));
+      const article = computed(() =>
+        args.minimal
+          ? {
+              ...baseArticle,
+              tags: [],
+              image_author: null,
+              image_media: { ...baseArticle.image_media, author: null },
+              highlights: [],
+            }
+          : baseArticle,
+      );
 
       return { args, article, related, body: BODY };
     },
@@ -187,20 +202,22 @@ export const Cards = meta.story({
 });
 
 /** Interactive single `NewsCard` playground for size and excerpt controls. */
-export const Playground = meta.type<{ args: { size: 'sm' | 'lg' | 'featured' | 'compact'; showExcerpt: boolean } }>().story({
-  argTypes: {
-    size: { control: 'select', options: ['sm', 'lg', 'featured', 'compact'] },
-    showExcerpt: { control: 'boolean' },
-  },
-  args: { size: 'lg', showExcerpt: true },
-  parameters: { controls: { include: ['size', 'showExcerpt'] } },
-  render: args => ({
-    components: { NewsCard },
-    setup: () => ({ args, item: related[0] }),
-    template: `
+export const Playground = meta
+  .type<{ args: { size: 'sm' | 'lg' | 'featured' | 'compact'; showExcerpt: boolean } }>()
+  .story({
+    argTypes: {
+      size: { control: 'select', options: ['sm', 'lg', 'featured', 'compact'] },
+      showExcerpt: { control: 'boolean' },
+    },
+    args: { size: 'lg', showExcerpt: true },
+    parameters: { controls: { include: ['size', 'showExcerpt'] } },
+    render: (args) => ({
+      components: { NewsCard },
+      setup: () => ({ args, item: related[0] }),
+      template: `
       <div class="mx-auto px-5 py-8 sm:px-6" :class="args.size === 'featured' || args.size === 'lg' ? 'max-w-4xl' : 'max-w-md'">
         <NewsCard :news="item" :size="args.size" :show-excerpt="args.showExcerpt" />
       </div>
     `,
-  }),
-});
+    }),
+  });

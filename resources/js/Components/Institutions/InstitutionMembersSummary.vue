@@ -14,8 +14,8 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 
-import { useApi } from '@/Composables/useApi';
 import MemberTermsSummary from '@/Components/Users/MemberTermsSummary.vue';
+import { useApi } from '@/Composables/useApi';
 import { entityText } from '@/Utils/entityText';
 
 interface MemberTerm {
@@ -31,10 +31,13 @@ const props = defineProps<{
 }>();
 
 // A list row loads no terms of its own: search holds the counts, the people come on opening.
-const { data, isFetching, execute } = useApi<MemberTerm[]>(route('api.v1.admin.institutions.memberTerms', props.institutionId), {
-  immediate: false,
-  showErrorToast: false,
-});
+const { data, isFetching, execute } = useApi<MemberTerm[]>(
+  route('api.v1.admin.institutions.memberTerms', props.institutionId),
+  {
+    immediate: false,
+    showErrorToast: false,
+  },
+);
 const loaded = shallowRef(false);
 
 function load(): void {
@@ -45,8 +48,10 @@ function load(): void {
 }
 
 const total = computed(() => Math.max(props.totalCount, props.currentCount));
-const terms = computed(() => (data.value ?? []).map(term => ({
-  label: term.name,
-  pivot: { start_date: term.start_date, end_date: term.end_date },
-})));
+const terms = computed(() =>
+  (data.value ?? []).map((term) => ({
+    label: term.name,
+    pivot: { start_date: term.start_date, end_date: term.end_date },
+  })),
+);
 </script>

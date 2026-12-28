@@ -1,5 +1,5 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { flushPromises } from '@vue/test-utils';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { nextTick, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
@@ -46,18 +46,18 @@ describe('useApiMutation', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(mockResponse),
       text: () => Promise.resolve(JSON.stringify(mockResponse)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const { execute, isSuccess, data } = useApiMutation<{
       is_followed: boolean;
       message: string;
-    }>(
-      '/api/v1/admin/institutions/test-id/follow',
-      'POST',
-      undefined,
-      { showSuccessToast: false, showErrorToast: false },
-    );
+    }>('/api/v1/admin/institutions/test-id/follow', 'POST', undefined, {
+      showSuccessToast: false,
+      showErrorToast: false,
+    });
     await execute();
     await nextTick();
     expect(isSuccess.value).toBe(true);
@@ -82,18 +82,18 @@ describe('useApiMutation', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(mockResponse),
       text: () => Promise.resolve(JSON.stringify(mockResponse)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const { execute, isSuccess, data } = useApiMutation<{
       is_followed: boolean;
       message: string;
-    }>(
-      '/api/v1/admin/institutions/test-id/unfollow',
-      'DELETE',
-      undefined,
-      { showSuccessToast: false, showErrorToast: false },
-    );
+    }>('/api/v1/admin/institutions/test-id/unfollow', 'DELETE', undefined, {
+      showSuccessToast: false,
+      showErrorToast: false,
+    });
 
     await execute();
     await nextTick();
@@ -110,7 +110,9 @@ describe('useApiMutation', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(body),
       text: () => Promise.resolve(JSON.stringify(body)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const { execute } = useApiMutation('/api/v1/admin/institutions/test-id/follow', 'POST');
@@ -128,7 +130,9 @@ describe('useApiMutation', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(okBody),
       text: () => Promise.resolve(JSON.stringify(okBody)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const okMutation = useApiMutation('/api/v1/admin/items', 'POST');
@@ -143,7 +147,9 @@ describe('useApiMutation', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(failBody),
       text: () => Promise.resolve(JSON.stringify(failBody)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const failMutation = useApiMutation('/api/v1/admin/items', 'POST');
@@ -160,7 +166,9 @@ function jsonResponse(body: unknown, status = 200) {
     headers: new Headers({ 'content-type': 'application/json' }),
     json: () => Promise.resolve(body),
     text: () => Promise.resolve(JSON.stringify(body)),
-    clone() { return this; },
+    clone() {
+      return this;
+    },
   };
 }
 
@@ -174,7 +182,9 @@ describe('useApi', () => {
   });
 
   test('shows an error toast when an immediate request fails', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({ success: false, message: 'Immediate request failed' }, 500));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({ success: false, message: 'Immediate request failed' }, 500),
+    );
 
     useApi('/api/v1/admin/auto-error');
     await flushPromises();
@@ -201,12 +211,16 @@ describe('useApi', () => {
   });
 
   test('respects showErrorToast: false and custom errorMessage on automatic requests', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({ success: false, message: 'Suppressed failure' }, 500));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({ success: false, message: 'Suppressed failure' }, 500),
+    );
     useApi('/api/v1/admin/silent', { showErrorToast: false });
     await flushPromises();
     expect(toast.error).not.toHaveBeenCalled();
 
-    mockFetch.mockResolvedValueOnce(jsonResponse({ success: false, message: 'Backend detail' }, 500));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({ success: false, message: 'Backend detail' }, 500),
+    );
     useApi('/api/v1/admin/custom', { errorMessage: 'Custom automatic failure' });
     await flushPromises();
     expect(toast.error).toHaveBeenCalledOnce();
@@ -214,7 +228,9 @@ describe('useApi', () => {
   });
 
   test('does not double-toast when execute() is called manually', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({ success: false, message: 'Manual execute failure' }, 500));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({ success: false, message: 'Manual execute failure' }, 500),
+    );
 
     const { execute } = useApi('/api/v1/admin/manual', { immediate: false });
     await execute();

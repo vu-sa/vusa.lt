@@ -1,3 +1,5 @@
+import { usePage, router } from '@inertiajs/vue3';
+import type Echo from 'laravel-echo';
 /**
  * Real-time Notifications Composable
  *
@@ -16,9 +18,7 @@
  * @see https://laravel.com/docs/notifications#broadcast-notifications
  */
 import { ref, computed, onUnmounted, watch, markRaw, h } from 'vue';
-import { usePage, router } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
-import type Echo from 'laravel-echo';
 
 import type { Notification } from '@/Composables/useNotificationFormatting';
 
@@ -101,7 +101,8 @@ export function useRealtimeNotifications() {
       // Laravel broadcasts notifications to: App.Models.User.{id}
       const channelName = `App.Models.User.${userId.value}`;
 
-      userChannel = echo.private(channelName)
+      userChannel = echo
+        .private(channelName)
         .notification((notification: NotificationEvent) => {
           handleNotification(notification);
         })
@@ -114,12 +115,10 @@ export function useRealtimeNotifications() {
       // Note: Echo doesn't have a direct "connected" callback for channels,
       // but if we get here without error, subscription was initiated
       isConnected.value = true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[Reverb] Failed to initialize:', error);
       connectionError.value = 'Failed to connect to real-time server';
-    }
-    finally {
+    } finally {
       isConnecting.value = false;
     }
   }
@@ -190,15 +189,15 @@ export function useRealtimeNotifications() {
 
     try {
       // Dynamically import the toast component to avoid circular dependencies
-      const { default: NotificationToast } = await import('@/Components/Notifications/NotificationToast.vue');
+      const { default: NotificationToast } =
+        await import('@/Components/Notifications/NotificationToast.vue');
 
       // Use markRaw to prevent Vue from making the component reactive
       toast(markRaw(h(NotificationToast, { notification: notificationData })), {
         duration: 6000,
         position: 'bottom-right',
       });
-    }
-    catch (error) {
+    } catch (error) {
       // Fallback to simple toast if custom component fails
       console.error('[Reverb] Failed to show custom toast:', error);
       const fallbackData = extractNotificationData(notification);
@@ -225,21 +224,23 @@ export function useRealtimeNotifications() {
   }
 
   // Auto-connect when user is available
-  watch(userId, (newId, oldId) => {
-    if (newId && !oldId) {
-      // User just logged in
-      void connect();
-    }
-    else if (!newId && oldId) {
-      // User just logged out
-      disconnect();
-    }
-    else if (newId !== oldId && newId) {
-      // User changed (e.g., impersonation)
-      disconnect();
-      void connect();
-    }
-  }, { immediate: true });
+  watch(
+    userId,
+    (newId, oldId) => {
+      if (newId && !oldId) {
+        // User just logged in
+        void connect();
+      } else if (!newId && oldId) {
+        // User just logged out
+        disconnect();
+      } else if (newId !== oldId && newId) {
+        // User changed (e.g., impersonation)
+        disconnect();
+        void connect();
+      }
+    },
+    { immediate: true },
+  );
 
   // Cleanup on unmount
   onUnmounted(() => {

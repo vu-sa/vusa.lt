@@ -14,8 +14,12 @@ async function runBenchmark(fixture, endpoint) {
   const child = spawn(process.execPath, [script.pathname, fixture, endpoint, '0', '5']);
   let stdout = '';
   let stderr = '';
-  child.stdout.on('data', chunk => { stdout += chunk; });
-  child.stderr.on('data', chunk => { stderr += chunk; });
+  child.stdout.on('data', (chunk) => {
+    stdout += chunk;
+  });
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk;
+  });
   const [code] = await once(child, 'close');
   return { code, stdout, stderr };
 }
@@ -32,12 +36,19 @@ async function listen(t, handler) {
   const server = createServer(handler);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
   return `http://127.0.0.1:${server.address().port}`;
 }
 
 test('rejects external endpoints before reading fixtures', async () => {
-  for (const endpoint of ['https://example.com', 'http://localhost', 'http://127.0.0.1.example.com', 'http://127.0.0.1@example.com', 'http://user:password@127.0.0.1', 'ftp://127.0.0.1']) {
+  for (const endpoint of [
+    'https://example.com',
+    'http://localhost',
+    'http://127.0.0.1.example.com',
+    'http://127.0.0.1@example.com',
+    'http://user:password@127.0.0.1',
+    'ftp://127.0.0.1',
+  ]) {
     const result = await runBenchmark('/missing-fixture.json', endpoint);
     assert.equal(result.code, 1);
     assert.match(result.stderr, /literal loopback address/);
@@ -45,7 +56,7 @@ test('rejects external endpoints before reading fixtures', async () => {
   }
 });
 
-test('sends fixtures to the local renderer', async t => {
+test('sends fixtures to the local renderer', async (t) => {
   const fixture = await fixtureFor(t);
   let requests = 0;
   const endpoint = await listen(t, async (request, response) => {
@@ -64,7 +75,7 @@ test('sends fixtures to the local renderer', async t => {
   assert.match(result.stdout, /"errors": 0/);
 });
 
-test('never forwards fixtures through redirects', async t => {
+test('never forwards fixtures through redirects', async (t) => {
   const fixture = await fixtureFor(t);
   let forwarded = 0;
   const target = await listen(t, (request, response) => {

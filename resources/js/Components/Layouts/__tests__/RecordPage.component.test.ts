@@ -1,7 +1,7 @@
-import { mount } from '@vue/test-utils';
-import { CircleCheck } from '@lucide/vue';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { router, usePage } from '@inertiajs/vue3';
+import { CircleCheck } from '@lucide/vue';
+import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { h, reactive } from 'vue';
 
 import RecordPage from '@/Components/Layouts/RecordPage.vue';
@@ -13,28 +13,29 @@ afterEach(() => vi.useRealTimers());
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const createWrapper = () => mount(RecordPage, {
-  props: {
-    title: 'Senato posėdis',
-    entityType: 'meeting',
-    status: { label: 'Užpildyta', role: 'success', icon: CircleCheck },
-    facts: [{ key: 'institution', label: 'Institucija', value: 'VU Senatas' }],
-    sections: [
-      { value: 'agenda', label: 'Darbotvarkė', count: 2 },
-      { value: 'files', label: 'Failai' },
-      { value: 'tasks', label: 'Užduotys' },
-    ],
-    primaryAction: { key: 'edit', label: 'Redaguoti' },
-    navigation: { position: 3, total: 24, previousHref: '/previous', nextHref: '/next' },
-  },
-  slots: {
-    agenda: '<div data-testid="agenda">Agenda</div>',
-    files: '<div data-testid="files">Files</div>',
-    tasks: '<div data-testid="tasks">Tasks</div>',
-    activity: '<div data-testid="activity">Activity</div>',
-  },
-  global: { stubs: commonStubs },
-});
+const createWrapper = () =>
+  mount(RecordPage, {
+    props: {
+      title: 'Senato posėdis',
+      entityType: 'meeting',
+      status: { label: 'Užpildyta', role: 'success', icon: CircleCheck },
+      facts: [{ key: 'institution', label: 'Institucija', value: 'VU Senatas' }],
+      sections: [
+        { value: 'agenda', label: 'Darbotvarkė', count: 2 },
+        { value: 'files', label: 'Failai' },
+        { value: 'tasks', label: 'Užduotys' },
+      ],
+      primaryAction: { key: 'edit', label: 'Redaguoti' },
+      navigation: { position: 3, total: 24, previousHref: '/previous', nextHref: '/next' },
+    },
+    slots: {
+      agenda: '<div data-testid="agenda">Agenda</div>',
+      files: '<div data-testid="files">Files</div>',
+      tasks: '<div data-testid="tasks">Tasks</div>',
+      activity: '<div data-testid="activity">Activity</div>',
+    },
+    global: { stubs: commonStubs },
+  });
 
 describe('RecordPage', () => {
   it('stacks every section with persistent headings when requested', async () => {
@@ -49,7 +50,11 @@ describe('RecordPage', () => {
       expect(section.get(`[data-testid="${key}"]`).exists()).toBe(true);
     }
     expect(wrapper.get('[data-slot="record-activity"]').classes()).not.toContain('md:hidden');
-    expect(wrapper.get('[aria-labelledby$="-agenda"]').element.parentElement?.classList.contains('md:space-y-0')).toBe(false);
+    expect(
+      wrapper
+        .get('[aria-labelledby$="-agenda"]')
+        .element.parentElement?.classList.contains('md:space-y-0'),
+    ).toBe(false);
   });
 
   it('renders rich title content inside the existing heading and keeps the plain browser title', () => {
@@ -82,20 +87,43 @@ describe('RecordPage', () => {
       global: { stubs: commonStubs },
     });
 
-    const order = ['record-eyebrow', 'record-title', 'record-lead', 'record-navigation', 'record-actions', 'record-facts', 'record-alert'];
-    const positions = [...wrapper.element.querySelectorAll('[data-slot]')].map(element => element.getAttribute('data-slot'));
-    expect(positions.filter(slot => order.includes(slot!))).toEqual(order);
-    expect(wrapper.findAll('[data-fact]').map(fact => fact.attributes('data-fact'))).toEqual(['status', 'time']);
+    const order = [
+      'record-eyebrow',
+      'record-title',
+      'record-lead',
+      'record-navigation',
+      'record-actions',
+      'record-facts',
+      'record-alert',
+    ];
+    const positions = [...wrapper.element.querySelectorAll('[data-slot]')].map((element) =>
+      element.getAttribute('data-slot'),
+    );
+    expect(positions.filter((slot) => order.includes(slot!))).toEqual(order);
+    expect(wrapper.findAll('[data-fact]').map((fact) => fact.attributes('data-fact'))).toEqual([
+      'status',
+      'time',
+    ]);
     expect(wrapper.get('[data-fact="status"]').attributes('data-status-role')).toBe('attention');
-    expect(wrapper.get('[data-fact="status"] [data-slot="fact-detail"]').text()).toBe('Nepilnų punktų: 8');
+    expect(wrapper.get('[data-fact="status"] [data-slot="fact-detail"]').text()).toBe(
+      'Nepilnų punktų: 8',
+    );
 
-    const labels = wrapper.get('[data-slot="record-actions"]').findAll('button').map(button => button.text()).filter(Boolean);
+    const labels = wrapper
+      .get('[data-slot="record-actions"]')
+      .findAll('button')
+      .map((button) => button.text())
+      .filter(Boolean);
     expect(labels.slice(0, 2)).toEqual(['Papildyti', 'Įkelti protokolą']);
   });
 
   it('pins the phone controls under the title when the record has no identity', () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' } },
+      props: {
+        title: 'Senatas',
+        entityType: 'institution',
+        primaryAction: { key: 'edit', label: 'Redaguoti' },
+      },
       global: { stubs: commonStubs },
     });
 
@@ -112,7 +140,8 @@ describe('RecordPage', () => {
     const actions = wrapper.get('[data-slot="record-actions"]').element;
     Object.defineProperty(actions, 'clientWidth', { value: 160 });
     Object.defineProperty(title, 'scrollHeight', {
-      get: () => title.style.inlineSize || grid.getAttribute('data-controls-layout') === 'beside' ? 64 : 32,
+      get: () =>
+        title.style.inlineSize || grid.getAttribute('data-controls-layout') === 'beside' ? 64 : 32,
     });
 
     await wrapper.setProps({ title: 'Vilniaus universiteto Senato posėdis' });
@@ -137,8 +166,12 @@ describe('RecordPage', () => {
     });
 
     expect(wrapper.get('[data-slot="record-actions"]').text()).toBe('Redaguoti');
-    expect(wrapper.get('[data-slot="record-next-actions"]').findAll('button').map(button => button.text()))
-      .toEqual(['Keisti tipą', 'Užrašai', 'Pridėti laiką']);
+    expect(
+      wrapper
+        .get('[data-slot="record-next-actions"]')
+        .findAll('button')
+        .map((button) => button.text()),
+    ).toEqual(['Keisti tipą', 'Užrašai', 'Pridėti laiką']);
   });
 
   it('fills at most one action with the brand colour', () => {
@@ -158,7 +191,12 @@ describe('RecordPage', () => {
 
   it('quiets the empty section action only while the header has a brand action', async () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' }, sections: [{ value: 'duties', label: 'Pareigybės' }] },
+      props: {
+        title: 'Senatas',
+        entityType: 'institution',
+        primaryAction: { key: 'edit', label: 'Redaguoti' },
+        sections: [{ value: 'duties', label: 'Pareigybės' }],
+      },
       slots: { duties: () => h(EmptyState, { title: 'Tuščia', actionLabel: 'Pridėti pareigybę' }) },
       global: { stubs: commonStubs },
     });
@@ -201,7 +239,9 @@ describe('RecordPage', () => {
     const facts = wrapper.get('[data-slot="record-identity"] [data-slot="record-facts"]');
     expect(facts.classes()).toContain('col-span-full');
     expect(facts.classes()).toContain('row-start-7');
-    expect(facts.classes()).toContain('group-data-[controls-layout=beside]/record-header:row-start-6');
+    expect(facts.classes()).toContain(
+      'group-data-[controls-layout=beside]/record-header:row-start-6',
+    );
   });
 
   it('renders eyebrow-action inside the eyebrow and aligns below-actions with #aside when untabbed', () => {
@@ -215,18 +255,25 @@ describe('RecordPage', () => {
       },
       slots: {
         'eyebrow-action': '<button data-testid="edit-brow">Keisti</button>',
-        'item': '<div>Body</div>',
-        'aside': '<div>Notes</div>',
+        item: '<div>Body</div>',
+        aside: '<div>Notes</div>',
       },
       global: { stubs: commonStubs },
     });
 
-    expect(wrapper.find('[data-slot="record-eyebrow"] [data-testid="edit-brow"]').exists()).toBe(true);
-    expect(wrapper.find('[data-slot="record-body"] [data-slot="record-next-actions"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="record-eyebrow"] [data-testid="edit-brow"]').exists()).toBe(
+      true,
+    );
+    expect(
+      wrapper.find('[data-slot="record-body"] [data-slot="record-next-actions"]').exists(),
+    ).toBe(true);
   });
 
   it('gives a reader an empty action bar', () => {
-    const wrapper = mount(RecordPage, { props: { title: 'Senatas', entityType: 'institution' }, global: { stubs: commonStubs } });
+    const wrapper = mount(RecordPage, {
+      props: { title: 'Senatas', entityType: 'institution' },
+      global: { stubs: commonStubs },
+    });
 
     expect(wrapper.get('[data-slot="record-actions"]').findAll('button, a')).toHaveLength(0);
   });
@@ -242,7 +289,14 @@ describe('RecordPage', () => {
 
   it('can name the record by its own type in the eyebrow and keeps the entity in the browser title', () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Senatas', entityType: 'institution', eyebrow: 'Taryba', eyebrowSuffix: 'VU SA FsF', eyebrowClass: 'text-scope', eyebrowSrLabel: 'VU organas' },
+      props: {
+        title: 'Senatas',
+        entityType: 'institution',
+        eyebrow: 'Taryba',
+        eyebrowSuffix: 'VU SA FsF',
+        eyebrowClass: 'text-scope',
+        eyebrowSrLabel: 'VU organas',
+      },
       global: { stubs: commonStubs },
     });
     const eyebrow = wrapper.get('[data-slot="record-eyebrow"]');
@@ -299,7 +353,7 @@ describe('RecordPage', () => {
     const wrapper = createWrapper();
     const body = wrapper.get('[data-slot="record-body"]');
 
-    expect(body.classes().some(name => name.startsWith('md:min-h-'))).toBe(true);
+    expect(body.classes().some((name) => name.startsWith('md:min-h-'))).toBe(true);
     // The comments sit inside the reserved height, right after the first section.
     expect(body.find('[data-slot="record-activity"]').exists()).toBe(true);
   });
@@ -307,7 +361,8 @@ describe('RecordPage', () => {
   /** Phones have no tabs: the select narrows the stacked sections to one, or shows them all. */
   it('narrows the phone view to the section picked in the switcher', async () => {
     const wrapper = createWrapper();
-    const sectionOf = (key: string) => wrapper.get(`[id^="record-panel-"][id$="-${key}"]`).classes();
+    const sectionOf = (key: string) =>
+      wrapper.get(`[id^="record-panel-"][id$="-${key}"]`).classes();
     const select = wrapper.get('[data-slot="record-section-switcher"] select');
 
     expect((select.element as HTMLSelectElement).value).toBe('agenda');
@@ -341,7 +396,9 @@ describe('RecordPage', () => {
     const select = wrapper.get('[data-slot="record-section-switcher"] select');
     expect((select.element as HTMLSelectElement).value).toBe('tasks');
     expect(select.text()).toContain('Užduotys · 4');
-    expect(wrapper.get('[id^="record-panel-"][id$="-agenda"]').classes()).toContain('max-md:hidden');
+    expect(wrapper.get('[id^="record-panel-"][id$="-agenda"]').classes()).toContain(
+      'max-md:hidden',
+    );
   });
 
   /** Each tab a reader opens is a step back can undo, without a request. */
@@ -353,7 +410,9 @@ describe('RecordPage', () => {
     await wrapper.setProps({ sectionQueryKey: 'tab' });
 
     await wrapper.findAll('[role="tab"]')[2]!.trigger('click');
-    expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ url: '/mano/institutions/1?tab=tasks', preserveState: true }));
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/mano/institutions/1?tab=tasks', preserveState: true }),
+    );
 
     page.url = '/mano/institutions/1?tab=files';
     await wrapper.vm.$nextTick();
@@ -361,7 +420,9 @@ describe('RecordPage', () => {
 
     vi.mocked(router.push).mockClear();
     await wrapper.findAll('[role="tab"]')[0]!.trigger('click');
-    expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ url: '/mano/institutions/1?tab=agenda' }));
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/mano/institutions/1?tab=agenda' }),
+    );
 
     page.url = '/mano/institutions/1';
     await wrapper.vm.$nextTick();
@@ -380,19 +441,30 @@ describe('RecordPage', () => {
   it('keeps mobile sections mounted while showing only the selected section on desktop', async () => {
     const wrapper = createWrapper();
 
-    expect(wrapper.find('[data-testid="agenda"]').element.closest('section')?.className).toContain('md:block');
-    expect(wrapper.find('[data-testid="files"]').element.closest('section')?.className).toContain('md:hidden');
+    expect(wrapper.find('[data-testid="agenda"]').element.closest('section')?.className).toContain(
+      'md:block',
+    );
+    expect(wrapper.find('[data-testid="files"]').element.closest('section')?.className).toContain(
+      'md:hidden',
+    );
 
     await wrapper.findAll('[role="tab"]')[1]!.trigger('click');
 
-    expect(wrapper.find('[data-testid="agenda"]').element.closest('section')?.className).toContain('md:hidden');
-    expect(wrapper.find('[data-testid="files"]').element.closest('section')?.className).toContain('md:block');
+    expect(wrapper.find('[data-testid="agenda"]').element.closest('section')?.className).toContain(
+      'md:hidden',
+    );
+    expect(wrapper.find('[data-testid="files"]').element.closest('section')?.className).toContain(
+      'md:block',
+    );
   });
 
   it('emits the primary action key', async () => {
     const wrapper = createWrapper();
 
-    await wrapper.findAll('button').find(button => button.text().includes('Redaguoti'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Redaguoti'))!
+      .trigger('click');
 
     expect(wrapper.emitted('action')).toEqual([['edit']]);
   });
@@ -410,7 +482,8 @@ describe('RecordPage', () => {
       global: { stubs: { ...commonStubs, SheetClose: { template: '<div><slot /></div>' } } },
     });
 
-    const button = (label: string) => wrapper.findAll('button').find(candidate => candidate.text() === label);
+    const button = (label: string) =>
+      wrapper.findAll('button').find((candidate) => candidate.text() === label);
 
     expect(wrapper.get('a[href="/mano/resources/1/edit"]').text()).toBe('Redaguoti');
     expect(wrapper.emitted('action')).toBeUndefined();
@@ -437,7 +510,11 @@ describe('RecordPage', () => {
       global: {
         stubs: {
           ...commonStubs,
-          ActivityLogSheet: { name: 'ActivityLogSheet', props: ['open', 'subjectType', 'subjectId'], template: '<div data-testid="history" :data-open="open" />' },
+          ActivityLogSheet: {
+            name: 'ActivityLogSheet',
+            props: ['open', 'subjectType', 'subjectId'],
+            template: '<div data-testid="history" :data-open="open" />',
+          },
         },
       },
     });
@@ -448,8 +525,10 @@ describe('RecordPage', () => {
     expect(labels.indexOf('Sekti')).toBeLessThan(labels.indexOf('Šalinti'));
     expect(labels).not.toContain('Redaguoti');
 
-    await wrapper.find('[data-testid="dropdown-menu-content"]').findAll('button')
-      .find(button => button.text().includes('activity.title'))!
+    await wrapper
+      .find('[data-testid="dropdown-menu-content"]')
+      .findAll('button')
+      .find((button) => button.text().includes('activity.title'))!
       .trigger('click');
     expect(wrapper.find('[data-testid="history"]').attributes('data-open')).toBe('true');
     expect(wrapper.emitted('action')).toBeUndefined();
@@ -457,7 +536,11 @@ describe('RecordPage', () => {
 
   it('can set a long title in sentence case instead of the display face', () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Dėl studijų tvarkos pakeitimų', entityType: 'agenda_item', titleVoice: 'sentence' },
+      props: {
+        title: 'Dėl studijų tvarkos pakeitimų',
+        entityType: 'agenda_item',
+        titleVoice: 'sentence',
+      },
       global: { stubs: commonStubs },
     });
 
@@ -467,11 +550,17 @@ describe('RecordPage', () => {
   /** DropdownMenu's root renders no element, so a breakpoint class on it never applied — ⋯ showed twice on phones. */
   it('shows the menu ⋯ only from md and the sheet ⋯ only below it', () => {
     const wrapper = mount(RecordPage, {
-      props: { title: 'Senato posėdis', entityType: 'meeting', overflowActions: [{ key: 'copy-link', label: 'Kopijuoti nuorodą' }] },
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        overflowActions: [{ key: 'copy-link', label: 'Kopijuoti nuorodą' }],
+      },
       global: { stubs: commonStubs },
     });
 
-    const triggers = wrapper.findAll('button[aria-label="Daugiau veiksmų"]').map(button => button.classes());
+    const triggers = wrapper
+      .findAll('button[aria-label="Daugiau veiksmų"]')
+      .map((button) => button.classes());
     expect(triggers).toHaveLength(2);
     expect(triggers[0]).toEqual(expect.arrayContaining(['hidden', 'md:inline-flex']));
     expect(triggers[1]).toContain('md:hidden');
@@ -517,28 +606,49 @@ describe('RecordPage', () => {
   });
 });
 
-it.each([false, true])('renders a fact with an unsupported URL as text when external is %s', (external) => {
-  const wrapper = mount(RecordPage, {
-    props: {
-      title: 'Kontaktai',
-      entityType: 'user',
-      facts: [{ key: 'profile', label: 'Profilis', value: 'Facebook', href: 'java\tscript:void(0)', external }],
-    },
-    global: { stubs: commonStubs },
-  });
+it.each([false, true])(
+  'renders a fact with an unsupported URL as text when external is %s',
+  (external) => {
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Kontaktai',
+        entityType: 'user',
+        facts: [
+          {
+            key: 'profile',
+            label: 'Profilis',
+            value: 'Facebook',
+            href: 'java\tscript:void(0)',
+            external,
+          },
+        ],
+      },
+      global: { stubs: commonStubs },
+    });
 
-  expect(wrapper.text()).toContain('Facebook');
-  expect(wrapper.find('a[href*="script"]').exists()).toBe(false);
-  wrapper.unmount();
-});
+    expect(wrapper.text()).toContain('Facebook');
+    expect(wrapper.find('a[href*="script"]').exists()).toBe(false);
+    wrapper.unmount();
+  },
+);
 
 it('preserves the initial section without a URL tab and lets explicit links override it', () => {
   const page = reactive({ ...createMockPage(), url: '/mano/meetings/1' });
   vi.mocked(usePage).mockReturnValue(page as unknown as ReturnType<typeof usePage>);
-  const mountRecord = () => mount(RecordPage, {
-    props: { title: 'Meeting', entityType: 'meeting', section: 'files', sectionQueryKey: 'tab', sections: [{ value: 'agenda', label: 'Agenda' }, { value: 'files', label: 'Files' }] },
-    global: { stubs: commonStubs },
-  });
+  const mountRecord = () =>
+    mount(RecordPage, {
+      props: {
+        title: 'Meeting',
+        entityType: 'meeting',
+        section: 'files',
+        sectionQueryKey: 'tab',
+        sections: [
+          { value: 'agenda', label: 'Agenda' },
+          { value: 'files', label: 'Files' },
+        ],
+      },
+      global: { stubs: commonStubs },
+    });
   const stored = mountRecord();
   expect(stored.emitted('update:section')).toBeUndefined();
   stored.unmount();

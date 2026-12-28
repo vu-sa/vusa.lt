@@ -21,9 +21,7 @@ const meta = preview.meta({
   args: {
     microsoft_login_expires_on: '2027-06-30',
     sharepoint_expires_on: '2027-01-16',
-    other_keys: [
-      { id: 'key-1', name: 'CARTO API raktas', expires_on: '2027-09-01' },
-    ],
+    other_keys: [{ id: 'key-1', name: 'CARTO API raktas', expires_on: '2027-09-01' }],
   },
 });
 

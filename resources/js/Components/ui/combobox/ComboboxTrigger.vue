@@ -10,10 +10,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ComboboxTriggerProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { ComboboxTriggerProps } from 'reka-ui';
 import { ComboboxTrigger, useForwardProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

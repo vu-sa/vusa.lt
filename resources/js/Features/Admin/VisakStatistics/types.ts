@@ -6,7 +6,12 @@ export type { ChartLegendItem, ChartTone, TooltipEntry } from '@/Components/Stat
 export type InstitutionPeriodState = 'met' | 'declared_none' | 'no_info';
 
 /** Mirrors InstitutionStatusTally buckets (same five statuses as Būklės pokyčiai). */
-export type InstitutionActivityBucket = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
+export type InstitutionActivityBucket =
+  | 'current'
+  | 'recent_check_in'
+  | 'approaching'
+  | 'overdue'
+  | 'no_activity';
 
 export type GridColorMode = 'period' | 'status';
 export type GridViewMode = 'summed' | 'expanded';
@@ -163,7 +168,7 @@ export interface StatisticsTotals {
   duties_total: number;
   duties_vacant: number;
   representatives: StatisticsRepresentatives;
-};
+}
 
 export interface StatisticsCoverage {
   period: StatisticsPeriod;
@@ -225,7 +230,11 @@ export interface TemplateRecord {
 export interface TemplateStatistics {
   key: string;
   label: string;
-  dimensions: Array<{ key: string; label: string; options: Array<{ value: string; label: string }> }>;
+  dimensions: Array<{
+    key: string;
+    label: string;
+    options: Array<{ value: string; label: string }>;
+  }>;
   items: TemplateRecord[];
   /** Voted items of the same bodies that use no template, so are missing from `items`. */
   plain: number;

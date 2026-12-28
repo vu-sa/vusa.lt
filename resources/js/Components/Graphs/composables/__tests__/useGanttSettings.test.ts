@@ -1,17 +1,19 @@
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { defineComponent, nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
 
 import { provideGanttSettings, type GanttSettings } from '../useGanttSettings';
 
 function settings(): GanttSettings {
   let provided: GanttSettings | undefined;
-  mount(defineComponent({
-    setup() {
-      provided = provideGanttSettings();
-      return () => null;
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        provided = provideGanttSettings();
+        return () => null;
+      },
+    }),
+  );
   return provided!;
 }
 
@@ -40,14 +42,19 @@ describe('useGanttSettings', () => {
 
     first.sortBy.value = 'last_activity';
     await nextTick();
-    expect(JSON.parse(localStorage.getItem('gantt-settings')!)).toMatchObject({ sortBy: 'last_activity' });
+    expect(JSON.parse(localStorage.getItem('gantt-settings')!)).toMatchObject({
+      sortBy: 'last_activity',
+    });
 
     localStorage.setItem('gantt-settings', JSON.stringify({ sortBy: 'popularity' }));
     expect(settings().sortBy.value).toBe('name');
   });
 
   it('starts at the new zoom while preserving other preferences', async () => {
-    localStorage.setItem('gantt-settings', JSON.stringify({ dayWidthPx: 9, groupBy: 'type', labelWidth: 250 }));
+    localStorage.setItem(
+      'gantt-settings',
+      JSON.stringify({ dayWidthPx: 9, groupBy: 'type', labelWidth: 250 }),
+    );
 
     const current = settings();
     expect(current.dayWidthPx.value).toBe(1.5);

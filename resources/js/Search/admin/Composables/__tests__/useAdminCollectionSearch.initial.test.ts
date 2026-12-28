@@ -1,10 +1,10 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { defineComponent } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import { useAdminCollectionSearch } from '../useAdminCollectionSearch';
 
@@ -19,14 +19,25 @@ const config = {
   headerKey: 'header-key',
   expiresAt: Math.floor(Date.now() / 1000) + 3600,
 };
-const json = (body: unknown) => ({ ok: true, status: 200, headers: new Headers(), json: async () => body });
-const yearFacet = (counts: Array<{ value: string; count: number }>) => ({ field_name: 'year', counts });
+const json = (body: unknown) => ({
+  ok: true,
+  status: 200,
+  headers: new Headers(),
+  json: async () => body,
+});
+const yearFacet = (counts: Array<{ value: string; count: number }>) => ({
+  field_name: 'year',
+  counts,
+});
 let userId = 1000;
 let wrapper: ReturnType<typeof mount>;
 
 beforeEach(() => {
   vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { id: userId++ } } }));
-  stubGlobal('route', vi.fn((name: string) => `/${name}`));
+  stubGlobal(
+    'route',
+    vi.fn((name: string) => `/${name}`),
+  );
   localStorage.clear();
   window.history.replaceState({}, '', '/mano/meetings');
 });
@@ -35,44 +46,86 @@ afterEach(() => {
   wrapper?.unmount();
 });
 
-async function mountSearch(baseFilterBy?: string, collection: 'meetings' | 'institutions' = 'meetings') {
+async function mountSearch(
+  baseFilterBy?: string,
+  collection: 'meetings' | 'institutions' = 'meetings',
+) {
   let search!: ReturnType<typeof useAdminCollectionSearch>;
-  wrapper = mount(defineComponent({
-    setup() {
-      search = useAdminCollectionSearch({ collection, baseFilterBy });
-      return () => null;
-    },
-  }));
+  wrapper = mount(
+    defineComponent({
+      setup() {
+        search = useAdminCollectionSearch({ collection, baseFilterBy });
+        return () => null;
+      },
+    }),
+  );
   await flushPromises();
   return search;
 }
 
 describe('collection first request', () => {
-  it.each([true, false])('respects activity field visibility when excluded is %s', async (excluded) => {
-    window.history.replaceState({}, '', '/mano/institutions?activity_status=overdue');
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ ...config, collections: {
-      institutions: { name: 'institutions', key: 'institution-key', hasAccess: true, excludedFields: excluded ? ['activity_status'] : [] },
-    } })).mockResolvedValueOnce(json({ results: [{
-      hits: [{ document: { id: 'i1', name_lt: 'Taryba' } }],
-      found: 1,
-      facet_counts: excluded ? [] : [{ field_name: 'activity_status', counts: [{ value: 'overdue', count: 1 }] }],
-    }] }));
-    stubGlobal('fetch', fetchMock);
+  it.each([true, false])(
+    'respects activity field visibility when excluded is %s',
+    async (excluded) => {
+      window.history.replaceState({}, '', '/mano/institutions?activity_status=overdue');
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          json({
+            ...config,
+            collections: {
+              institutions: {
+                name: 'institutions',
+                key: 'institution-key',
+                hasAccess: true,
+                excludedFields: excluded ? ['activity_status'] : [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          json({
+            results: [
+              {
+                hits: [{ document: { id: 'i1', name_lt: 'Taryba' } }],
+                found: 1,
+                facet_counts: excluded
+                  ? []
+                  : [{ field_name: 'activity_status', counts: [{ value: 'overdue', count: 1 }] }],
+              },
+            ],
+          }),
+        );
+      stubGlobal('fetch', fetchMock);
 
-    const search = await mountSearch(undefined, 'institutions');
+      const search = await mountSearch(undefined, 'institutions');
 
-    const { searches } = JSON.parse(fetchMock.mock.calls[1][1].body);
-    expect(searches[0].facet_by.includes('activity_status')).toBe(!excluded);
-    expect((searches[0].filter_by ?? '').includes('activity_status')).toBe(!excluded);
-    expect(search.facets.value.some(facet => facet.field === 'activity_status')).toBe(!excluded);
-    expect(search.results.value).toEqual([{ id: 'i1', name_lt: 'Taryba' }]);
-    expect(search.error.value).toBeNull();
-  });
+      const { searches } = JSON.parse(fetchMock.mock.calls[1][1].body);
+      expect(searches[0].facet_by.includes('activity_status')).toBe(!excluded);
+      expect((searches[0].filter_by ?? '').includes('activity_status')).toBe(!excluded);
+      expect(search.facets.value.some((facet) => facet.field === 'activity_status')).toBe(
+        !excluded,
+      );
+      expect(search.results.value).toEqual([{ id: 'i1', name_lt: 'Taryba' }]);
+      expect(search.error.value).toBeNull();
+    },
+  );
 
   it('loads rows and initial facets in one search on an unfiltered visit', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json(config)).mockResolvedValueOnce(json({
-      results: [{ hits: [{ document: { id: 'm1' } }], found: 1, facet_counts: [yearFacet([{ value: '2025', count: 1 }])] }],
-    }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(config))
+      .mockResolvedValueOnce(
+        json({
+          results: [
+            {
+              hits: [{ document: { id: 'm1' } }],
+              found: 1,
+              facet_counts: [yearFacet([{ value: '2025', count: 1 }])],
+            },
+          ],
+        }),
+      );
     stubGlobal('fetch', fetchMock);
 
     const search = await mountSearch();
@@ -87,15 +140,55 @@ describe('collection first request', () => {
   });
 
   it('applies URL state before the only search POST and merges disjunctive counts', async () => {
-    window.history.replaceState({}, '', '/mano/meetings?q=senatas&year=2025&completion_status=complete');
-    const fetchMock = vi.fn().mockResolvedValueOnce(json(config)).mockResolvedValueOnce(json({
-      results: [
-        { hits: [], found: 0, facet_counts: [yearFacet([{ value: '2025', count: 0 }])] },
-        { facet_counts: [yearFacet([{ value: '2025', count: 2 }, { value: '2024', count: 3 }])] },
-        { facet_counts: [{ field_name: 'completion_status', counts: [{ value: 'complete', count: 2 }, { value: 'incomplete', count: 4 }] }] },
-        { facet_counts: [yearFacet([{ value: '2025', count: 5 }, { value: '2024', count: 6 }]), { field_name: 'completion_status', counts: [{ value: 'complete', count: 5 }, { value: 'incomplete', count: 6 }] }] },
-      ],
-    }));
+    window.history.replaceState(
+      {},
+      '',
+      '/mano/meetings?q=senatas&year=2025&completion_status=complete',
+    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(config))
+      .mockResolvedValueOnce(
+        json({
+          results: [
+            { hits: [], found: 0, facet_counts: [yearFacet([{ value: '2025', count: 0 }])] },
+            {
+              facet_counts: [
+                yearFacet([
+                  { value: '2025', count: 2 },
+                  { value: '2024', count: 3 },
+                ]),
+              ],
+            },
+            {
+              facet_counts: [
+                {
+                  field_name: 'completion_status',
+                  counts: [
+                    { value: 'complete', count: 2 },
+                    { value: 'incomplete', count: 4 },
+                  ],
+                },
+              ],
+            },
+            {
+              facet_counts: [
+                yearFacet([
+                  { value: '2025', count: 5 },
+                  { value: '2024', count: 6 },
+                ]),
+                {
+                  field_name: 'completion_status',
+                  counts: [
+                    { value: 'complete', count: 5 },
+                    { value: 'incomplete', count: 6 },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      );
     stubGlobal('fetch', fetchMock);
 
     const search = await mountSearch('tenant_id:=[7]');
@@ -118,9 +211,11 @@ describe('collection first request', () => {
       expect(request['x-typesense-api-key']).toBe('meeting-key');
       expect(request.filter_by).toContain('tenant_id:=[7]');
     }
-    expect(search.facets.value.find(facet => facet.field === 'year')?.values).toEqual(expect.arrayContaining([
-      expect.objectContaining({ value: '2024', count: 3 }),
-      expect.objectContaining({ value: '2025', count: 2, isSelected: true }),
-    ]));
+    expect(search.facets.value.find((facet) => facet.field === 'year')?.values).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ value: '2024', count: 3 }),
+        expect.objectContaining({ value: '2025', count: 2, isSelected: true }),
+      ]),
+    );
   });
 });

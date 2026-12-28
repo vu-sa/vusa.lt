@@ -16,20 +16,26 @@ export function columnWidthRem(classes?: string): number {
 }
 
 /** The width below which a fixed-layout table scrolls instead of squeezing its visible columns. */
-export function tableMinWidth(columns: readonly CollectionColumn[], options: { selectable?: boolean; actionsWidth?: string; widths?: Record<string, number> } = {}): string {
+export function tableMinWidth(
+  columns: readonly CollectionColumn[],
+  options: { selectable?: boolean; actionsWidth?: string; widths?: Record<string, number> } = {},
+): string {
   let rem = options.selectable ? SELECT_COLUMN_REM : 0;
   let pixels = 0;
   for (const column of columns) {
     const width = options.widths?.[column.key];
     if (width === undefined) {
       rem += columnWidthRem(column.class);
-    }
-    else {
+    } else {
       pixels += width;
     }
   }
 
   const base = `${rem}rem`;
-  const parts = [base, ...(pixels ? [`${pixels}px`] : []), ...(options.actionsWidth ? [options.actionsWidth] : [])];
+  const parts = [
+    base,
+    ...(pixels ? [`${pixels}px`] : []),
+    ...(options.actionsWidth ? [options.actionsWidth] : []),
+  ];
   return parts.length === 1 ? base : `calc(${parts.join(' + ')})`;
 }

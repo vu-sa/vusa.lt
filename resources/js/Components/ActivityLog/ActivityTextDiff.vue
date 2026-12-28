@@ -1,15 +1,24 @@
 <template>
-  <p v-if="segments.length === 0" class="italic text-muted-foreground">
+  <p v-if="segments.length === 0" class="text-muted-foreground italic">
     {{ $t('activity.empty_value') }}
   </p>
   <p v-else class="break-words">
     <template v-for="segment in segments" :key="segment.id">
-      <ins v-if="segment.type === 'added'" class="bg-status-success-surface text-status-success no-underline">
-        <span class="sr-only">{{ $t('activity.diff.added') }}</span>{{ segment.text }}</ins>
-      <del v-else-if="segment.type === 'removed'" class="bg-status-danger-surface text-status-danger">
-        <span class="sr-only">{{ $t('activity.diff.removed') }}</span>{{ segment.text }}</del>
+      <ins
+        v-if="segment.type === 'added'"
+        class="bg-status-success-surface text-status-success no-underline"
+      >
+        <span class="sr-only">{{ $t('activity.diff.added') }}</span>{{ segment.text }}</ins
+      >
+      <del
+        v-else-if="segment.type === 'removed'"
+        class="bg-status-danger-surface text-status-danger"
+      >
+        <span class="sr-only">{{ $t('activity.diff.removed') }}</span>{{ segment.text }}</del
+      >
       <template v-else-if="segment.type === 'common-collapsed'">
-        {{ segment.head }}<button
+        {{ segment.head
+        }}<button
           type="button"
           :class="[
             'mx-1 inline-flex min-h-11 items-center px-2 text-xs font-medium text-foreground',
@@ -19,8 +28,10 @@
           :aria-expanded="expanded.has(segment.id)"
           @click="toggle(segment.id)"
         >
-          {{ expanded.has(segment.id) ? $t('activity.diff.show_less') : $t('activity.diff.show_more') }}
-        </button>{{ expanded.has(segment.id) ? segment.middle : '' }}{{ segment.tail }}
+          {{
+            expanded.has(segment.id) ? $t('activity.diff.show_less') : $t('activity.diff.show_more')
+          }}</button
+        >{{ expanded.has(segment.id) ? segment.middle : '' }}{{ segment.tail }}
       </template>
       <template v-else>
         {{ segment.text }}
@@ -30,9 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { diffWords } from 'diff';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, reactive } from 'vue';
 
 // Unchanged runs longer than this many words collapse behind a toggle -- the
 // activity sheet is `sm:max-w-xl` (see ActivityLogSheet.vue), so an
@@ -62,8 +73,7 @@ const expanded = reactive(new Set<number>());
 function toggle(id: number): void {
   if (expanded.has(id)) {
     expanded.delete(id);
-  }
-  else {
+  } else {
     expanded.add(id);
   }
 }

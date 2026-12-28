@@ -31,7 +31,12 @@ export function typeShows(type: NavigationItemType | undefined, attribute: Attri
 }
 
 /** The attributes as they will be saved: values a former type left behind are ignored. */
-export function shownAttributes(extra: AdminNavigationExtraAttributes): AdminNavigationExtraAttributes {
-  return Object.fromEntries(Object.entries(extra)
-    .filter(([key]) => SHARED_ATTRIBUTES.includes(key) || typeShows(extra.type, key)));
+export function shownAttributes(
+  extra: AdminNavigationExtraAttributes,
+): AdminNavigationExtraAttributes {
+  return Object.fromEntries(
+    Object.entries(extra).filter(
+      ([key]) => SHARED_ATTRIBUTES.includes(key) || typeShows(extra.type, key),
+    ),
+  );
 }

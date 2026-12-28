@@ -35,7 +35,9 @@ export const Suggested = meta.story({
   play: async (context) => {
     await openOverlay(context);
     if (inDocsFrame()) return;
-    await expect(screen.getByTestId('split-preview')).toHaveTextContent('Perkeliama laikotarpių: 1, dalijama: 1.');
+    await expect(screen.getByTestId('split-preview')).toHaveTextContent(
+      'Perkeliama laikotarpių: 1, dalijama: 1.',
+    );
   },
 });
 

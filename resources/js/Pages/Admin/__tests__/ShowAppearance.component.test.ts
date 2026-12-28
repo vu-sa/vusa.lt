@@ -1,5 +1,5 @@
-import { flushPromises, mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
@@ -11,24 +11,44 @@ import ShowAppearance from '../ShowAppearance.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const photo = (key: string) => ({ key, url: `/${key}.jpg`, thumb: `/${key}.jpg`, srcset: null, focalPoint: null, label: key });
+const photo = (key: string) => ({
+  key,
+  url: `/${key}.jpg`,
+  thumb: `/${key}.jpg`,
+  srcset: null,
+  focalPoint: null,
+  label: key,
+});
 const fetchSpy = vi.fn();
 
-const mountPage = async (preferences: Record<string, unknown> = {}, season: Record<string, unknown> | null = null) => {
-  vi.mocked(usePage).mockReturnValue(createMockPage({ season, auth: { user: { ui_preferences: preferences } } }));
-  const wrapper = mount(defineComponent({
-    setup: () => {
-      createUIPreferencesProvider();
-      return () => h(ShowAppearance, { ownPhoto: null, tenantPhotos: [photo('tenant:1')], communityPhotos: [photo('community:camp')] });
-    },
-  }));
+const mountPage = async (
+  preferences: Record<string, unknown> = {},
+  season: Record<string, unknown> | null = null,
+) => {
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({ season, auth: { user: { ui_preferences: preferences } } }),
+  );
+  const wrapper = mount(
+    defineComponent({
+      setup: () => {
+        createUIPreferencesProvider();
+        return () =>
+          h(ShowAppearance, {
+            ownPhoto: null,
+            tenantPhotos: [photo('tenant:1')],
+            communityPhotos: [photo('community:camp')],
+          });
+      },
+    }),
+  );
   await flushPromises();
   return wrapper;
 };
 
-const saved = () => fetchSpy.mock.calls
-  .filter(([, init]) => (init as RequestInit)?.method === 'PATCH')
-  .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+const saved = () =>
+  fetchSpy.mock.calls
+    .filter(([, init]) => (init as RequestInit)?.method === 'PATCH')
+    .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
 
 describe('ShowAppearance', () => {
   beforeEach(() => {
@@ -53,7 +73,12 @@ describe('ShowAppearance', () => {
 
   it('saves the hero photo and falls back to the automatic one when the chosen photo is gone', async () => {
     const wrapper = await mountPage({ hero_photo: 'tenant:99' });
-    const checked = () => (wrapper.findAll('input[name="hero-photo"]').find(input => (input.element as HTMLInputElement).checked)?.element as HTMLInputElement).value;
+    const checked = () =>
+      (
+        wrapper
+          .findAll('input[name="hero-photo"]')
+          .find((input) => (input.element as HTMLInputElement).checked)?.element as HTMLInputElement
+      ).value;
     expect(checked()).toBe('auto');
 
     await wrapper.get('input[value="tenant:1"]').setValue();
@@ -86,9 +111,12 @@ describe('ShowAppearance', () => {
 
   it('sends the newest choice after a lost response, even when it equals the last saved one', async () => {
     let loseResponse!: () => void;
-    fetchSpy.mockImplementationOnce(() => new Promise((_, reject) => {
-      loseResponse = () => reject(new TypeError('Failed to fetch'));
-    }));
+    fetchSpy.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          loseResponse = () => reject(new TypeError('Failed to fetch'));
+        }),
+    );
     const wrapper = await mountPage({ background: 'plain', hero_weather: false });
 
     await wrapper.get('input[name="app-background"][value="winter"]').setValue();
@@ -105,7 +133,9 @@ describe('ShowAppearance', () => {
 
     const weatherSection = wrapper.get('[data-section="weather"]');
     expect(weatherSection.find('[data-slot="weather-city-row"]').exists()).toBe(true);
-    expect(weatherSection.get('[data-slot="weather-city-row"]').text()).toContain('appearance.weather.city');
+    expect(weatherSection.get('[data-slot="weather-city-row"]').text()).toContain(
+      'appearance.weather.city',
+    );
     wrapper.unmount();
   });
 
@@ -130,7 +160,10 @@ describe('ShowAppearance', () => {
     await wrapper.get('input[name="app-background"][value="winter"]').setValue();
     await flushPromises();
 
-    expect((wrapper.get('input[name="app-background"][value="auto"]').element as HTMLInputElement).checked).toBe(true);
+    expect(
+      (wrapper.get('input[name="app-background"][value="auto"]').element as HTMLInputElement)
+        .checked,
+    ).toBe(true);
     wrapper.unmount();
   });
 });

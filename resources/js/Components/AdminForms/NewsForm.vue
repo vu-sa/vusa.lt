@@ -78,7 +78,15 @@
       :max-length="200"
       :error="form.errors.short"
     >
-      <TiptapEditor v-model="form.short" preset="marks" disable-links :max-characters="200" html framed :placeholder="$t('pvz. Registracija vyksta iki rugsėjo 14 d., vietų skaičius ribotas.')" />
+      <TiptapEditor
+        v-model="form.short"
+        preset="marks"
+        disable-links
+        :max-characters="200"
+        html
+        framed
+        :placeholder="$t('pvz. Registracija vyksta iki rugsėjo 14 d., vietų skaičius ribotas.')"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="content" :label="$t('Turinys')">
@@ -105,13 +113,7 @@
       :hint="$t('Rodoma naujienos viršuje, naujienų sąraše ir dalinantis nuoroda.')"
       :error="form.errors['image_media.id']"
     >
-      <ImageUpload
-        v-model:image="form.image_media"
-        mode="media"
-        cropper
-        focal-point
-        full-width
-      />
+      <ImageUpload v-model:image="form.image_media" mode="media" cropper focal-point full-width />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -150,14 +152,14 @@
         />
       </ContentPublishPanel>
 
-      <ContentAnalyticsCard
-        v-if="!isCreate && news?.id"
-        :id="news.id"
-        type="news"
-      />
+      <ContentAnalyticsCard v-if="!isCreate && news?.id" :id="news.id" type="news" />
 
       <FormPanel :title="$t('Temos')" :icon="Tags">
-        <TagMultiSelect v-model="form.tags" :available-tags="props.availableTags" :hint="$t('Temos, pagal kurias naujieną galima rasti.')" />
+        <TagMultiSelect
+          v-model="form.tags"
+          :available-tags="props.availableTags"
+          :hint="$t('Temos, pagal kurias naujieną galima rasti.')"
+        />
       </FormPanel>
 
       <ContentLanguagePanel
@@ -187,73 +189,74 @@
     </template>
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
-      <FormDangerZone
-        entity="news"
-        :name="form.title"
-        @confirm="emit('delete')"
-      />
+      <FormDangerZone entity="news" :name="form.title" @confirm="emit('delete')" />
     </template>
   </FormPage>
 </template>
 
 <script setup lang="ts">
-import { provide, computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { LayoutTemplate, Tags } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { provide, computed, ref, watch } from 'vue';
 
-import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
-import { useContentEditor } from '@/Composables/useContentEditor';
-import { useDocsHref } from '@/Composables/useDocsHref';
+import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
-import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
+import {
+  CONTENT_EDITOR_CONTEXT,
+  type ContentEditorContext,
+} from '@/Components/RichContent/contentEditorContext';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Input } from '@/Components/ui/input';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import type { ImageData } from '@/Types/media';
+import { useContentEditor } from '@/Composables/useContentEditor';
+import { useDocsHref } from '@/Composables/useDocsHref';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
+import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
+import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
-import { useLiveValidation } from '@/Composables/useLiveValidation';
-import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
-import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { newsTemplate } from '@/Types/formTemplates';
+import type { ImageData } from '@/Types/media';
 import { formatDateTime, parseDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { stripHtmlTags } from '@/Utils/String';
-import { entityText } from '@/Utils/entityText';
 
 import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 import type { ContentPart } from '../RichContent/Types';
-
-import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
-import TagMultiSelect from './TagMultiSelect.vue';
-import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
-import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
-import PermalinkField from './PermalinkField.vue';
-import FormFieldWrapper from './FormFieldWrapper.vue';
-import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
+import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import FormFieldWrapper from './FormFieldWrapper.vue';
 import HighlightsInput from './HighlightsInput.vue';
+import PermalinkField from './PermalinkField.vue';
+import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
+import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
+import TagMultiSelect from './TagMultiSelect.vue';
+import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 
 const docsHref = useDocsHref('/darbu-eigos/naujienos-skelbimas');
 
-const props = withDefaults(defineProps<{
-  news?: App.Entities.News;
-  availableTags?: App.Entities.Tag[];
-  /** Tenants the user may create news in — only meaningful (and rendered) on create. */
-  assignableTenants?: App.Entities.Tenant[];
-  rememberKey?: 'CreateNews';
-  submitUrl: string;
-  submitMethod: 'post' | 'patch';
-  enableDelete?: boolean;
-}>(), {
-  news: undefined,
-  availableTags: () => [],
-  assignableTenants: () => [],
-  rememberKey: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    news?: App.Entities.News;
+    availableTags?: App.Entities.Tag[];
+    /** Tenants the user may create news in — only meaningful (and rendered) on create. */
+    assignableTenants?: App.Entities.Tenant[];
+    rememberKey?: 'CreateNews';
+    submitUrl: string;
+    submitMethod: 'post' | 'patch';
+    enableDelete?: boolean;
+  }>(),
+  {
+    news: undefined,
+    availableTags: () => [],
+    assignableTenants: () => [],
+    rememberKey: undefined,
+  },
+);
 
 const emit = defineEmits<(event: 'delete') => void>();
 
@@ -267,7 +270,10 @@ const fieldIds: Record<string, string> = {
 };
 
 /** Only the fields this form edits: the model's relations are too deep for useForm's types. */
-type NewsFormData = Pick<App.Entities.News, 'title' | 'permalink' | 'short' | 'other_lang_id' | 'publish_time' | 'draft' | 'show_breadcrumbs'> & {
+type NewsFormData = Pick<
+  App.Entities.News,
+  'title' | 'permalink' | 'short' | 'other_lang_id' | 'publish_time' | 'draft' | 'show_breadcrumbs'
+> & {
   id?: number;
   lang: 'lt' | 'en';
   tenant_id: number | null;
@@ -310,12 +316,26 @@ if (isCreate.value && form.tenant_id == null) {
 const { check, fieldState } = useLiveValidation(form);
 
 const keepOldUrl = ref(true);
-const editor = useContentEditor('news', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
-provide(CONTENT_EDITOR_CONTEXT, { kind: 'news', form, save: editor.save, ready: editor.ready, error: editor.saveError, acknowledgePairing: editor.acknowledgePairing, recovery: editor } as unknown as ContentEditorContext);
+const editor = useContentEditor('news', form, {
+  requestFields: () => ({ keep_old_url: keepOldUrl.value }),
+});
+provide(CONTENT_EDITOR_CONTEXT, {
+  kind: 'news',
+  form,
+  save: editor.save,
+  ready: editor.ready,
+  error: editor.saveError,
+  acknowledgePairing: editor.acknowledgePairing,
+  recovery: editor,
+} as unknown as ContentEditorContext);
 
 // Preview-only: the actual permalink is generated server-side on create (GenerateUniqueSlug).
 // Title getter returns '' outside create mode so the composable's own length guard no-ops it.
-const permalinkPreview = usePermalinkPreview('news', () => (isCreate.value ? form.title ?? '' : ''), () => form.lang ?? 'lt');
+const permalinkPreview = usePermalinkPreview(
+  'news',
+  () => (isCreate.value ? (form.title ?? '') : ''),
+  () => form.lang ?? 'lt',
+);
 
 if (!Array.isArray(form.highlights)) {
   form.highlights = [];
@@ -329,18 +349,34 @@ const newsBaseUrl = computed(() => {
 
 const publicNewsUrl = computed(() => {
   const saved = editor.savedRecord.value;
-  if (!saved.id || newsStatus(saved) !== contentStatuses.published || !saved.permalink || !saved.tenant_id) return undefined;
+  if (
+    !saved.id ||
+    newsStatus(saved) !== contentStatuses.published ||
+    !saved.permalink ||
+    !saved.tenant_id
+  )
+    return undefined;
 
-  return localizedRoute('news', {
-    subdomain: resolveTenantSubdomain(saved.tenant_id as number),
-    news: saved.permalink,
-  }, saved.lang ?? 'lt');
+  return localizedRoute(
+    'news',
+    {
+      subdomain: resolveTenantSubdomain(saved.tenant_id as number),
+      news: saved.permalink,
+    },
+    saved.lang ?? 'lt',
+  );
 });
 
-const barTitle = computed(() => (isCreate.value ? entityText('new', 'news') : (editor.savedRecord.value.title || $t('Naujiena'))));
+const barTitle = computed(() =>
+  isCreate.value ? entityText('new', 'news') : editor.savedRecord.value.title || $t('Naujiena'),
+);
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
+const permalinkChanged = computed(
+  () =>
+    Boolean(editor.savedRecord.value.permalink) &&
+    form.permalink !== editor.savedRecord.value.permalink,
+);
 watch(permalinkChanged, () => {
   keepOldUrl.value = true;
 });
@@ -358,7 +394,9 @@ function updatePublishTime(value: string | null | undefined) {
 
 const statusCallout = computed(() => {
   if (form.draft) {
-    return $t('Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.');
+    return $t(
+      'Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.',
+    );
   }
 
   const publishTime = parseDate(form.publish_time as string | null);

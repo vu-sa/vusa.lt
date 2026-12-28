@@ -38,7 +38,7 @@ const meta = preview.type<{ args: CalendarBlockArgs }>().meta({
     controls: { include: ['title', 'eyebrow'] },
     docs: { story: { inline: false, height: '560px' } },
   },
-  render: args => ({
+  render: (args) => ({
     components: { EventCalendarElement },
     setup() {
       const element = computed(() => ({
@@ -87,7 +87,9 @@ export const Failed = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
-    await expect(await within(canvasElement).findByRole('button', { name: 'Bandyti dar kartą' })).toBeVisible();
+    await expect(
+      await within(canvasElement).findByRole('button', { name: 'Bandyti dar kartą' }),
+    ).toBeVisible();
   },
 });
 

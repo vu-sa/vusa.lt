@@ -1,7 +1,12 @@
 import preview from '#storybook/preview';
 import { pageForm } from '@/mocks/formStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { oneUnitId, statisticsPageProps, statisticsRoutes, templatedTypeId } from '@/mocks/statisticsFixtures';
+import {
+  oneUnitId,
+  statisticsPageProps,
+  statisticsRoutes,
+  templatedTypeId,
+} from '@/mocks/statisticsFixtures';
 
 import ShowAtstovavimasStatistika from './ShowAtstovavimasStatistika.vue';
 
@@ -53,15 +58,25 @@ export const TemplatedTypeOneUnitPhone = meta.story({
   ...phoneStory,
   tags: ['variant'],
   args: { ...statisticsPageProps([oneUnitId], [oneUnitId]), selectedTypeIds: [templatedTypeId] },
-  parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId], [templatedTypeId]) },
+  parameters: {
+    ...phoneStory.parameters,
+    apiRoutes: statisticsRoutes([oneUnitId], [templatedTypeId]),
+  },
 });
 
 export const EmptyPeriod = meta.story({ parameters: { apiRoutes: statisticsRoutes([]) } });
 
-export const NoAccess = meta.story({ args: { ...statisticsPageProps([], []), canViewStatistics: false } });
+export const NoAccess = meta.story({
+  args: { ...statisticsPageProps([], []), canViewStatistics: false },
+});
 
 export const FailedToLoad = meta.story({
-  parameters: { apiRoutes: { 'visak.statistics?group=coverage': 'failed', 'visak.statistics?group=meetings': 'failed' } },
+  parameters: {
+    apiRoutes: {
+      'visak.statistics?group=coverage': 'failed',
+      'visak.statistics?group=meetings': 'failed',
+    },
+  },
 });
 
 export const OneUnitPhone = meta.story({
@@ -75,13 +90,20 @@ const people = { pageUrl: `${pagePath}?view=atstovai` };
 const story = { pageUrl: `${pagePath}?view=eiga` };
 
 export const Meetings = meta.story({ parameters: meetings });
-export const MeetingsOneUnit = meta.story({ tags: ['variant'], args: statisticsPageProps([oneUnitId], [oneUnitId]), parameters: { ...meetings, apiRoutes: statisticsRoutes([oneUnitId]) } });
+export const MeetingsOneUnit = meta.story({
+  tags: ['variant'],
+  args: statisticsPageProps([oneUnitId], [oneUnitId]),
+  parameters: { ...meetings, apiRoutes: statisticsRoutes([oneUnitId]) },
+});
 export const People = meta.story({ parameters: people });
 
 /** The „Kadencijos eiga“ tab: the same data, read step by step while scrolling. */
 export const TermAllUnits = meta.story({ parameters: story });
 
-export const TermOneUnit = meta.story({ args: statisticsPageProps([oneUnitId], [oneUnitId]), parameters: { ...story, apiRoutes: statisticsRoutes([oneUnitId]) } });
+export const TermOneUnit = meta.story({
+  args: statisticsPageProps([oneUnitId], [oneUnitId]),
+  parameters: { ...story, apiRoutes: statisticsRoutes([oneUnitId]) },
+});
 
 export const TermOneUnitPhone = meta.story({
   ...phoneStory,

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import DutiableTimelineDirtyBar from '../DutiableTimelineDirtyBar.vue';
 
@@ -22,14 +22,18 @@ describe('DutiableTimelineDirtyBar', () => {
     const wrapper = mountBar({ isDirty: true, dirtyCount: 3 });
 
     const buttons = wrapper.findAll('button');
-    const save = buttons.find(button => button.text().includes('common.save'))!;
+    const save = buttons.find((button) => button.text().includes('common.save'))!;
 
     expect(save.classes()).toContain('bg-brand-fill');
-    expect(buttons.filter(button => button.classes().includes('bg-brand-fill'))).toHaveLength(1);
+    expect(buttons.filter((button) => button.classes().includes('bg-brand-fill'))).toHaveLength(1);
 
     await save.trigger('click');
-    await buttons.find(button => button.text().includes('dutiables.timeline.staging.preview'))!.trigger('click');
-    await buttons.find(button => button.text().includes('dutiables.timeline.staging.discard'))!.trigger('click');
+    await buttons
+      .find((button) => button.text().includes('dutiables.timeline.staging.preview'))!
+      .trigger('click');
+    await buttons
+      .find((button) => button.text().includes('dutiables.timeline.staging.discard'))!
+      .trigger('click');
 
     expect(wrapper.emitted('save')).toHaveLength(1);
     expect(wrapper.emitted('preview')).toHaveLength(1);
@@ -39,6 +43,8 @@ describe('DutiableTimelineDirtyBar', () => {
   it('locks every button while a save is running', () => {
     const wrapper = mountBar({ isDirty: true, dirtyCount: 1, processing: true });
 
-    expect(wrapper.findAll('button').every(button => button.attributes('disabled') !== undefined)).toBe(true);
+    expect(
+      wrapper.findAll('button').every((button) => button.attributes('disabled') !== undefined),
+    ).toBe(true);
   });
 });

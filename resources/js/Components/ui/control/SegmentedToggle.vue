@@ -5,13 +5,16 @@
     orientation="horizontal"
     :class="cn(segmentGroupClass, 'relative', size === 'md' && segmentGroupCompactClass)"
     data-slot="segmented-toggle"
-    @update:model-value="value => emit('update:modelValue', value as T)"
+    @update:model-value="(value) => emit('update:modelValue', value as T)"
   >
     <!-- One block that slides, so the eye follows the change instead of two buttons blinking. -->
     <span
       v-if="activeIndex >= 0"
       class="absolute inset-y-0.5 left-0.5 rounded-sm bg-brand-fill transition-transform duration-200 ease-out motion-reduce:transition-none"
-      :style="{ width: `calc((100% - 0.25rem) / ${options.length})`, transform: `translateX(${activeIndex * 100}%)` }"
+      :style="{
+        width: `calc((100% - 0.25rem) / ${options.length})`,
+        transform: `translateX(${activeIndex * 100}%)`,
+      }"
       aria-hidden="true"
       data-slot="segmented-toggle-thumb"
     />
@@ -24,12 +27,14 @@
         :title="iconOnly ? option.label : undefined"
         :disabled="option.disabled"
         :data-testid="option.testId"
-        :class="cn(
-          segmentVariants(),
-          voice === 'sentence' && 'normal-case tracking-normal',
-          'relative disabled:pointer-events-none disabled:opacity-50',
-          modelValue === option.value && 'text-brand-foreground hover:text-brand-foreground',
-        )"
+        :class="
+          cn(
+            segmentVariants(),
+            voice === 'sentence' && 'tracking-normal normal-case',
+            'relative disabled:pointer-events-none disabled:opacity-50',
+            modelValue === option.value && 'text-brand-foreground hover:text-brand-foreground',
+          )
+        "
       >
         <slot name="option" :option :active="modelValue === option.value">
           <component :is="option.icon" v-if="option.icon" aria-hidden="true" />
@@ -66,5 +71,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: T];
 }>();
 
-const activeIndex = computed(() => props.options.findIndex(option => option.value === props.modelValue));
+const activeIndex = computed(() =>
+  props.options.findIndex((option) => option.value === props.modelValue),
+);
 </script>

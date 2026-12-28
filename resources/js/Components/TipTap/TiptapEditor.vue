@@ -23,7 +23,11 @@
         :image-menu="preset === 'full'"
         :button-links="tools.buttonLink"
       />
-      <TiptapInsertDialogs v-if="hasInsertTools(tools) && showToolbar" ref="insertDialogs" :editor />
+      <TiptapInsertDialogs
+        v-if="hasInsertTools(tools) && showToolbar"
+        ref="insertDialogs"
+        :editor
+      />
     </template>
 
     <TiptapToolbarRow v-if="editor && showToolbar && !disabled">
@@ -32,7 +36,12 @@
         :model-value="commands.currentHeadingLevel.value"
         @update:model-value="commands.setHeadingLevel($event as string)"
       >
-        <SelectTrigger size="sm" class="h-8 w-28 shrink-0 border-transparent bg-transparent text-xs shadow-none hover:bg-accent" data-testid="tiptap-heading-select" :aria-label="$t('rich-content.text_style')">
+        <SelectTrigger
+          size="sm"
+          class="h-8 w-28 shrink-0 border-transparent bg-transparent text-xs shadow-none hover:bg-accent"
+          data-testid="tiptap-heading-select"
+          :aria-label="$t('rich-content.text_style')"
+        >
           <!-- Reka copies the option's text once, possibly before the translations load. -->
           <SelectValue>{{ headingLevelLabel(commands.currentHeadingLevel.value) }}</SelectValue>
         </SelectTrigger>
@@ -93,7 +102,9 @@
 
     <div
       ref="contentBox"
-      :style="draggedHeight === null ? undefined : { height: `${draggedHeight}px`, maxHeight: 'none' }"
+      :style="
+        draggedHeight === null ? undefined : { height: `${draggedHeight}px`, maxHeight: 'none' }
+      "
       :class="[
         // The editable fills the box, so a click below the last line still lands in it.
         'tiptap-content flex flex-col [&_.ProseMirror]:grow',
@@ -104,102 +115,116 @@
       <EditorContent :editor class="flex shrink-0 grow flex-col" />
     </div>
 
-    <FieldResizeHandle v-if="isResizable" v-model:height="draggedHeight" :target="contentBox" data-testid="tiptap-resize" />
+    <FieldResizeHandle
+      v-if="isResizable"
+      v-model:height="draggedHeight"
+      :target="contentBox"
+      data-testid="tiptap-resize"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, nextTick, ref, watch, onBeforeUnmount, useTemplateRef } from 'vue';
-import { EditorContent, useEditor } from '@tiptap/vue-3';
-import { type AnyExtension, Extension } from '@tiptap/core';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link, Undo2, Redo2 } from '@lucide/vue';
+import { type AnyExtension, Extension } from '@tiptap/core';
+import { EditorContent, useEditor } from '@tiptap/vue-3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, inject, nextTick, ref, watch, onBeforeUnmount, useTemplateRef } from 'vue';
 
 import './accessible-image-commands.d.ts';
 
 import { CONTENT_EDITOR_CONTEXT } from '@/Components/RichContent/contentEditorContext';
 import { collectHeadingIds } from '@/Components/RichContent/headingAnchors';
 import { FieldResizeHandle } from '@/Components/ui/field-resize';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Separator } from '@/Components/ui/separator';
 import { textareaVariants } from '@/Components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { latinizeId } from '@/Utils/String';
 import { useFieldLabel } from '@/Composables/useFieldLabel';
+import { latinizeId } from '@/Utils/String';
 
-import { type EditorPreset, getExtensionsForPreset } from './extensions/presets';
+import { useTiptapCommands } from './composables/useTiptapCommands';
+import { useTiptapFileUpload } from './composables/useTiptapFileUpload';
 import { KnowledgeLinkAttribute } from './extensions/KnowledgeLinkAttribute';
+import { type EditorPreset, getExtensionsForPreset } from './extensions/presets';
 import { Typography } from './extensions/Typography';
 import { linkTargetProvider } from './linkTargets';
-import { useTiptapFileUpload } from './composables/useTiptapFileUpload';
-import { useTiptapCommands } from './composables/useTiptapCommands';
 import { normalizeContent } from './normalizeContent';
-import { headingLevelLabel } from './toolbarOptions';
-import { hasInsertTools, profileForPreset, toolsFor, type ToolbarProfile } from './toolbarProfiles';
+import { editorSlashItems, SlashMenu } from './slashMenu';
 import TiptapContextMenus from './TiptapContextMenus.vue';
 import TiptapFormattingButtons from './TiptapFormattingButtons.vue';
-import TiptapListButtons from './TiptapListButtons.vue';
-import { editorSlashItems, SlashMenu } from './slashMenu';
 import TiptapInsertDialogs from './TiptapInsertDialogs.vue';
 import TiptapInsertMenu from './TiptapInsertMenu.vue';
+import TiptapListButtons from './TiptapListButtons.vue';
 import TiptapMoreMenu from './TiptapMoreMenu.vue';
-import TiptapToolButton from './TiptapToolButton.vue';
 import TiptapToolbarRow from './TiptapToolbarRow.vue';
+import TiptapToolButton from './TiptapToolButton.vue';
+import { headingLevelLabel } from './toolbarOptions';
+import { hasInsertTools, profileForPreset, toolsFor, type ToolbarProfile } from './toolbarProfiles';
 
 import './tiptap-base.css';
 
 const fieldLabelId = useFieldLabel()?.value;
 
-const props = withDefaults(defineProps<{
-  /** Extension schema: 'minimal' | 'marks' | 'full' */
-  preset?: EditorPreset;
-  /** Controls the toolbar offers; defaults to everything the preset supports. */
-  tools?: ToolbarProfile;
-  /** Content (JSON object or HTML string) */
-  modelValue: string | Record<string, unknown> | null;
-  /** Output HTML instead of JSON */
-  html?: boolean;
-  disableTables?: boolean;
-  disableLinks?: boolean;
-  /** Links may point only at wiki articles (the article summary): the link dialog offers just the Wiki tab. */
-  wikiLinksOnly?: boolean;
-  maxCharacters?: number;
-  placeholder?: string;
-  /** Language of the text, for spell checking and quotation marks; page and news editors take it from their form. */
-  lang?: string;
-  /** Id of the visible label when the editor is not inside a `FormFieldWrapper`. */
-  labelledby?: string;
-  /** Keep controls next to a selection instead of reserving space above the editor. */
-  toolbar?: 'inline' | 'bubble';
-  /** Hide bold where the surrounding component already enforces a bold display style. */
-  showBold?: boolean;
-  /**
-   * One hairline field box with a tinted toolbar row. Defaults on for an inline toolbar;
-   * text edited on the page itself (bubble toolbar) stays unframed.
-   */
-  framed?: boolean;
-  /** Feature extensions (e.g. wiki links); read once when the editor is created. */
-  extensions?: AnyExtension[];
-  /**
-   * Let the writer drag the field taller, like a textarea. Defaults on for framed form
-   * fields; editors on the page itself grow with their text.
-   */
-  resizable?: boolean;
-  /** Starts as tall as one line of text instead of a writing area; for short entries in a list. */
-  compactHeight?: boolean;
-  /** Shows the text in the same field without letting anyone change it. */
-  disabled?: boolean;
-}>(), {
-  preset: 'full',
-  tools: undefined,
-  lang: undefined,
-  html: false,
-  disableTables: false,
-  toolbar: 'inline',
-  showBold: true,
-  framed: undefined,
-  extensions: () => [],
-  resizable: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    /** Extension schema: 'minimal' | 'marks' | 'full' */
+    preset?: EditorPreset;
+    /** Controls the toolbar offers; defaults to everything the preset supports. */
+    tools?: ToolbarProfile;
+    /** Content (JSON object or HTML string) */
+    modelValue: string | Record<string, unknown> | null;
+    /** Output HTML instead of JSON */
+    html?: boolean;
+    disableTables?: boolean;
+    disableLinks?: boolean;
+    /** Links may point only at wiki articles (the article summary): the link dialog offers just the Wiki tab. */
+    wikiLinksOnly?: boolean;
+    maxCharacters?: number;
+    placeholder?: string;
+    /** Language of the text, for spell checking and quotation marks; page and news editors take it from their form. */
+    lang?: string;
+    /** Id of the visible label when the editor is not inside a `FormFieldWrapper`. */
+    labelledby?: string;
+    /** Keep controls next to a selection instead of reserving space above the editor. */
+    toolbar?: 'inline' | 'bubble';
+    /** Hide bold where the surrounding component already enforces a bold display style. */
+    showBold?: boolean;
+    /**
+     * One hairline field box with a tinted toolbar row. Defaults on for an inline toolbar;
+     * text edited on the page itself (bubble toolbar) stays unframed.
+     */
+    framed?: boolean;
+    /** Feature extensions (e.g. wiki links); read once when the editor is created. */
+    extensions?: AnyExtension[];
+    /**
+     * Let the writer drag the field taller, like a textarea. Defaults on for framed form
+     * fields; editors on the page itself grow with their text.
+     */
+    resizable?: boolean;
+    /** Starts as tall as one line of text instead of a writing area; for short entries in a list. */
+    compactHeight?: boolean;
+    /** Shows the text in the same field without letting anyone change it. */
+    disabled?: boolean;
+  }>(),
+  {
+    preset: 'full',
+    tools: undefined,
+    lang: undefined,
+    html: false,
+    disableTables: false,
+    toolbar: 'inline',
+    showBold: true,
+    framed: undefined,
+    extensions: () => [],
+    resizable: undefined,
+  },
+);
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | Record<string, unknown> | null];
@@ -218,7 +243,9 @@ const isMultiLine = computed(() => isFramed.value && props.preset === 'full');
 const contentBox = useTemplateRef<HTMLElement>('contentBox');
 const draggedHeight = ref<number | null>(null);
 
-const tools = computed(() => toolsFor(props.tools ?? profileForPreset(props.preset), { disableTables: props.disableTables }));
+const tools = computed(() =>
+  toolsFor(props.tools ?? profileForPreset(props.preset), { disableTables: props.disableTables }),
+);
 const hasMoreMenu = computed(() => {
   const t = tools.value;
   return t.lists || t.blockquote || t.clearFormatting || t.alignment || t.tag || t.headingStyle;
@@ -226,8 +253,12 @@ const hasMoreMenu = computed(() => {
 const contentContext = inject(CONTENT_EDITOR_CONTEXT, undefined);
 const contentLang = computed(() => props.lang ?? contentContext?.form.lang ?? 'lt');
 
-const linksEnabled = computed(() => !props.disableLinks && Boolean(editor.value?.schema.marks.link)
-  && (!props.wikiLinksOnly || linkTargetProvider(editor.value) !== null));
+const linksEnabled = computed(
+  () =>
+    !props.disableLinks &&
+    Boolean(editor.value?.schema.marks.link) &&
+    (!props.wikiLinksOnly || linkTargetProvider(editor.value) !== null),
+);
 
 const { handleFileDrop, handleFilePaste, clearPendingUploads } = useTiptapFileUpload();
 
@@ -245,7 +276,13 @@ const LinkShortcut = Extension.create({
   },
 });
 
-const placeholderText = props.placeholder ?? $t(props.preset === 'full' ? 'rich-content.text_placeholder_blocks' : 'rich-content.text_placeholder');
+const placeholderText =
+  props.placeholder ??
+  $t(
+    props.preset === 'full'
+      ? 'rich-content.text_placeholder_blocks'
+      : 'rich-content.text_placeholder',
+  );
 const extensions = [
   ...getExtensionsForPreset(props.preset, {
     placeholder: placeholderText,
@@ -258,10 +295,16 @@ const extensions = [
   LinkShortcut,
   Typography.configure({ lang: () => contentLang.value }),
   ...(props.preset === 'full'
-    ? [SlashMenu.configure({
-        // A dialog takes focus, which closes an editor on the page itself, so media stays with the toolbar.
-        items: () => editorSlashItems(tools.value, showToolbar.value ? dialog => insertDialogs.value?.open(dialog) : undefined),
-      })]
+    ? [
+        SlashMenu.configure({
+          // A dialog takes focus, which closes an editor on the page itself, so media stays with the toolbar.
+          items: () =>
+            editorSlashItems(
+              tools.value,
+              showToolbar.value ? (dialog) => insertDialogs.value?.open(dialog) : undefined,
+            ),
+        }),
+      ]
     : []),
   KnowledgeLinkAttribute,
   ...props.extensions,
@@ -281,7 +324,7 @@ const editor = useEditor({
       // On the canvas no label stands beside the text, so its placeholder names it.
       ...(labelId ? { 'aria-labelledby': labelId } : { 'aria-label': placeholderText }),
       // Long text scrolls, so the keyboard still has to reach it.
-      ...(props.disabled && { 'aria-readonly': 'true', 'tabindex': '0' }),
+      ...(props.disabled && { 'aria-readonly': 'true', tabindex: '0' }),
       lang: contentLang.value,
       class: [
         'focus:outline-none w-full',
@@ -290,7 +333,9 @@ const editor = useEditor({
         isFramed.value ? 'text-base leading-relaxed sm:text-sm' : '',
         props.compactHeight ? 'px-3 py-1' : isFramed.value ? 'px-4 py-3' : 'px-3 py-2',
         isProse.value && 'rc-prose-editing tracking-normal',
-      ].filter(Boolean).join(' '),
+      ]
+        .filter(Boolean)
+        .join(' '),
     },
   },
   extensions,
@@ -304,8 +349,7 @@ const editor = useEditor({
     nextTick(() => {
       if (props.html) {
         emit('update:modelValue', editor.value?.getHTML() ?? null);
-      }
-      else {
+      } else {
         emit('update:modelValue', editor.value?.getJSON() ?? null);
       }
     });
@@ -328,11 +372,13 @@ function updateHeadingIds() {
 
   editor.value.state.doc.descendants((node, pos) => {
     if (node.type.name === 'heading') {
-      const base = (lockedHeadingIds.has(node.attrs.id) ? node.attrs.id : latinizeId(node.textContent)) || 'heading';
+      const base =
+        (lockedHeadingIds.has(node.attrs.id) ? node.attrs.id : latinizeId(node.textContent)) ||
+        'heading';
       let id = base;
 
       let counter = 1;
-      while (innerHeadings.some(heading => heading.id === id)) {
+      while (innerHeadings.some((heading) => heading.id === id)) {
         id = `${base}-${counter}`;
         counter++;
       }
@@ -355,13 +401,21 @@ function updateHeadingIds() {
   editor.value.view.dispatch(transaction);
 }
 
-watch(() => props.modelValue, (value) => {
-  if (!editor.value) return;
-  const current = props.html ? editor.value.getHTML() : editor.value.getJSON();
-  if (JSON.stringify(current) !== JSON.stringify(value)) editor.value.commands.setContent(normalizeContent(value), { emitUpdate: false });
-}, { deep: true });
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (!editor.value) return;
+    const current = props.html ? editor.value.getHTML() : editor.value.getJSON();
+    if (JSON.stringify(current) !== JSON.stringify(value))
+      editor.value.commands.setContent(normalizeContent(value), { emitUpdate: false });
+  },
+  { deep: true },
+);
 
-watch(() => props.disabled, disabled => editor.value?.setEditable(!disabled && !contentError.value, false));
+watch(
+  () => props.disabled,
+  (disabled) => editor.value?.setEditable(!disabled && !contentError.value, false),
+);
 
 onBeforeUnmount(() => {
   clearPendingUploads();

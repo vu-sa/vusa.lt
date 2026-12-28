@@ -12,11 +12,29 @@ describe('templatedAgendaRows', () => {
   it('sends privateFlags aligned index-by-index with filled rows and drops blank rows', () => {
     const rows: TemplatedAgendaRow[] = [
       { key: 'blank-plain', kind: 'other', title: '   ', is_private: true },
-      { key: 'r1', kind: 'template', template: 'staff_evaluation', data: { full_name: 'Jonas Jonaitis', position: 'professor', procedure: 'attestation' }, is_private: true },
-      { key: 'blank-tpl', kind: 'template', template: 'budget', data: { year: null, source: null }, is_private: false },
+      {
+        key: 'r1',
+        kind: 'template',
+        template: 'staff_evaluation',
+        data: { full_name: 'Jonas Jonaitis', position: 'professor', procedure: 'attestation' },
+        is_private: true,
+      },
+      {
+        key: 'blank-tpl',
+        kind: 'template',
+        template: 'budget',
+        data: { year: null, source: null },
+        is_private: false,
+      },
       { key: 'r2', kind: 'other', title: 'Vidaus klausimas', is_private: true },
       { key: 'r3', kind: 'other', title: 'Viešas klausimas', is_private: false },
-      { key: 'r4', kind: 'template', template: 'budget', data: { year: '2027', source: 'budget' }, is_private: true },
+      {
+        key: 'r4',
+        kind: 'template',
+        template: 'budget',
+        data: { year: '2027', source: 'budget' },
+        is_private: true,
+      },
     ];
 
     expect(templatedRowsPayload(rows)).toEqual({

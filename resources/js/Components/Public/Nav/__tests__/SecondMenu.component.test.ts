@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vite-plus/test';
-import { mount, config } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount, config } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -19,8 +19,7 @@ function mountMenu(auth: { user: Record<string, unknown> } | null) {
 
   try {
     return mount(SecondMenu);
-  }
-  finally {
+  } finally {
     config.global.mocks.$page = originalPage;
   }
 }
@@ -36,15 +35,17 @@ describe('SecondMenu.vue', () => {
     const link = wrapper.find('a[title="Testas Testaitis"]');
     expect(link.exists()).toBe(true);
     expect(link.attributes('href')).toBe('/mocked-route/dashboard');
-    expect(link.classes()).toEqual(expect.arrayContaining([
-      'border',
-      'u-control',
-      'font-(--label-weight)',
-      'uppercase',
-      'tracking-wide',
-      'w-31',
-      'text-foreground/70',
-    ]));
+    expect(link.classes()).toEqual(
+      expect.arrayContaining([
+        'border',
+        'u-control',
+        'font-(--label-weight)',
+        'uppercase',
+        'tracking-wide',
+        'w-31',
+        'text-foreground/70',
+      ]),
+    );
     expect(wrapper.find('[data-slot="mano-vusa-button-icon"]').classes()).toContain('text-brand');
     expect(wrapper.find('[data-slot="avatar"]').exists()).toBe(false);
   });
@@ -63,7 +64,9 @@ describe('SecondMenu.vue', () => {
 
     expect(wrapper.find('[data-slot="avatar"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="mano-vusa-button-icon"]').exists()).toBe(true);
-    expect(wrapper.find('[data-slot="mano-vusa-button-icon"]').classes()).not.toContain('text-brand');
+    expect(wrapper.find('[data-slot="mano-vusa-button-icon"]').classes()).not.toContain(
+      'text-brand',
+    );
     expect(wrapper.text()).toContain('Mano VU SA');
 
     const link = wrapper.find('a[title="auth.login"]');
@@ -88,8 +91,7 @@ describe('SecondMenu.vue', () => {
     let wrapper;
     try {
       wrapper = mount(SecondMenu);
-    }
-    finally {
+    } finally {
       config.global.mocks.$page = originalPage;
     }
 

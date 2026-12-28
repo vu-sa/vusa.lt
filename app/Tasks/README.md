@@ -71,6 +71,7 @@ $handler->incrementProgressForModel($reservation, ActionType::Pickup, 'Projector
 ### ReservationTaskSubscriber
 
 Listens for `StateChanged` events on ReservationResource and:
+
 - Creates Pickup tasks when resources become Reserved
 - Creates Return tasks when resources become Lent
 - Increments progress when resources transition states
@@ -78,6 +79,7 @@ Listens for `StateChanged` events on ReservationResource and:
 ### ApprovalTaskSubscriber
 
 Listens for approval events and:
+
 - Creates Approval tasks when `ApprovalRequested` is fired
 - Completes Approval tasks when `ApprovalDecisionMade` is fired
 
@@ -85,12 +87,12 @@ Listens for approval events and:
 
 Tests follow the source structure for discoverability:
 
-| Source | Test |
-|--------|------|
-| `app/Tasks/Handlers/PeriodicityGapTaskHandler.php` | `tests/Feature/Tasks/Handlers/PeriodicityGapTaskHandlerTest.php` |
-| `app/Tasks/Subscribers/MeetingTaskSubscriber.php` | `tests/Feature/Tasks/Subscribers/MeetingTaskSubscriberTest.php` |
-| `app/Tasks/Subscribers/ApprovalTaskSubscriber.php` | `tests/Feature/Tasks/Subscribers/ApprovalTaskSubscriberTest.php` |
-| `app/Tasks/Subscribers/ReservationTaskSubscriber.php` | `tests/Feature/Tasks/Subscribers/ReservationTaskSubscriberTest.php` |
+| Source                                                       | Test                                                                       |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `app/Tasks/Handlers/PeriodicityGapTaskHandler.php`           | `tests/Feature/Tasks/Handlers/PeriodicityGapTaskHandlerTest.php`           |
+| `app/Tasks/Subscribers/MeetingTaskSubscriber.php`            | `tests/Feature/Tasks/Subscribers/MeetingTaskSubscriberTest.php`            |
+| `app/Tasks/Subscribers/ApprovalTaskSubscriber.php`           | `tests/Feature/Tasks/Subscribers/ApprovalTaskSubscriberTest.php`           |
+| `app/Tasks/Subscribers/ReservationTaskSubscriber.php`        | `tests/Feature/Tasks/Subscribers/ReservationTaskSubscriberTest.php`        |
 | `app/Tasks/Subscribers/InstitutionCheckInTaskSubscriber.php` | `tests/Feature/Tasks/Subscribers/InstitutionCheckInTaskSubscriberTest.php` |
 
 ### Running Task Tests
@@ -109,6 +111,7 @@ vendor/bin/sail artisan test --compact tests/Feature/Tasks/Handlers/
 ### Architecture Tests
 
 Task system conventions are enforced in `tests/Architecture/TasksArchitectureTest.php`:
+
 - Handlers must implement `TaskHandler` interface and extend `BaseTaskHandler`
 - Handlers must have `Handler` suffix
 - Subscribers must have `Subscriber` suffix
@@ -116,6 +119,7 @@ Task system conventions are enforced in `tests/Architecture/TasksArchitectureTes
 - Enums must be PHP enums
 
 Run architecture tests:
+
 ```bash
 vendor/bin/sail artisan test --compact tests/Architecture/TasksArchitectureTest.php
 ```

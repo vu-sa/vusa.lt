@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { useForm, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
 
-import type { MockForm } from '@/tests/helpers/createMockForm';
 import LoginForm from '@/Pages/Admin/LoginForm.vue';
+import type { MockForm } from '@/tests/helpers/createMockForm';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@/Composables/usePWA', () => ({
@@ -11,11 +11,13 @@ vi.mock('@/Composables/usePWA', () => ({
 }));
 
 function createWrapper(props: { status?: string } = {}, pageErrors: Record<string, string> = {}) {
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    app: { locale: 'lt', subdomain: 'www' },
-    errors: pageErrors,
-    organization: { privacyPageUrl: 'https://vusa.lt/privatumas' },
-  }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      app: { locale: 'lt', subdomain: 'www' },
+      errors: pageErrors,
+      organization: { privacyPageUrl: 'https://vusa.lt/privatumas' },
+    }),
+  );
 
   return mount(LoginForm, {
     props,
@@ -25,7 +27,9 @@ function createWrapper(props: { status?: string } = {}, pageErrors: Record<strin
         Carousel: { template: '<div><slot /></div>' },
         CarouselContent: { template: '<div><slot /></div>' },
         CarouselItem: { template: '<div><slot /></div>' },
-        MicrosoftButton: { template: '<button type="button" data-testid="microsoft-btn">Microsoft</button>' },
+        MicrosoftButton: {
+          template: '<button type="button" data-testid="microsoft-btn">Microsoft</button>',
+        },
       },
     },
   });
@@ -51,7 +55,9 @@ describe('LoginForm', () => {
     expect(wrapper.find('input[type="email"]').exists()).toBe(false);
 
     // Find the toggle button by matching translation key
-    const toggleButton = wrapper.findAll('button').find(btn => btn.text().includes('auth.login_with_email'));
+    const toggleButton = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('auth.login_with_email'));
     expect(toggleButton).toBeDefined();
 
     await toggleButton!.trigger('click');
@@ -62,7 +68,9 @@ describe('LoginForm', () => {
     expect(wrapper.find('input[id="password"]').exists()).toBe(true);
 
     // Click back button to restore Microsoft login
-    const backButton = wrapper.findAll('button').find(btn => btn.text().includes('auth.back_to_login_methods'));
+    const backButton = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('auth.back_to_login_methods'));
     expect(backButton).toBeDefined();
     await backButton!.trigger('click');
 
@@ -73,7 +81,9 @@ describe('LoginForm', () => {
   it('toggles password visibility between password and text', async () => {
     const wrapper = createWrapper();
 
-    const toggleButton = wrapper.findAll('button').find(btn => btn.text().includes('auth.login_with_email'));
+    const toggleButton = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('auth.login_with_email'));
     await toggleButton!.trigger('click');
 
     const passwordInput = wrapper.find('input[id="password"]');
@@ -97,7 +107,9 @@ describe('LoginForm', () => {
   it('submits credentials on email form submit', async () => {
     const wrapper = createWrapper();
 
-    const toggleButton = wrapper.findAll('button').find(btn => btn.text().includes('auth.login_with_email'));
+    const toggleButton = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('auth.login_with_email'));
     await toggleButton!.trigger('click');
 
     const emailInput = wrapper.find('input[id="email"]');
@@ -105,17 +117,22 @@ describe('LoginForm', () => {
 
     const form = vi.mocked(useForm).mock.results[0]!.value as unknown as MockForm;
     const submitted = vi.fn();
-    form.post.mockImplementation(() => submitted({
-      email: form.email,
-      password: form.password,
-      remember: form.remember,
-    }));
+    form.post.mockImplementation(() =>
+      submitted({
+        email: form.email,
+        password: form.password,
+        remember: form.remember,
+      }),
+    );
 
     await emailInput.setValue('reader@example.test');
     await passwordInput.setValue('synthetic-password');
     await wrapper.get('form').trigger('submit');
 
-    expect(form.post).toHaveBeenCalledExactlyOnceWith('/mocked-route/login', expect.objectContaining({ onFinish: expect.any(Function) }));
+    expect(form.post).toHaveBeenCalledExactlyOnceWith(
+      '/mocked-route/login',
+      expect.objectContaining({ onFinish: expect.any(Function) }),
+    );
     expect(submitted).toHaveBeenCalledExactlyOnceWith({
       email: 'reader@example.test',
       password: 'synthetic-password',

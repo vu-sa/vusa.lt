@@ -1,11 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { SHELL_FORM_BAR_ID } from '@/Composables/useShellFocus';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import ShellTopBar from '../ShellTopBar.vue';
-
 import { pradzia } from './fixtures';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -23,14 +22,15 @@ const stubs = {
   Button: { template: '<button><slot /></button>' },
 };
 
-const mountTopBar = (props: Record<string, unknown> = {}) => mount(ShellTopBar, {
-  props: {
-    workspaces: [pradzia],
-    focused: false,
-    ...props,
-  },
-  global: { stubs },
-});
+const mountTopBar = (props: Record<string, unknown> = {}) =>
+  mount(ShellTopBar, {
+    props: {
+      workspaces: [pradzia],
+      focused: false,
+      ...props,
+    },
+    global: { stubs },
+  });
 
 describe('ShellTopBar', () => {
   beforeEach(() => {
@@ -66,7 +66,7 @@ describe('ShellTopBar', () => {
     expect(formBar.classes()).toContain('flex-1');
   });
 
-  it('gives way to the context bar on phones, but stays for a form\'s editor bar', () => {
+  it("gives way to the context bar on phones, but stays for a form's editor bar", () => {
     expect(mountTopBar({ focused: false }).find('header').classes()).toContain('max-md:hidden');
     expect(mountTopBar({ focused: true }).find('header').classes()).not.toContain('max-md:hidden');
   });

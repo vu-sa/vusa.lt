@@ -17,7 +17,12 @@ interface PersistentToastOptions {
 }
 
 /** A toast that waits to be closed and then stays closed while the person moves between pages; a reload brings it back. */
-export function usePersistentToast({ id, content, type, appearance }: PersistentToastOptions): void {
+export function usePersistentToast({
+  id,
+  content,
+  type,
+  appearance,
+}: PersistentToastOptions): void {
   let shown = false;
   let closed = false;
 

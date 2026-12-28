@@ -16,7 +16,9 @@
     >
       <Search class="size-4 shrink-0" />
       <span class="flex-1 truncate">{{ $t('shell.chrome.search_field') }}</span>
-      <kbd class="hidden rounded-md border border-border px-1.5 font-mono text-xs lg:inline">{{ shortcut }}</kbd>
+      <kbd class="hidden rounded-md border border-border px-1.5 font-mono text-xs lg:inline">{{
+        shortcut
+      }}</kbd>
     </button>
 
     <Button
@@ -35,10 +37,10 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-import { Search } from '@lucide/vue';
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { Search } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { preloadPalette } from '@/Components/CommandPalette/loadPaletteResults';
 import { Button } from '@/Components/ui/button';
@@ -48,5 +50,7 @@ const { toggle } = useCommandPalette();
 const page = usePage();
 const preload = () => preloadPalette(page.props.auth?.user?.id);
 
-const shortcut = computed(() => (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform) ? '⌘K' : 'Ctrl K'));
+const shortcut = computed(() =>
+  typeof navigator !== 'undefined' && /mac/i.test(navigator.platform) ? '⌘K' : 'Ctrl K',
+);
 </script>

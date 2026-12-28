@@ -7,9 +7,21 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 import PhotoLightbox from './PhotoLightbox.vue';
 
 const sampleImages = [
-  { src: '/images/placeholders/foto1.jpg', title: 'Pirmakursių stovyklos atidarymas', alt: 'Pirmakursių stovykla' },
-  { src: '/images/placeholders/foto2.jpg', title: 'VU SA konferencijos posėdis', alt: 'VU SA konferencija' },
-  { src: '/images/placeholders/foto3.jpg', title: 'Studentų atstovų dirbtuvės', alt: 'Atstovų dirbtuvės' },
+  {
+    src: '/images/placeholders/foto1.jpg',
+    title: 'Pirmakursių stovyklos atidarymas',
+    alt: 'Pirmakursių stovykla',
+  },
+  {
+    src: '/images/placeholders/foto2.jpg',
+    title: 'VU SA konferencijos posėdis',
+    alt: 'VU SA konferencija',
+  },
+  {
+    src: '/images/placeholders/foto3.jpg',
+    title: 'Studentų atstovų dirbtuvės',
+    alt: 'Atstovų dirbtuvės',
+  },
 ];
 
 /**
@@ -23,7 +35,7 @@ const meta = preview.meta({
     images: sampleImages,
   },
   parameters: { controls: { disable: true } },
-  render: args => ({
+  render: (args) => ({
     components: { PhotoLightbox },
     setup() {
       const lightbox = ref<InstanceType<typeof PhotoLightbox> | null>(null);
@@ -60,7 +72,9 @@ export const Default = meta.story({
     }
 
     const canvas = within(canvasElement);
-    const firstTrigger = canvas.getByRole('button', { name: 'Atverti nuotrauką: Pirmakursių stovyklos atidarymas' });
+    const firstTrigger = canvas.getByRole('button', {
+      name: 'Atverti nuotrauką: Pirmakursių stovyklos atidarymas',
+    });
     await userEvent.click(firstTrigger);
     const closeButton = await screen.findByRole('button', { name: 'Uždaryti' });
     await waitFor(() => expect(closeButton).toBeVisible());

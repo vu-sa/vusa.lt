@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import FileThumb from '../FileThumb.vue';
 
-const render = (name: string) => mount(FileThumb, { props: { path: `public/files/${name}`, name } });
+const render = (name: string) =>
+  mount(FileThumb, { props: { path: `public/files/${name}`, name } });
 
 describe('FileThumb', () => {
   it('shows a PDF by its first page, and by its icon when the server has no page', async () => {

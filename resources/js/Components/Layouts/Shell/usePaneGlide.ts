@@ -12,7 +12,9 @@ export function usePaneGlide(pane: Ref<HTMLElement | null>) {
   /** Call before the new content renders. */
   function rememberPlace(): void {
     const element = pane.value;
-    from = element ? { top: `${element.offsetTop}px`, height: `${element.offsetHeight}px` } : undefined;
+    from = element
+      ? { top: `${element.offsetTop}px`, height: `${element.offsetHeight}px` }
+      : undefined;
     // Its own size is what the new content is placed by.
     glide?.cancel();
   }
@@ -26,7 +28,13 @@ export function usePaneGlide(pane: Ref<HTMLElement | null>) {
     const to = { top: `${top}px`, height: `${element.offsetHeight}px` };
     if (from.top !== to.top || from.height !== to.height) {
       // Hidden, or a scrollbar flashes while the pane is shorter than its rows.
-      glide = element.animate([{ ...from, overflow: 'hidden' }, { ...to, overflow: 'hidden' }], GLIDE);
+      glide = element.animate(
+        [
+          { ...from, overflow: 'hidden' },
+          { ...to, overflow: 'hidden' },
+        ],
+        GLIDE,
+      );
     }
   }
 

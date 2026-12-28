@@ -9,7 +9,9 @@ describe('InstitutionAbout', () => {
   });
 
   it('summarises the description in two plain lines, keeping paragraphs apart', () => {
-    const wrapper = mount(InstitutionAbout, { props: { description: '<p>Pirmas.</p><p>Antras <strong>sakinys</strong>.</p>' } });
+    const wrapper = mount(InstitutionAbout, {
+      props: { description: '<p>Pirmas.</p><p>Antras <strong>sakinys</strong>.</p>' },
+    });
 
     const summary = wrapper.get('p.line-clamp-2');
     expect(summary.text()).toBe('Pirmas. Antras sakinys.');
@@ -25,7 +27,7 @@ describe('InstitutionAbout', () => {
     Object.defineProperty(summary, 'scrollHeight', { configurable: true, value: 120 });
     Object.defineProperty(summary, 'clientHeight', { configurable: true, value: 40 });
     await wrapper.setProps({ description: '<p>Ilgas aprašymas, <em>kuris netelpa</em>.</p>' });
-    await new Promise(resolve => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
 
     await wrapper.get('[data-testid="institution-about-toggle"]').trigger('click');
     expect(wrapper.find('.prose em').text()).toBe('kuris netelpa');
@@ -33,7 +35,9 @@ describe('InstitutionAbout', () => {
 });
 
 it('keeps a short link and media-only descriptions accessible', async () => {
-  const wrapper = mount(InstitutionAbout, { props: { description: '<p><a href="https://vusa.lt">VU SA</a></p>' } });
+  const wrapper = mount(InstitutionAbout, {
+    props: { description: '<p><a href="https://vusa.lt">VU SA</a></p>' },
+  });
   await wrapper.get('[data-testid="institution-about-toggle"]').trigger('click');
   expect(wrapper.get('a').attributes('href')).toBe('https://vusa.lt');
   await wrapper.setProps({ description: '<p><img src="/image.png" alt="Schema"></p>' });

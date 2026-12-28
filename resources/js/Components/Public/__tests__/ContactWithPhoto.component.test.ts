@@ -22,28 +22,34 @@ const stubs = {
 
 type CardProps = InstanceType<typeof ContactCard>['$props'];
 
-const makeContact = (overrides: Record<string, unknown> = {}) => ({
-  id: 'u1',
-  name: 'Jonas Jonaitis',
-  email: 'jonas@vusa.lt',
-  phone: null,
-  facebook_url: null,
-  show_pronouns: false,
-  pronouns: null,
-  duties: [],
-  ...overrides,
-}) as unknown as CardProps['contact'];
+const makeContact = (overrides: Record<string, unknown> = {}) =>
+  ({
+    id: 'u1',
+    name: 'Jonas Jonaitis',
+    email: 'jonas@vusa.lt',
+    phone: null,
+    facebook_url: null,
+    show_pronouns: false,
+    pronouns: null,
+    duties: [],
+    ...overrides,
+  }) as unknown as CardProps['contact'];
 
-const makeDuty = (overrides: Record<string, unknown> = {}) => ({
-  id: 'd1',
-  name: 'Pirmininkas',
-  description: null,
-  email: null,
-  pivot: { additional_email: null, description: null },
-  ...overrides,
-}) as unknown as NonNullable<CardProps['duties']>[number];
+const makeDuty = (overrides: Record<string, unknown> = {}) =>
+  ({
+    id: 'd1',
+    name: 'Pirmininkas',
+    description: null,
+    email: null,
+    pivot: { additional_email: null, description: null },
+    ...overrides,
+  }) as unknown as NonNullable<CardProps['duties']>[number];
 
-const mountCard = (contact: CardProps['contact'], duties: CardProps['duties'], options: Record<string, unknown> = {}) =>
+const mountCard = (
+  contact: CardProps['contact'],
+  duties: CardProps['duties'],
+  options: Record<string, unknown> = {},
+) =>
   mount(ContactCard, {
     props: { contact, duties, ...options },
     global: { stubs },
@@ -53,10 +59,25 @@ describe('ContactWithPhoto', () => {
   let wrapper: ReturnType<typeof mount>;
 
   it('lists every programme, and in a section only the ones its heading does not name', () => {
-    const duty = makeDuty({ pivot: { study_programs: [{ id: 'a', name: 'Medicina' }, { id: 'b', name: 'Slauga' }], study_degrees: [], study_program_note: '1 grupė' } });
+    const duty = makeDuty({
+      pivot: {
+        study_programs: [
+          { id: 'a', name: 'Medicina' },
+          { id: 'b', name: 'Slauga' },
+        ],
+        study_degrees: [],
+        study_program_note: '1 grupė',
+      },
+    });
     expect(mountCard(makeContact(), [duty]).text()).toContain('(Medicina, Slauga, 1 grupė)');
 
-    const section = { key: 'program:a', kind: 'program', name: 'Medicina', degree: 'BA', people: [] };
+    const section = {
+      key: 'program:a',
+      kind: 'program',
+      name: 'Medicina',
+      degree: 'BA',
+      people: [],
+    };
     const text = mountCard(makeContact(), [duty], { section, compact: true }).text();
     expect(text).toContain('contacts.also_programs');
     expect(text).toContain('1 grupė');
@@ -69,7 +90,12 @@ describe('ContactWithPhoto', () => {
         contact: makeContact({ name: 'Jonas Jonaitis', pronouns: 'ji / jos' }),
         duties: [
           makeDuty({ id: 'd1', email: 'pirm@vusa.lt' }),
-          makeDuty({ id: 'd2', name: 'Koordinatorius', email: 'antr@vusa.lt', pivot: { use_original_duty_name: true } }),
+          makeDuty({
+            id: 'd2',
+            name: 'Koordinatorius',
+            email: 'antr@vusa.lt',
+            pivot: { use_original_duty_name: true },
+          }),
         ],
       },
       global: { stubs: { ...stubs, PopoverContent: { template: '<div><slot /></div>' } } },
@@ -92,11 +118,14 @@ describe('ContactWithPhoto', () => {
   });
 
   it('falls back to the other locale’s pronouns before guessing from the name', () => {
-    wrapper = mountCard(makeContact({
-      name: 'Jonas Jonaitis',
-      pronouns: '',
-      duty_pronouns: { lt: '', en: 'she / her' },
-    }), [makeDuty()]);
+    wrapper = mountCard(
+      makeContact({
+        name: 'Jonas Jonaitis',
+        pronouns: '',
+        duty_pronouns: { lt: '', en: 'she / her' },
+      }),
+      [makeDuty()],
+    );
 
     expect(wrapper.text()).toContain('Pirmininkė');
     expect(wrapper.find('[data-testid="duty-ending-trigger"]').exists()).toBe(false);
@@ -105,9 +134,14 @@ describe('ContactWithPhoto', () => {
 
   describe('duty info popover', () => {
     it('hides the popover for a description without readable text', () => {
-      wrapper = mountCard(makeContact(), [makeDuty({
-        pivot: { description: '<style>p{}</style><script>void(0)</script><img src="/photo.png" onload="void(0)">' },
-      })]);
+      wrapper = mountCard(makeContact(), [
+        makeDuty({
+          pivot: {
+            description:
+              '<style>p{}</style><script>void(0)</script><img src="/photo.png" onload="void(0)">',
+          },
+        }),
+      ]);
       expect(wrapper.find('.info-popover').exists()).toBe(false);
     });
 
@@ -115,7 +149,10 @@ describe('ContactWithPhoto', () => {
       // Regression: duty.description is non-empty, so the old v-if showed the button,
       // but the rendered (pivot) description was "<p></p>" — an empty popover.
       wrapper = mountCard(makeContact(), [
-        makeDuty({ description: '<p>Real duty description</p>', pivot: { description: '<p></p>' } }),
+        makeDuty({
+          description: '<p>Real duty description</p>',
+          pivot: { description: '<p></p>' },
+        }),
       ]);
 
       expect(wrapper.find('.info-popover').exists()).toBe(false);
@@ -151,7 +188,7 @@ describe('ContactWithPhoto', () => {
       expect(mailto.attributes('href')).toBe('mailto:pirmininkas@vusa.lt');
       expect(mailto.text()).toContain('pirmininkas@vusa.lt');
       // Single email → no "+N" affordance.
-      expect(wrapper.findAll('button').some(b => b.text().includes('+'))).toBe(false);
+      expect(wrapper.findAll('button').some((b) => b.text().includes('+'))).toBe(false);
     });
 
     it('offers a +N control for additional emails while keeping the primary visible', () => {
@@ -161,13 +198,16 @@ describe('ContactWithPhoto', () => {
       ]);
 
       expect(wrapper.find('a[href^="mailto:"]').attributes('href')).toBe('mailto:pirm@vusa.lt');
-      expect(wrapper.findAll('button').some(b => b.text().includes('+1'))).toBe(true);
+      expect(wrapper.findAll('button').some((b) => b.text().includes('+1'))).toBe(true);
     });
   });
 
   describe('action links', () => {
     it('renders phone and Facebook as plain links, not buttons nested in links', () => {
-      wrapper = mountCard(makeContact({ phone: '+37060000000', facebook_url: 'https://facebook.com/vusa' }), []);
+      wrapper = mountCard(
+        makeContact({ phone: '+37060000000', facebook_url: 'https://facebook.com/vusa' }),
+        [],
+      );
 
       const phone = wrapper.find('a[href="tel:+37060000000"]');
       const facebook = wrapper.find('a[href="https://facebook.com/vusa"]');
@@ -190,15 +230,39 @@ describe('ContactWithPhoto', () => {
   });
 
   describe('photo', () => {
-    const profileMedia = { id: 1, url: '/uploads/media/1/profile.webp', thumb: '/t.webp', srcset: '/uploads/media/1/profile.webp 1200w', width: 1200, height: 900, focal_point: null, alt: null, author: null };
+    const profileMedia = {
+      id: 1,
+      url: '/uploads/media/1/profile.webp',
+      thumb: '/t.webp',
+      srcset: '/uploads/media/1/profile.webp 1200w',
+      width: 1200,
+      height: 900,
+      focal_point: null,
+      alt: null,
+      author: null,
+    };
 
     it('uses assignment media even when its cached URL is missing or stale', () => {
-      const assignmentMedia = { ...profileMedia, id: 2, url: '/assignment.webp', srcset: '/assignment.webp 1200w', focal_point: '15% 25%' };
+      const assignmentMedia = {
+        ...profileMedia,
+        id: 2,
+        url: '/assignment.webp',
+        srcset: '/assignment.webp 1200w',
+        focal_point: '15% 25%',
+      };
       for (const cached of [null, '/stale.jpg']) {
         const contact = makeContact({
           profile_photo_path: profileMedia.url,
           profile_photo_focal_point: '80% 90%',
-          duties: { duty: makeDuty({ pivot: { additional_photo: cached, additional_photo_focal_point: '50% 50%', photo_media: assignmentMedia } }) },
+          duties: {
+            duty: makeDuty({
+              pivot: {
+                additional_photo: cached,
+                additional_photo_focal_point: '50% 50%',
+                photo_media: assignmentMedia,
+              },
+            }),
+          },
         });
         const card = mountCard(contact, []);
         const img = card.get('img');
@@ -210,14 +274,23 @@ describe('ContactWithPhoto', () => {
     });
 
     it('shows profile media without a cached profile URL and keeps its focal point', () => {
-      const card = mountCard(makeContact({ profile_photo_media: { ...profileMedia, focal_point: '20% 40%' } }), []);
+      const card = mountCard(
+        makeContact({ profile_photo_media: { ...profileMedia, focal_point: '20% 40%' } }),
+        [],
+      );
       expect(card.get('img').attributes('src')).toBe(profileMedia.url);
       expect(card.get('img').attributes('style')).toContain('20% 40%');
       card.unmount();
     });
 
     it('does not borrow the profile focal point for a legacy assignment photo', () => {
-      const card = mountCard(makeContact({ profile_photo_focal_point: '90% 90%', pivot: { additional_photo: '/legacy.jpg' } }), []);
+      const card = mountCard(
+        makeContact({
+          profile_photo_focal_point: '90% 90%',
+          pivot: { additional_photo: '/legacy.jpg' },
+        }),
+        [],
+      );
       expect(card.get('img').attributes('style')).toContain('50% 30%');
       card.unmount();
     });
@@ -226,7 +299,14 @@ describe('ContactWithPhoto', () => {
       const contact = makeContact({
         profile_photo_path: '/uploads/media/1/profile.webp',
         profile_photo_media: profileMedia,
-        duties: [makeDuty({ pivot: { additional_photo: '/uploads/files/assignment.jpg', additional_photo_focal_point: '10% 20%' } })],
+        duties: [
+          makeDuty({
+            pivot: {
+              additional_photo: '/uploads/files/assignment.jpg',
+              additional_photo_focal_point: '10% 20%',
+            },
+          }),
+        ],
       });
       const img = mountCard(contact, []).get('img');
 
@@ -236,7 +316,11 @@ describe('ContactWithPhoto', () => {
     });
 
     it('uses the profile photo with its srcset when the assignment has none', () => {
-      const contact = makeContact({ profile_photo_path: '/uploads/media/1/profile.webp', profile_photo_media: profileMedia, duties: [makeDuty()] });
+      const contact = makeContact({
+        profile_photo_path: '/uploads/media/1/profile.webp',
+        profile_photo_media: profileMedia,
+        duties: [makeDuty()],
+      });
       const img = mountCard(contact, []).get('img');
 
       expect(img.attributes('src')).toBe(profileMedia.url);

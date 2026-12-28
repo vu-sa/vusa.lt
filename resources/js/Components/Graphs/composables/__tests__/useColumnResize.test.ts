@@ -3,7 +3,10 @@ import { effectScope } from 'vue';
 
 import { useColumnResize } from '../useColumnResize';
 
-function pointer(type: string, init: { clientX?: number; buttons?: number; button?: number } = {}): PointerEvent {
+function pointer(
+  type: string,
+  init: { clientX?: number; buttons?: number; button?: number } = {},
+): PointerEvent {
   return new PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, buttons: 1, ...init });
 }
 

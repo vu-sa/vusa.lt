@@ -3,8 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 function isKeyboardFocus(target: EventTarget | null): boolean {
   try {
     return target instanceof Element && target.matches(':focus-visible');
-  }
-  catch {
+  } catch {
     return false;
   }
 }
@@ -24,7 +23,9 @@ export function useNodeDetails() {
   };
   const leave = (): void => {
     clearTimeout(closing);
-    closing = setTimeout(() => { hovered.value = false; }, 150);
+    closing = setTimeout(() => {
+      hovered.value = false;
+    }, 150);
   };
   onBeforeUnmount(() => clearTimeout(closing));
 
@@ -33,7 +34,11 @@ export function useNodeDetails() {
     enter,
     leave,
     // Only keyboard focus: a click also focuses the button and would pin the details open.
-    onFocus: (event: FocusEvent) => { focused.value = isKeyboardFocus(event.target); },
-    onBlur: () => { focused.value = false; },
+    onFocus: (event: FocusEvent) => {
+      focused.value = isKeyboardFocus(event.target);
+    },
+    onBlur: () => {
+      focused.value = false;
+    },
   };
 }

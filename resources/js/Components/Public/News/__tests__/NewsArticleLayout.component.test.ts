@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -111,15 +111,17 @@ describe('NewsArticleLayout', () => {
     expect(render().text()).not.toContain('news.other_news');
 
     const related = render({
-      relatedArticles: [{
-        id: 9,
-        title: 'Kita naujiena',
-        lang: 'lt',
-        short: '<p>…</p>',
-        publish_time: '2026-08-01T00:00:00.000000Z',
-        permalink: 'kita',
-        image: '/images/placeholders/foto2.jpg',
-      }],
+      relatedArticles: [
+        {
+          id: 9,
+          title: 'Kita naujiena',
+          lang: 'lt',
+          short: '<p>…</p>',
+          publish_time: '2026-08-01T00:00:00.000000Z',
+          permalink: 'kita',
+          image: '/images/placeholders/foto2.jpg',
+        },
+      ],
     });
 
     expect(related.text()).toContain('news.other_news');

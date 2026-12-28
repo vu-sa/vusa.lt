@@ -1,6 +1,6 @@
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { useApiMutation } from '@/Composables/useApi';
 import { useToasts } from '@/Composables/useToasts';
@@ -73,12 +73,10 @@ export function useInstitutionSubscription() {
       }
 
       return isCurrentlyFollowed;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Failed to toggle follow:', error);
       return isCurrentlyFollowed;
-    }
-    finally {
+    } finally {
       followLoading.value[institutionId] = false;
     }
   }
@@ -91,8 +89,15 @@ export function useInstitutionSubscription() {
       return true;
     }
 
-    const { execute, isSuccess } = useApiMutation<{ institution_ids: string[]; is_followed: boolean }>(
-      route(followed ? 'api.v1.admin.institutions.follows.store' : 'api.v1.admin.institutions.follows.destroy'),
+    const { execute, isSuccess } = useApiMutation<{
+      institution_ids: string[];
+      is_followed: boolean;
+    }>(
+      route(
+        followed
+          ? 'api.v1.admin.institutions.follows.store'
+          : 'api.v1.admin.institutions.follows.destroy',
+      ),
       followed ? 'POST' : 'DELETE',
       { institution_ids: institutionIds },
       {
@@ -109,8 +114,7 @@ export function useInstitutionSubscription() {
       await execute();
 
       return isSuccess.value;
-    }
-    finally {
+    } finally {
       bulkLoading.value = false;
     }
   }

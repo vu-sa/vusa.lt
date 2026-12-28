@@ -12,7 +12,14 @@ export interface TrafficChannelShare {
 }
 
 /** Fixed order so a source reads the same on every site and every record. */
-const GROUP_ORDER: TrafficChannelGroup[] = ['social', 'search', 'direct', 'referral', 'email', 'other'];
+const GROUP_ORDER: TrafficChannelGroup[] = [
+  'social',
+  'search',
+  'direct',
+  'referral',
+  'email',
+  'other',
+];
 
 const GROUP_TONES: Record<TrafficChannelGroup, PlotTone> = {
   social: 'a',
@@ -66,19 +73,20 @@ export function groupChannels(channels: AnalyticsSources['channels']): TrafficCh
     return [];
   }
 
-  return GROUP_ORDER
-    .filter(group => (totals.get(group) ?? 0) > 0)
-    .map(group => ({
-      group,
-      visitors: totals.get(group) ?? 0,
-      share: Math.round(((totals.get(group) ?? 0) / all) * 100),
-      tone: GROUP_TONES[group],
-    }));
+  return GROUP_ORDER.filter((group) => (totals.get(group) ?? 0) > 0).map((group) => ({
+    group,
+    visitors: totals.get(group) ?? 0,
+    share: Math.round(((totals.get(group) ?? 0) / all) * 100),
+    tone: GROUP_TONES[group],
+  }));
 }
 
 /** The largest group, for the sentence that carries the bar's message. */
 export function leadingChannel(shares: TrafficChannelShare[]): TrafficChannelShare | null {
-  return shares.reduce<TrafficChannelShare | null>((best, share) => (best === null || share.visitors > best.visitors ? share : best), null);
+  return shares.reduce<TrafficChannelShare | null>(
+    (best, share) => (best === null || share.visitors > best.visitors ? share : best),
+    null,
+  );
 }
 
 /** Seconds per visit, or null when there were no visits to average over. */

@@ -1,12 +1,12 @@
-import { defineComponent } from 'vue';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { defineComponent } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 
-import MeetingsGanttToolbar from '../MeetingsGanttToolbar.vue';
-import GanttZoomControl from '../GanttZoomControl.vue';
 import { GANTT_ZOOM_STOPS } from '../ganttZoom';
+import GanttZoomControl from '../GanttZoomControl.vue';
+import MeetingsGanttToolbar from '../MeetingsGanttToolbar.vue';
 
 // reka-ui's Slider relies on ResizeObserver, which jsdom doesn't implement.
 // Stub it with a minimal component that preserves the model-value contract.
@@ -14,7 +14,8 @@ const SliderStub = defineComponent({
   name: 'SliderStub',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: '<input type="range" :value="modelValue?.[0]" @input="$emit(\'update:modelValue\', [Number($event.target.value)])" />',
+  template:
+    '<input type="range" :value="modelValue?.[0]" @input="$emit(\'update:modelValue\', [Number($event.target.value)])" />',
 });
 
 // The menu's spotlight persists through the tutorial-progress API; its own behaviour is reka-ui's.
@@ -22,14 +23,16 @@ const GroupByMenuStub = defineComponent({
   name: 'GanttGroupByMenu',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: '<button type="button" data-testid="group-by" @click="$emit(\'update:modelValue\', \'type\')">{{ modelValue }}</button>',
+  template:
+    '<button type="button" data-testid="group-by" @click="$emit(\'update:modelValue\', \'type\')">{{ modelValue }}</button>',
 });
 
 const SortMenuStub = defineComponent({
   name: 'GanttSortMenu',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: '<button type="button" data-testid="sort-by" @click="$emit(\'update:modelValue\', \'last_activity\')">{{ modelValue }}</button>',
+  template:
+    '<button type="button" data-testid="sort-by" @click="$emit(\'update:modelValue\', \'last_activity\')">{{ modelValue }}</button>',
 });
 
 describe('MeetingsGanttToolbar', () => {
@@ -49,7 +52,12 @@ describe('MeetingsGanttToolbar', () => {
         ...props,
       },
       global: {
-        stubs: { ...commonStubs, Slider: SliderStub, GanttGroupByMenu: GroupByMenuStub, GanttSortMenu: SortMenuStub },
+        stubs: {
+          ...commonStubs,
+          Slider: SliderStub,
+          GanttGroupByMenu: GroupByMenuStub,
+          GanttSortMenu: SortMenuStub,
+        },
       },
     });
   }
@@ -101,7 +109,9 @@ describe('MeetingsGanttToolbar', () => {
 
     const legend = wrapper.get('[data-tour="gantt-legend"]').element;
     expect(legend.parentElement!.textContent).toContain('Institucijų');
-    expect(legend.parentElement!.contains(wrapper.get('[data-testid="group-by"]').element)).toBe(false);
+    expect(legend.parentElement!.contains(wrapper.get('[data-testid="group-by"]').element)).toBe(
+      false,
+    );
   });
 
   it('turns the full-screen button into the way back out while in focus mode', () => {

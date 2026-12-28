@@ -2,10 +2,12 @@
   <TabsList
     data-slot="tabs-list"
     v-bind="delegatedProps"
-    :class="cn(
-      'rounded-md border u-control-ground text-muted-foreground inline-flex h-10 w-full sm:w-fit items-center justify-start sm:justify-center gap-1 p-1 overflow-x-auto scrollbar-none',
-      props.class,
-    )"
+    :class="
+      cn(
+        'inline-flex h-10 w-full scrollbar-none items-center justify-start gap-1 overflow-x-auto rounded-md border u-control-ground p-1 text-muted-foreground sm:w-fit sm:justify-center',
+        props.class,
+      )
+    "
   >
     <slot />
   </TabsList>

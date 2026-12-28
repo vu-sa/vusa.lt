@@ -24,7 +24,8 @@ describe('DarkModeButton.vue', () => {
     wrapper.get('button').element.click();
 
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#090807');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
+      '#090807',
+    );
   });
 });

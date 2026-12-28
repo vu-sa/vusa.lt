@@ -1,12 +1,26 @@
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import {
+  Building2,
+  CalendarOff,
+  CalendarPlus,
+  CalendarRange,
+  GraduationCap,
+  Landmark,
+  LayoutGrid,
+  MailQuestion,
+  MessageSquareWarning,
+  PencilLine,
+  Settings2,
+  Target,
+  UserCog,
+  type LucideIcon,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Building2, CalendarOff, CalendarPlus, CalendarRange, GraduationCap, Landmark, LayoutGrid, MailQuestion, MessageSquareWarning, PencilLine, Settings2, Target, UserCog, type LucideIcon } from '@lucide/vue';
+import { computed } from 'vue';
 
 import type { ScreenId } from '@/Composables/useActionWindow';
-import { changeDutyNameEndings } from '@/Utils/String';
-
 import type { PageProps } from '@/Types/index';
+import { changeDutyNameEndings } from '@/Utils/String';
 
 export interface ActionWindowAction {
   key: string;
@@ -15,7 +29,9 @@ export interface ActionWindowAction {
   description?: string;
   icon: LucideIcon;
   /** Either push a screen inside the window, or leave for a page. */
-  target: { kind: 'screen'; screen: ScreenId } | { kind: 'route'; route: string; params?: Record<string, string> };
+  target:
+    | { kind: 'screen'; screen: ScreenId }
+    | { kind: 'route'; route: string; params?: Record<string, string> };
   /** Not a catalog create action: shown only beside a persona's catalog actions, never alone. */
   companion?: boolean;
 }
@@ -89,9 +105,14 @@ const PERSONA_DEFINITIONS: PersonaDefinition[] = [
 export function useActionWindowCatalog() {
   const page = usePage<PageProps>();
 
-  const catalogActions = computed(() => new Map((page.props.adminNavigation?.workspaces ?? [])
-    .flatMap(workspace => workspace.createActions)
-    .map(action => [action.key, action])));
+  const catalogActions = computed(
+    () =>
+      new Map(
+        (page.props.adminNavigation?.workspaces ?? [])
+          .flatMap((workspace) => workspace.createActions)
+          .map((action) => [action.key, action]),
+      ),
+  );
 
   const personas = computed<ActionWindowPersona[]>(() =>
     PERSONA_DEFINITIONS.flatMap((persona) => {
@@ -102,37 +123,49 @@ export function useActionWindowCatalog() {
           return [];
         }
 
-        return [{
-          key: catalogAction.key,
-          title: $t(catalogAction.label),
-          description: catalogAction.description ? $t(catalogAction.description) : undefined,
-          icon: ACTION_ICONS[catalogAction.key] ?? LayoutGrid,
-          target: catalogAction.target.kind === 'route'
-            ? {
-                kind: 'route' as const,
-                route: catalogAction.target.routeName,
-                ...(catalogAction.target.routeParams && { params: catalogAction.target.routeParams }),
-              }
-            : { kind: 'screen' as const, screen: catalogAction.target.screen as ScreenId },
-        }];
+        return [
+          {
+            key: catalogAction.key,
+            title: $t(catalogAction.label),
+            description: catalogAction.description ? $t(catalogAction.description) : undefined,
+            icon: ACTION_ICONS[catalogAction.key] ?? LayoutGrid,
+            target:
+              catalogAction.target.kind === 'route'
+                ? {
+                    kind: 'route' as const,
+                    route: catalogAction.target.routeName,
+                    ...(catalogAction.target.routeParams && {
+                      params: catalogAction.target.routeParams,
+                    }),
+                  }
+                : { kind: 'screen' as const, screen: catalogAction.target.screen as ScreenId },
+          },
+        ];
       });
 
       if (actions.length === 0) {
         return [];
       }
 
-      return [{
-        key: persona.key,
-        title: changeDutyNameEndings(page.props.auth?.user, $t(persona.titleKey), page.props.app.locale),
-        description: $t(persona.descriptionKey),
-        icon: persona.icon,
-        actions: persona.companion ? [...actions, persona.companion()] : actions,
-      }];
-    }));
+      return [
+        {
+          key: persona.key,
+          title: changeDutyNameEndings(
+            page.props.auth?.user,
+            $t(persona.titleKey),
+            page.props.app.locale,
+          ),
+          description: $t(persona.descriptionKey),
+          icon: persona.icon,
+          actions: persona.companion ? [...actions, persona.companion()] : actions,
+        },
+      ];
+    }),
+  );
 
   const hasAnyAction = computed(() => personas.value.length > 0);
 
-  const findPersona = (key: PersonaKey) => personas.value.find(persona => persona.key === key);
+  const findPersona = (key: PersonaKey) => personas.value.find((persona) => persona.key === key);
 
   return { personas, hasAnyAction, findPersona };
 }

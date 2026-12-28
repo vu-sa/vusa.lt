@@ -18,17 +18,23 @@ export interface UserAttributionResponse {
  */
 export function useUserAttributionLookup() {
   const userId = ref<string | null>(null);
-  const url = computed(() => (userId.value ? route('api.v1.admin.users.attributions', userId.value) : ''));
+  const url = computed(() =>
+    userId.value ? route('api.v1.admin.users.attributions', userId.value) : '',
+  );
 
   const { data, execute } = useApi<UserAttributionResponse>(url, {
     immediate: false,
     showErrorToast: false,
   });
 
-  watch(userId, async (id) => {
-    if (!id) return;
-    await execute();
-  }, { flush: 'post' });
+  watch(
+    userId,
+    async (id) => {
+      if (!id) return;
+      await execute();
+    },
+    { flush: 'post' },
+  );
 
   return { userId, data };
 }

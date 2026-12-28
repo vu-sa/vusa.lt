@@ -59,8 +59,7 @@ export const PopoverOnSelection = Default.extend({
       await selectAndRelease(canvasElement);
       const button = await screen.findByRole('button', { name: 'Pranešk apie klaidą!' });
       await waitFor(() => expect(button).toBeVisible());
-    }
-    finally {
+    } finally {
       window.getSelection()?.removeAllRanges();
     }
   },
@@ -79,10 +78,13 @@ export const FeedbackDialog = Default.extend({
       await userEvent.click(trigger);
 
       const dialog = within(await screen.findByRole('dialog'));
-      await waitFor(() => expect(dialog.getByRole('heading', { name: 'Pranešk apie klaidą!' })).toBeVisible());
-      await expect(dialog.getByText('VU SA atstovauja Vilniaus universiteto studentams', { exact: false })).toBeVisible();
-    }
-    finally {
+      await waitFor(() =>
+        expect(dialog.getByRole('heading', { name: 'Pranešk apie klaidą!' })).toBeVisible(),
+      );
+      await expect(
+        dialog.getByText('VU SA atstovauja Vilniaus universiteto studentams', { exact: false }),
+      ).toBeVisible();
+    } finally {
       window.getSelection()?.removeAllRanges();
     }
   },

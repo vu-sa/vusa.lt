@@ -12,11 +12,22 @@ export const OverlayTrigger = defineComponent({
       open.value = value;
     };
 
-    return () => h('div', [
-      // An open overlay hides the page from assistive tech, and axe rejects a focusable button in a hidden page.
-      h(Button, { 'type': 'button', 'variant': 'outline', 'tabindex': open.value ? -1 : undefined, 'data-testid': 'overlay-trigger', 'onClick': () => setOpen(true) }, () => props.label),
-      slots.default?.({ open: open.value, setOpen }),
-    ]);
+    return () =>
+      h('div', [
+        // An open overlay hides the page from assistive tech, and axe rejects a focusable button in a hidden page.
+        h(
+          Button,
+          {
+            type: 'button',
+            variant: 'outline',
+            tabindex: open.value ? -1 : undefined,
+            'data-testid': 'overlay-trigger',
+            onClick: () => setOpen(true),
+          },
+          () => props.label,
+        ),
+        slots.default?.({ open: open.value, setOpen }),
+      ]);
   },
 });
 
@@ -30,7 +41,9 @@ export const openOverlay = async ({ canvasElement }: { canvasElement: HTMLElemen
   }
 
   await userEvent.click(await within(canvasElement).findByTestId('overlay-trigger'));
-  await waitFor(() => expect(screen.queryByRole('dialog') ?? screen.queryByRole('alertdialog')).toBeVisible());
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog') ?? screen.queryByRole('alertdialog')).toBeVisible(),
+  );
 };
 
 /** Spread into the meta of a component with an `open` model; the stories then only set `args`. */
@@ -41,10 +54,15 @@ export function overlayStory(component: Component, label: string, createProps?: 
       setup() {
         const props = createProps?.();
 
-        return () => h(OverlayTrigger, { label }, {
-          default: ({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) =>
-            h(component, { ...args, ...props, open, 'onUpdate:open': setOpen }),
-        });
+        return () =>
+          h(
+            OverlayTrigger,
+            { label },
+            {
+              default: ({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) =>
+                h(component, { ...args, ...props, open, 'onUpdate:open': setOpen }),
+            },
+          );
       },
     }),
     play: openOverlay,

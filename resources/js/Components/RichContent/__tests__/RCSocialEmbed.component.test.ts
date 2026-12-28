@@ -24,7 +24,11 @@ describe('social embed', () => {
     cleanupSdkGlobals();
   });
 
-  it.each(['https://example.org/post/1', 'http://www.facebook.com/posts/123', 'data:text/html,example'])('omits an unsupported source at %s', (url) => {
+  it.each([
+    'https://example.org/post/1',
+    'http://www.facebook.com/posts/123',
+    'data:text/html,example',
+  ])('omits an unsupported source at %s', (url) => {
     const element: SocialEmbed = { json_content: { url, platform: 'facebook' }, options: {} };
     const wrapper = mount(RCSocialEmbed, { props: { element } });
     expect(wrapper.find('iframe, a, .fb-post, .instagram-media').exists()).toBe(false);
@@ -51,7 +55,9 @@ describe('social embed', () => {
     });
 
     const wrapper = mount(RCSocialEmbed, { props: { element } });
-    expect(wrapper.get('.fb-post').attributes('data-href')).toBe('https://www.facebook.com/vusa/posts/123');
+    expect(wrapper.get('.fb-post').attributes('data-href')).toBe(
+      'https://www.facebook.com/vusa/posts/123',
+    );
     expect(wrapper.get('.fb-post').attributes('data-show-text')).toBe('true');
 
     await vi.advanceTimersByTimeAsync(200);
@@ -67,7 +73,9 @@ describe('social embed', () => {
     element.json_content.url = 'https://www.facebook.com/vusa/posts/456';
     await vi.advanceTimersByTimeAsync(200);
     await flushPromises();
-    expect(wrapper.get('.fb-post').attributes('data-href')).toBe('https://www.facebook.com/vusa/posts/456');
+    expect(wrapper.get('.fb-post').attributes('data-href')).toBe(
+      'https://www.facebook.com/vusa/posts/456',
+    );
     expect(parse).toHaveBeenCalledTimes(3);
     wrapper.unmount();
   });
@@ -83,7 +91,9 @@ describe('social embed', () => {
     });
 
     const wrapper = mount(RCSocialEmbed, { props: { element } });
-    expect(wrapper.get('.instagram-media').attributes('data-instgrm-permalink')).toBe('https://www.instagram.com/p/C_abc123/');
+    expect(wrapper.get('.instagram-media').attributes('data-instgrm-permalink')).toBe(
+      'https://www.instagram.com/p/C_abc123/',
+    );
 
     await vi.advanceTimersByTimeAsync(200);
     await flushPromises();
@@ -92,7 +102,9 @@ describe('social embed', () => {
     element.json_content.url = 'https://www.instagram.com/reel/C_xyz789';
     await vi.advanceTimersByTimeAsync(200);
     await flushPromises();
-    expect(wrapper.get('.instagram-media').attributes('data-instgrm-permalink')).toBe('https://www.instagram.com/reel/C_xyz789/');
+    expect(wrapper.get('.instagram-media').attributes('data-instgrm-permalink')).toBe(
+      'https://www.instagram.com/reel/C_xyz789/',
+    );
     expect(process).toHaveBeenCalledTimes(2);
     wrapper.unmount();
   });

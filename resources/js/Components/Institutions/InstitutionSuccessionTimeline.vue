@@ -1,11 +1,22 @@
 <template>
   <DatedTimeline v-slot="{ event }" :events>
     <p class="mt-0.5 text-sm">
-      {{ event.kind === 'took_over' ? $t('institutions.succession.took_over') : $t('institutions.succession.handed_over') }}
+      {{
+        event.kind === 'took_over'
+          ? $t('institutions.succession.took_over')
+          : $t('institutions.succession.handed_over')
+      }}
     </p>
     <ul class="mt-1">
-      <li v-for="linked in event.institutions" :key="linked.link_id" class="flex min-h-11 flex-wrap items-center justify-between gap-x-2">
-        <Link :href="route('institutions.show', linked.id)" class="min-w-0 font-medium break-words hover:underline">
+      <li
+        v-for="linked in event.institutions"
+        :key="linked.link_id"
+        class="flex min-h-11 flex-wrap items-center justify-between gap-x-2"
+      >
+        <Link
+          :href="route('institutions.show', linked.id)"
+          class="min-w-0 font-medium break-words hover:underline"
+        >
           {{ linked.name }}
         </Link>
         <span class="flex items-center gap-1">
@@ -40,10 +51,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { ConfirmDialog, DatedTimeline, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';

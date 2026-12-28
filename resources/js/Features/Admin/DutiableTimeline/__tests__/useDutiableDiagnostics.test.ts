@@ -67,7 +67,8 @@ function analyze(
   return useDutiableDiagnostics(ref(rows), ref(cadences), ref(staged), ref(server));
 }
 
-const codes = (findings: TimelineDiagnostic[]) => [...new Set(findings.map(finding => finding.code))].sort();
+const codes = (findings: TimelineDiagnostic[]) =>
+  [...new Set(findings.map((finding) => finding.code))].sort();
 
 describe('useDutiableDiagnostics', () => {
   it('reports nothing for a cadence-aligned row', () => {
@@ -86,7 +87,7 @@ describe('useDutiableDiagnostics', () => {
       makeRow({ id: 'b', start_date: '2025-01-01', end_date: '2025-12-31' }),
     ]);
 
-    const overlap = findings.value.find(finding => finding.code === 'overlap')!;
+    const overlap = findings.value.find((finding) => finding.code === 'overlap')!;
 
     expect(overlap.row_ids).toEqual(['a', 'b']);
     expect(overlap.detail).toMatchObject({ suggested_end: '2024-12-31' });
@@ -102,21 +103,29 @@ describe('useDutiableDiagnostics', () => {
   });
 
   it('flags one term ending the day the next begins', () => {
-    const { findings } = analyze([
-      makeRow({ id: 'a', start_date: '2023-07-01', end_date: '2024-07-01' }),
-      makeRow({ id: 'b', start_date: '2024-07-01', end_date: '2025-06-30' }),
-    ], [makeCadence(), makeCadence({ id: 'cad-0', start_date: '2023-07-01', end_date: '2024-06-30', label: '2023–2024' })]);
+    const { findings } = analyze(
+      [
+        makeRow({ id: 'a', start_date: '2023-07-01', end_date: '2024-07-01' }),
+        makeRow({ id: 'b', start_date: '2024-07-01', end_date: '2025-06-30' }),
+      ],
+      [
+        makeCadence(),
+        makeCadence({
+          id: 'cad-0',
+          start_date: '2023-07-01',
+          end_date: '2024-06-30',
+          label: '2023–2024',
+        }),
+      ],
+    );
 
-    const finding = findings.value.find(f => f.code === 'boundary_shared')!;
+    const finding = findings.value.find((f) => f.code === 'boundary_shared')!;
 
     expect(finding.detail).toMatchObject({ suggested_end: '2024-06-30' });
   });
 
   it('never collides an owning-tenant row with a cross-tenant representative row', () => {
-    const { findings } = analyze([
-      makeRow({ id: 'a' }),
-      makeRow({ id: 'b', tenant_id: 7 }),
-    ]);
+    const { findings } = analyze([makeRow({ id: 'a' }), makeRow({ id: 'b', tenant_id: 7 })]);
 
     expect(codes(findings.value)).not.toContain('overlap');
   });
@@ -124,7 +133,7 @@ describe('useDutiableDiagnostics', () => {
   /** Informational: most open rows from an earlier term are re-elected members still serving. */
   it('notes an open-ended row whose own term is long over, without calling it a fault', () => {
     const { findings } = analyze([makeRow({ end_date: null })]);
-    const finding = findings.value.find(f => f.code === 'open_ended_stale')!;
+    const finding = findings.value.find((f) => f.code === 'open_ended_stale')!;
 
     expect(finding.severity).toBe('info');
     expect(finding.detail).toMatchObject({ suggested_end: '2025-06-30' });
@@ -138,21 +147,36 @@ describe('useDutiableDiagnostics', () => {
       end_date: `${now.getFullYear() + 1}-12-31`,
     });
 
-    const { findings } = analyze([makeRow({ start_date: current.start_date, end_date: null })], [current]);
+    const { findings } = analyze(
+      [makeRow({ start_date: current.start_date, end_date: null })],
+      [current],
+    );
 
     expect(codes(findings.value)).not.toContain('open_ended_stale');
   });
 
   it('passes through derived drift found by the server planner', () => {
-    const { findings } = useDutiableDiagnostics(ref([
-      makeRow({ id: 'src' }),
-      makeRow({ id: 'derived', via_dutiable_id: 'src', is_derived: true, start_date: '2024-09-01' }),
-    ]), ref([]), ref(new Map()), ref([{
-      code: 'ex_officio_drift',
-      severity: 'warning',
-      row_ids: ['derived'],
-      duty_id: 'duty-1',
-    }]));
+    const { findings } = useDutiableDiagnostics(
+      ref([
+        makeRow({ id: 'src' }),
+        makeRow({
+          id: 'derived',
+          via_dutiable_id: 'src',
+          is_derived: true,
+          start_date: '2024-09-01',
+        }),
+      ]),
+      ref([]),
+      ref(new Map()),
+      ref([
+        {
+          code: 'ex_officio_drift',
+          severity: 'warning',
+          row_ids: ['derived'],
+          duty_id: 'duty-1',
+        },
+      ]),
+    );
 
     expect(codes(findings.value)).toContain('ex_officio_drift');
   });
@@ -167,8 +191,12 @@ describe('useDutiableDiagnostics', () => {
   });
 
   it('treats a few weeks off the cadence as drift and a few months as deliberate', () => {
-    expect(codes(analyze([makeRow({ start_date: '2024-06-01' })]).findings.value)).toContain('off_cadence');
-    expect(codes(analyze([makeRow({ start_date: '2024-01-15' })]).findings.value)).not.toContain('off_cadence');
+    expect(codes(analyze([makeRow({ start_date: '2024-06-01' })]).findings.value)).toContain(
+      'off_cadence',
+    );
+    expect(codes(analyze([makeRow({ start_date: '2024-01-15' })]).findings.value)).not.toContain(
+      'off_cadence',
+    );
   });
 
   it('recomputes over staged state, which is what makes the panel live during a drag', () => {
@@ -209,35 +237,45 @@ describe('useDutiableDiagnostics', () => {
 
 describe('fixOperationFor', () => {
   it('separates an overlap by ending the earlier row the day before', () => {
-    expect(fixOperationFor({
-      code: 'overlap',
-      severity: 'error',
-      row_ids: ['a', 'b'],
-      detail: { suggested_end: '2024-12-31' },
-    })).toEqual({ type: 'set_dates', row_ids: ['a'], end_date: '2024-12-31' });
+    expect(
+      fixOperationFor({
+        code: 'overlap',
+        severity: 'error',
+        row_ids: ['a', 'b'],
+        detail: { suggested_end: '2024-12-31' },
+      }),
+    ).toEqual({ type: 'set_dates', row_ids: ['a'], end_date: '2024-12-31' });
   });
 
   it('closes a stale open-ended row at its own term end', () => {
-    expect(fixOperationFor({
-      code: 'open_ended_stale',
-      severity: 'info',
-      row_ids: ['a'],
-      detail: { suggested_end: '2025-06-30' },
-    })).toEqual({ type: 'close_open_ended', row_ids: ['a'], end_date: '2025-06-30' });
+    expect(
+      fixOperationFor({
+        code: 'open_ended_stale',
+        severity: 'info',
+        row_ids: ['a'],
+        detail: { suggested_end: '2025-06-30' },
+      }),
+    ).toEqual({ type: 'close_open_ended', row_ids: ['a'], end_date: '2025-06-30' });
   });
 
   /** A re-election is not a fault; widening real dates to term edges would be a guess. */
   it('offers no fix for a row that spans several cadences', () => {
-    expect(fixOperationFor({
-      code: 'spans_cadences',
-      severity: 'info',
-      row_ids: ['a'],
-      detail: { count: 2, suggested_start: '2023-07-01', suggested_end: '2025-06-30' },
-    })).toBeNull();
+    expect(
+      fixOperationFor({
+        code: 'spans_cadences',
+        severity: 'info',
+        row_ids: ['a'],
+        detail: { count: 2, suggested_start: '2023-07-01', suggested_end: '2025-06-30' },
+      }),
+    ).toBeNull();
   });
 
   it('offers no automatic fix where guessing would take real access away', () => {
-    expect(fixOperationFor({ code: 'orphan_derived_suspect', severity: 'info', row_ids: ['a'] })).toBeNull();
-    expect(fixOperationFor({ code: 'ex_officio_drift', severity: 'warning', row_ids: ['a'] })).toBeNull();
+    expect(
+      fixOperationFor({ code: 'orphan_derived_suspect', severity: 'info', row_ids: ['a'] }),
+    ).toBeNull();
+    expect(
+      fixOperationFor({ code: 'ex_officio_drift', severity: 'warning', row_ids: ['a'] }),
+    ).toBeNull();
   });
 });

@@ -6,22 +6,22 @@ import type { AtstovavimasTenantTimelineData } from '../types';
 
 /** Loads ViSAK timeline and metrics payloads for the latest selection. */
 export function useTenantTimelineData<T = AtstovavimasTenantTimelineData>(
-  routeName: 'api.v1.admin.visak.timeline' | 'api.v1.admin.visak.gantt' | 'api.v1.admin.visak.activityRequests' | 'api.v1.admin.visak.repMetrics' = 'api.v1.admin.visak.timeline',
+  routeName:
+    | 'api.v1.admin.visak.timeline'
+    | 'api.v1.admin.visak.gantt'
+    | 'api.v1.admin.visak.activityRequests'
+    | 'api.v1.admin.visak.repMetrics' = 'api.v1.admin.visak.timeline',
 ) {
-  const requestUrl = ref(route(routeName, {
-    tenant_ids: [],
-  }));
+  const requestUrl = ref(
+    route(routeName, {
+      tenant_ids: [],
+    }),
+  );
   let pendingSelection: { tenantIds: string[]; typeIds: string[] } | null = null;
   let pendingForce = false;
   const loadedResult = shallowRef<{ tenantKey: string; typeKey: string; data: T } | null>(null);
 
-  const {
-    data,
-    isFetching,
-    isSuccess,
-    error,
-    execute,
-  } = useApi<T>(requestUrl, {
+  const { data, isFetching, isSuccess, error, execute } = useApi<T>(requestUrl, {
     immediate: false,
     showErrorToast: routeName !== 'api.v1.admin.visak.repMetrics',
   });
@@ -45,7 +45,11 @@ export function useTenantTimelineData<T = AtstovavimasTenantTimelineData>(
       await execute();
 
       if (isSuccess.value && data.value !== null) {
-        loadedResult.value = { tenantKey: requestTenantKey, typeKey: requestTypeKey, data: data.value };
+        loadedResult.value = {
+          tenantKey: requestTenantKey,
+          typeKey: requestTypeKey,
+          data: data.value,
+        };
       }
     }
   }
@@ -61,11 +65,11 @@ export function useTenantTimelineData<T = AtstovavimasTenantTimelineData>(
     }
 
     if (
-      !force
-      && tenantKey === loadedResult.value?.tenantKey
-      && typeKey === loadedResult.value?.typeKey
-      && !isFetching.value
-      && pendingSelection === null
+      !force &&
+      tenantKey === loadedResult.value?.tenantKey &&
+      typeKey === loadedResult.value?.typeKey &&
+      !isFetching.value &&
+      pendingSelection === null
     ) {
       return;
     }

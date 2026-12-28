@@ -24,7 +24,10 @@ export function setCurrentRoute(name?: string, params: RouteParams = {}): void {
 
 /** Ziggy's own matching: `news.*` covers every route under it. */
 function isCurrentRoute(asked: string): boolean {
-  const pattern = asked.split('*').map(part => part.replaceAll('.', '\\.')).join('.*');
+  const pattern = asked
+    .split('*')
+    .map((part) => part.replaceAll('.', '\\.'))
+    .join('.*');
 
   return currentRoute.name !== undefined && new RegExp(`^${pattern}$`).test(currentRoute.name);
 }
@@ -39,10 +42,15 @@ function isCurrentRoute(asked: string): boolean {
  */
 export function route(): RouteRouter;
 export function route(name: string, params?: RouteParams, absolute?: boolean): string;
-export function route(name?: string, params: RouteParams = {}, absolute = true): string | RouteRouter {
+export function route(
+  name?: string,
+  params: RouteParams = {},
+  absolute = true,
+): string | RouteRouter {
   if (name === undefined) {
     return {
-      current: (asked?: string) => (asked === undefined ? currentRoute.name : isCurrentRoute(asked)),
+      current: (asked?: string) =>
+        asked === undefined ? currentRoute.name : isCurrentRoute(asked),
       params: currentRoute.params,
     };
   }
@@ -51,9 +59,10 @@ export function route(name?: string, params: RouteParams = {}, absolute = true):
 
   // Build query string from params for visibility in stories
   const paramEntries = Object.entries(params).filter(([, v]) => v !== undefined);
-  const queryString = paramEntries.length > 0
-    ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
-    : '';
+  const queryString =
+    paramEntries.length > 0
+      ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
 
   return `${baseUrl}/mock/${name}${queryString}`;
 }

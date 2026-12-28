@@ -8,7 +8,9 @@ import { toPlainText, useInstitutionCard } from '../useInstitutionCard';
 
 describe('toPlainText', () => {
   it('keeps paragraphs apart and decodes common entities', () => {
-    expect(toPlainText('<p>Rašyk&nbsp;<strong>mums</strong></p><p>Q&amp;A</p>')).toBe('Rašyk mums Q&A');
+    expect(toPlainText('<p>Rašyk&nbsp;<strong>mums</strong></p><p>Q&amp;A</p>')).toBe(
+      'Rašyk mums Q&A',
+    );
   });
 
   it('returns null when nothing visible is left', () => {

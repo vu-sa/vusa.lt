@@ -9,7 +9,7 @@ on:
   # dispatch-only and had gone four months without a deploy, which made it useless as a preview of
   # the next release — and meant migrations were first exercised against real data in production.
   workflow_run:
-    workflows: ["CI"]
+    workflows: ['CI']
     branches:
       - dev
     types:

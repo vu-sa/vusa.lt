@@ -7,15 +7,17 @@
          slot of child blocks, not just `element`/`html`/`resolved` props. -->
     <SectionDisplay
       v-if="group.kind === 'section'"
-      :element="(group.element as unknown as Section)"
+      :element="group.element as unknown as Section"
       :anchor-id="group.element.id"
       :has-children="group.children.length > 0"
       :band="bandFor(group.element)"
       :class="blockLayoutClasses(group.element, bandFor(group.element))"
     >
       <RichContentBlock
-        v-for="(child, childIndex) in group.children" :key="child.id ?? childIndex"
-        :element="child" :html
+        v-for="(child, childIndex) in group.children"
+        :key="child.id ?? childIndex"
+        :element="child"
+        :html
         :resolved="resolvedFor(child)"
         :band="bandFor(child)"
       />
@@ -23,7 +25,8 @@
 
     <RichContentBlock
       v-else
-      :element="group.element" :html
+      :element="group.element"
+      :html
       :resolved="resolvedFor(group.element)"
       :band="bandFor(group.element)"
     />
@@ -39,15 +42,20 @@
  */
 import { computed, provide } from 'vue';
 
-import { cmsImageSrcsetsKey } from '@/Types/media';
 import type { Section } from '@/Types/contentParts';
+import { cmsImageSrcsetsKey } from '@/Types/media';
 
-import { groupContent } from './groupContent';
-import { getDisplayType } from './Types/display';
+import {
+  endsSectionWrapping,
+  resolveBandRole,
+  resolveBands,
+  type BandResolution,
+} from './bandLayout';
 import { blockLayoutClasses } from './blockLayout';
-import { endsSectionWrapping, resolveBandRole, resolveBands, type BandResolution } from './bandLayout';
-import RichContentBlock from './RichContentBlock.vue';
+import { groupContent } from './groupContent';
 import SectionDisplay from './RCSection/SectionDisplay.vue';
+import RichContentBlock from './RichContentBlock.vue';
+import { getDisplayType } from './Types/display';
 
 const props = defineProps<{
   content: models.ContentPart[];
@@ -57,7 +65,10 @@ const props = defineProps<{
   resolved?: Record<number, unknown>;
 }>();
 
-provide(cmsImageSrcsetsKey, computed(() => Object.assign({}, ...props.content.map(part => part.image_srcsets ?? {}))));
+provide(
+  cmsImageSrcsetsKey,
+  computed(() => Object.assign({}, ...props.content.map((part) => part.image_srcsets ?? {}))),
+);
 
 /**
  * Only types the registry declares `serverResolved` receive the `resolved` payload —
@@ -74,7 +85,9 @@ function resolvedFor(element: models.ContentPart): unknown {
 // every band-capable display the same way `resolved` is (below): only a type that
 // declares `bandRole` receives a real value, so an undeclared object prop never falls
 // through and stringifies into the DOM on a display that doesn't ask for it.
-const bandMap = computed<Map<models.ContentPart, BandResolution>>(() => resolveBands(props.content));
+const bandMap = computed<Map<models.ContentPart, BandResolution>>(() =>
+  resolveBands(props.content),
+);
 
 function bandFor(element: models.ContentPart): BandResolution | undefined {
   if (resolveBandRole(element.type, element.options) === 'flow') return undefined;

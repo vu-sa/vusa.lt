@@ -64,17 +64,38 @@ html.nprogress-busy .turtle-loader {
   height: 23.1px;
 }
 
-.turtle-loader__svg { fill: var(--turtle-skin); }
+.turtle-loader__svg {
+  fill: var(--turtle-skin);
+}
 .turtle-loader__leg--far-front,
-.turtle-loader__leg--far-hind { fill: var(--turtle-skin-shade); }
-.turtle-loader__shell { fill: var(--turtle-shell); }
-.turtle-loader__shell-light { fill: var(--turtle-shell-light); }
-.turtle-loader__rim { fill: var(--turtle-shell-shade); }
-.turtle-loader__plastron { fill: var(--turtle-marking); }
-.turtle-loader__blotch { fill: var(--turtle-seam); opacity: 0.6; }
-.turtle-loader__ear { fill: var(--turtle-ear); }
-.turtle-loader__glint { fill: var(--turtle-glint); }
-.turtle-loader__eye { fill: var(--turtle-eye); }
+.turtle-loader__leg--far-hind {
+  fill: var(--turtle-skin-shade);
+}
+.turtle-loader__shell {
+  fill: var(--turtle-shell);
+}
+.turtle-loader__shell-light {
+  fill: var(--turtle-shell-light);
+}
+.turtle-loader__rim {
+  fill: var(--turtle-shell-shade);
+}
+.turtle-loader__plastron {
+  fill: var(--turtle-marking);
+}
+.turtle-loader__blotch {
+  fill: var(--turtle-seam);
+  opacity: 0.6;
+}
+.turtle-loader__ear {
+  fill: var(--turtle-ear);
+}
+.turtle-loader__glint {
+  fill: var(--turtle-glint);
+}
+.turtle-loader__eye {
+  fill: var(--turtle-eye);
+}
 
 .turtle-loader__seam,
 .turtle-loader__pattern,
@@ -131,13 +152,19 @@ html.nprogress-busy .turtle-loader {
 }
 
 .turtle-loader__leg--front,
-.turtle-loader__leg--front .turtle-loader__foot { animation-delay: -1.5s; }
+.turtle-loader__leg--front .turtle-loader__foot {
+  animation-delay: -1.5s;
+}
 
 .turtle-loader__leg--far-hind,
-.turtle-loader__leg--far-hind .turtle-loader__foot { animation-delay: -1s; }
+.turtle-loader__leg--far-hind .turtle-loader__foot {
+  animation-delay: -1s;
+}
 
 .turtle-loader__leg--far-front,
-.turtle-loader__leg--far-front .turtle-loader__foot { animation-delay: -0.5s; }
+.turtle-loader__leg--far-front .turtle-loader__foot {
+  animation-delay: -0.5s;
+}
 
 .turtle-loader__body,
 .turtle-loader__head,
@@ -166,38 +193,84 @@ html.nprogress-busy .turtle-loader {
 }
 
 @keyframes turtle-leg {
-  0%, 100% { transform: rotate(16deg); }
-  70% { transform: rotate(-16deg); }
-  80% { transform: translateY(-1.9px) rotate(-9deg); }
-  92% { transform: translateY(-1.7px) rotate(13deg); }
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  70% {
+    transform: rotate(-16deg);
+  }
+  80% {
+    transform: translateY(-1.9px) rotate(-9deg);
+  }
+  92% {
+    transform: translateY(-1.7px) rotate(13deg);
+  }
 }
 
 @keyframes turtle-foot {
-  0%, 100% { transform: rotate(-16deg); }
-  70% { transform: rotate(16deg); }
-  80% { transform: rotate(-22deg); }
-  92% { transform: rotate(-6deg); }
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  70% {
+    transform: rotate(16deg);
+  }
+  80% {
+    transform: rotate(-22deg);
+  }
+  92% {
+    transform: rotate(-6deg);
+  }
 }
 
 @keyframes turtle-sway {
-  0%, 50%, 100% { transform: rotate(0deg); }
-  25% { transform: translate(-0.3px, -0.5px) rotate(0.9deg); }
-  75% { transform: translate(0.3px, -0.5px) rotate(-0.9deg); }
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: translate(-0.3px, -0.5px) rotate(0.9deg);
+  }
+  75% {
+    transform: translate(0.3px, -0.5px) rotate(-0.9deg);
+  }
 }
 
 @keyframes turtle-reach {
-  0%, 50%, 100% { transform: rotate(-1.5deg); }
-  25%, 75% { transform: translateX(-0.9px) rotate(1.5deg); }
+  0%,
+  50%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  25%,
+  75% {
+    transform: translateX(-0.9px) rotate(1.5deg);
+  }
 }
 
 @keyframes turtle-tail {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(5deg); }
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
 }
 
 @keyframes turtle-blink {
-  0%, 60%, 64%, 100% { opacity: 0; }
-  60.8%, 63.2% { opacity: 1; }
+  0%,
+  60%,
+  64%,
+  100% {
+    opacity: 0;
+  }
+  60.8%,
+  63.2% {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

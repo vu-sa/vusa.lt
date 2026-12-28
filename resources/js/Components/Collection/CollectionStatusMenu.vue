@@ -14,16 +14,15 @@
         data-slot="collection-status-menu"
       >
         <StatusBadge :status />
-        <ChevronDown class="size-3.5 text-muted-foreground transition-transform group-data-[state=open]/status:rotate-180" aria-hidden="true" />
+        <ChevronDown
+          class="size-3.5 text-muted-foreground transition-transform group-data-[state=open]/status:rotate-180"
+          aria-hidden="true"
+        />
       </button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start" class="w-48">
       <DropdownMenuRadioGroup :model-value @update:model-value="choose">
-        <DropdownMenuRadioItem
-          v-for="option in options"
-          :key="option.value"
-          :value="option.value"
-        >
+        <DropdownMenuRadioItem v-for="option in options" :key="option.value" :value="option.value">
           <StatusBadge :status="option.status" />
         </DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
@@ -32,8 +31,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { ref, watch } from 'vue';
 
 import { StatusBadge } from '@/Components/Patterns';
@@ -63,7 +62,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string];
-  'open': [];
+  open: [];
 }>();
 
 const open = ref(false);

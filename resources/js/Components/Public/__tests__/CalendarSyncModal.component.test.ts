@@ -47,7 +47,8 @@ describe('CalendarSyncModal', () => {
         stubs: {
           Dialog: {
             props: ['open'],
-            template: '<div v-if="open"><slot /><button data-testid="close-btn" @click="$emit(\'update:open\', false)">Close</button></div>',
+            template:
+              '<div v-if="open"><slot /><button data-testid="close-btn" @click="$emit(\'update:open\', false)">Close</button></div>',
           },
           DialogContent: { template: '<div><slot /></div>' },
           DialogHeader: { template: '<div><slot /></div>' },

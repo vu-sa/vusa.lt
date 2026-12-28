@@ -1,5 +1,8 @@
 <template>
-  <div v-if="platform || (editable && !element.json_content.url)" class="social-embed-container flex w-full justify-center">
+  <div
+    v-if="platform || (editable && !element.json_content.url)"
+    class="social-embed-container flex w-full justify-center"
+  >
     <!-- Loading state - only show initially before any render -->
     <div v-if="platform && isLoading && !hasRendered" class="flex items-center justify-center py-8">
       <div class="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-brand" />
@@ -15,9 +18,7 @@
       <p class="text-sm font-medium text-foreground">
         {{ $t('rich-content.enter_social_url') }}
       </p>
-      <p class="mt-1 text-xs text-muted-foreground">
-        Facebook / Instagram
-      </p>
+      <p class="mt-1 text-xs text-muted-foreground">Facebook / Instagram</p>
     </div>
 
     <!-- Facebook embed -->
@@ -44,7 +45,7 @@
       :class="['instagram-embed w-full max-w-lg', editable && 'pointer-events-none']"
     >
       <blockquote
-        class="instagram-media w-full min-w-[326px] max-w-[540px]"
+        class="instagram-media w-full max-w-[540px] min-w-[326px]"
         :data-instgrm-permalink="instagramEmbedUrl"
         data-instgrm-version="14"
       >
@@ -59,13 +60,12 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import SocialIcon from '~icons/fluent/share-24-regular';
 
 import type { SocialEmbed } from '@/Types/contentParts';
 
 import { detectSocialPlatform, toInstagramEmbedUrl } from './embedUrl';
 import { loadFacebookSdk, loadInstagramSdk } from './socialEmbedSdk';
-
-import SocialIcon from '~icons/fluent/share-24-regular';
 
 const props = defineProps<{
   element: SocialEmbed;
@@ -135,21 +135,18 @@ async function renderEmbed(): Promise<void> {
         FB.XFBML.parse(fbContainer.value);
         hasRendered.value = true;
       }
-    }
-    else if (currentPlatform === 'instagram') {
+    } else if (currentPlatform === 'instagram') {
       const instgrm = await loadInstagramSdk();
       if (token === renderToken && instgrm.Embeds) {
         instgrm.Embeds.process();
         hasRendered.value = true;
       }
     }
-  }
-  catch (error) {
+  } catch (error) {
     if (token === renderToken) {
       console.error('Error loading social embed:', error);
     }
-  }
-  finally {
+  } finally {
     if (token === renderToken) {
       isLoading.value = false;
     }

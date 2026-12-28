@@ -1,9 +1,15 @@
+import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import type { Notification } from '@/Composables/useNotificationFormatting';
 import { at, people } from '@/Pages/Admin/recordPageFixtures';
-import type { AgendaItemConfirmation, AgendaItemHandoff, ConfirmationPerson, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
-import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import type { DiscussionMeta } from '@/Types/discussions';
 import { InstitutionRelationKind } from '@/Types/enums';
+import type {
+  AgendaItemConfirmation,
+  AgendaItemHandoff,
+  ConfirmationPerson,
+  InstitutionPendingAgendaItems,
+  PendingAgendaItem,
+} from '@/Types/PendingAgendaItem';
 
 import { staffEvaluationTemplate } from './agendaTemplates';
 import { comment } from './commentFixtures';
@@ -20,7 +26,14 @@ export const handoffCase = {
   data: { full_name: 'Minerva Makgonagal', position: 'Profesorius', procedure: 'attestation' },
 } as const;
 
-const persons = (from: number, to: number): ConfirmationPerson[] => people(to).slice(from).map(({ id, name, profile_photo_path }) => ({ id: String(id), name, profile_photo_path: profile_photo_path ?? null }));
+const persons = (from: number, to: number): ConfirmationPerson[] =>
+  people(to)
+    .slice(from)
+    .map(({ id, name, profile_photo_path }) => ({
+      id: String(id),
+      name,
+      profile_photo_path: profile_photo_path ?? null,
+    }));
 /** Who sits in each commission. */
 export const handoffMembers = { faculty: persons(0, 3), central: persons(1, 6) };
 
@@ -36,7 +49,13 @@ export const sharedPosition = [
   { label: 'Studentų argumentai', value: positionTexts.student_grounds },
 ];
 
-const waiting = (id: string, name: string, origin: { id: string; name: string }, confirmedAt: string, url: string | null): PendingAgendaItem => ({
+const waiting = (
+  id: string,
+  name: string,
+  origin: { id: string; name: string },
+  confirmedAt: string,
+  url: string | null,
+): PendingAgendaItem => ({
   id,
   title: `${name} — profesorius (atestacija)`,
   template: staffEvaluationTemplate.key,
@@ -50,11 +69,25 @@ const waiting = (id: string, name: string, origin: { id: string; name: string },
 });
 
 export const pendingItems: PendingAgendaItem[] = [
-  waiting('item-gmc', 'Pomona Stiebaitė', { id: 'inst-gmc-pak', name: 'VU GMC priėmimo-atestacijos komisija' }, at(-20), null),
-  waiting(handoffCase.facultyItemId, handoffCase.data.full_name, { ...handoffCase.faculty }, handoffCase.facultyMeeting, `/mano/agendaItems/${handoffCase.facultyItemId}`),
+  waiting(
+    'item-gmc',
+    'Pomona Stiebaitė',
+    { id: 'inst-gmc-pak', name: 'VU GMC priėmimo-atestacijos komisija' },
+    at(-20),
+    null,
+  ),
+  waiting(
+    handoffCase.facultyItemId,
+    handoffCase.data.full_name,
+    { ...handoffCase.faculty },
+    handoffCase.facultyMeeting,
+    `/mano/agendaItems/${handoffCase.facultyItemId}`,
+  ),
 ];
 
-export const pendingForCentral = (overrides: Partial<InstitutionPendingAgendaItems> = {}): InstitutionPendingAgendaItems => ({
+export const pendingForCentral = (
+  overrides: Partial<InstitutionPendingAgendaItems> = {},
+): InstitutionPendingAgendaItems => ({
   items: pendingItems,
   schemas: [staffEvaluationTemplate],
   dismissed: [],
@@ -63,29 +96,48 @@ export const pendingForCentral = (overrides: Partial<InstitutionPendingAgendaIte
 });
 
 /** The faculty item filled in, then confirmed, which is what passes it on. */
-export const facultyConfirmation = (confirmed: boolean): AgendaItemConfirmation => (confirmed
-  ? { ready: true, confirmed_at: handoffCase.facultyMeeting, confirmed_by: 'Luna Meilūnaitė', passes_to: [], if_adopted: [], completes_agenda: null }
-  : { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{
-      institution: handoffCase.central.name,
-      members: handoffMembers.central,
-      recipients: handoffMembers.central.slice(0, 2),
-      already_notified: false,
-    }], if_adopted: [{ institution: handoffCase.central.name, members: handoffMembers.central }], completes_agenda: null });
+export const facultyConfirmation = (confirmed: boolean): AgendaItemConfirmation =>
+  confirmed
+    ? {
+        ready: true,
+        confirmed_at: handoffCase.facultyMeeting,
+        confirmed_by: 'Luna Meilūnaitė',
+        passes_to: [],
+        if_adopted: [],
+        completes_agenda: null,
+      }
+    : {
+        ready: true,
+        confirmed_at: null,
+        confirmed_by: null,
+        passes_to: [
+          {
+            institution: handoffCase.central.name,
+            members: handoffMembers.central,
+            recipients: handoffMembers.central.slice(0, 2),
+            already_notified: false,
+          },
+        ],
+        if_adopted: [{ institution: handoffCase.central.name, members: handoffMembers.central }],
+        completes_agenda: null,
+      };
 
 /** The faculty item's page: first waiting, later with the central commission's decision. */
 export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHandoff => ({
   here: handoffMembers.faculty,
   from: null,
-  to: [{
-    institution: handoffCase.central.name,
-    members: handoffMembers.central,
-    status: state === 'waiting' ? 'waiting' : 'listed',
-    meeting_date: state === 'waiting' ? null : handoffCase.centralMeeting,
-    decision: state === 'waiting' ? null : 'positive',
-    url: state === 'waiting' ? null : `/mano/agendaItems/${handoffCase.centralItemId}`,
-    notified_at: state === 'waiting' ? handoffCase.facultyMeeting : null,
-    thread: state === 'waiting' ? { id: 3, comments_count: 0 } : { id: 2, comments_count: 2 },
-  }],
+  to: [
+    {
+      institution: handoffCase.central.name,
+      members: handoffMembers.central,
+      status: state === 'waiting' ? 'waiting' : 'listed',
+      meeting_date: state === 'waiting' ? null : handoffCase.centralMeeting,
+      decision: state === 'waiting' ? null : 'positive',
+      url: state === 'waiting' ? null : `/mano/agendaItems/${handoffCase.centralItemId}`,
+      notified_at: state === 'waiting' ? handoffCase.facultyMeeting : null,
+      thread: state === 'waiting' ? { id: 3, comments_count: 0 } : { id: 2, comments_count: 2 },
+    },
+  ],
 });
 
 export const handoffAtCentral: AgendaItemHandoff = {
@@ -103,21 +155,23 @@ export const handoffAtCentral: AgendaItemHandoff = {
   to: [],
 };
 
-const passTemplates: PassTemplateOption[] = [{
-  key: staffEvaluationTemplate.key,
-  label: staffEvaluationTemplate.label,
-  filter: {
-    key: 'position',
-    label: 'Pareigos',
-    options: [
-      ['professor', 'Profesorius'],
-      ['associate_professor', 'Docentas'],
-      ['assistant', 'Asistentas'],
-      ['chief_researcher', 'Vyriausiasis mokslo darbuotojas'],
-      ['senior_researcher', 'Vyresnysis mokslo darbuotojas'],
-    ].map(([value, label]) => ({ value: value!, label: label! })),
+const passTemplates: PassTemplateOption[] = [
+  {
+    key: staffEvaluationTemplate.key,
+    label: staffEvaluationTemplate.label,
+    filter: {
+      key: 'position',
+      label: 'Pareigos',
+      options: [
+        ['professor', 'Profesorius'],
+        ['associate_professor', 'Docentas'],
+        ['assistant', 'Asistentas'],
+        ['chief_researcher', 'Vyriausiasis mokslo darbuotojas'],
+        ['senior_researcher', 'Vyresnysis mokslo darbuotojas'],
+      ].map(([value, label]) => ({ value: value!, label: label! })),
+    },
   },
-}];
+];
 
 const link: RelationshipLinkRow = {
   id: 1,
@@ -130,7 +184,12 @@ const link: RelationshipLinkRow = {
 };
 
 /** The relationship form on the central commission's page. */
-export const relationshipSetUp = { recordId: handoffCase.central.id, recordName: handoffCase.central.name, link, passTemplates };
+export const relationshipSetUp = {
+  recordId: handoffCase.central.id,
+  recordName: handoffCase.central.name,
+  link,
+  passTemplates,
+};
 
 /** `AgendaItemsWaitingNotification` as stored: how many and from where, never who. */
 export const waitingNotification: Notification = {
@@ -154,6 +213,15 @@ const threadMeta: DiscussionMeta = {
 
 /** What the two commissions wrote to each other, answered to the thread's own requests. */
 export const handoffThreadRoutes = {
-  'comments.index?commentableType=agendaItemHandoff&commentableId=2': { data: [comment(1, 'Ar svarstysite šį mėnesį? Studentų nuomonę galime atsiųsti.', at(-6)), comment(3, 'Taip, posėdis kitą antradienį. Atsiųsk, labai praverstų.', at(-5))], meta: threadMeta },
-  'comments.index?commentableType=agendaItemHandoff&commentableId=3': { data: [], meta: threadMeta },
+  'comments.index?commentableType=agendaItemHandoff&commentableId=2': {
+    data: [
+      comment(1, 'Ar svarstysite šį mėnesį? Studentų nuomonę galime atsiųsti.', at(-6)),
+      comment(3, 'Taip, posėdis kitą antradienį. Atsiųsk, labai praverstų.', at(-5)),
+    ],
+    meta: threadMeta,
+  },
+  'comments.index?commentableType=agendaItemHandoff&commentableId=3': {
+    data: [],
+    meta: threadMeta,
+  },
 };

@@ -1,23 +1,32 @@
-import { beforeEach, describe, it, expect, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
+import { beforeEach, describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 import MeetingAgendaScreen from '@/Components/ActionWindow/screens/MeetingAgendaScreen.vue';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { apiRequest } from '@/Composables/useApi';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('@/Composables/useActionWindowData', async importOriginal => ({
-  ...await importOriginal<object>(),
+vi.mock('@/Composables/useActionWindowData', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useActionWindowData: () => ({ institutions: { value: [] }, load: vi.fn() }),
 }));
-vi.mock('@/Composables/useApi', async importOriginal => ({ ...await importOriginal<object>(), apiRequest: vi.fn() }));
+vi.mock('@/Composables/useApi', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiRequest: vi.fn(),
+}));
 
 const answer = (templates: object, pending: object = { items: [], schemas: [] }) => {
-  vi.mocked(apiRequest).mockImplementation((url => Promise.resolve(String(url).includes('pendingAgendaItems') ? { ok: true, data: pending } : templates)) as typeof apiRequest);
+  vi.mocked(apiRequest).mockImplementation(((url) =>
+    Promise.resolve(
+      String(url).includes('pendingAgendaItems') ? { ok: true, data: pending } : templates,
+    )) as typeof apiRequest);
 };
 
 beforeEach(() => {
@@ -27,14 +36,21 @@ beforeEach(() => {
 const mountScreen = (options: { pendingItemId?: string } = {}) => {
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open({ flow: 'meeting.create', institution: { id: '1', name: 'VU SA MIF' }, ...options });
-      window.goTo('meeting.agenda');
-      return () => h(MeetingAgendaScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open({
+          flow: 'meeting.create',
+          institution: { id: '1', name: 'VU SA MIF' },
+          ...options,
+        });
+        window.goTo('meeting.agenda');
+        return () => h(MeetingAgendaScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };
@@ -50,9 +66,14 @@ describe('MeetingAgendaScreen.vue', () => {
 
     await wrapper.find('[data-testid="meeting-agenda-pending"]').trigger('click');
     await wrapper.findAll('[data-testid="pending-agenda-add"]')[1]!.trigger('click');
-    await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('action_window.common.continue'))!
+      .trigger('click');
 
-    expect(window.draft.agendaItems).toMatchObject([{ template: 'staff_evaluation', origin_item_id: handoffCase.facultyItemId, is_private: true }]);
+    expect(window.draft.agendaItems).toMatchObject([
+      { template: 'staff_evaluation', origin_item_id: handoffCase.facultyItemId, is_private: true },
+    ]);
     expect(window.draft.agendaItems[0]?.template_data).toEqual(handoffCase.data);
   });
 
@@ -100,8 +121,13 @@ describe('MeetingAgendaScreen.vue', () => {
     expect(wrapper.text()).toContain('meetings.privacy.creation_hint');
     expect(wrapper.find('#agenda-item-public-title').exists()).toBe(false);
     await wrapper.find('[data-action="toggle-private"]').trigger('click');
-    await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
-    expect(window.draft.agendaItems).toEqual([{ title: 'Vidaus klausimas', description: '', order: 1, is_private: true }]);
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('action_window.common.continue'))!
+      .trigger('click');
+    expect(window.draft.agendaItems).toEqual([
+      { title: 'Vidaus klausimas', description: '', order: 1, is_private: true },
+    ]);
   });
 
   it('carries row privacy on non-always-private templates', async () => {
@@ -113,7 +139,10 @@ describe('MeetingAgendaScreen.vue', () => {
     await wrapper.find('[data-testid="agenda-template-budget"]').trigger('click');
     await wrapper.find('[data-field="year"]').setValue('2027');
     await wrapper.find('[data-action="toggle-private"]').trigger('click');
-    await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('action_window.common.continue'))!
+      .trigger('click');
 
     expect(window.draft.agendaItems).toMatchObject([{ template: 'budget', is_private: true }]);
   });
@@ -163,9 +192,14 @@ describe('MeetingAgendaScreen.vue', () => {
 
     await choices(wrapper)[0]!.trigger('click');
     await wrapper.find('[data-slot="agenda-items-editor"] input').setValue('Studijų kokybė');
-    await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('action_window.common.continue'))!
+      .trigger('click');
 
-    expect(window.draft.agendaItems).toEqual([{ title: 'Studijų kokybė', description: '', order: 1, is_private: false }]);
+    expect(window.draft.agendaItems).toEqual([
+      { title: 'Studijų kokybė', description: '', order: 1, is_private: false },
+    ]);
     expect(window.draft.meeting.open_bulk_agenda).toBe(false);
   });
 
@@ -174,7 +208,7 @@ describe('MeetingAgendaScreen.vue', () => {
    * region clips it. Whether the ring is actually visible needs a real layout engine,
    * so only the padding that leaves room for it is asserted here.
    */
-  it('pads the scroll region so the first row\'s focus ring is not sheared off', () => {
+  it("pads the scroll region so the first row's focus ring is not sheared off", () => {
     const { wrapper } = mountScreen();
 
     const scrollRegion = wrapper.find('[data-slot="action-window-screen"] > div.overflow-y-auto');

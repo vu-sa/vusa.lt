@@ -6,7 +6,16 @@ import { defineComponent } from 'vue';
  */
 export const stubSheetForm = defineComponent({
   name: 'SheetForm',
-  props: ['open', 'dirty', 'processing', 'initialFocus', 'title', 'locale', 'availableLocales', 'missingLocaleCounts'],
+  props: [
+    'open',
+    'dirty',
+    'processing',
+    'initialFocus',
+    'title',
+    'locale',
+    'availableLocales',
+    'missingLocaleCounts',
+  ],
   emits: ['submit', 'cancel', 'update:open', 'update:locale'],
   template: `<form v-if="open !== false" data-testid="sheet-form" @submit.prevent="$emit('submit')">
     <div v-if="availableLocales?.length > 1">

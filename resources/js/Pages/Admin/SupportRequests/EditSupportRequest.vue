@@ -34,5 +34,4 @@ const props = defineProps<{
   roles: SupportRequestRoleOption[];
   service?: SupportRequestTaxonomyItem;
 }>();
-
 </script>

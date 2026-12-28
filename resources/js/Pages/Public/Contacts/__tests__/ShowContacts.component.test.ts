@@ -33,15 +33,18 @@ import ShowContacts from '../ShowContacts.vue';
 const stubs = {
   NewInstitutionCard: {
     props: ['institution', 'showMetadata'],
-    template: '<div class="mock-institution-card" data-slot="institution-card">{{ institution.name }}</div>',
+    template:
+      '<div class="mock-institution-card" data-slot="institution-card">{{ institution.name }}</div>',
   },
   StudentRepInstitutionCard: {
     props: ['institution'],
-    template: '<div class="mock-student-rep-card" data-slot="student-rep-institution-card">{{ institution.name }}</div>',
+    template:
+      '<div class="mock-student-rep-card" data-slot="student-rep-institution-card">{{ institution.name }}</div>',
   },
   PageTitleBand: {
     props: ['title', 'eyebrow', 'lead'],
-    template: '<div class="mock-title-band"><h1>{{ title }}</h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="actions" /></div>',
+    template:
+      '<div class="mock-title-band"><h1>{{ title }}</h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="actions" /></div>',
   },
   PublicBreadcrumbs: {
     template: '<nav class="mock-breadcrumbs" />',

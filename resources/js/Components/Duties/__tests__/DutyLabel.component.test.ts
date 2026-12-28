@@ -1,9 +1,9 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import DutyLabel from '@/Components/Duties/DutyLabel.vue';
-import { commonStubs } from '@/tests/stubs';
 import { Badge } from '@/Components/ui/badge';
+import { commonStubs } from '@/tests/stubs';
 
 // Fixture uses a name with no detectable gendered ending ("Grupė") so InflectedDutyName
 // renders it as plain text — these tests are about DutyLabel's own composition (name +
@@ -31,7 +31,12 @@ describe('DutyLabel.vue', () => {
 
   it('shows the tenant shortname as a badge when present', () => {
     const wrapper = mount(DutyLabel, {
-      props: { duty: { name: 'Grupė', institution: { name: 'Studijų komitetas', tenant: { shortname: 'VU SA MIF' } } } },
+      props: {
+        duty: {
+          name: 'Grupė',
+          institution: { name: 'Studijų komitetas', tenant: { shortname: 'VU SA MIF' } },
+        },
+      },
       global: { stubs: commonStubs },
     });
 

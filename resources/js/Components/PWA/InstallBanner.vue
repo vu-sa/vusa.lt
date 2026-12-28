@@ -37,8 +37,8 @@
 </template>
 
 <script setup lang="ts">
-import { useStorage, useTimeoutFn } from '@vueuse/core';
 import { Download } from '@lucide/vue';
+import { useStorage, useTimeoutFn } from '@vueuse/core';
 import { computed, onMounted, ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
@@ -58,12 +58,15 @@ useTimeoutFn(() => {
   sessionLongEnough.value = true;
 }, MIN_SESSION_SECONDS * 1000);
 
-const shouldShow = computed(() => !isPWA.value
-  && canInstall.value
-  && !sessionDismissed.value
-  && promptDismissed.value !== 'dismissed'
-  && visitCount.value >= MIN_VISITS
-  && sessionLongEnough.value);
+const shouldShow = computed(
+  () =>
+    !isPWA.value &&
+    canInstall.value &&
+    !sessionDismissed.value &&
+    promptDismissed.value !== 'dismissed' &&
+    visitCount.value >= MIN_VISITS &&
+    sessionLongEnough.value,
+);
 
 const dismiss = () => {
   sessionDismissed.value = true;

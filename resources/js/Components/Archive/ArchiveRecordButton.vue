@@ -9,9 +9,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { Archive } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 

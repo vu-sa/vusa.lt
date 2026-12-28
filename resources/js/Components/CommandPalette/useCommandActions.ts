@@ -1,14 +1,13 @@
-import { computed, type Component } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Bell, Play, Plus, Radio, Settings, ShieldCheck } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, type Component } from 'vue';
 
-import { getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
-import { sectionFamily, sectionIcon } from '@/Constants/adminSections';
 import { useActionWindow, type OpenOptions } from '@/Composables/useActionWindow';
 import { sectionHref, useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useStartFm } from '@/Composables/useStartFm';
-
+import { sectionFamily, sectionIcon } from '@/Constants/adminSections';
+import { getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
 import type { PageProps } from '@/Types/index';
 
 type NavigationCatalog = NonNullable<PageProps['adminNavigation']>;
@@ -66,47 +65,54 @@ export function useCommandActions() {
       }
     }
 
-    const navigation = workspaces.value.flatMap(workspace => workspace.sections.filter(section => listedIn.get(sectionHref(section)) === workspace.key).map((section): CommandAction => {
-      const href = sectionHref(section);
-      const label = $t(section.label);
-      // Pins are stored by path (that is what visit tracking records), so pin by the relative URL.
-      const pinHref = route(section.routeName, section.routeParams, false);
+    const navigation = workspaces.value.flatMap((workspace) =>
+      workspace.sections
+        .filter((section) => listedIn.get(sectionHref(section)) === workspace.key)
+        .map((section): CommandAction => {
+          const href = sectionHref(section);
+          const label = $t(section.label);
+          // Pins are stored by path (that is what visit tracking records), so pin by the relative URL.
+          const pinHref = route(section.routeName, section.routeParams, false);
 
-      return {
-        id: `nav-${workspace.key}-${section.key}`,
-        label,
-        keywords: [section.key, section.routeName],
-        icon: sectionIcon(section),
-        family: sectionFamily(section),
-        category: 'navigation',
-        action: () => router.visit(href),
-        workspaceKey: workspace.key,
-        workspaceLabel: $t(workspace.label),
-        page: { routeName: section.routeName, href: pinHref, title: label },
-      };
-    }));
+          return {
+            id: `nav-${workspace.key}-${section.key}`,
+            label,
+            keywords: [section.key, section.routeName],
+            icon: sectionIcon(section),
+            family: sectionFamily(section),
+            category: 'navigation',
+            action: () => router.visit(href),
+            workspaceKey: workspace.key,
+            workspaceLabel: $t(workspace.label),
+            page: { routeName: section.routeName, href: pinHref, title: label },
+          };
+        }),
+    );
 
-    const catalogActions = (page.props.adminNavigation?.commandActions ?? []).map((action): CommandAction => ({
-      id: `create-${action.key}`,
-      label: $t(action.label),
-      keywords: [
-        action.key,
-        action.target.kind === 'route' ? action.target.routeName : action.target.screen,
-      ],
-      icon: action.createsRecord ? Plus : (action.entityType && getEntityTypeDefinition(action.entityType)?.icon) || Play,
-      family: getEntityTypeDefinition(action.entityType ?? '')?.category,
-      category: action.createsRecord ? 'create' : 'action',
-      action: () => {
-        if (action.target.kind === 'route') {
-          router.visit(route(action.target.routeName, action.target.routeParams));
-        }
-        else {
-          actionWindow.open({ flow: flowForScreen[action.target.screen] });
-        }
-      },
-      workspaceKey: action.workspaceKey,
-      workspaceLabel: $t(action.workspaceLabel),
-    }));
+    const catalogActions = (page.props.adminNavigation?.commandActions ?? []).map(
+      (action): CommandAction => ({
+        id: `create-${action.key}`,
+        label: $t(action.label),
+        keywords: [
+          action.key,
+          action.target.kind === 'route' ? action.target.routeName : action.target.screen,
+        ],
+        icon: action.createsRecord
+          ? Plus
+          : (action.entityType && getEntityTypeDefinition(action.entityType)?.icon) || Play,
+        family: getEntityTypeDefinition(action.entityType ?? '')?.category,
+        category: action.createsRecord ? 'create' : 'action',
+        action: () => {
+          if (action.target.kind === 'route') {
+            router.visit(route(action.target.routeName, action.target.routeParams));
+          } else {
+            actionWindow.open({ flow: flowForScreen[action.target.screen] });
+          }
+        },
+        workspaceKey: action.workspaceKey,
+        workspaceLabel: $t(action.workspaceLabel),
+      }),
+    );
 
     return [
       ...navigation,
@@ -150,15 +156,24 @@ export function useCommandActions() {
   const rankByWorkspace = <T extends { workspaceKey?: string }>(items: T[]): T[] => {
     const current = activeWorkspace.value?.key;
 
-    return [...items].sort((a, b) => Number(b.workspaceKey === current) - Number(a.workspaceKey === current));
+    return [...items].sort(
+      (a, b) => Number(b.workspaceKey === current) - Number(a.workspaceKey === current),
+    );
   };
 
   const filterActions = (query: string): CommandAction[] => {
     const normalized = query.trim().toLowerCase();
-    const creating = ['nauj', 'naujas', 'nauja', 'sukurti', 'kurti', 'new', 'create'].includes(normalized);
+    const creating = ['nauj', 'naujas', 'nauja', 'sukurti', 'kurti', 'new', 'create'].includes(
+      normalized,
+    );
     const matching = normalized
-      ? actions.value.filter(action => (creating && action.category === 'create') || [action.label, action.workspaceLabel ?? '', ...action.keywords]
-          .some(value => value.toLowerCase().includes(normalized)))
+      ? actions.value.filter(
+          (action) =>
+            (creating && action.category === 'create') ||
+            [action.label, action.workspaceLabel ?? '', ...action.keywords].some((value) =>
+              value.toLowerCase().includes(normalized),
+            ),
+        )
       : actions.value;
 
     return rankByWorkspace(matching);

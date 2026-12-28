@@ -14,19 +14,16 @@ import { storyOrder } from './taxonomy.ts';
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineMain({
-  stories: [
-    '../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)',
-  ],
-  addons: [
-    '@storybook/addon-a11y',
-    '@storybook/addon-docs',
-    '@storybook/addon-vitest',
-  ],
+  stories: ['../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
   // Only what stories use: all of public/ would copy the linked uploads (12 GB locally) into every build.
   staticDirs: [
     { from: '../public/images', to: '/images' },
     { from: '../public/logos', to: '/logos' },
-    { from: '../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files', to: '/atkinson' },
+    {
+      from: '../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files',
+      to: '/atkinson',
+    },
   ],
   framework: {
     name: '@storybook/vue3-vite',
@@ -39,11 +36,11 @@ export default defineMain({
   },
   tags: {
     // Advent seasonal stories stay tested and one click away in the sidebar filter menu.
-    'seasonal': {
+    seasonal: {
       defaultFilterSelection: 'exclude',
     },
     // States that differ by a badge or a line, and phone copies: tested, one click away in the filter menu.
-    'variant': {
+    variant: {
       defaultFilterSelection: 'exclude',
       hideFromAutodocs: true,
     },
@@ -85,13 +82,22 @@ export default defineMain({
       // it; without this it watches every worktree's vendor/ and runs out of inotify watches.
       server: {
         watch: {
-          ignored: ['**/.worktrees/**', '**/vendor/**', '**/storage/**', '**/public/**', '**/docs/**', '**/bootstrap/cache/**'],
+          ignored: [
+            '**/.worktrees/**',
+            '**/vendor/**',
+            '**/storage/**',
+            '**/public/**',
+            '**/docs/**',
+            '**/bootstrap/cache/**',
+          ],
         },
       },
     });
     merged.optimizeDeps = {
       ...merged.optimizeDeps,
-      include: (merged.optimizeDeps?.include ?? []).filter((name: string) => !mocked.includes(name)),
+      include: (merged.optimizeDeps?.include ?? []).filter(
+        (name: string) => !mocked.includes(name),
+      ),
     };
 
     return merged;

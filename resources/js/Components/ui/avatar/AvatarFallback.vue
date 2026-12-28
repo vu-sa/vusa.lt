@@ -2,7 +2,12 @@
   <AvatarFallback
     data-slot="avatar-fallback"
     v-bind="delegatedProps"
-    :class="cn('u-tag text-muted-foreground flex size-full items-center justify-center rounded-full', props.class)"
+    :class="
+      cn(
+        'flex size-full items-center justify-center rounded-full u-tag text-muted-foreground',
+        props.class,
+      )
+    "
   >
     <slot />
   </AvatarFallback>

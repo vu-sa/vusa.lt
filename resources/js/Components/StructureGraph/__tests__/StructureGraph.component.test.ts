@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { defineComponent, nextTick } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
@@ -14,7 +14,10 @@ describe('StructureGraph motion', () => {
   it('stops edge and double-click zoom animation on a live preference change', async () => {
     const preferences = useAccessibilityPreferences();
     preferences.reset();
-    const FlowStub = defineComponent({ props: ['edges', 'zoomOnDoubleClick'], template: '<div />' });
+    const FlowStub = defineComponent({
+      props: ['edges', 'zoomOnDoubleClick'],
+      template: '<div />',
+    });
     const wrapper = mount(StructureGraph, {
       props: { nodes: [], edges: [{ id: 'a-b', source: 'a', target: 'b' }], animated: true },
       global: { stubs: { VueFlow: FlowStub } },
@@ -30,8 +33,7 @@ describe('StructureGraph motion', () => {
       preferences.reduceMotion.value = false;
       await nextTick();
       expect(flow().props('zoomOnDoubleClick')).toBe(true);
-    }
-    finally {
+    } finally {
       wrapper.unmount();
     }
   });
@@ -47,12 +49,16 @@ describe('StructureGraph focus', () => {
     const wrapper = mount(StructureGraph, {
       props: {
         nodes: [node('a'), node('b'), node('c')],
-        edges: [{ id: 'a-b', source: 'a', target: 'b' }, { id: 'b-c', source: 'b', target: 'c' }],
+        edges: [
+          { id: 'a-b', source: 'a', target: 'b' },
+          { id: 'b-c', source: 'b', target: 'c' },
+        ],
       },
       global: { stubs: { VueFlow: FlowStub } },
     });
     const flow = () => wrapper.getComponent(FlowStub);
-    const marked = (items: { id: string; class?: string }[], name: string) => items.filter(item => item.class?.includes(name)).map(item => item.id);
+    const marked = (items: { id: string; class?: string }[], name: string) =>
+      items.filter((item) => item.class?.includes(name)).map((item) => item.id);
     const faded = (items: { id: string; class?: string }[]) => marked(items, 'is-faded');
 
     flow().vm.$emit('nodeClick', { node: { id: 'a' } });
@@ -78,8 +84,7 @@ describe('StructureGraph focus', () => {
     });
     try {
       expect(wrapper.getComponent(FlowStub).props('proOptions')).toEqual({ hideAttribution: true });
-    }
-    finally {
+    } finally {
       wrapper.unmount();
     }
   });

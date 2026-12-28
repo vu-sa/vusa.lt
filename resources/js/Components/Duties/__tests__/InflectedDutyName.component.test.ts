@@ -1,11 +1,11 @@
-import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { commonStubs } from '@/tests/stubs';
-import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 
@@ -13,7 +13,10 @@ describe('InflectedDutyName.vue', () => {
   let wrapper: ReturnType<typeof mount>;
 
   it.each(['Pavaduotojas', 'Pavaduotoja'])('renders correct deputy endings for %s', (name) => {
-    wrapper = mount(InflectedDutyName, { props: { name, locale: 'lt' }, global: { stubs: commonStubs } });
+    wrapper = mount(InflectedDutyName, {
+      props: { name, locale: 'lt' },
+      global: { stubs: commonStubs },
+    });
 
     expect(wrapper.get('[data-testid="duty-ending-masculine"]').text()).toBe('as');
     expect(wrapper.get('[data-testid="duty-ending-feminine"]').text()).toBe('a');
@@ -30,8 +33,14 @@ describe('InflectedDutyName.vue', () => {
   });
 
   it('highlights a duty name in place while preserving both gender endings', () => {
-    const doc = documentWithMatch({ document: { name_lt: 'Prezidentas' }, highlights: [{ field: 'name_lt', snippet: '⟦Prezidentas⟧' }] }) as SearchMatchDocument;
-    wrapper = mount(InflectedDutyName, { props: { name: 'Prezidentas', matches: doc._searchTitleMatches }, global: { stubs: commonStubs } });
+    const doc = documentWithMatch({
+      document: { name_lt: 'Prezidentas' },
+      highlights: [{ field: 'name_lt', snippet: '⟦Prezidentas⟧' }],
+    }) as SearchMatchDocument;
+    wrapper = mount(InflectedDutyName, {
+      props: { name: 'Prezidentas', matches: doc._searchTitleMatches },
+      global: { stubs: commonStubs },
+    });
     expect(wrapper.get('[data-testid="duty-ending-group"] > span mark').text()).toBe('Prezident');
     expect(wrapper.get('[data-testid="duty-ending-masculine"] mark').text()).toBe('as');
     expect(wrapper.get('[data-testid="duty-ending-feminine"] mark').text()).toBe('ė');
@@ -47,11 +56,18 @@ describe('InflectedDutyName.vue', () => {
   });
 
   it('uses a solid branded underline and inherits the surrounding text color', () => {
-    wrapper = mount(InflectedDutyName, { props: { name: 'Koordinatorius' }, global: { stubs: commonStubs } });
+    wrapper = mount(InflectedDutyName, {
+      props: { name: 'Koordinatorius' },
+      global: { stubs: commonStubs },
+    });
 
-    expect(wrapper.get('[data-testid="duty-ending-underline"]').classes()).toEqual(expect.arrayContaining(['bg-brand', 'self-end']));
+    expect(wrapper.get('[data-testid="duty-ending-underline"]').classes()).toEqual(
+      expect.arrayContaining(['bg-brand', 'self-end']),
+    );
     expect(wrapper.html()).not.toContain('gradient');
-    expect(wrapper.get('[data-testid="duty-ending-masculine"]').classes()).toContain('motion-reduce:transition-none');
+    expect(wrapper.get('[data-testid="duty-ending-masculine"]').classes()).toContain(
+      'motion-reduce:transition-none',
+    );
   });
 
   it('keeps a holder static and only subscribes to the timer when the holder is removed', async () => {
@@ -73,17 +89,23 @@ describe('InflectedDutyName.vue', () => {
 
   it('keeps reduced motion on the masculine form without a timer', async () => {
     vi.useFakeTimers();
-    stubGlobal('matchMedia', vi.fn(() => ({
-      matches: true,
-      media: '(prefers-reduced-motion: reduce)',
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })));
-    wrapper = mount(InflectedDutyName, { props: { name: 'Koordinatorė' }, global: { stubs: commonStubs } });
+    stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: true,
+        media: '(prefers-reduced-motion: reduce)',
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
+    wrapper = mount(InflectedDutyName, {
+      props: { name: 'Koordinatorė' },
+      global: { stubs: commonStubs },
+    });
     await wrapper.vm.$nextTick();
 
     expect(wrapper.get('[data-testid="duty-ending-masculine"]').classes()).toContain('opacity-100');
@@ -95,7 +117,10 @@ describe('InflectedDutyName.vue', () => {
   it('stops animated endings when the in-app motion setting is enabled', async () => {
     vi.useFakeTimers();
     vi.spyOn(Math, 'random').mockReturnValue(0.9);
-    wrapper = mount(InflectedDutyName, { props: { name: 'Koordinatorius' }, global: { stubs: commonStubs } });
+    wrapper = mount(InflectedDutyName, {
+      props: { name: 'Koordinatorius' },
+      global: { stubs: commonStubs },
+    });
     await vi.advanceTimersByTimeAsync(5000);
     expect(wrapper.get('[data-testid="duty-ending-feminine"]').classes()).toContain('opacity-100');
 
@@ -210,7 +235,9 @@ describe('InflectedDutyName.vue', () => {
 
     // The i18n mock in tests/setup.ts returns the key unchanged rather than interpolating
     // — this asserts the key is wired up, not the rendered Lithuanian/English copy.
-    expect(wrapper.find('[data-testid="duty-gender-pair"]').text()).toBe('forms.helpers.duty_name_gender_pair');
+    expect(wrapper.find('[data-testid="duty-gender-pair"]').text()).toBe(
+      'forms.helpers.duty_name_gender_pair',
+    );
   });
 
   it('starts with the masculine ending active, and flips both instances together on the shared timer', async () => {

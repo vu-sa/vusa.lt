@@ -1,8 +1,18 @@
 <template>
   <FormPage
     :title="resourceTitle || (isEditing ? $t('Išteklius') : entityText('new', 'resource'))"
-    :bar-title="isEditing ? getTranslatedValue(resource.name, undefined, $t('Išteklius')) : entityText('new', 'resource')"
-    :lead="isEditing ? undefined : $t('Pridėk ištekliaus pavadinimą, vietą ir kiekį — nuotraukas ir aprašymą galėsi papildyti vėliau.')"
+    :bar-title="
+      isEditing
+        ? getTranslatedValue(resource.name, undefined, $t('Išteklius'))
+        : entityText('new', 'resource')
+    "
+    :lead="
+      isEditing
+        ? undefined
+        : $t(
+            'Pridėk ištekliaus pavadinimą, vietą ir kiekį — nuotraukas ir aprašymą galėsi papildyti vėliau.',
+          )
+    "
     :entity-type="ModelEnum.RESOURCE"
     required-note
     :back-href="route('resources.index')"
@@ -67,7 +77,13 @@
       <p v-if="reservations.length === 0" class="text-sm text-muted-foreground">
         {{ $t('reservations.resource.recent_empty') }}
       </p>
-      <CollectionRowList v-else :items="reservations" :item-key="booking => booking.id" frame="panel" data-testid="resource-recent-reservations">
+      <CollectionRowList
+        v-else
+        :items="reservations"
+        :item-key="(booking) => booking.id"
+        frame="panel"
+        data-testid="resource-recent-reservations"
+      >
         <template #default="{ item: booking }">
           <ResourceBookingRow :booking />
         </template>
@@ -135,10 +151,14 @@
           required
           :error="form.errors.location"
         >
-          <Input id="resource-location" v-model="form.location" :placeholder="$t('pvz. Naugarduko g. 24, 010 kab.')" />
+          <Input
+            id="resource-location"
+            v-model="form.location"
+            :placeholder="$t('pvz. Naugarduko g. 24, 010 kab.')"
+          />
         </FormFieldWrapper>
 
-        <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
           <FormFieldWrapper
             id="capacity"
             :label="$t('forms.fields.quantity')"
@@ -175,30 +195,36 @@
 
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowRight, Boxes, MapPin } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { capitalize, computed, ref, watch } from 'vue';
 
 import { ArchivableDangerZone } from '@/Components/Archive';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormPanel } from '@/Components/Patterns';
-import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
+import ResourceBookingRow, {
+  type ResourceBooking,
+} from '@/Components/Reservations/ResourceBookingRow.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { NumberField } from '@/Components/ui/number-field';
 import { Textarea } from '@/Components/ui/textarea';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { RESOURCE_PLACEHOLDERS } from '@/Constants/I18n/Placeholders';
 import { ModelEnum } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
-import ImageGalleryField from './ImageGalleryField.vue';
-import type { ResourceCreationTemplate, ResourceMediaEntry, ResourceEditType } from './resourceFormTypes';
-import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
+import ImageGalleryField from './ImageGalleryField.vue';
+import type {
+  ResourceCreationTemplate,
+  ResourceMediaEntry,
+  ResourceEditType,
+} from './resourceFormTypes';
+import TenantSelectField from './TenantSelectField.vue';
 
 const props = defineProps<{
   resource: ResourceCreationTemplate | ResourceEditType;
@@ -221,12 +247,16 @@ const activeLocale = ref<'lt' | 'en'>('lt');
 
 const resourceTitle = computed(() => form.name?.[activeLocale.value] || form.name?.lt || '');
 
-const categorySelectOptions = computed(() => props.categories.map(category => ({
-  value: category.id,
-  label: category.name,
-})));
+const categorySelectOptions = computed(() =>
+  props.categories.map((category) => ({
+    value: category.id,
+    label: category.name,
+  })),
+);
 
-const form = props.rememberKey ? useForm(props.rememberKey, props.resource) : useForm(props.resource);
+const form = props.rememberKey
+  ? useForm(props.rememberKey, props.resource)
+  : useForm(props.resource);
 
 // Error keys that are not the id of the field they belong to.
 const fieldIds = {
@@ -234,10 +264,10 @@ const fieldIds = {
   'name.en': 'resource-name',
   'description.lt': 'resource-description',
   'description.en': 'resource-description',
-  'tenant_id': 'resource-tenant',
-  'resource_category_id': 'resource-category',
-  'location': 'resource-location',
-  'identifier': 'resource-identifier',
+  tenant_id: 'resource-tenant',
+  resource_category_id: 'resource-category',
+  location: 'resource-location',
+  identifier: 'resource-identifier',
 };
 
 const missingLocaleCounts = computed(() => ({
@@ -251,19 +281,25 @@ const mediaFiles = ref<File[]>([]);
 // Precognition's form type loses the media union.
 const media = computed({
   get: () => (form as unknown as { media: ResourceMediaEntry[] }).media,
-  set: (entries: ResourceMediaEntry[]) => { (form as unknown as { media: ResourceMediaEntry[] }).media = entries; },
+  set: (entries: ResourceMediaEntry[]) => {
+    (form as unknown as { media: ResourceMediaEntry[] }).media = entries;
+  },
 });
 
 // Existing media (edit mode only) — shown as previews in ImageUpload
-const existingMediaItems = computed(() => media.value.filter((item): item is Extract<ResourceMediaEntry, { id: string | number }> => 'id' in item));
+const existingMediaItems = computed(() =>
+  media.value.filter(
+    (item): item is Extract<ResourceMediaEntry, { id: string | number }> => 'id' in item,
+  ),
+);
 
 function handleRemoveExistingMedia(item: { id: string | number }) {
-  media.value = media.value.filter(image => !('id' in image && image.id === item.id));
+  media.value = media.value.filter((image) => !('id' in image && image.id === item.id));
 }
 
 // Sync newly added files into the form, keeping already-retained existing media intact
 watch(mediaFiles, (files) => {
-  const retained = media.value.filter(image => !('file' in image));
-  media.value = [...retained, ...files.map(file => ({ file, status: 'pending' as const }))];
+  const retained = media.value.filter((image) => !('file' in image));
+  media.value = [...retained, ...files.map((file) => ({ file, status: 'pending' as const }))];
 });
 </script>

@@ -1,5 +1,5 @@
-import { computed, watch } from 'vue';
 import { usePreferredReducedMotion, useStorage } from '@vueuse/core';
+import { computed, watch } from 'vue';
 
 // Module state keeps public and admin controls in sync.
 
@@ -40,23 +40,32 @@ if (typeof preferences.value.reduceMotion !== 'boolean') {
 }
 
 const fontScale = computed<FontScaleKey>({
-  get: () => (preferences.value.fontScale in FONT_SCALES ? preferences.value.fontScale : DEFAULTS.fontScale),
-  set: (val) => { preferences.value.fontScale = val; },
+  get: () =>
+    preferences.value.fontScale in FONT_SCALES ? preferences.value.fontScale : DEFAULTS.fontScale,
+  set: (val) => {
+    preferences.value.fontScale = val;
+  },
 });
 
 const contrast = computed<boolean>({
   get: () => preferences.value.contrast ?? DEFAULTS.contrast,
-  set: (val) => { preferences.value.contrast = val; },
+  set: (val) => {
+    preferences.value.contrast = val;
+  },
 });
 
 const underlineLinks = computed<boolean>({
   get: () => preferences.value.underlineLinks ?? DEFAULTS.underlineLinks,
-  set: (val) => { preferences.value.underlineLinks = val; },
+  set: (val) => {
+    preferences.value.underlineLinks = val;
+  },
 });
 
 const reduceMotion = computed<boolean>({
   get: () => preferences.value.reduceMotion ?? DEFAULTS.reduceMotion,
-  set: (val) => { preferences.value.reduceMotion = val; },
+  set: (val) => {
+    preferences.value.reduceMotion = val;
+  },
 });
 
 function apply(): void {
@@ -80,7 +89,10 @@ watch([fontScale, contrast, underlineLinks, reduceMotion], apply);
 export function isReducedMotionActive(): boolean {
   if (typeof window === 'undefined') return false;
 
-  return reduceMotion.value || (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false);
+  return (
+    reduceMotion.value ||
+    (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false)
+  );
 }
 
 export function preferredScrollBehavior(): ScrollBehavior {
@@ -91,13 +103,18 @@ export function useAccessibilityPreferences() {
   const preferredReducedMotion = usePreferredReducedMotion();
 
   /** Unified motion preference: true if user enabled it in-app OR if OS requests reduced motion. */
-  const isReducedMotion = computed<boolean>(() => reduceMotion.value || preferredReducedMotion.value === 'reduce');
+  const isReducedMotion = computed<boolean>(
+    () => reduceMotion.value || preferredReducedMotion.value === 'reduce',
+  );
 
   /** Drives the "preferences are active" cue on the trigger button. */
-  const isDefault = computed(() => fontScale.value === DEFAULTS.fontScale
-    && contrast.value === DEFAULTS.contrast
-    && underlineLinks.value === DEFAULTS.underlineLinks
-    && reduceMotion.value === DEFAULTS.reduceMotion);
+  const isDefault = computed(
+    () =>
+      fontScale.value === DEFAULTS.fontScale &&
+      contrast.value === DEFAULTS.contrast &&
+      underlineLinks.value === DEFAULTS.underlineLinks &&
+      reduceMotion.value === DEFAULTS.reduceMotion,
+  );
 
   function reset(): void {
     preferences.value = { ...DEFAULTS };

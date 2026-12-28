@@ -33,7 +33,9 @@ beforeEach(() => {
       return { current: () => false };
     }
 
-    const query = Object.entries(params).map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&');
+    const query = Object.entries(params)
+      .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`)
+      .join('&');
     return `/mocked/${name}${query ? `?${query}` : ''}`;
   });
 });
@@ -54,27 +56,42 @@ const availableOverview: AnalyticsOverviewData = {
   ],
   topPages: [
     { path: '/lt', views: 80, kind: 'home', title: null, editUrl: null },
-    { path: '/lt/naujiena/stovykla', views: 40, kind: 'news', title: 'Stovykla', editUrl: '/mano/news/7/edit' },
+    {
+      path: '/lt/naujiena/stovykla',
+      views: 40,
+      kind: 'news',
+      title: 'Stovykla',
+      editUrl: '/mano/news/7/edit',
+    },
   ],
   sources: {
-    channels: [{ channel: 'organicSocial', visitors: 30 }, { channel: 'direct', visitors: 15 }],
+    channels: [
+      { channel: 'organicSocial', visitors: 30 },
+      { channel: 'direct', visitors: 15 },
+    ],
     referrers: [{ domain: 'facebook.com', visitors: 28 }],
   },
 };
 
 const counts = { newsDrafts: 2, calendarDrafts: 0 };
 
-const units = [{ id: 1, shortname: 'VU SA MIF' }, { id: 2, shortname: 'VU SA FF' }] as unknown as App.Entities.Tenant[];
+const units = [
+  { id: 1, shortname: 'VU SA MIF' },
+  { id: 2, shortname: 'VU SA FF' },
+] as unknown as App.Entities.Tenant[];
 
-const mountPage = (overrides: Partial<{ counts: typeof counts; tenants: App.Entities.Tenant[] }> = {}) => mount(ShowSvetaine, {
-  props: {
-    tenants: units,
-    providedTenant,
-    counts,
-    ...overrides,
-  },
-  global: { stubs: commonStubs },
-});
+const mountPage = (
+  overrides: Partial<{ counts: typeof counts; tenants: App.Entities.Tenant[] }> = {},
+) =>
+  mount(ShowSvetaine, {
+    props: {
+      tenants: units,
+      providedTenant,
+      counts,
+      ...overrides,
+    },
+    global: { stubs: commonStubs },
+  });
 
 describe('ShowSvetaine traffic section', () => {
   beforeEach(() => {
@@ -95,8 +112,12 @@ describe('ShowSvetaine traffic section', () => {
 
     const wrapper = mountPage();
 
-    expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain('svetaine.overview.traffic.summary');
-    expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain('svetaine.overview.traffic.up');
+    expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain(
+      'svetaine.overview.traffic.summary',
+    );
+    expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain(
+      'svetaine.overview.traffic.up',
+    );
     expect(wrapper.text()).toContain('/lt');
     expect(wrapper.text()).toContain('80');
   });
@@ -104,7 +125,10 @@ describe('ShowSvetaine traffic section', () => {
   it('links a top page to its editor only when the server sent an edit url', async () => {
     mockController.data.value = availableOverview;
     const wrapper = mountPage();
-    const list = wrapper.get('[data-testid="traffic-pages"]').findAll('button').find(button => button.text() === 'analytics.views.list');
+    const list = wrapper
+      .get('[data-testid="traffic-pages"]')
+      .findAll('button')
+      .find((button) => button.text() === 'analytics.views.list');
     await list?.trigger('click');
 
     const rows = wrapper.findAll('[data-slot="top-pages"] li');
@@ -122,7 +146,16 @@ describe('ShowSvetaine traffic section', () => {
     // 5400 s over 60 visits; 12 of 60 visits ended on their first page.
     expect(wrapper.find('[data-figure="avg_visit"]').text()).toContain('1 min 30 s');
     expect(wrapper.find('[data-figure="one_page"]').text()).toContain('20%');
-    expect(wrapper.getComponent('[data-testid="traffic-sources"]').findComponent(ShareTiles).props('parts').map(({ key, value }) => [key, value])).toEqual([['social', 30], ['direct', 15]]);
+    expect(
+      wrapper
+        .getComponent('[data-testid="traffic-sources"]')
+        .findComponent(ShareTiles)
+        .props('parts')
+        .map(({ key, value }) => [key, value]),
+    ).toEqual([
+      ['social', 30],
+      ['direct', 15],
+    ]);
     expect(wrapper.find('[data-slot="traffic-referrers"]').text()).toContain('facebook.com');
   });
 
@@ -184,7 +217,8 @@ describe('ShowSvetaine alerts', () => {
 
   it('links each draft alert above zero to the list it counts, narrowed to the selected unit', () => {
     const wrapper = mountPage({ counts: { newsDrafts: 2, calendarDrafts: 1 } });
-    const link = (key: string) => decodeURIComponent(wrapper.find(`[data-alert="${key}"]`).attributes('href') ?? '');
+    const link = (key: string) =>
+      decodeURIComponent(wrapper.find(`[data-alert="${key}"]`).attributes('href') ?? '');
 
     expect(link('news_drafts')).toContain('news.index');
     expect(link('news_drafts')).toContain('"draft":true');
@@ -195,7 +229,11 @@ describe('ShowSvetaine alerts', () => {
   });
 
   it('hides draft alerts when the count is zero or the user may not open them', () => {
-    expect(mountPage({ counts: { newsDrafts: 0, calendarDrafts: null } }).find('[data-slot="overview-alerts"]').exists()).toBe(false);
+    expect(
+      mountPage({ counts: { newsDrafts: 0, calendarDrafts: null } })
+        .find('[data-slot="overview-alerts"]')
+        .exists(),
+    ).toBe(false);
 
     const wrapper = mountPage({ counts: { newsDrafts: null, calendarDrafts: 1 } });
 

@@ -1,15 +1,22 @@
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { onUnmounted } from 'vue';
 import { toast } from 'vue-sonner';
+
 import 'vue-sonner/style.css';
 
 import preview from '#storybook/preview';
-import { inDocsFrame } from '@/mocks/overlayStory';
 import { Button } from '@/Components/ui/button';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import Toaster from './Sonner.vue';
 
-type ToastPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+type ToastPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
 
 interface SonnerStoryArgs {
   position: ToastPosition;
@@ -29,7 +36,14 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
   argTypes: {
     position: {
       control: 'select',
-      options: ['bottom-right', 'bottom-center', 'bottom-left', 'top-right', 'top-center', 'top-left'],
+      options: [
+        'bottom-right',
+        'bottom-center',
+        'bottom-left',
+        'top-right',
+        'top-center',
+        'top-left',
+      ],
     },
     richColors: { control: 'boolean' },
     closeButton: { control: 'boolean' },
@@ -44,48 +58,56 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
   parameters: {
     controls: { include: ['position', 'richColors', 'closeButton', 'duration'] },
   },
-  render: args => ({
+  render: (args) => ({
     components: { Button, Toaster },
     setup() {
       onUnmounted(() => toast.dismiss());
 
-      const showDefault = () => toast('Pakeitimai paruošti', {
-        description: 'Gali tęsti redagavimą arba išsaugoti dabar.',
-        duration: args.duration,
-      });
+      const showDefault = () =>
+        toast('Pakeitimai paruošti', {
+          description: 'Gali tęsti redagavimą arba išsaugoti dabar.',
+          duration: args.duration,
+        });
 
-      const showSuccess = () => toast.success('Posėdis išsaugotas', {
-        duration: args.duration,
-      });
+      const showSuccess = () =>
+        toast.success('Posėdis išsaugotas', {
+          duration: args.duration,
+        });
 
-      const showInfo = () => toast.info('Darbotvarkė atnaujinta', {
-        description: 'Pridėti 2 nauji klausimai.',
-        duration: args.duration,
-      });
+      const showInfo = () =>
+        toast.info('Darbotvarkė atnaujinta', {
+          description: 'Pridėti 2 nauji klausimai.',
+          duration: args.duration,
+        });
 
-      const showWarning = () => toast.warning('Neišsaugoti pakeitimai', {
-        description: 'Prieš išeidamas išsaugok formą.',
-        duration: args.duration,
-      });
+      const showWarning = () =>
+        toast.warning('Neišsaugoti pakeitimai', {
+          description: 'Prieš išeidamas išsaugok formą.',
+          duration: args.duration,
+        });
 
-      const showError = () => toast.error('Nepavyko išsaugoti įrašo', {
-        description: 'Patikrink ryšį ir bandyk dar kartą.',
-        duration: args.duration,
-      });
+      const showError = () =>
+        toast.error('Nepavyko išsaugoti įrašo', {
+          description: 'Patikrink ryšį ir bandyk dar kartą.',
+          duration: args.duration,
+        });
 
-      const showWithAction = () => toast('Įrašas perkeltas į šiukšliadėžę', {
-        description: 'Jį gali atkurti per 30 dienų.',
-        duration: args.duration,
-        action: {
-          label: 'Atšaukti',
-          onClick: () => toast.success('Įrašas atkurtas'),
-        },
-      });
+      const showWithAction = () =>
+        toast('Įrašas perkeltas į šiukšliadėžę', {
+          description: 'Jį gali atkurti per 30 dienų.',
+          duration: args.duration,
+          action: {
+            label: 'Atšaukti',
+            onClick: () => toast.success('Įrašas atkurtas'),
+          },
+        });
 
-      const showLongText = () => toast.info('Pranešimų nustatymai atnaujinti visiems tavo atstovaujamiems padaliniams', {
-        description: 'Priminimai apie artėjančius fakulteto tarybos ir studijų programų komitetų posėdžius nuo šiol bus siunčiami dieną prieš susitikimą ryte į tavo VU el. paštą.',
-        duration: args.duration,
-      });
+      const showLongText = () =>
+        toast.info('Pranešimų nustatymai atnaujinti visiems tavo atstovaujamiems padaliniams', {
+          description:
+            'Priminimai apie artėjančius fakulteto tarybos ir studijų programų komitetų posėdžius nuo šiol bus siunčiami dieną prieš susitikimą ryte į tavo VU el. paštą.',
+          duration: args.duration,
+        });
 
       const dismissAll = () => toast.dismiss();
 

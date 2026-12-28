@@ -1,11 +1,11 @@
+import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { defineComponent } from 'vue';
-import { flushPromises, mount } from '@vue/test-utils';
-import { usePage } from '@inertiajs/vue3';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -19,12 +19,14 @@ async function mountIndicator(locale: string) {
   vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale } }));
 
   let indicator!: ReturnType<typeof useDocsUpdateIndicator>;
-  mount(defineComponent({
-    setup() {
-      indicator = useDocsUpdateIndicator();
-      return () => null;
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        indicator = useDocsUpdateIndicator();
+        return () => null;
+      },
+    }),
+  );
   await flushPromises();
 
   return indicator;
@@ -52,13 +54,16 @@ describe('useDocsUpdateIndicator', () => {
     expect(lastUpdateDate.value).toBe('2027-01-02');
   });
 
-  test.each(['lt', 'en'])('falls back to the v3 changelog when the meta is unavailable (%s)', async (locale) => {
-    mockFetch.mockResolvedValue({ ok: false });
+  test.each(['lt', 'en'])(
+    'falls back to the v3 changelog when the meta is unavailable (%s)',
+    async (locale) => {
+      mockFetch.mockResolvedValue({ ok: false });
 
-    const { changelogHref } = await mountIndicator(locale);
+      const { changelogHref } = await mountIndicator(locale);
 
-    expect(changelogHref.value).toBe(`/gidas/${locale === 'en' ? 'en/' : ''}changelog/v3`);
-  });
+      expect(changelogHref.value).toBe(`/gidas/${locale === 'en' ? 'en/' : ''}changelog/v3`);
+    },
+  );
 
   test('uses the v3 fallback when older metadata omits the changelog page', async () => {
     mockFetch.mockResolvedValue({

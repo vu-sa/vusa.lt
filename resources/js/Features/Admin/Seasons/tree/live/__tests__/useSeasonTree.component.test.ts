@@ -69,22 +69,24 @@ const remoteCarry: CarriedOrnament = {
 
 function setup(overrides: Partial<SeasonTreeProps> = {}) {
   let tree!: ReturnType<typeof useSeasonTree>;
-  const wrapper = mount(defineComponent({
-    setup() {
-      tree = useSeasonTree({
-        year: 2026,
-        locked: false,
-        locksAt: '2026-12-25T00:00:00+02:00',
-        ornaments: [],
-        heartedIds: [],
-        mine: baseMine(),
-        canModerate: false,
-        me: { id: 'u1', name: 'Ieva Petraitytė' },
-        ...overrides,
-      });
-      return () => h('div');
-    },
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        tree = useSeasonTree({
+          year: 2026,
+          locked: false,
+          locksAt: '2026-12-25T00:00:00+02:00',
+          ornaments: [],
+          heartedIds: [],
+          mine: baseMine(),
+          canModerate: false,
+          me: { id: 'u1', name: 'Ieva Petraitytė' },
+          ...overrides,
+        });
+        return () => h('div');
+      },
+    }),
+  );
   return { tree, unmount: () => wrapper.unmount() };
 }
 
@@ -115,10 +117,14 @@ describe('useSeasonTree', () => {
       adjustUntil: '2026-12-10T12:05:00+02:00',
       rehangAt: '2026-12-11T12:00:00+02:00',
     };
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({
-      success: true,
-      data: { ...savedOrnament, mine: nextMine },
-    })));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          data: { ...savedOrnament, mine: nextMine },
+        }),
+      ),
+    );
 
     const { tree, unmount } = setup();
     const returned = await tree.hang({ x: 0.5, y: 0.6 });
@@ -213,9 +219,11 @@ describe('useSeasonTree', () => {
     vi.setSystemTime(new Date('2026-12-24T23:59:50+02:00'));
 
     let resolvePref: (response: Response) => void = () => {};
-    vi.mocked(fetch).mockReturnValueOnce(new Promise<Response>((resolve) => {
-      resolvePref = resolve;
-    }));
+    vi.mocked(fetch).mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        resolvePref = resolve;
+      }),
+    );
 
     const { tree, unmount } = setup({ locksAt: '2026-12-25T00:00:00+02:00' });
     channel.connect.mockClear();

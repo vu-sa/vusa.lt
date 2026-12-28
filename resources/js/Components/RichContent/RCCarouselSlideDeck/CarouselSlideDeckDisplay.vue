@@ -16,19 +16,24 @@
     <div v-if="slides.length > 0" class="w-full">
       <Carousel
         ref="carouselRef"
-        class="w-full max-w-5xl mx-auto"
+        class="mx-auto w-full max-w-5xl"
         :opts="{
           align: 'start',
           loop: true,
         }"
-        @init-api="(val) => carouselApi = val"
+        @init-api="(val) => (carouselApi = val)"
       >
         <CarouselContent>
           <CarouselItem v-for="(slide, index) in slides" :key="index">
             <div class="p-4">
-              <div class="relative grid @min-[52rem]/rc-block:grid-cols-2 gap-8 @min-[44rem]/rc-block:gap-12 items-center bg-card rounded-2xl p-8 @min-[44rem]/rc-block:p-12 border border-border">
+              <div
+                class="relative grid items-center gap-8 rounded-2xl border border-border bg-card p-8 @min-[44rem]/rc-block:gap-12 @min-[44rem]/rc-block:p-12 @min-[52rem]/rc-block:grid-cols-2"
+              >
                 <!-- Delete slide button when editable -->
-                <div v-if="editable && slides.length > 1" class="absolute right-4 top-4 z-10 flex items-center gap-2">
+                <div
+                  v-if="editable && slides.length > 1"
+                  class="absolute top-4 right-4 z-10 flex items-center gap-2"
+                >
                   <Button
                     type="button"
                     variant="ghost"
@@ -43,20 +48,29 @@
                   </Button>
                 </div>
 
-                <div :class="['space-y-4 @min-[44rem]/rc-block:space-y-6', slide.imageLeft ? 'order-1 @min-[52rem]/rc-block:order-2' : 'order-2 @min-[52rem]/rc-block:order-1']">
+                <div
+                  :class="[
+                    'space-y-4 @min-[44rem]/rc-block:space-y-6',
+                    slide.imageLeft
+                      ? 'order-1 @min-[52rem]/rc-block:order-2'
+                      : 'order-2 @min-[52rem]/rc-block:order-1',
+                  ]"
+                >
                   <!-- Badge -->
-                  <div class="inline-flex items-center gap-2 px-3 py-1 border border-border text-sm text-muted-foreground">
+                  <div
+                    class="inline-flex items-center gap-2 border border-border px-3 py-1 text-sm text-muted-foreground"
+                  >
                     <button
                       v-if="editable"
                       type="button"
-                      class="flex items-center justify-center hover:opacity-80 transition-opacity"
+                      class="flex items-center justify-center transition-opacity hover:opacity-80"
                       :title="$t('rich-content.icon')"
                       data-rc-interactive
                       @click.stop="activeSlideIndexForIcon = index"
                     >
-                      <RCIcon :name="slide.icon" class="w-4 h-4 text-brand" />
+                      <RCIcon :name="slide.icon" class="h-4 w-4 text-brand" />
                     </button>
-                    <RCIcon v-else :name="slide.icon" class="w-4 h-4" />
+                    <RCIcon v-else :name="slide.icon" class="h-4 w-4" />
 
                     <RCInlineText
                       v-if="editable"
@@ -73,7 +87,9 @@
                   </div>
 
                   <!-- Title -->
-                  <h3 class="text-xl @xl/rc-block:text-2xl @min-[44rem]/rc-block:text-3xl font-bold text-foreground leading-tight">
+                  <h3
+                    class="text-xl leading-tight font-bold text-foreground @xl/rc-block:text-2xl @min-[44rem]/rc-block:text-3xl"
+                  >
                     <RCInlineText
                       v-if="editable"
                       as="span"
@@ -89,7 +105,9 @@
                   </h3>
 
                   <!-- Description -->
-                  <div class="rc-prose text-sm @xl/rc-block:text-base @min-[44rem]/rc-block:text-lg text-muted-foreground leading-relaxed">
+                  <div
+                    class="rc-prose text-sm leading-relaxed text-muted-foreground @xl/rc-block:text-base @min-[44rem]/rc-block:text-lg"
+                  >
                     <div v-if="!isDescriptionLive(index)">
                       <button
                         v-if="editable"
@@ -98,15 +116,29 @@
                         data-rc-interactive
                         @click.stop="claimDescription(index)"
                       >
-                        <RichContentTiptapHTML v-if="hasTiptapContent(slide.description)" :json_content="slide.description" />
+                        <RichContentTiptapHTML
+                          v-if="hasTiptapContent(slide.description)"
+                          :json_content="slide.description"
+                        />
                         <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
-                        <span v-else-if="hasHtmlContent(slide.description)" v-html="slide.description" />
-                        <span v-else class="text-muted-foreground/50">{{ $t('rich-content.description') }}</span>
+                        <span
+                          v-else-if="hasHtmlContent(slide.description)"
+                          v-html="slide.description"
+                        />
+                        <span v-else class="text-muted-foreground/50">{{
+                          $t('rich-content.description')
+                        }}</span>
                       </button>
                       <template v-else>
-                        <RichContentTiptapHTML v-if="hasTiptapContent(slide.description)" :json_content="slide.description" />
+                        <RichContentTiptapHTML
+                          v-if="hasTiptapContent(slide.description)"
+                          :json_content="slide.description"
+                        />
                         <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
-                        <span v-else-if="hasHtmlContent(slide.description)" v-html="slide.description" />
+                        <span
+                          v-else-if="hasHtmlContent(slide.description)"
+                          v-html="slide.description"
+                        />
                       </template>
                     </div>
                     <div v-else data-rc-interactive @focusout="releaseDescription(index)">
@@ -122,7 +154,14 @@
                   </div>
                 </div>
 
-                <div :class="['relative', slide.imageLeft ? 'order-2 @min-[52rem]/rc-block:order-1' : 'order-1 @min-[52rem]/rc-block:order-2']">
+                <div
+                  :class="[
+                    'relative',
+                    slide.imageLeft
+                      ? 'order-2 @min-[52rem]/rc-block:order-1'
+                      : 'order-1 @min-[52rem]/rc-block:order-2',
+                  ]"
+                >
                   <ImageWithDecorations
                     v-if="slide.imageSrc"
                     :src="slide.imageSrc"
@@ -135,9 +174,9 @@
                   <!-- Empty image placeholder in edit mode -->
                   <div
                     v-else-if="editable"
-                    class="flex h-64 @min-[44rem]/rc-block:h-80 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center"
+                    class="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center @min-[44rem]/rc-block:h-80"
                   >
-                    <IFluentImage24Regular class="size-8 text-muted-foreground/60 mb-2" />
+                    <IFluentImage24Regular class="mb-2 size-8 text-muted-foreground/60" />
                     <Button
                       type="button"
                       variant="outline"
@@ -151,12 +190,15 @@
                   </div>
 
                   <!-- Change / remove image overlay when image exists in edit mode -->
-                  <div v-if="editable && slide.imageSrc" class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
+                  <div
+                    v-if="editable && slide.imageSrc"
+                    class="absolute right-3 bottom-3 z-10 flex items-center gap-1.5"
+                  >
                     <Button
                       type="button"
                       variant="secondary"
                       size="icon-sm"
-                      class="bg-background/80 backdrop-blur shadow-sm hover:bg-background"
+                      class="bg-background/80 shadow-sm backdrop-blur hover:bg-background"
                       :title="$t('rich-content.select_image')"
                       data-rc-interactive
                       @click.stop="activeSlideIndexForImage = index"
@@ -167,7 +209,7 @@
                       type="button"
                       variant="destructive"
                       size="icon-sm"
-                      class="bg-background/80 backdrop-blur text-destructive shadow-sm hover:bg-status-danger-surface hover:text-status-danger"
+                      class="bg-background/80 text-destructive shadow-sm backdrop-blur hover:bg-status-danger-surface hover:text-status-danger"
                       :title="$t('rich-content.delete_image')"
                       data-rc-interactive
                       @click.stop="updateSlide(index, { ...slide, imageSrc: '' })"
@@ -184,41 +226,50 @@
         <!-- Navigation buttons -->
         <CarouselPrevious
           v-if="asBoolean(element.options?.showNavigation)"
-          class="hidden @xl/rc-block:flex left-0 @min-[70rem]/rc-block:-left-12 bg-background border-border hover:border-brand hover:text-brand text-foreground"
+          class="left-0 hidden border-border bg-background text-foreground hover:border-brand hover:text-brand @xl/rc-block:flex @min-[70rem]/rc-block:-left-12"
           @click="autoplay.restart"
         />
         <CarouselNext
           v-if="asBoolean(element.options?.showNavigation)"
-          class="hidden @xl/rc-block:flex right-0 @min-[70rem]/rc-block:-right-12 bg-background border-border hover:border-brand hover:text-brand text-foreground"
+          class="right-0 hidden border-border bg-background text-foreground hover:border-brand hover:text-brand @xl/rc-block:flex @min-[70rem]/rc-block:-right-12"
           @click="autoplay.restart"
         />
 
         <!-- Photo Preview Navigation -->
-        <div v-if="asBoolean(element.options?.showThumbnails)" class="flex flex-wrap justify-center mt-2 @min-[70rem]/rc-block:mt-8 gap-3">
+        <div
+          v-if="asBoolean(element.options?.showThumbnails)"
+          class="mt-2 flex flex-wrap justify-center gap-3 @min-[70rem]/rc-block:mt-8"
+        >
           <button
             v-for="(slide, index) in slides"
             :key="index"
-            class="relative group transition-all duration-200"
+            class="group relative transition-all duration-200"
             :class="{ '': currentSlide === index }"
-            @click="() => { carouselApi?.scrollTo(index, isReducedMotion); autoplay.restart(); }"
+            @click="
+              () => {
+                carouselApi?.scrollTo(index, isReducedMotion);
+                autoplay.restart();
+              }
+            "
           >
             <MediaImage
               v-if="slide.imageSrc"
               :src="slide.imageSrc"
               :alt="slide.imageAlt || ''"
               sizes="64px"
-              class="w-14 h-10 @xl/rc-block:w-16 @xl/rc-block:h-12 object-cover rounded-lg transition-all duration-200"
+              class="h-10 w-14 rounded-lg object-cover transition-all duration-200 @xl/rc-block:h-12 @xl/rc-block:w-16"
               :class="{
-                'opacity-100 scale-105 blur-[1px]': currentSlide === index,
-                'opacity-70 hover:opacity-90 scale-100 hover:scale-105': currentSlide !== index
+                'scale-105 opacity-100 blur-[1px]': currentSlide === index,
+                'scale-100 opacity-70 hover:scale-105 hover:opacity-90': currentSlide !== index,
               }"
-              loading="lazy" />
+              loading="lazy"
+            />
             <div
               v-else
-              class="w-14 h-10 @xl/rc-block:w-16 @xl/rc-block:h-12 flex items-center justify-center rounded-lg border border-border bg-muted/60 transition-all duration-200"
+              class="flex h-10 w-14 items-center justify-center rounded-lg border border-border bg-muted/60 transition-all duration-200 @xl/rc-block:h-12 @xl/rc-block:w-16"
               :class="{
-                'opacity-100 scale-105': currentSlide === index,
-                'opacity-70 hover:opacity-90 scale-100 hover:scale-105': currentSlide !== index
+                'scale-105 opacity-100': currentSlide === index,
+                'scale-100 opacity-70 hover:scale-105 hover:opacity-90': currentSlide !== index,
               }"
             >
               <IFluentImage24Regular class="size-4 text-muted-foreground" />
@@ -227,13 +278,16 @@
             <!-- Icon overlay for active slide -->
             <div
               v-if="currentSlide === index"
-              class="absolute inset-0 bg-ink/30 rounded-lg flex items-center justify-center"
+              class="absolute inset-0 flex items-center justify-center rounded-lg bg-ink/30"
             >
-              <RCIcon :name="slide.icon" class="w-3 h-3 @xl/rc-block:w-4 @xl/rc-block:h-4 text-white drop-shadow-sm" />
+              <RCIcon
+                :name="slide.icon"
+                class="h-3 w-3 text-white drop-shadow-sm @xl/rc-block:h-4 @xl/rc-block:w-4"
+              />
             </div>
             <!-- Category label -->
             <div
-              class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-muted-foreground font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap"
+              class="absolute -bottom-6 left-1/2 -translate-x-1/2 transform text-xs font-medium whitespace-nowrap text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
             >
               {{ slide.badge }}
             </div>
@@ -264,17 +318,31 @@
     <ImageSelector
       :show-modal="activeSlideIndexForImage !== null"
       selection-type="image"
-      @update:show-modal="(open) => { if (!open) activeSlideIndexForImage = null; }"
+      @update:show-modal="
+        (open) => {
+          if (!open) activeSlideIndexForImage = null;
+        }
+      "
       @submit="onSlideImageSubmit"
     />
 
     <!-- Icon selection dialog -->
-    <Dialog :open="activeSlideIndexForIcon !== null" @update:open="(open) => { if (!open) activeSlideIndexForIcon = null; }">
+    <Dialog
+      :open="activeSlideIndexForIcon !== null"
+      @update:open="
+        (open) => {
+          if (!open) activeSlideIndexForIcon = null;
+        }
+      "
+    >
       <DialogContent class="max-w-sm">
         <DialogHeader>
           <DialogTitle>{{ $t('rich-content.icon') }}</DialogTitle>
         </DialogHeader>
-        <div v-if="activeSlideIndexForIcon !== null && slides[activeSlideIndexForIcon]" class="py-2">
+        <div
+          v-if="activeSlideIndexForIcon !== null && slides[activeSlideIndexForIcon]"
+          class="py-2"
+        >
           <RCIconSelect
             :model-value="slides[activeSlideIndexForIcon].icon"
             allow-none
@@ -287,39 +355,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, inject, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, defineAsyncComponent, inject, ref, watch } from 'vue';
+import IFluentAdd12Regular from '~icons/fluent/add12-regular';
+import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
+import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
-import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
-import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
+import ImageWithDecorations from '@/Components/RichContent/ImageWithDecorations.vue';
+import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
 import { Button } from '@/Components/ui/button';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/Components/ui/carousel';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/Components/ui/carousel';
 import type { UnwrapRefCarouselApi } from '@/Components/ui/carousel/interface';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
-import ImageWithDecorations from '@/Components/RichContent/ImageWithDecorations.vue';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
 import type { CarouselSlideDeck } from '@/Types/contentParts';
 import { hasHtmlText } from '@/Utils/String';
 
 import type { BandResolution } from '../bandLayout';
 import { asBoolean } from '../booleanish';
 import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
-import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
-import RCSection from '../RCSection.vue';
-import RCIconSelect from '../RCIconSelect.vue';
 import RCIcon from '../RCIcon.vue';
-
-import IFluentAdd12Regular from '~icons/fluent/add12-regular';
-import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
-import IFluentImage24Regular from '~icons/fluent/image24-regular';
+import RCIconSelect from '../RCIconSelect.vue';
+import RCSection from '../RCSection.vue';
+import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
 
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
 // full-screen editor's inline-text/add-placeholder controls into every public page
 // that renders a carousel, which never reaches these branches at all.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
-const RCAddPlaceholder = defineAsyncComponent(() => import('../Editor/Fullscreen/RCAddPlaceholder.vue'));
+const RCAddPlaceholder = defineAsyncComponent(
+  () => import('../Editor/Fullscreen/RCAddPlaceholder.vue'),
+);
 
 type Slide = CarouselSlideDeck['json_content'][number];
 
@@ -337,7 +412,9 @@ const emit = defineEmits<(e: 'update:element', value: CarouselSlideDeck) => void
 
 const hotspots = inject(ACTIVE_HOTSPOT_KEY, undefined);
 
-const slides = computed<Slide[]>(() => (Array.isArray(props.element.json_content) ? props.element.json_content : []));
+const slides = computed<Slide[]>(() =>
+  Array.isArray(props.element.json_content) ? props.element.json_content : [],
+);
 
 const activeSlideIndexForImage = ref<number | null>(null);
 const activeSlideIndexForIcon = ref<number | null>(null);
@@ -442,7 +519,11 @@ const currentSlide = ref(0);
 const { isReducedMotion } = useAccessibilityPreferences();
 const autoplay = useMotionAwareAutoplay(
   () => carouselApi.value?.scrollNext(),
-  () => !props.editable && asBoolean(props.element.options?.autoplay) && slides.value.length > 1 && !!carouselApi.value,
+  () =>
+    !props.editable &&
+    asBoolean(props.element.options?.autoplay) &&
+    slides.value.length > 1 &&
+    !!carouselApi.value,
   () => props.element.options?.autoplayDelay || 8000,
 );
 

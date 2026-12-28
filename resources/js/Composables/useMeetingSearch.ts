@@ -1,18 +1,26 @@
-import { computed } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
+import { computed } from 'vue';
 
 import { useBaseSearch } from '@/Search/core/composables/useBaseSearch';
 import { FilterUtils } from '@/Search/core/services/FilterUtils';
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
-import { MeetingSearchService } from '@/Search/public/MeetingSearchService';
 import { usePublicSearchService } from '@/Search/public/composables/usePublicSearchService';
-import type { MeetingSearchFilters, MeetingFacet, MeetingSearchDocument, MeetingSearchPreferences } from '@/Types/MeetingSearchTypes';
+import { MeetingSearchService } from '@/Search/public/MeetingSearchService';
+import type {
+  MeetingSearchFilters,
+  MeetingFacet,
+  MeetingSearchDocument,
+  MeetingSearchPreferences,
+} from '@/Types/MeetingSearchTypes';
 
 export const useMeetingSearch = () => {
-  const meetingPreferences = useLocalStorage<MeetingSearchPreferences>('meeting-search-preferences', {
-    viewMode: 'list',
-    recentSearches: [],
-  });
+  const meetingPreferences = useLocalStorage<MeetingSearchPreferences>(
+    'meeting-search-preferences',
+    {
+      viewMode: 'list',
+      recentSearches: [],
+    },
+  );
 
   // Default filters for meeting search
   const defaultFilters: MeetingSearchFilters = {
@@ -49,8 +57,12 @@ export const useMeetingSearch = () => {
     excludeFromFilterCount: ['sort'],
   });
 
-  const { searchClient, initializeSearchClient } = usePublicSearchService(baseSearch, 'public_meetings', (client: TypesenseClient<MeetingSearchDocument>, collection, getLocale) =>
-    new MeetingSearchService(client, collection, getLocale));
+  const { searchClient, initializeSearchClient } = usePublicSearchService(
+    baseSearch,
+    'public_meetings',
+    (client: TypesenseClient<MeetingSearchDocument>, collection, getLocale) =>
+      new MeetingSearchService(client, collection, getLocale),
+  );
 
   const toggleTenant = (tenantShortname: string) => {
     const current = baseSearch.filters.value.tenants;
@@ -132,7 +144,7 @@ export const useMeetingSearch = () => {
 
   const removeRecentSearch = (searchToRemove: string) => {
     meetingPreferences.value.recentSearches = meetingPreferences.value.recentSearches.filter(
-      s => s !== searchToRemove,
+      (s) => s !== searchToRemove,
     );
   };
 

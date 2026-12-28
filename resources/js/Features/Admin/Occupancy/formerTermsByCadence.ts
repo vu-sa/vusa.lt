@@ -29,8 +29,10 @@ export interface CadenceFormerGroup<T extends DatedFormerTerm> {
 }
 
 function compareTermsNewestFirst(a: DatedFormerTerm, b: DatedFormerTerm): number {
-  return (b.pivot?.end_date ?? '').localeCompare(a.pivot?.end_date ?? '')
-    || (b.pivot?.start_date ?? '').localeCompare(a.pivot?.start_date ?? '');
+  return (
+    (b.pivot?.end_date ?? '').localeCompare(a.pivot?.end_date ?? '') ||
+    (b.pivot?.start_date ?? '').localeCompare(a.pivot?.start_date ?? '')
+  );
 }
 
 export function groupFormerTermsByCadence<T extends DatedFormerTerm>(
@@ -38,9 +40,11 @@ export function groupFormerTermsByCadence<T extends DatedFormerTerm>(
   cadences: readonly DutyCadence[],
   today: string,
 ): CadenceFormerGroup<T>[] {
-  const groups = new Map([...cadences]
-    .sort((a, b) => b.start_date.localeCompare(a.start_date))
-    .map(cadence => [cadence.id, { key: cadence.id, cadence, items: [] as CadenceRow<T>[] }]));
+  const groups = new Map(
+    [...cadences]
+      .sort((a, b) => b.start_date.localeCompare(a.start_date))
+      .map((cadence) => [cadence.id, { key: cadence.id, cadence, items: [] as CadenceRow<T>[] }]),
+  );
   const other: CadenceFormerGroup<T> = { key: 'other', cadence: null, items: [] };
 
   for (const term of terms) {
@@ -56,6 +60,7 @@ export function groupFormerTermsByCadence<T extends DatedFormerTerm>(
     }
   }
 
-  return [...groups.values(), other].filter(group => group.items.length > 0)
-    .map(group => ({ ...group, items: group.items.sort(compareTermsNewestFirst) }));
+  return [...groups.values(), other]
+    .filter((group) => group.items.length > 0)
+    .map((group) => ({ ...group, items: group.items.sort(compareTermsNewestFirst) }));
 }

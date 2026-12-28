@@ -1,7 +1,7 @@
-import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { transChoice } from 'laravel-vue-i18n';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -23,7 +23,16 @@ describe('StudentRepInstitutionCard', () => {
 
   const createMockInstitution = (usersCount = 2): App.Entities.Institution => {
     const firstNames = ['Vardenis', 'Vardenė', 'Jonas', 'Petras', 'Ona', 'Agnė', 'Tomas', 'Lukas'];
-    const lastNames = ['Pavardenis', 'Pavardenytė', 'Jonaitis', 'Petraitis', 'Onaitė', 'Agnaitė', 'Tomaitis', 'Lukaitis'];
+    const lastNames = [
+      'Pavardenis',
+      'Pavardenytė',
+      'Jonaitis',
+      'Petraitis',
+      'Onaitė',
+      'Agnaitė',
+      'Tomaitis',
+      'Lukaitis',
+    ];
 
     const representatives = Array.from({ length: usersCount }, (_, i) => ({
       id: `user-${i + 1}`,
@@ -63,10 +72,13 @@ describe('StudentRepInstitutionCard', () => {
       types: [{ slug: 'gnk', title: 'Ginčų nagrinėjimo komisija' }],
     } as unknown as App.Entities.Institution;
 
-    const labelOf = (omitTypeSlugs?: string[]) => mount(StudentRepInstitutionCard, {
-      props: { institution, omitTypeSlugs },
-      global: { stubs },
-    }).find('[data-slot="institution-card-eyebrow"]').text();
+    const labelOf = (omitTypeSlugs?: string[]) =>
+      mount(StudentRepInstitutionCard, {
+        props: { institution, omitTypeSlugs },
+        global: { stubs },
+      })
+        .find('[data-slot="institution-card-eyebrow"]')
+        .text();
 
     expect(labelOf()).toContain('Ginčų nagrinėjimo komisija');
     expect(labelOf(['gnk'])).not.toContain('Ginčų nagrinėjimo komisija');
@@ -106,19 +118,22 @@ describe('StudentRepInstitutionCard', () => {
     ['vu', 'search.more_representatives', 'Atstovai'],
     ['vusa', 'search.more_members', 'Nariai'],
     ['national', 'search.more_members', 'Nariai'],
-  ] as const)('limits to 3 people and names the rest by scope (%s)', (scope, countKey, listLabel) => {
-    const institution = createMockInstitution(8);
-    const wrapper = mount(StudentRepInstitutionCard, {
-      props: { institution, scope },
-      global: { stubs },
-    });
+  ] as const)(
+    'limits to 3 people and names the rest by scope (%s)',
+    (scope, countKey, listLabel) => {
+      const institution = createMockInstitution(8);
+      const wrapper = mount(StudentRepInstitutionCard, {
+        props: { institution, scope },
+        global: { stubs },
+      });
 
-    expect(wrapper.findAll('li')).toHaveLength(3);
-    expect(wrapper.text()).toContain('Jonas Jonaitis');
-    expect(wrapper.text()).not.toContain('Petras Petraitis');
-    expect(transChoice).toHaveBeenLastCalledWith(countKey, 5);
-    expect(wrapper.get('ul').attributes('aria-label')).toBe(listLabel);
-  });
+      expect(wrapper.findAll('li')).toHaveLength(3);
+      expect(wrapper.text()).toContain('Jonas Jonaitis');
+      expect(wrapper.text()).not.toContain('Petras Petraitis');
+      expect(transChoice).toHaveBeenLastCalledWith(countKey, 5);
+      expect(wrapper.get('ul').attributes('aria-label')).toBe(listLabel);
+    },
+  );
 
   it('renders fallback criteria text when institution has no contacts', () => {
     const institution = {
@@ -173,13 +188,28 @@ describe('StudentRepInstitutionCard', () => {
   });
 
   it.each([
-    ['links a PKP tenant\'s institution to www', { id: 7, alias: 'the-coins', type: 'pkp' }, 'subdomain=www'],
-    ['links a padalinys institution to its tenant subdomain', { id: 3, alias: 'mif', type: 'padalinys' }, 'subdomain=mif'],
+    [
+      "links a PKP tenant's institution to www",
+      { id: 7, alias: 'the-coins', type: 'pkp' },
+      'subdomain=www',
+    ],
+    [
+      'links a padalinys institution to its tenant subdomain',
+      { id: 3, alias: 'mif', type: 'padalinys' },
+      'subdomain=mif',
+    ],
   ])('%s', (_, tenant, expectedSubdomain) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ tenants: [tenant] }));
 
     const wrapper = mount(StudentRepInstitutionCard, {
-      props: { institution: { id: 'inst-1', name: 'Institucija', tenant, representatives: [] } as unknown as App.Entities.Institution },
+      props: {
+        institution: {
+          id: 'inst-1',
+          name: 'Institucija',
+          tenant,
+          representatives: [],
+        } as unknown as App.Entities.Institution,
+      },
       global: { stubs },
     });
 

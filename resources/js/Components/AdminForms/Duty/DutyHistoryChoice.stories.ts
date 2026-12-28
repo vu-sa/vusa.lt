@@ -15,22 +15,27 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   args: { history: '', effectiveOn: '', errors: {} },
   parameters: { controls: { include: ['errors'] } },
-  render: args => ({
+  render: (args) => ({
     setup() {
       const history = ref<DutyHistoryMove>(args.history);
       const effectiveOn = ref(args.effectiveOn);
 
-      return () => h('div', { class: 'max-w-lg' }, h(DutyHistoryChoice, {
-        ...args,
-        'history': history.value,
-        'effectiveOn': effectiveOn.value,
-        'onUpdate:history': (value: DutyHistoryMove) => {
-          history.value = value;
-        },
-        'onUpdate:effectiveOn': (value: string) => {
-          effectiveOn.value = value;
-        },
-      }));
+      return () =>
+        h(
+          'div',
+          { class: 'max-w-lg' },
+          h(DutyHistoryChoice, {
+            ...args,
+            history: history.value,
+            effectiveOn: effectiveOn.value,
+            'onUpdate:history': (value: DutyHistoryMove) => {
+              history.value = value;
+            },
+            'onUpdate:effectiveOn': (value: string) => {
+              effectiveOn.value = value;
+            },
+          }),
+        );
     },
   }),
 });
@@ -49,4 +54,6 @@ export const Reorganised = meta.story({
   },
 });
 
-export const Error = meta.story({ args: { errors: { history: 'Pasirink, kodėl keičiama institucija.' } } });
+export const Error = meta.story({
+  args: { errors: { history: 'Pasirink, kodėl keičiama institucija.' } },
+});

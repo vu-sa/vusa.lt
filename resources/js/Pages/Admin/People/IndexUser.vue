@@ -1,7 +1,11 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isTrash ? { label: $t('Naujas narys (-ė)'), href: route('users.create') } : undefined"
-    :row-actions="item => actionsFor(item)"
+    :create-action="
+      canCreate && !isTrash
+        ? { label: $t('Naujas narys (-ė)'), href: route('users.create') }
+        : undefined
+    "
+    :row-actions="(item) => actionsFor(item)"
     :source
     collection="users"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
@@ -19,35 +23,69 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button
+        v-if="canMerge && !isTrash"
+        variant="outline"
+        :aria-pressed="mergeMode"
+        @click="mergeMode = !mergeMode"
+      >
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti narius') }}
       </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
+      <CollectionRow
+        :actions="view === 'preview' ? [] : recordActions"
+        class="px-3 py-2.5 sm:px-4"
+        @select="(key) => actions.select(key, item.force_delete_blocked_reason)"
+      >
         <template #lead>
           <UserAvatar :user="item" :size="40" />
         </template>
-        <CollectionPrimaryCell :title="item.name" :href="isTrash ? undefined : route('users.show', item.id)" />
+        <CollectionPrimaryCell
+          :title="item.name"
+          :href="isTrash ? undefined : route('users.show', item.id)"
+        />
         <p class="mt-0.5 text-xs text-muted-foreground">
           {{ [item.email, !isTrash ? yearSpan(item) : null].filter(Boolean).join(' · ') }}
         </p>
-        <StatusBadge v-if="view !== 'preview' && !isTrash && noUnit(item)" :status="withoutUnit" class="mt-1" />
-        <MemberTermsSummary v-if="view !== 'preview' && !isTrash && !noUnit(item)" :duties="item.duties ?? []" :current-count="Number(item.current_duties_count ?? 0)" :total-count="Number(item.duties_count ?? 0)" class="mt-1" />
+        <StatusBadge
+          v-if="view !== 'preview' && !isTrash && noUnit(item)"
+          :status="withoutUnit"
+          class="mt-1"
+        />
+        <MemberTermsSummary
+          v-if="view !== 'preview' && !isTrash && !noUnit(item)"
+          :duties="item.duties ?? []"
+          :current-count="Number(item.current_duties_count ?? 0)"
+          :total-count="Number(item.duties_count ?? 0)"
+          class="mt-1"
+        />
       </CollectionRow>
     </template>
 
     <template #cell="{ item, column }">
       <div v-if="column.key === 'name'" class="flex items-center gap-3">
         <UserAvatar :user="item" :size="32" class="shrink-0" />
-        <CollectionPrimaryCell :title="item.name" :href="isTrash ? undefined : route('users.show', item.id)" />
+        <CollectionPrimaryCell
+          :title="item.name"
+          :href="isTrash ? undefined : route('users.show', item.id)"
+        />
       </div>
-      <a v-else-if="column.key === 'email' && item.email" :href="`mailto:${item.email}`" class="text-muted-foreground hover:text-brand">{{ item.email }}</a>
+      <a
+        v-else-if="column.key === 'email' && item.email"
+        :href="`mailto:${item.email}`"
+        class="text-muted-foreground hover:text-brand"
+        >{{ item.email }}</a
+      >
       <template v-else-if="column.key === 'years'">
         <StatusBadge v-if="noUnit(item)" :status="withoutUnit" />
-        <span v-else :class="['tabular-nums', item.is_former ? 'text-muted-foreground' : 'text-foreground']">{{ yearSpan(item) ?? '—' }}</span>
+        <span
+          v-else
+          :class="['tabular-nums', item.is_former ? 'text-muted-foreground' : 'text-foreground']"
+          >{{ yearSpan(item) ?? '—' }}</span
+        >
       </template>
       <template v-else-if="column.key === 'duties'">
         <MemberTermsSummary
@@ -76,7 +114,12 @@
           <UserAvatar :user="item" :size="56" />
         </template>
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => actions.select(key, item.force_delete_blocked_reason)" />
+          <CollectionRowActions
+            :actions="recordActions"
+            layout="preview"
+            full-labels
+            @select="(key) => actions.select(key, item.force_delete_blocked_reason)"
+          />
         </template>
         <StatusBadge v-if="!isTrash && noUnit(item)" :status="withoutUnit" />
         <PreviewSection v-if="!isTrash && !noUnit(item)" :title="$t('Pareigos')">
@@ -90,7 +133,12 @@
     </template>
 
     <template #bulk-actions="{ selected }">
-      <Button variant="brand" size="sm" :disabled="selected.length < 2" @click="mergeRecords = toMergeRecords(selected)">
+      <Button
+        variant="brand"
+        size="sm"
+        :disabled="selected.length < 2"
+        @click="mergeRecords = toMergeRecords(selected)"
+      >
         <Merge aria-hidden="true" />
         {{ $t('common.merge') }}
       </Button>
@@ -130,34 +178,40 @@
       />
     </template>
   </MergeRecordsDialog>
-  <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
+  <CollectionConfirmAction
+    :dialog="actions.dialog.value"
+    @confirm="actions.confirm"
+    @cancel="actions.pending.value = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Trash2, Pencil, CircleSlash, Merge } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
-import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
-import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
-import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionRowActions, {
+  type CollectionRowAction,
+} from '@/Components/Collection/CollectionRowActions.vue';
+import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { UserIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
 import UserMergeDetails from '@/Components/Merge/UserMergeDetails.vue';
 import { EmptyState, PreviewSection, StatusBadge } from '@/Components/Patterns';
-import UserPreview from '@/Components/Users/UserPreview.vue';
-import { userPreviewFromRecord } from '@/Components/Users/userPreview';
 import { Button } from '@/Components/ui/button';
+import { userPreviewFromRecord } from '@/Components/Users/userPreview';
+import UserPreview from '@/Components/Users/UserPreview.vue';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
-import { useRowAbilities } from '@/Composables/useRowAbilities';
-import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { MemberTermsSummary, termYearSpan } from '@/Features/Admin/Occupancy';
 import { formatDateFact } from '@/Utils/dateTime';
@@ -176,7 +230,10 @@ type UserRow = App.Entities.User & {
 };
 
 const props = defineProps<{
-  users: { data: UserRow[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
+  users: {
+    data: UserRow[];
+    meta: { total: number; per_page: number; current_page: number; last_page: number };
+  };
   deletedCount: number;
 }>();
 
@@ -189,7 +246,9 @@ const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?
 const canMerge = computed(() => hasCollectionAction('users.index', 'merge'));
 
 const mergeMode = ref(false);
-const mergeRecords = ref<(MergeRecord & { email: string | null; can_update_identity: boolean })[]>([]);
+const mergeRecords = ref<(MergeRecord & { email: string | null; can_update_identity: boolean })[]>(
+  [],
+);
 const loginEmail = ref<string | null>(null);
 const dutiableEmailIds = ref<string[]>([]);
 const mergeDetailsLoading = ref(false);
@@ -205,27 +264,63 @@ const source = useDatabaseCollectionSource<UserRow>({
   },
   defaultSort: 'name:asc',
   defaultFilters: { membership: 'current' },
-  facets: [{
-    field: 'membership',
-    get label() { return $t('Narystė'); },
-    single: true,
-    values: [
-      { value: 'current', get label() { return $t('Dabartiniai'); } },
-      { value: 'former', get label() { return $t('Buvę'); } },
-    ],
-  }, ...(!isTrash
-    ? [{
-        field: 'duplicates',
-        get label() { return $t('users.filters.duplicates_group'); },
-        single: true,
-        values: [{ value: 'possible', get label() { return $t('users.filters.possible'); } }],
-      }]
-    : []), {
-    field: 'future_duty',
-    get label() { return $t('users.filters.duty_timing'); },
-    single: true,
-    values: [{ value: 'scheduled', get label() { return $t('users.filters.scheduled'); } }],
-  }],
+  facets: [
+    {
+      field: 'membership',
+      get label() {
+        return $t('Narystė');
+      },
+      single: true,
+      values: [
+        {
+          value: 'current',
+          get label() {
+            return $t('Dabartiniai');
+          },
+        },
+        {
+          value: 'former',
+          get label() {
+            return $t('Buvę');
+          },
+        },
+      ],
+    },
+    ...(!isTrash
+      ? [
+          {
+            field: 'duplicates',
+            get label() {
+              return $t('users.filters.duplicates_group');
+            },
+            single: true,
+            values: [
+              {
+                value: 'possible',
+                get label() {
+                  return $t('users.filters.possible');
+                },
+              },
+            ],
+          },
+        ]
+      : []),
+    {
+      field: 'future_duty',
+      get label() {
+        return $t('users.filters.duty_timing');
+      },
+      single: true,
+      values: [
+        {
+          value: 'scheduled',
+          get label() {
+            return $t('users.filters.scheduled');
+          },
+        },
+      ],
+    },
+  ],
   sortOptions: () => [
     { value: 'name:asc', label: $t('Pagal vardą (A–Z)') },
     { value: 'name:desc', label: $t('Pagal vardą (Z–A)') },
@@ -241,47 +336,93 @@ const source = useDatabaseCollectionSource<UserRow>({
   preserveUrlKeys: ['showDeleted'],
 });
 
-const rowAbilities = useRowAbilities('users', () => isTrash ? [] : source.items.value.map(item => item.id));
+const rowAbilities = useRowAbilities('users', () =>
+  isTrash ? [] : source.items.value.map((item) => item.id),
+);
 
 const actions = useCollectionRecordActions({
   source,
   routePrefix: 'users',
   deleteNote: () => $t('forms.delete_notes.user'),
-  onMutated: id => rowAbilities.invalidate([id]),
+  onMutated: (id) => rowAbilities.invalidate([id]),
   canRestore: () => canCreate.value,
   canForceDelete: () => canForceDelete.value,
 });
-const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
-  ? actions.rowActions(user, user.name, true)
-  : [
-      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('users.show', user.id) },
-      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
-      ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
-    ];
+const actionsFor = (user: UserRow): CollectionRowAction[] =>
+  isTrash
+    ? actions.rowActions(user, user.name, true)
+    : [
+        {
+          key: 'open',
+          label: $t('common.open'),
+          role: 'open' as const,
+          primary: true,
+          href: route('users.show', user.id),
+        },
+        ...(rowAbilities.can(user.id, 'update')
+          ? [
+              {
+                key: 'edit',
+                label: $t('common.edit'),
+                icon: Pencil,
+                role: 'edit' as const,
+                href: route('users.edit', user.id),
+              },
+            ]
+          : []),
+        ...(rowAbilities.can(user.id, 'delete')
+          ? [
+              {
+                key: `delete:${user.id}:${user.name}`,
+                label: $t('common.delete'),
+                icon: Trash2,
+                destructive: true,
+              },
+            ]
+          : []),
+      ];
 
 /** A member with no duties belongs to no unit, so no other tenant admin sees them until one is assigned. */
-const withoutUnit: StatusPresentation = { label: 'Be padalinio', role: 'attention', icon: CircleSlash };
+const withoutUnit: StatusPresentation = {
+  label: 'Be padalinio',
+  role: 'attention',
+  icon: CircleSlash,
+};
 const noUnit = (user: UserRow) => Number(user.duties_count ?? 0) === 0;
 
-const yearSpan = (user: UserRow) => termYearSpan(
-  (user.duties ?? []).map(duty => (duty as { pivot?: { start_date?: string | null; end_date?: string | null } }).pivot ?? {}),
-  $t('dabar'),
-);
+const yearSpan = (user: UserRow) =>
+  termYearSpan(
+    (user.duties ?? []).map(
+      (duty) =>
+        (duty as { pivot?: { start_date?: string | null; end_date?: string | null } }).pivot ?? {},
+    ),
+    $t('dabar'),
+  );
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => [
-  { id: 'current', label: quickFilterLabel($t('Dabartiniai'), 0), active: source.filters.value.membership === 'current' },
-  { id: 'former', label: quickFilterLabel($t('Buvę'), 0), active: source.filters.value.membership === 'former' },
+  {
+    id: 'current',
+    label: quickFilterLabel($t('Dabartiniai'), 0),
+    active: source.filters.value.membership === 'current',
+  },
+  {
+    id: 'former',
+    label: quickFilterLabel($t('Buvę'), 0),
+    active: source.filters.value.membership === 'former',
+  },
   ...(!isTrash
-    ? [{
-        id: 'duplicates',
-        label: quickFilterLabel($t('users.filters.duplicates'), 0),
-        active: duplicatesActive.value,
-        spotlight: {
-          id: 'user-duplicates-v1',
-          title: $t('users.filters.duplicates'),
-          description: $t('users.filters.duplicates_spotlight'),
+    ? [
+        {
+          id: 'duplicates',
+          label: quickFilterLabel($t('users.filters.duplicates'), 0),
+          active: duplicatesActive.value,
+          spotlight: {
+            id: 'user-duplicates-v1',
+            title: $t('users.filters.duplicates'),
+            description: $t('users.filters.duplicates_spotlight'),
+          },
         },
-      }]
+      ]
     : []),
 ]);
 
@@ -306,7 +447,15 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'years', label: $t('Metai'), class: 'w-40' },
   { key: 'duties', label: $t('Pareigos'), class: 'w-44' },
   ...(isSuperAdmin.value
-    ? [{ key: 'last_action', label: $t('users.last_action.column'), class: 'w-40', sortField: 'last_action', defaultHidden: true }]
+    ? [
+        {
+          key: 'last_action',
+          label: $t('users.last_action.column'),
+          class: 'w-40',
+          sortField: 'last_action',
+          defaultHidden: true,
+        },
+      ]
     : []),
 ]);
 
@@ -323,7 +472,13 @@ const lastActionFact = (value?: string | null) => {
 const userKey = (user: UserRow) => String(user.id);
 
 const toMergeRecords = (users: UserRow[]) =>
-  users.map(user => ({ id: user.id, label: user.name, context: user.email, email: user.email ?? null, can_update_identity: user.can_update_identity }));
+  users.map((user) => ({
+    id: user.id,
+    label: user.name,
+    context: user.email,
+    email: user.email ?? null,
+    can_update_identity: user.can_update_identity,
+  }));
 
 function merged(): void {
   rowAbilities.invalidate();

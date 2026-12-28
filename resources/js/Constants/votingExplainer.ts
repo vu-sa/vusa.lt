@@ -17,8 +17,28 @@ export const agendaStatusExplanations: Array<{ status: AgendaItemStatus; admin: 
 ];
 
 /** The three recorded fields of a vote, in the order both explainers list them. */
-export const voteFieldExplanations: Array<{ field: 'decision' | 'student_vote' | 'student_benefit'; label: string; admin: string; public: string }> = [
-  { field: 'decision', label: 'Sprendimas', admin: 'voting.field_decision_tooltip', public: 'voting.explainer.field_decision' },
-  { field: 'student_vote', label: 'Studentų balsas', admin: 'voting.field_student_vote_tooltip', public: 'voting.explainer.field_student_vote' },
-  { field: 'student_benefit', label: 'Nauda studentams', admin: 'voting.field_student_benefit_tooltip', public: 'voting.explainer.field_student_benefit' },
+export const voteFieldExplanations: Array<{
+  field: 'decision' | 'student_vote' | 'student_benefit';
+  label: string;
+  admin: string;
+  public: string;
+}> = [
+  {
+    field: 'decision',
+    label: 'Sprendimas',
+    admin: 'voting.field_decision_tooltip',
+    public: 'voting.explainer.field_decision',
+  },
+  {
+    field: 'student_vote',
+    label: 'Studentų balsas',
+    admin: 'voting.field_student_vote_tooltip',
+    public: 'voting.explainer.field_student_vote',
+  },
+  {
+    field: 'student_benefit',
+    label: 'Nauda studentams',
+    admin: 'voting.field_student_benefit_tooltip',
+    public: 'voting.explainer.field_student_benefit',
+  },
 ];

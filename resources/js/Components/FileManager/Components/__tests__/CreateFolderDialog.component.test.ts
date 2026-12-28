@@ -4,9 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import CreateFolderDialog from '../CreateFolderDialog.vue';
 
-const mountInline = () => mount(CreateFolderDialog, {
-  props: { 'open': true, 'inline': true, 'path': 'public/files/vusa', 'folderLabel': 'vusa', 'onUpdate:open': () => {} },
-});
+const mountInline = () =>
+  mount(CreateFolderDialog, {
+    props: {
+      open: true,
+      inline: true,
+      path: 'public/files/vusa',
+      folderLabel: 'vusa',
+      'onUpdate:open': () => {},
+    },
+  });
 
 describe('CreateFolderDialog', () => {
   beforeEach(() => vi.mocked(router.post).mockClear());
@@ -21,7 +28,11 @@ describe('CreateFolderDialog', () => {
     await wrapper.get('input').setValue('  Ataskaitos ');
     await wrapper.get('form').trigger('submit');
 
-    expect(router.post).toHaveBeenCalledWith(expect.stringContaining('files.createDirectory'), { path: 'public/files/vusa', name: 'Ataskaitos' }, expect.any(Object));
+    expect(router.post).toHaveBeenCalledWith(
+      expect.stringContaining('files.createDirectory'),
+      { path: 'public/files/vusa', name: 'Ataskaitos' },
+      expect.any(Object),
+    );
     expect(wrapper.emitted('created')).toHaveLength(1);
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
@@ -39,7 +50,15 @@ describe('CreateFolderDialog', () => {
     vi.mocked(router.post).mockImplementation(() => {});
     // Controlled `busy` that the parent has not re-rendered yet.
     const wrapper = mount(CreateFolderDialog, {
-      props: { 'open': true, 'inline': true, 'path': 'public/files/vusa', 'folderLabel': 'vusa', 'busy': false, 'onUpdate:open': () => {}, 'onUpdate:busy': () => {} },
+      props: {
+        open: true,
+        inline: true,
+        path: 'public/files/vusa',
+        folderLabel: 'vusa',
+        busy: false,
+        'onUpdate:open': () => {},
+        'onUpdate:busy': () => {},
+      },
     });
 
     await wrapper.get('input').setValue('Ataskaitos');

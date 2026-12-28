@@ -3,7 +3,6 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '#storybook/preview';
 
 import OrnamentPreview from '../panel/OrnamentPreview.vue';
-
 import OrnamentCard from './OrnamentCard.vue';
 import { ornamentText } from './ornamentText';
 import { BORDERS, CORDS, FINISHES, PREMIUM_TIERS } from './premium';
@@ -45,7 +44,11 @@ export const Collection = meta.story({
   }),
   play: async ({ canvasElement }) => {
     for (const kind of OPEN_LOGO_KINDS) {
-      await waitFor(() => expect(canvasElement.querySelector(`[data-kind="${kind}"] [data-logo="${kind}"]`)).not.toBeNull());
+      await waitFor(() =>
+        expect(
+          canvasElement.querySelector(`[data-kind="${kind}"] [data-logo="${kind}"]`),
+        ).not.toBeNull(),
+      );
     }
   },
 });
@@ -92,7 +95,19 @@ export const LogoCutouts = meta.story({
 export const Materials = meta.story({
   render: () => ({
     components: { TreeOrnament },
-    setup: () => ({ ornamentName, kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird'] as const }),
+    setup: () => ({
+      ornamentName,
+      kinds: [
+        'bulb',
+        'straw',
+        'straw-tall',
+        'straw-garden',
+        'paper-star',
+        'felt-mitten',
+        'ceramic-bell',
+        'wood-bird',
+      ] as const,
+    }),
     template: `
       <div class="flex flex-wrap gap-4 bg-muted/40 p-6">
         <svg v-for="kind in kinds" :key="kind" viewBox="-40 -6 80 96" class="h-56 w-48" role="img" :aria-label="ornamentName(kind)">
@@ -102,7 +117,8 @@ export const Materials = meta.story({
   }),
 });
 
-const tierOf = (group: Record<string, readonly string[]>, look: string) => Object.keys(group).find(tier => group[tier]!.includes(look));
+const tierOf = (group: Record<string, readonly string[]>, look: string) =>
+  Object.keys(group).find((tier) => group[tier]!.includes(look));
 
 /** Earned looks side by side: materials, strings, and card borders with their unlock tiers. */
 export const PremiumLooks = meta.story({
@@ -114,7 +130,8 @@ export const PremiumLooks = meta.story({
       FINISHES,
       CORDS,
       BORDERS,
-      tier: (group: 'finish' | 'cord' | 'border', look: string) => tierOf(PREMIUM_TIERS[group], look),
+      tier: (group: 'finish' | 'cord' | 'border', look: string) =>
+        tierOf(PREMIUM_TIERS[group], look),
     }),
     template: `
       <div class="flex flex-col gap-8 bg-muted/40 p-6">

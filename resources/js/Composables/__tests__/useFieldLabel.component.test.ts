@@ -32,7 +32,13 @@ describe('useFieldLabel', () => {
 
   it('names a bare input after its Field, unless it names itself', () => {
     const wrapper = mount(Field, {
-      slots: { default: () => [h(FieldLabel, () => 'Pavadinimas'), h(Input, { placeholder: 'pvz. Stipendijos' }), h(Input, { 'aria-label': 'Paantraštė' })] },
+      slots: {
+        default: () => [
+          h(FieldLabel, () => 'Pavadinimas'),
+          h(Input, { placeholder: 'pvz. Stipendijos' }),
+          h(Input, { 'aria-label': 'Paantraštė' }),
+        ],
+      },
     });
     const [named, selfNamed] = wrapper.findAll('input');
 

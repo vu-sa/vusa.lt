@@ -7,7 +7,6 @@
 import * as d3 from 'd3';
 
 import type { GanttColors } from '../ganttColors';
-
 import type { GanttTooltipManager } from './GanttTooltip';
 import { buildDateTooltipContent } from './GanttTooltip';
 
@@ -92,7 +91,8 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
   } = ctx;
 
   // Hover indicator line across the chart (full-height)
-  const hoverLine = g.append('line')
+  const hoverLine = g
+    .append('line')
     .attr('class', 'hover-line')
     .attr('y1', 0)
     .attr('y2', innerHeight)
@@ -102,7 +102,8 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
     .attr('pointer-events', 'none');
 
   // Dashed circle affordance for creating a meeting on hovered row/day
-  const createCircle = g.append('circle')
+  const createCircle = g
+    .append('circle')
     .attr('class', 'create-circle')
     .attr('r', 7)
     .attr('fill', 'none')
@@ -133,7 +134,7 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
   // Helper to find active gap for a given institution and date
   const findActiveGap = (institutionId: string | number, date: Date) => {
     const rowGaps = gapsByRow.get(institutionId) ?? [];
-    return rowGaps.find(gap => date >= gap.fromDate && date <= gap.untilDate);
+    return rowGaps.find((gap) => date >= gap.fromDate && date <= gap.untilDate);
   };
 
   // Find row by Y position
@@ -195,7 +196,8 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
     const rowMeetings = meetingsByRow.get(rowId) || [];
     if (rowMeetings.length) {
       // Binary search to find nearest meeting
-      let lo = 0, hi = rowMeetings.length - 1;
+      let lo = 0,
+        hi = rowMeetings.length - 1;
       while (lo < hi) {
         const mid = Math.floor((lo + hi) / 2);
         const midVal = rowMeetings[mid];
@@ -238,7 +240,13 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
     const activeGap = findActiveGap(rowId, dayStart);
 
     if (interactive && tooltipManager) {
-      const content = buildDateTooltipContent(labelFor(rowId), dayStart, fmtDateWithYear, fmtDate, activeGap);
+      const content = buildDateTooltipContent(
+        labelFor(rowId),
+        dayStart,
+        fmtDateWithYear,
+        fmtDate,
+        activeGap,
+      );
       tooltipManager.show(content, event.clientX, event.clientY);
     }
   });
@@ -255,8 +263,9 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
     if (event.shiftKey) return;
 
     const target = event.target as Node;
-    const ownedByMark = ['.meeting-icons', '.gap-lines', '.activity-requests']
-      .some(selector => (g.select(selector).node() as Element | null)?.contains(target));
+    const ownedByMark = ['.meeting-icons', '.gap-lines', '.activity-requests'].some((selector) =>
+      (g.select(selector).node() as Element | null)?.contains(target),
+    );
     if (ownedByMark) {
       return;
     }

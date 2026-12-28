@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 
 import ShowMeeting from '@/Pages/Public/Meetings/ShowMeeting.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -17,7 +17,14 @@ function makeMeeting(overrides: Record<string, unknown> = {}) {
     start_time: '2030-01-01T18:00:00+00:00',
     description: '',
     agenda_items: [
-      { id: 'a1', title: 'Dėl veiklos plano', order: 1, type: 'informational', start_time: '18:30:00', end_time: '19:00:00' },
+      {
+        id: 'a1',
+        title: 'Dėl veiklos plano',
+        order: 1,
+        type: 'informational',
+        start_time: '18:30:00',
+        end_time: '19:00:00',
+      },
     ],
     ...overrides,
   };
@@ -73,7 +80,9 @@ describe('Public/Meetings/ShowMeeting.vue', () => {
 
   it('never assembles a timetable card of its own', () => {
     const wrapper = mountPage({
-      meeting: makeMeeting({ agenda_items: [{ id: 'a1', title: 'Klausimas', order: 1, type: 'informational' }] }),
+      meeting: makeMeeting({
+        agenda_items: [{ id: 'a1', title: 'Klausimas', order: 1, type: 'informational' }],
+      }),
     });
 
     expect(wrapper.text()).not.toContain('Tvarkaraštis');
@@ -102,7 +111,9 @@ describe('Public/Meetings/ShowMeeting.vue', () => {
       institution: { id: 'inst-1', name: 'VU SA Parlamentas' },
     });
 
-    const institutionLink = wrapper.findAll('a').find(link => link.text() === 'VU SA Parlamentas');
+    const institutionLink = wrapper
+      .findAll('a')
+      .find((link) => link.text() === 'VU SA Parlamentas');
     expect(institutionLink?.attributes('href')).toContain('contacts.institution');
   });
 });

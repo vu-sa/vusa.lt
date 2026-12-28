@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { Icon } from '@iconify/vue';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
 
-import MobileNavLinkRow from '../MobileNavLinkRow.vue';
 import type { NavLink } from '../../types';
+import MobileNavLinkRow from '../MobileNavLinkRow.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -57,7 +57,11 @@ describe('MobileNavLinkRow.vue', () => {
   });
 
   it('shows an icon when link.icon is set', () => {
-    const wrapper = createWrapper({ name: 'Kontaktai', url: '/kontaktai', icon: 'contact-card-24-regular' });
+    const wrapper = createWrapper({
+      name: 'Kontaktai',
+      url: '/kontaktai',
+      icon: 'contact-card-24-regular',
+    });
 
     const icon = wrapper.findComponent(Icon);
     expect(icon.exists()).toBe(true);

@@ -11,8 +11,15 @@
       <DropdownMenuLabel>
         {{ $t('rich-content.image_width') }}
       </DropdownMenuLabel>
-      <DropdownMenuItem v-for="opt in imageGridOptions" :key="opt.value" @click="update({ colspan: opt.value })">
-        <IFluentCheckmark12Regular class="mr-2 h-3.5 w-3.5" :class="item.colspan === opt.value ? 'opacity-100' : 'opacity-0'" />
+      <DropdownMenuItem
+        v-for="opt in imageGridOptions"
+        :key="opt.value"
+        @click="update({ colspan: opt.value })"
+      >
+        <IFluentCheckmark12Regular
+          class="mr-2 h-3.5 w-3.5"
+          :class="item.colspan === opt.value ? 'opacity-100' : 'opacity-0'"
+        />
         {{ opt.label }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
@@ -22,14 +29,17 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-
-import type { ImageGrid } from '@/Types/contentParts';
-import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/Components/ui/dropdown-menu';
-
-import RCImageTileGrid from '../Editor/RCImageTileGrid.vue';
-import { imageLists, type GridImage } from '../Editor/imageList';
-
 import IFluentCheckmark12Regular from '~icons/fluent/checkmark12-regular';
+
+import {
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/Components/ui/dropdown-menu';
+import type { ImageGrid } from '@/Types/contentParts';
+
+import { imageLists, type GridImage } from '../Editor/imageList';
+import RCImageTileGrid from '../Editor/RCImageTileGrid.vue';
 
 const modelValue = defineModel<ImageGrid['json_content']>({ default: () => [] });
 

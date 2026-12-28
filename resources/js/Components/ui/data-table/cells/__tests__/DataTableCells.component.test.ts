@@ -1,12 +1,8 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vite-plus/test';
 
+import { CellTooltip, DateCell, TruncatedText } from '@/Components/ui/data-table/cells';
 import { commonStubs } from '@/tests/stubs';
-import {
-  CellTooltip,
-  DateCell,
-  TruncatedText,
-} from '@/Components/ui/data-table/cells';
 
 describe('TruncatedText', () => {
   it('renders the provided text', () => {
@@ -61,11 +57,12 @@ describe('TruncatedText', () => {
 });
 
 describe('CellTooltip', () => {
-  const mountTooltip = (props: Record<string, unknown>) => mount(CellTooltip, {
-    props,
-    slots: { default: '<span class="cell-value">Value</span>' },
-    global: { stubs: commonStubs },
-  });
+  const mountTooltip = (props: Record<string, unknown>) =>
+    mount(CellTooltip, {
+      props,
+      slots: { default: '<span class="cell-value">Value</span>' },
+      global: { stubs: commonStubs },
+    });
 
   it('wraps the cell in a tooltip when the value is hidden', () => {
     const wrapper = mountTooltip({ text: 'Full value', enabled: true });

@@ -1,6 +1,6 @@
+import type { Editor } from '@tiptap/vue-3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
-import type { Editor } from '@tiptap/vue-3';
 import { ref } from 'vue';
 
 import RCSmartTiptapToolbar from '../RCSmartTiptapToolbar.vue';
@@ -77,7 +77,9 @@ describe('RCSmartTiptapToolbar', () => {
       },
     });
 
-    const closeBtn = wrapper.findAll('button').find(b => b.attributes('title')?.includes('rich-content.close_toolbar'));
+    const closeBtn = wrapper
+      .findAll('button')
+      .find((b) => b.attributes('title')?.includes('rich-content.close_toolbar'));
     expect(closeBtn).toBeDefined();
     await closeBtn!.trigger('click');
 
@@ -89,7 +91,10 @@ describe('RCSmartTiptapToolbar', () => {
   it('steps aside while an image is selected so the image menu is not covered', async () => {
     let imageSelected = false;
     const on = vi.fn();
-    const editor = makeMockEditor({ on, isActive: vi.fn((name: string) => name === 'image' && imageSelected) });
+    const editor = makeMockEditor({
+      on,
+      isActive: vi.fn((name: string) => name === 'image' && imageSelected),
+    });
     const wrapper = mount(RCSmartTiptapToolbar, {
       props: { editor },
       attachTo: document.body,
@@ -116,10 +121,22 @@ describe('RCSmartTiptapToolbar', () => {
   });
 
   it('carries the table tools itself while the cursor is in a table', () => {
-    const mountToolbar = (inTable: boolean) => mount(RCSmartTiptapToolbar, {
-      props: { editor: makeMockEditor({ isActive: vi.fn((name: string) => inTable && name === 'table') }) },
-      global: { stubs: { TiptapFormattingButtons: true, TiptapLinkButton: true, TiptapImageButton: true, TiptapTableTools: true } },
-    });
+    const mountToolbar = (inTable: boolean) =>
+      mount(RCSmartTiptapToolbar, {
+        props: {
+          editor: makeMockEditor({
+            isActive: vi.fn((name: string) => inTable && name === 'table'),
+          }),
+        },
+        global: {
+          stubs: {
+            TiptapFormattingButtons: true,
+            TiptapLinkButton: true,
+            TiptapImageButton: true,
+            TiptapTableTools: true,
+          },
+        },
+      });
 
     expect(mountToolbar(false).findComponent({ name: 'TiptapTableTools' }).exists()).toBe(false);
     expect(mountToolbar(true).findComponent({ name: 'TiptapTableTools' }).exists()).toBe(true);
@@ -180,7 +197,9 @@ describe('RCSmartTiptapToolbar', () => {
     (portal.querySelector('[title*="rich-content.close_toolbar"]') as HTMLButtonElement).click();
     await wrapper.vm.$nextTick();
 
-    expect((portal.querySelector('[data-rc-smart-toolbar]') as HTMLElement).style.display).toBe('none');
+    expect((portal.querySelector('[data-rc-smart-toolbar]') as HTMLElement).style.display).toBe(
+      'none',
+    );
     expect(portal.textContent).toContain('rich-content.show_toolbar');
 
     wrapper.unmount();

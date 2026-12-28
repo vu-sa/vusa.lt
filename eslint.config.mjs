@@ -42,12 +42,23 @@ const LEGACY_ADMIN_COMPONENT_EXCEPTIONS = [
 
 /** What Oxlint cannot do: Vue templates, Tailwind classes, import tiers and project rules. Scripts are in lint.config.ts. */
 export default defineConfig(
-  globalIgnores(['*', '!resources', 'resources/js/ziggy.js', 'resources/js/Types/{enums.ts,models.d.ts,components.d.ts}']),
+  globalIgnores([
+    '*',
+    '!resources',
+    'resources/js/ziggy.js',
+    'resources/js/Types/{enums.ts,models.d.ts,components.d.ts}',
+  ]),
   pluginVue.configs['flat/essential'],
   pluginVueA11y.configs['flat/recommended'],
   storybook.configs['flat/recommended'],
   { files: ['**/*.ts'], languageOptions: { parser: tsParser } },
-  { files: ['**/*.vue'], languageOptions: { parser: vueParser, parserOptions: { parser: tsParser, ecmaFeatures: { jsx: true } } } },
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parser: vueParser,
+      parserOptions: { parser: tsParser, ecmaFeatures: { jsx: true } },
+    },
+  },
   {
     // Single-word names are the convention for ui/ primitives and pages.
     rules: {
@@ -58,8 +69,14 @@ export default defineConfig(
   },
   {
     // A focusable region with arrow keys, and a wrapper delegating to its links. A comment above the root would add a second root.
-    files: ['resources/js/Components/ui/carousel/Carousel.vue', 'resources/js/Features/Admin/Knowledge/WikiLinkPreview.vue'],
-    rules: { 'vuejs-accessibility/no-static-element-interactions': 'off', 'vuejs-accessibility/click-events-have-key-events': 'off' },
+    files: [
+      'resources/js/Components/ui/carousel/Carousel.vue',
+      'resources/js/Features/Admin/Knowledge/WikiLinkPreview.vue',
+    ],
+    rules: {
+      'vuejs-accessibility/no-static-element-interactions': 'off',
+      'vuejs-accessibility/click-events-have-key-events': 'off',
+    },
   },
   {
     files: ['resources/js/**/*.vue'],
@@ -140,17 +157,24 @@ export default defineConfig(
     rules: {
       'html-source/require-comment': 'error',
       'form-button/require-type': 'error',
-      'vue/no-restricted-v-bind': ['error', {
-        element: '/^checkbox$/i',
-        argument: 'checked',
-        message: 'Use v-model on Checkbox: reka-ui exposes only modelValue, so :checked does nothing.',
-      }],
+      'vue/no-restricted-v-bind': [
+        'error',
+        {
+          element: '/^checkbox$/i',
+          argument: 'checked',
+          message:
+            'Use v-model on Checkbox: reka-ui exposes only modelValue, so :checked does nothing.',
+        },
+      ],
       // One look and a 24-hour clock everywhere (.ai/rules/pickers.md).
-      'vue/no-restricted-static-attribute': ['error', ...['date', 'time', 'datetime-local'].map(value => ({
-        key: 'type',
-        value,
-        message: 'Use DatePicker, DateTimePicker or TimePicker.',
-      }))],
+      'vue/no-restricted-static-attribute': [
+        'error',
+        ...['date', 'time', 'datetime-local'].map((value) => ({
+          key: 'type',
+          value,
+          message: 'Use DatePicker, DateTimePicker or TimePicker.',
+        })),
+      ],
     },
   },
   {
@@ -158,103 +182,145 @@ export default defineConfig(
     ignores: tests,
     plugins: { 'import-x': importPlugin },
     settings: {
-      'import-x/resolver-next': [createNodeResolver({
-        alias: { '@': [path.resolve(projectRoot, 'resources/js')] },
-        extensions: ['.ts', '.vue', '.js', '.mjs', '.json'],
-      })],
+      'import-x/resolver-next': [
+        createNodeResolver({
+          alias: { '@': [path.resolve(projectRoot, 'resources/js')] },
+          extensions: ['.ts', '.vue', '.js', '.mjs', '.json'],
+        }),
+      ],
     },
     rules: {
-      'import-x/no-restricted-paths': ['error', {
-        basePath: projectRoot,
-        zones: [
-          {
-            target: ['Components', 'Composables', 'Constants', 'Utils', 'Types', 'Search', 'Features']
-              .map(folder => `resources/js/${folder}`),
-            from: 'resources/js/Pages',
-            message: 'Shared source cannot depend on page modules. Move the shared contract or implementation below Pages.',
-          },
-          {
-            target: 'resources/js/Search',
-            from: 'resources/js/Components',
-            message: 'Search/ is the non-UI search core. Move what it needs from components into Search/, Utils/ or Constants/.',
-          },
-          {
-            target: ['resources/js/Composables', 'resources/js/Utils'],
-            from: 'resources/js/Components',
-            except: ['./icons'],
-            message: 'Composables and utils hold logic only. A composable written for one component lives next to it.',
-          },
-          {
-            target: ['resources/js/Components/Brand', 'resources/js/Components/Shared'],
-            from: ['resources/js/Components/!(ui|Brand|Shared|icons)/**', 'resources/js/Components/*.{vue,ts}'],
-            message: 'Brand/ and Shared/ build only on ui/ and each other; both surfaces import them.',
-          },
-          {
-            target: 'resources/js/Components/Patterns',
-            from: ['resources/js/Components/!(ui|Brand|Shared|Patterns|icons)/**', 'resources/js/Components/*.{vue,ts}'],
-            message: 'Patterns are generic; they build only on ui/, Brand/ and Shared/. Pass domain pieces in through props or slots.',
-          },
-          {
-            target: 'resources/js/Components/ui',
-            from: 'resources/js/Components',
-            except: ['ui'],
-            message: 'UI primitives cannot depend on higher component tiers, features or pages.',
-          },
-          {
-            target: ['Components', 'Composables', 'Constants', 'Utils', 'Types', 'Search'].map(folder => `resources/js/${folder}`),
-            from: 'resources/js/Features',
-            // Their indexes are seams into the shell (lazy exports only).
-            except: ['./Admin/Seasons/index.ts', './Admin/Appearance/index.ts'],
-            message: 'Features sit above components and below pages. Move what shared code needs from a feature into Components/ or lower.',
-          },
-          {
-            // The winter season stays in its own folder: the rest of the app reaches it only through its index.
-            target: [
-              ...['Components', 'Composables', 'Constants', 'Utils', 'Types', 'Search'].map(folder => `resources/js/${folder}`),
-              'resources/js/Features/!(Admin)/**',
-              'resources/js/Features/Admin/!(Seasons)/**',
-              'resources/js/Pages/!(Admin)/**',
-              'resources/js/Pages/Admin/!(Season)/**',
-              'resources/js/Pages/Admin/*.{vue,ts}',
-              'resources/js/*.ts',
-            ],
-            from: 'resources/js/Features/Admin/Seasons',
-            except: ['./index.ts'],
-            message: 'Import the season only through @/Features/Admin/Seasons (its index.ts), so it stays out of shared code and bundles.',
-          },
-          {
-            target: ['resources/js/Components/Public', 'resources/js/Pages/Public'],
-            from: ['resources/js/Components/!(Public|ui|Brand|Shared|RichContent|icons)/**', 'resources/js/Components/*.{vue,ts}', 'resources/js/Features/Admin/**'],
-            message: 'Public surfaces build on ui/, Brand/, Shared/ and Public/. Move what both surfaces need into Brand/ or Shared/.',
-          },
-          {
-            // RichContent renders public blocks inside the editor; NavigationBuilder, QuickLinks and
-            // Occupancy preview the public site on purpose.
-            target: [
-              'resources/js/Pages/Admin',
-              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks|Occupancy)/**',
-              'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|Home)/**',
-              'resources/js/Components/Home/!(SiteContentLists).vue',
-              'resources/js/Components/*.{vue,ts}',
-            ],
-            from: 'resources/js/Components/Public',
-            message: 'Admin builds on ui/, Brand/ and Shared/, not on the public surface. Move what both need into Brand/ or Shared/.',
-          },
-        ],
-      }],
+      'import-x/no-restricted-paths': [
+        'error',
+        {
+          basePath: projectRoot,
+          zones: [
+            {
+              target: [
+                'Components',
+                'Composables',
+                'Constants',
+                'Utils',
+                'Types',
+                'Search',
+                'Features',
+              ].map((folder) => `resources/js/${folder}`),
+              from: 'resources/js/Pages',
+              message:
+                'Shared source cannot depend on page modules. Move the shared contract or implementation below Pages.',
+            },
+            {
+              target: 'resources/js/Search',
+              from: 'resources/js/Components',
+              message:
+                'Search/ is the non-UI search core. Move what it needs from components into Search/, Utils/ or Constants/.',
+            },
+            {
+              target: ['resources/js/Composables', 'resources/js/Utils'],
+              from: 'resources/js/Components',
+              except: ['./icons'],
+              message:
+                'Composables and utils hold logic only. A composable written for one component lives next to it.',
+            },
+            {
+              target: ['resources/js/Components/Brand', 'resources/js/Components/Shared'],
+              from: [
+                'resources/js/Components/!(ui|Brand|Shared|icons)/**',
+                'resources/js/Components/*.{vue,ts}',
+              ],
+              message:
+                'Brand/ and Shared/ build only on ui/ and each other; both surfaces import them.',
+            },
+            {
+              target: 'resources/js/Components/Patterns',
+              from: [
+                'resources/js/Components/!(ui|Brand|Shared|Patterns|icons)/**',
+                'resources/js/Components/*.{vue,ts}',
+              ],
+              message:
+                'Patterns are generic; they build only on ui/, Brand/ and Shared/. Pass domain pieces in through props or slots.',
+            },
+            {
+              target: 'resources/js/Components/ui',
+              from: 'resources/js/Components',
+              except: ['ui'],
+              message: 'UI primitives cannot depend on higher component tiers, features or pages.',
+            },
+            {
+              target: ['Components', 'Composables', 'Constants', 'Utils', 'Types', 'Search'].map(
+                (folder) => `resources/js/${folder}`,
+              ),
+              from: 'resources/js/Features',
+              // Their indexes are seams into the shell (lazy exports only).
+              except: ['./Admin/Seasons/index.ts', './Admin/Appearance/index.ts'],
+              message:
+                'Features sit above components and below pages. Move what shared code needs from a feature into Components/ or lower.',
+            },
+            {
+              // The winter season stays in its own folder: the rest of the app reaches it only through its index.
+              target: [
+                ...['Components', 'Composables', 'Constants', 'Utils', 'Types', 'Search'].map(
+                  (folder) => `resources/js/${folder}`,
+                ),
+                'resources/js/Features/!(Admin)/**',
+                'resources/js/Features/Admin/!(Seasons)/**',
+                'resources/js/Pages/!(Admin)/**',
+                'resources/js/Pages/Admin/!(Season)/**',
+                'resources/js/Pages/Admin/*.{vue,ts}',
+                'resources/js/*.ts',
+              ],
+              from: 'resources/js/Features/Admin/Seasons',
+              except: ['./index.ts'],
+              message:
+                'Import the season only through @/Features/Admin/Seasons (its index.ts), so it stays out of shared code and bundles.',
+            },
+            {
+              target: ['resources/js/Components/Public', 'resources/js/Pages/Public'],
+              from: [
+                'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|icons)/**',
+                'resources/js/Components/*.{vue,ts}',
+                'resources/js/Features/Admin/**',
+              ],
+              message:
+                'Public surfaces build on ui/, Brand/, Shared/ and Public/. Move what both surfaces need into Brand/ or Shared/.',
+            },
+            {
+              // RichContent renders public blocks inside the editor; NavigationBuilder, QuickLinks and
+              // Occupancy preview the public site on purpose.
+              target: [
+                'resources/js/Pages/Admin',
+                'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks|Occupancy)/**',
+                'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|Home)/**',
+                'resources/js/Components/Home/!(SiteContentLists).vue',
+                'resources/js/Components/*.{vue,ts}',
+              ],
+              from: 'resources/js/Components/Public',
+              message:
+                'Admin builds on ui/, Brand/ and Shared/, not on the public surface. Move what both need into Brand/ or Shared/.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
     files: ['resources/js/**/*.{vue,ts}'],
     ignores: [...tests, 'resources/js/Composables/{useAtLeast,useIsMobile}.ts'],
     rules: {
-      'no-restricted-syntax': ['error', {
-        selector: 'CallExpression[callee.name="useMediaQuery"] > .arguments:first-child:matches(Literal[value=/width/], TemplateLiteral:has(TemplateElement[value.cooked=/width/]))',
-        message: 'Use useAtLeast, useBelow, or useIsMobile for viewport width.',
-      }, {
-        selector: 'NewExpression[callee.name="Date"][arguments.length=1] MemberExpression Identifier[name=/^(form|draft)$/]',
-        message: 'new Date() reads a stored time in the browser\'s zone. Use parseDate, toPickerDate or fromNaiveDateTimeString from @/Utils/dateTime.',
-      }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.name="useMediaQuery"] > .arguments:first-child:matches(Literal[value=/width/], TemplateLiteral:has(TemplateElement[value.cooked=/width/]))',
+          message: 'Use useAtLeast, useBelow, or useIsMobile for viewport width.',
+        },
+        {
+          selector:
+            'NewExpression[callee.name="Date"][arguments.length=1] MemberExpression Identifier[name=/^(form|draft)$/]',
+          message:
+            "new Date() reads a stored time in the browser's zone. Use parseDate, toPickerDate or fromNaiveDateTimeString from @/Utils/dateTime.",
+        },
+      ],
     },
   },
 );

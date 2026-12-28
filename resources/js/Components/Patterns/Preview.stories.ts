@@ -11,8 +11,17 @@ import PreviewPane from './PreviewPane.vue';
 import PreviewSection from './PreviewSection.vue';
 import StatusBadge from './StatusBadge.vue';
 
-const institutions = Array.from({ length: 9 }, (_, i) => ({ id: i, name: `Fakulteto taryba ${i + 1}`, href: '#', meta: 'MIF' }));
-const agenda = ['Dėl studijų programų atnaujinimo', 'Dėl stipendijų fondo paskirstymo', 'Kiti klausimai'];
+const institutions = Array.from({ length: 9 }, (_, i) => ({
+  id: i,
+  name: `Fakulteto taryba ${i + 1}`,
+  href: '#',
+  meta: 'MIF',
+}));
+const agenda = [
+  'Dėl studijų programų atnaujinimo',
+  'Dėl stipendijų fondo paskirstymo',
+  'Kiti klausimai',
+];
 
 /** Split-view record preview pane used beside collections, on the glass its frame there brings. */
 const meta = preview.type<{ args: { loading: boolean } }>().meta({
@@ -30,7 +39,16 @@ const meta = preview.type<{ args: { loading: boolean } }>().meta({
     loading: false,
   },
   render: ({ loading, ...pane }) => ({
-    components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewLink, PreviewPane, PreviewSection, StatusBadge },
+    components: {
+      Button,
+      PreviewChipList,
+      PreviewFact,
+      PreviewFacts,
+      PreviewLink,
+      PreviewPane,
+      PreviewSection,
+      StatusBadge,
+    },
     setup() {
       const status = Object.values(meetingCompletionStatuses)[0];
 
@@ -86,7 +104,10 @@ export const MediaBefore = meta.story({
   },
   render: ({ loading: _loading, ...pane }) => ({
     components: { Button, PreviewFact, PreviewFacts, PreviewLink, PreviewPane, UserAvatar },
-    setup: () => ({ pane, person: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: null } }),
+    setup: () => ({
+      pane,
+      person: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: null },
+    }),
     template: `
       <div class="p-6"><div class="max-w-xl u-panel text-foreground">
         <PreviewPane v-bind="pane">

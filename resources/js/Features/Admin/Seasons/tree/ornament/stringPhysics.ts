@@ -66,5 +66,7 @@ export function stepWeight(weight: Weight, anchor: Point, length: number, dt: nu
 
 export function isAtRest(weight: Weight, anchor: Point, length: number): boolean {
   const rest = restingWeight(anchor, length);
-  return Math.hypot(weight.vx, weight.vy) < 2 && Math.hypot(weight.x - rest.x, weight.y - rest.y) < 0.5;
+  return (
+    Math.hypot(weight.vx, weight.vy) < 2 && Math.hypot(weight.x - rest.x, weight.y - rest.y) < 0.5
+  );
 }

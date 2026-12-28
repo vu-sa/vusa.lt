@@ -46,7 +46,7 @@ function readCookie(name: string): string | null {
     return null;
   }
 
-  const entry = document.cookie.split('; ').find(value => value.startsWith(`${name}=`));
+  const entry = document.cookie.split('; ').find((value) => value.startsWith(`${name}=`));
 
   return entry ? decodeURIComponent(entry.slice(name.length + 1)) : null;
 }
@@ -61,8 +61,7 @@ export function csrfHeaders(): Record<string, string> {
   let propToken: unknown;
   try {
     propToken = (usePage()?.props as { csrf_token?: unknown } | undefined)?.csrf_token;
-  }
-  catch {
+  } catch {
     propToken = undefined;
   }
 
@@ -80,7 +79,7 @@ export function jsonHeaders(withBody: boolean): Record<string, string> {
   const socket = socketId();
 
   return {
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     ...(withBody ? { 'Content-Type': 'application/json' } : {}),
     ...csrfHeaders(),
@@ -112,8 +111,7 @@ async function readBody(response: Response, signal?: AbortSignal): Promise<unkno
 
   try {
     return await response.json();
-  }
-  catch (error) {
+  } catch (error) {
     if (isAbort(error, signal)) {
       throw error;
     }
@@ -123,7 +121,12 @@ async function readBody(response: Response, signal?: AbortSignal): Promise<unkno
 }
 
 /** A failed response never fills `data`, so a bare error body cannot pass for a payload. */
-function readData<T>(body: unknown, envelope: Record<string, unknown> | null, ok: boolean, raw: boolean): T | null {
+function readData<T>(
+  body: unknown,
+  envelope: Record<string, unknown> | null,
+  ok: boolean,
+  raw: boolean,
+): T | null {
   if (raw) {
     return (body ?? null) as T | null;
   }
@@ -131,7 +134,7 @@ function readData<T>(body: unknown, envelope: Record<string, unknown> | null, ok
     return null;
   }
 
-  return (envelope === null ? body ?? null : envelope.data ?? null) as T | null;
+  return (envelope === null ? (body ?? null) : (envelope.data ?? null)) as T | null;
 }
 
 function toResult<T>(response: Response, body: unknown, raw: boolean): ApiResult<T> {
@@ -163,7 +166,16 @@ function networkFailure<T>(error: unknown, showErrorToast: boolean): ApiResult<T
     toast.error(message);
   }
 
-  return { ok: false, status: 0, headers: null, data: null, body: null, message, errors: null, meta: null };
+  return {
+    ok: false,
+    status: 0,
+    headers: null,
+    data: null,
+    body: null,
+    message,
+    errors: null,
+    meta: null,
+  };
 }
 
 function buildInit(options: ApiRequestOptions): RequestInit {
@@ -185,14 +197,16 @@ function buildInit(options: ApiRequestOptions): RequestInit {
  * Imperative JSON call for any URL — concurrent, `FormData`, `keepalive` and status-aware.
  * Resolves for every HTTP status; rejects only when the request is aborted.
  */
-export async function apiRequest<T = unknown>(url: string, options: ApiRequestOptions = {}): Promise<ApiResult<T>> {
+export async function apiRequest<T = unknown>(
+  url: string,
+  options: ApiRequestOptions = {},
+): Promise<ApiResult<T>> {
   const { showErrorToast = false, raw = false } = options;
 
   let response: Response;
   try {
     response = await fetch(url, buildInit(options));
-  }
-  catch (error) {
+  } catch (error) {
     if (isAbort(error, options.signal)) {
       throw error;
     }
@@ -204,8 +218,7 @@ export async function apiRequest<T = unknown>(url: string, options: ApiRequestOp
 
   if (response.status === SESSION_EXPIRED_STATUS) {
     notifySessionExpired();
-  }
-  else if (!result.ok && showErrorToast) {
+  } else if (!result.ok && showErrorToast) {
     toast.error(result.message ?? $t('common.request_failed'));
   }
 

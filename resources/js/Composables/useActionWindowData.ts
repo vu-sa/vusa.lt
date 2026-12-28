@@ -83,16 +83,26 @@ export function useActionWindowData() {
     await execute();
   };
 
-  watch(data, (loaded) => {
-    if (loaded) {
-      cached.value = loaded;
-    }
-  }, { immediate: true });
+  watch(
+    data,
+    (loaded) => {
+      if (loaded) {
+        cached.value = loaded;
+      }
+    },
+    { immediate: true },
+  );
 
   const institutions = computed(() => cached.value?.institutions ?? []);
   const meetings = computed(() => cached.value?.meetingsNeedingAttention ?? []);
   const institutionSearch = computed<ActionWindowInstitutionSearch>(
-    () => cached.value?.institutionSearch ?? { enabled: false, tenant_ids: [], internal_type_ids: [], external_type_ids: [] },
+    () =>
+      cached.value?.institutionSearch ?? {
+        enabled: false,
+        tenant_ids: [],
+        internal_type_ids: [],
+        external_type_ids: [],
+      },
   );
 
   return {

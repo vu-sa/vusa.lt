@@ -1,5 +1,5 @@
-import { ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
 
 /**
  * Shape of the `access_change_warning` flash emitted by the backend
@@ -33,7 +33,9 @@ export function useAccessChangeGuard() {
   let pending = false;
 
   watch(
-    () => (usePage().props.flash as { access_change_warning?: AccessChangeWarning | null })?.access_change_warning,
+    () =>
+      (usePage().props.flash as { access_change_warning?: AccessChangeWarning | null })
+        ?.access_change_warning,
     (warning) => {
       if (!warning || !pending) {
         return;
@@ -44,7 +46,9 @@ export function useAccessChangeGuard() {
       open.value = true;
 
       // Consume the flash so it can't re-trigger on a later navigation.
-      (usePage().props.flash as { access_change_warning?: AccessChangeWarning | null }).access_change_warning = null;
+      (
+        usePage().props.flash as { access_change_warning?: AccessChangeWarning | null }
+      ).access_change_warning = null;
     },
     { deep: true },
   );

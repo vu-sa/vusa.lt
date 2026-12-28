@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import DutiableExtrasBadge from '../DutiableExtrasBadge.vue';
 import type { ParsedRow } from '../types';
@@ -32,7 +32,10 @@ describe('DutiableExtrasBadge', () => {
   });
 
   it('shows the study programme note beside the programme', () => {
-    const wrapper = mountBadge({ study_program: 'Programų sistemos', study_program_note: '1 grupė' });
+    const wrapper = mountBadge({
+      study_program: 'Programų sistemos',
+      study_program_note: '1 grupė',
+    });
 
     expect(wrapper.text()).toContain('Programų sistemos');
     expect(wrapper.text()).toContain('1 grupė');

@@ -7,7 +7,20 @@ import type { FacetListOption } from './FacetOptionList.vue';
 import FacetPopover from './FacetPopover.vue';
 import SearchField from './SearchField.vue';
 
-const units: FacetListOption[] = ['CHGF', 'EVAF', 'FF', 'FilF', 'GMC', 'IF', 'KnF', 'KF', 'MIF', 'MF', 'TF', 'VM'].map((label, index) => ({ value: String(index), label, count: (index * 7) % 23 }));
+const units: FacetListOption[] = [
+  'CHGF',
+  'EVAF',
+  'FF',
+  'FilF',
+  'GMC',
+  'IF',
+  'KnF',
+  'KF',
+  'MIF',
+  'MF',
+  'TF',
+  'VM',
+].map((label, index) => ({ value: String(index), label, count: (index * 7) % 23 }));
 
 const optionSets: Record<'units' | 'cadences' | 'starred', FacetListOption[]> = {
   units,
@@ -64,7 +77,20 @@ const meta = preview.type<{ args: FacetStoryArgs }>().meta({
     selectAll: false,
     draft: false,
   },
-  parameters: { controls: { include: ['label', 'optionsPreset', 'mode', 'searchable', 'clearable', 'selectAll', 'draft', 'selected'] } },
+  parameters: {
+    controls: {
+      include: [
+        'label',
+        'optionsPreset',
+        'mode',
+        'searchable',
+        'clearable',
+        'selectAll',
+        'draft',
+        'selected',
+      ],
+    },
+  },
 });
 
 export default meta;
@@ -79,7 +105,7 @@ export const Default = meta.story({
         const cadence = ref('2025');
         const query = ref('');
         const options = computed(() => optionSets[args.optionsPreset] ?? units);
-        const voice = computed(() => globals.surface === 'admin' ? 'sentence' : 'brand');
+        const voice = computed(() => (globals.surface === 'admin' ? 'sentence' : 'brand'));
 
         function setSelected(selected: string[]): void {
           args.selected = selected;
@@ -92,7 +118,7 @@ export const Default = meta.story({
             return;
           }
           const next = args.selected.includes(value)
-            ? args.selected.filter(item => item !== value)
+            ? args.selected.filter((item) => item !== value)
             : [...args.selected, value];
           setSelected(next);
         }
@@ -137,7 +163,7 @@ export const Default = meta.story({
 /** Ticks are collected and applied once, on closing; „Tik šis“ picks a single row. Used by the ViSAK statistics filters. */
 export const Draft = meta.story({
   args: {
-    selected: units.map(unit => unit.value),
+    selected: units.map((unit) => unit.value),
     draft: true,
     selectAll: true,
   },
@@ -160,7 +186,7 @@ export const Draft = meta.story({
             return;
           }
           const next = args.selected.includes(value)
-            ? args.selected.filter(item => item !== value)
+            ? args.selected.filter((item) => item !== value)
             : [...args.selected, value];
           setSelected(next);
         }

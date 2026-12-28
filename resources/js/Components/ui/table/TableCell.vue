@@ -3,7 +3,7 @@
     data-slot="table-cell"
     :class="
       cn(
-        'px-4 py-4 align-middle overflow-hidden [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        'overflow-hidden px-4 py-4 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         props.class,
       )
     "

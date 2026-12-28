@@ -34,7 +34,7 @@
     </PreviewFacts>
 
     <PreviewSection v-if="document.summary" :title="$t('Santrauka')">
-      <p class="whitespace-pre-line text-sm text-muted-foreground">
+      <p class="text-sm whitespace-pre-line text-muted-foreground">
         {{ document.summary }}
       </p>
     </PreviewSection>
@@ -42,19 +42,25 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { CircleSlash, ExternalLink } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
+import {
+  PreviewFact,
+  PreviewFacts,
+  PreviewPane,
+  PreviewSection,
+  StatusBadge,
+} from '@/Components/Patterns';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
-import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import type { DocumentSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
-import { safeHref } from '@/Utils/safeHref';
 import { entityText } from '@/Utils/entityText';
+import { safeHref } from '@/Utils/safeHref';
 
 // An active document is the healthy default and gets no badge.
 const INACTIVE: StatusPresentation = { label: 'Neaktyvus', role: 'neutral', icon: CircleSlash };
@@ -66,5 +72,7 @@ const props = defineProps<{
 const showHref = computed(() => route('documents.show', props.document.id));
 const institutionName = computed(() => getSearchTranslation(props.document, 'institution_name'));
 // Search documents store Unix seconds.
-const documentDate = computed(() => (props.document.document_date ? formatDate(props.document.document_date * 1000) : null));
+const documentDate = computed(() =>
+  props.document.document_date ? formatDate(props.document.document_date * 1000) : null,
+);
 </script>

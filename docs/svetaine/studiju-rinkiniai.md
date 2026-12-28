@@ -77,13 +77,13 @@ Atlikęs pakeitimus spausk **Išsaugoti**.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
-| Sukurti rinkinį | – | ✓ (savo padaliniui) | ✓ (visiems) |
-| Redaguoti rinkinį ir dalykus | – | ✓ (savo padalinio) | ✓ (visų) |
-| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                        | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
+| ------------------------------- | -------------------- | -------------------------- | ------------------------ |
+| Matyti sąrašą                   | –                    | ✓ (savo padalinio)         | ✓ (visus)                |
+| Sukurti rinkinį                 | –                    | ✓ (savo padaliniui)        | ✓ (visiems)              |
+| Redaguoti rinkinį ir dalykus    | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Trinti į šiukšliadėžę / atkurti | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Ištrinti visam laikui           | –                    | –                          | ✓                        |
 
 Šias atsakomybes turi:
 

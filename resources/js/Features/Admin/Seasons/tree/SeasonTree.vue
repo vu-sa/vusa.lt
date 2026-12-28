@@ -46,22 +46,25 @@ import FirTree from './FirTree.vue';
 import TreeSaulute from './TreeSaulute.vue';
 import { TREE_VIEWBOX, treeShape, type Point } from './treeShape';
 
-const props = withDefaults(defineProps<{
-  label: string;
-  /** The tree turns a little toward the pointer. */
-  sway?: boolean;
-  /** The tree turns slowly on its own. */
-  spin?: boolean;
-  /** Fill the parent's height instead of following the width. */
-  fill?: boolean;
-  /** Snow settled on the branches, 0–1 (the season's progress). */
-  snow?: number;
-}>(), {
-  sway: false,
-  spin: false,
-  fill: false,
-  snow: 0,
-});
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    /** The tree turns a little toward the pointer. */
+    sway?: boolean;
+    /** The tree turns slowly on its own. */
+    spin?: boolean;
+    /** Fill the parent's height instead of following the width. */
+    fill?: boolean;
+    /** Snow settled on the branches, 0–1 (the season's progress). */
+    snow?: number;
+  }>(),
+  {
+    sway: false,
+    spin: false,
+    fill: false,
+    snow: 0,
+  },
+);
 
 const emit = defineEmits<{
   pointermove: [event: PointerEvent];
@@ -103,7 +106,8 @@ const onPointerEnter = () => {
 };
 
 /** Only a hovering mouse turns the tree: a pan, pinch or drag would redraw every branch on each move. */
-const turnsTree = (event: PointerEvent) => props.sway && event.pointerType === 'mouse' && event.buttons === 0;
+const turnsTree = (event: PointerEvent) =>
+  props.sway && event.pointerType === 'mouse' && event.buttons === 0;
 
 const onPointerMove = (event: PointerEvent) => {
   emit('pointermove', event);
@@ -167,7 +171,11 @@ const tick = (time: number) => {
 };
 
 const start = () => {
-  if ((props.sway || props.spin) && frame === null && typeof requestAnimationFrame !== 'undefined') {
+  if (
+    (props.sway || props.spin) &&
+    frame === null &&
+    typeof requestAnimationFrame !== 'undefined'
+  ) {
     frame = requestAnimationFrame(tick);
   }
 };
@@ -183,12 +191,15 @@ const onPointerLeave = (event: PointerEvent) => {
 
 onMounted(start);
 // Switched off mid-turn: ease back to facing front.
-watch(() => props.sway, (sway) => {
-  if (!sway) {
-    swayOffset.value = 0;
-    start();
-  }
-});
+watch(
+  () => props.sway,
+  (sway) => {
+    if (!sway) {
+      swayOffset.value = 0;
+      start();
+    }
+  },
+);
 
 onBeforeUnmount(() => {
   resizes?.disconnect();

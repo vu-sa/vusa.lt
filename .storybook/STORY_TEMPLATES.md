@@ -84,7 +84,8 @@ const meta = preview.type<{ args: { state: 'results' | 'loading' | 'empty' } }>(
   args: { state: 'results' },
   render: renderPage<{ state: string }>(MyPage, {
     props: ({ state }) => ({ items: state === 'results' ? items : [] }),
-    apiRoutes: ({ state }) => publicSearchRoutes(state === 'loading' ? 'pending' : { public_news: documents }),
+    apiRoutes: ({ state }) =>
+      publicSearchRoutes(state === 'loading' ? 'pending' : { public_news: documents }),
   }),
 });
 ```
@@ -115,10 +116,11 @@ const meta = preview.type<{ args: GroupArgs }>().meta({
 export default meta;
 
 export const Default = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: { MainPart, SubPart },
     setup: () => ({ args }),
-    template: '<div class="bg-background p-6"><MainPart :tone="args.tone"><SubPart /></MainPart></div>',
+    template:
+      '<div class="bg-background p-6"><MainPart :tone="args.tone"><SubPart /></MainPart></div>',
   }),
 });
 

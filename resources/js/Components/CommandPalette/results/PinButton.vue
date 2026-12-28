@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="u-touch flex shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+    class="flex shrink-0 items-center justify-center text-muted-foreground transition-colors u-touch hover:text-foreground"
     :class="{ 'text-foreground': pinned }"
     :aria-pressed="pinned"
     :aria-label="pinned ? $t('shell.palette.unpin') : $t('shell.palette.pin')"
@@ -13,8 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Star } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 defineProps<{ pinned: boolean }>();
 

@@ -10,7 +10,11 @@
            rather than letting it push the whole page sideways. -->
       <div class="overflow-x-auto">
         <div class="inline-block border">
-          <MainNavigationMenuContent :item="toPreviewItem(root)" is-used-without-root are-links-disabled />
+          <MainNavigationMenuContent
+            :item="toPreviewItem(root)"
+            is-used-without-root
+            are-links-disabled
+          />
         </div>
       </div>
     </div>
@@ -18,7 +22,6 @@
 </template>
 
 <script setup lang="ts">
-
 import MainNavigationMenuContent from '@/Components/Public/Nav/MainNavigationMenuContent.vue';
 
 import { toPreviewItem } from './toPreviewItem';

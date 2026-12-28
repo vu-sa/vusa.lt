@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import IndexSettings from '@/Pages/Admin/Settings/IndexSettings.vue';
 
@@ -8,7 +8,7 @@ function createWrapper() {
 }
 
 const tileHrefs = (wrapper: ReturnType<typeof mount>, category: string) =>
-  wrapper.findAll(`[data-category="${category}"] a`).map(link => link.attributes('href'));
+  wrapper.findAll(`[data-category="${category}"] a`).map((link) => link.attributes('href'));
 
 describe('IndexSettings', () => {
   it('renders one navigation tile per general settings page', () => {

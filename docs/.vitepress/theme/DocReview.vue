@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useData } from 'vitepress'
-import { computed } from 'vue'
+import { useData } from 'vitepress';
+import { computed } from 'vue';
 
-const { frontmatter } = useData()
-const labels: Record<string, string> = { draft: 'Rašoma', partial: 'Dalinis' }
-const status = computed(() => labels[frontmatter.value.doc_status])
+const { frontmatter } = useData();
+const labels: Record<string, string> = { draft: 'Rašoma', partial: 'Dalinis' };
+const status = computed(() => labels[frontmatter.value.doc_status]);
 </script>
 
 <template>
@@ -24,5 +24,8 @@ const status = computed(() => labels[frontmatter.value.doc_status])
   color: var(--vp-c-text-2);
   font-size: 13px;
 }
-.doc-review > span:first-child { font-weight: 600; color: var(--vp-c-text-1); }
+.doc-review > span:first-child {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
 </style>

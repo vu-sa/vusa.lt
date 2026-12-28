@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import CollectionSkeleton from '../Skeletons/CollectionSkeleton.vue';
-import RecordSkeleton from '../Skeletons/RecordSkeleton.vue';
 import FormSkeleton from '../Skeletons/FormSkeleton.vue';
+import RecordSkeleton from '../Skeletons/RecordSkeleton.vue';
 import SectionCardSkeleton from '../Skeletons/SectionCardSkeleton.vue';
 
 describe('Skeletons (Patterns)', () => {
@@ -45,7 +45,9 @@ describe('Skeletons (Patterns)', () => {
       });
 
       expect(wrapper.find('[data-slot="form-skeleton"]').exists()).toBe(true);
-      expect(wrapper.get('[data-slot="form-skeleton"]').element.children[1]?.children).toHaveLength(3);
+      expect(wrapper.get('[data-slot="form-skeleton"]').element.children[1]?.children).toHaveLength(
+        3,
+      );
     });
   });
 
@@ -56,7 +58,9 @@ describe('Skeletons (Patterns)', () => {
       });
 
       expect(wrapper.find('[data-slot="section-card-skeleton"]').exists()).toBe(true);
-      expect(wrapper.get('[data-slot="section-card-skeleton"]').element.lastElementChild?.children).toHaveLength(4);
+      expect(
+        wrapper.get('[data-slot="section-card-skeleton"]').element.lastElementChild?.children,
+      ).toHaveLength(4);
     });
   });
 });

@@ -1,3 +1,5 @@
+import { usePage } from '@inertiajs/vue3';
+import { useLocalStorage, useDebounceFn } from '@vueuse/core';
 /**
  * Public Multi-Search Composable
  *
@@ -13,13 +15,17 @@
  * MeetingSearchService) so behavior stays consistent with the dedicated pages.
  */
 import { reactive, ref, computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
-import { useLocalStorage, useDebounceFn } from '@vueuse/core';
 
 import { documentWithMatch, type HighlightedHit } from '@/Search/core/matches';
 import { buildProfileParams } from '@/Search/core/profiles';
-import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
 import { createSearchReporter } from '@/Search/core/searchReporter';
+import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
+import {
+  CALENDAR_BROWSE_SORT,
+  CALENDAR_COLLECTION,
+  CALENDAR_RELEVANCE_SORT,
+  CALENDAR_SEARCH_DEFAULTS,
+} from '@/Search/public/calendar';
 import {
   DOCUMENT_ACTIVE_FILTER,
   DOCUMENT_BROWSE_SORT,
@@ -38,10 +44,18 @@ import {
   MEETING_RELEVANCE_SORT,
   meetingSearchDefaults,
 } from '@/Search/public/meetings';
-import { CALENDAR_BROWSE_SORT, CALENDAR_COLLECTION, CALENDAR_RELEVANCE_SORT, CALENDAR_SEARCH_DEFAULTS } from '@/Search/public/calendar';
-import { NEWS_BROWSE_SORT, NEWS_COLLECTION, NEWS_RELEVANCE_SORT, NEWS_SEARCH_DEFAULTS } from '@/Search/public/news';
-import { PAGE_BROWSE_SORT, PAGE_COLLECTION, PAGE_RELEVANCE_SORT, PAGE_SEARCH_DEFAULTS } from '@/Search/public/pages';
-
+import {
+  NEWS_BROWSE_SORT,
+  NEWS_COLLECTION,
+  NEWS_RELEVANCE_SORT,
+  NEWS_SEARCH_DEFAULTS,
+} from '@/Search/public/news';
+import {
+  PAGE_BROWSE_SORT,
+  PAGE_COLLECTION,
+  PAGE_RELEVANCE_SORT,
+  PAGE_SEARCH_DEFAULTS,
+} from '@/Search/public/pages';
 import type { PageProps } from '@/Types/index';
 
 export type SearchCollectionId =
@@ -106,7 +120,8 @@ const PRIORITY: SearchCollectionId[] = [
   'calendar',
 ];
 
-const hasRealQuery = (query: string): boolean => Boolean(query) && query.trim() !== '' && query.trim() !== '*';
+const hasRealQuery = (query: string): boolean =>
+  Boolean(query) && query.trim() !== '' && query.trim() !== '*';
 
 const COLLECTIONS: CollectionDef[] = [
   {
@@ -115,9 +130,7 @@ const COLLECTIONS: CollectionDef[] = [
     fallbackName: INSTITUTION_COLLECTION,
     buildParams: (query, locale) => ({
       ...institutionSearchDefaults(locale),
-      sort_by: hasRealQuery(query)
-        ? INSTITUTION_RELEVANCE_SORT
-        : institutionBrowseSort(locale),
+      sort_by: hasRealQuery(query) ? INSTITUTION_RELEVANCE_SORT : institutionBrowseSort(locale),
     }),
   },
   {
@@ -133,7 +146,7 @@ const COLLECTIONS: CollectionDef[] = [
     id: 'documents',
     configKey: DOCUMENT_COLLECTION,
     fallbackName: DOCUMENT_COLLECTION,
-    buildParams: query => ({
+    buildParams: (query) => ({
       ...DOCUMENT_SEARCH_DEFAULTS,
       sort_by: hasRealQuery(query) ? '_text_match:desc,document_date:desc' : DOCUMENT_BROWSE_SORT,
       filter_by: DOCUMENT_ACTIVE_FILTER,
@@ -143,7 +156,7 @@ const COLLECTIONS: CollectionDef[] = [
     id: 'news',
     configKey: NEWS_COLLECTION,
     fallbackName: NEWS_COLLECTION,
-    buildParams: query => ({
+    buildParams: (query) => ({
       ...NEWS_SEARCH_DEFAULTS,
       sort_by: hasRealQuery(query) ? NEWS_RELEVANCE_SORT : NEWS_BROWSE_SORT,
     }),
@@ -152,7 +165,7 @@ const COLLECTIONS: CollectionDef[] = [
     id: 'pages',
     configKey: PAGE_COLLECTION,
     fallbackName: PAGE_COLLECTION,
-    buildParams: query => ({
+    buildParams: (query) => ({
       ...PAGE_SEARCH_DEFAULTS,
       sort_by: hasRealQuery(query) ? PAGE_RELEVANCE_SORT : PAGE_BROWSE_SORT,
     }),
@@ -161,14 +174,14 @@ const COLLECTIONS: CollectionDef[] = [
     id: 'calendar',
     configKey: CALENDAR_COLLECTION,
     fallbackName: CALENDAR_COLLECTION,
-    buildParams: query => ({
+    buildParams: (query) => ({
       ...CALENDAR_SEARCH_DEFAULTS,
       sort_by: hasRealQuery(query) ? CALENDAR_RELEVANCE_SORT : CALENDAR_BROWSE_SORT,
     }),
   },
 ];
 
-const ALL_IDS = COLLECTIONS.map(c => c.id);
+const ALL_IDS = COLLECTIONS.map((c) => c.id);
 
 const createEmptySection = (): SectionState => ({
   hits: [],
@@ -179,7 +192,13 @@ const createEmptySection = (): SectionState => ({
   topScore: 0n,
 });
 
-export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: number; filteredPerPage: number }) => {
+export const usePublicMultiSearch = ({
+  perPage,
+  filteredPerPage,
+}: {
+  perPage: number;
+  filteredPerPage: number;
+}) => {
   const page = usePage<PageProps>();
 
   const query = ref('');
@@ -194,15 +213,15 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
    * Empty means "no filter, show everything"; checking one or more narrows the results down to just
    * those types. Persisted so the user's choice sticks.
    */
-  const enabledCollections = useLocalStorage<SearchCollectionId[]>(
-    'public-search-collections',
-    [],
-  );
+  const enabledCollections = useLocalStorage<SearchCollectionId[]>('public-search-collections', []);
 
   const recentSearches = useLocalStorage<string[]>('public-search-recent', []);
 
   const sections = reactive(
-    Object.fromEntries(COLLECTIONS.map(c => [c.id, createEmptySection()])) as Record<SearchCollectionId, SectionState>,
+    Object.fromEntries(COLLECTIONS.map((c) => [c.id, createEmptySection()])) as Record<
+      SearchCollectionId,
+      SectionState
+    >,
   );
 
   let abortController: AbortController | null = null;
@@ -221,7 +240,8 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
   /** Whether a collection's results should currently be displayed — everything, unless filtered. */
   const isVisible = (id: SearchCollectionId): boolean => !hasCollectionFilter() || isEnabled(id);
 
-  const collectionName = (def: CollectionDef): string => config()?.collections?.[def.configKey] || def.fallbackName;
+  const collectionName = (def: CollectionDef): string =>
+    config()?.collections?.[def.configKey] || def.fallbackName;
 
   /**
    * Hidden collections (filtered out) only need enough hits to keep their `found` count for the
@@ -235,7 +255,11 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
     return hasCollectionFilter() ? filteredPerPage : perPage;
   };
 
-  const buildSearch = (def: CollectionDef, q: string, pageNum: number): Record<string, unknown> => ({
+  const buildSearch = (
+    def: CollectionDef,
+    q: string,
+    pageNum: number,
+  ): Record<string, unknown> => ({
     collection: collectionName(def),
     q: q || '*',
     per_page: collectionPerPage(def.id),
@@ -260,10 +284,15 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
         'X-TYPESENSE-API-KEY': cfg.apiKey,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ searches: searches.map((search) => {
-        const base = Object.entries(cfg.collections ?? {}).find(([, name]) => name === search.collection)?.[0] ?? String(search.collection);
-        return buildProfileParams(cfg.searchProfiles?.[base], search, locale());
-      }) }),
+      body: JSON.stringify({
+        searches: searches.map((search) => {
+          const base =
+            Object.entries(cfg.collections ?? {}).find(
+              ([, name]) => name === search.collection,
+            )?.[0] ?? String(search.collection);
+          return buildProfileParams(cfg.searchProfiles?.[base], search, locale());
+        }),
+      }),
       signal,
     });
 
@@ -292,13 +321,12 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
       return;
     }
 
-    const hits = (result.hits ?? []).map(hit => documentWithMatch(hit));
+    const hits = (result.hits ?? []).map((hit) => documentWithMatch(hit));
     section.totalHits = result.found ?? 0;
 
     if (append) {
       section.hits = [...section.hits, ...hits];
-    }
-    else {
+    } else {
       section.hits = hits;
       section.page = 1;
       section.topScore = parseMatchScore(result.hits?.[0]);
@@ -312,7 +340,10 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
     if (!trimmed || trimmed === '*') {
       return;
     }
-    recentSearches.value = [trimmed, ...recentSearches.value.filter(s => s !== trimmed)].slice(0, MAX_RECENT);
+    recentSearches.value = [trimmed, ...recentSearches.value.filter((s) => s !== trimmed)].slice(
+      0,
+      MAX_RECENT,
+    );
   };
 
   const searchReporter = createSearchReporter('global');
@@ -341,7 +372,7 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
     try {
       // Every collection is always queried (regardless of which are enabled) so the sidebar
       // can keep showing accurate counts for collections the user has toggled off.
-      const searches = COLLECTIONS.map(def => buildSearch(def, trimmed, 1));
+      const searches = COLLECTIONS.map((def) => buildSearch(def, trimmed, 1));
       const data = await runMultiSearch(searches, signal);
       if (signal.aborted) return;
 
@@ -354,14 +385,12 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
       if (hasRealQuery(trimmed)) {
         searchReporter.report(trimmed, totalResultCount.value);
       }
-    }
-    catch (error) {
+    } catch (error) {
       if (ErrorUtils.isAbortError(error)) {
         return;
       }
       searchError.value = ErrorUtils.fromError(error, 'multi-search').userMessage;
-    }
-    finally {
+    } finally {
       if (abortController?.signal === signal) {
         isSearching.value = false;
         abortController = null;
@@ -380,15 +409,14 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
       debouncedSearch.cancel();
       // Submitting is an explicit signal, so the term is reported without waiting to settle.
       void performSearch(q).then(() => searchReporter.flush());
-    }
-    else {
+    } else {
       void debouncedSearch(q);
     }
   };
 
   const loadMore = async (id: SearchCollectionId): Promise<void> => {
     const section = sections[id];
-    const def = COLLECTIONS.find(c => c.id === id);
+    const def = COLLECTIONS.find((c) => c.id === id);
     if (!def || section.isLoadingMore || !section.hasMore) {
       return;
     }
@@ -398,13 +426,11 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
       const data = await runMultiSearch([buildSearch(def, query.value, section.page + 1)]);
       section.page += 1;
       applyResult(id, data.results?.[0], true);
-    }
-    catch (error) {
+    } catch (error) {
       if (!ErrorUtils.isAbortError(error)) {
         searchError.value = ErrorUtils.fromError(error, 'load-more').userMessage;
       }
-    }
-    finally {
+    } finally {
       section.isLoadingMore = false;
     }
   };
@@ -413,7 +439,7 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
   // refetch is needed — the previously-fetched hits aren't enough once a type becomes visible.
   const toggleCollection = (id: SearchCollectionId): void => {
     enabledCollections.value = isEnabled(id)
-      ? enabledCollections.value.filter(c => c !== id)
+      ? enabledCollections.value.filter((c) => c !== id)
       : [...enabledCollections.value, id];
 
     void performSearch(query.value);
@@ -434,7 +460,7 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
   };
 
   const removeRecentSearch = (s: string): void => {
-    recentSearches.value = recentSearches.value.filter(item => item !== s);
+    recentSearches.value = recentSearches.value.filter((item) => item !== s);
   };
 
   const clearRecentSearches = (): void => {
@@ -443,9 +469,8 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
 
   /** Section ids that currently have results, ordered by relevance (top score), then priority. */
   const orderedSections = computed<SearchCollectionId[]>(() =>
-    COLLECTIONS
-      .filter(def => isVisible(def.id) && sections[def.id].totalHits > 0)
-      .map(def => def.id)
+    COLLECTIONS.filter((def) => isVisible(def.id) && sections[def.id].totalHits > 0)
+      .map((def) => def.id)
       .sort((a, b) => {
         const scoreA = sections[a].topScore;
         const scoreB = sections[b].topScore;
@@ -453,10 +478,12 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
           return scoreB > scoreA ? 1 : -1;
         }
         return PRIORITY.indexOf(a) - PRIORITY.indexOf(b);
-      }));
+      }),
+  );
 
   const totalResultCount = computed(() =>
-    ALL_IDS.reduce((sum, id) => (isVisible(id) ? sum + sections[id].totalHits : sum), 0));
+    ALL_IDS.reduce((sum, id) => (isVisible(id) ? sum + sections[id].totalHits : sum), 0),
+  );
 
   const hasAnyResults = computed(() => orderedSections.value.length > 0);
 

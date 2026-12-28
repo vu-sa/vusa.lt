@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -51,11 +51,13 @@ describe('ImageAccessibilityDialog', () => {
   // because modifier-prefixed classes are a separate group.
   it('aligns the guidance toggle with the checkbox below it', async () => {
     const wrapper = await mountDialog();
-    const toggle = wrapper.findAll('button').find(button => button.text().includes('rich-content.examples'))!;
+    const toggle = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.examples'))!;
     const classes = toggle.classes();
 
     expect(classes).toContain('has-[>svg]:p-0');
-    expect(classes.some(name => /(^|:)px-\d/.test(name))).toBe(false);
+    expect(classes.some((name) => /(^|:)px-\d/.test(name))).toBe(false);
   });
 
   it('submits the trimmed values and closes', async () => {

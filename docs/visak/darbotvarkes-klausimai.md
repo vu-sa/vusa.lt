@@ -141,13 +141,13 @@ Redagavimo lange rodomas prieigos paaiškinimas ir viešos eilutės peržiūra.
 Kol tipas nepažymėtas, klausimas laikomas nepilnu, o jo puslapis prasideda tipo pasirinkimu. Vėliau tipas
 keičiamas pieštuku virš pavadinimo arba per **Redaguoti**.
 
-| Tipas | Kada | Reikia balsavimo? |
-|---|---|---|
-| **Klausimas su balsavimu** | Dėl klausimo sprendžiama balsuojant ar bendru sutarimu | Taip |
-| **Aptarimas** | Klausimas pristatomas ar aptariamas, bet dėl jo nebalsuojama | Ne |
-| **Atidėtas** | Svarstymas perkeliamas į vėlesnį posėdį | Ne |
-| **Išbrauktas** | Klausimas išbrauktas iš darbotvarkės ar atsiimtas ir nesvarstomas | Ne |
-| **Pertrauka** | Pertrauka tarp klausimų | Ne |
+| Tipas                      | Kada                                                              | Reikia balsavimo? |
+| -------------------------- | ----------------------------------------------------------------- | ----------------- |
+| **Klausimas su balsavimu** | Dėl klausimo sprendžiama balsuojant ar bendru sutarimu            | Taip              |
+| **Aptarimas**              | Klausimas pristatomas ar aptariamas, bet dėl jo nebalsuojama      | Ne                |
+| **Atidėtas**               | Svarstymas perkeliamas į vėlesnį posėdį                           | Ne                |
+| **Išbrauktas**             | Klausimas išbrauktas iš darbotvarkės ar atsiimtas ir nesvarstomas | Ne                |
+| **Pertrauka**              | Pertrauka tarp klausimų                                           | Ne                |
 
 Pasirinkus **Klausimas su balsavimu**, automatiškai pridedamas pirmas balsavimas.
 
@@ -177,11 +177,11 @@ pagrindinį juo tapdavo kitas.
 
 Kiekviename balsavime žymimi du pagrindiniai laukai ir neprivalomas vertinimas:
 
-| Laukas | Reikšmės |
-|---|---|
-| **Sprendimas** – ar institucija klausimą priėmė | Priimtas · Nepriimtas · Susilaikyta |
-| **Studentų balsas** – kaip balsavo studentų atstovai | Pritarė · Nepritarė · Susilaikė |
-| **Nauda studentams** (neprivaloma) – ar sprendimas palankus studentams | Palanku · Nepalanku · Neutralu |
+| Laukas                                                                 | Reikšmės                            |
+| ---------------------------------------------------------------------- | ----------------------------------- |
+| **Sprendimas** – ar institucija klausimą priėmė                        | Priimtas · Nepriimtas · Susilaikyta |
+| **Studentų balsas** – kaip balsavo studentų atstovai                   | Pritarė · Nepritarė · Susilaikė     |
+| **Nauda studentams** (neprivaloma) – ar sprendimas palankus studentams | Palanku · Nepalanku · Neutralu      |
 
 Tais pačiais žodžiais reikšmės rodomos ir sąrašo filtruose. **Bendru sutarimu** teigiamai pažymi
 sprendimą ir studentų balsą. Jis išsijungia pats, jei kuris nors iš jų pakeičiamas.
@@ -248,10 +248,10 @@ Ankstesni tekstai liko savo vietoje.
 Čia rašoma, kas pristatyta, ką kas pasakė ir kas nutarta. Tai, ką apie klausimą galvoja studentai, turi atskirą lauką
 [Studentų pozicija](#studentu-pozicija). Prieš posėdį galima įrašyti jau žinomą kontekstą, o po posėdžio jį papildyti.
 
-| | Pavyzdys |
-|---|---|
-| Aišku | Pristatyti programos pakeitimai. Diskutuota dėl praktikos trukmės, sutarta ją palikti. |
-| Neaišku | Aptarta, pritarta. |
+|         | Pavyzdys                                                                               |
+| ------- | -------------------------------------------------------------------------------------- |
+| Aišku   | Pristatyti programos pakeitimai. Diskutuota dėl praktikos trukmės, sutarta ją palikti. |
+| Neaišku | Aptarta, pritarta.                                                                     |
 
 Viešo klausimo svarstymo eiga ir studentų pozicija rodomos vusa.lt, todėl žmonių vardų jose nerašoma.
 
@@ -278,10 +278,10 @@ Anksčiau ji buvo pildoma redagavimo formoje, o neužpildyti laukai puslapyje ne
 Tai studentų nuomonė ir jos priežastys, o ne posėdžio protokolas. Prieš posėdį ji padeda pasiruošti kalbėti,
 o po posėdžio įrašoma, net jei jame nebuvo pasakyta. Kas iš tikrųjų pasakyta ir kaip kiti reagavo, rašoma svarstymo eigoje.
 
-| | Pavyzdys |
-|---|---|
-| Aišku | Pritariame, nes liks laiko mainams. Apklausoje to prašė 38 studentai. |
-| Neaišku | Pritarėme. |
+|         | Pavyzdys                                                              |
+| ------- | --------------------------------------------------------------------- |
+| Aišku   | Pritariame, nes liks laiko mainams. Apklausoje to prašė 38 studentai. |
+| Neaišku | Pritarėme.                                                            |
 
 Balsas jau pažymėtas prie rezultato, todėl svarbiausia paaiškinti kodėl, ypač kai balsuota prieš ar susilaikyta.
 
@@ -290,12 +290,12 @@ Keli žmonės vienu metu gali pildyti skirtingus laukus. Jei du žmonės keičia
 
 Klausime pagal šabloną **Darbuotojo atestacija ar konkursas** yra keturi laukai:
 
-| Laukas | Ką rašyti | Ar perduodamas kitai institucijai |
-|---|---|---|
-| **Studentų nuomonė** | Kodėl studentai balsavo taip, kaip balsavo | Taip |
-| **Studentų argumentai** | Faktai, studentų atsiliepimai, apklausų rezultatai | Taip |
-| **Vertinimo formos pastabos** | Į ką atkreiptas dėmesys vertinimo formoje | Ne |
-| **Kitų komisijos narių argumentai** | Kaip savo sprendimą aiškino kiti nariai | Ne |
+| Laukas                              | Ką rašyti                                          | Ar perduodamas kitai institucijai |
+| ----------------------------------- | -------------------------------------------------- | --------------------------------- |
+| **Studentų nuomonė**                | Kodėl studentai balsavo taip, kaip balsavo         | Taip                              |
+| **Studentų argumentai**             | Faktai, studentų atsiliepimai, apklausų rezultatai | Taip                              |
+| **Vertinimo formos pastabos**       | Į ką atkreiptas dėmesys vertinimo formoje          | Ne                                |
+| **Kitų komisijos narių argumentai** | Kaip savo sprendimą aiškino kiti nariai            | Ne                                |
 
 Prie antraštės rodoma, kiek laukų užpildyta, pavyzdžiui, **2 / 4**. Patvirtinti klausimą galima ir neužpildžius visų.
 Jei studentai balsavo prieš ar susilaikė, primenama poziciją pagrįsti. Jau patvirtintame klausime prieš rašant
@@ -496,15 +496,14 @@ paties posėdžio redaguoti negalima. Ši teisė neleidžia perrikiuoti, redaguo
 klausimų ir nesuteikia prieigos prie neviešo jų turinio. Vien posėdžio peržiūros teisės
 neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 
-
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovai ir posėdžių registruotojai | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
-|---|---|---|---|---|---|---|
-| Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Pridėti klausimų | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Veiksmas                                     | Bet kuris narys | Institucijos narys posėdžio metu | Atstovai ir posėdžių registruotojai | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+| -------------------------------------------- | --------------- | -------------------------------- | ----------------------------------- | -------------------------- | -------------------------------------- | -------------------------------------- |
+| Matyti viešo posėdžio klausimus (be pastabų) | ✓               | ✓                                | ✓                                   | ✓                          | ✓                                      | ✓                                      |
+| Matyti klausimą su pastabomis                | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | ✓, visų padalinių                      | ✓                                      |
+| Pridėti klausimų                             | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Keisti tvarką                                | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Žymėti rezultatą, redaguoti, ištrinti        | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Susieti ir atsieti problemas                 | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
 
 Šias atsakomybes turi:
 

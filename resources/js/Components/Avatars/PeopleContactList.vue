@@ -6,7 +6,14 @@
       :class="['flex flex-wrap items-center gap-x-4 gap-y-3', people.length > 1 && 'py-3']"
     >
       <div class="flex min-w-0 flex-1 basis-56 items-center gap-3">
-        <UserAvatar :user="{ id: person.id, name: person.name, profile_photo_path: person.profile_photo_path }" :size="compact ? 32 : 40" />
+        <UserAvatar
+          :user="{
+            id: person.id,
+            name: person.name,
+            profile_photo_path: person.profile_photo_path,
+          }"
+          :size="compact ? 32 : 40"
+        />
         <div class="min-w-0">
           <p class="truncate font-semibold text-foreground">
             {{ person.name }}
@@ -14,7 +21,14 @@
           <slot name="details" :person />
         </div>
       </div>
-      <Button v-if="person.email" as-child variant="outline" size="sm" voice="sentence" class="w-full sm:w-auto">
+      <Button
+        v-if="person.email"
+        as-child
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        class="w-full sm:w-auto"
+      >
         <a :href="`mailto:${person.email}`">
           <Mail aria-hidden="true" />
           {{ $t('Parašyti') }}

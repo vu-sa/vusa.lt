@@ -23,10 +23,7 @@ const baseTabs = [
   { value: 'people' as const, label: 'Atstovai', icon: Users },
 ];
 
-const allTabs = [
-  ...baseTabs,
-  { value: 'documents' as const, label: 'Dokumentai', icon: FileText },
-];
+const allTabs = [...baseTabs, { value: 'documents' as const, label: 'Dokumentai', icon: FileText }];
 
 const panelCopy: Record<TabKey, string> = {
   overview: 'Pagrindiniai kadencijos rodikliai ir apibendrinta padalinio veikla.',
@@ -91,7 +88,10 @@ export const Default = meta.story({
     await userEvent.click(meetingsTab);
     await expect(meetingsTab).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{ArrowRight}');
-    await expect(canvas.getByRole('tab', { name: 'Atstovai' })).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByRole('tab', { name: 'Atstovai' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   },
 });
 
@@ -186,7 +186,7 @@ export const Overflow = meta.story({
     components: { TabStrip },
     setup() {
       const current = ref('overview');
-      const tabs = allTabs.map(tab => ({
+      const tabs = allTabs.map((tab) => ({
         ...tab,
         id: `overflow-tab-${tab.value}`,
         panelId: `overflow-panel-${tab.value}`,
@@ -220,7 +220,9 @@ export const Overflow = meta.story({
     const wheel = new WheelEvent('wheel', { deltaY: 1000, bubbles: true, cancelable: true });
     await fireEvent(list, wheel);
     await expect(wheel.defaultPrevented).toBe(true);
-    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Tolesni skirtukai' })).toBeNull());
+    await waitFor(() =>
+      expect(canvas.queryByRole('button', { name: 'Tolesni skirtukai' })).toBeNull(),
+    );
     const atEnd = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
     await fireEvent(list, atEnd);
     await expect(atEnd.defaultPrevented).toBe(false);

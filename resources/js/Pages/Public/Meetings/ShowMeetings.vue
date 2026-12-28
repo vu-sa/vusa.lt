@@ -17,7 +17,10 @@
       <div class="space-y-4" data-nosnippet>
         <!-- Search Bar, Filter Toggle + View Mode -->
         <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <PublicSearchInput v-model="searchInput" :placeholder="$t('search.search_meetings_placeholder')" />
+          <PublicSearchInput
+            v-model="searchInput"
+            :placeholder="$t('search.search_meetings_placeholder')"
+          />
 
           <!-- Filter Button (opens filter popovers row) -->
           <FilterToggle
@@ -30,7 +33,12 @@
               <IFluentFilter20Regular class="size-4" />
             </template>
             <template #trailing>
-              <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+              <IFluentChevronDown16Regular
+                :class="[
+                  'size-3.5 transition-transform duration-200',
+                  showFilterBar && 'rotate-180',
+                ]"
+              />
             </template>
           </FilterToggle>
 
@@ -45,7 +53,8 @@
           <!-- Years Filter Popover -->
           <PublicFilterPopover
             :label="$t('search.years')"
-            :options="yearOptions" field="year"
+            :options="yearOptions"
+            field="year"
             :selected="selectedYears"
             trigger-class="h-9 px-3"
             @toggle="toggleYear"
@@ -55,7 +64,8 @@
           <!-- Tenant / Padalinys Filter Popover -->
           <PublicFilterPopover
             :label="$t('Padalinys')"
-            :options="tenantOptions" field="tenant_shortname"
+            :options="tenantOptions"
+            field="tenant_shortname"
             :selected="filters.tenants || []"
             searchable
             :search-placeholder="`${$t('Ieškoti padalinio')}...`"
@@ -68,7 +78,8 @@
           <PublicFilterPopover
             v-if="institutionTypeOptions.length > 0"
             :label="$t('search.institution_type')"
-            :options="institutionTypeOptions" field="institution_type_title"
+            :options="institutionTypeOptions"
+            field="institution_type_title"
             :selected="filters.institutionTypes || []"
             searchable
             :search-placeholder="`${$t('Ieškoti tipo')}...`"
@@ -79,15 +90,12 @@
         </div>
 
         <!-- Active Filter Tags -->
-        <div
-          v-if="hasActiveFilters"
-          class="flex flex-wrap items-center gap-1.5 pt-1"
-        >
+        <div v-if="hasActiveFilters" class="flex flex-wrap items-center gap-1.5 pt-1">
           <ActiveFilterChips
             class="flex-wrap"
             :chips="activeChips"
             :label="$t('common.active_filters')"
-            @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+            @remove="(id) => activeChips.find((chip) => chip.id === id)?.remove()"
             @clear="clearAllFilters"
           >
             <template #remove-icon>
@@ -98,21 +106,27 @@
       </div>
 
       <p class="mt-8 border-b border-border pb-3 text-sm text-muted-foreground" role="status">
-        {{ isSearching ? $t('search.searching') : $tChoice('search.results_count', totalHits, { count: String(totalHits) }) }}
+        {{
+          isSearching
+            ? $t('search.searching')
+            : $tChoice('search.results_count', totalHits, { count: String(totalHits) })
+        }}
       </p>
 
       <!-- Results List: the count bar above draws its first line -->
       <div>
         <!-- Initial Loading Skeletons -->
         <HairlineList v-if="isSearching && !hasResults" as="ul" class="border-t-0">
-          <MeetingResultsSkeleton
-            v-for="i in 6"
-            :key="`skeleton-${i}`"
-          />
+          <MeetingResultsSkeleton v-for="i in 6" :key="`skeleton-${i}`" />
         </HairlineList>
 
         <!-- Empty State -->
-        <PublicEmptyState v-else-if="!hasResults && !isSearching" class="mt-8" :title="$t('search.no_meetings_found')" :description="$t('search.no_results_criteria')">
+        <PublicEmptyState
+          v-else-if="!hasResults && !isSearching"
+          class="mt-8"
+          :title="$t('search.no_meetings_found')"
+          :description="$t('search.no_results_criteria')"
+        >
           <template #icon>
             <IFluentCalendarLtr24Regular aria-hidden="true" />
           </template>
@@ -125,19 +139,12 @@
 
         <!-- Results List -->
         <HairlineList v-else as="ul" class="border-t-0">
-          <MeetingCompactListItem
-            v-for="meeting in meetings"
-            :key="meeting.id"
-            :meeting
-          />
+          <MeetingCompactListItem v-for="meeting in meetings" :key="meeting.id" :meeting />
         </HairlineList>
 
         <!-- Loading More Spinner / Skeleton -->
         <HairlineList v-if="isLoadingMore" as="ul" class="border-t-0">
-          <MeetingResultsSkeleton
-            v-for="i in 2"
-            :key="`more-skeleton-${i}`"
-          />
+          <MeetingResultsSkeleton v-for="i in 2" :key="`more-skeleton-${i}`" />
         </HairlineList>
 
         <!-- Load More Button -->
@@ -154,45 +161,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { useDebounceFn, useStorage } from '@vueuse/core';
-
-import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import { PageTitleBand, PublicEmptyState, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
-import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
-import FilterToggle from '@/Components/Shared/FilterToggle.vue';
-import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
-import HairlineList from '@/Components/Public/Base/HairlineList.vue';
-import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
-import { Button } from '@/Components/ui/button';
-import MeetingCompactListItem from '@/Components/Public/Search/MeetingCompactListItem.vue';
-import MeetingResultsSkeleton from '@/Components/Public/Search/MeetingResultsSkeleton.vue';
-import { useMeetingSearch } from '@/Composables/useMeetingSearch';
-import type { MeetingSearchSort } from '@/Types/MeetingSearchTypes';
-import { TenantType } from '@/Types/enums';
-
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { ref, computed, watch, onMounted } from 'vue';
 import IFluentArrowSort24Regular from '~icons/fluent/arrow-sort-24-regular';
 import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-lines-24-regular';
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
+import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
+import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
-import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
-import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
+
+import {
+  PageTitleBand,
+  PublicEmptyState,
+  PublicSearchInput,
+  PublicSortMenu,
+  type PublicSortOption,
+} from '@/Components/Public/Base';
+import HairlineList from '@/Components/Public/Base/HairlineList.vue';
+import PublicFilterPopover, {
+  type FilterOption,
+} from '@/Components/Public/Base/PublicFilterPopover.vue';
+import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import MeetingCompactListItem from '@/Components/Public/Search/MeetingCompactListItem.vue';
+import MeetingResultsSkeleton from '@/Components/Public/Search/MeetingResultsSkeleton.vue';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
+import { Button } from '@/Components/ui/button';
+import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import { useMeetingSearch } from '@/Composables/useMeetingSearch';
+import { TenantType } from '@/Types/enums';
+import type { MeetingSearchSort } from '@/Types/MeetingSearchTypes';
 
 const page = usePage();
 
 // Breadcrumbs in band placement per redesign
 usePageBreadcrumbs(
-  () => BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createBreadcrumbItem(
-      $t('search.meeting_search_title'),
-      undefined,
-      IFluentCalendarLtr24Regular,
-    ),
-  ]),
+  () =>
+    BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createBreadcrumbItem(
+        $t('search.meeting_search_title'),
+        undefined,
+        IFluentCalendarLtr24Regular,
+      ),
+    ]),
   { placement: 'band' },
 );
 
@@ -237,7 +252,7 @@ const meetingSort = computed<MeetingSearchSort>({
 
 // Year options computed from facets
 const yearFacet = computed(() => {
-  return facets.value.find(f => f.field === 'year');
+  return facets.value.find((f) => f.field === 'year');
 });
 
 const yearOptions = computed<FilterOption[]>(() => {
@@ -245,7 +260,7 @@ const yearOptions = computed<FilterOption[]>(() => {
   if (!facet?.values) return [];
   return [...facet.values]
     .sort((a, b) => Number(b.value) - Number(a.value))
-    .map(v => ({
+    .map((v) => ({
       value: String(v.value),
       label: String(v.value),
       count: v.count,
@@ -269,7 +284,7 @@ const clearYears = () => {
 
 // Tenant options computed from facets
 const tenantFacet = computed(() => {
-  return facets.value.find(f => f.field === 'tenant_shortname');
+  return facets.value.find((f) => f.field === 'tenant_shortname');
 });
 
 const tenantOptions = computed<FilterOption[]>(() => {
@@ -277,7 +292,7 @@ const tenantOptions = computed<FilterOption[]>(() => {
   if (!facet?.values) return [];
   return [...facet.values]
     .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
-    .map(v => ({
+    .map((v) => ({
       value: String(v.value),
       label: String(v.value),
       count: v.count,
@@ -290,13 +305,13 @@ const clearTenants = () => {
 
 // Institution type options computed from facets
 const institutionTypeFacet = computed(() => {
-  return facets.value.find(f => f.field === 'institution_type_title');
+  return facets.value.find((f) => f.field === 'institution_type_title');
 });
 
 const institutionTypeOptions = computed<FilterOption[]>(() => {
   const facet = institutionTypeFacet.value;
   if (!facet?.values) return [];
-  return facet.values.map(v => ({
+  return facet.values.map((v) => ({
     value: String(v.value),
     label: String(v.label || v.value),
     count: v.count,
@@ -339,8 +354,7 @@ const debouncedSearch = useDebounceFn((query: string) => {
   const trimmed = query.trim();
   if (trimmed) {
     searchController.search(trimmed, false);
-  }
-  else {
+  } else {
     searchController.search('*', false);
   }
 }, 300);
@@ -349,12 +363,15 @@ watch(searchInput, (newQuery) => {
   debouncedSearch(newQuery);
 });
 
-watch(() => filters.value.query, (q) => {
-  const displayQ = (q === '*' || !q) ? '' : q;
-  if (displayQ !== searchInput.value) {
-    searchInput.value = displayQ;
-  }
-});
+watch(
+  () => filters.value.query,
+  (q) => {
+    const displayQ = q === '*' || !q ? '' : q;
+    if (displayQ !== searchInput.value) {
+      searchInput.value = displayQ;
+    }
+  },
+);
 
 // Extract initial params from URL on mount
 const parseInitialUrlParams = () => {
@@ -373,8 +390,7 @@ const parseInitialUrlParams = () => {
     const val = params.get(`years[${i}]`);
     if (val && !isNaN(Number(val))) {
       years.push(Number(val));
-    }
-    else {
+    } else {
       break;
     }
   }
@@ -388,8 +404,7 @@ const parseInitialUrlParams = () => {
     const val = params.get(`tenants[${i}]`);
     if (val) {
       tenants.push(val);
-    }
-    else {
+    } else {
       break;
     }
   }
@@ -403,8 +418,7 @@ const parseInitialUrlParams = () => {
     const val = params.get(`institutionTypes[${i}]`);
     if (val) {
       types.push(val);
-    }
-    else {
+    } else {
       break;
     }
   }
@@ -422,15 +436,36 @@ onMounted(async () => {
   const initialQuery = filters.value.query?.trim();
   if (initialQuery && initialQuery !== '*') {
     searchController.search(initialQuery, true);
-  }
-  else {
+  } else {
     searchController.search('*', true);
   }
 });
 const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
-  ...(hasActiveQuery.value ? [{ id: 'query', label: `"${filters.value.query.trim()}"`, remove: () => { searchInput.value = ''; } }] : []),
-  ...(filters.value.years ?? []).map((value: number) => ({ id: `0-${value}`, label: String(value), remove: () => toggleYear(String(value)) })),
-  ...(filters.value.tenants ?? []).map((value: string) => ({ id: `1-${value}`, label: value, remove: () => searchController.toggleTenant(value) })),
-  ...(filters.value.institutionTypes ?? []).map((value: string) => ({ id: `2-${value}`, label: value, remove: () => searchController.toggleInstitutionType(value) })),
+  ...(hasActiveQuery.value
+    ? [
+        {
+          id: 'query',
+          label: `"${filters.value.query.trim()}"`,
+          remove: () => {
+            searchInput.value = '';
+          },
+        },
+      ]
+    : []),
+  ...(filters.value.years ?? []).map((value: number) => ({
+    id: `0-${value}`,
+    label: String(value),
+    remove: () => toggleYear(String(value)),
+  })),
+  ...(filters.value.tenants ?? []).map((value: string) => ({
+    id: `1-${value}`,
+    label: value,
+    remove: () => searchController.toggleTenant(value),
+  })),
+  ...(filters.value.institutionTypes ?? []).map((value: string) => ({
+    id: `2-${value}`,
+    label: value,
+    remove: () => searchController.toggleInstitutionType(value),
+  })),
 ]);
 </script>

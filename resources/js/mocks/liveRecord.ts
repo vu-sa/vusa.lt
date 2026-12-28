@@ -41,7 +41,9 @@ export function createLiveRecord<T>(channel: string) {
   const loaded = ref<LiveEdit<T>[]>([]);
   let reload: ReturnType<typeof setTimeout> | undefined;
 
-  const transport = createLiveTransport((async () => ({ initEcho: () => echo })) as unknown as Transport);
+  const transport = createLiveTransport((async () => ({
+    initEcho: () => echo,
+  })) as unknown as Transport);
   const leave = transport.subscribe({ type: 'private', name: channel }, 'record.updated', () => {
     clearTimeout(reload);
     reload = setTimeout(() => {
@@ -62,7 +64,11 @@ export function createLiveRecord<T>(channel: string) {
       saved.value = [...saved.value, edit];
       deliver({ actor: edit.actor, at: new Date().toISOString(), deleted: edit.deletes ?? false });
     },
-    pageProps: (props: T): T => loaded.value.reduce((current, edit) => edit.apply?.(current as never) as T ?? current, props),
+    pageProps: (props: T): T =>
+      loaded.value.reduce(
+        (current, edit) => (edit.apply?.(current as never) as T) ?? current,
+        props,
+      ),
   };
 }
 
@@ -77,7 +83,7 @@ const LiveRecordStage = defineComponent({
   emits: ['restart'],
   setup(props, { emit }) {
     const record = createLiveRecord<never>(props.channel);
-    provide(RECORD_PROPS_PATCH, pageProps => record.pageProps(pageProps as never));
+    provide(RECORD_PROPS_PATCH, (pageProps) => record.pageProps(pageProps as never));
 
     const playing = ref(false);
     let timer: ReturnType<typeof setInterval> | undefined;
@@ -87,13 +93,13 @@ const LiveRecordStage = defineComponent({
     };
     onScopeDispose(stop);
 
-    const deleted = computed(() => record.saved.value.some(edit => edit.deletes));
+    const deleted = computed(() => record.saved.value.some((edit) => edit.deletes));
     const save = (edit: LiveEdit<never>) => {
       record.save(edit);
       if (deleted.value) stop();
     };
     const next = () => {
-      const edit = props.edits.find(candidate => !record.saved.value.includes(candidate));
+      const edit = props.edits.find((candidate) => !record.saved.value.includes(candidate));
       if (edit) save(edit);
     };
     const play = () => {
@@ -107,18 +113,51 @@ const LiveRecordStage = defineComponent({
       return record.loaded.value.length < record.saved.value.length ? 'refreshing' : 'up to date';
     });
 
-    return () => h('div', [
-      // Pressing a button here is someone else's click, so it leaves your focus where it was.
-      h('section', { 'aria-label': 'Other people', 'class': 'border-b border-border bg-card px-4 py-3 text-sm text-foreground', 'onMousedown': (event: MouseEvent) => event.preventDefault() }, [
-        h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-          h(Button, { voice: 'sentence', disabled: playing.value || deleted.value, onClick: play }, () => 'Play all, one every 4 s'),
-          ...props.edits.map(edit => h(Button, { key: edit.label, variant: 'outline', voice: 'sentence', disabled: deleted.value || record.saved.value.includes(edit), onClick: () => save(edit) }, () => edit.label)),
-          h(Button, { variant: 'ghost', voice: 'sentence', onClick: () => emit('restart') }, () => 'Start over'),
-        ]),
-        h('p', { 'class': 'mt-2 tabular-nums', 'data-testid': 'live-state' }, `Saved by others ${record.saved.value.length} · Your page: ${pageState.value}`),
-      ]),
-      h(props.page),
-    ]);
+    return () =>
+      h('div', [
+        // Pressing a button here is someone else's click, so it leaves your focus where it was.
+        h(
+          'section',
+          {
+            'aria-label': 'Other people',
+            class: 'border-b border-border bg-card px-4 py-3 text-sm text-foreground',
+            onMousedown: (event: MouseEvent) => event.preventDefault(),
+          },
+          [
+            h('div', { class: 'flex flex-wrap items-center gap-2' }, [
+              h(
+                Button,
+                { voice: 'sentence', disabled: playing.value || deleted.value, onClick: play },
+                () => 'Play all, one every 4 s',
+              ),
+              ...props.edits.map((edit) =>
+                h(
+                  Button,
+                  {
+                    key: edit.label,
+                    variant: 'outline',
+                    voice: 'sentence',
+                    disabled: deleted.value || record.saved.value.includes(edit),
+                    onClick: () => save(edit),
+                  },
+                  () => edit.label,
+                ),
+              ),
+              h(
+                Button,
+                { variant: 'ghost', voice: 'sentence', onClick: () => emit('restart') },
+                () => 'Start over',
+              ),
+            ]),
+            h(
+              'p',
+              { class: 'mt-2 tabular-nums', 'data-testid': 'live-state' },
+              `Saved by others ${record.saved.value.length} · Your page: ${pageState.value}`,
+            ),
+          ],
+        ),
+        h(props.page),
+      ]);
   },
 });
 
@@ -127,6 +166,13 @@ export const liveRecordStage = <T>(page: object, channel: string, edits: LiveEdi
   setup() {
     const round = ref(0);
 
-    return () => h(LiveRecordStage, { key: round.value, page, channel, edits: edits as unknown as LiveEdit<never>[], onRestart: () => round.value++ });
+    return () =>
+      h(LiveRecordStage, {
+        key: round.value,
+        page,
+        channel,
+        edits: edits as unknown as LiveEdit<never>[],
+        onRestart: () => round.value++,
+      });
   },
 });

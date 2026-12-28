@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
-import ProblemSummaryList, { type ProblemSummary } from '@/Components/Problems/ProblemSummaryList.vue';
+import ProblemSummaryList, {
+  type ProblemSummary,
+} from '@/Components/Problems/ProblemSummaryList.vue';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -9,7 +11,13 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.stubGlobal('route', (name: string, id?: string) => `/mocked-route/${name}${id ? `/${id}` : ''}`);
 
 const problems: ProblemSummary[] = [
-  { id: 'p1', title: 'Bendrabučių vietos', status: 'in_progress', occurred_at: '2026-08-01', tenant: { id: 1, shortname: 'VU SA CHGF' } },
+  {
+    id: 'p1',
+    title: 'Bendrabučių vietos',
+    status: 'in_progress',
+    occurred_at: '2026-08-01',
+    tenant: { id: 1, shortname: 'VU SA CHGF' },
+  },
 ];
 
 describe('ProblemSummaryList.vue', () => {
@@ -23,7 +31,10 @@ describe('ProblemSummaryList.vue', () => {
   });
 
   it('offers unlinking only when removable and says which problem', async () => {
-    const wrapper = mount(ProblemSummaryList, { props: { problems, removable: true }, global: { stubs: commonStubs } });
+    const wrapper = mount(ProblemSummaryList, {
+      props: { problems, removable: true },
+      global: { stubs: commonStubs },
+    });
 
     await wrapper.find('[data-action="unlink"]').trigger('click');
 

@@ -1,5 +1,10 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
 
 import ShowMailingList from './ShowMailingList.vue';
@@ -27,7 +32,11 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           posts_last_year: 12,
           last_post_at: '2026-11-13T10:00:00Z',
           last_synced_at: managed ? '2026-11-30T08:00:00Z' : null,
-          last_sync_status: !managed ? null : args.state === 'review' ? MailingListSyncStatus.NeedsReview : Object.values(MailingListSyncStatus)[0],
+          last_sync_status: !managed
+            ? null
+            : args.state === 'review'
+              ? MailingListSyncStatus.NeedsReview
+              : Object.values(MailingListSyncStatus)[0],
           last_sync_error: null,
           archive_fetched_at: null,
           archive_complete: false,

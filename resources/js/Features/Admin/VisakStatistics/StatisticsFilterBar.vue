@@ -21,7 +21,7 @@
         mode="radio"
         :label="$t('visak.statistics.cadence')"
         data-testid="statistics-cadence-options"
-        @toggle="id => emit('cadence', id)"
+        @toggle="(id) => emit('cadence', id)"
       />
       <div v-if="cadenceId" class="border-t border-border">
         <FacetOptionList
@@ -30,7 +30,7 @@
           mode="radio"
           :label="$t('visak.statistics.semester')"
           data-testid="statistics-part-options"
-          @toggle="id => emit('part', id as PeriodPart)"
+          @toggle="(id) => emit('part', id as PeriodPart)"
         />
       </div>
     </FacetPopover>
@@ -45,7 +45,7 @@
       draft
       voice="sentence"
       data-testid="statistics-tenants-trigger"
-      @apply="ids => emit('tenants', ids.map(Number))"
+      @apply="(ids) => emit('tenants', ids.map(Number))"
     />
 
     <FacetPopover
@@ -58,10 +58,17 @@
       draft
       voice="sentence"
       data-testid="statistics-types-trigger"
-      @apply="ids => emit('types', ids.map(Number))"
+      @apply="(ids) => emit('types', ids.map(Number))"
     />
 
-    <Button v-if="canClear" variant="ghost" size="sm" voice="sentence" data-testid="statistics-clear" @click="emit('clear')">
+    <Button
+      v-if="canClear"
+      variant="ghost"
+      size="sm"
+      voice="sentence"
+      data-testid="statistics-clear"
+      @click="emit('clear')"
+    >
       {{ $t('common.clear') }}
     </Button>
   </div>
@@ -99,13 +106,36 @@ const emit = defineEmits<{
   clear: [];
 }>();
 
-const partOptions = computed<FacetListOption[]>(() => (['whole', 'autumn', 'spring'] as const).map(part => ({ value: part, label: $t(`visak.statistics.part.${part}`) })));
-const cadenceLabel = computed(() => props.cadences.find(cadence => cadence.id === props.cadenceId)?.label ?? $t('visak.statistics.last_12_months'));
-const cadenceOptions = computed<FacetListOption[]>(() => props.cadences.map(cadence => ({ value: cadence.id, label: cadence.label })));
-const tenantOptions = computed<FacetListOption[]>(() => props.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.shortname })));
-const typeOptions = computed<FacetListOption[]>(() => props.types.map(type => ({ value: String(type.id), label: type.title })));
+const partOptions = computed<FacetListOption[]>(() =>
+  (['whole', 'autumn', 'spring'] as const).map((part) => ({
+    value: part,
+    label: $t(`visak.statistics.part.${part}`),
+  })),
+);
+const cadenceLabel = computed(
+  () =>
+    props.cadences.find((cadence) => cadence.id === props.cadenceId)?.label ??
+    $t('visak.statistics.last_12_months'),
+);
+const cadenceOptions = computed<FacetListOption[]>(() =>
+  props.cadences.map((cadence) => ({ value: cadence.id, label: cadence.label })),
+);
+const tenantOptions = computed<FacetListOption[]>(() =>
+  props.tenants.map((tenant) => ({ value: String(tenant.id), label: tenant.shortname })),
+);
+const typeOptions = computed<FacetListOption[]>(() =>
+  props.types.map((type) => ({ value: String(type.id), label: type.title })),
+);
 
 /** No filter means every unit and type, so all of them show ticked. */
-const shownTenantIds = computed(() => (props.filteredTenantIds.length > 0 ? props.filteredTenantIds.map(String) : tenantOptions.value.map(option => option.value)));
-const shownTypeIds = computed(() => (props.filteredTypeIds.length > 0 ? props.filteredTypeIds.map(String) : typeOptions.value.map(option => option.value)));
+const shownTenantIds = computed(() =>
+  props.filteredTenantIds.length > 0
+    ? props.filteredTenantIds.map(String)
+    : tenantOptions.value.map((option) => option.value),
+);
+const shownTypeIds = computed(() =>
+  props.filteredTypeIds.length > 0
+    ? props.filteredTypeIds.map(String)
+    : typeOptions.value.map((option) => option.value),
+);
 </script>

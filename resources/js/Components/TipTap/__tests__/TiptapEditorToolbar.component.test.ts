@@ -1,7 +1,7 @@
-import { afterEach, describe, it, expect, vi } from 'vite-plus/test';
-import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { Extension } from '@tiptap/core';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, describe, it, expect, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 import TiptapEditor from '../TiptapEditor.vue';
 import TiptapInsertMenu from '../TiptapInsertMenu.vue';
@@ -44,7 +44,12 @@ describe('TiptapEditor field toolbar', () => {
   });
 
   it('shows a disabled field with its text and nothing to edit it with', async () => {
-    const wrapper = await mountEditor({ tools: 'description', html: true, disabled: true, modelValue: '<p>Trys dienos</p>' });
+    const wrapper = await mountEditor({
+      tools: 'description',
+      html: true,
+      disabled: true,
+      modelValue: '<p>Trys dienos</p>',
+    });
     const text = wrapper.get('.ProseMirror');
 
     expect(wrapper.classes()).toContain('tiptap-editor--framed');
@@ -74,8 +79,14 @@ describe('TiptapEditor field toolbar', () => {
 
     expect(wrapper.find('[data-testid="tiptap-heading-select"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="tiptap-link"]').exists()).toBe(true);
-    expect(wrapper.findComponent(TiptapInsertMenu).props('tools')).toMatchObject({ table: true, video: true });
-    expect(wrapper.findComponent(TiptapMoreMenu).props('tools')).toMatchObject({ tag: true, headingStyle: true });
+    expect(wrapper.findComponent(TiptapInsertMenu).props('tools')).toMatchObject({
+      table: true,
+      video: true,
+    });
+    expect(wrapper.findComponent(TiptapMoreMenu).props('tools')).toMatchObject({
+      tag: true,
+      headingStyle: true,
+    });
   });
 
   it('names the text style itself, since Reka would keep a label read before the translations loaded', async () => {
@@ -85,10 +96,23 @@ describe('TiptapEditor field toolbar', () => {
   });
 
   it('trims a record description to text tools while keeping the full schema', async () => {
-    const wrapper = await mountEditor({ tools: 'description', html: true, modelValue: '<table><tr><td>Lentelė</td></tr></table>' });
+    const wrapper = await mountEditor({
+      tools: 'description',
+      html: true,
+      modelValue: '<table><tr><td>Lentelė</td></tr></table>',
+    });
 
-    expect(wrapper.findComponent(TiptapInsertMenu).props('tools')).toMatchObject({ image: true, youtube: true, table: false, video: false });
-    expect(wrapper.findComponent(TiptapMoreMenu).props('tools')).toMatchObject({ tag: false, headingStyle: false, alignment: false });
+    expect(wrapper.findComponent(TiptapInsertMenu).props('tools')).toMatchObject({
+      image: true,
+      youtube: true,
+      table: false,
+      video: false,
+    });
+    expect(wrapper.findComponent(TiptapMoreMenu).props('tools')).toMatchObject({
+      tag: false,
+      headingStyle: false,
+      alignment: false,
+    });
     // The preset still defaults to `full`, so stored tables survive a load-and-save.
     expect(wrapper.find('.tiptap-content table').exists()).toBe(true);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
@@ -102,17 +126,24 @@ describe('TiptapEditor field toolbar', () => {
 
     expect(toolbar.find('[data-testid="tiptap-link-remove"]').exists()).toBe(false);
     expect(toolbar.text()).not.toContain('rich-content.table_delete_row');
-    const bubbleKeys = wrapper.findAllComponents({ name: 'BubbleMenu' }).map(menu => menu.props('pluginKey'));
+    const bubbleKeys = wrapper
+      .findAllComponents({ name: 'BubbleMenu' })
+      .map((menu) => menu.props('pluginKey'));
     // The row above already has the marks, so a second set beside the selection would only cover text.
     expect(bubbleKeys).not.toContain('textBubbleMenu');
-    expect(bubbleKeys).toEqual(expect.arrayContaining(['linkBubbleMenu', 'tableBubbleMenu', 'imageBubbleMenu']));
+    expect(bubbleKeys).toEqual(
+      expect.arrayContaining(['linkBubbleMenu', 'tableBubbleMenu', 'imageBubbleMenu']),
+    );
   });
 
   it('labels every toolbar button for screen readers', async () => {
     const wrapper = await mountEditor({ preset: 'full' });
 
     for (const button of wrapper.find('.tiptap-toolbar').findAll('button')) {
-      expect(button.attributes('aria-label') ?? button.attributes('title') ?? button.text(), button.html()).toBeTruthy();
+      expect(
+        button.attributes('aria-label') ?? button.attributes('title') ?? button.text(),
+        button.html(),
+      ).toBeTruthy();
     }
   });
 
@@ -145,14 +176,18 @@ describe('TiptapEditor bubble toolbar', () => {
     for (const preset of ['marks', 'minimal', 'full'] as const) {
       const wrapper = await mountEditor({ preset, toolbar: 'bubble' });
 
-      expect(wrapper.findComponent(TiptapLinkButton).exists(), `link dialog for preset ${preset}`).toBe(true);
+      expect(
+        wrapper.findComponent(TiptapLinkButton).exists(),
+        `link dialog for preset ${preset}`,
+      ).toBe(true);
     }
   });
 
   it('gives the person quote short-text tools in a form and the bubble on the page', async () => {
     const inForm = await mountEditor({ preset: 'minimal' });
     const onPage = await mountEditor({ preset: 'minimal', toolbar: 'bubble' });
-    const bubbles = (wrapper: typeof onPage) => wrapper.findAllComponents({ name: 'BubbleMenu' }).map(menu => menu.props('pluginKey'));
+    const bubbles = (wrapper: typeof onPage) =>
+      wrapper.findAllComponents({ name: 'BubbleMenu' }).map((menu) => menu.props('pluginKey'));
 
     expect(inForm.findAll('.tiptap-toolbar [data-slot="tiptap-tool"]')).toHaveLength(4);
     expect(bubbles(inForm)).not.toContain('textBubbleMenu');
@@ -160,11 +195,22 @@ describe('TiptapEditor bubble toolbar', () => {
   });
 
   it('offers wiki-only link controls when wikiLinksOnly is set and the editor has wiki targets', async () => {
-    const wikiLink = Extension.create({ name: 'wikiLink', addStorage: () => ({ targets: { load: async () => [], search: () => [] } }) });
-    const wrapper = await mountEditor({ preset: 'marks', wikiLinksOnly: true, html: true, extensions: [wikiLink], modelValue: '<p><a href="/x" data-knowledge-id="01jz000000000000000000000a">SKVC</a></p>' });
+    const wikiLink = Extension.create({
+      name: 'wikiLink',
+      addStorage: () => ({ targets: { load: async () => [], search: () => [] } }),
+    });
+    const wrapper = await mountEditor({
+      preset: 'marks',
+      wikiLinksOnly: true,
+      html: true,
+      extensions: [wikiLink],
+      modelValue: '<p><a href="/x" data-knowledge-id="01jz000000000000000000000a">SKVC</a></p>',
+    });
     await nextTick();
 
-    expect(wrapper.find('.tiptap-content a[data-knowledge-id="01jz000000000000000000000a"]').exists()).toBe(true);
+    expect(
+      wrapper.find('.tiptap-content a[data-knowledge-id="01jz000000000000000000000a"]').exists(),
+    ).toBe(true);
     expect(wrapper.find('[data-testid="tiptap-link"]').exists()).toBe(true);
     expect(wrapper.findComponent(TiptapLinkButton).props('wikiOnly')).toBe(true);
   });

@@ -33,13 +33,17 @@ describe('dateTime utilities (U9)', () => {
     it('reads zone-less strings as Vilnius wall-clock time', () => {
       expect(parseDate('2026-09-19 10:00')?.toISOString()).toBe('2026-09-19T07:00:00.000Z');
       expect(parseDate('2026-01-15 10:00:00')?.toISOString()).toBe('2026-01-15T08:00:00.000Z');
-      expect(parseDate('2026-09-19T10:00:00.000000')?.toISOString()).toBe('2026-09-19T07:00:00.000Z');
+      expect(parseDate('2026-09-19T10:00:00.000000')?.toISOString()).toBe(
+        '2026-09-19T07:00:00.000Z',
+      );
       expect(parseDate('2026-09-19')?.toISOString()).toBe('2026-09-18T21:00:00.000Z');
     });
 
     it('keeps the offset of strings that carry one', () => {
       expect(parseDate('2026-09-19T10:00:00Z')?.toISOString()).toBe('2026-09-19T10:00:00.000Z');
-      expect(parseDate('2026-09-19T10:00:00+02:00')?.toISOString()).toBe('2026-09-19T08:00:00.000Z');
+      expect(parseDate('2026-09-19T10:00:00+02:00')?.toISOString()).toBe(
+        '2026-09-19T08:00:00.000Z',
+      );
     });
 
     it.each([
@@ -84,11 +88,19 @@ describe('dateTime utilities (U9)', () => {
   describe('formatDateWith', () => {
     it('formats the requested fields in Vilnius', () => {
       expect(formatDateWith('2026-09-18T22:30:00Z', { day: 'numeric' })).toBe('19');
-      expect(formatDateWith('2026-09-19 10:00', { year: 'numeric', month: 'short' }, { locale: 'en' })).toBe('Sep 2026');
+      expect(
+        formatDateWith('2026-09-19 10:00', { year: 'numeric', month: 'short' }, { locale: 'en' }),
+      ).toBe('Sep 2026');
     });
 
     it('keeps hours 24-hour in English', () => {
-      expect(formatDateWith('2026-09-19 18:00', { hour: '2-digit', minute: '2-digit' }, { locale: 'en' })).toBe('18:00');
+      expect(
+        formatDateWith(
+          '2026-09-19 18:00',
+          { hour: '2-digit', minute: '2-digit' },
+          { locale: 'en' },
+        ),
+      ).toBe('18:00');
     });
   });
 
@@ -99,18 +111,22 @@ describe('dateTime utilities (U9)', () => {
   });
 
   describe('fromNaiveDateTimeString', () => {
-    it.each([
-      '2026-07-10 14:30:00',
-      '2026-03-29 03:30:00',
-    ])('round-trips %s through toNaiveDateTimeString', (value) => {
-      const parsed = fromNaiveDateTimeString(value);
-      expect(parsed).toBeInstanceOf(Date);
-      expect(toNaiveDateTimeString(parsed!)).toBe(value);
-    });
+    it.each(['2026-07-10 14:30:00', '2026-03-29 03:30:00'])(
+      'round-trips %s through toNaiveDateTimeString',
+      (value) => {
+        const parsed = fromNaiveDateTimeString(value);
+        expect(parsed).toBeInstanceOf(Date);
+        expect(toNaiveDateTimeString(parsed!)).toBe(value);
+      },
+    );
 
     it('accepts Y-m-d H:i and T separators', () => {
-      expect(toNaiveDateTimeString(fromNaiveDateTimeString('2026-07-10 14:30')!)).toBe('2026-07-10 14:30:00');
-      expect(toNaiveDateTimeString(fromNaiveDateTimeString('2026-07-10T14:30:00')!)).toBe('2026-07-10 14:30:00');
+      expect(toNaiveDateTimeString(fromNaiveDateTimeString('2026-07-10 14:30')!)).toBe(
+        '2026-07-10 14:30:00',
+      );
+      expect(toNaiveDateTimeString(fromNaiveDateTimeString('2026-07-10T14:30:00')!)).toBe(
+        '2026-07-10 14:30:00',
+      );
     });
 
     it.each([
@@ -218,11 +234,21 @@ describe('dateTime utilities (U9)', () => {
     });
 
     it('formats relative near dates in English', () => {
-      expect(formatNearDate(new Date('2026-09-19T11:59:45Z'), { now, locale: 'en' })).toBe('just now');
-      expect(formatNearDate(new Date('2026-09-19T11:55:00Z'), { now, locale: 'en' })).toBe('5m ago');
-      expect(formatNearDate(new Date('2026-09-19T10:00:00Z'), { now, locale: 'en' })).toBe('2h ago');
-      expect(formatNearDate(new Date('2026-09-18T12:00:00Z'), { now, locale: 'en' })).toBe('yesterday');
-      expect(formatNearDate(new Date('2026-09-16T12:00:00Z'), { now, locale: 'en' })).toBe('3d ago');
+      expect(formatNearDate(new Date('2026-09-19T11:59:45Z'), { now, locale: 'en' })).toBe(
+        'just now',
+      );
+      expect(formatNearDate(new Date('2026-09-19T11:55:00Z'), { now, locale: 'en' })).toBe(
+        '5m ago',
+      );
+      expect(formatNearDate(new Date('2026-09-19T10:00:00Z'), { now, locale: 'en' })).toBe(
+        '2h ago',
+      );
+      expect(formatNearDate(new Date('2026-09-18T12:00:00Z'), { now, locale: 'en' })).toBe(
+        'yesterday',
+      );
+      expect(formatNearDate(new Date('2026-09-16T12:00:00Z'), { now, locale: 'en' })).toBe(
+        '3d ago',
+      );
     });
 
     it('falls back to absolute date when beyond thresholdDays', () => {
@@ -239,21 +265,31 @@ describe('dateTime utilities (U9)', () => {
     it('names today and tomorrow by the Vilnius calendar, not by hours', () => {
       expect(formatNearDate('2026-09-19', { now, granularity: 'day' })).toBe('šiandien');
       expect(formatNearDate('2026-09-20', { now, granularity: 'day' })).toBe('rytoj');
-      expect(formatNearDate('2026-09-18', { now, granularity: 'day', locale: 'en' })).toBe('yesterday');
+      expect(formatNearDate('2026-09-18', { now, granularity: 'day', locale: 'en' })).toBe(
+        'yesterday',
+      );
     });
 
     it('counts whole days inside the threshold and falls back to the date beyond it', () => {
       expect(formatNearDate('2026-09-22', { now, granularity: 'day' })).toBe('po 3 d.');
-      expect(formatNearDate('2026-09-16', { now, granularity: 'day', locale: 'en' })).toBe('3d ago');
+      expect(formatNearDate('2026-09-16', { now, granularity: 'day', locale: 'en' })).toBe(
+        '3d ago',
+      );
       expect(formatNearDate('2026-10-19', { now, granularity: 'day' })).toBe('2026-10-19');
     });
 
     it('uses the new Vilnius calendar day just after midnight', () => {
       const afterMidnight = new Date('2026-09-18T21:15:00Z');
 
-      expect(formatNearDate('2026-09-19', { now: afterMidnight, granularity: 'day' })).toBe('šiandien');
-      expect(formatNearDate('2026-09-20', { now: afterMidnight, granularity: 'day' })).toBe('rytoj');
-      expect(formatNearDate('2026-09-18', { now: afterMidnight, granularity: 'day', locale: 'en' })).toBe('yesterday');
+      expect(formatNearDate('2026-09-19', { now: afterMidnight, granularity: 'day' })).toBe(
+        'šiandien',
+      );
+      expect(formatNearDate('2026-09-20', { now: afterMidnight, granularity: 'day' })).toBe(
+        'rytoj',
+      );
+      expect(
+        formatNearDate('2026-09-18', { now: afterMidnight, granularity: 'day', locale: 'en' }),
+      ).toBe('yesterday');
     });
   });
 

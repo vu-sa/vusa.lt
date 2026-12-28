@@ -17,7 +17,12 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   beforeEach: () => {
     const fetchSpy = stubApi([
-      { id: 'u1', name: 'Ona Petraitytė', email: 'ona@vusa.lt', current_duties: [{ id: 'd1', name: 'Koordinatorė', institution: 'VU SA MIF' }] },
+      {
+        id: 'u1',
+        name: 'Ona Petraitytė',
+        email: 'ona@vusa.lt',
+        current_duties: [{ id: 'd1', name: 'Koordinatorė', institution: 'VU SA MIF' }],
+      },
       { id: 'u2', name: 'Onutė Jonaitytė', email: 'onute@vusa.lt', current_duties: [] },
     ]);
 

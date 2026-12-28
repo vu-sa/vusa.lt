@@ -5,23 +5,31 @@
  * Handles state management, URL sync, facet merging, and search operations.
  */
 
-import { ref, computed, watch, onMounted, onUnmounted, shallowRef, toValue, type MaybeRefOrGetter } from 'vue';
-import { trans } from 'laravel-vue-i18n';
 import { usePage, useRemember } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
+import { trans } from 'laravel-vue-i18n';
+import {
+  ref,
+  computed,
+  watch,
+  onMounted,
+  onUnmounted,
+  shallowRef,
+  toValue,
+  type MaybeRefOrGetter,
+} from 'vue';
 
-import { provideFacetSearch } from '@/Search/core/facets';
-import { useAdminSearch } from '@/Composables/useAdminSearch';
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
+import { useAdminSearch } from '@/Composables/useAdminSearch';
+import { provideFacetSearch } from '@/Search/core/facets';
 
-import type {
-  AdminCollection,
-  AdminFacet,
-  AdminSearchFilters,
-  AdminSearchStatus,
-  AdminSearchError,
-  SortOption,
-} from '../Types/AdminSearchTypes';
+import {
+  getCollectionFacetConfig,
+  getCollectionSortOptions,
+  resolveSortValue,
+  RELEVANCE_SORT_VALUE,
+} from '../Config/collectionFacetConfig';
+import { mergeFacets, sortFacetsByConfig } from '../Services/AdminFacetMerger';
 import {
   buildFilterString,
   parseFacets,
@@ -33,8 +41,14 @@ import {
   toggleFilterValue,
   toggleNumericFilterValue,
 } from '../Services/AdminSearchService';
-import { mergeFacets, sortFacetsByConfig } from '../Services/AdminFacetMerger';
-import { getCollectionFacetConfig, getCollectionSortOptions, resolveSortValue, RELEVANCE_SORT_VALUE } from '../Config/collectionFacetConfig';
+import type {
+  AdminCollection,
+  AdminFacet,
+  AdminSearchFilters,
+  AdminSearchStatus,
+  AdminSearchError,
+  SortOption,
+} from '../Types/AdminSearchTypes';
 
 /** Bounds the replay of `?pages=`, so a hand-edited URL cannot fan out into hundreds of requests. */
 const MAX_RESTORED_PAGES = 10;
@@ -98,16 +112,34 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   const adminSearch = useAdminSearch();
 
   const filterMemory = syncToUrl
-    ? useCollectionFilterMemory([...facetConfig.fields.map(field => field.field), 'sort'], ['q', ...explicitFilterKeys])
+    ? useCollectionFilterMemory(
+        [...facetConfig.fields.map((field) => field.field), 'sort'],
+        ['q', ...explicitFilterKeys],
+      )
     : null;
 
   // State
-  const remembered = options.rememberKey ? ref(useRemember({ query: initialQuery, filters: { query: initialQuery } as AdminSearchFilters, sortBy: facetConfig.defaultSortBy, pages: 1 }, options.rememberKey)) : null;
+  const remembered = options.rememberKey
+    ? ref(
+        useRemember(
+          {
+            query: initialQuery,
+            filters: { query: initialQuery } as AdminSearchFilters,
+            sortBy: facetConfig.defaultSortBy,
+            pages: 1,
+          },
+          options.rememberKey,
+        ),
+      )
+    : null;
   const status = ref<AdminSearchStatus>('idle');
   const query = ref(remembered?.value.query ?? initialQuery);
   const filters = ref<AdminSearchFilters>(remembered?.value.filters ?? { query: initialQuery });
   // An active query defaults to relevance ranking; an empty query browses by date.
-  const sortBy = ref(remembered?.value.sortBy ?? (initialQuery.trim() !== '' ? RELEVANCE_SORT_VALUE : facetConfig.defaultSortBy));
+  const sortBy = ref(
+    remembered?.value.sortBy ??
+      (initialQuery.trim() !== '' ? RELEVANCE_SORT_VALUE : facetConfig.defaultSortBy),
+  );
   // Tracks whether the user explicitly picked a sort. Until they do, the query
   // state drives the default sort (relevance when querying, date when browsing).
   const isSortUserSelected = ref(false);
@@ -115,9 +147,19 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   // Pages the URL says were loaded before leaving (`?pages=3`); replayed after the first search
   // so back navigation lands on the same rows. Consumed once.
   let pagesToRestore = Math.min(remembered?.value.pages ?? 1, MAX_RESTORED_PAGES);
-  watch([query, filters, sortBy, currentPage], () => {
-    if (remembered) Object.assign(remembered.value, { query: query.value, filters: JSON.parse(JSON.stringify(filters.value)), sortBy: sortBy.value, pages: Math.max(currentPage.value, pagesToRestore) });
-  }, { deep: true });
+  watch(
+    [query, filters, sortBy, currentPage],
+    () => {
+      if (remembered)
+        Object.assign(remembered.value, {
+          query: query.value,
+          filters: JSON.parse(JSON.stringify(filters.value)),
+          sortBy: sortBy.value,
+          pages: Math.max(currentPage.value, pagesToRestore),
+        });
+    },
+    { deep: true },
+  );
 
   // Results state (using shallowRef for performance with large arrays)
   const results = shallowRef<unknown[]>([]);
@@ -165,7 +207,10 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
    * @returns true if access is valid, false otherwise (sets error state)
    */
   const validateCollectionAccess = (): boolean => {
-    if (!adminSearch.hasCollectionAccess(collection) || !adminSearch.getCollectionApiKey(collection)) {
+    if (
+      !adminSearch.hasCollectionAccess(collection) ||
+      !adminSearch.getCollectionApiKey(collection)
+    ) {
       error.value = {
         type: 'auth',
         message: 'No access to this collection',
@@ -181,8 +226,18 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
    * Perform search with current filters
    */
   provideFacetSearch(async (field, text, signal) => {
-    const filterBy = [baseFilterBy.value, buildFilterString({ ...filters.value, [field]: undefined }, facetConfig)].filter(Boolean).join(' && ');
-    return adminSearch.searchFacetValues(collection, field, text, { query: query.value || '*', filterBy, queryBy: facetConfig.queryBy, signal });
+    const filterBy = [
+      baseFilterBy.value,
+      buildFilterString({ ...filters.value, [field]: undefined }, facetConfig),
+    ]
+      .filter(Boolean)
+      .join(' && ');
+    return adminSearch.searchFacetValues(collection, field, text, {
+      query: query.value || '*',
+      filterBy,
+      queryBy: facetConfig.queryBy,
+      signal,
+    });
   });
 
   let searchGeneration = 0;
@@ -206,34 +261,56 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     if (isLoadMore) {
       status.value = 'loading-more';
       currentPage.value += 1;
-    }
-    else {
+    } else {
       status.value = 'searching';
       currentPage.value = 1;
     }
 
-    const effectiveSortBy = resolveSortValue(collection, sortBy.value, page.props.app?.locale, typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null);
+    const effectiveSortBy = resolveSortValue(
+      collection,
+      sortBy.value,
+      page.props.app?.locale,
+      typeof page.props.mainTenantId === 'number' ? page.props.mainTenantId : null,
+    );
 
     try {
-      const searchPage = (pageNumber: number) => adminSearch.searchWithFacets(collection, query.value || '*', {
-        filterBy: filterString || undefined,
-        includeInitialFacets: loadFacetsOnMount && !initialFacetsLoaded.value,
-        initialFacetFilterBy: baseFilterBy.value,
-        facetFilters: Object.fromEntries(facetConfig.fields.filter((field) => {
-          const value = filters.value[field.field];
-          return Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null;
-        }).map(field => [field.field, [baseFilterBy.value, buildFilterString({ ...filters.value, [field.field]: undefined }, facetConfig)].filter(Boolean).join(' && ')])),
-        sortBy: effectiveSortBy,
-        facetBy: facetConfig.facetBy,
-        queryBy: facetConfig.queryBy,
-        perPage,
-        page: pageNumber,
-      });
+      const searchPage = (pageNumber: number) =>
+        adminSearch.searchWithFacets(collection, query.value || '*', {
+          filterBy: filterString || undefined,
+          includeInitialFacets: loadFacetsOnMount && !initialFacetsLoaded.value,
+          initialFacetFilterBy: baseFilterBy.value,
+          facetFilters: Object.fromEntries(
+            facetConfig.fields
+              .filter((field) => {
+                const value = filters.value[field.field];
+                return Array.isArray(value)
+                  ? value.length > 0
+                  : value !== undefined && value !== null;
+              })
+              .map((field) => [
+                field.field,
+                [
+                  baseFilterBy.value,
+                  buildFilterString({ ...filters.value, [field.field]: undefined }, facetConfig),
+                ]
+                  .filter(Boolean)
+                  .join(' && '),
+              ]),
+          ),
+          sortBy: effectiveSortBy,
+          facetBy: facetConfig.facetBy,
+          queryBy: facetConfig.queryBy,
+          perPage,
+          page: pageNumber,
+        });
       const searchResult = await searchPage(currentPage.value);
       const hits = [...searchResult.hits];
       let loadedPage = currentPage.value;
 
-      while (generation === searchGeneration && loadedPage < Math.min(pages, searchResult.totalPages)) {
+      while (
+        generation === searchGeneration &&
+        loadedPage < Math.min(pages, searchResult.totalPages)
+      ) {
         loadedPage += 1;
         hits.push(...(await searchPage(loadedPage)).hits);
       }
@@ -245,8 +322,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       // Update results
       if (isLoadMore) {
         results.value = [...results.value, ...hits];
-      }
-      else {
+      } else {
         results.value = hits;
       }
 
@@ -254,7 +330,11 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       totalPages.value = searchResult.totalPages;
 
       if (!initialFacetsLoaded.value) {
-        initialFacets.value = parseFacets(searchResult.initialFacets ?? searchResult.facets, facetConfig, filters.value);
+        initialFacets.value = parseFacets(
+          searchResult.initialFacets ?? searchResult.facets,
+          facetConfig,
+          filters.value,
+        );
         initialFacetsLoaded.value = true;
       }
 
@@ -265,14 +345,12 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       if (syncToUrl) {
         if (isLoadMore) {
           syncLoadedPagesToUrl();
-        }
-        else {
+        } else {
           syncStateToUrl();
           if (loadedPage > 1) syncLoadedPagesToUrl();
         }
       }
-    }
-    catch (err) {
+    } catch (err) {
       if (generation !== searchGeneration) return;
       console.error('Search failed:', err);
 
@@ -294,8 +372,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
         totalHits.value = 0;
         totalPages.value = 0;
       }
-    }
-    finally {
+    } finally {
       if (generation === searchGeneration) status.value = 'idle';
     }
   };
@@ -332,8 +409,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
 
     if (immediate) {
       void performSearch(false);
-    }
-    else {
+    } else {
       void debouncedSearch();
     }
   };
@@ -360,12 +436,8 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
         currentValue as number[] | undefined,
         value as number,
       );
-    }
-    else {
-      filters.value[field] = toggleFilterValue(
-        currentValue as string[] | undefined,
-        String(value),
-      );
+    } else {
+      filters.value[field] = toggleFilterValue(currentValue as string[] | undefined, String(value));
     }
 
     void debouncedSearch();
@@ -459,7 +531,9 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   };
 
   const withDefaultFilters = (base: AdminSearchFilters): AdminSearchFilters => {
-    const defaults = Object.entries(options.defaultFilters ?? {}).filter(([, values]) => values.length > 0);
+    const defaults = Object.entries(options.defaultFilters ?? {}).filter(
+      ([, values]) => values.length > 0,
+    );
 
     return { ...base, ...Object.fromEntries(defaults) };
   };
@@ -491,7 +565,8 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     }
 
     const urlPages = Number(params.get('pages'));
-    pagesToRestore = Number.isInteger(urlPages) && urlPages > 1 ? Math.min(urlPages, MAX_RESTORED_PAGES) : 1;
+    pagesToRestore =
+      Number.isInteger(urlPages) && urlPages > 1 ? Math.min(urlPages, MAX_RESTORED_PAGES) : 1;
   };
 
   let isMounted = false;
@@ -514,8 +589,13 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     if (!validateCollectionAccess()) return;
 
     const excludedFields = adminSearch.config.value?.collections[collection]?.excludedFields ?? [];
-    facetConfig.fields = facetConfig.fields.filter(field => !excludedFields.includes(field.field));
-    facetConfig.facetBy = facetConfig.facetBy.split(',').filter(field => !excludedFields.includes(field)).join(',');
+    facetConfig.fields = facetConfig.fields.filter(
+      (field) => !excludedFields.includes(field.field),
+    );
+    facetConfig.facetBy = facetConfig.facetBy
+      .split(',')
+      .filter((field) => !excludedFields.includes(field))
+      .join(',');
     if (syncToUrl) loadFromUrl();
 
     isMounted = true;

@@ -57,11 +57,10 @@ describe('bandLadder', () => {
   });
 
   it('draws the global ladder when the rows span institutions on different ladders', () => {
-    const drawn = bandLadder(
-      [GLOBAL, PARLAMENTAS],
-      scope(null),
-      [row('inst-parl'), row('inst-other')],
-    );
+    const drawn = bandLadder([GLOBAL, PARLAMENTAS], scope(null), [
+      row('inst-parl'),
+      row('inst-other'),
+    ]);
 
     expect(drawn).toEqual([GLOBAL]);
   });

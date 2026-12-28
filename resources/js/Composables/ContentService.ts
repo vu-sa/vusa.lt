@@ -1,11 +1,11 @@
-import type { CalendarEventData } from '@/Types/api';
 import { usePage } from '@inertiajs/vue3';
-import { computed, ref, shallowRef } from 'vue';
 import { subDays, addDays } from 'date-fns';
+import { computed, ref, shallowRef } from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
-import { formatDate, parseDate, todayIso } from '@/Utils/dateTime';
+import type { CalendarEventData } from '@/Types/api';
 import type { NewsItem } from '@/Types/contentParts';
+import { formatDate, parseDate, todayIso } from '@/Utils/dateTime';
 
 /**
  * Fetch news for current tenant
@@ -26,15 +26,16 @@ export function useNewsFetch() {
     .then((result) => {
       if (result.ok) {
         data.value = result.data ?? [];
-      }
-      else {
+      } else {
         error.value = result.message ?? `HTTP ${result.status}`;
       }
     })
     .catch((cause: unknown) => {
       error.value = cause instanceof Error ? cause.message || cause.name : 'Failed to fetch news';
     })
-    .finally(() => { isFetching.value = false; });
+    .finally(() => {
+      isFetching.value = false;
+    });
 
   return {
     news: newsItems,
@@ -121,11 +122,12 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
    * Merge new events with existing ones, deduplicating by ID
    */
   const mergeEvents = (newEvents: CalendarEventData[]): void => {
-    const existingIds = new Set(allEvents.value.map(e => e.id));
-    const uniqueNewEvents = newEvents.filter(e => !existingIds.has(e.id));
+    const existingIds = new Set(allEvents.value.map((e) => e.id));
+    const uniqueNewEvents = newEvents.filter((e) => !existingIds.has(e.id));
 
-    allEvents.value = [...allEvents.value, ...uniqueNewEvents]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    allEvents.value = [...allEvents.value, ...uniqueNewEvents].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
   };
 
   /**
@@ -151,8 +153,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
           maxRangeDays.value = maxRange;
         }
       }
-    }
-    catch (e) {
+    } catch (e) {
       error.value = e instanceof Error ? e : new Error('Failed to fetch calendar events');
       console.error('Calendar fetch error:', e);
     }
@@ -176,8 +177,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
       // Update loaded boundaries
       loadedFromDate.value = initialFrom;
       loadedToDate.value = initialTo;
-    }
-    finally {
+    } finally {
       loading.value = false;
     }
   };
@@ -218,8 +218,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
 
       await fetchRange(newFrom, newTo);
       loadedFromDate.value = newFrom;
-    }
-    finally {
+    } finally {
       loadingPast.value = false;
     }
   };
@@ -244,8 +243,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
 
       await fetchRange(newFrom, newTo);
       loadedToDate.value = newTo;
-    }
-    finally {
+    } finally {
       loadingFuture.value = false;
     }
   };

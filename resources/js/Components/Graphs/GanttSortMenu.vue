@@ -18,7 +18,10 @@
     <DropdownMenuContent align="end" class="w-56">
       <DropdownMenuLabel>{{ $t('common.sort') }}</DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuRadioGroup :model-value @update:model-value="value => emit('update:modelValue', value as GanttSortBy)">
+      <DropdownMenuRadioGroup
+        :model-value
+        @update:model-value="(value) => emit('update:modelValue', value as GanttSortBy)"
+      >
         <DropdownMenuRadioItem v-for="option in GANTT_SORT_OPTIONS" :key="option" :value="option">
           {{ $t(`visak.gantt.sort_by_options.${option}`) }}
         </DropdownMenuRadioItem>
@@ -28,10 +31,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowUpDown } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
+import {
+  GANTT_SORT_OPTIONS,
+  type GanttSortBy,
+} from '@/Components/Graphs/composables/useGanttSettings';
 import { Button } from '@/Components/ui/button';
 import {
   DropdownMenu,
@@ -42,7 +49,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
-import { GANTT_SORT_OPTIONS, type GanttSortBy } from '@/Components/Graphs/composables/useGanttSettings';
 
 const props = defineProps<{
   modelValue: GanttSortBy;

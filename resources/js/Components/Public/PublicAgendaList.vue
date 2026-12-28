@@ -1,16 +1,19 @@
 <template>
   <section>
-    <SectionHeading v-if="showHeading" :title="$t('Darbotvarkė')" :count="items.length || undefined" :rule="items.length === 0" class="mb-4" />
+    <SectionHeading
+      v-if="showHeading"
+      :title="$t('Darbotvarkė')"
+      :count="items.length || undefined"
+      :rule="items.length === 0"
+      class="mb-4"
+    />
 
     <p v-if="items.length === 0" class="text-muted-foreground">
       {{ isUpcoming ? $t('Darbotvarkė dar nepaskelbta') : $t('Darbotvarkė dar neįvesta') }}
     </p>
 
     <!-- Flat divided list rather than a card: it sits on the page, it does not float above it -->
-    <ol
-      v-else
-      class="divide-y divide-border border-y border-border"
-    >
+    <ol v-else class="divide-y divide-border border-y border-border">
       <template v-if="ready || items.length <= 8">
         <li v-for="item in items" :key="item.id">
           <PublicAgendaItemRow :item :requires-student-perspective :is-upcoming :disclosure-group />
@@ -29,8 +32,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { onMounted, ref, useId } from 'vue';
 
 import { SectionHeading } from '@/Components/Public/Base';
 import PublicAgendaItemRow from '@/Components/Public/PublicAgendaItemRow.vue';

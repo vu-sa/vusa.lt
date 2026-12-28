@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref, type Ref } from 'vue';
 
-import { useTenantTimelineData } from '../useTenantTimelineData';
 import type { AtstovavimasTenantTimelineData } from '../../types';
+import { useTenantTimelineData } from '../useTenantTimelineData';
 
 const data = ref<AtstovavimasTenantTimelineData | null>(null);
 const isFetching = ref(false);

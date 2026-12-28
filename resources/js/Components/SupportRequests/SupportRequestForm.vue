@@ -1,7 +1,9 @@
 <template>
   <FormPage
     :title="form.title || (isEditing ? $t('Redaguoti pranešimą') : $t('Naujas pranešimas'))"
-    :bar-title="isEditing ? (supportRequest?.title ?? $t('Redaguoti pranešimą')) : $t('Naujas pranešimas')"
+    :bar-title="
+      isEditing ? (supportRequest?.title ?? $t('Redaguoti pranešimą')) : $t('Naujas pranešimas')
+    "
     entity-type="support_request"
     :back-href="backUrl"
     :processing="form.processing"
@@ -27,15 +29,21 @@
       />
     </FormFieldWrapper>
 
-    <FormFieldWrapper id="description" :label="$t('Aprašymas')" :hint="$t('Kas nutiko, kaip tai pakartoti arba ką siūlai patobulinti.')" required :error="form.errors.description">
-      <Textarea
-        id="description"
-        v-model="form.description"
-        rows="5"
-      />
+    <FormFieldWrapper
+      id="description"
+      :label="$t('Aprašymas')"
+      :hint="$t('Kas nutiko, kaip tai pakartoti arba ką siūlai patobulinti.')"
+      required
+      :error="form.errors.description"
+    >
+      <Textarea id="description" v-model="form.description" rows="5" />
     </FormFieldWrapper>
 
-    <FormFieldWrapper id="context_url" :label="$t('Susijęs puslapis (URL)')" :error="form.errors.context_url">
+    <FormFieldWrapper
+      id="context_url"
+      :label="$t('Susijęs puslapis (URL)')"
+      :error="form.errors.context_url"
+    >
       <Input
         id="context_url"
         v-model="form.context_url"
@@ -44,13 +52,17 @@
       />
     </FormFieldWrapper>
 
-    <FormFieldWrapper id="attachments" :label="$t('Ekrano nuotraukos ir failai')" :hint="$t('Iki 5 failų (JPG, PNG, WebP)')">
+    <FormFieldWrapper
+      id="attachments"
+      :label="$t('Ekrano nuotraukos ir failai')"
+      :hint="$t('Iki 5 failų (JPG, PNG, WebP)')"
+    >
       <div class="space-y-3">
         <div
           :class="[
             'relative flex min-h-11 flex-col items-center justify-center',
             'rounded-md border border-dashed border-border',
-            'u-panel-ground p-6 text-center select-none cursor-pointer transition-colors',
+            'cursor-pointer u-panel-ground p-6 text-center transition-colors select-none',
             'hover:border-foreground/40 hover:bg-card/70',
             { 'border-foreground bg-(--inset)': isDragging },
           ]"
@@ -64,13 +76,17 @@
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
         >
-          <div class="flex h-10 w-10 items-center justify-center bg-muted text-muted-foreground mb-2.5 transition-colors">
+          <div
+            class="mb-2.5 flex h-10 w-10 items-center justify-center bg-muted text-muted-foreground transition-colors"
+          >
             <Upload class="h-5 w-5" />
           </div>
           <div class="text-sm font-medium text-foreground">
-            {{ isDragging ? $t('Paleisk failus čia') : $t('Spustelėk arba įtempk ekrano nuotraukas') }}
+            {{
+              isDragging ? $t('Paleisk failus čia') : $t('Spustelėk arba įtempk ekrano nuotraukas')
+            }}
           </div>
-          <p class="text-xs text-muted-foreground mt-1">
+          <p class="mt-1 text-xs text-muted-foreground">
             {{ $t('PNG, JPG arba WebP iki 10 MB') }}
           </p>
         </div>
@@ -83,28 +99,34 @@
           class="hidden"
           :aria-label="$t('Įkelti failus')"
           @change="handleFileChange"
-        >
+        />
 
         <div v-if="existingMedia.length > 0" class="space-y-2 pt-1">
-          <span class="text-xs font-medium text-muted-foreground">{{ $t('Prisegti failai:') }}</span>
+          <span class="text-xs font-medium text-muted-foreground">{{
+            $t('Prisegti failai:')
+          }}</span>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div
               v-for="m in existingMedia"
               :key="m.id"
-              class="relative group overflow-hidden border border-border bg-(--inset) p-1"
+              class="group relative overflow-hidden border border-border bg-(--inset) p-1"
             >
-              <img :src="m.thumb_url || m.original_url" :alt="m.name" class="h-24 w-full object-cover">
+              <img
+                :src="m.thumb_url || m.original_url"
+                :alt="m.name"
+                class="h-24 w-full object-cover"
+              />
               <Button
                 type="button"
                 variant="destructive"
                 size="icon"
-                class="absolute top-2 right-2 u-touch opacity-80 group-hover:opacity-100"
+                class="absolute top-2 right-2 opacity-80 u-touch group-hover:opacity-100"
                 :aria-label="entityText('remove', 'file')"
                 @click="removeExistingMedia(m.id)"
               >
                 <X class="h-3.5 w-3.5" />
               </Button>
-              <div class="p-1 text-xs text-muted-foreground truncate">
+              <div class="truncate p-1 text-xs text-muted-foreground">
                 {{ m.file_name }}
               </div>
             </div>
@@ -112,25 +134,27 @@
         </div>
 
         <div v-if="previewUrls.length > 0" class="space-y-2 pt-1">
-          <span class="text-xs font-medium text-muted-foreground">{{ $t('Naujai pridedami failai:') }}</span>
+          <span class="text-xs font-medium text-muted-foreground">{{
+            $t('Naujai pridedami failai:')
+          }}</span>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div
               v-for="(url, index) in previewUrls"
               :key="index"
-              class="relative group overflow-hidden border border-border bg-(--inset) p-1"
+              class="group relative overflow-hidden border border-border bg-(--inset) p-1"
             >
-              <img :src="url" :alt="$t('Peržiūra')" class="h-24 w-full object-cover">
+              <img :src="url" :alt="$t('Peržiūra')" class="h-24 w-full object-cover" />
               <Button
                 type="button"
                 variant="destructive"
                 size="icon"
-                class="absolute top-2 right-2 u-touch opacity-80 group-hover:opacity-100"
+                class="absolute top-2 right-2 opacity-80 u-touch group-hover:opacity-100"
                 :aria-label="entityText('remove', 'file')"
                 @click="removeNewFile(index)"
               >
                 <X class="h-3.5 w-3.5" />
               </Button>
-              <div class="p-1 text-xs text-muted-foreground truncate">
+              <div class="truncate p-1 text-xs text-muted-foreground">
                 {{ form.images[index]?.name }}
               </div>
             </div>
@@ -141,7 +165,12 @@
 
     <template #aside>
       <FormPanel :title="$t('Klasifikacija')" :icon="Layers">
-        <FormFieldWrapper id="support_request_type_id" :label="$t('Tipas')" required :error="form.errors.support_request_type_id">
+        <FormFieldWrapper
+          id="support_request_type_id"
+          :label="$t('Tipas')"
+          required
+          :error="form.errors.support_request_type_id"
+        >
           <NativeSelect
             id="support_request_type_id"
             v-model="form.support_request_type_id"
@@ -150,7 +179,12 @@
           />
         </FormFieldWrapper>
 
-        <FormFieldWrapper id="support_request_area_id" :label="$t('Sritis')" required :error="form.errors.support_request_area_id">
+        <FormFieldWrapper
+          id="support_request_area_id"
+          :label="$t('Sritis')"
+          required
+          :error="form.errors.support_request_area_id"
+        >
           <NativeSelect
             id="support_request_area_id"
             v-model="form.support_request_area_id"
@@ -161,48 +195,66 @@
       </FormPanel>
 
       <FormPanel :title="$t('Matomumas')" :icon="Eye">
-        <FormFieldWrapper id="visibility" :label="$t('Matomumas')" required :error="form.errors.visibility">
+        <FormFieldWrapper
+          id="visibility"
+          :label="$t('Matomumas')"
+          required
+          :error="form.errors.visibility"
+        >
           <RadioGroup v-model="form.visibility" class="grid gap-2.5">
             <label
               v-for="opt in visibilityOptions"
               :key="opt.value"
               class="flex min-h-11 items-start gap-3 border p-3.5 transition-colors"
               :class="[
-                opt.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+                opt.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                 form.visibility === opt.value
                   ? 'border-foreground bg-(--inset)'
-                  : 'border-border bg-field hover:bg-muted/40 hover:border-muted-foreground/40',
+                  : 'border-border bg-field hover:border-muted-foreground/40 hover:bg-muted/40',
               ]"
             >
-              <RadioGroupItem :id="`visibility-${opt.value}`" :value="opt.value" :disabled="opt.disabled" class="mt-0.5" />
+              <RadioGroupItem
+                :id="`visibility-${opt.value}`"
+                :value="opt.value"
+                :disabled="opt.disabled"
+                class="mt-0.5"
+              />
               <div class="flex-1 select-none">
                 <div class="flex items-center gap-1.5">
                   <component :is="opt.icon" class="h-4 w-4 text-muted-foreground" />
                   <span class="text-sm font-medium text-foreground">{{ opt.label }}</span>
                 </div>
-                <p class="mt-1 text-xs text-muted-foreground leading-relaxed">
+                <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {{ opt.description }}
                 </p>
               </div>
             </label>
           </RadioGroup>
 
-          <div class="mt-3 flex items-start gap-2 border-l-2 border-border bg-(--inset) p-2.5 text-xs text-muted-foreground">
-            <Info class="h-4 w-4 shrink-0 mt-0.5" />
+          <div
+            class="mt-3 flex items-start gap-2 border-l-2 border-border bg-(--inset) p-2.5 text-xs text-muted-foreground"
+          >
+            <Info class="mt-0.5 h-4 w-4 shrink-0" />
             <span class="leading-relaxed">
-              {{ $t('Viešesnis matomumas (atsakomybėms arba visiems nariams) leidžia kitiems matyti žinomas problemas, išvengti pasikartojančių pranešimų ir numatyti galimus sistemos sutrikimus (regresijas).') }}
+              {{
+                $t(
+                  'Viešesnis matomumas (atsakomybėms arba visiems nariams) leidžia kitiems matyti žinomas problemas, išvengti pasikartojančių pranešimų ir numatyti galimus sistemos sutrikimus (regresijas).',
+                )
+              }}
             </span>
           </div>
         </FormFieldWrapper>
 
-        <div v-if="form.visibility === 'roles'" class="space-y-4 pt-2 border-t">
+        <div v-if="form.visibility === 'roles'" class="space-y-4 border-t pt-2">
           <div>
-            <Label class="text-sm font-medium mb-2 block">{{ $t('Pasirinkti atsakomybes:') }}</Label>
+            <Label class="mb-2 block text-sm font-medium">{{
+              $t('Pasirinkti atsakomybes:')
+            }}</Label>
             <div v-if="roles.length > 0" class="grid gap-2">
               <label
                 v-for="role in roles"
                 :key="role.id"
-                class="flex min-h-11 items-center gap-2 border p-2.5 text-sm cursor-pointer hover:bg-muted/50 transition-colors"
+                class="flex min-h-11 cursor-pointer items-center gap-2 border p-2.5 text-sm transition-colors hover:bg-muted/50"
               >
                 <Checkbox
                   :model-value="form.roles.includes(role.id)"
@@ -214,14 +266,14 @@
             <p v-else class="text-xs text-muted-foreground italic">
               {{ $t('Neturi priskirtų atsakomybių, kurioms galėtum suteikti prieigą.') }}
             </p>
-            <p v-if="form.errors.roles" class="text-xs text-destructive mt-1">
+            <p v-if="form.errors.roles" class="mt-1 text-xs text-destructive">
               {{ form.errors.roles }}
             </p>
           </div>
 
-          <div class="rounded-md border border-border bg-field p-3.5 space-y-2">
+          <div class="space-y-2 rounded-md border border-border bg-field p-3.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {{ $t('Nariai, kurie galės matyti ir komentuoti šį pranešimą') }}
               </span>
               <span class="text-xs font-medium text-muted-foreground">
@@ -239,13 +291,18 @@
                 >
                   {{ u.name }}
                 </span>
-                <span v-if="authorizedUsers.length > 5" class="text-xs text-muted-foreground self-center">
+                <span
+                  v-if="authorizedUsers.length > 5"
+                  class="self-center text-xs text-muted-foreground"
+                >
                   +{{ authorizedUsers.length - 5 }} {{ $t('kitų') }}
                 </span>
               </div>
             </div>
             <p v-else class="text-xs text-muted-foreground italic">
-              {{ $t('Pasirink bent vieną atsakomybę, kad pamatytum narius, turėsiančius prieigą.') }}
+              {{
+                $t('Pasirink bent vieną atsakomybę, kad pamatytum narius, turėsiančius prieigą.')
+              }}
             </p>
           </div>
         </div>
@@ -256,7 +313,7 @@
           :label="$t('Susiję žmonės')"
           :hint="$t('Pridėti žmonės matys šį pranešimą, galės jį komentuoti ir gaus atnaujinimus.')"
           :error="form.errors.involved_users"
-          class="pt-2 border-t"
+          class="border-t pt-2"
         >
           <InvolvedUsersPicker v-model="involvedUsers" />
         </FormFieldWrapper>
@@ -267,22 +324,22 @@
 
 <script setup lang="ts">
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Eye, Globe, Info, Layers, Lock, Upload, Users, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
-import InvolvedUsersPicker from '@/Components/SupportRequests/InvolvedUsersPicker.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
+import InvolvedUsersPicker from '@/Components/SupportRequests/InvolvedUsersPicker.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 import NativeSelect from '@/Components/ui/native-select/NativeSelect.vue';
+import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 import { Textarea } from '@/Components/ui/textarea';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { supportRequestStatuses } from '@/Constants/statusIcons';
@@ -295,19 +352,22 @@ import type {
 } from '@/Types/supportRequests';
 import { entityText } from '@/Utils/entityText';
 
-const props = withDefaults(defineProps<{
-  types: SupportRequestTaxonomyItem[];
-  areas: SupportRequestTaxonomyItem[];
-  roles: SupportRequestRoleOption[];
-  supportRequest?: SupportRequestItem | null;
-  context?: { url?: string; viewport?: string; browser?: string };
-  backUrl?: string;
-  showCancel?: boolean;
-}>(), {
-  supportRequest: null,
-  context: undefined,
-  backUrl: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    types: SupportRequestTaxonomyItem[];
+    areas: SupportRequestTaxonomyItem[];
+    roles: SupportRequestRoleOption[];
+    supportRequest?: SupportRequestItem | null;
+    context?: { url?: string; viewport?: string; browser?: string };
+    backUrl?: string;
+    showCancel?: boolean;
+  }>(),
+  {
+    supportRequest: null,
+    context: undefined,
+    backUrl: undefined,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'cancel'): void;
@@ -315,7 +375,9 @@ const emit = defineEmits<{
 }>();
 
 const page = usePage();
-const currentLocale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale || 'lt');
+const currentLocale = computed(
+  () => (page.props as { app?: { locale?: string } }).app?.locale || 'lt',
+);
 
 const resolveName = (name: string | Record<string, string> | undefined): string => {
   return getTranslatedValue(name, currentLocale.value, '—');
@@ -332,16 +394,18 @@ const fieldIds = {
 
 // Mirrors InstitutionForm options pattern so taxonomy items are translated by locale
 const typeOptions = computed(() =>
-  props.types.map(t => ({
+  props.types.map((t) => ({
     label: resolveName(t.name),
     value: String(t.id),
-  })));
+  })),
+);
 
 const areaOptions = computed(() =>
-  props.areas.map(a => ({
+  props.areas.map((a) => ({
     label: resolveName(a.name),
     value: String(a.id),
-  })));
+  })),
+);
 
 const visibilityOptions = computed(() => [
   {
@@ -354,9 +418,10 @@ const visibilityOptions = computed(() => [
   {
     value: 'roles',
     label: $t('Pasirinktoms atsakomybėms'),
-    description: props.roles.length === 0
-      ? $t('Neturi priskirtų atsakomybių, kurioms galėtum suteikti prieigą.')
-      : $t('Matoma nurodytų atsakomybių nariams ir administratoriams.'),
+    description:
+      props.roles.length === 0
+        ? $t('Neturi priskirtų atsakomybių, kurioms galėtum suteikti prieigą.')
+        : $t('Matoma nurodytų atsakomybių nariams ir administratoriams.'),
     icon: Users,
     disabled: props.roles.length === 0,
   },
@@ -382,16 +447,22 @@ const visibilityValue = computed(() => {
 const form = useForm({
   support_request_type_id: props.supportRequest?.support_request_type_id
     ? String(props.supportRequest.support_request_type_id)
-    : (props.types[0]?.id ? String(props.types[0].id) : ''),
+    : props.types[0]?.id
+      ? String(props.types[0].id)
+      : '',
   support_request_area_id: props.supportRequest?.support_request_area_id
     ? String(props.supportRequest.support_request_area_id)
-    : (props.areas[0]?.id ? String(props.areas[0].id) : ''),
+    : props.areas[0]?.id
+      ? String(props.areas[0].id)
+      : '',
   visibility: visibilityValue.value,
-  roles: props.supportRequest?.roles?.map(r => r.id) ?? ([] as string[]),
+  roles: props.supportRequest?.roles?.map((r) => r.id) ?? ([] as string[]),
   title: props.supportRequest?.title ?? '',
   description: props.supportRequest?.description ?? '',
   context_url: props.supportRequest?.context_url ?? props.context?.url ?? '',
-  context: props.context ? { viewport: props.context.viewport, browser: props.context.browser } : null,
+  context: props.context
+    ? { viewport: props.context.viewport, browser: props.context.browser }
+    : null,
   involved_users: [] as string[],
   images: [] as File[],
   deleted_media_ids: [] as number[],
@@ -407,7 +478,7 @@ const authorizedUsers = computed(() => {
 
   const userMap = new Map<string, SupportRequestUser>();
   for (const roleId of form.roles) {
-    const role = props.roles.find(r => r.id === roleId);
+    const role = props.roles.find((r) => r.id === roleId);
     if (role && Array.isArray(role.users)) {
       for (const u of role.users) {
         userMap.set(u.id, u);
@@ -423,8 +494,7 @@ function toggleRole(roleId: string, checked: boolean) {
     if (!form.roles.includes(roleId)) {
       form.roles.push(roleId);
     }
-  }
-  else {
+  } else {
     form.roles = form.roles.filter((id: string) => id !== roleId);
   }
 }
@@ -433,7 +503,7 @@ function toggleRole(roleId: string, checked: boolean) {
 const existingMedia = ref<SupportRequestMediaFile[]>(props.supportRequest?.media ?? []);
 
 function removeExistingMedia(id: number) {
-  existingMedia.value = existingMedia.value.filter(m => m.id !== id);
+  existingMedia.value = existingMedia.value.filter((m) => m.id !== id);
   if (!form.deleted_media_ids.includes(id)) {
     form.deleted_media_ids.push(id);
   }
@@ -450,8 +520,9 @@ function triggerFileInput() {
 
 function handleDrop(event: DragEvent) {
   isDragging.value = false;
-  const droppedFiles = Array.from(event.dataTransfer?.files ?? []).filter(file =>
-    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
+  const droppedFiles = Array.from(event.dataTransfer?.files ?? []).filter((file) =>
+    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type),
+  );
   if (droppedFiles.length > 0) {
     appendFiles(droppedFiles);
   }
@@ -466,9 +537,9 @@ function handleFileChange(event: Event) {
 
 function appendFiles(newFiles: File[]) {
   const combined = [...form.images, ...newFiles].slice(0, 5);
-  previewUrls.value.forEach(url => URL.revokeObjectURL(url));
+  previewUrls.value.forEach((url) => URL.revokeObjectURL(url));
   form.images = combined;
-  previewUrls.value = combined.map(f => URL.createObjectURL(f));
+  previewUrls.value = combined.map((f) => URL.createObjectURL(f));
 }
 
 function removeNewFile(index: number) {
@@ -478,26 +549,29 @@ function removeNewFile(index: number) {
 }
 
 onBeforeUnmount(() => {
-  previewUrls.value.forEach(url => URL.revokeObjectURL(url));
+  previewUrls.value.forEach((url) => URL.revokeObjectURL(url));
 });
 
 function submit() {
-  form.involved_users = involvedUsers.value.map(user => user.id);
+  form.involved_users = involvedUsers.value.map((user) => user.id);
   form.defaults();
 
   if (isEditing.value && props.supportRequest?.id) {
-    router.post(route('supportRequests.update', props.supportRequest.id), {
-      ...form.data(),
-      _method: 'PUT',
-    }, {
-      forceFormData: true,
-      onSuccess: () => {
-        form.defaults();
-        emit('success');
+    router.post(
+      route('supportRequests.update', props.supportRequest.id),
+      {
+        ...form.data(),
+        _method: 'PUT',
       },
-    });
-  }
-  else {
+      {
+        forceFormData: true,
+        onSuccess: () => {
+          form.defaults();
+          emit('success');
+        },
+      },
+    );
+  } else {
     form.post(route('mySupportRequests.store'), {
       forceFormData: true,
       onSuccess: () => {

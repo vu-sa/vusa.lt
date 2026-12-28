@@ -107,12 +107,12 @@ Posėdžio puslapio antraštėje rodoma ir institucija; bendram posėdžiui – 
 
 Posėdžio ir jo darbotvarkės klausimų puslapiuose matomumas rodomas taip:
 
-| Matomumas | Kada | Kas rodoma vusa.lt |
-|---|---|---|
-| **Matoma vusa.lt** | Viena posėdžio institucijų yra tipo, kurio posėdžiai [posėdžių nustatymuose](/sistema/nustatymai) pažymėti viešais (žr. [Institucijos](/visak/institucijos#viesumas)) | Posėdžio puslapis: data, institucija, būsena, darbotvarkė, atstovai ir paskelbti dokumentai |
-| **Matoma renginio puslapyje** | Posėdis neviešas, bet paskelbtas [kalendoriuje](/svetaine/kalendorius) | Renginio puslapyje – posėdžio darbotvarkė ir paskelbti dokumentai |
-| **Rodoma tik ViSAK · renginys – juodraštis** | Posėdis susietas su kalendoriaus renginiu, bet renginys dar nepaskelbtas | Nieko, kol renginys nepaskelbtas |
-| **Rodoma tik ViSAK** | Nė viena iš aukščiau nurodytų sąlygų | Nieko |
+| Matomumas                                    | Kada                                                                                                                                                                  | Kas rodoma vusa.lt                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Matoma vusa.lt**                           | Viena posėdžio institucijų yra tipo, kurio posėdžiai [posėdžių nustatymuose](/sistema/nustatymai) pažymėti viešais (žr. [Institucijos](/visak/institucijos#viesumas)) | Posėdžio puslapis: data, institucija, būsena, darbotvarkė, atstovai ir paskelbti dokumentai |
+| **Matoma renginio puslapyje**                | Posėdis neviešas, bet paskelbtas [kalendoriuje](/svetaine/kalendorius)                                                                                                | Renginio puslapyje – posėdžio darbotvarkė ir paskelbti dokumentai                           |
+| **Rodoma tik ViSAK · renginys – juodraštis** | Posėdis susietas su kalendoriaus renginiu, bet renginys dar nepaskelbtas                                                                                              | Nieko, kol renginys nepaskelbtas                                                            |
+| **Rodoma tik ViSAK**                         | Nė viena iš aukščiau nurodytų sąlygų                                                                                                                                  | Nieko                                                                                       |
 
 Abiem viešais atvejais nuoroda veda į atitinkamą viešą puslapį.
 
@@ -143,11 +143,11 @@ saugomi posėdžio failai. Vėliau pridėta institucija to nepakeičia.
 
 Posėdžio būsena rodo, ar jo darbotvarkė užpildyta:
 
-| Būsena | Kada |
-|---|---|
-| **Nėra darbotvarkės** | Posėdis neturi nė vieno klausimo |
-| **Neužpildyta** | Bent vienam klausimui trūksta tipo arba balsavimo informacijos |
-| **Užpildyta** | Visi klausimai užpildyti |
+| Būsena                | Kada                                                           |
+| --------------------- | -------------------------------------------------------------- |
+| **Nėra darbotvarkės** | Posėdis neturi nė vieno klausimo                               |
+| **Neužpildyta**       | Bent vienam klausimui trūksta tipo arba balsavimo informacijos |
+| **Užpildyta**         | Visi klausimai užpildyti                                       |
 
 Kada punktas laikomas užpildytu, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#uzpildyta). Ta pati taisyklė taikoma
@@ -163,12 +163,12 @@ Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).
 
 ### Skirtukai
 
-| Skirtukas | Kas jame |
-|---|---|
+| Skirtukas       | Kas jame                                                                                                                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Darbotvarkė** | Klausimai su būsena, kuriuos galima [išskleisti ir pildyti](#klausimu-perziura); čia pridedami ir perrikiuojami klausimai, o mygtukas **Redaguoti** prie klausimo (telefone – meniu ⋯) atveria jo redagavimo langą neišeinant iš posėdžio |
-| **Dokumentai** | Tik VU SA darinių posėdžiams: su posėdžiu susieti dokumentų naršyklės dokumentai (nutarimai, protokolai) |
-| **Failai** | Posėdžio darbo failai SharePoint; viešai nerodomi (žr. [Įrašų failai](/visak/failai)) |
-| **Užduotys** | Posėdžio užduotys; skaičius rodo neatliktas |
+| **Dokumentai**  | Tik VU SA darinių posėdžiams: su posėdžiu susieti dokumentų naršyklės dokumentai (nutarimai, protokolai)                                                                                                                                  |
+| **Failai**      | Posėdžio darbo failai SharePoint; viešai nerodomi (žr. [Įrašų failai](/visak/failai))                                                                                                                                                     |
+| **Užduotys**    | Posėdžio užduotys; skaičius rodo neatliktas                                                                                                                                                                                               |
 
 ## Veiksmai
 
@@ -267,13 +267,13 @@ kaip kituose sąrašuose (žr. [Platforma](/pagrindai/platforma#eilutes-veiksmai
 
 Sąrašas ir institucijos paskutiniai posėdžiai vienodai parodo, kaip praėjo posėdis:
 
-| Žyma ar skaičius | Ką reiškia |
-|---|---|
-| **Neužpildyta**, **Nėra darbotvarkės** | [Užpildymo būsena](#busena). Sąrašo eilutėje užpildytas posėdis jos nerodo, stulpelyje **Būsena** ji matyti visada |
-| **2 iš 3 balsavimų sutapo** | Kiek sprendimų sutapo su studentų pozicija. Žalia – sutapo visi, geltona – dalis, raudona – nė vienas. Bendru sutarimu priimtas sprendimas laikomas sutapusiu |
-| **už**, **prieš**, **susilaikė** | Sprendimai VU SA organuose, kur atskiros studentų pozicijos nėra |
-| **aptarimai**, **atidėti** | Tokio tipo klausimų skaičius |
-| **be rezultato** | Klausimai, kurių balsavimo rezultatas neįrašytas |
+| Žyma ar skaičius                       | Ką reiškia                                                                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Neužpildyta**, **Nėra darbotvarkės** | [Užpildymo būsena](#busena). Sąrašo eilutėje užpildytas posėdis jos nerodo, stulpelyje **Būsena** ji matyti visada                                            |
+| **2 iš 3 balsavimų sutapo**            | Kiek sprendimų sutapo su studentų pozicija. Žalia – sutapo visi, geltona – dalis, raudona – nė vienas. Bendru sutarimu priimtas sprendimas laikomas sutapusiu |
+| **už**, **prieš**, **susilaikė**       | Sprendimai VU SA organuose, kur atskiros studentų pozicijos nėra                                                                                              |
+| **aptarimai**, **atidėti**             | Tokio tipo klausimų skaičius                                                                                                                                  |
+| **be rezultato**                       | Klausimai, kurių balsavimo rezultatas neįrašytas                                                                                                              |
 
 Skaičiuojami darbotvarkės klausimai, o ne atskiri balsavimai: jei klausimui pažymėtas pagrindinis
 balsavimas, vertinamas jis, kitaip – visi klausimo balsavimai. Pertraukos ir išbraukti klausimai
@@ -306,15 +306,15 @@ pasibaigus pareigoms. Kiti institucijos posėdžiai ir ankstesnės darbotvarkės
 juos matyti. Pagal žmogaus vardą randami tie posėdžiai, kurių puslapyje jis nurodytas kaip studentų atstovas.
 Turintiems teisę atkurti posėdį jis rodomas šiukšliadėžėje.
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovai ir posėdžių registruotojai | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
-|---|---|---|---|---|---|---|
-| Matyti viešą posėdį | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti visą posėdžio puslapį | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Fiksuoti posėdį | – | – | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Keisti posėdį, perrikiuoti punktus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Pildyti darbotvarkės punktus ir balsavimus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Ištrinti ir atkurti | – | – | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
-| Ištrinti visam laikui | – | – | – | – | – | ✓ |
+| Veiksmas                                   | Bet kuris narys | Institucijos narys posėdžio metu | Atstovai ir posėdžių registruotojai | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+| ------------------------------------------ | --------------- | -------------------------------- | ----------------------------------- | -------------------------- | -------------------------------------- | -------------------------------------- |
+| Matyti viešą posėdį                        | ✓               | ✓                                | ✓                                   | ✓                          | ✓                                      | ✓                                      |
+| Matyti visą posėdžio puslapį               | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | ✓, visų padalinių                      | ✓                                      |
+| Fiksuoti posėdį                            | –               | –                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Keisti posėdį, perrikiuoti punktus         | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Pildyti darbotvarkės punktus ir balsavimus | –               | ✓                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Ištrinti ir atkurti                        | –               | –                                | ✓, savo institucijų                 | ✓, savo padalinio          | –                                      | ✓                                      |
+| Ištrinti visam laikui                      | –               | –                                | –                                   | –                          | –                                      | ✓                                      |
 
 Šias atsakomybes turi:
 
@@ -337,15 +337,15 @@ dieną. Dabar juos pildo ir posėdžio metu buvę institucijos nariai.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas gauna | Ką |
-|---|---|---|
-| Užregistruojamas posėdis be darbotvarkės | Atstovai (arba kadencijos sekretoriai) | Užduotį **„Sukurti posėdžio darbotvarkės klausimus“**, terminas – 3 dienos po posėdžio |
-| Posėdis įgyja darbotvarkę | Tie patys | Užduotį **„Užpildyti darbotvarkės klausimų informaciją“**, terminas – 7 dienos po posėdžio; darbotvarkės kūrimo užduotis užbaigiama |
-| Pildomi punktai | – | Užduoties eiga (pvz., „1 iš 2“) atnaujinama; užpildžius visus, užduotis užbaigiama. Jei punktas vėl tampa nepilnas – užduotis atveriama |
-| Posėdis perkeliamas į šiukšliadėžę / atkuriamas | Tie patys | Neužbaigtos užduotys pašalinamos, užbaigtos ir atšauktos lieka; atkūrus vėl atsiranda darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta arba užduotis buvo atšaukta – ne) |
-| Užregistruojamas posėdis | Koordinatoriai, institucijos sekretoriai ir sekėjai, taip pat gavusieji darbotvarkės užduotį | Pranešimą apie naują posėdį |
-| Užpildoma visa darbotvarkė | Koordinatoriai ir sekėjai; turėjusieji užduotį gauna pranešimą, kad ji užbaigta | Pranešimą, kad darbotvarkė užpildyta |
-| Prieš posėdį | Posėdžio dieną pareigas einantys nariai ir sekretoriai | Priminimą (numatytai **prieš 24 valandas**) |
+| Kada                                            | Kas gauna                                                                                    | Ką                                                                                                                                                                                               |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Užregistruojamas posėdis be darbotvarkės        | Atstovai (arba kadencijos sekretoriai)                                                       | Užduotį **„Sukurti posėdžio darbotvarkės klausimus“**, terminas – 3 dienos po posėdžio                                                                                                           |
+| Posėdis įgyja darbotvarkę                       | Tie patys                                                                                    | Užduotį **„Užpildyti darbotvarkės klausimų informaciją“**, terminas – 7 dienos po posėdžio; darbotvarkės kūrimo užduotis užbaigiama                                                              |
+| Pildomi punktai                                 | –                                                                                            | Užduoties eiga (pvz., „1 iš 2“) atnaujinama; užpildžius visus, užduotis užbaigiama. Jei punktas vėl tampa nepilnas – užduotis atveriama                                                          |
+| Posėdis perkeliamas į šiukšliadėžę / atkuriamas | Tie patys                                                                                    | Neužbaigtos užduotys pašalinamos, užbaigtos ir atšauktos lieka; atkūrus vėl atsiranda darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta arba užduotis buvo atšaukta – ne) |
+| Užregistruojamas posėdis                        | Koordinatoriai, institucijos sekretoriai ir sekėjai, taip pat gavusieji darbotvarkės užduotį | Pranešimą apie naują posėdį                                                                                                                                                                      |
+| Užpildoma visa darbotvarkė                      | Koordinatoriai ir sekėjai; turėjusieji užduotį gauna pranešimą, kad ji užbaigta              | Pranešimą, kad darbotvarkė užpildyta                                                                                                                                                             |
+| Prieš posėdį                                    | Posėdžio dieną pareigas einantys nariai ir sekretoriai                                       | Priminimą (numatytai **prieš 24 valandas**)                                                                                                                                                      |
 
 - Užduotys skiriamos atstovams, kurie ėjo pareigas posėdžio dieną, o jei kadencijai paskirti
   [sekretoriai](/visak/institucijos#sekretoriai) – tik jiems. Jei atstovų nėra, užduotys nekuriamos.

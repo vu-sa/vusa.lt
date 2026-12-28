@@ -1,21 +1,14 @@
 <template>
-  <StepperRoot
-    v-slot="slotProps"
-    :class="cn(
-      'flex gap-2',
-      props.class,
-    )"
-    v-bind="forwarded"
-  >
+  <StepperRoot v-slot="slotProps" :class="cn('flex gap-2', props.class)" v-bind="forwarded">
     <slot v-bind="slotProps" />
   </StepperRoot>
 </template>
 
 <script lang="ts" setup>
-import type { StepperRootEmits, StepperRootProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { StepperRootEmits, StepperRootProps } from 'reka-ui';
 import { StepperRoot, useForwardPropsEmits } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

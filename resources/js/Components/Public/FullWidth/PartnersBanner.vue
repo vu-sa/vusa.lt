@@ -1,15 +1,26 @@
 <template>
   <SectionBand divider="top" spacing="tight" :aria-labelledby="headingId">
-    <EyebrowLabel :id="headingId" :text="$t('accessibility.partner_organizations')" class="text-center text-muted-foreground" />
+    <EyebrowLabel
+      :id="headingId"
+      :text="$t('accessibility.partner_organizations')"
+      class="text-center text-muted-foreground"
+    />
 
-    <RuledGrid as="ul" :columns="{ base: 2, sm: 3, lg: 5 }" align="center" top-rule="full" class="mt-6">
+    <RuledGrid
+      as="ul"
+      :columns="{ base: 2, sm: 3, lg: 5 }"
+      align="center"
+      top-rule="full"
+      class="mt-6"
+    >
       <li v-for="banner in banners" :key="banner.id">
         <SmartLink
           :href="safeHref(banner.link_url || null)"
           :aria-label="`${$t('accessibility.visit')} ${banner.title}`"
           :class="[
             'flex h-full items-center justify-center px-4 py-6 text-center',
-            banner.link_url && 'group transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+            banner.link_url &&
+              'group transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           ]"
         >
           <MediaImage
@@ -32,7 +43,7 @@
           />
           <span
             v-else
-            class="text-base font-bold uppercase leading-tight tracking-wide text-foreground transition-colors group-hover:text-brand"
+            class="text-base leading-tight font-bold tracking-wide text-foreground uppercase transition-colors group-hover:text-brand"
           >
             {{ banner.title }}
           </span>
@@ -43,13 +54,13 @@
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { useId } from 'vue';
 
-import MediaImage from '@/Components/Brand/MediaImage.vue';
-import SmartLink from '@/Components/Public/SmartLink.vue';
-import { EyebrowLabel, SectionBand } from '@/Components/Public/Base';
 import { RuledGrid } from '@/Components/Brand';
+import MediaImage from '@/Components/Brand/MediaImage.vue';
+import { EyebrowLabel, SectionBand } from '@/Components/Public/Base';
+import SmartLink from '@/Components/Public/SmartLink.vue';
 import { PARTNER_LOGO_CLASS } from '@/Constants/partnerLogo';
 import { safeHref } from '@/Utils/safeHref';
 

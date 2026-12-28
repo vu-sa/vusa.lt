@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 import { SearchClientFactory } from '@/Search/core/services/SearchClientFactory';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -79,7 +79,11 @@ describe('useCalendarSearch', () => {
   });
 
   it('initializes from URL query parameters if present', async () => {
-    window.history.replaceState({}, '', '/lt/renginiai?tab=past&q=test&type=Konferencija&year=2026&remote=1');
+    window.history.replaceState(
+      {},
+      '',
+      '/lt/renginiai?tab=past&q=test&type=Konferencija&year=2026&remote=1',
+    );
 
     const { useCalendarSearch } = await import('../useCalendarSearch');
     const search = useCalendarSearch();
@@ -236,12 +240,8 @@ describe('useCalendarSearch', () => {
     expect(search.eventTypeFacets.value).toEqual([
       { value: 'Konferencija', label: 'Konferencija', count: 1 },
     ]);
-    expect(search.tenantFacets.value).toEqual([
-      { value: 'VU SA', label: 'VU SA', count: 1 },
-    ]);
-    expect(search.yearFacets.value).toEqual([
-      { value: '2026', label: '2026', count: 1 },
-    ]);
+    expect(search.tenantFacets.value).toEqual([{ value: 'VU SA', label: 'VU SA', count: 1 }]);
+    expect(search.yearFacets.value).toEqual([{ value: '2026', label: '2026', count: 1 }]);
   });
 
   it('filters upcoming by start of today in Vilnius including ongoing multi-day events via end_date', async () => {
@@ -249,11 +249,13 @@ describe('useCalendarSearch', () => {
     const search = useCalendarSearch();
 
     // 2026-07-10 15:00+03:00 -> start of day in Vilnius is 2026-07-09T21:00:00Z
-    expect(startOfTodayVilniusUnix(new Date('2026-07-10T12:00:00Z')))
-      .toBe(Math.floor(Date.UTC(2026, 6, 9, 21, 0, 0) / 1000));
+    expect(startOfTodayVilniusUnix(new Date('2026-07-10T12:00:00Z'))).toBe(
+      Math.floor(Date.UTC(2026, 6, 9, 21, 0, 0) / 1000),
+    );
     // 2026-12-17 15:00+02:00 -> start of day in Vilnius is 2026-12-16T22:00:00Z
-    expect(startOfTodayVilniusUnix(new Date('2026-12-17T13:00:00Z')))
-      .toBe(Math.floor(Date.UTC(2026, 11, 16, 22, 0, 0) / 1000));
+    expect(startOfTodayVilniusUnix(new Date('2026-12-17T13:00:00Z'))).toBe(
+      Math.floor(Date.UTC(2026, 11, 16, 22, 0, 0) / 1000),
+    );
 
     const expectedStart = startOfTodayVilniusUnix();
     await search.performSearch(false);

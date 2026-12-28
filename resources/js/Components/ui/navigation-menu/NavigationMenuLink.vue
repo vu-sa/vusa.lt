@@ -14,18 +14,19 @@
   <NavigationMenuLink
     data-slot="navigation-menu-link"
     v-bind="forwarded"
-    :class="cn(
-      'flex flex-col gap-1 text-sm transition-colors',
-      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-      props.class,
-    )"
+    :class="
+      cn(
+        'flex flex-col gap-1 text-sm transition-colors',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+        props.class,
+      )
+    "
   >
     <slot />
   </NavigationMenuLink>
 </template>
 
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
 import {
   NavigationMenuLink,
@@ -33,6 +34,7 @@ import {
   type NavigationMenuLinkProps,
   useForwardPropsEmits,
 } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

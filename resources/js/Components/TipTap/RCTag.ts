@@ -32,11 +32,11 @@ const VARIANTS: RCTagVariant[] = ['filled', 'plain'];
 const COLORS: RCTagColor[] = ['zinc', 'red', 'yellow', 'green'];
 
 function classListToVariant(classList: DOMTokenList): RCTagVariant | null {
-  return VARIANTS.find(variant => classList.contains(`rc-tag-${variant}`)) ?? null;
+  return VARIANTS.find((variant) => classList.contains(`rc-tag-${variant}`)) ?? null;
 }
 
 function classListToColor(classList: DOMTokenList): RCTagColor | null {
-  return COLORS.find(color => classList.contains(`rc-tag-${color}`)) ?? null;
+  return COLORS.find((color) => classList.contains(`rc-tag-${color}`)) ?? null;
 }
 
 export const RCTag = Mark.create<RCTagOptions>({
@@ -78,13 +78,23 @@ export const RCTag = Mark.create<RCTagOptions>({
     const color = mark.attrs.color as RCTagColor;
     const classes = ['rc-tag', `rc-tag-${variant}`, `rc-tag-${color}`].join(' ');
 
-    return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { class: classes }), 0];
+    return [
+      'span',
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { class: classes }),
+      0,
+    ];
   },
 
   addCommands() {
     return {
-      setRCTag: attributes => ({ commands }) => commands.setMark(this.name, attributes),
-      unsetRCTag: () => ({ commands }) => commands.unsetMark(this.name),
+      setRCTag:
+        (attributes) =>
+        ({ commands }) =>
+          commands.setMark(this.name, attributes),
+      unsetRCTag:
+        () =>
+        ({ commands }) =>
+          commands.unsetMark(this.name),
     };
   },
 });

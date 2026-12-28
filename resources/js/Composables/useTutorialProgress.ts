@@ -8,12 +8,12 @@
  * No localStorage is used to avoid issues when switching users in the same browser.
  */
 
-import { ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-
-import { useApiMutation } from './useApi';
+import { ref } from 'vue';
 
 import type { PageProps } from '@/Types/index';
+
+import { useApiMutation } from './useApi';
 
 // Global reactive state - single instance shared across all composables
 export const globalProgress = ref<Record<string, string>>({});
@@ -47,8 +47,7 @@ export function initProgress(): void {
     // User changed (login/logout) or first initialization
     if (serverProgress && typeof serverProgress === 'object' && !Array.isArray(serverProgress)) {
       globalProgress.value = { ...serverProgress };
-    }
-    else {
+    } else {
       // User logged out or has no progress - clear it
       globalProgress.value = {};
     }
@@ -56,14 +55,17 @@ export function initProgress(): void {
     // Mark initialized with current user
     hasInitialized = true;
     initializedUserId = currentUserId;
-  }
-  catch {
+  } catch {
     // Page props not available - don't mark as initialized
     // This allows retry on next call
   }
 }
 
-async function syncProgress(action: 'complete' | 'reset', tourId: string, warning: string): Promise<void> {
+async function syncProgress(
+  action: 'complete' | 'reset',
+  tourId: string,
+  warning: string,
+): Promise<void> {
   try {
     const { execute } = useApiMutation(
       route(`api.v1.admin.tutorials.${action}`),
@@ -72,13 +74,16 @@ async function syncProgress(action: 'complete' | 'reset', tourId: string, warnin
       { showSuccessToast: false, showErrorToast: false },
     );
     await execute();
-  }
-  catch (error) {
+  } catch (error) {
     console.warn(warning, error);
   }
 }
 
-export async function completeProgress(tourId: string, warning: string, onComplete?: () => void): Promise<void> {
+export async function completeProgress(
+  tourId: string,
+  warning: string,
+  onComplete?: () => void,
+): Promise<void> {
   globalProgress.value = { ...globalProgress.value, [tourId]: new Date().toISOString() };
   onComplete?.();
   await syncProgress('complete', tourId, warning);
@@ -113,8 +118,7 @@ export function isInitialized(): boolean {
 
     // If user changed, we need to re-initialize
     return initializedUserId === currentUserId;
-  }
-  catch {
+  } catch {
     return hasInitialized;
   }
 }

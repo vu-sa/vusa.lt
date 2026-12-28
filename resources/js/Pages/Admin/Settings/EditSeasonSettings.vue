@@ -19,7 +19,10 @@
       <div class="space-y-1">
         <label
           for="enabled"
-          :class="['flex min-h-11 items-center gap-2.5 text-sm font-medium text-foreground', canEdit && 'cursor-pointer']"
+          :class="[
+            'flex min-h-11 items-center gap-2.5 text-sm font-medium text-foreground',
+            canEdit && 'cursor-pointer',
+          ]"
         >
           <Checkbox
             id="enabled"
@@ -42,7 +45,14 @@
         :error="form.errors[field]"
         required
       >
-        <Input :id="field" v-model="form[field]" :disabled="!canEdit" type="text" maxlength="5" placeholder="07-01" />
+        <Input
+          :id="field"
+          v-model="form[field]"
+          :disabled="!canEdit"
+          type="text"
+          maxlength="5"
+          placeholder="07-01"
+        />
       </FormFieldWrapper>
       <FormFieldWrapper
         v-for="field in timingFields"
@@ -52,7 +62,13 @@
         :error="form.errors[field]"
         required
       >
-        <Input :id="field" v-model.number="form[field]" :disabled="!canEdit" type="number" min="0" />
+        <Input
+          :id="field"
+          v-model.number="form[field]"
+          :disabled="!canEdit"
+          type="number"
+          min="0"
+        />
       </FormFieldWrapper>
     </FormPanel>
   </FormPage>

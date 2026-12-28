@@ -7,7 +7,9 @@
     :duties
     :committee-type-ids
     :study-programs
-    @submit:form="(form) => form.patch(route('institutions.update', institution.id), { preserveScroll: true })"
+    @submit:form="
+      (form) => form.patch(route('institutions.update', institution.id), { preserveScroll: true })
+    "
     @delete="() => router.delete(route('institutions.destroy', institution.id))"
   />
 </template>
@@ -15,7 +17,10 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 
-import InstitutionForm, { type InstitutionDutyName, type InstitutionStudyProgram } from '@/Components/AdminForms/InstitutionForm.vue';
+import InstitutionForm, {
+  type InstitutionDutyName,
+  type InstitutionStudyProgram,
+} from '@/Components/AdminForms/InstitutionForm.vue';
 
 defineProps<{
   institution: App.Entities.Institution;

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { nextTick, ref } from 'vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -9,17 +9,20 @@ afterEach(() => {
   darkRef.value = false;
 });
 vi.mock('@vueuse/core', async (importOriginal) => {
-  const actual = await importOriginal() as Record<string, unknown>;
+  const actual = (await importOriginal()) as Record<string, unknown>;
   return { ...actual, useDark: () => darkRef };
 });
 
 import type { SpotifyEmbed } from '@/Types/contentParts';
 
+import { resolveBand } from '../bandLayout';
 import RCSpotifyPromoDisplay from '../RCSpotifyPromoDisplay.vue';
 import { createContentItem, getContentType } from '../Types';
-import { resolveBand } from '../bandLayout';
 
-function makeElement(overrides: Partial<SpotifyEmbed['json_content']> = {}, optionOverrides: SpotifyEmbed['options'] = {}): SpotifyEmbed {
+function makeElement(
+  overrides: Partial<SpotifyEmbed['json_content']> = {},
+  optionOverrides: SpotifyEmbed['options'] = {},
+): SpotifyEmbed {
   const item = createContentItem('spotify-embed');
   return {
     json_content: { ...item.json_content, ...overrides },
@@ -33,17 +36,24 @@ function makeElement(overrides: Partial<SpotifyEmbed['json_content']> = {}, opti
  *  lives on the wrapping `ContentPart`), so `resolveBand` needs it supplied separately. */
 function mountDisplay(element: SpotifyEmbed, anchorId?: number) {
   return mount(RCSpotifyPromoDisplay, {
-    props: { element, anchorId, band: resolveBand({ type: 'spotify-embed', options: element.options }, 0) },
+    props: {
+      element,
+      anchorId,
+      band: resolveBand({ type: 'spotify-embed', options: element.options }, 0),
+    },
     global: { stubs: { SmartLink: { props: ['href'], template: '<a :href="href"><slot /></a>' } } },
   });
 }
 
 describe('RCSpotifyPromoDisplay', () => {
-  it.each(['https://example.org/player', 'http://www.mixcloud.com/startfm/episode/'])('omits an unsupported player at %s', async (url) => {
-    const wrapper = mountDisplay(makeElement({ url }));
-    await nextTick();
-    expect(wrapper.find('iframe').exists()).toBe(false);
-  });
+  it.each(['https://example.org/player', 'http://www.mixcloud.com/startfm/episode/'])(
+    'omits an unsupported player at %s',
+    async (url) => {
+      const wrapper = mountDisplay(makeElement({ url }));
+      await nextTick();
+      expect(wrapper.find('iframe').exists()).toBe(false);
+    },
+  );
   it('spotify-embed registry entry stays self-consistent with the promo variant added', () => {
     const entry = getContentType('spotify-embed');
     expect(entry.value).toBe('spotify-embed');
@@ -73,7 +83,9 @@ describe('RCSpotifyPromoDisplay', () => {
 
   it('renders a Mixcloud widget iframe instead of the Spotify one for a mixcloud.com URL', async () => {
     darkRef.value = true;
-    const wrapper = mountDisplay(makeElement({ url: 'https://www.mixcloud.com/startfm/tiesiogiai-is-vu-sa/' }));
+    const wrapper = mountDisplay(
+      makeElement({ url: 'https://www.mixcloud.com/startfm/tiesiogiai-is-vu-sa/' }),
+    );
     await nextTick();
 
     const iframe = wrapper.find('iframe');
@@ -124,7 +136,10 @@ describe('RCSpotifyPromoDisplay', () => {
       global: {
         stubs: {
           SmartLink: { props: ['href'], template: '<a :href="href"><slot /></a>' },
-          RCInlineText: { props: ['modelValue'], template: '<span class="inline-text-mock">{{ modelValue }}</span>' },
+          RCInlineText: {
+            props: ['modelValue'],
+            template: '<span class="inline-text-mock">{{ modelValue }}</span>',
+          },
           HeroButtonsEditable: true,
           RichContentTiptapHTML: true,
         },

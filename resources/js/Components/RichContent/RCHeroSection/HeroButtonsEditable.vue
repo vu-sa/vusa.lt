@@ -1,6 +1,9 @@
 <template>
   <div class="relative">
-    <p v-if="variant === 'banner'" class="absolute bottom-full left-0 mb-2 text-xs text-muted-foreground">
+    <p
+      v-if="variant === 'banner'"
+      class="absolute bottom-full left-0 mb-2 text-xs text-muted-foreground"
+    >
       {{ $t('rich-content.hero_banner_buttons_hint') }}
     </p>
     <div
@@ -11,15 +14,19 @@
       ]"
     >
       <HeroButtonHotspot
-        v-for="(button, index) in buttons ?? []" :key="index"
-        :button :index :block-key :on-dark="resolvedOnDark"
+        v-for="(button, index) in buttons ?? []"
+        :key="index"
+        :button
+        :index
+        :block-key
+        :on-dark="resolvedOnDark"
         @update:button="updateButton(index, $event)"
         @remove="removeButton(index)"
       />
       <RCAddPlaceholder
         v-if="(buttons?.length ?? 0) < MAX_BUTTONS"
         :label="$t('rich-content.add_button')"
-        :class="buttons?.length ? 'right-0 top-1/2 -translate-y-1/2' : 'left-0 top-0'"
+        :class="buttons?.length ? 'top-1/2 right-0 -translate-y-1/2' : 'top-0 left-0'"
         @click="addButton"
       />
     </div>
@@ -27,19 +34,18 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Editable-mode replacement for `HeroButtons.vue`: every button is a `HeroButtonHotspot`
  * (not just the first, even on `banner` — see the hint text below), plus an overlaid
  * add affordance that never changes the published row's alignment or height.
  */
 import { computed, nextTick } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import type { Hero } from '@/Types/contentParts';
 
 import RCAddPlaceholder from '../Editor/Fullscreen/RCAddPlaceholder.vue';
 import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
-
 import HeroButtonHotspot from './HeroButtonHotspot.vue';
 
 type HeroButton = NonNullable<Hero['json_content']['buttons']>[number];
@@ -72,7 +78,10 @@ function updateButton(index: number, value: HeroButton): void {
 }
 
 function removeButton(index: number): void {
-  emit('update:buttons', (props.buttons ?? []).filter((_, buttonIndex) => buttonIndex !== index));
+  emit(
+    'update:buttons',
+    (props.buttons ?? []).filter((_, buttonIndex) => buttonIndex !== index),
+  );
 }
 
 async function addButton(): Promise<void> {

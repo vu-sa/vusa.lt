@@ -3,10 +3,12 @@
     <div class="group relative">
       <label
         :for="id"
-        :class="cn(
-          'absolute start-1 top-0 z-10 block -translate-y-1/2 bg-background px-2 text-xs font-medium text-foreground group-has-disabled:opacity-50',
-          $slots.icon && 'start-7'
-        )"
+        :class="
+          cn(
+            'absolute start-1 top-0 z-10 block -translate-y-1/2 bg-background px-2 text-xs font-medium text-foreground group-has-disabled:opacity-50',
+            $slots.icon && 'start-7',
+          )
+        "
       >
         {{ label }}
       </label>
@@ -23,11 +25,7 @@
           :type
           :placeholder
           :disabled
-          :class="cn(
-            'h-10',
-            $slots.icon && 'pl-9',
-            props.class
-          )"
+          :class="cn('h-10', $slots.icon && 'pl-9', props.class)"
         />
       </div>
     </div>
@@ -71,6 +69,6 @@ const id = useId();
 
 const value = computed({
   get: () => props.modelValue ?? '',
-  set: val => emit('update:modelValue', String(val)),
+  set: (val) => emit('update:modelValue', String(val)),
 });
 </script>

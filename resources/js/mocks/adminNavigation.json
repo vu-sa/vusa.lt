@@ -14,9 +14,7 @@
           "entityType": null,
           "description": null,
           "collectionActions": [],
-          "matches": [
-            "dashboard"
-          ]
+          "matches": ["dashboard"]
         },
         {
           "key": "uzduotys",
@@ -26,9 +24,7 @@
           "entityType": "task",
           "description": "shell.section_descriptions.uzduotys",
           "collectionActions": [],
-          "matches": [
-            "tasks.index"
-          ]
+          "matches": ["tasks.index"]
         },
         {
           "key": "atsakomybes",
@@ -38,9 +34,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.atsakomybes",
           "collectionActions": [],
-          "matches": [
-            "profile.roles"
-          ]
+          "matches": ["profile.roles"]
         },
         {
           "key": "veiklos_uzklausos",
@@ -50,9 +44,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.veiklos_uzklausos",
           "collectionActions": [],
-          "matches": [
-            "profile.activityRequests"
-          ]
+          "matches": ["profile.activityRequests"]
         },
         {
           "key": "mano_uzklausos",
@@ -62,9 +54,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.mano_uzklausos",
           "collectionActions": [],
-          "matches": [
-            "mySupportRequests.*"
-          ]
+          "matches": ["mySupportRequests.*"]
         }
       ],
       "menu": [
@@ -73,37 +63,28 @@
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "apzvalga"
-          ]
+          "sections": ["apzvalga"]
         },
         {
           "key": "uzduotys",
           "label": "shell.sections.uzduotys",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "uzduotys"
-          ]
+          "sections": ["uzduotys"]
         },
         {
           "key": "atsakomybes",
           "label": "shell.sections.atsakomybes",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "atsakomybes"
-          ]
+          "sections": ["atsakomybes"]
         },
         {
           "key": "uzklausos",
           "label": "shell.menu.uzklausos",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "veiklos_uzklausos",
-            "mano_uzklausos"
-          ]
+          "sections": ["veiklos_uzklausos", "mano_uzklausos"]
         }
       ],
       "createActions": [
@@ -133,9 +114,7 @@
           "entityType": null,
           "description": null,
           "collectionActions": [],
-          "matches": [
-            "dashboard.atstovavimas"
-          ]
+          "matches": ["dashboard.atstovavimas"]
         },
         {
           "key": "padaliniu_apzvalga",
@@ -145,9 +124,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.padaliniu_apzvalga",
           "collectionActions": [],
-          "matches": [
-            "dashboard.atstovavimas.padaliniai"
-          ]
+          "matches": ["dashboard.atstovavimas.padaliniai"]
         },
         {
           "key": "statistika",
@@ -157,9 +134,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.statistika",
           "collectionActions": [],
-          "matches": [
-            "dashboard.atstovavimas.statistika"
-          ]
+          "matches": ["dashboard.atstovavimas.statistika"]
         },
         {
           "key": "uzduociu_suvestine",
@@ -169,9 +144,7 @@
           "entityType": "task",
           "description": "shell.section_descriptions.uzduociu_suvestine",
           "collectionActions": [],
-          "matches": [
-            "tasks.summary"
-          ]
+          "matches": ["tasks.summary"]
         },
         {
           "key": "institucijos",
@@ -187,9 +160,7 @@
               "target": "merge"
             }
           ],
-          "matches": [
-            "institutions.*"
-          ]
+          "matches": ["institutions.*"]
         },
         {
           "key": "institucijos_grafas",
@@ -199,9 +170,7 @@
           "entityType": "institution",
           "description": "shell.section_descriptions.institucijos_grafas",
           "collectionActions": [],
-          "matches": [
-            "institutionGraph"
-          ]
+          "matches": ["institutionGraph"]
         },
         {
           "key": "posedziai",
@@ -211,9 +180,7 @@
           "entityType": "meeting",
           "description": "shell.section_descriptions.posedziai",
           "collectionActions": [],
-          "matches": [
-            "meetings.*"
-          ]
+          "matches": ["meetings.*"]
         },
         {
           "key": "darbotvarkes_klausimai",
@@ -223,9 +190,7 @@
           "entityType": "agenda_item",
           "description": "shell.section_descriptions.darbotvarkes_klausimai",
           "collectionActions": [],
-          "matches": [
-            "agendaItems.*"
-          ]
+          "matches": ["agendaItems.*"]
         },
         {
           "key": "dokumentai",
@@ -235,9 +200,7 @@
           "entityType": "document",
           "description": "shell.section_descriptions.dokumentai",
           "collectionActions": [],
-          "matches": [
-            "documents.*"
-          ]
+          "matches": ["documents.*"]
         },
         {
           "key": "problemos",
@@ -247,9 +210,7 @@
           "entityType": "problem",
           "description": "shell.section_descriptions.problemos",
           "collectionActions": [],
-          "matches": [
-            "problems.*"
-          ]
+          "matches": ["problems.*"]
         },
         {
           "key": "tikslai",
@@ -259,9 +220,7 @@
           "entityType": "goal",
           "description": "shell.section_descriptions.tikslai",
           "collectionActions": [],
-          "matches": [
-            "goals.*"
-          ]
+          "matches": ["goals.*"]
         },
         {
           "key": "problemu_kategorijos",
@@ -271,9 +230,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.problemu_kategorijos",
           "collectionActions": [],
-          "matches": [
-            "problemCategories.*"
-          ]
+          "matches": ["problemCategories.*"]
         }
       ],
       "menu": [
@@ -282,68 +239,49 @@
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "apzvalga"
-          ]
+          "sections": ["apzvalga"]
         },
         {
           "key": "stebesena",
           "label": "shell.menu.stebesena",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "padaliniu_apzvalga",
-            "statistika",
-            "uzduociu_suvestine"
-          ]
+          "sections": ["padaliniu_apzvalga", "statistika", "uzduociu_suvestine"]
         },
         {
           "key": "institucijos",
           "label": "shell.sections.institucijos",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "institucijos",
-            "institucijos_grafas"
-          ]
+          "sections": ["institucijos", "institucijos_grafas"]
         },
         {
           "key": "posedziai",
           "label": "shell.sections.posedziai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "posedziai",
-            "darbotvarkes_klausimai"
-          ]
+          "sections": ["posedziai", "darbotvarkes_klausimai"]
         },
         {
           "key": "dokumentai",
           "label": "shell.sections.dokumentai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "dokumentai"
-          ]
+          "sections": ["dokumentai"]
         },
         {
           "key": "problemos",
           "label": "shell.sections.problemos",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "problemos",
-            "problemu_kategorijos"
-          ]
+          "sections": ["problemos", "problemu_kategorijos"]
         },
         {
           "key": "tikslai",
           "label": "shell.sections.tikslai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "tikslai"
-          ]
+          "sections": ["tikslai"]
         }
       ],
       "createActions": [
@@ -413,9 +351,7 @@
           "entityType": null,
           "description": null,
           "collectionActions": [],
-          "matches": [
-            "dashboard.reservations"
-          ]
+          "matches": ["dashboard.reservations"]
         },
         {
           "key": "rezervacijos",
@@ -431,10 +367,7 @@
               "target": "merge"
             }
           ],
-          "matches": [
-            "reservations.*",
-            "reservationResources.*"
-          ]
+          "matches": ["reservations.*", "reservationResources.*"]
         },
         {
           "key": "istekliai",
@@ -444,9 +377,7 @@
           "entityType": "resource",
           "description": "shell.section_descriptions.istekliai",
           "collectionActions": [],
-          "matches": [
-            "resources.*"
-          ]
+          "matches": ["resources.*"]
         },
         {
           "key": "kategorijos",
@@ -456,9 +387,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.kategorijos",
           "collectionActions": [],
-          "matches": [
-            "resourceCategories.*"
-          ]
+          "matches": ["resourceCategories.*"]
         }
       ],
       "menu": [
@@ -467,28 +396,21 @@
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "apzvalga"
-          ]
+          "sections": ["apzvalga"]
         },
         {
           "key": "rezervacijos",
           "label": "shell.sections.rezervacijos",
           "startsGroup": true,
           "featured": true,
-          "sections": [
-            "rezervacijos"
-          ]
+          "sections": ["rezervacijos"]
         },
         {
           "key": "istekliai",
           "label": "shell.sections.istekliai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "istekliai",
-            "kategorijos"
-          ]
+          "sections": ["istekliai", "kategorijos"]
         }
       ],
       "createActions": [
@@ -518,9 +440,7 @@
           "entityType": null,
           "description": null,
           "collectionActions": [],
-          "matches": [
-            "dashboard.svetaine"
-          ]
+          "matches": ["dashboard.svetaine"]
         },
         {
           "key": "puslapiai",
@@ -530,9 +450,7 @@
           "entityType": "page",
           "description": "shell.section_descriptions.puslapiai",
           "collectionActions": [],
-          "matches": [
-            "pages.*"
-          ]
+          "matches": ["pages.*"]
         },
         {
           "key": "naujienos",
@@ -542,9 +460,7 @@
           "entityType": "news",
           "description": "shell.section_descriptions.naujienos",
           "collectionActions": [],
-          "matches": [
-            "news.*"
-          ]
+          "matches": ["news.*"]
         },
         {
           "key": "zymos",
@@ -560,9 +476,7 @@
               "target": "merge"
             }
           ],
-          "matches": [
-            "tags.*"
-          ]
+          "matches": ["tags.*"]
         },
         {
           "key": "kalendorius",
@@ -572,9 +486,7 @@
           "entityType": "calendar",
           "description": "shell.section_descriptions.kalendorius",
           "collectionActions": [],
-          "matches": [
-            "calendar.*"
-          ]
+          "matches": ["calendar.*"]
         },
         {
           "key": "renginiu_tipai",
@@ -584,9 +496,7 @@
           "entityType": "event_type",
           "description": "shell.section_descriptions.renginiu_tipai",
           "collectionActions": [],
-          "matches": [
-            "eventTypes.*"
-          ]
+          "matches": ["eventTypes.*"]
         },
         {
           "key": "navigacija",
@@ -596,9 +506,7 @@
           "entityType": "navigation",
           "description": "shell.section_descriptions.navigacija",
           "collectionActions": [],
-          "matches": [
-            "navigation.*"
-          ]
+          "matches": ["navigation.*"]
         },
         {
           "key": "greitosios_nuorodos",
@@ -608,9 +516,7 @@
           "entityType": "quick_link",
           "description": "shell.section_descriptions.greitosios_nuorodos",
           "collectionActions": [],
-          "matches": [
-            "quickLinks.*"
-          ]
+          "matches": ["quickLinks.*"]
         },
         {
           "key": "baneriai",
@@ -620,9 +526,7 @@
           "entityType": "banner",
           "description": "shell.section_descriptions.baneriai",
           "collectionActions": [],
-          "matches": [
-            "banners.*"
-          ]
+          "matches": ["banners.*"]
         },
         {
           "key": "failai",
@@ -632,9 +536,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.failai",
           "collectionActions": [],
-          "matches": [
-            "files.*"
-          ]
+          "matches": ["files.*"]
         },
         {
           "key": "dokumentai",
@@ -644,9 +546,7 @@
           "entityType": "document",
           "description": "shell.section_descriptions.dokumentai",
           "collectionActions": [],
-          "matches": [
-            "documents.*"
-          ]
+          "matches": ["documents.*"]
         },
         {
           "key": "studiju_rinkiniai",
@@ -656,9 +556,7 @@
           "entityType": "study_set",
           "description": "shell.section_descriptions.studiju_rinkiniai",
           "collectionActions": [],
-          "matches": [
-            "studySets.*"
-          ]
+          "matches": ["studySets.*"]
         }
       ],
       "menu": [
@@ -667,68 +565,49 @@
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "apzvalga"
-          ]
+          "sections": ["apzvalga"]
         },
         {
           "key": "puslapiai",
           "label": "shell.sections.puslapiai",
           "startsGroup": true,
           "featured": true,
-          "sections": [
-            "puslapiai"
-          ]
+          "sections": ["puslapiai"]
         },
         {
           "key": "naujienos",
           "label": "shell.sections.naujienos",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "naujienos",
-            "zymos"
-          ]
+          "sections": ["naujienos", "zymos"]
         },
         {
           "key": "kalendorius",
           "label": "shell.sections.kalendorius",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "kalendorius",
-            "renginiu_tipai"
-          ]
+          "sections": ["kalendorius", "renginiu_tipai"]
         },
         {
           "key": "meniu_ir_nuorodos",
           "label": "shell.menu.meniu_ir_nuorodos",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "navigacija",
-            "greitosios_nuorodos",
-            "baneriai"
-          ]
+          "sections": ["navigacija", "greitosios_nuorodos", "baneriai"]
         },
         {
           "key": "failai_ir_dokumentai",
           "label": "shell.menu.failai_ir_dokumentai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "failai",
-            "dokumentai"
-          ]
+          "sections": ["failai", "dokumentai"]
         },
         {
           "key": "studiju_rinkiniai",
           "label": "shell.sections.studiju_rinkiniai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "studiju_rinkiniai"
-          ]
+          "sections": ["studiju_rinkiniai"]
         }
       ],
       "createActions": []
@@ -747,9 +626,7 @@
           "entityType": null,
           "description": null,
           "collectionActions": [],
-          "matches": [
-            "dashboard.organizacija"
-          ]
+          "matches": ["dashboard.organizacija"]
         },
         {
           "key": "nariai",
@@ -765,9 +642,7 @@
               "target": "merge"
             }
           ],
-          "matches": [
-            "users.*"
-          ]
+          "matches": ["users.*"]
         },
         {
           "key": "registracija_nariai",
@@ -779,9 +654,7 @@
           "entityType": "form",
           "description": "shell.section_descriptions.registracija_nariai",
           "collectionActions": [],
-          "matches": [
-            "forms.show"
-          ]
+          "matches": ["forms.show"]
         },
         {
           "key": "registracija_atstovai",
@@ -793,9 +666,7 @@
           "entityType": "form",
           "description": "shell.section_descriptions.registracija_atstovai",
           "collectionActions": [],
-          "matches": [
-            "forms.show"
-          ]
+          "matches": ["forms.show"]
         },
         {
           "key": "pareigybes",
@@ -811,10 +682,7 @@
               "target": "merge"
             }
           ],
-          "matches": [
-            "duties.*",
-            "dutiables.edit"
-          ]
+          "matches": ["duties.*", "dutiables.edit"]
         },
         {
           "key": "pareigybiu_atnaujinimas",
@@ -824,9 +692,7 @@
           "entityType": "duty",
           "description": "shell.section_descriptions.pareigybiu_atnaujinimas",
           "collectionActions": [],
-          "matches": [
-            "duties.updateUsersWizard"
-          ]
+          "matches": ["duties.updateUsersWizard"]
         },
         {
           "key": "pareigybiu_laikotarpiai",
@@ -836,9 +702,7 @@
           "entityType": "dutiable",
           "description": "shell.section_descriptions.pareigybiu_laikotarpiai",
           "collectionActions": [],
-          "matches": [
-            "dutiables.timeline"
-          ]
+          "matches": ["dutiables.timeline"]
         },
         {
           "key": "institucijos",
@@ -854,9 +718,7 @@
               "target": "merge"
             }
           ],
-          "matches": [
-            "institutions.*"
-          ]
+          "matches": ["institutions.*"]
         },
         {
           "key": "padaliniai",
@@ -866,9 +728,7 @@
           "entityType": "tenant",
           "description": "shell.section_descriptions.padaliniai",
           "collectionActions": [],
-          "matches": [
-            "tenants.*"
-          ]
+          "matches": ["tenants.*"]
         },
         {
           "key": "studiju_programos",
@@ -889,9 +749,7 @@
               "target": "import"
             }
           ],
-          "matches": [
-            "studyPrograms.*"
-          ]
+          "matches": ["studyPrograms.*"]
         },
         {
           "key": "formos",
@@ -901,9 +759,7 @@
           "entityType": "form",
           "description": "shell.section_descriptions.formos",
           "collectionActions": [],
-          "matches": [
-            "forms.*"
-          ]
+          "matches": ["forms.*"]
         },
         {
           "key": "konferencijos",
@@ -913,9 +769,7 @@
           "entityType": "mailing_list",
           "description": "shell.section_descriptions.konferencijos",
           "collectionActions": [],
-          "matches": [
-            "mailingLists.*"
-          ]
+          "matches": ["mailingLists.*"]
         }
       ],
       "menu": [
@@ -924,76 +778,56 @@
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "apzvalga"
-          ]
+          "sections": ["apzvalga"]
         },
         {
           "key": "nariai",
           "label": "shell.sections.nariai",
           "startsGroup": true,
           "featured": true,
-          "sections": [
-            "nariai",
-            "registracija_nariai",
-            "registracija_atstovai"
-          ]
+          "sections": ["nariai", "registracija_nariai", "registracija_atstovai"]
         },
         {
           "key": "pareigybes",
           "label": "shell.sections.pareigybes",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "pareigybes",
-            "pareigybiu_atnaujinimas",
-            "pareigybiu_laikotarpiai"
-          ]
+          "sections": ["pareigybes", "pareigybiu_atnaujinimas", "pareigybiu_laikotarpiai"]
         },
         {
           "key": "institucijos",
           "label": "shell.sections.institucijos",
           "startsGroup": false,
           "featured": true,
-          "sections": [
-            "institucijos"
-          ]
+          "sections": ["institucijos"]
         },
         {
           "key": "padaliniai",
           "label": "shell.sections.padaliniai",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "padaliniai"
-          ]
+          "sections": ["padaliniai"]
         },
         {
           "key": "studiju_programos",
           "label": "shell.sections.studiju_programos",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "studiju_programos"
-          ]
+          "sections": ["studiju_programos"]
         },
         {
           "key": "formos",
           "label": "shell.sections.formos",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "formos"
-          ]
+          "sections": ["formos"]
         },
         {
           "key": "konferencijos",
           "label": "shell.sections.konferencijos",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "konferencijos"
-          ]
+          "sections": ["konferencijos"]
         }
       ],
       "createActions": [
@@ -1046,9 +880,7 @@
           "entityType": null,
           "description": null,
           "collectionActions": [],
-          "matches": [
-            "dashboard.sistema"
-          ]
+          "matches": ["dashboard.sistema"]
         },
         {
           "key": "roles",
@@ -1058,9 +890,7 @@
           "entityType": "role",
           "description": "shell.section_descriptions.roles",
           "collectionActions": [],
-          "matches": [
-            "responsibilities.*"
-          ]
+          "matches": ["responsibilities.*"]
         },
         {
           "key": "leidimai",
@@ -1070,9 +900,7 @@
           "entityType": "permission",
           "description": "shell.section_descriptions.leidimai",
           "collectionActions": [],
-          "matches": [
-            "permissions.*"
-          ]
+          "matches": ["permissions.*"]
         },
         {
           "key": "tipai",
@@ -1082,9 +910,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.tipai",
           "collectionActions": [],
-          "matches": [
-            "types.index"
-          ]
+          "matches": ["types.index"]
         },
         {
           "key": "instituciju_tipai",
@@ -1094,9 +920,7 @@
           "entityType": "institution_type",
           "description": "shell.section_descriptions.instituciju_tipai",
           "collectionActions": [],
-          "matches": [
-            "institutionTypes.*"
-          ]
+          "matches": ["institutionTypes.*"]
         },
         {
           "key": "pareigybiu_tipai",
@@ -1106,9 +930,7 @@
           "entityType": "duty_type",
           "description": "shell.section_descriptions.pareigybiu_tipai",
           "collectionActions": [],
-          "matches": [
-            "dutyTypes.*"
-          ]
+          "matches": ["dutyTypes.*"]
         },
         {
           "key": "nustatymai",
@@ -1118,9 +940,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.nustatymai",
           "collectionActions": [],
-          "matches": [
-            "settings.*"
-          ]
+          "matches": ["settings.*"]
         },
         {
           "key": "pagalbos_uzklausos",
@@ -1130,9 +950,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.pagalbos_uzklausos",
           "collectionActions": [],
-          "matches": [
-            "supportRequests.*"
-          ]
+          "matches": ["supportRequests.*"]
         },
         {
           "key": "sistemos_busena",
@@ -1142,9 +960,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.sistemos_busena",
           "collectionActions": [],
-          "matches": [
-            "systemStatus"
-          ]
+          "matches": ["systemStatus"]
         },
         {
           "key": "laisku_eile",
@@ -1154,10 +970,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.laisku_eile",
           "collectionActions": [],
-          "matches": [
-            "mailQueue",
-            "mailQueue.*"
-          ]
+          "matches": ["mailQueue", "mailQueue.*"]
         },
         {
           "key": "laisku_perziura",
@@ -1167,9 +980,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.laisku_perziura",
           "collectionActions": [],
-          "matches": [
-            "mailPreviews.*"
-          ]
+          "matches": ["mailPreviews.*"]
         }
       ],
       "menu": [
@@ -1178,59 +989,42 @@
           "label": "shell.sections.apzvalga",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "apzvalga"
-          ]
+          "sections": ["apzvalga"]
         },
         {
           "key": "atsakomybes_ir_leidimai",
           "label": "shell.menu.atsakomybes_ir_leidimai",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "roles",
-            "leidimai"
-          ]
+          "sections": ["roles", "leidimai"]
         },
         {
           "key": "tipai",
           "label": "shell.sections.tipai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "tipai",
-            "instituciju_tipai",
-            "pareigybiu_tipai"
-          ]
+          "sections": ["tipai", "instituciju_tipai", "pareigybiu_tipai"]
         },
         {
           "key": "nustatymai",
           "label": "shell.sections.nustatymai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "nustatymai"
-          ]
+          "sections": ["nustatymai"]
         },
         {
           "key": "pagalbos_uzklausos",
           "label": "shell.sections.pagalbos_uzklausos",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "pagalbos_uzklausos"
-          ]
+          "sections": ["pagalbos_uzklausos"]
         },
         {
           "key": "sistemos_busena",
           "label": "shell.sections.sistemos_busena",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "sistemos_busena",
-            "laisku_eile",
-            "laisku_perziura"
-          ]
+          "sections": ["sistemos_busena", "laisku_eile", "laisku_perziura"]
         }
       ],
       "createActions": [
@@ -1270,10 +1064,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.wiki",
           "collectionActions": [],
-          "matches": [
-            "knowledgeBase.show",
-            "knowledgeSections.show"
-          ]
+          "matches": ["knowledgeBase.show", "knowledgeSections.show"]
         },
         {
           "key": "kelias",
@@ -1283,10 +1074,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.kelias",
           "collectionActions": [],
-          "matches": [
-            "learningPath.*",
-            "learningSteps.show"
-          ]
+          "matches": ["learningPath.*", "learningSteps.show"]
         },
         {
           "key": "mokymai",
@@ -1296,9 +1084,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.mokymai",
           "collectionActions": [],
-          "matches": [
-            "trainings.*"
-          ]
+          "matches": ["trainings.*"]
         },
         {
           "key": "rodykle",
@@ -1308,10 +1094,7 @@
           "entityType": null,
           "description": "shell.section_descriptions.rodykle",
           "collectionActions": [],
-          "matches": [
-            "knowledgeItems.alphabet",
-            "knowledgeItems.show"
-          ]
+          "matches": ["knowledgeItems.alphabet", "knowledgeItems.show"]
         },
         {
           "key": "wiki_biblioteka",
@@ -1321,11 +1104,7 @@
           "entityType": "knowledge_item",
           "description": "shell.section_descriptions.wiki_biblioteka",
           "collectionActions": [],
-          "matches": [
-            "knowledgeItems.index",
-            "knowledgeItems.create",
-            "knowledgeItems.edit"
-          ]
+          "matches": ["knowledgeItems.index", "knowledgeItems.create", "knowledgeItems.edit"]
         },
         {
           "key": "kelio_zingsniai",
@@ -1335,11 +1114,7 @@
           "entityType": "learning_step",
           "description": "shell.section_descriptions.kelio_zingsniai",
           "collectionActions": [],
-          "matches": [
-            "learningSteps.index",
-            "learningSteps.create",
-            "learningSteps.edit"
-          ]
+          "matches": ["learningSteps.index", "learningSteps.create", "learningSteps.edit"]
         }
       ],
       "menu": [
@@ -1348,46 +1123,35 @@
           "label": "shell.sections.wiki",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "wiki"
-          ]
+          "sections": ["wiki"]
         },
         {
           "key": "kelias",
           "label": "shell.sections.kelias",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "kelias"
-          ]
+          "sections": ["kelias"]
         },
         {
           "key": "mokymai",
           "label": "shell.sections.mokymai",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "mokymai"
-          ]
+          "sections": ["mokymai"]
         },
         {
           "key": "rodykle",
           "label": "shell.sections.rodykle",
           "startsGroup": false,
           "featured": false,
-          "sections": [
-            "rodykle"
-          ]
+          "sections": ["rodykle"]
         },
         {
           "key": "turinio_tvarkymas",
           "label": "shell.menu.turinio_tvarkymas",
           "startsGroup": true,
           "featured": false,
-          "sections": [
-            "wiki_biblioteka",
-            "kelio_zingsniai"
-          ]
+          "sections": ["wiki_biblioteka", "kelio_zingsniai"]
         }
       ],
       "createActions": [

@@ -29,7 +29,7 @@
 
         <p class="text-sm text-muted-foreground">
           {{ $t('cadences.defaults.preview') }}:
-          <span class="tabular-nums text-foreground">{{ preview(settings) }}</span>
+          <span class="text-foreground tabular-nums">{{ preview(settings) }}</span>
         </p>
       </FormPanel>
 
@@ -40,7 +40,13 @@
         :icon="Globe"
       >
         <template v-if="canEdit" #action>
-          <Button type="button" size="xs" variant="outline" :disabled="crud.processing.value" @click="startAdding">
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            :disabled="crud.processing.value"
+            @click="startAdding"
+          >
             <Plus class="size-3.5" aria-hidden="true" />
             {{ entityText('add', 'cadence') }}
           </Button>
@@ -58,7 +64,7 @@
           @edit="crud.startEditing"
           @cancel-edit="crud.reset"
           @cancel-add="crud.reset"
-          @create="value => crud.create(value, null)"
+          @create="(value) => crud.create(value, null)"
           @update="crud.update"
           @delete="crud.destroy"
         />
@@ -79,7 +85,11 @@
         </p>
 
         <ul v-else class="divide-y divide-border border-y border-border">
-          <li v-for="group in overrideGroups" :key="group.institutionId" class="flex flex-wrap items-center justify-between gap-2 py-3">
+          <li
+            v-for="group in overrideGroups"
+            :key="group.institutionId"
+            class="flex flex-wrap items-center justify-between gap-2 py-3"
+          >
             <div class="min-w-0">
               <p class="truncate text-sm font-medium">
                 {{ group.institutionName }}
@@ -116,7 +126,11 @@
         :hint="$t('Mėnuo ir diena, pvz., 07-01.')"
         :error="defaultsForm.errors.default_start_month_day"
       >
-        <Input id="default_start_month_day" v-model="defaultsForm.default_start_month_day" placeholder="07-01" />
+        <Input
+          id="default_start_month_day"
+          v-model="defaultsForm.default_start_month_day"
+          placeholder="07-01"
+        />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -125,7 +139,11 @@
         :hint="$t('Mėnuo ir diena, pvz., 07-01.')"
         :error="defaultsForm.errors.default_end_month_day"
       >
-        <Input id="default_end_month_day" v-model="defaultsForm.default_end_month_day" placeholder="06-30" />
+        <Input
+          id="default_end_month_day"
+          v-model="defaultsForm.default_end_month_day"
+          placeholder="06-30"
+        />
       </FormFieldWrapper>
 
       <p class="text-sm text-muted-foreground">
@@ -137,14 +155,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import {
+  ArrowLeft,
+  Building2,
+  CalendarRange,
+  ExternalLink,
+  Globe,
+  Pencil,
+  Plus,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, Building2, CalendarRange, ExternalLink, Globe, Pencil, Plus } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import {
+  CadenceList,
+  prefillFrom,
+  useCadenceCrud,
+  type CadenceDraft,
+  type CadenceRow,
+} from '@/Components/Cadences';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import { CadenceList, prefillFrom, useCadenceCrud, type CadenceDraft, type CadenceRow } from '@/Components/Cadences';
 import { FormPanel, SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -165,10 +197,15 @@ const defaultsForm = useForm({ ...props.settings });
 const crud = useCadenceCrud(null);
 const prefill = ref<CadenceDraft | null>(null);
 
-const globalCadences = computed(() => props.cadences.filter(cadence => cadence.institution_id === null));
+const globalCadences = computed(() =>
+  props.cadences.filter((cadence) => cadence.institution_id === null),
+);
 
 const overrideGroups = computed(() => {
-  const groups = new Map<string, { institutionId: string; institutionName: string; cadences: CadenceRow[] }>();
+  const groups = new Map<
+    string,
+    { institutionId: string; institutionName: string; cadences: CadenceRow[] }
+  >();
 
   for (const cadence of props.cadences) {
     if (cadence.institution_id === null) continue;
@@ -177,8 +214,7 @@ const overrideGroups = computed(() => {
 
     if (existing) {
       existing.cadences.push(cadence);
-    }
-    else {
+    } else {
       groups.set(cadence.institution_id, {
         institutionId: cadence.institution_id,
         institutionName: cadence.institution_name ?? cadence.institution_id,
@@ -187,7 +223,7 @@ const overrideGroups = computed(() => {
     }
   }
 
-  return [...groups.values()].map(group => ({
+  return [...groups.values()].map((group) => ({
     ...group,
     span: `${group.cadences[0].start_date} — ${group.cadences[group.cadences.length - 1].end_date}`,
   }));
@@ -205,12 +241,13 @@ function preview(defaults: CadenceDefaults): string {
 
 const defaultsOpen = ref(false);
 
-const submitDefaults = () => defaultsForm.post(route('settings.cadences.defaults'), {
-  preserveScroll: true,
-  onSuccess: () => {
-    defaultsOpen.value = false;
-  },
-});
+const submitDefaults = () =>
+  defaultsForm.post(route('settings.cadences.defaults'), {
+    preserveScroll: true,
+    onSuccess: () => {
+      defaultsOpen.value = false;
+    },
+  });
 
 function startAdding(): void {
   prefill.value = prefillFrom(globalCadences.value, defaultsForm.data());

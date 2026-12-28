@@ -1,10 +1,10 @@
+import { router, usePage } from '@inertiajs/vue3';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { nextTick } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -46,7 +46,9 @@ describe('useInstitutionSubscription', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(mockResponse),
       text: () => Promise.resolve(JSON.stringify(mockResponse)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const { toggleFollow } = useInstitutionSubscription();
@@ -79,7 +81,9 @@ describe('useInstitutionSubscription', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(mockResponse),
       text: () => Promise.resolve(JSON.stringify(mockResponse)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const { toggleFollow } = useInstitutionSubscription();
@@ -97,26 +101,38 @@ describe('useInstitutionSubscription', () => {
     expect(router.reload).toHaveBeenCalledWith({ only: ['subscription'] });
   });
 
-  test.each([false, true])('preserves follow state after a refused request (followed: %s)', async (followed) => {
-    const response = { success: false, message: 'Forbidden' };
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 403,
-      headers: new Headers({ 'content-type': 'application/json' }),
-      json: () => Promise.resolve(response),
-      text: () => Promise.resolve(JSON.stringify(response)),
-      clone() { return this; },
-    });
+  test.each([false, true])(
+    'preserves follow state after a refused request (followed: %s)',
+    async (followed) => {
+      const response = { success: false, message: 'Forbidden' };
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: () => Promise.resolve(response),
+        text: () => Promise.resolve(JSON.stringify(response)),
+        clone() {
+          return this;
+        },
+      });
 
-    const { toggleFollow, isFollowLoading } = useInstitutionSubscription();
+      const { toggleFollow, isFollowLoading } = useInstitutionSubscription();
 
-    expect(await toggleFollow('test-institution-id', { is_followed: followed, is_duty_based: false }, ['subscription'])).toBe(followed);
-    expect(isFollowLoading('test-institution-id')).toBe(false);
-    expect(router.reload).not.toHaveBeenCalled();
-  });
+      expect(
+        await toggleFollow('test-institution-id', { is_followed: followed, is_duty_based: false }, [
+          'subscription',
+        ]),
+      ).toBe(followed);
+      expect(isFollowLoading('test-institution-id')).toBe(false);
+      expect(router.reload).not.toHaveBeenCalled();
+    },
+  );
 
   test('setFollowedMany sends every id in one request and reloads nothing', async () => {
-    const mockResponse = { success: true, data: { institution_ids: ['a', 'b'], is_followed: true } };
+    const mockResponse = {
+      success: true,
+      data: { institution_ids: ['a', 'b'], is_followed: true },
+    };
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
@@ -124,7 +140,9 @@ describe('useInstitutionSubscription', () => {
       headers: new Headers({ 'content-type': 'application/json' }),
       json: () => Promise.resolve(mockResponse),
       text: () => Promise.resolve(JSON.stringify(mockResponse)),
-      clone() { return this; },
+      clone() {
+        return this;
+      },
     });
 
     const { setFollowedMany } = useInstitutionSubscription();

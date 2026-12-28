@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { describe, it, expect, vi } from 'vite-plus/test';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -61,8 +61,19 @@ describe('MeetingAgendaList', () => {
         agendaItems: [makeItem(), makeItem({ id: 'item-2', order: 2, type: null })],
         meetingId: 'm1',
         missingActions: [
-          { type: 'agenda_item_vote_missing', agenda_item_id: 'item-1', title: 'Test agenda item', position: 1, missing_fields: ['student_vote'] },
-          { type: 'agenda_item_type_missing', agenda_item_id: 'item-2', title: 'Test agenda item', position: 2 },
+          {
+            type: 'agenda_item_vote_missing',
+            agenda_item_id: 'item-1',
+            title: 'Test agenda item',
+            position: 1,
+            missing_fields: ['student_vote'],
+          },
+          {
+            type: 'agenda_item_type_missing',
+            agenda_item_id: 'item-2',
+            title: 'Test agenda item',
+            position: 2,
+          },
         ],
       },
       global: { stubs: baseStubs },
@@ -75,12 +86,20 @@ describe('MeetingAgendaList', () => {
   it('offers editing only on items the user may update, beside the record link', async () => {
     const editable = makeItem({ can: { update: true, delete: true } });
     const wrapper = mount(MeetingAgendaList, {
-      props: { agendaItems: [editable, makeItem({ id: 'item-2', order: 2, can: { update: false, delete: false } })], meetingId: 'm1' },
+      props: {
+        agendaItems: [
+          editable,
+          makeItem({ id: 'item-2', order: 2, can: { update: false, delete: false } }),
+        ],
+        meetingId: 'm1',
+      },
       global: { stubs: baseStubs },
     });
 
     const [first, second] = wrapper.findAllComponents(CollectionRow);
-    expect(first!.props('actions')).toEqual([expect.objectContaining({ key: 'edit', primary: true, loading: false })]);
+    expect(first!.props('actions')).toEqual([
+      expect.objectContaining({ key: 'edit', primary: true, loading: false }),
+    ]);
     expect(second!.props('actions')).toEqual([]);
 
     first!.vm.$emit('select', 'edit');
@@ -88,9 +107,15 @@ describe('MeetingAgendaList', () => {
   });
 
   it('sends a confirmed item to its page to edit, where the confirmation is asked about', () => {
-    const wrapper = mount(MeetingAgendaList, { props: { agendaItems: [makeItem({ confirmed: true })], meetingId: 'm1' }, global: { stubs: baseStubs } });
+    const wrapper = mount(MeetingAgendaList, {
+      props: { agendaItems: [makeItem({ confirmed: true })], meetingId: 'm1' },
+      global: { stubs: baseStubs },
+    });
 
-    expect(wrapper.getComponent(CollectionRow).props('actions')?.[0]).toMatchObject({ key: 'edit', href: expect.stringContaining('agendaItems.show') });
+    expect(wrapper.getComponent(CollectionRow).props('actions')?.[0]).toMatchObject({
+      key: 'edit',
+      href: expect.stringContaining('agendaItems.show'),
+    });
   });
 
   it('marks the item whose editor is loading', () => {
@@ -99,7 +124,9 @@ describe('MeetingAgendaList', () => {
       global: { stubs: baseStubs },
     });
 
-    expect(wrapper.getComponent(CollectionRow).props('actions')).toEqual([expect.objectContaining({ loading: true })]);
+    expect(wrapper.getComponent(CollectionRow).props('actions')).toEqual([
+      expect.objectContaining({ loading: true }),
+    ]);
   });
 
   /** Deleting lives in the item's ⋯ now; the list only orders and adds. */
@@ -116,7 +143,8 @@ describe('MeetingAgendaList', () => {
     expect(wrapper.find('[aria-label="Šalinti"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="sortable-row-list"]').exists()).toBe(false);
 
-    const button = (label: string) => wrapper.findAll('button').find(candidate => candidate.text().includes(label))!;
+    const button = (label: string) =>
+      wrapper.findAll('button').find((candidate) => candidate.text().includes(label))!;
     await button('Keisti tvarką').trigger('click');
 
     expect(wrapper.find('[data-slot="sortable-row-list"]').exists()).toBe(true);
@@ -128,7 +156,13 @@ describe('MeetingAgendaList', () => {
 
     expect(router.post).toHaveBeenCalledWith(
       expect.anything(),
-      { meeting_id: 'm1', agenda_items: [{ id: 'item-2', order: 1 }, { id: 'item-1', order: 2 }] },
+      {
+        meeting_id: 'm1',
+        agenda_items: [
+          { id: 'item-2', order: 1 },
+          { id: 'item-1', order: 2 },
+        ],
+      },
       expect.objectContaining({ preserveScroll: true }),
     );
   });
@@ -143,7 +177,7 @@ describe('MeetingAgendaList', () => {
   });
 
   /** A compact coloured word, not a boxed badge or a "Trūksta: …" line under every title. */
-  it('shows each item\'s status as one compact word', () => {
+  it("shows each item's status as one compact word", () => {
     const wrapper = mount(MeetingAgendaList, {
       props: { agendaItems: [makeItem({ type: null })], meetingId: 'm1' },
       global: { stubs: baseStubs },
@@ -161,8 +195,12 @@ describe('MeetingAgendaList', () => {
     });
 
     const buttons = wrapper.findAll('button');
-    await buttons.find(button => button.text().includes('meetings.agenda.paste_agenda'))!.trigger('click');
-    await buttons.find(button => button.text().includes('meetings.agenda.add_one_by_one'))!.trigger('click');
+    await buttons
+      .find((button) => button.text().includes('meetings.agenda.paste_agenda'))!
+      .trigger('click');
+    await buttons
+      .find((button) => button.text().includes('meetings.agenda.add_one_by_one'))!
+      .trigger('click');
 
     expect(wrapper.emitted('add')).toEqual([['paste'], ['lines']]);
   });
@@ -180,7 +218,9 @@ describe('MeetingAgendaList', () => {
   it('shows the vote count label only when there is more than one vote', () => {
     const single = mount(MeetingAgendaList, {
       props: {
-        agendaItems: [makeItem({ votes: [makeVote({ id: 'v1', is_main: true, decision: 'positive' })] })],
+        agendaItems: [
+          makeItem({ votes: [makeVote({ id: 'v1', is_main: true, decision: 'positive' })] }),
+        ],
         meetingId: 'm1',
       },
       global: { stubs: baseStubs },
@@ -189,12 +229,14 @@ describe('MeetingAgendaList', () => {
 
     const multiple = mount(MeetingAgendaList, {
       props: {
-        agendaItems: [makeItem({
-          votes: [
-            makeVote({ id: 'v1', is_main: true, decision: 'positive' }),
-            makeVote({ id: 'v2', is_main: false, decision: 'negative' }),
-          ],
-        })],
+        agendaItems: [
+          makeItem({
+            votes: [
+              makeVote({ id: 'v1', is_main: true, decision: 'positive' }),
+              makeVote({ id: 'v2', is_main: false, decision: 'negative' }),
+            ],
+          }),
+        ],
         meetingId: 'm1',
       },
       global: { stubs: baseStubs },
@@ -229,7 +271,12 @@ describe('MeetingAgendaList', () => {
     expect(without.find('[aria-label="meetings.item.student_position"]').exists()).toBe(false);
 
     const filled = mount(MeetingAgendaList, {
-      props: { agendaItems: [makeItem({ description: 'Diskutuota', position_progress: { written: 1, total: 4 } })], meetingId: 'm1' },
+      props: {
+        agendaItems: [
+          makeItem({ description: 'Diskutuota', position_progress: { written: 1, total: 4 } }),
+        ],
+        meetingId: 'm1',
+      },
       global: { stubs: baseStubs },
     });
     expect(filled.find('[aria-label="meetings.item.description"]').exists()).toBe(true);
@@ -257,21 +304,29 @@ describe('MeetingAgendaList', () => {
   });
 
   describe('opened rows', () => {
-    const open = (wrapper: ReturnType<typeof mount>, id = 'item-1') => wrapper.get(`[data-testid="agenda-row-toggle-${id}"]`).trigger('click');
+    const open = (wrapper: ReturnType<typeof mount>, id = 'item-1') =>
+      wrapper.get(`[data-testid="agenda-row-toggle-${id}"]`).trigger('click');
     const answered = makeVote({ decision: 'positive', student_vote: 'positive' });
-    const list = (agendaItems: AgendaListItem[], props: Record<string, unknown> = {}) => mount(MeetingAgendaList, {
-      props: { agendaItems, meetingId: 'm1', ...props },
-      global: { stubs: baseStubs },
-    });
+    const list = (agendaItems: AgendaListItem[], props: Record<string, unknown> = {}) =>
+      mount(MeetingAgendaList, {
+        props: { agendaItems, meetingId: 'm1', ...props },
+        global: { stubs: baseStubs },
+      });
 
     it('lets an editor record the vote, and shows an answered or confirmed one as text', async () => {
-      const wrapper = list([makeItem({ votes: [makeVote()] }), makeItem({ id: 'item-2', order: 2, votes: [answered] }), makeItem({ id: 'item-3', order: 3, votes: [answered], confirmed: true })]);
+      const wrapper = list([
+        makeItem({ votes: [makeVote()] }),
+        makeItem({ id: 'item-2', order: 2, votes: [answered] }),
+        makeItem({ id: 'item-3', order: 3, votes: [answered], confirmed: true }),
+      ]);
       await wrapper.get('[data-testid="agenda-toggle-all"]').trigger('click');
       const [first, second, third] = wrapper.findAll('[data-slot="agenda-item-row-details"]');
 
       expect(first!.find('[data-testid="vote-decision-positive"]').exists()).toBe(true);
       expect(first!.find('[data-testid="vote-student_benefit-positive"]').exists()).toBe(false);
-      expect(second!.findAll('button').map(button => button.attributes('data-testid'))).toEqual(['agenda-row-change-votes']);
+      expect(second!.findAll('button').map((button) => button.attributes('data-testid'))).toEqual([
+        'agenda-row-change-votes',
+      ]);
       expect(third!.find('button').exists()).toBe(false);
     });
 
@@ -289,7 +344,14 @@ describe('MeetingAgendaList', () => {
 
     it('opens nothing for a hidden item or an empty break', () => {
       const wrapper = list([
-        { id: 'item-1', order: 1, is_private: true, is_redacted: true, title: 'Vidinis klausimas', can: { update: false, delete: false } },
+        {
+          id: 'item-1',
+          order: 1,
+          is_private: true,
+          is_redacted: true,
+          title: 'Vidinis klausimas',
+          can: { update: false, delete: false },
+        },
         makeItem({ id: 'item-2', order: 2, type: AgendaItemType.Break }),
       ]);
 
@@ -297,25 +359,53 @@ describe('MeetingAgendaList', () => {
     });
 
     it('starts at the first item to record once the meeting was held', () => {
-      const items = [makeItem({ votes: [answered] }), makeItem({ id: 'item-2', order: 2, votes: [makeVote()] })];
-      const missingActions = [{ type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: 'x', position: 2, missing_fields: ['decision'] }];
+      const items = [
+        makeItem({ votes: [answered] }),
+        makeItem({ id: 'item-2', order: 2, votes: [makeVote()] }),
+      ];
+      const missingActions = [
+        {
+          type: 'agenda_item_vote_missing',
+          agenda_item_id: 'item-2',
+          title: 'x',
+          position: 2,
+          missing_fields: ['decision'],
+        },
+      ];
 
-      expect(list(items, { missingActions, held: true }).findAll('[data-slot="agenda-item-row-details"]')).toHaveLength(1);
-      expect(list(items, { missingActions }).findAll('[data-slot="agenda-item-row-details"]')).toHaveLength(0);
+      expect(
+        list(items, { missingActions, held: true }).findAll(
+          '[data-slot="agenda-item-row-details"]',
+        ),
+      ).toHaveLength(1);
+      expect(
+        list(items, { missingActions }).findAll('[data-slot="agenda-item-row-details"]'),
+      ).toHaveLength(0);
     });
 
     it('keeps the choices when a colleague removes the only vote', async () => {
-      const wrapper = mount(MeetingAgendaList, { props: { agendaItems: [makeItem({ votes: [makeVote()] })], meetingId: 'm1' }, global: { stubs: baseStubs } });
+      const wrapper = mount(MeetingAgendaList, {
+        props: { agendaItems: [makeItem({ votes: [makeVote()] })], meetingId: 'm1' },
+        global: { stubs: baseStubs },
+      });
       await wrapper.get('[data-testid="agenda-row-toggle-item-1"]').trigger('click');
       await wrapper.setProps({ agendaItems: [makeItem({ votes: [] })] });
 
-      expect(wrapper.find('[data-slot="agenda-item-row-details"] [data-row] [aria-pressed]').exists()).toBe(true);
+      expect(
+        wrapper.find('[data-slot="agenda-item-row-details"] [data-row] [aria-pressed]').exists(),
+      ).toBe(true);
     });
 
     it('closes for ordering', async () => {
-      const wrapper = list([makeItem({ votes: [answered] }), makeItem({ id: 'item-2', order: 2 })], { canReorder: true });
+      const wrapper = list(
+        [makeItem({ votes: [answered] }), makeItem({ id: 'item-2', order: 2 })],
+        { canReorder: true },
+      );
       await open(wrapper);
-      await wrapper.findAll('button').find(button => button.text() === 'Keisti tvarką')!.trigger('click');
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text() === 'Keisti tvarką')!
+        .trigger('click');
 
       expect(wrapper.find('[data-slot="agenda-item-row-details"]').exists()).toBe(false);
       expect(wrapper.find('[data-testid^="agenda-row-toggle-"]').exists()).toBe(false);

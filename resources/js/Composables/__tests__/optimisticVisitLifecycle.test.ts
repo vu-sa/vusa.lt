@@ -18,18 +18,29 @@ const initialPage = (): Page => ({
   encryptHistory: false,
 });
 
-const pending: { config: HttpRequestConfig; resolve: (response: HttpResponse) => void; reject: (error: Error) => void }[] = [];
+const pending: {
+  config: HttpRequestConfig;
+  resolve: (response: HttpResponse) => void;
+  reject: (error: Error) => void;
+}[] = [];
 const originalClient = http.getClient();
 
 beforeEach(async () => {
   pending.length = 0;
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  router.init({ initialPage: initialPage(), resolveComponent: async () => ({}), swapComponent: async () => {} });
+  router.init({
+    initialPage: initialPage(),
+    resolveComponent: async () => ({}),
+    swapComponent: async () => {},
+  });
   http.setClient({
-    request: config => new Promise((resolve, reject) => {
-      pending.push({ config, resolve, reject });
-      config.signal?.addEventListener('abort', () => reject(new HttpCancelledError()), { once: true });
-    }),
+    request: (config) =>
+      new Promise((resolve, reject) => {
+        pending.push({ config, resolve, reject });
+        config.signal?.addEventListener('abort', () => reject(new HttpCancelledError()), {
+          once: true,
+        });
+      }),
   });
   await flushPromises();
 });
@@ -59,7 +70,7 @@ describe('optimistic visit request lifecycle', () => {
     router.post('/write-b', {}, withOptimisticRollback(undoB, { onSuccess: successB }));
     await flushPromises();
     expect(pending).toHaveLength(2);
-    expect(pending.every(request => !request.config.signal?.aborted)).toBe(true);
+    expect(pending.every((request) => !request.config.signal?.aborted)).toBe(true);
     respond(reverse ? 1 : 0);
     await flushPromises();
     respond(reverse ? 0 : 1);
@@ -70,28 +81,41 @@ describe('optimistic visit request lifecycle', () => {
     expect(undoB).not.toHaveBeenCalled();
   });
 
-  it.each(['flash', 'validation', 'http', 'network', 'cancel'] as const)('reverts on %s', async (failure) => {
-    const undo = vi.fn();
-    const success = vi.fn();
-    const finish = vi.fn();
-    const reconcile = vi.fn();
-    router.post('/write', {}, withOptimisticRollback(undo, {
-      onSuccess: success,
-      onFinish: finish,
-      onBeforeUpdate: (page) => { page.props.flash.error = null; },
-      onHttpException: () => false,
-      onNetworkError: () => false,
-    }, reconcile));
-    await flushPromises();
-    if (failure === 'flash') respond(0, { flash: { error: 'Forbidden' } });
-    if (failure === 'validation') respond(0, { errors: { name: 'Invalid' } });
-    if (failure === 'http') pending[0]!.resolve({ status: 500, data: 'Error', headers: {} });
-    if (failure === 'network') pending[0]!.reject(new Error('Offline'));
-    if (failure === 'cancel') router.cancelAll();
-    await flushPromises();
-    expect(undo).toHaveBeenCalledOnce();
-    expect(success).not.toHaveBeenCalled();
-    expect(finish).toHaveBeenCalledOnce();
-    expect(reconcile).toHaveBeenCalledTimes(failure === 'cancel' ? 1 : 0);
-  });
+  it.each(['flash', 'validation', 'http', 'network', 'cancel'] as const)(
+    'reverts on %s',
+    async (failure) => {
+      const undo = vi.fn();
+      const success = vi.fn();
+      const finish = vi.fn();
+      const reconcile = vi.fn();
+      router.post(
+        '/write',
+        {},
+        withOptimisticRollback(
+          undo,
+          {
+            onSuccess: success,
+            onFinish: finish,
+            onBeforeUpdate: (page) => {
+              page.props.flash.error = null;
+            },
+            onHttpException: () => false,
+            onNetworkError: () => false,
+          },
+          reconcile,
+        ),
+      );
+      await flushPromises();
+      if (failure === 'flash') respond(0, { flash: { error: 'Forbidden' } });
+      if (failure === 'validation') respond(0, { errors: { name: 'Invalid' } });
+      if (failure === 'http') pending[0]!.resolve({ status: 500, data: 'Error', headers: {} });
+      if (failure === 'network') pending[0]!.reject(new Error('Offline'));
+      if (failure === 'cancel') router.cancelAll();
+      await flushPromises();
+      expect(undo).toHaveBeenCalledOnce();
+      expect(success).not.toHaveBeenCalled();
+      expect(finish).toHaveBeenCalledOnce();
+      expect(reconcile).toHaveBeenCalledTimes(failure === 'cancel' ? 1 : 0);
+    },
+  );
 });

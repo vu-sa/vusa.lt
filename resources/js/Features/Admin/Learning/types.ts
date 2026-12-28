@@ -1,5 +1,9 @@
 import type { LearningAudienceType } from '@/Types/enums';
-import type { LearningAudienceEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import type {
+  LearningAudienceEditData,
+  LearningTenantOption,
+  LearningTypeOption,
+} from '@/Types/learning';
 
 export type LearningAudienceDraft = Omit<LearningAudienceEditData, 'id'> & { id?: string };
 

@@ -26,10 +26,15 @@ export function useActivityLog(subjectType: string, subjectId: string) {
 
   function recordSubjectTypes(list: ActivityEntry[]): void {
     if (list.length === 0) return;
-    knownSubjectTypes.value = new Set([...knownSubjectTypes.value, ...list.map(entry => entry.subject.type)]);
+    knownSubjectTypes.value = new Set([
+      ...knownSubjectTypes.value,
+      ...list.map((entry) => entry.subject.type),
+    ]);
   }
 
-  async function request(cursorParam?: string | null): Promise<{ data: ActivityEntry[]; cursor: ActivityLogCursor }> {
+  async function request(
+    cursorParam?: string | null,
+  ): Promise<{ data: ActivityEntry[]; cursor: ActivityLogCursor }> {
     const query = new URLSearchParams();
     if (filters.value.scope) query.set('scope', filters.value.scope);
     if (filters.value.event) query.set('event', filters.value.event);
@@ -37,8 +42,9 @@ export function useActivityLog(subjectType: string, subjectId: string) {
     if (filters.value.causer_id) query.set('causer_id', filters.value.causer_id);
     if (cursorParam) query.set('cursor', cursorParam);
 
-    const url = route('api.v1.admin.activityLog.index', { subjectType, subjectId })
-      + (query.toString() ? `?${query.toString()}` : '');
+    const url =
+      route('api.v1.admin.activityLog.index', { subjectType, subjectId }) +
+      (query.toString() ? `?${query.toString()}` : '');
 
     const result = await apiRequest<ActivityEntry[]>(url);
     if (result.status === 0) throw new TypeError(result.message ?? 'Network error');
@@ -61,11 +67,9 @@ export function useActivityLog(subjectType: string, subjectId: string) {
       cursor.value = nextCursor;
       hasLoadedOnce.value = true;
       recordSubjectTypes(data);
-    }
-    catch (e) {
+    } catch (e) {
       error.value = e instanceof Error ? e.message : 'Request failed';
-    }
-    finally {
+    } finally {
       loading.value = false;
     }
   }
@@ -81,11 +85,9 @@ export function useActivityLog(subjectType: string, subjectId: string) {
       entries.value = [...entries.value, ...data];
       cursor.value = nextCursor;
       recordSubjectTypes(data);
-    }
-    catch (e) {
+    } catch (e) {
       error.value = e instanceof Error ? e.message : 'Request failed';
-    }
-    finally {
+    } finally {
       loadingMore.value = false;
     }
   }

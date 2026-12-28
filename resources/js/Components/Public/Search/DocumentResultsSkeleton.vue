@@ -11,9 +11,12 @@
 <script setup lang="ts">
 import { Skeleton } from '@/Components/ui/skeleton';
 
-withDefaults(defineProps<{
-  viewMode?: 'list' | 'compact';
-}>(), {
-  viewMode: 'list',
-});
+withDefaults(
+  defineProps<{
+    viewMode?: 'list' | 'compact';
+  }>(),
+  {
+    viewMode: 'list',
+  },
+);
 </script>

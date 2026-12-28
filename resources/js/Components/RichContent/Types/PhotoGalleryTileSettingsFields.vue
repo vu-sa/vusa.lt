@@ -2,21 +2,16 @@
   <div class="flex flex-col gap-4">
     <Field>
       <FieldLabel>{{ $t('rich-content.height_class') }}</FieldLabel>
-      <Select :model-value="image.heightClass || 'h-52'" @update:model-value="emit('update:patch', { heightClass: $event as string })">
+      <Select
+        :model-value="image.heightClass || 'h-52'"
+        @update:model-value="emit('update:patch', { heightClass: $event as string })"
+      >
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>
-          <SelectItem value="h-32">
-            {{ $t('rich-content.small') }} (h-32)
-          </SelectItem>
-          <SelectItem value="h-40">
-            {{ $t('rich-content.medium_small') }} (h-40)
-          </SelectItem>
-          <SelectItem value="h-52">
-            {{ $t('rich-content.medium') }} (h-52)
-          </SelectItem>
-          <SelectItem value="h-64">
-            {{ $t('rich-content.large') }} (h-64)
-          </SelectItem>
+          <SelectItem value="h-32"> {{ $t('rich-content.small') }} (h-32) </SelectItem>
+          <SelectItem value="h-40"> {{ $t('rich-content.medium_small') }} (h-40) </SelectItem>
+          <SelectItem value="h-52"> {{ $t('rich-content.medium') }} (h-52) </SelectItem>
+          <SelectItem value="h-64"> {{ $t('rich-content.large') }} (h-64) </SelectItem>
         </SelectContent>
       </Select>
     </Field>
@@ -37,7 +32,10 @@
             <div class="grid grid-cols-2 gap-4">
               <Field>
                 <FieldLabel>{{ $t('rich-content.decoration_type') }}</FieldLabel>
-                <Select :model-value="item.type" @update:model-value="update({ ...item, type: $event })">
+                <Select
+                  :model-value="item.type"
+                  @update:model-value="update({ ...item, type: $event })"
+                >
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="line">
@@ -54,7 +52,10 @@
               </Field>
               <Field>
                 <FieldLabel>{{ $t('rich-content.decoration_position') }}</FieldLabel>
-                <Select :model-value="item.position" @update:model-value="update({ ...item, position: $event })">
+                <Select
+                  :model-value="item.position"
+                  @update:model-value="update({ ...item, position: $event })"
+                >
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="top-left">
@@ -75,7 +76,10 @@
             </div>
             <Field>
               <FieldLabel>{{ $t('rich-content.decoration_size') }}</FieldLabel>
-              <Select :model-value="item.size" @update:model-value="update({ ...item, size: $event })">
+              <Select
+                :model-value="item.size"
+                @update:model-value="update({ ...item, size: $event })"
+              >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="sm">
@@ -98,10 +102,16 @@
 </template>
 
 <script setup lang="ts">
-import type { PhotoGalleryGrid } from '@/Types/contentParts';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import type { PhotoGalleryGrid } from '@/Types/contentParts';
 
 type GalleryImage = PhotoGalleryGrid['json_content'][number];
 

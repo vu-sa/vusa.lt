@@ -1,14 +1,26 @@
-import { computed, getCurrentScope, onScopeDispose, ref, toValue, type MaybeRefOrGetter } from 'vue';
-import { useDebounceFn } from '@vueuse/core';
 import { router } from '@inertiajs/vue3';
+import { useDebounceFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import {
+  computed,
+  getCurrentScope,
+  onScopeDispose,
+  ref,
+  toValue,
+  type MaybeRefOrGetter,
+} from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
-import { onPageRefresh } from '@/Composables/usePullToRefresh';
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
+import { onPageRefresh } from '@/Composables/usePullToRefresh';
 
-import type { CollectionFacet, CollectionSortOption, CollectionChip, CollectionSource } from './types';
 import { MAX_RESTORED_PAGES, useOptimisticOverlay } from './shared';
+import type {
+  CollectionFacet,
+  CollectionSortOption,
+  CollectionChip,
+  CollectionSource,
+} from './types';
 
 interface DatabaseCollectionSourceOptions<T> {
   endpoint: string;
@@ -58,12 +70,18 @@ interface DatabaseCollectionResponse<T> {
 }
 
 /** `?state=created,reserved` → `{ state: ['created', 'reserved'] }`, for the declared facets only. */
-function readFiltersFromUrl(facets: DatabaseFacetDefinition[], params: URLSearchParams): Record<string, unknown> {
+function readFiltersFromUrl(
+  facets: DatabaseFacetDefinition[],
+  params: URLSearchParams,
+): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 
   for (const facet of facets) {
     const raw = params.get(facet.field);
-    const allowed = raw?.split(',').filter(value => facet.values.some(candidate => candidate.value === value)) ?? [];
+    const allowed =
+      raw
+        ?.split(',')
+        .filter((value) => facet.values.some((candidate) => candidate.value === value)) ?? [];
 
     if (allowed.length > 0) {
       result[facet.field] = facet.single ? allowed[0] : allowed;
@@ -78,16 +96,26 @@ function readFiltersFromUrl(facets: DatabaseFacetDefinition[], params: URLSearch
  * adapter it starts with the Inertia payload, then refreshes through the admin API for search,
  * sorting and "Rodyti daugiau" without replacing the page's history state.
  */
-export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSourceOptions<T>): CollectionSource<T> {
+export function useDatabaseCollectionSource<T>(
+  options: DatabaseCollectionSourceOptions<T>,
+): CollectionSource<T> {
   const facetDefinitions = computed(() => toValue(options.facets) ?? []);
-  const fieldsOf = (forget: boolean) => facetDefinitions.value.filter(facet => Boolean(facet.forget) === forget).map(facet => facet.field);
-  const filterMemory = useCollectionFilterMemory([...fieldsOf(false), 'sort'], ['q', 'search', ...fieldsOf(true)]);
+  const fieldsOf = (forget: boolean) =>
+    facetDefinitions.value
+      .filter((facet) => Boolean(facet.forget) === forget)
+      .map((facet) => facet.field);
+  const filterMemory = useCollectionFilterMemory(
+    [...fieldsOf(false), 'sort'],
+    ['q', 'search', ...fieldsOf(true)],
+  );
   const remembered = filterMemory.restore();
   const defaultFilters = remembered.decided ? undefined : options.defaultFilters;
   const initialParams = new URLSearchParams(window.location.search);
-  const initialFilters = defaultFilters ?? readFiltersFromUrl(facetDefinitions.value, initialParams);
+  const initialFilters =
+    defaultFilters ?? readFiltersFromUrl(facetDefinitions.value, initialParams);
   // Not every index applies these filters to the page it renders.
-  const fetchOnMount = options.fetchOnMount || remembered.restored || Object.keys(initialFilters).length > 0;
+  const fetchOnMount =
+    options.fetchOnMount || remembered.restored || Object.keys(initialFilters).length > 0;
   const items = ref<T[]>([...options.initial.items]);
   const total = ref(options.initial.total);
   const isLoading = ref(false);
@@ -110,25 +138,32 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   };
 
   const facets = computed<CollectionFacet[]>(() =>
-    facetDefinitions.value.map(facet => ({
+    facetDefinitions.value.map((facet) => ({
       field: facet.field,
       label: facet.label,
       type: 'checkbox',
       single: facet.single,
-      values: facet.values.map(value => ({
+      values: facet.values.map((value) => ({
         ...value,
         count: facetCounts.value?.[facet.field]?.[value.value],
         isSelected: selectedValues(facet.field).includes(value.value),
       })),
-    })));
+    })),
+  );
 
   const chips = computed<CollectionChip[]>(() =>
-    facetDefinitions.value.flatMap(facet =>
-      selectedValues(facet.field).map(value => ({
+    facetDefinitions.value.flatMap((facet) =>
+      selectedValues(facet.field).map((value) => ({
         id: `${facet.field}:${value}`,
-        label: `${facet.label}: ${facet.values.find(candidate => candidate.value === value)?.label ?? value}`,
-        facet: { field: facet.field, label: facet.label, value: facet.values.find(candidate => candidate.value === value)?.label ?? value },
-      }))));
+        label: `${facet.label}: ${facet.values.find((candidate) => candidate.value === value)?.label ?? value}`,
+        facet: {
+          field: facet.field,
+          label: facet.label,
+          value: facet.values.find((candidate) => candidate.value === value)?.label ?? value,
+        },
+      })),
+    ),
+  );
   const activeFilterCount = computed(() => chips.value.length);
 
   function setFilter(field: string, value: unknown): void {
@@ -136,8 +171,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
     if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
       delete next[field];
-    }
-    else {
+    } else {
       next[field] = value;
     }
 
@@ -148,17 +182,27 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
   function toggleFilter(field: string, value: string): void {
     const current = selectedValues(field);
 
-    if (facetDefinitions.value.find(facet => facet.field === field)?.single) {
+    if (facetDefinitions.value.find((facet) => facet.field === field)?.single) {
       setFilter(field, current.includes(value) ? undefined : value);
       return;
     }
 
-    setFilter(field, current.includes(value) ? current.filter(selected => selected !== value) : [...current, value]);
+    setFilter(
+      field,
+      current.includes(value)
+        ? current.filter((selected) => selected !== value)
+        : [...current, value],
+    );
   }
 
   function syncUrl(): void {
     const url = new URL(window.location.href);
-    const ownedKeys = ['search', 'sort', 'pages', ...facetDefinitions.value.map(facet => facet.field)];
+    const ownedKeys = [
+      'search',
+      'sort',
+      'pages',
+      ...facetDefinitions.value.map((facet) => facet.field),
+    ];
 
     for (const key of ownedKeys) {
       url.searchParams.delete(key);
@@ -190,7 +234,10 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
     const requestUrl = new URL(options.endpoint, window.location.origin);
     requestUrl.searchParams.set('page', String(page));
     requestUrl.searchParams.set('per_page', String(perPage));
-    requestUrl.searchParams.set('sorting', JSON.stringify([{ id: column, desc: direction === 'desc' }]));
+    requestUrl.searchParams.set(
+      'sorting',
+      JSON.stringify([{ id: column, desc: direction === 'desc' }]),
+    );
     if (query.value.trim()) {
       requestUrl.searchParams.set('search', query.value.trim());
     }
@@ -205,9 +252,8 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
       if (facet.single && values[0]) {
         requestUrl.searchParams.set(facet.field, values[0]);
-      }
-      else {
-        values.forEach(value => requestUrl.searchParams.append(`${facet.field}[]`, value));
+      } else {
+        values.forEach((value) => requestUrl.searchParams.append(`${facet.field}[]`, value));
       }
     }
     if (Object.keys(filters.value).length > 0) {
@@ -237,8 +283,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
     if (append) {
       isLoadingMore.value = true;
-    }
-    else {
+    } else {
       isLoading.value = true;
     }
     error.value = null;
@@ -247,7 +292,10 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       let data = await request(buildRequestUrl(page, options.initial.perPage));
       const rows = [...data.items];
 
-      while (current === latestRequest && data.current_page < Math.min(page + pages - 1, data.last_page)) {
+      while (
+        current === latestRequest &&
+        data.current_page < Math.min(page + pages - 1, data.last_page)
+      ) {
         data = await request(buildRequestUrl(data.current_page + 1, options.initial.perPage));
         rows.push(...data.items);
       }
@@ -265,13 +313,11 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       if (!append && facetsWanted) {
         void fetchFacetCounts();
       }
-    }
-    catch (cause) {
+    } catch (cause) {
       if (current === latestRequest) {
         error.value = cause instanceof Error ? cause.message : $t('Nepavyko įkelti sąrašo.');
       }
-    }
-    finally {
+    } finally {
       if (current === latestRequest) {
         isLoading.value = false;
         isLoadingMore.value = false;
@@ -291,10 +337,23 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
     const current = ++latestFacetRequest;
     const url = buildRequestUrl(1, 1);
     url.searchParams.set('include_facets', '1');
-    url.searchParams.set('facet_values', JSON.stringify(Object.fromEntries(
-      facetDefinitions.value.map(facet => [facet.field, facet.values.map(value => value.value)]),
-    )));
-    url.searchParams.set('facet_single', JSON.stringify(facetDefinitions.value.filter(facet => facet.single).map(facet => facet.field)));
+    url.searchParams.set(
+      'facet_values',
+      JSON.stringify(
+        Object.fromEntries(
+          facetDefinitions.value.map((facet) => [
+            facet.field,
+            facet.values.map((value) => value.value),
+          ]),
+        ),
+      ),
+    );
+    url.searchParams.set(
+      'facet_single',
+      JSON.stringify(
+        facetDefinitions.value.filter((facet) => facet.single).map((facet) => facet.field),
+      ),
+    );
 
     try {
       const data = await request(url);
@@ -302,8 +361,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       if (current === latestFacetRequest) {
         facetCounts.value = data.facets ?? null;
       }
-    }
-    catch {
+    } catch {
       // Counts are a nicety; the filters work without them.
     }
   }
@@ -323,10 +381,12 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
   void restorePages();
   if (getCurrentScope()) {
-    onScopeDispose(router.on('navigate', (event) => {
-      // History restores the original Inertia rows, while API filters only changed the URL.
-      if (event.detail.type === 'history') void restorePages(true);
-    }));
+    onScopeDispose(
+      router.on('navigate', (event) => {
+        // History restores the original Inertia rows, while API filters only changed the URL.
+        if (event.detail.type === 'history') void restorePages(true);
+      }),
+    );
   }
 
   const overlay = useOptimisticOverlay<T>();
@@ -353,8 +413,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       query.value = next;
       if (immediate) {
         void fetchPage(1, false);
-      }
-      else {
+      } else {
         void debouncedRefresh();
       }
     },
@@ -368,7 +427,9 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
       const [field, ...rest] = id.split(':');
       toggleFilter(field, rest.join(':'));
     },
-    replaceItems: (next) => { items.value = next; },
+    replaceItems: (next) => {
+      items.value = next;
+    },
     patchItems: overlay.patchItems,
     hideItems: overlay.hideItems,
     setSortBy: (next) => {

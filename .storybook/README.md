@@ -15,25 +15,25 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 
 ## Configuration Files
 
-| File | Responsibility |
-|---|---|
-| `.storybook/taxonomy.ts` | Sidebar order and group icons. |
-| `.storybook/main.ts` | Story globs, addons, `staticDirs`, tag filters and Vite aliases for the mocks. |
-| `.storybook/preview.ts` | Global Vue properties, the decorator behind the Surface, Theme, Language and Background toolbars, `autodocs`, and project viewports. |
-| `.storybook/manager.ts` | Sidebar icons, and the Surface and Background selects. |
-| `.storybook/manager-head.html` | Hides Storybook's own sidebar icons where ours are drawn. |
-| `.storybook/vitest.setup.ts` | Fallback-only browser shims for Vitest browser mode (does not override real Chromium `matchMedia`). |
-| `.storybook/storybook.css` | Surface wrapper transparency and inline-dialog styles for `.storybook-modal-container`. |
-| `vitest.config.ts` | `storybook` Vitest project running Playwright Chromium with matching `#storybook/preview`, `@inertiajs/vue3`, and `laravel-vue-i18n` aliases. |
+| File                           | Responsibility                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/taxonomy.ts`       | Sidebar order and group icons.                                                                                                                |
+| `.storybook/main.ts`           | Story globs, addons, `staticDirs`, tag filters and Vite aliases for the mocks.                                                                |
+| `.storybook/preview.ts`        | Global Vue properties, the decorator behind the Surface, Theme, Language and Background toolbars, `autodocs`, and project viewports.          |
+| `.storybook/manager.ts`        | Sidebar icons, and the Surface and Background selects.                                                                                        |
+| `.storybook/manager-head.html` | Hides Storybook's own sidebar icons where ours are drawn.                                                                                     |
+| `.storybook/vitest.setup.ts`   | Fallback-only browser shims for Vitest browser mode (does not override real Chromium `matchMedia`).                                           |
+| `.storybook/storybook.css`     | Surface wrapper transparency and inline-dialog styles for `.storybook-modal-container`.                                                       |
+| `vitest.config.ts`             | `storybook` Vitest project running Playwright Chromium with matching `#storybook/preview`, `@inertiajs/vue3`, and `laravel-vue-i18n` aliases. |
 
 ## Tags
 
-| Tag | Effect |
-|---|---|
-| `variant` | Out of the sidebar until the filter menu turns it on |
-| `seasonal` | The same, for Advent stories |
-| `dark-check` | Never in the sidebar or Docs |
-| `!autodocs` | No Docs page, for full-screen record pages |
+| Tag          | Effect                                               |
+| ------------ | ---------------------------------------------------- |
+| `variant`    | Out of the sidebar until the filter menu turns it on |
+| `seasonal`   | The same, for Advent stories                         |
+| `dark-check` | Never in the sidebar or Docs                         |
+| `!autodocs`  | No Docs page, for full-screen record pages           |
 
 `npx vp run test:storybook` runs all of them.
 

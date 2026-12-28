@@ -11,7 +11,8 @@ describe('embed URLs without a window', () => {
   });
 
   it('sets the Spotify theme param the same way as in the browser', () => {
-    expect(toSpotifyEmbedUrl('https://open.spotify.com/embed/show/abc?theme=1', true))
-      .toBe('https://open.spotify.com/embed/show/abc?theme=0');
+    expect(toSpotifyEmbedUrl('https://open.spotify.com/embed/show/abc?theme=1', true)).toBe(
+      'https://open.spotify.com/embed/show/abc?theme=0',
+    );
   });
 });

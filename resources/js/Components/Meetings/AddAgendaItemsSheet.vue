@@ -25,7 +25,11 @@
       :pending
       :errors
     />
-    <AgendaItemsEditor v-else-if="mode === 'lines'" v-model="lines" v-model:private-flags="privateFlags" />
+    <AgendaItemsEditor
+      v-else-if="mode === 'lines'"
+      v-model="lines"
+      v-model:private-flags="privateFlags"
+    />
 
     <FormFieldWrapper
       v-if="mode === 'paste' && agendaTemplateSchemas?.length"
@@ -76,10 +80,18 @@
       <div v-if="loadingRecent" class="space-y-2" aria-busy="true">
         <Skeleton v-for="index in 3" :key="index" class="h-14 w-full" />
       </div>
-      <p v-else-if="!recentAgendas?.length" class="border-y border-border py-4 text-sm text-muted-foreground">
+      <p
+        v-else-if="!recentAgendas?.length"
+        class="border-y border-border py-4 text-sm text-muted-foreground"
+      >
         {{ $t('meetings.agenda.previous_empty') }}
       </p>
-      <CollectionRowList v-else :items="recentAgendas" frame="panel" :item-key="recent => recent.id">
+      <CollectionRowList
+        v-else
+        :items="recentAgendas"
+        frame="panel"
+        :item-key="(recent) => recent.id"
+      >
         <template #default="{ item: recent }">
           <button
             type="button"
@@ -87,11 +99,17 @@
             @click="applyRecent(recent)"
           >
             <span class="min-w-0">
-              <span class="block text-sm font-medium text-foreground">{{ formatRecentDate(recent.start_time) }}</span>
-              <span class="block truncate text-xs text-muted-foreground">{{ recent.institution_name }}</span>
+              <span class="block text-sm font-medium text-foreground">{{
+                formatRecentDate(recent.start_time)
+              }}</span>
+              <span class="block truncate text-xs text-muted-foreground">{{
+                recent.institution_name
+              }}</span>
             </span>
             <span class="shrink-0 text-xs text-muted-foreground">
-              {{ $t('meetings.agenda.previous_items', { count: String(recent.agenda_items.length) }) }}
+              {{
+                $t('meetings.agenda.previous_items', { count: String(recent.agenda_items.length) })
+              }}
             </span>
           </button>
         </template>
@@ -101,17 +119,24 @@
     <p v-if="mode === 'paste' && items.length" class="text-sm font-medium text-foreground">
       {{ $t('meetings.agenda.paste_preview', { count: String(items.length) }) }}
     </p>
-    <ol v-if="mode === 'paste' && items.length" class="divide-y divide-border border-y border-border text-sm">
+    <ol
+      v-if="mode === 'paste' && items.length"
+      class="divide-y divide-border border-y border-border text-sm"
+    >
       <li v-for="(item, index) in items" :key="index" class="flex gap-3 py-2">
-        <span class="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
+        <span class="w-5 shrink-0 text-right text-muted-foreground tabular-nums"
+          >{{ index + 1 }}.</span
+        >
         <span v-if="recognised" class="min-w-0 flex-1" data-testid="agenda-paste-recognised">
           <template v-for="(part, partIndex) in recognised[index]" :key="part.label">
             <span v-if="partIndex > 0" class="text-muted-foreground" aria-hidden="true"> · </span>
-            <span :class="part.value ? 'text-foreground' : 'text-status-attention'">{{ part.value ?? `${part.label}?` }}</span>
+            <span :class="part.value ? 'text-foreground' : 'text-status-attention'">{{
+              part.value ?? `${part.label}?`
+            }}</span>
           </template>
         </span>
         <span v-else class="min-w-0 flex-1">{{ item.title }}</span>
-        <span v-if="item.startTime" class="shrink-0 tabular-nums text-muted-foreground">
+        <span v-if="item.startTime" class="shrink-0 text-muted-foreground tabular-nums">
           {{ item.endTime ? `${item.startTime}–${item.endTime}` : item.startTime }}
         </span>
       </li>
@@ -120,16 +145,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ClipboardPaste, History, ListPlus, Lock } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
-import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
-import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { agendaRowFromLine, agendaRowFromPending, filledTemplatedRows, recognisedFields, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import {
+  agendaRowFromLine,
+  agendaRowFromPending,
+  filledTemplatedRows,
+  recognisedFields,
+  templatedRowsPayload,
+  type TemplatedAgendaRow,
+} from '@/Components/AgendaItems/templatedAgendaRows';
+import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
@@ -184,81 +216,132 @@ const loadingRecent = ref(false);
 const modeOptions = computed<FormSegmentOption<AddAgendaMode>[]>(() => [
   { value: 'lines', label: $t('meetings.agenda.mode_lines'), icon: ListPlus },
   { value: 'paste', label: $t('meetings.agenda.mode_paste'), icon: ClipboardPaste },
-  ...(props.agendaTemplateSchemas?.length ? [] : [{ value: 'previous' as const, label: $t('meetings.agenda.mode_previous'), icon: History }]),
+  ...(props.agendaTemplateSchemas?.length
+    ? []
+    : [{ value: 'previous' as const, label: $t('meetings.agenda.mode_previous'), icon: History }]),
 ]);
 
-watch(templatedRows, () => {
-  errors.value = {};
-}, { deep: true });
+watch(
+  templatedRows,
+  () => {
+    errors.value = {};
+  },
+  { deep: true },
+);
 
 const pasteOptions = computed(() => [
-  ...(props.agendaTemplateSchemas ?? []).map(schema => ({ value: schema.key, label: schema.label })),
+  ...(props.agendaTemplateSchemas ?? []).map((schema) => ({
+    value: schema.key,
+    label: schema.label,
+  })),
   { value: PLAIN, label: $t('agenda_templates.ui.plain') },
 ]);
 
 // Starts on a template: a pasted list of names must not become public titles because nobody touched the choice.
-watch(() => props.agendaTemplateSchemas, (schemas) => {
-  if (!pasteOptions.value.some(option => option.value === pasteAs.value)) {
-    pasteAs.value = schemas?.[0]?.key ?? PLAIN;
-  }
-}, { immediate: true });
+watch(
+  () => props.agendaTemplateSchemas,
+  (schemas) => {
+    if (!pasteOptions.value.some((option) => option.value === pasteAs.value)) {
+      pasteAs.value = schemas?.[0]?.key ?? PLAIN;
+    }
+  },
+  { immediate: true },
+);
 
-const pasteSchema = computed(() => (mode.value === 'paste'
-  ? props.agendaTemplateSchemas?.find(schema => schema.key === pasteAs.value)
-  : undefined));
+const pasteSchema = computed(() =>
+  mode.value === 'paste'
+    ? props.agendaTemplateSchemas?.find((schema) => schema.key === pasteAs.value)
+    : undefined,
+);
 
-const templatedMode = computed(() => mode.value === 'lines' && Boolean(props.agendaTemplateSchemas?.length || props.pending?.items.length));
+const templatedMode = computed(
+  () =>
+    mode.value === 'lines' &&
+    Boolean(props.agendaTemplateSchemas?.length || props.pending?.items.length),
+);
 
-watch(() => [props.open, props.initialMode] as const, ([open, initialMode]) => {
-  if (open && initialMode) {
-    mode.value = initialMode;
-  }
-});
+watch(
+  () => [props.open, props.initialMode] as const,
+  ([open, initialMode]) => {
+    if (open && initialMode) {
+      mode.value = initialMode;
+    }
+  },
+);
 
 // Waiting items load after the page; a plain line already typed moves into the editor that shows them.
 watch(templatedMode, (templated) => {
-  const typed = lines.value.map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]) })).filter(line => line.title);
+  const typed = lines.value
+    .map((title, index) => ({
+      title: title.trim(),
+      is_private: Boolean(privateFlags.value[index]),
+    }))
+    .filter((line) => line.title);
   if (templated && typed.length) {
-    templatedRows.value = [...templatedRows.value, ...typed.map((line, index) => ({ key: `typed-${index}`, kind: 'other' as const, ...line }))];
+    templatedRows.value = [
+      ...templatedRows.value,
+      ...typed.map((line, index) => ({ key: `typed-${index}`, kind: 'other' as const, ...line })),
+    ];
     lines.value = [''];
     privateFlags.value = [];
   }
 });
 
-watch(() => [props.open, props.initialPendingId, props.pending] as const, ([open, id, pending]) => {
-  const item = open && id ? pending?.items.find(candidate => candidate.id === id) : undefined;
-  const schema = pending?.schemas.find(candidate => candidate.key === item?.template);
-  if (item && schema && !templatedRows.value.some(row => row.kind === 'template' && row.originItemId === item.id)) {
-    templatedRows.value = [...templatedRows.value, agendaRowFromPending(schema, item)];
-  }
-}, { immediate: true });
+watch(
+  () => [props.open, props.initialPendingId, props.pending] as const,
+  ([open, id, pending]) => {
+    const item = open && id ? pending?.items.find((candidate) => candidate.id === id) : undefined;
+    const schema = pending?.schemas.find((candidate) => candidate.key === item?.template);
+    if (
+      item &&
+      schema &&
+      !templatedRows.value.some((row) => row.kind === 'template' && row.originItemId === item.id)
+    ) {
+      templatedRows.value = [...templatedRows.value, agendaRowFromPending(schema, item)];
+    }
+  },
+  { immediate: true },
+);
 
-watch([mode, () => props.open], ([current, open]) => {
-  if (open && current === 'previous' && props.recentAgendas == null && !loadingRecent.value) {
-    loadingRecent.value = true;
-    router.reload({
-      only: ['recentAgendas'],
-      onFinish: () => {
-        loadingRecent.value = false;
-      },
-    });
-  }
-}, { immediate: true });
+watch(
+  [mode, () => props.open],
+  ([current, open]) => {
+    if (open && current === 'previous' && props.recentAgendas == null && !loadingRecent.value) {
+      loadingRecent.value = true;
+      router.reload({
+        only: ['recentAgendas'],
+        onFinish: () => {
+          loadingRecent.value = false;
+        },
+      });
+    }
+  },
+  { immediate: true },
+);
 
-const items = computed<Array<ParsedAgendaLine & { is_private: boolean }>>(() => (mode.value === 'paste'
-  ? parseAgendaText(pasted.value).map(item => ({ ...item, is_private: pastePrivate.value }))
-  : lines.value
-      .map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]), startTime: null, endTime: null }))
-      .filter(item => item.title !== '')));
+const items = computed<Array<ParsedAgendaLine & { is_private: boolean }>>(() =>
+  mode.value === 'paste'
+    ? parseAgendaText(pasted.value).map((item) => ({ ...item, is_private: pastePrivate.value }))
+    : lines.value
+        .map((title, index) => ({
+          title: title.trim(),
+          is_private: Boolean(privateFlags.value[index]),
+          startTime: null,
+          endTime: null,
+        }))
+        .filter((item) => item.title !== ''),
+);
 
 /** What each pasted line fills in; a required field it does not name shows as a question. */
 const recognised = computed(() => {
   const schema = pasteSchema.value;
 
-  return schema && items.value.map(item => recognisedFields(schema, item));
+  return schema && items.value.map((item) => recognisedFields(schema, item));
 });
 
-const itemCount = computed(() => (templatedMode.value ? filledTemplatedRows(templatedRows.value).length : items.value.length));
+const itemCount = computed(() =>
+  templatedMode.value ? filledTemplatedRows(templatedRows.value).length : items.value.length,
+);
 
 const submitLabel = computed(() => {
   const label = $t(pasteSchema.value ? 'action_window.common.continue' : 'meetings.agenda.submit');
@@ -266,13 +349,16 @@ const submitLabel = computed(() => {
   return itemCount.value ? `${label} (${itemCount.value})` : label;
 });
 
-const formatRecentDate = (value: string | null) => formatDate(value, { format: 'full', locale: getActiveLanguage() }) || '—';
+const formatRecentDate = (value: string | null) =>
+  formatDate(value, { format: 'full', locale: getActiveLanguage() }) || '—';
 
 /** A template is a starting point: it lands in the editable list, not straight on the agenda. */
 const applyRecent = (recent: RecentAgenda) => {
-  const recentItems = recent.agenda_items.map(item => (typeof item === 'string'
-    ? { title: item, is_private: false }
-    : { title: item.title, is_private: Boolean(item.is_private) }));
+  const recentItems = recent.agenda_items.map((item) =>
+    typeof item === 'string'
+      ? { title: item, is_private: false }
+      : { title: item.title, is_private: Boolean(item.is_private) },
+  );
 
   if (props.agendaTemplateSchemas?.length || props.pending?.items.length) {
     templatedRows.value = recentItems.map((item, index) => ({
@@ -283,10 +369,9 @@ const applyRecent = (recent: RecentAgenda) => {
     }));
     lines.value = [''];
     privateFlags.value = [];
-  }
-  else {
-    lines.value = recentItems.length ? recentItems.map(item => item.title) : [''];
-    privateFlags.value = recentItems.map(item => item.is_private);
+  } else {
+    lines.value = recentItems.length ? recentItems.map((item) => item.title) : [''];
+    privateFlags.value = recentItems.map((item) => item.is_private);
   }
   mode.value = 'lines';
 };
@@ -300,15 +385,16 @@ const reset = () => {
   errors.value = {};
 };
 
-const payload = () => (templatedMode.value
-  ? { meeting_id: props.meetingId, ...templatedRowsPayload(templatedRows.value) }
-  : {
-      meeting_id: props.meetingId,
-      agendaItemTitles: items.value.map(item => item.title),
-      privateFlags: items.value.map(item => item.is_private),
-      startTimes: items.value.map(item => item.startTime),
-      endTimes: items.value.map(item => item.endTime),
-    });
+const payload = () =>
+  templatedMode.value
+    ? { meeting_id: props.meetingId, ...templatedRowsPayload(templatedRows.value) }
+    : {
+        meeting_id: props.meetingId,
+        agendaItemTitles: items.value.map((item) => item.title),
+        privateFlags: items.value.map((item) => item.is_private),
+        startTimes: items.value.map((item) => item.startTime),
+        endTimes: items.value.map((item) => item.endTime),
+      };
 
 const submit = () => {
   if (itemCount.value === 0) {
@@ -318,7 +404,10 @@ const submit = () => {
   // A template's required fields are rarely all in the pasted line, so the rows are checked before they are added.
   const schema = pasteSchema.value;
   if (schema) {
-    templatedRows.value = [...filledTemplatedRows(templatedRows.value), ...items.value.map(item => agendaRowFromLine(schema, item, item.is_private))];
+    templatedRows.value = [
+      ...filledTemplatedRows(templatedRows.value),
+      ...items.value.map((item) => agendaRowFromLine(schema, item, item.is_private)),
+    ];
     pasted.value = '';
     pastePrivate.value = false;
     mode.value = 'lines';

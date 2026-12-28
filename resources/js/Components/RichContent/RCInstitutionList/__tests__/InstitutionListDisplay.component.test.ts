@@ -73,6 +73,8 @@ describe('InstitutionListDisplay', () => {
     const title = wrapper.get('h2 [contenteditable]');
     title.element.textContent = 'Atnaujintas';
     await title.trigger('blur');
-    expect(wrapper.emitted('update:element')).toEqual([[{ ...element, json_content: { title: 'Atnaujintas', eyebrow: 'Eyebrow' } }]]);
+    expect(wrapper.emitted('update:element')).toEqual([
+      [{ ...element, json_content: { title: 'Atnaujintas', eyebrow: 'Eyebrow' } }],
+    ]);
   });
 });

@@ -51,12 +51,12 @@ Kiekvieno laiško apačioje yra nuorodos į pranešimų nustatymus ir **Mano VU 
 Pranešimo skubumas lemia numatytąjį el. pašto siuntimo būdą. Jį gali pakeisti nustatymuose,
 išskyrus žemiau aprašytus registracijų pranešimus. Visi pranešimai taip pat rodomi platformoje:
 
-| Skubumas | Numatytasis el. pašto siuntimas | Kam taikoma | Pavyzdžiai |
-|---|---|---|---|
-| **Veiksmas** | Laiškas iškart | Reikalauja greito tavo žingsnio ar sprendimo | Užduoties priminimas, vėlavimas, patvirtinimo prašymas, paminėjimas komentare, besibaigiantis pareigybės laikotarpis, klausimas dėl įvykusio posėdžio |
-| **Žinoti** | Suvestinė el. paštu | Reikšminga informacija, nereikalaujanti skubaus veiksmo | Naujai paskirta užduotis, naujas posėdis, užpildyta posėdžio darbotvarkė, diskusija komentuotoje temoje |
-| **Įrašas** | Nesiunčiama | Sistemos užfiksuotas faktas | Automatiškai sistemos užbaigta užduotis |
-| **Įvadas** | Nesiunčiama | Pirmieji sistemos žingsniai | Sveikinimo pranešimas |
+| Skubumas     | Numatytasis el. pašto siuntimas | Kam taikoma                                             | Pavyzdžiai                                                                                                                                            |
+| ------------ | ------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Veiksmas** | Laiškas iškart                  | Reikalauja greito tavo žingsnio ar sprendimo            | Užduoties priminimas, vėlavimas, patvirtinimo prašymas, paminėjimas komentare, besibaigiantis pareigybės laikotarpis, klausimas dėl įvykusio posėdžio |
+| **Žinoti**   | Suvestinė el. paštu             | Reikšminga informacija, nereikalaujanti skubaus veiksmo | Naujai paskirta užduotis, naujas posėdis, užpildyta posėdžio darbotvarkė, diskusija komentuotoje temoje                                               |
+| **Įrašas**   | Nesiunčiama                     | Sistemos užfiksuotas faktas                             | Automatiškai sistemos užbaigta užduotis                                                                                                               |
+| **Įvadas**   | Nesiunčiama                     | Pirmieji sistemos žingsniai                             | Sveikinimo pranešimas                                                                                                                                 |
 
 Pranešimai į įrenginį nustatomi atskirai. Jie numatytai įjungti užduočių ir posėdžių priminimams,
 patvirtinimo prašymams, paminėjimams komentaruose ir sekamų institucijų veiklai. Kad juos gautum,

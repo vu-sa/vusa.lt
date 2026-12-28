@@ -1,6 +1,6 @@
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, it, expect } from 'vite-plus/test';
 import { defineComponent } from 'vue';
-import { mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -19,11 +19,11 @@ const FileSelectorStub = defineComponent({
 const wrappers: ReturnType<typeof mount>[] = [];
 
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
 });
 
 function findByText(wrapper: ReturnType<typeof mount>, text: string) {
-  return wrapper.findAll('button').find(button => button.text().includes(text));
+  return wrapper.findAll('button').find((button) => button.text().includes(text));
 }
 
 async function mountAtDetailsStep() {

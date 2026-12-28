@@ -3,9 +3,9 @@ import { expect, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import preview from '#storybook/preview';
-import { inDocsFrame } from '@/mocks/overlayStory';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Input } from '@/Components/ui/input';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import FormCheckboxRow from './FormCheckboxRow.vue';
 import FormPanel from './FormPanel.vue';
@@ -79,48 +79,52 @@ export const ToggleRows = meta.story({
 });
 
 /** Interactive panel controls; switch `invalid` on while collapsed to see it open automatically. */
-export const Playground = meta.type<{
-  args: {
-    title: string;
-    description: string;
-    summary: string;
-    count: number | undefined;
-    collapsible: boolean;
-    flush: boolean;
-    invalid: boolean;
-  };
-}>().story({
-  argTypes: {
-    title: { control: 'text' },
-    description: { control: 'text' },
-    summary: { control: 'text' },
-    count: { control: 'number' },
-    collapsible: { control: 'boolean' },
-    flush: { control: 'boolean' },
-    invalid: { control: 'boolean' },
-  },
-  args: {
-    title: 'Renginio nustatymai',
-    description: 'Matoma vusa.lt renginio puslapyje.',
-    summary: 'VU SA · Tik LT',
-    count: 2,
-    collapsible: true,
-    flush: false,
-    invalid: false,
-  },
-  parameters: {
-    controls: { include: ['title', 'description', 'summary', 'count', 'collapsible', 'flush', 'invalid'] },
-  },
-  render: args => ({
-    components: { FormCheckboxRow, FormFieldWrapper, FormPanel, Input },
-    setup() {
-      const organizer = ref('VU SA');
-      const showBreadcrumbs = ref(true);
-      const showToc = ref(false);
-
-      return { args, ListTree, organizer, showBreadcrumbs, showToc };
+export const Playground = meta
+  .type<{
+    args: {
+      title: string;
+      description: string;
+      summary: string;
+      count: number | undefined;
+      collapsible: boolean;
+      flush: boolean;
+      invalid: boolean;
+    };
+  }>()
+  .story({
+    argTypes: {
+      title: { control: 'text' },
+      description: { control: 'text' },
+      summary: { control: 'text' },
+      count: { control: 'number' },
+      collapsible: { control: 'boolean' },
+      flush: { control: 'boolean' },
+      invalid: { control: 'boolean' },
     },
-    template: `
+    args: {
+      title: 'Renginio nustatymai',
+      description: 'Matoma vusa.lt renginio puslapyje.',
+      summary: 'VU SA · Tik LT',
+      count: 2,
+      collapsible: true,
+      flush: false,
+      invalid: false,
+    },
+    parameters: {
+      controls: {
+        include: ['title', 'description', 'summary', 'count', 'collapsible', 'flush', 'invalid'],
+      },
+    },
+    render: (args) => ({
+      components: { FormCheckboxRow, FormFieldWrapper, FormPanel, Input },
+      setup() {
+        const organizer = ref('VU SA');
+        const showBreadcrumbs = ref(true);
+        const showToc = ref(false);
+
+        return { args, ListTree, organizer, showBreadcrumbs, showToc };
+      },
+      template: `
       <FormPanel
         :title="args.title"
         :description="args.description || undefined"
@@ -145,8 +149,8 @@ export const Playground = meta.type<{
         </FormFieldWrapper>
       </FormPanel>
     `,
-  }),
-});
+    }),
+  });
 
 /** Starts collapsed with a summary, but an invalid field forces the panel open so the error is reachable. */
 export const CollapsedWithError = meta.story({
@@ -181,6 +185,8 @@ export const CollapsedWithError = meta.story({
       return;
     }
 
-    await expect(within(canvasElement).getByText('Organizatoriaus pavadinimas privalomas.')).toBeVisible();
+    await expect(
+      within(canvasElement).getByText('Organizatoriaus pavadinimas privalomas.'),
+    ).toBeVisible();
   },
 });

@@ -15,9 +15,10 @@ const type = {
   push: true,
 };
 
-const mountRow = (props: Record<string, unknown> = {}) => mount(NotificationTypeRow, {
-  props: { type, email: 'immediate', push: true, pushAvailable: true, ...props },
-});
+const mountRow = (props: Record<string, unknown> = {}) =>
+  mount(NotificationTypeRow, {
+    props: { type, email: 'immediate', push: true, pushAvailable: true, ...props },
+  });
 
 describe('NotificationTypeRow', () => {
   it('passes the email choice to the select and emits a new one', async () => {
@@ -31,7 +32,11 @@ describe('NotificationTypeRow', () => {
     expect(wrapper.emitted('update:email')?.[0]).toEqual(['digest']);
   });
 
-  it.each([['immediate', Send], ['digest', Inbox], ['off', MailX]])('passes the %s delivery icon to NativeSelect', (email, icon) => {
+  it.each([
+    ['immediate', Send],
+    ['digest', Inbox],
+    ['off', MailX],
+  ])('passes the %s delivery icon to NativeSelect', (email, icon) => {
     const wrapper = mountRow({ email });
     const select = wrapper.findComponent(NativeSelect);
     expect(select.props('icon')).toBe(icon);

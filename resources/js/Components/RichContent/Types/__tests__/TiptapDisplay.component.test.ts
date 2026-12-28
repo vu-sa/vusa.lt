@@ -1,13 +1,16 @@
-import { nextTick } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 import TiptapLinkButton from '@/Components/TipTap/TiptapLinkButton.vue';
 
 import TiptapDisplay from '../TiptapDisplay.vue';
 import TiptapEditable from '../TiptapEditable.vue';
 
-function makeElement(html: string | null = '<p>Test paragraph</p>', json_content: Record<string, unknown> | null = {}) {
+function makeElement(
+  html: string | null = '<p>Test paragraph</p>',
+  json_content: Record<string, unknown> | null = {},
+) {
   return {
     type: 'tiptap',
     html,
@@ -29,9 +32,12 @@ describe('TiptapDisplay', () => {
 
   it('keeps an empty published HTML result instead of rendering its JSON fallback', () => {
     const wrapper = mount(TiptapDisplay, {
-      props: { element: makeElement('', { type: 'doc', content: [
-        { type: 'paragraph', content: [{ type: 'text', text: 'Unpublished text' }] },
-      ] }) },
+      props: {
+        element: makeElement('', {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Unpublished text' }] }],
+        }),
+      },
     });
     expect(wrapper.find('.rc-prose').exists()).toBe(true);
     expect(wrapper.text()).toBe('');

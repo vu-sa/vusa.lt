@@ -1,6 +1,9 @@
 <template>
   <div>
-    <PageTitleBand :title="$t('goals.public.index_title')" :lead="$t('goals.public.index_description')">
+    <PageTitleBand
+      :title="$t('goals.public.index_title')"
+      :lead="$t('goals.public.index_description')"
+    >
       <template #breadcrumbs>
         <PublicBreadcrumbs variant="inline" />
       </template>
@@ -63,19 +66,24 @@ interface PublicGoal {
 const props = defineProps<{ goals: PublicGoal[] }>();
 
 // The server sorts newest term first; group while keeping that order.
-const groups = computed(() => props.goals.reduce<{ cadence: string; goals: PublicGoal[] }[]>((acc, goal) => {
-  const cadence = goal.cadence ?? '—';
-  const group = acc.find(item => item.cadence === cadence);
-  if (group) {
-    group.goals.push(goal);
-  }
-  else {
-    acc.push({ cadence, goals: [goal] });
-  }
-  return acc;
-}, []));
+const groups = computed(() =>
+  props.goals.reduce<{ cadence: string; goals: PublicGoal[] }[]>((acc, goal) => {
+    const cadence = goal.cadence ?? '—';
+    const group = acc.find((item) => item.cadence === cadence);
+    if (group) {
+      group.goals.push(goal);
+    } else {
+      acc.push({ cadence, goals: [goal] });
+    }
+    return acc;
+  }, []),
+);
 
-usePageBreadcrumbs(() => BreadcrumbHelpers.publicContent([
-  BreadcrumbHelpers.createBreadcrumbItem($t('goals.public.index_title')),
-]), { placement: 'band' });
+usePageBreadcrumbs(
+  () =>
+    BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createBreadcrumbItem($t('goals.public.index_title')),
+    ]),
+  { placement: 'band' },
+);
 </script>

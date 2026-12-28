@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
-import { effectScope } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { effectScope } from 'vue';
 
 import { useSaveBeforeLeaving, type PendingEditor } from '../useSaveBeforeLeaving';
 
@@ -8,7 +8,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const scopes: Array<ReturnType<typeof effectScope>> = [];
 afterEach(() => {
-  scopes.splice(0).forEach(scope => scope.stop());
+  scopes.splice(0).forEach((scope) => scope.stop());
   vi.clearAllMocks();
 });
 
@@ -17,7 +17,18 @@ const setup = (editors: PendingEditor[]) => {
   scopes.push(scope);
   const guard = scope.run(() => useSaveBeforeLeaving(() => editors))!;
   const go = (visit: Record<string, unknown> = {}) => {
-    const event = { detail: { visit: { method: 'get', url: new URL('https://www.vusa.test/mano'), only: [], except: [], ...visit } }, preventDefault: vi.fn() };
+    const event = {
+      detail: {
+        visit: {
+          method: 'get',
+          url: new URL('https://www.vusa.test/mano'),
+          only: [],
+          except: [],
+          ...visit,
+        },
+      },
+      preventDefault: vi.fn(),
+    };
     (router as unknown as { __triggerBefore: (event: unknown) => void }).__triggerBefore(event);
     return event.preventDefault;
   };
@@ -83,7 +94,9 @@ describe('useSaveBeforeLeaving', () => {
   it('lets saves, partial reloads and prefetches through', () => {
     const { go } = setup([editor(true)]);
 
-    [{ method: 'patch' }, { only: ['meeting'] }, { prefetch: true }].forEach(visit => expect(go(visit)).not.toHaveBeenCalled());
+    [{ method: 'patch' }, { only: ['meeting'] }, { prefetch: true }].forEach((visit) =>
+      expect(go(visit)).not.toHaveBeenCalled(),
+    );
   });
 
   it('warns before the tab closes only while something is unsaved', () => {

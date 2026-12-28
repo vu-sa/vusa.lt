@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
-import NewsBlockToolbar from '../NewsBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import NewsBlockToolbar from '../NewsBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: { template: '<div><slot /></div>' },
@@ -10,7 +10,8 @@ const stubs = {
   RCPresentationPicker: { template: '<div class="presentation-picker" />' },
   RCTopicAliasSelect: {
     emits: ['update:modelValue'],
-    template: '<button class="topic-picker" @click="$emit(\'update:modelValue\', \'announcements\')" />',
+    template:
+      '<button class="topic-picker" @click="$emit(\'update:modelValue\', \'announcements\')" />',
   },
   RCTagAliasSelect: {
     emits: ['update:modelValue'],

@@ -4,9 +4,17 @@
     data-slot="tenant-scope-selector"
     :class="compact ? 'inline-flex' : 'border-y border-border py-4'"
   >
-    <div :class="compact ? 'inline-flex' : 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'">
+    <div
+      :class="
+        compact
+          ? 'inline-flex'
+          : 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'
+      "
+    >
       <div v-if="!compact" class="flex items-start gap-3">
-        <div class="flex size-9 shrink-0 items-center justify-center border border-border text-brand">
+        <div
+          class="flex size-9 shrink-0 items-center justify-center border border-border text-brand"
+        >
           <Building2 class="size-4" />
         </div>
         <div class="space-y-1">
@@ -33,7 +41,7 @@
               <span v-if="label" class="font-normal text-muted-foreground">{{ label }}:</span>
               {{ triggerLabel }}
             </span>
-            <span class="ml-auto shrink-0 text-xs font-normal tabular-nums text-muted-foreground">
+            <span class="ml-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
               {{ selectedTenants.length }}/{{ tenants.length }}
             </span>
             <ChevronDown class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -74,7 +82,7 @@
               :key="tenant.id"
               :model-value="selectedTenants.includes(String(tenant.id))"
               :disabled="isFinalSelectedTenant(String(tenant.id))"
-              @update:model-value="checked => toggleTenant(String(tenant.id), checked)"
+              @update:model-value="(checked) => toggleTenant(String(tenant.id), checked)"
               @select.prevent
             >
               {{ tenant.shortname }}
@@ -87,9 +95,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, ChevronDown } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import {
@@ -116,7 +124,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:selectedTenants': [tenantIds: string[]];
-  'engage': [];
+  engage: [];
 }>();
 
 const triggerLabel = computed(() => {
@@ -125,15 +133,19 @@ const triggerLabel = computed(() => {
   }
 
   if (props.selectedTenants.length === 1) {
-    return props.tenants.find(tenant => String(tenant.id) === props.selectedTenants[0])?.shortname
-      ?? $t('forms.fields.tenant');
+    return (
+      props.tenants.find((tenant) => String(tenant.id) === props.selectedTenants[0])?.shortname ??
+      $t('forms.fields.tenant')
+    );
   }
 
   return $t('visak.tenant_scope.selected_count', { count: props.selectedTenants.length });
 });
 
 const resolvedTitle = computed(() => props.title ?? $t('visak.tenant_scope.title'));
-const resolvedDescription = computed(() => props.description ?? $t('visak.tenant_scope.description'));
+const resolvedDescription = computed(
+  () => props.description ?? $t('visak.tenant_scope.description'),
+);
 
 function toggleTenant(tenantId: string, checked: boolean): void {
   if (!checked && isFinalSelectedTenant(tenantId)) {
@@ -144,19 +156,22 @@ function toggleTenant(tenantId: string, checked: boolean): void {
 
   if (checked) {
     selected.add(tenantId);
-  }
-  else {
+  } else {
     selected.delete(tenantId);
   }
 
-  emit('update:selectedTenants', props.tenants
-    .map(tenant => String(tenant.id))
-    .filter(id => selected.has(id)));
+  emit(
+    'update:selectedTenants',
+    props.tenants.map((tenant) => String(tenant.id)).filter((id) => selected.has(id)),
+  );
   emit('engage');
 }
 
 function selectAllTenants(): void {
-  emit('update:selectedTenants', props.tenants.map(tenant => String(tenant.id)));
+  emit(
+    'update:selectedTenants',
+    props.tenants.map((tenant) => String(tenant.id)),
+  );
   emit('engage');
 }
 

@@ -1,11 +1,14 @@
 <template>
-  <article
-    class="group flex flex-col transition-colors"
-    data-slot="event-card"
-  >
+  <article class="group flex flex-col transition-colors" data-slot="event-card">
     <!-- 16:10 fixed-ratio image frame per v0 design -->
     <div class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary">
-      <component :is="useInertia ? Link : 'a'" :href="eventHref" tabindex="-1" aria-hidden="true" class="block size-full">
+      <component
+        :is="useInertia ? Link : 'a'"
+        :href="eventHref"
+        tabindex="-1"
+        aria-hidden="true"
+        class="block size-full"
+      >
         <img
           v-if="imageUrl && !imageLoadError"
           class="size-full object-cover transition-transform duration-400 group-hover:scale-103"
@@ -18,7 +21,7 @@
           loading="lazy"
           @error="imageLoadError = true"
           @load="imageLoadError = false"
-        >
+        />
         <div
           v-else
           class="flex size-full items-center justify-center bg-secondary text-muted-foreground/40"
@@ -31,19 +34,19 @@
       <DatePlate
         v-if="eventDateObj"
         :date="eventDateObj"
-        class="absolute left-0 top-0 border-b border-r border-brand"
+        class="absolute top-0 left-0 border-r border-b border-brand"
       />
 
       <!-- Badges (top-right) -->
       <div
         v-if="showBadges && (eventTypeName || tenantShortname)"
-        class="absolute right-0 top-0 flex max-w-[65%] flex-wrap justify-end"
+        class="absolute top-0 right-0 flex max-w-[65%] flex-wrap justify-end"
       >
         <span
           v-if="eventTypeName"
           :class="[
             'border-b border-l border-border bg-background/90 px-2 py-0.5',
-            'text-2xs font-bold uppercase tracking-wider text-brand backdrop-blur-xs truncate',
+            'truncate text-2xs font-bold tracking-wider text-brand uppercase backdrop-blur-xs',
           ]"
         >
           {{ eventTypeName }}
@@ -52,7 +55,7 @@
           v-if="tenantShortname"
           :class="[
             'border-b border-l border-border bg-background/90 px-2 py-0.5',
-            'text-2xs font-bold uppercase tracking-wider text-muted-foreground backdrop-blur-xs truncate',
+            'truncate text-2xs font-bold tracking-wider text-muted-foreground uppercase backdrop-blur-xs',
           ]"
         >
           {{ tenantShortname }}
@@ -63,7 +66,9 @@
     <!-- Content -->
     <div class="flex flex-1 flex-col pt-4">
       <!-- Title -->
-      <h2 class="text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
+      <h2
+        class="text-lg leading-snug font-bold text-pretty text-foreground transition-colors group-hover:text-brand"
+      >
         <component :is="useInertia ? Link : 'a'" :href="eventHref">
           <SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>
             {{ eventTitle }}
@@ -75,24 +80,33 @@
       <div class="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
         <span class="flex items-center gap-1.5">
           <IFluentCalendarLtr20Regular class="size-3.5 shrink-0 text-brand" />
-          <EventDateLabel :start="eventDateObj" :end="eventEndDate" :label="formattedDateTime" :locale="page.props.app.locale" :date-only="event.is_all_day" />
+          <EventDateLabel
+            :start="eventDateObj"
+            :end="eventEndDate"
+            :label="formattedDateTime"
+            :locale="page.props.app.locale"
+            :date-only="event.is_all_day"
+          />
         </span>
 
         <span v-if="event.is_remote" class="flex items-center gap-1.5">
           <IFluentGlobe20Regular class="size-3.5 shrink-0 text-brand" />
           <span>{{ $t('Nuotolinis renginys') }}</span>
         </span>
-        <span v-else-if="eventLocation" class="flex items-center gap-1.5 min-w-0">
+        <span v-else-if="eventLocation" class="flex min-w-0 items-center gap-1.5">
           <IFluentLocation16Regular class="size-3.5 shrink-0 text-brand" />
-          <span class="truncate"><SearchMatch :match="locationMatch" :title="eventLocation" /></span>
+          <span class="truncate"
+            ><SearchMatch :match="locationMatch" :title="eventLocation"
+          /></span>
         </span>
       </div>
 
       <!-- Action -->
       <div class="mt-auto flex items-center justify-between gap-3 pt-4">
-        <component :is="useInertia ? Link : 'a'"
+        <component
+          :is="useInertia ? Link : 'a'"
           :href="eventHref"
-          class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-foreground transition-colors group-hover:text-brand"
+          class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-foreground uppercase transition-colors group-hover:text-brand"
         >
           <span>{{ variant === 'past' ? $t('common.view') : $t('common.more') }}</span>
           <IFluentArrowUpRight20Regular class="size-4" />
@@ -103,25 +117,24 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 import { ref, computed } from 'vue';
-
-import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
-import DatePlate from '@/Components/Brand/DatePlate.vue';
-import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
-import { getCalendarEvent2Route } from '@/Utils/Route';
-import { imageFromSearch } from '@/Types/media';
-import type { ImageData } from '@/Types/media';
-
-import EventDateLabel from './EventDateLabel.vue';
-
+import IFluentArrowUpRight20Regular from '~icons/fluent/arrow-up-right-20-regular';
 import IFluentCalendarLtr20Regular from '~icons/fluent/calendar-ltr-20-regular';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
-import IFluentLocation16Regular from '~icons/fluent/location-16-regular';
 import IFluentGlobe20Regular from '~icons/fluent/globe-20-regular';
-import IFluentArrowUpRight20Regular from '~icons/fluent/arrow-up-right-20-regular';
+import IFluentLocation16Regular from '~icons/fluent/location-16-regular';
+
+import DatePlate from '@/Components/Brand/DatePlate.vue';
+import SearchMatch from '@/Components/ui/SearchMatch.vue';
+import { highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
+import { imageFromSearch } from '@/Types/media';
+import type { ImageData } from '@/Types/media';
+import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
+import { getCalendarEvent2Route } from '@/Utils/Route';
+
+import EventDateLabel from './EventDateLabel.vue';
 
 interface CalendarEventLike extends SearchMatchDocument {
   id: number | string;
@@ -144,18 +157,21 @@ interface CalendarEventLike extends SearchMatchDocument {
 
 const page = usePage();
 
-const props = withDefaults(defineProps<{
-  event: CalendarEventLike | App.Entities.Calendar;
-  variant?: 'upcoming' | 'past';
-  showBadges?: boolean;
-  inertia?: boolean;
-}>(), {
-  variant: 'upcoming',
-   
-  showBadges: true,
-   
-  inertia: true,
-});
+const props = withDefaults(
+  defineProps<{
+    event: CalendarEventLike | App.Entities.Calendar;
+    variant?: 'upcoming' | 'past';
+    showBadges?: boolean;
+    inertia?: boolean;
+  }>(),
+  {
+    variant: 'upcoming',
+
+    showBadges: true,
+
+    inertia: true,
+  },
+);
 
 const imageLoadError = ref(false);
 
@@ -174,8 +190,14 @@ const eventLocation = computed(() => {
 });
 
 const searchMatches = computed(() => props.event as SearchMatchDocument);
-const titleMatch = computed(() => matchTitle(eventTitle.value, searchMatches.value._searchTitleMatches));
-const locationMatch = computed(() => eventLocation.value ? highlightText(eventLocation.value, searchMatches.value._searchFieldMatches?.location) : undefined);
+const titleMatch = computed(() =>
+  matchTitle(eventTitle.value, searchMatches.value._searchTitleMatches),
+);
+const locationMatch = computed(() =>
+  eventLocation.value
+    ? highlightText(eventLocation.value, searchMatches.value._searchFieldMatches?.location)
+    : undefined,
+);
 
 const eventTypeName = computed(() => {
   const ev = props.event as CalendarEventLike;
@@ -198,7 +220,13 @@ const imageUrl = computed(() => {
   return ev.main_image_url ?? null;
 });
 
-const mainImageSrcset = computed(() => ((props.event as CalendarEventLike).main_image_media ?? imageFromSearch(props.event as unknown as Record<string, unknown>, 'main_image'))?.srcset ?? undefined);
+const mainImageSrcset = computed(
+  () =>
+    (
+      (props.event as CalendarEventLike).main_image_media ??
+      imageFromSearch(props.event as unknown as Record<string, unknown>, 'main_image')
+    )?.srcset ?? undefined,
+);
 
 const normalizeDate = (value: CalendarEventLike['date'] | null | undefined) =>
   parseDate(typeof value === 'number' && value < 10000000000 ? value * 1000 : value);

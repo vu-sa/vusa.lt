@@ -18,7 +18,9 @@
       :step="range.step"
       class="w-24 max-sm:hidden"
       :aria-label="$t('Mastelis')"
-      @update:model-value="value => value?.[0] !== undefined && emit('update:modelValue', toValue(value[0]))"
+      @update:model-value="
+        (value) => value?.[0] !== undefined && emit('update:modelValue', toValue(value[0]))
+      "
     />
     <Button
       type="button"
@@ -35,9 +37,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ZoomIn, ZoomOut } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Slider } from '@/Components/ui/slider';
@@ -60,9 +62,11 @@ const emit = defineEmits<{
   'update:modelValue': [value: number];
 }>();
 
-const range = computed(() => (props.stops?.length
-  ? { min: 0, max: props.stops.length - 1, step: 1 }
-  : { min: props.min ?? 0, max: props.max ?? 0, step: props.step ?? 1 }));
+const range = computed(() =>
+  props.stops?.length
+    ? { min: 0, max: props.stops.length - 1, step: 1 }
+    : { min: props.min ?? 0, max: props.max ?? 0, step: props.step ?? 1 },
+);
 
 /** The slider position: an index into `stops`, or the value itself. */
 const position = computed(() => {
@@ -70,7 +74,8 @@ const position = computed(() => {
 
   let nearest = 0;
   props.stops.forEach((stop, index) => {
-    if (Math.abs(stop - props.modelValue) < Math.abs(props.stops![nearest]! - props.modelValue)) nearest = index;
+    if (Math.abs(stop - props.modelValue) < Math.abs(props.stops![nearest]! - props.modelValue))
+      nearest = index;
   });
   return nearest;
 });
@@ -80,6 +85,9 @@ function toValue(position: number): number {
 }
 
 function stepBy(delta: number): void {
-  emit('update:modelValue', toValue(Math.min(range.value.max, Math.max(range.value.min, position.value + delta))));
+  emit(
+    'update:modelValue',
+    toValue(Math.min(range.value.max, Math.max(range.value.min, position.value + delta))),
+  );
 }
 </script>

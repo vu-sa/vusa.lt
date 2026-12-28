@@ -16,7 +16,8 @@ describe('FormCheckboxRow', () => {
           Checkbox: {
             props: ['modelValue', 'disabled'],
             emits: ['update:modelValue'],
-            template: '<button type="button" role="checkbox" :aria-checked="modelValue" :disabled="disabled" @click="$emit(\'update:modelValue\', !modelValue)" />',
+            template:
+              '<button type="button" role="checkbox" :aria-checked="modelValue" :disabled="disabled" @click="$emit(\'update:modelValue\', !modelValue)" />',
           },
         },
       },

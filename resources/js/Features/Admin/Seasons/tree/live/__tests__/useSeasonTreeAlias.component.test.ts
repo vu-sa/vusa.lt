@@ -1,6 +1,6 @@
+import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, ref } from 'vue';
-import { flushPromises, mount } from '@vue/test-utils';
 
 import { useSeasonTree, type SeasonTreeProps } from '../useSeasonTree';
 
@@ -22,19 +22,27 @@ const props = (alias: boolean, locked = true): SeasonTreeProps => ({
   locked,
   ornaments: [],
   heartedIds: [],
-  mine: { ornament: null, allowedKinds: ['bulb'], allowedLooks: { finish: ['plywood'], cord: ['twine'], border: ['straw'] }, adjustUntil: null, rehangAt: null },
+  mine: {
+    ornament: null,
+    allowedKinds: ['bulb'],
+    allowedLooks: { finish: ['plywood'], cord: ['twine'], border: ['straw'] },
+    adjustUntil: null,
+    rehangAt: null,
+  },
   canModerate: false,
   me: { id: 'u1', name: 'Ieva Petraitytė', alias },
 });
 
 function setup(alias: boolean, locked = true) {
   let tree!: ReturnType<typeof useSeasonTree>;
-  mount(defineComponent({
-    setup() {
-      tree = useSeasonTree(props(alias, locked));
-      return () => h('div');
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        tree = useSeasonTree(props(alias, locked));
+        return () => h('div');
+      },
+    }),
+  );
   return tree;
 }
 
@@ -46,7 +54,9 @@ describe('playing as the turtle', () => {
     tree.carry({ x: 0.5, y: 0.5 });
     tree.poke('o1', 1);
 
-    expect(channel.whisperCarry).toHaveBeenCalledWith(expect.objectContaining({ user: { id: 'u1', name: 'Ieva Petraitytė' } }));
+    expect(channel.whisperCarry).toHaveBeenCalledWith(
+      expect.objectContaining({ user: { id: 'u1', name: 'Ieva Petraitytė' } }),
+    );
     expect(channel.whisperPoke).toHaveBeenCalledWith('o1', 1, 'u1', false);
   });
 
@@ -63,7 +73,7 @@ describe('playing as the turtle', () => {
     expect(channel.whisperDrop).toHaveBeenCalledWith(user?.id);
   });
 
-  it('switching drops the old identity\'s carry, saves the choice and rejoins the live presence channel', async () => {
+  it("switching drops the old identity's carry, saves the choice and rejoins the live presence channel", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
     const tree = setup(false, false);
     channel.connect.mockClear();
@@ -81,7 +91,9 @@ describe('playing as the turtle', () => {
   });
 
   it('goes back without rejoining when saving fails', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ message: 'no' }), { status: 500 }));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: 'no' }), { status: 500 }),
+    );
     const tree = setup(false, false);
     channel.connect.mockClear();
     channel.disconnect.mockClear();
@@ -107,6 +119,11 @@ describe('playing as the turtle', () => {
 
     await switching;
     tree.poke('o1', 1);
-    expect(channel.whisperPoke).toHaveBeenCalledWith('o1', 1, expect.stringMatching(/^turtle-/), true);
+    expect(channel.whisperPoke).toHaveBeenCalledWith(
+      'o1',
+      1,
+      expect.stringMatching(/^turtle-/),
+      true,
+    );
   });
 });

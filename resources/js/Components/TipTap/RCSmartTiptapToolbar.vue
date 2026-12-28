@@ -5,14 +5,21 @@
       v-show="isVisible && !isClosed"
       ref="toolbarRef"
       data-rc-smart-toolbar
-      class="pointer-events-auto fixed z-40 flex max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-lg border border-border bg-popover p-0.5 shadow-lg text-foreground transition-[top,left] duration-150 ease-out"
+      class="pointer-events-auto fixed z-40 flex max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-lg border border-border bg-popover p-0.5 text-foreground shadow-lg transition-[top,left] duration-150 ease-out"
       :style="toolbarStyle"
       @mousedown.prevent
     >
       <TiptapToolbarRow floating>
         <!-- Heading Level Selector -->
-        <Select :model-value="commands.currentHeadingLevel.value" @update:model-value="commands.setHeadingLevel($event as string)">
-          <SelectTrigger size="sm" class="h-8 w-28 text-xs" :aria-label="$t('rich-content.text_style')">
+        <Select
+          :model-value="commands.currentHeadingLevel.value"
+          @update:model-value="commands.setHeadingLevel($event as string)"
+        >
+          <SelectTrigger
+            size="sm"
+            class="h-8 w-28 text-xs"
+            :aria-label="$t('rich-content.text_style')"
+          >
             <!-- Reka copies the option's text once, possibly before the translations load. -->
             <SelectValue>{{ headingLevelLabel(commands.currentHeadingLevel.value) }}</SelectValue>
           </SelectTrigger>
@@ -39,8 +46,19 @@
 
         <Separator orientation="vertical" class="mx-0.5 h-5" />
 
-        <TiptapLinkButton :editor button-links @submit="(url, text, options) => commands.insertLink(url, text, options)" @document:submit="(url, text, options) => commands.insertLink(url, text, { ...options, document: true })">
-          <TiptapToolButton toggle :active="editor.isActive('link')" :label="$t('rich-content.link')">
+        <TiptapLinkButton
+          :editor
+          button-links
+          @submit="(url, text, options) => commands.insertLink(url, text, options)"
+          @document:submit="
+            (url, text, options) => commands.insertLink(url, text, { ...options, document: true })
+          "
+        >
+          <TiptapToolButton
+            toggle
+            :active="editor.isActive('link')"
+            :label="$t('rich-content.link')"
+          >
             <Link class="size-4" />
           </TiptapToolButton>
         </TiptapLinkButton>
@@ -65,7 +83,12 @@
            button+icon and uses this slotted icon button as its label, so the
            toolbar showed two image icons. -->
         <TiptapImageButton as-child @submit:object="commands.insertImage">
-          <Button type="button" size="icon-sm" variant="ghost" :title="$t('rich-content.select_image')">
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            :title="$t('rich-content.select_image')"
+          >
             <ImagePlus class="size-4" />
           </Button>
         </TiptapImageButton>
@@ -122,7 +145,11 @@
         </template>
       </TiptapToolbarRow>
 
-      <TiptapTableTools v-if="editor.isActive('table')" :editor class="overflow-x-auto border-t border-border pt-1" />
+      <TiptapTableTools
+        v-if="editor.isActive('table')"
+        :editor
+        class="overflow-x-auto border-t border-border pt-1"
+      />
     </div>
 
     <!-- Minimized Trigger Pill when closed -->
@@ -141,37 +168,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Link, Undo2, Redo2, Quote, Table2, ImagePlus, X, Type } from '@lucide/vue';
 import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Link, Undo2, Redo2, Quote, Table2, ImagePlus, X, Type } from '@lucide/vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Separator } from '@/Components/ui/separator';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 
+import { shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
+import { useTiptapCommands } from './composables/useTiptapCommands';
+import { SMART_TIPTAP_TOOLBAR_PORTAL_KEY } from './smartToolbarPortal';
 import TiptapFormattingButtons from './TiptapFormattingButtons.vue';
-import TiptapListButtons from './TiptapListButtons.vue';
+import TiptapImageButton from './TiptapImageButton.vue';
 import TiptapLinkButton from './TiptapLinkButton.vue';
+import TiptapListButtons from './TiptapListButtons.vue';
 import TiptapMoreMenu from './TiptapMoreMenu.vue';
 import TiptapTableTools from './TiptapTableTools.vue';
 import TiptapToolbarRow from './TiptapToolbarRow.vue';
 import TiptapToolButton from './TiptapToolButton.vue';
-import { shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
-import { useTiptapCommands } from './composables/useTiptapCommands';
-import { toolsFor } from './toolbarProfiles';
-import TiptapImageButton from './TiptapImageButton.vue';
-import { SMART_TIPTAP_TOOLBAR_PORTAL_KEY } from './smartToolbarPortal';
 import { headingLevelLabel } from './toolbarOptions';
+import { toolsFor } from './toolbarProfiles';
 
-const props = withDefaults(defineProps<{
-  editor: Editor;
-  containerRef?: HTMLElement | null;
-  stickyTopOffset?: number;
-}>(), {
-  containerRef: null,
-  stickyTopOffset: 72,
-});
+const props = withDefaults(
+  defineProps<{
+    editor: Editor;
+    containerRef?: HTMLElement | null;
+    stickyTopOffset?: number;
+  }>(),
+  {
+    containerRef: null,
+    stickyTopOffset: 72,
+  },
+);
 
 const EDGE_GAP = 8;
 const toolbarRef = ref<HTMLElement | null>(null);
@@ -184,7 +220,9 @@ const isContainerVisible = ref(true);
 // This toolbar and the image menu both sit right above the selected block, and this one would cover the other.
 const isImageSelected = ref(false);
 
-const isVisible = computed(() => isActive.value && isContainerVisible.value && !isImageSelected.value);
+const isVisible = computed(
+  () => isActive.value && isContainerVisible.value && !isImageSelected.value,
+);
 
 const commands = useTiptapCommands(() => props.editor);
 // Blockquote sits in the row itself, so the More menu leaves it out.
@@ -219,7 +257,7 @@ function updatePosition(): void {
   try {
     const pos = $from.depth >= 1 ? $from.before(1) : $from.pos;
     const dom = props.editor.view.nodeDOM(pos);
-    const nodeEl = dom instanceof HTMLElement ? dom : dom?.parentElement ?? null;
+    const nodeEl = dom instanceof HTMLElement ? dom : (dom?.parentElement ?? null);
 
     if (nodeEl) {
       const rect = nodeEl.getBoundingClientRect();
@@ -239,8 +277,7 @@ function updatePosition(): void {
         left: clampedLeft,
       };
     }
-  }
-  catch {
+  } catch {
     // Selection outside bounds
   }
 }
@@ -277,9 +314,9 @@ function onDocumentPointerDown(event: PointerEvent): void {
   if (!target) return;
 
   if (
-    props.containerRef?.contains(target)
-    || toolbarRef.value?.contains(target)
-    || target.closest('[data-rc-smart-toolbar-layer]')
+    props.containerRef?.contains(target) ||
+    toolbarRef.value?.contains(target) ||
+    target.closest('[data-rc-smart-toolbar-layer]')
   ) {
     return;
   }
@@ -320,7 +357,10 @@ watch(() => props.editor, updatePosition);
 // A hidden toolbar measures zero, so its edges are only right once it shows.
 watch(isVisible, () => nextTick(updatePosition));
 
-watch(() => props.containerRef, () => {
-  updatePosition();
-});
+watch(
+  () => props.containerRef,
+  () => {
+    updatePosition();
+  },
+);
 </script>

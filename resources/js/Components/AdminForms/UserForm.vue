@@ -3,7 +3,13 @@
     :title="userTitle || $t('Naujas narys (-ė)')"
     :bar-title="isCreating ? $t('Naujas narys (-ė)') : user.name"
     :head-title="isCreating ? $t('Naujas narys (-ė)') : user.name"
-    :lead="isCreating ? $t('Sukurk profilį ir iškart priskirk bent vieną pareigybę — kitas galėsi pridėti asmens puslapyje.') : undefined"
+    :lead="
+      isCreating
+        ? $t(
+            'Sukurk profilį ir iškart priskirk bent vieną pareigybę — kitas galėsi pridėti asmens puslapyje.',
+          )
+        : undefined
+    "
     :docs-href="isCreating ? docsHref : undefined"
     :entity-type="ModelEnum.USER"
     :required-note="true"
@@ -50,7 +56,11 @@
         id="user-duties"
         :label="$t('Pareigybės')"
         required
-        :hint="$t('Profilis be pareigybės niekam nematomas. Pareigybių sąrašą ir datas vėliau tvarkysi asmens puslapyje.')"
+        :hint="
+          $t(
+            'Profilis be pareigybės niekam nematomas. Pareigybių sąrašą ir datas vėliau tvarkysi asmens puslapyje.',
+          )
+        "
         :error="form.errors.current_duties"
       >
         <CollectionSelectDialog
@@ -66,16 +76,16 @@
           @confirm="onDutiesConfirm"
         >
           <template #trigger>
-            <Button
-              id="user-duties"
-              type="button"
-              variant="field"
-              class="w-full"
-            >
-              <span class="truncate" :class="{ 'text-muted-foreground': selectedDutyLabels.length === 0 }">
-                {{ selectedDutyLabels.length > 0
-                  ? selectedDutyLabels.join(', ')
-                  : $t('Pasirink pareigybes…') }}
+            <Button id="user-duties" type="button" variant="field" class="w-full">
+              <span
+                class="truncate"
+                :class="{ 'text-muted-foreground': selectedDutyLabels.length === 0 }"
+              >
+                {{
+                  selectedDutyLabels.length > 0
+                    ? selectedDutyLabels.join(', ')
+                    : $t('Pasirink pareigybes…')
+                }}
               </span>
               <span class="flex shrink-0 items-center gap-2">
                 <span
@@ -119,16 +129,31 @@
           <Lock class="mt-0.5 size-3 shrink-0" aria-hidden="true" />
           {{ $t('users.identity_locked_hint') }}
         </p>
-        <p v-else-if="isUserEmailMaybeDutyEmail" class="text-xs text-status-attention" data-testid="duty-email-hint">
-          {{ $t('Šis el. paštas baigiasi @vusa.lt, kuris dažniausiai naudojamas pareigybėms. Geriau naudoti studentinį ar kitą VU paštą.') }}
+        <p
+          v-else-if="isUserEmailMaybeDutyEmail"
+          class="text-xs text-status-attention"
+          data-testid="duty-email-hint"
+        >
+          {{
+            $t(
+              'Šis el. paštas baigiasi @vusa.lt, kuris dažniausiai naudojamas pareigybėms. Geriau naudoti studentinį ar kitą VU paštą.',
+            )
+          }}
         </p>
         <DuplicateUserWarning v-if="isCreating" :matches="duplicateMatches" class="mt-2" />
-        <div v-if="currentDutiesWithVusaEmail.length > 0" class="space-y-1 pt-1 text-xs text-muted-foreground">
+        <div
+          v-if="currentDutiesWithVusaEmail.length > 0"
+          class="space-y-1 pt-1 text-xs text-muted-foreground"
+        >
           <p class="font-medium text-foreground">
             {{ $t('Šie pareigybiniai el. paštai taip pat leidžia prisijungti prie sistemos:') }}
           </p>
           <ul class="space-y-0.5">
-            <li v-for="duty in currentDutiesWithVusaEmail" :key="duty.id" class="flex items-center gap-1.5">
+            <li
+              v-for="duty in currentDutiesWithVusaEmail"
+              :key="duty.id"
+              class="flex items-center gap-1.5"
+            >
               <span class="truncate font-medium text-foreground">
                 <InflectedDutyName
                   :name="duty.name"
@@ -149,7 +174,13 @@
           :label="$t('forms.fields.phone')"
           :error="form.errors.phone"
         >
-          <InputWithIcon id="user-phone" v-model="form.phone" :icon="Phone" type="tel" placeholder="+370 612 34 567" />
+          <InputWithIcon
+            id="user-phone"
+            v-model="form.phone"
+            :icon="Phone"
+            type="tel"
+            placeholder="+370 612 34 567"
+          />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -157,14 +188,18 @@
           :label="$t('forms.fields.facebook_url')"
           :error="form.errors.facebook_url"
         >
-          <InputWithIcon id="user-facebook" v-model="form.facebook_url" :icon="ISimpleIconsFacebook" icon-class="text-[#1877F2]" type="url" placeholder="https://www.facebook.com/..." />
+          <InputWithIcon
+            id="user-facebook"
+            v-model="form.facebook_url"
+            :icon="ISimpleIconsFacebook"
+            icon-class="text-[#1877F2]"
+            type="url"
+            placeholder="https://www.facebook.com/..."
+          />
         </FormFieldWrapper>
       </div>
 
-      <FormFieldWrapper
-        id="user-picture"
-        :label="$t('forms.fields.picture')"
-      >
+      <FormFieldWrapper id="user-picture" :label="$t('forms.fields.picture')">
         <ImageUpload
           v-model:image="form.profile_photo_media"
           mode="media"
@@ -181,7 +216,9 @@
         :icon="UserCheck"
         collapsible
         :open="true"
-        :invalid="Boolean(form.errors.pronouns || form.errors['pronouns.lt'] || form.errors['pronouns.en'])"
+        :invalid="
+          Boolean(form.errors.pronouns || form.errors['pronouns.lt'] || form.errors['pronouns.en'])
+        "
       >
         <FormFieldWrapper
           id="user-pronouns"
@@ -209,54 +246,56 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronsUpDown, Contact, Lock, Mail, Phone, UserCheck } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
-import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
+import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
+import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormPanel } from '@/Components/Patterns';
 import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import { Input, InputWithIcon } from '@/Components/ui/input';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import type { ImageData } from '@/Types/media';
-import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
-import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { useDocsHref } from '@/Composables/useDocsHref';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { ModelEnum } from '@/Types/enums';
+import type { ImageData } from '@/Types/media';
 
-import FormFieldWrapper from './FormFieldWrapper.vue';
 import DuplicateUserWarning, { type DuplicateUserMatch } from './DuplicateUserWarning.vue';
-
-import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
+import FormFieldWrapper from './FormFieldWrapper.vue';
 
 const docsHref = useDocsHref('/darbu-eigos/nario-pridejimas');
 
-const props = withDefaults(defineProps<{
-  user: App.Entities.User;
-  /** Create only: the duties a new person can start with. */
-  tenantsWithDuties?: App.Entities.Tenant[];
-  permissableTenants?: App.Entities.Tenant[];
-  /** Create mode when set: keeps the draft across a failed submit. */
-  rememberKey?: 'CreateUser';
-  /** Name changes remain independently restricted to super administrators. */
-  canUpdateIdentity?: boolean;
-  /** Edit only: other records of the same person, loaded deferred. */
-  existingDuplicates?: DuplicateUserMatch[];
-}>(), {
-  existingDuplicates: () => [],
-  tenantsWithDuties: () => [],
-  permissableTenants: () => [],
-  canUpdateIdentity: true,
-});
+const props = withDefaults(
+  defineProps<{
+    user: App.Entities.User;
+    /** Create only: the duties a new person can start with. */
+    tenantsWithDuties?: App.Entities.Tenant[];
+    permissableTenants?: App.Entities.Tenant[];
+    /** Create mode when set: keeps the draft across a failed submit. */
+    rememberKey?: 'CreateUser';
+    /** Name changes remain independently restricted to super administrators. */
+    canUpdateIdentity?: boolean;
+    /** Edit only: other records of the same person, loaded deferred. */
+    existingDuplicates?: DuplicateUserMatch[];
+  }>(),
+  {
+    existingDuplicates: () => [],
+    tenantsWithDuties: () => [],
+    permissableTenants: () => [],
+    canUpdateIdentity: true,
+  },
+);
 
 const emit = defineEmits<{
   'submit:form': [form: unknown];
-  'merge': [match: DuplicateUserMatch];
+  merge: [match: DuplicateUserMatch];
 }>();
 
 const isCreating = computed(() => !props.user.id);
@@ -270,18 +309,25 @@ const initial = () => ({
   email: props.user.email ?? '',
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
-  profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ?? null) as ImageData | null,
+  profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ??
+    null) as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
-    : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<'lt' | 'en', string>,
+    : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<
+    'lt' | 'en',
+    string
+  >,
   show_pronouns: Boolean(props.user.show_pronouns),
   ...(isCreating.value ? { current_duties: [] as string[] } : {}),
 });
 
-const form = (props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial()))
-  .withPrecognition(() => (isCreating.value
+const form = (
+  props.rememberKey ? useForm(props.rememberKey, initial()) : useForm(initial())
+).withPrecognition(() =>
+  isCreating.value
     ? { method: 'post', url: route('users.store') }
-    : { method: 'patch', url: route('users.update', props.user.id) }));
+    : { method: 'patch', url: route('users.update', props.user.id) },
+);
 const { check, fieldState } = useLiveValidation(form);
 
 // Error keys that are not the id of the field they belong to.
@@ -302,7 +348,7 @@ const pickedDutyHits = ref<NormalizedSearchHit[]>([]);
 
 /** Server validation (`SyncUserDuties`) checks the duty's owning tenant against permitted tenants. */
 const dutyBaseFilterBy = computed(() => {
-  const tenantIds = props.permissableTenants.map(tenant => tenant.id);
+  const tenantIds = props.permissableTenants.map((tenant) => tenant.id);
   const scope = tenantIds.length > 0 ? tenantIds.join(',') : '-1';
 
   return `is_active:!=false && institution_is_active:!=false && home_tenant_id:=[${scope}]`;
@@ -314,12 +360,15 @@ const knownDutiesById = computed(() => {
   for (const tenant of props.tenantsWithDuties) {
     for (const institution of tenant.institutions ?? []) {
       for (const duty of institution.duties ?? []) {
-        map.set(String(duty.id), normalizeHit('duties', {
-          id: String(duty.id),
-          name_lt: duty.name,
-          institution_name_lt: institution.name,
-          tenant_shortname: tenant.shortname,
-        }));
+        map.set(
+          String(duty.id),
+          normalizeHit('duties', {
+            id: String(duty.id),
+            name_lt: duty.name,
+            institution_name_lt: institution.name,
+            tenant_shortname: tenant.shortname,
+          }),
+        );
       }
     }
   }
@@ -335,15 +384,17 @@ const selectedDutyInitialHits = computed<NormalizedSearchHit[]>(() => {
   const ids = (form as unknown as { current_duties?: string[] }).current_duties ?? [];
 
   return ids
-    .map(id => knownDutiesById.value.get(String(id)))
+    .map((id) => knownDutiesById.value.get(String(id)))
     .filter((hit): hit is NormalizedSearchHit => Boolean(hit));
 });
 
-const selectedDutyLabels = computed(() => selectedDutyInitialHits.value.map(hit => hit.title));
+const selectedDutyLabels = computed(() => selectedDutyInitialHits.value.map((hit) => hit.title));
 
 const onDutiesConfirm = (hits: NormalizedSearchHit[]) => {
   pickedDutyHits.value = hits;
-  (form as unknown as { current_duties: string[] }).current_duties = hits.map(hit => hit.recordId);
+  (form as unknown as { current_duties: string[] }).current_duties = hits.map(
+    (hit) => hit.recordId,
+  );
 };
 
 // Only the create form can produce a duplicate; on edit the record already exists.
@@ -353,8 +404,13 @@ const { matches: duplicateMatches } = useDuplicateUserCheck(
 );
 
 // A @vusa.lt address usually belongs to a duty, not a person.
-const isUserEmailMaybeDutyEmail = computed(() => (props.user.email ?? '').toLowerCase().endsWith('@vusa.lt'));
+const isUserEmailMaybeDutyEmail = computed(() =>
+  (props.user.email ?? '').toLowerCase().endsWith('@vusa.lt'),
+);
 
-const currentDutiesWithVusaEmail = computed(() =>
-  props.user.current_duties?.filter(duty => duty.email?.toLowerCase().endsWith('@vusa.lt')) ?? []);
+const currentDutiesWithVusaEmail = computed(
+  () =>
+    props.user.current_duties?.filter((duty) => duty.email?.toLowerCase().endsWith('@vusa.lt')) ??
+    [],
+);
 </script>

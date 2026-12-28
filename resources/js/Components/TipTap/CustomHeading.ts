@@ -1,5 +1,5 @@
-import Heading from '@tiptap/extension-heading';
 import { mergeAttributes } from '@tiptap/core';
+import Heading from '@tiptap/extension-heading';
 
 import { latinizeId } from '@/Utils/String';
 
@@ -29,17 +29,27 @@ const SPACING_CLASS: Record<Exclude<HeadingSpacing, 'default'>, string> = {
 };
 
 function sizeFromClassList(classList: DOMTokenList): HeadingSize | null {
-  return (Object.keys(SIZE_CLASS) as HeadingSize[]).find(size => classList.contains(SIZE_CLASS[size])) ?? null;
+  return (
+    (Object.keys(SIZE_CLASS) as HeadingSize[]).find((size) =>
+      classList.contains(SIZE_CLASS[size]),
+    ) ?? null
+  );
 }
 
 function accentFromClassList(classList: DOMTokenList): HeadingAccent | null {
-  return (Object.keys(ACCENT_CLASS) as Exclude<HeadingAccent, 'none'>[])
-    .find(accent => classList.contains(ACCENT_CLASS[accent])) ?? null;
+  return (
+    (Object.keys(ACCENT_CLASS) as Exclude<HeadingAccent, 'none'>[]).find((accent) =>
+      classList.contains(ACCENT_CLASS[accent]),
+    ) ?? null
+  );
 }
 
 function spacingFromClassList(classList: DOMTokenList): HeadingSpacing | null {
-  return (Object.keys(SPACING_CLASS) as Exclude<HeadingSpacing, 'default'>[])
-    .find(spacing => classList.contains(SPACING_CLASS[spacing])) ?? null;
+  return (
+    (Object.keys(SPACING_CLASS) as Exclude<HeadingSpacing, 'default'>[]).find((spacing) =>
+      classList.contains(SPACING_CLASS[spacing]),
+    ) ?? null
+  );
 }
 
 /**
@@ -86,7 +96,7 @@ export const CustomHeading = Heading.extend({
     // `hasLevel` fallback silently downgraded every reparsed h3 (and now h4) to h2.
     // This is what pasting HTML into the editor exercises; the JSON `content`/`options`
     // round-trip (save → reload) never goes through `parseHTML` at all.
-    return [2, 3, 4].map(level => ({
+    return [2, 3, 4].map((level) => ({
       tag: `h${level}`,
       getAttrs: (dom: HTMLElement) => ({
         level,
@@ -117,7 +127,9 @@ export const CustomHeading = Heading.extend({
       size ? SIZE_CLASS[size] : null,
       accent && accent !== 'none' ? ACCENT_CLASS[accent] : null,
       spacing && spacing !== 'default' ? SPACING_CLASS[spacing] : null,
-    ].filter(Boolean).join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     return [
       `h${level}`,

@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, test, expect } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 import type { ActivityEntry } from '@/Types/activityLog';

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -9,7 +9,10 @@ import type { Hero } from '@/Types/contentParts';
 
 import HeroElement from '../HeroElement.vue';
 
-function makeElement(overrides: Partial<Hero['options']> = {}, jsonOverrides: Partial<Hero['json_content']> = {}): Hero {
+function makeElement(
+  overrides: Partial<Hero['options']> = {},
+  jsonOverrides: Partial<Hero['json_content']> = {},
+): Hero {
   return {
     json_content: {
       title: 'Prisijunk',
@@ -70,7 +73,15 @@ describe('HeroElement', () => {
   it('banner variant renders only the first button', () => {
     const wrapper = mount(HeroElement, {
       props: {
-        element: makeElement({ variant: 'banner' }, { buttons: [{ text: 'A', link: '#a' }, { text: 'B', link: '#b' }] }),
+        element: makeElement(
+          { variant: 'banner' },
+          {
+            buttons: [
+              { text: 'A', link: '#a' },
+              { text: 'B', link: '#b' },
+            ],
+          },
+        ),
       },
       global: { stubs },
     });

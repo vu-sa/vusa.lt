@@ -1,6 +1,6 @@
-import { buildProfileParams, type SearchProfileConfig } from '../profiles';
-import { documentWithMatch, type HighlightedHit } from '../matches';
 import { facetSearches, mergeDisjunctiveFacets, type FacetSearch, type RawFacet } from '../facets';
+import { documentWithMatch, type HighlightedHit } from '../matches';
+import { buildProfileParams, type SearchProfileConfig } from '../profiles';
 /**
  * SearchClientFactory - Unified search client factory
  *
@@ -11,9 +11,7 @@ import { facetSearches, mergeDisjunctiveFacets, type FacetSearch, type RawFacet 
  *
  * Used by both admin and public search implementations.
  */
-
 import type { TypesenseConfig, TypesenseNode } from '../types';
-
 import { quoteFilterValue } from './FilterUtils';
 
 /**
@@ -65,7 +63,9 @@ export class SearchClientFactory {
    *
    * This is the preferred client for custom search implementations.
    */
-  static createTypesenseClient<TDocument = Record<string, unknown>>(options: ClientFactoryOptions): TypesenseClient<TDocument> {
+  static createTypesenseClient<TDocument = Record<string, unknown>>(
+    options: ClientFactoryOptions,
+  ): TypesenseClient<TDocument> {
     const { apiKey, nodes, connectionTimeoutSeconds = 10 } = options;
 
     const node = nodes?.[0];
@@ -75,7 +75,9 @@ export class SearchClientFactory {
 
     let lastSearch: { collection: string; params: Record<string, unknown> } | undefined;
     const profileFor = (collection: string) => {
-      const base = Object.entries(options.collections ?? {}).find(([, name]) => name === collection)?.[0] ?? collection;
+      const base =
+        Object.entries(options.collections ?? {}).find(([, name]) => name === collection)?.[0] ??
+        collection;
       return options.searchProfiles?.[base];
     };
     const client: TypesenseClient<TDocument> = {
@@ -83,8 +85,20 @@ export class SearchClientFactory {
         if (!lastSearch) return [];
         const { collection, params } = lastSearch;
         const filters = params.facetFilters as Record<string, string> | undefined;
-        const result = await client.search(collection, { ...params, filter_by: filters?.[field] ?? params.filter_by, facetFilters: undefined, facet_by: field, facet_query: `${field}:${query}`, per_page: 0, page: 1 }, signal);
-        return result.facet_counts?.find(facet => facet.field_name === field)?.counts ?? [];
+        const result = await client.search(
+          collection,
+          {
+            ...params,
+            filter_by: filters?.[field] ?? params.filter_by,
+            facetFilters: undefined,
+            facet_by: field,
+            facet_query: `${field}:${query}`,
+            per_page: 0,
+            page: 1,
+          },
+          signal,
+        );
+        return result.facet_counts?.find((facet) => facet.field_name === field)?.counts ?? [];
       },
       apiKey,
       nodes,
@@ -95,14 +109,23 @@ export class SearchClientFactory {
       ): Promise<TypesenseSearchResponse<TDocument>> => {
         const inputParams = searchParams;
         searchParams = buildProfileParams(profileFor(collection), searchParams, options.locale);
-        if (!inputParams.facet_query && Number(inputParams.per_page) > 0) lastSearch = { collection, params: searchParams };
+        if (!inputParams.facet_query && Number(inputParams.per_page) > 0)
+          lastSearch = { collection, params: searchParams };
         const allFacetFilters = (inputParams.facetFilters ?? {}) as Record<string, string>;
-        const facetFilters = Object.fromEntries(Object.entries(allFacetFilters).filter(([, filter]) => filter !== String(inputParams.filter_by ?? '')));
+        const facetFilters = Object.fromEntries(
+          Object.entries(allFacetFilters).filter(
+            ([, filter]) => filter !== String(inputParams.filter_by ?? ''),
+          ),
+        );
         const searches = facetSearches(searchParams, facetFilters);
         const query = String(searchParams.q ?? '').trim();
-        const pinnedIds = query && query !== '*' && Number(searchParams.per_page) > 0
-          ? String(searchParams.pinned_hits ?? '').split(',').filter(Boolean).map(pin => pin.split(':', 1)[0] ?? '')
-          : [];
+        const pinnedIds =
+          query && query !== '*' && Number(searchParams.per_page) > 0
+            ? String(searchParams.pinned_hits ?? '')
+                .split(',')
+                .filter(Boolean)
+                .map((pin) => pin.split(':', 1)[0] ?? '')
+            : [];
         // Curated hits omit highlights, so match those records normally in the same request.
         if (pinnedIds.length) {
           const idFilter = `id:=[${pinnedIds.map(quoteFilterValue).join(',')}]`;
@@ -114,7 +137,9 @@ export class SearchClientFactory {
             enable_overrides: false,
             page: 1,
             per_page: pinnedIds.length,
-            filter_by: searchParams.filter_by ? `(${searchParams.filter_by}) && ${idFilter}` : idFilter,
+            filter_by: searchParams.filter_by
+              ? `(${searchParams.filter_by}) && ${idFilter}`
+              : idFilter,
           });
         }
         const baseUrl = `${node.protocol}://${node.host}:${node.port}`;
@@ -134,12 +159,16 @@ export class SearchClientFactory {
           const disjunctive = Object.keys(facetFilters).length > 0 || pinnedIds.length > 0;
           const response = await fetch(disjunctive ? `${baseUrl}/multi_search` : url.toString(), {
             method: disjunctive ? 'POST' : 'GET',
-            body: disjunctive ? JSON.stringify({ searches: searches.map(params => ({ collection, ...params })) }) : undefined,
+            body: disjunctive
+              ? JSON.stringify({ searches: searches.map((params) => ({ collection, ...params })) })
+              : undefined,
             headers: {
               'X-TYPESENSE-API-KEY': apiKey,
               'Content-Type': 'application/json',
             },
-            signal: abortSignal ? AbortSignal.any([abortSignal, controller.signal]) : controller.signal,
+            signal: abortSignal
+              ? AbortSignal.any([abortSignal, controller.signal])
+              : controller.signal,
           });
 
           if (!response.ok) {
@@ -151,19 +180,26 @@ export class SearchClientFactory {
           const result = disjunctive ? data.results?.[0] : data;
           if (!result || result.error) throw new Error(result?.error ?? 'Empty search response');
           if (Object.keys(facetFilters).length) {
-            result.facet_counts = mergeDisjunctiveFacets(result.facet_counts ?? [], Object.keys(facetFilters), data.results.slice(1, 1 + Object.keys(facetFilters).length));
+            result.facet_counts = mergeDisjunctiveFacets(
+              result.facet_counts ?? [],
+              Object.keys(facetFilters),
+              data.results.slice(1, 1 + Object.keys(facetFilters).length),
+            );
           }
           if (pinnedIds.length) {
             const matches: HighlightedHit[] = data.results.at(-1)?.hits ?? [];
             result.hits = result.hits?.map((hit: HighlightedHit) => {
-              const match = matches.find(candidate => candidate.document.id === hit.document.id);
+              const match = matches.find((candidate) => candidate.document.id === hit.document.id);
               return match ? { ...hit, highlights: match.highlights } : hit;
             });
           }
-          if (result.hits) result.hits = result.hits.map((hit: HighlightedHit) => ({ ...hit, document: documentWithMatch(hit) }));
+          if (result.hits)
+            result.hits = result.hits.map((hit: HighlightedHit) => ({
+              ...hit,
+              document: documentWithMatch(hit),
+            }));
           return result;
-        }
-        finally {
+        } finally {
           clearTimeout(timeoutId);
         }
       },
@@ -174,7 +210,10 @@ export class SearchClientFactory {
   /**
    * Create a public search client from page props config
    */
-  static createPublicClient<TDocument = Record<string, unknown>>(config: TypesenseConfig, locale = 'lt'): TypesenseClient<TDocument> {
+  static createPublicClient<TDocument = Record<string, unknown>>(
+    config: TypesenseConfig,
+    locale = 'lt',
+  ): TypesenseClient<TDocument> {
     return this.createTypesenseClient<TDocument>({
       apiKey: config.apiKey,
       searchProfiles: config.searchProfiles,
@@ -184,7 +223,11 @@ export class SearchClientFactory {
     });
   }
 
-  static resolvePublicSearch<TDocument = Record<string, unknown>>(config: unknown, collection: string, locale?: string) {
+  static resolvePublicSearch<TDocument = Record<string, unknown>>(
+    config: unknown,
+    collection: string,
+    locale?: string,
+  ) {
     if (!this.isValidConfig(config)) return null;
 
     return {
@@ -212,7 +255,12 @@ export class SearchClientFactory {
   static isValidConfig(config: unknown): config is TypesenseConfig {
     if (!config || typeof config !== 'object') return false;
     const c = config as Record<string, unknown>;
-    return typeof c.apiKey === 'string' && c.apiKey.length > 0 && Array.isArray(c.nodes) && c.nodes.length > 0;
+    return (
+      typeof c.apiKey === 'string' &&
+      c.apiKey.length > 0 &&
+      Array.isArray(c.nodes) &&
+      c.nodes.length > 0
+    );
   }
 }
 
@@ -296,8 +344,7 @@ export class FilterBuilder {
     if (value !== undefined && value !== null) {
       if (typeof value === 'string') {
         this.parts.push(`${field}:=${this.escapeValue(value)}`);
-      }
-      else {
+      } else {
         this.parts.push(`${field}:${value}`);
       }
     }
@@ -311,10 +358,9 @@ export class FilterBuilder {
     if (values.length === 0) return this;
 
     if (typeof values[0] === 'string') {
-      const escaped = values.map(v => this.escapeValue(v as string));
+      const escaped = values.map((v) => this.escapeValue(v as string));
       this.parts.push(`${field}:[${escaped.join(',')}]`);
-    }
-    else {
+    } else {
       this.parts.push(`${field}:[${values.join(',')}]`);
     }
     return this;
@@ -326,11 +372,9 @@ export class FilterBuilder {
   range(field: string, min?: number, max?: number): this {
     if (min !== undefined && max !== undefined) {
       this.parts.push(`${field}:[${min}..${max}]`);
-    }
-    else if (min !== undefined) {
+    } else if (min !== undefined) {
       this.parts.push(`${field}:>=${min}`);
-    }
-    else if (max !== undefined) {
+    } else if (max !== undefined) {
       this.parts.push(`${field}:<=${max}`);
     }
     return this;
@@ -344,12 +388,10 @@ export class FilterBuilder {
       const fromTs = Math.floor(from.getTime() / 1000);
       const toTs = Math.floor(to.getTime() / 1000);
       this.parts.push(`${field}:[${fromTs}..${toTs}]`);
-    }
-    else if (from) {
+    } else if (from) {
       const fromTs = Math.floor(from.getTime() / 1000);
       this.parts.push(`${field}:>=${fromTs}`);
-    }
-    else if (to) {
+    } else if (to) {
       const toTs = Math.floor(to.getTime() / 1000);
       this.parts.push(`${field}:<=${toTs}`);
     }

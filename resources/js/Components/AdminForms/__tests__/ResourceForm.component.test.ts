@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 import ResourceForm from '@/Components/AdminForms/ResourceForm.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -17,7 +17,13 @@ interface ResourceFormVm {
     identifier: string;
     resource_category_id: number | null;
   };
-  existingMediaItems: Array<{ id: number | string; name: string; type: string; status: string; url: string }>;
+  existingMediaItems: Array<{
+    id: number | string;
+    name: string;
+    type: string;
+    status: string;
+    url: string;
+  }>;
 }
 
 describe('ResourceForm.vue', () => {
@@ -34,7 +40,13 @@ describe('ResourceForm.vue', () => {
     tenant_id: 1,
     resource_category_id: null,
     media: [
-      { id: 10, name: 'photo.jpg', type: 'image/jpeg', status: 'finished', url: 'https://example.com/photo.jpg' },
+      {
+        id: 10,
+        name: 'photo.jpg',
+        type: 'image/jpeg',
+        status: 'finished',
+        url: 'https://example.com/photo.jpg',
+      },
     ],
   };
 
@@ -54,13 +66,18 @@ describe('ResourceForm.vue', () => {
           FormPage: {
             name: 'FormPage',
             props: ['title', 'barTitle', 'mode'],
-            template: '<form data-testid="form-page" :data-mode="mode" @submit.prevent><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
+            template:
+              '<form data-testid="form-page" :data-mode="mode" @submit.prevent><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
           },
           FormPanel: { template: '<div data-testid="form-panel"><slot /></div>' },
-          FormSection: { props: ['title'], template: '<section :data-section="title"><slot /></section>' },
+          FormSection: {
+            props: ['title'],
+            template: '<section :data-section="title"><slot /></section>',
+          },
           ConfirmDialog: true,
           Select: {
-            template: '<select data-testid="select" :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+            template:
+              '<select data-testid="select" :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
             props: ['modelValue'],
           },
           SelectTrigger: { template: '<div><slot /></div>' },
@@ -71,15 +88,18 @@ describe('ResourceForm.vue', () => {
             props: ['value'],
           },
           Input: {
-            template: '<input data-testid="input" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+            template:
+              '<input data-testid="input" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
             props: ['modelValue'],
           },
           NumberField: {
-            template: '<input data-testid="number-field" type="number" :value="modelValue" @input="$emit(\'update:modelValue\', Number($event.target.value))" />',
+            template:
+              '<input data-testid="number-field" type="number" :value="modelValue" @input="$emit(\'update:modelValue\', Number($event.target.value))" />',
             props: ['modelValue', 'min'],
           },
           Checkbox: {
-            template: '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
+            template:
+              '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
             props: ['modelValue'],
           },
           ImageUpload: {
@@ -92,7 +112,9 @@ describe('ResourceForm.vue', () => {
             props: ['files', 'max', 'mode', 'folder', 'accept', 'existingUrls'],
             methods: {
               emitAdd() {
-                this.$emit('update:files', [new File(['x'], 'new-photo.jpg', { type: 'image/jpeg' })]);
+                this.$emit('update:files', [
+                  new File(['x'], 'new-photo.jpg', { type: 'image/jpeg' }),
+                ]);
               },
             },
           },
@@ -114,7 +136,9 @@ describe('ResourceForm.vue', () => {
     wrapper = createWrapper();
     await wrapper.get('input#resource-name').setValue('Naujas pavadinimas');
     expect(wrapper.findComponent({ name: 'FormPage' }).props('title')).toBe('Naujas pavadinimas');
-    expect(wrapper.findComponent({ name: 'FormPage' }).props('barTitle')).toBe('Testinis išteklius');
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('barTitle')).toBe(
+      'Testinis išteklius',
+    );
   });
 
   it('preserves numeric category ids and clears the category to null', async () => {
@@ -139,10 +163,24 @@ describe('ResourceForm.vue', () => {
   });
 
   it('shows the latest reservations as the resource page rows, only when editing', () => {
-    const booking = { id: 1, reservation_id: null, name: null, href: null, quantity: 2, state: 'reserved', start_time: 1790000000000, end_time: 1790100000000, overdue: false };
+    const booking = {
+      id: 1,
+      reservation_id: null,
+      name: null,
+      href: null,
+      quantity: 2,
+      state: 'reserved',
+      start_time: 1790000000000,
+      end_time: 1790100000000,
+      overdue: false,
+    };
 
     wrapper = createWrapper({ reservations: [booking] });
-    expect(wrapper.findAll('[data-testid="resource-recent-reservations"] [data-slot="resource-booking-row"]')).toHaveLength(1);
+    expect(
+      wrapper.findAll(
+        '[data-testid="resource-recent-reservations"] [data-slot="resource-booking-row"]',
+      ),
+    ).toHaveLength(1);
     wrapper.unmount();
 
     wrapper = createWrapper({ reservations: [] });
@@ -185,7 +223,13 @@ describe('ResourceForm.vue', () => {
       expect(upload.exists()).toBe(true);
       const vm = wrapper.vm as unknown as ResourceFormVm;
       expect(vm.existingMediaItems).toEqual([
-        { id: 10, name: 'photo.jpg', type: 'image/jpeg', status: 'finished', url: 'https://example.com/photo.jpg' },
+        {
+          id: 10,
+          name: 'photo.jpg',
+          type: 'image/jpeg',
+          status: 'finished',
+          url: 'https://example.com/photo.jpg',
+        },
       ]);
     });
 
@@ -221,7 +265,9 @@ describe('ResourceForm.vue', () => {
       expect(identifier.element.value).toBe('PRJ-01');
       await identifier.setValue('PRJ-02');
       wrapper.getComponent({ name: 'FormPage' }).vm.$emit('submit');
-      expect(wrapper.emitted('submit:form')?.at(-1)).toEqual([expect.objectContaining({ identifier: 'PRJ-02' })]);
+      expect(wrapper.emitted('submit:form')?.at(-1)).toEqual([
+        expect.objectContaining({ identifier: 'PRJ-02' }),
+      ]);
     });
   });
 });

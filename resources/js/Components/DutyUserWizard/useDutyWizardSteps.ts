@@ -7,7 +7,10 @@ type Wizard = ReturnType<typeof useDutyUserWizard>;
 type Institution = App.Entities.Institution;
 type Duty = App.Entities.Duty;
 
-export interface CuratorDuty { duty: Duty; institution: Institution }
+export interface CuratorDuty {
+  duty: Duty;
+  institution: Institution;
+}
 
 /** A padalinys's kuratorius duties, whichever of its institutions hold them. */
 export interface CuratorGroup {
@@ -65,7 +68,10 @@ export const wizardDraft = () => {
   return kept.state ?? undefined;
 };
 
-export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Institution[]; curatorDutyIds: string[] }) {
+export function useDutyWizardSteps(
+  wizard: Wizard,
+  options: { institutions: Institution[]; curatorDutyIds: string[] },
+) {
   const page = usePage();
   const { state } = wizard;
   kept.state = wizard.draftState;
@@ -80,16 +86,27 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
   const curatorGroups = computed<CuratorGroup[]>(() => {
     const groups = new Map<string, CuratorGroup>();
     for (const institution of options.institutions) {
-      const duties = (institution.duties ?? []).filter(duty => curatorIds.has(duty.id)).map(duty => ({ duty, institution }));
+      const duties = (institution.duties ?? [])
+        .filter((duty) => curatorIds.has(duty.id))
+        .map((duty) => ({ duty, institution }));
       if (!duties.length) continue;
 
       const tenantId = String(institution.tenant?.id ?? institution.tenant_id);
-      const group = groups.get(tenantId) ?? { tenantId, name: institution.tenant?.shortname ?? String(institution.name), duties: [], people: 0 };
+      const group = groups.get(tenantId) ?? {
+        tenantId,
+        name: institution.tenant?.shortname ?? String(institution.name),
+        duties: [],
+        people: 0,
+      };
       group.duties.push(...duties);
       groups.set(tenantId, group);
     }
     for (const group of groups.values()) {
-      group.people = new Set(group.duties.flatMap(({ duty }) => (duty.current_or_upcoming_users ?? []).map(user => user.id))).size;
+      group.people = new Set(
+        group.duties.flatMap(({ duty }) =>
+          (duty.current_or_upcoming_users ?? []).map((user) => user.id),
+        ),
+      ).size;
     }
 
     return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'lt'));
@@ -97,7 +114,9 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
 
   const isCuratorMode = ref(false);
   const tenantId = ref<string | null>(null);
-  const curatorGroup = computed(() => curatorGroups.value.find(group => group.tenantId === tenantId.value) ?? null);
+  const curatorGroup = computed(
+    () => curatorGroups.value.find((group) => group.tenantId === tenantId.value) ?? null,
+  );
 
   const visibleSteps = computed<number[]>(() => {
     if (!isCuratorMode.value) return [STEP.scope, STEP.duty, STEP.people, STEP.review];
@@ -109,7 +128,9 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
       STEP.review,
     ];
   });
-  const previousVisible = computed(() => visibleSteps.value.filter(step => step < state.currentStep).at(-1));
+  const previousVisible = computed(() =>
+    visibleSteps.value.filter((step) => step < state.currentStep).at(-1),
+  );
 
   const urlFor = (step: number) => {
     const base = new URL(page.url || window.location.href, window.location.origin).pathname;
@@ -117,8 +138,7 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     if (isCuratorMode.value) {
       params.set('mode', 'curators');
       if (step >= STEP.duty && tenantId.value) params.set('tenant', tenantId.value);
-    }
-    else if (step >= STEP.duty && state.institution) {
+    } else if (step >= STEP.duty && state.institution) {
       params.set('institution', state.institution.id);
     }
     if (step >= STEP.people && state.duty) {
@@ -138,15 +158,15 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     wizard.goToStep(STEP.people);
   };
 
-  const holdsOpenDuty = (group: CuratorGroup) => group.duties.some(({ duty }) => duty.id === state.duty?.id);
+  const holdsOpenDuty = (group: CuratorGroup) =>
+    group.duties.some(({ duty }) => duty.id === state.duty?.id);
 
   const chooseTenant = (group: CuratorGroup) => {
     tenantId.value = group.tenantId;
     if (state.duty && !holdsOpenDuty(group)) wizard.clearDuty();
     if (group.duties.length === 1) {
       openDuty(group.duties[0]!);
-    }
-    else {
+    } else {
       wizard.showStep(STEP.duty);
     }
   };
@@ -156,8 +176,7 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     const only = curatorGroups.value.length === 1 ? curatorGroups.value[0] : undefined;
     if (only) {
       chooseTenant(only);
-    }
-    else {
+    } else {
       tenantId.value = curatorGroups.value.find(holdsOpenDuty)?.tenantId ?? null;
       if (state.duty && !tenantId.value) wizard.clearDuty();
       wizard.showStep(STEP.scope);
@@ -167,10 +186,11 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
   const findDuty = (id: string | null): CuratorDuty | undefined => {
     if (!id) return undefined;
     // The open duty first: one created here is not among the page's institutions.
-    if (state.duty?.id === id && state.institution) return { duty: wizard.draftState.duty!, institution: wizard.draftState.institution! };
+    if (state.duty?.id === id && state.institution)
+      return { duty: wizard.draftState.duty!, institution: wizard.draftState.institution! };
 
     for (const institution of institutions.value) {
-      const duty = institution.duties?.find(candidate => candidate.id === id);
+      const duty = institution.duties?.find((candidate) => candidate.id === id);
       if (duty) return { duty, institution };
     }
 
@@ -180,7 +200,8 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
   /** Back may open another duty, which clears what was entered; Forward should still find it. */
   const setAside = () => {
     const { duty, userChanges, newUsersToCreate, sharedDates } = wizard.draftState;
-    if (duty && wizard.hasChanges.value) kept.aside.set(duty.id, { userChanges, newUsersToCreate, sharedDates });
+    if (duty && wizard.hasChanges.value)
+      kept.aside.set(duty.id, { userChanges, newUsersToCreate, sharedDates });
   };
   const takeBack = (dutyId: string) => {
     const entered = kept.aside.get(dutyId);
@@ -196,7 +217,9 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     isCuratorMode.value = query.get('mode') === 'curators' && curatorGroups.value.length > 0;
 
     if (isCuratorMode.value) {
-      const group = curatorGroups.value.find(candidate => candidate.tenantId === query.get('tenant'));
+      const group = curatorGroups.value.find(
+        (candidate) => candidate.tenantId === query.get('tenant'),
+      );
       const inGroup = group?.duties.some(({ duty }) => duty.id === found?.duty.id);
       if (!group) return startCurators();
       if (!found || !inGroup) return chooseTenant(group);
@@ -210,7 +233,9 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
       return;
     }
 
-    const institution = institutions.value.find(candidate => candidate.id === query.get('institution'));
+    const institution = institutions.value.find(
+      (candidate) => candidate.id === query.get('institution'),
+    );
     if (institution) {
       if (state.institution?.id !== institution.id) wizard.setInstitution(institution);
       wizard.showStep(STEP.duty);
@@ -245,7 +270,12 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     const earlier = kept.trail.at(-2);
     const step = previousVisible.value;
     // From the first step only the general wizard, where "Atnaujinti kuratorius" was chosen, is a step back.
-    const target = step === undefined ? (isCuratorMode.value ? place.value.split('?')[0] : undefined) : urlFor(step);
+    const target =
+      step === undefined
+        ? isCuratorMode.value
+          ? place.value.split('?')[0]
+          : undefined
+        : urlFor(step);
     if (earlier !== undefined && earlier === target) {
       window.history.back();
       return true;
@@ -256,5 +286,17 @@ export function useDutyWizardSteps(wizard: Wizard, options: { institutions: Inst
     return true;
   };
 
-  return { institutions, addInstitution, curatorGroups, curatorGroup, isCuratorMode, visibleSteps, previousVisible, startCurators, chooseTenant, openDuty, goBack };
+  return {
+    institutions,
+    addInstitution,
+    curatorGroups,
+    curatorGroup,
+    isCuratorMode,
+    visibleSteps,
+    previousVisible,
+    startCurators,
+    chooseTenant,
+    openDuty,
+    goBack,
+  };
 }

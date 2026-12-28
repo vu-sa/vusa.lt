@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
-import InstitutionListBlockToolbar from '../InstitutionListBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import InstitutionListBlockToolbar from '../InstitutionListBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: { template: '<div><slot /></div>' },
@@ -21,7 +21,11 @@ const stubs = {
 function mountToolbar(options: Record<string, unknown> = { tenantScope: 'all', typeSlug: 'pkp' }) {
   return mount(InstitutionListBlockToolbar, {
     props: {
-      content: { type: 'institution-list', json_content: { title: '', eyebrow: '' }, options } as ContentPart,
+      content: {
+        type: 'institution-list',
+        json_content: { title: '', eyebrow: '' },
+        options,
+      } as ContentPart,
       blockKey: 'inst-1',
       canMoveUp: true,
       canMoveDown: true,

@@ -54,16 +54,25 @@
       :description="$t('meetings.documents.empty_description')"
     />
 
-    <CollectionRowList v-else :items="documents" frame="panel" :item-key="document => document.id">
+    <CollectionRowList
+      v-else
+      :items="documents"
+      frame="panel"
+      :item-key="(document) => document.id"
+    >
       <template #default="{ item: document }">
         <CollectionRow
           :actions="rowActions(document)"
           :class="ROW_PADDING_CLASS"
           data-slot="meeting-document-row"
-          @select="key => selectRowAction(key, document)"
+          @select="(key) => selectRowAction(key, document)"
         >
           <template #lead>
-            <component :is="getFileIcon(document.name || document.title || '')" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <component
+              :is="getFileIcon(document.name || document.title || '')"
+              class="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </template>
           <a
             v-if="document.anonymous_url"
@@ -72,15 +81,19 @@
             rel="noopener noreferrer"
             data-collection-open
             class="block truncate font-semibold text-foreground hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >{{ document.title || document.name }}</a>
-          <span v-else class="block truncate font-semibold text-foreground">{{ document.title || document.name }}</span>
+            >{{ document.title || document.name }}</a
+          >
+          <span v-else class="block truncate font-semibold text-foreground">{{
+            document.title || document.name
+          }}</span>
           <span class="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
             <!-- SharePoint records each file's language, and a body's paperwork is often
                  filed in both — so say which this one is. -->
             <span
               v-if="languageLabel(document)"
-              class="rounded-sm border border-border px-1 py-px text-2xs font-semibold uppercase tracking-wide"
-            >{{ languageLabel(document) }}</span>
+              class="rounded-sm border border-border px-1 py-px text-2xs font-semibold tracking-wide uppercase"
+              >{{ languageLabel(document) }}</span
+            >
             <span>
               {{ document.content_type }}
               <template v-if="document.document_date"> · {{ document.document_date }}</template>
@@ -93,24 +106,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { FileText, FileUp, Link2, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import type { DocumentFolderRow } from '@/Components/Files';
+import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
+import {
+  isPickerAvailable,
+  pickedDocuments,
+  type Item,
+} from '@/Components/Files/Sharepoint/picker';
 import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import { CollectionSelectDialog, type NormalizedSearchHit } from '@/Components/Pickers';
-import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
-import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { entityText } from '@/Utils/entityText';
 import { getFileIcon } from '@/Utils/fileIcons';
 import { safeHref } from '@/Utils/safeHref';
-import { entityText } from '@/Utils/entityText';
 
 import MeetingPendingDocumentsDialog from './MeetingPendingDocumentsDialog.vue';
 
@@ -128,9 +145,9 @@ export interface MeetingDocument {
 
 /** `unknown` earns no chip — an unlabelled file is not a claim about its language. */
 const languageLabel = (document: MeetingDocument): string =>
-  (document.language_code && document.language_code !== 'unknown'
+  document.language_code && document.language_code !== 'unknown'
     ? document.language_code.toUpperCase()
-    : '');
+    : '';
 
 const props = defineProps<{
   meetingId: string;
@@ -156,10 +173,12 @@ const documentFilter = computed(() => {
   const clauses: string[] = [];
 
   if (props.institutionIds?.length) {
-    clauses.push(`institution_id:=[${props.institutionIds.map(id => `\`${id}\``).join(',')}]`);
+    clauses.push(`institution_id:=[${props.institutionIds.map((id) => `\`${id}\``).join(',')}]`);
   }
   if (props.tenantShortnames?.length) {
-    clauses.push(`tenant_shortname:=[${props.tenantShortnames.map(name => `\`${name}\``).join(',')}]`);
+    clauses.push(
+      `tenant_shortname:=[${props.tenantShortnames.map((name) => `\`${name}\``).join(',')}]`,
+    );
   }
 
   // The search joins this with the chosen facets by `&&`, which binds tighter than `||`.
@@ -167,7 +186,7 @@ const documentFilter = computed(() => {
 });
 
 /** Already-linked rows are shown as unselectable rather than silently failing on confirm. */
-const linkedIds = computed(() => new Set(props.documents.map(document => String(document.id))));
+const linkedIds = computed(() => new Set(props.documents.map((document) => String(document.id))));
 
 /** One at a time: a new Inertia visit cancels the one still in flight. */
 const linkInTurn = ([documentId, ...rest]: number[]) => {
@@ -180,14 +199,14 @@ const linkInTurn = ([documentId, ...rest]: number[]) => {
     {
       preserveScroll: true,
       // A file already linked to another meeting is refused, not moved.
-      onError: errors => errors.document_id && toast.error(errors.document_id),
+      onError: (errors) => errors.document_id && toast.error(errors.document_id),
       onFinish: () => linkInTurn(rest),
     },
   );
 };
 
 const linkDocuments = (hits: NormalizedSearchHit[]) => {
-  linkInTurn(hits.map(hit => Number(hit.recordId)));
+  linkInTurn(hits.map((hit) => Number(hit.recordId)));
   pickerOpen.value = false;
 };
 
@@ -206,14 +225,25 @@ const linkFromSharepoint = (items: Item[]) => {
         const message = errors.documents ?? errors.document_id;
         if (message) toast.error(message);
       },
-      onFinish: () => { picking.value = false; },
+      onFinish: () => {
+        picking.value = false;
+      },
     },
   );
 };
 
 const rowActions = (document: MeetingDocument): AdminRecordAction[] => [
   ...(document.anonymous_url
-    ? [{ key: 'open', label: $t('common.open'), href: safeHref(document.anonymous_url), external: true, role: 'open' as const, primary: true }]
+    ? [
+        {
+          key: 'open',
+          label: $t('common.open'),
+          href: safeHref(document.anonymous_url),
+          external: true,
+          role: 'open' as const,
+          primary: true,
+        },
+      ]
     : []),
   ...(props.canUnlink && document.can_update
     ? [{ key: 'unlink', label: $t('Atsieti dokumentą'), icon: X, destructive: true }]

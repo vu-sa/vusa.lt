@@ -3,7 +3,14 @@
     <HoverCardContent
       data-slot="hover-card-content"
       v-bind="forwardedProps"
-      :class="cn(overlayPanelClass, overlayMotionClass, 'w-64 origin-(--reka-hover-card-content-transform-origin) p-4', props.class)"
+      :class="
+        cn(
+          overlayPanelClass,
+          overlayMotionClass,
+          'w-64 origin-(--reka-hover-card-content-transform-origin) p-4',
+          props.class,
+        )
+      "
     >
       <slot />
     </HoverCardContent>

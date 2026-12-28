@@ -1,4 +1,3 @@
-
 export type DocumentSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 
 /**

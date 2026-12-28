@@ -20,7 +20,8 @@ const mountDialog = (props: Record<string, unknown> = {}) =>
     global: { stubs },
   });
 
-const confirmButton = (wrapper: ReturnType<typeof mountDialog>) => wrapper.find('[data-slot="confirm-dialog-action"]');
+const confirmButton = (wrapper: ReturnType<typeof mountDialog>) =>
+  wrapper.find('[data-slot="confirm-dialog-action"]');
 
 describe('ConfirmDialog.vue', () => {
   it('names the result on the confirm button and offers a Lithuanian cancel', () => {
@@ -44,7 +45,7 @@ describe('ConfirmDialog.vue', () => {
   it('confirms before it closes', async () => {
     const events: string[] = [];
     const wrapper = mountDialog({
-      'onConfirm': () => events.push('confirm'),
+      onConfirm: () => events.push('confirm'),
       'onUpdate:open': (open: boolean) => events.push(`open:${open}`),
     });
 

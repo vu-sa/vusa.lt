@@ -26,7 +26,9 @@ describe('clampView', () => {
 });
 
 describe('usePinchZoom panning', () => {
-  const element = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 600 }) } as unknown as HTMLElement;
+  const element = {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 600 }),
+  } as unknown as HTMLElement;
   const touch = (pointerId: number, clientX: number, clientY: number) =>
     ({ pointerId, pointerType: 'touch', button: 0, buttons: 1, clientX, clientY }) as PointerEvent;
 

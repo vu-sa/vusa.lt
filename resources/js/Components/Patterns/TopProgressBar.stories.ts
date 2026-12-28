@@ -10,7 +10,10 @@ const meta = preview.meta({
   argTypes: {
     indeterminate: { control: 'boolean' },
     active: { control: 'boolean' },
-    modelValue: { control: { type: 'range', min: 0, max: 100, step: 5 }, if: { arg: 'indeterminate', eq: false } },
+    modelValue: {
+      control: { type: 'range', min: 0, max: 100, step: 5 },
+      if: { arg: 'indeterminate', eq: false },
+    },
     label: { control: 'text' },
   },
   args: {
@@ -18,7 +21,7 @@ const meta = preview.meta({
     active: true,
     modelValue: 65,
   },
-  render: args => ({
+  render: (args) => ({
     components: { TopProgressBar },
     setup: () => ({ args }),
     template: `

@@ -48,7 +48,10 @@ describe('EditHomePage', () => {
           UpsertModelLayout: { template: '<div><slot /></div>' },
           ToggleGroup: { template: '<div><slot /></div>' },
           ToggleGroupItem: { template: '<button type="button"><slot /></button>' },
-          RichContentFormElement: { props: ['tenantId'], template: '<div :data-tenant-id="tenantId" />' },
+          RichContentFormElement: {
+            props: ['tenantId'],
+            template: '<div :data-tenant-id="tenantId" />',
+          },
         },
       },
     });
@@ -62,7 +65,12 @@ describe('EditHomePage', () => {
   it('submits JSON without forceFormData and resets form defaults only on success', () => {
     const wrapper = mount(EditHomePage, {
       props: {
-        tenant: { id: 42, alias: 'if', shortname: 'VU SA IF', fullname: 'VU SA IF' } as unknown as App.Entities.Tenant,
+        tenant: {
+          id: 42,
+          alias: 'if',
+          shortname: 'VU SA IF',
+          fullname: 'VU SA IF',
+        } as unknown as App.Entities.Tenant,
         content: { parts: [] } as unknown as App.Entities.Content,
         locale: 'lt',
       },
@@ -100,7 +108,12 @@ describe('EditHomePage', () => {
   it('asks before discarding dirty edits when switching locales and navigates directly when clean', async () => {
     const wrapper = mount(EditHomePage, {
       props: {
-        tenant: { id: 42, alias: 'if', shortname: 'VU SA IF', fullname: 'VU SA IF' } as unknown as App.Entities.Tenant,
+        tenant: {
+          id: 42,
+          alias: 'if',
+          shortname: 'VU SA IF',
+          fullname: 'VU SA IF',
+        } as unknown as App.Entities.Tenant,
         content: { parts: [] } as unknown as App.Entities.Content,
         locale: 'lt',
       },
@@ -123,7 +136,11 @@ describe('EditHomePage', () => {
     formPage.vm.$emit('update:locale', 'en');
     await nextTick();
 
-    expect(router.get).toHaveBeenCalledWith(route('tenants.editMainPage', 42), { locale: 'en' }, { preserveScroll: true });
+    expect(router.get).toHaveBeenCalledWith(
+      route('tenants.editMainPage', 42),
+      { locale: 'en' },
+      { preserveScroll: true },
+    );
     expect(form.defaults).not.toHaveBeenCalled();
     expect(confirmDialog.props('open')).toBe(false);
 
@@ -149,7 +166,11 @@ describe('EditHomePage', () => {
     await nextTick();
 
     expect(confirmDialog.props('open')).toBe(false);
-    expect(router.get).toHaveBeenCalledWith(route('tenants.editMainPage', 42), { locale: 'en' }, { preserveScroll: true });
+    expect(router.get).toHaveBeenCalledWith(
+      route('tenants.editMainPage', 42),
+      { locale: 'en' },
+      { preserveScroll: true },
+    );
     expect(form.defaults).not.toHaveBeenCalled();
 
     wrapper.unmount();

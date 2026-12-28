@@ -12,8 +12,8 @@
 import type { InertiaForm } from '@inertiajs/vue3';
 
 import type { LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
-import QuickLinkForm from '@/Features/Admin/QuickLinks/QuickLinkForm.vue';
 import { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
+import QuickLinkForm from '@/Features/Admin/QuickLinks/QuickLinkForm.vue';
 
 const props = defineProps<{
   tenantOptions: Record<string, unknown>[];
@@ -29,7 +29,9 @@ const quickLink = {
   icon: '',
   is_active: true,
   is_important: false,
-  tenant_id: props.defaultTenantId ?? pickDefaultTenantId(props.tenantOptions as unknown as App.Entities.Tenant[]),
+  tenant_id:
+    props.defaultTenantId ??
+    pickDefaultTenantId(props.tenantOptions as unknown as App.Entities.Tenant[]),
 };
 
 function submitForm(form: unknown): void {

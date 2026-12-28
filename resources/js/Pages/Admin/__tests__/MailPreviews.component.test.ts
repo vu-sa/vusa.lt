@@ -6,8 +6,18 @@ import MailPreviews from '../MailPreviews.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const previews = [
-  { key: 'digest-single', label: 'Single notification', group: 'Digests', subjects: { lt: 'Vienas pranešimas', en: 'One notification' } },
-  { key: 'feedback', label: 'Feedback', group: 'Other', subjects: { lt: 'Atsiliepimas', en: 'Feedback' } },
+  {
+    key: 'digest-single',
+    label: 'Single notification',
+    group: 'Digests',
+    subjects: { lt: 'Vienas pranešimas', en: 'One notification' },
+  },
+  {
+    key: 'feedback',
+    label: 'Feedback',
+    group: 'Other',
+    subjects: { lt: 'Atsiliepimas', en: 'Feedback' },
+  },
 ];
 
 const factory = () => mount(MailPreviews, { props: { previews } });
@@ -46,11 +56,15 @@ describe('MailPreviews', () => {
     expect(wrapper.get('iframe').attributes('src')).toBe(expectedSrc('digest-single', 'text'));
 
     await wrapper.get('[data-testid="locale-en"]').trigger('click');
-    expect(wrapper.get('iframe').attributes('src')).toBe(expectedSrc('digest-single', 'text', 'en'));
+    expect(wrapper.get('iframe').attributes('src')).toBe(
+      expectedSrc('digest-single', 'text', 'en'),
+    );
     expect(wrapper.get('[data-testid="subject"]').text()).toBe('One notification');
 
     await wrapper.get('[data-testid="format-html"]').trigger('click');
-    expect(wrapper.get('iframe').attributes('src')).toBe(expectedSrc('digest-single', 'html', 'en'));
+    expect(wrapper.get('iframe').attributes('src')).toBe(
+      expectedSrc('digest-single', 'html', 'en'),
+    );
   });
 
   it('searches the list without losing the selected preview', async () => {

@@ -24,17 +24,20 @@ const recordedVote = (overrides: Partial<EditableVote> = {}): EditableVote => ({
   ...overrides,
 });
 
-const emptyVote = (overrides: Partial<EditableVote> = {}): EditableVote => recordedVote({
-  id: '2',
-  is_main: false,
-  student_vote: null,
-  decision: null,
-  student_benefit: null,
-  order: 1,
-  ...overrides,
-});
+const emptyVote = (overrides: Partial<EditableVote> = {}): EditableVote =>
+  recordedVote({
+    id: '2',
+    is_main: false,
+    student_vote: null,
+    decision: null,
+    student_benefit: null,
+    order: 1,
+    ...overrides,
+  });
 
-function factory(props: { editable?: boolean; requiresStudentPerspective?: boolean; votes?: EditableVote[] } = {}) {
+function factory(
+  props: { editable?: boolean; requiresStudentPerspective?: boolean; votes?: EditableVote[] } = {},
+) {
   const { votes, ...componentProps } = props;
   const form = createAgendaItemForm({
     type: 'voting',
@@ -48,7 +51,7 @@ function factory(props: { editable?: boolean; requiresStudentPerspective?: boole
 }
 
 const buttonWithText = (wrapper: ReturnType<typeof mount>, text: string) =>
-  wrapper.findAll('button').find(button => button.text().includes(text));
+  wrapper.findAll('button').find((button) => button.text().includes(text));
 
 describe('AgendaItemVotes', () => {
   it('records an answer with one tap', async () => {
@@ -83,17 +86,25 @@ describe('AgendaItemVotes', () => {
   });
 
   it('shows a vote title as text, leaving its editing to the votes sheet', () => {
-    const { wrapper } = factory({ votes: [recordedVote({ title: { lt: 'Dėl biudžeto', en: '' } })] });
+    const { wrapper } = factory({
+      votes: [recordedVote({ title: { lt: 'Dėl biudžeto', en: '' } })],
+    });
 
     expect(wrapper.text()).toContain('Dėl biudžeto');
     expect(wrapper.find('input').exists()).toBe(false);
   });
 
   it('reads each answer as a status badge for someone who cannot edit', () => {
-    const { wrapper } = factory({ editable: false, votes: [emptyVote({ is_main: true, decision: 'positive' })] });
+    const { wrapper } = factory({
+      editable: false,
+      votes: [emptyVote({ is_main: true, decision: 'positive' })],
+    });
 
     expect(wrapper.find('[data-testid="vote-decision-positive"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-slot="status-badge"]').map(badge => badge.text())).toEqual(['Priimtas', 'Nebalsuota']);
+    expect(wrapper.findAll('[data-slot="status-badge"]').map((badge) => badge.text())).toEqual([
+      'Priimtas',
+      'Nebalsuota',
+    ]);
     expect(wrapper.find('[data-testid="vote-row-student_benefit"]').exists()).toBe(false);
     expect(buttonWithText(wrapper, 'entity_actions.add:vote')).toBeUndefined();
   });
@@ -105,15 +116,19 @@ describe('AgendaItemVotes', () => {
   });
 
   describe('an unlikely student benefit', () => {
-    const against = () => factory({ votes: [recordedVote({ student_vote: 'negative', student_benefit: null })] });
-    const tap = (wrapper: ReturnType<typeof mount>, value: string) => wrapper.find(`[data-testid="vote-student_benefit-${value}"]`).trigger('click');
+    const against = () =>
+      factory({ votes: [recordedVote({ student_vote: 'negative', student_benefit: null })] });
+    const tap = (wrapper: ReturnType<typeof mount>, value: string) =>
+      wrapper.find(`[data-testid="vote-student_benefit-${value}"]`).trigger('click');
 
     it('is questioned on the first tap and recorded on the second', async () => {
       const { wrapper, form } = against();
 
       await tap(wrapper, 'positive');
       expect(form.votes[0]?.student_benefit).toBeNull();
-      expect(toast.warning).toHaveBeenCalledWith('voting.unexpected_benefit.positive', { description: 'voting.unexpected_benefit.adopted_against' });
+      expect(toast.warning).toHaveBeenCalledWith('voting.unexpected_benefit.positive', {
+        description: 'voting.unexpected_benefit.adopted_against',
+      });
       expect(wrapper.emitted('unexpectedBenefit')).toBeUndefined();
 
       await tap(wrapper, 'positive');
@@ -168,7 +183,7 @@ describe('AgendaItemVotes', () => {
   });
 
   describe('consensus', () => {
-    it('switches off once the students\' vote parts from the decision', async () => {
+    it("switches off once the students' vote parts from the decision", async () => {
       const { wrapper, form } = factory({ votes: [recordedVote({ is_consensus: true })] });
 
       await wrapper.find('[data-testid="vote-student_vote-answer"]').trigger('click');
@@ -186,13 +201,23 @@ describe('AgendaItemVotes', () => {
       expect(form.votes[0]?.is_consensus).toBe(false);
     });
 
-    it.each([null, 'negative'] as const)('leaves a student benefit of %s as it was', async (benefit) => {
-      const { wrapper, form } = factory({ votes: [emptyVote({ is_main: true, student_benefit: benefit })] });
+    it.each([null, 'negative'] as const)(
+      'leaves a student benefit of %s as it was',
+      async (benefit) => {
+        const { wrapper, form } = factory({
+          votes: [emptyVote({ is_main: true, student_benefit: benefit })],
+        });
 
-      await wrapper.findComponent({ name: 'Switch' }).vm.$emit('update:modelValue', true);
+        await wrapper.findComponent({ name: 'Switch' }).vm.$emit('update:modelValue', true);
 
-      expect(form.votes[0]).toMatchObject({ is_consensus: true, decision: 'positive', student_vote: 'positive', student_benefit: benefit });
-    });
+        expect(form.votes[0]).toMatchObject({
+          is_consensus: true,
+          decision: 'positive',
+          student_vote: 'positive',
+          student_benefit: benefit,
+        });
+      },
+    );
 
     it('survives a change to the student benefit alone', async () => {
       const { wrapper, form } = factory({ votes: [recordedVote({ is_consensus: true })] });
@@ -220,11 +245,18 @@ describe('AgendaItemVotes', () => {
     });
 
     it('consensus only sets the outcome for a VU SA body', async () => {
-      const { wrapper, form } = factory({ requiresStudentPerspective: false, votes: [emptyVote({ is_main: true })] });
+      const { wrapper, form } = factory({
+        requiresStudentPerspective: false,
+        votes: [emptyVote({ is_main: true })],
+      });
 
       await wrapper.findComponent({ name: 'Switch' }).vm.$emit('update:modelValue', true);
 
-      expect(form.votes[0]).toMatchObject({ is_consensus: true, decision: 'positive', student_vote: null });
+      expect(form.votes[0]).toMatchObject({
+        is_consensus: true,
+        decision: 'positive',
+        student_vote: null,
+      });
     });
   });
 });

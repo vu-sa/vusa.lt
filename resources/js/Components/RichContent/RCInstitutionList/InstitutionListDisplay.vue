@@ -29,8 +29,11 @@
       </div>
 
       <!-- Loading skeleton -->
-      <div v-if="!isResolved" class="mt-8 grid grid-cols-1 @xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3 gap-4 @min-[52rem]/rc-block:gap-6">
-        <div v-for="i in 3" :key="i" class="border border-border bg-card p-4 space-y-4">
+      <div
+        v-if="!isResolved"
+        class="mt-8 grid grid-cols-1 gap-4 @xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3 @min-[52rem]/rc-block:gap-6"
+      >
+        <div v-for="i in 3" :key="i" class="space-y-4 border border-border bg-card p-4">
           <Skeleton class="aspect-[16/10] w-full" />
           <Skeleton class="h-6 w-3/4" />
           <Skeleton class="h-4 w-full" />
@@ -38,7 +41,10 @@
       </div>
 
       <!-- Empty state -->
-      <div v-else-if="institutions.length === 0" class="mt-8 border border-border bg-card p-12 text-center">
+      <div
+        v-else-if="institutions.length === 0"
+        class="mt-8 border border-border bg-card p-12 text-center"
+      >
         <div class="mx-auto max-w-md space-y-3">
           <h3 class="text-base font-bold text-foreground">
             {{ $t('search.no_institutions_found') }}
@@ -50,7 +56,10 @@
       </div>
 
       <!-- Institution cards grid -->
-      <div v-else class="mt-8 grid grid-cols-1 @xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3 gap-4 @min-[52rem]/rc-block:gap-6">
+      <div
+        v-else
+        class="mt-8 grid grid-cols-1 gap-4 @xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3 @min-[52rem]/rc-block:gap-6"
+      >
         <NewInstitutionCard
           v-for="institution in institutions"
           :key="institution.id"
@@ -62,16 +71,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import type { InstitutionList, InstitutionListItem, InstitutionListResolved } from '@/Types/contentParts';
 import { EyebrowLabel } from '@/Components/Public/Base';
-import { Skeleton } from '@/Components/ui/skeleton';
-import RCInlineText from '@/Components/RichContent/Editor/Fullscreen/RCInlineText.vue';
 import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionCard.vue';
 import type { BandResolution } from '@/Components/RichContent/bandLayout';
+import RCInlineText from '@/Components/RichContent/Editor/Fullscreen/RCInlineText.vue';
 import { BAND_GROUND_CLASS, BAND_PADDING } from '@/Components/RichContent/sectionClasses';
+import { Skeleton } from '@/Components/ui/skeleton';
+import type {
+  InstitutionList,
+  InstitutionListItem,
+  InstitutionListResolved,
+} from '@/Types/contentParts';
 
 const props = defineProps<{
   element: InstitutionList;
@@ -109,6 +122,15 @@ function updateEyebrow(eyebrow: string): void {
 const isResolved = computed(() => props.resolved !== undefined);
 const institutions = computed<InstitutionListItem[]>(() => props.resolved?.items ?? []);
 
-const bandClasses = computed(() => props.band?.classes
-  ?? ['rc-band', 'relative', 'scroll-mt-32', BAND_PADDING, BAND_GROUND_CLASS.tint, 'rc-viewport']);
+const bandClasses = computed(
+  () =>
+    props.band?.classes ?? [
+      'rc-band',
+      'relative',
+      'scroll-mt-32',
+      BAND_PADDING,
+      BAND_GROUND_CLASS.tint,
+      'rc-viewport',
+    ],
+);
 </script>

@@ -6,7 +6,7 @@
   </div>
 
   <Dialog :open="showModal" @update:open="showModal = $event">
-    <DialogContent class="sm:max-w-4xl max-h-[90vh] !p-0 flex flex-col">
+    <DialogContent class="flex max-h-[90vh] flex-col !p-0 sm:max-w-4xl">
       <div class="px-6 pt-6">
         <DialogHeader>
           <DialogTitle>{{ $t('rich-content.link_dialog_title') }}</DialogTitle>
@@ -17,7 +17,13 @@
       </div>
 
       <Tabs v-model="tab" class="mt-4 px-6">
-        <TabsList v-if="!onlyWiki" :class="['grid h-auto w-full [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:whitespace-normal', targets ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3']">
+        <TabsList
+          v-if="!onlyWiki"
+          :class="[
+            'grid h-auto w-full [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:whitespace-normal',
+            targets ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3',
+          ]"
+        >
           <TabsTrigger v-if="targets" value="wiki" data-testid="link-tab-wiki">
             {{ $t('rich-content.link_tab_wiki') }}
           </TabsTrigger>
@@ -32,10 +38,20 @@
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent v-if="targets" value="wiki" class="space-y-4 pt-4" data-testid="link-wiki-panel">
+        <TabsContent
+          v-if="targets"
+          value="wiki"
+          class="space-y-4 pt-4"
+          data-testid="link-wiki-panel"
+        >
           <div class="space-y-2">
             <Label for="wiki-link-text">{{ $t('rich-content.link_text') }}</Label>
-            <Input id="wiki-link-text" v-model="linkTextRef" :placeholder="target?.title || $t('rich-content.link_text')" data-testid="wiki-link-text" />
+            <Input
+              id="wiki-link-text"
+              v-model="linkTextRef"
+              :placeholder="target?.title || $t('rich-content.link_text')"
+              data-testid="wiki-link-text"
+            />
             <p class="text-xs text-muted-foreground">
               {{ $t('rich-content.link_wiki_text_hint') }}
             </p>
@@ -48,18 +64,29 @@
               :placeholder="$t('rich-content.link_wiki_search')"
               data-testid="wiki-link-search"
             />
-            <ul class="max-h-64 divide-y divide-border overflow-y-auto border border-border" role="listbox" :aria-label="$t('rich-content.link_wiki_target')">
+            <ul
+              class="max-h-64 divide-y divide-border overflow-y-auto border border-border"
+              role="listbox"
+              :aria-label="$t('rich-content.link_wiki_target')"
+            >
               <li v-for="option in wikiOptions" :key="option.id">
                 <button
                   type="button"
                   role="option"
                   :aria-selected="option.id === target?.id"
-                  :class="['flex min-h-11 w-full items-baseline gap-2 px-3 py-2 text-left text-sm hover:bg-accent', option.id === target?.id && 'bg-accent font-semibold']"
+                  :class="[
+                    'flex min-h-11 w-full items-baseline gap-2 px-3 py-2 text-left text-sm hover:bg-accent',
+                    option.id === target?.id && 'bg-accent font-semibold',
+                  ]"
                   :data-testid="`wiki-link-option-${option.id}`"
                   @click="target = option"
                 >
                   <span class="min-w-0 flex-1 truncate">{{ option.title }}</span>
-                  <span v-if="option.hint" class="shrink-0 text-xs font-bold tracking-wide text-muted-foreground">{{ option.hint }}</span>
+                  <span
+                    v-if="option.hint"
+                    class="shrink-0 text-xs font-bold tracking-wide text-muted-foreground"
+                    >{{ option.hint }}</span
+                  >
                 </button>
               </li>
               <li v-if="!wikiOptions.length" class="px-3 py-2 text-sm text-muted-foreground">
@@ -70,10 +97,20 @@
         </TabsContent>
 
         <TabsContent v-if="!onlyWiki" value="url" class="space-y-4 pt-4">
-          <TiptapLinkForm v-model:url="urlRef" v-model:text="linkTextRef" :has-selected-text @submit="addLink" @cancel="showModal = false" />
+          <TiptapLinkForm
+            v-model:url="urlRef"
+            v-model:text="linkTextRef"
+            :has-selected-text
+            @submit="addLink"
+            @cancel="showModal = false"
+          />
         </TabsContent>
 
-        <TabsContent v-if="!onlyWiki" value="file" class="pt-4 max-h-[60vh] overflow-y-auto pr-1 space-y-4">
+        <TabsContent
+          v-if="!onlyWiki"
+          value="file"
+          class="max-h-[60vh] space-y-4 overflow-y-auto pt-4 pr-1"
+        >
           <div class="space-y-2">
             <Label for="file-link-text">{{ $t('rich-content.link_text') }}</Label>
             <Input
@@ -82,7 +119,11 @@
               :placeholder="$t('rich-content.link_text')"
             />
             <p class="text-xs text-muted-foreground">
-              {{ hasSelectedText ? $t('rich-content.link_text_editing') : $t('rich-content.link_text_fallback_file') }}
+              {{
+                hasSelectedText
+                  ? $t('rich-content.link_text_editing')
+                  : $t('rich-content.link_text_fallback_file')
+              }}
             </p>
           </div>
           <Suspense>
@@ -95,7 +136,11 @@
           </Suspense>
         </TabsContent>
 
-        <TabsContent v-if="!onlyWiki" value="archiveDocument" class="pt-4 max-h-[60vh] overflow-y-auto pr-1 space-y-4">
+        <TabsContent
+          v-if="!onlyWiki"
+          value="archiveDocument"
+          class="max-h-[60vh] space-y-4 overflow-y-auto pt-4 pr-1"
+        >
           <div class="space-y-2">
             <Label for="archive-link-text">{{ $t('rich-content.link_text') }}</Label>
             <Input
@@ -104,7 +149,11 @@
               :placeholder="$t('rich-content.link_text')"
             />
             <p class="text-xs text-muted-foreground">
-              {{ hasSelectedText ? $t('rich-content.link_text_editing') : $t('rich-content.link_text_fallback_document') }}
+              {{
+                hasSelectedText
+                  ? $t('rich-content.link_text_editing')
+                  : $t('rich-content.link_text_fallback_document')
+              }}
             </p>
           </div>
           <Suspense>
@@ -126,14 +175,22 @@
       </Tabs>
 
       <DialogFooter class="items-center px-6 pb-6">
-        <label v-if="buttonLinks && tab !== 'wiki'" class="flex min-h-11 items-center gap-2 text-sm sm:mr-auto">
+        <label
+          v-if="buttonLinks && tab !== 'wiki'"
+          class="flex min-h-11 items-center gap-2 text-sm sm:mr-auto"
+        >
           <Checkbox v-model="asButton" data-testid="link-as-button" />
           {{ $t('rich-content.link_as_button') }}
         </label>
         <Button type="button" variant="outline" @click="showModal = false">
           {{ $t('common.cancel') }}
         </Button>
-        <Button type="button" :disabled="tab === 'wiki' ? !target : !isValidTiptapLink(urlRef)" data-testid="link-apply" @click="tab === 'wiki' ? addWikiLink() : addLink()">
+        <Button
+          type="button"
+          :disabled="tab === 'wiki' ? !target : !isValidTiptapLink(urlRef)"
+          data-testid="link-apply"
+          @click="tab === 'wiki' ? addWikiLink() : addLink()"
+        >
           {{ $t('rich-content.link_apply') }}
         </Button>
       </DialogFooter>
@@ -142,21 +199,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue';
 import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, shallowRef } from 'vue';
 
-import SearchField from '@/Components/Shared/SearchField.vue';
-import { Button } from '@/Components/ui/button';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import FileSelector from '@/Components/FileManager/FileSelector.vue';
 import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import SearchField from '@/Components/Shared/SearchField.vue';
+import { Button } from '@/Components/ui/button';
+import { Checkbox } from '@/Components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
 import { Spinner } from '@/Components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { entityText } from '@/Utils/entityText';
 
 import { BUTTON_LINK_CLASS } from './composables/useTiptapCommands';
@@ -196,10 +260,18 @@ const onlyWiki = computed(() => props.wikiOnly && targets.value !== null);
 const target = shallowRef<LinkTarget | null>(null);
 const wikiQuery = ref('');
 const loadedTargets = shallowRef<LinkTarget[]>([]);
-const wikiOptions = computed(() => (wikiQuery.value.trim() ? targets.value?.search(wikiQuery.value) ?? [] : loadedTargets.value).slice(0, 30));
+const wikiOptions = computed(() =>
+  (wikiQuery.value.trim()
+    ? (targets.value?.search(wikiQuery.value) ?? [])
+    : loadedTargets.value
+  ).slice(0, 30),
+);
 
 const submitOptions = (knowledgeId: string | null): LinkSubmitOptions => ({
-  attrs: { knowledgeId, ...(asButton.value && knowledgeId === null && { class: BUTTON_LINK_CLASS }) },
+  attrs: {
+    knowledgeId,
+    ...(asButton.value && knowledgeId === null && { class: BUTTON_LINK_CLASS }),
+  },
   replaceSelectionText: linkTextRef.value.trim() !== '' && linkTextRef.value !== originalText.value,
 });
 
@@ -212,19 +284,19 @@ const hasSelectedText = computed(() => {
 function open() {
   const linkAttrs = props.editor?.getAttributes?.('link');
   urlRef.value = linkAttrs?.href ?? '';
-  asButton.value = String(linkAttrs?.class ?? '').split(' ').includes(BUTTON_LINK_CLASS);
+  asButton.value = String(linkAttrs?.class ?? '')
+    .split(' ')
+    .includes(BUTTON_LINK_CLASS);
 
   const { from, to } = props.editor?.state.selection || { from: 0, to: 0 };
   if (from !== to) {
     linkTextRef.value = props.editor?.state.doc.textBetween(from, to) || '';
-  }
-  else if (linkAttrs?.href) {
+  } else if (linkAttrs?.href) {
     // Extend a collapsed cursor so applying a URL edits rather than duplicates the link.
     props.editor?.chain().focus().extendMarkRange('link').run();
     const sel = props.editor?.state.selection;
-    linkTextRef.value = sel ? (props.editor?.state.doc.textBetween(sel.from, sel.to) || '') : '';
-  }
-  else {
+    linkTextRef.value = sel ? props.editor?.state.doc.textBetween(sel.from, sel.to) || '' : '';
+  } else {
     linkTextRef.value = '';
   }
   originalText.value = linkTextRef.value;
@@ -236,7 +308,7 @@ function open() {
   showModal.value = true;
   void targets.value?.load().then((all) => {
     loadedTargets.value = all;
-    target.value = knowledgeId ? all.find(option => option.id === knowledgeId) ?? null : null;
+    target.value = knowledgeId ? (all.find((option) => option.id === knowledgeId) ?? null) : null;
   });
 }
 
@@ -251,7 +323,12 @@ function addLink() {
 
 function addWikiLink() {
   if (!target.value) return;
-  emit('submit', target.value.href, linkTextRef.value.trim() || target.value.title, submitOptions(target.value.id));
+  emit(
+    'submit',
+    target.value.href,
+    linkTextRef.value.trim() || target.value.title,
+    submitOptions(target.value.id),
+  );
   showModal.value = false;
 }
 

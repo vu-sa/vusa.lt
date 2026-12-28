@@ -30,7 +30,10 @@ describe('useDuplicateUserCheck', () => {
   it('does not query when name has fewer than 2 parts and email is under 3 chars', async () => {
     const name = ref('');
     const email = ref('');
-    useDuplicateUserCheck(() => name.value, () => email.value);
+    useDuplicateUserCheck(
+      () => name.value,
+      () => email.value,
+    );
 
     name.value = 'Single';
     email.value = 'a@';
@@ -43,7 +46,10 @@ describe('useDuplicateUserCheck', () => {
   it('queries when email has at least 3 chars even if name is incomplete', async () => {
     const name = ref('');
     const email = ref('');
-    useDuplicateUserCheck(() => name.value, () => email.value);
+    useDuplicateUserCheck(
+      () => name.value,
+      () => email.value,
+    );
 
     name.value = 'Jonas';
     email.value = 'jonas@example.com';
@@ -56,7 +62,10 @@ describe('useDuplicateUserCheck', () => {
   it('queries when full name has at least 2 parts with 3+ chars each', async () => {
     const name = ref('');
     const email = ref('');
-    useDuplicateUserCheck(() => name.value, () => email.value);
+    useDuplicateUserCheck(
+      () => name.value,
+      () => email.value,
+    );
 
     name.value = 'Vardenis Pavardenis';
     await vi.advanceTimersByTimeAsync(600);
@@ -68,7 +77,10 @@ describe('useDuplicateUserCheck', () => {
   it('clears url when input is reset', async () => {
     const name = ref('');
     const email = ref('');
-    const { matches } = useDuplicateUserCheck(() => name.value, () => email.value);
+    const { matches } = useDuplicateUserCheck(
+      () => name.value,
+      () => email.value,
+    );
 
     name.value = 'Vardenis Pavardenis';
     await vi.advanceTimersByTimeAsync(600);

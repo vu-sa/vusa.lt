@@ -1,7 +1,13 @@
 <template>
   <div class="space-y-2" data-slot="agenda-item-type-choices">
     <!-- Side by side only where both explanations still fit. -->
-    <div v-if="main.length" :class="['grid gap-2', !allLarge && 'grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))]']">
+    <div
+      v-if="main.length"
+      :class="[
+        'grid gap-2',
+        !allLarge && 'grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))]',
+      ]"
+    >
       <ActionChoiceButton
         v-for="option in main"
         :key="option.value"
@@ -20,7 +26,11 @@
         :key="option.value"
         type="button"
         :aria-pressed="option.value === form.type"
-        :class="[CHOICE_CLASS, 'min-h-9 items-center px-2.5 py-1 max-sm:gap-1.5 max-sm:px-2 pointer-coarse:min-h-11', stateClass(option.value)]"
+        :class="[
+          CHOICE_CLASS,
+          'min-h-9 items-center px-2.5 py-1 max-sm:gap-1.5 max-sm:px-2 pointer-coarse:min-h-11',
+          stateClass(option.value),
+        ]"
         :data-testid="`agenda-item-type-${option.value}`"
         @click="choose(option.value, $event)"
       >
@@ -67,10 +77,12 @@ const props = defineProps<{
 /** Sent before the page redraws, with the tapped button, so a parent can animate from it. */
 const emit = defineEmits<{ chosen: [button: HTMLElement] }>();
 
-const CHOICE_CLASS = 'flex gap-2 rounded-md border text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40';
-const stateClass = (value: AgendaItemType) => (value === props.form.type
-  ? 'border-brand bg-brand/10 text-foreground'
-  : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground');
+const CHOICE_CLASS =
+  'flex gap-2 rounded-md border text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40';
+const stateClass = (value: AgendaItemType) =>
+  value === props.form.type
+    ? 'border-brand bg-brand/10 text-foreground'
+    : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground';
 
 const options = computed(() => agendaItemTypeOptions(props.allowedTypes));
 const main = computed(() => options.value.filter(({ common }) => common || props.allLarge));

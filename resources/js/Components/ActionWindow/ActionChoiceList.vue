@@ -1,6 +1,9 @@
 <template>
   <div data-slot="action-choice-list" :class="props.class">
-    <p v-if="heading" class="pb-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <p
+      v-if="heading"
+      class="pb-2 text-2xs font-semibold tracking-wider text-muted-foreground uppercase"
+    >
       {{ heading }}
     </p>
     <div class="flex flex-col gap-2">

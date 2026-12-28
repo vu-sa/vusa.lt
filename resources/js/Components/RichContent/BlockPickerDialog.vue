@@ -1,12 +1,24 @@
 <template>
   <Dialog :open @update:open="$emit('update:open', $event)">
     <DialogContent
-      :class="[dockedDialogClass, 'top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden border-border p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(82vh,46rem)] md:w-[min(96vw,86rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none']"
+      :class="[
+        dockedDialogClass,
+        'top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden border-border p-0 sm:max-w-none md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(82vh,46rem)] md:w-[min(96vw,86rem)] md:-translate-x-1/2 md:-translate-y-1/2',
+      ]"
       :show-close-button="false"
     >
       <SheetHandle class="md:hidden" />
-      <DialogHeader class="flex flex-row items-center gap-3 border-b border-border px-4 py-3 text-left">
-        <Button v-if="mobilePreviewOpen" class="md:hidden" variant="ghost" size="icon" :aria-label="$t('rich-content.back_to_blocks')" @click="mobilePreviewOpen = false">
+      <DialogHeader
+        class="flex flex-row items-center gap-3 border-b border-border px-4 py-3 text-left"
+      >
+        <Button
+          v-if="mobilePreviewOpen"
+          class="md:hidden"
+          variant="ghost"
+          size="icon"
+          :aria-label="$t('rich-content.back_to_blocks')"
+          @click="mobilePreviewOpen = false"
+        >
           <ArrowLeft class="size-4" />
         </Button>
         <DialogTitle class="text-base">
@@ -15,7 +27,13 @@
         <DialogDescription class="sr-only">
           {{ $t('rich-content.select_content_block') }}
         </DialogDescription>
-        <Button class="ml-auto" variant="ghost" size="icon" :aria-label="$t('rich-content.close_picker')" @click="emit('update:open', false)">
+        <Button
+          class="ml-auto"
+          variant="ghost"
+          size="icon"
+          :aria-label="$t('rich-content.close_picker')"
+          @click="emit('update:open', false)"
+        >
           <X class="size-4" />
         </Button>
       </DialogHeader>
@@ -33,12 +51,23 @@
               @keydown.down.prevent="focusBlock(1)"
               @keydown.enter.prevent="previewedType && selectType(previewedType)"
             />
-            <div class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('rich-content.categories')">
+            <div
+              class="flex flex-wrap gap-1.5"
+              role="group"
+              :aria-label="$t('rich-content.categories')"
+            >
               <button
                 v-for="category in categoryList"
                 :key="category.value"
                 type="button"
-                :class="[controlVariants({ size: 'sm', voice: 'sentence', active: activeCategory === category.value }), 'gap-1.5 px-2.5']"
+                :class="[
+                  controlVariants({
+                    size: 'sm',
+                    voice: 'sentence',
+                    active: activeCategory === category.value,
+                  }),
+                  'gap-1.5 px-2.5',
+                ]"
                 :aria-pressed="activeCategory === category.value"
                 @click="activeCategory = category.value"
               >
@@ -53,8 +82,10 @@
               :key="type.value"
               type="button"
               data-testid="block-picker-item"
-              class="flex min-h-11 w-full items-start gap-3 rounded-md px-3 py-2 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40"
-              :class="previewedType === type.value ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.04]'"
+              class="flex min-h-11 w-full items-start gap-3 rounded-md px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+              :class="
+                previewedType === type.value ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.04]'
+              "
               :aria-current="previewedType === type.value ? 'true' : undefined"
               @mouseenter="previewedType = type.value"
               @focus="previewedType = type.value"
@@ -62,10 +93,16 @@
               @keydown.up.prevent="focusBlock(-1)"
               @click="selectType(type.value)"
             >
-              <component :is="type.icon" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <component
+                :is="type.icon"
+                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-1.5">
-                  <span class="truncate text-sm font-medium text-foreground">{{ $t(type.label) }}</span>
+                  <span class="truncate text-sm font-medium text-foreground">{{
+                    $t(type.label)
+                  }}</span>
                   <Badge v-if="type.isNew" variant="success">
                     {{ $t('rich-content.new_badge') }}
                   </Badge>
@@ -75,17 +112,28 @@
                 </span>
               </span>
             </button>
-            <p v-if="filteredTypes.length === 0" class="p-4 text-center text-sm text-muted-foreground">
+            <p
+              v-if="filteredTypes.length === 0"
+              class="p-4 text-center text-sm text-muted-foreground"
+            >
               {{ $t('common.nothing_found') }}
             </p>
           </div>
         </div>
 
         <!-- Live preview -->
-        <div :class="mobilePreviewOpen ? 'flex' : 'hidden md:flex'" class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div
+          :class="mobilePreviewOpen ? 'flex' : 'hidden md:flex'"
+          class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+        >
           <!-- Only for types whose render shape differs by variant (see contentSampleVariants). -->
           <div v-if="previewVariants" class="overflow-x-auto border-b border-border px-3 py-2">
-            <SegmentedToggle v-model="activeVariant" voice="sentence" :options="variantOptions" :label="$t('rich-content.variant')" />
+            <SegmentedToggle
+              v-model="activeVariant"
+              voice="sentence"
+              :options="variantOptions"
+              :label="$t('rich-content.variant')"
+            />
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto u-inset p-3 md:p-4">
             <template v-if="previewedContentType">
@@ -99,23 +147,39 @@
                 :resolved="previewResolved"
                 :canvas-width="isMobile ? PHONE_CANVAS_WIDTH : CANVAS_WIDTH"
               />
-              <div v-else class="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
-                <component :is="previewedContentType.icon" class="size-8 text-muted-foreground" aria-hidden="true" />
+              <div
+                v-else
+                class="flex h-full flex-col items-center justify-center gap-2 p-8 text-center"
+              >
+                <component
+                  :is="previewedContentType.icon"
+                  class="size-8 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <p class="text-sm text-muted-foreground">
                   {{ $t('rich-content.no_preview_available') }}
                 </p>
               </div>
             </template>
-            <div v-else class="flex h-full items-center justify-center text-sm text-muted-foreground">
+            <div
+              v-else
+              class="flex h-full items-center justify-center text-sm text-muted-foreground"
+            >
               {{ $t('rich-content.hover_to_preview') }}
             </div>
           </div>
-          <div v-if="previewedContentType" class="flex items-center justify-between gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div
+            v-if="previewedContentType"
+            class="flex items-center justify-between gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          >
             <div class="min-w-0">
               <p class="truncate text-sm font-medium text-foreground">
                 {{ $t(previewedContentType.label) }}
               </p>
-              <p v-if="previewedContentType.description" class="truncate text-xs text-muted-foreground">
+              <p
+                v-if="previewedContentType.description"
+                class="truncate text-xs text-muted-foreground"
+              >
                 {{ $t(previewedContentType.description) }}
               </p>
             </div>
@@ -131,23 +195,29 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, Plus, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
-import { getContentSample, getContentSampleVariants } from './Types/samples';
-import { getAllContentTypes, getContentType, type BlockCategory, type ContentType } from './Types';
 import ScaledBlockPreview from './Editor/ScaledBlockPreview.vue';
 import { useFormBlockAccess } from './RCForm/formBlockAccess';
+import { getAllContentTypes, getContentType, type BlockCategory, type ContentType } from './Types';
+import { getContentSample, getContentSampleVariants } from './Types/samples';
 
 /** Narrow enough to stay readable once scaled to the pane; blocks follow it through their container queries. */
 const CANVAS_WIDTH = 960;
@@ -173,42 +243,55 @@ const mobilePreviewOpen = ref(false);
 const isMobile = useIsMobile();
 
 const { canPick: canAddForm } = useFormBlockAccess();
-const allTypes = computed(() => getAllContentTypes().filter(type => type.value !== 'form' || canAddForm.value));
+const allTypes = computed(() =>
+  getAllContentTypes().filter((type) => type.value !== 'form' || canAddForm.value),
+);
 
 const categoryList = computed(() => [
   { value: 'all' as const, label: $t('rich-content.category_all'), count: allTypes.value.length },
-  ...CATEGORY_ORDER.map(category => ({
+  ...CATEGORY_ORDER.map((category) => ({
     value: category,
     label: $t(`rich-content.category_${category}`),
-    count: allTypes.value.filter(t => t.category === category).length,
+    count: allTypes.value.filter((t) => t.category === category).length,
   })),
 ]);
 
 const filteredTypes = computed(() => {
   let types = allTypes.value;
   if (activeCategory.value !== 'all') {
-    types = types.filter(t => t.category === activeCategory.value);
+    types = types.filter((t) => t.category === activeCategory.value);
   }
   const query = searchTerm.value.trim().toLowerCase();
   if (query) {
-    types = types.filter(t =>
-      $t(t.label).toLowerCase().includes(query)
-      || (t.description ? $t(t.description).toLowerCase().includes(query) : false));
+    types = types.filter(
+      (t) =>
+        $t(t.label).toLowerCase().includes(query) ||
+        (t.description ? $t(t.description).toLowerCase().includes(query) : false),
+    );
   }
   return types;
 });
 
-const previewedContentType = computed<ContentType | null>(() => (previewedType.value ? getContentType(previewedType.value) : null));
+const previewedContentType = computed<ContentType | null>(() =>
+  previewedType.value ? getContentType(previewedType.value) : null,
+);
 
 // Types whose render shape actually differs by variant (currently just `hero`) get
 // multiple named previews instead of always showing the default one.
-const previewVariants = computed(() => (previewedContentType.value ? getContentSampleVariants(previewedContentType.value.value) : null));
+const previewVariants = computed(() =>
+  previewedContentType.value ? getContentSampleVariants(previewedContentType.value.value) : null,
+);
 const activeVariant = ref('');
-const variantOptions = computed(() => (previewVariants.value ?? []).map(({ label }) => ({ value: label, label })));
+const variantOptions = computed(() =>
+  (previewVariants.value ?? []).map(({ label }) => ({ value: label, label })),
+);
 
 const previewSample = computed(() => {
   if (previewVariants.value) {
-    return previewVariants.value.find(variant => variant.label === activeVariant.value)?.sample() ?? null;
+    return (
+      previewVariants.value.find((variant) => variant.label === activeVariant.value)?.sample() ??
+      null
+    );
   }
   return previewedContentType.value ? getContentSample(previewedContentType.value.value) : null;
 });
@@ -229,16 +312,19 @@ const previewResolved = computed(() => previewSample.value?.resolved);
 
 // Reset to a clean slate each time the dialog opens, and keep the preview in sync
 // with whatever the current filtered list's first result is.
-watch(() => props.open, (isOpen) => {
-  if (!isOpen) return;
-  searchTerm.value = '';
-  activeCategory.value = 'all';
-  mobilePreviewOpen.value = false;
-  previewedType.value = filteredTypes.value[0]?.value ?? null;
-});
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (!isOpen) return;
+    searchTerm.value = '';
+    activeCategory.value = 'all';
+    mobilePreviewOpen.value = false;
+    previewedType.value = filteredTypes.value[0]?.value ?? null;
+  },
+);
 
 watch(filteredTypes, (types) => {
-  if (!types.some(t => t.value === previewedType.value)) {
+  if (!types.some((t) => t.value === previewedType.value)) {
     previewedType.value = types[0]?.value ?? null;
   }
 });

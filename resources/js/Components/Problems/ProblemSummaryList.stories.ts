@@ -46,10 +46,11 @@ const meta = preview.meta({
     frame: 'box',
     removable: false,
   },
-  render: args => ({
+  render: (args) => ({
     components: { ProblemSummaryList },
     setup: () => ({ args }),
-    template: '<div class="mx-auto max-w-2xl p-6"><ProblemSummaryList :problems="args.problems" :frame="args.frame" :removable="args.removable" /></div>',
+    template:
+      '<div class="mx-auto max-w-2xl p-6"><ProblemSummaryList :problems="args.problems" :frame="args.frame" :removable="args.removable" /></div>',
   }),
 });
 

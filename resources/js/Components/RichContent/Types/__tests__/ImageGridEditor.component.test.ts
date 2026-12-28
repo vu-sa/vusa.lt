@@ -37,7 +37,11 @@ describe('ImageGridEditor', () => {
   it('adding an image preserves alt text from the picker (the previously-discarded field)', async () => {
     const modelValue: ImageGrid['json_content'] = [];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
@@ -61,18 +65,24 @@ describe('ImageGridEditor', () => {
     });
 
     const inputs = wrapper.findAll('input[type="text"]');
-    expect(inputs.map(i => (i.element as HTMLInputElement).value)).toEqual(['Alt A', 'Alt B']);
-    expect(inputs.every(input => input.attributes('aria-label') === 'rich-content.image_alt_text')).toBe(true);
+    expect(inputs.map((i) => (i.element as HTMLInputElement).value)).toEqual(['Alt A', 'Alt B']);
+    expect(
+      inputs.every((input) => input.attributes('aria-label') === 'rich-content.image_alt_text'),
+    ).toBe(true);
     expect(wrapper.find('[aria-label="rich-content.tile_options"]').exists()).toBe(true);
   });
 
-  it('editing a tile\'s alt input updates only that image', async () => {
+  it("editing a tile's alt input updates only that image", async () => {
     const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
@@ -84,13 +94,17 @@ describe('ImageGridEditor', () => {
     expect(lastEmit[1]).toMatchObject({ image: '/b.jpg', alt: 'Updated alt B' });
   });
 
-  it('replacing a tile\'s image keeps its position and updates alt/title', async () => {
+  it("replacing a tile's image keeps its position and updates alt/title", async () => {
     const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
@@ -111,13 +125,19 @@ describe('ImageGridEditor', () => {
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
     // Delete now lives inside each tile's "⋯" hover menu (data-testid="dropdown-menu-content").
     const menus = wrapper.findAll('[data-testid="dropdown-menu-content"]');
-    const deleteButton = menus[0]!.findAll('button').find(b => b.text().includes('common.delete'))!;
+    const deleteButton = menus[0]!
+      .findAll('button')
+      .find((b) => b.text().includes('common.delete'))!;
     await deleteButton.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')![0]![0]).toEqual([modelValue[1]]);
@@ -128,12 +148,18 @@ describe('ImageGridEditor', () => {
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
     const menus = wrapper.findAll('[data-testid="dropdown-menu-content"]');
-    const deleteButton = menus[0]!.findAll('button').find(b => b.text().includes('common.delete'))!;
+    const deleteButton = menus[0]!
+      .findAll('button')
+      .find((b) => b.text().includes('common.delete'))!;
     expect(deleteButton.attributes('disabled')).toBeDefined();
     await deleteButton.trigger('click');
 
@@ -146,15 +172,24 @@ describe('ImageGridEditor', () => {
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
     const menus = wrapper.findAll('[data-testid="dropdown-menu-content"]');
-    const moveDown = menus[0]!.findAll('button').find(button => button.text().includes('common.move_down'))!;
+    const moveDown = menus[0]!
+      .findAll('button')
+      .find((button) => button.text().includes('common.move_down'))!;
     await moveDown.trigger('click');
 
-    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([modelValue[1], modelValue[0]]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([
+      modelValue[1],
+      modelValue[0],
+    ]);
   });
 
   it('changing the width via the dropdown updates colspan for that tile only', async () => {
@@ -163,14 +198,18 @@ describe('ImageGridEditor', () => {
       { colspan: 'col-span-2', image: '/b.jpg', alt: '' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
       global: { stubs },
     });
 
     // DropdownMenuItem stub renders a real <button> per option (see commonStubs); the
     // second tile's "1/1" (col-span-full) option is picked.
     const menus = wrapper.findAll('[data-testid="dropdown-menu-content"]');
-    const fullWidthOption = menus[1]!.findAll('button').find(b => b.text() === '1/1')!;
+    const fullWidthOption = menus[1]!.findAll('button').find((b) => b.text() === '1/1')!;
     await fullWidthOption.trigger('click');
 
     const emitted = wrapper.emitted('update:modelValue')!;
@@ -180,14 +219,31 @@ describe('ImageGridEditor', () => {
   });
 
   it('sets a focal point via the tile menu', async () => {
-    const modelValue: ImageGrid['json_content'] = [{ colspan: 'col-span-2', image: '/a.jpg', alt: '' }];
+    const modelValue: ImageGrid['json_content'] = [
+      { colspan: 'col-span-2', image: '/a.jpg', alt: '' },
+    ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
-      global: { stubs: { ...stubs, FocalPointPicker: { props: ['imageUrl', 'modelValue'], template: '<button class="focal-point-stub" @click="$emit(\'update:modelValue\', \'10% 20%\')" />' } } },
+      props: {
+        modelValue,
+        'onUpdate:modelValue': (val: unknown) =>
+          wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }),
+      },
+      global: {
+        stubs: {
+          ...stubs,
+          FocalPointPicker: {
+            props: ['imageUrl', 'modelValue'],
+            template:
+              '<button class="focal-point-stub" @click="$emit(\'update:modelValue\', \'10% 20%\')" />',
+          },
+        },
+      },
     });
 
     const menus = wrapper.findAll('[data-testid="dropdown-menu-content"]');
-    const focalPointItem = menus[0]!.findAll('button').find(b => b.text().includes('rich-content.set_focal_point'))!;
+    const focalPointItem = menus[0]!
+      .findAll('button')
+      .find((b) => b.text().includes('rich-content.set_focal_point'))!;
     await focalPointItem.trigger('click');
     await wrapper.find('.focal-point-stub').trigger('click');
 

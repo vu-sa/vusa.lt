@@ -1,3 +1,4 @@
+import * as d3 from 'd3';
 /**
  * Timeline range, infinite scroll, zoom and keyboard navigation for the meetings Gantt.
  *
@@ -5,7 +6,6 @@
  * (keeping the viewport anchored after a zoom or a leftward extension) goes through `afterRender`.
  */
 import { ref, computed, type ComputedRef, type Ref } from 'vue';
-import * as d3 from 'd3';
 
 import { snapToZoomStop, stepZoomStop } from '../ganttZoom';
 
@@ -63,12 +63,19 @@ export function useGanttInteractions(
   const baseMin = () => d3.timeDay.offset(today(), -options.daysBefore);
   const baseMax = () => d3.timeDay.offset(today(), options.daysAfter);
 
-  const isBounded = computed(() => options.minBound?.value != null && options.maxBound?.value != null);
+  const isBounded = computed(
+    () => options.minBound?.value != null && options.maxBound?.value != null,
+  );
 
-  const minTime = computed(() => options.minBound?.value ?? d3.timeDay.offset(baseMin(), -extraBefore.value));
-  const maxTime = computed(() => options.maxBound?.value ?? d3.timeDay.offset(baseMax(), extraAfter.value));
+  const minTime = computed(
+    () => options.minBound?.value ?? d3.timeDay.offset(baseMin(), -extraBefore.value),
+  );
+  const maxTime = computed(
+    () => options.maxBound?.value ?? d3.timeDay.offset(baseMax(), extraAfter.value),
+  );
 
-  const viewportDays = (width = dayWidthPx.value) => Math.ceil((refs.rightScroll.value?.clientWidth ?? 1200) / width);
+  const viewportDays = (width = dayWidthPx.value) =>
+    Math.ceil((refs.rightScroll.value?.clientWidth ?? 1200) / width);
 
   /** Widen the range so it spans the viewport plus one more viewport on each side of `anchor`. */
   function ensureCoverage(anchor: Date, width = dayWidthPx.value): void {
@@ -97,12 +104,18 @@ export function useGanttInteractions(
   }
 
   /** Center the stored date (or today) once, after the first render with a measurable viewport. */
-  function applyInitialScrollPosition(x: d3.ScaleTime<number, number>, marginLeft = defaultMarginLeft): void {
+  function applyInitialScrollPosition(
+    x: d3.ScaleTime<number, number>,
+    marginLeft = defaultMarginLeft,
+  ): void {
     const el = refs.rightScroll.value;
     if (!el || didInitialScroll || el.clientWidth <= 0) return;
 
     const [domainMin, domainMax] = x.domain() as [Date, Date];
-    const target = Math.max(domainMin.getTime(), Math.min(domainMax.getTime(), (storedCenter() ?? new Date()).getTime()));
+    const target = Math.max(
+      domainMin.getTime(),
+      Math.min(domainMax.getTime(), (storedCenter() ?? new Date()).getTime()),
+    );
     el.scrollLeft = Math.max(0, x(new Date(target)) + marginLeft - el.clientWidth / 2);
     didInitialScroll = true;
   }
@@ -142,8 +155,7 @@ export function useGanttInteractions(
         }
         extending = false;
       });
-    }
-    else {
+    } else {
       extraAfter.value += step;
       callbacks.afterRender(() => {
         extending = false;
@@ -191,9 +203,10 @@ export function useGanttInteractions(
     if (!timelineScroll || !labelsContainer) return undefined;
 
     let isSyncing = false;
-    const release = () => requestAnimationFrame(() => {
-      isSyncing = false;
-    });
+    const release = () =>
+      requestAnimationFrame(() => {
+        isSyncing = false;
+      });
 
     const syncFromTimeline = () => {
       if (isSyncing) return;
@@ -250,22 +263,28 @@ export function useGanttInteractions(
       if (!focusInContainer && !focusOnBodyAndHovering) return;
 
       const target = event.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+        return;
       // Toolbar controls (the zoom slider, menus) use the arrow keys themselves.
-      if (target.closest('[role="slider"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="combobox"], [role="dialog"]')) return;
+      if (
+        target.closest(
+          '[role="slider"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="combobox"], [role="dialog"]',
+        )
+      )
+        return;
 
       const actions: Record<string, () => void> = {
-        'ArrowLeft': () => navigateDays(event.shiftKey ? -30 : -7),
-        'ArrowRight': () => navigateDays(event.shiftKey ? 30 : 7),
-        'ArrowUp': () => scrollVertically(event.shiftKey ? -300 : -100),
-        'ArrowDown': () => scrollVertically(event.shiftKey ? 300 : 100),
+        ArrowLeft: () => navigateDays(event.shiftKey ? -30 : -7),
+        ArrowRight: () => navigateDays(event.shiftKey ? 30 : 7),
+        ArrowUp: () => scrollVertically(event.shiftKey ? -300 : -100),
+        ArrowDown: () => scrollVertically(event.shiftKey ? 300 : 100),
         '+': () => onScaleChange(stepZoomStop(dayWidthPx.value, 1)),
         '=': () => onScaleChange(stepZoomStop(dayWidthPx.value, 1)),
         '-': () => onScaleChange(stepZoomStop(dayWidthPx.value, -1)),
-        '_': () => onScaleChange(stepZoomStop(dayWidthPx.value, -1)),
-        'Home': navigateToToday,
-        'PageUp': () => navigateDays(-90),
-        'PageDown': () => navigateDays(90),
+        _: () => onScaleChange(stepZoomStop(dayWidthPx.value, -1)),
+        Home: navigateToToday,
+        PageUp: () => navigateDays(-90),
+        PageDown: () => navigateDays(90),
       };
 
       const action = actions[event.key];

@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import CardStackBlockToolbar from '../CardStackBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import CardStackBlockToolbar from '../CardStackBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {

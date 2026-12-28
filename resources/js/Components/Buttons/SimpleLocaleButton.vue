@@ -10,11 +10,15 @@
           size="sm"
           @click="$emit('update:locale', locale === 'lt' ? 'en' : 'lt')"
         >
-          {{ locale === "lt" ? "🇱🇹" : "🇬🇧" }}
+          {{ locale === 'lt' ? '🇱🇹' : '🇬🇧' }}
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        {{ locale === 'lt' ? $t('Pildyti anglų kalbos laukelius') : $t('Pildyti lietuvių kalbos laukelius') }}
+        {{
+          locale === 'lt'
+            ? $t('Pildyti anglų kalbos laukelius')
+            : $t('Pildyti lietuvių kalbos laukelius')
+        }}
       </TooltipContent>
     </Tooltip>
   </TooltipProvider>
@@ -23,8 +27,8 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { Button } from '@/Components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import type { LocaleEnum } from '@/Types/enums';
 
 defineEmits<(event: 'update:locale', locale: LocaleEnum) => void>();

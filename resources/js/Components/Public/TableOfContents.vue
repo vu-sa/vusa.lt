@@ -14,15 +14,25 @@
 
     <ul class="border-l border-border">
       <li v-for="link in links" :key="link.href">
-        <a :href="link.href" class="-ml-px block border-l-2 py-2 pl-4 text-sm transition-colors" :class="linkStateClass(link.href)"
-          :aria-current="isActive(link.href) ? 'location' : undefined" @click="handleClick(link.href)">
+        <a
+          :href="link.href"
+          class="-ml-px block border-l-2 py-2 pl-4 text-sm transition-colors"
+          :class="linkStateClass(link.href)"
+          :aria-current="isActive(link.href) ? 'location' : undefined"
+          @click="handleClick(link.href)"
+        >
           <span class="line-clamp-2">{{ link.title }}</span>
         </a>
 
         <ul v-if="link.children?.length">
           <li v-for="child in link.children" :key="child.href">
-            <a :href="child.href" class="-ml-px block border-l-2 py-1.5 pl-7 text-xs transition-colors" :class="linkStateClass(child.href)"
-              :aria-current="isActive(child.href) ? 'location' : undefined" @click="handleClick(child.href)">
+            <a
+              :href="child.href"
+              class="-ml-px block border-l-2 py-1.5 pl-7 text-xs transition-colors"
+              :class="linkStateClass(child.href)"
+              :aria-current="isActive(child.href) ? 'location' : undefined"
+              @click="handleClick(child.href)"
+            >
               <span class="line-clamp-2">{{ child.title }}</span>
             </a>
           </li>
@@ -33,16 +43,15 @@
 </template>
 
 <script setup lang="ts">
+import { useEventListener, useThrottleFn } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Desktop only: a contents list adds little on a phone, where a page is read top to bottom.
  */
 import { ref, computed, onMounted } from 'vue';
-import { useEventListener, useThrottleFn } from '@vueuse/core';
-import { trans as $t } from 'laravel-vue-i18n';
+import IFluentTextBulletListLtr24Regular from '~icons/fluent/text-bullet-list-ltr-24-regular';
 
 import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
-
-import IFluentTextBulletListLtr24Regular from '~icons/fluent/text-bullet-list-ltr-24-regular';
 
 interface AnchorLink {
   title: string;
@@ -50,20 +59,24 @@ interface AnchorLink {
   children?: { title: string; href: string }[];
 }
 
-const props = withDefaults(defineProps<{
-  links: AnchorLink[];
-  offset?: number;
-}>(), {
-  offset: 160,
-});
+const props = withDefaults(
+  defineProps<{
+    links: AnchorLink[];
+    offset?: number;
+  }>(),
+  {
+    offset: 160,
+  },
+);
 
 const activeId = ref<string>('');
 
 const isActive = (href: string) => activeId.value === href.slice(1);
 
-const linkStateClass = (href: string) => isActive(href)
-  ? 'border-brand font-bold text-foreground'
-  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground';
+const linkStateClass = (href: string) =>
+  isActive(href)
+    ? 'border-brand font-bold text-foreground'
+    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground';
 
 // Flatten all links for active tracking
 const flatLinks = computed(() => {

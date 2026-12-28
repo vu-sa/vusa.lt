@@ -1,15 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import PublicLayout from '@/Components/Public/Layouts/PublicLayout.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
-import HomePage from '../HomePage.vue';
 import ContentPage from '../ContentPage.vue';
+import HomePage from '../HomePage.vue';
 
-const heroes = [1, 2].map(id => ({
+const heroes = [1, 2].map((id) => ({
   id,
   type: 'hero',
   json_content: { title: `<p>Section ${id}</p>`, description: '', buttons: [] },
@@ -28,28 +28,34 @@ beforeEach(() => {
 });
 
 describe('public page headings', () => {
-  it.each([true, false])('retains one page heading with show_title=%s and multiple heroes', async (showTitle) => {
-    const wrapper = mount(ContentPage, {
-      props: {
-        navigationItemId: 0,
-        page: { title: 'Page title', show_title: showTitle, content: { parts: heroes } },
-      },
-      global: { stubs },
-    });
-    await vi.dynamicImportSettled();
-    await flushPromises();
+  it.each([true, false])(
+    'retains one page heading with show_title=%s and multiple heroes',
+    async (showTitle) => {
+      const wrapper = mount(ContentPage, {
+        props: {
+          navigationItemId: 0,
+          page: { title: 'Page title', show_title: showTitle, content: { parts: heroes } },
+        },
+        global: { stubs },
+      });
+      await vi.dynamicImportSettled();
+      await flushPromises();
 
-    expect(wrapper.findAll('h1')).toHaveLength(1);
-    expect(wrapper.get('h1').text()).toBe('Page title');
-    expect(wrapper.get('h1').classes().includes('sr-only')).toBe(!showTitle);
-    expect(wrapper.findAll('[role="heading"][aria-level="2"]')).toHaveLength(2);
-    expect(wrapper.find('[role="heading"][aria-level="1"]').exists()).toBe(false);
-    wrapper.unmount();
-  });
+      expect(wrapper.findAll('h1')).toHaveLength(1);
+      expect(wrapper.get('h1').text()).toBe('Page title');
+      expect(wrapper.get('h1').classes().includes('sr-only')).toBe(!showTitle);
+      expect(wrapper.findAll('[role="heading"][aria-level="2"]')).toHaveLength(2);
+      expect(wrapper.find('[role="heading"][aria-level="1"]').exists()).toBe(false);
+      wrapper.unmount();
+    },
+  );
 
   it('retains a hidden heading when a title-less page contains no hero', () => {
     const wrapper = mount(ContentPage, {
-      props: { navigationItemId: 0, page: { title: 'Page title', show_title: false, content: { parts: [] } } },
+      props: {
+        navigationItemId: 0,
+        page: { title: 'Page title', show_title: false, content: { parts: [] } },
+      },
       global: { stubs },
     });
 
@@ -74,10 +80,12 @@ describe('public page headings', () => {
 });
 
 it('excludes public chrome from snippets while keeping page content available', async () => {
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    auth: null,
-    tenant: { banners: [{ id: 1 }] },
-  }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      auth: null,
+      tenant: { banners: [{ id: 1 }] },
+    }),
+  );
   const wrapper = mount(PublicLayout, {
     slots: { default: '<h1>Page title</h1><p>Page content</p>' },
     global: {
@@ -95,7 +103,12 @@ it('excludes public chrome from snippets while keeping page content available', 
   });
   await flushPromises();
 
-  for (const selector of ['header', 'footer', '[data-testid="partners"]', '[data-testid="consent"]']) {
+  for (const selector of [
+    'header',
+    'footer',
+    '[data-testid="partners"]',
+    '[data-testid="consent"]',
+  ]) {
     expect(wrapper.get(selector).element.closest('div[data-nosnippet]')).not.toBeNull();
   }
   expect(wrapper.get('[data-testid="partners"]').element.closest('main')).toBeNull();

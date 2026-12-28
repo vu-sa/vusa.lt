@@ -27,11 +27,8 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     controls: { include: ['state'] },
   },
   render: renderPage<{ state: State }>(ShowGoal, {
-    props: ({ state }) => (state === 'noSteps'
-      ? goalNoSteps
-      : state === 'evaluated'
-        ? goalEvaluated
-        : goalWithSteps),
+    props: ({ state }) =>
+      state === 'noSteps' ? goalNoSteps : state === 'evaluated' ? goalEvaluated : goalWithSteps,
   }),
 });
 

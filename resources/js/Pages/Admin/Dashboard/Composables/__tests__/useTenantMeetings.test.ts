@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
-import { useInstitutionMeetings, useTenantMeetings } from '../useTenantMeetings';
 import type { AtstovavimasTenantMeeting } from '../../types';
+import { useInstitutionMeetings, useTenantMeetings } from '../useTenantMeetings';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -28,15 +28,18 @@ const fetchedUrls: string[] = [];
 let responseQueue: AtstovavimasTenantMeeting[][] = [];
 
 function mockFetch() {
-  stubGlobal('fetch', vi.fn(async (url: string | URL | Request) => {
-    fetchedUrls.push(String(url));
-    const data = responseQueue.shift() ?? [];
+  stubGlobal(
+    'fetch',
+    vi.fn(async (url: string | URL | Request) => {
+      fetchedUrls.push(String(url));
+      const data = responseQueue.shift() ?? [];
 
-    return {
-      ok: true,
-      json: async () => ({ success: true, data }),
-    } as Response;
-  }));
+      return {
+        ok: true,
+        json: async () => ({ success: true, data }),
+      } as Response;
+    }),
+  );
 }
 
 describe('useTenantMeetings', () => {
@@ -51,10 +54,11 @@ describe('useTenantMeetings', () => {
     vi.useRealTimers();
   });
 
-  const windowsOf = () => fetchedUrls.map((url) => {
-    const params = new URL(url, 'http://localhost').searchParams;
-    return `${params.get('from')}..${params.get('until')}`;
-  });
+  const windowsOf = () =>
+    fetchedUrls.map((url) => {
+      const params = new URL(url, 'http://localhost').searchParams;
+      return `${params.get('from')}..${params.get('until')}`;
+    });
 
   it('pads the visible range and asks for whole calendar half-years', async () => {
     const store = useTenantMeetings(() => ['1', '2']);
@@ -64,7 +68,9 @@ describe('useTenantMeetings', () => {
     await vi.advanceTimersByTimeAsync(200);
 
     expect(windowsOf().sort()).toEqual(['2026-01-01..2026-06-30', '2026-07-01..2026-12-31']);
-    expect(new URL(fetchedUrls[0]!, 'http://localhost').searchParams.getAll('tenant_ids[]')).toEqual(['1', '2']);
+    expect(
+      new URL(fetchedUrls[0]!, 'http://localhost').searchParams.getAll('tenant_ids[]'),
+    ).toEqual(['1', '2']);
   });
 
   it('never asks again for a half-year it already has', async () => {
@@ -86,7 +92,11 @@ describe('useTenantMeetings', () => {
 
   it('keeps each meeting once per institution and sorts by start_time', async () => {
     responseQueue = [
-      [makeMeeting('b', '2026-06-10T10:00:00Z'), makeMeeting('a', '2026-05-05T10:00:00Z'), { ...makeMeeting('a', '2026-05-05T10:00:00Z'), institution_id: 'inst-2' }],
+      [
+        makeMeeting('b', '2026-06-10T10:00:00Z'),
+        makeMeeting('a', '2026-05-05T10:00:00Z'),
+        { ...makeMeeting('a', '2026-05-05T10:00:00Z'), institution_id: 'inst-2' },
+      ],
       [makeMeeting('b', '2026-06-10T10:00:00Z'), makeMeeting('c', '2026-09-02T10:00:00Z')],
     ];
     const store = useTenantMeetings(() => ['1']);
@@ -94,7 +104,12 @@ describe('useTenantMeetings', () => {
     store.ensureRange(new Date(2026, 5, 15), new Date(2026, 6, 15));
     await vi.advanceTimersByTimeAsync(200);
 
-    expect(store.meetings.value.map(m => `${m.institution_id}:${m.id}`)).toEqual(['inst-1:a', 'inst-2:a', 'inst-1:b', 'inst-1:c']);
+    expect(store.meetings.value.map((m) => `${m.institution_id}:${m.id}`)).toEqual([
+      'inst-1:a',
+      'inst-2:a',
+      'inst-1:b',
+      'inst-1:c',
+    ]);
     expect(store.meetings.value[0]!.start_time).toBeInstanceOf(Date);
   });
 
@@ -103,7 +118,7 @@ describe('useTenantMeetings', () => {
     const store = useTenantMeetings(() => ['1']);
     store.ensureRange(new Date(2026, 5, 15), new Date(2026, 6, 15));
     await vi.advanceTimersByTimeAsync(200);
-    expect(store.meetings.value.map(m => m.id)).toEqual(['gone']);
+    expect(store.meetings.value.map((m) => m.id)).toEqual(['gone']);
     fetchedUrls.splice(0);
 
     store.refresh();
@@ -111,11 +126,14 @@ describe('useTenantMeetings', () => {
 
     expect(store.meetings.value).toEqual([]);
     expect(windowsOf().sort()).toEqual(['2026-01-01..2026-06-30', '2026-07-01..2026-12-31']);
-    expect(fetchedUrls.every(url => url.includes('refresh=1'))).toBe(true);
+    expect(fetchedUrls.every((url) => url.includes('refresh=1'))).toBe(true);
   });
 
   it('retries failed half-years explicitly without refetching on redraw', async () => {
-    stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) } as Response)));
+    stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) }) as Response),
+    );
     const store = useTenantMeetings(() => ['1']);
 
     store.ensureRange(new Date(2026, 5, 15), new Date(2026, 6, 15));
@@ -176,12 +194,17 @@ describe('useTenantMeetings in flight', () => {
     vi.useFakeTimers();
     fetchedUrls.splice(0);
     resolvers.splice(0);
-    stubGlobal('fetch', vi.fn((url: string) => {
-      fetchedUrls.push(String(url));
-      return new Promise<Response>((resolve) => {
-        resolvers.push(() => resolve({ ok: true, json: async () => ({ success: true, data: [] }) } as Response));
-      });
-    }));
+    stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        fetchedUrls.push(String(url));
+        return new Promise<Response>((resolve) => {
+          resolvers.push(() =>
+            resolve({ ok: true, json: async () => ({ success: true, data: [] }) } as Response),
+          );
+        });
+      }),
+    );
   });
 
   afterEach(() => {
@@ -221,7 +244,9 @@ describe('useTenantMeetings in flight', () => {
     }
     await vi.advanceTimersByTimeAsync(200);
 
-    const windows = fetchedUrls.map(url => new URL(url, 'http://localhost').searchParams.get('from'));
+    const windows = fetchedUrls.map((url) =>
+      new URL(url, 'http://localhost').searchParams.get('from'),
+    );
     expect(planned).toBe(3);
     expect(new Set(windows).size).toBe(windows.length);
     expect(store.isFetching.value).toBe(false);
@@ -264,7 +289,10 @@ describe('useInstitutionMeetings', () => {
     store.ensureRange(new Date(2026, 5, 15), new Date(2026, 6, 15));
     await vi.advanceTimersByTimeAsync(200);
 
-    expect(store.meetings.value.map(meeting => meeting.institution_id)).toEqual(['inst-1', 'inst-2']);
+    expect(store.meetings.value.map((meeting) => meeting.institution_id)).toEqual([
+      'inst-1',
+      'inst-2',
+    ]);
   });
 
   it('loads an unpadded first view across New Year as one request per year, in parallel', async () => {
@@ -294,14 +322,23 @@ describe('tooltip agendas', () => {
   it('fetches a meeting agenda once, with the window access, and retries after a failure', async () => {
     const urls: string[] = [];
     let fail = true;
-    stubGlobal('fetch', vi.fn(async (url: string) => {
-      urls.push(String(url));
-      if (fail) {
-        fail = false;
-        return { ok: false, json: async () => ({}) } as Response;
-      }
-      return { ok: true, json: async () => ({ success: true, data: { agenda_items: [{ id: 'a1', title: 'Item' }] } }) } as Response;
-    }));
+    stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        urls.push(String(url));
+        if (fail) {
+          fail = false;
+          return { ok: false, json: async () => ({}) } as Response;
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: { agenda_items: [{ id: 'a1', title: 'Item' }] },
+          }),
+        } as Response;
+      }),
+    );
     const store = useTenantMeetings(() => ['1', '2']);
     const meeting = { id: 'm1', institution_id: 'inst-1' };
 
@@ -347,9 +384,12 @@ describe('selection-wide loading', () => {
   it('ignores a late response from an obsolete tenant selection', async () => {
     let tenants = ['1'];
     let resolveOld!: (response: Response) => void;
-    vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => {
-      resolveOld = resolve;
-    }));
+    vi.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        }),
+    );
     const store = useTenantMeetings(() => tenants);
     store.ensureRange(new Date(2026, 2, 1), new Date(2026, 2, 10));
     await vi.advanceTimersByTimeAsync(200);
@@ -358,9 +398,15 @@ describe('selection-wide loading', () => {
     responseQueue = [[makeMeeting('current', '2026-03-04T10:00:00Z')]];
     store.reset();
     await vi.advanceTimersByTimeAsync(200);
-    resolveOld({ ok: true, json: async () => ({ success: true, data: [makeMeeting('obsolete', '2026-03-05T10:00:00Z')] }) } as Response);
+    resolveOld({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: [makeMeeting('obsolete', '2026-03-05T10:00:00Z')],
+      }),
+    } as Response);
     await vi.advanceTimersByTimeAsync(0);
-    expect(store.meetings.value.map(meeting => meeting.id)).toEqual(['current']);
+    expect(store.meetings.value.map((meeting) => meeting.id)).toEqual(['current']);
     expect(fetchedUrls[0]).toContain('tenant_ids%5B%5D=2');
   });
 
@@ -370,8 +416,10 @@ describe('selection-wide loading', () => {
     store.ensureRange(new Date(2026, 2, 1), new Date(2026, 2, 10), { pad: false });
     await vi.advanceTimersByTimeAsync(200);
 
-    const groups = fetchedUrls.map(url => new URL(url, 'http://localhost').searchParams.getAll('institution_ids[]'));
-    expect(groups.map(group => group.length)).toEqual([100, 1]);
+    const groups = fetchedUrls.map((url) =>
+      new URL(url, 'http://localhost').searchParams.getAll('institution_ids[]'),
+    );
+    expect(groups.map((group) => group.length)).toEqual([100, 1]);
     expect(groups.flat()).toEqual([...ids].sort());
   });
 });

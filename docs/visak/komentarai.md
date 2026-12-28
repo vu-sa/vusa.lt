@@ -119,13 +119,13 @@ Užbaigtą temą galima vėl atverti mygtuku **Atnaujinti temą**.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Galintis redaguoti įrašą | Narys su komentarų trynimo teise |
-|---|---|---|---|
-| Skaityti ir rašyti komentarus, pradėti temas, reaguoti, balsuoti | ✓, jei mato įrašą | ✓ | ✓, jei mato įrašą |
-| Užbaigti ir atnaujinti temą | Tik savo temą | ✓ | ✓, savo padalinyje arba visur |
-| Redaguoti savo komentarą (per 15 min.) | ✓ | ✓ | ✓ |
-| Trinti savo komentarą | ✓ | ✓ | ✓ |
-| Trinti kito asmens komentarą | – | ✓ | ✓, savo padalinyje arba visur |
+| Veiksmas                                                         | Bet kuris narys   | Galintis redaguoti įrašą | Narys su komentarų trynimo teise |
+| ---------------------------------------------------------------- | ----------------- | ------------------------ | -------------------------------- |
+| Skaityti ir rašyti komentarus, pradėti temas, reaguoti, balsuoti | ✓, jei mato įrašą | ✓                        | ✓, jei mato įrašą                |
+| Užbaigti ir atnaujinti temą                                      | Tik savo temą     | ✓                        | ✓, savo padalinyje arba visur    |
+| Redaguoti savo komentarą (per 15 min.)                           | ✓                 | ✓                        | ✓                                |
+| Trinti savo komentarą                                            | ✓                 | ✓                        | ✓                                |
+| Trinti kito asmens komentarą                                     | –                 | ✓                        | ✓, savo padalinyje arba visur    |
 
 Komentarų rašymui atskirų teisių ar atsakomybių nereikia: tai yra [bazinė nario prieiga](/pagrindai/teises#bazine-prieiga),
 kuri seka paties įrašo matomumą. Kito žmogaus komentaro redaguoti negali niekas. Padalinio

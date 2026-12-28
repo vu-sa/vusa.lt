@@ -1,15 +1,18 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import type { Hero } from '@/Types/contentParts';
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
+import type { Hero } from '@/Types/contentParts';
 
-import HeroEditableElement from '../HeroEditableElement.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import HeroEditableElement from '../HeroEditableElement.vue';
 
-function makeElement(overrides: Partial<Hero['options']> = {}, jsonOverrides: Partial<Hero['json_content']> = {}): Hero {
+function makeElement(
+  overrides: Partial<Hero['options']> = {},
+  jsonOverrides: Partial<Hero['json_content']> = {},
+): Hero {
   return {
     json_content: {
       title: 'Prisijunk',
@@ -32,19 +35,30 @@ describe('HeroEditableElement (full-screen editor)', () => {
     ImageWithDecorations: { template: '<div class="image-with-decorations" />' },
     SmartLink: { template: '<a><slot /></a>' },
     RCIcon: { props: ['name'], template: '<span class="rc-icon" />' },
-    RCIconSelect: { props: ['modelValue', 'allowNone'], template: '<div class="rc-icon-select" />' },
+    RCIconSelect: {
+      props: ['modelValue', 'allowNone'],
+      template: '<div class="rc-icon-select" />',
+    },
     TiptapImageButton: { template: '<button class="tiptap-image-button"><slot /></button>' },
-    FocalPointPicker: { props: ['imageUrl', 'modelValue'], template: '<div class="focal-point-picker" />' },
-    RCDecorationListEditor: { props: ['modelValue'], template: '<div class="decoration-list-editor" />' },
+    FocalPointPicker: {
+      props: ['imageUrl', 'modelValue'],
+      template: '<div class="focal-point-picker" />',
+    },
+    RCDecorationListEditor: {
+      props: ['modelValue'],
+      template: '<div class="decoration-list-editor" />',
+    },
     TiptapEditor: {
       props: ['modelValue', 'preset', 'html', 'placeholder', 'toolbar', 'showBold'],
       emits: ['update:modelValue'],
-      template: '<div class="tiptap-editor-stub" :data-toolbar="toolbar" :data-show-bold="showBold"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></div>',
+      template:
+        '<div class="tiptap-editor-stub" :data-toolbar="toolbar" :data-show-bold="showBold"><input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></div>',
     },
     Select: {
       props: ['modelValue'],
       emits: ['update:modelValue'],
-      template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+      template:
+        '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
     },
     SelectTrigger: { template: '<div><slot /></div>' },
     SelectValue: { template: '<div />' },
@@ -128,7 +142,9 @@ describe('HeroEditableElement (full-screen editor)', () => {
   });
 
   it('keeps the title uppercase and centered after the live editor closes', async () => {
-    const { wrapper, hotspots } = mountEditable(makeElement({ variant: 'centered' }, { title: '<p>Prisijunk</p>' }));
+    const { wrapper, hotspots } = mountEditable(
+      makeElement({ variant: 'centered' }, { title: '<p>Prisijunk</p>' }),
+    );
 
     await wrapper.get('[role="heading"] button').trigger('click');
     expect(wrapper.get('.tiptap-editor-stub').attributes('data-show-bold')).toBe('false');
@@ -153,7 +169,9 @@ describe('HeroEditableElement (full-screen editor)', () => {
     hotspots.openPopover('hero-1:image');
     await wrapper.vm.$nextTick();
 
-    const deleteBtn = wrapper.findAll('button').find(b => b.text() === 'rich-content.delete_image');
+    const deleteBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'rich-content.delete_image');
     await deleteBtn!.trigger('click');
 
     const emitted = wrapper.emitted('update:element');

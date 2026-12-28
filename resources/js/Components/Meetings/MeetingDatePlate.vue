@@ -3,14 +3,28 @@
     :class="['flex shrink-0 flex-col gap-1.5 text-center', navigation || time ? 'w-28' : 'w-16']"
     data-slot="meeting-date-plate"
   >
-    <time :datetime="date.toISOString()" :class="['relative grid h-16 u-panel', time && 'grid-cols-2']">
+    <time
+      :datetime="date.toISOString()"
+      :class="['relative grid h-16 u-panel', time && 'grid-cols-2']"
+    >
       <!-- Month first, as Lithuanian dates are read ("RGS 24"). -->
       <span class="flex flex-col items-center justify-center">
-        <span class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ month }}</span>
-        <span class="mt-1 text-2xl font-semibold leading-none text-foreground">{{ day }}</span>
+        <span class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{
+          month
+        }}</span>
+        <span class="mt-1 text-2xl leading-none font-semibold text-foreground">{{ day }}</span>
       </span>
-      <span v-if="time" class="absolute top-1/2 left-1/2 h-7 w-px -translate-1/2 bg-border" aria-hidden="true" />
-      <span v-if="time" class="flex flex-col items-center justify-center" :title="timeRange ?? undefined" data-slot="meeting-date-plate-time">
+      <span
+        v-if="time"
+        class="absolute top-1/2 left-1/2 h-7 w-px -translate-1/2 bg-border"
+        aria-hidden="true"
+      />
+      <span
+        v-if="time"
+        class="flex flex-col items-center justify-center"
+        :title="timeRange ?? undefined"
+        data-slot="meeting-date-plate-time"
+      >
         <AnalogClock :time :end-time />
         <span class="mt-1 text-xs leading-4 font-semibold text-foreground tabular-nums">
           {{ time }}<span v-if="endTime" class="sr-only">–{{ endTime }}</span>
@@ -20,7 +34,11 @@
 
     <!-- Both places stay, so ‹ and › never swap at either end of the series. -->
     <TooltipProvider v-if="navigation" :delay-duration="150">
-      <div role="group" class="grid grid-cols-2 gap-1.5" :aria-label="$t('meetings.record.other_meetings')">
+      <div
+        role="group"
+        class="grid grid-cols-2 gap-1.5"
+        :aria-label="$t('meetings.record.other_meetings')"
+      >
         <template v-for="step in steps" :key="step.key">
           <Tooltip v-if="step.href">
             <TooltipTrigger as-child>
@@ -41,17 +59,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import AnalogClock from '@/Components/Meetings/AnalogClock.vue';
 import { stepButtonClass } from '@/Components/ui/control';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { LocaleEnum } from '@/Types/enums';
 import type { MeetingNavigation } from '@/Types/MeetingPage';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { formatDateWith, parseDate } from '@/Utils/dateTime';
 import { formatMeetingDateTime } from '@/Utils/MeetingDisplay';
 
@@ -67,29 +85,40 @@ const props = defineProps<{
   navigation?: MeetingNavigation | null;
 }>();
 
-const timeRange = computed(() => (props.time && props.endTime ? `${props.time}–${props.endTime}` : props.time ?? null));
+const timeRange = computed(() =>
+  props.time && props.endTime ? `${props.time}–${props.endTime}` : (props.time ?? null),
+);
 
 const date = computed(() => parseDate(props.value) ?? new Date(Number.NaN));
 const day = computed(() => formatDateWith(date.value, { day: 'numeric' }));
 const month = computed(() => formatMonthAbbr(date.value));
 
 /** An email decision's hour is only a deadline marker, so its type decides whether one is shown. */
-const describe = (name: string, startTime?: string | null, type?: string | null) => (startTime
-  ? `${name}: ${formatMeetingDateTime({ start_time: startTime, type }, undefined, getActiveLanguage() === 'en' ? LocaleEnum.EN : LocaleEnum.LT)}`
-  : name);
+const describe = (name: string, startTime?: string | null, type?: string | null) =>
+  startTime
+    ? `${name}: ${formatMeetingDateTime({ start_time: startTime, type }, undefined, getActiveLanguage() === 'en' ? LocaleEnum.EN : LocaleEnum.LT)}`
+    : name;
 
 const steps = computed(() => [
   {
     key: 'previous',
     icon: ChevronLeft,
     href: props.navigation?.previousHref,
-    description: describe($t('meetings.record.previous_meeting'), props.navigation?.previousDate, props.navigation?.previousType),
+    description: describe(
+      $t('meetings.record.previous_meeting'),
+      props.navigation?.previousDate,
+      props.navigation?.previousType,
+    ),
   },
   {
     key: 'next',
     icon: ChevronRight,
     href: props.navigation?.nextHref,
-    description: describe($t('meetings.record.next_meeting'), props.navigation?.nextDate, props.navigation?.nextType),
+    description: describe(
+      $t('meetings.record.next_meeting'),
+      props.navigation?.nextDate,
+      props.navigation?.nextType,
+    ),
   },
 ]);
 </script>

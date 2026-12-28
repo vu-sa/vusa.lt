@@ -1,5 +1,5 @@
-import { afterAll, vi } from 'vite-plus/test';
 import { config } from '@vue/test-utils';
+import { afterAll, vi } from 'vite-plus/test';
 
 import { defaultMockPage } from '../resources/js/mocks/defaultPageProps';
 
@@ -64,12 +64,14 @@ const { mockRoute } = vi.hoisted(() => {
 
   const mockRoute = (name?: string, params?: unknown) => {
     if (name === undefined) return routeRouter;
-    const paramEntries = params && typeof params === 'object'
-      ? Object.entries(params).filter(([, v]) => v !== undefined)
-      : [];
-    const queryString = paramEntries.length > 0
-      ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
-      : '';
+    const paramEntries =
+      params && typeof params === 'object'
+        ? Object.entries(params).filter(([, v]) => v !== undefined)
+        : [];
+    const queryString =
+      paramEntries.length > 0
+        ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+        : '';
     return `/mocked-route/${name}${queryString}`;
   };
 

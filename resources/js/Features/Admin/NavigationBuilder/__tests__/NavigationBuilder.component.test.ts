@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
-import { flushPromises, mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 
-import { commonStubs } from '@/tests/stubs';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import NavigationBuilder from '@/Features/Admin/NavigationBuilder/NavigationBuilder.vue';
 import type { AdminNavigationRoot } from '@/Features/Admin/NavigationBuilder/types';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@vueuse/integrations/useSortable', () => ({
   useSortable: vi.fn(() => ({ option: vi.fn(), stop: vi.fn(), start: vi.fn() })),
@@ -24,12 +24,17 @@ const alertDialogStubs = {
   AlertDialogDescription: { template: '<div><slot /></div>' },
   AlertDialogFooter: { template: '<div><slot /></div>' },
   AlertDialogTrigger: { template: '<div><slot /></div>' },
-  AlertDialogAction: { template: '<button class="confirm-delete" @click="$emit(\'click\')"><slot /></button>' },
+  AlertDialogAction: {
+    template: '<button class="confirm-delete" @click="$emit(\'click\')"><slot /></button>',
+  },
   AlertDialogCancel: { template: '<button class="cancel-delete"><slot /></button>' },
   Tooltip: commonStubs.Tooltip,
   TooltipTrigger: commonStubs.TooltipTrigger,
   TooltipContent: commonStubs.TooltipContent,
-  MainNavigationMenuContent: { props: ['item'], template: '<div data-testid="preview-item">{{ item.name }}</div>' },
+  MainNavigationMenuContent: {
+    props: ['item'],
+    template: '<div data-testid="preview-item">{{ item.name }}</div>',
+  },
 };
 
 function makeRoot(overrides: Partial<AdminNavigationRoot> = {}): AdminNavigationRoot {
@@ -45,7 +50,16 @@ function makeRoot(overrides: Partial<AdminNavigationRoot> = {}): AdminNavigation
     cols: 1,
     links: [
       [
-        { id: 10, name: 'Dokumentai', url: '/dokumentai', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { column: 1 } },
+        {
+          id: 10,
+          name: 'Dokumentai',
+          url: '/dokumentai',
+          parent_id: 1,
+          lang: 'lt',
+          order: 0,
+          is_active: true,
+          extra_attributes: { column: 1 },
+        },
       ],
       [],
       [],
@@ -82,7 +96,7 @@ describe('NavigationBuilder.vue', () => {
   it('emits update:lang when the language switcher changes', async () => {
     wrapper = createWrapper();
 
-    const enToggle = wrapper.findAll('button').find(btn => btn.text() === 'EN');
+    const enToggle = wrapper.findAll('button').find((btn) => btn.text() === 'EN');
     await enToggle?.trigger('click');
 
     expect(wrapper.emitted('update:lang')).toBeTruthy();
@@ -94,7 +108,9 @@ describe('NavigationBuilder.vue', () => {
 
     expect(wrapper.find('[data-testid="preview-item"]').exists()).toBe(false);
 
-    const previewToggle = wrapper.findAll('button').find(btn => btn.text().includes('navigation.builder.preview_mode'));
+    const previewToggle = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('navigation.builder.preview_mode'));
     await previewToggle?.trigger('click');
 
     expect(wrapper.find('[data-testid="preview-item"]').exists()).toBe(true);
@@ -204,7 +220,10 @@ describe('NavigationBuilder.vue', () => {
     const confirmButtons = wrapper.findAll('.confirm-delete');
     await confirmButtons[1].trigger('click');
 
-    expect(router.delete).toHaveBeenCalledWith(expect.stringContaining('navigation.destroy'), expect.objectContaining({ preserveScroll: true }));
+    expect(router.delete).toHaveBeenCalledWith(
+      expect.stringContaining('navigation.destroy'),
+      expect.objectContaining({ preserveScroll: true }),
+    );
   });
 
   it('removes the link from the UI immediately when deleted', async () => {
@@ -251,17 +270,24 @@ describe('NavigationBuilder.vue', () => {
       await wrapper.findAll('button[role="switch"]')[1]!.trigger('click');
 
       vi.mocked(router.patch).mock.calls.at(-1)?.[2]?.onError?.({ name: 'Invalid' });
-      vi.mocked(router.patch).mock.calls.at(-1)?.[2]?.onFinish?.({} as never);
+      vi.mocked(router.patch)
+        .mock.calls.at(-1)?.[2]
+        ?.onFinish?.({} as never);
       await wrapper.vm.$nextTick();
       await vi.advanceTimersByTimeAsync(850);
 
-      expect((item.props('root') as AdminNavigationRoot).links[0]!.map(link => link.id)).toEqual([11, 10]);
+      expect((item.props('root') as AdminNavigationRoot).links[0]!.map((link) => link.id)).toEqual([
+        11, 10,
+      ]);
       expect(wrapper.findAll('button[role="switch"]')[1]!.attributes('aria-checked')).toBe('true');
-      expect(router.post).toHaveBeenCalledWith(expect.stringContaining('navigation.updateOrder'), {
-        navigation: [{ id: 1, links: [[{ id: 11 }, { id: 10 }], [], []] }],
-      }, expect.objectContaining({ preserveScroll: true }));
-    }
-    finally {
+      expect(router.post).toHaveBeenCalledWith(
+        expect.stringContaining('navigation.updateOrder'),
+        {
+          navigation: [{ id: 1, links: [[{ id: 11 }, { id: 10 }], [], []] }],
+        },
+        expect.objectContaining({ preserveScroll: true }),
+      );
+    } finally {
       vi.useRealTimers();
     }
   });
@@ -300,14 +326,15 @@ describe('NavigationBuilder.vue', () => {
       await wrapper.vm.$nextTick();
       await vi.advanceTimersByTimeAsync(850);
       expect(router.post).toHaveBeenCalledTimes(1);
-      vi.mocked(router.post).mock.calls.at(-1)?.[2]?.onFinish?.({} as never);
+      vi.mocked(router.post)
+        .mock.calls.at(-1)?.[2]
+        ?.onFinish?.({} as never);
       await vi.advanceTimersByTimeAsync(850);
       expect(router.post).toHaveBeenCalledTimes(2);
       expect(vi.mocked(router.post).mock.calls.at(-1)?.[1]).toEqual({
         navigation: [{ id: 1, links: [[{ id: 10 }, { id: 11 }], [], []] }],
       });
-    }
-    finally {
+    } finally {
       vi.useRealTimers();
     }
   });
@@ -331,7 +358,7 @@ describe('NavigationBuilder.vue', () => {
     reload?.onFinish?.({} as never);
     await wrapper.vm.$nextTick();
     const reconciled = item.props('root') as AdminNavigationRoot;
-    expect(reconciled.links[0]!.map(link => link.id)).toEqual([11, 10]);
+    expect(reconciled.links[0]!.map((link) => link.id)).toEqual([11, 10]);
     expect(reconciled.links[0]![0]!.is_active).toBe(false);
     wrapper.unmount();
   });
@@ -340,7 +367,7 @@ describe('NavigationBuilder.vue', () => {
     wrapper = createWrapper();
 
     const links = wrapper.findAll('a');
-    expect(links.some(a => a.attributes('href')?.includes('navigation.create'))).toBe(true);
+    expect(links.some((a) => a.attributes('href')?.includes('navigation.create'))).toBe(true);
   });
 
   it('opens the menu sheet for a new menu, an existing one and a linked one', async () => {
@@ -355,7 +382,10 @@ describe('NavigationBuilder.vue', () => {
     expect(sheet().props()).toMatchObject({ open: true, root: { id: 1 } });
     wrapper.unmount();
 
-    vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/navigation?edit=7' } as never);
+    vi.mocked(usePage).mockReturnValue({
+      ...createMockPage(),
+      url: '/mano/navigation?edit=7',
+    } as never);
     wrapper = createWrapper({ linkedRoot: makeRoot({ id: 7 }) });
     expect(sheet().props()).toMatchObject({ open: true, root: { id: 7 } });
     wrapper.unmount();
@@ -368,7 +398,9 @@ describe('NavigationBuilder.vue', () => {
 
   it('takes over a menu saved in the sheet without saving the order again', async () => {
     wrapper = createWrapper();
-    await wrapper.setProps({ roots: [makeRoot({ name: 'Studijos' }), makeRoot({ id: 2, name: 'Nauja' })] });
+    await wrapper.setProps({
+      roots: [makeRoot({ name: 'Studijos' }), makeRoot({ id: 2, name: 'Nauja' })],
+    });
     wrapper.findComponent({ name: 'NavigationRootSheetForm' }).vm.$emit('saved');
     await flushPromises();
 

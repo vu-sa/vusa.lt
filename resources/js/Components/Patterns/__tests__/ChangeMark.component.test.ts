@@ -6,7 +6,11 @@ import ChangeMark from '../ChangeMark.vue';
 const render = (props: InstanceType<typeof ChangeMark>['$props']) => {
   const mark = mount(ChangeMark, { props }).get('[data-slot="change-mark"]');
 
-  return { better: mark.attributes('data-better'), classes: mark.classes(), text: mark.get('[aria-hidden="true"]:not(svg)').text() };
+  return {
+    better: mark.attributes('data-better'),
+    classes: mark.classes(),
+    text: mark.get('[aria-hidden="true"]:not(svg)').text(),
+  };
 };
 
 describe('ChangeMark', () => {

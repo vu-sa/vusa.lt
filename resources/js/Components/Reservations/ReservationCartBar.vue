@@ -7,15 +7,22 @@
       :aria-label="$t('reservations.cart.title')"
       data-slot="reservation-cart-bar"
     >
-      <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
+      <div
+        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8"
+      >
         <div class="min-w-0">
-          <p class="text-xs font-semibold uppercase tracking-wide">
+          <p class="text-xs font-semibold tracking-wide uppercase">
             {{ $t('reservations.cart.title') }} ·
-            <span class="tabular-nums text-brand">{{ $tChoice('reservations.cart.items', items.length, { count: String(items.length) }) }}</span>
+            <span class="text-brand tabular-nums">{{
+              $tChoice('reservations.cart.items', items.length, { count: String(items.length) })
+            }}</span>
           </p>
           <p class="mt-0.5 truncate text-sm text-muted-foreground">
             {{ periodLabel }}
-            <span v-if="(cart?.problemCount ?? 0) > 0" class="ml-2 inline-flex items-center gap-1 text-status-danger">
+            <span
+              v-if="(cart?.problemCount ?? 0) > 0"
+              class="ml-2 inline-flex items-center gap-1 text-status-danger"
+            >
               <AlertTriangle class="size-3.5" aria-hidden="true" />
               {{ cart?.problemCount }}
             </span>
@@ -26,7 +33,13 @@
           <Button variant="outline" voice="sentence" class="u-touch" @click="openSheet">
             {{ $t('reservations.cart.review') }}
           </Button>
-          <Button v-if="items.length > 0" as-child variant="brand" class="u-touch" @click="sheetOpen = false">
+          <Button
+            v-if="items.length > 0"
+            as-child
+            variant="brand"
+            class="u-touch"
+            @click="sheetOpen = false"
+          >
             <Link :href="route('reservations.create')">
               {{ $t('reservations.cart.continue_short') }}
               <ArrowRight class="size-4" aria-hidden="true" />
@@ -40,8 +53,8 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { AlertTriangle, ArrowRight } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
@@ -53,7 +66,9 @@ import { useReservationCart } from './useReservationCart';
 const shellFocus = useShellFocus();
 const { cart, items, hasDraft, period, openSheet, sheetOpen } = useReservationCart();
 
-const periodLabel = computed(() => (period.value
-  ? formatReservationPeriod(period.value.start, period.value.end)
-  : $t('reservations.cart.no_period')));
+const periodLabel = computed(() =>
+  period.value
+    ? formatReservationPeriod(period.value.start, period.value.end)
+    : $t('reservations.cart.no_period'),
+);
 </script>

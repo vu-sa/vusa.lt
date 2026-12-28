@@ -20,7 +20,7 @@ const meta = preview.meta({
   decorators: [formStage({ apiRoutes: mergePreviewRoutes })],
   parameters: { controls: { include: [] }, docs: { story: { inline: false, height: '240px' } } },
   args: { records: mergeRecords, keepableIds: [mergeRecords[0]!.id] },
-  render: args => ({
+  render: (args) => ({
     components: { OverlayTrigger, ReservationMergeDialog },
     setup: () => ({ args }),
     template: `
@@ -39,7 +39,9 @@ export const Preview = meta.story({
 
     await openOverlay(context);
     const dialog = within(await screen.findByRole('dialog'));
-    const description = await dialog.findByRole('textbox', { name: trans('reservations.merge.description') });
+    const description = await dialog.findByRole('textbox', {
+      name: trans('reservations.merge.description'),
+    });
     await userEvent.clear(description);
     await userEvent.type(description, 'Įrangą atsiimsime skaitykloje.');
     await expect(description).toHaveValue('Įrangą atsiimsime skaitykloje.');
@@ -65,7 +67,9 @@ export const CandidateSearch = meta.story({
     apiRoutes: {
       '/mock/api.v1.admin.mergeCandidates.index': (_: unknown, url: URL) => {
         const query = url.searchParams.get('query')?.toLocaleLowerCase('lt');
-        return { data: query && candidate.label.toLocaleLowerCase('lt').includes(query) ? [candidate] : [] };
+        return {
+          data: query && candidate.label.toLocaleLowerCase('lt').includes(query) ? [candidate] : [],
+        };
       },
     },
   },
@@ -76,8 +80,12 @@ export const CandidateSearch = meta.story({
     const dialog = within(await screen.findByRole('dialog'));
     const search = await dialog.findByPlaceholderText(trans('Ieškoti pagal pavadinimą'));
     await userEvent.type(search, 'Skaityklos');
-    await userEvent.click(await dialog.findByRole('button', { name: new RegExp(`^${candidate.label}`) }));
-    await expect(await dialog.findByRole('textbox', { name: trans('reservations.merge.description') })).toBeVisible();
+    await userEvent.click(
+      await dialog.findByRole('button', { name: new RegExp(`^${candidate.label}`) }),
+    );
+    await expect(
+      await dialog.findByRole('textbox', { name: trans('reservations.merge.description') }),
+    ).toBeVisible();
   },
 });
 

@@ -25,12 +25,12 @@ daiktus gali tvirtinti skirtingų padalinių valdytojai.
 Rezervuoti gali **kiekvienas** prisijungęs narys, todėl sritis rodoma visiems. Ką joje gali daryti,
 lemia tavo atsakomybės.
 
-| Skiltis | Adresas | Bet kuris narys | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus |
-|---|---|---|---|
-| Apžvalga | `/mano/dashboard/reservations` | Savo rezervacijos | Taip pat laukiančios sprendimo |
-| Rezervacijos | `/mano/reservations` | Tik savo rezervacijos | Visos jo padalinio išteklių rezervacijos |
-| Ištekliai | `/mano/resources` | Visų padalinių ištekliai, gali rezervuoti | Taip pat kuria ir redaguoja savo padalinio |
-| Kategorijos | `/mano/resourceCategories` | – | Kuria ir redaguoja |
+| Skiltis      | Adresas                        | Bet kuris narys                           | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus |
+| ------------ | ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Apžvalga     | `/mano/dashboard/reservations` | Savo rezervacijos                         | Taip pat laukiančios sprendimo                                                                                            |
+| Rezervacijos | `/mano/reservations`           | Tik savo rezervacijos                     | Visos jo padalinio išteklių rezervacijos                                                                                  |
+| Ištekliai    | `/mano/resources`              | Visų padalinių ištekliai, gali rezervuoti | Taip pat kuria ir redaguoja savo padalinio                                                                                |
+| Kategorijos  | `/mano/resourceCategories`     | –                                         | Kuria ir redaguoja                                                                                                        |
 
 Mygtukas **Veiksmai** šioje srityje siūlo veiksmą **Nauja rezervacija**.
 
@@ -58,13 +58,13 @@ išteklius ištrinti visam laikui. Pranešimų apimtį atskirai nustato rezervac
 paskirtis; įprastai ji apima paties CB daiktus. Taip galima padėti bet kuriam padaliniui, bet
 nebūti užverstam visos organizacijos užklausomis.
 
-| | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
-|---|---|---|
-| Kuria ir redaguoja išteklius | Savo padalinio | Visų padalinių |
-| Ištrina išteklius visam laikui | – | ✓ |
-| Tvirtina, išduoda, pažymi grąžintus | Savo padalinio daiktus | Bet kurio padalinio daiktus |
-| Gauna peržiūrą ir pranešimą | **Administruoti padalinio rezervacijas ir resursus** – pagal paskirties apimtį | Tik jei pareigybei papildomai suteikta rezervacijų administravimo paskirtis |
-| Mato apžvalgoje „Patvirtink“ | Savo padalinio daiktus | Visų padalinių daiktus |
+|                                     | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt  |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Kuria ir redaguoja išteklius        | Savo padalinio                                                                                                            | Visų padalinių                                                              |
+| Ištrina išteklius visam laikui      | –                                                                                                                         | ✓                                                                           |
+| Tvirtina, išduoda, pažymi grąžintus | Savo padalinio daiktus                                                                                                    | Bet kurio padalinio daiktus                                                 |
+| Gauna peržiūrą ir pranešimą         | **Administruoti padalinio rezervacijas ir resursus** – pagal paskirties apimtį                                            | Tik jei pareigybei papildomai suteikta rezervacijų administravimo paskirtis |
+| Mato apžvalgoje „Patvirtink“        | Savo padalinio daiktus                                                                                                    | Visų padalinių daiktus                                                      |
 
 ::: tip Kada kreiptis į CB
 Jei padalinio administratorius ilgai nesprendžia užklausos (pvz., atostogauja), atsakomybę
@@ -96,12 +96,12 @@ Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo atsak
 
 **Išteklių administratoriai** mato savo padalinio išteklius, suskirstytus pagal kitą veiksmą:
 
-| Skiltis | Kas joje | Data eilutėje |
-|---|---|---|
-| **Patvirtink** | Pateiktos užklausos, kurių laikas dar nepasibaigė | Atsiėmimas |
-| **Išduok** | Patvirtinti, bet dar neatsiimti ištekliai | Atsiėmimas |
-| **Susigrąžink** | Visi išduoti ištekliai, taip pat ir seniai vėluojantys | Grąžinimas |
-| **Užbaik senas** | Rezervacijos, kurių laikas pasibaigė, bet ištekliai nebuvo išduoti | Pabaiga |
+| Skiltis          | Kas joje                                                           | Data eilutėje |
+| ---------------- | ------------------------------------------------------------------ | ------------- |
+| **Patvirtink**   | Pateiktos užklausos, kurių laikas dar nepasibaigė                  | Atsiėmimas    |
+| **Išduok**       | Patvirtinti, bet dar neatsiimti ištekliai                          | Atsiėmimas    |
+| **Susigrąžink**  | Visi išduoti ištekliai, taip pat ir seniai vėluojantys             | Grąžinimas    |
+| **Užbaik senas** | Rezervacijos, kurių laikas pasibaigė, bet ištekliai nebuvo išduoti | Pabaiga       |
 
 - Kai bent vienas išteklius vėluoja, **Susigrąžink** rodoma pirma.
 - Raudonai pažymėtas vėluojantis grąžinimas, oranžine spalva – atsiėmimas per artimiausias 48 val. arba jau praėjęs.

@@ -12,10 +12,14 @@
       <!-- The same stepper shape as the header's text-size control: an ordered scale is a
            bigger/smaller operation, and the filled segments say where you are on it without
            four labels to read. -->
-      <div class="flex items-stretch border border-border" role="group" aria-labelledby="reading-size-label">
+      <div
+        class="flex items-stretch border border-border"
+        role="group"
+        aria-labelledby="reading-size-label"
+      >
         <button
           type="button"
-          class="flex size-8 items-center justify-center border-r border-border text-foreground transition-colors hover:bg-secondary disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          class="flex size-8 items-center justify-center border-r border-border text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-transparent"
           :disabled="stepIndex === 0"
           :aria-label="$t('accessibility.reading_size_decrease')"
           @click="step(-1)"
@@ -33,7 +37,7 @@
 
         <button
           type="button"
-          class="flex size-8 items-center justify-center border-l border-border text-foreground transition-colors hover:bg-secondary disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          class="flex size-8 items-center justify-center border-l border-border text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-30 disabled:hover:bg-transparent"
           :disabled="stepIndex === READING_SCALES.length - 1"
           :aria-label="$t('accessibility.reading_size_increase')"
           @click="step(1)"
@@ -52,7 +56,6 @@
 <script setup lang="ts">
 import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-
 import IFluentAdd24Regular from '~icons/fluent/add-24-regular';
 import IFluentSubtract24Regular from '~icons/fluent/subtract-24-regular';
 import IFluentTextFontSize24Regular from '~icons/fluent/text-font-size-24-regular';

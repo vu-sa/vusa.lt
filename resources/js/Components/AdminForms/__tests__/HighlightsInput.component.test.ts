@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
 import type { Editor } from '@tiptap/core';
+import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import HighlightsInput from '../HighlightsInput.vue';
@@ -11,12 +11,18 @@ enableAutoUnmount(afterEach);
 
 async function mountInput(points: Points) {
   const wrapper: VueWrapper = mount(HighlightsInput, {
-    props: { 'modelValue': points, 'onUpdate:modelValue': (value: Points): void => { void wrapper.setProps({ modelValue: value }); } },
+    props: {
+      modelValue: points,
+      'onUpdate:modelValue': (value: Points): void => {
+        void wrapper.setProps({ modelValue: value });
+      },
+    },
     attachTo: document.body,
   });
   await nextTick();
   const rows = () => wrapper.findAll('[data-testid="highlight-row"]');
-  const editorAt = (index: number) => (rows()[index]!.get('.ProseMirror').element as unknown as { editor: Editor }).editor;
+  const editorAt = (index: number) =>
+    (rows()[index]!.get('.ProseMirror').element as unknown as { editor: Editor }).editor;
   const type = async (index: number, html: string) => {
     editorAt(index).commands.setContent(html, { emitUpdate: true });
     await nextTick();
@@ -28,7 +34,14 @@ async function mountInput(points: Points) {
     await nextTick();
   };
 
-  return { wrapper, rows, type, press, points: () => (wrapper.props() as { modelValue?: Points }).modelValue, text: (index: number) => rows()[index]!.get('.ProseMirror').text() };
+  return {
+    wrapper,
+    rows,
+    type,
+    press,
+    points: () => (wrapper.props() as { modelValue?: Points }).modelValue,
+    text: (index: number) => rows()[index]!.get('.ProseMirror').text(),
+  };
 }
 
 describe('HighlightsInput', () => {
@@ -64,7 +77,11 @@ describe('HighlightsInput', () => {
   });
 
   it('takes a point away with its button and a cleared one with Backspace', async () => {
-    const { wrapper, rows, type, press, points, text } = await mountInput(['Pirmas', 'Antras', 'Trečias']);
+    const { wrapper, rows, type, press, points, text } = await mountInput([
+      'Pirmas',
+      'Antras',
+      'Trečias',
+    ]);
 
     await rows()[1]!.get('button[aria-label="Šalinti 2"]').trigger('click');
     expect(points()).toEqual(['Pirmas', 'Trečias']);

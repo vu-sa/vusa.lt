@@ -1,17 +1,18 @@
-import { customRef, ref, watch, type Ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { customRef, ref, watch, type Ref } from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import type { AdminSearchConfig } from '@/Search/core/types';
 
 // Deadlines must be checked on access even when no reactive dependency changed.
-const readAtAccess = (read: () => boolean): Readonly<Ref<boolean>> => customRef(track => ({
-  get: () => {
-    track();
-    return read();
-  },
-  set: () => {},
-}));
+const readAtAccess = (read: () => boolean): Readonly<Ref<boolean>> =>
+  customRef((track) => ({
+    get: () => {
+      track();
+      return read();
+    },
+    set: () => {},
+  }));
 
 function createSearchSession() {
   const config = ref<AdminSearchConfig | null>(null);
@@ -22,7 +23,9 @@ function createSearchSession() {
   let userId: string | number | null | undefined;
   let pending: Promise<void> | null = null;
 
-  const hasExpired = readAtAccess(() => !!config.value?.expiresAt && Date.now() / 1000 > config.value.expiresAt - 60);
+  const hasExpired = readAtAccess(
+    () => !!config.value?.expiresAt && Date.now() / 1000 > config.value.expiresAt - 60,
+  );
   const isRateLimited = readAtAccess(() => Date.now() < rateLimitedUntil.value);
 
   function reset() {
@@ -41,7 +44,8 @@ function createSearchSession() {
   }
 
   function assertCurrent(requestGeneration: number) {
-    if (requestGeneration !== generation.value) throw new DOMException('Search session changed', 'AbortError');
+    if (requestGeneration !== generation.value)
+      throw new DOMException('Search session changed', 'AbortError');
   }
 
   async function request(refresh: boolean): Promise<void> {
@@ -60,7 +64,10 @@ function createSearchSession() {
     pending = (async () => {
       try {
         const result = refresh
-          ? await apiRequest<{ success: boolean; config?: AdminSearchConfig }>(route('api.v1.admin.search.refreshKey'), { method: 'POST', raw: true })
+          ? await apiRequest<{ success: boolean; config?: AdminSearchConfig }>(
+              route('api.v1.admin.search.refreshKey'),
+              { method: 'POST', raw: true },
+            )
           : await apiRequest<AdminSearchConfig>(route('api.v1.admin.search.config'));
         assertCurrent(requestGeneration);
         if (result.status === 0) throw new TypeError(result.message ?? 'Network error');
@@ -72,23 +79,23 @@ function createSearchSession() {
           }
           if (result.status === 401) throw new Error('Unauthorized - please log in');
           if (result.status === 503) throw new Error('Typesense search is not configured');
-          throw new Error(`Failed to ${refresh ? 'refresh search key' : 'load search configuration'} (HTTP ${result.status})`);
+          throw new Error(
+            `Failed to ${refresh ? 'refresh search key' : 'load search configuration'} (HTTP ${result.status})`,
+          );
         }
         if (refresh) {
           const data = result.data as { success: boolean; config?: AdminSearchConfig } | null;
           if (!data?.success || !data.config) throw new Error('Failed to refresh search key');
           config.value = data.config;
-        }
-        else {
+        } else {
           if (result.data === null) throw new SyntaxError('Unexpected end of JSON input');
           config.value = result.data as AdminSearchConfig;
         }
-      }
-      catch (error: unknown) {
+      } catch (error: unknown) {
         if (requestGeneration !== generation.value) throw error;
-        configError.value = error instanceof Error ? error.message : 'Failed to load search configuration';
-      }
-      finally {
+        configError.value =
+          error instanceof Error ? error.message : 'Failed to load search configuration';
+      } finally {
         if (requestGeneration === generation.value) {
           isConfigLoading.value = false;
           pending = null;
@@ -98,7 +105,19 @@ function createSearchSession() {
     return pending;
   }
 
-  return { config, isConfigLoading, configError, rateLimitedUntil, generation, hasExpired, isRateLimited, identify, reset, assertCurrent, request };
+  return {
+    config,
+    isConfigLoading,
+    configError,
+    rateLimitedUntil,
+    generation,
+    hasExpired,
+    isRateLimited,
+    identify,
+    reset,
+    assertCurrent,
+    request,
+  };
 }
 
 const browserSession = createSearchSession();
@@ -110,7 +129,11 @@ export function clearAdminSearchSession() {
 export function useAdminSearchSession() {
   const page = usePage();
   const session = typeof window === 'undefined' ? createSearchSession() : browserSession;
-  watch(() => page.props.auth?.user?.id, id => session.identify(id), { immediate: true, flush: 'sync' });
+  watch(
+    () => page.props.auth?.user?.id,
+    (id) => session.identify(id),
+    { immediate: true, flush: 'sync' },
+  );
   return {
     ...session,
     fetchConfig: () => session.request(false),

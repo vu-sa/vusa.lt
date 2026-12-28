@@ -11,21 +11,25 @@ function setVisibility(state: DocumentVisibilityState) {
 }
 
 function weatherResponse(city: string) {
-  return new Response(JSON.stringify({
-    success: true,
-    data: { city, snow: 1, wind: 3, isDay: true, temperature: -2 },
-  }));
+  return new Response(
+    JSON.stringify({
+      success: true,
+      data: { city, snow: 1, wind: 3, isDay: true, temperature: -2 },
+    }),
+  );
 }
 
 function mountConsumer(initiallyEnabled = true) {
   const enabled = ref(initiallyEnabled);
   let sky!: ReturnType<typeof useCityWeather>;
-  const wrapper = mount(defineComponent({
-    setup() {
-      sky = useCityWeather(() => enabled.value);
-      return () => h('div');
-    },
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        sky = useCityWeather(() => enabled.value);
+        return () => h('div');
+      },
+    }),
+  );
 
   return {
     enabled,

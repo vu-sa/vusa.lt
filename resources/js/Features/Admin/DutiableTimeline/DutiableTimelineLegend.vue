@@ -24,10 +24,14 @@
               class="h-2.5 w-5 shrink-0"
               :style="{
                 backgroundColor: entry.fill,
-                border: entry.stroke ? `1.5px ${entry.dashed ? 'dashed' : 'solid'} ${entry.stroke}` : undefined,
+                border: entry.stroke
+                  ? `1.5px ${entry.dashed ? 'dashed' : 'solid'} ${entry.stroke}`
+                  : undefined,
               }"
             />
-            <span class="text-muted-foreground">{{ $t(`dutiables.timeline.legend.${entry.key}`) }}</span>
+            <span class="text-muted-foreground">{{
+              $t(`dutiables.timeline.legend.${entry.key}`)
+            }}</span>
           </li>
         </ul>
       </div>
@@ -52,8 +56,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Info } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
@@ -75,6 +79,11 @@ const entries = computed(() => [
   { key: 'former', fill: props.colors.former, stroke: undefined, dashed: false },
   { key: 'derived', fill: props.colors.derived, stroke: props.colors.derivedStroke, dashed: true },
   { key: 'staged', fill: props.colors.staged, stroke: undefined, dashed: false },
-  { key: 'cross_tenant', fill: props.colors.active, stroke: props.colors.crossTenantStroke, dashed: false },
+  {
+    key: 'cross_tenant',
+    fill: props.colors.active,
+    stroke: props.colors.crossTenantStroke,
+    dashed: false,
+  },
 ]);
 </script>

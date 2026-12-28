@@ -35,7 +35,11 @@
               {{ $t('Ką reiškia kiekvienas laukas?') }}
             </h3>
             <dl class="divide-y divide-border border-y border-border">
-              <div v-for="item in voteFieldExplanations" :key="item.field" class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <div
+                v-for="item in voteFieldExplanations"
+                :key="item.field"
+                class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4"
+              >
                 <dt class="text-sm font-medium text-foreground">
                   {{ $t(item.label) }}
                 </dt>
@@ -59,7 +63,11 @@
               {{ $t('voting.help_tips_title') }}
             </h3>
             <ul class="space-y-2">
-              <li v-for="tip in TIPS" :key="tip" class="flex items-start gap-2 text-sm text-muted-foreground">
+              <li
+                v-for="tip in TIPS"
+                :key="tip"
+                class="flex items-start gap-2 text-sm text-muted-foreground"
+              >
                 <Check class="mt-0.5 size-4 shrink-0 text-status-success" />
                 {{ $t(tip) }}
               </li>
@@ -74,7 +82,11 @@
               {{ $t('voting.help_agenda_status_description') }}
             </p>
             <dl class="divide-y divide-border border-y border-border">
-              <div v-for="item in agendaStatusExplanations" :key="item.status" class="grid gap-2 py-3 sm:grid-cols-[14rem_1fr] sm:gap-4">
+              <div
+                v-for="item in agendaStatusExplanations"
+                :key="item.status"
+                class="grid gap-2 py-3 sm:grid-cols-[14rem_1fr] sm:gap-4"
+              >
                 <dt>
                   <StatusBadge :status="agendaItemStatuses[item.status]" />
                 </dt>
@@ -85,7 +97,9 @@
             </dl>
           </section>
 
-          <p class="flex items-center gap-2 border-y border-border py-3 text-sm text-muted-foreground">
+          <p
+            class="flex items-center gap-2 border-y border-border py-3 text-sm text-muted-foreground"
+          >
             <MessageCircle class="size-4 shrink-0" />
             {{ $t('voting.help_contact') }}
           </p>
@@ -102,9 +116,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Check, HelpCircle, MessageCircle } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';

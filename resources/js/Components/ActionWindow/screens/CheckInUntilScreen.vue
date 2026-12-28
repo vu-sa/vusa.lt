@@ -1,7 +1,7 @@
 <template>
   <ActionWindowScreen :title="$t('action_window.check_in.until.title')" :subtitle>
     <!-- Explanation, not a warning: nothing is wrong, so it takes no status colour. -->
-    <div class="mb-4 flex gap-3 border border-border u-inset p-3">
+    <div class="mb-4 flex gap-3 u-inset border border-border p-3">
       <Info class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div class="text-sm">
         <p class="font-medium text-foreground">
@@ -39,7 +39,11 @@
       </ActionChoiceList>
 
       <p v-if="nextMeetingCap" class="mt-3 text-xs text-muted-foreground">
-        {{ $t('action_window.check_in.until.next_meeting_cap', { date: dates.day(nextMeetingCap.meeting) }) }}
+        {{
+          $t('action_window.check_in.until.next_meeting_cap', {
+            date: dates.day(nextMeetingCap.meeting),
+          })
+        }}
       </p>
     </template>
 
@@ -72,22 +76,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarOff, CalendarSearch, ChevronLeft, Info } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted, watch } from 'vue';
 
-import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
-import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { Skeleton } from '@/Components/ui/skeleton';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
+import { useActionWindowData } from '@/Composables/useActionWindowData';
 
-import { toPickerDate, useWindowDates } from '../useWindowDates';
-import ActionWindowScreen from '../ActionWindowScreen.vue';
-import ActionWindowPrimaryButton from '../ActionWindowPrimaryButton.vue';
-import ActionChoiceList from '../ActionChoiceList.vue';
 import ActionChoiceButton from '../ActionChoiceButton.vue';
+import ActionChoiceList from '../ActionChoiceList.vue';
+import ActionWindowPrimaryButton from '../ActionWindowPrimaryButton.vue';
+import ActionWindowScreen from '../ActionWindowScreen.vue';
+import { toPickerDate, useWindowDates } from '../useWindowDates';
 
 /** StoreInstitutionCheckInRequest refuses an end date beyond this. */
 const MAX_MONTHS_AHEAD = 3;
@@ -98,7 +102,8 @@ const dates = useWindowDates();
 
 onMounted(load);
 
-const startOfDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+const startOfDay = (date: Date): Date =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 const addDays = (date: Date, days: number): Date => {
   const shifted = new Date(date);
@@ -120,18 +125,26 @@ const maxDate = (() => {
   return date;
 })();
 
-const institution = computed(() => institutions.value.find(item => item.id === draft.institution?.id));
+const institution = computed(() =>
+  institutions.value.find((item) => item.id === draft.institution?.id),
+);
 
 // The server suggests where the silence began, so the rep confirms the past instead of only promising the future.
-const from = computed(() => institution.value?.check_in_from ? fromIsoDate(institution.value.check_in_from) : today);
-const reason = computed(() => institution.value?.check_in_from ? institution.value.check_in_from_reason ?? 'today' : 'today');
+const from = computed(() =>
+  institution.value?.check_in_from ? fromIsoDate(institution.value.check_in_from) : today,
+);
+const reason = computed(() =>
+  institution.value?.check_in_from ? (institution.value.check_in_from_reason ?? 'today') : 'today',
+);
 
-const subtitle = computed(() => isLoading.value
-  ? undefined
-  : $t('action_window.check_in.until.subtitle', {
-      date: dates.day(from.value),
-      reason: $t(`action_window.check_in.until.reasons.${reason.value}`),
-    }));
+const subtitle = computed(() =>
+  isLoading.value
+    ? undefined
+    : $t('action_window.check_in.until.subtitle', {
+        date: dates.day(from.value),
+        reason: $t(`action_window.check_in.until.reasons.${reason.value}`),
+      }),
+);
 
 /** The server rejects a period containing a meeting, so an upcoming one ends it the day before. */
 const nextMeetingCap = computed(() => {
@@ -147,15 +160,21 @@ const presets = computed(() => {
   const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
   const candidates = [
     { key: 'until_today', label: $t('action_window.check_in.until.until_today'), date: today },
-    { key: 'two_weeks', label: $t('action_window.check_in.until.two_weeks'), date: addDays(today, 14) },
+    {
+      key: 'two_weeks',
+      label: $t('action_window.check_in.until.two_weeks'),
+      date: addDays(today, 14),
+    },
     { key: 'month_end', label: $t('action_window.check_in.until.month_end'), date: endOfMonth },
   ];
   const seen = new Set<number>();
 
   return candidates
-    .map(candidate => ({
+    .map((candidate) => ({
       ...candidate,
-      date: [candidate.date, nextMeetingCap.value?.end ?? maxDate, maxDate].reduce((a, b) => (a < b ? a : b)),
+      date: [candidate.date, nextMeetingCap.value?.end ?? maxDate, maxDate].reduce((a, b) =>
+        a < b ? a : b,
+      ),
     }))
     .filter((candidate) => {
       if (candidate.date <= from.value || seen.has(candidate.date.getTime())) {
@@ -170,9 +189,10 @@ const presets = computed(() => {
 
       return {
         ...candidate,
-        detail: candidate.key === 'until_today'
-          ? $t('action_window.check_in.until.until_today_detail', { range })
-          : range,
+        detail:
+          candidate.key === 'until_today'
+            ? $t('action_window.check_in.until.until_today_detail', { range })
+            : range,
       };
     });
 });
@@ -181,9 +201,13 @@ const custom = useScreenState('custom', () => false);
 const startDate = useScreenState<Date>('startDate', () => toPickerDate(today));
 const endDate = useScreenState<Date>('endDate', () => toPickerDate(addDays(today, 14)));
 
-watch(from, (value) => {
-  startDate.value = toPickerDate(value);
-}, { immediate: true });
+watch(
+  from,
+  (value) => {
+    startDate.value = toPickerDate(value);
+  },
+  { immediate: true },
+);
 
 const isValidRange = computed(() => endDate.value > startDate.value && endDate.value <= maxDate);
 
@@ -191,8 +215,11 @@ const isValidRange = computed(() => endDate.value > startDate.value && endDate.v
 const toIsoDate = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-const pickedOtherEnd = computed(() => !!draft.checkIn.endDate
-  && !presets.value.some(preset => toIsoDate(preset.date) === draft.checkIn.endDate));
+const pickedOtherEnd = computed(
+  () =>
+    !!draft.checkIn.endDate &&
+    !presets.value.some((preset) => toIsoDate(preset.date) === draft.checkIn.endDate),
+);
 
 const pick = (start: Date, end: Date) => {
   updateCheckIn({ startDate: toIsoDate(start), endDate: toIsoDate(end > maxDate ? maxDate : end) });

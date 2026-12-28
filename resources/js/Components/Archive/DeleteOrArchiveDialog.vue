@@ -23,8 +23,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { trans as $t, transChoice } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { ConfirmDialog } from '@/Components/Patterns';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -45,32 +45,42 @@ const props = defineProps<{
 const emit = defineEmits<{ delete: []; archived: [] }>();
 const open = defineModel<boolean>('open', { required: true });
 
-const answer = ref<{ history: string | null; can_archive: boolean; duties_count: number } | null>(null);
+const answer = ref<{ history: string | null; can_archive: boolean; duties_count: number } | null>(
+  null,
+);
 const loading = ref(false);
 
 const notes = computed(() => {
   const duties = answer.value?.duties_count ?? 0;
-  const along = duties > 0 ? $t('trash.duties_go_along', { duties: `${duties} ${transChoice('entities.duty.model', duties)}` }) : null;
+  const along =
+    duties > 0
+      ? $t('trash.duties_go_along', {
+          duties: `${duties} ${transChoice('entities.duty.model', duties)}`,
+        })
+      : null;
 
   return [props.note, along].filter(Boolean).join(' ') || undefined;
 });
 
 // A refused archiving reopens its dialog, which must keep its reason, so the answer stays until the next record.
-watch([open, () => props.recordId], async ([isOpen, id], [, previousId]) => {
-  if (id !== previousId) answer.value = null;
-  if (!isOpen || answer.value?.history) return;
+watch(
+  [open, () => props.recordId],
+  async ([isOpen, id], [, previousId]) => {
+    if (id !== previousId) answer.value = null;
+    if (!isOpen || answer.value?.history) return;
 
-  loading.value = true;
-  try {
-    const api = useApi<{ history: string | null; can_archive: boolean; duties_count: number }>(
-      route('api.v1.admin.trash.history', { collection: props.entity, id: String(id) }),
-      { immediate: false },
-    );
-    await api.execute();
-    if (id === props.recordId) answer.value = api.data.value ?? null;
-  }
-  finally {
-    loading.value = false;
-  }
-}, { immediate: true });
+    loading.value = true;
+    try {
+      const api = useApi<{ history: string | null; can_archive: boolean; duties_count: number }>(
+        route('api.v1.admin.trash.history', { collection: props.entity, id: String(id) }),
+        { immediate: false },
+      );
+      await api.execute();
+      if (id === props.recordId) answer.value = api.data.value ?? null;
+    } finally {
+      loading.value = false;
+    }
+  },
+  { immediate: true },
+);
 </script>

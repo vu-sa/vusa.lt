@@ -2,7 +2,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { shallowRef } from 'vue';
 import { toast } from 'vue-sonner';
 
-import { hasRelatedTrash, type RelatedTrash, type RelatedTrashCollection } from '@/Components/Collection/relatedTrash';
+import {
+  hasRelatedTrash,
+  type RelatedTrash,
+  type RelatedTrashCollection,
+} from '@/Components/Collection/relatedTrash';
 import { apiRequest, SESSION_EXPIRED_STATUS } from '@/Composables/apiRequest';
 
 export type RelatedChoice = { collection: RelatedTrashCollection; id: string }[];
@@ -27,7 +31,12 @@ const question = shallowRef<RestoreQuestion | null>(null);
 let asking = false;
 
 /** Restores at once, or first asks what else should leave the trash with it. */
-async function restoreWithRelated({ collection, ids, name, restore }: RestoreRequest): Promise<void> {
+async function restoreWithRelated({
+  collection,
+  ids,
+  name,
+  restore,
+}: RestoreRequest): Promise<void> {
   if (!hasRelatedTrash(collection)) {
     restore();
     return;
@@ -36,10 +45,13 @@ async function restoreWithRelated({ collection, ids, name, restore }: RestoreReq
 
   asking = true;
   try {
-    const answer = await apiRequest<RelatedTrash>(route('api.v1.admin.trash.related', { collection, ids }));
+    const answer = await apiRequest<RelatedTrash>(
+      route('api.v1.admin.trash.related', { collection, ids }),
+    );
 
     if (!answer.ok || !answer.data) {
-      if (answer.status !== SESSION_EXPIRED_STATUS) toast.error(answer.message ?? $t('trash.restore_failed'));
+      if (answer.status !== SESSION_EXPIRED_STATUS)
+        toast.error(answer.message ?? $t('trash.restore_failed'));
       return;
     }
     if (answer.data.items.length === 0) {
@@ -48,8 +60,7 @@ async function restoreWithRelated({ collection, ids, name, restore }: RestoreReq
     }
 
     question.value = { ...answer.data, name, count: ids.length, restore };
-  }
-  finally {
+  } finally {
     asking = false;
   }
 }

@@ -16,31 +16,38 @@ interface Args {
   state: 'open' | 'empty';
 }
 
-const openRowsFor = (scope: Args['scope']) => (scope === 'mine'
-  ? taskRows.filter(task => task.users?.some(user => user.id === people[0]?.id))
-  : taskRows);
+const openRowsFor = (scope: Args['scope']) =>
+  scope === 'mine'
+    ? taskRows.filter((task) => task.users?.some((user) => user.id === people[0]?.id))
+    : taskRows;
 
-const completedRowsFor = (scope: Args['scope']) => (scope === 'mine'
-  ? [completedTask].filter(task => task.users?.some(user => user.id === people[0]?.id))
-  : [completedTask]);
+const completedRowsFor = (scope: Args['scope']) =>
+  scope === 'mine'
+    ? [completedTask].filter((task) => task.users?.some((user) => user.id === people[0]?.id))
+    : [completedTask];
 
 /** Answers the list's own requests the way `BuildTaskIndexQuery` narrows them. */
 const listing = (scope: Args['scope'], state: Args['state']) => (_request: unknown, url: URL) => {
   const query = url.searchParams;
   const completion = query.get('completion') ?? 'pending';
   const wanted = (field: string) => [...query.getAll(field), ...query.getAll(`${field}[]`)];
-  const isWanted = (field: string, value?: string | null) => wanted(field).length === 0 || wanted(field).includes(value ?? '');
+  const isWanted = (field: string, value?: string | null) =>
+    wanted(field).length === 0 || wanted(field).includes(value ?? '');
   const search = (query.get('search') ?? '').toLocaleLowerCase('lt');
   const pool = [...openRowsFor(scope), ...completedRowsFor(scope)];
-  const items = state === 'empty'
-    ? []
-    : pool.filter(task => (completion === 'all' || Boolean(task.completed_at) === (completion === 'completed'))
-      && (query.get('overdue') !== '1' || task.is_overdue)
-      && (query.get('auto') !== '1' || !task.can_be_manually_completed)
-      && (query.get('assigned') !== 'me' || task.users?.[0]?.id === people[0]?.id)
-      && isWanted('action_type', task.action_type)
-      && isWanted('taskable_type', task.taskable_type)
-      && task.name.toLocaleLowerCase('lt').includes(search));
+  const items =
+    state === 'empty'
+      ? []
+      : pool.filter(
+          (task) =>
+            (completion === 'all' || Boolean(task.completed_at) === (completion === 'completed')) &&
+            (query.get('overdue') !== '1' || task.is_overdue) &&
+            (query.get('auto') !== '1' || !task.can_be_manually_completed) &&
+            (query.get('assigned') !== 'me' || task.users?.[0]?.id === people[0]?.id) &&
+            isWanted('action_type', task.action_type) &&
+            isWanted('taskable_type', task.taskable_type) &&
+            task.name.toLocaleLowerCase('lt').includes(search),
+        );
 
   return { data: { items, total: items.length, current_page: 1, last_page: 1, per_page: 20 } };
 };
@@ -68,17 +75,27 @@ const meta = preview.type<{ args: Args }>().meta({
         linkedTask: null,
         taskCounts: {
           pending: data.length,
-          overdue: data.filter(task => task.is_overdue).length,
-          auto: data.filter(task => task.can_be_manually_completed === false).length,
-          assigned: data.filter(task => task.users?.some(user => user.id === people[0]?.id)).length,
+          overdue: data.filter((task) => task.is_overdue).length,
+          auto: data.filter((task) => task.can_be_manually_completed === false).length,
+          assigned: data.filter((task) => task.users?.some((user) => user.id === people[0]?.id))
+            .length,
           completed: completed.length,
           past_terms: 0,
         },
         canViewAllTasks: true,
-        tenants: scope === 'tenant' ? [{ id: 1, shortname: 'VU SA' }, { id: 3, shortname: 'VU SA MIF' }] : [],
+        tenants:
+          scope === 'tenant'
+            ? [
+                { id: 1, shortname: 'VU SA' },
+                { id: 3, shortname: 'VU SA MIF' },
+              ]
+            : [],
       };
     },
-    apiRoutes: ({ scope, state }) => ({ ...actionWindowRoutes, 'admin.tasks.index': listing(scope, state) }),
+    apiRoutes: ({ scope, state }) => ({
+      ...actionWindowRoutes,
+      'admin.tasks.index': listing(scope, state),
+    }),
   }),
 });
 

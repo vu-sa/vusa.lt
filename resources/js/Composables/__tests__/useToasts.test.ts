@@ -20,18 +20,21 @@ vi.mock('vue-sonner', () => ({
 const mockToast = vi.mocked(toast);
 
 // Simple reactive mock - just like Inertia would provide
-const createPage = () => reactive(createMockPage({
-  flash: {
-    success: null,
-    error: null,
-    info: null,
-    warning: null,
-  } as Partial<Record<'success' | 'error' | 'info' | 'warning', string | null>>,
-  app: {
-    env: 'local',
-  },
-  errors: {},
-}));
+const createPage = () =>
+  reactive(
+    createMockPage({
+      flash: {
+        success: null,
+        error: null,
+        info: null,
+        warning: null,
+      } as Partial<Record<'success' | 'error' | 'info' | 'warning', string | null>>,
+      app: {
+        env: 'local',
+      },
+      errors: {},
+    }),
+  );
 let mockPageProps: ReturnType<typeof createPage>['props'];
 
 // Mock Inertia usePage - keep it simple
@@ -135,7 +138,12 @@ describe('useToasts', () => {
     });
 
     test('shows a flash already present when the layout mounts (a full page load)', async () => {
-      mockPageProps.flash = { success: 'Saved before load', error: null, info: null, warning: null };
+      mockPageProps.flash = {
+        success: 'Saved before load',
+        error: null,
+        info: null,
+        warning: null,
+      };
       const { initializeToasts } = useToasts();
       scope.run(() => initializeToasts());
       await nextTick();
@@ -150,11 +158,14 @@ describe('useToasts', () => {
 
       await nextTick();
 
-      expect(mockToast.success).toHaveBeenCalledWith('Restored', { action: { label: 'common.open', onClick: expect.any(Function) } });
+      expect(mockToast.success).toHaveBeenCalledWith('Restored', {
+        action: { label: 'common.open', onClick: expect.any(Function) },
+      });
       expect(router.visit).not.toHaveBeenCalled();
       const action = mockToast.success.mock.calls[0]?.[1]?.action;
       expect(action && 'onClick' in action).toBe(true);
-      if (action && 'onClick' in action && typeof action.onClick === 'function') action.onClick(new MouseEvent('click'));
+      if (action && 'onClick' in action && typeof action.onClick === 'function')
+        action.onClick(new MouseEvent('click'));
       expect(router.visit).toHaveBeenCalledWith(url);
       expect(mockPageProps.flash.toast_action).toBeNull();
     });
@@ -164,7 +175,12 @@ describe('useToasts', () => {
       scope.run(() => initializeToasts());
       await nextTick();
 
-      mockPageProps.flash = { success: 'Moved', error: null, info: null, warning: 'Some files were skipped' };
+      mockPageProps.flash = {
+        success: 'Moved',
+        error: null,
+        info: null,
+        warning: 'Some files were skipped',
+      };
       await nextTick();
       expect(mockToast.success).toHaveBeenCalledWith('Moved');
       expect(mockToast.warning).toHaveBeenCalledWith('Some files were skipped');

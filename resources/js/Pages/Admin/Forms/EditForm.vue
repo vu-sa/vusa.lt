@@ -11,9 +11,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { router, type InertiaForm } from '@inertiajs/vue3';
 import { transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import FormForm from '@/Components/AdminForms/FormForm.vue';
 
@@ -26,7 +26,11 @@ const props = defineProps<{
 
 const formTitle = computed(() => {
   if (typeof props.form.name === 'object' && props.form.name) {
-    return (props.form.name as Record<string, string>).lt || (props.form.name as Record<string, string>).en || '';
+    return (
+      (props.form.name as Record<string, string>).lt ||
+      (props.form.name as Record<string, string>).en ||
+      ''
+    );
   }
   return String(props.form.name ?? '');
 });

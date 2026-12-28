@@ -12,9 +12,9 @@ const types = [
 
 describe('flattenTypeTree', () => {
   it('lists each parent before its children, siblings by title, and a type with a missing parent as a root', () => {
-    const nodes = flattenTypeTree(types, type => type.title);
+    const nodes = flattenTypeTree(types, (type) => type.title);
 
-    expect(nodes.map(node => [typePath(node), node.depth])).toEqual([
+    expect(nodes.map((node) => [typePath(node), node.depth])).toEqual([
       ['Atstovas', 0],
       ['Koordinatorius', 0],
       ['Koordinatorius › Administratorius', 1],
@@ -24,9 +24,12 @@ describe('flattenTypeTree', () => {
   });
 
   it('survives a parent cycle', () => {
-    const cyclic = [{ id: 1, title: 'A', parent_id: 2 }, { id: 2, title: 'B', parent_id: 1 }];
+    const cyclic = [
+      { id: 1, title: 'A', parent_id: 2 },
+      { id: 2, title: 'B', parent_id: 1 },
+    ];
 
-    expect(flattenTypeTree(cyclic, type => type.title)).toEqual([]);
+    expect(flattenTypeTree(cyclic, (type) => type.title)).toEqual([]);
   });
 });
 

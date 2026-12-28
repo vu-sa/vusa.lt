@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import type { ContentGrid } from '@/Types/contentParts';
@@ -38,7 +38,11 @@ describe('ContentGridEditor', () => {
   // moment an author reopened it for editing.
   it('does not wipe existing rows on mount', () => {
     const json_content = makeRows();
-    const options: ContentGrid['options'] = { gap: 'gap-4', mobileStacking: true, equalHeight: false };
+    const options: ContentGrid['options'] = {
+      gap: 'gap-4',
+      mobileStacking: true,
+      equalHeight: false,
+    };
 
     mount(ContentGridEditor, { props: { modelValue: json_content, options }, global: { stubs } });
 
@@ -50,7 +54,10 @@ describe('ContentGridEditor', () => {
   it('offers col-span-5 (40%) and col-span-7 (60%) as width options', () => {
     const json_content = makeRows();
     const wrapper = mount(ContentGridEditor, {
-      props: { modelValue: json_content, options: { gap: 'gap-4', mobileStacking: true, equalHeight: false } },
+      props: {
+        modelValue: json_content,
+        options: { gap: 'gap-4', mobileStacking: true, equalHeight: false },
+      },
       global: { stubs },
     });
 
@@ -64,12 +71,21 @@ describe('ContentGridEditor', () => {
     const json_content: ContentGrid['json_content'] = [
       {
         columns: [
-          { width: 'col-span-12', content: { type: 'card', value: { image: '/x.jpg', title: 'Kortelė', description: 'Aprašymas', href: '#' } } },
+          {
+            width: 'col-span-12',
+            content: {
+              type: 'card',
+              value: { image: '/x.jpg', title: 'Kortelė', description: 'Aprašymas', href: '#' },
+            },
+          },
         ],
       },
     ];
     const wrapper = mount(ContentGridEditor, {
-      props: { modelValue: json_content, options: { gap: 'gap-4', mobileStacking: true, equalHeight: false } },
+      props: {
+        modelValue: json_content,
+        options: { gap: 'gap-4', mobileStacking: true, equalHeight: false },
+      },
       global: { stubs },
     });
 
@@ -92,7 +108,10 @@ describe('ContentGridEditor', () => {
   it('offers the shared section options (title/subtitle/background/padding)', () => {
     const json_content = makeRows();
     const wrapper = mount(ContentGridEditor, {
-      props: { modelValue: json_content, options: { gap: 'gap-4', mobileStacking: true, equalHeight: false } },
+      props: {
+        modelValue: json_content,
+        options: { gap: 'gap-4', mobileStacking: true, equalHeight: false },
+      },
       global: { stubs },
     });
 
@@ -109,11 +128,16 @@ describe('ContentGridEditor', () => {
       },
     ];
     const wrapper = mount(ContentGridEditor, {
-      props: { modelValue: json_content, options: { gap: 'gap-4', mobileStacking: true, equalHeight: false } },
+      props: {
+        modelValue: json_content,
+        options: { gap: 'gap-4', mobileStacking: true, equalHeight: false },
+      },
       global: { stubs },
     });
 
-    const addButtons = wrapper.findAll('button').filter(b => b.text().includes('add_first_decoration'));
+    const addButtons = wrapper
+      .findAll('button')
+      .filter((b) => b.text().includes('add_first_decoration'));
     expect(addButtons).toHaveLength(2);
 
     await addButtons[0]!.trigger('click');

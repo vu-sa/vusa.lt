@@ -7,13 +7,26 @@ import { SupportRequestStatus, VoteValue } from '@/Types/enums';
 
 import StatusBadge from './StatusBadge.vue';
 
-const { contentStatuses, reservationResourceStatuses, supportRequestStatuses, taskStatuses, voteStatuses } = statusIcons;
+const {
+  contentStatuses,
+  reservationResourceStatuses,
+  supportRequestStatuses,
+  taskStatuses,
+  voteStatuses,
+} = statusIcons;
 
 /** Every registry, so a new family shows here without being listed. */
 const FAMILIES: Record<string, Record<string, StatusPresentation>> = {
-  ...Object.fromEntries(Object.entries(statusIcons).filter(([, value]) => typeof value === 'object'
-    && Object.values(value).every(entry => typeof entry === 'object' && 'icon' in entry))),
-  single: Object.fromEntries(Object.entries(statusIcons).filter(([, value]) => typeof value === 'object' && 'icon' in value)),
+  ...Object.fromEntries(
+    Object.entries(statusIcons).filter(
+      ([, value]) =>
+        typeof value === 'object' &&
+        Object.values(value).every((entry) => typeof entry === 'object' && 'icon' in entry),
+    ),
+  ),
+  single: Object.fromEntries(
+    Object.entries(statusIcons).filter(([, value]) => typeof value === 'object' && 'icon' in value),
+  ),
 } as Record<string, Record<string, StatusPresentation>>;
 
 const sampleStatuses: Record<string, StatusPresentation> = {
@@ -39,7 +52,11 @@ const meta = preview.type<{ args: StatusBadgeArgs }>().meta({
   component: StatusBadge,
   globals: { surface: 'admin' },
   argTypes: {
-    sample: { control: 'select', options: Object.keys(sampleStatuses), description: 'Status preset from Constants/statusIcons.ts' },
+    sample: {
+      control: 'select',
+      options: Object.keys(sampleStatuses),
+      description: 'Status preset from Constants/statusIcons.ts',
+    },
     voice: { control: 'inline-radio', options: [undefined, 'sentence', 'brand'] },
   },
   args: {
@@ -53,14 +70,15 @@ export default meta;
 
 export const Default = meta.story({
   parameters: { controls: { include: ['sample', 'voice'] } },
-  render: args => ({
+  render: (args) => ({
     components: { StatusBadge },
     setup() {
       const status = computed(() => sampleStatuses[args.sample] ?? taskStatuses.open);
 
       return { args, status };
     },
-    template: '<div class="bg-background p-6"><StatusBadge :status="status" :voice="args.voice" /></div>',
+    template:
+      '<div class="bg-background p-6"><StatusBadge :status="status" :voice="args.voice" /></div>',
   }),
 });
 

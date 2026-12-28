@@ -7,4 +7,10 @@ export { default as DocumentFolderBrowser } from './DocumentFolderBrowser.vue';
 export { default as FileDropEmptyState, type FileDropAction } from './FileDropEmptyState.vue';
 export { default as FileableFilesPanel } from './FileableFilesPanel.vue';
 export { default as FileableUploadSheet } from './FileableUploadSheet.vue';
-export type { DocumentFolderListing, DocumentFolderRow, DocumentProblem, DocumentStatusFilter, FileableFileItem } from './types';
+export type {
+  DocumentFolderListing,
+  DocumentFolderRow,
+  DocumentProblem,
+  DocumentStatusFilter,
+  FileableFileItem,
+} from './types';

@@ -30,7 +30,11 @@ describe('usePermalinkPreview', () => {
   it('does not query when title is shorter than 2 characters', async () => {
     const title = ref('');
     const lang = ref('lt');
-    usePermalinkPreview('news', () => title.value, () => lang.value);
+    usePermalinkPreview(
+      'news',
+      () => title.value,
+      () => lang.value,
+    );
 
     title.value = 'a';
     await vi.advanceTimersByTimeAsync(600);
@@ -41,7 +45,11 @@ describe('usePermalinkPreview', () => {
   it('queries news preview route for news type', async () => {
     const title = ref('');
     const lang = ref('lt');
-    usePermalinkPreview('news', () => title.value, () => lang.value);
+    usePermalinkPreview(
+      'news',
+      () => title.value,
+      () => lang.value,
+    );
 
     title.value = 'Svarbi naujiena';
     await vi.advanceTimersByTimeAsync(600);
@@ -54,7 +62,11 @@ describe('usePermalinkPreview', () => {
   it('queries page preview route for page type', async () => {
     const title = ref('');
     const lang = ref('en');
-    usePermalinkPreview('page', () => title.value, () => lang.value);
+    usePermalinkPreview(
+      'page',
+      () => title.value,
+      () => lang.value,
+    );
 
     title.value = 'Apie mus';
     await vi.advanceTimersByTimeAsync(600);
@@ -66,7 +78,12 @@ describe('usePermalinkPreview', () => {
 
   it('queries the institution alias route with its extra params, dropping empty ones', async () => {
     const title = ref('');
-    usePermalinkPreview('institution', () => title.value, () => 'lt', () => ({ tenant_id: 3, institution_id: null }));
+    usePermalinkPreview(
+      'institution',
+      () => title.value,
+      () => 'lt',
+      () => ({ tenant_id: 3, institution_id: null }),
+    );
 
     title.value = 'Medicinos SPK';
     await vi.advanceTimersByTimeAsync(600);
@@ -78,7 +95,11 @@ describe('usePermalinkPreview', () => {
   it('clears preview when title is cleared', async () => {
     const title = ref('');
     const lang = ref('lt');
-    const { preview } = usePermalinkPreview('page', () => title.value, () => lang.value);
+    const { preview } = usePermalinkPreview(
+      'page',
+      () => title.value,
+      () => lang.value,
+    );
 
     title.value = 'Apie mus';
     await vi.advanceTimersByTimeAsync(600);

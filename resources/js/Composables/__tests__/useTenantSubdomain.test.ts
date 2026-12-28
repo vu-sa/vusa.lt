@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -53,9 +53,7 @@ describe('resolveTenantSubdomain', () => {
   it('falls back to www when the tenant id is unknown', () => {
     vi.mocked(usePage).mockReturnValue(
       createMockPage({
-        tenants: [
-          { id: 1, alias: 'vusa', name: 'VU SA', shortname: 'VU SA' },
-        ],
+        tenants: [{ id: 1, alias: 'vusa', name: 'VU SA', shortname: 'VU SA' }],
       }),
     );
 
@@ -65,9 +63,7 @@ describe('resolveTenantSubdomain', () => {
   it('falls back to www when no tenant id is provided', () => {
     vi.mocked(usePage).mockReturnValue(
       createMockPage({
-        tenants: [
-          { id: 1, alias: 'vusa', name: 'VU SA', shortname: 'VU SA' },
-        ],
+        tenants: [{ id: 1, alias: 'vusa', name: 'VU SA', shortname: 'VU SA' }],
       }),
     );
 
@@ -77,9 +73,7 @@ describe('resolveTenantSubdomain', () => {
   it('falls back to www when the matched tenant has no alias', () => {
     vi.mocked(usePage).mockReturnValue(
       createMockPage({
-        tenants: [
-          { id: 1, alias: null, name: 'VU SA', shortname: 'VU SA' },
-        ],
+        tenants: [{ id: 1, alias: null, name: 'VU SA', shortname: 'VU SA' }],
       }),
     );
 

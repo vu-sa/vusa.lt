@@ -16,25 +16,15 @@
     // Transpiling
     "module": "esnext",
     "moduleResolution": "bundler",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     // JSX
     "jsx": "preserve",
     "jsxImportSource": "vue",
     // Other
     "paths": {
-      "@/*": [
-        "./resources/js/*"
-      ],
-      "#storybook/preview": [
-        "./.storybook/preview.ts"
-      ],
-      "ziggy-js": [
-        "./vendor/tightenco/ziggy"
-      ]
+      "@/*": ["./resources/js/*"],
+      "#storybook/preview": ["./.storybook/preview.ts"],
+      "ziggy-js": ["./vendor/tightenco/ziggy"]
     },
     "types": [
       "vite/client",
@@ -52,9 +42,5 @@
     // Enforce using `import type` instead of `import` for types
     "allowImportingTsExtensions": true
   },
-  "exclude": [
-    "./node_modules/**/*",
-    "./public/**/*",
-    "./vendor/**/*"
-  ]
+  "exclude": ["./node_modules/**/*", "./public/**/*", "./vendor/**/*"]
 }

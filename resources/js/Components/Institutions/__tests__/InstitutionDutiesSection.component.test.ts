@@ -1,31 +1,44 @@
-import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
+import { ref } from 'vue';
 
-import type { UserWithPivot } from '@/Types/DutyAssignment';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs, stubPopover, stubPopoverContent } from '@/tests/stubs';
+import type { UserWithPivot } from '@/Types/DutyAssignment';
 
 import InstitutionDutiesSection from '../InstitutionDutiesSection.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(spotlightDismissed.value), dismiss: spotlightDismiss }),
+  useFeatureSpotlight: () => ({
+    isDismissed: ref(spotlightDismissed.value),
+    dismiss: spotlightDismiss,
+  }),
 }));
 
 const spotlightDismissed = vi.hoisted(() => ({ value: true }));
 const spotlightDismiss = vi.hoisted(() => vi.fn());
 
-vi.stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
+vi.stubGlobal('route', (name?: string) =>
+  name === undefined ? { current: () => false } : `/mocked/${name}`,
+);
 
 const stubs = {
   ...commonStubs,
-  SpotlightPopover: { name: 'SpotlightPopover', props: ['isDismissed'], template: '<div data-testid="spotlight" :data-dismissed="isDismissed"><slot /></div>' },
+  SpotlightPopover: {
+    name: 'SpotlightPopover',
+    props: ['isDismissed'],
+    template: '<div data-testid="spotlight" :data-dismissed="isDismissed"><slot /></div>',
+  },
   Popover: stubPopover,
   PopoverTrigger: { template: '<div><slot /></div>' },
   PopoverContent: stubPopoverContent,
-  EmptyState: { props: ['title', 'actionLabel'], template: '<div data-testid="empty">{{ title }}<span v-if="actionLabel">{{ actionLabel }}</span></div>' },
+  EmptyState: {
+    props: ['title', 'actionLabel'],
+    template:
+      '<div data-testid="empty">{{ title }}<span v-if="actionLabel">{{ actionLabel }}</span></div>',
+  },
 };
 
 const duties = [
@@ -41,7 +54,9 @@ const mountSection = (props: Record<string, unknown> = {}) =>
   });
 
 const button = (wrapper: ReturnType<typeof mount>, label: string) =>
-  wrapper.findAll('button').find(b => b.text().includes(label) || b.attributes('aria-label')?.includes(label));
+  wrapper
+    .findAll('button')
+    .find((b) => b.text().includes(label) || b.attributes('aria-label')?.includes(label));
 
 describe('InstitutionDutiesSection', () => {
   beforeEach(() => {
@@ -49,7 +64,10 @@ describe('InstitutionDutiesSection', () => {
   });
 
   it('calls an empty duty vacant only while it is in use', () => {
-    const wrapper = mountSection({ duties: [duties[0], { ...duties[1], is_active: false }], canManage: false });
+    const wrapper = mountSection({
+      duties: [duties[0], { ...duties[1], is_active: false }],
+      canManage: false,
+    });
     const rows = wrapper.findAll('[data-slot="institution-duty-row"]');
 
     expect(rows[0]!.text()).toContain('Neužimta');
@@ -57,9 +75,21 @@ describe('InstitutionDutiesSection', () => {
   });
 
   it('names the last member of an empty duty, in use or archived', () => {
-    const last_members = [{ id: 'u1', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }];
+    const last_members = [
+      {
+        id: 'u1',
+        name: 'Rokas Urbonas',
+        profile_photo_path: null,
+        profile_photo_focal_point: null,
+        end_date: '2024-11-04',
+      },
+    ];
     const wrapper = mountSection({
-      duties: [{ ...duties[0], last_members }, { ...duties[1], is_active: false, last_members }, duties[2]],
+      duties: [
+        { ...duties[0], last_members },
+        { ...duties[1], is_active: false, last_members },
+        duties[2],
+      ],
       canManage: false,
     });
     const rows = wrapper.findAll('[data-slot="institution-duty-row"]');
@@ -78,7 +108,11 @@ describe('InstitutionDutiesSection', () => {
     { names: ['Rūta', 'Alex'], fixed: null },
     { names: ['Rūta'], overrides: { duty_pronouns: { en: 'he/him' } }, fixed: 'Pirmininkas' },
     { names: ['Rūta'], overrides: { duty_pronouns: { lt: 'jie/jų' } }, fixed: null },
-    { names: ['Rūta'], overrides: { pivot: { id: 'term-1', use_original_duty_name: true } }, fixed: null },
+    {
+      names: ['Rūta'],
+      overrides: { pivot: { id: 'term-1', use_original_duty_name: true } },
+      fixed: null,
+    },
   ])('renders the titles for $names using the current holders', ({ names, overrides, fixed }) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
     const current_users = names.map((name, index) => ({ id: String(index), name, ...overrides }));
@@ -95,11 +129,13 @@ describe('InstitutionDutiesSection', () => {
   it('shows the English duty title as written', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'en' } }));
     const wrapper = mountSection({
-      duties: [{
-        id: 'a',
-        name: { lt: 'Pirmininkas', en: 'Chair' },
-        current_users: [{ id: '1', name: 'Rūta' }],
-      }],
+      duties: [
+        {
+          id: 'a',
+          name: { lt: 'Pirmininkas', en: 'Chair' },
+          current_users: [{ id: '1', name: 'Rūta' }],
+        },
+      ],
     });
 
     expect(wrapper.get('[data-collection-open]').text()).toBe('Chair');
@@ -125,7 +161,15 @@ describe('InstitutionDutiesSection', () => {
   it('says how full a duty is and where to write, but not the institution it belongs to', () => {
     const wrapper = mountSection({
       duties: [
-        { id: 'a', name: 'Pirmininkas', email: 'pirm@vusa.lt', places_to_occupy: 2, current_users: [{ id: 'u1', name: 'Rūta', pivot: { id: 't1', start_date: '2025-09-01' } }] },
+        {
+          id: 'a',
+          name: 'Pirmininkas',
+          email: 'pirm@vusa.lt',
+          places_to_occupy: 2,
+          current_users: [
+            { id: 'u1', name: 'Rūta', pivot: { id: 't1', start_date: '2025-09-01' } },
+          ],
+        },
         { id: 'b', name: 'Sekretorius', current_users: [] },
       ],
     });
@@ -137,10 +181,19 @@ describe('InstitutionDutiesSection', () => {
   });
 
   it('names whoever starts next, also on a vacant duty', () => {
-    const next = (id: string, name: string, start_date: string) => ({ id, name, pivot: { id: `t-${id}`, start_date } });
+    const next = (id: string, name: string, start_date: string) => ({
+      id,
+      name,
+      pivot: { id: `t-${id}`, start_date },
+    });
     const wrapper = mountSection({
       duties: [
-        { id: 'a', name: 'Pirmininkas', current_users: [], upcoming_users: [next('1', 'Rūta', '2027-07-01'), next('2', 'Jonas', '2028-07-01')] },
+        {
+          id: 'a',
+          name: 'Pirmininkas',
+          current_users: [],
+          upcoming_users: [next('1', 'Rūta', '2027-07-01'), next('2', 'Jonas', '2028-07-01')],
+        },
         { id: 'b', name: 'Sekretorius', current_users: [], upcoming_users: [] },
       ],
     });
@@ -150,13 +203,18 @@ describe('InstitutionDutiesSection', () => {
     expect(rows[1]!.text()).not.toContain('dutiables.next_holders');
   });
 
-  it('edits a holder\'s term from the avatars and assigns from the row', async () => {
+  it("edits a holder's term from the avatars and assigns from the row", async () => {
     const holder = { id: 'u1', name: 'Rūta', pivot: { id: 't1', start_date: '2025-09-01' } };
-    const wrapper = mountSection({ duties: [{ id: 'a', name: 'Pirmininkas', current_users: [holder] }] });
+    const wrapper = mountSection({
+      duties: [{ id: 'a', name: 'Pirmininkas', current_users: [holder] }],
+    });
 
     await wrapper.get('[data-slot="duty-holders-trigger"]').trigger('click');
     await button(wrapper, 'entity_actions.edit:dutiable')!.trigger('click');
-    expect(wrapper.emitted('edit-term')?.[0]).toEqual([expect.objectContaining({ id: 'a' }), holder]);
+    expect(wrapper.emitted('edit-term')?.[0]).toEqual([
+      expect.objectContaining({ id: 'a' }),
+      holder,
+    ]);
 
     await wrapper.get('[data-slot="institution-duty-row"] [data-action="assign"]').trigger('click');
     expect(wrapper.emitted('assign')?.[0]).toEqual([expect.objectContaining({ id: 'a' })]);
@@ -172,9 +230,17 @@ describe('InstitutionDutiesSection', () => {
     await button(wrapper, 'Keisti tvarką')!.trigger('click');
     expect(button(wrapper, 'Išsaugoti tvarką')!.attributes('disabled')).toBeDefined();
 
-    await wrapper.find('[data-key="b"]').findAll('button').find(b => b.attributes('aria-label') === 'Perkelti aukščiau')!.trigger('click');
+    await wrapper
+      .find('[data-key="b"]')
+      .findAll('button')
+      .find((b) => b.attributes('aria-label') === 'Perkelti aukščiau')!
+      .trigger('click');
 
-    expect(wrapper.findAll('[data-key]').map(row => row.attributes('data-key'))).toEqual(['b', 'a', 'c']);
+    expect(wrapper.findAll('[data-key]').map((row) => row.attributes('data-key'))).toEqual([
+      'b',
+      'a',
+      'c',
+    ]);
     expect(button(wrapper, 'Išsaugoti tvarką')!.attributes('disabled')).toBeUndefined();
   });
 
@@ -182,8 +248,14 @@ describe('InstitutionDutiesSection', () => {
     const wrapper = mountSection();
     await button(wrapper, 'Keisti tvarką')!.trigger('click');
 
-    const up = wrapper.find('[data-key="a"]').findAll('button').find(b => b.attributes('aria-label') === 'Perkelti aukščiau')!;
-    const down = wrapper.find('[data-key="c"]').findAll('button').find(b => b.attributes('aria-label') === 'Perkelti žemiau')!;
+    const up = wrapper
+      .find('[data-key="a"]')
+      .findAll('button')
+      .find((b) => b.attributes('aria-label') === 'Perkelti aukščiau')!;
+    const down = wrapper
+      .find('[data-key="c"]')
+      .findAll('button')
+      .find((b) => b.attributes('aria-label') === 'Perkelti žemiau')!;
 
     expect(up.attributes('disabled')).toBeDefined();
     expect(down.attributes('disabled')).toBeDefined();
@@ -193,12 +265,22 @@ describe('InstitutionDutiesSection', () => {
     const wrapper = mountSection();
 
     await button(wrapper, 'Keisti tvarką')!.trigger('click');
-    await wrapper.find('[data-key="a"]').findAll('button').find(b => b.attributes('aria-label') === 'Perkelti žemiau')!.trigger('click');
+    await wrapper
+      .find('[data-key="a"]')
+      .findAll('button')
+      .find((b) => b.attributes('aria-label') === 'Perkelti žemiau')!
+      .trigger('click');
     await button(wrapper, 'Išsaugoti tvarką')!.trigger('click');
 
     expect(router.post).toHaveBeenCalledWith(
       '/mocked/institutions.reorderDuties',
-      { duties: [{ id: 'b', order: 0 }, { id: 'a', order: 1 }, { id: 'c', order: 2 }] },
+      {
+        duties: [
+          { id: 'b', order: 0 },
+          { id: 'a', order: 1 },
+          { id: 'c', order: 2 },
+        ],
+      },
       expect.objectContaining({ preserveScroll: true }),
     );
   });
@@ -216,20 +298,30 @@ describe('InstitutionDutiesSection', () => {
   it('points a manager at the holders on the first duty only, and stops once they open it', async () => {
     spotlightDismissed.value = false;
     const holder = { id: 'u1', name: 'Rūta', pivot: { id: 't1', start_date: '2025-09-01' } };
-    const wrapper = mountSection({ duties: [{ id: 'a', name: 'Pirmininkas', current_users: [holder] }, { id: 'b', name: 'Narys', current_users: [] }] });
+    const wrapper = mountSection({
+      duties: [
+        { id: 'a', name: 'Pirmininkas', current_users: [holder] },
+        { id: 'b', name: 'Narys', current_users: [] },
+      ],
+    });
 
     expect(wrapper.findAll('[data-testid="spotlight"]')).toHaveLength(1);
     // Opening the holders is engaging the feature, so the hint goes away.
     wrapper.findComponent({ name: 'DutyHoldersPopover' }).vm.$emit('opened');
     expect(spotlightDismiss).toHaveBeenCalled();
 
-    expect(mountSection({ canManage: false }).find('[data-testid="spotlight"]').exists()).toBe(false);
+    expect(mountSection({ canManage: false }).find('[data-testid="spotlight"]').exists()).toBe(
+      false,
+    );
     spotlightDismissed.value = true;
   });
 });
 
 it('keeps an overview preview free of management actions', () => {
-  const wrapper = mount(InstitutionDutiesSection, { props: { institutionId: '1', duties: [], preview: true }, global: { stubs: commonStubs } });
+  const wrapper = mount(InstitutionDutiesSection, {
+    props: { institutionId: '1', duties: [], preview: true },
+    global: { stubs: commonStubs },
+  });
   expect(wrapper.text()).toContain('entity_actions.all:duty');
   expect(wrapper.text()).not.toContain('entity_actions.new:duty');
 });
@@ -242,7 +334,7 @@ it('does not offer duty creation just because institution management is allowed'
 
 it('keeps duty rows and holder controls when entering order mode', async () => {
   const wrapper = mountSection();
-  const before = wrapper.findAll('[data-slot="institution-duty-row"]').map(row => row.text());
+  const before = wrapper.findAll('[data-slot="institution-duty-row"]').map((row) => row.text());
   await button(wrapper, 'Keisti tvarką')!.trigger('click');
   expect(wrapper.findAll('[data-slot="institution-duty-row"]')).toHaveLength(3);
   expect(wrapper.findAll('.handle')).toHaveLength(3);
@@ -268,7 +360,16 @@ it('points out reordering when a link asks for it, until it is used', async () =
 });
 
 it('switches to the deleted duties and offers to restore them', async () => {
-  const wrapper = mountSection({ trashedDuties: [{ id: 'x', name: 'Revizorius', deleted_at: '2026-01-05T10:00:00+02:00', holders: [{ id: 'u', name: 'Ona', deleted: true }] }] });
+  const wrapper = mountSection({
+    trashedDuties: [
+      {
+        id: 'x',
+        name: 'Revizorius',
+        deleted_at: '2026-01-05T10:00:00+02:00',
+        holders: [{ id: 'u', name: 'Ona', deleted: true }],
+      },
+    ],
+  });
   expect(wrapper.text()).not.toContain('Revizorius');
 
   await wrapper.get('[data-slot="duties-trash-toggle"]').trigger('click');

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { InstitutionScope } from '@/Types/enums';
 
@@ -12,12 +12,12 @@ describe('InstitutionScopeBadge', () => {
     expect(wrapper.text()).toContain('forms.options.governance_scope_vusa');
   });
 
-  it.each([
-    InstitutionScope.University,
-    InstitutionScope.National,
-    InstitutionScope.International,
-  ])('names %s as its own external world', (scope) => {
-    expect(mount(InstitutionScopeBadge, { props: { scope } }).text())
-      .toContain(`forms.options.governance_scope_${scope}`);
-  });
+  it.each([InstitutionScope.University, InstitutionScope.National, InstitutionScope.International])(
+    'names %s as its own external world',
+    (scope) => {
+      expect(mount(InstitutionScopeBadge, { props: { scope } }).text()).toContain(
+        `forms.options.governance_scope_${scope}`,
+      );
+    },
+  );
 });

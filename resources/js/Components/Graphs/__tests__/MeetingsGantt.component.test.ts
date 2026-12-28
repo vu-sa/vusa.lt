@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -11,11 +11,24 @@ const { stubGlobal, restoreGlobals } = scopedGlobals();
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const institutions = [
-  { id: 'senatas', name: 'VU Senatas', tenant_id: '1', types: [{ id: 'council', title: 'Taryba' }, { id: 'senate', title: 'Senatas' }] },
-  { id: 'kolegija', name: 'Studijų kolegija', tenant_id: '1', types: [{ id: 'council', title: 'Taryba' }] },
+  {
+    id: 'senatas',
+    name: 'VU Senatas',
+    tenant_id: '1',
+    types: [
+      { id: 'council', title: 'Taryba' },
+      { id: 'senate', title: 'Senatas' },
+    ],
+  },
+  {
+    id: 'kolegija',
+    name: 'Studijų kolegija',
+    tenant_id: '1',
+    types: [{ id: 'council', title: 'Taryba' }],
+  },
 ];
 
-const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve(undefined)));
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
 
 describe('MeetingsGantt', () => {
   let wrapper: ReturnType<typeof mount>;
@@ -23,7 +36,10 @@ describe('MeetingsGantt', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 26, 12) });
     localStorage.clear();
-    stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: [] }) })));
+    stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: [] }) })),
+    );
   });
 
   afterEach(() => {
@@ -32,14 +48,22 @@ describe('MeetingsGantt', () => {
     vi.useRealTimers();
   });
 
-  async function mountGantt(props: Record<string, unknown> = {}, groupBy: 'tenant' | 'type' | 'upcoming' | 'none' = 'type') {
+  async function mountGantt(
+    props: Record<string, unknown> = {},
+    groupBy: 'tenant' | 'type' | 'upcoming' | 'none' = 'type',
+  ) {
     localStorage.setItem('gantt-settings', JSON.stringify({ groupBy }));
     wrapper = mount(MeetingsGantt, {
       attachTo: document.body,
       props: {
         institutions,
         meetings: [
-          { id: 'm1', institution_id: 'senatas', start_time: new Date(), completion_status: 'incomplete' },
+          {
+            id: 'm1',
+            institution_id: 'senatas',
+            start_time: new Date(),
+            completion_status: 'incomplete',
+          },
         ],
         gaps: [],
         ...props,
@@ -53,8 +77,11 @@ describe('MeetingsGantt', () => {
   it('repeats an institution under each of its type sections, with its meetings on each row', async () => {
     await mountGantt();
 
-    const labels = wrapper.findAll('[data-slot="meetings-gantt"] .grid > div').map(el => el.text()).filter(Boolean);
-    expect(labels.filter(text => text.includes('VU Senatas'))).toHaveLength(2);
+    const labels = wrapper
+      .findAll('[data-slot="meetings-gantt"] .grid > div')
+      .map((el) => el.text())
+      .filter(Boolean);
+    expect(labels.filter((text) => text.includes('VU Senatas'))).toHaveLength(2);
     expect(labels).toContain('Taryba');
     expect(wrapper.findAll('.meeting-icon')).toHaveLength(2);
   });
@@ -67,8 +94,24 @@ describe('MeetingsGantt', () => {
 
     await mountGantt({
       activityRequests: [
-        { institution_id: 'senatas', campaign: 'missing_meetings', period_start: iso(monthAgo), period_end: iso(inAWeek), sent_at: null, expires_at: inAWeek.toISOString(), recipients_count: 1 },
-        { institution_id: 'kolegija', campaign: 'activity_confirmation', period_start: iso(monthAgo), period_end: iso(today), sent_at: null, expires_at: inAWeek.toISOString(), recipients_count: 2 },
+        {
+          institution_id: 'senatas',
+          campaign: 'missing_meetings',
+          period_start: iso(monthAgo),
+          period_end: iso(inAWeek),
+          sent_at: null,
+          expires_at: inAWeek.toISOString(),
+          recipients_count: 1,
+        },
+        {
+          institution_id: 'kolegija',
+          campaign: 'activity_confirmation',
+          period_start: iso(monthAgo),
+          period_end: iso(today),
+          sent_at: null,
+          expires_at: inAWeek.toISOString(),
+          recipients_count: 2,
+        },
       ],
     });
 
@@ -88,16 +131,25 @@ describe('MeetingsGantt', () => {
   it('passes the hovered meeting to the agenda loader', async () => {
     const agendaLoader = vi.fn(async () => []);
     await mountGantt({
-      meetings: [{ id: 'm1', institution_id: 'kolegija', start_time: new Date(), agenda_items_count: 2 }],
+      meetings: [
+        { id: 'm1', institution_id: 'kolegija', start_time: new Date(), agenda_items_count: 2 },
+      ],
       agendaLoader,
     });
 
     wrapper.find('.meeting-icon').element.dispatchEvent(new MouseEvent('mouseenter'));
-    expect(agendaLoader).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1', institution_id: 'kolegija' }));
+    expect(agendaLoader).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'm1', institution_id: 'kolegija' }),
+    );
   });
 
   it('does not stripe a row as having no members while its member history is still loading', async () => {
-    await mountGantt({ showDutyMembers: true, dutyMembers: [], inactivePeriods: [], membersPending: ['kolegija'] });
+    await mountGantt({
+      showDutyMembers: true,
+      dutyMembers: [],
+      inactivePeriods: [],
+      membersPending: ['kolegija'],
+    });
 
     const striped = wrapper.findAll('.inactive-period').length;
     // Senatas (no members, history loaded) is striped; Studijų kolegija (pending) is not.
@@ -110,7 +162,16 @@ describe('MeetingsGantt', () => {
   });
 
   it('labels the meeting link and handles Space without default scrolling', async () => {
-    await mountGantt({ meetings: [{ id: 'm1', institution_id: 'kolegija', title: 'Kolegijos posėdis', start_time: new Date() }] });
+    await mountGantt({
+      meetings: [
+        {
+          id: 'm1',
+          institution_id: 'kolegija',
+          title: 'Kolegijos posėdis',
+          start_time: new Date(),
+        },
+      ],
+    });
     const icon = wrapper.find('.meeting-icon').element as SVGGElement;
 
     expect(icon.getAttribute('role')).toBe('link');
@@ -131,9 +192,13 @@ describe('MeetingsGantt', () => {
   });
 
   it('keeps valid left-column grid rows and zero SVG height when filters hide every institution', async () => {
-    await mountGantt({ institutions: [institutions[0]], meetings: [], showOnlyWithActivity: true }, 'none');
+    await mountGantt(
+      { institutions: [institutions[0]], meetings: [], showOnlyWithActivity: true },
+      'none',
+    );
 
-    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
+    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg')
+      .element as SVGSVGElement;
     const labelGrid = wrapper.get('[data-slot="meetings-gantt"] .grid').element as HTMLElement;
 
     expect(timelineSvg.getAttribute('height')).toBe('0');

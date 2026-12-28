@@ -1,10 +1,10 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { apiRequest } from '@/Composables/apiRequest';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -40,15 +40,24 @@ describe('apiRequest', () => {
   });
 
   test('sends JSON with the page CSRF token and unwraps the envelope', async () => {
-    mockFetch.mockResolvedValueOnce(respond({ success: true, data: { id: 1 }, meta: { total: 3 } }));
+    mockFetch.mockResolvedValueOnce(
+      respond({ success: true, data: { id: 1 }, meta: { total: 3 } }),
+    );
 
-    const result = await apiRequest<{ id: number }>('/api/v1/admin/x', { method: 'POST', body: { a: 1 } });
+    const result = await apiRequest<{ id: number }>('/api/v1/admin/x', {
+      method: 'POST',
+      body: { a: 1 },
+    });
 
     expect(result).toMatchObject({ ok: true, status: 200, data: { id: 1 }, meta: { total: 3 } });
-    expect(sentInit()).toMatchObject({ method: 'POST', credentials: 'same-origin', body: '{"a":1}' });
+    expect(sentInit()).toMatchObject({
+      method: 'POST',
+      credentials: 'same-origin',
+      body: '{"a":1}',
+    });
     expect(sentInit().headers).toMatchObject({
       'Content-Type': 'application/json',
-      'Accept': 'application/json',
+      Accept: 'application/json',
       'X-CSRF-TOKEN': 'prop-token',
     });
   });
@@ -68,34 +77,53 @@ describe('apiRequest', () => {
     expect((await apiRequest('/mano/knowledge/link-options')).data).toEqual([{ id: 1 }]);
 
     mockFetch.mockResolvedValueOnce(respond({ success: true, config: { key: 'k' } }));
-    expect((await apiRequest('/api/v1/admin/search/refresh-key', { raw: true })).data)
-      .toEqual({ success: true, config: { key: 'k' } });
+    expect((await apiRequest('/api/v1/admin/search/refresh-key', { raw: true })).data).toEqual({
+      success: true,
+      config: { key: 'k' },
+    });
   });
 
   test('treats 204 as success without data', async () => {
     mockFetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
 
-    expect(await apiRequest('/api/v1/admin/preferences', { method: 'PUT', body: {} }))
-      .toMatchObject({ ok: true, status: 204, data: null });
+    expect(
+      await apiRequest('/api/v1/admin/preferences', { method: 'PUT', body: {} }),
+    ).toMatchObject({ ok: true, status: 204, data: null });
   });
 
   test('resolves error statuses with the body, errors and headers, without a toast by default', async () => {
-    mockFetch.mockResolvedValueOnce(respond({ success: false, message: 'Conflict', data: { version: 4 } }, 409));
+    mockFetch.mockResolvedValueOnce(
+      respond({ success: false, message: 'Conflict', data: { version: 4 } }, 409),
+    );
     const conflict = await apiRequest('/api/v1/admin/notes/1', { method: 'PUT', body: {} });
-    expect(conflict).toMatchObject({ ok: false, status: 409, data: null, message: 'Conflict', body: { data: { version: 4 } } });
+    expect(conflict).toMatchObject({
+      ok: false,
+      status: 409,
+      data: null,
+      message: 'Conflict',
+      body: { data: { version: 4 } },
+    });
 
-    mockFetch.mockResolvedValueOnce(new Response('{"message":"Slow down"}', { status: 429, headers: { 'Retry-After': '30' } }));
+    mockFetch.mockResolvedValueOnce(
+      new Response('{"message":"Slow down"}', { status: 429, headers: { 'Retry-After': '30' } }),
+    );
     const limited = await apiRequest('/api/v1/admin/search/config');
     expect(limited.headers?.get('retry-after')).toBe('30');
 
-    mockFetch.mockResolvedValueOnce(respond({ success: false, message: 'Invalid', errors: { name: ['Required'] } }, 422));
-    expect((await apiRequest('/api/v1/admin/x', { method: 'POST', body: {} })).errors).toEqual({ name: ['Required'] });
+    mockFetch.mockResolvedValueOnce(
+      respond({ success: false, message: 'Invalid', errors: { name: ['Required'] } }, 422),
+    );
+    expect((await apiRequest('/api/v1/admin/x', { method: 'POST', body: {} })).errors).toEqual({
+      name: ['Required'],
+    });
 
     expect(toast.error).not.toHaveBeenCalled();
   });
 
   test('keeps a bare error body out of data, so callers never mistake it for a payload', async () => {
-    mockFetch.mockResolvedValueOnce(respond({ message: 'The query field is required.', errors: { query: ['Required'] } }, 422));
+    mockFetch.mockResolvedValueOnce(
+      respond({ message: 'The query field is required.', errors: { query: ['Required'] } }, 422),
+    );
 
     expect(await apiRequest('/api/v1/admin/merge-candidates')).toMatchObject({
       ok: false,
@@ -116,7 +144,9 @@ describe('apiRequest', () => {
       },
     });
 
-    await expect(apiRequest('/api/v1/admin/x', { signal: controller.signal })).rejects.toThrow('Aborted');
+    await expect(apiRequest('/api/v1/admin/x', { signal: controller.signal })).rejects.toThrow(
+      'Aborted',
+    );
   });
 
   test('toasts the server message when asked to', async () => {
@@ -141,24 +171,38 @@ describe('apiRequest', () => {
   test('passes keepalive and signal through, and rethrows aborts', async () => {
     const controller = new AbortController();
     mockFetch.mockResolvedValueOnce(respond({ success: true, data: null }));
-    await apiRequest('/api/v1/admin/x', { method: 'PUT', body: {}, keepalive: true, signal: controller.signal });
+    await apiRequest('/api/v1/admin/x', {
+      method: 'PUT',
+      body: {},
+      keepalive: true,
+      signal: controller.signal,
+    });
     expect(sentInit()).toMatchObject({ keepalive: true, signal: controller.signal });
 
     controller.abort();
     mockFetch.mockRejectedValueOnce(new DOMException('Aborted', 'AbortError'));
-    await expect(apiRequest('/api/v1/admin/x', { signal: controller.signal })).rejects.toThrow('Aborted');
+    await expect(apiRequest('/api/v1/admin/x', { signal: controller.signal })).rejects.toThrow(
+      'Aborted',
+    );
   });
 
   test('reports network failures as status 0', async () => {
     mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 
-    expect(await apiRequest('/api/v1/admin/x')).toMatchObject({ ok: false, status: 0, message: 'Failed to fetch' });
+    expect(await apiRequest('/api/v1/admin/x')).toMatchObject({
+      ok: false,
+      status: 0,
+      message: 'Failed to fetch',
+    });
   });
 
   test('shows one session-expired toast with a reload action for concurrent 419s', async () => {
     mockFetch.mockResolvedValue(respond({ message: 'CSRF token mismatch.' }, 419));
 
-    await Promise.all([apiRequest('/a', { method: 'POST', body: {}, showErrorToast: true }), apiRequest('/b', { method: 'POST', body: {} })]);
+    await Promise.all([
+      apiRequest('/a', { method: 'POST', body: {}, showErrorToast: true }),
+      apiRequest('/b', { method: 'POST', body: {} }),
+    ]);
 
     const { calls } = vi.mocked(toast.error).mock;
     expect(calls).toHaveLength(2);

@@ -1,5 +1,5 @@
-import { ref, shallowRef, watch } from 'vue';
 import { unrefElement, useResizeObserver, type MaybeElement } from '@vueuse/core';
+import { ref, shallowRef, watch } from 'vue';
 
 /**
  * Reports whether an element's content is actually clipped by `truncate` or
@@ -28,8 +28,8 @@ export function useIsTruncated() {
 
     // Sub-pixel layout leaves untruncated text a fraction over its box, so
     // require a whole pixel of overflow before calling it clipped.
-    isTruncated.value = node.scrollWidth - node.clientWidth > 1
-      || node.scrollHeight - node.clientHeight > 1;
+    isTruncated.value =
+      node.scrollWidth - node.clientWidth > 1 || node.scrollHeight - node.clientHeight > 1;
   };
 
   useResizeObserver(el, measure);

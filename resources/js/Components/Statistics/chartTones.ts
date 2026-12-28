@@ -13,37 +13,37 @@ export interface ChartToneClasses {
 
 /** The one colour source for statistics charts. Neutral stays pale: it says "nothing known", not a result. */
 export const chartTones: Record<ChartTone, ChartToneClasses> = {
-  'success': {
+  success: {
     svgTile: 'fill-plot-good stroke-plot-good',
     svgInk: 'fill-plot-good-ink',
     swatch: 'bg-plot-good border-plot-good',
     text: 'text-status-success',
   },
-  'info': {
+  info: {
     svgTile: 'fill-plot-b stroke-plot-b',
     svgInk: 'fill-plot-b-ink',
     swatch: 'bg-plot-b border-plot-b',
     text: 'text-status-info',
   },
-  'progress': {
+  progress: {
     svgTile: 'fill-plot-a stroke-plot-a',
     svgInk: 'fill-plot-a-ink',
     swatch: 'bg-plot-a border-plot-a',
     text: 'text-status-progress',
   },
-  'attention': {
+  attention: {
     svgTile: 'fill-plot-mid stroke-plot-mid',
     svgInk: 'fill-plot-mid-ink',
     swatch: 'bg-plot-mid border-plot-mid',
     text: 'text-status-attention',
   },
-  'danger': {
+  danger: {
     svgTile: 'fill-plot-bad stroke-plot-bad',
     svgInk: 'fill-plot-bad-ink',
     swatch: 'bg-plot-bad border-plot-bad',
     text: 'text-status-danger',
   },
-  'neutral': {
+  neutral: {
     svgTile: 'fill-secondary stroke-muted-foreground/50',
     svgInk: 'fill-foreground',
     swatch: 'bg-secondary border-muted-foreground/50',

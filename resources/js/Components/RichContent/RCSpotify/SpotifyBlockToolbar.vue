@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -76,12 +80,16 @@
           <div class="flex items-center gap-2">
             <TiptapImageButton
               v-if="!spotifyContent.panelImage"
-              @submit:object="img => updateField('panelImage', img.src)"
+              @submit:object="(img) => updateField('panelImage', img.src)"
             >
               {{ $t('rich-content.select_image') }}
             </TiptapImageButton>
             <div v-else class="flex items-center gap-2">
-              <img :src="spotifyContent.panelImage" alt="" class="size-8 rounded-sm object-cover border border-border">
+              <img
+                :src="spotifyContent.panelImage"
+                alt=""
+                class="size-8 rounded-sm border border-border object-cover"
+              />
               <Button size="sm" variant="outline" @click="updateField('panelImage', '')">
                 {{ $t('rich-content.remove_image') }}
               </Button>
@@ -103,25 +111,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import IFluentCheckmark12Regular from '~icons/fluent/checkmark12-regular';
 
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
 import { Button } from '@/Components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
 import type { SpotifyEmbed } from '@/Types/contentParts';
 
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import { isAudioEmbedUrl } from '../embedUrl';
 import { withWidth } from '../Editor/blockWidth';
-import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
-
-import IFluentCheckmark12Regular from '~icons/fluent/checkmark12-regular';
+import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
+import RCWidthPicker from '../Editor/RCWidthPicker.vue';
+import { isAudioEmbedUrl } from '../embedUrl';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 
 const props = defineProps<{
   content: ContentPart;
@@ -155,8 +168,12 @@ const variant = computed(() => options.value?.variant ?? 'inline');
 const isValidUrl = computed(() => isAudioEmbedUrl(url.value));
 
 const contentType = computed(() => getContentType('spotify-embed'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (options.value?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (options.value?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function updateUrl(newUrl: string): void {
   emit('update:content', {
@@ -168,7 +185,10 @@ function updateUrl(newUrl: string): void {
   });
 }
 
-function updateField<K extends keyof SpotifyEmbed['json_content']>(key: K, value: SpotifyEmbed['json_content'][K]): void {
+function updateField<K extends keyof SpotifyEmbed['json_content']>(
+  key: K,
+  value: SpotifyEmbed['json_content'][K],
+): void {
   emit('update:content', {
     ...props.content,
     json_content: {
@@ -188,7 +208,10 @@ function setVariant(newVariant: string): void {
   });
 }
 
-function updateOption<K extends keyof NonNullable<SpotifyEmbed['options']>>(key: K, value: NonNullable<SpotifyEmbed['options']>[K]): void {
+function updateOption<K extends keyof NonNullable<SpotifyEmbed['options']>>(
+  key: K,
+  value: NonNullable<SpotifyEmbed['options']>[K],
+): void {
   emit('update:content', {
     ...props.content,
     options: {

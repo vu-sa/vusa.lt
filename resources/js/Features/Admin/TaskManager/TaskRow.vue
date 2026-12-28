@@ -3,7 +3,7 @@
     :actions="hideActions ? [] : (actions ?? getTaskRowActions(task))"
     :class="['px-3 py-2.5 sm:px-4', task.completed_at && ROW_MUTED_CLASS]"
     data-slot="task-row"
-    @select="key => emit('action', key as TaskActionKey)"
+    @select="(key) => emit('action', key as TaskActionKey)"
   >
     <template #lead>
       <TaskCompletionControl :task :loading @toggle="emit('action', 'complete')" />
@@ -55,8 +55,8 @@ import {
 } from '@/Composables/useTaskPresentation';
 import { taskStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 
-import TaskCompletionControl from './TaskCompletionControl.vue';
 import { getTaskRowActions, type TaskActionKey } from './taskActions';
+import TaskCompletionControl from './TaskCompletionControl.vue';
 
 /**
  * One task as a list row: the collection's rows view and every embedded task list on a record
@@ -77,12 +77,14 @@ const emit = defineEmits<{
 
 const { locale: dateLocale } = useDateFormatter();
 
-const subject = computed(() => (isOrphanedTask(props.task)
-  ? $t('tasks.orphaned')
-  : props.task.taskable?.name ?? props.task.taskable_type));
+const subject = computed(() =>
+  isOrphanedTask(props.task)
+    ? $t('tasks.orphaned')
+    : (props.task.taskable?.name ?? props.task.taskable_type),
+);
 
 const dueDateLabel = computed(() => formatTaskDueDate(props.task.due_date, dateLocale.value));
-const dueSoonStatus = computed<StatusPresentation | null>(() => (isTaskDueSoon(props.task)
-  ? { ...taskStatuses.due_soon, label: dueDateLabel.value }
-  : null));
+const dueSoonStatus = computed<StatusPresentation | null>(() =>
+  isTaskDueSoon(props.task) ? { ...taskStatuses.due_soon, label: dueDateLabel.value } : null,
+);
 </script>

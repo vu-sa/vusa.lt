@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick, ref } from 'vue';
 
 import InstallBanner from '../InstallBanner.vue';
@@ -10,7 +10,8 @@ const promptInstall = vi.fn();
 
 vi.mock('@/Composables/usePWA', () => ({ usePWA: () => ({ canInstall, isPWA, promptInstall }) }));
 
-const banner = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-slot="pwa-install-banner"]');
+const banner = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.find('[data-slot="pwa-install-banner"]');
 
 describe('InstallBanner', () => {
   beforeEach(() => {

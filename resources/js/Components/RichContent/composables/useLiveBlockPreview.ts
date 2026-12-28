@@ -7,7 +7,6 @@
 import { ref, watch, type Ref } from 'vue';
 
 import { getContentType, type ContentPart } from '../Types';
-
 import { useContentPartPreview } from './useContentPartPreview';
 
 export function useLiveBlockPreview(
@@ -22,17 +21,24 @@ export function useLiveBlockPreview(
   const previewResolved = ref<unknown>(undefined);
 
   watch(
-    [isActive, () => content.value?.type, () => content.value?.json_content, () => content.value?.options],
+    [
+      isActive,
+      () => content.value?.type,
+      () => content.value?.json_content,
+      () => content.value?.options,
+    ],
     async ([active, type]) => {
       if (!active || !type || !getContentType(type).serverResolved) {
         return;
       }
-      const resolved = await debouncedFetchPreview([{
-        key: 'preview',
-        type,
-        json_content: content.value?.json_content,
-        options: content.value?.options ?? null,
-      }]);
+      const resolved = await debouncedFetchPreview([
+        {
+          key: 'preview',
+          type,
+          json_content: content.value?.json_content,
+          options: content.value?.options ?? null,
+        },
+      ]);
       // A *superseded* call (a newer edit re-fired this watcher before the debounce
       // settled) resolves to `undefined`, not the newer call's result — vueuse's
       // `useDebounceFn` default (`rejectOnCancel: false`). Skip the assignment rather

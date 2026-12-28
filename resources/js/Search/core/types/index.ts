@@ -478,7 +478,12 @@ export interface UserSearchResult {
   last_term_day?: number;
 }
 
-export type MultiSearchResults<Collection extends string> = Partial<Record<Collection, {
-  hits: Record<string, unknown>[];
-  found: number;
-}>>;
+export type MultiSearchResults<Collection extends string> = Partial<
+  Record<
+    Collection,
+    {
+      hits: Record<string, unknown>[];
+      found: number;
+    }
+  >
+>;

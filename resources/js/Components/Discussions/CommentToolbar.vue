@@ -5,20 +5,37 @@
     <Separator orientation="vertical" class="mx-0.5 h-5" />
     <TiptapListButtons :editor />
     <Separator orientation="vertical" class="mx-0.5 h-5" />
-    <TiptapToolButton :label="$t('Paminėti')" data-testid="comment-mention" @click="$emit('mention')">
+    <TiptapToolButton
+      :label="$t('Paminėti')"
+      data-testid="comment-mention"
+      @click="$emit('mention')"
+    >
       <AtSign />
     </TiptapToolButton>
-    <TiptapToolButton v-if="images" :label="$t('discussions.images.add')" data-testid="comment-image" @click="$emit('image')">
+    <TiptapToolButton
+      v-if="images"
+      :label="$t('discussions.images.add')"
+      data-testid="comment-image"
+      @click="$emit('image')"
+    >
       <ImagePlus />
     </TiptapToolButton>
     <template #end>
       <Popover>
         <PopoverTrigger as-child>
-          <TiptapToolButton :label="$t('rich-content.toolbar_more')" data-testid="comment-formatting-more">
+          <TiptapToolButton
+            :label="$t('rich-content.toolbar_more')"
+            data-testid="comment-formatting-more"
+          >
             <Ellipsis />
           </TiptapToolButton>
         </PopoverTrigger>
-        <PopoverContent :aria-label="$t('rich-content.toolbar_more')" class="w-auto max-w-[calc(100vw-2rem)] p-2" align="end" @open-auto-focus.prevent>
+        <PopoverContent
+          :aria-label="$t('rich-content.toolbar_more')"
+          class="w-auto max-w-[calc(100vw-2rem)] p-2"
+          align="end"
+          @open-auto-focus.prevent
+        >
           <div class="flex flex-wrap items-center gap-0.5">
             <TiptapFormattingButtons :editor :marks="['underline', 'strike']" />
             <TiptapToolButton
@@ -35,13 +52,24 @@
             >
               <IndentDecrease />
             </TiptapToolButton>
-            <TiptapToolButton :label="$t('common.undo')" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()">
+            <TiptapToolButton
+              :label="$t('common.undo')"
+              :disabled="!editor.can().undo()"
+              @click="editor.chain().focus().undo().run()"
+            >
               <Undo2 />
             </TiptapToolButton>
-            <TiptapToolButton :label="$t('common.redo')" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()">
+            <TiptapToolButton
+              :label="$t('common.redo')"
+              :disabled="!editor.can().redo()"
+              @click="editor.chain().focus().redo().run()"
+            >
               <Redo2 />
             </TiptapToolButton>
-            <TiptapToolButton :label="$t('rich-content.clear_formatting')" @click="commands.clearFormatting()">
+            <TiptapToolButton
+              :label="$t('rich-content.clear_formatting')"
+              @click="commands.clearFormatting()"
+            >
               <RemoveFormatting />
             </TiptapToolButton>
           </div>
@@ -52,17 +80,26 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
+import {
+  AtSign,
+  Ellipsis,
+  ImagePlus,
+  IndentDecrease,
+  IndentIncrease,
+  Redo2,
+  RemoveFormatting,
+  Undo2,
+} from '@lucide/vue';
 import type { Editor } from '@tiptap/core';
-import { AtSign, Ellipsis, ImagePlus, IndentDecrease, IndentIncrease, Redo2, RemoveFormatting, Undo2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { useTemplateRef } from 'vue';
 
+import { useTiptapCommands } from '@/Components/TipTap/composables/useTiptapCommands';
 import TiptapFormattingButtons from '@/Components/TipTap/TiptapFormattingButtons.vue';
 import TiptapLinkPopover from '@/Components/TipTap/TiptapLinkPopover.vue';
 import TiptapListButtons from '@/Components/TipTap/TiptapListButtons.vue';
-import TiptapToolButton from '@/Components/TipTap/TiptapToolButton.vue';
 import TiptapToolbarRow from '@/Components/TipTap/TiptapToolbarRow.vue';
-import { useTiptapCommands } from '@/Components/TipTap/composables/useTiptapCommands';
+import TiptapToolButton from '@/Components/TipTap/TiptapToolButton.vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Separator } from '@/Components/ui/separator';
 

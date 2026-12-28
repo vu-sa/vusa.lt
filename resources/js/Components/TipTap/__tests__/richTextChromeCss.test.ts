@@ -17,13 +17,16 @@ const tiptapBase = readFileSync(resolve(here, '../tiptap-base.css'), 'utf-8');
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 function tableAttributes(extensions: ReturnType<typeof createRenderExtensions>) {
-  const tableKit = extensions.find(extension => extension.name === 'tableKit');
+  const tableKit = extensions.find((extension) => extension.name === 'tableKit');
   return tableKit?.options as Record<string, { HTMLAttributes?: { class?: string } } | undefined>;
 }
 
 describe('rich-text table chrome', () => {
   it('stores only the rc-table hook, never colour utilities', () => {
-    for (const options of [tableAttributes(createRenderExtensions()), tableAttributes(createFullExtensions())]) {
+    for (const options of [
+      tableAttributes(createRenderExtensions()),
+      tableAttributes(createFullExtensions()),
+    ]) {
       expect(options.table?.HTMLAttributes?.class).toBe('rc-table');
       expect(options.tableCell).toBeUndefined();
       expect(options.tableRow).toBeUndefined();
@@ -47,11 +50,17 @@ describe('rich-text table chrome', () => {
 
 describe('rich-text embed chrome', () => {
   function embedOptions(extensions: ReturnType<typeof createRenderExtensions>) {
-    return extensions.find(extension => extension.name === 'youtube')?.options as { nocookie: boolean; HTMLAttributes: { class?: string } };
+    return extensions.find((extension) => extension.name === 'youtube')?.options as {
+      nocookie: boolean;
+      HTMLAttributes: { class?: string };
+    };
   }
 
   it('stores only the rc-embed hook and embeds YouTube in privacy mode', () => {
-    for (const options of [embedOptions(createRenderExtensions()), embedOptions(createFullExtensions())]) {
+    for (const options of [
+      embedOptions(createRenderExtensions()),
+      embedOptions(createFullExtensions()),
+    ]) {
       expect(options.HTMLAttributes.class).toBe('rc-embed');
       expect(options.nocookie).toBe(true);
     }
@@ -61,7 +70,9 @@ describe('rich-text embed chrome', () => {
   it('frames embeds square with a hairline, by element as well as by class', () => {
     const css = stripComments(typography);
 
-    expect(css).toContain(':is(.rc-prose, .rc-prose-editing, .tiptap) :is([data-youtube-video] iframe, video)');
+    expect(css).toContain(
+      ':is(.rc-prose, .rc-prose-editing, .tiptap) :is([data-youtube-video] iframe, video)',
+    );
     expect(css).toMatch(/rounded-none border border-border bg-secondary shadow-none/);
     expect(stripComments(tiptapBase)).not.toMatch(/iframe\s*\{[^}]*border-radius/);
   });
@@ -69,9 +80,13 @@ describe('rich-text embed chrome', () => {
 
 describe('rich-text image chrome', () => {
   it('stores square images and squares older rounded ones', () => {
-    const image = createRenderExtensions().find(extension => extension.name === 'image');
+    const image = createRenderExtensions().find((extension) => extension.name === 'image');
 
-    expect((image?.options as { HTMLAttributes: { class: string } }).HTMLAttributes.class).not.toContain('rounded');
-    expect(stripComments(typography)).toMatch(/img:is\(\.tiptap-image, \.rounded-md\) \{\s*@apply rounded-none;/);
+    expect(
+      (image?.options as { HTMLAttributes: { class: string } }).HTMLAttributes.class,
+    ).not.toContain('rounded');
+    expect(stripComments(typography)).toMatch(
+      /img:is\(\.tiptap-image, \.rounded-md\) \{\s*@apply rounded-none;/,
+    );
   });
 });

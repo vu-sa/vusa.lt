@@ -1,11 +1,11 @@
-import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { flushPromises, mount } from '@vue/test-utils';
 import { LeafletMap, Marker } from 'leaflet';
 import { MarkerClusterGroup } from 'leaflet.markercluster';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import PadalinysMap from '../PadalinysMap.vue';
 
@@ -27,17 +27,21 @@ vi.mock('leaflet', () => {
   return {
     AttributionControl: Control,
     DivIcon: class {},
-    FeatureGroup: class { getBounds = vi.fn(); },
-    LeafletMap: vi.fn(class {
-      addLayer = vi.fn();
-      fitBounds = vi.fn();
-      invalidateSize = vi.fn();
-      remove = vi.fn();
-      setView = vi.fn(() => this);
-      getCenter = () => [54.68, 25.28];
-      getZoom = () => 13;
-      stop = vi.fn();
-    }),
+    FeatureGroup: class {
+      getBounds = vi.fn();
+    },
+    LeafletMap: vi.fn(
+      class {
+        addLayer = vi.fn();
+        fitBounds = vi.fn();
+        invalidateSize = vi.fn();
+        remove = vi.fn();
+        setView = vi.fn(() => this);
+        getCenter = () => [54.68, 25.28];
+        getZoom = () => 13;
+        stop = vi.fn();
+      },
+    ),
     Marker: vi.fn(class extends Layer {}),
     TileLayer: Layer,
     ZoomControl: Control,
@@ -45,11 +49,13 @@ vi.mock('leaflet', () => {
 });
 
 vi.mock('leaflet.markercluster', () => ({
-  MarkerClusterGroup: vi.fn(class {
-    addLayer = vi.fn();
-    clearLayers = vi.fn();
-    on = vi.fn();
-  }),
+  MarkerClusterGroup: vi.fn(
+    class {
+      addLayer = vi.fn();
+      clearLayers = vi.fn();
+      on = vi.fn();
+    },
+  ),
 }));
 
 describe('PadalinysMap.vue', () => {
@@ -64,20 +70,29 @@ describe('PadalinysMap.vue', () => {
     try {
       await vi.dynamicImportSettled();
       await flushPromises();
-      expect(LeafletMap).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({ zoomAnimation: true }));
-      expect(MarkerClusterGroup).toHaveBeenLastCalledWith(expect.objectContaining({ animate: true }));
+      expect(LeafletMap).toHaveBeenLastCalledWith(
+        'padalinys-leaflet-map',
+        expect.objectContaining({ zoomAnimation: true }),
+      );
+      expect(MarkerClusterGroup).toHaveBeenLastCalledWith(
+        expect.objectContaining({ animate: true }),
+      );
       preferences.reduceMotion.value = true;
       await vi.dynamicImportSettled();
       await flushPromises();
-      expect(LeafletMap).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({
-        zoomAnimation: false,
-        fadeAnimation: false,
-        markerZoomAnimation: false,
-        inertia: false,
-      }));
-      expect(MarkerClusterGroup).toHaveBeenLastCalledWith(expect.objectContaining({ animate: false }));
-    }
-    finally {
+      expect(LeafletMap).toHaveBeenLastCalledWith(
+        'padalinys-leaflet-map',
+        expect.objectContaining({
+          zoomAnimation: false,
+          fadeAnimation: false,
+          markerZoomAnimation: false,
+          inertia: false,
+        }),
+      );
+      expect(MarkerClusterGroup).toHaveBeenLastCalledWith(
+        expect.objectContaining({ animate: false }),
+      );
+    } finally {
       wrapper.unmount();
       preferences.reset();
     }
@@ -86,7 +101,11 @@ describe('PadalinysMap.vue', () => {
   it('reports the hovered unit and selects the clicked one', async () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { path: 'lt' } }));
     const onFacultySelect = vi.fn();
-    const faculty = { key: 'mif', label: 'MIF', primary_institution: { short_name: 'VU SA MIF', image_url: '/mif.png' } };
+    const faculty = {
+      key: 'mif',
+      label: 'MIF',
+      primary_institution: { short_name: 'VU SA MIF', image_url: '/mif.png' },
+    };
     const wrapper = mount(PadalinysMap, {
       attachTo: document.body,
       props: {
@@ -101,7 +120,10 @@ describe('PadalinysMap.vue', () => {
       await vi.dynamicImportSettled();
       await flushPromises();
       const marker = vi.mocked(Marker).mock.instances.at(-1)!;
-      const handlers = Object.fromEntries(vi.mocked(marker.on).mock.calls) as unknown as Record<string, () => void>;
+      const handlers = Object.fromEntries(vi.mocked(marker.on).mock.calls) as unknown as Record<
+        string,
+        () => void
+      >;
 
       handlers.pointerover?.();
       handlers.pointerout?.();
@@ -109,8 +131,7 @@ describe('PadalinysMap.vue', () => {
 
       expect(wrapper.emitted('update:hoveredLocation')).toEqual([[faculty], [null]]);
       expect(onFacultySelect).toHaveBeenCalledExactlyOnceWith('mif');
-    }
-    finally {
+    } finally {
       wrapper.unmount();
     }
   });

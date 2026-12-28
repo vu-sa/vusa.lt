@@ -22,20 +22,45 @@
         required
       >
         <div class="flex items-center gap-2">
-          <Input id="mailing_list_local_part" v-model="form.local_part" placeholder="komunikacija" autocomplete="off" class="flex-1" data-testid="mailing-list-local-part" />
+          <Input
+            id="mailing_list_local_part"
+            v-model="form.local_part"
+            placeholder="komunikacija"
+            autocomplete="off"
+            class="flex-1"
+            data-testid="mailing-list-local-part"
+          />
           <span class="shrink-0 text-sm text-muted-foreground">@{{ domain }}</span>
         </div>
       </FormFieldWrapper>
 
-      <FormFieldWrapper id="mailing_list_display_name" :label="$t('mailing_lists.fields.display_name')" :error="form.errors.display_name" required>
-        <Input id="mailing_list_display_name" v-model="form.display_name" :placeholder="$t('pvz. Komunikacijos komanda')" />
+      <FormFieldWrapper
+        id="mailing_list_display_name"
+        :label="$t('mailing_lists.fields.display_name')"
+        :error="form.errors.display_name"
+        required
+      >
+        <Input
+          id="mailing_list_display_name"
+          v-model="form.display_name"
+          :placeholder="$t('pvz. Komunikacijos komanda')"
+        />
       </FormFieldWrapper>
 
-      <FormFieldWrapper id="mailing_list_description" :label="$t('mailing_lists.fields.description')" :error="form.errors.description">
+      <FormFieldWrapper
+        id="mailing_list_description"
+        :label="$t('mailing_lists.fields.description')"
+        :error="form.errors.description"
+      >
         <Textarea id="mailing_list_description" v-model="form.description" rows="3" />
       </FormFieldWrapper>
 
-      <TenantSelectField id="mailing_list_tenant" v-model="form.tenant_id" :tenants :error="form.errors.tenant_id" />
+      <TenantSelectField
+        id="mailing_list_tenant"
+        v-model="form.tenant_id"
+        :tenants
+        :error="form.errors.tenant_id"
+      />
     </div>
   </SheetForm>
 </template>
@@ -45,7 +70,9 @@ import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import TenantSelectField, { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
+import TenantSelectField, {
+  pickDefaultTenantId,
+} from '@/Components/AdminForms/TenantSelectField.vue';
 import { SheetForm } from '@/Components/Patterns';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
@@ -92,9 +119,11 @@ function submit(): void {
   };
 
   if (props.mailingList) {
-    form.patch(route('mailingLists.update', props.mailingList.id), { ...options, except: ['roster', 'diff', 'messages'] });
-  }
-  else {
+    form.patch(route('mailingLists.update', props.mailingList.id), {
+      ...options,
+      except: ['roster', 'diff', 'messages'],
+    });
+  } else {
     form.post(route('mailingLists.store'), options);
   }
 }

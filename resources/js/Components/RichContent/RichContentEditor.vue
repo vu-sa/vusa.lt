@@ -18,7 +18,9 @@
       @click="openEditor()"
     />
     <div v-else :class="PANEL_CLASS" data-testid="content-overview">
-      <div class="flex items-center justify-between gap-4 border-b border-border px-3 py-2.5 sm:px-4">
+      <div
+        class="flex items-center justify-between gap-4 border-b border-border px-3 py-2.5 sm:px-4"
+      >
         <span class="text-xs text-muted-foreground">
           {{ $tChoice('rich-content.blocks_count', blocks.length) }}
         </span>
@@ -35,7 +37,11 @@
           data-testid="content-overview-block"
         >
           <div class="flex min-w-0 flex-1 items-start gap-3">
-            <component :is="block.icon" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <component
+              :is="block.icon"
+              class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-foreground">
                 {{ block.label }}
@@ -43,8 +49,15 @@
               <p v-if="block.summary" class="truncate text-xs text-muted-foreground">
                 {{ block.summary }}
               </p>
-              <ul v-if="block.headings.length" class="mt-1.5 space-y-0.5 border-l border-border pl-3">
-                <li v-for="(heading, index) in block.headings" :key="index" class="truncate text-xs text-muted-foreground">
+              <ul
+                v-if="block.headings.length"
+                class="mt-1.5 space-y-0.5 border-l border-border pl-3"
+              >
+                <li
+                  v-for="(heading, index) in block.headings"
+                  :key="index"
+                  class="truncate text-xs text-muted-foreground"
+                >
                   {{ heading }}
                 </li>
               </ul>
@@ -68,20 +81,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { Pencil } from '@lucide/vue';
 import { useManualRefHistory } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Pencil } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { FillActionButton } from '@/Components/Patterns';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { Button } from '@/Components/ui/button';
 
-import RCFullscreenEditor from './Editor/Fullscreen/RCFullscreenEditor.vue';
 import { deriveBlockSummary } from './Editor/blockSummary';
-import { getContentType, type ContentPart } from './Types';
+import RCFullscreenEditor from './Editor/Fullscreen/RCFullscreenEditor.vue';
 import { extractAnchorLinks, type AnchorablePart } from './tocAnchors';
+import { getContentType, type ContentPart } from './Types';
 
 defineProps<{
   maxContentBlocks?: number;
@@ -108,24 +121,33 @@ const ensureKeys = () => {
 // Restoring or discarding a recovery copy replaces the whole list.
 watch(contents, ensureKeys, { immediate: true });
 
-const blocks = computed(() => (contents.value ?? []).map((part) => {
-  const { icon, label } = getContentType(part.type);
-  const summary = deriveBlockSummary(part);
-  const headings = part.type === 'tiptap'
-    ? extractAnchorLinks([part as AnchorablePart]).flatMap(({ title, children }) => [title, ...children.map(child => child.title)])
-    : [];
+const blocks = computed(() =>
+  (contents.value ?? []).map((part) => {
+    const { icon, label } = getContentType(part.type);
+    const summary = deriveBlockSummary(part);
+    const headings =
+      part.type === 'tiptap'
+        ? extractAnchorLinks([part as AnchorablePart]).flatMap(({ title, children }) => [
+            title,
+            ...children.map((child) => child.title),
+          ])
+        : [];
 
-  return {
-    key: String(part.key ?? part.id ?? ''),
-    icon,
-    label: $t(label),
-    // Text that opens with a heading would otherwise say it twice.
-    summary: summary === '—' || summary === headings[0] ? '' : summary,
-    headings,
-  };
-}));
+    return {
+      key: String(part.key ?? part.id ?? ''),
+      icon,
+      label: $t(label),
+      // Text that opens with a heading would otherwise say it twice.
+      summary: summary === '—' || summary === headings[0] ? '' : summary,
+      headings,
+    };
+  }),
+);
 
-const { commit, undo, redo, canUndo, canRedo } = useManualRefHistory(contents, { clone: true, capacity: 30 });
+const { commit, undo, redo, canUndo, canRedo } = useManualRefHistory(contents, {
+  clone: true,
+  capacity: 30,
+});
 
 const isFullscreenOpen = ref(false);
 const initialBlockKey = ref<string>();

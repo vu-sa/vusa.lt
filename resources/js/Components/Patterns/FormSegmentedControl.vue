@@ -3,14 +3,16 @@
   <div :class="['w-full', stackWhenNarrow && '@container/segments']">
     <div
       v-bind="$attrs"
-      :class="cn(
-        'grid w-full rounded-md border border-border bg-field p-0.5 transition-[color,background-color,border-color,box-shadow]',
-        stackWhenNarrow
-          ? ['grid-cols-2', options.length > 3 ? STACK_CLASS.many : STACK_CLASS.few]
-          : 'h-10 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-11',
-        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-        props.class,
-      )"
+      :class="
+        cn(
+          'grid w-full rounded-md border border-border bg-field p-0.5 transition-[color,background-color,border-color,box-shadow]',
+          stackWhenNarrow
+            ? ['grid-cols-2', options.length > 3 ? STACK_CLASS.many : STACK_CLASS.few]
+            : 'h-10 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-11',
+          'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+          props.class,
+        )
+      "
       :style="{ '--segments': options.length }"
       role="group"
       :aria-label="label"
@@ -23,11 +25,18 @@
         :disabled
         :class="optionClass(option)"
         :aria-pressed="model === option.value"
-        :data-testid="testIdPrefix ? `${testIdPrefix}-${option.testId ?? String(option.value)}` : undefined"
+        :data-testid="
+          testIdPrefix ? `${testIdPrefix}-${option.testId ?? String(option.value)}` : undefined
+        "
         @click="model = option.value"
       >
         <slot name="option" :option>
-          <component :is="option.icon" v-if="option.icon" class="size-4 shrink-0" aria-hidden="true" />
+          <component
+            :is="option.icon"
+            v-if="option.icon"
+            class="size-4 shrink-0"
+            aria-hidden="true"
+          />
         </slot>
         <span>{{ option.label }}</span>
       </button>
@@ -80,7 +89,13 @@ function optionClass(option: FormSegmentOption<T>) {
   const disabledClass = 'disabled:cursor-not-allowed disabled:opacity-50';
 
   if (active && option.activeClass) {
-    return cn(segmentVariants({ active: true }), 'w-full border', option.activeClass, voiceClass, disabledClass);
+    return cn(
+      segmentVariants({ active: true }),
+      'w-full border',
+      option.activeClass,
+      voiceClass,
+      disabledClass,
+    );
   }
 
   return cn(segmentVariants({ active }), 'w-full', voiceClass, disabledClass);

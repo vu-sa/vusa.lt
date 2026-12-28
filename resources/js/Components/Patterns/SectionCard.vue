@@ -7,27 +7,21 @@
             <component :is="icon" v-if="icon" class="h-5 w-5 shrink-0 text-primary" />
           </slot>
           <span class="truncate">{{ title }}</span>
-          <span v-if="count !== undefined && count !== null" class="shrink-0 text-sm font-normal text-muted-foreground">
+          <span
+            v-if="count !== undefined && count !== null"
+            class="shrink-0 text-sm font-normal text-muted-foreground"
+          >
             ({{ count }})
           </span>
         </CardTitle>
 
         <div v-if="$slots.action || actionLabel" class="flex shrink-0 items-center gap-2">
           <slot name="action">
-            <Link
-              v-if="actionHref"
-              :href="actionHref"
-              :class="actionClass"
-            >
+            <Link v-if="actionHref" :href="actionHref" :class="actionClass">
               {{ actionLabel }}
               <ChevronRight class="h-4 w-4" />
             </Link>
-            <button
-              v-else
-              type="button"
-              :class="actionClass"
-              @click="$emit('action')"
-            >
+            <button v-else type="button" :class="actionClass" @click="$emit('action')">
               {{ actionLabel }}
               <ChevronRight class="h-4 w-4" />
             </button>
@@ -41,40 +35,46 @@
       <slot v-else />
     </CardContent>
 
-    <CardFooter v-if="$slots.footer" :class="contentSize !== 'default' && (contentSize === 'sm' ? 'p-3 pt-0' : 'p-4 pt-0')">
+    <CardFooter
+      v-if="$slots.footer"
+      :class="contentSize !== 'default' && (contentSize === 'sm' ? 'p-3 pt-0' : 'p-4 pt-0')"
+    >
       <slot name="footer" />
     </CardFooter>
   </Card>
 </template>
 
 <script setup lang="ts">
-import type { Component, HTMLAttributes } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ChevronRight } from '@lucide/vue';
+import type { Component, HTMLAttributes } from 'vue';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
 
 type CardSize = 'default' | 'compact' | 'sm';
 
-const props = withDefaults(defineProps<{
-  title: string;
-  icon?: Component;
-  count?: number | string | null;
-  actionLabel?: string;
-  actionHref?: string;
-  empty?: boolean;
-  headerSize?: CardSize;
-  contentSize?: CardSize;
-  class?: HTMLAttributes['class'];
-}>(), {
-  icon: undefined,
-  count: undefined,
-  actionLabel: undefined,
-  actionHref: undefined,
-  headerSize: 'compact',
-  contentSize: 'compact',
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    icon?: Component;
+    count?: number | string | null;
+    actionLabel?: string;
+    actionHref?: string;
+    empty?: boolean;
+    headerSize?: CardSize;
+    contentSize?: CardSize;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    icon: undefined,
+    count: undefined,
+    actionLabel: undefined,
+    actionHref: undefined,
+    headerSize: 'compact',
+    contentSize: 'compact',
+    class: undefined,
+  },
+);
 
 defineEmits<{
   action: [];

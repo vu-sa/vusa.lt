@@ -25,10 +25,15 @@ Kam ši skiltis skirta ir kaip ją atverti.
 :::
 
 ## Susitarimai {#susitarimai}
+
 ## Rekomendacijos {#rekomendacijos}
+
 ## Kaip tai veikia
+
 ## Veiksmai
+
 ## Kas ką gali {#teises}
+
 ## Pranešimai ir automatizavimas {#pranesimai}
 ```
 
@@ -56,9 +61,13 @@ walkthrough: tests/Browser/Walkthroughs/PavyzdysWalkthroughTest.php
 # Atlikti konkretų darbą
 
 ## Kada pradėti {#pries-pradedant}
+
 ## Žingsniai {#zingsniai}
+
 ### 1. Pirmas veiksmas {#first-step}
+
 ## Rezultatas {#rezultatas}
+
 ## Jei nepavyko {#jei-nepavyko}
 ```
 

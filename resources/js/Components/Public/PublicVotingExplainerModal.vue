@@ -39,6 +39,7 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
+import { Button } from '@/Components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -47,7 +48,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/Components/ui/dialog';
-import { Button } from '@/Components/ui/button';
 import { voteFieldExplanations } from '@/Constants/votingExplainer';
 
 defineProps<{

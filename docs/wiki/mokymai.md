@@ -51,9 +51,9 @@ Mokymus, kurie turi failų, galima ištrinti tik ištrynus failus.
 
 ## Kas ką gali {#teises}
 
-| Kas | Ką gali |
-|---|---|
-| Kiekvienas narys | Matyti visus mokymus, atverti failus ir nuorodas |
+| Kas                   | Ką gali                                           |
+| --------------------- | ------------------------------------------------- |
+| Kiekvienas narys      | Matyti visus mokymus, atverti failus ir nuorodas  |
 | Superadministratorius | Kurti, redaguoti ir trinti mokymus, įkelti failus |
 
 Mokymus tvarko tie patys žmonės, kurie gali rašyti [Wiki įrašus](/wiki/straipsniai#teises).

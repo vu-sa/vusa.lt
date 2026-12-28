@@ -40,7 +40,8 @@ export interface GapRenderContext {
 
 // Lucide CalendarOff icon path (24x24 viewBox)
 // This icon represents "no meetings scheduled" - a calendar with a diagonal line through it
-const CALENDAR_OFF_PATH = 'M4.18 4.18A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18M21 15.5V6a2 2 0 0 0-2-2H9.5M16 2v4M3 10h7M21 10h-5.5M8 2v4M2 2l20 20';
+const CALENDAR_OFF_PATH =
+  'M4.18 4.18A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18M21 15.5V6a2 2 0 0 0-2-2H9.5M16 2v4M3 10h7M21 10h-5.5M8 2v4M2 2l20 20';
 
 // Icon size for the CalendarOff markers
 const ICON_SIZE = 12;
@@ -62,7 +63,8 @@ export function renderGaps(ctx: GapRenderContext): void {
 
   // Calculate rectangle height (slightly smaller than row height for padding)
   const getRectHeight = (rowKey: string) => Math.min(rowHeightFor(rowKey) - 6, 18);
-  const getRectY = (rowKey: string) => rowTop(rowKey) + (rowHeightFor(rowKey) - getRectHeight(rowKey)) / 2;
+  const getRectY = (rowKey: string) =>
+    rowTop(rowKey) + (rowHeightFor(rowKey) - getRectHeight(rowKey)) / 2;
 
   // Render striped rectangles for check-in periods
   gapGroup
@@ -71,10 +73,10 @@ export function renderGaps(ctx: GapRenderContext): void {
     .enter()
     .append('rect')
     .attr('class', 'check-in-bar')
-    .attr('x', d => x(d.fromDate))
-    .attr('y', d => getRectY(d.rowKey))
-    .attr('width', d => Math.max(0, x(dayAfter(d.untilDate)) - x(d.fromDate)))
-    .attr('height', d => getRectHeight(d.rowKey))
+    .attr('x', (d) => x(d.fromDate))
+    .attr('y', (d) => getRectY(d.rowKey))
+    .attr('width', (d) => Math.max(0, x(dayAfter(d.untilDate)) - x(d.fromDate)))
+    .attr('height', (d) => getRectHeight(d.rowKey))
     .attr('fill', 'url(#checkInStripes)')
     .attr('stroke', colors.checkInStroke)
     .attr('stroke-width', 1)

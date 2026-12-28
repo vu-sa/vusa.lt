@@ -11,7 +11,13 @@
     @hide="close"
   >
     <template #close-btn="{ close: hide }">
-      <button ref="closeButton" type="button" class="btn__close" :aria-label="$t('common.close')" @click="hide">
+      <button
+        ref="closeButton"
+        type="button"
+        class="btn__close"
+        :aria-label="$t('common.close')"
+        @click="hide"
+      >
         <X class="size-6" aria-hidden="true" />
       </button>
     </template>

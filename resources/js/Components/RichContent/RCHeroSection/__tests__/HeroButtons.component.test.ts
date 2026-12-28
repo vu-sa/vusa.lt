@@ -10,7 +10,13 @@ import HeroButtons from '../HeroButtons.vue';
 type HeroButton = NonNullable<Hero['json_content']['buttons']>[number];
 
 function makeButton(overrides: Partial<HeroButton> = {}): HeroButton {
-  return { text: 'Dalyvauk', link: '/lt/renginiai', variant: 'default', color: 'red', ...overrides } as HeroButton;
+  return {
+    text: 'Dalyvauk',
+    link: '/lt/renginiai',
+    variant: 'default',
+    color: 'red',
+    ...overrides,
+  } as HeroButton;
 }
 
 function classesOf(button: HeroButton, props: Record<string, unknown> = {}): string {

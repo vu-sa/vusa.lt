@@ -6,7 +6,13 @@ const success = vi.fn();
 const error = vi.fn();
 
 vi.mock('@/Composables/useToasts', () => ({
-  useToasts: () => ({ success, error, info: vi.fn(), showToast: vi.fn(), initializeToasts: vi.fn() }),
+  useToasts: () => ({
+    success,
+    error,
+    info: vi.fn(),
+    showToast: vi.fn(),
+    initializeToasts: vi.fn(),
+  }),
 }));
 
 /** jsdom ships neither `navigator.share` nor `navigator.clipboard`, so each test installs its own. */
@@ -37,7 +43,9 @@ describe('useShareLink', () => {
 
     await useShareLink().share(PAYLOAD);
 
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'Naujiena', url: window.location.href }));
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Naujiena', url: window.location.href }),
+    );
     expect(writeText).not.toHaveBeenCalled();
     expect(success).not.toHaveBeenCalled();
   });
@@ -48,7 +56,9 @@ describe('useShareLink', () => {
    * the clipboard, so cancelling silently did the thing that was cancelled.
    */
   it('does nothing when the user dismisses the share sheet', async () => {
-    const share = vi.fn().mockRejectedValue(Object.assign(new Error('cancelled'), { name: 'AbortError' }));
+    const share = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('cancelled'), { name: 'AbortError' }));
     const writeText = vi.fn();
     stubNavigator({ share, clipboard: { writeText } as unknown as Clipboard });
 
@@ -60,7 +70,9 @@ describe('useShareLink', () => {
   });
 
   it('falls back to the clipboard when the share sheet genuinely fails', async () => {
-    const share = vi.fn().mockRejectedValue(Object.assign(new Error('nope'), { name: 'DataError' }));
+    const share = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('nope'), { name: 'DataError' }));
     const writeText = vi.fn().mockResolvedValue(undefined);
     stubNavigator({ share, clipboard: { writeText } as unknown as Clipboard });
 

@@ -31,7 +31,9 @@ export function useStaging() {
     }
     list.push({
       topic: 'sharepoint',
-      key: staging.value.sharepointReadOnly ? 'staging.topics.sharepoint_read_only' : 'staging.topics.sharepoint_test_site',
+      key: staging.value.sharepointReadOnly
+        ? 'staging.topics.sharepoint_read_only'
+        : 'staging.topics.sharepoint_test_site',
     });
     if (staging.value.mailToRequester) {
       list.push({ topic: 'mail', key: 'staging.topics.mail' });

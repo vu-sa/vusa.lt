@@ -1,7 +1,7 @@
+import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs, stubPopover, stubPopoverContent } from '@/tests/stubs';
@@ -18,32 +18,35 @@ const makeUsers = (n: number, overrides: Record<string, unknown> = {}): App.Enti
     ...overrides,
   })) as unknown as App.Entities.User[];
 
-const adminPage = () => createMockPage({
-  app: { path: 'mano/institutions/123' },
-  auth: {
-    can: {
-      index: { user: true },
+const adminPage = () =>
+  createMockPage({
+    app: { path: 'mano/institutions/123' },
+    auth: {
+      can: {
+        index: { user: true },
+      },
     },
-  },
-});
+  });
 
-const publicPage = () => createMockPage({
-  app: { path: 'lt/naujienos' },
-  auth: {
-    can: {
-      index: { user: true },
+const publicPage = () =>
+  createMockPage({
+    app: { path: 'lt/naujienos' },
+    auth: {
+      can: {
+        index: { user: true },
+      },
     },
-  },
-});
+  });
 
-const adminPageWithoutPermission = () => createMockPage({
-  app: { path: 'mano/institutions/123' },
-  auth: {
-    can: {
-      index: { user: false },
+const adminPageWithoutPermission = () =>
+  createMockPage({
+    app: { path: 'mano/institutions/123' },
+    auth: {
+      can: {
+        index: { user: false },
+      },
     },
-  },
-});
+  });
 
 const popoverStubs = {
   Popover: stubPopover,
@@ -87,32 +90,39 @@ describe('UsersAvatarGroup', () => {
 
   it('does not link visible avatars without permission or outside admin', () => {
     vi.mocked(usePage).mockReturnValue(adminPageWithoutPermission());
-    expect(mount(UsersAvatarGroup, {
-      props: { users: makeUsers(2), max: 4, clickable: true },
-      global: { stubs: { ...commonStubs, ...hoverCardStubs } },
-    }).findAll('[data-testid="inertia-link"]')).toHaveLength(0);
+    expect(
+      mount(UsersAvatarGroup, {
+        props: { users: makeUsers(2), max: 4, clickable: true },
+        global: { stubs: { ...commonStubs, ...hoverCardStubs } },
+      }).findAll('[data-testid="inertia-link"]'),
+    ).toHaveLength(0);
 
     vi.mocked(usePage).mockReturnValue(publicPage());
-    expect(mount(UsersAvatarGroup, {
-      props: { users: makeUsers(2), max: 4, clickable: true },
-      global: { stubs: { ...commonStubs, ...hoverCardStubs } },
-    }).findAll('[data-testid="inertia-link"]')).toHaveLength(0);
+    expect(
+      mount(UsersAvatarGroup, {
+        props: { users: makeUsers(2), max: 4, clickable: true },
+        global: { stubs: { ...commonStubs, ...hoverCardStubs } },
+      }).findAll('[data-testid="inertia-link"]'),
+    ).toHaveLength(0);
   });
 
-  it.each([false, true])('renders a static group when clickable is false (expandable: %s)', (expandable) => {
-    vi.mocked(usePage).mockReturnValue(adminPage());
+  it.each([false, true])(
+    'renders a static group when clickable is false (expandable: %s)',
+    (expandable) => {
+      vi.mocked(usePage).mockReturnValue(adminPage());
 
-    const wrapper = mount(UsersAvatarGroup, {
-      props: { users: makeUsers(6), max: 3, clickable: false, expandable },
-      global: { stubs: { ...commonStubs, ...popoverStubs, ...hoverCardStubs } },
-    });
+      const wrapper = mount(UsersAvatarGroup, {
+        props: { users: makeUsers(6), max: 3, clickable: false, expandable },
+        global: { stubs: { ...commonStubs, ...popoverStubs, ...hoverCardStubs } },
+      });
 
-    expect(wrapper.findAll('a, button')).toHaveLength(0);
-    expect(wrapper.findAllComponents(UserPopover)).toHaveLength(0);
-    expect(wrapper.findAll('[data-slot="avatar"]')).toHaveLength(4);
-    expect(wrapper.text()).toContain('+3');
-    expect(wrapper.find('.popover-content').exists()).toBe(false);
-  });
+      expect(wrapper.findAll('a, button')).toHaveLength(0);
+      expect(wrapper.findAllComponents(UserPopover)).toHaveLength(0);
+      expect(wrapper.findAll('[data-slot="avatar"]')).toHaveLength(4);
+      expect(wrapper.text()).toContain('+3');
+      expect(wrapper.find('.popover-content').exists()).toBe(false);
+    },
+  );
 
   it('opens a click popover on +N with overflow rows linked by the rule and no nested hover cards', () => {
     vi.mocked(usePage).mockReturnValue(adminPage());
@@ -125,7 +135,13 @@ describe('UsersAvatarGroup', () => {
     const trigger = wrapper.get('button[data-slot="users-avatar-group-overflow"]');
     expect(trigger.text()).toContain('+2');
     expect(trigger.attributes('aria-label')).toBe('Other users (+2)');
-    expect(trigger.classes()).toEqual(expect.arrayContaining(['pointer-coarse:min-h-11', 'pointer-coarse:min-w-11', 'justify-center']));
+    expect(trigger.classes()).toEqual(
+      expect.arrayContaining([
+        'pointer-coarse:min-h-11',
+        'pointer-coarse:min-w-11',
+        'justify-center',
+      ]),
+    );
     const content = wrapper.get('.popover-content');
     expect(content.text()).toContain('User 5');
     expect(content.text()).toContain('User 6');
@@ -172,7 +188,9 @@ describe('UsersAvatarGroup', () => {
 
     const content = wrapper.get('.popover-content');
     const list = content.get('ul');
-    expect(list.classes()).toEqual(expect.arrayContaining(['max-h-72', 'overflow-y-auto', 'overscroll-contain']));
+    expect(list.classes()).toEqual(
+      expect.arrayContaining(['max-h-72', 'overflow-y-auto', 'overscroll-contain']),
+    );
     expect(list.findAll('li')).toHaveLength(12);
     expect(content.text()).toContain('User 1');
     expect(content.text()).toContain('User 12');
@@ -185,7 +203,10 @@ describe('UsersAvatarGroup', () => {
 
     const wrapper = mount(UsersAvatarGroup, {
       props: { users: makeUsers(3), expandable: true, popoverTitle: 'Hidden title' },
-      slots: { 'popover-title': '<template #popover-title="{ count }"><span data-test="heading">♥ {{ count }}</span></template>' },
+      slots: {
+        'popover-title':
+          '<template #popover-title="{ count }"><span data-test="heading">♥ {{ count }}</span></template>',
+      },
       global: { stubs: { ...commonStubs, ...popoverStubs, ...hoverCardStubs } },
     });
 
@@ -195,7 +216,8 @@ describe('UsersAvatarGroup', () => {
   });
 
   describe('opening on hover', () => {
-    const pointer = (type: string, pointerType: string) => Object.assign(new Event(type), { pointerType });
+    const pointer = (type: string, pointerType: string) =>
+      Object.assign(new Event(type), { pointerType });
     const mountGroup = () => {
       const wrapper = mount(UsersAvatarGroup, {
         props: { users: makeUsers(6), expandable: true },
@@ -287,8 +309,7 @@ describe('UsersAvatarGroup', () => {
       });
 
       expect(wrapper.text()).toContain('+4');
-    }
-    finally {
+    } finally {
       window.matchMedia = originalMatchMedia;
     }
   });

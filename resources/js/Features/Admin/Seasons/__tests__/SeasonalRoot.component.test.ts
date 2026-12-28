@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, nextTick, reactive } from 'vue';
 
@@ -51,7 +51,12 @@ describe('SeasonalRoot', () => {
   });
 
   it('leaves the page unmarked for an account that opted out, or out of season', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ season: ADVENT, auth: { user: { ui_preferences: { seasonal_decorations: false } } } }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        season: ADVENT,
+        auth: { user: { ui_preferences: { seasonal_decorations: false } } },
+      }),
+    );
     mountRoot();
     expect(marked()).toBeNull();
 

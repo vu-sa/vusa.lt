@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vite-plus/test';
 import FormSegmentedControl from '../FormSegmentedControl.vue';
 
 describe('FormSegmentedControl', () => {
-  const options = [{ value: 1, label: 'One' }, { value: 2, label: 'Two' }];
+  const options = [
+    { value: 1, label: 'One' },
+    { value: 2, label: 'Two' },
+  ];
 
   it('emits scalar values and keeps ordinary choices in sentence case', async () => {
     const wrapper = mount(FormSegmentedControl, {
@@ -24,7 +27,7 @@ describe('FormSegmentedControl', () => {
     const wrapper = mount(FormSegmentedControl, {
       props: { options, modelValue: 1, label: 'Choice', disabled: true },
     });
-    expect(wrapper.findAll('button').every(button => button.element.disabled)).toBe(true);
+    expect(wrapper.findAll('button').every((button) => button.element.disabled)).toBe(true);
     await wrapper.findAll('button')[1].trigger('click');
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
   });

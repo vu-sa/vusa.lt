@@ -1,5 +1,5 @@
 <template>
-  <div class="u-panel overflow-hidden" data-testid="relationship-passes">
+  <div class="overflow-hidden u-panel" data-testid="relationship-passes">
     <div class="border-b border-border px-4 py-3">
       <p class="text-sm font-semibold text-foreground">
         {{ $t('pending_agenda.passes') }}
@@ -8,7 +8,11 @@
         {{ $t('pending_agenda.passes_hint', { from, to }) }}
       </p>
     </div>
-    <div v-for="template in templates" :key="template.key" class="border-b border-border last:border-b-0">
+    <div
+      v-for="template in templates"
+      :key="template.key"
+      class="border-b border-border last:border-b-0"
+    >
       <FormCheckboxRow
         :model-value="template.key in rules"
         :label="template.label"
@@ -25,7 +29,14 @@
             :key="option.value"
             type="button"
             :aria-pressed="isPicked(template, option.value)"
-            :class="[controlVariants({ size: 'sm', active: isPicked(template, option.value), voice: 'sentence' }), 'pointer-coarse:min-h-11']"
+            :class="[
+              controlVariants({
+                size: 'sm',
+                active: isPicked(template, option.value),
+                voice: 'sentence',
+              }),
+              'pointer-coarse:min-h-11',
+            ]"
             @click="toggleOption(template, option.value)"
           >
             <Check v-if="isPicked(template, option.value)" class="size-3.5" aria-hidden="true" />
@@ -38,8 +49,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Check } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { FormCheckboxRow } from '@/Components/Patterns';
 import { controlVariants } from '@/Components/ui/control';
@@ -56,18 +67,26 @@ defineProps<{
 const model = defineModel<PassRules | null>({ required: true });
 const rules = computed<PassRules>(() => model.value ?? {});
 
-const picked = (template: PassTemplateOption) => (template.filter ? rules.value[template.key]?.[template.filter.key] ?? [] : []);
+const picked = (template: PassTemplateOption) =>
+  template.filter ? (rules.value[template.key]?.[template.filter.key] ?? []) : [];
 const isPicked = (template: PassTemplateOption, value: string) => picked(template).includes(value);
 
 const toggleTemplate = (key: string, on: boolean) => {
-  const next = Object.fromEntries(Object.entries(rules.value).filter(([template]) => template !== key));
+  const next = Object.fromEntries(
+    Object.entries(rules.value).filter(([template]) => template !== key),
+  );
   if (on) next[key] = {};
   model.value = Object.keys(next).length ? next : null;
 };
 
 const toggleOption = (template: PassTemplateOption, value: string) => {
   if (!template.filter) return;
-  const values = isPicked(template, value) ? picked(template).filter(current => current !== value) : [...picked(template), value];
-  model.value = { ...rules.value, [template.key]: values.length ? { [template.filter.key]: values } : {} };
+  const values = isPicked(template, value)
+    ? picked(template).filter((current) => current !== value)
+    : [...picked(template), value];
+  model.value = {
+    ...rules.value,
+    [template.key]: values.length ? { [template.filter.key]: values } : {},
+  };
 };
 </script>

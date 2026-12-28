@@ -47,10 +47,21 @@ export default meta;
 export const Empty = meta.story();
 
 export const Formatted = meta.story({
-  args: { points: ['Prašymai iki <strong>rugsėjo 30 d.</strong>', 'Pildyk <a href="https://www.vu.lt">VU informacinėje sistemoje</a>'] },
+  args: {
+    points: [
+      'Prašymai iki <strong>rugsėjo 30 d.</strong>',
+      'Pildyk <a href="https://www.vu.lt">VU informacinėje sistemoje</a>',
+    ],
+  },
 });
 
 /** No blank row once all three are written; long points grow. */
 export const Full = meta.story({
-  args: { points: ['Prašymai iki rugsėjo 30 d.', 'Stipendija skiriama visam semestrui, todėl pasikeitus aplinkybėms prašymą pateik iš naujo ir pridėk naujausius dokumentus.', 'Atsakymas per 10 darbo dienų'] },
+  args: {
+    points: [
+      'Prašymai iki rugsėjo 30 d.',
+      'Stipendija skiriama visam semestrui, todėl pasikeitus aplinkybėms prašymą pateik iš naujo ir pridėk naujausius dokumentus.',
+      'Atsakymas per 10 darbo dienų',
+    ],
+  },
 });

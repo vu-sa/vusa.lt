@@ -2,20 +2,28 @@
   <!-- The preview renders on the public surface, because that is where the block will end up:
        warm paper, square corners, brand red or amber. Without this the editor showed authors an
        admin-palette version of a block that looks different the moment it is published. -->
-  <div data-surface="public" :class="['bg-background text-foreground font-sans', layoutClasses]">
+  <div data-surface="public" :class="['bg-background font-sans text-foreground', layoutClasses]">
     <!-- tiptap: when not inline-editable (e.g. BlockPickerDialog / static preview), render
          live json_content directly through RichContentTiptapHTML. When inline-editable,
          TiptapDisplay mounts the interactive editor canvas and smart toolbar. -->
     <p v-if="element.type === 'text-box'" class="py-4 text-sm text-muted-foreground">
       {{ $t('forms.validation.content.retired_block') }}
     </p>
-    <RichContentTiptapHTML v-else-if="element.type === 'tiptap' && !isEditingElement" :json_content="element.json_content" />
+    <RichContentTiptapHTML
+      v-else-if="element.type === 'tiptap' && !isEditingElement"
+      :json_content="element.json_content"
+    />
 
     <Suspense v-else>
       <template #default>
-        <component :is="displayComponent" :element :html="false"
-          :resolved="resolvedForElement" :band="bandForElement"
-          :editable="editableForElement" :active-inline-field="activeInlineFieldForElement"
+        <component
+          :is="displayComponent"
+          :element
+          :html="false"
+          :resolved="resolvedForElement"
+          :band="bandForElement"
+          :editable="editableForElement"
+          :active-inline-field="activeInlineFieldForElement"
           :block-key="blockKeyForElement"
           @update:element="$emit('update:element', $event)"
           @claim-inline-field="$emit('claim-inline-field', $event)"
@@ -28,7 +36,9 @@
       <template #fallback>
         <slot name="fallback">
           <div class="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-            <div class="h-3 w-3 animate-spin rounded-full border-2 border-border border-r-transparent" />
+            <div
+              class="h-3 w-3 animate-spin rounded-full border-2 border-border border-r-transparent"
+            />
             {{ $t('rich-content.loading_preview') }}
           </div>
         </slot>
@@ -38,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Renders a content type's live *display* component from unsaved editor state — the one
  * implementation shared by every preview surface (RCSideBySideDialog's
@@ -59,15 +70,19 @@
  *   stringify into the DOM.
  */
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import { blockLayoutClasses } from '../blockLayout';
-import { getContentType } from '../Types';
 import { resolveBand, resolveBandRole, type BandResolution } from '../bandLayout';
+import { blockLayoutClasses } from '../blockLayout';
 import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
+import { getContentType } from '../Types';
 
 const props = defineProps<{
-  element: { type: string; json_content: unknown; options?: Record<string, unknown> | null; id?: number };
+  element: {
+    type: string;
+    json_content: unknown;
+    options?: Record<string, unknown> | null;
+    id?: number;
+  };
   /** Server-resolved preview payload for this element (see useContentPartPreview), keyed by block key upstream. */
   resolved?: unknown;
   /** This block's position among the document's *other* bands — see bandLayout.ts's `resolveBands`. Standalone previews (picker, side-by-side) omit it and get slot 0. Ignored when `band` is supplied directly. */
@@ -102,7 +117,9 @@ const isEditingElement = computed(() => !!props.editable && !props.preview);
 // rendering, the block picker, forms-mode preview) renders the same `display` a public
 // page would.
 const usesSplitEditable = computed(() => isEditingElement.value && !!type.value.editableDisplay);
-const displayComponent = computed(() => (usesSplitEditable.value ? type.value.editableDisplay! : type.value.display));
+const displayComponent = computed(() =>
+  usesSplitEditable.value ? type.value.editableDisplay! : type.value.display,
+);
 // Same gate RichContentParser applies to the real `resolved` prop — an undeclared
 // object prop on a display that doesn't ask for it would otherwise fall through and
 // stringify into the DOM.
@@ -118,8 +135,16 @@ const bandForElement = computed(() => {
 // their own `display` — a type with an `editableDisplay` hands editing state to that
 // component's own props instead (see HeroEditableElement.vue), so `display` never
 // receives these at all, and stays pure.
-const usesLegacyEditableProps = computed(() => !!type.value.inlineEditable && !type.value.editableDisplay);
-const editableForElement = computed(() => (usesLegacyEditableProps.value ? isEditingElement.value : undefined));
-const activeInlineFieldForElement = computed(() => (usesLegacyEditableProps.value ? (props.activeInlineField ?? null) : undefined));
-const blockKeyForElement = computed(() => ((usesLegacyEditableProps.value || usesSplitEditable.value) ? (props.blockKey ?? '') : undefined));
+const usesLegacyEditableProps = computed(
+  () => !!type.value.inlineEditable && !type.value.editableDisplay,
+);
+const editableForElement = computed(() =>
+  usesLegacyEditableProps.value ? isEditingElement.value : undefined,
+);
+const activeInlineFieldForElement = computed(() =>
+  usesLegacyEditableProps.value ? (props.activeInlineField ?? null) : undefined,
+);
+const blockKeyForElement = computed(() =>
+  usesLegacyEditableProps.value || usesSplitEditable.value ? (props.blockKey ?? '') : undefined,
+);
 </script>

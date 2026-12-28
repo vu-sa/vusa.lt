@@ -2,10 +2,12 @@
   <SliderRoot
     v-slot="{ modelValue }"
     data-slot="slider"
-    :class="cn(
-      'relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col',
-      props.class,
-    )"
+    :class="
+      cn(
+        'relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col',
+        props.class,
+      )
+    "
     v-bind="{ ...rootAttrs, ...forwarded }"
   >
     <SliderTrack
@@ -29,11 +31,11 @@
 </template>
 
 <script setup lang="ts">
-import type { SliderRootEmits, SliderRootProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
-import { computed, useAttrs } from 'vue';
+import type { SliderRootEmits, SliderRootProps } from 'reka-ui';
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack, useForwardPropsEmits } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
+import { computed, useAttrs } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

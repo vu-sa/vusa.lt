@@ -48,7 +48,7 @@ export class FacetMerger {
     }
 
     return initialFacets.map((initialFacet) => {
-      const currentFacet = currentFacets.find(f => f.field === initialFacet.field);
+      const currentFacet = currentFacets.find((f) => f.field === initialFacet.field);
 
       // Create map of current counts for quick lookup
       const currentValueMap = new Map<string, number | null>();
@@ -59,11 +59,12 @@ export class FacetMerger {
       }
 
       // Get selected values for this field (convert to strings for comparison)
-      const selectedValues = (selectedValuesByField[initialFacet.field] || [])
-        .map(v => String(v));
+      const selectedValues = (selectedValuesByField[initialFacet.field] || []).map((v) =>
+        String(v),
+      );
 
       // Merge values: show ALL initial values with updated counts from current search
-      const mergedValues: FacetValue[] = initialFacet.values.map(initialValue => ({
+      const mergedValues: FacetValue[] = initialFacet.values.map((initialValue) => ({
         ...initialValue,
         count: currentValueMap.get(initialValue.value) ?? null,
         isSelected: selectedValues.includes(initialValue.value),
@@ -72,9 +73,7 @@ export class FacetMerger {
       // Add any new values from current search that weren't in initial facets
       if (currentFacet) {
         currentFacet.values.forEach((currentValue) => {
-          const existsInInitial = initialFacet.values.some(
-            iv => iv.value === currentValue.value,
-          );
+          const existsInInitial = initialFacet.values.some((iv) => iv.value === currentValue.value);
           if (!existsInInitial) {
             mergedValues.push({
               ...currentValue,
@@ -86,8 +85,13 @@ export class FacetMerger {
 
       // Sort: selected items first, then by count, then alphabetically
       for (const value of selectedValues) {
-        if (!mergedValues.some(option => String(option.value) === String(value))) {
-          mergedValues.push({ value: String(value), label: String(value), count: null, isSelected: true });
+        if (!mergedValues.some((option) => String(option.value) === String(value))) {
+          mergedValues.push({
+            value: String(value),
+            label: String(value),
+            count: null,
+            isSelected: true,
+          });
         }
       }
       mergedValues.sort((a, b) => {

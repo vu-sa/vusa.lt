@@ -1,5 +1,9 @@
 <template>
-  <component :is="card.root" v-bind="pressable ? { open } : { openDelay: 300, closeDelay: 100 }" @update:open="onCardOpenChange">
+  <component
+    :is="card.root"
+    v-bind="pressable ? { open } : { openDelay: 300, closeDelay: 100 }"
+    @update:open="onCardOpenChange"
+  >
     <component :is="card.trigger" as-child>
       <button
         v-if="pressable"
@@ -10,8 +14,12 @@
       >
         <UserAvatar :user="avatarUser" :size="avatarSize" decorative class="shrink-0" />
         <span
-          :class="[nameTextClass, 'underline decoration-border underline-offset-4 group-hover:text-brand group-hover:decoration-brand']"
-        >{{ user.name }}</span>
+          :class="[
+            nameTextClass,
+            'underline decoration-border underline-offset-4 group-hover:text-brand group-hover:decoration-brand',
+          ]"
+          >{{ user.name }}</span
+        >
       </button>
       <template v-else-if="!showName">
         <Link
@@ -21,11 +29,7 @@
           class="inline-flex items-center leading-none"
           :class="avatarWrapperClass"
         >
-          <UserAvatar
-            :user="avatarUser"
-            :size="avatarSize"
-            interactive
-          />
+          <UserAvatar :user="avatarUser" :size="avatarSize" interactive />
         </Link>
         <div
           v-else
@@ -33,11 +37,7 @@
           class="inline-flex items-center leading-none"
           :class="avatarWrapperClass"
         >
-          <UserAvatar
-            :user="avatarUser"
-            :size="avatarSize"
-            interactive
-          />
+          <UserAvatar :user="avatarUser" :size="avatarSize" interactive />
         </div>
       </template>
       <template v-else>
@@ -65,9 +65,16 @@
       </template>
     </component>
 
-    <component :is="card.content" class="w-64 overflow-hidden p-0" v-on="pressable ? contentListeners : {}">
+    <component
+      :is="card.content"
+      class="w-64 overflow-hidden p-0"
+      v-on="pressable ? contentListeners : {}"
+    >
       <!-- User photo / initials fallback -->
-      <div v-if="!pressable || (photo && !imageError)" class="relative aspect-[4/3] w-full overflow-hidden">
+      <div
+        v-if="!pressable || (photo && !imageError)"
+        class="relative aspect-[4/3] w-full overflow-hidden"
+      >
         <MediaImage
           v-if="photo && !imageError"
           :image="photoOverride ? undefined : cardData?.image"
@@ -77,32 +84,46 @@
           :alt="user.name ?? ''"
           loading="lazy"
           :focal-point
-          @error="imageError = true" />
-        <div
-          v-else
-          class="flex h-full w-full items-center justify-center bg-muted"
-        >
-          <span class="text-2xl font-semibold text-muted-foreground">{{ initials(user.name) }}</span>
+          @error="imageError = true"
+        />
+        <div v-else class="flex h-full w-full items-center justify-center bg-muted">
+          <span class="text-2xl font-semibold text-muted-foreground">{{
+            initials(user.name)
+          }}</span>
         </div>
       </div>
 
       <!-- User information -->
       <div class="flex flex-col gap-2 p-3">
         <div>
-          <h3 class="truncate text-sm font-semibold leading-tight">
+          <h3 class="truncate text-sm leading-tight font-semibold">
             {{ user.name }}
-            <span v-if="user.show_pronouns && pronounsLabel" class="text-xs font-normal text-muted-foreground">
+            <span
+              v-if="user.show_pronouns && pronounsLabel"
+              class="text-xs font-normal text-muted-foreground"
+            >
               ({{ pronounsLabel }})
             </span>
           </h3>
-          <p v-if="currentDuty" class="mt-0.5 text-xs text-muted-foreground" data-slot="user-card-duty">
+          <p
+            v-if="currentDuty"
+            class="mt-0.5 text-xs text-muted-foreground"
+            data-slot="user-card-duty"
+          >
             <InflectedDutyName
               :name="currentDuty.name"
               :holder="dutyHolder"
               :use-original-duty-name="currentDuty.use_original_duty_name"
             />
-            <span v-if="extraDutiesCount > 0" class="ml-1 tabular-nums text-muted-foreground" data-slot="user-card-duty-more">+{{ extraDutiesCount }}</span>
-            <span v-if="currentDuty.institution" class="block truncate">{{ currentDuty.institution }}</span>
+            <span
+              v-if="extraDutiesCount > 0"
+              class="ml-1 text-muted-foreground tabular-nums"
+              data-slot="user-card-duty-more"
+              >+{{ extraDutiesCount }}</span
+            >
+            <span v-if="currentDuty.institution" class="block truncate">{{
+              currentDuty.institution
+            }}</span>
           </p>
         </div>
 
@@ -154,26 +175,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowUpRight, Mail, Phone } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { useApi } from '@/Composables/useApi';
-import type { ImageData } from '@/Types/media';
+import { avatarSizeClasses, mapPixelToSize, type AvatarSize } from '@/Components/ui/avatar';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { avatarSizeClasses, mapPixelToSize, type AvatarSize } from '@/Components/ui/avatar';
+import { useApi } from '@/Composables/useApi';
+import type { ImageData } from '@/Types/media';
 import { entityText } from '@/Utils/entityText';
 import { safeHref } from '@/Utils/safeHref';
 import { initials, type DutyPronouns } from '@/Utils/String';
 
-import UserAvatar, { type AvatarUser } from './UserAvatar.vue';
 import { useHoverPopover } from './useHoverPopover';
+import UserAvatar, { type AvatarUser } from './UserAvatar.vue';
 import { useUserLink } from './useUserLink';
-
-import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
 defineOptions({ inheritAttrs: false });
 
@@ -199,23 +219,28 @@ export interface PopoverUser extends AvatarUser {
   pronouns?: unknown;
 }
 
-const props = withDefaults(defineProps<{
-  showName?: boolean;
-  size?: number | AvatarSize;
-  user: PopoverUser;
-  photoOverride?: { path: string; focalPoint?: string | null };
-  /** Explicit opt-out from user profile linking; cannot force links. */
-  clickable?: boolean;
-  /** Avatar and name open the card on a press too, for contacts someone on a phone needs. */
-  pressable?: boolean;
-}>(), {
-  photoOverride: undefined,
-  clickable: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    showName?: boolean;
+    size?: number | AvatarSize;
+    user: PopoverUser;
+    photoOverride?: { path: string; focalPoint?: string | null };
+    /** Explicit opt-out from user profile linking; cannot force links. */
+    clickable?: boolean;
+    /** Avatar and name open the card on a press too, for contacts someone on a phone needs. */
+    pressable?: boolean;
+  }>(),
+  {
+    photoOverride: undefined,
+    clickable: undefined,
+  },
+);
 
-const card = computed(() => (props.pressable
-  ? { root: Popover, trigger: PopoverTrigger, content: PopoverContent }
-  : { root: HoverCard, trigger: HoverCardTrigger, content: HoverCardContent }));
+const card = computed(() =>
+  props.pressable
+    ? { root: Popover, trigger: PopoverTrigger, content: PopoverContent }
+    : { root: HoverCard, trigger: HoverCardTrigger, content: HoverCardContent },
+);
 
 const open = ref(false);
 const { onOpenChange, triggerListeners, contentListeners } = useHoverPopover(open);
@@ -225,12 +250,13 @@ function onCardOpenChange(value: boolean): void {
   else void loadCard(value);
 }
 
-watch(open, value => void loadCard(value));
+watch(open, (value) => void loadCard(value));
 
-const { canLink: shouldRenderLink, canLinkUsers, href: profileUrl } = useUserLink(
-  () => props.user,
-  { disabled: () => props.clickable === false },
-);
+const {
+  canLink: shouldRenderLink,
+  canLinkUsers,
+  href: profileUrl,
+} = useUserLink(() => props.user, { disabled: () => props.clickable === false });
 
 const avatarSize = computed<AvatarSize>(() => {
   if (typeof props.size === 'string') {
@@ -255,22 +281,32 @@ const avatarWrapperClass = computed(() => {
   return avatarSizeClasses[avatarSize.value];
 });
 
-const avatarUser = computed(() => props.photoOverride
-  ? {
-      ...props.user,
-      profile_photo_path: props.photoOverride.path,
-      profile_photo_focal_point: props.photoOverride.focalPoint,
-    }
-  : props.user);
+const avatarUser = computed(() =>
+  props.photoOverride
+    ? {
+        ...props.user,
+        profile_photo_path: props.photoOverride.path,
+        profile_photo_focal_point: props.photoOverride.focalPoint,
+      }
+    : props.user,
+);
 
-const photoEndpoint = computed(() => props.user.id ? route('api.v1.admin.users.photo', { user: props.user.id }) : '');
-const { data: preview, execute: fetchCard, isFetching: cardFetching, isSuccess: cardSuccess } = useApi<UserCardData>(photoEndpoint, { immediate: false, showErrorToast: false });
+const photoEndpoint = computed(() =>
+  props.user.id ? route('api.v1.admin.users.photo', { user: props.user.id }) : '',
+);
+const {
+  data: preview,
+  execute: fetchCard,
+  isFetching: cardFetching,
+  isSuccess: cardSuccess,
+} = useApi<UserCardData>(photoEndpoint, { immediate: false, showErrorToast: false });
 let fetchedCardFor: string | number | null = null;
 const loadedCardFor = ref<string | number | null>(null);
 
 async function loadCard(isOpen: boolean) {
   const userId = props.user.id;
-  if (!isOpen || !canLinkUsers.value || !userId || cardFetching.value || fetchedCardFor === userId) return;
+  if (!isOpen || !canLinkUsers.value || !userId || cardFetching.value || fetchedCardFor === userId)
+    return;
   fetchedCardFor = userId;
   await fetchCard();
   if (cardSuccess.value && props.user.id === userId) {
@@ -278,10 +314,16 @@ async function loadCard(isOpen: boolean) {
   }
 }
 
-const cardData = computed(() => (cardSuccess.value && loadedCardFor.value === props.user.id ? preview.value : null));
+const cardData = computed(() =>
+  cardSuccess.value && loadedCardFor.value === props.user.id ? preview.value : null,
+);
 const currentDuty = computed(() => cardData.value?.current_duty ?? null);
-const extraDutiesCount = computed(() => Math.max(0, (cardData.value?.current_duties_count ?? 0) - 1));
-const cardProfileUrl = computed(() => (cardData.value !== null && shouldRenderLink.value ? profileUrl.value : undefined));
+const extraDutiesCount = computed(() =>
+  Math.max(0, (cardData.value?.current_duties_count ?? 0) - 1),
+);
+const cardProfileUrl = computed(() =>
+  cardData.value !== null && shouldRenderLink.value ? profileUrl.value : undefined,
+);
 const dutyHolder = computed(() => ({
   name: props.user.name,
   pronouns: (currentDuty.value?.pronouns ?? props.user.pronouns) as DutyPronouns,
@@ -296,9 +338,12 @@ const photo = computed(() => {
 
 // Fall back to initials when the photo path is set but fails to load (broken image).
 const imageError = ref(false);
-watch(() => photo.value, () => {
-  imageError.value = false;
-});
+watch(
+  () => photo.value,
+  () => {
+    imageError.value = false;
+  },
+);
 
 // Keep the face in frame for the taller photo (mirrors ContactWithPhoto.vue).
 const focalPoint = computed(() => avatarUser.value.profile_photo_focal_point ?? '50% 30%');

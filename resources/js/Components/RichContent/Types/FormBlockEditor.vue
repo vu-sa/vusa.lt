@@ -14,10 +14,14 @@ const options = defineModel<FormBlock['options']>('options', { required: true })
 
 const formId = computed({
   get: () => options.value.formId,
-  set: (value) => { options.value = { ...options.value, formId: value ?? null }; },
+  set: (value) => {
+    options.value = { ...options.value, formId: value ?? null };
+  },
 });
 const showTitle = computed({
   get: () => options.value.showTitle === true,
-  set: (value) => { options.value = { ...options.value, showTitle: value }; },
+  set: (value) => {
+    options.value = { ...options.value, showTitle: value };
+  },
 });
 </script>

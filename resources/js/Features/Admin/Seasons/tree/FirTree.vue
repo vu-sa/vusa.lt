@@ -31,9 +31,18 @@
       </radialGradient>
       <!-- Snow on the branches: never pure white, lit on top and greyer underneath. -->
       <linearGradient :id="`${uid}-snow`" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" style="stop-color: color-mix(in oklch, var(--season-snow) 90%, var(--season-snow-shade))" />
-        <stop offset="55%" style="stop-color: color-mix(in oklch, var(--season-snow) 62%, var(--season-snow-shade))" />
-        <stop offset="100%" style="stop-color: color-mix(in oklch, var(--season-snow) 30%, var(--season-snow-shade))" />
+        <stop
+          offset="0%"
+          style="stop-color: color-mix(in oklch, var(--season-snow) 90%, var(--season-snow-shade))"
+        />
+        <stop
+          offset="55%"
+          style="stop-color: color-mix(in oklch, var(--season-snow) 62%, var(--season-snow-shade))"
+        />
+        <stop
+          offset="100%"
+          style="stop-color: color-mix(in oklch, var(--season-snow) 30%, var(--season-snow-shade))"
+        />
       </linearGradient>
       <!-- As the season's snow settles, the fir cools to a spruce blue-green, icy where the light catches. -->
       <linearGradient :id="`${uid}-frost`" x1="0" y1="0" x2="0" y2="1">
@@ -44,7 +53,10 @@
       <!-- The lit top of each clump, so it reads as a lump of snow rather than a flat cover. -->
       <linearGradient :id="`${uid}-snow-cap`" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" style="stop-color: var(--season-snow)" />
-        <stop offset="100%" style="stop-color: color-mix(in oklch, var(--season-snow) 88%, var(--season-snow-shade))" />
+        <stop
+          offset="100%"
+          style="stop-color: color-mix(in oklch, var(--season-snow) 88%, var(--season-snow-shade))"
+        />
       </linearGradient>
       <radialGradient :id="`${uid}-ground`">
         <stop offset="0%" style="stop-color: var(--season-fir-shadow); stop-opacity: 0.35" />
@@ -84,18 +96,42 @@
 
     <g v-for="tier in tiersBottomUp" :key="tier.index">
       <path :d="tier.backPath" style="fill: var(--season-fir-deep)" />
-      <path v-if="frost > 0" :d="tier.backPath" :fill="`url(#${uid}-frost)`" :fill-opacity="frost * 0.6" />
+      <path
+        v-if="frost > 0"
+        :d="tier.backPath"
+        :fill="`url(#${uid}-frost)`"
+        :fill-opacity="frost * 0.6"
+      />
       <!-- Two offset copies stand in for a blur: a cheap soft shadow, clipped to the layer below. -->
-      <g v-if="tier.index < shape.tiers.length - 1" :clip-path="`url(#${uid}-clip-${tier.index + 1})`">
-        <path :d="tier.path" :transform="`translate(0 ${shadowOffset(tier.index) * 1.8})`" style="fill: var(--season-fir-shadow)" fill-opacity="0.16" />
-        <path :d="tier.path" :transform="`translate(0 ${shadowOffset(tier.index)})`" style="fill: var(--season-fir-shadow)" fill-opacity="0.28" />
+      <g
+        v-if="tier.index < shape.tiers.length - 1"
+        :clip-path="`url(#${uid}-clip-${tier.index + 1})`"
+      >
+        <path
+          :d="tier.path"
+          :transform="`translate(0 ${shadowOffset(tier.index) * 1.8})`"
+          style="fill: var(--season-fir-shadow)"
+          fill-opacity="0.16"
+        />
+        <path
+          :d="tier.path"
+          :transform="`translate(0 ${shadowOffset(tier.index)})`"
+          style="fill: var(--season-fir-shadow)"
+          fill-opacity="0.28"
+        />
       </g>
       <clipPath :id="`${uid}-clip-${tier.index}`">
         <path :d="tier.path" />
       </clipPath>
       <path :d="tier.path" :fill="`url(#${uid}-tier)`" />
       <path :d="tier.path" :fill="`url(#${uid}-sheen)`" />
-      <path v-if="frost > 0" :d="tier.path" :fill="`url(#${uid}-frost)`" :fill-opacity="frost" data-slot="fir-frost" />
+      <path
+        v-if="frost > 0"
+        :d="tier.path"
+        :fill="`url(#${uid}-frost)`"
+        :fill-opacity="frost"
+        data-slot="fir-frost"
+      />
       <path
         :clip-path="`url(#${uid}-clip-${tier.index})`"
         :d="tier.needles"
@@ -116,8 +152,17 @@
       />
       <!-- Snow on this layer's branches; the layer above, drawn next, covers what it overhangs. -->
       <g v-if="snowByTier.get(tier.index)" data-slot="fir-snow">
-        <g v-for="(clump, k) in snowByTier.get(tier.index)" :key="k" :opacity="clump.opacity < 1 ? clump.opacity : undefined">
-          <path :d="clump.d" transform="translate(0 2.5)" style="fill: var(--season-snow-shade)" fill-opacity="0.8" />
+        <g
+          v-for="(clump, k) in snowByTier.get(tier.index)"
+          :key="k"
+          :opacity="clump.opacity < 1 ? clump.opacity : undefined"
+        >
+          <path
+            :d="clump.d"
+            transform="translate(0 2.5)"
+            style="fill: var(--season-snow-shade)"
+            fill-opacity="0.8"
+          />
           <path :d="clump.d" :fill="`url(#${uid}-snow)`" />
           <path v-if="clump.cap" :d="clump.cap" :fill="`url(#${uid}-snow-cap)`" />
         </g>
@@ -132,21 +177,24 @@ import { computed, useId } from 'vue';
 import { type FirTier, firSnow, firTiers, firTrunk } from './firGeometry';
 import type { TreeShape } from './treeShape';
 
-const props = withDefaults(defineProps<{
-  shape: TreeShape;
-  seed?: number;
-  /** Radians the tree has turned about its trunk. */
-  rotation?: number;
-  /** How much snow has settled, 0 (none) to 1 (the season's end). */
-  snow?: number;
-  /** Tiers already laid out for this rotation, when the caller needs them too. */
-  tiers?: FirTier[];
-}>(), {
-  seed: undefined,
-  rotation: 0,
-  snow: 0,
-  tiers: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    shape: TreeShape;
+    seed?: number;
+    /** Radians the tree has turned about its trunk. */
+    rotation?: number;
+    /** How much snow has settled, 0 (none) to 1 (the season's end). */
+    snow?: number;
+    /** Tiers already laid out for this rotation, when the caller needs them too. */
+    tiers?: FirTier[];
+  }>(),
+  {
+    seed: undefined,
+    rotation: 0,
+    snow: 0,
+    tiers: undefined,
+  },
+);
 
 const uid = useId();
 

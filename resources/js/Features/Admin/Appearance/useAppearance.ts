@@ -2,11 +2,10 @@ import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import { useUIPreferences } from '@/Composables/useUIPreferences';
+import type { PageProps } from '@/Types';
 
 import { resolveBackground } from './backgrounds';
 import { useCityWeather } from './weather/useCityWeather';
-
-import type { PageProps } from '@/Types';
 
 /** Between light and heavy, so snow that never stops stays easy to work over. */
 const CONSTANT_SNOW = 2;
@@ -16,12 +15,16 @@ export function useAppearance() {
   const page = usePage<PageProps>();
   const { background: choice, precipitation: chosenPrecipitation } = useUIPreferences();
 
-  const background = computed(() => resolveBackground(choice.value, page.props.season?.key ?? null));
+  const background = computed(() =>
+    resolveBackground(choice.value, page.props.season?.key ?? null),
+  );
   const precipitation = computed(() => {
     if (!background.value.scene) {
       return 'off';
     }
-    return chosenPrecipitation.value === 'snow' && !background.value.constantSnow ? 'weather' : chosenPrecipitation.value;
+    return chosenPrecipitation.value === 'snow' && !background.value.constantSnow
+      ? 'weather'
+      : chosenPrecipitation.value;
   });
 
   return { background, precipitation };
@@ -36,9 +39,16 @@ export function useBackgroundWeather(enabled: () => boolean = () => true) {
     if (precipitation.value === 'snow') {
       return CONSTANT_SNOW;
     }
-    return precipitation.value === 'weather' ? weather.value?.snow ?? 0 : 0;
+    return precipitation.value === 'weather' ? (weather.value?.snow ?? 0) : 0;
   });
-  const rain = computed(() => (precipitation.value === 'weather' ? weather.value?.rain ?? 0 : 0));
+  const rain = computed(() => (precipitation.value === 'weather' ? (weather.value?.rain ?? 0) : 0));
 
-  return { background, precipitation, weather, snow, rain, wind: computed(() => weather.value?.wind ?? 0) };
+  return {
+    background,
+    precipitation,
+    weather,
+    snow,
+    rain,
+    wind: computed(() => weather.value?.wind ?? 0),
+  };
 }

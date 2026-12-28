@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import ReservationForm from '@/Components/AdminForms/ReservationForm.vue';
 import type { ReservationCart, ReservationCartItem } from '@/Components/Reservations/types';
@@ -9,7 +9,9 @@ import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-vi.stubGlobal('route', (name?: string, param?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}${param ? `/${param}` : ''}`));
+vi.stubGlobal('route', (name?: string, param?: string) =>
+  name === undefined ? { current: () => false } : `/mocked/${name}${param ? `/${param}` : ''}`,
+);
 
 /** FormPage is stubbed so the test can read whether saving is allowed and fire its submit. */
 const stubs = {
@@ -17,7 +19,8 @@ const stubs = {
   FormPage: {
     props: ['title', 'mode', 'disabled', 'saveLabel'],
     emits: ['submit'],
-    template: '<form data-testid="form-page" :data-disabled="disabled" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><slot name="title-status" /><slot /><slot name="aside" /><slot name="danger-zone" /></form>',
+    template:
+      '<form data-testid="form-page" :data-disabled="disabled" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><slot name="title-status" /><slot /><slot name="aside" /><slot name="danger-zone" /></form>',
   },
   FormFieldWrapper: { props: ['id', 'label'], template: '<div :data-field="id"><slot /></div>' },
   FormPanel: { props: ['title'], template: '<section :data-panel="title"><slot /></section>' },
@@ -25,14 +28,16 @@ const stubs = {
   DateTimePicker: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<input class="datetime" @input="$emit(\'update:modelValue\', new Date($event.target.value))" />',
+    template:
+      '<input class="datetime" @input="$emit(\'update:modelValue\', new Date($event.target.value))" />',
   },
   ResourceSelectDialog: { template: '<div><slot name="trigger" /></div>' },
   EntityTypeMark: true,
   Checkbox: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<input id="condition" type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
+    template:
+      '<input id="condition" type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
   },
   NumberField: true,
 };
@@ -50,22 +55,30 @@ const item = (overrides: Partial<ReservationCartItem> = {}): ReservationCartItem
   ...overrides,
 });
 
-const cartWith = (items: ReservationCartItem[], overrides: Partial<ReservationCart> = {}): ReservationCart => ({
+const cartWith = (
+  items: ReservationCartItem[],
+  overrides: Partial<ReservationCart> = {},
+): ReservationCart => ({
   name: 'Renginys',
   description: 'Reikia renginiui',
   start_time: new Date(2026, 9, 2, 9, 0).getTime(),
   end_time: new Date(2026, 9, 4, 17, 0).getTime(),
   count: items.length,
-  problemCount: items.filter(line => line.problem).length,
+  problemCount: items.filter((line) => line.problem).length,
   expiresAt: null,
   ttlDays: 14,
   items,
   ...overrides,
 });
 
-interface FormSpies { form: { setError: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> } }
+interface FormSpies {
+  form: { setError: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> };
+}
 
-const defaultPeriod = { start: new Date(2026, 9, 10, 9, 0).getTime(), end: new Date(2026, 9, 12, 17, 0).getTime() };
+const defaultPeriod = {
+  start: new Date(2026, 9, 10, 9, 0).getTime(),
+  end: new Date(2026, 9, 12, 17, 0).getTime(),
+};
 
 const mountForm = (cart: ReservationCart | null) => {
   vi.mocked(usePage).mockReturnValue(createMockPage({ reservationCart: cart }) as never);
@@ -144,7 +157,9 @@ describe('ReservationForm.vue', () => {
     await wrapper.find('[data-testid="form-page"]').trigger('submit');
 
     const { form } = wrapper.vm as unknown as FormSpies;
-    expect(form.setError).toHaveBeenCalledWith({ resources: 'reservations.cart.fix_before_submit' });
+    expect(form.setError).toHaveBeenCalledWith({
+      resources: 'reservations.cart.fix_before_submit',
+    });
     expect(form.post).not.toHaveBeenCalled();
     expect(wrapper.find('[data-testid="reservation-cart-conflicts"]').exists()).toBe(true);
   });
@@ -158,7 +173,10 @@ describe('ReservationForm.vue', () => {
 
     expect(router.put).toHaveBeenLastCalledWith(
       '/mocked/reservationCart.update',
-      expect.objectContaining({ start_time: new Date(2026, 9, 5, 10, 0).getTime(), end_time: new Date(2026, 9, 6, 16, 0).getTime() }),
+      expect.objectContaining({
+        start_time: new Date(2026, 9, 5, 10, 0).getTime(),
+        end_time: new Date(2026, 9, 6, 16, 0).getTime(),
+      }),
       expect.objectContaining({ only: ['reservationCart'] }),
     );
     expect(wrapper.findAll('[data-slot="reservation-cart-item"]')).toHaveLength(1);
@@ -180,8 +198,12 @@ describe('ReservationForm.vue', () => {
     await wrapper.find('#condition').setValue(true);
     await wrapper.find('[data-testid="form-page"]').trigger('submit');
 
-    const { form } = wrapper.vm as unknown as { form: { transform: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> } };
-    const transform = form.transform.mock.calls[0]![0] as (data: Record<string, unknown>) => Record<string, unknown>;
+    const { form } = wrapper.vm as unknown as {
+      form: { transform: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> };
+    };
+    const transform = form.transform.mock.calls[0]![0] as (
+      data: Record<string, unknown>,
+    ) => Record<string, unknown>;
 
     expect(transform({ name: 'Renginys' }).resources).toEqual([
       { id: 'r1', quantity: 2 },
@@ -228,7 +250,11 @@ describe('ReservationForm.vue', () => {
 
     await wrapper.find('[data-testid="reservation-browse-resources"]').trigger('click');
 
-    expect(router.put).toHaveBeenCalledWith('/mocked/reservationCart.update', { name: null, description: null }, expect.anything());
+    expect(router.put).toHaveBeenCalledWith(
+      '/mocked/reservationCart.update',
+      { name: null, description: null },
+      expect.anything(),
+    );
   });
 
   it('goes straight to the resource list when nothing new was typed', async () => {
@@ -255,7 +281,10 @@ describe('ReservationForm.vue', () => {
     await wrapper.find('[data-testid="reservation-draft-delete"] button').trigger('click');
     wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
 
-    const [url, options] = vi.mocked(router.delete).mock.calls.at(-1)! as [string, { onSuccess: () => void }];
+    const [url, options] = vi.mocked(router.delete).mock.calls.at(-1)! as [
+      string,
+      { onSuccess: () => void },
+    ];
     expect(url).toBe('/mocked/reservationCart.destroy');
 
     options.onSuccess();

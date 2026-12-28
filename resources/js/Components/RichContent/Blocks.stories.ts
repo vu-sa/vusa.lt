@@ -3,8 +3,8 @@ import { computed } from 'vue';
 import preview from '#storybook/preview';
 import { withPageProps } from '@/mocks/withPageProps';
 
-import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
 import { resolveBands } from './bandLayout';
+import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
 import { contentSamples } from './Types/samples';
 
 const pageProps = {
@@ -23,7 +23,12 @@ function renderBlock(type: string, overrides: Record<string, unknown> = {}) {
   return {
     components: { BlockPreviewRenderer },
     setup() {
-      const element = { id: 1, type, json_content: sample.json_content, options: sample.options ?? null };
+      const element = {
+        id: 1,
+        type,
+        json_content: sample.json_content,
+        options: sample.options ?? null,
+      };
       const { resolved } = sample;
 
       return { element, resolved };
@@ -49,7 +54,11 @@ const meta = preview.type<{ args: { blockType: string } }>().meta({
   globals: { surface: 'public' },
   decorators: [withPageProps(pageProps)],
   argTypes: {
-    blockType: { control: 'select', options: blockTypes, description: 'RichContent block type from Types/samples.ts' },
+    blockType: {
+      control: 'select',
+      options: blockTypes,
+      description: 'RichContent block type from Types/samples.ts',
+    },
   },
   args: {
     blockType: 'hero-carousel',
@@ -61,14 +70,19 @@ export default meta;
 /** Pick any block type from the Controls panel to inspect it in isolation. */
 export const Playground = meta.story({
   parameters: { controls: { include: ['blockType'] } },
-  render: args => ({
+  render: (args) => ({
     components: { BlockPreviewRenderer },
     setup() {
       const resolvedSample = computed(() => {
         const sample = contentSamples[args.blockType]!();
 
         return {
-          element: { id: 1, type: args.blockType, json_content: sample.json_content, options: sample.options ?? null },
+          element: {
+            id: 1,
+            type: args.blockType,
+            json_content: sample.json_content,
+            options: sample.options ?? null,
+          },
           resolved: sample.resolved,
         };
       });
@@ -86,54 +100,86 @@ export const Playground = meta.story({
 /** Single-slide hero carousel drops carousel chrome and renders as a static band. */
 export const HeroCarouselSingleSlide = meta.story({
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('hero-carousel', (() => {
-    const sample = contentSamples['hero-carousel']!();
-    return {
-      ...sample,
-      json_content: [sample.json_content[0]!],
-    };
-  })()),
+  render: () =>
+    renderBlock(
+      'hero-carousel',
+      (() => {
+        const sample = contentSamples['hero-carousel']!();
+        return {
+          ...sample,
+          json_content: [sample.json_content[0]!],
+        };
+      })(),
+    ),
 });
 
 /** Scannable `list` style event rows: ruled date block, title, and metadata on one line. */
 export const EventListRows = meta.story({
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('event-list', (() => {
-    const sample = contentSamples['event-list']!();
-    const resolved = sample.resolved as { groups: { items: unknown[] }[]; items: unknown[]; meta: Record<string, unknown> };
+  render: () =>
+    renderBlock(
+      'event-list',
+      (() => {
+        const sample = contentSamples['event-list']!();
+        const resolved = sample.resolved as {
+          groups: { items: unknown[] }[];
+          items: unknown[];
+          meta: Record<string, unknown>;
+        };
 
-    return {
-      options: { ...sample.options, style: 'list' },
-      resolved: { ...resolved, groups: [], items: resolved.groups.flatMap(g => g.items), meta: { ...resolved.meta, style: 'list' } },
-    };
-  })()),
+        return {
+          options: { ...sample.options, style: 'list' },
+          resolved: {
+            ...resolved,
+            groups: [],
+            items: resolved.groups.flatMap((g) => g.items),
+            meta: { ...resolved.meta, style: 'list' },
+          },
+        };
+      })(),
+    ),
 });
 
 export const EventListCards = meta.story({
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('event-list', (() => {
-    const sample = contentSamples['event-list']!();
-    const resolved = sample.resolved as { groups: { items: unknown[] }[]; items: unknown[] };
+  render: () =>
+    renderBlock(
+      'event-list',
+      (() => {
+        const sample = contentSamples['event-list']!();
+        const resolved = sample.resolved as { groups: { items: unknown[] }[]; items: unknown[] };
 
-    return {
-      options: { ...sample.options, groupBy: 'none' },
-      resolved: { ...resolved, groups: [], items: resolved.groups.flatMap(group => group.items) },
-    };
-  })()),
+        return {
+          options: { ...sample.options, groupBy: 'none' },
+          resolved: {
+            ...resolved,
+            groups: [],
+            items: resolved.groups.flatMap((group) => group.items),
+          },
+        };
+      })(),
+    ),
 });
 
 export const EventListEmpty = meta.story({
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('event-list', {
-    resolved: { type: 'event-list', groups: [], items: [], meta: { total: 0, truncated: false, style: 'cards' } },
-  }),
+  render: () =>
+    renderBlock('event-list', {
+      resolved: {
+        type: 'event-list',
+        groups: [],
+        items: [],
+        meta: { total: 0, truncated: false, style: 'cards' },
+      },
+    }),
 });
 
 export const InstitutionListEmpty = meta.story({
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('institution-list', {
-    resolved: { type: 'institution-list', items: [], meta: { total: 0 } },
-  }),
+  render: () =>
+    renderBlock('institution-list', {
+      resolved: { type: 'institution-list', items: [], meta: { total: 0 } },
+    }),
 });
 
 export const InstitutionListUnresolved = meta.story({
@@ -152,19 +198,31 @@ export const FormWithTitle = meta.story({
 export const FormClosed = meta.story({
   tags: ['variant'],
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('form', {
-    resolved: { type: 'form', status: 'closed', form: { name: 'Pasiūlyk idėją', closed_message: 'Ačiū už idėjas! Rezultatus skelbsime sausį.' } },
-  }),
+  render: () =>
+    renderBlock('form', {
+      resolved: {
+        type: 'form',
+        status: 'closed',
+        form: {
+          name: 'Pasiūlyk idėją',
+          closed_message: 'Ačiū už idėjas! Rezultatus skelbsime sausį.',
+        },
+      },
+    }),
 });
 
 /** Panelled `content-grid` with 1px hairline dividers instead of boxed cards. */
 export const ContentGridWithDividers = meta.story({
   parameters: { controls: { disable: true, include: [] } },
-  render: () => renderBlock('content-grid', (() => {
-    const sample = contentSamples['content-grid']!();
+  render: () =>
+    renderBlock(
+      'content-grid',
+      (() => {
+        const sample = contentSamples['content-grid']!();
 
-    return { options: { ...sample.options, dividers: true } };
-  })()),
+        return { options: { ...sample.options, dividers: true } };
+      })(),
+    ),
 });
 
 /** Every RichContent block in one scroll — catches visual drift across neighbours. */
@@ -179,12 +237,17 @@ export const AllBlocks = meta.story({
         return {
           key: `${type}-${index}`,
           label: type,
-          element: { id: index + 1, type, json_content: sample.json_content, options: sample.options ?? null },
+          element: {
+            id: index + 1,
+            type,
+            json_content: sample.json_content,
+            options: sample.options ?? null,
+          },
           resolved: sample.resolved,
         };
       });
 
-      const bands = resolveBands(blocks.map(block => block.element));
+      const bands = resolveBands(blocks.map((block) => block.element));
 
       return { blocks, bands };
     },

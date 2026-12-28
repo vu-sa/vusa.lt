@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import HeroBlockToolbar from '../HeroBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import HeroBlockToolbar from '../HeroBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {
@@ -57,8 +57,16 @@ describe('HeroBlockToolbar', () => {
   });
 
   it('shows the presentation picker for split/centered/banner but hides it for panel', () => {
-    expect(mountToolbar(makeContent({ variant: 'split' })).find('.presentation-picker-stub').exists()).toBe(true);
-    expect(mountToolbar(makeContent({ variant: 'panel' })).find('.presentation-picker-stub').exists()).toBe(false);
+    expect(
+      mountToolbar(makeContent({ variant: 'split' }))
+        .find('.presentation-picker-stub')
+        .exists(),
+    ).toBe(true);
+    expect(
+      mountToolbar(makeContent({ variant: 'panel' }))
+        .find('.presentation-picker-stub')
+        .exists(),
+    ).toBe(false);
   });
 
   it('shows the width picker', () => {

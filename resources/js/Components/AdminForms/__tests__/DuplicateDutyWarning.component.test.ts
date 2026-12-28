@@ -1,8 +1,11 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import DuplicateDutyWarning from '@/Components/AdminForms/DuplicateDutyWarning.vue';
-import type { DutyMatch, DutySimilarityMatches } from '@/Components/AdminForms/DuplicateDutyWarning.vue';
+import type {
+  DutyMatch,
+  DutySimilarityMatches,
+} from '@/Components/AdminForms/DuplicateDutyWarning.vue';
 import { commonStubs } from '@/tests/stubs';
 
 const makeMatch = (overrides: Partial<DutyMatch> = {}): DutyMatch => ({
@@ -17,7 +20,11 @@ const makeMatch = (overrides: Partial<DutyMatch> = {}): DutyMatch => ({
   ...overrides,
 });
 
-const EMPTY: DutySimilarityMatches = { same_institution: [], other_institution: [], other_institution_count: 0 };
+const EMPTY: DutySimilarityMatches = {
+  same_institution: [],
+  other_institution: [],
+  other_institution_count: 0,
+};
 
 const mountWarning = (matches: DutySimilarityMatches, currentDutyId: string | null = null) =>
   mount(DuplicateDutyWarning, {
@@ -40,38 +47,63 @@ describe('DuplicateDutyWarning.vue', () => {
   });
 
   it('labels a vacant duty rather than leaving the holder slot blank', () => {
-    const wrapper = mountWarning({ ...EMPTY, same_institution: [makeMatch({ current_holder_names: [] })] });
+    const wrapper = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ current_holder_names: [] })],
+    });
 
     expect(wrapper.text()).toContain('forms.duty_duplicate.no_holder');
   });
 
   it('flags an exact name match distinctly from a gendered variant', () => {
-    const exact = mountWarning({ ...EMPTY, same_institution: [makeMatch({ reason: 'same_institution_exact' })] });
+    const exact = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ reason: 'same_institution_exact' })],
+    });
     expect(exact.text()).toContain('forms.duty_duplicate.reason_exact');
 
-    const variant = mountWarning({ ...EMPTY, same_institution: [makeMatch({ reason: 'same_institution_variant' })] });
+    const variant = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ reason: 'same_institution_variant' })],
+    });
     expect(variant.text()).not.toContain('forms.duty_duplicate.reason_exact');
   });
 
   it('explains that gendered variants are automatic only when one is present', () => {
-    const withVariant = mountWarning({ ...EMPTY, same_institution: [makeMatch({ reason: 'same_institution_variant' })] });
+    const withVariant = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ reason: 'same_institution_variant' })],
+    });
     expect(withVariant.text()).toContain('forms.duty_duplicate.variant_hint');
 
-    const exactOnly = mountWarning({ ...EMPTY, same_institution: [makeMatch({ reason: 'same_institution_exact' })] });
+    const exactOnly = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ reason: 'same_institution_exact' })],
+    });
     expect(exactOnly.text()).not.toContain('forms.duty_duplicate.variant_hint');
   });
 
   it('offers an Open link only when the admin can manage the match', () => {
-    const unmanageable = mountWarning({ ...EMPTY, same_institution: [makeMatch({ can_manage: false })] });
+    const unmanageable = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ can_manage: false })],
+    });
     expect(unmanageable.find('a').exists()).toBe(false);
     expect(unmanageable.text()).toContain('forms.duty_duplicate.contact_admins');
 
-    const manageable = mountWarning({ ...EMPTY, same_institution: [makeMatch({ can_manage: true })] });
+    const manageable = mountWarning({
+      ...EMPTY,
+      same_institution: [makeMatch({ can_manage: true })],
+    });
     expect(manageable.find('a').exists()).toBe(true);
   });
 
   it('offers a merge shortcut only when editing an existing duty against a variant the actor may merge', () => {
-    const variant = makeMatch({ reason: 'same_institution_variant', can_manage: true, can_merge: true });
+    const variant = makeMatch({
+      reason: 'same_institution_variant',
+      can_manage: true,
+      can_merge: true,
+    });
 
     // Creating (no currentDutyId yet) — nothing to merge.
     const onCreate = mountWarning({ ...EMPTY, same_institution: [variant] }, null);
@@ -82,11 +114,18 @@ describe('DuplicateDutyWarning.vue', () => {
     expect(onEdit.text()).toContain('forms.duty_duplicate.merge_instead');
 
     // Managing the duty is not enough; only super admins merge duties.
-    const managerOnly = mountWarning({ ...EMPTY, same_institution: [{ ...variant, can_merge: false }] }, 'duty-self');
+    const managerOnly = mountWarning(
+      { ...EMPTY, same_institution: [{ ...variant, can_merge: false }] },
+      'duty-self',
+    );
     expect(managerOnly.text()).not.toContain('forms.duty_duplicate.merge_instead');
 
     // An exact match isn't a "variant to merge", it's just a duplicate to go look at.
-    const exactMatch = makeMatch({ reason: 'same_institution_exact', can_manage: true, can_merge: true });
+    const exactMatch = makeMatch({
+      reason: 'same_institution_exact',
+      can_manage: true,
+      can_merge: true,
+    });
     const exactOnEdit = mountWarning({ ...EMPTY, same_institution: [exactMatch] }, 'duty-self');
     expect(exactOnEdit.text()).not.toContain('forms.duty_duplicate.merge_instead');
   });
@@ -102,9 +141,14 @@ describe('DuplicateDutyWarning.vue', () => {
   });
 
   it('names a match elsewhere in the tenant with a link to its record', () => {
-    const wrapper = mountWarning({ ...EMPTY, same_tenant: [makeMatch({ id: 'duty-9', reason: 'same_tenant', can_view: true })] });
+    const wrapper = mountWarning({
+      ...EMPTY,
+      same_tenant: [makeMatch({ id: 'duty-9', reason: 'same_tenant', can_view: true })],
+    });
 
-    expect(wrapper.find('[data-testid="duplicate-same-tenant"] a').attributes('href')).toBe('/mocked-route/duties.show');
+    expect(wrapper.find('[data-testid="duplicate-same-tenant"] a').attributes('href')).toBe(
+      '/mocked-route/duties.show',
+    );
   });
 
   it('marks an inactive match and suggests reviving it', () => {

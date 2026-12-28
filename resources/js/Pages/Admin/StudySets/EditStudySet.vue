@@ -3,7 +3,10 @@
     :study-set
     :tenants="assignableTenants"
     enable-delete
-    @submit:form="(form) => (form as InertiaForm<Record<string, unknown>>).patch(route('studySets.update', studySet.id))"
+    @submit:form="
+      (form) =>
+        (form as InertiaForm<Record<string, unknown>>).patch(route('studySets.update', studySet.id))
+    "
     @delete="() => router.delete(route('studySets.destroy', studySet.id))"
   />
 </template>
@@ -19,5 +22,4 @@ const props = defineProps<{
   studySet: InstanceType<typeof StudySetForm>['$props']['studySet'];
   assignableTenants: Array<{ id: number; shortname: string }>;
 }>();
-
 </script>

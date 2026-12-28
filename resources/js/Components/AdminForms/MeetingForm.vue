@@ -12,7 +12,11 @@
     @cancel="resetForm"
     @submit="save"
   >
-    <FormFieldWrapper id="meeting-type" :label="$tChoice('forms.fields.type', 0)" :error="form.errors.type">
+    <FormFieldWrapper
+      id="meeting-type"
+      :label="$tChoice('forms.fields.type', 0)"
+      :error="form.errors.type"
+    >
       <FormSegmentedControl
         v-model="form.type"
         :options="typeOptions"
@@ -44,7 +48,11 @@
         :minute-step="5"
         @update:model-value="form.start_time = $event ?? undefined"
       />
-      <p v-if="isWeekendTime(form.start_time)" class="flex items-center gap-1.5 text-xs font-medium text-status-attention" data-testid="meeting-weekend">
+      <p
+        v-if="isWeekendTime(form.start_time)"
+        class="flex items-center gap-1.5 text-xs font-medium text-status-attention"
+        data-testid="meeting-weekend"
+      >
         <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
         {{ $t('meetings.form.weekend') }}
       </p>
@@ -57,12 +65,21 @@
       :hint="$t('forms.helpers.meeting_kind_meeting_hint')"
       :error="form.errors.meeting_kind"
     >
-      <NativeSelect id="meeting-kind" v-model="meetingKind" :options="meetingKindChoices" select-class="rounded-md" />
+      <NativeSelect
+        id="meeting-kind"
+        v-model="meetingKind"
+        :options="meetingKindChoices"
+        select-class="rounded-md"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="meeting-description" :label="$t('Aprašymas')" :error="descriptionError">
       <template #label-end>
-        <FormLocaleSwitch v-model:locale="locale" compact :missing-locale-counts="missingTranslationCounts([form.description])" />
+        <FormLocaleSwitch
+          v-model:locale="locale"
+          compact
+          :missing-locale-counts="missingTranslationCounts([form.description])"
+        />
       </template>
       <Textarea
         id="meeting-description"
@@ -76,14 +93,14 @@
 
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { CalendarClock, CircleDashed } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { DatePicker, DateTimePicker } from '@/Components/ui/date-picker';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
@@ -92,8 +109,8 @@ import { meetingKindLabel, meetingKindOptions } from '@/Constants/meetingKinds';
 import { MeetingKind } from '@/Types/enums';
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
 import { fromNaiveDateTimeString, toIsoDay, toNaiveDateTimeString } from '@/Utils/dateTime';
-import { missingTranslationCounts } from '@/Utils/formLocale';
 import { entityText } from '@/Utils/entityText';
+import { missingTranslationCounts } from '@/Utils/formLocale';
 
 const props = defineProps<{
   open: boolean;
@@ -128,20 +145,36 @@ const form = useForm({
 const isEmail = computed(() => isEmailMeeting(form.type));
 
 // DatePicker counts days in UTC, while start_time holds the picked time in local fields.
-const emailDay = computed(() => (form.start_time ? toNaiveDateTimeString(form.start_time).slice(0, 10) : undefined));
+const emailDay = computed(() =>
+  form.start_time ? toNaiveDateTimeString(form.start_time).slice(0, 10) : undefined,
+);
 const setEmailDay = (date: Date | undefined) => {
   form.start_time = fromNaiveDateTimeString(date && `${toIsoDay(date)} 12:00:00`) ?? undefined;
 };
 
 const typeOptions = computed<FormSegmentOption<TypeChoice>[]>(() => [
-  { value: MeetingType.InPerson, label: $t('meetings.form.type_in_person'), icon: meetingTypeIcons[MeetingType.InPerson] },
-  { value: MeetingType.Remote, label: $t('meetings.form.type_remote'), icon: meetingTypeIcons[MeetingType.Remote] },
-  { value: MeetingType.Email, label: $t('meetings.form.type_email'), icon: meetingTypeIcons[MeetingType.Email] },
+  {
+    value: MeetingType.InPerson,
+    label: $t('meetings.form.type_in_person'),
+    icon: meetingTypeIcons[MeetingType.InPerson],
+  },
+  {
+    value: MeetingType.Remote,
+    label: $t('meetings.form.type_remote'),
+    icon: meetingTypeIcons[MeetingType.Remote],
+  },
+  {
+    value: MeetingType.Email,
+    label: $t('meetings.form.type_email'),
+    icon: meetingTypeIcons[MeetingType.Email],
+  },
   { value: NO_TYPE, label: $t('meetings.form.type_other'), icon: CircleDashed },
 ]);
 
 const locale = ref<'lt' | 'en'>('lt');
-const descriptionError = computed(() => form.errors[`description.${locale.value}`] ?? form.errors.description);
+const descriptionError = computed(
+  () => form.errors[`description.${locale.value}`] ?? form.errors.description,
+);
 
 const FROM_INSTITUTION = '__institution__';
 const meetingKindChoices = computed(() => [
@@ -156,7 +189,7 @@ const meetingKindChoices = computed(() => [
 const meetingKind = computed({
   get: () => form.meeting_kind ?? FROM_INSTITUTION,
   set: (value: string | number | null | undefined) => {
-    form.meeting_kind = value === FROM_INSTITUTION ? null : value as MeetingKind;
+    form.meeting_kind = value === FROM_INSTITUTION ? null : (value as MeetingKind);
   },
 });
 
@@ -166,17 +199,20 @@ function resetForm(): void {
   locale.value = 'lt';
 }
 
-watch(() => props.open, (open) => {
-  if (!open) return;
-  const values = getInitialValues(props.meeting);
-  form.defaults({
-    start_time: values.start_time,
-    type: values.type ?? NO_TYPE,
-    description: values.description,
-    meeting_kind: props.meeting.meeting_kind ?? null,
-  });
-  resetForm();
-});
+watch(
+  () => props.open,
+  (open) => {
+    if (!open) return;
+    const values = getInitialValues(props.meeting);
+    form.defaults({
+      start_time: values.start_time,
+      type: values.type ?? NO_TYPE,
+      description: values.description,
+      meeting_kind: props.meeting.meeting_kind ?? null,
+    });
+    resetForm();
+  },
+);
 
 function save(): void {
   if (!form.start_time) {
@@ -184,10 +220,15 @@ function save(): void {
     return;
   }
 
-  form.transform(data => ({
-    ...formatMeetingData({ ...data, start_time: data.start_time!, type: data.type === NO_TYPE ? null : data.type }),
-    meeting_kind: data.meeting_kind,
-  }))
+  form
+    .transform((data) => ({
+      ...formatMeetingData({
+        ...data,
+        start_time: data.start_time!,
+        type: data.type === NO_TYPE ? null : data.type,
+      }),
+      meeting_kind: data.meeting_kind,
+    }))
     .patch(route('meetings.update', props.meeting.id), {
       preserveScroll: true,
       onSuccess: () => emit('update:open', false),

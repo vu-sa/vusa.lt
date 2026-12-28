@@ -26,8 +26,7 @@ function truncate(text: string, max = 60): string {
 function hostnameOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
-  }
-  catch {
+  } catch {
     return url;
   }
 }

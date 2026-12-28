@@ -15,18 +15,28 @@ const icons = groupIcons([
 
 describe('fluentIconCatalogue', () => {
   it('folds sizes and styles into one entry, at the size closest to the menu', () => {
-    expect(icons.map(icon => icon.base)).toEqual(['calendar', 'calendar-clock', 'home']);
-    expect(icons[0]!.names).toEqual({ regular: 'calendar-20-regular', filled: 'calendar-24-filled' });
+    expect(icons.map((icon) => icon.base)).toEqual(['calendar', 'calendar-clock', 'home']);
+    expect(icons[0]!.names).toEqual({
+      regular: 'calendar-20-regular',
+      filled: 'calendar-24-filled',
+    });
     expect(icons[2]!.names.filled).toBe('home-28-filled');
   });
 
   it('finds common icons by Lithuanian words, with or without diacritics', () => {
-    expect(searchIcons(icons, 'kalendorius').map(icon => icon.base)).toEqual(['calendar']);
-    expect(searchIcons(icons, 'pradzia').map(icon => icon.base)).toEqual(['home']);
+    expect(searchIcons(icons, 'kalendorius').map((icon) => icon.base)).toEqual(['calendar']);
+    expect(searchIcons(icons, 'pradzia').map((icon) => icon.base)).toEqual(['home']);
   });
 
   it('puts the exact name first and lists every icon for a blank search, common ones first', () => {
-    expect(searchIcons(icons, 'calendar').map(icon => icon.base)).toEqual(['calendar', 'calendar-clock']);
-    expect(searchIcons(icons, '').map(icon => icon.base)).toEqual(['home', 'calendar', 'calendar-clock']);
+    expect(searchIcons(icons, 'calendar').map((icon) => icon.base)).toEqual([
+      'calendar',
+      'calendar-clock',
+    ]);
+    expect(searchIcons(icons, '').map((icon) => icon.base)).toEqual([
+      'home',
+      'calendar',
+      'calendar-clock',
+    ]);
   });
 });

@@ -14,15 +14,27 @@
       <p v-else-if="importError" role="alert" class="py-4 text-sm text-status-danger">
         {{ importError }}
       </p>
-      <p v-else-if="recentMeetings.length === 0" class="py-8 text-center text-sm text-muted-foreground">
+      <p
+        v-else-if="recentMeetings.length === 0"
+        class="py-8 text-center text-sm text-muted-foreground"
+      >
         {{ $t('rich-content.no_recent_meetings') }}
       </p>
       <ul v-else class="divide-y divide-border border-y border-border">
         <li v-for="meeting in recentMeetings" :key="meeting.id">
-          <button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left hover:bg-accent" :disabled="agendaPending" @click="selectMeeting(meeting.id)">
+          <button
+            type="button"
+            class="flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left hover:bg-accent"
+            :disabled="agendaPending"
+            @click="selectMeeting(meeting.id)"
+          >
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium text-foreground">{{ meeting.title }}</span>
-              <span class="block text-xs text-muted-foreground">{{ meeting.institution_name }}</span>
+              <span class="block truncate text-sm font-medium text-foreground">{{
+                meeting.title
+              }}</span>
+              <span class="block text-xs text-muted-foreground">{{
+                meeting.institution_name
+              }}</span>
             </span>
             <ArrowDownToLine class="size-4 shrink-0 text-muted-foreground" />
           </button>
@@ -47,7 +59,9 @@
           <ArrowDownToLine class="size-4" />
           {{ $t('rich-content.import_from_meeting') }}
         </Button>
-        <span v-if="importError" role="alert" class="text-xs text-status-danger">{{ importError }}</span>
+        <span v-if="importError" role="alert" class="text-xs text-status-danger">{{
+          importError
+        }}</span>
       </div>
 
       <DynamicListInput
@@ -57,7 +71,8 @@
         :add-first-text="$t('rich-content.add_first_timetable_row')"
         :add-text="$t('common.add_row')"
         compact
-        allow-empty>
+        allow-empty
+      >
         <template #item="{ item, update }">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Field>
@@ -66,7 +81,9 @@
                 class="sm:w-32"
                 :model-value="parseTimeValue(item.startTime)"
                 clearable
-                @update:model-value="time => update({ ...item, startTime: formatTimeValue(time) })"
+                @update:model-value="
+                  (time) => update({ ...item, startTime: formatTimeValue(time) })
+                "
               />
             </Field>
             <Field>
@@ -75,7 +92,7 @@
                 class="sm:w-32"
                 :model-value="parseTimeValue(item.endTime)"
                 clearable
-                @update:model-value="time => update({ ...item, endTime: formatTimeValue(time) })"
+                @update:model-value="(time) => update({ ...item, endTime: formatTimeValue(time) })"
               />
             </Field>
             <Field class="sm:flex-1">
@@ -103,7 +120,10 @@
         <div v-else-if="importError" role="alert" class="py-4 text-sm text-status-danger">
           {{ importError }}
         </div>
-        <div v-else-if="recentMeetings.length === 0" class="py-8 text-center text-sm text-muted-foreground">
+        <div
+          v-else-if="recentMeetings.length === 0"
+          class="py-8 text-center text-sm text-muted-foreground"
+        >
           {{ $t('rich-content.no_recent_meetings') }}
         </div>
         <ul v-else class="divide-y divide-border border-y border-border">
@@ -116,7 +136,9 @@
             >
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-medium text-foreground">{{ meeting.title }}</span>
-                <span class="block text-xs text-muted-foreground">{{ meeting.institution_name }}</span>
+                <span class="block text-xs text-muted-foreground">{{
+                  meeting.institution_name
+                }}</span>
               </span>
               <ArrowDownToLine class="size-4 shrink-0 text-muted-foreground" />
             </button>
@@ -128,21 +150,23 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowDownToLine, ArrowLeft } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ref, watch } from 'vue';
-import { ArrowDownToLine, ArrowLeft } from '@lucide/vue';
 
-import type { Timetable } from '@/Types/contentParts';
-import { useApi } from '@/Composables/useApi';
+import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
-import { Button } from '@/Components/ui/button';
 import { formatTimeValue, parseTimeValue, TimePicker } from '@/Components/ui/time-picker';
+import { useApi } from '@/Composables/useApi';
 import { useIsMobile } from '@/Composables/useIsMobile';
+import type { Timetable } from '@/Types/contentParts';
 
-const options = defineModel<Timetable['options']>('options', { default: () => ({ title: undefined }) });
+const options = defineModel<Timetable['options']>('options', {
+  default: () => ({ title: undefined }),
+});
 const rows = defineModel<Timetable['json_content']>({ default: () => [] });
 const isMobile = useIsMobile();
 
@@ -159,10 +183,11 @@ interface RecentMeeting {
 const importOpen = ref(false);
 const importError = ref<string | null>(null);
 
-const { data: recentMeetingsData, execute: fetchRecent, error: recentError } = useApi<RecentMeeting[]>(
-  route('api.v1.admin.meetings.recent'),
-  { immediate: false },
-);
+const {
+  data: recentMeetingsData,
+  execute: fetchRecent,
+  error: recentError,
+} = useApi<RecentMeeting[]>(route('api.v1.admin.meetings.recent'), { immediate: false });
 
 const recentMeetings = ref<RecentMeeting[]>([]);
 const importPending = ref(false);
@@ -181,17 +206,23 @@ async function openImportDialog() {
 }
 
 const selectedMeetingId = ref<string | null>(null);
-const { data: agendaData, execute: executeAgenda, error: agendaError, isFetching: agendaPending } = useApi<Timetable['json_content']>(
+const {
+  data: agendaData,
+  execute: executeAgenda,
+  error: agendaError,
+  isFetching: agendaPending,
+} = useApi<Timetable['json_content']>(
   // Reactive URL — re-evaluated when the selected meeting changes.
-  () => selectedMeetingId.value
-    ? route('api.v1.admin.meetings.agendaItems', { meeting: selectedMeetingId.value })
-    : '',
+  () =>
+    selectedMeetingId.value
+      ? route('api.v1.admin.meetings.agendaItems', { meeting: selectedMeetingId.value })
+      : '',
   { immediate: false },
 );
 
 watch(agendaData, (value) => {
   if (!value) return;
-  rows.value = value.map(item => ({
+  rows.value = value.map((item) => ({
     startTime: item.startTime ?? '',
     endTime: item.endTime ?? '',
     title: item.title,

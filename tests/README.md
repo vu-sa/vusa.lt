@@ -9,15 +9,18 @@ The suite has about 5,900 tests, run with `--parallel` locally and sharded acros
 A refused request answers differently depending on how it arrives:
 
 ### Direct Requests (no Inertia headers)
+
 - **GET requests** to protected pages return `403` status code
 - **POST/PUT/DELETE requests** to protected endpoints return `403` status code
 
 ### Inertia Requests (with X-Inertia header)
+
 - **Any request** returns `302` redirect with error flash message in session
 
 ### Test Patterns
 
 #### Testing Unauthorized Access
+
 ```php
 // Direct request - expect 403
 test('cannot access protected page', function () {
@@ -33,6 +36,7 @@ test('cannot perform protected action via inertia', function () {
 ```
 
 #### Testing Authorized Actions
+
 ```php
 // Successful operations (typically use Inertia in real app)
 test('can perform authorized action', function () {
@@ -42,25 +46,28 @@ test('can perform authorized action', function () {
 ```
 
 #### Testing Failed Operations (Business Logic)
+
 ```php
 // When testing operations that should fail due to business rules:
 test('cannot update resource in invalid state', function () {
     asUserWithInertia($authorizedUser)->post(route('update.action'), $data)
         ->assertRedirect(); // Gets redirected with error message
-    
+
     // Don't use followRedirects() if you expect the operation to fail
     // The redirect may return 409 or other conflict statuses
-    
+
     // Instead, verify the operation actually failed:
     expect($model->fresh()->status)->toBe('unchanged');
 });
 ```
 
 #### Helper Functions
+
 - `asUser($user)` - Direct request without Inertia headers
 - `asUserWithInertia($user)` - Request with Inertia headers (simulates in-app navigation)
 
-**Important**: 
+**Important**:
+
 - Never expect both `assertStatus(403)` and `assertRedirect()` in the same test - 403 responses don't redirect
 - When testing failed operations, use `assertRedirect()` but avoid `followRedirects()` if business logic conflicts are expected
 - Use correct roles for tests: check permissions in `database/seeders/ResponsibilitySeeder.php`
@@ -107,11 +114,13 @@ Without `--no-tia` Pest replays the cached "skipped" result. The default SQLite 
 cannot exercise MySQL row locks; CI runs them against MariaDB in a separate step of the first PHP shard.
 
 ### Local Development
+
 - Uses Docker services via Laravel Sail (MySQL, Redis, Typesense)
 - Admin operations use database driver
 - Public search would use Typesense in production
 
 ### CI/CD Environment
+
 - SQLite in-memory database for PHP tests
 - Scout's search engine is nulled by default (`TestingServiceProvider`) — no external
   services required for the default path. `SCOUT_DRIVER=database` in phpunit.xml only
@@ -122,6 +131,7 @@ cannot exercise MySQL row locks; CI runs them against MariaDB in a separate step
   one locally, CI starts one) — see `tests/CLAUDE.md`'s "Test performance patterns".
 
 ### Search Testing Architecture
+
 - **TypesenseSearchTest.php**: Tests configuration and model searchability without
   needing the real engine (`shouldBeSearchable()`, `toSearchableArray()`) — no
   `usesTypesense()` call.
@@ -130,6 +140,7 @@ cannot exercise MySQL row locks; CI runs them against MariaDB in a separate step
 - **Configuration testing**: Validates Typesense config without a connection.
 
 ### Search Architecture in Production
+
 - **Public search and admin collections**: Typesense, queried from the browser with scoped keys
 - **Trash views and models without a Typesense override**: Database driver
 
@@ -137,11 +148,11 @@ cannot exercise MySQL row locks; CI runs them against MariaDB in a separate step
 
 For bugs that build up over time or across features, which a single-action test can't see. Each kind has one example to copy.
 
-| Kind | Use it for | Example | Runs |
-|---|---|---|---|
-| **Scenario** | A story with dates and several people | `Feature/Scenarios/YearlyHandoverTest.php` | CI |
-| **Random run** | Many actions in any order, with rules that must always hold | `Feature/Simulations/ReservationSimulationTest.php`, `HandoverSimulationTest.php` | CI, short with a fixed seed |
-| **Walkthrough** | What the people in a scenario see | `Browser/Walkthroughs/YearlyHandoverWalkthroughTest.php` | CI, main path only |
+| Kind            | Use it for                                                  | Example                                                                           | Runs                        |
+| --------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------- |
+| **Scenario**    | A story with dates and several people                       | `Feature/Scenarios/YearlyHandoverTest.php`                                        | CI                          |
+| **Random run**  | Many actions in any order, with rules that must always hold | `Feature/Simulations/ReservationSimulationTest.php`, `HandoverSimulationTest.php` | CI, short with a fixed seed |
+| **Walkthrough** | What the people in a scenario see                           | `Browser/Walkthroughs/YearlyHandoverWalkthroughTest.php`                          | CI, main path only          |
 
 - **Start a scenario as a plain-language table** of dates and expected results, and agree on it before writing code. Keep it as the comment at the top of the test.
 - Act through the real routes and don't fake notifications. `ScenarioClock::advanceTo()` runs jobs from the real schedule at their real times.
@@ -166,7 +177,7 @@ For bugs that build up over time or across features, which a single-action test 
 tests/Feature/
 ├── Admin/          # MAIN: Comprehensive admin controller tests
 │   ├── Calendar/   # AgendaItem, Calendar, Meeting, Vote controllers
-│   ├── Content/    # Banner, Category, News, Page, Tag controllers  
+│   ├── Content/    # Banner, Category, News, Page, Tag controllers
 │   ├── Core/       # Dashboard controller
 │   ├── Dashboard/  # One {Workspace}DashboardTest.php per workspace overview
 │   ├── Forms/      # Form controller
@@ -195,24 +206,26 @@ tests/Feature/
 
 ### Test Naming Patterns
 
-| Domain | Pattern | Example |
-|--------|---------|----------|
-| **Admin controllers** | `{Controller}Test.php` in `Admin/{Area}/` | `Admin/Content/PageControllerTest.php` |
-| **Task handlers** | `{ClassName}Test.php` mirrors `app/Tasks/Handlers/` | `Tasks/Handlers/PeriodicityGapTaskHandlerTest.php` |
-| **Task subscribers** | `{ClassName}Test.php` mirrors `app/Tasks/Subscribers/` | `Tasks/Subscribers/ApprovalTaskSubscriberTest.php` |
-| **Notifications** | Behavior-grouped: `{Behavior}Test.php` | `Notifications/NotificationFiringTest.php` |
-| **Helper traits** | `{Domain}TestHelpers.php` | `Notifications/NotificationTestHelpers.php` |
+| Domain                | Pattern                                                | Example                                            |
+| --------------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| **Admin controllers** | `{Controller}Test.php` in `Admin/{Area}/`              | `Admin/Content/PageControllerTest.php`             |
+| **Task handlers**     | `{ClassName}Test.php` mirrors `app/Tasks/Handlers/`    | `Tasks/Handlers/PeriodicityGapTaskHandlerTest.php` |
+| **Task subscribers**  | `{ClassName}Test.php` mirrors `app/Tasks/Subscribers/` | `Tasks/Subscribers/ApprovalTaskSubscriberTest.php` |
+| **Notifications**     | Behavior-grouped: `{Behavior}Test.php`                 | `Notifications/NotificationFiringTest.php`         |
+| **Helper traits**     | `{Domain}TestHelpers.php`                              | `Notifications/NotificationTestHelpers.php`        |
 
 **Note**: Admin/ directory contains the current comprehensive controller tests following proper patterns. Tasks/ and Notifications/ mirror the `app/` structure. Other directories contain legacy or specialized tests that may need deprecation.
 
 ## Frontend Testing
 
 **3-tier Vitest setup** optimized for daily development:
+
 - **Unit Tests** (`*.test.ts`): Services, composables, utilities
 - **Component Tests** (`*.component.test.ts`): Vue components with @vue/test-utils
 - **Browser Tests** (`*.stories.ts`): Interactive testing via Storybook + Playwright
 
 **Daily Commands**:
+
 ```bash
 ./vendor/bin/sail npx vp run test       # Unit + component tests only
 ./vendor/bin/sail npx vp test run    # Includes browser tests (requires Playwright)
@@ -220,10 +233,11 @@ tests/Feature/
 ```
 
 **File Organization**:
+
 ```
 resources/js/
 ├── Search/<area>/__tests__/ServiceName.test.ts
-├── Composables/__tests__/useComposable.test.ts  
+├── Composables/__tests__/useComposable.test.ts
 ├── Utils/__tests__/UtilityName.test.ts
 ├── Components/<area>/__tests__/ComponentName.component.test.ts
 ├── Components/RichContent/Types/__tests__/registry.test.ts

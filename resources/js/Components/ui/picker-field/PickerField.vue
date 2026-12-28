@@ -1,11 +1,7 @@
 <template>
   <Popover v-model:open="open">
     <PopoverAnchor as-child>
-      <div
-        ref="root"
-        :class="cn('relative w-full min-w-0', props.class)"
-        data-slot="picker-field"
-      >
+      <div ref="root" :class="cn('relative w-full min-w-0', props.class)" data-slot="picker-field">
         <PopoverTrigger v-if="mode === 'press'" as-child>
           <button
             v-bind="controlAttrs"
@@ -33,7 +29,7 @@
           @keydown.enter="commitAndClose"
           @keydown.esc="closeWhileTyping"
           @keydown.alt.down="openFromKeyboard"
-        >
+        />
 
         <template v-if="variant !== 'ghost'">
           <PopoverTrigger v-if="mode === 'type'" as-child>
@@ -41,18 +37,26 @@
               type="button"
               :disabled
               :aria-label="openLabel"
-              :class="cn(
-                'absolute inset-y-0 left-0 z-1 flex cursor-pointer items-center rounded-l-md text-brand outline-none',
-                'focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-50',
-                iconRoomClass,
-              )"
+              :class="
+                cn(
+                  'absolute inset-y-0 left-0 z-1 flex cursor-pointer items-center rounded-l-md text-brand outline-none',
+                  'focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-50',
+                  iconRoomClass,
+                )
+              "
             >
               <component :is="icon" :class="iconClass" aria-hidden="true" />
             </button>
           </PopoverTrigger>
           <span
             v-else
-            :class="cn('pointer-events-none absolute inset-y-0 left-0 z-1 flex items-center text-brand', iconRoomClass, disabled && 'opacity-50')"
+            :class="
+              cn(
+                'pointer-events-none absolute inset-y-0 left-0 z-1 flex items-center text-brand',
+                iconRoomClass,
+                disabled && 'opacity-50',
+              )
+            "
           >
             <component :is="icon" :class="iconClass" aria-hidden="true" />
           </span>
@@ -73,7 +77,7 @@
       v-if="mode !== 'native'"
       class="w-auto overflow-hidden p-0"
       align="start"
-      @open-auto-focus="event => typing && event.preventDefault()"
+      @open-auto-focus="(event) => typing && event.preventDefault()"
       @interact-outside="keepOpenInField"
       @close-auto-focus="returnToInput"
     >
@@ -86,7 +90,15 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, useAttrs, useTemplateRef, watch, type Component, type HTMLAttributes } from 'vue';
+import {
+  computed,
+  ref,
+  useAttrs,
+  useTemplateRef,
+  watch,
+  type Component,
+  type HTMLAttributes,
+} from 'vue';
 
 import { inputVariants, type InputVariants } from '@/Components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
@@ -99,30 +111,33 @@ import { cn } from '@/Utils/Shadcn/utils';
  */
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  icon: Component;
-  /** What the control shows, half-typed text included. */
-  text: string;
-  /** `type`: typed, and a click anywhere in the field also opens the picker. `press`: the whole field opens it. `native`: the phone's own picker. */
-  mode?: 'type' | 'press' | 'native';
-  nativeType?: 'date' | 'time';
-  /** Names the icon button, and the control when nothing else labels it. */
-  openLabel: string;
-  placeholder?: string;
-  size?: InputVariants['size'];
-  /** `ghost` drops the icon and the frame, for editing in place. */
-  variant?: InputVariants['variant'];
-  clearable?: boolean;
-  disabled?: boolean;
-  class?: HTMLAttributes['class'];
-}>(), {
-  mode: 'type',
-  nativeType: 'date',
-  placeholder: undefined,
-  size: 'default',
-  variant: 'default',
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    icon: Component;
+    /** What the control shows, half-typed text included. */
+    text: string;
+    /** `type`: typed, and a click anywhere in the field also opens the picker. `press`: the whole field opens it. `native`: the phone's own picker. */
+    mode?: 'type' | 'press' | 'native';
+    nativeType?: 'date' | 'time';
+    /** Names the icon button, and the control when nothing else labels it. */
+    openLabel: string;
+    placeholder?: string;
+    size?: InputVariants['size'];
+    /** `ghost` drops the icon and the frame, for editing in place. */
+    variant?: InputVariants['variant'];
+    clearable?: boolean;
+    disabled?: boolean;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    mode: 'type',
+    nativeType: 'date',
+    placeholder: undefined,
+    size: 'default',
+    variant: 'default',
+    class: undefined,
+  },
+);
 
 const emit = defineEmits<{
   input: [event: Event];
@@ -158,25 +173,26 @@ const isSmall = computed(() => props.size === 'xs');
 const iconClass = computed(() => (isSmall.value ? 'size-3.5' : 'size-4'));
 const iconRoomClass = computed(() => (isSmall.value ? 'w-8 pl-2.5' : 'w-10 pl-3'));
 
-const controlClass = computed(() => cn(
-  inputVariants({ variant: props.variant, size: props.size }),
-  'pointer-coarse:min-h-11',
-  props.variant === 'ghost' ? 'px-1 text-center' : (isSmall.value ? 'pl-8' : 'pl-10'),
-  // Kept while empty, so choosing a value never narrows the field.
-  props.clearable && props.variant !== 'ghost' && 'pr-9 pointer-coarse:pr-11',
-  open.value && 'border-brand ring-2 ring-brand/20',
-  // The browser's own icon is hidden but covers the field, so a tap anywhere opens the phone's picker.
-  props.mode === 'native' && [
-    '[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0',
-    '[&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:opacity-0',
-  ],
-));
+const controlClass = computed(() =>
+  cn(
+    inputVariants({ variant: props.variant, size: props.size }),
+    'pointer-coarse:min-h-11',
+    props.variant === 'ghost' ? 'px-1 text-center' : isSmall.value ? 'pl-8' : 'pl-10',
+    // Kept while empty, so choosing a value never narrows the field.
+    props.clearable && props.variant !== 'ghost' && 'pr-9 pointer-coarse:pr-11',
+    open.value && 'border-brand ring-2 ring-brand/20',
+    // The browser's own icon is hidden but covers the field, so a tap anywhere opens the phone's picker.
+    props.mode === 'native' && [
+      '[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0',
+      '[&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:opacity-0',
+    ],
+  ),
+);
 
 watch(open, (isOpen) => {
   if (isOpen) {
     leftField = false;
-  }
-  else {
+  } else {
     emit('blur');
   }
 });
@@ -204,8 +220,7 @@ function closeWhileTyping(event: Event): void {
 function keepOpenInField(event: CustomEvent<{ originalEvent: Event }>): void {
   if (root.value?.contains(event.detail.originalEvent.target as Node | null)) {
     event.preventDefault();
-  }
-  else {
+  } else {
     leftField = true;
   }
 }

@@ -7,9 +7,13 @@ import { createLiveTransport, liveUpdatesHeld, onLiveUpdate } from '../inertiaLi
 function fakeEcho(status = 'connecting') {
   let deliver: (payload: unknown) => void = () => {};
   let connection: (status: string) => void = () => {};
-  const channel = { listen: vi.fn((_: string, handler: typeof deliver) => {
-    deliver = handler;
-  }), stopListening: vi.fn(), error: vi.fn() };
+  const channel = {
+    listen: vi.fn((_: string, handler: typeof deliver) => {
+      deliver = handler;
+    }),
+    stopListening: vi.fn(),
+    error: vi.fn(),
+  };
   const echo = {
     private: vi.fn(() => channel),
     leaveChannel: vi.fn(),
@@ -24,7 +28,12 @@ function fakeEcho(status = 'connecting') {
     },
   };
 
-  return { echo, load: async () => ({ initEcho: () => echo }) as never, deliver: (payload: unknown) => deliver(payload), connection: (status: string) => connection(status) };
+  return {
+    echo,
+    load: async () => ({ initEcho: () => echo }) as never,
+    deliver: (payload: unknown) => deliver(payload),
+    connection: (status: string) => connection(status),
+  };
 }
 
 const meeting = { type: 'private', name: 'records.meeting.1' };
@@ -49,7 +58,11 @@ describe('live transport', () => {
     fake.deliver(payload);
 
     expect(refresh).toHaveBeenCalledOnce();
-    expect(heard).toHaveBeenCalledWith({ channel: 'records.meeting.1', deleted: false, ...payload });
+    expect(heard).toHaveBeenCalledWith({
+      channel: 'records.meeting.1',
+      deleted: false,
+      ...payload,
+    });
     leave();
     expect(fake.echo.leaveChannel).toHaveBeenCalledWith('private-records.meeting.1');
     stop();
@@ -57,7 +70,11 @@ describe('live transport', () => {
 
   it.each([
     ['a dialog is open', '<div role="dialog" data-state="open"></div>', () => {}],
-    ['someone is typing', '<textarea></textarea>', () => document.querySelector('textarea')!.focus()],
+    [
+      'someone is typing',
+      '<textarea></textarea>',
+      () => document.querySelector('textarea')!.focus(),
+    ],
   ])('holds repeated updates while %s, then refreshes once', async (_, html, act) => {
     const fake = fakeEcho();
     const refresh = vi.fn();
@@ -163,7 +180,11 @@ describe('live transport', () => {
   });
 
   it('sends the socket id with API requests, so the tab does not hear its own save', async () => {
-    const leave = createLiveTransport(fakeEcho().load).subscribe(meeting, 'record.updated', vi.fn());
+    const leave = createLiveTransport(fakeEcho().load).subscribe(
+      meeting,
+      'record.updated',
+      vi.fn(),
+    );
     await vi.advanceTimersByTimeAsync(0);
     expect(jsonHeaders(false)).toMatchObject({ 'X-Socket-ID': '1.2' });
     leave();

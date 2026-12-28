@@ -1,14 +1,17 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
-import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { router, usePage, WhenVisible } from '@inertiajs/vue3';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { router as mockRouter } from '@/mocks/inertia.mock';
 import ShowInstitution from '@/Pages/Admin/People/ShowInstitution.vue';
-import { InstitutionActivityStatus, InstitutionScope } from '@/Types/enums';
 import { createMockPage } from '@/tests/helpers/createMockPage';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { InstitutionActivityStatus, InstitutionScope } from '@/Types/enums';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -18,14 +21,31 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 enableAutoUnmount(afterEach);
 
 beforeEach(() => {
-  stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
+  stubGlobal('route', (name?: string) =>
+    name === undefined ? { current: () => false } : `/mocked/${name}`,
+  );
 });
 
 /** RecordPage is stubbed so the test can read what the page hands it and fire its emits. */
 const stubs = {
   RecordPage: {
     name: 'RecordPage',
-    props: ['title', 'status', 'facts', 'sections', 'primaryAction', 'overflowActions', 'fillActions', 'statusDetail', 'statusDetailLink', 'section', 'eyebrow', 'eyebrowSuffix', 'eyebrowClass', 'eyebrowSrLabel'],
+    props: [
+      'title',
+      'status',
+      'facts',
+      'sections',
+      'primaryAction',
+      'overflowActions',
+      'fillActions',
+      'statusDetail',
+      'statusDetailLink',
+      'section',
+      'eyebrow',
+      'eyebrowSuffix',
+      'eyebrowClass',
+      'eyebrowSrLabel',
+    ],
     emits: ['action', 'update:section'],
     template: `
       <div>
@@ -49,7 +69,15 @@ const stubs = {
   },
   InstitutionOverviewSection: {
     name: 'InstitutionOverviewSection',
-    props: ['institution', 'overview', 'duties', 'canManage', 'canCreateDuty', 'canRecordMeeting', 'meetingsTab'],
+    props: [
+      'institution',
+      'overview',
+      'duties',
+      'canManage',
+      'canCreateDuty',
+      'canRecordMeeting',
+      'meetingsTab',
+    ],
     emits: ['navigate-tab', 'assign', 'edit-term', 'record-meeting'],
     template: '<button data-testid="goto-duties" @click="$emit(\'navigate-tab\', \'duties\')" />',
   },
@@ -59,7 +87,11 @@ const stubs = {
     emits: ['assign', 'edit-term'],
     template: '<div data-testid="duties-section" :data-can-manage="canManage" />',
   },
-  InstitutionPastMembers: { name: 'InstitutionPastMembers', props: ['duties', 'open'], template: '<div />' },
+  InstitutionPastMembers: {
+    name: 'InstitutionPastMembers',
+    props: ['duties', 'open'],
+    template: '<div />',
+  },
   InstitutionMeetingsCollection: {
     name: 'InstitutionMeetingsCollection',
     props: ['institutionId', 'canRecordMeeting'],
@@ -71,10 +103,22 @@ const stubs = {
   InstitutionScopeBadge: true,
   CadenceSection: { template: '<div data-testid="cadences" />' },
   SecretariesSection: { template: '<div data-testid="secretaries" />' },
-  AssignDutyUserSheet: { name: 'AssignDutyUserSheet', props: ['open', 'duty', 'dutiable', 'existingTerms', 'delegatedSeatTenants'], template: '<div data-testid="assign-sheet" :data-open="open" />' },
+  AssignDutyUserSheet: {
+    name: 'AssignDutyUserSheet',
+    props: ['open', 'duty', 'dutiable', 'existingTerms', 'delegatedSeatTenants'],
+    template: '<div data-testid="assign-sheet" :data-open="open" />',
+  },
   AddCheckInDialog: true,
-  LinkInstitutionPredecessorSheet: { name: 'LinkInstitutionPredecessorSheet', props: ['open', 'suggestedDate'], template: '<div data-testid="predecessor-sheet" :data-open="open" />' },
-  RelationshipLinkSheet: { name: 'RelationshipLinkSheet', props: ['open'], template: '<div data-testid="link-sheet" :data-open="open" />' },
+  LinkInstitutionPredecessorSheet: {
+    name: 'LinkInstitutionPredecessorSheet',
+    props: ['open', 'suggestedDate'],
+    template: '<div data-testid="predecessor-sheet" :data-open="open" />',
+  },
+  RelationshipLinkSheet: {
+    name: 'RelationshipLinkSheet',
+    props: ['open'],
+    template: '<div data-testid="link-sheet" :data-open="open" />',
+  },
   ConfirmDialog: true,
   RecordActivity: { template: '<div data-testid="record-activity" />' },
   TaskManager: true,
@@ -90,7 +134,9 @@ type Institution = PageProps['institution'];
 type ActivityStatus = NonNullable<PageProps['overview']['activity_status']>;
 type WrapperProps = Partial<Institution> & {
   can?: Partial<PageProps['can']>;
-  overview?: Partial<Omit<PageProps['overview'], 'activity_status'>> & { activity_status?: Partial<ActivityStatus> | null };
+  overview?: Partial<Omit<PageProps['overview'], 'activity_status'>> & {
+    activity_status?: Partial<ActivityStatus> | null;
+  };
   management?: PageProps['management'];
   incompleteTasksCount?: number;
   readOnly?: boolean;
@@ -160,7 +206,19 @@ const institutionType = (title: string): Institution['types'][number] => ({
 });
 
 const createWrapper = (props: WrapperProps = {}) => {
-  const { can = {}, overview = {}, management = null, incompleteTasksCount = 0, readOnly = false, isOwn = true, subscription = null, upcomingMeeting = null, successions = [], pastMembers = [], ...institution } = props;
+  const {
+    can = {},
+    overview = {},
+    management = null,
+    incompleteTasksCount = 0,
+    readOnly = false,
+    isOwn = true,
+    subscription = null,
+    upcomingMeeting = null,
+    successions = [],
+    pastMembers = [],
+    ...institution
+  } = props;
   const { activity_status, ...overviewFields } = overview;
 
   return mount(ShowInstitution, {
@@ -168,7 +226,8 @@ const createWrapper = (props: WrapperProps = {}) => {
       institution: { ...baseInstitution, ...institution },
       upcomingMeeting,
       overview: {
-        activity_status: activity_status === null ? null : { ...baseActivityStatus, ...activity_status },
+        activity_status:
+          activity_status === null ? null : { ...baseActivityStatus, ...activity_status },
         current_users: [],
         recentMeetings: [],
         meetings_count: 0,
@@ -204,7 +263,8 @@ const createWrapper = (props: WrapperProps = {}) => {
   });
 };
 
-const tabs = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-testid="tabs"]').text().split('|');
+const tabs = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.find('[data-testid="tabs"]').text().split('|');
 
 describe('ShowInstitution.vue', () => {
   beforeEach(() => {
@@ -216,12 +276,26 @@ describe('ShowInstitution.vue', () => {
     });
   });
 
-  const record = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'RecordPage' });
+  const record = (wrapper: ReturnType<typeof createWrapper>) =>
+    wrapper.findComponent({ name: 'RecordPage' });
 
   it('turns an archived institution into its history, with a way back for whoever may use it', () => {
-    const wrapper = createWrapper({ is_active: false, archived_at: '2026-12-01T10:00:00Z', can: { update: false, delete: false, unarchive: true, recordMeeting: false, reportActivity: false } });
+    const wrapper = createWrapper({
+      is_active: false,
+      archived_at: '2026-12-01T10:00:00Z',
+      can: {
+        update: false,
+        delete: false,
+        unarchive: true,
+        recordMeeting: false,
+        reportActivity: false,
+      },
+    });
 
-    expect(record(wrapper).props('status')).toMatchObject({ label: 'common.archive.status', role: 'neutral' });
+    expect(record(wrapper).props('status')).toMatchObject({
+      label: 'common.archive.status',
+      role: 'neutral',
+    });
     expect(record(wrapper).props('statusDetail')).toContain('archive.archived_on');
     expect(wrapper.find('[data-slot="archived-record-alert"]').exists()).toBe(true);
     expect(tabs(wrapper).join()).not.toMatch(/Užduotys|Pareigybės|Posėdžiai/);
@@ -230,62 +304,192 @@ describe('ShowInstitution.vue', () => {
   it('names a hidden public page as a fact and drops its link', () => {
     const wrapper = createWrapper({ is_public: false });
 
-    expect(record(wrapper).props('facts').map((fact: { key: string }) => fact.key)).toContain('public-page');
+    expect(
+      record(wrapper)
+        .props('facts')
+        .map((fact: { key: string }) => fact.key),
+    ).toContain('public-page');
   });
 
   it('states the activity status under the title, "Aktyvi" included, and not again as a fact', () => {
     const wrapper = createWrapper();
 
     expect(record(wrapper).props('status')).toMatchObject({ label: 'Aktyvi', role: 'success' });
-    expect(record(wrapper).props('facts').map((fact: { key: string }) => fact.key)).not.toContain('status');
+    expect(
+      record(wrapper)
+        .props('facts')
+        .map((fact: { key: string }) => fact.key),
+    ).not.toContain('status');
   });
 
   it('shows the status as not shown when it is withheld with non-public meetings', () => {
     const wrapper = createWrapper({ overview: { activity_status: null } });
 
-    expect(record(wrapper).props('status')).toMatchObject({ label: 'visak.institution_summary.status_withheld', role: 'neutral' });
+    expect(record(wrapper).props('status')).toMatchObject({
+      label: 'visak.institution_summary.status_withheld',
+      role: 'neutral',
+    });
     expect(record(wrapper).props('statusDetail')).toBeNull();
   });
 
   it.each<[string, Partial<ActivityStatus>, string]>([
-    ['active', { status: InstitutionActivityStatus.Healthy, last_meeting_at: '2026-10-15T10:00:00Z' }, 'visak.institution_summary.last_meeting'],
-    ['approaching', { status: InstitutionActivityStatus.Approaching, last_meeting_at: '2026-10-15T10:00:00Z' }, 'visak.institution_summary.last_meeting_was'],
-    ['overdue', { status: InstitutionActivityStatus.Overdue, last_meeting_at: '2026-10-15T10:00:00Z' }, 'visak.institution_summary.last_meeting_was'],
-    ['without meetings', { status: InstitutionActivityStatus.NoActivity }, 'action_window.institution.no_meetings_yet'],
-    ['scheduled', { status: InstitutionActivityStatus.CoveredByUpcomingMeeting, next_meeting_at: '2026-12-15T10:00:00Z', last_meeting_at: '2026-10-15T10:00:00Z' }, 'visak.institution_summary.scheduled_meeting'],
-    ['reported', { status: InstitutionActivityStatus.CoveredByCheckIn, active_check_in_until: '2026-12-20', last_meeting_at: '2026-10-15T10:00:00Z' }, 'visak.institution_summary.no_meeting_until'],
-    ['scheduled and reported', { status: InstitutionActivityStatus.CoveredByUpcomingMeeting, next_meeting_at: '2026-12-15T10:00:00Z', active_check_in_until: '2026-12-20' }, 'visak.institution_summary.scheduled_meeting · action_window.institution.check_in_until_short'],
-    ['recently reported', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in', last_completed_check_in_at: '2026-11-20', last_meeting_at: '2026-10-15T10:00:00Z' }, 'activity_requests.check_in_ended'],
+    [
+      'active',
+      { status: InstitutionActivityStatus.Healthy, last_meeting_at: '2026-10-15T10:00:00Z' },
+      'visak.institution_summary.last_meeting',
+    ],
+    [
+      'approaching',
+      { status: InstitutionActivityStatus.Approaching, last_meeting_at: '2026-10-15T10:00:00Z' },
+      'visak.institution_summary.last_meeting_was',
+    ],
+    [
+      'overdue',
+      { status: InstitutionActivityStatus.Overdue, last_meeting_at: '2026-10-15T10:00:00Z' },
+      'visak.institution_summary.last_meeting_was',
+    ],
+    [
+      'without meetings',
+      { status: InstitutionActivityStatus.NoActivity },
+      'action_window.institution.no_meetings_yet',
+    ],
+    [
+      'scheduled',
+      {
+        status: InstitutionActivityStatus.CoveredByUpcomingMeeting,
+        next_meeting_at: '2026-12-15T10:00:00Z',
+        last_meeting_at: '2026-10-15T10:00:00Z',
+      },
+      'visak.institution_summary.scheduled_meeting',
+    ],
+    [
+      'reported',
+      {
+        status: InstitutionActivityStatus.CoveredByCheckIn,
+        active_check_in_until: '2026-12-20',
+        last_meeting_at: '2026-10-15T10:00:00Z',
+      },
+      'visak.institution_summary.no_meeting_until',
+    ],
+    [
+      'scheduled and reported',
+      {
+        status: InstitutionActivityStatus.CoveredByUpcomingMeeting,
+        next_meeting_at: '2026-12-15T10:00:00Z',
+        active_check_in_until: '2026-12-20',
+      },
+      'visak.institution_summary.scheduled_meeting · action_window.institution.check_in_until_short',
+    ],
+    [
+      'recently reported',
+      {
+        status: InstitutionActivityStatus.RecentCheckIn,
+        last_activity_type: 'check_in',
+        last_completed_check_in_at: '2026-11-20',
+        last_meeting_at: '2026-10-15T10:00:00Z',
+      },
+      'activity_requests.check_in_ended',
+    ],
   ])('says in one line what the status rests on: %s', (_, activity_status, line) => {
-    expect(record(createWrapper({ overview: { activity_status } })).props('statusDetail')).toBe(line);
+    expect(record(createWrapper({ overview: { activity_status } })).props('statusDetail')).toBe(
+      line,
+    );
   });
 
-  it('links the upcoming meeting\'s date in the status to that meeting', async () => {
-    const wrapper = createWrapper({ overview: { activity_status: { status: InstitutionActivityStatus.CoveredByUpcomingMeeting, next_meeting_at: '2026-12-15T10:00:00Z' } } });
+  it("links the upcoming meeting's date in the status to that meeting", async () => {
+    const wrapper = createWrapper({
+      overview: {
+        activity_status: {
+          status: InstitutionActivityStatus.CoveredByUpcomingMeeting,
+          next_meeting_at: '2026-12-15T10:00:00Z',
+        },
+      },
+    });
     expect(record(wrapper).props('statusDetailLink')).toBeNull();
 
-    await wrapper.setProps({ upcomingMeeting: { id: 'meeting-9', title: 'Posėdis', start_time: '2026-12-15T10:00:00Z', type: null, agenda_items_count: 0, vote_matches: 0, vote_mismatches: 0, incomplete_vote_data: 0, has_protocol: false, has_report: false, can_discard: false } });
-    expect(record(wrapper).props('statusDetailLink')).toEqual({ text: expect.stringContaining('15'), href: '/mocked/meetings.show' });
+    await wrapper.setProps({
+      upcomingMeeting: {
+        id: 'meeting-9',
+        title: 'Posėdis',
+        start_time: '2026-12-15T10:00:00Z',
+        type: null,
+        agenda_items_count: 0,
+        vote_matches: 0,
+        vote_mismatches: 0,
+        incomplete_vote_data: 0,
+        has_protocol: false,
+        has_report: false,
+        can_discard: false,
+      },
+    });
+    expect(record(wrapper).props('statusDetailLink')).toEqual({
+      text: expect.stringContaining('15'),
+      href: '/mocked/meetings.show',
+    });
   });
 
-  it('links the last meeting\'s date too, but not a check-in\'s', () => {
-    const recentMeetings: PageProps['overview']['recentMeetings'] = [{ id: 'meeting-1', title: 'Posėdis', start_time: '2026-10-15T10:00:00Z', type: null, agenda_items_count: 0, vote_matches: 0, vote_mismatches: 0, incomplete_vote_data: 0, has_protocol: false, has_report: false, can_discard: false }];
-    const link = (activity_status: Partial<ActivityStatus>) => record(createWrapper({ overview: { recentMeetings, activity_status: { last_meeting_at: '2026-10-15T10:00:00Z', ...activity_status } } })).props('statusDetailLink');
+  it("links the last meeting's date too, but not a check-in's", () => {
+    const recentMeetings: PageProps['overview']['recentMeetings'] = [
+      {
+        id: 'meeting-1',
+        title: 'Posėdis',
+        start_time: '2026-10-15T10:00:00Z',
+        type: null,
+        agenda_items_count: 0,
+        vote_matches: 0,
+        vote_mismatches: 0,
+        incomplete_vote_data: 0,
+        has_protocol: false,
+        has_report: false,
+        can_discard: false,
+      },
+    ];
+    const link = (activity_status: Partial<ActivityStatus>) =>
+      record(
+        createWrapper({
+          overview: {
+            recentMeetings,
+            activity_status: { last_meeting_at: '2026-10-15T10:00:00Z', ...activity_status },
+          },
+        }),
+      ).props('statusDetailLink');
 
-    expect(link({ last_activity_type: 'meeting' })).toEqual({ text: expect.stringContaining('15'), href: '/mocked/meetings.show' });
-    expect(link({ last_activity_type: 'check_in', last_completed_check_in_at: '2026-10-15' })).toBeNull();
+    expect(link({ last_activity_type: 'meeting' })).toEqual({
+      text: expect.stringContaining('15'),
+      href: '/mocked/meetings.show',
+    });
+    expect(
+      link({ last_activity_type: 'check_in', last_completed_check_in_at: '2026-10-15' }),
+    ).toBeNull();
     expect(link({ last_activity_type: 'meeting', active_check_in_until: '2026-12-20' })).toBeNull();
   });
 
-  it('tones an overdue institution\'s status as danger', () => {
-    const wrapper = createWrapper({ overview: { activity_status: { status: InstitutionActivityStatus.Overdue } } });
+  it("tones an overdue institution's status as danger", () => {
+    const wrapper = createWrapper({
+      overview: { activity_status: { status: InstitutionActivityStatus.Overdue } },
+    });
 
     expect(record(wrapper).props('status')).toMatchObject({ label: 'Vėluoja', role: 'danger' });
   });
 
   it('offers the sections an editor can act on, and only those', () => {
-    expect(tabs(createWrapper())).toEqual(['overview', 'duties', 'meetings', 'tasks', 'files', 'terms', 'comments']);
-    expect(tabs(createWrapper({ can: { update: false, delete: false } }))).toEqual(['overview', 'duties', 'meetings', 'tasks', 'files', 'comments']);
+    expect(tabs(createWrapper())).toEqual([
+      'overview',
+      'duties',
+      'meetings',
+      'tasks',
+      'files',
+      'terms',
+      'comments',
+    ]);
+    expect(tabs(createWrapper({ can: { update: false, delete: false } }))).toEqual([
+      'overview',
+      'duties',
+      'meetings',
+      'tasks',
+      'files',
+      'comments',
+    ]);
   });
 
   it('keeps the duties destination stable regardless of count', () => {
@@ -296,33 +500,75 @@ describe('ShowInstitution.vue', () => {
     expect(overview.props('duties')).toEqual([]);
     expect(overview.props('canManage')).toBe(true);
     expect(tabs(createWrapper({ duties_count: 4 })).slice(0, 2)).toEqual(['overview', 'duties']);
-    expect(createWrapper({ duties_count: 4 }).findComponent({ name: 'InstitutionOverviewSection' }).props('duties')).toEqual([]);
+    expect(
+      createWrapper({ duties_count: 4 })
+        .findComponent({ name: 'InstitutionOverviewSection' })
+        .props('duties'),
+    ).toEqual([]);
   });
 
   it('gives every section an icon', () => {
-    const sections = createWrapper({ duties_count: 4, related_institutions_count: 1, problems_count: 1 })
-      .findComponent({ name: 'RecordPage' }).props('sections') as Array<{ icon?: unknown }>;
+    const sections = createWrapper({
+      duties_count: 4,
+      related_institutions_count: 1,
+      problems_count: 1,
+    })
+      .findComponent({ name: 'RecordPage' })
+      .props('sections') as Array<{ icon?: unknown }>;
 
-    expect(sections.every(section => section.icon)).toBe(true);
+    expect(sections.every((section) => section.icon)).toBe(true);
   });
 
   it('shows a reader outside the institution its public face: meetings only where they are public', () => {
-    const readOnly = { readOnly: true, can: { update: false, delete: false, recordMeeting: false, reportActivity: false }, related_institutions_count: 2 };
+    const readOnly = {
+      readOnly: true,
+      can: { update: false, delete: false, recordMeeting: false, reportActivity: false },
+      related_institutions_count: 2,
+    };
 
-    expect(tabs(createWrapper({ ...readOnly, has_public_meetings: true }))).toEqual(['overview', 'duties', 'meetings']);
-    expect(tabs(createWrapper({ ...readOnly, has_public_meetings: false }))).toEqual(['overview', 'duties']);
-    expect(tabs(createWrapper({ ...readOnly, duties_count: 5, has_public_meetings: false }))).toEqual(['overview', 'duties']);
+    expect(tabs(createWrapper({ ...readOnly, has_public_meetings: true }))).toEqual([
+      'overview',
+      'duties',
+      'meetings',
+    ]);
+    expect(tabs(createWrapper({ ...readOnly, has_public_meetings: false }))).toEqual([
+      'overview',
+      'duties',
+    ]);
+    expect(
+      tabs(createWrapper({ ...readOnly, duties_count: 5, has_public_meetings: false })),
+    ).toEqual(['overview', 'duties']);
     expect(createWrapper(readOnly).find('[data-testid="overflow-timeline"]').exists()).toBe(false);
   });
 
   it('offers the relations section when there are related institutions, or to someone who can link them', () => {
     expect(tabs(createWrapper())).not.toContain('related');
     expect(tabs(createWrapper({ related_institutions_count: 2 }))).toContain('related');
-    expect(tabs(createWrapper({ can: { update: true, delete: true, recordMeeting: true, reportActivity: true, manageLinks: true } }))).not.toContain('related');
+    expect(
+      tabs(
+        createWrapper({
+          can: {
+            update: true,
+            delete: true,
+            recordMeeting: true,
+            reportActivity: true,
+            manageLinks: true,
+          },
+        }),
+      ),
+    ).not.toContain('related');
   });
 
   it('offers to add the first link instead of an empty tab, only to those who can', async () => {
-    const manager = createWrapper({ can: { update: true, delete: true, recordMeeting: true, reportActivity: true, manageLinks: true } });
+    const manager = createWrapper({
+      can: {
+        update: true,
+        delete: true,
+        recordMeeting: true,
+        reportActivity: true,
+        manageLinks: true,
+      },
+    });
 
     expect(tabs(manager)).not.toContain('related');
     await manager.get('[data-testid="record-fill-action-add-link"]').trigger('click');
@@ -336,39 +582,65 @@ describe('ShowInstitution.vue', () => {
     ['an editor with a folder', true, '/Institucijos/SA', true],
     ['an editor without a folder', true, null, false],
     ['a reader', false, '/Institucijos/SA', false],
-  ])('keeps the empty files tab for those who can upload: %s', (_, update, sharepointPath, shown) => {
-    const wrapper = createWrapper({ has_files: false, sharepointPath, can: { update } });
+  ])(
+    'keeps the empty files tab for those who can upload: %s',
+    (_, update, sharepointPath, shown) => {
+      const wrapper = createWrapper({ has_files: false, sharepointPath, can: { update } });
 
-    expect(tabs(wrapper).includes('files')).toBe(shown);
-  });
+      expect(tabs(wrapper).includes('files')).toBe(shown);
+    },
+  );
 
   it('shows the files count on the Failai tab from institution.files_count or loaded files', () => {
     const before = createWrapper({ has_files: true, files_count: 3 });
     const filesSection = (wrapper: ReturnType<typeof createWrapper>) =>
-      (wrapper.findComponent({ name: 'RecordPage' }).props('sections') as Array<{ value: string; count?: number }>)
-        .find(section => section.value === 'files');
+      (
+        wrapper.findComponent({ name: 'RecordPage' }).props('sections') as Array<{
+          value: string;
+          count?: number;
+        }>
+      ).find((section) => section.value === 'files');
 
     expect(filesSection(before)?.count).toBe(3);
   });
 
   it('forwards createDuty and recordMeeting permissions to the overview section', () => {
-    const overview = createWrapper({ can: { createDuty: true, recordMeeting: false } })
-      .findComponent({ name: 'InstitutionOverviewSection' });
+    const overview = createWrapper({
+      can: { createDuty: true, recordMeeting: false },
+    }).findComponent({ name: 'InstitutionOverviewSection' });
 
     expect(overview.props('canCreateDuty')).toBe(true);
     expect(overview.props('canRecordMeeting')).toBe(false);
   });
 
   it('offers editing beside the title, only to those who can', () => {
-    expect(createWrapper({ can: { update: true } }).get('[data-testid="institution-edit"]').attributes('aria-label')).toBe('entity_actions.edit:institution');
-    expect(createWrapper({ can: { update: false } }).find('[data-testid="institution-edit"]').exists()).toBe(false);
+    expect(
+      createWrapper({ can: { update: true } })
+        .get('[data-testid="institution-edit"]')
+        .attributes('aria-label'),
+    ).toBe('entity_actions.edit:institution');
+    expect(
+      createWrapper({ can: { update: false } })
+        .find('[data-testid="institution-edit"]')
+        .exists(),
+    ).toBe(false);
   });
 
   it('opens the tab the first link brings back once the page reloads with it', async () => {
-    const wrapper = createWrapper({ can: { update: true, delete: true, recordMeeting: true, reportActivity: true, manageLinks: true } });
+    const wrapper = createWrapper({
+      can: {
+        update: true,
+        delete: true,
+        recordMeeting: true,
+        reportActivity: true,
+        manageLinks: true,
+      },
+    });
 
     await wrapper.get('[data-testid="record-fill-action-add-link"]').trigger('click');
-    await wrapper.setProps({ institution: { ...wrapper.props('institution'), related_institutions_count: 1 } });
+    await wrapper.setProps({
+      institution: { ...wrapper.props('institution'), related_institutions_count: 1 },
+    });
 
     expect(tabs(wrapper)).toContain('related');
     expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('related');
@@ -377,18 +649,27 @@ describe('ShowInstitution.vue', () => {
   it('names the type and the unit in the eyebrow, and leaves only meeting visibility as a fact', () => {
     const page = record(createWrapper({ types: [institutionType('Taryba')] }));
 
-    expect(page.props()).toMatchObject({ eyebrow: 'Taryba', eyebrowSuffix: 'MIF', eyebrowSrLabel: 'forms.options.governance_scope_vu' });
+    expect(page.props()).toMatchObject({
+      eyebrow: 'Taryba',
+      eyebrowSuffix: 'MIF',
+      eyebrowSrLabel: 'forms.options.governance_scope_vu',
+    });
     expect(page.props('facts').map((fact: { key: string }) => fact.key)).toEqual(['visibility']);
   });
 
   it('falls back to the scope in the eyebrow of an institution without a type', () => {
-    expect(record(createWrapper()).props()).toMatchObject({ eyebrow: 'forms.options.governance_scope_vu', eyebrowSrLabel: undefined });
+    expect(record(createWrapper()).props()).toMatchObject({
+      eyebrow: 'forms.options.governance_scope_vu',
+      eyebrowSrLabel: undefined,
+    });
   });
 
   it('keeps incomplete tasks on the tasks tab instead of repeating a button in next-actions', () => {
     const wrapper = createWrapper({ incompleteTasksCount: 3 });
 
-    expect(wrapper.find('[data-testid="record-next-action-incomplete-tasks"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="record-next-action-incomplete-tasks"]').exists()).toBe(
+      false,
+    );
     expect(wrapper.text()).not.toContain('Nebaigtos užduotys');
     expect(tabs(wrapper)).toContain('tasks');
   });
@@ -413,23 +694,66 @@ describe('ShowInstitution.vue', () => {
   it.each([
     [true, 'Vieši posėdžiai'],
     [false, 'Nevieši posėdžiai'],
-  ])('states whether the meetings are public (%s) on a card of its own', (has_public_meetings, value) => {
-    expect(record(createWrapper({ has_public_meetings })).props('facts')[0]).toMatchObject({ key: 'visibility', value });
-  });
+  ])(
+    'states whether the meetings are public (%s) on a card of its own',
+    (has_public_meetings, value) => {
+      expect(record(createWrapper({ has_public_meetings })).props('facts')[0]).toMatchObject({
+        key: 'visibility',
+        value,
+      });
+    },
+  );
 
   it.each([
-    ['own', true, { update: true, recordMeeting: true, reportActivity: true }, 'Fiksuoti veiklą', 'institution-edit'],
-    ['own, no editing', true, { update: false, recordMeeting: true, reportActivity: true }, 'Fiksuoti veiklą', null],
-    ['not own', false, { update: true, recordMeeting: true, reportActivity: true }, 'common.edit', 'institution-activity'],
-    ['not own, no recording', false, { update: true, recordMeeting: false, reportActivity: false }, 'common.edit', null],
-    ['not own, no editing', false, { update: false, recordMeeting: false, reportActivity: true }, 'Fiksuoti veiklą', null],
+    [
+      'own',
+      true,
+      { update: true, recordMeeting: true, reportActivity: true },
+      'Fiksuoti veiklą',
+      'institution-edit',
+    ],
+    [
+      'own, no editing',
+      true,
+      { update: false, recordMeeting: true, reportActivity: true },
+      'Fiksuoti veiklą',
+      null,
+    ],
+    [
+      'not own',
+      false,
+      { update: true, recordMeeting: true, reportActivity: true },
+      'common.edit',
+      'institution-activity',
+    ],
+    [
+      'not own, no recording',
+      false,
+      { update: true, recordMeeting: false, reportActivity: false },
+      'common.edit',
+      null,
+    ],
+    [
+      'not own, no editing',
+      false,
+      { update: false, recordMeeting: false, reportActivity: true },
+      'Fiksuoti veiklą',
+      null,
+    ],
     ['reader', false, { update: false, recordMeeting: false, reportActivity: false }, null, null],
-  ])('leads with recording for its own people and with editing for the rest: %s', (_, isOwn, can, primary, icon) => {
-    const wrapper = createWrapper({ isOwn, can });
+  ])(
+    'leads with recording for its own people and with editing for the rest: %s',
+    (_, isOwn, can, primary, icon) => {
+      const wrapper = createWrapper({ isOwn, can });
 
-    expect(record(wrapper).props('primaryAction')?.label ?? null).toBe(primary);
-    expect(['institution-edit', 'institution-activity'].filter(id => wrapper.find(`[data-testid="${id}"]`).exists())).toEqual(icon ? [icon] : []);
-  });
+      expect(record(wrapper).props('primaryAction')?.label ?? null).toBe(primary);
+      expect(
+        ['institution-edit', 'institution-activity'].filter((id) =>
+          wrapper.find(`[data-testid="${id}"]`).exists(),
+        ),
+      ).toEqual(icon ? [icon] : []);
+    },
+  );
 
   it('makes recording activity the primary action and keeps the rest in the overflow', () => {
     const wrapper = createWrapper();
@@ -442,25 +766,40 @@ describe('ShowInstitution.vue', () => {
   it('locks the activity request to this institution when opened from its record', async () => {
     const props = createWrapper({ can: { askAboutActivity: true } }).props();
     let actionWindow!: ActionWindowContext;
-    const wrapper = mount(defineComponent({
-      setup() {
-        actionWindow = createActionWindowProvider();
-        return () => h(ShowInstitution, props);
-      },
-    }), { global: { stubs } });
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          actionWindow = createActionWindowProvider();
+          return () => h(ShowInstitution, props);
+        },
+      }),
+      { global: { stubs } },
+    );
 
     await wrapper.get('[data-testid="overflow-ask-activity"]').trigger('click');
 
     expect(actionWindow.current.value.id).toBe('activity.campaign');
-    expect(actionWindow.draft.activityRequest.institutions).toEqual([{ id: 'inst1', name: 'Studentų atstovybė' }]);
+    expect(actionWindow.draft.activityRequest.institutions).toEqual([
+      { id: 'inst1', name: 'Studentų atstovybė' },
+    ]);
     expect(actionWindow.draft.activityRequest.institutionsLocked).toBe(true);
   });
 
   it('shows the primary action when either activity option is available', () => {
-    expect(createWrapper({ can: { update: false, delete: false, recordMeeting: false, reportActivity: true } })
-      .find('[data-testid="primary"]').exists()).toBe(true);
-    expect(createWrapper({ can: { update: false, delete: false, recordMeeting: false, reportActivity: false } })
-      .find('[data-testid="primary"]').exists()).toBe(false);
+    expect(
+      createWrapper({
+        can: { update: false, delete: false, recordMeeting: false, reportActivity: true },
+      })
+        .find('[data-testid="primary"]')
+        .exists(),
+    ).toBe(true);
+    expect(
+      createWrapper({
+        can: { update: false, delete: false, recordMeeting: false, reportActivity: false },
+      })
+        .find('[data-testid="primary"]')
+        .exists(),
+    ).toBe(false);
   });
 
   it('hides editing from someone who may not update the institution', () => {
@@ -469,12 +808,19 @@ describe('ShowInstitution.vue', () => {
     expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(false);
   });
 
-  it.each([false, true])('offers follow or unfollow without a separate mute action (followed: %s)', (followed) => {
-    const wrapper = createWrapper({ subscription: { is_followed: followed, is_duty_based: false } });
+  it.each([false, true])(
+    'offers follow or unfollow without a separate mute action (followed: %s)',
+    (followed) => {
+      const wrapper = createWrapper({
+        subscription: { is_followed: followed, is_duty_based: false },
+      });
 
-    expect(wrapper.find('[data-testid="overflow-follow"]').text()).toBe(followed ? 'Nebesekti' : 'Sekti');
-    expect(wrapper.find('[data-testid="overflow-mute"]').exists()).toBe(false);
-  });
+      expect(wrapper.find('[data-testid="overflow-follow"]').text()).toBe(
+        followed ? 'Nebesekti' : 'Sekti',
+      );
+      expect(wrapper.find('[data-testid="overflow-mute"]').exists()).toBe(false);
+    },
+  );
 
   it('does not offer following to someone who sits there', () => {
     const wrapper = createWrapper({ subscription: { is_followed: false, is_duty_based: true } });
@@ -483,8 +829,16 @@ describe('ShowInstitution.vue', () => {
   });
 
   it('passes the per-record permission down to the duties section, not a tenant-agnostic flag', () => {
-    expect(createWrapper({ duties_count: 4 }).find('[data-testid="duties-section"]').attributes('data-can-manage')).toBe('true');
-    expect(createWrapper({ duties_count: 4, can: { update: false, delete: false } }).find('[data-testid="duties-section"]').attributes('data-can-manage')).toBe('false');
+    expect(
+      createWrapper({ duties_count: 4 })
+        .find('[data-testid="duties-section"]')
+        .attributes('data-can-manage'),
+    ).toBe('true');
+    expect(
+      createWrapper({ duties_count: 4, can: { update: false, delete: false } })
+        .find('[data-testid="duties-section"]')
+        .attributes('data-can-manage'),
+    ).toBe('false');
   });
 
   it('renders the terms and secretaries once the optional management data arrives', () => {
@@ -512,33 +866,44 @@ describe('ShowInstitution.vue', () => {
     ['files', 'files'],
     ['tasks', 'tasks'],
     ['activityRequests', 'activityRequests'],
-  ])('loads the %s panel through visibility with a skeleton and no repeated polling', async (tab, data) => {
-    const wrapper = createWrapper({ duties_count: 4, related_institutions_count: 1, problems_count: 1 });
-    await wrapper.setProps({ canViewActivityRequests: true });
-    const panel = wrapper.findAllComponents(WhenVisible)
-      .find(component => JSON.stringify(component.props('data')) === JSON.stringify(data));
+  ])(
+    'loads the %s panel through visibility with a skeleton and no repeated polling',
+    async (tab, data) => {
+      const wrapper = createWrapper({
+        duties_count: 4,
+        related_institutions_count: 1,
+        problems_count: 1,
+      });
+      await wrapper.setProps({ canViewActivityRequests: true });
+      const panel = wrapper
+        .findAllComponents(WhenVisible)
+        .find((component) => JSON.stringify(component.props('data')) === JSON.stringify(data));
 
-    expect(panel).toBeDefined();
-    expect(panel!.props()).toMatchObject({ data, buffer: 0, always: false });
-    expect(panel!.vm.$slots.fallback).toBeTypeOf('function');
+      expect(panel).toBeDefined();
+      expect(panel!.props()).toMatchObject({ data, buffer: 0, always: false });
+      expect(panel!.vm.$slots.fallback).toBeTypeOf('function');
 
-    wrapper.findComponent({ name: 'RecordPage' }).vm.$emit('update:section', tab);
-    await wrapper.vm.$nextTick();
+      wrapper.findComponent({ name: 'RecordPage' }).vm.$emit('update:section', tab);
+      await wrapper.vm.$nextTick();
 
-    expect(router.reload).not.toHaveBeenCalled();
-  });
+      expect(router.reload).not.toHaveBeenCalled();
+    },
+  );
 
   it('searches the meetings only once their section comes into view', async () => {
     let reveal: ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined;
-    stubGlobal('IntersectionObserver', class {
-      constructor(callback: typeof reveal) {
-        reveal = callback;
-      }
+    stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof reveal) {
+          reveal = callback;
+        }
 
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    });
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
 
     const wrapper = createWrapper();
     expect(wrapper.find('[data-testid="meetings-collection"]').exists()).toBe(false);
@@ -552,38 +917,49 @@ describe('ShowInstitution.vue', () => {
 
     const collection = wrapper.findComponent({ name: 'InstitutionMeetingsCollection' });
     expect(collection.props()).toMatchObject({ institutionId: 'inst1', canRecordMeeting: true });
-    stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
+    stubGlobal('route', (name?: string) =>
+      name === undefined ? { current: () => false } : `/mocked/${name}`,
+    );
   });
 
   it('does not mount an activity-history visibility loader without permission', () => {
     const wrapper = createWrapper();
 
-    expect(wrapper.findAllComponents(WhenVisible).some(panel => panel.props('data') === 'activityRequests')).toBe(false);
+    expect(
+      wrapper
+        .findAllComponents(WhenVisible)
+        .some((panel) => panel.props('data') === 'activityRequests'),
+    ).toBe(false);
   });
 
-  it.each(['post', 'patch', 'delete'])('keeps loaded panels in the partial response after a %s', (method) => {
-    const wrapper = createWrapper();
-    const visit = { method, only: [] as string[], except: ['institutionLinks'] };
+  it.each(['post', 'patch', 'delete'])(
+    'keeps loaded panels in the partial response after a %s',
+    (method) => {
+      const wrapper = createWrapper();
+      const visit = { method, only: [] as string[], except: ['institutionLinks'] };
 
-    mockRouter.__triggerBefore({ detail: { visit } });
+      mockRouter.__triggerBefore({ detail: { visit } });
 
-    expect(visit.except).toEqual(expect.arrayContaining([
-      'institutionLinks',
-      'problems',
-      'files',
-      'activityRequests',
-      'assignmentTerms',
-    ]));
-    expect(visit.except).not.toContain('duties');
-    expect(visit.except).not.toContain('meetings');
-    expect(visit.except).not.toContain('tasks');
-    expect(visit.except).not.toContain('management');
+      expect(visit.except).toEqual(
+        expect.arrayContaining([
+          'institutionLinks',
+          'problems',
+          'files',
+          'activityRequests',
+          'assignmentTerms',
+        ]),
+      );
+      expect(visit.except).not.toContain('duties');
+      expect(visit.except).not.toContain('meetings');
+      expect(visit.except).not.toContain('tasks');
+      expect(visit.except).not.toContain('management');
 
-    wrapper.unmount();
-    const afterUnmount = { method: 'patch', only: [] as string[], except: [] as string[] };
-    mockRouter.__triggerBefore({ detail: { visit: afterUnmount } });
-    expect(afterUnmount.except).toEqual([]);
-  });
+      wrapper.unmount();
+      const afterUnmount = { method: 'patch', only: [] as string[], except: [] as string[] };
+      mockRouter.__triggerBefore({ detail: { visit: afterUnmount } });
+      expect(afterUnmount.except).toEqual([]);
+    },
+  );
 
   it('leaves navigation and explicit partial mutations unchanged', () => {
     createWrapper();
@@ -603,7 +979,9 @@ describe('ShowInstitution.vue', () => {
     wrapper.findComponent({ name: 'InstitutionDutiesSection' }).vm.$emit('assign', duty);
     await wrapper.vm.$nextTick();
 
-    expect(router.reload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ only: ['assignmentPicker'] }));
+    expect(router.reload).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ only: ['assignmentPicker'] }),
+    );
 
     const terms = [{ user_id: 'member1', tenant_id: 1, start_date: '2026-01-01' }];
     const delegatedSeatTenants = { member1: 1 };
@@ -625,7 +1003,9 @@ describe('ShowInstitution.vue', () => {
     await wrapper.vm.$nextTick();
 
     expect(wrapper.find('[data-testid="assign-sheet"]').exists()).toBe(false);
-    expect(router.reload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ only: ['assignmentTerms'] }));
+    expect(router.reload).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ only: ['assignmentTerms'] }),
+    );
 
     const term: NonNullable<PageProps['assignmentTerms']>[number] = {
       id: user.pivot.id,
@@ -663,7 +1043,9 @@ describe('ShowInstitution.vue', () => {
     const wrapper = createWrapper();
 
     expect(wrapper.findComponent({ name: 'RecordPage' }).props('section')).toBe('files');
-    expect(wrapper.findAllComponents(WhenVisible).some(panel => panel.props('data') === 'files')).toBe(true);
+    expect(
+      wrapper.findAllComponents(WhenVisible).some((panel) => panel.props('data') === 'files'),
+    ).toBe(true);
     expect(router.reload).not.toHaveBeenCalled();
   });
 
@@ -702,19 +1084,30 @@ describe('ShowInstitution.vue', () => {
 
     it('P1: shows the archived status for any archived institution regardless of tracked flag', () => {
       for (const tracksPeriodicity of [true, false]) {
-        const wrapper = createWrapper({ is_active: false, overview: { tracks_periodicity: tracksPeriodicity } });
+        const wrapper = createWrapper({
+          is_active: false,
+          overview: { tracks_periodicity: tracksPeriodicity },
+        });
         const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
-        expect(recordPage.props('status')).toMatchObject({ label: 'common.archive.status', role: 'neutral' });
+        expect(recordPage.props('status')).toMatchObject({
+          label: 'common.archive.status',
+          role: 'neutral',
+        });
         expect(recordPage.props('statusDetail')).toBeNull();
       }
     });
 
     it('P2: shows status-withheld card for a tracked institution when meetings are hidden', () => {
-      const wrapper = createWrapper({ overview: { tracks_periodicity: true, activity_status: null } });
+      const wrapper = createWrapper({
+        overview: { tracks_periodicity: true, activity_status: null },
+      });
       const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
-      expect(recordPage.props('status')).toMatchObject({ label: 'visak.institution_summary.status_withheld', role: 'neutral' });
+      expect(recordPage.props('status')).toMatchObject({
+        label: 'visak.institution_summary.status_withheld',
+        role: 'neutral',
+      });
       expect(recordPage.props('statusDetail')).toBeNull();
     });
 
@@ -739,7 +1132,9 @@ describe('ShowInstitution.vue', () => {
     });
 
     it('P4: omits the status card for a untracked institution when meetings are withheld', () => {
-      const wrapper = createWrapper({ overview: { tracks_periodicity: false, activity_status: null } });
+      const wrapper = createWrapper({
+        overview: { tracks_periodicity: false, activity_status: null },
+      });
       const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
       expect(recordPage.props('status')).toBeUndefined();
@@ -762,8 +1157,12 @@ describe('ShowInstitution.vue', () => {
       const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
       expect(recordPage.props('status')).toMatchObject({ role: 'info' });
-      expect(recordPage.props('statusDetail')).toContain('visak.institution_summary.scheduled_meeting');
-      expect(recordPage.props('statusDetail')).toContain('action_window.institution.check_in_until_short');
+      expect(recordPage.props('statusDetail')).toContain(
+        'visak.institution_summary.scheduled_meeting',
+      );
+      expect(recordPage.props('statusDetail')).toContain(
+        'action_window.institution.check_in_until_short',
+      );
       expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
     });
 
@@ -785,42 +1184,73 @@ describe('ShowInstitution.vue', () => {
     });
 
     it.each([
-      ['overdue meeting', { status: InstitutionActivityStatus.Overdue, last_activity_type: 'meeting' as const }],
-      ['approaching meeting', { status: InstitutionActivityStatus.Approaching, last_activity_type: 'meeting' as const }],
-      ['ended check-in after past meeting', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in' as const, last_completed_check_in_at: '2026-11-25' }],
-    ])('P7: shows calm neutral last-meeting card linked to the meeting on a untracked institution (%s)', (_label, state) => {
-      const wrapper = createWrapper({
-        overview: {
-          tracks_periodicity: false,
-          recentMeetings: [pastMeeting],
-          activity_status: {
-            ...state,
-            last_meeting_at: pastMeeting.start_time,
-          },
+      [
+        'overdue meeting',
+        { status: InstitutionActivityStatus.Overdue, last_activity_type: 'meeting' as const },
+      ],
+      [
+        'approaching meeting',
+        { status: InstitutionActivityStatus.Approaching, last_activity_type: 'meeting' as const },
+      ],
+      [
+        'ended check-in after past meeting',
+        {
+          status: InstitutionActivityStatus.RecentCheckIn,
+          last_activity_type: 'check_in' as const,
+          last_completed_check_in_at: '2026-11-25',
         },
-      });
-      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+      ],
+    ])(
+      'P7: shows calm neutral last-meeting card linked to the meeting on a untracked institution (%s)',
+      (_label, state) => {
+        const wrapper = createWrapper({
+          overview: {
+            tracks_periodicity: false,
+            recentMeetings: [pastMeeting],
+            activity_status: {
+              ...state,
+              last_meeting_at: pastMeeting.start_time,
+            },
+          },
+        });
+        const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
-      expect(recordPage.props('status')).toMatchObject({ label: 'visak.institution_summary.status', role: 'neutral' });
-      expect(recordPage.props('statusDetail')).toBe('visak.institution_summary.last_meeting');
-      expect(recordPage.props('statusDetailLink')).toMatchObject({ href: '/mocked/meetings.show' });
-    });
+        expect(recordPage.props('status')).toMatchObject({
+          label: 'visak.institution_summary.status',
+          role: 'neutral',
+        });
+        expect(recordPage.props('statusDetail')).toBe('visak.institution_summary.last_meeting');
+        expect(recordPage.props('statusDetailLink')).toMatchObject({
+          href: '/mocked/meetings.show',
+        });
+      },
+    );
 
     it.each([
       ['no activity', { status: InstitutionActivityStatus.NoActivity }],
-      ['ended check-in with no meetings', { status: InstitutionActivityStatus.RecentCheckIn, last_activity_type: 'check_in' as const, last_completed_check_in_at: '2026-11-25' }],
-    ])('P8: omits the status card on a untracked institution when there are no meetings (%s)', (_label, state) => {
-      const wrapper = createWrapper({
-        overview: {
-          tracks_periodicity: false,
-          activity_status: state,
+      [
+        'ended check-in with no meetings',
+        {
+          status: InstitutionActivityStatus.RecentCheckIn,
+          last_activity_type: 'check_in' as const,
+          last_completed_check_in_at: '2026-11-25',
         },
-      });
-      const recordPage = wrapper.findComponent({ name: 'RecordPage' });
+      ],
+    ])(
+      'P8: omits the status card on a untracked institution when there are no meetings (%s)',
+      (_label, state) => {
+        const wrapper = createWrapper({
+          overview: {
+            tracks_periodicity: false,
+            activity_status: state,
+          },
+        });
+        const recordPage = wrapper.findComponent({ name: 'RecordPage' });
 
-      expect(recordPage.props('status')).toBeUndefined();
-      expect(recordPage.props('statusDetail')).toBeNull();
-    });
+        expect(recordPage.props('status')).toBeUndefined();
+        expect(recordPage.props('statusDetail')).toBeNull();
+      },
+    );
   });
 
   it('offers the first predecessor beside the title, and later ones in the history', async () => {
@@ -828,20 +1258,56 @@ describe('ShowInstitution.vue', () => {
     await wrapper.get('[data-testid="record-fill-action-link-predecessor"]').trigger('click');
     expect(wrapper.get('[data-testid="predecessor-sheet"]').attributes('data-open')).toBe('true');
 
-    const linked = createWrapper({ successions: [{ kind: 'took_over', date: '2024-11-05', institutions: [{ id: 'i0', link_id: 3, name: 'Senoji', is_active: false }] }] });
+    const linked = createWrapper({
+      successions: [
+        {
+          kind: 'took_over',
+          date: '2024-11-05',
+          institutions: [{ id: 'i0', link_id: 3, name: 'Senoji', is_active: false }],
+        },
+      ],
+    });
     expect(linked.find('[data-testid="record-fill-action-link-predecessor"]').exists()).toBe(false);
-    expect(linked.getComponent({ name: 'LinkInstitutionPredecessorSheet' }).props('suggestedDate')).toBe('2024-11-05');
+    expect(
+      linked.getComponent({ name: 'LinkInstitutionPredecessorSheet' }).props('suggestedDate'),
+    ).toBe('2024-11-05');
   });
 
   it('does not offer a predecessor to someone who may not edit', () => {
     const wrapper = createWrapper({ can: { update: false } });
-    expect(wrapper.find('[data-testid="record-fill-action-link-predecessor"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="record-fill-action-link-predecessor"]').exists()).toBe(
+      false,
+    );
     expect(wrapper.find('[data-testid="predecessor-sheet"]').exists()).toBe(false);
   });
 
   it('opens past members on an archived institution and hides them on the public face', () => {
-    const pastMembers = [{ id: 'd1', name: 'Atstovas', terms: [{ id: 'u1', name: 'Ona', profile_photo_path: null, profile_photo_focal_point: null, duty_name: null, pivot: { id: 't1', start_date: '2022-06-01', end_date: '2023-07-03', additional_photo: null, additional_photo_focal_point: null } }] }];
-    const past = (props: WrapperProps) => createWrapper({ duties_count: 1, pastMembers, ...props }).findComponent({ name: 'InstitutionPastMembers' });
+    const pastMembers = [
+      {
+        id: 'd1',
+        name: 'Atstovas',
+        terms: [
+          {
+            id: 'u1',
+            name: 'Ona',
+            profile_photo_path: null,
+            profile_photo_focal_point: null,
+            duty_name: null,
+            pivot: {
+              id: 't1',
+              start_date: '2022-06-01',
+              end_date: '2023-07-03',
+              additional_photo: null,
+              additional_photo_focal_point: null,
+            },
+          },
+        ],
+      },
+    ];
+    const past = (props: WrapperProps) =>
+      createWrapper({ duties_count: 1, pastMembers, ...props }).findComponent({
+        name: 'InstitutionPastMembers',
+      });
 
     expect(past({}).props('open')).toBe(false);
     expect(past({ is_active: false }).props('open')).toBe(true);

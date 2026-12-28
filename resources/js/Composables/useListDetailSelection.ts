@@ -25,7 +25,8 @@ interface ListDetailSelectionOptions<T> {
 }
 
 const FIELD_TAGS = ['INPUT', 'TEXTAREA', 'SELECT'];
-const CONTROLS = 'button, a, [role="button"], [role="checkbox"], [role="combobox"], [role="menuitem"]';
+const CONTROLS =
+  'button, a, [role="button"], [role="checkbox"], [role="combobox"], [role="menuitem"]';
 
 /**
  * The list + detail contract shared by the collection preview view and the search split view:
@@ -47,7 +48,7 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
         return;
       }
       const selected = toValue(options.selectedKey);
-      if (!items.some(item => options.itemKey(item) === selected)) {
+      if (!items.some((item) => options.itemKey(item) === selected)) {
         options.select(options.itemKey(items[0]));
       }
     },
@@ -64,7 +65,8 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
       return false;
     }
     const isInDetail = Boolean(options.detailSelector && target?.closest(options.detailSelector));
-    const isRow = !isInDetail && Boolean(options.rowSelector && target?.closest(options.rowSelector));
+    const isRow =
+      !isInDetail && Boolean(options.rowSelector && target?.closest(options.rowSelector));
     const isDetailArrow = event.key !== 'Enter' && isInDetail;
 
     return isRow || isDetailArrow || !target?.closest(CONTROLS);
@@ -72,7 +74,9 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
 
   function open(event: KeyboardEvent, isField: boolean): void {
     const selected = toValue(options.selectedKey);
-    const item = toValue(options.items).find(candidate => options.itemKey(candidate) === selected);
+    const item = toValue(options.items).find(
+      (candidate) => options.itemKey(candidate) === selected,
+    );
     if (isField || !item || !options.onEnter) {
       return;
     }
@@ -88,8 +92,10 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
     event.preventDefault();
 
     const selected = toValue(options.selectedKey);
-    const currentIndex = items.findIndex(item => options.itemKey(item) === selected);
-    const nextKey = options.itemKey(items[Math.min(items.length - 1, Math.max(0, currentIndex + delta))]);
+    const currentIndex = items.findIndex((item) => options.itemKey(item) === selected);
+    const nextKey = options.itemKey(
+      items[Math.min(items.length - 1, Math.max(0, currentIndex + delta))],
+    );
 
     if (nextKey !== selected) {
       options.select(nextKey);
@@ -97,7 +103,7 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
     }
   }
 
-  const keyTarget = () => options.listenOnRoot ? toValue(options.root) : defaultWindow;
+  const keyTarget = () => (options.listenOnRoot ? toValue(options.root) : defaultWindow);
 
   useEventListener(keyTarget, 'keydown', (keyEvent) => {
     const event = keyEvent as KeyboardEvent;
@@ -106,14 +112,17 @@ export function useListDetailSelection<T>(options: ListDetailSelectionOptions<T>
       return;
     }
 
-    const isField = Boolean(target && (target.isContentEditable || FIELD_TAGS.includes(target.tagName)));
+    const isField = Boolean(
+      target && (target.isContentEditable || FIELD_TAGS.includes(target.tagName)),
+    );
     if (event.key === 'Enter') {
       open(event, isField);
-    }
-    else if (!isField || (target?.tagName === 'INPUT' && (
-      options.arrowsFromInput === true
-      || (typeof options.arrowsFromInput === 'string' && target.matches(options.arrowsFromInput))
-    ))) {
+    } else if (
+      !isField ||
+      (target?.tagName === 'INPUT' &&
+        (options.arrowsFromInput === true ||
+          (typeof options.arrowsFromInput === 'string' && target.matches(options.arrowsFromInput))))
+    ) {
       move(event, event.key === 'ArrowDown' ? 1 : -1);
     }
   });

@@ -88,7 +88,9 @@
   border: 1px solid var(--input);
   border-radius: var(--radius-xs);
   background-color: var(--background);
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 :is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] input[type='checkbox']:checked {
@@ -109,7 +111,8 @@
   width: 0.875rem;
   height: 0.875rem;
   background-color: var(--brand-foreground);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
   pointer-events: none;
 }
 
@@ -208,7 +211,7 @@
 .tiptap table .selectedCell::after {
   z-index: 2;
   position: absolute;
-  content: "";
+  content: '';
   inset: 0;
   background: color-mix(in oklab, var(--brand) 10%, transparent);
   pointer-events: none;

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 import { h } from 'vue';
 
 import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
@@ -22,7 +22,7 @@ describe('VisualOptionSelect.vue', () => {
     });
 
     const buttons = wrapper.findAll('button');
-    const optionB = buttons.find(btn => btn.text().includes('Option B'));
+    const optionB = buttons.find((btn) => btn.text().includes('Option B'));
     await optionB?.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['b']);
@@ -34,7 +34,7 @@ describe('VisualOptionSelect.vue', () => {
     });
 
     const buttons = wrapper.findAll('button');
-    const optionC = buttons.find(btn => btn.text().includes('Option C'));
+    const optionC = buttons.find((btn) => btn.text().includes('Option C'));
     expect((optionC?.element as HTMLButtonElement).disabled).toBe(true);
 
     await optionC?.trigger('click');
@@ -51,7 +51,9 @@ describe('VisualOptionSelect.vue', () => {
   });
 
   it('keeps the field fill on the selected option, and says which one it is', () => {
-    const wrapper = mount(VisualOptionSelect, { props: { modelValue: 'a', options: makeOptions() } });
+    const wrapper = mount(VisualOptionSelect, {
+      props: { modelValue: 'a', options: makeOptions() },
+    });
     const selected = wrapper.get('[aria-pressed="true"]');
 
     expect(selected.classes()).toContain('bg-field');

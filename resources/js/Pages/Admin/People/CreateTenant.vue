@@ -1,5 +1,8 @@
 <template>
-  <TenantForm remember-key="CreateTenant" @submit:form="form => form.post(route('tenants.store'))" />
+  <TenantForm
+    remember-key="CreateTenant"
+    @submit:form="(form) => form.post(route('tenants.store'))"
+  />
 </template>
 
 <script setup lang="ts">

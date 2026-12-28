@@ -35,8 +35,8 @@
 <script setup lang="ts">
 import { RefreshCw } from '@lucide/vue';
 
-import { usePWA } from '@/Composables/usePWA';
 import { Button } from '@/Components/ui/button';
+import { usePWA } from '@/Composables/usePWA';
 
 const { isPWA, needRefresh, updateApp, dismissUpdate } = usePWA();
 </script>

@@ -1,6 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import { createStartFmProvider, useStartFm, type StartFmContext } from '../useStartFm';
 
@@ -13,12 +13,14 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
   audio = document.createElement('audio');
-  wrapper = mount(defineComponent({
-    setup() {
-      context = createStartFmProvider();
-      return () => h('div');
-    },
-  }));
+  wrapper = mount(
+    defineComponent({
+      setup() {
+        context = createStartFmProvider();
+        return () => h('div');
+      },
+    }),
+  );
   context.attachAudio(audio);
 });
 
@@ -68,9 +70,12 @@ describe('START FM playback', () => {
 
   it('ignores a play promise resolving after close', async () => {
     let complete: () => void = () => undefined;
-    vi.mocked(audio.play).mockImplementation(() => new Promise<void>((resolve) => {
-      complete = resolve;
-    }));
+    vi.mocked(audio.play).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          complete = resolve;
+        }),
+    );
     context.open();
     context.close();
     complete();
@@ -83,9 +88,12 @@ describe('START FM playback', () => {
 
   it('keeps a pending connection paused if it completes late', async () => {
     let complete: () => void = () => undefined;
-    vi.mocked(audio.play).mockImplementation(() => new Promise<void>((resolve) => {
-      complete = resolve;
-    }));
+    vi.mocked(audio.play).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          complete = resolve;
+        }),
+    );
     context.open();
     context.toggle();
     complete();
@@ -186,12 +194,14 @@ describe('START FM playback', () => {
       },
     });
     let parent: StartFmContext | undefined;
-    const other = mount(defineComponent({
-      setup() {
-        parent = createStartFmProvider();
-        return () => h(Child);
-      },
-    }));
+    const other = mount(
+      defineComponent({
+        setup() {
+          parent = createStartFmProvider();
+          return () => h(Child);
+        },
+      }),
+    );
     expect(child).toBe(parent);
     expect(parent).not.toBe(context);
     parent?.setVolume(0.8);

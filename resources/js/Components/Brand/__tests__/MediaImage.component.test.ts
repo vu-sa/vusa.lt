@@ -20,10 +20,18 @@ const image: ImageData = {
 };
 
 describe('MediaImage', () => {
-  it('renders srcset, intrinsic size and the image\'s focal point', () => {
+  it("renders srcset, intrinsic size and the image's focal point", () => {
     const img = mount(MediaImage, { props: { image, sizes: '50vw' } }).find('img');
 
-    expect(img.attributes()).toMatchObject({ src: image.url, srcset: image.srcset, sizes: '50vw', width: '1200', height: '800', alt: 'Studentai', loading: 'lazy' });
+    expect(img.attributes()).toMatchObject({
+      src: image.url,
+      srcset: image.srcset,
+      sizes: '50vw',
+      width: '1200',
+      height: '800',
+      alt: 'Studentai',
+      loading: 'lazy',
+    });
     expect(img.attributes('style')).toContain('object-position: 40% 20%');
   });
 
@@ -37,7 +45,14 @@ describe('MediaImage', () => {
   it('gives a file-manager url resized candidates and the sizes hint', () => {
     const img = mount(MediaImage, {
       props: { src: '/uploads/files/hero.jpg', sizes: '50vw' },
-      global: { provide: { [cmsImageSrcsetsKey as symbol]: computed(() => ({ '/uploads/files/hero.jpg': '/img/400/files/hero.jpg 400w, /uploads/files/hero.jpg 1600w' })) } },
+      global: {
+        provide: {
+          [cmsImageSrcsetsKey as symbol]: computed(() => ({
+            '/uploads/files/hero.jpg':
+              '/img/400/files/hero.jpg 400w, /uploads/files/hero.jpg 1600w',
+          })),
+        },
+      },
     }).find('img');
 
     expect(img.attributes('src')).toBe('/uploads/files/hero.jpg');
@@ -56,7 +71,7 @@ describe('MediaImage', () => {
     expect(mount(MediaImage).find('img').exists()).toBe(false);
   });
 
-  it('inside MediaFrame, an explicit focal point wins over the image\'s own', () => {
+  it("inside MediaFrame, an explicit focal point wins over the image's own", () => {
     const img = mount(MediaFrame, { props: { image, focalPoint: '50% 50%' } }).find('img');
 
     expect(img.attributes('style')).toContain('object-position: 50% 50%');

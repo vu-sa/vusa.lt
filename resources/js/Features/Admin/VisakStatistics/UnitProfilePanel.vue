@@ -1,5 +1,10 @@
 <template>
-  <StatisticsPanel :title="$t('visak.statistics.panels.profile.title')" :icon="Gauge" heading-tag="h2" data-testid="unit-profile">
+  <StatisticsPanel
+    :title="$t('visak.statistics.panels.profile.title')"
+    :icon="Gauge"
+    heading-tag="h2"
+    data-testid="unit-profile"
+  >
     <RateProfile :rates="unitProfile(comparison, votes)" />
   </StatisticsPanel>
 </template>

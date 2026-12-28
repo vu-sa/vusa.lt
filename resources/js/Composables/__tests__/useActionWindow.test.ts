@@ -1,6 +1,6 @@
+import { mount } from '@vue/test-utils';
 import { describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
-import { mount } from '@vue/test-utils';
 
 import {
   createActionWindowProvider,
@@ -23,12 +23,14 @@ vi.mock('@/Composables/useActionWindowData', () => ({
 const makeWindow = (): ActionWindowContext => {
   let context!: ActionWindowContext;
 
-  mount(defineComponent({
-    setup() {
-      context = createActionWindowProvider();
-      return () => h('div');
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        context = createActionWindowProvider();
+        return () => h('div');
+      },
+    }),
+  );
 
   return context;
 };
@@ -42,9 +44,17 @@ const openedOn = (options: OpenOptions) => {
 describe('useActionWindow', () => {
   it('resets the institution lock when reopened with an editable preselection', () => {
     const institutions = [{ id: 'a', name: 'Senatas' }];
-    const window = openedOn({ flow: 'activity.request', institutions, lockActivityRequestInstitutions: true });
+    const window = openedOn({
+      flow: 'activity.request',
+      institutions,
+      lockActivityRequestInstitutions: true,
+    });
     expect(window.draft.activityRequest.institutionsLocked).toBe(true);
-    expect(window.skippedScreens.value).toEqual(['activity.mode', 'activity.institutions', 'activity.people']);
+    expect(window.skippedScreens.value).toEqual([
+      'activity.mode',
+      'activity.institutions',
+      'activity.people',
+    ]);
 
     window.open({ flow: 'activity.request', institutions });
 
@@ -54,7 +64,11 @@ describe('useActionWindow', () => {
   });
 
   it('keeps selection available when a caller requests a lock without institutions', () => {
-    const window = openedOn({ flow: 'activity.request', institutions: [], lockActivityRequestInstitutions: true });
+    const window = openedOn({
+      flow: 'activity.request',
+      institutions: [],
+      lockActivityRequestInstitutions: true,
+    });
 
     expect(window.draft.activityRequest.institutionsLocked).toBe(false);
     expect(window.skippedScreens.value).toEqual([]);
@@ -124,11 +138,17 @@ describe('useActionWindow', () => {
       window.backTo('meeting.type');
 
       expect(window.current.value.id).toBe('meeting.type');
-      expect(window.stack.map(frame => frame.id)).toEqual(['meeting.institution', 'meeting.type']);
+      expect(window.stack.map((frame) => frame.id)).toEqual([
+        'meeting.institution',
+        'meeting.type',
+      ]);
     });
 
     it('backTo is a no-op for a screen the flow skipped', () => {
-      const window = openedOn({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
+      const window = openedOn({
+        flow: 'meeting.create',
+        institution: { id: '1', name: 'MIF SPK' },
+      });
       window.goTo('meeting.review');
 
       window.backTo('meeting.institution');
@@ -165,7 +185,7 @@ describe('useActionWindow', () => {
       window.editFromHere('meeting.when');
       window.advance('meeting.agenda');
 
-      expect(window.stack.map(frame => frame.id)).toEqual([
+      expect(window.stack.map((frame) => frame.id)).toEqual([
         'meeting.institution',
         'meeting.type',
         'meeting.when',
@@ -225,8 +245,8 @@ describe('useActionWindow', () => {
       // would land the meeting hours away from the hour the user picked.
       const pad = (value: number) => String(value).padStart(2, '0');
       expect(window.draft.meeting.start_time).toBe(
-        `${suggested.getFullYear()}-${pad(suggested.getMonth() + 1)}-${pad(suggested.getDate())}`
-        + `T${pad(suggested.getHours())}:${pad(suggested.getMinutes())}:00`,
+        `${suggested.getFullYear()}-${pad(suggested.getMonth() + 1)}-${pad(suggested.getDate())}` +
+          `T${pad(suggested.getHours())}:${pad(suggested.getMinutes())}:00`,
       );
       expect(window.draft.meeting.start_time).not.toContain('Z');
     });
@@ -244,7 +264,11 @@ describe('useActionWindow', () => {
     it('takes its date from a calendar event and locks it', () => {
       const window = openedOn({
         flow: 'meeting.create',
-        calendarEvent: { id: 42, title: 'VU SA Parlamento posėdis', date: '2026-09-15T18:00:00.000Z' },
+        calendarEvent: {
+          id: 42,
+          title: 'VU SA Parlamento posėdis',
+          date: '2026-09-15T18:00:00.000Z',
+        },
       });
 
       expect(window.draft.meeting.calendar_id).toBe(42);
@@ -287,7 +311,10 @@ describe('useActionWindow', () => {
     });
 
     it('clears a previous draft so a second run does not inherit the first', () => {
-      const window = openedOn({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
+      const window = openedOn({
+        flow: 'meeting.create',
+        institution: { id: '1', name: 'MIF SPK' },
+      });
       window.updateMeeting({ type: 'remote' });
       window.setAgendaItems([{ title: 'Klausimas', order: 1 }]);
 
@@ -321,12 +348,14 @@ describe('useActionWindow', () => {
   it('falls back to a no-op context when no provider is mounted', () => {
     let context!: ActionWindowContext;
 
-    mount(defineComponent({
-      setup() {
-        context = useActionWindow();
-        return () => h('div');
-      },
-    }));
+    mount(
+      defineComponent({
+        setup() {
+          context = useActionWindow();
+          return () => h('div');
+        },
+      }),
+    );
 
     expect(() => context.open({ flow: 'meeting.create' })).not.toThrow();
     expect(context.isOpen.value).toBe(false);
@@ -345,15 +374,18 @@ describe('useScreenState', () => {
         return () => h('output', state.value);
       },
     });
-    const wrapper = mount(defineComponent({
-      setup() {
-        context = createActionWindowProvider();
-        context.open();
-        return () => context.isOpen.value
-          ? h('div', { key: presentation.value }, [h(Screen, { key: context.screenKey.value })])
-          : null;
-      },
-    }));
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          context = createActionWindowProvider();
+          context.open();
+          return () =>
+            context.isOpen.value
+              ? h('div', { key: presentation.value }, [h(Screen, { key: context.screenKey.value })])
+              : null;
+        },
+      }),
+    );
 
     try {
       const first = input;
@@ -389,8 +421,7 @@ describe('useScreenState', () => {
       context.open();
       await nextTick();
       expect(input.value).toBe('');
-    }
-    finally {
+    } finally {
       wrapper.unmount();
     }
   });

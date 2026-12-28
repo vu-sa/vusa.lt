@@ -1,15 +1,34 @@
 <template>
   <div :class="rootClass">
-    <div :class="['flex flex-wrap items-end justify-between gap-x-8 gap-y-3', showSeparator && 'border-b border-border pb-5']">
+    <div
+      :class="[
+        'flex flex-wrap items-end justify-between gap-x-8 gap-y-3',
+        showSeparator && 'border-b border-border pb-5',
+      ]"
+    >
       <div :class="['min-w-0', align === 'start' ? 'flex-1' : 'mx-auto text-center']">
         <p v-if="eyebrow" class="u-eyebrow mb-2">
           {{ eyebrow }}
         </p>
-        <component :is="`h${resolvedLevel}`" :id
-          :class="['u-display scroll-mt-32 text-balance', inverted ? 'text-current' : 'text-foreground', SECTION_HEADING_SIZE_CLASS[resolvedLevel]]">
+        <component
+          :is="`h${resolvedLevel}`"
+          :id
+          :class="[
+            'u-display scroll-mt-32 text-balance',
+            inverted ? 'text-current' : 'text-foreground',
+            SECTION_HEADING_SIZE_CLASS[resolvedLevel],
+          ]"
+        >
           {{ title }}
         </component>
-        <p v-if="subtitle" :class="['mt-4 max-w-2xl leading-relaxed', inverted ? 'text-current/75' : 'text-muted-foreground', align === 'start' ? '' : 'mx-auto']">
+        <p
+          v-if="subtitle"
+          :class="[
+            'mt-4 max-w-2xl leading-relaxed',
+            inverted ? 'text-current/75' : 'text-muted-foreground',
+            align === 'start' ? '' : 'mx-auto',
+          ]"
+        >
           {{ subtitle }}
         </p>
       </div>
@@ -25,7 +44,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { SECTION_HEADING_SIZE_CLASS, type SectionHeadingLevel } from '@/Components/RichContent/sectionClasses';
+import {
+  SECTION_HEADING_SIZE_CLASS,
+  type SectionHeadingLevel,
+} from '@/Components/RichContent/sectionClasses';
 
 interface Props {
   title: string;

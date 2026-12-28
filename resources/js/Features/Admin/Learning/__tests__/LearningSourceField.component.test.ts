@@ -13,7 +13,10 @@ describe('LearningSourceField PDF hint', () => {
     ['https://x.test/page?file=a.pdf', false],
     ['invalid url', false],
   ])('shows the archive hint for PDF paths: %s', (url, visible) => {
-    const modelValue: LearningSourceDraft = { lt: { document_id: null, url }, en: { document_id: null, url: '' } };
+    const modelValue: LearningSourceDraft = {
+      lt: { document_id: null, url },
+      en: { document_id: null, url: '' },
+    };
     const wrapper = mount(LearningSourceField, {
       props: { locale: 'lt', errors: {}, modelValue },
       global: { stubs: commonStubs },
@@ -28,7 +31,10 @@ describe('LearningSourceField PDF hint', () => {
       props: {
         locale: 'lt',
         errors: {},
-        modelValue: { lt: { document_id: null, url: 'https://x.test/page' }, en: { document_id: null, url: 'https://x.test/file.pdf' } },
+        modelValue: {
+          lt: { document_id: null, url: 'https://x.test/page' },
+          en: { document_id: null, url: 'https://x.test/file.pdf' },
+        },
       },
       global: { stubs: commonStubs },
     });

@@ -1,17 +1,15 @@
 import { trans } from 'laravel-vue-i18n';
 
-import { ModelEnum } from '@/Types/enums';
+import { institutionActivityStatuses, meetingCompletionStatuses } from '@/Constants/statusIcons';
 /**
  * Collection Facet Configuration
  *
  * Defines facet fields, UI types, and search parameters for each admin collection.
  * These configurations drive the facet sidebar rendering and search API calls.
  */
-
-import { institutionActivityStatuses, meetingCompletionStatuses } from '@/Constants/statusIcons';
+import { ModelEnum } from '@/Types/enums';
 
 import type { CollectionFacetConfig, SortOption } from '../Types/AdminSearchTypes';
-
 import { ADMIN_SEARCH_FALLBACKS } from './collectionSearchConfig';
 
 /**
@@ -78,7 +76,8 @@ export const MEETING_FACET_CONFIG: CollectionFacetConfig = {
  * Agenda items collection facet configuration
  */
 export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
-  facetBy: 'meeting_year,type,student_vote,decision,has_student_position,student_benefit,is_complete,brought_by_students,vote_alignment_status,tenant_shortnames',
+  facetBy:
+    'meeting_year,type,student_vote,decision,has_student_position,student_benefit,is_complete,brought_by_students,vote_alignment_status,tenant_shortnames',
   queryBy: ADMIN_SEARCH_FALLBACKS.agenda_items.queryBy,
   defaultSortBy: ADMIN_SEARCH_FALLBACKS.agenda_items.defaultSort,
   fields: [
@@ -528,13 +527,22 @@ const RELEVANCE_SORT_OPTION: SortOption = {
 };
 
 /** Resolve display-name sorts in the current locale, including relevance tiebreaks. */
-export function resolveSortValue(collection: string, sortBy: string, locale = 'lt', mainTenantId?: number | null): string {
-  const defaultSort = collection === 'resources' ? 'name_lt:asc' : getCollectionFacetConfig(collection)?.defaultSortBy ?? 'created_at:desc';
-  const resolved = sortBy === RELEVANCE_SORT_VALUE
-    ? `_text_match:desc,${defaultSort}`
-    : collection === 'resources' && sortBy === 'main_tenant'
-      ? `${mainTenantId ? `_eval(tenant_id:=[${mainTenantId}]):desc,` : ''}name_lt:asc`
-      : sortBy;
+export function resolveSortValue(
+  collection: string,
+  sortBy: string,
+  locale = 'lt',
+  mainTenantId?: number | null,
+): string {
+  const defaultSort =
+    collection === 'resources'
+      ? 'name_lt:asc'
+      : (getCollectionFacetConfig(collection)?.defaultSortBy ?? 'created_at:desc');
+  const resolved =
+    sortBy === RELEVANCE_SORT_VALUE
+      ? `_text_match:desc,${defaultSort}`
+      : collection === 'resources' && sortBy === 'main_tenant'
+        ? `${mainTenantId ? `_eval(tenant_id:=[${mainTenantId}]):desc,` : ''}name_lt:asc`
+        : sortBy;
 
   return locale === 'en' && (collection === 'duties' || collection === 'resources')
     ? resolved.replace(/\bname_lt:/g, 'name_en:')
@@ -719,7 +727,10 @@ export const FACET_VALUE_LABELS: Record<string, Record<string, string>> = {
   // Meeting values: all_match, mixed, all_mismatch, neutral.
   // Agenda item values: match, mismatch, mixed, incomplete, neutral.
   activity_status: Object.fromEntries(
-    Object.entries(institutionActivityStatuses).map(([status, presentation]) => [status, presentation.label]),
+    Object.entries(institutionActivityStatuses).map(([status, presentation]) => [
+      status,
+      presentation.label,
+    ]),
   ),
   vote_alignment_status: {
     all_match: 'Visi sutampa',

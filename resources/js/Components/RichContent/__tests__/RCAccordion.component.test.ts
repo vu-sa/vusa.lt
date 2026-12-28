@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
-import type { ShadcnAccordion } from '@/Types/contentParts';
 import { waitForSelector } from '@/tests/helpers/waitForSelector';
+import type { ShadcnAccordion } from '@/Types/contentParts';
 
 import RCAccordion from '../RCAccordion.vue';
 
@@ -10,9 +10,11 @@ function emptyDoc(): ShadcnAccordion['json_content'][number]['content'] {
   return { type: 'doc', content: [] } as ShadcnAccordion['json_content'][number]['content'];
 }
 
-function makeElement(items: Partial<ShadcnAccordion['json_content'][number]>[] = []): ShadcnAccordion {
+function makeElement(
+  items: Partial<ShadcnAccordion['json_content'][number]>[] = [],
+): ShadcnAccordion {
   return {
-    json_content: items.map(item => ({ label: '', content: emptyDoc(), ...item })),
+    json_content: items.map((item) => ({ label: '', content: emptyDoc(), ...item })),
     options: {},
   };
 }
@@ -119,7 +121,10 @@ describe('RCAccordion — editable (full-screen editor)', () => {
   });
 
   it('mounts a live TiptapEditor for the claimed, open item, and bubbles its edits', async () => {
-    const wrapper = await mountEditable(makeElement([{ label: 'A' }, { label: 'B' }]), 'acc-1:content:1');
+    const wrapper = await mountEditable(
+      makeElement([{ label: 'A' }, { label: 'B' }]),
+      'acc-1:content:1',
+    );
     // A field is only ever claimed after its item is opened (see the click-to-open-then-
     // claim test above), so mounting pre-claimed still requires opening it here too —
     // `unmountOnHide` (the accordion's default) keeps a collapsed item's content out of
@@ -127,12 +132,17 @@ describe('RCAccordion — editable (full-screen editor)', () => {
     await wrapper.findAll('[data-slot="accordion-trigger"]')[1]!.trigger('click');
     expect(wrapper.findAll('.tiptap-editor-stub')).toHaveLength(1);
 
-    await wrapper.findComponent(TiptapEditorStub).vm.$emit('update:modelValue', { type: 'doc', content: [{ type: 'paragraph' }] });
+    await wrapper
+      .findComponent(TiptapEditorStub)
+      .vm.$emit('update:modelValue', { type: 'doc', content: [{ type: 'paragraph' }] });
 
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();
     const patched = emitted!.at(-1)![0] as ShadcnAccordion;
-    expect(patched.json_content[1]?.content).toEqual({ type: 'doc', content: [{ type: 'paragraph' }] });
+    expect(patched.json_content[1]?.content).toEqual({
+      type: 'doc',
+      content: [{ type: 'paragraph' }],
+    });
     expect(patched.json_content[0]?.label).toBe('A'); // untouched sibling item
   });
 
@@ -158,14 +168,16 @@ describe('RCAccordion — editable (full-screen editor)', () => {
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();
     const patched = emitted!.at(-1)![0] as ShadcnAccordion;
-    expect(patched.json_content.map(item => item.label)).toEqual(['B']);
+    expect(patched.json_content.map((item) => item.label)).toEqual(['B']);
     expect(wrapper.emitted('claim-inline-field')?.at(-1)).toEqual([null]);
   });
 
   it('places the remove button beside each item, not inside its card', async () => {
     const wrapper = await mountEditable(makeElement([{ label: 'A' }]));
     const removeButton = wrapper.get('[data-rc-accordion-remove-item]');
-    const card = wrapper.get('[data-slot="accordion-trigger"]').element.closest('[class*="rounded-lg"]');
+    const card = wrapper
+      .get('[data-slot="accordion-trigger"]')
+      .element.closest('[class*="rounded-lg"]');
     expect(card?.contains(removeButton.element)).toBe(false);
   });
 });

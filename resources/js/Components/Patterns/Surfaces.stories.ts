@@ -20,10 +20,23 @@ const meta = preview.meta({
   globals: { surface: 'admin', background: 'plain' },
   parameters: { controls: { disable: true } },
   render: () => ({
-    components: { Alert, AlertDescription, AlertTitle, Button, Filter, Input, RecordAlert, Search, SegmentedToggle },
+    components: {
+      Alert,
+      AlertDescription,
+      AlertTitle,
+      Button,
+      Filter,
+      Input,
+      RecordAlert,
+      Search,
+      SegmentedToggle,
+    },
     setup: () => ({
       controlVariants,
-      views: [{ value: 'rows', label: 'Eilutės' }, { value: 'table', label: 'Lentelė' }],
+      views: [
+        { value: 'rows', label: 'Eilutės' },
+        { value: 'table', label: 'Lentelė' },
+      ],
     }),
     template: `
       <div class="grid max-w-4xl gap-8 p-6 md:grid-cols-2">

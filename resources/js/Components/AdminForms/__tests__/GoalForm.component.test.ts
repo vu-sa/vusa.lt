@@ -12,7 +12,10 @@ describe('GoalForm pickers', () => {
     const wrapper = mount(GoalForm, {
       props: {
         goal: { tenant_id: 1, responsible_duty_id: 'duty-1', cadence_id: 'term-1' },
-        tenants: [{ id: 1, shortname: 'MIF' }, { id: 2, shortname: 'FF' }],
+        tenants: [
+          { id: 1, shortname: 'MIF' },
+          { id: 2, shortname: 'FF' },
+        ],
         cadences: [{ id: 'term-1', label: '2026–2027' }],
         statuses: [],
         duties: [],
@@ -27,7 +30,11 @@ describe('GoalForm pickers', () => {
       },
     });
     const { form } = wrapper.vm as unknown as {
-      form: { cadence_id: string | null; tenant_id: number | null; responsible_duty_id: string | null };
+      form: {
+        cadence_id: string | null;
+        tenant_id: number | null;
+        responsible_duty_id: string | null;
+      };
     };
 
     await wrapper.get('select#goal-cadence').setValue('');

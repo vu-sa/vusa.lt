@@ -12,7 +12,9 @@
       <div v-if="typedConfirmationTarget" ref="typedConfirmationField" class="flex flex-col gap-2">
         <p class="text-sm text-muted-foreground">
           {{ $t('trash.type_to_confirm') }}
-          <code class="bg-muted px-1.5 py-0.5 font-mono break-all text-foreground select-all">{{ typedConfirmationTarget }}</code>
+          <code class="bg-muted px-1.5 py-0.5 font-mono break-all text-foreground select-all">{{
+            typedConfirmationTarget
+          }}</code>
         </p>
         <Label :for="typedConfirmationId" class="mt-2">{{ $t('trash.confirmation_label') }}</Label>
         <Input
@@ -33,7 +35,12 @@
           type="button"
           :disabled="confirmDisabled || !typedConfirmationMatches"
           data-slot="confirm-dialog-action"
-          :class="cn(buttonVariants({ variant: destructive ? 'destructive' : 'brand', voice: 'brand' }), 'u-touch')"
+          :class="
+            cn(
+              buttonVariants({ variant: destructive ? 'destructive' : 'brand', voice: 'brand' }),
+              'u-touch',
+            )
+          "
           @click="confirm"
         >
           {{ confirmLabel }}
@@ -44,8 +51,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, useId, useTemplateRef, watch } from 'vue';
 
 import {
   AlertDialog,
@@ -61,22 +68,25 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { cn } from '@/Utils/Shadcn/utils';
 
-const props = withDefaults(defineProps<{
-  open: boolean;
-  title: string;
-  description?: string;
-  /** A verb naming the result ("Ištrinti", "Užbaigti pareigas"), not "Taip". */
-  confirmLabel: string;
-  cancelLabel?: string;
-  destructive?: boolean;
-  confirmDisabled?: boolean;
-  /** For irreversible deletes: confirm stays disabled until this exact text is typed. */
-  confirmationText?: string | null;
-}>(), {
-  description: undefined,
-  cancelLabel: undefined,
-  confirmationText: null,
-});
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    title: string;
+    description?: string;
+    /** A verb naming the result ("Ištrinti", "Užbaigti pareigas"), not "Taip". */
+    confirmLabel: string;
+    cancelLabel?: string;
+    destructive?: boolean;
+    confirmDisabled?: boolean;
+    /** For irreversible deletes: confirm stays disabled until this exact text is typed. */
+    confirmationText?: string | null;
+  }>(),
+  {
+    description: undefined,
+    cancelLabel: undefined,
+    confirmationText: null,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
@@ -85,7 +95,11 @@ const emit = defineEmits<{
 
 const typedConfirmation = ref('');
 const typedConfirmationTarget = computed(() => props.confirmationText?.trim() ?? '');
-const typedConfirmationMatches = computed(() => !typedConfirmationTarget.value || typedConfirmation.value.trim() === typedConfirmationTarget.value);
+const typedConfirmationMatches = computed(
+  () =>
+    !typedConfirmationTarget.value ||
+    typedConfirmation.value.trim() === typedConfirmationTarget.value,
+);
 
 const typedConfirmationId = useId();
 const typedConfirmationField = useTemplateRef<HTMLElement>('typedConfirmationField');

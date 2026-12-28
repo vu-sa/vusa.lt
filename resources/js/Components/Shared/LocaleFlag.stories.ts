@@ -16,7 +16,7 @@ const meta = preview.meta({
     locale: 'lt',
   },
   parameters: { controls: { include: ['locale'] } },
-  render: args => ({
+  render: (args) => ({
     components: { LocaleFlag },
     setup: () => ({ args }),
     template: `

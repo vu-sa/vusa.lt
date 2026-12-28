@@ -3,7 +3,13 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview';
 import { dutyTypes, institutionTypes, responsibilities, tenants, text } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
-import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
+import {
+  LearningAudienceType,
+  LearningImportance,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+} from '@/Types/enums';
 
 import LearningStepForm from './LearningStepForm.vue';
 
@@ -40,7 +46,18 @@ export const Edit = meta.story({
       action_url: text('https://www.vusa.lt/nuostatai', ''),
       kind: LearningStepKind.Action,
       area: LearningStepArea.Representation,
-      audiences: [{ id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: LearningStage.BeforeStart, order: 0, label: 'Pareigybės tipas: Studentų atstovai' }],
+      audiences: [
+        {
+          id: 'audience-1',
+          type: LearningAudienceType.DutyType,
+          source_id: '1',
+          tenant_id: null,
+          importance: LearningImportance.Essential,
+          stage: LearningStage.BeforeStart,
+          order: 0,
+          label: 'Pareigybės tipas: Studentų atstovai',
+        },
+      ],
       order: 1,
       is_active: true,
       is_system: false,

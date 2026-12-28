@@ -5,20 +5,14 @@
       'flex w-full items-center justify-center gap-3',
       'border border-foreground bg-foreground px-4 py-3',
       'text-sm font-semibold text-background transition-colors',
-      'hover:bg-foreground/90 disabled:opacity-70 rounded-none min-h-[44px]',
+      'min-h-[44px] rounded-none hover:bg-foreground/90 disabled:opacity-70',
       'cursor-pointer disabled:cursor-not-allowed',
     ]"
     :disabled="loading"
     @click="handleLogin"
   >
     <Loader2 v-if="loading" class="size-5 animate-spin" />
-    <svg
-      v-else
-      viewBox="0 0 21 21"
-      class="size-5 shrink-0"
-      aria-hidden="true"
-      fill="none"
-    >
+    <svg v-else viewBox="0 0 21 21" class="size-5 shrink-0" aria-hidden="true" fill="none">
       <rect x="1" y="1" width="9" height="9" fill="#F25022" />
       <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
       <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
@@ -29,9 +23,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Loader2 } from '@lucide/vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 
 import { usePWA } from '@/Composables/usePWA';
 
@@ -50,8 +44,7 @@ const handlePopupMessage = (event: MessageEvent) => {
       preserveState: false,
       replace: true,
     });
-  }
-  else if (event.data?.type === 'oauth-error') {
+  } else if (event.data?.type === 'oauth-error') {
     loading.value = false;
     // Could show error message here
     console.error('[OAuth] Login failed:', event.data.message);
@@ -72,8 +65,7 @@ const handleLogin = () => {
   if (isPWA.value) {
     // PWA mode: use popup to stay in app shell
     openPopupLogin();
-  }
-  else {
+  } else {
     // Browser mode: standard redirect
     window.location.href = route('microsoft.redirect');
   }

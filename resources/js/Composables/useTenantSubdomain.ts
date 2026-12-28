@@ -6,7 +6,7 @@ import { usePage } from '@inertiajs/vue3';
  * PKP tenants have no site of their own, and an unknown/missing tenant also falls back to `www`.
  */
 export function resolveTenantSubdomain(tenantId?: number): string {
-  const tenant = usePage().props.tenants?.find(tenant => tenant.id === tenantId);
+  const tenant = usePage().props.tenants?.find((tenant) => tenant.id === tenantId);
 
   return !tenant?.alias || tenant.alias === 'vusa' || tenant.type === 'pkp' ? 'www' : tenant.alias;
 }

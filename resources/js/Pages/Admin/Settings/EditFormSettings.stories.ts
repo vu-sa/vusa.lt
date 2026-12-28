@@ -20,8 +20,14 @@ const meta = preview.meta({
     member_registration_form_id: 'form-1',
     student_rep_registration_form_id: null,
     student_rep_institution_type_ids: [1],
-    forms: [{ id: 'form-1', name: 'Narių registracija' }, { id: 'form-2', name: 'Atstovų registracija' }] as never,
-    memberRegistration: { responsibility: { id: 'role-3', title: 'Komunikacija' }, gaps: ['VU SA IF'] },
+    forms: [
+      { id: 'form-1', name: 'Narių registracija' },
+      { id: 'form-2', name: 'Atstovų registracija' },
+    ] as never,
+    memberRegistration: {
+      responsibility: { id: 'role-3', title: 'Komunikacija' },
+      gaps: ['VU SA IF'],
+    },
     institution_types: institutionTypes,
   },
 });

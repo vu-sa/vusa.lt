@@ -65,14 +65,14 @@ Formai galima nustatyti atsakymų priėmimo pabaigą ir įjungti anoniminius ats
 
 Klausimas kuriamas ir redaguojamas šoniniame skydelyje. Palaikomi laukų tipai:
 
-| Laukas | Paskirtis | Galimi potipiai |
-|---|---|---|
-| **Tekstinis** | Trumpas tekstinis atsakymas arba speciali įvestis | Tekstas, el. paštas, telefonas, vardas ir pavardė |
-| **Ilgas tekstas** | Išsamus atsakymas ar komentaras | Teksto sritis |
-| **Pasirinkimas** | Pasirinkimas iš fiksuotų parinkčių | Išskleidžiamasis sąrašas, vieno pasirinkimo mygtukai |
-| **Loginis** | Taip / Ne arba sutikimo varnelė | Varnelė |
-| **Skaičius** | Skaitinė reikšmė | Sveikasis skaičius |
-| **Data** | Datos pasirinkimas | Kalendoriaus data |
+| Laukas            | Paskirtis                                         | Galimi potipiai                                      |
+| ----------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| **Tekstinis**     | Trumpas tekstinis atsakymas arba speciali įvestis | Tekstas, el. paštas, telefonas, vardas ir pavardė    |
+| **Ilgas tekstas** | Išsamus atsakymas ar komentaras                   | Teksto sritis                                        |
+| **Pasirinkimas**  | Pasirinkimas iš fiksuotų parinkčių                | Išskleidžiamasis sąrašas, vieno pasirinkimo mygtukai |
+| **Loginis**       | Taip / Ne arba sutikimo varnelė                   | Varnelė                                              |
+| **Skaičius**      | Skaitinė reikšmė                                  | Sveikasis skaičius                                   |
+| **Data**          | Datos pasirinkimas                                | Kalendoriaus data                                    |
 
 Laukams galima nustatyti **privalomumą**, paaiškinamąjį aprašymą ir numatytąją reikšmę.
 
@@ -179,16 +179,16 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vykdyti narių priėmimą padalinyje | Padalinio administratoriai | Stebėtojai | vusa.lt administratoriai |
-|---|---|---|---|---|
-| Matyti formų sąrašą | tik narių registracijos formą | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Sukurti naują formą | – | ✓, savo padalinyje | – | ✓ |
-| Redaguoti formas ir laukus | – | ✓, savo padalinio | – | ✓ |
-| Eksportuoti atsakymus į Excel | – | ✓, savo padalinio formų | – | ✓ |
-| Matyti studentų atstovų registracijas | – | ✓, savo padalinio (ir koordinuojamų organų) | ✓, visų padalinių | ✓ |
-| Matyti narių registracijas | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Ištrinti formą į šiukšliadėžę / atkurti | – | ✓, savo padalinio | – | ✓ |
-| Ištrinti formą visam laikui (tik be atsakymų) | – | – | – | ✓ |
+| Veiksmas                                      | Vykdyti narių priėmimą padalinyje | Padalinio administratoriai                  | Stebėtojai        | vusa.lt administratoriai |
+| --------------------------------------------- | --------------------------------- | ------------------------------------------- | ----------------- | ------------------------ |
+| Matyti formų sąrašą                           | tik narių registracijos formą     | ✓, savo padalinio                           | ✓, visų padalinių | ✓                        |
+| Sukurti naują formą                           | –                                 | ✓, savo padalinyje                          | –                 | ✓                        |
+| Redaguoti formas ir laukus                    | –                                 | ✓, savo padalinio                           | –                 | ✓                        |
+| Eksportuoti atsakymus į Excel                 | –                                 | ✓, savo padalinio formų                     | –                 | ✓                        |
+| Matyti studentų atstovų registracijas         | –                                 | ✓, savo padalinio (ir koordinuojamų organų) | ✓, visų padalinių | ✓                        |
+| Matyti narių registracijas                    | ✓, savo padalinio                 | ✓, savo padalinio                           | ✓, visų padalinių | ✓                        |
+| Ištrinti formą į šiukšliadėžę / atkurti       | –                                 | ✓, savo padalinio                           | –                 | ✓                        |
+| Ištrinti formą visam laikui (tik be atsakymų) | –                                 | –                                           | –                 | ✓                        |
 
 Šias atsakomybes turi:
 
@@ -205,13 +205,13 @@ koordinuojamų organų atstovų registracijas.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas nutinka | Kas gauna |
-|---|---|---|
-| Studentas pateikia **narių registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui | Registracijos pateikėjas |
-| Studentas pateikia **narių registraciją** | Padalinio registracijų gavėjas gauna sistemos pranešimą ir el. laišką | Padalinio registracijų gavėjas |
-| Studentas pateikia **studentų atstovų registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui | Registracijos pateikėjas |
-| Studentas pateikia **studentų atstovų registraciją** | Institucijos koordinatoriai gauna pranešimą apie naują registraciją | Atstovų koordinatoriai |
-| Pateikiama įprasta renginio ar apklausos forma | Registracija išsaugoma; automatiniai laiškai nesiunčiami | Niekas |
+| Kada                                                 | Kas nutinka                                                           | Kas gauna                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------ |
+| Studentas pateikia **narių registraciją**            | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui            | Registracijos pateikėjas       |
+| Studentas pateikia **narių registraciją**            | Padalinio registracijų gavėjas gauna sistemos pranešimą ir el. laišką | Padalinio registracijų gavėjas |
+| Studentas pateikia **studentų atstovų registraciją** | Išsiunčiamas patvirtinimo laiškas registracijos pateikėjui            | Registracijos pateikėjas       |
+| Studentas pateikia **studentų atstovų registraciją** | Institucijos koordinatoriai gauna pranešimą apie naują registraciją   | Atstovų koordinatoriai         |
+| Pateikiama įprasta renginio ar apklausos forma       | Registracija išsaugoma; automatiniai laiškai nesiunčiami              | Niekas                         |
 
 Nario registracijos laiškas siunčiamas gavėjo pareigybės instituciniu el. paštu (`@vusa.lt`),
 net jei pareigybė neužimta. Jei yra dabartinis pareigybės narys, jis papildomai gauna pranešimą

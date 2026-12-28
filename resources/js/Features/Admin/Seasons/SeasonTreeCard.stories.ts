@@ -11,8 +11,20 @@ const meta = preview.meta({
   component: SeasonTreeCard,
   tags: ['seasonal'],
   globals: { ...phoneStory.globals, surface: 'admin' },
-  decorators: [() => ({ template: '<div class="max-w-md bg-background p-6 text-foreground"><story /></div>' })],
-  args: { tree: { year: 2026, count: 42, mineHung: false, locked: false, snowCover: 0.2, ornaments: sampleOrnaments, unopenedDoors: true } },
+  decorators: [
+    () => ({ template: '<div class="max-w-md bg-background p-6 text-foreground"><story /></div>' }),
+  ],
+  args: {
+    tree: {
+      year: 2026,
+      count: 42,
+      mineHung: false,
+      locked: false,
+      snowCover: 0.2,
+      ornaments: sampleOrnaments,
+      unopenedDoors: true,
+    },
+  },
 });
 
 export default meta;
@@ -20,9 +32,27 @@ export default meta;
 export const NotHungYet = meta.story();
 
 export const AlreadyHung = meta.story({
-  args: { tree: { year: 2026, count: 43, mineHung: true, locked: false, snowCover: 0.4, ornaments: sampleOrnaments } },
+  args: {
+    tree: {
+      year: 2026,
+      count: 43,
+      mineHung: true,
+      locked: false,
+      snowCover: 0.4,
+      ornaments: sampleOrnaments,
+    },
+  },
 });
 
 export const Locked = meta.story({
-  args: { tree: { year: 2026, count: 187, mineHung: true, locked: true, snowCover: 1, ornaments: sampleOrnaments } },
+  args: {
+    tree: {
+      year: 2026,
+      count: 187,
+      mineHung: true,
+      locked: true,
+      snowCover: 1,
+      ornaments: sampleOrnaments,
+    },
+  },
 });

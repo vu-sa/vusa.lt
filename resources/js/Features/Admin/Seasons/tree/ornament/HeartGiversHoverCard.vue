@@ -4,12 +4,22 @@
     <HoverCardTrigger as-child>
       <slot />
     </HoverCardTrigger>
-    <HoverCardContent side="top" align="end" :side-offset="6" class="w-auto max-w-64 p-2.5" data-slot="heart-givers-card">
+    <HoverCardContent
+      side="top"
+      align="end"
+      :side-offset="6"
+      class="w-auto max-w-64 p-2.5"
+      data-slot="heart-givers-card"
+    >
       <p class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
         <Heart class="size-3.5 fill-brand text-brand" aria-hidden="true" />
         <span class="tabular-nums">{{ hearts }}</span>
       </p>
-      <p v-if="givers" class="mt-1 text-xs leading-relaxed text-muted-foreground" data-slot="heart-givers-names">
+      <p
+        v-if="givers"
+        class="mt-1 text-xs leading-relaxed text-muted-foreground"
+        data-slot="heart-givers-names"
+      >
         {{ names }}
       </p>
       <span v-else class="mt-1.5 block h-3 w-32 animate-pulse bg-muted" aria-hidden="true" />
@@ -50,8 +60,7 @@ const fetchGivers = async () => {
     if (current === request) {
       givers.value = users;
     }
-  }
-  catch {
+  } catch {
     // The count is still on the button; the card just stays without names.
   }
 };
@@ -64,16 +73,21 @@ const onOpen = (value: boolean) => {
 };
 
 // Someone hearts it while the card is up: the names follow.
-watch(() => props.hearts, () => {
-  if (open.value) {
-    fetchGivers();
-  }
-});
+watch(
+  () => props.hearts,
+  () => {
+    if (open.value) {
+      fetchGivers();
+    }
+  },
+);
 
 const names = computed(() => {
-  const all = (givers.value ?? []).map(giver => giver.name);
+  const all = (givers.value ?? []).map((giver) => giver.name);
   const rest = all.length - MAX_NAMES;
   const shown = all.slice(0, MAX_NAMES).join(', ');
-  return rest > 0 ? $t('season.tree.hearts_list_more', { names: shown, count: String(rest) }) : shown;
+  return rest > 0
+    ? $t('season.tree.hearts_list_more', { names: shown, count: String(rest) })
+    : shown;
 });
 </script>

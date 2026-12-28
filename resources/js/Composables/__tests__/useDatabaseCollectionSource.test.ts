@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, ref, watch, type MaybeRefOrGetter } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { router as mockRouter } from '@/mocks/inertia.mock';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '../useCollectionSource';
 
@@ -12,16 +12,38 @@ afterEach(restoreGlobals);
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const facets: DatabaseFacetDefinition[] = [
-  { field: 'scope', label: 'Rodyti', single: true, values: [{ value: 'mine', label: 'Mano' }, { value: 'administered', label: 'Administruoju' }] },
-  { field: 'state', label: 'Būsena', values: [{ value: 'created', label: 'Sukurta' }, { value: 'lent', label: 'Išduota' }] },
+  {
+    field: 'scope',
+    label: 'Rodyti',
+    single: true,
+    values: [
+      { value: 'mine', label: 'Mano' },
+      { value: 'administered', label: 'Administruoju' },
+    ],
+  },
+  {
+    field: 'state',
+    label: 'Būsena',
+    values: [
+      { value: 'created', label: 'Sukurta' },
+      { value: 'lent', label: 'Išduota' },
+    ],
+  },
 ];
 
-const respond = (items: unknown[] = []) => vi.fn().mockResolvedValue({
-  ok: true,
-  json: async () => ({ success: true, data: { items, total: items.length, per_page: 20, current_page: 1, last_page: 1 } }),
-});
+const respond = (items: unknown[] = []) =>
+  vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      success: true,
+      data: { items, total: items.length, per_page: 20, current_page: 1, last_page: 1 },
+    }),
+  });
 
-function makeSource(sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = facets, defaultFilters?: Record<string, unknown>) {
+function makeSource(
+  sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = facets,
+  defaultFilters?: Record<string, unknown>,
+) {
   return useDatabaseCollectionSource({
     endpoint: '/api/v1/admin/reservations',
     initial: { items: [], total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
@@ -32,7 +54,8 @@ function makeSource(sourceFacets: MaybeRefOrGetter<DatabaseFacetDefinition[]> = 
   });
 }
 
-const lastUrl = (fetchMock: ReturnType<typeof vi.fn>) => new URL(String(fetchMock.mock.calls.at(-1)?.[0]));
+const lastUrl = (fetchMock: ReturnType<typeof vi.fn>) =>
+  new URL(String(fetchMock.mock.calls.at(-1)?.[0]));
 
 describe('useDatabaseCollectionSource filters', () => {
   beforeEach(() => {
@@ -41,7 +64,11 @@ describe('useDatabaseCollectionSource filters', () => {
   });
 
   it('reads its filters from the page URL and ignores unknown values', () => {
-    window.history.replaceState({}, '', '/mano/reservations?scope=administered&state=created,nonsense');
+    window.history.replaceState(
+      {},
+      '',
+      '/mano/reservations?scope=administered&state=created,nonsense',
+    );
 
     const source = makeSource();
 
@@ -123,17 +150,17 @@ describe('useDatabaseCollectionSource filters', () => {
   it('relabels its filters when translations load after the page mounts', () => {
     window.history.replaceState({}, '', '/mano/reservations?state=lent');
     const label = ref('reservations.state');
-    const source = makeSource(() => facets.map(facet => ({ ...facet, label: label.value })));
+    const source = makeSource(() => facets.map((facet) => ({ ...facet, label: label.value })));
 
     label.value = 'Būsena';
 
-    expect(source.chips.value.map(chip => chip.label)).toEqual(['Būsena: Išduota']);
-    expect(source.facets.value.map(facet => facet.label)).toEqual(['Būsena', 'Būsena']);
+    expect(source.chips.value.map((chip) => chip.label)).toEqual(['Būsena: Išduota']);
+    expect(source.facets.value.map((facet) => facet.label)).toEqual(['Būsena', 'Būsena']);
   });
 
   it('does not come back to a filter that asks to be forgotten', async () => {
     stubGlobal('fetch', respond());
-    const withForgotten = facets.map(facet => ({ ...facet, forget: facet.field === 'scope' }));
+    const withForgotten = facets.map((facet) => ({ ...facet, forget: facet.field === 'scope' }));
     const source = makeSource(withForgotten);
     source.setFilter('scope', 'mine');
     source.setFilter('state', ['lent']);
@@ -147,25 +174,30 @@ describe('useDatabaseCollectionSource filters', () => {
     expect(makeSource(withForgotten).filters.value).toEqual({ scope: 'mine' });
   });
 
-  it.each(['state=lent', 'search=Jonas', 'sort=name:asc', ''])('refreshes cached rows for %s on history navigation and removes its listener on disposal', async (query) => {
-    const fetchMock = respond(['matching']);
-    stubGlobal('fetch', fetchMock);
-    window.history.replaceState({}, '', `/mano/reservations?${query}`);
-    const scope = effectScope();
-    const source = scope.run(makeSource)!;
-    const onMount = query.startsWith('state') ? 1 : 0;
+  it.each(['state=lent', 'search=Jonas', 'sort=name:asc', ''])(
+    'refreshes cached rows for %s on history navigation and removes its listener on disposal',
+    async (query) => {
+      const fetchMock = respond(['matching']);
+      stubGlobal('fetch', fetchMock);
+      window.history.replaceState({}, '', `/mano/reservations?${query}`);
+      const scope = effectScope();
+      const source = scope.run(makeSource)!;
+      const onMount = query.startsWith('state') ? 1 : 0;
 
-    expect(fetchMock).toHaveBeenCalledTimes(onMount);
-    mockRouter.__trigger('navigate', { detail: { type: 'history' } });
+      expect(fetchMock).toHaveBeenCalledTimes(onMount);
+      mockRouter.__trigger('navigate', { detail: { type: 'history' } });
 
-    expect(source.isLoading.value).toBe(true);
-    await vi.waitFor(() => expect(source.items.value).toEqual(['matching']));
-    expect(fetchMock).toHaveBeenCalledTimes(onMount + 1);
-    expect(lastUrl(fetchMock).searchParams.get('search') ?? '').toBe(new URLSearchParams(query).get('search') ?? '');
-    scope.stop();
-    mockRouter.__trigger('navigate', { detail: { type: 'history' } });
-    expect(fetchMock).toHaveBeenCalledTimes(onMount + 1);
-  });
+      expect(source.isLoading.value).toBe(true);
+      await vi.waitFor(() => expect(source.items.value).toEqual(['matching']));
+      expect(fetchMock).toHaveBeenCalledTimes(onMount + 1);
+      expect(lastUrl(fetchMock).searchParams.get('search') ?? '').toBe(
+        new URLSearchParams(query).get('search') ?? '',
+      );
+      scope.stop();
+      mockRouter.__trigger('navigate', { detail: { type: 'history' } });
+      expect(fetchMock).toHaveBeenCalledTimes(onMount + 1);
+    },
+  );
 
   it('uses the server rows for ordinary visits', () => {
     const fetchMock = respond();
@@ -192,18 +224,38 @@ describe('useDatabaseCollectionSource filters', () => {
     const source = makeSource();
 
     source.setFilter('state', ['created', 'lent']);
-    expect(source.chips.value.map(chip => chip.label)).toEqual(['Būsena: Sukurta', 'Būsena: Išduota']);
+    expect(source.chips.value.map((chip) => chip.label)).toEqual([
+      'Būsena: Sukurta',
+      'Būsena: Išduota',
+    ]);
 
     source.clearChip('state:created');
     expect(source.filters.value).toEqual({ state: ['lent'] });
   });
 
   it('lets only the latest request write its rows', async () => {
-    const stale = { ok: true, json: async () => ({ success: true, data: { items: ['stale'], total: 1, per_page: 20, current_page: 1, last_page: 1 } }) };
-    const fresh = { ok: true, json: async () => ({ success: true, data: { items: ['fresh'], total: 1, per_page: 20, current_page: 1, last_page: 1 } }) };
+    const stale = {
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { items: ['stale'], total: 1, per_page: 20, current_page: 1, last_page: 1 },
+      }),
+    };
+    const fresh = {
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { items: ['fresh'], total: 1, per_page: 20, current_page: 1, last_page: 1 },
+      }),
+    };
     let releaseStale: (value: unknown) => void = () => undefined;
-    const fetchMock = vi.fn()
-      .mockReturnValueOnce(new Promise((resolve) => { releaseStale = resolve; }))
+    const fetchMock = vi
+      .fn()
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          releaseStale = resolve;
+        }),
+      )
       .mockResolvedValueOnce(fresh);
     stubGlobal('fetch', fetchMock);
     const source = makeSource();
@@ -213,7 +265,7 @@ describe('useDatabaseCollectionSource filters', () => {
     await vi.waitFor(() => expect(source.items.value).toEqual(['fresh']));
 
     releaseStale(stale);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(source.items.value).toEqual(['fresh']);
   });
@@ -262,7 +314,10 @@ describe('useDatabaseCollectionSource facet counts', () => {
     stubGlobal('fetch', respond());
     const source = makeSource();
 
-    expect(source.facets.value[1].values.map(value => value.count)).toEqual([undefined, undefined]);
+    expect(source.facets.value[1].values.map((value) => value.count)).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 
   it('asks for every declared value once, then keeps counts fresh with each new first page', async () => {
@@ -270,18 +325,30 @@ describe('useDatabaseCollectionSource facet counts', () => {
       ok: true,
       json: async () => ({
         success: true,
-        data: { items: [], total: 0, per_page: 1, current_page: 1, last_page: 1, facets: { state: { created: 4, lent: 1 } } },
+        data: {
+          items: [],
+          total: 0,
+          per_page: 1,
+          current_page: 1,
+          last_page: 1,
+          facets: { state: { created: 4, lent: 1 } },
+        },
       }),
     });
     stubGlobal('fetch', fetchMock);
     const source = makeSource();
 
     source.loadFacets?.();
-    await vi.waitFor(() => expect(source.facets.value[1].values.map(value => value.count)).toEqual([4, 1]));
+    await vi.waitFor(() =>
+      expect(source.facets.value[1].values.map((value) => value.count)).toEqual([4, 1]),
+    );
 
     const url = lastUrl(fetchMock);
     expect(url.searchParams.get('include_facets')).toBe('1');
-    expect(JSON.parse(url.searchParams.get('facet_values') ?? '{}')).toEqual({ scope: ['mine', 'administered'], state: ['created', 'lent'] });
+    expect(JSON.parse(url.searchParams.get('facet_values') ?? '{}')).toEqual({
+      scope: ['mine', 'administered'],
+      state: ['created', 'lent'],
+    });
     expect(JSON.parse(url.searchParams.get('facet_single') ?? '[]')).toEqual(['scope']);
 
     source.toggleFilter('state', 'lent');
@@ -299,24 +366,36 @@ describe('useDatabaseCollectionSource facet counts', () => {
         ok: true,
         json: async () => ({
           success: true,
-          data: { items: [{ id: `${generation}:${page}` }], total: 3, per_page: 1, current_page: Number(page), last_page: 3 },
+          data: {
+            items: [{ id: `${generation}:${page}` }],
+            total: 3,
+            per_page: 1,
+            current_page: Number(page),
+            last_page: 3,
+          },
         }),
       };
     });
     stubGlobal('fetch', fetchMock);
 
     const scope = effectScope();
-    const source = scope.run(() => useDatabaseCollectionSource<{ id: string }>({
-      endpoint: '/api/v1/admin/reservations',
-      initial: { items: [{ id: '0:1' }], total: 3, perPage: 1, currentPage: 1, lastPage: 3 },
-      sortOptions: [],
-      defaultSort: 'start_time:desc',
-    }))!;
+    const source = scope.run(() =>
+      useDatabaseCollectionSource<{ id: string }>({
+        endpoint: '/api/v1/admin/reservations',
+        initial: { items: [{ id: '0:1' }], total: 3, perPage: 1, currentPage: 1, lastPage: 3 },
+        sortOptions: [],
+        defaultSort: 'start_time:desc',
+      }),
+    )!;
 
-    await vi.waitFor(() => expect(source.items.value.map(item => item.id)).toEqual(['0:1', '0:2', '0:3']));
+    await vi.waitFor(() =>
+      expect(source.items.value.map((item) => item.id)).toEqual(['0:1', '0:2', '0:3']),
+    );
     generation = 1;
     mockRouter.__trigger('navigate', { detail: { type: 'history' } });
-    await vi.waitFor(() => expect(source.items.value.map(item => item.id)).toEqual(['1:1', '1:2', '1:3']));
+    await vi.waitFor(() =>
+      expect(source.items.value.map((item) => item.id)).toEqual(['1:1', '1:2', '1:3']),
+    );
     scope.stop();
   });
 });
@@ -325,23 +404,38 @@ it('refreshes every loaded page and swaps the rows in once', async () => {
   localStorage.clear();
   window.history.replaceState({}, '', '/mano/reservations');
   let rows = ['a', 'b', 'c', 'd', 'e'];
-  stubGlobal('fetch', vi.fn().mockImplementation(async (requested: string) => {
-    const page = Number(new URL(requested, window.location.origin).searchParams.get('page'));
-    return {
-      ok: true,
-      json: async () => ({
-        success: true,
-        data: { items: rows.slice((page - 1) * 2, page * 2).map(id => ({ id })), total: rows.length, per_page: 2, current_page: page, last_page: Math.ceil(rows.length / 2) },
-      }),
-    };
-  }));
+  stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (requested: string) => {
+      const page = Number(new URL(requested, window.location.origin).searchParams.get('page'));
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: {
+            items: rows.slice((page - 1) * 2, page * 2).map((id) => ({ id })),
+            total: rows.length,
+            per_page: 2,
+            current_page: page,
+            last_page: Math.ceil(rows.length / 2),
+          },
+        }),
+      };
+    }),
+  );
   const source = useDatabaseCollectionSource<{ id: string }>({
     endpoint: '/api/v1/admin/reservations',
-    initial: { items: [{ id: 'a' }, { id: 'b' }], total: 5, perPage: 2, currentPage: 1, lastPage: 3 },
+    initial: {
+      items: [{ id: 'a' }, { id: 'b' }],
+      total: 5,
+      perPage: 2,
+      currentPage: 1,
+      lastPage: 3,
+    },
     sortOptions: [],
     defaultSort: 'start_time:desc',
   });
-  const ids = () => source.items.value.map(item => item.id).join('');
+  const ids = () => source.items.value.map((item) => item.id).join('');
   source.loadMore();
   await vi.waitFor(() => expect(ids()).toBe('abcd'));
 

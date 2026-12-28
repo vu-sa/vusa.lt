@@ -24,12 +24,17 @@ const useInertia = computed(() => {
   if (!props.href) return false;
 
   const current = import.meta.env.SSR
-    ? new URL(page.url, (page.props.ziggy as { location?: string } | undefined)?.location ?? page.props.app.url)
+    ? new URL(
+        page.url,
+        (page.props.ziggy as { location?: string } | undefined)?.location ?? page.props.app.url,
+      )
     : new URL(window.location.href);
   const destination = new URL(props.href, current);
 
   // Public pages use a separate entry point; signed answer pages return plain HTML.
-  return destination.origin === current.origin
-    && (destination.pathname === '/mano' || destination.pathname.startsWith('/mano/'));
+  return (
+    destination.origin === current.origin &&
+    (destination.pathname === '/mano' || destination.pathname.startsWith('/mano/'))
+  );
 });
 </script>

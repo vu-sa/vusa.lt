@@ -1,7 +1,7 @@
 import { config } from '@vue/test-utils';
+import { vi } from 'vite-plus/test';
 import { createSSRApp, h, type Component } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { vi } from 'vite-plus/test';
 
 /**
  * Server-renders a component, then hydrates that markup the way `public.ts` does. Returns the
@@ -36,8 +36,8 @@ export async function ssrRoundTrip(
   app.mount(container);
 
   const hydrationWarnings = [...warn.mock.calls, ...error.mock.calls]
-    .map(args => args.map(String).join(' '))
-    .filter(message => /hydration/i.test(message));
+    .map((args) => args.map(String).join(' '))
+    .filter((message) => /hydration/i.test(message));
   warn.mockRestore();
   error.mockRestore();
 

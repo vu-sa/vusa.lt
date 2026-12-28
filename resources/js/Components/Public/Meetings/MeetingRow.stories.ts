@@ -16,10 +16,11 @@ const meta = preview.meta({
     agreed: 1,
     decided: 2,
   },
-  render: args => ({
+  render: (args) => ({
     components: { HairlineList, MeetingRow },
     setup: () => ({ args }),
-    template: '<HairlineList as="ul" class="w-full max-w-3xl"><MeetingRow v-bind="args" /></HairlineList>',
+    template:
+      '<HairlineList as="ul" class="w-full max-w-3xl"><MeetingRow v-bind="args" /></HairlineList>',
   }),
 });
 

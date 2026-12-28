@@ -34,7 +34,9 @@
             @update:model-value="setSeasonalDecorations"
           >
             <span class="block">{{ $t('season.decorations') }}</span>
-            <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.decorations_description') }}</span>
+            <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{
+              $t('season.decorations_description')
+            }}</span>
           </CheckControl>
           <Link
             :href="route('profile.appearance')"
@@ -67,7 +69,9 @@
         @update:model-value="setSeasonalDecorations"
       >
         <span class="block">{{ $t('season.decorations') }}</span>
-        <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.decorations_description') }}</span>
+        <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{
+          $t('season.decorations_description')
+        }}</span>
       </CheckControl>
       <Link
         :href="route('seasonTree.show')"
@@ -92,7 +96,13 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import CheckControl from '@/Components/Shared/CheckControl.vue';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/Components/ui/dialog';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
 
 import { FirIcon } from './FirIcon';

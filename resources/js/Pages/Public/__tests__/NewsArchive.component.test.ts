@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
-import { mount, flushPromises } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount, flushPromises } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
-import NewsArchive from '@/Pages/Public/NewsArchive.vue';
 import PublicFilterPopover from '@/Components/Public/Base/PublicFilterPopover.vue';
+import NewsArchive from '@/Pages/Public/NewsArchive.vue';
 import { SearchClientFactory } from '@/Search/core/services/SearchClientFactory';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import type { NewsItem } from '@/Types/contentParts';
@@ -76,7 +76,7 @@ const sampleNews: NewsItem[] = [
 describe('Public/NewsArchive.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(SearchClientFactory, 'createPublicClient').mockImplementation(config => ({
+    vi.spyOn(SearchClientFactory, 'createPublicClient').mockImplementation((config) => ({
       apiKey: config.apiKey,
       nodes: config.nodes,
       search: mockSearch,
@@ -151,10 +151,12 @@ describe('Public/NewsArchive.vue', () => {
     expect(wrapper.findComponent(PublicFilterPopover).props('selected')).toEqual(['VU SA']);
   });
 
-  it('also scopes results to the main tenant, rather than showing every tenant\'s news', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      tenant: { shortname: 'VU SA', type: 'pagrindinis' },
-    }));
+  it("also scopes results to the main tenant, rather than showing every tenant's news", () => {
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        tenant: { shortname: 'VU SA', type: 'pagrindinis' },
+      }),
+    );
 
     const wrapper = mountPage();
 
@@ -165,7 +167,10 @@ describe('Public/NewsArchive.vue', () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    const values = wrapper.findComponent(PublicFilterPopover).props('options').map(o => o.value);
+    const values = wrapper
+      .findComponent(PublicFilterPopover)
+      .props('options')
+      .map((o) => o.value);
     expect(values).toEqual(['VU SA', 'VU SA MIF']);
   });
 
@@ -198,13 +203,17 @@ describe('Public/NewsArchive.vue', () => {
       found: 2,
     });
 
-    const clearButton = wrapper.findAll('button').find(button => button.text().includes('Išvalyti visus'));
+    const clearButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Išvalyti visus'));
     expect(clearButton).toBeDefined();
     await clearButton!.trigger('click');
     await flushPromises();
 
     expect(wrapper.findComponent(PublicFilterPopover).props('selected')).toEqual([]);
-    expect(wrapper.findAll('[data-slot="news-card"]').map(card => card.attributes('href'))).toEqual(urls);
+    expect(
+      wrapper.findAll('[data-slot="news-card"]').map((card) => card.attributes('href')),
+    ).toEqual(urls);
     expect(wrapper.get('[data-slot="news-card"]').element.tagName).toBe('A');
     wrapper.unmount();
   });
@@ -259,7 +268,7 @@ describe('Public/NewsArchive.vue', () => {
 
   it('keeps active filters collapsed until the visitor expands them, then remembers the preference', async () => {
     const wrapper = mountPage();
-    const filterBtn = wrapper.findAll('button').find(b => b.text().includes('Filtrai'));
+    const filterBtn = wrapper.findAll('button').find((b) => b.text().includes('Filtrai'));
     expect(filterBtn?.exists()).toBe(true);
 
     const filterPopoversBar = wrapper.find('.border-t.border-border\\/60');

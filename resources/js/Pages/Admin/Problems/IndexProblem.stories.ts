@@ -24,7 +24,8 @@ const states = {
 
 type State = keyof typeof states;
 
-const rows = (state: State) => (state === 'trash' ? problemTrash : state === 'empty' ? [] : problemRows(state !== 'reader'));
+const rows = (state: State) =>
+  state === 'trash' ? problemTrash : state === 'empty' ? [] : problemRows(state !== 'reader');
 
 /**
  * Representatives use this collection to track reported student problems, filter by status or unit and preview details.
@@ -50,11 +51,12 @@ const meta = preview.type<{ args: { state: State } }>().meta({
         deletedCount: problemTrash.length,
       };
     },
-    routes: state => databaseCollection('problems', rows(state), row => ({
-      'status': row.status,
-      'category': row.categories.map(category => String(category.id)),
-      'tenant.id': String(row.tenant_id),
-    })),
+    routes: (state) =>
+      databaseCollection('problems', rows(state), (row) => ({
+        status: row.status,
+        category: row.categories.map((category) => String(category.id)),
+        'tenant.id': String(row.tenant_id),
+      })),
   }),
   title: 'Admin/Goals and problems/Problem list',
   component: IndexProblem as Component,

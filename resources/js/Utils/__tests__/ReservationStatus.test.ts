@@ -22,7 +22,9 @@ import {
 
 const NOW = new Date('2026-07-13T12:00:00Z');
 
-function pivot(overrides: Partial<ReservationPivot> & { state: ReservationResourceState }): ReservationPivot {
+function pivot(
+  overrides: Partial<ReservationPivot> & { state: ReservationResourceState },
+): ReservationPivot {
   return {
     id: Math.random().toString(36).slice(2),
     start_time: '2026-07-10T10:00:00Z',
@@ -41,7 +43,7 @@ function pivot(overrides: Partial<ReservationPivot> & { state: ReservationResour
 function reservation(pivots: ReservationPivot[]): DashboardReservation {
   return {
     id: 'res-1',
-    name: 'Fresher\'s camp',
+    name: "Fresher's camp",
     description: null,
     start_time: '2026-07-10T10:00:00Z',
     end_time: '2026-07-20T10:00:00Z',
@@ -84,15 +86,21 @@ describe('unresolved rules', () => {
   });
 
   it('treats any active state past its end time as unresolved', () => {
-    expect(isPivotUnresolved(pivot({ state: 'created', end_time: '2026-07-11T10:00:00Z' }), NOW)).toBe(true);
-    expect(isPivotUnresolved(pivot({ state: 'reserved', end_time: '2026-07-11T10:00:00Z' }), NOW)).toBe(true);
+    expect(
+      isPivotUnresolved(pivot({ state: 'created', end_time: '2026-07-11T10:00:00Z' }), NOW),
+    ).toBe(true);
+    expect(
+      isPivotUnresolved(pivot({ state: 'reserved', end_time: '2026-07-11T10:00:00Z' }), NOW),
+    ).toBe(true);
   });
 
   it('flags a reserved item that was never picked up', () => {
     const uncollected = pivot({ state: 'reserved', start_time: '2026-07-01T10:00:00Z' });
 
     expect(isPivotPickupOverdue(uncollected, NOW)).toBe(true);
-    expect(isPivotPickupOverdue(pivot({ state: 'lent', start_time: '2026-07-01T10:00:00Z' }), NOW)).toBe(false);
+    expect(
+      isPivotPickupOverdue(pivot({ state: 'lent', start_time: '2026-07-01T10:00:00Z' }), NOW),
+    ).toBe(false);
   });
 });
 
@@ -138,7 +146,9 @@ describe('getReservationStates', () => {
       { state: 'created', count: 1 },
       { state: 'lent', count: 1 },
     ]);
-    expect(getReservationStates(row, { approvableOnly: true })).toEqual([{ state: 'lent', count: 1 }]);
+    expect(getReservationStates(row, { approvableOnly: true })).toEqual([
+      { state: 'lent', count: 1 },
+    ]);
   });
 
   it('is empty when the scope leaves no pivots', () => {
@@ -169,7 +179,9 @@ describe('isReservationUnresolved', () => {
 
   it('is false when all pivots are on time or terminal', () => {
     expect(isReservationUnresolved(reservation([pivot({ state: 'lent' })]), {}, NOW)).toBe(false);
-    expect(isReservationUnresolved(reservation([pivot({ state: 'returned' })]), {}, NOW)).toBe(false);
+    expect(isReservationUnresolved(reservation([pivot({ state: 'returned' })]), {}, NOW)).toBe(
+      false,
+    );
   });
 });
 
@@ -184,8 +196,12 @@ describe('getPrimaryAction', () => {
     ['lent', '2026-07-20T10:00:00Z', 'takeBack', 'approved'],
     ['lent', past, 'takeBack', 'approved'],
   ] as const)('for a %s item ending %s: %s by %s', (state, end_time, kind, decision) => {
-    expect(getPrimaryAction(reservation([pivot({ id: 'p', state, end_time })]), NOW))
-      .toEqual({ kind, decision, state, pivotIds: ['p'] });
+    expect(getPrimaryAction(reservation([pivot({ id: 'p', state, end_time })]), NOW)).toEqual({
+      kind,
+      decision,
+      state,
+      pivotIds: ['p'],
+    });
   });
 
   it('acts on the earliest open stage only, leaving expired items for last', () => {
@@ -218,8 +234,16 @@ describe('getNextStep', () => {
     const pickup = reservation([pivot({ state: 'reserved', start_time: '2026-07-15T10:00:00Z' })]);
     const giveBack = reservation([pivot({ state: 'lent', end_time: '2026-07-18T10:00:00Z' })]);
 
-    expect(getNextStep(pickup, {}, NOW)).toMatchObject({ kind: 'handOver', at: '2026-07-15T10:00:00Z', overdue: false });
-    expect(getNextStep(giveBack, {}, NOW)).toMatchObject({ kind: 'takeBack', at: '2026-07-18T10:00:00Z', overdue: false });
+    expect(getNextStep(pickup, {}, NOW)).toMatchObject({
+      kind: 'handOver',
+      at: '2026-07-15T10:00:00Z',
+      overdue: false,
+    });
+    expect(getNextStep(giveBack, {}, NOW)).toMatchObject({
+      kind: 'takeBack',
+      at: '2026-07-18T10:00:00Z',
+      overdue: false,
+    });
   });
 
   it('puts what a requester already holds before what still waits', () => {
@@ -233,7 +257,9 @@ describe('getNextStep', () => {
   });
 
   it('falls back to the reservation when an item has no dates, and is null once everything is finished', () => {
-    expect(getNextStep(reservation([pivot({ state: 'lent', end_time: null })]), {}, NOW)?.at).toBe('2026-07-20T10:00:00Z');
+    expect(getNextStep(reservation([pivot({ state: 'lent', end_time: null })]), {}, NOW)?.at).toBe(
+      '2026-07-20T10:00:00Z',
+    );
     expect(getNextStep(reservation([pivot({ state: 'returned' })]), {}, NOW)).toBeNull();
   });
 });
@@ -241,7 +267,8 @@ describe('getNextStep', () => {
 describe('groupByStep', () => {
   const period = { start_time: '2026-07-15T10:00:00Z', end_time: '2026-07-20T10:00:00Z' };
   const past = { start_time: '2026-07-01T10:00:00Z', end_time: '2026-07-10T10:00:00Z' };
-  const group = (...pivots: ReservationPivot[]) => groupByStep(reservation(pivots).resources, period, NOW);
+  const group = (...pivots: ReservationPivot[]) =>
+    groupByStep(reservation(pivots).resources, period, NOW);
 
   it('orders the steps by urgency and gathers every finished state last', () => {
     const groups = group(
@@ -256,7 +283,15 @@ describe('groupByStep', () => {
       pivot({ state: 'lent', ...past }),
     );
 
-    expect(groups.map(({ key }) => key)).toEqual(['late', 'approve', 'handOver', 'takeBack', 'not_approved', 'not_collected', 'done']);
+    expect(groups.map(({ key }) => key)).toEqual([
+      'late',
+      'approve',
+      'handOver',
+      'takeBack',
+      'not_approved',
+      'not_collected',
+      'done',
+    ]);
     expect(groups.at(-1)).toMatchObject({ kind: null, at: null });
     expect(groups.at(-1)!.resources).toHaveLength(3);
     expect(groups[0]).toMatchObject({ overdue: true });
@@ -273,9 +308,16 @@ describe('groupByStep', () => {
   });
 
   it('speaks for the reservation when one item has its own period, and for nobody when all differ', () => {
-    const own = (day: string) => pivot({ state: 'created', start_time: `2026-07-${day}T10:00:00Z`, end_time: '2026-07-19T10:00:00Z' });
+    const own = (day: string) =>
+      pivot({
+        state: 'created',
+        start_time: `2026-07-${day}T10:00:00Z`,
+        end_time: '2026-07-19T10:00:00Z',
+      });
 
-    expect(group(own('16'), pivot({ state: 'created', start_time: null, end_time: null }))[0]!.at).toBe('2026-07-15T10:00:00.000Z');
+    expect(
+      group(own('16'), pivot({ state: 'created', start_time: null, end_time: null }))[0]!.at,
+    ).toBe('2026-07-15T10:00:00.000Z');
     expect(group(own('16'), own('17'))[0]!.at).toBeNull();
     expect(group(own('16'))[0]!.at).toBe('2026-07-16T10:00:00.000Z');
   });
@@ -352,7 +394,9 @@ describe('computeReservationStats', () => {
   it('counts a mixed reservation in every tile it belongs to, so each tile matches its filter', () => {
     // The row shows up when you click either tile, so both tiles have to count it — the tiles are
     // per-state counts of rows, not a partition of them.
-    const rows = [reservation([pivot({ state: 'created' }), pivot({ state: 'lent', quantity: 3 })])];
+    const rows = [
+      reservation([pivot({ state: 'created' }), pivot({ state: 'lent', quantity: 3 })]),
+    ];
 
     const stats = computeReservationStats(rows, {}, NOW);
 
@@ -366,7 +410,9 @@ describe('selection and rejection', () => {
   it('only allows selecting rows with something to act on', () => {
     expect(isReservationSelectable(reservation([pivot({ state: 'created' })]))).toBe(true);
     expect(isReservationSelectable(reservation([pivot({ state: 'returned' })]))).toBe(false);
-    expect(isReservationSelectable(reservation([pivot({ state: 'created', approvable: false })]))).toBe(false);
+    expect(
+      isReservationSelectable(reservation([pivot({ state: 'created', approvable: false })])),
+    ).toBe(false);
   });
 
   it('narrows a reject to pending pivots, since that is the only legal transition', () => {

@@ -14,7 +14,11 @@ export interface ContactWithPhoto {
   pivot?: unknown;
 }
 
-function photoSource(media: ImageData | null | undefined, url?: string | null, focal?: string | null) {
+function photoSource(
+  media: ImageData | null | undefined,
+  url?: string | null,
+  focal?: string | null,
+) {
   return {
     url: media?.url || url || '',
     media: media ?? null,
@@ -27,11 +31,20 @@ function photoSource(media: ImageData | null | undefined, url?: string | null, f
  * focal point always come from the same photo. Object.values since `duties` may be keyed.
  */
 export function contactPhoto(contact: ContactWithPhoto) {
-  const pivot = (Object.values(contact.duties ?? []).find(duty => duty.pivot)?.pivot ?? contact.pivot) as PhotoPivot | undefined;
+  const pivot = (Object.values(contact.duties ?? []).find((duty) => duty.pivot)?.pivot ??
+    contact.pivot) as PhotoPivot | undefined;
 
   if (pivot?.photo_media?.url || pivot?.additional_photo) {
-    return photoSource(pivot.photo_media, pivot.additional_photo, pivot.additional_photo_focal_point);
+    return photoSource(
+      pivot.photo_media,
+      pivot.additional_photo,
+      pivot.additional_photo_focal_point,
+    );
   }
 
-  return photoSource(contact.profile_photo_media, contact.profile_photo_path, contact.profile_photo_focal_point);
+  return photoSource(
+    contact.profile_photo_media,
+    contact.profile_photo_path,
+    contact.profile_photo_focal_point,
+  );
 }

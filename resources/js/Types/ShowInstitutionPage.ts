@@ -1,10 +1,17 @@
 import type { TrashedDuty } from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import type { PassTemplateOption } from '@/Components/Relationships/types';
+import type { DutyAssignmentPicker } from '@/Types/DutyAssignment';
+import type {
+  InstitutionActivityAnswer,
+  InstitutionActivityCampaign,
+  InstitutionActivityStatus,
+  InstitutionRelationKind,
+  InstitutionScope,
+  MeetingType,
+} from '@/Types/enums';
 import type { InstitutionPastDuty, InstitutionSuccessionEvent } from '@/Types/InstitutionPage';
 import type { InstitutionPendingAgendaItems } from '@/Types/PendingAgendaItem';
 import type { TaskRow } from '@/Types/TaskRow';
-import type { DutyAssignmentPicker } from '@/Types/DutyAssignment';
-import type { InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, MeetingType } from '@/Types/enums';
 
 export interface InstitutionUser {
   id: string;
@@ -211,8 +218,20 @@ export interface InstitutionCadence {
   institution_name: string | null;
   start_date: string;
   end_date: string;
-  start_meeting: { id: string; title: string; start_time: string; institution_id: string | null; institution_name: string | null } | null;
-  end_meeting: { id: string; title: string; start_time: string; institution_id: string | null; institution_name: string | null } | null;
+  start_meeting: {
+    id: string;
+    title: string;
+    start_time: string;
+    institution_id: string | null;
+    institution_name: string | null;
+  } | null;
+  end_meeting: {
+    id: string;
+    title: string;
+    start_time: string;
+    institution_id: string | null;
+    institution_name: string | null;
+  } | null;
   label: string;
 }
 
@@ -272,7 +291,17 @@ export interface ShowInstitutionPageProps {
   overview: InstitutionOverviewData;
   activityRequests?: InstitutionHistory;
   canViewActivityRequests: boolean;
-  can: { update: boolean; delete: boolean; unarchive: boolean; recordMeeting: boolean; reportActivity: boolean; askAboutActivity: boolean; createProblem: boolean; createDuty?: boolean; manageLinks: boolean };
+  can: {
+    update: boolean;
+    delete: boolean;
+    unarchive: boolean;
+    recordMeeting: boolean;
+    reportActivity: boolean;
+    askAboutActivity: boolean;
+    createProblem: boolean;
+    createDuty?: boolean;
+    manageLinks: boolean;
+  };
   duties?: InstitutionPageDuty[];
   problems?: InstitutionProblem[];
   tasks?: InstitutionTask[];

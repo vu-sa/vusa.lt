@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -19,7 +19,7 @@ function lastEmitted(wrapper: ReturnType<typeof mount>, event: string) {
 }
 
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
   vi.clearAllMocks();
 });
 
@@ -81,7 +81,7 @@ describe('FileUploadArea selection', () => {
 
     expect(lastEmitted(wrapper, 'files-selected')).toEqual([file]);
 
-    const uploadButton = wrapper.findAll('button').find(b => b.text().includes('Įkelti'));
+    const uploadButton = wrapper.findAll('button').find((b) => b.text().includes('Įkelti'));
     await uploadButton!.trigger('click');
 
     expect(wrapper.emitted('upload')?.[0]?.[0]).toEqual([file]);

@@ -1,10 +1,13 @@
-import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
-import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { mount, flushPromises } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import MeetingDateScreen from '@/Components/ActionWindow/screens/MeetingDateScreen.vue';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -15,15 +18,18 @@ const mountScreen = (setup?: (window: ActionWindowContext) => void) => {
 
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
-      setup?.(window);
-      window.goTo('meeting.date');
-      return () => h(MeetingDateScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
+        setup?.(window);
+        window.goTo('meeting.date');
+        return () => h(MeetingDateScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };
@@ -34,7 +40,8 @@ const typeDate = async (wrapper: ReturnType<typeof mount>, value: string) => {
   await flushPromises();
 };
 
-const confirm = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-slot="action-window-primary"]').trigger('click');
+const confirm = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.find('[data-slot="action-window-primary"]').trigger('click');
 
 describe('MeetingDateScreen.vue', () => {
   beforeEach(() => {
@@ -42,13 +49,17 @@ describe('MeetingDateScreen.vue', () => {
   });
 
   it('starts on the day already chosen, so changing only the hour is not a re-entry', () => {
-    const { wrapper } = mountScreen(window => window.updateMeeting({ start_time: '2026-03-02T09:15:00' }));
+    const { wrapper } = mountScreen((window) =>
+      window.updateMeeting({ start_time: '2026-03-02T09:15:00' }),
+    );
 
     expect((wrapper.find('input').element as HTMLInputElement).value).toBe('2026-03-02');
   });
 
   it('carries the typed day into the clock step, keeping the hour already chosen', async () => {
-    const { wrapper, window } = mountScreen(w => w.updateMeeting({ start_time: '2026-03-02T09:15:00' }));
+    const { wrapper, window } = mountScreen((w) =>
+      w.updateMeeting({ start_time: '2026-03-02T09:15:00' }),
+    );
 
     await typeDate(wrapper, '2026-04-07');
     await confirm(wrapper);
@@ -60,7 +71,7 @@ describe('MeetingDateScreen.vue', () => {
   });
 
   it('for an email meeting stores a 23:59 deadline and goes straight to the agenda', async () => {
-    const { wrapper, window } = mountScreen(w => w.updateMeeting({ type: 'email' }));
+    const { wrapper, window } = mountScreen((w) => w.updateMeeting({ type: 'email' }));
 
     await typeDate(wrapper, '2026-04-07');
     await confirm(wrapper);
@@ -77,11 +88,15 @@ describe('MeetingDateScreen.vue', () => {
     await wrapper.find('input').trigger('blur');
     await flushPromises();
 
-    expect(wrapper.find('[data-slot="action-window-primary"]').attributes('disabled')).toBeDefined();
+    expect(
+      wrapper.find('[data-slot="action-window-primary"]').attributes('disabled'),
+    ).toBeDefined();
   });
 
   it('falls back to the chosen day when the typed text is not a date', async () => {
-    const { wrapper } = mountScreen(window => window.updateMeeting({ start_time: '2026-03-02T09:15:00' }));
+    const { wrapper } = mountScreen((window) =>
+      window.updateMeeting({ start_time: '2026-03-02T09:15:00' }),
+    );
 
     await typeDate(wrapper, 'not a date');
     await wrapper.find('input').trigger('blur');

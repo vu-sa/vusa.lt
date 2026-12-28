@@ -8,7 +8,11 @@
       <h3 class="text-sm font-semibold text-foreground">
         {{ $t('rich-content.image_settings') }}
       </h3>
-      <PhotoGalleryTileSettingsFields v-if="activeImage" :image="activeImage" @update:patch="updateActive" />
+      <PhotoGalleryTileSettingsFields
+        v-if="activeImage"
+        :image="activeImage"
+        @update:patch="updateActive"
+      />
     </div>
     <template v-else>
       <!-- Gallery Options — segmented buttons instead of Selects so the editor grid
@@ -18,11 +22,19 @@
         <div class="space-y-3">
           <div class="space-y-2">
             <span class="text-sm text-foreground">{{ $t('rich-content.columns') }}</span>
-            <FormSegmentedControl v-model="columnsChoice" :options="columnOptions" :label="$t('rich-content.columns')" />
+            <FormSegmentedControl
+              v-model="columnsChoice"
+              :options="columnOptions"
+              :label="$t('rich-content.columns')"
+            />
           </div>
           <div class="space-y-2">
             <span class="text-sm text-foreground">{{ $t('rich-content.gap_size') }}</span>
-            <FormSegmentedControl v-model="gapChoice" :options="gapOptions" :label="$t('rich-content.gap_size')" />
+            <FormSegmentedControl
+              v-model="gapChoice"
+              :options="gapOptions"
+              :label="$t('rich-content.gap_size')"
+            />
           </div>
           <div class="flex min-h-11 items-center gap-3">
             <Switch :id="lightboxId" v-model="options.showLightbox" />
@@ -56,32 +68,38 @@
     <Dialog v-if="!isMobile" v-model:open="showTileSettings">
       <DialogContent class="max-h-[85vh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{{ $t('rich-content.height_class') }} / {{ $t('rich-content.image_decorations') }}</DialogTitle>
+          <DialogTitle
+            >{{ $t('rich-content.height_class') }} /
+            {{ $t('rich-content.image_decorations') }}</DialogTitle
+          >
         </DialogHeader>
-        <PhotoGalleryTileSettingsFields v-if="activeImage" :image="activeImage" @update:patch="updateActive" />
+        <PhotoGalleryTileSettingsFields
+          v-if="activeImage"
+          :image="activeImage"
+          @update:patch="updateActive"
+        />
       </DialogContent>
     </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, Settings2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, useId } from 'vue';
 
-import type { PhotoGalleryGrid } from '@/Types/contentParts';
+import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
+import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { DropdownMenuItem } from '@/Components/ui/dropdown-menu';
 import { Field, FieldLabel } from '@/Components/ui/field';
-import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
-import { Button } from '@/Components/ui/button';
 import { Switch } from '@/Components/ui/switch';
 import { useIsMobile } from '@/Composables/useIsMobile';
+import type { PhotoGalleryGrid } from '@/Types/contentParts';
 
-import RCSectionOptions from '../Editor/RCSectionOptions.vue';
-import RCImageTileGrid from '../Editor/RCImageTileGrid.vue';
 import { imageLists } from '../Editor/imageList';
-
+import RCImageTileGrid from '../Editor/RCImageTileGrid.vue';
+import RCSectionOptions from '../Editor/RCSectionOptions.vue';
 import PhotoGalleryTileSettingsFields from './PhotoGalleryTileSettingsFields.vue';
 
 const options = defineModel<PhotoGalleryGrid['options']>('options', {
@@ -91,22 +109,35 @@ const json_content = defineModel<PhotoGalleryGrid['json_content']>({ default: ()
 const isMobile = useIsMobile();
 const lightboxId = useId();
 
-const columnOptions = computed(() => (['2', '3', '4'] as const).map(value => ({ value, label: value })));
-const gapOptions = computed(() => (['small', 'medium', 'large'] as const).map(value => ({ value, label: $t(`rich-content.${value}`) })));
+const columnOptions = computed(() =>
+  (['2', '3', '4'] as const).map((value) => ({ value, label: value })),
+);
+const gapOptions = computed(() =>
+  (['small', 'medium', 'large'] as const).map((value) => ({
+    value,
+    label: $t(`rich-content.${value}`),
+  })),
+);
 const columnsChoice = computed({
   get: () => options.value?.columns ?? '4',
-  set: (value: '2' | '3' | '4') => { options.value!.columns = value; },
+  set: (value: '2' | '3' | '4') => {
+    options.value!.columns = value;
+  },
 });
 const gapChoice = computed({
   get: () => options.value?.gap ?? 'medium',
-  set: (value: 'small' | 'medium' | 'large') => { options.value!.gap = value; },
+  set: (value: 'small' | 'medium' | 'large') => {
+    options.value!.gap = value;
+  },
 });
 
 const { createItem: createImage } = imageLists['photo-gallery'];
 
 const showTileSettings = ref(false);
 const tileSettingsIndex = ref<number | null>(null);
-const activeImage = computed(() => (tileSettingsIndex.value !== null ? json_content.value?.[tileSettingsIndex.value] : null));
+const activeImage = computed(() =>
+  tileSettingsIndex.value !== null ? json_content.value?.[tileSettingsIndex.value] : null,
+);
 
 function openTileSettings(index: number) {
   tileSettingsIndex.value = index;

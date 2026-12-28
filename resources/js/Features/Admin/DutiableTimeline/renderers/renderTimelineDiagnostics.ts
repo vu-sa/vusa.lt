@@ -29,15 +29,16 @@ export function renderTimelineDiagnostics(ctx: TimelineDiagnosticsContext): void
 
   const layer = g.append('g').attr('class', 'timeline-diagnostics').attr('pointer-events', 'none');
 
-  layer.selectAll('rect.diagnostic-tick')
+  layer
+    .selectAll('rect.diagnostic-tick')
     .data(marked)
     .join('rect')
     .attr('class', 'diagnostic-tick')
     .attr('x', 0)
-    .attr('y', d => d.lane.top + 2)
+    .attr('y', (d) => d.lane.top + 2)
     .attr('width', 3)
-    .attr('height', d => Math.max(2, d.lane.height - 4))
+    .attr('height', (d) => Math.max(2, d.lane.height - 4))
     // Red / amber / grey, rather than the meetings palette's blue and two near-invisible
     // greys — a severity tick that nobody can tell apart is not a severity tick.
-    .attr('fill', d => timelineColors.severity[d.severity]);
+    .attr('fill', (d) => timelineColors.severity[d.severity]);
 }

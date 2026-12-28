@@ -1,16 +1,16 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
+import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
 import { at, dayAt } from '@/mocks/adminCollectionFixtures';
 import { adminPage, representativeWorkspaces } from '@/mocks/adminPageStory';
 import { actionWindowRoutes } from '@/mocks/adminToolFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { renderPage } from '@/mocks/renderPage';
 import { InstitutionScope } from '@/Types/enums';
-import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
 
-import type { AtstovavimasInstitution, AtstovavimasTenantMeeting, AtstovavimasUser } from './types';
 import ShowAtstovavimas from './ShowAtstovavimas.vue';
+import type { AtstovavimasInstitution, AtstovavimasTenantMeeting, AtstovavimasUser } from './types';
 
 type State = 'populated' | 'empty';
 
@@ -18,10 +18,7 @@ const repUser: AtstovavimasUser = {
   id: 'user-1',
   name: 'Ieva Petrauskaitė',
   email: 'ieva.petrauskaite@mif.stud.vu.lt',
-  current_or_upcoming_duties: [
-    { institution_id: 'inst-1' },
-    { institution_id: 'inst-3' },
-  ],
+  current_or_upcoming_duties: [{ institution_id: 'inst-1' }, { institution_id: 'inst-3' }],
 } as AtstovavimasUser;
 
 const institutions: AtstovavimasInstitution[] = [
@@ -58,7 +55,12 @@ const institutions: AtstovavimasInstitution[] = [
     active_check_in: null,
     check_ins: [],
     membership_periods: [
-      { user: { id: 'user-1', name: 'Ieva Petrauskaitė', profile_photo_path: null }, duty_id: 'duty-1', start_date: dayAt(-180), end_date: dayAt(185) },
+      {
+        user: { id: 'user-1', name: 'Ieva Petrauskaitė', profile_photo_path: null },
+        duty_id: 'duty-1',
+        start_date: dayAt(-180),
+        end_date: dayAt(185),
+      },
     ],
     is_secretary: false,
     is_administered: false,
@@ -99,7 +101,12 @@ const institutions: AtstovavimasInstitution[] = [
     active_check_in: null,
     check_ins: [],
     membership_periods: [
-      { user: { id: 'user-1', name: 'Ieva Petrauskaitė', profile_photo_path: null }, duty_id: 'duty-2', start_date: dayAt(-180), end_date: dayAt(185) },
+      {
+        user: { id: 'user-1', name: 'Ieva Petrauskaitė', profile_photo_path: null },
+        duty_id: 'duty-2',
+        start_date: dayAt(-180),
+        end_date: dayAt(185),
+      },
     ],
     is_secretary: false,
     is_administered: false,
@@ -180,44 +187,71 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   argTypes: { state: { control: 'inline-radio', options: ['populated', 'empty'] } },
   args: { state: 'populated' },
   render: renderPage<{ state: State }>(ShowAtstovavimas, {
-    props: ({ state }) => state === 'empty'
-      ? {
-          user: { ...repUser, current_or_upcoming_duties: [] },
-          userInstitutions: [],
-          ownInstitutionIds: [],
-          initialMeetingsWindow,
-          timelineBounds,
-          mayHaveRelatedInstitutions: false,
-          pendingAgendaItems: { items: [], total: 0 },
-          canViewTenantOverview: false,
-          coordinators: [],
-          upcomingMeetings: { items: [], total: 0 },
-          followedInstitutions: { items: [], total: 0 },
-          activityRequests: [],
-        }
-      : {
-          user: repUser,
-          userInstitutions: institutions,
-          ownInstitutionIds: ['inst-1', 'inst-3'],
-          initialMeetingsWindow,
-          timelineBounds,
-          mayHaveRelatedInstitutions: true,
-          pendingAgendaItems: { items: [], total: 0 },
-          canViewTenantOverview: true,
-          coordinators,
-          upcomingMeetings: {
-            items: [
-              { id: 'meeting-3', title: 'MIF tarybos posėdis', start_time: at(6), institution_name: 'MIF taryba', institution_id: 'inst-1', tenant_id: 3, institution_is_active: true, is_followed: false },
-              { id: 'meeting-4', title: 'VU Senato posėdis', start_time: at(12), institution_name: 'VU Senatas', institution_id: 'inst-2', tenant_id: 1, institution_is_active: true, is_followed: true },
-            ],
-            total: 2,
+    props: ({ state }) =>
+      state === 'empty'
+        ? {
+            user: { ...repUser, current_or_upcoming_duties: [] },
+            userInstitutions: [],
+            ownInstitutionIds: [],
+            initialMeetingsWindow,
+            timelineBounds,
+            mayHaveRelatedInstitutions: false,
+            pendingAgendaItems: { items: [], total: 0 },
+            canViewTenantOverview: false,
+            coordinators: [],
+            upcomingMeetings: { items: [], total: 0 },
+            followedInstitutions: { items: [], total: 0 },
+            activityRequests: [],
+          }
+        : {
+            user: repUser,
+            userInstitutions: institutions,
+            ownInstitutionIds: ['inst-1', 'inst-3'],
+            initialMeetingsWindow,
+            timelineBounds,
+            mayHaveRelatedInstitutions: true,
+            pendingAgendaItems: { items: [], total: 0 },
+            canViewTenantOverview: true,
+            coordinators,
+            upcomingMeetings: {
+              items: [
+                {
+                  id: 'meeting-3',
+                  title: 'MIF tarybos posėdis',
+                  start_time: at(6),
+                  institution_name: 'MIF taryba',
+                  institution_id: 'inst-1',
+                  tenant_id: 3,
+                  institution_is_active: true,
+                  is_followed: false,
+                },
+                {
+                  id: 'meeting-4',
+                  title: 'VU Senato posėdis',
+                  start_time: at(12),
+                  institution_name: 'VU Senatas',
+                  institution_id: 'inst-2',
+                  tenant_id: 1,
+                  institution_is_active: true,
+                  is_followed: true,
+                },
+              ],
+              total: 2,
+            },
+            followedInstitutions: {
+              items: [
+                {
+                  id: 'inst-2',
+                  name: 'VU Senatas',
+                  is_active: true,
+                  governance_scope: InstitutionScope.University,
+                  activity_status: 'healthy',
+                },
+              ],
+              total: 1,
+            },
+            activityRequests: [],
           },
-          followedInstitutions: {
-            items: [{ id: 'inst-2', name: 'VU Senatas', is_active: true, governance_scope: InstitutionScope.University, activity_status: 'healthy' }],
-            total: 1,
-          },
-          activityRequests: [],
-        },
     apiRoutes: ({ state }) => ({
       ...actionWindowRoutes,
       'atstovavimas.meetings.agenda': { data: { agenda_items: [], agenda_items_count: 0 } },
@@ -238,8 +272,22 @@ export const Coordinators = meta.story({
   render: () => ({
     components: { CoordinatorCard },
     setup() {
-      const jonas = { id: '1', name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: 'Padalinio koordinatorius', institutions: ['VU MIF studentų atstovybė'] };
-      const ona = { id: '2', name: 'Ona Onaitė', email: 'ona@vusa.lt', profile_photo_path: null, duty: 'Padalinio koordinatorius', institutions: ['VU FLF studentų atstovybė'] };
+      const jonas = {
+        id: '1',
+        name: 'Jonas Jonaitis',
+        email: 'jonas@vusa.lt',
+        profile_photo_path: null,
+        duty: 'Padalinio koordinatorius',
+        institutions: ['VU MIF studentų atstovybė'],
+      };
+      const ona = {
+        id: '2',
+        name: 'Ona Onaitė',
+        email: 'ona@vusa.lt',
+        profile_photo_path: null,
+        duty: 'Padalinio koordinatorius',
+        institutions: ['VU FLF studentų atstovybė'],
+      };
 
       return { jonas, ona };
     },

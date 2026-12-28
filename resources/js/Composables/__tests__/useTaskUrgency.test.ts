@@ -21,12 +21,14 @@ describe('isTaskIncomplete', () => {
 
 describe('countIncompleteTasks', () => {
   it('counts only the tasks still needing action', () => {
-    expect(countIncompleteTasks([
-      task(null),
-      task('2026-03-04T10:00:00.000Z'),
-      task(undefined),
-      task('2026-03-05T10:00:00.000Z'),
-    ])).toBe(2);
+    expect(
+      countIncompleteTasks([
+        task(null),
+        task('2026-03-04T10:00:00.000Z'),
+        task(undefined),
+        task('2026-03-05T10:00:00.000Z'),
+      ]),
+    ).toBe(2);
   });
 
   it('returns zero when everything is done', () => {

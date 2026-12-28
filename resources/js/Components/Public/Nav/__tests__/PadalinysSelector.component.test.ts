@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vite-plus/test';
-import { mount, config } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { mount, config } from '@vue/test-utils';
+import { describe, it, expect, vi, afterEach } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -41,7 +41,7 @@ function mountSelector(stubs = popoverStubs) {
 // The chevron rotates only while `isPopoverOpen` is true — the one DOM-visible signal
 // of that internal state without reaching into the script-setup instance.
 function isOpen(wrapper: ReturnType<typeof mount>): boolean {
-  return wrapper.findAll('svg').some(svg => svg.classes().includes('rotate-180'));
+  return wrapper.findAll('svg').some((svg) => svg.classes().includes('rotate-180'));
 }
 
 describe('PadalinysSelector.vue', () => {

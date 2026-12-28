@@ -1,9 +1,15 @@
 import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { useToasts } from '@/Composables/useToasts';
-import type { AssignmentDuty, AssignmentTerm, AssignmentUser, DutyWithUsers, UserWithPivot } from '@/Types/DutyAssignment';
+import type {
+  AssignmentDuty,
+  AssignmentTerm,
+  AssignmentUser,
+  DutyWithUsers,
+  UserWithPivot,
+} from '@/Types/DutyAssignment';
 
 interface AssignmentSheetSource {
   /** Full term rows, an optional prop: undefined until loaded. */
@@ -28,7 +34,9 @@ export function useDutyAssignmentSheet(source: AssignmentSheetSource) {
   const openFor = (target: DutyWithUsers, holder: UserWithPivot | null) => {
     if (loading.value) return;
     const show = () => {
-      const term = holder ? source.terms()?.find(candidate => candidate.id === holder.pivot?.id) : null;
+      const term = holder
+        ? source.terms()?.find((candidate) => candidate.id === holder.pivot?.id)
+        : null;
       if (holder && !term) {
         toasts.error($t('Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.'));
         return;
@@ -46,9 +54,15 @@ export function useDutyAssignmentSheet(source: AssignmentSheetSource) {
     ];
     if (only.length) {
       loading.value = true;
-      router.reload({ only, onSuccess: show, onError: () => toasts.error($t('Nepavyko įkelti duomenų. Bandyk dar kartą.')), onFinish: () => { loading.value = false; } });
-    }
-    else {
+      router.reload({
+        only,
+        onSuccess: show,
+        onError: () => toasts.error($t('Nepavyko įkelti duomenų. Bandyk dar kartą.')),
+        onFinish: () => {
+          loading.value = false;
+        },
+      });
+    } else {
       show();
     }
   };

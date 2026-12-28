@@ -1,6 +1,6 @@
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, it, expect } from 'vite-plus/test';
 import { defineComponent } from 'vue';
-import { flushPromises, mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -10,17 +10,18 @@ import ImageSelector from '../ImageSelector.vue';
 const FileSelectorStub = defineComponent({
   name: 'FileSelectorStub',
   emits: ['submit'],
-  template: '<button type="button" data-testid="pick" @click="$emit(\'submit\', \'public/files/test.png\')">pick</button>',
+  template:
+    '<button type="button" data-testid="pick" @click="$emit(\'submit\', \'public/files/test.png\')">pick</button>',
 });
 
 const wrappers: ReturnType<typeof mount>[] = [];
 
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
 });
 
 function findByText(wrapper: ReturnType<typeof mount>, text: string) {
-  return wrapper.findAll('button').find(button => button.text().includes(text));
+  return wrapper.findAll('button').find((button) => button.text().includes(text));
 }
 
 /**
@@ -65,10 +66,15 @@ describe('ImageSelector submission', () => {
     await wrapper.find('#image-alt').setValue('  Students  ');
     await wrapper.find('#image-title').setValue('  Event  ');
     await submitDetails(wrapper);
-    expect(wrapper.emitted('submit')?.[0]).toEqual([{ src: '/uploads/files/test.png', alt: 'Students', title: 'Event' }]);
+    expect(wrapper.emitted('submit')?.[0]).toEqual([
+      { src: '/uploads/files/test.png', alt: 'Students', title: 'Event' },
+    ]);
   });
 
-  it.each([['#image-alt', 126], ['#image-title', 201]])('enforces the length limit for %s', async (selector, length) => {
+  it.each([
+    ['#image-alt', 126],
+    ['#image-title', 201],
+  ])('enforces the length limit for %s', async (selector, length) => {
     const wrapper = await mountAtDetailsStep();
     await wrapper.find('#image-alt').setValue('Valid alt');
     await wrapper.find(selector).setValue('x'.repeat(length));

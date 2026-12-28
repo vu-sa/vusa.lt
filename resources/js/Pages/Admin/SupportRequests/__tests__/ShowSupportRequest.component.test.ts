@@ -19,37 +19,69 @@ const request: SupportRequestItem = {
 };
 
 describe('support request record', () => {
-  it.each([false, true])('shows description, files and discussion together (attachments: %s)', (hasAttachments) => {
-    const wrapper = mount(ShowSupportRequest, {
-      props: {
-        supportRequest: {
-          ...request,
-          media: hasAttachments ? [{ id: 1, name: 'Screenshot', file_name: 'screenshot.png', mime_type: 'image/png', size: 100, original_url: '/mano/support-requests/request-1/evidence/1', thumb_url: '/mano/support-requests/request-1/evidence/1/thumb' }] : [],
+  it.each([false, true])(
+    'shows description, files and discussion together (attachments: %s)',
+    (hasAttachments) => {
+      const wrapper = mount(ShowSupportRequest, {
+        props: {
+          supportRequest: {
+            ...request,
+            media: hasAttachments
+              ? [
+                  {
+                    id: 1,
+                    name: 'Screenshot',
+                    file_name: 'screenshot.png',
+                    mime_type: 'image/png',
+                    size: 100,
+                    original_url: '/mano/support-requests/request-1/evidence/1',
+                    thumb_url: '/mano/support-requests/request-1/evidence/1/thumb',
+                  },
+                ]
+              : [],
+          },
+          availableStatuses: [],
+          assignees: [],
+          permissions: {
+            can_update: false,
+            can_update_status: false,
+            can_assign: false,
+            can_manage_involved: false,
+            can_delete: false,
+            can_restore: false,
+          },
         },
-        availableStatuses: [],
-        assignees: [],
-        permissions: { can_update: false, can_update_status: false, can_assign: false, can_manage_involved: false, can_delete: false, can_restore: false },
-      },
-      global: {
-        stubs: {
-          ...commonStubs,
-          DiscussionPanel: { template: '<div data-testid="discussion">Discussion</div>' },
+        global: {
+          stubs: {
+            ...commonStubs,
+            DiscussionPanel: { template: '<div data-testid="discussion">Discussion</div>' },
+          },
         },
-      },
-    });
+      });
 
-    expect(wrapper.findAll('[role="tab"]')).toHaveLength(0);
-    expect(wrapper.get('[aria-labelledby$="-description"]').text()).toContain(request.description);
-    expect(wrapper.get('[aria-labelledby$="-evidence"]').text()).toContain(hasAttachments ? 'screenshot.png' : 'Prisegtų failų nėra.');
-    expect(wrapper.get('[aria-labelledby$="-discussion"] [data-testid="discussion"]').exists()).toBe(true);
-    for (const section of wrapper.findAll('section[aria-labelledby^="record-section-"]')) {
-      expect(section.classes()).not.toContain('md:hidden');
-    }
-    expect(wrapper.find('button').exists()).toBe(false);
-    if (hasAttachments) {
-      const evidence = wrapper.get('[aria-labelledby$="-evidence"]');
-      expect(evidence.get('a').attributes('href')).toBe('/mano/support-requests/request-1/evidence/1');
-      expect(evidence.get('img').attributes('src')).toBe('/mano/support-requests/request-1/evidence/1/thumb');
-    }
-  });
+      expect(wrapper.findAll('[role="tab"]')).toHaveLength(0);
+      expect(wrapper.get('[aria-labelledby$="-description"]').text()).toContain(
+        request.description,
+      );
+      expect(wrapper.get('[aria-labelledby$="-evidence"]').text()).toContain(
+        hasAttachments ? 'screenshot.png' : 'Prisegtų failų nėra.',
+      );
+      expect(
+        wrapper.get('[aria-labelledby$="-discussion"] [data-testid="discussion"]').exists(),
+      ).toBe(true);
+      for (const section of wrapper.findAll('section[aria-labelledby^="record-section-"]')) {
+        expect(section.classes()).not.toContain('md:hidden');
+      }
+      expect(wrapper.find('button').exists()).toBe(false);
+      if (hasAttachments) {
+        const evidence = wrapper.get('[aria-labelledby$="-evidence"]');
+        expect(evidence.get('a').attributes('href')).toBe(
+          '/mano/support-requests/request-1/evidence/1',
+        );
+        expect(evidence.get('img').attributes('src')).toBe(
+          '/mano/support-requests/request-1/evidence/1/thumb',
+        );
+      }
+    },
+  );
 });

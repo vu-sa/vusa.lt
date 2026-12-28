@@ -4,7 +4,8 @@
     id="agenda-item-goals"
     :title="$t('goals.agenda_item.title')"
     :icon="Target"
-    variant="home" content-ruled
+    variant="home"
+    content-ruled
     :empty="!goalLinks.goals.length"
     :empty-text="$t('goals.agenda_item.none_linked')"
     :empty-action="emptyGoalAction"
@@ -22,7 +23,13 @@
         @click="sheetOpen = true"
       />
     </template>
-    <LinkedGoalList v-if="goalLinks.goals.length" :goals="goalLinks.goals" frame="panel" removable @remove="unlink" />
+    <LinkedGoalList
+      v-if="goalLinks.goals.length"
+      :goals="goalLinks.goals"
+      frame="panel"
+      removable
+      @remove="unlink"
+    />
   </OverviewSection>
 
   <SheetForm
@@ -34,7 +41,11 @@
     @cancel="form.reset()"
     @submit="submit"
   >
-    <FormFieldWrapper id="agenda-item-goal" :label="$tChoice('entities.goal.model', 1)" :error="form.errors.goal_id">
+    <FormFieldWrapper
+      id="agenda-item-goal"
+      :label="$tChoice('entities.goal.model', 1)"
+      :error="form.errors.goal_id"
+    >
       <SingleSelect
         id="agenda-item-goal"
         v-model="selected"
@@ -49,8 +60,8 @@
 
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Link2, Target } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -63,8 +74,8 @@ import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
-import type { LinkedGoal } from './types';
 import LinkedGoalList from './LinkedGoalList.vue';
+import type { LinkedGoal } from './types';
 
 const props = defineProps<{
   agendaItemId: string;
@@ -75,15 +86,25 @@ const props = defineProps<{
 }>();
 
 const sheetOpen = defineModel<boolean>('sheetOpen', { default: false });
-const emptyGoalAction = computed(() => props.goalLinks.options.length
-  ? { label: $t('goals.agenda_item.link'), icon: getEntityTypeDefinition(ModelEnum.GOAL)?.icon, run: () => { sheetOpen.value = true; } }
-  : undefined);
+const emptyGoalAction = computed(() =>
+  props.goalLinks.options.length
+    ? {
+        label: $t('goals.agenda_item.link'),
+        icon: getEntityTypeDefinition(ModelEnum.GOAL)?.icon,
+        run: () => {
+          sheetOpen.value = true;
+        },
+      }
+    : undefined,
+);
 const form = useForm<{ goal_id: string | null }>({ goal_id: null });
 
-const labelled = computed(() => props.goalLinks.options.map(goal => ({ ...goal, label: `${goal.title} · ${goal.tenant}` })));
+const labelled = computed(() =>
+  props.goalLinks.options.map((goal) => ({ ...goal, label: `${goal.title} · ${goal.tenant}` })),
+);
 
 const selected = computed({
-  get: () => labelled.value.find(goal => goal.id === form.goal_id) ?? null,
+  get: () => labelled.value.find((goal) => goal.id === form.goal_id) ?? null,
   set: (goal: { id: string } | null) => {
     form.goal_id = goal?.id ?? null;
   },
@@ -100,6 +121,9 @@ function submit(): void {
 }
 
 function unlink(goal: LinkedGoal): void {
-  router.delete(route('agendaItems.goals.destroy', { agendaItem: props.agendaItemId, goal: goal.id }), { preserveScroll: true });
+  router.delete(
+    route('agendaItems.goals.destroy', { agendaItem: props.agendaItemId, goal: goal.id }),
+    { preserveScroll: true },
+  );
 }
 </script>

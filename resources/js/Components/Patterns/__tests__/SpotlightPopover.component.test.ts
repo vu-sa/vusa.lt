@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
@@ -31,7 +31,8 @@ describe('Onboarding/SpotlightPopover.vue', () => {
     return wrapper;
   }
 
-  const panel = () => document.body.querySelector('[data-slot="popover-content"]') as HTMLElement | null;
+  const panel = () =>
+    document.body.querySelector('[data-slot="popover-content"]') as HTMLElement | null;
 
   async function enterWithTouch() {
     const event = new Event('pointerenter');
@@ -87,14 +88,17 @@ describe('Onboarding/SpotlightPopover.vue', () => {
         addEventListener: () => {},
         removeEventListener: () => {},
       }));
-      stubGlobal('IntersectionObserver', class {
-        constructor(callback: typeof observerCallback) {
-          observerCallback = callback;
-        }
+      stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(callback: typeof observerCallback) {
+            observerCallback = callback;
+          }
 
-        observe() {}
-        disconnect() {}
-      });
+          observe() {}
+          disconnect() {}
+        },
+      );
     }
 
     async function scroll(isIntersecting: boolean) {
@@ -132,7 +136,10 @@ describe('Onboarding/SpotlightPopover.vue', () => {
       mountPopover();
       await nextTick();
 
-      observerCallback!([{ isIntersecting: true, intersectionRatio: 1 }, { isIntersecting: false, intersectionRatio: 0 }]);
+      observerCallback!([
+        { isIntersecting: true, intersectionRatio: 1 },
+        { isIntersecting: false, intersectionRatio: 0 },
+      ]);
       await vi.advanceTimersByTimeAsync(700);
       expect(panel()).toBeNull();
     });

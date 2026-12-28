@@ -2,8 +2,8 @@ import { ref } from 'vue';
 
 import { useToasts } from '@/Composables/useToasts';
 
-import type { FileEntry } from './types';
 import { getFilesJson } from './fileApi';
+import type { FileEntry } from './types';
 
 // Shared by the props-backed admin page and the self-fetching file picker.
 export function useFileSearch(extensions?: string[]) {
@@ -38,14 +38,12 @@ export function useFileSearch(extensions?: string[]) {
 
       results.value = data?.files ?? [];
       truncated.value = meta.truncated === true;
-    }
-    catch (e: unknown) {
+    } catch (e: unknown) {
       if (request !== latestRequest) return;
       toasts.error(e instanceof Error ? e.message : 'Search failed');
       results.value = [];
       truncated.value = false;
-    }
-    finally {
+    } finally {
       if (request === latestRequest) searching.value = false;
     }
   }

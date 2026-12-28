@@ -19,13 +19,15 @@ const contactWithDetails = {
   ...contact,
   phone: '+370 000 00000',
   facebook_url: 'https://www.facebook.com/nora.melyne',
-  duties: contact.duties.map((duty, index) => index === 0
-    ? {
-        ...duty,
-        description: '<p>Padeda suplanuoti atsiskaitymus ir rasti studijų informaciją.</p>',
-        contact_tenant: 'VU SA MIF',
-      }
-    : duty),
+  duties: contact.duties.map((duty, index) =>
+    index === 0
+      ? {
+          ...duty,
+          description: '<p>Padeda suplanuoti atsiskaitymus ir rasti studijų informaciją.</p>',
+          contact_tenant: 'VU SA MIF',
+        }
+      : duty,
+  ),
 };
 
 /**
@@ -36,14 +38,17 @@ const meta = preview.type<{ args: Args }>().meta({
   component: ContactWithPhoto as Component,
   globals: { surface: 'public' },
   decorators: [publicStage()],
-  parameters: { controls: { include: ['compact', 'showPhoto', 'showPronouns'] }, docs: { story: { inline: false, height: '480px' } } },
+  parameters: {
+    controls: { include: ['compact', 'showPhoto', 'showPronouns'] },
+    docs: { story: { inline: false, height: '480px' } },
+  },
   argTypes: {
     compact: { control: 'boolean' },
     showPhoto: { control: 'boolean' },
     showPronouns: { control: 'boolean' },
   },
   args: { compact: false, showPhoto: true, showPronouns: true, showDetails: false },
-  render: args => ({
+  render: (args) => ({
     components: { ContactWithPhoto },
     setup: () => ({ args, contact, contactWithDetails }),
     template: `
@@ -71,9 +76,13 @@ export const WithPhoto = meta.story({
 
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: /^\+1/ }));
-    await expect(await screen.findByRole('link', { name: 'pirmakursiai@example.test' })).toBeVisible();
+    await expect(
+      await screen.findByRole('link', { name: 'pirmakursiai@example.test' }),
+    ).toBeVisible();
     await userEvent.keyboard('{Escape}');
   },
 });
-export const CompactWithoutPhoto = meta.story({ args: { compact: true, showPhoto: false, showPronouns: false } });
+export const CompactWithoutPhoto = meta.story({
+  args: { compact: true, showPhoto: false, showPronouns: false },
+});
 export const ContactDetails = meta.story({ args: { showDetails: true } });

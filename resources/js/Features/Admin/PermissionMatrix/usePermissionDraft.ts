@@ -18,19 +18,27 @@ export function usePermissionDraft(saved: Ref<string[]>) {
     const prefix = `${resource}.${ability}.`;
 
     return [...draft.value]
-      .filter(name => name.startsWith(prefix))
-      .map(name => name.slice(prefix.length) as PermissionScope);
+      .filter((name) => name.startsWith(prefix))
+      .map((name) => name.slice(prefix.length) as PermissionScope);
   };
 
   /** The widest scope held, which is what the cell shows. */
   function scopeOf(resource: string, ability: PermissionAbility): PermissionScope | null {
     const held = scopesOf(resource, ability);
 
-    return (['*', 'padalinys', 'own'] as PermissionScope[]).find(scope => held.includes(scope)) ?? null;
+    return (
+      (['*', 'padalinys', 'own'] as PermissionScope[]).find((scope) => held.includes(scope)) ?? null
+    );
   }
 
-  function setScope(resource: string, ability: PermissionAbility, scope: PermissionScope | null): void {
-    const next = new Set([...draft.value].filter(name => !name.startsWith(`${resource}.${ability}.`)));
+  function setScope(
+    resource: string,
+    ability: PermissionAbility,
+    scope: PermissionScope | null,
+  ): void {
+    const next = new Set(
+      [...draft.value].filter((name) => !name.startsWith(`${resource}.${ability}.`)),
+    );
 
     if (scope) {
       next.add(`${resource}.${ability}.${scope}`);
@@ -39,8 +47,10 @@ export function usePermissionDraft(saved: Ref<string[]>) {
     draft.value = next;
   }
 
-  const added = computed(() => [...draft.value].filter(name => !saved.value.includes(name)).sort());
-  const removed = computed(() => saved.value.filter(name => !draft.value.has(name)).sort());
+  const added = computed(() =>
+    [...draft.value].filter((name) => !saved.value.includes(name)).sort(),
+  );
+  const removed = computed(() => saved.value.filter((name) => !draft.value.has(name)).sort());
   const isDirty = computed(() => added.value.length > 0 || removed.value.length > 0);
 
   function reset(): void {

@@ -2,7 +2,9 @@
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
       <Button type="button" variant="field" class="w-full">
-        <span class="truncate" :class="{ 'text-muted-foreground': isNoneSelected }">{{ triggerLabel }}</span>
+        <span class="truncate" :class="{ 'text-muted-foreground': isNoneSelected }">{{
+          triggerLabel
+        }}</span>
         <IFluentChevronDown24Regular class="size-4 shrink-0 opacity-50" />
       </Button>
     </DropdownMenuTrigger>
@@ -10,10 +12,22 @@
       <DropdownMenuLabel class="flex items-center justify-between gap-3">
         <span>{{ $t('rich-content.tenant_scope') }}</span>
         <div class="flex gap-1">
-          <Button size="xs" variant="ghost" class="h-6 px-2 text-xs" :disabled="isAllSelected" @click.stop="selectAll">
+          <Button
+            size="xs"
+            variant="ghost"
+            class="h-6 px-2 text-xs"
+            :disabled="isAllSelected"
+            @click.stop="selectAll"
+          >
             {{ entityText('all', 'tenant') }}
           </Button>
-          <Button size="xs" variant="ghost" class="h-6 px-2 text-xs" :disabled="isNoneSelected" @click.stop="selectNone">
+          <Button
+            size="xs"
+            variant="ghost"
+            class="h-6 px-2 text-xs"
+            :disabled="isNoneSelected"
+            @click.stop="selectNone"
+          >
             {{ $t('rich-content.tenant_scope_none') }}
           </Button>
         </div>
@@ -21,7 +35,8 @@
       <DropdownMenuSeparator />
       <div class="max-h-64 overflow-y-auto">
         <DropdownMenuCheckboxItem
-          v-for="tenant in tenants" :key="tenant.id"
+          v-for="tenant in tenants"
+          :key="tenant.id"
           :model-value="isSelected(tenant.id)"
           @update:model-value="(checked) => toggle(tenant.id, checked)"
           @select.prevent
@@ -50,8 +65,8 @@
  * doc comment for why that must mean zero events, not "no filter".
  */
 import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import {
@@ -70,7 +85,9 @@ const page = usePage();
 const tenants = computed(() => page.props.tenants ?? []);
 
 const isAllSelected = computed(() => modelValue.value === 'all' || modelValue.value === undefined);
-const isNoneSelected = computed(() => Array.isArray(modelValue.value) && modelValue.value.length === 0);
+const isNoneSelected = computed(
+  () => Array.isArray(modelValue.value) && modelValue.value.length === 0,
+);
 
 function isSelected(tenantId: number): boolean {
   if (isAllSelected.value) return true;
@@ -81,10 +98,12 @@ function isSelected(tenantId: number): boolean {
 function toggle(tenantId: number, checked: boolean): void {
   // Starting from "all", unchecking one tenant means "every tenant except this one" —
   // materialize the full id list rather than trying to represent a negative selection.
-  const current = isAllSelected.value ? tenants.value.map(t => t.id) : (modelValue.value as number[] ?? []);
+  const current = isAllSelected.value
+    ? tenants.value.map((t) => t.id)
+    : ((modelValue.value as number[]) ?? []);
   const next = checked
     ? [...new Set([...current, tenantId])]
-    : current.filter(id => id !== tenantId);
+    : current.filter((id) => id !== tenantId);
 
   modelValue.value = next;
 }
@@ -103,7 +122,9 @@ const triggerLabel = computed(() => {
 
   const selected = modelValue.value as number[];
   if (selected.length === 1) {
-    return tenants.value.find(t => t.id === selected[0])?.shortname ?? $t('rich-content.tenant_scope');
+    return (
+      tenants.value.find((t) => t.id === selected[0])?.shortname ?? $t('rich-content.tenant_scope')
+    );
   }
 
   return $t('rich-content.tenant_scope_selected_count', { count: selected.length });

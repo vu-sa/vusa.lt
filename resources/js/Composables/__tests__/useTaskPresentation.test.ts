@@ -57,12 +57,18 @@ describe('action type presentation', () => {
 
 describe('task predicates', () => {
   it('recognises periodicity gap and agenda tasks', () => {
-    expect(isPeriodicityGapTask(makeTask({ action_type: TaskActionType.PeriodicityGap }))).toBe(true);
+    expect(isPeriodicityGapTask(makeTask({ action_type: TaskActionType.PeriodicityGap }))).toBe(
+      true,
+    );
     expect(isPeriodicityGapTask(makeTask({ action_type: TaskActionType.Manual }))).toBe(false);
 
     expect(isAgendaTask(makeTask({ action_type: TaskActionType.AgendaCompletion }))).toBe(true);
-    expect(isAgendaCreationTask(makeTask({ action_type: TaskActionType.AgendaCompletion }))).toBe(false);
-    expect(isAgendaCreationTask(makeTask({ action_type: TaskActionType.AgendaCreation }))).toBe(true);
+    expect(isAgendaCreationTask(makeTask({ action_type: TaskActionType.AgendaCompletion }))).toBe(
+      false,
+    );
+    expect(isAgendaCreationTask(makeTask({ action_type: TaskActionType.AgendaCreation }))).toBe(
+      true,
+    );
   });
 
   it('treats a task with no taskable as orphaned', () => {
@@ -82,12 +88,18 @@ describe('links', () => {
 
   it('links a meeting task to its subject and its agenda', () => {
     expect(getTaskableUrl(makeTask())).toContain('meetings.show');
-    expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCompletion }))).toContain('tab=agenda');
+    expect(
+      getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCompletion })),
+    ).toContain('tab=agenda');
   });
 
   it('opens the add-item flow only for an agenda creation task', () => {
-    expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCreation }))).toContain('action=add');
-    expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCompletion }))).not.toContain('action=add');
+    expect(getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCreation }))).toContain(
+      'action=add',
+    );
+    expect(
+      getMeetingAgendaUrl(makeTask({ action_type: TaskActionType.AgendaCompletion })),
+    ).not.toContain('action=add');
   });
 
   it('returns no agenda link for a non-meeting task', () => {
@@ -169,7 +181,10 @@ describe('check-in date suggestion', () => {
   it('falls back to a 14-day window when the task carries neither field', () => {
     const { start, end } = getSuggestedCheckInRange(null);
 
-    expect([start.toISOString(), end.toISOString()]).toEqual(['2026-04-01T12:00:00.000Z', '2026-04-15T12:00:00.000Z']);
+    expect([start.toISOString(), end.toISOString()]).toEqual([
+      '2026-04-01T12:00:00.000Z',
+      '2026-04-15T12:00:00.000Z',
+    ]);
   });
 
   it('falls back to created_at alone when metadata has no usable count', () => {

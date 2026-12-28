@@ -28,12 +28,10 @@ describe('SearchDetailPane', () => {
       const wrapper = mount(SearchDetailPane, { props: { hit } });
       try {
         expect(wrapper.get('[data-slot="search-hit-row"]').text()).toContain(hit.title);
-      }
-      finally {
+      } finally {
         wrapper.unmount();
       }
-    }
-    finally {
+    } finally {
       adminSearchCollections.agenda_items.preview = preview;
     }
   });

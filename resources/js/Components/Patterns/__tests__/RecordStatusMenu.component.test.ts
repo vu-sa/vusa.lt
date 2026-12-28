@@ -1,23 +1,24 @@
-import { mount } from '@vue/test-utils';
 import { CircleCheck, CircleDot } from '@lucide/vue';
+import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
 
 import RecordStatusMenu from '@/Components/Patterns/RecordStatusMenu.vue';
 import { commonStubs } from '@/tests/stubs';
 
-const mountMenu = (props: Record<string, unknown> = {}) => mount(RecordStatusMenu, {
-  props: {
-    label: 'Būsena',
-    value: 'open',
-    options: [
-      { value: 'open', status: { label: 'Atvira', role: 'attention', icon: CircleDot } },
-      { value: 'resolved', status: { label: 'Išspręsta', role: 'success', icon: CircleCheck } },
-    ],
-    editable: true,
-    ...props,
-  },
-  global: { stubs: commonStubs },
-});
+const mountMenu = (props: Record<string, unknown> = {}) =>
+  mount(RecordStatusMenu, {
+    props: {
+      label: 'Būsena',
+      value: 'open',
+      options: [
+        { value: 'open', status: { label: 'Atvira', role: 'attention', icon: CircleDot } },
+        { value: 'resolved', status: { label: 'Išspręsta', role: 'success', icon: CircleCheck } },
+      ],
+      editable: true,
+      ...props,
+    },
+    global: { stubs: commonStubs },
+  });
 
 describe('RecordStatusMenu', () => {
   it('emits a newly picked status, but not the current one', async () => {

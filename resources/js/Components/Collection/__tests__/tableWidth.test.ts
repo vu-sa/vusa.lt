@@ -18,7 +18,11 @@ describe('tableMinWidth', () => {
 
     expect(tableMinWidth([name])).toBe('18rem');
     expect(tableMinWidth([name, created])).toBe('27rem');
-    expect(tableMinWidth([name, created], { widths: { created_at: 224, removed: 300 } })).toBe('calc(18rem + 224px)');
-    expect(tableMinWidth([name, created], { selectable: true, actionsWidth: '200px' })).toBe('calc(30rem + 200px)');
+    expect(tableMinWidth([name, created], { widths: { created_at: 224, removed: 300 } })).toBe(
+      'calc(18rem + 224px)',
+    );
+    expect(tableMinWidth([name, created], { selectable: true, actionsWidth: '200px' })).toBe(
+      'calc(30rem + 200px)',
+    );
   });
 });

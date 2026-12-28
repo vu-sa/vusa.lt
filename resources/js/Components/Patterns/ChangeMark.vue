@@ -1,7 +1,10 @@
 <template>
   <span
     v-if="by"
-    :class="['inline-flex shrink-0 items-center text-sm font-medium whitespace-nowrap tabular-nums', better ? 'text-status-success' : 'text-status-danger']"
+    :class="[
+      'inline-flex shrink-0 items-center text-sm font-medium whitespace-nowrap tabular-nums',
+      better ? 'text-status-success' : 'text-status-danger',
+    ]"
     :title="words"
     data-slot="change-mark"
     :data-direction="by > 0 ? 'up' : 'down'"
@@ -34,17 +37,23 @@ const props = defineProps<{
 /** From fewer than this, one more or less already reads as a dramatic percentage. */
 const MIN_BASE = 10;
 
-const better = computed(() => ((props.by ?? 0) > 0) !== props.lowerIsBetter);
+const better = computed(() => (props.by ?? 0) > 0 !== props.lowerIsBetter);
 const amount = computed(() => {
   const size = Math.abs(props.by ?? 0);
   if (props.unit) {
     return props.unit === '%' ? `${size}%` : `${size} ${$t('charts.points')}`;
   }
 
-  return props.from && props.from >= MIN_BASE ? `${size} (${Math.round((size / props.from) * 100)}%)` : String(size);
+  return props.from && props.from >= MIN_BASE
+    ? `${size} (${Math.round((size / props.from) * 100)}%)`
+    : String(size);
 });
-const words = computed(() => [
-  $t((props.by ?? 0) > 0 ? 'charts.more_by' : 'charts.fewer_by', { count: amount.value }),
-  props.against,
-].filter(Boolean).join(' · '));
+const words = computed(() =>
+  [
+    $t((props.by ?? 0) > 0 ? 'charts.more_by' : 'charts.fewer_by', { count: amount.value }),
+    props.against,
+  ]
+    .filter(Boolean)
+    .join(' · '),
+);
 </script>

@@ -1,6 +1,6 @@
 import preview from '#storybook/preview';
-import { dayAt } from '@/Pages/Admin/recordPageFixtures';
 import { withPageProps } from '@/mocks/withPageProps';
+import { dayAt } from '@/Pages/Admin/recordPageFixtures';
 
 import ShowMyRoles from './ShowMyRoles.vue';
 
@@ -27,17 +27,42 @@ const meta = preview.meta({
             key: 'atstovavimas',
             label: 'shell.workspaces.atstovavimas.title',
             sections: [
-              { key: 'institucijos', label: 'shell.sections.institucijos', routeName: 'institutions.index', routeParams: {} },
-              { key: 'posedziai', label: 'shell.sections.posedziai', routeName: 'meetings.index', routeParams: {} },
-              { key: 'problemos', label: 'shell.sections.problemos', routeName: 'problems.index', routeParams: {} },
+              {
+                key: 'institucijos',
+                label: 'shell.sections.institucijos',
+                routeName: 'institutions.index',
+                routeParams: {},
+              },
+              {
+                key: 'posedziai',
+                label: 'shell.sections.posedziai',
+                routeName: 'meetings.index',
+                routeParams: {},
+              },
+              {
+                key: 'problemos',
+                label: 'shell.sections.problemos',
+                routeName: 'problems.index',
+                routeParams: {},
+              },
             ],
           },
           {
             key: 'organizacija',
             label: 'shell.workspaces.organizacija.title',
             sections: [
-              { key: 'nariai', label: 'shell.sections.nariai', routeName: 'users.index', routeParams: {} },
-              { key: 'pareigybes', label: 'shell.sections.pareigybes', routeName: 'duties.index', routeParams: {} },
+              {
+                key: 'nariai',
+                label: 'shell.sections.nariai',
+                routeName: 'users.index',
+                routeParams: {},
+              },
+              {
+                key: 'pareigybes',
+                label: 'shell.sections.pareigybes',
+                routeName: 'duties.index',
+                routeParams: {},
+              },
             ],
           },
         ],
@@ -65,7 +90,8 @@ const meta = preview.meta({
           roles: [
             {
               title: 'Koordinuoti studentų (-čių) atstovus (-es) padalinyje',
-              description: 'Koordinuoja padalinio studentų atstovus, tvirtina institucijų veiklą ir tvarko padalinio problemas.',
+              description:
+                'Koordinuoja padalinio studentų atstovus, tvirtina institucijų veiklą ir tvarko padalinio problemas.',
             },
           ],
         },

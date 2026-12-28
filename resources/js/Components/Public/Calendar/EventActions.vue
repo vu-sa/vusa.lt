@@ -29,12 +29,7 @@
       <span class="max-sm:sr-only">Facebook</span>
     </Button>
 
-    <Button
-      variant="outline"
-      voice="brand"
-      size="lg"
-      @click="handleShare"
-    >
+    <Button variant="outline" voice="brand" size="lg" @click="handleShare">
       <IFluentShare20Regular class="size-4" />
       <span class="max-sm:sr-only">{{ $t('Dalinkis') }}</span>
     </Button>

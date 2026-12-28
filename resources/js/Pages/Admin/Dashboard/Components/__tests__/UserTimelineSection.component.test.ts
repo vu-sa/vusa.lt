@@ -1,6 +1,6 @@
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
-import { mount } from '@vue/test-utils';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -85,15 +85,29 @@ describe('UserTimelineSection', () => {
   it('offers the activity-request toggle only when requests were sent to the user', async () => {
     wrapper = mountSection();
     await nextTick();
-    expect(wrapper.getComponent(GanttFilterDropdownStub).props('showActivityRequestsOption')).toBe(false);
+    expect(wrapper.getComponent(GanttFilterDropdownStub).props('showActivityRequestsOption')).toBe(
+      false,
+    );
     wrapper.unmount();
 
-    const request = { institution_id: 'a', campaign: 'activity_confirmation', period_start: '2026-09-01', period_end: '2026-10-01', sent_at: null, expires_at: '2026-10-20T00:00:00Z', recipients_count: 1 };
+    const request = {
+      institution_id: 'a',
+      campaign: 'activity_confirmation',
+      period_start: '2026-09-01',
+      period_end: '2026-10-01',
+      sent_at: null,
+      expires_at: '2026-10-20T00:00:00Z',
+      recipients_count: 1,
+    };
     wrapper = mountSection([request]);
     await nextTick();
 
-    expect(wrapper.getComponent(GanttFilterDropdownStub).props('showActivityRequestsOption')).toBe(true);
-    expect(wrapper.getComponent(TimelineGanttChartStub).props('activityRequests')).toEqual([request]);
+    expect(wrapper.getComponent(GanttFilterDropdownStub).props('showActivityRequestsOption')).toBe(
+      true,
+    );
+    expect(wrapper.getComponent(TimelineGanttChartStub).props('activityRequests')).toEqual([
+      request,
+    ]);
   });
 
   /**

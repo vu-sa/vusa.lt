@@ -14,8 +14,10 @@
         :datetime="meeting.start_time"
         class="flex size-14 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-background text-center"
       >
-        <span class="text-2xs leading-none font-semibold uppercase text-brand">{{ month }}</span>
-        <span class="mt-1 text-2xl leading-none font-semibold tabular-nums text-foreground">{{ day }}</span>
+        <span class="text-2xs leading-none font-semibold text-brand uppercase">{{ month }}</span>
+        <span class="mt-1 text-2xl leading-none font-semibold text-foreground tabular-nums">{{
+          day
+        }}</span>
       </time>
       <div class="min-w-0 flex-1">
         <p class="line-clamp-2 font-semibold text-foreground group-hover:text-brand">
@@ -26,7 +28,9 @@
           <span v-if="otherYear" data-slot="meeting-card-year">· {{ otherYear }}</span>
           <template v-if="upcoming">
             <span aria-hidden="true">·</span>
-            <span class="font-semibold text-status-info" data-slot="meeting-card-upcoming">{{ $t('meetings.card.upcoming') }}</span>
+            <span class="font-semibold text-status-info" data-slot="meeting-card-upcoming">{{
+              $t('meetings.card.upcoming')
+            }}</span>
           </template>
         </p>
       </div>
@@ -36,11 +40,19 @@
     <div class="mt-auto flex flex-col gap-2 border-t border-border/60 pt-3">
       <MeetingOutcome v-if="!upcoming" :outcome="meeting.outcome ?? {}" show-complete />
       <p v-else class="text-xs text-muted-foreground">
-        {{ meeting.agenda_items_count
-          ? $tChoice('meetings.card.agenda_items', meeting.agenda_items_count, { count: String(meeting.agenda_items_count) })
-          : $t('meetings.card.no_agenda') }}
+        {{
+          meeting.agenda_items_count
+            ? $tChoice('meetings.card.agenda_items', meeting.agenda_items_count, {
+                count: String(meeting.agenda_items_count),
+              })
+            : $t('meetings.card.no_agenda')
+        }}
       </p>
-      <p v-if="meeting.has_protocol || meeting.has_report" class="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground" data-slot="meeting-card-documents">
+      <p
+        v-if="meeting.has_protocol || meeting.has_report"
+        class="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground"
+        data-slot="meeting-card-documents"
+      >
         <span v-if="meeting.has_protocol" class="inline-flex items-center gap-1">
           <FileCheck class="size-3.5" aria-hidden="true" />
           {{ $t('Protokolas') }}
@@ -122,7 +134,8 @@ const heading = computed(() => {
     return $t('Sprendimas el. paštu');
   }
 
-  return props.meeting.type === MeetingType.Remote ? $t('Nuotolinis posėdis') : withoutDate ?? $t('meetings.card.fallback_title');
+  return props.meeting.type === MeetingType.Remote
+    ? $t('Nuotolinis posėdis')
+    : (withoutDate ?? $t('meetings.card.fallback_title'));
 });
-
 </script>

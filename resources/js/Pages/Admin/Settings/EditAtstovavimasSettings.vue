@@ -52,7 +52,9 @@
             />
             <span class="space-y-0.5">
               <span class="block font-medium">{{ scope.label }}</span>
-              <span class="block text-xs text-muted-foreground">{{ $t(`settings.atstovavimas_settings.counted_scopes.${scope.value}`) }}</span>
+              <span class="block text-xs text-muted-foreground">{{
+                $t(`settings.atstovavimas_settings.counted_scopes.${scope.value}`)
+              }}</span>
             </span>
           </label>
         </fieldset>
@@ -118,12 +120,12 @@ import { BarChart3, Building2, CalendarRange } from '@lucide/vue';
 import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { TypeTreeMultiSelect, TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { formatDate } from '@/Utils/dateTime';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { TypeTreeMultiSelect, TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 
 interface InstitutionType {
   id: number;
@@ -132,31 +134,36 @@ interface InstitutionType {
   parent_id: number | null;
 }
 
-const props = withDefaults(defineProps<{
-  canEdit: boolean;
-  baseline_cadence_id?: string | null;
-  baseline_cadences?: { id: string; label: string; start_date: string; end_date: string }[];
-  student_rep_root_type_id?: number | null;
-  per_body_type_ids?: number[];
-  study_program_committee_type_ids?: number[];
-  institution_types?: InstitutionType[];
-  counted_institution_scopes?: string[];
-  institution_scopes?: { value: string; label: string }[];
-}>(), {
-  baseline_cadence_id: null,
-  baseline_cadences: () => [],
-  student_rep_root_type_id: null,
-  per_body_type_ids: () => [],
-  study_program_committee_type_ids: () => [],
-  institution_types: () => [],
-  counted_institution_scopes: () => ['vu'],
-  institution_scopes: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    canEdit: boolean;
+    baseline_cadence_id?: string | null;
+    baseline_cadences?: { id: string; label: string; start_date: string; end_date: string }[];
+    student_rep_root_type_id?: number | null;
+    per_body_type_ids?: number[];
+    study_program_committee_type_ids?: number[];
+    institution_types?: InstitutionType[];
+    counted_institution_scopes?: string[];
+    institution_scopes?: { value: string; label: string }[];
+  }>(),
+  {
+    baseline_cadence_id: null,
+    baseline_cadences: () => [],
+    student_rep_root_type_id: null,
+    per_body_type_ids: () => [],
+    study_program_committee_type_ids: () => [],
+    institution_types: () => [],
+    counted_institution_scopes: () => ['vu'],
+    institution_scopes: () => [],
+  },
+);
 
-const cadenceOptions = computed(() => props.baseline_cadences.map(cadence => ({
-  value: cadence.id,
-  label: `${cadence.label} · ${formatDate(cadence.start_date)} – ${formatDate(cadence.end_date)}`,
-})));
+const cadenceOptions = computed(() =>
+  props.baseline_cadences.map((cadence) => ({
+    value: cadence.id,
+    label: `${cadence.label} · ${formatDate(cadence.start_date)} – ${formatDate(cadence.end_date)}`,
+  })),
+);
 
 const form = useForm({
   baseline_cadence_id: props.baseline_cadence_id,
@@ -166,11 +173,12 @@ const form = useForm({
   counted_institution_scopes: [...props.counted_institution_scopes],
 });
 
-const listError = (field: 'per_body_type_ids' | 'study_program_committee_type_ids') => form.errors[field]
-  ?? Object.entries(form.errors).find(([key]) => key.startsWith(`${field}.`))?.[1];
+const listError = (field: 'per_body_type_ids' | 'study_program_committee_type_ids') =>
+  form.errors[field] ??
+  Object.entries(form.errors).find(([key]) => key.startsWith(`${field}.`))?.[1];
 
 function toggleScope(scope: string, checked: boolean): void {
-  const rest = form.counted_institution_scopes.filter(value => value !== scope);
+  const rest = form.counted_institution_scopes.filter((value) => value !== scope);
   form.counted_institution_scopes = checked ? [...rest, scope] : rest;
 }
 

@@ -13,8 +13,28 @@ const cart = {
   expiresAt: null,
   ttlDays: 14,
   items: [
-    { id: 1, resource_id: 'resource-1', name: 'Projektorius', tenant_shortname: 'VU SA', image_url: null, capacity: 3, quantity: 1, available: 3, problem: null },
-    { id: 2, resource_id: 'resource-2', name: 'Garso kolonėlė', tenant_shortname: 'VU SA MIF', image_url: null, capacity: 2, quantity: 2, available: 2, problem: null },
+    {
+      id: 1,
+      resource_id: 'resource-1',
+      name: 'Projektorius',
+      tenant_shortname: 'VU SA',
+      image_url: null,
+      capacity: 3,
+      quantity: 1,
+      available: 3,
+      problem: null,
+    },
+    {
+      id: 2,
+      resource_id: 'resource-2',
+      name: 'Garso kolonėlė',
+      tenant_shortname: 'VU SA MIF',
+      image_url: null,
+      capacity: 2,
+      quantity: 2,
+      available: 2,
+      problem: null,
+    },
   ],
 };
 

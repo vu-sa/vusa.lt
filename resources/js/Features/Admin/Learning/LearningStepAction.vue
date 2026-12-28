@@ -1,5 +1,13 @@
 <template>
-  <Button v-if="recordsMeeting" type="button" v-bind="look" size="sm" class="min-w-0" data-slot="learning-step-action" @click="open({ flow: 'meeting.create' })">
+  <Button
+    v-if="recordsMeeting"
+    type="button"
+    v-bind="look"
+    size="sm"
+    class="min-w-0"
+    data-slot="learning-step-action"
+    @click="open({ flow: 'meeting.create' })"
+  >
     <span class="min-w-0 truncate">{{ label }}</span>
   </Button>
   <component
@@ -13,15 +21,19 @@
     data-slot="learning-step-action"
   >
     <span class="min-w-0 truncate">{{ label }}</span>
-    <component :is="opensElsewhere ? ArrowUpRight : ArrowRight" class="size-4 shrink-0" aria-hidden="true" />
+    <component
+      :is="opensElsewhere ? ArrowUpRight : ArrowRight"
+      class="size-4 shrink-0"
+      aria-hidden="true"
+    />
   </component>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowRight, ArrowUpRight } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { Button, buttonVariants } from '@/Components/ui/button';
 import { useActionWindow } from '@/Composables/useActionWindow';
@@ -38,11 +50,14 @@ const { open } = useActionWindow();
 /** Steps whose controls (install, browser permission) live on the step page. */
 const WIDGET_STEPS = ['install_app', 'browser_push'];
 const isDocument = computed(() => 'source' in props.step);
-const sourceHref = computed(() => 'source' in props.step ? safeHref(props.step.source?.url) : null);
+const sourceHref = computed(() =>
+  'source' in props.step ? safeHref(props.step.source?.url) : null,
+);
 // An article without a document is read on its own page.
 const href = computed(() => {
   if (isDocument.value) return sourceHref.value ?? route('knowledgeItems.show', props.step.id);
-  if (!props.onStepPage && 'key' in props.step && WIDGET_STEPS.includes(props.step.key ?? '')) return route('learningSteps.show', props.step.id);
+  if (!props.onStepPage && 'key' in props.step && WIDGET_STEPS.includes(props.step.key ?? ''))
+    return route('learningSteps.show', props.step.id);
   return safeHref('actionUrl' in props.step ? props.step.actionUrl : null);
 });
 const recordsMeeting = computed(() => 'recordsMeeting' in props.step && props.step.recordsMeeting);
@@ -60,8 +75,10 @@ const opensElsewhere = computed(() => {
 const isResolved = computed(() => props.step.state === 'done' || props.step.state === 'skipped');
 // Importance sets the weight until the step is done: essential is the brand fill, recommended an outline, the rest plain.
 const look = computed(() => {
-  if (!isResolved.value && props.step.importance === LearningImportance.Essential) return { variant: 'brand', voice: 'sentence' } as const;
-  if (!isResolved.value && props.step.importance === LearningImportance.Recommended) return { variant: 'outline', voice: 'sentence' } as const;
+  if (!isResolved.value && props.step.importance === LearningImportance.Essential)
+    return { variant: 'brand', voice: 'sentence' } as const;
+  if (!isResolved.value && props.step.importance === LearningImportance.Recommended)
+    return { variant: 'outline', voice: 'sentence' } as const;
   return { variant: 'ghost', voice: 'sentence' } as const;
 });
 </script>

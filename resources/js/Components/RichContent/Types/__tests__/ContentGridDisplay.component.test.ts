@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import DecorativeElement from '@/Components/RichContent/DecorativeElement.vue';
 
-import ContentGridDisplay from '../ContentGridDisplay.vue';
 import { resolveBand } from '../../bandLayout';
+import ContentGridDisplay from '../ContentGridDisplay.vue';
 
 describe('ContentGridDisplay', () => {
   it('renders a card cell through RCFeatureCard', () => {
@@ -18,7 +18,16 @@ describe('ContentGridDisplay', () => {
             },
             {
               width: 'col-span-5',
-              content: { type: 'card', value: { image: '/x.jpg', imageAlt: 'X', title: 'Kortelė', description: 'Aprašymas', href: '#' } },
+              content: {
+                type: 'card',
+                value: {
+                  image: '/x.jpg',
+                  imageAlt: 'X',
+                  title: 'Kortelė',
+                  description: 'Aprašymas',
+                  href: '#',
+                },
+              },
             },
           ],
         },
@@ -28,7 +37,9 @@ describe('ContentGridDisplay', () => {
 
     const wrapper = mount(ContentGridDisplay, {
       props: { element },
-      global: { stubs: { SmartLink: { props: ['href'], template: '<a :href="href"><slot /></a>' } } },
+      global: {
+        stubs: { SmartLink: { props: ['href'], template: '<a :href="href"><slot /></a>' } },
+      },
     });
 
     expect(wrapper.text()).toContain('Kortelė');
@@ -53,7 +64,9 @@ describe('ContentGridDisplay', () => {
 
   it('has no background/padding by default, so existing grids look unchanged', () => {
     const element = {
-      json_content: [{ columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }] }],
+      json_content: [
+        { columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }] },
+      ],
       options: { gap: 'gap-4', mobileStacking: true, equalHeight: false },
     };
     const wrapper = mount(ContentGridDisplay, { props: { element } });
@@ -62,8 +75,17 @@ describe('ContentGridDisplay', () => {
 
   it('renders the alternating tint and a title in the tinted automatic slot', () => {
     const element = {
-      json_content: [{ columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }] }],
-      options: { gap: 'gap-4', mobileStacking: true, equalHeight: false, presentation: 'auto' as const, width: 'full' as const, title: 'Apie mus' },
+      json_content: [
+        { columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }] },
+      ],
+      options: {
+        gap: 'gap-4',
+        mobileStacking: true,
+        equalHeight: false,
+        presentation: 'auto' as const,
+        width: 'full' as const,
+        title: 'Apie mus',
+      },
     };
     const band = resolveBand({ type: 'content-grid', options: element.options }, 1);
     const wrapper = mount(ContentGridDisplay, { props: { element, band } });

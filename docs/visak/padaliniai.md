@@ -93,13 +93,13 @@ posėdžius ir neskaičiuojamos.
 
 Archyvuotos institucijos laiko juostoje nerodomos, įskaitant susijusias institucijas.
 
-| Institucija | Kaip rodoma |
-|---|---|
-| Visos padalinio institucijos, jei rodomi jo rodikliai | Pilnai |
-| Tavo institucijos ir tos, kurias administruoji kaip sekretorius | Pilnai |
-| Institucijos, su kuriomis tavo institucija susieta [ryšiu](/sistema/rysiai) | Pilnai |
-| Institucijos, kurios pačios susietos su tavo institucija (vienpusiu ryšiu) | Tik skaitymui, posėdžiai be darbotvarkių |
-| Viešai posėdžiaujančios institucijos bet kuriame padalinyje | Tik skaitymui |
+| Institucija                                                                 | Kaip rodoma                              |
+| --------------------------------------------------------------------------- | ---------------------------------------- |
+| Visos padalinio institucijos, jei rodomi jo rodikliai                       | Pilnai                                   |
+| Tavo institucijos ir tos, kurias administruoji kaip sekretorius             | Pilnai                                   |
+| Institucijos, su kuriomis tavo institucija susieta [ryšiu](/sistema/rysiai) | Pilnai                                   |
+| Institucijos, kurios pačios susietos su tavo institucija (vienpusiu ryšiu)  | Tik skaitymui, posėdžiai be darbotvarkių |
+| Viešai posėdžiaujančios institucijos bet kuriame padalinyje                 | Tik skaitymui                            |
 
 **Tik skaitymui** rodomos institucijos neturi būsenos, o jų posėdžiai neturi užpildymo informacijos
 (ar įkeltas protokolas, ar užpildyta darbotvarkė). Kitų institucijų posėdžiai nerodomi visai.
@@ -139,11 +139,11 @@ atsisiųsti paveikslą (PNG) ar duomenis (CSV).
 
 Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 
-| Kortelė | Keli padaliniai | Vienas padalinys |
-|---|---|---|
-| Apžvalga | **Institucijos pagal padalinį**, institucijų būklė | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos, institucijos pagal tipą, institucijų būklė |
-| Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas |
-| Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
+| Kortelė   | Keli padaliniai                                                                             | Vienas padalinys                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Apžvalga  | **Institucijos pagal padalinį**, institucijų būklė                                          | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos, institucijos pagal tipą, institucijų būklė |
+| Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas                                                                                         |
+| Atstovai  | Pareigybės pagal padalinį                                                                   | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje                                                          |
 
 **Klausimai pagal šabloną.** Filtre pasirinkus institucijų tipą, kuris turi [klausimų šabloną](/visak/darbotvarkes-klausimai#sablonai)
 (pvz., PAK), kortelėje **Apžvalga** atsiranda to šablono diagrama. Kiekvienas kvadratas yra vienas svarstymas, o
@@ -280,11 +280,11 @@ neatsakytas užklausas atstovams ir greičiau kraunasi atitolinus vaizdą. Išsa
 
 Rodomi trys pasirinktų padalinių rodikliai:
 
-| Rodiklis | Kas skaičiuojama |
-|---|---|
-| Posėdis užfiksuotas per 7 d. | Jau įvykusių, sistemoje užregistruotų posėdžių dalis, kurių įrašas sukurtas iki posėdžio arba per 7 dienas po jo pradžios. Darbotvarkės užpildymas šiuo rodikliu nematuojamas. Neužregistruotų posėdžių sistema nežino. |
+| Rodiklis                         | Kas skaičiuojama                                                                                                                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Posėdis užfiksuotas per 7 d.     | Jau įvykusių, sistemoje užregistruotų posėdžių dalis, kurių įrašas sukurtas iki posėdžio arba per 7 dienas po jo pradžios. Darbotvarkės užpildymas šiuo rodikliu nematuojamas. Neužregistruotų posėdžių sistema nežino.     |
 | Užpildyti darbotvarkės klausimai | Nurodytas klausimo tipas; balsavimo klausimui užpildytas pagrindinis balsavimas, o jei jo nėra – visi balsavimai. VU valdymo organuose taip pat būtinas studentų atstovo balsas. Nebalsuojamiems klausimams balsų nereikia. |
-| Įvykdytos užduotys | Laikotarpiu sukurtų institucijos ar posėdžio užduočių dalis, kurios dabar įvykdytos. Asmeninės ir rezervacijų užduotys neįtraukiamos. |
+| Įvykdytos užduotys               | Laikotarpiu sukurtų institucijos ar posėdžio užduočių dalis, kurios dabar įvykdytos. Asmeninės ir rezervacijų užduotys neįtraukiamos.                                                                                       |
 
 **Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Kiekvieno rodiklio eilutėje pilnas taškas rodo dabartinę kadenciją, o tuščiaviduris – palyginimo; abu pavadinti šalia. Tikslios datos ir skaičiavimo taisyklės pateikiamos išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
 
@@ -298,12 +298,12 @@ Tai **retrospektyvus** skaičiavimas pagal dabar išlikusius įrašus, ne tiksli
 
 Puslapį atidaryti gali **kiekvienas** prisijungęs narys.
 
-| Atsakomybė | Rodikliai | Laiko juosta | Atviros užduotys |
-|---|---|---|---|
-| Narys be atsakomybės, **Atstovauti studentams (-ėms) savo darinyje** | – | Viešos, savo ir susijusios institucijos | – |
-| **Redaguoti vusa.lt padalinio puslapio informaciją** | Savo padalinio | Savo padalinys pilnai, kitur – viešos | – |
-| **Vadovauti padaliniui**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** | Savo padalinio | Savo padalinys pilnai, kitur – viešos | ✓ |
-| **Matyti visas VU SA atstovavimo veiklas**, **Revizuoti VU SA veiklą**, **Pilnai administruoti ir matyti vusa.lt** | Visų padalinių | Visi padaliniai pilnai | ✓ |
+| Atsakomybė                                                                                                         | Rodikliai      | Laiko juosta                            | Atviros užduotys |
+| ------------------------------------------------------------------------------------------------------------------ | -------------- | --------------------------------------- | ---------------- |
+| Narys be atsakomybės, **Atstovauti studentams (-ėms) savo darinyje**                                               | –              | Viešos, savo ir susijusios institucijos | –                |
+| **Redaguoti vusa.lt padalinio puslapio informaciją**                                                               | Savo padalinio | Savo padalinys pilnai, kitur – viešos   | –                |
+| **Vadovauti padaliniui**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**                                | Savo padalinio | Savo padalinys pilnai, kitur – viešos   | ✓                |
+| **Matyti visas VU SA atstovavimo veiklas**, **Revizuoti VU SA veiklą**, **Pilnai administruoti ir matyti vusa.lt** | Visų padalinių | Visi padaliniai pilnai                  | ✓                |
 
 Laiko juosta atsidaro su tais pačiais padaliniais, kurių rodikliai rodomi. Kas rodiklių nemato, tam
 laiko juosta pirmą kartą atsidaro su jo institucijų padaliniais, o vėliau – su paskutiniu

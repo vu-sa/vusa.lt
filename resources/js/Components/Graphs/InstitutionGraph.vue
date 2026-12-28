@@ -6,7 +6,7 @@
     <svg ref="svgRef" class="size-full cursor-grab active:cursor-grabbing" />
 
     <!-- Mode toggle -->
-    <div v-if="hasTypeMode" class="absolute left-3 top-3">
+    <div v-if="hasTypeMode" class="absolute top-3 left-3">
       <SegmentedToggle
         voice="sentence"
         :model-value="mode"
@@ -17,7 +17,7 @@
     </div>
 
     <!-- Zoom controls -->
-    <div class="absolute right-3 top-3 flex flex-col gap-1">
+    <div class="absolute top-3 right-3 flex flex-col gap-1">
       <button
         type="button"
         :title="$t('common.zoom_in')"
@@ -45,13 +45,18 @@
     </div>
 
     <!-- Legend -->
-    <div class="absolute bottom-3 left-3 rounded-lg border bg-background/90 p-3 text-xs backdrop-blur">
+    <div
+      class="absolute bottom-3 left-3 rounded-lg border bg-background/90 p-3 text-xs backdrop-blur"
+    >
       <p class="mb-1.5 font-semibold text-muted-foreground">
         {{ $t(legendTitle) }}
       </p>
       <ul class="space-y-1">
         <li v-for="entry in legendEntries" :key="entry.key" class="flex items-center gap-2">
-          <span class="inline-block h-0.5 w-5 rounded-full" :style="{ backgroundColor: entry.color }" />
+          <span
+            class="inline-block h-0.5 w-5 rounded-full"
+            :style="{ backgroundColor: entry.color }"
+          />
           <span>{{ $t(entry.labelKey) }}</span>
         </li>
       </ul>
@@ -83,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { ArrowLeftRight, ArrowRight, Maximize, Minus, Plus } from '@lucide/vue';
 import {
   type D3DragEvent,
   drag,
@@ -104,13 +109,21 @@ import {
   zoomIdentity,
 } from 'd3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeftRight, ArrowRight, Maximize, Minus, Plus } from '@lucide/vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
-import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 
-import { EDGE_TYPE_STYLES, edgeCategory, edgeTypeColor, type RelationshipType, type RelationshipScope, SCOPE_STYLES, scopeColor } from './relationshipColors';
+import {
+  EDGE_TYPE_STYLES,
+  edgeCategory,
+  edgeTypeColor,
+  type RelationshipType,
+  type RelationshipScope,
+  SCOPE_STYLES,
+  scopeColor,
+} from './relationshipColors';
 
 const { isReducedMotion } = useAccessibilityPreferences();
 
@@ -167,8 +180,12 @@ const modeOptions = computed(() => [
   { value: 'types' as const, label: $t('Tipai') },
 ]);
 
-const activeNodesRaw = computed(() => (mode.value === 'types' ? (props.types ?? []) : props.institutions));
-const activeEdgesRaw = computed(() => (mode.value === 'types' ? (props.typeRelationships ?? []) : props.institutionRelationships));
+const activeNodesRaw = computed(() =>
+  mode.value === 'types' ? (props.types ?? []) : props.institutions,
+);
+const activeEdgesRaw = computed(() =>
+  mode.value === 'types' ? (props.typeRelationships ?? []) : props.institutionRelationships,
+);
 
 function setMode(next: GraphMode) {
   if (mode.value === next) {
@@ -192,24 +209,29 @@ const tooltip = reactive<{
  */
 const legendEntries = computed(() => {
   if (mode.value === 'types') {
-    const present = new Set(activeEdgesRaw.value.map(r => (r.cross_tenant ? 'cross-tenant' : 'within-tenant')));
+    const present = new Set(
+      activeEdgesRaw.value.map((r) => (r.cross_tenant ? 'cross-tenant' : 'within-tenant')),
+    );
     return (Object.keys(SCOPE_STYLES) as RelationshipScope[])
-      .filter(scope => present.has(scope))
-      .map(scope => ({ key: scope, ...SCOPE_STYLES[scope] }));
+      .filter((scope) => present.has(scope))
+      .map((scope) => ({ key: scope, ...SCOPE_STYLES[scope] }));
   }
-  const present = new Set(activeEdgesRaw.value.map(r => edgeCategory(r)));
+  const present = new Set(activeEdgesRaw.value.map((r) => edgeCategory(r)));
   return (Object.keys(EDGE_TYPE_STYLES) as RelationshipType[])
-    .filter(type => present.has(type))
-    .map(type => ({ key: type, ...EDGE_TYPE_STYLES[type] }));
+    .filter((type) => present.has(type))
+    .map((type) => ({ key: type, ...EDGE_TYPE_STYLES[type] }));
 });
 
 const legendTitle = computed(() =>
-  mode.value === 'types' ? 'relationships.graph.scope_legend_title' : 'relationships.graph.legend_title');
+  mode.value === 'types'
+    ? 'relationships.graph.scope_legend_title'
+    : 'relationships.graph.legend_title',
+);
 
 const resolveName = (name: unknown): string => getTranslatedValue(name);
 
 function buildNodes(): GraphNode[] {
-  return activeNodesRaw.value.map(item => ({
+  return activeNodesRaw.value.map((item) => ({
     id: String(item.id),
     label: resolveName(item.name),
     inactive: mode.value === 'institutions' && (item.is_active === false || item.is_active === 0),
@@ -218,17 +240,19 @@ function buildNodes(): GraphNode[] {
 }
 
 function buildEdges(nodeIds: Set<string>): GraphEdge[] {
-  return activeEdgesRaw.value
-    .map((relationship): GraphEdge => ({
-      source: String(relationship.source),
-      target: String(relationship.target),
-      type: edgeCategory(relationship),
-      scope: relationship.cross_tenant ? 'cross-tenant' : 'within-tenant',
-      mutual: Boolean(relationship.mutual),
-      kindLabel: relationship.kind_label ?? null,
-    }))
-    // Drop dangling edges that reference an institution not in the node set.
-    .filter(edge => nodeIds.has(edge.source as string) && nodeIds.has(edge.target as string));
+  return (
+    activeEdgesRaw.value
+      .map((relationship): GraphEdge => ({
+        source: String(relationship.source),
+        target: String(relationship.target),
+        type: edgeCategory(relationship),
+        scope: relationship.cross_tenant ? 'cross-tenant' : 'within-tenant',
+        mutual: Boolean(relationship.mutual),
+        kindLabel: relationship.kind_label ?? null,
+      }))
+      // Drop dangling edges that reference an institution not in the node set.
+      .filter((edge) => nodeIds.has(edge.source as string) && nodeIds.has(edge.target as string))
+  );
 }
 
 function nodeRadius(node: GraphNode): number {
@@ -290,9 +314,10 @@ function highlightNode(node: GraphNode) {
     return;
   }
   const neighbors = adjacency.get(node.id) ?? new Set<string>();
-  nodeSelection.style('opacity', d => (d.id === node.id || neighbors.has(d.id) ? 1 : 0.12));
-  linkSelection.style('opacity', d =>
-    edgeId(d.source) === node.id || edgeId(d.target) === node.id ? 1 : 0.08);
+  nodeSelection.style('opacity', (d) => (d.id === node.id || neighbors.has(d.id) ? 1 : 0.12));
+  linkSelection.style('opacity', (d) =>
+    edgeId(d.source) === node.id || edgeId(d.target) === node.id ? 1 : 0.08,
+  );
 }
 
 function highlightEdge(edge: GraphEdge) {
@@ -301,8 +326,8 @@ function highlightEdge(edge: GraphEdge) {
   }
   const s = edgeId(edge.source);
   const t = edgeId(edge.target);
-  nodeSelection.style('opacity', d => (d.id === s || d.id === t ? 1 : 0.12));
-  linkSelection.style('opacity', d => (d === edge ? 1 : 0.08));
+  nodeSelection.style('opacity', (d) => (d.id === s || d.id === t ? 1 : 0.12));
+  linkSelection.style('opacity', (d) => (d === edge ? 1 : 0.08));
 }
 
 function showEdgeTooltip(event: MouseEvent, edge: GraphEdge) {
@@ -310,11 +335,15 @@ function showEdgeTooltip(event: MouseEvent, edge: GraphEdge) {
   if (!bounds) {
     return;
   }
-  const scopeKey = edge.scope === 'cross-tenant'
-    ? 'relationships.graph.scope_cross_tenant'
-    : 'relationships.graph.scope_within_tenant';
+  const scopeKey =
+    edge.scope === 'cross-tenant'
+      ? 'relationships.graph.scope_cross_tenant'
+      : 'relationships.graph.scope_within_tenant';
   tooltip.title = edge.kindLabel ?? $t(EDGE_TYPE_STYLES[edge.type].labelKey);
-  tooltip.subtitle = mode.value === 'types' ? $t(scopeKey) : `${$t(EDGE_TYPE_STYLES[edge.type].labelKey)} · ${$t(scopeKey)}`;
+  tooltip.subtitle =
+    mode.value === 'types'
+      ? $t(scopeKey)
+      : `${$t(EDGE_TYPE_STYLES[edge.type].labelKey)} · ${$t(scopeKey)}`;
   tooltip.bidirectional = edge.mutual;
   tooltip.x = event.clientX - bounds.left + 12;
   tooltip.y = event.clientY - bounds.top + 12;
@@ -360,7 +389,8 @@ function setupMarkers(defs: Selection<SVGDefsElement, unknown, null, undefined>)
     { id: 'graph-arrow-start', refX: 0, path: 'M9,-4L0,0L9,4' },
   ];
   for (const marker of markers) {
-    defs.append('marker')
+    defs
+      .append('marker')
       .attr('id', marker.id)
       .attr('viewBox', '0 -5 10 10')
       .attr('refX', marker.refX)
@@ -384,7 +414,7 @@ function render() {
   const height = wrapper.value.clientHeight || 600;
 
   const nodes = buildNodes();
-  const nodeIds = new Set(nodes.map(n => n.id));
+  const nodeIds = new Set(nodes.map((n) => n.id));
   const edges = buildEdges(nodeIds);
   buildAdjacency(edges);
 
@@ -404,19 +434,16 @@ function render() {
 
   // Edge groups: a visible line + a wide transparent hit area for easy hovering.
   const linkGroup = root.append('g').attr('fill', 'none');
-  linkSelection = linkGroup
-    .selectAll<SVGGElement, GraphEdge>('g')
-    .data(edges)
-    .join('g');
+  linkSelection = linkGroup.selectAll<SVGGElement, GraphEdge>('g').data(edges).join('g');
 
   linkSelection
     .append('line')
     .attr('class', 'graph-edge-visible')
-    .attr('stroke', d => colorForEdge(d))
+    .attr('stroke', (d) => colorForEdge(d))
     .attr('stroke-width', 1.8)
     .attr('stroke-opacity', 0.7)
     .attr('marker-end', 'url(#graph-arrow-end)')
-    .attr('marker-start', d => (d.mutual ? 'url(#graph-arrow-start)' : null));
+    .attr('marker-start', (d) => (d.mutual ? 'url(#graph-arrow-start)' : null));
 
   linkSelection
     .append('line')
@@ -442,8 +469,7 @@ function render() {
       if (selectedEdge === d) {
         selectedEdge = null;
         clearHighlight();
-      }
-      else {
+      } else {
         selectedEdge = d;
         highlightEdge(d);
       }
@@ -465,16 +491,17 @@ function render() {
 
   nodeSelection
     .append('text')
-    .attr('x', d => nodeRadius(d) + 4)
+    .attr('x', (d) => nodeRadius(d) + 4)
     .attr('y', '0.31em')
     .attr('paint-order', 'stroke')
     .attr('stroke-width', 3)
     .attr('class', 'text-[13px] font-semibold fill-foreground stroke-background')
-    .text(d => d.label);
+    .text((d) => d.label);
 
-  nodeSelection.filter(d => Boolean(d.inactive))
+  nodeSelection
+    .filter((d) => Boolean(d.inactive))
     .append('text')
-    .attr('x', d => nodeRadius(d) + 4)
+    .attr('x', (d) => nodeRadius(d) + 4)
     .attr('y', '1.7em')
     .attr('class', 'text-xs fill-status-neutral')
     .text($t('common.archive.status'));
@@ -506,10 +533,21 @@ function render() {
 
   // Simulation
   simulation = forceSimulation<GraphNode, GraphEdge>(nodes)
-    .force('link', forceLink<GraphNode, GraphEdge>(edges).id(d => d.id).distance(110).strength(0.4))
+    .force(
+      'link',
+      forceLink<GraphNode, GraphEdge>(edges)
+        .id((d) => d.id)
+        .distance(110)
+        .strength(0.4),
+    )
     .force('charge', forceManyBody().strength(-380))
     .force('center', forceCenter(0, 0))
-    .force('collide', forceCollide<GraphNode>().radius(d => nodeRadius(d) + 22).iterations(2))
+    .force(
+      'collide',
+      forceCollide<GraphNode>()
+        .radius((d) => nodeRadius(d) + 22)
+        .iterations(2),
+    )
     .force('x', forceX().strength(0.04))
     .force('y', forceY().strength(0.04));
 
@@ -537,7 +575,7 @@ function render() {
         .attr('y2', ty - uy * targetPad);
     });
 
-    nodeSelection?.attr('transform', d => `translate(${d.x ?? 0},${d.y ?? 0})`);
+    nodeSelection?.attr('transform', (d) => `translate(${d.x ?? 0},${d.y ?? 0})`);
   };
   simulation.on('tick', updatePositions);
   if (isReducedMotion.value) {
@@ -593,7 +631,13 @@ onMounted(() => {
 });
 
 watch(
-  () => [mode.value, props.institutions, props.institutionRelationships, props.types, props.typeRelationships],
+  () => [
+    mode.value,
+    props.institutions,
+    props.institutionRelationships,
+    props.types,
+    props.typeRelationships,
+  ],
   () => {
     simulation?.stop();
     render();

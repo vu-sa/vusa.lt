@@ -82,17 +82,17 @@ Nauja sritis nurodo, kuri atsakomybė ir kurie pareigybių tipai atlieka sistemo
 
 Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
 
-- **Atsakomybių paskirtys**: kuri atsakomybė laikoma *studentų atstovavimu*, *studentų atstovų
-  koordinavimu*, *narių registracija* ir *rezervacijų administravimu*. Pagal jas sistema randa žmones – kam siųsti užduotis,
+- **Atsakomybių paskirtys**: kuri atsakomybė laikoma _studentų atstovavimu_, _studentų atstovų
+  koordinavimu_, _narių registracija_ ir _rezervacijų administravimu_. Pagal jas sistema randa žmones – kam siųsti užduotis,
   registracijas ir pranešimus. Viena atsakomybė gali atlikti tik vieną paskirtį. Kaip tai veikia,
   aprašyta [Atsakomybėse](/pagrindai/atsakomybes#paskirtys).
-- **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip *Koordinatoriai* ir *Kuratoriai*
+- **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip _Koordinatoriai_ ir _Kuratoriai_
   padalinių kontaktų puslapiuose. Mentoriai yra kuratoriai, kuruojantys
   [anglų kalba](/organizacija/pareigybes#kuravimo-kalba), todėl atskiro tipo jiems nereikia. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
 
 Čia pat pasirenkamas **valdybos institucijų tipas**. Padalinio, turinčio aktyvią šio tipo ar jo potipio
-instituciją, kontaktuose atsiranda kortelė *Valdyba* (`/kontaktai/valdyba`) su jos nariais ir nuoroda į
+instituciją, kontaktuose atsiranda kortelė _Valdyba_ (`/kontaktai/valdyba`) su jos nariais ir nuoroda į
 atskirą valdybos puslapį. Šio institucijų tipo ištrinti negalima.
 
 <ChangelogNote date="2026-12-25" title="Valdyba padalinio kontaktuose">
@@ -110,7 +110,7 @@ Paskirtį atliekančios atsakomybės ar kontaktuose naudojamo tipo ištrinti neg
 Adresas: `/mano/settings/forms`. Čia nurodomos pagrindinės platformos registracijos anketos (bet kurią jų galima palikti „Nepasirinkta (išjungta)“):
 
 - **Narių registracijos forma**: forma, kuria viešai registruojasi nauji VU SA nariai.
-- **Kas gauna registracijas**: registracijas gauna ir mato *narių registracijos* paskirtį turinčios
+- **Kas gauna registracijas**: registracijas gauna ir mato _narių registracijos_ paskirtį turinčios
   atsakomybės pareigybės savo padalinyje. Puslapyje matyti, kuriuose padaliniuose registracijų
   niekas negauna.
 - **Studentų atstovų registracijos forma**: forma, kuria studentai registruojasi tapti atstovais VU organuose.
@@ -223,7 +223,7 @@ Adresas: `/mano/settings/keys`. Kortelę ir puslapį mato tik superadministrator
 ir pavadinimai, pačių raktų įrašyti nereikia.
 
 - **Microsoft prisijungimas** ir **SharePoint** rodomi visada. Jų datas rasi Entra administravimo
-  centre, programos skiltyje *Certificates & secrets*.
+  centre, programos skiltyje _Certificates & secrets_.
 - **Kiti raktai** – savo sąrašas. Kiekvienam nurodomas pavadinimas ir data, iki kada raktas galioja.
 
 Kada įspėjama, aprašyta [Sistemos būsenoje](/sistema/sistemos-busena#raktu-galiojimas).
@@ -233,13 +233,13 @@ ir paspausk **Išsaugoti**.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio administratoriai | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
-|---|---|---|---|
-| Peržiūrėti nustatymų puslapius | – | ✓ | ✓ |
-| Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | – | – | ✓ |
-| Matyti ir keisti raktų galiojimo datas | – | – | ✓ |
-| Kurti ir keisti bendras VU SA kadencijas | – | – | ✓ |
-| Kurti ir keisti institucijų kadencijas | ✓, savo padalinyje | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓ |
+| Veiksmas                                                                                   | Padalinio administratoriai | Revizoriai ir vusa.lt administratoriai                      | Superadministratorius |
+| ------------------------------------------------------------------------------------------ | -------------------------- | ----------------------------------------------------------- | --------------------- |
+| Peržiūrėti nustatymų puslapius                                                             | –                          | ✓                                                           | ✓                     |
+| Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | –                          | –                                                           | ✓                     |
+| Matyti ir keisti raktų galiojimo datas                                                     | –                          | –                                                           | ✓                     |
+| Kurti ir keisti bendras VU SA kadencijas                                                   | –                          | –                                                           | ✓                     |
+| Kurti ir keisti institucijų kadencijas                                                     | ✓, savo padalinyje         | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓                     |
 
 Šias atsakomybes turi:
 

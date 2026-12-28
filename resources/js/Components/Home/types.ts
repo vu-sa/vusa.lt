@@ -1,5 +1,8 @@
-import type { InstitutionActivityInsight, InstitutionActivityStatusName } from '@/Types/InstitutionActivity';
 import type { InstitutionScope } from '@/Types/enums';
+import type {
+  InstitutionActivityInsight,
+  InstitutionActivityStatusName,
+} from '@/Types/InstitutionActivity';
 import type { ImageData } from '@/Types/media';
 
 export type { InstitutionActivityInsight };

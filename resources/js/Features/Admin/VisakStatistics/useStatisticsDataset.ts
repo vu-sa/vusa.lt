@@ -2,7 +2,13 @@ import { shallowRef, ref, watch, type Ref } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 
-import type { StatisticsComparison, StatisticsCoverage, StatisticsMeetings, StatisticsRecords, StatisticsTemplates } from './types';
+import type {
+  StatisticsComparison,
+  StatisticsCoverage,
+  StatisticsMeetings,
+  StatisticsRecords,
+  StatisticsTemplates,
+} from './types';
 
 interface StatisticsDatasets {
   coverage: StatisticsCoverage;
@@ -31,38 +37,41 @@ export function useStatisticsDataset<Group extends keyof StatisticsDatasets>(
 
   let loaded: StatisticsQuery | undefined;
 
-  watch([filters, enabled, attempt], async ([query, active], _, onCleanup) => {
-    // Leaving a tab and coming back needs no second request.
-    if (loaded === query) {
-      return;
-    }
-    loaded = undefined;
-    data.value = undefined;
-    failed.value = false;
-    if (!active) {
-      return;
-    }
-
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-    try {
-      const result = await apiRequest<StatisticsDatasets[Group]>(
-        route('api.v1.admin.visak.statistics', { group, ...query }),
-        { signal: controller.signal },
-      );
-
-      if (!controller.signal.aborted) {
-        data.value = result.data ?? undefined;
-        failed.value = !result.ok || result.data === null;
-        loaded = failed.value ? undefined : query;
+  watch(
+    [filters, enabled, attempt],
+    async ([query, active], _, onCleanup) => {
+      // Leaving a tab and coming back needs no second request.
+      if (loaded === query) {
+        return;
       }
-    }
-    catch {
-      if (!controller.signal.aborted) {
-        failed.value = true;
+      loaded = undefined;
+      data.value = undefined;
+      failed.value = false;
+      if (!active) {
+        return;
       }
-    }
-  }, { immediate: true });
+
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      try {
+        const result = await apiRequest<StatisticsDatasets[Group]>(
+          route('api.v1.admin.visak.statistics', { group, ...query }),
+          { signal: controller.signal },
+        );
+
+        if (!controller.signal.aborted) {
+          data.value = result.data ?? undefined;
+          failed.value = !result.ok || result.data === null;
+          loaded = failed.value ? undefined : query;
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          failed.value = true;
+        }
+      }
+    },
+    { immediate: true },
+  );
 
   function retry(): void {
     attempt.value++;

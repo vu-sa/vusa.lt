@@ -1,7 +1,12 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import { categoryInstitutions, repInstitution, repInstitutionVariants, unitOffice } from '@/mocks/publicDirectoryFixtures';
+import {
+  categoryInstitutions,
+  repInstitution,
+  repInstitutionVariants,
+  unitOffice,
+} from '@/mocks/publicDirectoryFixtures';
 import { publicStage } from '@/mocks/publicPageStory';
 
 import NewInstitutionCard from './NewInstitutionCard.vue';
@@ -19,10 +24,13 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   subcomponents: { StudentRepInstitutionCard },
   globals: { surface: 'public' },
   decorators: [publicStage()],
-  parameters: { controls: { include: ['state'] }, docs: { story: { inline: false, height: '500px' } } },
+  parameters: {
+    controls: { include: ['state'] },
+    docs: { story: { inline: false, height: '500px' } },
+  },
   argTypes: { state: { control: 'inline-radio', options: ['standard', 'withoutMedia'] } },
   args: { state: 'standard' },
-  render: args => ({
+  render: (args) => ({
     components: { NewInstitutionCard, StudentRepInstitutionCard },
     setup: () => ({ args, unitOffice, unitWithoutMedia: categoryInstitutions[1], repInstitution }),
     template: `
@@ -46,7 +54,18 @@ export const ManyBodies = meta.story({
     components: { NewInstitutionCard, StudentRepInstitutionCard },
     setup: () => ({
       bodies: repInstitutionVariants,
-      units: [unitOffice, categoryInstitutions[1], { ...unitOffice, id: 'logo', name: 'VU SA Filosofijos fakultete', image_url: null, image_media: null, logo_url: '/images/placeholders/foto2.jpg' }],
+      units: [
+        unitOffice,
+        categoryInstitutions[1],
+        {
+          ...unitOffice,
+          id: 'logo',
+          name: 'VU SA Filosofijos fakultete',
+          image_url: null,
+          image_media: null,
+          logo_url: '/images/placeholders/foto2.jpg',
+        },
+      ],
     }),
     template: `
       <div class="grid w-full max-w-6xl items-start gap-4 md:grid-cols-2 lg:grid-cols-3">

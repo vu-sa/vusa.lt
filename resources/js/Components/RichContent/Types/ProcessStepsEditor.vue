@@ -7,15 +7,9 @@
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="2">
-            2
-          </SelectItem>
-          <SelectItem value="3">
-            3
-          </SelectItem>
-          <SelectItem value="4">
-            4
-          </SelectItem>
+          <SelectItem value="2"> 2 </SelectItem>
+          <SelectItem value="3"> 3 </SelectItem>
+          <SelectItem value="4"> 4 </SelectItem>
         </SelectContent>
       </Select>
     </Field>
@@ -28,7 +22,8 @@
       :empty-text="$t('rich-content.no_steps')"
       :add-first-text="$t('rich-content.add_first_step')"
       :add-text="$t('rich-content.add_step')"
-      allow-empty>
+      allow-empty
+    >
       <template #item="{ item, update }">
         <div class="flex flex-col gap-4">
           <Field>
@@ -60,14 +55,19 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { ProcessSteps } from '@/Types/contentParts';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import type { ProcessSteps } from '@/Types/contentParts';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
-
 import { separatorDefault } from './display';
 
 const content = defineModel<ProcessSteps['json_content']>();

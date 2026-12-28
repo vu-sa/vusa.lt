@@ -1,6 +1,10 @@
 <template>
   <!-- Strip: every step and addition named, in a row of its own. Solid: a step; dashed: an optional addition. -->
-  <ul v-if="layout === 'strip' && (steps.length || additions.length || $slots.default)" class="flex flex-wrap items-center gap-2" data-slot="record-next-action-list">
+  <ul
+    v-if="layout === 'strip' && (steps.length || additions.length || $slots.default)"
+    class="flex flex-wrap items-center gap-2"
+    data-slot="record-next-action-list"
+  >
     <li v-for="action in steps" :key="action.key">
       <Button
         variant="outline"
@@ -8,8 +12,8 @@
         voice="sentence"
         :class="[
           'pointer-coarse:h-11',
-          action.attention
-            && 'border-brand bg-brand/5 text-brand hover:border-brand hover:bg-brand/10 hover:text-brand motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background',
+          action.attention &&
+            'border-brand bg-brand/5 text-brand hover:border-brand hover:bg-brand/10 hover:text-brand motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background',
         ]"
         :data-attention="action.attention || undefined"
         :data-testid="`record-next-action-${action.key}`"
@@ -22,9 +26,19 @@
     <li v-if="$slots.default">
       <slot />
     </li>
-    <li v-if="(steps.length || $slots.default) && additions.length" aria-hidden="true" class="mx-1 h-6 w-px bg-border" data-slot="record-next-action-separator" />
+    <li
+      v-if="(steps.length || $slots.default) && additions.length"
+      aria-hidden="true"
+      class="mx-1 h-6 w-px bg-border"
+      data-slot="record-next-action-separator"
+    />
     <li v-for="addition in additions" :key="addition.key">
-      <FillActionButton :label="addition.label" :icon="addition.icon" :data-testid="`record-fill-action-${addition.key}`" @click="addition.run()" />
+      <FillActionButton
+        :label="addition.label"
+        :icon="addition.icon"
+        :data-testid="`record-fill-action-${addition.key}`"
+        @click="addition.run()"
+      />
     </li>
   </ul>
 
@@ -53,7 +67,11 @@
     />
     <DropdownMenu v-else-if="additions.length">
       <DropdownMenuTrigger as-child>
-        <FillActionButton :label="$t('common.add')" class="h-10 px-4 text-[13px]" data-testid="record-add-menu" />
+        <FillActionButton
+          :label="$t('common.add')"
+          class="h-10 px-4 text-[13px]"
+          data-testid="record-add-menu"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem
@@ -71,12 +89,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, type Component } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Plus } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, inject, type Component } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 
 import FillActionButton from './FillActionButton.vue';
 import { OVERVIEW_STATUS_KEY } from './overviewStatus';
@@ -90,21 +113,24 @@ export interface RecordNextAction {
   run: () => void;
 }
 
-const props = withDefaults(defineProps<{
-  /** Steps the record needs. */
-  actions?: RecordNextAction[];
-  /** Optional additions, beside those that empty sections register. */
-  fill?: RecordNextAction[];
-  /** `inline` sits in the title's action bar; `strip` is a row of its own. */
-  layout?: 'inline' | 'strip';
-  /** Splits the row where a page names its steps and its additions in different places. */
-  only?: 'steps' | 'additions';
-}>(), {
-  actions: () => [],
-  fill: () => [],
-  layout: 'inline',
-  only: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    /** Steps the record needs. */
+    actions?: RecordNextAction[];
+    /** Optional additions, beside those that empty sections register. */
+    fill?: RecordNextAction[];
+    /** `inline` sits in the title's action bar; `strip` is a row of its own. */
+    layout?: 'inline' | 'strip';
+    /** Splits the row where a page names its steps and its additions in different places. */
+    only?: 'steps' | 'additions';
+  }>(),
+  {
+    actions: () => [],
+    fill: () => [],
+    layout: 'inline',
+    only: undefined,
+  },
+);
 
 defineSlots<{
   /** A further step in the strip that needs its own control. */
@@ -115,10 +141,14 @@ defineSlots<{
 const registry = inject(OVERVIEW_STATUS_KEY, null);
 
 const steps = computed(() => (props.only === 'additions' ? [] : props.actions));
-const additions = computed<RecordNextAction[]>(() => (props.only === 'steps'
-  ? []
-  : [
-      ...props.fill,
-      ...[...(registry?.entries ?? [])].flatMap(([key, { action }]) => (action ? [{ key, ...action }] : [])),
-    ]));
+const additions = computed<RecordNextAction[]>(() =>
+  props.only === 'steps'
+    ? []
+    : [
+        ...props.fill,
+        ...[...(registry?.entries ?? [])].flatMap(([key, { action }]) =>
+          action ? [{ key, ...action }] : [],
+        ),
+      ],
+);
 </script>

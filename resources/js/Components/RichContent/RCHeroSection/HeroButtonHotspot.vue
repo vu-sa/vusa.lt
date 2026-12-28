@@ -16,7 +16,9 @@
       />
       <SmartLink :href="safeHref(button.link)" class="w-fit">
         <Button
-          :variant="button.variant === 'outline' ? (onDark ? 'brand-outline-on-dark' : 'outline') : 'brand'"
+          :variant="
+            button.variant === 'outline' ? (onDark ? 'brand-outline-on-dark' : 'outline') : 'brand'
+          "
           voice="brand"
           size="lg"
           class="w-full sm:w-auto"
@@ -54,7 +56,12 @@
         <div class="grid grid-cols-2 gap-3">
           <Field>
             <FieldLabel>{{ $t('rich-content.button_variant') }}</FieldLabel>
-            <Select :model-value="button.variant || 'default'" @update:model-value="$emit('update:button', { ...button, variant: $event as 'default' | 'outline' })">
+            <Select
+              :model-value="button.variant || 'default'"
+              @update:model-value="
+                $emit('update:button', { ...button, variant: $event as 'default' | 'outline' })
+              "
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -70,7 +77,11 @@
           </Field>
           <Field>
             <FieldLabel>{{ $t('rich-content.icon') }}</FieldLabel>
-            <RCIconSelect :model-value="button.icon" allow-none @update:model-value="$emit('update:button', { ...button, icon: $event })" />
+            <RCIconSelect
+              :model-value="button.icon"
+              allow-none
+              @update:model-value="$emit('update:button', { ...button, icon: $event })"
+            />
           </Field>
         </div>
         <div class="border-t border-border pt-3">
@@ -84,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * One hero button, rendered with the same markup `HeroButtons.vue` uses (a small,
  * deliberate duplication — HeroButtons.vue is also used by HeroCarouselDisplay.vue and
@@ -97,20 +109,25 @@
  * that handler is the only way to guarantee it never fires.
  */
 import { computed, ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { Hero } from '@/Types/contentParts';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { Button } from '@/Components/ui/button';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import type { Hero } from '@/Types/contentParts';
 import { safeHref } from '@/Utils/safeHref';
 
+import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
 import RCIcon from '../RCIcon.vue';
 import RCIconSelect from '../RCIconSelect.vue';
-import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
 
 type HeroButton = NonNullable<Hero['json_content']['buttons']>[number];
 

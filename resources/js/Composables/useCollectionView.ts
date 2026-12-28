@@ -1,6 +1,6 @@
-import { computed, ref, type Ref } from 'vue';
-import { useLocalStorage } from '@vueuse/core';
 import { usePage } from '@inertiajs/vue3';
+import { useLocalStorage } from '@vueuse/core';
+import { computed, ref, type Ref } from 'vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 
@@ -44,11 +44,17 @@ export function useCollectionView(options: UseCollectionViewOptions) {
     options.defaultView,
     { writeDefaults: false },
   );
-  const filtersOpen = useLocalStorage(`admin-collection-filters:${userId}:${options.collection}`, false, { writeDefaults: false });
+  const filtersOpen = useLocalStorage(
+    `admin-collection-filters:${userId}:${options.collection}`,
+    false,
+    { writeDefaults: false },
+  );
 
   const syncToUrl = !options.compact && (options.syncToUrl ?? true);
   const fromUrl = syncToUrl ? new URLSearchParams(window.location.search).get('view') : null;
-  const chosen: Ref<CollectionViewMode> = ref(options.compact ? 'table' : isViewMode(fromUrl) ? fromUrl : remembered.value);
+  const chosen: Ref<CollectionViewMode> = ref(
+    options.compact ? 'table' : isViewMode(fromUrl) ? fromUrl : remembered.value,
+  );
 
   const isAtLeastMd = useAtLeast('md');
   const isAtLeastXl = useAtLeast('xl');
@@ -66,9 +72,17 @@ export function useCollectionView(options: UseCollectionViewOptions) {
       return [...cards, 'rows'];
     }
 
-    const byViewport: CollectionViewMode[] = isAtLeastXl.value && options.hasPreview !== false ? ['rows', 'table', 'preview'] : ['rows', 'table'];
+    const byViewport: CollectionViewMode[] =
+      isAtLeastXl.value && options.hasPreview !== false
+        ? ['rows', 'table', 'preview']
+        : ['rows', 'table'];
 
-    return [...cards, ...byViewport.filter(mode => mode === 'rows' || !options.views || options.views.includes(mode))];
+    return [
+      ...cards,
+      ...byViewport.filter(
+        (mode) => mode === 'rows' || !options.views || options.views.includes(mode),
+      ),
+    ];
   });
 
   const view = computed<CollectionViewMode>(() => {
@@ -90,8 +104,7 @@ export function useCollectionView(options: UseCollectionViewOptions) {
     const url = new URL(window.location.href);
     if (next === options.defaultView) {
       url.searchParams.delete('view');
-    }
-    else {
+    } else {
       url.searchParams.set('view', next);
     }
     window.history.replaceState(window.history.state, '', url.toString());

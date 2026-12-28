@@ -13,8 +13,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { basename, extname, join, resolve } from 'path';
 
-import type { Plugin } from 'vite-plus';
 import { Engine, type Node } from 'php-parser';
+import type { Plugin } from 'vite-plus';
 
 export interface I18nSplitOptions {
   /** Base language directory path */
@@ -66,9 +66,9 @@ function parsePhpItem(expr: unknown): ParsedValue {
 
   if (expr.kind === 'array') {
     const items = expr.items ?? [];
-    const values = items.map(item => parsePhpItem(item));
+    const values = items.map((item) => parsePhpItem(item));
 
-    if (items.every(item => isPhpNode(item) && item.key !== null)) {
+    if (items.every((item) => isPhpNode(item) && item.key !== null)) {
       return values.reduce<Record<string, ParsedValue>>((result, value) => {
         if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
           Object.assign(result, value);
@@ -89,11 +89,12 @@ function parsePhpItem(expr: unknown): ParsedValue {
   }
 
   if (isPhpNode(expr.key)) {
-    const key = typeof expr.key.value === 'string'
-      ? expr.key.value
-      : typeof expr.key.name === 'string'
-        ? expr.key.name
-        : null;
+    const key =
+      typeof expr.key.value === 'string'
+        ? expr.key.value
+        : typeof expr.key.name === 'string'
+          ? expr.key.name
+          : null;
 
     if (key === null) {
       return null;
@@ -124,8 +125,7 @@ function convertToDotNotation(obj: unknown, prefix = ''): ParsedTranslations {
 
     if (typeof value === 'string') {
       result[fullKey] = value;
-    }
-    else if (typeof value === 'object' && value !== null) {
+    } else if (typeof value === 'object' && value !== null) {
       Object.assign(result, convertToDotNotation(value, fullKey));
     }
   }
@@ -143,14 +143,17 @@ function parsePhpContent(content: string, strict: boolean): ParsedTranslations {
       (child): child is PhpNode => isPhpNode(child) && child.kind === 'return',
     );
 
-    if (!returnStatement || !isPhpNode(returnStatement.expr) || returnStatement.expr.kind !== 'array') {
+    if (
+      !returnStatement ||
+      !isPhpNode(returnStatement.expr) ||
+      returnStatement.expr.kind !== 'array'
+    ) {
       return {};
     }
 
     const parsed = parsePhpItem(returnStatement.expr);
     return convertToDotNotation(parsed);
-  }
-  catch (error) {
+  } catch (error) {
     if (strict) throw error;
     console.warn('[i18n-split] Failed to parse PHP:', error);
     return {};
@@ -161,7 +164,11 @@ function parsePhpContent(content: string, strict: boolean): ParsedTranslations {
  * Read and parse all PHP translation files from a directory
  * Returns translations in dot notation format
  */
-function parseTranslationsFromDir(dirPath: string, locale: string, strict: boolean): ParsedTranslations {
+function parseTranslationsFromDir(
+  dirPath: string,
+  locale: string,
+  strict: boolean,
+): ParsedTranslations {
   const result: ParsedTranslations = {};
   const localePath = join(dirPath, locale);
 
@@ -170,7 +177,7 @@ function parseTranslationsFromDir(dirPath: string, locale: string, strict: boole
   }
 
   try {
-    const files = readdirSync(localePath).filter(file => extname(file) === '.php');
+    const files = readdirSync(localePath).filter((file) => extname(file) === '.php');
 
     for (const file of files) {
       const filePath = join(localePath, file);
@@ -184,14 +191,13 @@ function parseTranslationsFromDir(dirPath: string, locale: string, strict: boole
         for (const [key, value] of Object.entries(parsed)) {
           result[`${namespace}.${key}`] = value;
         }
-      }
-      catch (parseError) {
-        if (strict) throw new Error(`[i18n-split] Failed to parse ${filePath}`, { cause: parseError });
+      } catch (parseError) {
+        if (strict)
+          throw new Error(`[i18n-split] Failed to parse ${filePath}`, { cause: parseError });
         console.warn(`[i18n-split] Warning: Failed to parse ${filePath}:`, parseError);
       }
     }
-  }
-  catch (readError) {
+  } catch (readError) {
     if (strict) throw readError;
     console.warn(`[i18n-split] Warning: Failed to read directory ${localePath}:`, readError);
   }
@@ -200,7 +206,11 @@ function parseTranslationsFromDir(dirPath: string, locale: string, strict: boole
 }
 
 /** Sentence keys of one scope, kept flat in `lang/<scope>/<locale>.json`. */
-function parseJsonTranslations(dirPath: string, locale: string, strict: boolean): ParsedTranslations {
+function parseJsonTranslations(
+  dirPath: string,
+  locale: string,
+  strict: boolean,
+): ParsedTranslations {
   const filePath = join(dirPath, `${locale}.json`);
 
   if (!existsSync(filePath)) {
@@ -209,8 +219,7 @@ function parseJsonTranslations(dirPath: string, locale: string, strict: boolean)
 
   try {
     return JSON.parse(readFileSync(filePath, 'utf-8')) as ParsedTranslations;
-  }
-  catch (parseError) {
+  } catch (parseError) {
     if (strict) throw new Error(`[i18n-split] Failed to parse ${filePath}`, { cause: parseError });
     console.warn(`[i18n-split] Warning: Failed to parse ${filePath}:`, parseError);
     return {};
@@ -230,17 +239,27 @@ function mergeTranslations(...sources: ParsedTranslations[]): ParsedTranslations
   return result;
 }
 
-export function generateI18nTranslationFiles(rootDir: string, options: I18nSplitOptions = {}): void {
+export function generateI18nTranslationFiles(
+  rootDir: string,
+  options: I18nSplitOptions = {},
+): void {
   const langPath = options.langPath || 'lang';
   const languages = options.languages || ['lt', 'en'];
   const langDir = resolve(rootDir, langPath);
   const strict = options.strict ?? false;
 
   for (const lang of languages) {
-    const [sharedTranslations, adminTranslations, publicTranslations] = ['shared', 'admin', 'public'].map((scope) => {
+    const [sharedTranslations, adminTranslations, publicTranslations] = [
+      'shared',
+      'admin',
+      'public',
+    ].map((scope) => {
       const dir = join(langDir, scope);
 
-      return mergeTranslations(parseJsonTranslations(dir, lang, strict), parseTranslationsFromDir(dir, lang, strict));
+      return mergeTranslations(
+        parseJsonTranslations(dir, lang, strict),
+        parseTranslationsFromDir(dir, lang, strict),
+      );
     }) as [ParsedTranslations, ParsedTranslations, ParsedTranslations];
 
     const adminCombined = mergeTranslations(sharedTranslations, adminTranslations);
@@ -269,7 +288,8 @@ export default function i18nSplit(options: I18nSplitOptions = {}): Plugin {
   let rootDir: string;
   let isBuild = false;
 
-  const generateTranslationFiles = () => generateI18nTranslationFiles(rootDir, { strict: isBuild, ...options });
+  const generateTranslationFiles = () =>
+    generateI18nTranslationFiles(rootDir, { strict: isBuild, ...options });
 
   return {
     name: 'vite-plugin-i18n-split',
@@ -287,11 +307,7 @@ export default function i18nSplit(options: I18nSplitOptions = {}): Plugin {
       const langDir = resolve(rootDir, langPath);
 
       // Watch for changes in translation files
-      const watchDirs = [
-        join(langDir, 'admin'),
-        join(langDir, 'public'),
-        join(langDir, 'shared'),
-      ];
+      const watchDirs = [join(langDir, 'admin'), join(langDir, 'public'), join(langDir, 'shared')];
 
       for (const dir of watchDirs) {
         if (existsSync(dir)) {
@@ -300,7 +316,10 @@ export default function i18nSplit(options: I18nSplitOptions = {}): Plugin {
       }
 
       server.watcher.on('change', (file) => {
-        if (['.php', '.json'].includes(extname(file)) && watchDirs.some(dir => file.startsWith(dir))) {
+        if (
+          ['.php', '.json'].includes(extname(file)) &&
+          watchDirs.some((dir) => file.startsWith(dir))
+        ) {
           console.log(`[i18n-split] Translation file changed: ${file}`);
           generateTranslationFiles();
         }

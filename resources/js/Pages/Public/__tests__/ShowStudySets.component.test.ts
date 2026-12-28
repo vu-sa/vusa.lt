@@ -1,14 +1,18 @@
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
-import ShowStudySets from '@/Pages/Public/ShowStudySets.vue';
 import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { studySetsByTenant, studySetTenants } from '@/mocks/publicContentFixtures';
+import ShowStudySets from '@/Pages/Public/ShowStudySets.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
-const ALL = ['Skaitmeninė humanitarika ir tekstynai', 'Duomenų analizės pagrindai', 'Programų kokybė ir testavimas'];
+const ALL = [
+  'Skaitmeninė humanitarika ir tekstynai',
+  'Duomenų analizės pagrindai',
+  'Programų kokybė ir testavimas',
+];
 
 function mountPage() {
   // PublicLayout provides the breadcrumb state the page writes into.
@@ -25,8 +29,9 @@ function mountPage() {
   return {
     wrapper,
     sets,
-    names: () => ALL.filter(name => sets().some(set => set.text().includes(name))),
-    courses: () => wrapper.findAll('[data-slot="study-set-course"]').map(course => course.get('p').text()),
+    names: () => ALL.filter((name) => sets().some((set) => set.text().includes(name))),
+    courses: () =>
+      wrapper.findAll('[data-slot="study-set-course"]').map((course) => course.get('p').text()),
     filter: (index: number) => wrapper.findAllComponents({ name: 'PublicFilterPopover' })[index]!,
   };
 }
@@ -45,7 +50,10 @@ describe('Public/ShowStudySets.vue', () => {
     expect(names()).toEqual(ALL);
     expect(courses()).toEqual([]);
 
-    await sets().find(set => set.text().includes('Duomenų analizės'))!.get('button').trigger('click');
+    await sets()
+      .find((set) => set.text().includes('Duomenų analizės'))!
+      .get('button')
+      .trigger('click');
     expect(courses()).toHaveLength(3);
     expect(wrapper.text()).not.toContain('doc. dr. R. Kalinauskas');
 
@@ -68,7 +76,9 @@ describe('Public/ShowStudySets.vue', () => {
 
   it('prefers the unit of the current subdomain to ?faculty=', () => {
     window.history.replaceState(null, '', '/?faculty=4');
-    vi.mocked(usePage).mockReturnValue(createMockPage({ tenant: { alias: 'mif', type: 'padalinys' } }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ tenant: { alias: 'mif', type: 'padalinys' } }),
+    );
 
     expect(mountPage().names()).toEqual(ALL.slice(1));
   });
@@ -81,10 +91,14 @@ describe('Public/ShowStudySets.vue', () => {
     expect(courses()).toHaveLength(3);
   });
 
-  it('shows only the chosen semester\'s courses', async () => {
+  it("shows only the chosen semester's courses", async () => {
     const { courses, filter } = mountPage();
     await filter(1).vm.$emit('toggle', 'autumn');
 
-    expect(courses()).toEqual(['Tekstynų lingvistikos įvadas', 'Taikomoji statistika su R', 'Programų sistemų testavimas']);
+    expect(courses()).toEqual([
+      'Tekstynų lingvistikos įvadas',
+      'Taikomoji statistika su R',
+      'Programų sistemų testavimas',
+    ]);
   });
 });

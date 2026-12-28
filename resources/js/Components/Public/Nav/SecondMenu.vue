@@ -3,19 +3,20 @@
        see that comment for why the plain translucent --border renders differently here
        (bg-secondary/50) than it does on the header (bg-background/90). -->
   <div class="relative z-5 border-t border-(--border-opaque) bg-secondary/50">
-    <div class="mx-auto grid h-11 max-w-7xl grid-cols-[min-content__1fr] items-center px-5 sm:px-6 lg:px-8">
-      <SmartLink prefetch href="/"
-        class="mr-6 whitespace-nowrap text-xs font-bold uppercase tracking-[0.2em] text-brand transition-colors hover:text-foreground">
-        {{
-          $page.props.tenant?.shortname
-            ? $t($page.props.tenant?.shortname)
-            : "VU SA"
-        }}
+    <div
+      class="mx-auto grid h-11 max-w-7xl grid-cols-[min-content__1fr] items-center px-5 sm:px-6 lg:px-8"
+    >
+      <SmartLink
+        prefetch
+        href="/"
+        class="mr-6 text-xs font-bold tracking-[0.2em] whitespace-nowrap text-brand uppercase transition-colors hover:text-foreground"
+      >
+        {{ $page.props.tenant?.shortname ? $t($page.props.tenant?.shortname) : 'VU SA' }}
       </SmartLink>
       <nav
         :aria-label="$t('accessibility.quick_links')"
         :class="[
-          'grid items-center gap-5 whitespace-nowrap text-sm',
+          'grid items-center gap-5 text-sm whitespace-nowrap',
           overflowOptions.length > 0 ? 'grid-cols-[1fr_auto_auto]' : 'grid-cols-[1fr_auto]',
         ]"
       >
@@ -45,9 +46,7 @@
                 voice="brand"
                 variant="ghost"
                 size="sm"
-                class="h-7 px-1.5 text-muted-foreground transition-colors
-                  hover:bg-transparent hover:text-brand
-                  dark:hover:bg-transparent dark:hover:text-brand"
+                class="h-7 px-1.5 text-muted-foreground transition-colors hover:bg-transparent hover:text-brand dark:hover:bg-transparent dark:hover:text-brand"
                 :title="$t('Daugiau nuorodų')"
               >
                 <IFluentMoreHorizontal20Filled class="h-4 w-4" />
@@ -105,9 +104,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, shallowRef } from 'vue';
+import IFluentGrid24Filled from '~icons/fluent/grid-24-filled';
+import IFluentGrid24Regular from '~icons/fluent/grid-24-regular';
 
 import { Button } from '@/Components/ui/button';
 import {
@@ -119,12 +120,8 @@ import {
 import { useOverflowingItems } from '@/Composables/useOverflowingItems';
 
 import SmartLink from '../SmartLink.vue';
-
-import QuickLink from './QuickLink.vue';
 import LocaleButton from './LocaleButton.vue';
-
-import IFluentGrid24Filled from '~icons/fluent/grid-24-filled';
-import IFluentGrid24Regular from '~icons/fluent/grid-24-regular';
+import QuickLink from './QuickLink.vue';
 
 const tenantLinks = computed(() => usePage().props.tenant?.links ?? []);
 
@@ -132,13 +129,17 @@ const containerRef = shallowRef<HTMLElement | null>(null);
 // The row clips overflowing links (mask + `overflow-hidden`); the "more" menu lists only those.
 const { overflowIndexes, setItemRef } = useOverflowingItems(containerRef, tenantLinks);
 
-const overflowOptions = computed(() => tenantLinks.value
-  .filter((link, index): link is NonNullable<typeof link> =>
-    link?.text != null && link?.link != null && overflowIndexes.value.has(index))
-  .map(link => ({
-    label: link.text!,
-    key: link.link!,
-  })));
+const overflowOptions = computed(() =>
+  tenantLinks.value
+    .filter(
+      (link, index): link is NonNullable<typeof link> =>
+        link?.text != null && link?.link != null && overflowIndexes.value.has(index),
+    )
+    .map((link) => ({
+      label: link.text!,
+      key: link.link!,
+    })),
+);
 
 const handleSelect = (value: string) => {
   window.location.href = value;

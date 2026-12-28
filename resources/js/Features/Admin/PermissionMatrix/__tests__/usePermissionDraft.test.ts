@@ -5,7 +5,9 @@ import { usePermissionDraft } from '../usePermissionDraft';
 
 describe('usePermissionDraft', () => {
   it('replaces every scope of the edited ability and nothing else', () => {
-    const draft = usePermissionDraft(ref(['news.update.own', 'news.update.padalinys', 'pages.read.*']));
+    const draft = usePermissionDraft(
+      ref(['news.update.own', 'news.update.padalinys', 'pages.read.*']),
+    );
 
     expect(draft.scopeOf('news', 'update')).toBe('padalinys');
 

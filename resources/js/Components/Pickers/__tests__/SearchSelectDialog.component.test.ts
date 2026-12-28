@@ -2,13 +2,25 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
 import { h, ref } from 'vue';
 
-import { commonStubs } from '@/tests/stubs';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { commonStubs } from '@/tests/stubs';
 
 import SearchSelectDialog from '../SearchSelectDialog.vue';
 
-const hitA = { id: 'r-1', recordId: '1', collection: 'resources', title: 'Alpha', raw: {} } as unknown as NormalizedSearchHit;
-const hitB = { id: 'r-2', recordId: '2', collection: 'resources', title: 'Beta', raw: {} } as unknown as NormalizedSearchHit;
+const hitA = {
+  id: 'r-1',
+  recordId: '1',
+  collection: 'resources',
+  title: 'Alpha',
+  raw: {},
+} as unknown as NormalizedSearchHit;
+const hitB = {
+  id: 'r-2',
+  recordId: '2',
+  collection: 'resources',
+  title: 'Beta',
+  raw: {},
+} as unknown as NormalizedSearchHit;
 
 const stubs = {
   ...commonStubs,
@@ -23,7 +35,10 @@ function mountDialog(props: Record<string, unknown> = {}) {
   return mount(SearchSelectDialog, {
     props: { open: true, multiple: true, title: 'Select', ...props },
     slots: {
-      default: (slotProps: { toggle: (h: NormalizedSearchHit) => void; selectedIds: Set<string> }) => [
+      default: (slotProps: {
+        toggle: (h: NormalizedSearchHit) => void;
+        selectedIds: Set<string>;
+      }) => [
         h('button', { class: 'toggle-a', onClick: () => slotProps.toggle(hitA) }, 'A'),
         h('button', { class: 'toggle-b', onClick: () => slotProps.toggle(hitB) }, 'B'),
         h('span', { class: 'count' }, String(slotProps.selectedIds.size)),
@@ -34,7 +49,7 @@ function mountDialog(props: Record<string, unknown> = {}) {
 }
 
 function confirmButton(wrapper: ReturnType<typeof mount>) {
-  return wrapper.findAll('button').find(b => /Pridėti|Add selected/.test(b.text()))!;
+  return wrapper.findAll('button').find((b) => /Pridėti|Add selected/.test(b.text()))!;
 }
 
 describe('SearchSelectDialog', () => {
@@ -49,7 +64,10 @@ describe('SearchSelectDialog', () => {
 
     const confirmEvents = wrapper.emitted('confirm');
     expect(confirmEvents).toHaveLength(1);
-    expect((confirmEvents![0][0] as NormalizedSearchHit[]).map(h => h.recordId)).toEqual(['1', '2']);
+    expect((confirmEvents![0][0] as NormalizedSearchHit[]).map((h) => h.recordId)).toEqual([
+      '1',
+      '2',
+    ]);
   });
 
   it('toggling an already-selected hit removes it', async () => {
@@ -69,14 +87,14 @@ describe('SearchSelectDialog', () => {
 
     await confirmButton(wrapper).trigger('click');
     const confirmEvents = wrapper.emitted('confirm');
-    expect((confirmEvents![0][0] as NormalizedSearchHit[]).map(h => h.recordId)).toEqual(['2']);
+    expect((confirmEvents![0][0] as NormalizedSearchHit[]).map((h) => h.recordId)).toEqual(['2']);
   });
 
   it('cancel closes without confirming', async () => {
     const wrapper = mountDialog();
     await wrapper.find('.toggle-a').trigger('click');
 
-    const cancel = wrapper.findAll('button').find(b => /common\.cancel/.test(b.text()))!;
+    const cancel = wrapper.findAll('button').find((b) => /common\.cancel/.test(b.text()))!;
     await cancel.trigger('click');
 
     expect(wrapper.emitted('confirm')).toBeUndefined();
@@ -100,7 +118,7 @@ describe('SearchSelectDialog', () => {
 
     await confirmButton(wrapper).trigger('click');
     const confirmEvents = wrapper.emitted('confirm');
-    expect((confirmEvents![0][0] as NormalizedSearchHit[]).map(h => h.recordId)).toEqual(['1']);
+    expect((confirmEvents![0][0] as NormalizedSearchHit[]).map((h) => h.recordId)).toEqual(['1']);
   });
 
   it('re-seeds initialHits on each open', async () => {
@@ -132,7 +150,9 @@ describe('SearchSelectDialog', () => {
   });
 
   it('offers the clear action only when something is selected, and confirms empty', async () => {
-    expect(mountDialog({ clearLabel: 'Atsieti' }).find('[data-testid=search-select-clear]').exists()).toBe(false);
+    expect(
+      mountDialog({ clearLabel: 'Atsieti' }).find('[data-testid=search-select-clear]').exists(),
+    ).toBe(false);
 
     const wrapper = mountDialog({ clearLabel: 'Atsieti', initialHits: [hitA] });
     await wrapper.find('[data-testid=search-select-clear]').trigger('click');
@@ -147,7 +167,10 @@ describe('SearchSelectDialog', () => {
     const wrapper = mount(SearchSelectDialog, {
       props: { open: true, multiple: true, title: 'Select' },
       slots: {
-        default: (slotProps: { toggle: (hit: NormalizedSearchHit) => void; selectedIds: Set<string> }) => [
+        default: (slotProps: {
+          toggle: (hit: NormalizedSearchHit) => void;
+          selectedIds: Set<string>;
+        }) => [
           h('input', {
             class: 'query',
             value: query.value,
@@ -156,8 +179,10 @@ describe('SearchSelectDialog', () => {
             },
           }),
           ...hits
-            .filter(hit => hit.title.toLowerCase().includes(query.value.toLowerCase()))
-            .map(hit => h('button', { 'data-hit': hit.id, 'onClick': () => slotProps.toggle(hit) }, hit.title)),
+            .filter((hit) => hit.title.toLowerCase().includes(query.value.toLowerCase()))
+            .map((hit) =>
+              h('button', { 'data-hit': hit.id, onClick: () => slotProps.toggle(hit) }, hit.title),
+            ),
           h('span', { class: 'count' }, String(slotProps.selectedIds.size)),
         ],
       },

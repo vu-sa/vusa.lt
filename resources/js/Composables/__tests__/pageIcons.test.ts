@@ -1,14 +1,8 @@
-import { describe, it, expect } from 'vite-plus/test';
 import { Home, LayoutDashboard } from '@lucide/vue';
+import { describe, it, expect } from 'vite-plus/test';
 
+import { InstitutionIcon, MeetingIcon, NewsIcon, PageIcon, UserIcon } from '@/Components/icons';
 import { resolvePageIcon } from '@/Composables/pageIcons';
-import {
-  InstitutionIcon,
-  MeetingIcon,
-  NewsIcon,
-  PageIcon,
-  UserIcon,
-} from '@/Components/icons';
 
 describe('resolvePageIcon', () => {
   // Admin pages are served via a generic `page` route, so the URL is the reliable

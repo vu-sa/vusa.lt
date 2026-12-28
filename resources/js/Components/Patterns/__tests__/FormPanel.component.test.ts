@@ -1,13 +1,14 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 
-const mountPanel = (props = {}) => mount(FormPanel, {
-  props: { title: 'Nustatymai', ...props },
-  slots: { default: '<input id="organizer">', action: '<button data-testid="action" />' },
-  attachTo: document.body,
-});
+const mountPanel = (props = {}) =>
+  mount(FormPanel, {
+    props: { title: 'Nustatymai', ...props },
+    slots: { default: '<input id="organizer">', action: '<button data-testid="action" />' },
+    attachTo: document.body,
+  });
 
 describe('FormPanel.vue', () => {
   it('has no toggle unless collapsible', () => {
@@ -41,7 +42,9 @@ describe('FormPanel.vue', () => {
     const wrapper = mountPanel({ collapsible: true });
     await wrapper.setProps({ invalid: true });
 
-    expect(wrapper.get('[data-slot="form-panel-trigger"]').attributes('aria-expanded')).toBe('true');
+    expect(wrapper.get('[data-slot="form-panel-trigger"]').attributes('aria-expanded')).toBe(
+      'true',
+    );
     wrapper.unmount();
   });
 });

@@ -40,7 +40,8 @@
       >
         <Input
           id="step-title"
-          v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.learningStep[activeLocale]"
+          v-model="form.title[activeLocale]"
+          :placeholder="FIELD_EXAMPLES.learningStep[activeLocale]"
           data-testid="step-title"
         />
       </FormFieldWrapper>
@@ -51,11 +52,30 @@
         :hint="$t('learning_library.fields.description_hint')"
         :error="form.errors[`description.${activeLocale}`] || form.errors.description"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html :extensions="[createWikiLinkExtension()]" data-testid="step-description" />
+        <TiptapEditor
+          :key="activeLocale"
+          v-model="form.description[activeLocale]"
+          :lang="activeLocale"
+          tools="description"
+          html
+          :extensions="[createWikiLinkExtension()]"
+          data-testid="step-description"
+        />
       </FormFieldWrapper>
 
-      <FormFieldWrapper id="step-place" :label="$t('learning_library.fields.place')" :error="form.errors.kind || form.errors.area" required>
-        <FormSegmentedControl v-model="place" :options="placeOptions" stack-when-narrow :label="$t('learning_library.fields.place')" test-id-prefix="step-place" />
+      <FormFieldWrapper
+        id="step-place"
+        :label="$t('learning_library.fields.place')"
+        :error="form.errors.kind || form.errors.area"
+        required
+      >
+        <FormSegmentedControl
+          v-model="place"
+          :options="placeOptions"
+          stack-when-narrow
+          :label="$t('learning_library.fields.place')"
+          test-id-prefix="step-place"
+        />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -63,7 +83,9 @@
         id="step-action-label"
         :label="$t('learning_library.fields.action')"
         :hint="$t('learning_library.fields.action_hint')"
-        :error="form.errors[`action_label.${activeLocale}`] || form.errors[`action_url.${activeLocale}`]"
+        :error="
+          form.errors[`action_label.${activeLocale}`] || form.errors[`action_url.${activeLocale}`]
+        "
       >
         <div class="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <Input
@@ -102,7 +124,13 @@
 
     <template #aside>
       <FormPanel :title="$t('learning_library.sections.visibility')" :icon="Eye" flush>
-        <FormCheckboxRow id="step-is-active" v-model="form.is_active" :label="$t('learning_library.fields.is_active')" :hint="$t('learning_library.fields.is_active_hint')" data-testid="step-is-active" />
+        <FormCheckboxRow
+          id="step-is-active"
+          v-model="form.is_active"
+          :label="$t('learning_library.fields.is_active')"
+          :hint="$t('learning_library.fields.is_active_hint')"
+          data-testid="step-is-active"
+        />
       </FormPanel>
     </template>
 
@@ -130,26 +158,42 @@
 
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Eye, Trash2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import {
+  ConfirmDialog,
+  FormCheckboxRow,
+  FormPanel,
+  FormSegmentedControl,
+  type FormSegmentOption,
+} from '@/Components/Patterns';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
-import { LearningAudienceType, LearningStage, LearningStepArea, LearningStepKind, ModelEnum } from '@/Types/enums';
-import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
-import { entityText } from '@/Utils/entityText';
+import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
+import {
+  LearningAudienceType,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+  ModelEnum,
+} from '@/Types/enums';
+import type {
+  LearningStepEditData,
+  LearningTenantOption,
+  LearningTypeOption,
+} from '@/Types/learning';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
 
+import { hasRichText } from './composables/hasRichText';
 import LearningAudienceList from './LearningAudienceList.vue';
 import type { LearningAudienceDraft } from './types';
-import { hasRichText } from './composables/hasRichText';
 
 type LocaleKey = 'lt' | 'en';
 
@@ -164,36 +208,42 @@ interface LearningStepFormState {
   is_active: boolean;
 }
 
-const props = withDefaults(defineProps<{
-  step?: LearningStepEditData | null;
-  audienceTypes?: LearningAudienceType[];
-  canTargetEverywhere?: boolean;
-  tenants?: LearningTenantOption[];
-  institutionTypes?: LearningTypeOption[];
-  dutyTypes?: LearningTypeOption[];
-  responsibilities?: { id: string; title: string }[];
-  canDelete?: boolean;
-}>(), {
-  step: null,
-  audienceTypes: () => Object.values(LearningAudienceType).filter(type => type !== LearningAudienceType.Purpose),
-  canTargetEverywhere: false,
-  tenants: () => [],
-  institutionTypes: () => [],
-  dutyTypes: () => [],
-  responsibilities: () => [],
-  canDelete: false,
-});
+const props = withDefaults(
+  defineProps<{
+    step?: LearningStepEditData | null;
+    audienceTypes?: LearningAudienceType[];
+    canTargetEverywhere?: boolean;
+    tenants?: LearningTenantOption[];
+    institutionTypes?: LearningTypeOption[];
+    dutyTypes?: LearningTypeOption[];
+    responsibilities?: { id: string; title: string }[];
+    canDelete?: boolean;
+  }>(),
+  {
+    step: null,
+    audienceTypes: () =>
+      Object.values(LearningAudienceType).filter((type) => type !== LearningAudienceType.Purpose),
+    canTargetEverywhere: false,
+    tenants: () => [],
+    institutionTypes: () => [],
+    dutyTypes: () => [],
+    responsibilities: () => [],
+    canDelete: false,
+  },
+);
 
 const activeLocale = ref<LocaleKey>('lt');
 const isEdit = computed(() => Boolean(props.step?.id));
 const isSystem = computed(() => Boolean(props.step?.is_system));
-const backHref = computed(() => (props.step?.id ? route('learningSteps.show', props.step.id) : route('learningSteps.index')));
+const backHref = computed(() =>
+  props.step?.id ? route('learningSteps.show', props.step.id) : route('learningSteps.index'),
+);
 const deleteDialogOpen = ref(false);
 
 const form = useForm<LearningStepFormState>({
   kind: props.step?.kind ?? LearningStepKind.Action,
   area: props.step?.area ?? LearningStepArea.Representation,
-  audiences: props.step?.audiences.map(audience => ({ ...audience })) ?? [],
+  audiences: props.step?.audiences.map((audience) => ({ ...audience })) ?? [],
   title: { lt: props.step?.title?.lt ?? '', en: props.step?.title?.en ?? '' },
   description: { lt: props.step?.description?.lt ?? '', en: props.step?.description?.en ?? '' },
   action_label: { lt: props.step?.action_label?.lt ?? '', en: props.step?.action_label?.en ?? '' },
@@ -202,19 +252,19 @@ const form = useForm<LearningStepFormState>({
 });
 
 const fieldIds: Record<string, string> = {
-  'title': 'step-title',
+  title: 'step-title',
   'title.lt': 'step-title',
   'title.en': 'step-title',
-  'description': 'step-description',
+  description: 'step-description',
   'description.lt': 'step-description',
   'description.en': 'step-description',
-  'kind': 'step-place',
-  'area': 'step-place',
+  kind: 'step-place',
+  area: 'step-place',
   'action_label.lt': 'step-action-label',
   'action_label.en': 'step-action-label',
   'action_url.lt': 'step-action-url',
   'action_url.en': 'step-action-url',
-  'audiences': 'step-audiences',
+  audiences: 'step-audiences',
 };
 
 const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => {
@@ -223,17 +273,22 @@ const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => {
   }
   return {
     lt: form.title.lt.trim() === '' ? 1 : 0,
-    en: (form.title.en.trim() === '' ? 1 : 0) + (hasRichText(form.description.lt) && !hasRichText(form.description.en) ? 1 : 0),
+    en:
+      (form.title.en.trim() === '' ? 1 : 0) +
+      (hasRichText(form.description.lt) && !hasRichText(form.description.en) ? 1 : 0),
   };
 });
 
-const systemTitle = computed(() => props.step?.key ? $t(`learning.system_steps.${props.step.key}.title`) : '');
+const systemTitle = computed(() =>
+  props.step?.key ? $t(`learning.system_steps.${props.step.key}.title`) : '',
+);
 
 const pageTitle = computed(() => {
   if (isSystem.value) {
     return systemTitle.value || entityText('edit', 'learningStep');
   }
-  const activeTitle = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
+  const activeTitle =
+    form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
   return activeTitle || entityText(isEdit.value ? 'edit' : 'new', 'learningStep');
 });
 
@@ -241,7 +296,9 @@ const barTitle = computed(() => {
   if (isSystem.value) {
     return systemTitle.value || entityText('edit', 'learningStep');
   }
-  return isEdit.value ? props.step?.title?.lt || props.step?.title?.en || entityText('edit', 'learningStep') : entityText('new', 'learningStep');
+  return isEdit.value
+    ? props.step?.title?.lt || props.step?.title?.en || entityText('edit', 'learningStep')
+    : entityText('new', 'learningStep');
 });
 
 type StepPlace = 'stages' | 'setup' | 'meeting_prep';
@@ -278,7 +335,10 @@ function buildPayload(data: LearningStepFormState): Record<string, unknown> {
   return {
     kind: data.kind,
     ...(data.kind === LearningStepKind.Action ? { area: data.area } : {}),
-    audiences: data.audiences.map(({ label, stage, ...audience }) => ({ ...audience, stage: data.kind === LearningStepKind.Action ? stage ?? LearningStage.BeforeStart : null })),
+    audiences: data.audiences.map(({ label, stage, ...audience }) => ({
+      ...audience,
+      stage: data.kind === LearningStepKind.Action ? (stage ?? LearningStage.BeforeStart) : null,
+    })),
     title: data.title,
     description: data.description,
     action_label: { lt: data.action_label.lt.trim(), en: data.action_label.en.trim() },
@@ -288,13 +348,12 @@ function buildPayload(data: LearningStepFormState): Record<string, unknown> {
 }
 
 function submit(): void {
-  form.transform(data => buildPayload(data));
+  form.transform((data) => buildPayload(data));
   form.defaults();
   const options = { preserveScroll: true, onSuccess: () => form.defaults() };
   if (props.step?.id) {
     form.put(route('learningSteps.update', props.step.id), options);
-  }
-  else {
+  } else {
     form.post(route('learningSteps.store'), options);
   }
 }

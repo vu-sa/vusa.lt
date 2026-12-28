@@ -86,11 +86,13 @@ describe('IndexProblemCategory', () => {
 
   it('guards deletion using problems_count (including trashed) rather than visible_problems_count', () => {
     const wrapper = mountPage({ delete: true });
-    const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions') as (item: typeof categories[number]) => { key: string }[];
+    const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions') as (
+      item: (typeof categories)[number],
+    ) => { key: string }[];
 
-    expect(rowActions(categories[0]!).map(action => action.key)).toEqual(['edit']);
-    expect(rowActions(categories[1]!).map(action => action.key)).toEqual(['edit']);
-    expect(rowActions(categories[2]!).map(action => action.key)).toEqual(['edit', 'delete']);
+    expect(rowActions(categories[0]!).map((action) => action.key)).toEqual(['edit']);
+    expect(rowActions(categories[1]!).map((action) => action.key)).toEqual(['edit']);
+    expect(rowActions(categories[2]!).map((action) => action.key)).toEqual(['edit', 'delete']);
     wrapper.unmount();
   });
 });

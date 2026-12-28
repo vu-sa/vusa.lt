@@ -25,15 +25,25 @@ describe('focusOn', () => {
     expect([...focus.edges]).toEqual(['komitetas-taryba']);
   });
 
-  it('keeps a group\'s members and everything they are tied to', () => {
+  it("keeps a group's members and everything they are tied to", () => {
     const focus = focusOn('seimas', nodes, edges);
 
-    expect([...focus.nodes].sort()).toEqual(['kiti', 'komitetas', 'seimas', 'skvc', 'skvc-taryba', 'vsf']);
+    expect([...focus.nodes].sort()).toEqual([
+      'kiti',
+      'komitetas',
+      'seimas',
+      'skvc',
+      'skvc-taryba',
+      'vsf',
+    ]);
     expect(focus.edges.has('lss-vsf')).toBe(false);
   });
 
   it('keeps every member of a group a line leads to', () => {
-    const focus = focusOn('lss', nodes, [...edges, { id: 'lss-skvc', source: 'lss', target: 'skvc' }]);
+    const focus = focusOn('lss', nodes, [
+      ...edges,
+      { id: 'lss-skvc', source: 'lss', target: 'skvc' },
+    ]);
 
     expect([...focus.nodes].sort()).toEqual(['lss', 'skvc', 'skvc-taryba', 'vsf']);
   });

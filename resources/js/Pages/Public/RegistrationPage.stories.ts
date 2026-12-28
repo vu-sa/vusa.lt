@@ -30,7 +30,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     ...pageConfig.parameters,
     controls: { include: ['state'] },
   },
-  render: args => ({
+  render: (args) => ({
     setup() {
       const key = computed(() => args.state);
       const Page = defineComponent({
@@ -38,20 +38,24 @@ const meta = preview.type<{ args: { state: State } }>().meta({
           const url = new URL(window.location.href);
           if (args.state === 'prefilled') {
             url.searchParams.set('institution', REGISTRATION_PREFILLED_INSTITUTION_ID);
-          }
-          else {
+          } else {
             url.searchParams.delete('institution');
           }
           window.history.replaceState(window.history.state, '', url.toString());
 
-          const restoreErrors = args.state === 'fieldErrors' ? stubFormErrors(registrationFieldErrors) : undefined;
+          const restoreErrors =
+            args.state === 'fieldErrors' ? stubFormErrors(registrationFieldErrors) : undefined;
           onBeforeUnmount(() => {
             restoreErrors?.();
           });
 
-          return () => h(RegistrationPage, {
-            form: args.state === 'closed' ? { ...registrationForm, form_fields: [], is_closed: true, closed_message: null } : registrationForm,
-          });
+          return () =>
+            h(RegistrationPage, {
+              form:
+                args.state === 'closed'
+                  ? { ...registrationForm, form_fields: [], is_closed: true, closed_message: null }
+                  : registrationForm,
+            });
         },
       });
 

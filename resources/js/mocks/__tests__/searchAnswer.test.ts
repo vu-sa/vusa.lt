@@ -4,7 +4,14 @@ import { quoteFilterValue } from '@/Search/core/services/FilterUtils';
 
 import { matchesFilter } from '../searchAnswer';
 
-const document = { title: 'A', tag_names: ['Mokslas && studijos, A || B (LT)'], tenant_shortname: 'VU SA', year: 2026, rate: 60, lang: 'lt' };
+const document = {
+  title: 'A',
+  tag_names: ['Mokslas && studijos, A || B (LT)'],
+  tenant_shortname: 'VU SA',
+  year: 2026,
+  rate: 60,
+  lang: 'lt',
+};
 
 describe('matchesFilter', () => {
   it.each([

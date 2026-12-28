@@ -1,9 +1,17 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { apiRequest, jsonHeaders, notifySessionExpired, SESSION_EXPIRED_STATUS, SessionExpiredError } from '@/Composables/apiRequest';
+import {
+  apiRequest,
+  jsonHeaders,
+  notifySessionExpired,
+  SESSION_EXPIRED_STATUS,
+  SessionExpiredError,
+} from '@/Composables/apiRequest';
 
 /** @throws Error carrying the server message on any non-success response. */
-export async function getFilesJson<T>(url: string): Promise<{ data: T | null; meta: Record<string, unknown> }> {
+export async function getFilesJson<T>(
+  url: string,
+): Promise<{ data: T | null; meta: Record<string, unknown> }> {
   const result = await apiRequest<T>(url);
   if (result.status === 0) throw new TypeError(result.message ?? 'Network error');
   if (!result.ok || result.body === null) {
@@ -28,7 +36,7 @@ export async function getFilesArchive(paths: string[]): Promise<{ blob: Blob; na
     throw new SessionExpiredError();
   }
   if (!response.ok) {
-    const body = await response.json().catch(() => null) as { message?: string } | null;
+    const body = (await response.json().catch(() => null)) as { message?: string } | null;
     throw new Error(body?.message || $t('files.errors.archive_failed'));
   }
 

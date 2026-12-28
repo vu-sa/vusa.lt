@@ -1,5 +1,5 @@
-import { afterEach, describe, test, expect, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, test, expect, vi } from 'vite-plus/test';
 
 vi.mock('vue-sonner', () => ({
   toast: {
@@ -10,10 +10,10 @@ vi.mock('vue-sonner', () => ({
 }));
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import { commonStubs, stubIcon } from '@/tests/stubs';
-import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
 import type { DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
+import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { commonStubs, stubIcon } from '@/tests/stubs';
 
 import DocumentListItem from '../DocumentListItem.vue';
 
@@ -35,10 +35,13 @@ const baseDocument: DocumentDisplayItem = {
 describe('DocumentListItem', () => {
   test('highlights the matching title in place without a duplicate excerpt', () => {
     const title = 'VU SA Įstatai (nuo 2025 m.)';
-    const matches = documentWithMatch({ document: { title }, highlights: [
-      { field: 'title', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
-      { field: 'summary', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
-    ] }) as SearchMatchDocument;
+    const matches = documentWithMatch({
+      document: { title },
+      highlights: [
+        { field: 'title', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
+        { field: 'summary', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
+      ],
+    }) as SearchMatchDocument;
     const wrapper = mount(DocumentListItem, {
       props: { document: { ...baseDocument, ...matches, title } },
       global: { stubs },
@@ -51,12 +54,26 @@ describe('DocumentListItem', () => {
   });
 
   test('highlights a matched type in the meta line and a body match in the summary slot', () => {
-    const matches = documentWithMatch({ document: { title: baseDocument.title, content_type: 'Įstatai', summary: 'Organizacijos taisyklės' }, highlights: [
-      { field: 'content_type', snippet: '⟦Įstat⟧ai' },
-      { field: 'body', snippet: 'pagal ⟦įstat⟧us' },
-    ] }) as SearchMatchDocument;
+    const matches = documentWithMatch({
+      document: {
+        title: baseDocument.title,
+        content_type: 'Įstatai',
+        summary: 'Organizacijos taisyklės',
+      },
+      highlights: [
+        { field: 'content_type', snippet: '⟦Įstat⟧ai' },
+        { field: 'body', snippet: 'pagal ⟦įstat⟧us' },
+      ],
+    }) as SearchMatchDocument;
     const wrapper = mount(DocumentListItem, {
-      props: { document: { ...baseDocument, ...matches, content_type: 'Įstatai', summary: 'Organizacijos taisyklės' } },
+      props: {
+        document: {
+          ...baseDocument,
+          ...matches,
+          content_type: 'Įstatai',
+          summary: 'Organizacijos taisyklės',
+        },
+      },
       global: { stubs },
     });
     expect(wrapper.get('[data-field="content_type"] mark').text()).toBe('Įstat');
@@ -67,39 +84,55 @@ describe('DocumentListItem', () => {
   });
 
   test('shows where a file text match was found, even without a summary', () => {
-    const matches = documentWithMatch({ document: { title: baseDocument.title }, highlights: [
-      { field: 'body', snippet: 'dėl ⟦stipendijų⟧ skyrimo' },
-    ] }) as SearchMatchDocument;
-    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches } }, global: { stubs } });
+    const matches = documentWithMatch({
+      document: { title: baseDocument.title },
+      highlights: [{ field: 'body', snippet: 'dėl ⟦stipendijų⟧ skyrimo' }],
+    }) as SearchMatchDocument;
+    const wrapper = mount(DocumentListItem, {
+      props: { document: { ...baseDocument, ...matches } },
+      global: { stubs },
+    });
 
     expect(wrapper.get('[data-field="body"]').text()).toBe('dėl stipendijų skyrimo');
     expect(wrapper.text()).toContain('search.document_found_in_text');
   });
 
   test('quotes the file when only another form of the word matched', () => {
-    const matches = documentWithMatch({ document: { title: baseDocument.title }, highlights: [
-      { field: 'search_text_lt', snippet: 'skirti ⟦stipendijas⟧ studentams' },
-    ] }) as SearchMatchDocument;
-    const row = (document: Partial<DocumentDisplayItem>) => mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches, ...document } }, global: { stubs } });
+    const matches = documentWithMatch({
+      document: { title: baseDocument.title },
+      highlights: [{ field: 'search_text_lt', snippet: 'skirti ⟦stipendijas⟧ studentams' }],
+    }) as SearchMatchDocument;
+    const row = (document: Partial<DocumentDisplayItem>) =>
+      mount(DocumentListItem, {
+        props: { document: { ...baseDocument, ...matches, ...document } },
+        global: { stubs },
+      });
 
     expect(row({}).get('[data-field="body"] mark').text()).toBe('stipendijas');
-    expect(row({ summary: 'Dėl stipendijas gavusių' }).text()).not.toContain('search.document_found_in_text');
+    expect(row({ summary: 'Dėl stipendijas gavusių' }).text()).not.toContain(
+      'search.document_found_in_text',
+    );
   });
 
   test('does not claim a summary match came from the file text', () => {
-    const matches = documentWithMatch({ document: { title: baseDocument.title, summary: 'Stipendijų tvarka' }, highlights: [
-      { field: 'summary', snippet: '⟦Stipendijų⟧ tvarka' },
-    ] }) as SearchMatchDocument;
-    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches, summary: 'Stipendijų tvarka' } }, global: { stubs } });
+    const matches = documentWithMatch({
+      document: { title: baseDocument.title, summary: 'Stipendijų tvarka' },
+      highlights: [{ field: 'summary', snippet: '⟦Stipendijų⟧ tvarka' }],
+    }) as SearchMatchDocument;
+    const wrapper = mount(DocumentListItem, {
+      props: { document: { ...baseDocument, ...matches, summary: 'Stipendijų tvarka' } },
+      global: { stubs },
+    });
 
     expect(wrapper.get('[data-field="summary"]').text()).toBe('Stipendijų tvarka');
     expect(wrapper.text()).not.toContain('search.document_found_in_text');
   });
 
   test('highlights a matched year in the date', () => {
-    const matches = documentWithMatch({ document: { title: baseDocument.title, document_year: '2024' }, highlights: [
-      { field: 'document_year', snippet: '⟦2024⟧' },
-    ] }) as SearchMatchDocument;
+    const matches = documentWithMatch({
+      document: { title: baseDocument.title, document_year: '2024' },
+      highlights: [{ field: 'document_year', snippet: '⟦2024⟧' }],
+    }) as SearchMatchDocument;
     const wrapper = mount(DocumentListItem, {
       props: { document: { ...baseDocument, ...matches, document_date: '2024-05-12' } },
       global: { stubs },
@@ -163,26 +196,41 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
 
-    expect(wrapper.get('[data-slot="document-actions"] a').attributes('href')).toBe('https://vusa.lt/d/abc123?download=1');
+    expect(wrapper.get('[data-slot="document-actions"] a').attributes('href')).toBe(
+      'https://vusa.lt/d/abc123?download=1',
+    );
   });
 
   test('links to the meeting event only when the document belongs to an announced meeting', () => {
-    const linked = mount(DocumentListItem, { props: { document: { ...baseDocument, calendar_event_id: 42 } }, global: { stubs } });
+    const linked = mount(DocumentListItem, {
+      props: { document: { ...baseDocument, calendar_event_id: 42 } },
+      global: { stubs },
+    });
     const plain = mount(DocumentListItem, { props: { document: baseDocument }, global: { stubs } });
 
-    expect(linked.get('a[href="/mocked-route/calendar.event?calendar=42"]').text()).toBe('Peržiūrėti posėdį');
+    expect(linked.get('a[href="/mocked-route/calendar.event?calendar=42"]').text()).toBe(
+      'Peržiūrėti posėdį',
+    );
     expect(plain.text()).not.toContain('Peržiūrėti posėdį');
   });
 
   test('keeps the actions outside the document link', () => {
-    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, calendar_event_id: 42 } }, global: { stubs } });
+    const wrapper = mount(DocumentListItem, {
+      props: { document: { ...baseDocument, calendar_event_id: 42 } },
+      global: { stubs },
+    });
 
     expect(wrapper.findAll('a button, a a')).toHaveLength(0);
   });
 
   test('names the language and validity only when they are unusual', () => {
     const text = (document: Partial<DocumentDisplayItem>) =>
-      mount(DocumentListItem, { props: { document: { ...baseDocument, ...document } }, global: { stubs } }).get('[data-slot="document-meta"]').text();
+      mount(DocumentListItem, {
+        props: { document: { ...baseDocument, ...document } },
+        global: { stubs },
+      })
+        .get('[data-slot="document-meta"]')
+        .text();
 
     expect(text({ language: 'Lietuvių', is_in_effect: true })).not.toMatch(/LT|Galioja/);
     expect(text({ language: 'Anglų', is_in_effect: false })).toMatch(/EN.*Negalioja/);

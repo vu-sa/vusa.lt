@@ -1,9 +1,9 @@
-import { mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -11,23 +11,30 @@ afterEach(restoreGlobals);
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 beforeEach(() => {
-  stubGlobal('route', (name: string, id?: string | number) => `/mocked-route/${name}${id ? `/${id}` : ''}`);
+  stubGlobal(
+    'route',
+    (name: string, id?: string | number) => `/mocked-route/${name}${id ? `/${id}` : ''}`,
+  );
 });
 
 const SheetFormStub = {
   props: ['open', 'title'],
   emits: ['submit', 'cancel', 'update:open'],
-  template: '<section v-if="open"><h1>{{ title }}</h1><slot /><button type="button" data-testid="submit" @click="$emit(\'submit\')">save</button></section>',
+  template:
+    '<section v-if="open"><h1>{{ title }}</h1><slot /><button type="button" data-testid="submit" @click="$emit(\'submit\')">save</button></section>',
 };
 
-const mountForm = (eventType: InstanceType<typeof EventTypeSheetForm>['$props']['eventType'] = null) => mount(EventTypeSheetForm, {
-  props: { open: true, eventType },
-  global: {
-    stubs: {
-      SheetForm: SheetFormStub,
+const mountForm = (
+  eventType: InstanceType<typeof EventTypeSheetForm>['$props']['eventType'] = null,
+) =>
+  mount(EventTypeSheetForm, {
+    props: { open: true, eventType },
+    global: {
+      stubs: {
+        SheetForm: SheetFormStub,
+      },
     },
-  },
-});
+  });
 
 describe('EventTypeSheetForm.vue', () => {
   beforeEach(() => {
@@ -42,7 +49,10 @@ describe('EventTypeSheetForm.vue', () => {
 
     await wrapper.find('[data-testid="submit"]').trigger('click');
 
-    expect(vi.mocked(useForm).mock.results[0]?.value.post).toHaveBeenCalledWith('/mocked-route/eventTypes.store', expect.any(Object));
+    expect(vi.mocked(useForm).mock.results[0]?.value.post).toHaveBeenCalledWith(
+      '/mocked-route/eventTypes.store',
+      expect.any(Object),
+    );
   });
 
   it('keeps the checkbox value numeric for submission', async () => {
@@ -71,6 +81,9 @@ describe('EventTypeSheetForm.vue', () => {
 
     await wrapper.find('[data-testid="submit"]').trigger('click');
 
-    expect(vi.mocked(useForm).mock.results[0]?.value.patch).toHaveBeenCalledWith('/mocked-route/eventTypes.update/5', expect.any(Object));
+    expect(vi.mocked(useForm).mock.results[0]?.value.patch).toHaveBeenCalledWith(
+      '/mocked-route/eventTypes.update/5',
+      expect.any(Object),
+    );
   });
 });

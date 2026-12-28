@@ -1,18 +1,14 @@
 <template>
-  <ComboboxItem
-    data-slot="combobox-item"
-    v-bind="forwarded"
-    :class="cn(menuRowClass, props.class)"
-  >
+  <ComboboxItem data-slot="combobox-item" v-bind="forwarded" :class="cn(menuRowClass, props.class)">
     <slot />
   </ComboboxItem>
 </template>
 
 <script setup lang="ts">
-import type { ComboboxItemEmits, ComboboxItemProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { ComboboxItemEmits, ComboboxItemProps } from 'reka-ui';
 import { ComboboxItem, useForwardPropsEmits } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { menuRowClass } from '@/Components/ui/menu';
 import { cn } from '@/Utils/Shadcn/utils';

@@ -34,7 +34,16 @@ const states = {
 };
 
 type State = keyof typeof states;
-const isManager = (state: State) => ['folders', 'folderLoading', 'removed', 'unavailable', 'titleEdit', 'titleConflict', 'titlesReadOnly'].includes(state);
+const isManager = (state: State) =>
+  [
+    'folders',
+    'folderLoading',
+    'removed',
+    'unavailable',
+    'titleEdit',
+    'titleConflict',
+    'titlesReadOnly',
+  ].includes(state);
 
 /**
  * Staff use the admin document archive to search indexed documents or browse SharePoint folders.
@@ -47,30 +56,48 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'document',
     states,
     initial: 'results',
-    readOnly: state => !isManager(state),
+    readOnly: (state) => !isManager(state),
     props: (state) => {
       const managesArchive = isManager(state);
       return {
         defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
         importantContentTypes: ['Protokolas', 'Atmintinė'],
         titlesReadOnly: state === 'titlesReadOnly',
-        abilities: { create: managesArchive, update: managesArchive, updateTenantShortnames: managesArchive ? null : [], updateInstitutionIds: [] },
+        abilities: {
+          create: managesArchive,
+          update: managesArchive,
+          updateTenantShortnames: managesArchive ? null : [],
+          updateInstitutionIds: [],
+        },
         discovery: managesArchive
-          ? { lastRunAt: state === 'unavailable' ? null : at(-2), counts: { pending: 1, removed: state === 'removed' ? 1 : 0 } }
+          ? {
+              lastRunAt: state === 'unavailable' ? null : at(-2),
+              counts: { pending: 1, removed: state === 'removed' ? 1 : 0 },
+            }
           : null,
       };
     },
     query: (state) => {
       if (state === 'folders' || state === 'folderLoading') return { layout: 'folders' };
       if (state === 'removed') return { status: 'removed' };
-      if (['unavailable', 'titleEdit', 'titleConflict', 'titlesReadOnly'].includes(state)) return { layout: 'list' };
+      if (['unavailable', 'titleEdit', 'titleConflict', 'titlesReadOnly'].includes(state))
+        return { layout: 'list' };
       if (state === 'preview') return { view: 'preview', item: documentRows[0]!.id };
       return state === 'noMatch' ? noMatchQuery : {};
     },
-    sharedProps: state => state === 'unavailable' ? { app: { ...defaultPageProps().app, url: 'http://www.vusa.test' } } : {},
-    routes: state => ({
+    sharedProps: (state) =>
+      state === 'unavailable'
+        ? { app: { ...defaultPageProps().app, url: 'http://www.vusa.test' } }
+        : {},
+    routes: (state) => ({
       ...searchCollection('documents', documentRows, state),
-      ...documentFolderRoutes(state === 'folderLoading' ? 'pending' : state === 'removed' || state === 'titleConflict' || state === 'titlesReadOnly' ? state : 'ready'),
+      ...documentFolderRoutes(
+        state === 'folderLoading'
+          ? 'pending'
+          : state === 'removed' || state === 'titleConflict' || state === 'titlesReadOnly'
+            ? state
+            : 'ready',
+      ),
     }),
   }),
   title: 'Admin/Files/Document list',
@@ -108,8 +135,7 @@ async function openTitleSheet(canvasElement: HTMLElement) {
   const pencil = file.querySelector<HTMLElement>('[data-action="title"]');
   if (pencil) {
     await userEvent.click(pencil);
-  }
-  else {
+  } else {
     await userEvent.click(file.querySelector<HTMLElement>('[data-testid^="record-overflow-"]')!);
     await userEvent.click(await screen.findByText('Keisti pavadinimą'));
   }
@@ -128,7 +154,9 @@ export const EditDocumentTitle = meta.story({
     await userEvent.clear(sheet.getByRole('textbox'));
     await userEvent.type(sheet.getByRole('textbox'), 'Skaityklų tarybos protokolas');
     await userEvent.click(sheet.getByRole('button', { name: 'Išsaugoti' }));
-    await expect(await within(canvasElement).findByText('Skaityklų tarybos protokolas')).toBeVisible();
+    await expect(
+      await within(canvasElement).findByText('Skaityklų tarybos protokolas'),
+    ).toBeVisible();
     await expect(within(canvasElement).getByText('skaityklu-protokolas.pdf')).toBeVisible();
   },
 });
@@ -150,7 +178,9 @@ export const TitlesReadOnly = meta.story({
   tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
-    await expect(await within(canvasElement).findByText(/SharePoint čia tik skaitomas/)).toBeVisible();
+    await expect(
+      await within(canvasElement).findByText(/SharePoint čia tik skaitomas/),
+    ).toBeVisible();
     await within(canvasElement).findByText('skaityklu-protokolas.pdf');
     await expect(canvasElement.querySelector('[data-action="title"]')).toBeNull();
   },
@@ -166,10 +196,13 @@ async function expectActionsFit(canvasElement: HTMLElement) {
   await waitFor(async () => {
     const cell = file.querySelector<HTMLElement>('[data-slot="collection-row-actions"]')!;
     await expect(cell.getBoundingClientRect().right).toBeLessThanOrEqual(row.right);
-    for (const button of cell.querySelectorAll<HTMLElement>('[data-action], [data-action] span')) await expect(fits(button)).toBe(true);
+    for (const button of cell.querySelectorAll<HTMLElement>('[data-action], [data-action] span'))
+      await expect(fits(button)).toBe(true);
   });
 
-  const trigger = [...file.querySelectorAll<HTMLElement>('[data-testid^="record-overflow-"]')].find(element => element.offsetWidth > 0)!;
+  const trigger = [...file.querySelectorAll<HTMLElement>('[data-testid^="record-overflow-"]')].find(
+    (element) => element.offsetWidth > 0,
+  )!;
   await userEvent.click(trigger);
   const longest = await screen.findByText('Atidaryti vusa.lt nuorodą');
   const panel = longest.closest<HTMLElement>('[role="menu"], [role="dialog"]')!;
@@ -178,7 +211,8 @@ async function expectActionsFit(canvasElement: HTMLElement) {
     await expect(panel.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
   });
   await expect(fits(panel)).toBe(true);
-  for (const item of panel.querySelectorAll<HTMLElement>('[data-action]')) await expect(fits(item)).toBe(true);
+  for (const item of panel.querySelectorAll<HTMLElement>('[data-action]'))
+    await expect(fits(item)).toBe(true);
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(panel).not.toBeInTheDocument());
 }

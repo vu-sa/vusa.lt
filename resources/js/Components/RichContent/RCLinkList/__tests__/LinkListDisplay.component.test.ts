@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -15,8 +15,20 @@ function makeResolved(overrides: Partial<LinkListResolved> = {}): LinkListResolv
   return {
     type: 'link-list',
     items: [
-      { id: 1, title: 'Prasideda rinkimai', href: '/a', imageUrl: '/img-a.jpg', publishedAt: '2026-01-10T00:00:00+00:00' },
-      { id: 2, title: 'Naujas bendradarbiavimas', href: '/b', imageUrl: '/img-b.jpg', publishedAt: '2026-01-05T00:00:00+00:00' },
+      {
+        id: 1,
+        title: 'Prasideda rinkimai',
+        href: '/a',
+        imageUrl: '/img-a.jpg',
+        publishedAt: '2026-01-10T00:00:00+00:00',
+      },
+      {
+        id: 2,
+        title: 'Naujas bendradarbiavimas',
+        href: '/b',
+        imageUrl: '/img-b.jpg',
+        publishedAt: '2026-01-05T00:00:00+00:00',
+      },
     ],
     meta: { total: 2, truncated: false, droppedForLocale: 0 },
     ...overrides,
@@ -51,7 +63,10 @@ describe('LinkListDisplay', () => {
     const wrapper = mount(LinkListDisplay, {
       props: {
         element: { type: 'link-list', json_content: { links: [] }, options: { style: 'photo' } },
-        resolved: makeResolved({ items: [], meta: { total: 0, truncated: false, droppedForLocale: 0 } }),
+        resolved: makeResolved({
+          items: [],
+          meta: { total: 0, truncated: false, droppedForLocale: 0 },
+        }),
       },
       global: { stubs },
     });
@@ -64,7 +79,15 @@ describe('LinkListDisplay', () => {
       props: {
         element: { type: 'link-list', json_content: { links: [] }, options: { style: 'compact' } },
         resolved: makeResolved({
-          items: [{ id: null, title: '<img src=x onerror=alert(1)>', href: 'https://vusa.lt', imageUrl: null, publishedAt: null }],
+          items: [
+            {
+              id: null,
+              title: '<img src=x onerror=alert(1)>',
+              href: 'https://vusa.lt',
+              imageUrl: null,
+              publishedAt: null,
+            },
+          ],
         }),
       },
       global: { stubs },

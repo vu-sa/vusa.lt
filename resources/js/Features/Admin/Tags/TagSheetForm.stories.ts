@@ -26,7 +26,14 @@ export const Create = meta.story();
 
 export const Edit = meta.story({
   args: {
-    tag: { id: 1, name: text('Akademinė informacija', 'Academic information'), description: text('Studijų tvarka ir terminai.'), alias: 'akademine-informacija', is_topic: true, ...timestamps },
+    tag: {
+      id: 1,
+      name: text('Akademinė informacija', 'Academic information'),
+      description: text('Studijų tvarka ir terminai.'),
+      alias: 'akademine-informacija',
+      is_topic: true,
+      ...timestamps,
+    },
   },
 });
 

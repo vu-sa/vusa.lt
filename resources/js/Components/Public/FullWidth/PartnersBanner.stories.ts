@@ -14,8 +14,12 @@ function logo(width: number, height: number, padding = 0): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const banner = (id: number, title: string, image_url: string | null, link_url: string | null = 'https://www.vu.lt') =>
-  ({ id, title, image_url, link_url, is_active: 1 }) as unknown as App.Entities.Banner;
+const banner = (
+  id: number,
+  title: string,
+  image_url: string | null,
+  link_url: string | null = 'https://www.vu.lt',
+) => ({ id, title, image_url, link_url, is_active: 1 }) as unknown as App.Entities.Banner;
 
 const banners = [
   banner(1, 'VU SA', '/logos/vusa.lin.hor.svg'),

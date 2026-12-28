@@ -18,7 +18,9 @@ describe('newsStatus', () => {
   const now = Date.UTC(2026, 8, 23);
 
   it('shows drafts even when their publish time is in the future', () => {
-    expect(newsStatus(news({ draft: true, publish_time: (now + 86_400_000) / 1000 }), now)).toBe(contentStatuses.draft);
+    expect(newsStatus(news({ draft: true, publish_time: (now + 86_400_000) / 1000 }), now)).toBe(
+      contentStatuses.draft,
+    );
   });
 
   it('shows published articles with a future publish time as scheduled', () => {

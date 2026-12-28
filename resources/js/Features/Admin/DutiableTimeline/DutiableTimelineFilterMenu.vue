@@ -1,7 +1,12 @@
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button type="button" size="xs" variant="outline" :disabled="options.length === 0 && !$slots.extra">
+      <Button
+        type="button"
+        size="xs"
+        variant="outline"
+        :disabled="options.length === 0 && !$slots.extra"
+      >
         {{ label }}
         <Badge v-if="modelValue.length > 0" variant="secondary" class="ml-1">
           {{ modelValue.length }}
@@ -82,7 +87,7 @@ function toggle(value: string): void {
   emit(
     'update:modelValue',
     props.modelValue.includes(value)
-      ? props.modelValue.filter(entry => entry !== value)
+      ? props.modelValue.filter((entry) => entry !== value)
       : [...props.modelValue, value],
   );
 }

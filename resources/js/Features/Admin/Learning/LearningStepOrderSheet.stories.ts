@@ -3,11 +3,23 @@ import { expect, userEvent, within } from 'storybook/test';
 import preview from '#storybook/preview';
 import { sheetForm } from '@/mocks/formStory';
 import { openOverlay, overlayStory } from '@/mocks/overlayStory';
-import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
+import {
+  LearningAudienceType,
+  LearningImportance,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+} from '@/Types/enums';
 
 import LearningStepOrderSheet from './LearningStepOrderSheet.vue';
 
-const step = (id: string, title: string, stage: LearningStage | null, area = LearningStepArea.Representation, kind = LearningStepKind.Action) => ({
+const step = (
+  id: string,
+  title: string,
+  stage: LearningStage | null,
+  area = LearningStepArea.Representation,
+  kind = LearningStepKind.Action,
+) => ({
   id,
   title,
   kind,
@@ -16,7 +28,15 @@ const step = (id: string, title: string, stage: LearningStage | null, area = Lea
   isActive: true,
   canUpdate: true,
   audienceTypes: [LearningAudienceType.Everyone],
-  audiences: [{ id: `audience-${id}`, type: LearningAudienceType.Everyone, label: 'Visi', importance: LearningImportance.Essential, stage }],
+  audiences: [
+    {
+      id: `audience-${id}`,
+      type: LearningAudienceType.Everyone,
+      label: 'Visi',
+      importance: LearningImportance.Essential,
+      stage,
+    },
+  ],
 });
 
 /** The order of the learning path's steps, in the groups the path shows. */
@@ -30,10 +50,21 @@ const meta = preview.meta({
     open: false,
     steps: [
       step('install', 'Įsidiek programėlę', LearningStage.BeforeStart, LearningStepArea.Platform),
-      step('notify', 'Pasirink, kaip gauti pranešimus', LearningStage.BeforeStart, LearningStepArea.Platform),
+      step(
+        'notify',
+        'Pasirink, kaip gauti pranešimus',
+        LearningStage.BeforeStart,
+        LearningStepArea.Platform,
+      ),
       step('coordinator', 'Susitik su koordinatoriumi', LearningStage.BeforeStart),
       step('rules', 'Perskaityk nuostatus', LearningStage.BeforeStart),
-      step('prep', 'Peržiūrėk darbotvarkę', null, LearningStepArea.Representation, LearningStepKind.MeetingPrep),
+      step(
+        'prep',
+        'Peržiūrėk darbotvarkę',
+        null,
+        LearningStepArea.Representation,
+        LearningStepKind.MeetingPrep,
+      ),
     ],
   },
 });

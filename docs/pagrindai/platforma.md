@@ -234,12 +234,12 @@ pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 **Turi istorijos – archyvuok. Sukurta per klaidą – ištrink.** Archyvuojamos institucijos, pareigybės, studijų
 programos, ištekliai, institucijų ir pareigybių tipai.
 
-| | Archyvuotas įrašas | Ištrintas įrašas |
-|---|---|---|
-| Kada tinka | Nebenaudojamas, bet turi praeitį: laikotarpių, posėdžių, rezervacijų | Sukurtas per klaidą arba pasikartoja |
-| Kur randamas | Tame pačiame sąraše, filtras **Būsena** | Šiukšliadėžėje |
-| Istorija | Matoma | Paslepiama kartu su įrašu |
-| Redagavimas | Negalimas niekam, kol įrašas negrąžintas iš archyvo | Negalimas, kol įrašas neatkurtas |
+|              | Archyvuotas įrašas                                                   | Ištrintas įrašas                     |
+| ------------ | -------------------------------------------------------------------- | ------------------------------------ |
+| Kada tinka   | Nebenaudojamas, bet turi praeitį: laikotarpių, posėdžių, rezervacijų | Sukurtas per klaidą arba pasikartoja |
+| Kur randamas | Tame pačiame sąraše, filtras **Būsena**                              | Šiukšliadėžėje                       |
+| Istorija     | Matoma                                                               | Paslepiama kartu su įrašu            |
+| Redagavimas  | Negalimas niekam, kol įrašas negrąžintas iš archyvo                  | Negalimas, kol įrašas neatkurtas     |
 
 - **Archyvuoti** gali tie, kas gali įrašą redaguoti: įrašo ar jo eilutės meniu **⋯** arba formos apačioje.
 - Archyvuoto įrašo negali keisti ir superadministratoriai. Prireikus pataisyti istoriją, įrašas grąžinamas mygtuku
@@ -287,15 +287,15 @@ Atkuriant įrašą, iš karto galima grąžinti ir su juo susijusius ištrintus 
 
 </ChangelogNote>
 
-| Atkuriama | Kartu siūloma |
-|---|---|
-| Institucija | Pareigybės ir jas ėję žmonės, posėdžiai, tipai |
-| Pareigybė | Institucija, pareigas ėję žmonės, tipai |
-| Narys | Eitos pareigybės ir jų institucijos |
-| Posėdis | Institucijos ir kalendoriaus renginys |
-| Kalendoriaus renginys | Posėdis |
-| Puslapis ar naujiena | Versija kita kalba |
-| Pareigybės ar institucijos tipas | Jį turintys įrašai |
+| Atkuriama                        | Kartu siūloma                                  |
+| -------------------------------- | ---------------------------------------------- |
+| Institucija                      | Pareigybės ir jas ėję žmonės, posėdžiai, tipai |
+| Pareigybė                        | Institucija, pareigas ėję žmonės, tipai        |
+| Narys                            | Eitos pareigybės ir jų institucijos            |
+| Posėdis                          | Institucijos ir kalendoriaus renginys          |
+| Kalendoriaus renginys            | Posėdis                                        |
+| Puslapis ar naujiena             | Versija kita kalba                             |
+| Pareigybės ar institucijos tipas | Jį turintys įrašai                             |
 
 - Žmonės iš pradžių nepažymėti: atkurtas narys, kurio pareigos dar nesibaigė, atgauna jų suteiktą
   prieigą. Tai parašyta prie jo vardo.
@@ -344,14 +344,14 @@ formoms ir užklausoms, oranžinė – užduotims ir mokymuisi. Apžvalgos ir nu
 
 Būsenos ženkliukas visada turi tekstą; spalva padeda greitai atskirti skubumą:
 
-| Spalva | Ką reiškia | Pavyzdžiai |
-|---|---|---|
-| Pilka | Juodraštis, atšaukta, archyvuota | juodraštis, atšaukta |
-| Mėlyna | Pateikta arba artėja | pateikta, artėjantis posėdis |
-| Violetinė | Vyksta | vykdoma |
+| Spalva    | Ką reiškia                               | Pavyzdžiai                               |
+| --------- | ---------------------------------------- | ---------------------------------------- |
+| Pilka     | Juodraštis, atšaukta, archyvuota         | juodraštis, atšaukta                     |
+| Mėlyna    | Pateikta arba artėja                     | pateikta, artėjantis posėdis             |
+| Violetinė | Vyksta                                   | vykdoma                                  |
 | Gintarinė | Reikia tavo veiksmo arba trūksta duomenų | laukia sprendimo, neišsaugoti pakeitimai |
-| Žalia | Atlikta, patvirtinta | atlikta, patvirtinta |
-| Raudona | Vėluoja, atmesta, nepavyko | vėluoja, atmesta |
+| Žalia     | Atlikta, patvirtinta                     | atlikta, patvirtinta                     |
+| Raudona   | Vėluoja, atmesta, nepavyko               | vėluoja, atmesta                         |
 
 ### Įrašo puslapis {#iraso-puslapis}
 

@@ -2,7 +2,12 @@ import { computed, ref } from 'vue';
 
 import type { SearchMatchDocument } from '@/Search/core/matches';
 import { FilterUtils, quoteFilterValue } from '@/Search/core/services/FilterUtils';
-import { listingDateSort, useListingSearch, type FacetOption, type ListingSearchSort } from '@/Search/public/composables/useListingSearch';
+import {
+  listingDateSort,
+  useListingSearch,
+  type FacetOption,
+  type ListingSearchSort,
+} from '@/Search/public/composables/useListingSearch';
 import { NEWS_COLLECTION, NEWS_SEARCH_DEFAULTS } from '@/Search/public/news';
 import type { NewsItem } from '@/Types/contentParts';
 import { imageFromSearch } from '@/Types/media';
@@ -78,7 +83,9 @@ export function useNewsSearch(options: UseNewsSearchOptions = {}) {
 
   const documentToNewsItem = (doc: NewsDocument, locale: string): NewsItem => {
     const publishIso = doc.publish_time
-      ? new Date(doc.publish_time < 10000000000 ? doc.publish_time * 1000 : doc.publish_time).toISOString()
+      ? new Date(
+          doc.publish_time < 10000000000 ? doc.publish_time * 1000 : doc.publish_time,
+        ).toISOString()
       : new Date().toISOString();
 
     return {
@@ -100,7 +107,7 @@ export function useNewsSearch(options: UseNewsSearchOptions = {}) {
   const { items: news, ...listing } = useListingSearch<NewsDocument, NewsItem>({
     collection: NEWS_COLLECTION,
     perPage,
-    initialItems: options.initialNews?.map(item => ({ ...item })),
+    initialItems: options.initialNews?.map((item) => ({ ...item })),
     initialTotal: options.initialTotal,
     filters: { tenant: selectedTenants, year: selectedYears, tag: selectedTags },
     facets: { tenant_shortname: tenantFacets, year: yearFacets, tag_names: tagFacets },
@@ -114,16 +121,17 @@ export function useNewsSearch(options: UseNewsSearchOptions = {}) {
 
   const { query, sortBy } = listing;
 
-  const hasActiveFilters = computed(() =>
-    Boolean(query.value.trim())
-    || selectedTenants.value.length > 0
-    || selectedYears.value.length > 0
-    || selectedTags.value.length > 0);
+  const hasActiveFilters = computed(
+    () =>
+      Boolean(query.value.trim()) ||
+      selectedTenants.value.length > 0 ||
+      selectedYears.value.length > 0 ||
+      selectedTags.value.length > 0,
+  );
 
-  const activeFilterCount = computed(() =>
-    selectedTenants.value.length
-    + selectedYears.value.length
-    + selectedTags.value.length);
+  const activeFilterCount = computed(
+    () => selectedTenants.value.length + selectedYears.value.length + selectedTags.value.length,
+  );
 
   const toggleTenant = (tenantShortname: string) => {
     selectedTenants.value = FilterUtils.toggleArrayValue(selectedTenants.value, tenantShortname);

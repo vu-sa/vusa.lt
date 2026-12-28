@@ -3,17 +3,21 @@
     <PopoverTrigger as-child>
       <button
         type="button"
-        class="u-touch inline-flex flex-wrap items-center gap-x-1.5 text-left text-sm tabular-nums underline decoration-dotted decoration-muted-foreground underline-offset-4 hover:text-brand"
+        class="inline-flex flex-wrap items-center gap-x-1.5 text-left text-sm tabular-nums underline decoration-muted-foreground decoration-dotted underline-offset-4 u-touch hover:text-brand"
         data-testid="member-terms-summary"
         @pointerenter="onPointerEnter"
         @pointerleave="onPointerLeave"
       >
         <slot>
-          <span v-if="currentCount > 0" class="font-medium text-foreground">{{ $t(':count dabar', { count: String(currentCount) }) }}</span>
+          <span v-if="currentCount > 0" class="font-medium text-foreground">{{
+            $t(':count dabar', { count: String(currentCount) })
+          }}</span>
           <!-- "1 dabar · 1 iš viso" says the same thing twice. -->
           <template v-if="currentCount !== totalCount">
             <span v-if="currentCount > 0" class="text-muted-foreground" aria-hidden="true">·</span>
-            <span class="text-muted-foreground">{{ $t(':count iš viso', { count: String(totalCount) }) }}</span>
+            <span class="text-muted-foreground">{{
+              $t(':count iš viso', { count: String(totalCount) })
+            }}</span>
           </template>
         </slot>
       </button>
@@ -32,17 +36,29 @@
           {{ group.title }}
         </h3>
         <ul class="space-y-1">
-          <li v-for="item in group.items" :key="item.key" class="flex items-center justify-between gap-3">
+          <li
+            v-for="item in group.items"
+            :key="item.key"
+            class="flex items-center justify-between gap-3"
+          >
             <span class="flex min-w-0 items-center gap-2">
-              <UserAvatar v-if="item.user" :user="item.user" size="xxs" decorative class="shrink-0" />
+              <UserAvatar
+                v-if="item.user"
+                :user="item.user"
+                size="xxs"
+                decorative
+                class="shrink-0"
+              />
               <span class="min-w-0 truncate">{{ item.name }}</span>
             </span>
-            <span v-if="item.period" class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ item.period }}</span>
+            <span v-if="item.period" class="shrink-0 text-xs text-muted-foreground tabular-nums">{{
+              item.period
+            }}</span>
           </li>
         </ul>
       </section>
       <p v-if="groups.length === 0" class="text-muted-foreground">
-        {{ loading ? $t('Kraunami duomenys') : emptyText ?? entityText('none', 'institution') }}
+        {{ loading ? $t('Kraunami duomenys') : (emptyText ?? entityText('none', 'institution')) }}
       </p>
     </PopoverContent>
   </Popover>
@@ -54,8 +70,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { termStatus, termYearSpan, type TermStatus } from '@/Utils/occupancy';
 import { entityText } from '@/Utils/entityText';
+import { termStatus, termYearSpan, type TermStatus } from '@/Utils/occupancy';
 
 interface MemberTermUser {
   id?: string | number;
@@ -74,17 +90,20 @@ interface MemberTerm {
 }
 
 /** The trigger defaults to "2 dabar · 5 iš viso"; the slot replaces it (e.g. with the active years). */
-const props = withDefaults(defineProps<{
-  duties: MemberTerm[];
-  currentCount?: number;
-  totalCount?: number;
-  loading?: boolean;
-  emptyText?: string;
-}>(), {
-  currentCount: 0,
-  totalCount: 0,
-  emptyText: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    duties: MemberTerm[];
+    currentCount?: number;
+    totalCount?: number;
+    loading?: boolean;
+    emptyText?: string;
+  }>(),
+  {
+    currentCount: 0,
+    totalCount: 0,
+    emptyText: undefined,
+  },
+);
 
 const emit = defineEmits<{
   /** Lets a caller load the terms only when someone looks at them. */
@@ -145,8 +164,7 @@ const onPointerLeave = (event: PointerEvent) => {
 watch(open, (isOpen) => {
   if (isOpen) {
     emit('open');
-  }
-  else {
+  } else {
     openedByHover.value = false;
   }
 });
@@ -158,12 +176,21 @@ onBeforeUnmount(() => clearTimeout(closeTimer));
  * (earlier terms there included), "2019–2021" for the past, the starting year for what is ahead.
  */
 const groups = computed(() => {
-  interface Entry { name: string; user?: MemberTermUser | null; pivots: MemberTerm['pivot'][] }
-  const byStatus: Record<TermStatus, Map<string, Entry>> = { current: new Map(), upcoming: new Map(), ended: new Map() };
+  interface Entry {
+    name: string;
+    user?: MemberTermUser | null;
+    pivots: MemberTerm['pivot'][];
+  }
+  const byStatus: Record<TermStatus, Map<string, Entry>> = {
+    current: new Map(),
+    upcoming: new Map(),
+    ended: new Map(),
+  };
   const all = new Map<string, Entry>();
 
   for (const term of props.duties) {
-    const name = term.user?.name || term.label || term.institution?.short_name || term.institution?.name;
+    const name =
+      term.user?.name || term.label || term.institution?.short_name || term.institution?.name;
 
     if (!name) {
       continue;
@@ -188,24 +215,48 @@ const groups = computed(() => {
     byStatus.ended.delete(key);
   }
 
-  const period = (terms: MemberTerm['pivot'][]) => termYearSpan(terms.map(term => term ?? {}), $t('dabar'));
-  const toItems = (entries: Map<string, Entry>, span: (key: string, terms: MemberTerm['pivot'][]) => string | null) => (
-    [...entries].map(([key, entry]) => ({ key, name: entry.name, user: entry.user, period: span(key, entry.pivots) }))
-  );
+  const period = (terms: MemberTerm['pivot'][]) =>
+    termYearSpan(
+      terms.map((term) => term ?? {}),
+      $t('dabar'),
+    );
+  const toItems = (
+    entries: Map<string, Entry>,
+    span: (key: string, terms: MemberTerm['pivot'][]) => string | null,
+  ) =>
+    [...entries].map(([key, entry]) => ({
+      key,
+      name: entry.name,
+      user: entry.user,
+      period: span(key, entry.pivots),
+    }));
 
   return [
-    { key: 'current', title: $t('Dabar'), items: toItems(byStatus.current, key => period(all.get(key)?.pivots ?? [])) },
+    {
+      key: 'current',
+      title: $t('Dabar'),
+      items: toItems(byStatus.current, (key) => period(all.get(key)?.pivots ?? [])),
+    },
     {
       key: 'upcoming',
       title: $t('Netrukus'),
-      items: toItems(byStatus.upcoming, (_, terms) => terms.map(term => String(term?.start_date ?? '').slice(0, 4)).filter(Boolean).sort()[0] ?? null),
+      items: toItems(
+        byStatus.upcoming,
+        (_, terms) =>
+          terms
+            .map((term) => String(term?.start_date ?? '').slice(0, 4))
+            .filter(Boolean)
+            .sort()[0] ?? null,
+      ),
     },
     {
       key: 'ended',
       title: $t('Anksčiau'),
       // Most recent first: the period string ends with the year they left.
-      items: toItems(byStatus.ended, (_, terms) => period(terms)).sort((a, b) => String(b.period).slice(-4).localeCompare(String(a.period).slice(-4))),
+      items: toItems(byStatus.ended, (_, terms) => period(terms)).sort((a, b) =>
+        String(b.period).slice(-4).localeCompare(String(a.period).slice(-4)),
+      ),
     },
-  ].filter(group => group.items.length > 0);
+  ].filter((group) => group.items.length > 0);
 });
 </script>

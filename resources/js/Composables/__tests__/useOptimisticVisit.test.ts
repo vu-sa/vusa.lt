@@ -6,19 +6,23 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import { withOptimisticRollback } from '../useOptimisticVisit';
 
 describe('withOptimisticRollback', () => {
-  it.each(['validation', 'flash', 'http', 'network'] as const)('rolls back on %s failure', (failure) => {
-    const rollback = vi.fn();
-    const success = vi.fn();
-    const options = withOptimisticRollback(rollback, { onSuccess: success });
+  it.each(['validation', 'flash', 'http', 'network'] as const)(
+    'rolls back on %s failure',
+    (failure) => {
+      const rollback = vi.fn();
+      const success = vi.fn();
+      const options = withOptimisticRollback(rollback, { onSuccess: success });
 
-    if (failure === 'validation') options.onError?.({ name: 'Invalid' });
-    if (failure === 'flash') options.onSuccess?.(createMockPage({ flash: { error: 'Forbidden' } }));
-    if (failure === 'http') options.onHttpException?.({ status: 500 } as HttpResponse);
-    if (failure === 'network') options.onNetworkError?.(new Error('Offline'));
+      if (failure === 'validation') options.onError?.({ name: 'Invalid' });
+      if (failure === 'flash')
+        options.onSuccess?.(createMockPage({ flash: { error: 'Forbidden' } }));
+      if (failure === 'http') options.onHttpException?.({ status: 500 } as HttpResponse);
+      if (failure === 'network') options.onNetworkError?.(new Error('Offline'));
 
-    expect(rollback).toHaveBeenCalledOnce();
-    expect(success).not.toHaveBeenCalled();
-  });
+      expect(rollback).toHaveBeenCalledOnce();
+      expect(success).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps a clean success and calls its success callback', () => {
     const rollback = vi.fn();

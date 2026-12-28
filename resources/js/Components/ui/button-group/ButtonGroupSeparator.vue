@@ -3,20 +3,19 @@
     data-slot="button-group-separator"
     v-bind="delegatedProps"
     :orientation="props.orientation"
-    :class="cn(
-      'bg-border relative !m-0 self-stretch data-[orientation=vertical]:h-auto',
-      props.class,
-    )"
+    :class="
+      cn('relative !m-0 self-stretch bg-border data-[orientation=vertical]:h-auto', props.class)
+    "
   />
 </template>
 
 <script setup lang="ts">
+import { reactiveOmit } from '@vueuse/core';
 import type { SeparatorProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
-import { reactiveOmit } from '@vueuse/core';
 
-import { cn } from '@/Utils/Shadcn/utils';
 import { Separator } from '@/Components/ui/separator';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const props = withDefaults(defineProps<SeparatorProps & { class?: HTMLAttributes['class'] }>(), {
   orientation: 'vertical',

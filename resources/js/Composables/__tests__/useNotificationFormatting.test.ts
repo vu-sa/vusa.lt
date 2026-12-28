@@ -1,5 +1,13 @@
+import {
+  CalendarDays,
+  Eye,
+  FileCheck,
+  ListTodo,
+  Megaphone,
+  MessageSquare,
+  ShieldCheck,
+} from '@lucide/vue';
 import { describe, expect, it } from 'vite-plus/test';
-import { CalendarDays, Eye, FileCheck, ListTodo, Megaphone, MessageSquare, ShieldCheck } from '@lucide/vue';
 
 import {
   getNotificationFamily,
@@ -28,13 +36,22 @@ describe('notification contract readers', () => {
       secondaryAction: { label: 'Pranešti apie veiklą', url: '/b' },
     });
 
-    expect(getNotificationPrimaryAction(notification)).toEqual({ label: 'Registruoti posėdį', url: '/a' });
-    expect(getNotificationSecondaryAction(notification)).toEqual({ label: 'Pranešti apie veiklą', url: '/b' });
+    expect(getNotificationPrimaryAction(notification)).toEqual({
+      label: 'Registruoti posėdį',
+      url: '/a',
+    });
+    expect(getNotificationSecondaryAction(notification)).toEqual({
+      label: 'Pranešti apie veiklą',
+      url: '/b',
+    });
   });
 
   it('falls back to the legacy actions list for rows stored before the contract', () => {
     const notification = make({
-      actions: [{ label: 'Peržiūrėti', url: '/old' }, { label: 'Antras', url: '/old-2' }],
+      actions: [
+        { label: 'Peržiūrėti', url: '/old' },
+        { label: 'Antras', url: '/old-2' },
+      ],
     });
 
     expect(getNotificationPrimaryAction(notification)?.url).toBe('/old');
@@ -76,13 +93,17 @@ describe('notification colour family', () => {
   });
 
   it('ignores the colour a row was stored with, so old and new rows match', () => {
-    expect(getNotificationFamily(make({ category: 'meeting', color: 'cat-8' }))).toBe(FAMILY.representation);
+    expect(getNotificationFamily(make({ category: 'meeting', color: 'cat-8' }))).toBe(
+      FAMILY.representation,
+    );
     expect(getNotificationFamily(make({ category: 'task', color: 'orange' }))).toBe(FAMILY.tasks);
   });
 
   it('has none for system notices and unknown types', () => {
     expect(getNotificationFamily(make({ category: 'system', color: 'red' }))).toBeUndefined();
-    expect(getNotificationFamily({ ...make({}), type: 'App\\Notifications\\SomethingElse' })).toBeUndefined();
+    expect(
+      getNotificationFamily({ ...make({}), type: 'App\\Notifications\\SomethingElse' }),
+    ).toBeUndefined();
   });
 });
 
@@ -93,8 +114,15 @@ describe('notification category tag', () => {
     expect(getNotificationCategoryTag(make({ category: 'reservation' }))).toBe('Rezervacija');
     expect(getNotificationCategoryTag(make({ category: 'comment' }))).toBe('Komentaras');
     expect(getNotificationCategoryTag(make({ modelClass: 'Duty' }))).toBe('Pareigybė');
-    expect(getNotificationCategoryTag({ ...make({}), type: 'App\\Notifications\\StudentRepRegistrationNotification' })).toBe('Registracija');
-    expect(getNotificationCategoryTag({ ...make({}), type: 'App\\Notifications\\UnknownNotification' })).toBe('Pranešimas');
+    expect(
+      getNotificationCategoryTag({
+        ...make({}),
+        type: 'App\\Notifications\\StudentRepRegistrationNotification',
+      }),
+    ).toBe('Registracija');
+    expect(
+      getNotificationCategoryTag({ ...make({}), type: 'App\\Notifications\\UnknownNotification' }),
+    ).toBe('Pranešimas');
   });
 });
 

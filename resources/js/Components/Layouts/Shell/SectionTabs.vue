@@ -14,7 +14,11 @@
           v-for="(item, index) in items"
           :key="item.key"
           :ref="(el) => setItemRef(el, index)"
-          :class="['shrink-0', overflowIndexes.has(index) && 'invisible', item.startsGroup && 'ml-2 border-l border-border pl-2']"
+          :class="[
+            'shrink-0',
+            overflowIndexes.has(index) && 'invisible',
+            item.startsGroup && 'ml-2 border-l border-border pl-2',
+          ]"
           :aria-hidden="overflowIndexes.has(index) || undefined"
         >
           <!-- On the trail the tab stands in for the current record; the chevron keeps the entry's
@@ -24,7 +28,11 @@
             data-slot="section-tab-crumb-menu"
             :tab-class="crumbTabClass(isActive(item))"
             :tabindex="overflowIndexes.has(index) ? -1 : undefined"
-            :aria-label="$t(item.pages.length > 1 ? 'shell.trail.pages_of' : 'shell.trail.open_section', { section: $t(item.label) })"
+            :aria-label="
+              $t(item.pages.length > 1 ? 'shell.trail.pages_of' : 'shell.trail.open_section', {
+                section: $t(item.label),
+              })
+            "
             class="flex items-center justify-center pr-2 pl-1 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-w-11 pointer-coarse:px-3"
           >
             <template #tab="{ close }">
@@ -40,7 +48,9 @@
               >
                 <component :is="menuItemIcon(item)" class="size-4 shrink-0" aria-hidden="true" />
                 <span v-if="shownCrumb(item)" class="sr-only">{{ $t(item.label) }}:</span>
-                <span :class="['truncate', shownCrumb(item) && 'max-w-40']">{{ itemLabel(item) }}</span>
+                <span :class="['truncate', shownCrumb(item) && 'max-w-40']">{{
+                  itemLabel(item)
+                }}</span>
               </Link>
             </template>
             <template #trigger>
@@ -48,12 +58,25 @@
             </template>
             <template v-for="section in item.pages" :key="section.key">
               <DropdownMenuItem as-child>
-                <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(isCurrentPage(section))">
-                  <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
+                <Link
+                  :href="sectionHref(section)"
+                  prefetch
+                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                  v-bind="ariaCurrent(isCurrentPage(section))"
+                >
+                  <component
+                    :is="sectionIcon(section)"
+                    class="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span class="flex-1">{{ $t(section.label) }}</span>
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem v-if="otherCrumb(item, section)" as-child class="pl-8 text-muted-foreground">
+              <DropdownMenuItem
+                v-if="otherCrumb(item, section)"
+                as-child
+                class="pl-8 text-muted-foreground"
+              >
                 <Link
                   :href="otherCrumb(item, section)!.href"
                   prefetch
@@ -61,7 +84,9 @@
                   :title="otherCrumb(item, section)!.title"
                   data-slot="section-tab-record"
                 >
-                  <span class="min-w-0 flex-1 truncate">{{ otherCrumb(item, section)!.label }}</span>
+                  <span class="min-w-0 flex-1 truncate">{{
+                    otherCrumb(item, section)!.label
+                  }}</span>
                 </Link>
               </DropdownMenuItem>
             </template>
@@ -90,7 +115,11 @@
       >
         <template #trigger>
           <template v-if="activeOverflowing">
-            <component :is="menuItemIcon(activeOverflowing)" class="size-4 shrink-0" aria-hidden="true" />
+            <component
+              :is="menuItemIcon(activeOverflowing)"
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
             <span class="max-w-40 truncate">{{ itemLabel(activeOverflowing) }}</span>
           </template>
           <template v-else>
@@ -112,7 +141,12 @@
               <span class="flex-1">{{ $t(item.label) }}</span>
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem v-for="section in innerPages(item)" :key="section.key" as-child class="pl-8 text-muted-foreground">
+          <DropdownMenuItem
+            v-for="section in innerPages(item)"
+            :key="section.key"
+            as-child
+            class="pl-8 text-muted-foreground"
+          >
             <Link
               :href="sectionHref(section)"
               prefetch
@@ -123,8 +157,18 @@
               <span class="min-w-0 flex-1">{{ $t(section.label) }}</span>
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem v-for="crumb in crumbsOf(item)" :key="crumb.href" as-child class="pl-8 text-muted-foreground">
-            <Link :href="crumb.href" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" :title="crumb.title">
+          <DropdownMenuItem
+            v-for="crumb in crumbsOf(item)"
+            :key="crumb.href"
+            as-child
+            class="pl-8 text-muted-foreground"
+          >
+            <Link
+              :href="crumb.href"
+              prefetch
+              :cache-for="SHELL_PREFETCH_CACHE_FOR"
+              :title="crumb.title"
+            >
               <span class="min-w-0 flex-1 truncate">{{ crumb.label }}</span>
             </Link>
           </DropdownMenuItem>
@@ -151,8 +195,8 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, Ellipsis, LayoutGrid } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/Components/ui/dropdown-menu';
@@ -170,8 +214,8 @@ import {
 import { useOverflowingItems } from '@/Composables/useOverflowingItems';
 import { useRecordTrail, type TrailCrumb } from '@/Composables/useRecordTrail';
 import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
-import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
+import { ariaCurrent } from '@/Utils/ariaCurrent';
 
 import SectionTabMenu from './SectionTabMenu.vue';
 
@@ -182,20 +226,26 @@ const props = defineProps<{
 
 const listRef = ref<HTMLElement | null>(null);
 const page = usePage();
-const items = computed(() => props.workspace ? menuItems(props.workspace) : []);
+const items = computed(() => (props.workspace ? menuItems(props.workspace) : []));
 const { trail, crumbFor } = useRecordTrail();
 // A record can change the tab width without changing the section.
-const { overflowIndexes, setItemRef } = useOverflowingItems(listRef, () => [items.value, trail.value, page.url]);
+const { overflowIndexes, setItemRef } = useOverflowingItems(listRef, () => [
+  items.value,
+  trail.value,
+  page.url,
+]);
 
 const isActive = (item: AdminMenuItem) => holdsSection(item, props.activeSection);
-const isCurrentPage = (section: AdminSection | undefined) => section !== undefined && section.key === props.activeSection?.key;
+const isCurrentPage = (section: AdminSection | undefined) =>
+  section !== undefined && section.key === props.activeSection?.key;
 
 const crumbsOf = (item: AdminMenuItem): TrailCrumb[] =>
-  item.pages.map(section => crumbFor(section.key)).filter(crumb => crumb !== undefined);
+  item.pages.map((section) => crumbFor(section.key)).filter((crumb) => crumb !== undefined);
 
 /** The record the tab is named after: the open one, or else the outermost on the trail. */
 const shownCrumb = (item: AdminMenuItem): TrailCrumb | undefined =>
-  (props.activeSection && isActive(item) ? crumbFor(props.activeSection.key) : undefined) ?? crumbsOf(item)[0];
+  (props.activeSection && isActive(item) ? crumbFor(props.activeSection.key) : undefined) ??
+  crumbsOf(item)[0];
 
 const otherCrumb = (item: AdminMenuItem, section: AdminSection): TrailCrumb | undefined => {
   const crumb = crumbFor(section.key);
@@ -205,7 +255,9 @@ const otherCrumb = (item: AdminMenuItem, section: AdminSection): TrailCrumb | un
 
 const itemLabel = (item: AdminMenuItem) => shownCrumb(item)?.label ?? $t(item.label);
 
-const overflowing = computed(() => items.value.filter((_, index) => overflowIndexes.value.has(index)));
+const overflowing = computed(() =>
+  items.value.filter((_, index) => overflowIndexes.value.has(index)),
+);
 const activeOverflowing = computed(() => overflowing.value.find(isActive));
 
 // Visi skyriai belongs to no section, so the route itself lights it.
@@ -213,17 +265,14 @@ const onAllSections = computed(() => {
   void page.url;
   try {
     return Boolean(route().current('administration'));
-  }
-  catch {
+  } catch {
     return false;
   }
 });
 
 const crumbTabClass = (active: boolean) => [
   'flex h-10 items-stretch whitespace-nowrap border-b-2 text-sm font-semibold transition-colors pointer-coarse:h-11',
-  active
-    ? 'border-brand-fill text-brand'
-    : 'border-transparent text-muted-foreground',
+  active ? 'border-brand-fill text-brand' : 'border-transparent text-muted-foreground',
 ];
 
 const tabClass = (active: boolean) => [

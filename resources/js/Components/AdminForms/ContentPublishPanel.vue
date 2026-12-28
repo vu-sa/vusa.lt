@@ -38,34 +38,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Send } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import { FormCallout, FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import {
+  FormCallout,
+  FormPanel,
+  FormSegmentedControl,
+  type FormSegmentOption,
+} from '@/Components/Patterns';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
+import {
+  contentStatuses,
+  statusRoleClasses,
+  type StatusPresentation,
+} from '@/Constants/statusIcons';
 import { parseDate, VILNIUS_TIMEZONE } from '@/Utils/dateTime';
-import { contentStatuses, statusRoleClasses, type StatusPresentation } from '@/Constants/statusIcons';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
 /** Draft ⇄ published, publish time and what that means for visitors, for a content editor's aside. */
-withDefaults(defineProps<{
-  /** What the current status means for visitors — each model gates visibility differently. */
-  callout: string;
-  /** Pages have no publish time; news does. */
-  hidePublishTime?: boolean;
-  timeHint?: string;
-  /** Whether the publish time may be left empty. */
-  clearable?: boolean;
-  publishTimeError?: string;
-  disabled?: boolean;
-  /** Prefixes `-status-draft`, `-status-published` and `-status-callout` test ids. */
-  testIdPrefix: string;
-}>(), {
-  timeHint: undefined,
-  publishTimeError: undefined,
-});
+withDefaults(
+  defineProps<{
+    /** What the current status means for visitors — each model gates visibility differently. */
+    callout: string;
+    /** Pages have no publish time; news does. */
+    hidePublishTime?: boolean;
+    timeHint?: string;
+    /** Whether the publish time may be left empty. */
+    clearable?: boolean;
+    publishTimeError?: string;
+    disabled?: boolean;
+    /** Prefixes `-status-draft`, `-status-published` and `-status-callout` test ids. */
+    testIdPrefix: string;
+  }>(),
+  {
+    timeHint: undefined,
+    publishTimeError: undefined,
+  },
+);
 
 const published = defineModel<boolean>('published', { required: true });
 
@@ -78,7 +90,11 @@ const statusOptions = computed<FormSegmentOption<boolean>[]>(() => [
   segmentFor(true, contentStatuses.published, 'published'),
 ]);
 
-function segmentFor(value: boolean, status: StatusPresentation, testId: string): FormSegmentOption<boolean> {
+function segmentFor(
+  value: boolean,
+  status: StatusPresentation,
+  testId: string,
+): FormSegmentOption<boolean> {
   return {
     value,
     label: $t(status.label),

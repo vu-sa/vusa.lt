@@ -24,6 +24,13 @@ export const Create = meta.story();
 
 export const Edit = meta.story({
   args: {
-    eventType: { id: 1, name: text('Stovykla', 'Camp'), slug: 'stovykla', description: text('Kelių dienų išvyka.', 'A trip of several days.'), is_active: true, ...timestamps } as never,
+    eventType: {
+      id: 1,
+      name: text('Stovykla', 'Camp'),
+      slug: 'stovykla',
+      description: text('Kelių dienų išvyka.', 'A trip of several days.'),
+      is_active: true,
+      ...timestamps,
+    } as never,
   },
 });

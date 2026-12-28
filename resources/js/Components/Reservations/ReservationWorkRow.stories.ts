@@ -11,7 +11,7 @@ const meta = preview.meta({
   component: ReservationWorkRow,
   globals: { surface: 'admin' },
   args: { reservation: reservations.needsApproval },
-  render: args => ({
+  render: (args) => ({
     components: { ReservationWorkRow },
     setup() {
       const panel = ROW_LIST_PANEL_CLASS;
@@ -27,19 +27,41 @@ const meta = preview.meta({
 export default meta;
 
 export const NeedsApproval = meta.story();
-export const StartsSoon = meta.story({ tags: ['variant'], args: { reservation: reservations.startsSoon } });
+export const StartsSoon = meta.story({
+  tags: ['variant'],
+  args: { reservation: reservations.startsSoon },
+});
 export const Ready = meta.story({ args: { reservation: reservations.ready } });
-export const PickupMissed = meta.story({ tags: ['variant'], args: { reservation: reservations.pickupMissed } });
+export const PickupMissed = meta.story({
+  tags: ['variant'],
+  args: { reservation: reservations.pickupMissed },
+});
 export const OnLoan = meta.story({ args: { reservation: reservations.onLoan } });
-export const DueToday = meta.story({ tags: ['variant'], args: { reservation: reservations.dueToday } });
+export const DueToday = meta.story({
+  tags: ['variant'],
+  args: { reservation: reservations.dueToday },
+});
 export const Late = meta.story({ tags: ['variant'], args: { reservation: reservations.late } });
 export const ExpiredRequest = meta.story({ args: { reservation: reservations.expiredRequest } });
-export const ExpiredApproval = meta.story({ tags: ['variant'], args: { reservation: reservations.expiredApproval } });
-export const ManyItemsAndParticipants = meta.story({ args: { reservation: reservations.manyItems } });
-export const LongNames = meta.story({ tags: ['variant'], args: { reservation: reservations.longNames } });
-export const OwnItemPeriod = meta.story({ tags: ['variant'], args: { reservation: reservations.ownItemPeriod } });
+export const ExpiredApproval = meta.story({
+  tags: ['variant'],
+  args: { reservation: reservations.expiredApproval },
+});
+export const ManyItemsAndParticipants = meta.story({
+  args: { reservation: reservations.manyItems },
+});
+export const LongNames = meta.story({
+  tags: ['variant'],
+  args: { reservation: reservations.longNames },
+});
+export const OwnItemPeriod = meta.story({
+  tags: ['variant'],
+  args: { reservation: reservations.ownItemPeriod },
+});
 export const Mine = meta.story({ args: { reservation: reservations.ready, perspective: 'mine' } });
-export const MineMixed = meta.story({ args: { reservation: reservations.mixed, perspective: 'mine' } });
+export const MineMixed = meta.story({
+  args: { reservation: reservations.mixed, perspective: 'mine' },
+});
 
 /** Every variant in one list, for judging how rows read next to each other. */
 export const AllVariants = meta.story({
@@ -48,7 +70,7 @@ export const AllVariants = meta.story({
     components: { ReservationWorkRow },
     setup() {
       const panel = ROW_LIST_PANEL_CLASS;
-      const rows = Object.values(reservations).filter(row => row !== reservations.mixed);
+      const rows = Object.values(reservations).filter((row) => row !== reservations.mixed);
 
       return { panel, rows, reservationRowActions };
     },

@@ -11,7 +11,11 @@
         <Info class="size-4" aria-hidden="true" />
       </button>
     </PopoverTrigger>
-    <PopoverContent align="start" :collision-padding="12" class="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-sm">
+    <PopoverContent
+      align="start"
+      :collision-padding="12"
+      class="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-sm"
+    >
       <slot>
         <p>{{ text }}</p>
       </slot>

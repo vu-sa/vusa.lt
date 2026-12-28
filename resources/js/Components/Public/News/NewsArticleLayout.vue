@@ -9,12 +9,14 @@
           <PublicBreadcrumbs v-if="showBreadcrumbs" variant="inline" class="mb-8" />
 
           <div class="border-l-2 border-brand pl-5 sm:pl-7">
-            <h1 class="u-display text-pretty text-3xl sm:text-4xl">
+            <h1 class="u-display text-3xl text-pretty sm:text-4xl">
               {{ article.title }}
             </h1>
           </div>
 
-          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 pl-5 text-xs font-medium text-muted-foreground sm:pl-7">
+          <div
+            class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 pl-5 text-xs font-medium text-muted-foreground sm:pl-7"
+          >
             <span v-if="article.tenant" class="flex items-center gap-1.5">
               <IFluentOrganization16Regular class="size-3.5 text-brand" aria-hidden="true" />
               {{ article.tenant }}
@@ -67,7 +69,10 @@
           class="sm:-mt-8 sm:aspect-[2/1]"
           :style="{ viewTransitionName: `news-image-${article.id}` }"
         />
-        <figcaption v-if="article.image_media?.author ?? article.image_author" class="mt-2 text-right text-xs text-muted-foreground">
+        <figcaption
+          v-if="article.image_media?.author ?? article.image_author"
+          class="mt-2 text-right text-xs text-muted-foreground"
+        >
           {{ article.image_media?.author ?? article.image_author }}
         </figcaption>
       </figure>
@@ -78,21 +83,34 @@
           <!-- v-html: sanitized on write (News short mutator) -->
           <div v-if="article.short" class="rc-lead" v-html="article.short" />
 
-          <HighlightsCallout v-if="article.highlights?.length" class="my-8" :highlights="article.highlights as string[]" />
+          <HighlightsCallout
+            v-if="article.highlights?.length"
+            class="my-8"
+            :highlights="article.highlights as string[]"
+          />
 
           <!-- A nested canvas, not a `.wrapper` child, so its gutter/wide steps are zeroed out:
                the width here is already bounded by the column above. -->
-          <div class="mt-8 rc-canvas text-base md:text-[1.0625rem]"
-            style="--rc-measure: 45rem; --rc-gutter: 0px; --rc-wide-step: 0px; --rc-content-step: 0px">
+          <div
+            class="rc-canvas mt-8 text-base md:text-[1.0625rem]"
+            style="
+              --rc-measure: 45rem;
+              --rc-gutter: 0px;
+              --rc-wide-step: 0px;
+              --rc-content-step: 0px;
+            "
+          >
             <slot />
           </div>
         </ReadingSizeControl>
 
-        <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+        <div
+          class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
+        >
           <SmartLink
             :href="archiveHref"
             prefetch
-            class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
+            class="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-foreground uppercase transition-colors hover:text-brand"
           >
             <IFluentArrowLeft16Regular class="size-4" />
             {{ $t('news.all_news') }}
@@ -115,7 +133,7 @@
           <SmartLink
             :href="archiveHref"
             prefetch
-            class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
+            class="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-foreground uppercase transition-colors hover:text-brand"
           >
             {{ $t('Žiūrėti visas') }}
             <IFluentArrowUpRight16Regular class="size-4" />
@@ -133,27 +151,31 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link, usePage } from '@inertiajs/vue3';
-
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
-import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import SmartLink from '@/Components/Public/SmartLink.vue';
-import { EyebrowLabel, MediaFrame, ReadingSizeControl, ShareButton, TagChip } from '@/Components/Public/Base';
-import { providePageHeading } from '@/Composables/usePageHeading';
-import type { ImageData } from '@/Types/media';
-import { formatDate, parseDate } from '@/Utils/dateTime';
-
-import HighlightsCallout from '../HighlightsCallout.vue';
-
-import NewsCard from './NewsCard.vue';
-
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 import IFluentArrowLeft16Regular from '~icons/fluent/arrow-left-16-regular';
 import IFluentArrowUpRight16Regular from '~icons/fluent/arrow-up-right-16-regular';
 import IFluentCalendarLtr16Regular from '~icons/fluent/calendar-ltr-16-regular';
 import IFluentClock24Regular from '~icons/fluent/clock-24-regular';
 import IFluentOrganization16Regular from '~icons/fluent/organization-16-regular';
+
+import {
+  EyebrowLabel,
+  MediaFrame,
+  ReadingSizeControl,
+  ShareButton,
+  TagChip,
+} from '@/Components/Public/Base';
+import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import SmartLink from '@/Components/Public/SmartLink.vue';
+import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
+import { providePageHeading } from '@/Composables/usePageHeading';
+import type { ImageData } from '@/Types/media';
+import { formatDate, parseDate } from '@/Utils/dateTime';
+
+import HighlightsCallout from '../HighlightsCallout.vue';
+import NewsCard from './NewsCard.vue';
 
 interface Article {
   id: number;
@@ -183,21 +205,24 @@ interface RelatedArticle {
 
 providePageHeading();
 
-const props = withDefaults(defineProps<{
-  article: Article;
-  otherLangURL?: string;
-  locale?: string;
-  /** Author-controlled (Advanced Settings in NewsForm) — the band still renders, just untrailed. */
-  showBreadcrumbs?: boolean;
-  relatedArticles?: RelatedArticle[];
-  className?: string;
-}>(), {
-  otherLangURL: undefined,
-  locale: 'lt',
-  showBreadcrumbs: true,
-  relatedArticles: () => [],
-  className: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    article: Article;
+    otherLangURL?: string;
+    locale?: string;
+    /** Author-controlled (Advanced Settings in NewsForm) — the band still renders, just untrailed. */
+    showBreadcrumbs?: boolean;
+    relatedArticles?: RelatedArticle[];
+    className?: string;
+  }>(),
+  {
+    otherLangURL: undefined,
+    locale: 'lt',
+    showBreadcrumbs: true,
+    relatedArticles: () => [],
+    className: undefined,
+  },
+);
 
 const page = usePage();
 
@@ -205,18 +230,20 @@ const subdomain = computed(() => page.props.tenant?.subdomain ?? 'www');
 
 const otherLocale = computed(() => (props.locale === 'lt' ? 'en' : 'lt'));
 
-const isoPublishTime = computed(() => (
-  parseDate(props.article.publish_time)?.toISOString()
-));
+const isoPublishTime = computed(() => parseDate(props.article.publish_time)?.toISOString());
 
-const publishedOn = computed(() => (props.article.publish_time
-  ? formatDate(props.article.publish_time, { format: 'full', locale: props.locale })
-  : ''));
+const publishedOn = computed(() =>
+  props.article.publish_time
+    ? formatDate(props.article.publish_time, { format: 'full', locale: props.locale })
+    : '',
+);
 
-const archiveHref = computed(() => route('newsArchive', {
-  subdomain: subdomain.value,
-  lang: props.locale,
-}));
+const archiveHref = computed(() =>
+  route('newsArchive', {
+    subdomain: subdomain.value,
+    lang: props.locale,
+  }),
+);
 
 // Keep translation-object support for callers outside the public article page.
 function tagName(tag: { name: unknown }): string {
@@ -231,15 +258,17 @@ function tagName(tag: { name: unknown }): string {
   return '';
 }
 
-const tags = computed(() => (props.article.tags ?? [])
-  .filter(tag => tag.alias)
-  .map(tag => ({
-    id: tag.id,
-    name: tagName(tag),
-    href: route('newsArchive', {
-      lang: props.locale,
-      subdomain: subdomain.value,
-      tag: tag.alias,
-    }),
-  })));
+const tags = computed(() =>
+  (props.article.tags ?? [])
+    .filter((tag) => tag.alias)
+    .map((tag) => ({
+      id: tag.id,
+      name: tagName(tag),
+      href: route('newsArchive', {
+        lang: props.locale,
+        subdomain: subdomain.value,
+        tag: tag.alias,
+      }),
+    })),
+);
 </script>

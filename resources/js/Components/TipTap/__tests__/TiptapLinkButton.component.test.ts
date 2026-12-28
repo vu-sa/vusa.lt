@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vite-plus/test';
-import { defineComponent } from 'vue';
 import type { Editor } from '@tiptap/core';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
+import { defineComponent } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -10,10 +10,30 @@ import TiptapLinkButton from '../TiptapLinkButton.vue';
 
 const wikiTargets: LinkTargetProvider = {
   load: async () => [
-    { id: 'spk', title: 'Studijų programos komitetas', hint: 'SPK', href: '/mano/knowledge/items/spk' },
-    { id: 'skvc', title: 'Studijų kokybės vertinimo centras', hint: 'SKVC', href: '/mano/knowledge/items/skvc' },
+    {
+      id: 'spk',
+      title: 'Studijų programos komitetas',
+      hint: 'SPK',
+      href: '/mano/knowledge/items/spk',
+    },
+    {
+      id: 'skvc',
+      title: 'Studijų kokybės vertinimo centras',
+      hint: 'SKVC',
+      href: '/mano/knowledge/items/skvc',
+    },
   ],
-  search: query => query.toLowerCase().includes('skvc') ? [{ id: 'skvc', title: 'Studijų kokybės vertinimo centras', hint: 'SKVC', href: '/mano/knowledge/items/skvc' }] : [],
+  search: (query) =>
+    query.toLowerCase().includes('skvc')
+      ? [
+          {
+            id: 'skvc',
+            title: 'Studijų kokybės vertinimo centras',
+            hint: 'SKVC',
+            href: '/mano/knowledge/items/skvc',
+          },
+        ]
+      : [],
 };
 
 /**
@@ -26,17 +46,19 @@ const wikiTargets: LinkTargetProvider = {
  * full range — modelling how the real editor exposes the link text once the
  * mark range is extended.
  */
-function createMockEditor(opts: {
-  href?: string;
-  from?: number;
-  to?: number;
-  linkFrom?: number;
-  linkTo?: number;
-  linkText?: string;
-  knowledgeId?: string;
-  linkClass?: string;
-  targets?: LinkTargetProvider;
-} = {}) {
+function createMockEditor(
+  opts: {
+    href?: string;
+    from?: number;
+    to?: number;
+    linkFrom?: number;
+    linkTo?: number;
+    linkText?: string;
+    knowledgeId?: string;
+    linkClass?: string;
+    targets?: LinkTargetProvider;
+  } = {},
+) {
   const {
     href = '',
     from = 5,
@@ -106,7 +128,10 @@ const tabsStubs = {
   TabsContent: { template: '<div><slot /></div>' },
 };
 
-function mountLinkButton(editor: ReturnType<typeof createMockEditor>, props: { wikiOnly?: boolean; buttonLinks?: boolean } = {}) {
+function mountLinkButton(
+  editor: ReturnType<typeof createMockEditor>,
+  props: { wikiOnly?: boolean; buttonLinks?: boolean } = {},
+) {
   return mount(TiptapLinkButton, {
     props: { editor: editor as unknown as Editor, ...props },
     slots: { default: '<button type="button" data-testid="trigger">open</button>' },
@@ -132,11 +157,15 @@ describe('TiptapLinkButton', () => {
 
     await openDialog(wrapper);
 
-    expect((wrapper.find('[data-testid="link-url"]').element as HTMLInputElement).value).toBe('https://vusa.lt');
+    expect((wrapper.find('[data-testid="link-url"]').element as HTMLInputElement).value).toBe(
+      'https://vusa.lt',
+    );
     // Regression: previously `textBetween(from, from)` returned '' for a collapsed
     // selection, so the link text never appeared. Extending the mark range first
     // surfaces the full link text.
-    expect((wrapper.find('[data-testid="link-text"]').element as HTMLInputElement).value).toBe('mano nuoroda');
+    expect((wrapper.find('[data-testid="link-text"]').element as HTMLInputElement).value).toBe(
+      'mano nuoroda',
+    );
   });
 
   it('clears the link text when opened with no selection and no active link', async () => {
@@ -154,18 +183,25 @@ describe('TiptapLinkButton', () => {
     await openDialog(plain);
     expect(plain.find('[data-testid="link-as-button"]').exists()).toBe(false);
 
-    const wrapper = mountLinkButton(createMockEditor({ href: 'https://vusa.lt', linkClass: 'rc-button' }), { buttonLinks: true });
+    const wrapper = mountLinkButton(
+      createMockEditor({ href: 'https://vusa.lt', linkClass: 'rc-button' }),
+      { buttonLinks: true },
+    );
     await openDialog(wrapper);
     const toggle = wrapper.get('[data-testid="link-as-button"]');
     expect(toggle.attributes('aria-checked')).toBe('true');
 
     await wrapper.get('[data-testid="link-apply"]').trigger('click');
-    expect((wrapper.emitted('submit')?.[0]?.[2] as { attrs: Record<string, unknown> }).attrs.class).toBe('rc-button');
+    expect(
+      (wrapper.emitted('submit')?.[0]?.[2] as { attrs: Record<string, unknown> }).attrs.class,
+    ).toBe('rc-button');
 
     await openDialog(wrapper);
     await wrapper.get('[data-testid="link-as-button"]').trigger('click');
     await wrapper.get('[data-testid="link-apply"]').trigger('click');
-    expect((wrapper.emitted('submit')?.[1]?.[2] as { attrs: Record<string, unknown> }).attrs).not.toHaveProperty('class');
+    expect(
+      (wrapper.emitted('submit')?.[1]?.[2] as { attrs: Record<string, unknown> }).attrs,
+    ).not.toHaveProperty('class');
   });
 
   it('emits document:submit with the document href and falls back to its title as text', async () => {
@@ -179,7 +215,11 @@ describe('TiptapLinkButton', () => {
 
     const docEvents = wrapper.emitted('document:submit');
     expect(docEvents).toHaveLength(1);
-    expect(docEvents![0]).toEqual(['/dokumentas/abc', 'Dokumentas ABC', { attrs: { knowledgeId: null }, replaceSelectionText: false }]);
+    expect(docEvents![0]).toEqual([
+      '/dokumentas/abc',
+      'Dokumentas ABC',
+      { attrs: { knowledgeId: null }, replaceSelectionText: false },
+    ]);
   });
 
   it('prefers a custom link text over the document title', async () => {
@@ -192,7 +232,11 @@ describe('TiptapLinkButton', () => {
     await wrapper.find('[data-testid="doc-confirm"]').trigger('click');
 
     const docEvents = wrapper.emitted('document:submit');
-    expect(docEvents![0]).toEqual(['/dokumentas/abc', 'mano tekstas', { attrs: { knowledgeId: null }, replaceSelectionText: true }]);
+    expect(docEvents![0]).toEqual([
+      '/dokumentas/abc',
+      'mano tekstas',
+      { attrs: { knowledgeId: null }, replaceSelectionText: true },
+    ]);
   });
 
   it('does not emit document:submit when the selected hit has no href', async () => {
@@ -202,30 +246,50 @@ describe('TiptapLinkButton', () => {
     await openDialog(wrapper);
 
     // Replace the stub's hit with one missing `href`.
-    (wrapper.findComponent(InlineCollectionSelectStub).vm as unknown as { hit: unknown }).hit = { title: 'no url' };
+    (wrapper.findComponent(InlineCollectionSelectStub).vm as unknown as { hit: unknown }).hit = {
+      title: 'no url',
+    };
     await wrapper.find('[data-testid="doc-confirm"]').trigger('click');
 
     expect(wrapper.emitted('document:submit')).toBeUndefined();
   });
 
   it('opens a wiki link on the Wiki tab with its text, and renames it in place', async () => {
-    const editor = createMockEditor({ href: '/mano/knowledge/items/spk', knowledgeId: 'spk', linkText: 'komitetas', targets: wikiTargets });
+    const editor = createMockEditor({
+      href: '/mano/knowledge/items/spk',
+      knowledgeId: 'spk',
+      linkText: 'komitetas',
+      targets: wikiTargets,
+    });
     const wrapper = mountLinkButton(editor);
 
     await openDialog(wrapper);
     await flushPromises();
 
-    expect(wrapper.get('[data-testid="wiki-link-option-spk"]').attributes('aria-selected')).toBe('true');
-    expect(wrapper.get<HTMLInputElement>('[data-testid="wiki-link-text"]').element.value).toBe('komitetas');
+    expect(wrapper.get('[data-testid="wiki-link-option-spk"]').attributes('aria-selected')).toBe(
+      'true',
+    );
+    expect(wrapper.get<HTMLInputElement>('[data-testid="wiki-link-text"]').element.value).toBe(
+      'komitetas',
+    );
 
     await wrapper.get('[data-testid="wiki-link-text"]').setValue('SPK');
     await wrapper.get('[data-testid="link-apply"]').trigger('click');
 
-    expect(wrapper.emitted('submit')![0]).toEqual(['/mano/knowledge/items/spk', 'SPK', { attrs: { knowledgeId: 'spk' }, replaceSelectionText: true }]);
+    expect(wrapper.emitted('submit')![0]).toEqual([
+      '/mano/knowledge/items/spk',
+      'SPK',
+      { attrs: { knowledgeId: 'spk' }, replaceSelectionText: true },
+    ]);
   });
 
   it('offers only the Wiki tab for a wiki-only field', async () => {
-    const editor = createMockEditor({ href: '/mano/knowledge/items/spk', knowledgeId: 'spk', linkText: 'komitetas', targets: wikiTargets });
+    const editor = createMockEditor({
+      href: '/mano/knowledge/items/spk',
+      knowledgeId: 'spk',
+      linkText: 'komitetas',
+      targets: wikiTargets,
+    });
     const wrapper = mountLinkButton(editor, { wikiOnly: true });
 
     await openDialog(wrapper);
@@ -238,7 +302,12 @@ describe('TiptapLinkButton', () => {
   });
 
   it('retargets a wiki link to another article', async () => {
-    const editor = createMockEditor({ href: '/mano/knowledge/items/spk', knowledgeId: 'spk', linkText: 'komitetas', targets: wikiTargets });
+    const editor = createMockEditor({
+      href: '/mano/knowledge/items/spk',
+      knowledgeId: 'spk',
+      linkText: 'komitetas',
+      targets: wikiTargets,
+    });
     const wrapper = mountLinkButton(editor);
 
     await openDialog(wrapper);
@@ -247,7 +316,11 @@ describe('TiptapLinkButton', () => {
     await wrapper.get('[data-testid="wiki-link-option-skvc"]').trigger('click');
     await wrapper.get('[data-testid="link-apply"]').trigger('click');
 
-    expect(wrapper.emitted('submit')![0]).toEqual(['/mano/knowledge/items/skvc', 'komitetas', { attrs: { knowledgeId: 'skvc' }, replaceSelectionText: false }]);
+    expect(wrapper.emitted('submit')![0]).toEqual([
+      '/mano/knowledge/items/skvc',
+      'komitetas',
+      { attrs: { knowledgeId: 'skvc' }, replaceSelectionText: false },
+    ]);
   });
 
   it('drops the article id when a link is saved as a plain address', async () => {
@@ -257,7 +330,11 @@ describe('TiptapLinkButton', () => {
     await openDialog(wrapper);
     await wrapper.get('[data-testid="link-apply"]').trigger('click');
 
-    expect(wrapper.emitted('submit')![0]).toEqual(['https://vusa.lt', 'mano nuoroda', { attrs: { knowledgeId: null }, replaceSelectionText: false }]);
+    expect(wrapper.emitted('submit')![0]).toEqual([
+      'https://vusa.lt',
+      'mano nuoroda',
+      { attrs: { knowledgeId: null }, replaceSelectionText: false },
+    ]);
   });
 
   // NOTE on coverage gaps (per resources/js/CLAUDE.md):

@@ -2,13 +2,13 @@
   <Dialog :open @update:open="$emit('close')">
     <DialogContent class="sm:max-w-[500px]">
       <DialogHeader>
-        <DialogTitle>{{ $t("tasks.create_new") }}</DialogTitle>
-        <DialogDescription>{{ $t("tasks.create_description") }}</DialogDescription>
+        <DialogTitle>{{ $t('tasks.create_new') }}</DialogTitle>
+        <DialogDescription>{{ $t('tasks.create_description') }}</DialogDescription>
       </DialogHeader>
 
       <div class="grid gap-4 py-4">
         <div class="grid gap-2">
-          <Label for="task-name">{{ $t("forms.fields.title") }}</Label>
+          <Label for="task-name">{{ $t('forms.fields.title') }}</Label>
           <Input
             id="task-name"
             v-model="taskForm.name"
@@ -21,7 +21,7 @@
         </div>
 
         <div class="grid gap-2">
-          <Label for="task-date">{{ $t("forms.fields.due_date") }}</Label>
+          <Label for="task-date">{{ $t('forms.fields.due_date') }}</Label>
           <DatePicker
             v-model="taskForm.due_date"
             :placeholder="$t('Pasirink datą')"
@@ -34,7 +34,7 @@
         </div>
 
         <div class="grid gap-2">
-          <Label for="task-users">{{ $t("forms.fields.responsible_people") }}</Label>
+          <Label for="task-users">{{ $t('forms.fields.responsible_people') }}</Label>
           <MultiSelect
             v-model="selectedUsers"
             :options="props.users ?? []"
@@ -46,12 +46,12 @@
           >
             <template #selected-item="{ item: user }">
               <div class="flex items-center gap-1">
-                <UserAvatar :user="(user as App.Entities.User)" :size="16" />
+                <UserAvatar :user="user as App.Entities.User" :size="16" />
                 <span class="max-w-[120px] truncate">{{ (user as App.Entities.User).name }}</span>
               </div>
             </template>
             <template #option="{ item: user }">
-              <UserAvatar :user="(user as App.Entities.User)" :size="24" class="shrink-0" />
+              <UserAvatar :user="user as App.Entities.User" :size="24" class="shrink-0" />
               <span class="min-w-0 truncate">{{ (user as App.Entities.User).name }}</span>
             </template>
           </MultiSelect>
@@ -62,16 +62,16 @@
 
         <div v-if="taskForm.user_ids.length > 1" class="flex items-center space-x-2">
           <Checkbox id="separate-tasks" v-model="taskForm.separate_tasks" />
-          <Label for="separate-tasks">{{ $t("tasks.create_separate_tasks") }}</Label>
+          <Label for="separate-tasks">{{ $t('tasks.create_separate_tasks') }}</Label>
         </div>
       </div>
 
       <DialogFooter>
         <Button variant="outline" @click="$emit('close')">
-          {{ $t("common.cancel") }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button type="submit" :disabled="isSubmitting" @click="createTask">
-          {{ isSubmitting ? $t("forms.buttons.saving") : $t("forms.buttons.create") }}
+          {{ isSubmitting ? $t('forms.buttons.saving') : $t('forms.buttons.create') }}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -79,20 +79,27 @@
 </template>
 
 <script setup lang="tsx">
+import { router } from '@inertiajs/vue3';
+import { CheckCircleIcon } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ref, reactive, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
-import { CheckCircleIcon } from '@lucide/vue';
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Label } from '@/Components/ui/label';
-import { Input } from '@/Components/ui/input';
-import { DatePicker } from '@/Components/ui/date-picker';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Button } from '@/Components/ui/button';
-import { MultiSelect } from '@/Components/ui/multi-select';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import { Button } from '@/Components/ui/button';
+import { Checkbox } from '@/Components/ui/checkbox';
+import { DatePicker } from '@/Components/ui/date-picker';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
+import { MultiSelect } from '@/Components/ui/multi-select';
 
 // Component props
 const props = defineProps<{
@@ -106,7 +113,7 @@ const props = defineProps<{
 
 // Component events
 const emit = defineEmits<{
-  'close': [];
+  close: [];
   'task-created': [];
 }>();
 
@@ -128,9 +135,13 @@ const errors = reactive({
 });
 
 // Sync selected users to form user_ids
-watch(selectedUsers, (users) => {
-  taskForm.user_ids = users.map(u => u.id);
-}, { deep: true });
+watch(
+  selectedUsers,
+  (users) => {
+    taskForm.user_ids = users.map((u) => u.id);
+  },
+  { deep: true },
+);
 
 /**
  * Validate form fields
@@ -151,13 +162,17 @@ const validateForm = (): boolean => {
 
   // Validate due date
   if (!taskForm.due_date) {
-    errors.due_date = $t('validation.required', { attribute: $t('forms.fields.due_date').toLowerCase() });
+    errors.due_date = $t('validation.required', {
+      attribute: $t('forms.fields.due_date').toLowerCase(),
+    });
     isValid = false;
   }
 
   // Validate users
   if (taskForm.user_ids.length === 0) {
-    errors.users = $t('validation.required', { attribute: $t('forms.fields.responsible_people').toLowerCase() });
+    errors.users = $t('validation.required', {
+      attribute: $t('forms.fields.responsible_people').toLowerCase(),
+    });
     isValid = false;
   }
 
@@ -172,52 +187,57 @@ const createTask = () => {
 
   isSubmitting.value = true;
 
-  router.post(route('tasks.store'), {
-    name: taskForm.name,
-    due_date: taskForm.due_date,
-    responsible_people: taskForm.user_ids,
-    separate_tasks: taskForm.separate_tasks,
-    taskable_type: props.taskable.type,
-    taskable_id: props.taskable.id,
-  }, {
-    onSuccess: () => {
-      resetForm();
-      isSubmitting.value = false;
-      emit('close');
-      emit('task-created');
-
-      // Show success toast
-      toast.success($t('tasks.creation_success'), {
-        description: taskForm.separate_tasks && taskForm.user_ids.length > 1
-          ? $t('tasks.multiple_tasks_created')
-          : $t('tasks.task_created'),
-        icon: <CheckCircleIcon class="h-4 w-4" />,
-      });
+  router.post(
+    route('tasks.store'),
+    {
+      name: taskForm.name,
+      due_date: taskForm.due_date,
+      responsible_people: taskForm.user_ids,
+      separate_tasks: taskForm.separate_tasks,
+      taskable_type: props.taskable.type,
+      taskable_id: props.taskable.id,
     },
-    onError: (formErrors) => {
-      isSubmitting.value = false;
+    {
+      onSuccess: () => {
+        resetForm();
+        isSubmitting.value = false;
+        emit('close');
+        emit('task-created');
 
-      // Map backend errors to form fields
-      if (formErrors.name) {
-        errors.name = formErrors.name;
-      }
-      if (formErrors.due_date) {
-        errors.due_date = formErrors.due_date;
-      }
-      if (formErrors.responsible_people) {
-        errors.users = formErrors.responsible_people;
-      }
-
-      // Show error toast for other errors
-      if (!formErrors.name && !formErrors.due_date && !formErrors.responsible_people) {
-        toast.error($t('tasks.creation_error'), {
-          description: $t('tasks.try_again'),
+        // Show success toast
+        toast.success($t('tasks.creation_success'), {
+          description:
+            taskForm.separate_tasks && taskForm.user_ids.length > 1
+              ? $t('tasks.multiple_tasks_created')
+              : $t('tasks.task_created'),
+          icon: <CheckCircleIcon class="h-4 w-4" />,
         });
-      }
+      },
+      onError: (formErrors) => {
+        isSubmitting.value = false;
+
+        // Map backend errors to form fields
+        if (formErrors.name) {
+          errors.name = formErrors.name;
+        }
+        if (formErrors.due_date) {
+          errors.due_date = formErrors.due_date;
+        }
+        if (formErrors.responsible_people) {
+          errors.users = formErrors.responsible_people;
+        }
+
+        // Show error toast for other errors
+        if (!formErrors.name && !formErrors.due_date && !formErrors.responsible_people) {
+          toast.error($t('tasks.creation_error'), {
+            description: $t('tasks.try_again'),
+          });
+        }
+      },
+      preserveScroll: true,
+      preserveState: true,
     },
-    preserveScroll: true,
-    preserveState: true,
-  });
+  );
 };
 
 /**

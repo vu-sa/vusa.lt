@@ -1,7 +1,13 @@
 <template>
   <FormPage
-    :title="getTranslatedValue(form.name) || (isCreate ? entityText('new', 'studySet') : $t('Komplektas'))"
-    :bar-title="isCreate ? entityText('new', 'studySet') : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))"
+    :title="
+      getTranslatedValue(form.name) || (isCreate ? entityText('new', 'studySet') : $t('Komplektas'))
+    "
+    :bar-title="
+      isCreate
+        ? entityText('new', 'studySet')
+        : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))
+    "
     :entity-type="ModelEnum.STUDY_SET"
     required-note
     :back-href="route('studySets.index')"
@@ -16,12 +22,18 @@
     :missing-locale-counts
     :created-at="!isCreate ? props.studySet.created_at : undefined"
     :updated-at="!isCreate ? props.studySet.updated_at : undefined"
-    :activity-subject="!isCreate && props.studySet.id ? { type: 'study_set', id: String(props.studySet.id) } : undefined"
+    :activity-subject="
+      !isCreate && props.studySet.id
+        ? { type: 'study_set', id: String(props.studySet.id) }
+        : undefined
+    "
     @update:locale="activeLocale = $event"
     @submit="$emit('submit:form', form)"
   >
     <template v-if="!isCreate" #title-status>
-      <StatusBadge :status="studySet.is_visible ? bannerStatuses.active : bannerStatuses.inactive" />
+      <StatusBadge
+        :status="studySet.is_visible ? bannerStatuses.active : bannerStatuses.inactive"
+      />
     </template>
 
     <div class="space-y-4">
@@ -31,7 +43,11 @@
         required
         :error="form.errors[`name.${activeLocale}`]"
       >
-        <Input id="name" v-model="form.name[activeLocale]" :placeholder="FIELD_EXAMPLES.studySet[activeLocale]" />
+        <Input
+          id="name"
+          v-model="form.name[activeLocale]"
+          :placeholder="FIELD_EXAMPLES.studySet[activeLocale]"
+        />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -43,13 +59,10 @@
       </FormFieldWrapper>
     </div>
 
-    <FormSection
-      :title="$t('Dalykai')"
-      :badge="String(form.courses.length)"
-    >
+    <FormSection :title="$t('Dalykai')" :badge="String(form.courses.length)">
       <DynamicListInput
         v-model="courses"
-        :item-key="course => course._key"
+        :item-key="(course) => course._key"
         :create-item="newCourse"
         :empty-text="entityText('empty', 'studySetCourse')"
         :add-first-text="entityText('add', 'studySetCourse')"
@@ -64,11 +77,19 @@
               required
               :error="form.errors[`courses.${index}.name.${activeLocale}`]"
             >
-              <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :placeholder="FIELD_EXAMPLES.course[activeLocale]" />
+              <Input
+                :id="`course-name-${index}`"
+                v-model="course.name[activeLocale]"
+                :placeholder="FIELD_EXAMPLES.course[activeLocale]"
+              />
             </FormFieldWrapper>
 
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,1fr)_6.5rem]">
-              <FormFieldWrapper :id="`course-semester-${index}`" class="col-span-2 sm:col-span-1" :label="$t('Semestras')">
+              <FormFieldWrapper
+                :id="`course-semester-${index}`"
+                class="col-span-2 sm:col-span-1"
+                :label="$t('Semestras')"
+              >
                 <FormSegmentedControl
                   :id="`course-semester-${index}`"
                   v-model="course.semester"
@@ -78,7 +99,13 @@
               </FormFieldWrapper>
 
               <FormFieldWrapper :id="`course-credits-${index}`" :label="$t('Kreditai')">
-                <Input :id="`course-credits-${index}`" v-model.number="course.credits" type="number" min="1" step="1" />
+                <Input
+                  :id="`course-credits-${index}`"
+                  v-model.number="course.credits"
+                  type="number"
+                  min="1"
+                  step="1"
+                />
               </FormFieldWrapper>
             </div>
 
@@ -92,14 +119,11 @@
       </DynamicListInput>
     </FormSection>
 
-    <FormSection
-      :title="$t('Dėstytojų atsiliepimai')"
-      :badge="String(form.reviews.length)"
-    >
+    <FormSection :title="$t('Dėstytojų atsiliepimai')" :badge="String(form.reviews.length)">
       <DynamicListInput
         v-if="savedCourses.length"
         v-model="form.reviews"
-        :item-key="review => review._key"
+        :item-key="(review) => review._key"
         :create-item="newReview"
         :empty-text="$t('forms.study_set.no_reviews')"
         :add-first-text="$t('Pridėti atsiliepimą')"
@@ -109,11 +133,21 @@
       >
         <template #item="{ item: review, index }">
           <div class="space-y-4">
-            <FormFieldWrapper :id="`review-course-${index}`" :label="$t('Dalykas')" required :error="form.errors[`reviews.${index}.study_set_course_id`]">
+            <FormFieldWrapper
+              :id="`review-course-${index}`"
+              :label="$t('Dalykas')"
+              required
+              :error="form.errors[`reviews.${index}.study_set_course_id`]"
+            >
               <NativeSelect
                 :id="`review-course-${index}`"
                 v-model="review.study_set_course_id"
-                :options="savedCourses.map(course => ({ value: course.id!, label: getCourseName(course) }))"
+                :options="
+                  savedCourses.map((course) => ({
+                    value: course.id!,
+                    label: getCourseName(course),
+                  }))
+                "
                 :placeholder="entityText('choose', 'studySetCourse')"
               />
             </FormFieldWrapper>
@@ -179,29 +213,31 @@
 
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { SlidersHorizontal } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone } from '@/Components/Patterns';
+import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
-import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
-import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
+import FormSegmentedControl, {
+  type FormSegmentOption,
+} from '@/Components/Patterns/FormSegmentedControl.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { ModelEnum } from '@/Types/enums';
-import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
 
-import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
+import TenantSelectField from './TenantSelectField.vue';
 
 interface CourseForm {
   id?: string;
@@ -255,13 +291,26 @@ const fieldIds = computed(() => ({
   'name.en': 'name',
   'description.lt': 'description',
   'description.en': 'description',
-  'tenant_id': 'tenant_id',
-  'order': 'order',
-  ...Object.fromEntries((['lt', 'en'] as const).flatMap(locale => [
-    ...form.courses.map((_, index) => [`courses.${index}.name.${locale}`, `course-name-${index}`]),
-    ...form.reviews.map((_, index) => [`reviews.${index}.lecturer.${locale}`, `review-lecturer-${index}`]),
-  ])),
-  ...Object.fromEntries(form.reviews.map((_, index) => [`reviews.${index}.study_set_course_id`, `review-course-${index}`])),
+  tenant_id: 'tenant_id',
+  order: 'order',
+  ...Object.fromEntries(
+    (['lt', 'en'] as const).flatMap((locale) => [
+      ...form.courses.map((_, index) => [
+        `courses.${index}.name.${locale}`,
+        `course-name-${index}`,
+      ]),
+      ...form.reviews.map((_, index) => [
+        `reviews.${index}.lecturer.${locale}`,
+        `review-lecturer-${index}`,
+      ]),
+    ]),
+  ),
+  ...Object.fromEntries(
+    form.reviews.map((_, index) => [
+      `reviews.${index}.study_set_course_id`,
+      `review-course-${index}`,
+    ]),
+  ),
 }));
 
 let keyCounter = 0;
@@ -278,8 +327,12 @@ const initialData: StudySetFormData = {
   ...props.studySet,
   name: asTranslations(props.studySet.name),
   description: asTranslations(props.studySet.description),
-  courses: (props.studySet.courses || []).map(c => ({ ...c, name: asTranslations(c.name), _key: c._key || c.id || generateKey() })),
-  reviews: (props.studySet.reviews || []).map(r => ({
+  courses: (props.studySet.courses || []).map((c) => ({
+    ...c,
+    name: asTranslations(c.name),
+    _key: c._key || c.id || generateKey(),
+  })),
+  reviews: (props.studySet.reviews || []).map((r) => ({
     ...r,
     lecturer: asTranslations(r.lecturer),
     comment: asTranslations(r.comment),
@@ -287,20 +340,18 @@ const initialData: StudySetFormData = {
   })),
 };
 
-const form = props.rememberKey
-  ? useForm(props.rememberKey, initialData)
-  : useForm(initialData);
+const form = props.rememberKey ? useForm(props.rememberKey, initialData) : useForm(initialData);
 
 const missingLocaleCounts = computed(() => {
   const required = [
     form.name,
-    ...form.courses.map(course => course.name),
-    ...form.reviews.map(review => review.lecturer),
+    ...form.courses.map((course) => course.name),
+    ...form.reviews.map((review) => review.lecturer),
   ];
 
   return {
-    lt: required.filter(value => !value?.lt).length,
-    en: required.filter(value => !value?.en).length,
+    lt: required.filter((value) => !value?.lt).length,
+    en: required.filter((value) => !value?.en).length,
   };
 });
 
@@ -309,21 +360,22 @@ const semesterOptions = computed<FormSegmentOption<string>[]>(() => [
   { value: 'spring', label: $t('Pavasario') },
 ]);
 
-const savedCourses = computed(() =>
-  form.courses.filter(c => c.id));
+const savedCourses = computed(() => form.courses.filter((c) => c.id));
 
 const getCourseName = (course: CourseForm) => getTranslatedValue(course.name, undefined, '—');
 
 const courses = computed({
   get: () => form.courses,
   set: (items: CourseForm[]) => {
-    const ids = new Set(items.map(course => course.id).filter(Boolean));
-    form.reviews = form.reviews.filter(review => !review.study_set_course_id || ids.has(review.study_set_course_id));
+    const ids = new Set(items.map((course) => course.id).filter(Boolean));
+    form.reviews = form.reviews.filter(
+      (review) => !review.study_set_course_id || ids.has(review.study_set_course_id),
+    );
     form.courses = items;
   },
 });
 
-form.transform(data => ({
+form.transform((data) => ({
   ...data,
   courses: data.courses.map(({ _key, ...course }, order) => ({ ...course, order })),
   reviews: data.reviews.map(({ _key, ...review }) => review),

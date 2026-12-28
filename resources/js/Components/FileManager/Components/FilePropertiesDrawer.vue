@@ -1,13 +1,6 @@
 <template>
   <Sheet :open="file !== null" @update:open="(open) => !open && $emit('close')">
-    <SheetContent
-      :side
-      :class="[
-        'flex flex-col gap-0 p-0',
-        sizeClasses,
-      ]"
-      data-slot="file-details"
-    >
+    <SheetContent :side :class="['flex flex-col gap-0 p-0', sizeClasses]" data-slot="file-details">
       <template v-if="file">
         <SheetHeader class="border-b border-border px-4 py-3 pr-12">
           <p class="text-2xs u-caps text-muted-foreground">
@@ -39,11 +32,13 @@
             />
           </button>
 
-          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-y border-border py-3 text-xs">
+          <dl
+            class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-y border-border py-3 text-xs"
+          >
             <dt class="text-muted-foreground">
               {{ $t('files.ui.type') }}
             </dt>
-            <dd class="text-right font-medium uppercase text-foreground">
+            <dd class="text-right font-medium text-foreground uppercase">
               {{ extension || '—' }}
             </dd>
             <dt class="text-muted-foreground">
@@ -77,19 +72,40 @@
               <Link2 class="size-4" aria-hidden="true" />
               {{ $t('common.copy_link') }}
             </Button>
-            <Button variant="outline" voice="sentence" as="a" :href="originalUrl" :download="file.name">
+            <Button
+              variant="outline"
+              voice="sentence"
+              as="a"
+              :href="originalUrl"
+              :download="file.name"
+            >
               <Download class="size-4" aria-hidden="true" />
               {{ $t('common.download') }}
             </Button>
-            <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('rename')">
+            <Button
+              v-if="abilities.update"
+              variant="outline"
+              voice="sentence"
+              @click="$emit('rename')"
+            >
               <PencilLine class="size-4" aria-hidden="true" />
               {{ $t('files.ui.rename') }}
             </Button>
-            <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('move')">
+            <Button
+              v-if="abilities.update"
+              variant="outline"
+              voice="sentence"
+              @click="$emit('move')"
+            >
               <FolderInput class="size-4" aria-hidden="true" />
               {{ $t('files.ui.move') }}
             </Button>
-            <Button variant="outline" voice="sentence" :disabled="usage.scanning.value" @click="usage.scan(file.path)">
+            <Button
+              variant="outline"
+              voice="sentence"
+              :disabled="usage.scanning.value"
+              @click="usage.scan(file.path)"
+            >
               <Spinner v-if="usage.scanning.value" class="size-4" />
               <SearchCheck v-else class="size-4" aria-hidden="true" />
               {{ $t('files.ui.check_usage') }}
@@ -135,9 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   Download,
   Eye,
@@ -148,27 +162,44 @@ import {
   SearchCheck,
   Trash2,
 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { Button } from '@/Components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/Components/ui/sheet';
 import { Spinner } from '@/Components/ui/spinner';
 import { useSheetSide } from '@/Composables/useSheetSide';
 import { getFileExtension } from '@/Utils/fileIcons';
 
-import { formatBytes, formatDate, isPreviewableImage, previewKind, publicUrl, relativeToRoot } from '../utils';
-import { useFileUsageScan } from '../useFileUsageScan';
 import type { FileEntry, FileManagerAbilities } from '../types';
-
-import FileUsageList from './FileUsageList.vue';
+import { useFileUsageScan } from '../useFileUsageScan';
+import {
+  formatBytes,
+  formatDate,
+  isPreviewableImage,
+  previewKind,
+  publicUrl,
+  relativeToRoot,
+} from '../utils';
 import FileThumb from './FileThumb.vue';
+import FileUsageList from './FileUsageList.vue';
 
-const props = withDefaults(defineProps<{
-  file: FileEntry | null;
-  abilities?: Pick<FileManagerAbilities, 'update' | 'delete'>;
-}>(), {
-  abilities: () => ({ update: true, delete: true }),
-});
+const props = withDefaults(
+  defineProps<{
+    file: FileEntry | null;
+    abilities?: Pick<FileManagerAbilities, 'update' | 'delete'>;
+  }>(),
+  {
+    abilities: () => ({ update: true, delete: true }),
+  },
+);
 
 defineEmits<{
   close: [];
@@ -190,36 +221,50 @@ const extension = computed(() => (props.file ? getFileExtension(props.file.name)
 const originalUrl = computed(() => (props.file ? publicUrl(props.file.path) : ''));
 const canPreview = computed(() => !!props.file && previewKind(props.file.name) !== null);
 const location = computed(() => {
-  const directory = props.file?.directory ?? props.file?.path.split('/').slice(0, -1).join('/') ?? '';
+  const directory =
+    props.file?.directory ?? props.file?.path.split('/').slice(0, -1).join('/') ?? '';
   return `${$t('files.ui.root')}/${relativeToRoot(directory)}`.replace(/\/$/, '');
 });
 
 const OPTIMISABLE_EXTENSIONS = ['jpg', 'jpeg', 'png'];
 
-const showCompress = computed(() => !!props.file
-  && props.abilities.update
-  && OPTIMISABLE_EXTENSIONS.includes(extension.value)
-  && props.file.size > 500 * 1024);
+const showCompress = computed(
+  () =>
+    !!props.file &&
+    props.abilities.update &&
+    OPTIMISABLE_EXTENSIONS.includes(extension.value) &&
+    props.file.size > 500 * 1024,
+);
 
 /** Above this the original is not fetched just to report its pixel size. */
 const DIMENSION_PROBE_MAX_BYTES = 5 * 1024 * 1024;
 
 /** Original pixel size, read from the file itself since the listing does not carry it. */
-watch(() => props.file?.path, (path) => {
-  usage.reset();
-  pendingCompressionPath.value = null;
-  dimensions.value = null;
+watch(
+  () => props.file?.path,
+  (path) => {
+    usage.reset();
+    pendingCompressionPath.value = null;
+    dimensions.value = null;
 
-  if (!path || !isPreviewableImage(path) || (props.file?.size ?? 0) > DIMENSION_PROBE_MAX_BYTES || typeof Image === 'undefined') return;
+    if (
+      !path ||
+      !isPreviewableImage(path) ||
+      (props.file?.size ?? 0) > DIMENSION_PROBE_MAX_BYTES ||
+      typeof Image === 'undefined'
+    )
+      return;
 
-  const probe = new Image();
-  probe.onload = () => {
-    if (props.file?.path === path && probe.naturalWidth > 0) {
-      dimensions.value = `${probe.naturalWidth} × ${probe.naturalHeight}`;
-    }
-  };
-  probe.src = publicUrl(path);
-}, { immediate: true });
+    const probe = new Image();
+    probe.onload = () => {
+      if (props.file?.path === path && probe.naturalWidth > 0) {
+        dimensions.value = `${probe.naturalWidth} × ${probe.naturalHeight}`;
+      }
+    };
+    probe.src = publicUrl(path);
+  },
+  { immediate: true },
+);
 
 function confirmCompression() {
   const path = pendingCompressionPath.value;
@@ -227,12 +272,16 @@ function confirmCompression() {
   if (!path || compressing.value) return;
 
   compressing.value = true;
-  router.post(route('files.compress'), { path }, {
-    preserveScroll: true,
-    preserveState: true,
-    onFinish: () => {
-      compressing.value = false;
+  router.post(
+    route('files.compress'),
+    { path },
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onFinish: () => {
+        compressing.value = false;
+      },
     },
-  });
+  );
 }
 </script>

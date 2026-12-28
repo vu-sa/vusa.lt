@@ -28,7 +28,12 @@ export interface GoalStep {
   /** Who did it. */
   performers?: PersonRef[];
   /** Null when the step has none, or the reader cannot open it. */
-  agenda_item?: { id: string; title: string; start_time: string | null; institutions: string[] } | null;
+  agenda_item?: {
+    id: string;
+    title: string;
+    start_time: string | null;
+    institutions: string[];
+  } | null;
   document?: { id: number; title: string } | null;
 }
 
@@ -42,8 +47,10 @@ export interface LinkOption {
   title: string;
 }
 
-export const translatedText = (value: Partial<Translated> | null | undefined, locale: string): string =>
-  (locale === 'en' ? value?.en || value?.lt : value?.lt || value?.en) ?? '';
+export const translatedText = (
+  value: Partial<Translated> | null | undefined,
+  locale: string,
+): string => (locale === 'en' ? value?.en || value?.lt : value?.lt || value?.en) ?? '';
 
 export interface LinkedGoal {
   id: string;

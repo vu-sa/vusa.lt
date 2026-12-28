@@ -9,10 +9,23 @@ import type { EmblemTexts } from '../ornament/ornamentText';
 import type { CardBorder } from '../ornament/premium';
 import { STRING_LENGTH } from '../ornament/stringPhysics';
 import type { OrnamentKind } from '../ornament/types';
-import { BULB_SWATCHES, isBulbKind, isLogoKind, isRainbowBulb, vusaBaubleColorway } from '../ornament/types';
-
+import {
+  BULB_SWATCHES,
+  isBulbKind,
+  isLogoKind,
+  isRainbowBulb,
+  vusaBaubleColorway,
+} from '../ornament/types';
 import { seasonTreeApi, SeasonTreeApiError } from './seasonTreeApi';
-import type { AdventData, CarriedOrnament, HeartGiver, OrnamentDraft, SeasonRewardsData, SeasonTreeMine, TreeOrnamentData } from './types';
+import type {
+  AdventData,
+  CarriedOrnament,
+  HeartGiver,
+  OrnamentDraft,
+  SeasonRewardsData,
+  SeasonTreeMine,
+  TreeOrnamentData,
+} from './types';
 import { useSeasonTreeChannel } from './useSeasonTreeChannel';
 
 export interface SeasonTreeProps {
@@ -40,7 +53,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const lockTime = computed(() => parseDate(props.locksAt)?.getTime() ?? null);
   const lockPassed = ref(lockTime.value !== null && Date.now() >= lockTime.value);
   const locked = computed(() => props.locked || lockPassed.value);
-  const ornaments = reactive(new Map<string, TreeOrnamentData>(props.ornaments.map(o => [o.id, o])));
+  const ornaments = reactive(
+    new Map<string, TreeOrnamentData>(props.ornaments.map((o) => [o.id, o])),
+  );
   const hearted = ref(new Set(props.heartedIds));
   const mine = ref<SeasonTreeMine>(props.mine);
   const advent = ref<AdventData | null>(props.advent ?? null);
@@ -50,14 +65,22 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const calendarError = ref<string | null>(null);
   const busy = ref(false);
   const hearting = reactive(new Set<string>());
-  const pokes = ref<{ id: string; direction: number; at: number; by?: string; alias?: boolean } | null>(null);
+  const pokes = ref<{
+    id: string;
+    direction: number;
+    at: number;
+    by?: string;
+    alias?: boolean;
+  } | null>(null);
   const asTurtle = ref(props.me.alias === true);
   // Keeps simultaneous carries in separate tabs independent.
   const turtleId = `turtle-${crypto.randomUUID()}`;
   let switchingAlias = false;
-  const hand = computed(() => (asTurtle.value
-    ? { id: turtleId, name: $t('season.tree.alias_name'), alias: true }
-    : { id: props.me.id, name: props.me.name }));
+  const hand = computed(() =>
+    asTurtle.value
+      ? { id: turtleId, name: $t('season.tree.alias_name'), alias: true }
+      : { id: props.me.id, name: props.me.name },
+  );
   const aliasTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Ornaments hung or moved in the last few seconds, highlighted in the timeline as they arrive. */
   const fresh = ref(new Set<string>());
@@ -74,9 +97,10 @@ export function useSeasonTree(props: SeasonTreeProps) {
   const firstKind: OrnamentKind = props.mine.ornament?.kind ?? props.mine.allowedKinds[0] ?? 'bulb';
   const draft = reactive<OrnamentDraft>({
     kind: firstKind,
-    color: firstKind === 'bulb-vusa'
-      ? vusaBaubleColorway(props.mine.ornament?.color).glass
-      : props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : null),
+    color:
+      firstKind === 'bulb-vusa'
+        ? vusaBaubleColorway(props.mine.ornament?.color).glass
+        : (props.mine.ornament?.color ?? (firstKind === 'bulb' ? BULB_SWATCHES[0] : null)),
     second_color: props.mine.ornament?.second_color ?? null,
     finish: props.mine.ornament?.finish ?? 'plywood',
     cord: props.mine.ornament?.cord ?? 'twine',
@@ -91,9 +115,13 @@ export function useSeasonTree(props: SeasonTreeProps) {
         revealedEmblems[ornament.kind] = emblem;
       }
       const existing = ornaments.get(ornament.id);
-      const merged = ornament.user.id === props.me.id && ornament.greeting_hidden && !ornament.greeting_original && existing?.greeting_original
-        ? { ...ornament, greeting_original: existing.greeting_original }
-        : ornament;
+      const merged =
+        ornament.user.id === props.me.id &&
+        ornament.greeting_hidden &&
+        !ornament.greeting_original &&
+        existing?.greeting_original
+          ? { ...ornament, greeting_original: existing.greeting_original }
+          : ornament;
       const moved = existing?.hung_at !== merged.hung_at;
       ornaments.set(merged.id, merged);
       if (merged.user.id === props.me.id) {
@@ -117,10 +145,13 @@ export function useSeasonTree(props: SeasonTreeProps) {
       carried.set(carry.user.id, carry);
       if (carry.user.alias) {
         clearTimeout(aliasTimers.get(carry.user.id));
-        aliasTimers.set(carry.user.id, setTimeout(() => carried.delete(carry.user.id), ALIAS_CARRY_TTL_MS));
+        aliasTimers.set(
+          carry.user.id,
+          setTimeout(() => carried.delete(carry.user.id), ALIAS_CARRY_TTL_MS),
+        );
       }
     },
-    onDrop: userId => carried.delete(userId),
+    onDrop: (userId) => carried.delete(userId),
     onPoke: ({ id, direction, by, alias }) => {
       pokes.value = { id, direction, at: Date.now(), by, alias };
     },
@@ -137,12 +168,14 @@ export function useSeasonTree(props: SeasonTreeProps) {
     error.value = null;
     try {
       return await action();
-    }
-    catch (caught) {
-      onError(caught instanceof SeasonTreeApiError && caught.message ? caught.message : $t('season.tree.error'));
+    } catch (caught) {
+      onError(
+        caught instanceof SeasonTreeApiError && caught.message
+          ? caught.message
+          : $t('season.tree.error'),
+      );
       return null;
-    }
-    finally {
+    } finally {
       busy.value = false;
     }
   };
@@ -151,17 +184,20 @@ export function useSeasonTree(props: SeasonTreeProps) {
     if (busy.value || locked.value) {
       return null;
     }
-    const saved = await run(() => api.hang({
-      kind: draft.kind,
-      color: isBulbKind(draft.kind) ? draft.color : null,
-      second_color: draft.kind === 'bulb' && !isRainbowBulb(draft.color) ? draft.second_color : null,
-      finish: isLogoKind(draft.kind) ? draft.finish : 'plywood',
-      cord: draft.cord,
-      border: draft.border,
-      string_length: draft.string_length,
-      x: rest.x,
-      y: rest.y,
-    }));
+    const saved = await run(() =>
+      api.hang({
+        kind: draft.kind,
+        color: isBulbKind(draft.kind) ? draft.color : null,
+        second_color:
+          draft.kind === 'bulb' && !isRainbowBulb(draft.color) ? draft.second_color : null,
+        finish: isLogoKind(draft.kind) ? draft.finish : 'plywood',
+        cord: draft.cord,
+        border: draft.border,
+        string_length: draft.string_length,
+        x: rest.x,
+        y: rest.y,
+      }),
+    );
     if (saved) {
       const { mine: nextMine, ...ornament } = saved;
       ornaments.set(ornament.id, ornament);
@@ -183,22 +219,28 @@ export function useSeasonTree(props: SeasonTreeProps) {
   /** Opens a calendar door; its ornament joins the collection. Returns what was behind it. */
   const openDoor = async (day: number) => {
     calendarError.value = null;
-    const opened = await run(() => api.openDoor(day), (message) => {
-      calendarError.value = message;
-    });
+    const opened = await run(
+      () => api.openDoor(day),
+      (message) => {
+        calendarError.value = message;
+      },
+    );
     if (opened && advent.value) {
       if (opened.emblem) {
         revealedEmblems[opened.kind] = opened.emblem;
       }
       advent.value = {
         ...advent.value,
-        doors: advent.value.doors.map(door => (door.day === day ? { ...door, kind: opened.kind, opened: true } : door)),
+        doors: advent.value.doors.map((door) =>
+          door.day === day ? { ...door, kind: opened.kind, opened: true } : door,
+        ),
       };
       if (!locked.value) {
         const ownKind = mine.value.ornament?.kind;
-        const allowedKinds = ownKind && !opened.allowedKinds.includes(ownKind)
-          ? [...opened.allowedKinds, ownKind]
-          : opened.allowedKinds;
+        const allowedKinds =
+          ownKind && !opened.allowedKinds.includes(ownKind)
+            ? [...opened.allowedKinds, ownKind]
+            : opened.allowedKinds;
         mine.value = { ...mine.value, allowedKinds };
       }
     }
@@ -207,9 +249,12 @@ export function useSeasonTree(props: SeasonTreeProps) {
 
   const greet = async (greeting: string, border?: CardBorder): Promise<string | null> => {
     let saveError: string | null = null;
-    const saved = await run(() => api.greet(greeting.trim() === '' ? null : greeting, border), (message) => {
-      saveError = message;
-    });
+    const saved = await run(
+      () => api.greet(greeting.trim() === '' ? null : greeting, border),
+      (message) => {
+        saveError = message;
+      },
+    );
     if (saved) {
       ornaments.set(saved.id, saved);
       mine.value = { ...mine.value, ornament: saved };
@@ -234,14 +279,12 @@ export function useSeasonTree(props: SeasonTreeProps) {
         const next = new Set(hearted.value);
         if (result.hearted) {
           next.add(id);
-        }
-        else {
+        } else {
           next.delete(id);
         }
         hearted.value = next;
       }
-    }
-    finally {
+    } finally {
       hearting.delete(id);
     }
   };
@@ -254,7 +297,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
     if (cached?.hearts === hearts) {
       return cached.users;
     }
-    const users = api.hearts(id).then(result => result.users ?? []);
+    const users = api.hearts(id).then((result) => result.users ?? []);
     users.catch(() => giversCache.delete(id));
     giversCache.set(id, { hearts, users });
     return users;
@@ -292,7 +335,10 @@ export function useSeasonTree(props: SeasonTreeProps) {
     // The current subscription still carries the previous signed identity.
     switchingAlias = true;
     try {
-      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), { method: 'PATCH', body: { season_tree_alias: on } });
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
+        method: 'PATCH',
+        body: { season_tree_alias: on },
+      });
       if (!result.ok) {
         return;
       }
@@ -301,8 +347,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
         channel.disconnect();
         await channel.connect(on);
       }
-    }
-    finally {
+    } finally {
       switchingAlias = false;
     }
   };
@@ -359,15 +404,20 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
-  watch(() => props.locked, (isLocked) => {
-    if (isLocked && !lockPassed.value) {
-      lockNow();
-    }
-  });
+  watch(
+    () => props.locked,
+    (isLocked) => {
+      if (isLocked && !lockPassed.value) {
+        lockNow();
+      }
+    },
+  );
 
   const list = computed(() => [...ornaments.values()]);
   /** Every hanging, newest first; the greeting rides along when there is one. */
-  const timeline = computed(() => [...list.value].sort((a, b) => b.hung_at.localeCompare(a.hung_at)));
+  const timeline = computed(() =>
+    [...list.value].sort((a, b) => b.hung_at.localeCompare(a.hung_at)),
+  );
 
   onMounted(() => {
     if (locked.value) {

@@ -4,13 +4,16 @@
       {{ $t('editor.unsupported_content') }}
     </p>
     <template v-if="editable">
-      <RCSmartTiptapToolbar
+      <RCSmartTiptapToolbar v-if="editor" :editor :container-ref />
+
+      <TiptapContextMenus
         v-if="editor"
         :editor
-        :container-ref
+        :text-bubble="false"
+        hide-table-menu
+        image-menu
+        button-links
       />
-
-      <TiptapContextMenus v-if="editor" :editor :text-bubble="false" hide-table-menu image-menu button-links />
       <TiptapInsertDialogs v-if="editor" ref="insertDialogs" :editor />
 
       <EditorContent :editor="editor ?? undefined" />
@@ -21,36 +24,39 @@
 </template>
 
 <script setup lang="ts">
-import { inject, ref, shallowRef, useTemplateRef, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Editor, EditorContent } from '@tiptap/vue-3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { inject, ref, shallowRef, useTemplateRef, watch, onMounted, onBeforeUnmount } from 'vue';
 
-import RCSmartTiptapToolbar from '@/Components/TipTap/RCSmartTiptapToolbar.vue';
-import TiptapContextMenus from '@/Components/TipTap/TiptapContextMenus.vue';
-import TiptapInsertDialogs from '@/Components/TipTap/TiptapInsertDialogs.vue';
-import { Typography } from '@/Components/TipTap/extensions/Typography';
-import { editorSlashItems, SlashMenu } from '@/Components/TipTap/slashMenu';
-import { toolsFor } from '@/Components/TipTap/toolbarProfiles';
 import { useTiptapFileUpload } from '@/Components/TipTap/composables/useTiptapFileUpload';
 import { createFullExtensions } from '@/Components/TipTap/extensions/presets';
+import { Typography } from '@/Components/TipTap/extensions/Typography';
 import { normalizeContent } from '@/Components/TipTap/normalizeContent';
+import RCSmartTiptapToolbar from '@/Components/TipTap/RCSmartTiptapToolbar.vue';
+import { editorSlashItems, SlashMenu } from '@/Components/TipTap/slashMenu';
+import TiptapContextMenus from '@/Components/TipTap/TiptapContextMenus.vue';
+import TiptapInsertDialogs from '@/Components/TipTap/TiptapInsertDialogs.vue';
+import { toolsFor } from '@/Components/TipTap/toolbarProfiles';
 
 import { CONTENT_EDITOR_CONTEXT } from '../contentEditorContext';
-
 import TiptapDisplay from './TiptapDisplay.vue';
+
 import '@/Components/TipTap/tiptap-base.css';
 
-const props = withDefaults(defineProps<{
-  element: {
-    id?: number;
-    type?: string;
-    html?: string | null;
-    json_content?: Record<string, unknown> | null;
-    options?: Record<string, unknown> | null;
-  };
-  editable?: boolean;
-  blockKey?: string;
-}>(), { editable: true });
+const props = withDefaults(
+  defineProps<{
+    element: {
+      id?: number;
+      type?: string;
+      html?: string | null;
+      json_content?: Record<string, unknown> | null;
+      options?: Record<string, unknown> | null;
+    };
+    editable?: boolean;
+    blockKey?: string;
+  }>(),
+  { editable: true },
+);
 
 const emit = defineEmits<(e: 'update:element', value: typeof props.element) => void>();
 
@@ -75,8 +81,8 @@ function initEditor(): void {
     editorProps: {
       attributes: {
         'aria-label': $t('rich-content.content'),
-        'lang': contentLang,
-        'class': 'rc-prose-editing tracking-normal focus:outline-none min-h-[80px]',
+        lang: contentLang,
+        class: 'rc-prose-editing tracking-normal focus:outline-none min-h-[80px]',
       },
     },
     extensions: [
@@ -86,7 +92,10 @@ function initEditor(): void {
         onFilePaste: handleFilePaste,
       }),
       Typography.configure({ lang: () => contentLang }),
-      SlashMenu.configure({ items: () => editorSlashItems(toolsFor('full'), dialog => insertDialogs.value?.open(dialog)) }),
+      SlashMenu.configure({
+        items: () =>
+          editorSlashItems(toolsFor('full'), (dialog) => insertDialogs.value?.open(dialog)),
+      }),
     ],
     editable: true,
     onUpdate: ({ editor: currentEditor }) => {
@@ -105,25 +114,31 @@ onMounted(() => {
   }
 });
 
-watch(() => props.editable, (val) => {
-  if (val) {
-    initEditor();
-  }
-  else if (editor.value) {
-    editor.value.destroy();
-    editor.value = null;
-  }
-});
+watch(
+  () => props.editable,
+  (val) => {
+    if (val) {
+      initEditor();
+    } else if (editor.value) {
+      editor.value.destroy();
+      editor.value = null;
+    }
+  },
+);
 
-watch(() => props.element.json_content, (newContent) => {
-  if (!editor.value) return;
-  // Heading ids are assigned document-wide by the parent; re-setting content for them alone moves the caret.
-  const withoutIds = (value: unknown) => JSON.stringify(value, (key, child) => (key === 'id' ? undefined : child));
-  const isSame = withoutIds(editor.value.getJSON()) === withoutIds(newContent);
-  if (!isSame) {
-    editor.value.commands.setContent(normalizeContent(newContent ?? null), { emitUpdate: false });
-  }
-});
+watch(
+  () => props.element.json_content,
+  (newContent) => {
+    if (!editor.value) return;
+    // Heading ids are assigned document-wide by the parent; re-setting content for them alone moves the caret.
+    const withoutIds = (value: unknown) =>
+      JSON.stringify(value, (key, child) => (key === 'id' ? undefined : child));
+    const isSame = withoutIds(editor.value.getJSON()) === withoutIds(newContent);
+    if (!isSame) {
+      editor.value.commands.setContent(normalizeContent(newContent ?? null), { emitUpdate: false });
+    }
+  },
+);
 
 onBeforeUnmount(() => {
   clearPendingUploads();

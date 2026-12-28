@@ -35,10 +35,11 @@ export default meta;
 export const Default = meta.story();
 
 export const InFrame = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: { MediaFrame },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" /></div>',
+    template:
+      '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" /></div>',
   }),
 });
 
@@ -46,9 +47,10 @@ export const FocalPointAtTop = meta.story({
   args: {
     image: { ...image, focal_point: '50% 0%' },
   },
-  render: args => ({
+  render: (args) => ({
     components: { MediaFrame },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" /></div>',
+    template:
+      '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" /></div>',
   }),
 });

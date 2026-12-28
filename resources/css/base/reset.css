@@ -2,43 +2,42 @@
   margin-inline: auto;
   padding-inline: 2rem;
 
-  @media (width >=--theme(--breakpoint-sm)) {
+  @media (width >= --theme(--breakpoint-sm)) {
     max-width: none;
   }
 
-  @media (width >=1400px) {
+  @media (width >= 1400px) {
     max-width: 1400px;
   }
 }
 
 @layer base {
-
   body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   /* Only essential typography - no margins, let components control spacing */
   h1 {
-    @apply text-2xl md:text-4xl font-black text-foreground leading-tight tracking-tight;
+    @apply text-2xl leading-tight font-black tracking-tight text-foreground md:text-4xl;
   }
 
   h2 {
-    @apply text-xl md:text-2xl font-bold text-foreground leading-snug tracking-tight;
+    @apply text-xl leading-snug font-bold tracking-tight text-foreground md:text-2xl;
   }
 
   h3 {
-    @apply text-lg md:text-xl font-bold text-foreground tracking-tight;
+    @apply text-lg font-bold tracking-tight text-foreground md:text-xl;
   }
 
   h4 {
-    @apply text-base md:text-lg font-bold text-foreground tracking-tight;
+    @apply text-base font-bold tracking-tight text-foreground md:text-lg;
   }
 
   a:not(.plain) {
     transition-duration: 200ms;
   }
 
-  p > a:not(.plain):not([data-slot="button"]):hover {
+  p > a:not(.plain):not([data-slot='button']):hover {
     color: var(--brand);
   }
 
@@ -47,15 +46,15 @@
     outline-offset: 2px;
   }
 
-  p>a {
+  p > a {
     @apply underline;
   }
 
-  [data-surface="admin"] h1:not([data-surface="public"] *) {
+  [data-surface='admin'] h1:not([data-surface='public'] *) {
     font-weight: 700;
   }
 
-  [data-surface="admin"] :is(h2, h3, h4):not([data-surface="public"] *) {
+  [data-surface='admin'] :is(h2, h3, h4):not([data-surface='public'] *) {
     font-weight: 600;
   }
 }

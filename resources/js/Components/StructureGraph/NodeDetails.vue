@@ -9,7 +9,13 @@
     <p v-if="data.description" class="mt-1">
       {{ data.description }}
     </p>
-    <Link v-if="data.article" :href="data.article.url" class="mt-1 block font-medium text-brand underline" data-testid="structure-node-article" @click.stop>
+    <Link
+      v-if="data.article"
+      :href="data.article.url"
+      class="mt-1 block font-medium text-brand underline"
+      data-testid="structure-node-article"
+      @click.stop
+    >
       {{ $t('learning.wiki.structure_read', { title: data.article.title }) }}
     </Link>
     <a
@@ -19,7 +25,8 @@
       target="_blank"
       class="mt-1 inline-block text-brand underline"
       @click.stop
-    >{{ $t('Nuoroda') }}</a>
+      >{{ $t('Nuoroda') }}</a
+    >
   </NodeToolbar>
 </template>
 

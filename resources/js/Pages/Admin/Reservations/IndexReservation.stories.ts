@@ -40,34 +40,47 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     rememberedSort: 'start_time:asc',
-    query: state => state === 'noMatch' ? noMatchQuery : {},
-    props: state => ({
-      reservations: paginated(state === 'empty' || state === 'noMatch' ? [] : reservationRows(state !== 'member')),
+    query: (state) => (state === 'noMatch' ? noMatchQuery : {}),
+    props: (state) => ({
+      reservations: paginated(
+        state === 'empty' || state === 'noMatch' ? [] : reservationRows(state !== 'member'),
+      ),
       managesResources: state !== 'member',
       onlyOwn: state === 'member',
       filters: [],
       sorting: [],
       reservationCart: state === 'member' ? null : cartFixture,
     }),
-    sharedProps: state => ({ reservationCart: state === 'member' ? null : cartFixture }),
-    routes: state => databaseCollection('reservations', state === 'loading' ? 'pending' : state === 'empty' ? [] : reservationRows(state !== 'member'), (row) => {
-      const now = Date.now();
-      const staleCutoff = new Date(now);
-      staleCutoff.setDate(staleCutoff.getDate() - 14);
-      const periods = new Set(row.resources.flatMap(({ pivot }) => {
-        if (!['created', 'reserved', 'lent'].includes(pivot.state)) return [];
+    sharedProps: (state) => ({ reservationCart: state === 'member' ? null : cartFixture }),
+    routes: (state) =>
+      databaseCollection(
+        'reservations',
+        state === 'loading'
+          ? 'pending'
+          : state === 'empty'
+            ? []
+            : reservationRows(state !== 'member'),
+        (row) => {
+          const now = Date.now();
+          const staleCutoff = new Date(now);
+          staleCutoff.setDate(staleCutoff.getDate() - 14);
+          const periods = new Set(
+            row.resources.flatMap(({ pivot }) => {
+              if (!['created', 'reserved', 'lent'].includes(pivot.state)) return [];
 
-        const end = pivot.end_time ? Date.parse(pivot.end_time) : Infinity;
-        return [end >= now ? 'open' : end >= staleCutoff.getTime() ? 'late' : 'stale'];
-      }));
+              const end = pivot.end_time ? Date.parse(pivot.end_time) : Infinity;
+              return [end >= now ? 'open' : end >= staleCutoff.getTime() ? 'late' : 'stale'];
+            }),
+          );
 
-      return {
-        state: [...new Set(row.resources.map(resource => resource.pivot.state))],
-        scope: managedReservationScope(row),
-        overdue: periods.has('late') || periods.has('stale') ? '1' : [],
-        period: [...periods],
-      };
-    }),
+          return {
+            state: [...new Set(row.resources.map((resource) => resource.pivot.state))],
+            scope: managedReservationScope(row),
+            overdue: periods.has('late') || periods.has('stale') ? '1' : [],
+            period: [...periods],
+          };
+        },
+      ),
   }),
   title: 'Admin/Reservations/Reservation list',
   component: IndexReservation as Component,
@@ -87,7 +100,9 @@ export const MergeSelection = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    const rows = (await canvas.findAllByRole('checkbox')).filter(box => !box.closest('thead') && !box.hasAttribute('disabled'));
+    const rows = (await canvas.findAllByRole('checkbox')).filter(
+      (box) => !box.closest('thead') && !box.hasAttribute('disabled'),
+    );
     await userEvent.click(rows[0]!);
     await userEvent.click(rows[1]!);
     await expect(await canvas.findByRole('button', { name: trans('common.merge') })).toBeVisible();
@@ -98,8 +113,12 @@ export const Phone = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
-    const titleBand = canvasElement.querySelector<HTMLElement>('[data-slot="collection-title-band"]')!;
-    const create = within(titleBand).getByRole('link', { name: `Tęsti rezervaciją (${cartFixture.items.length})` });
+    const titleBand = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="collection-title-band"]',
+    )!;
+    const create = within(titleBand).getByRole('link', {
+      name: `Tęsti rezervaciją (${cartFixture.items.length})`,
+    });
     const label = within(create).getByText(/Tęsti rezervaciją/);
     await expect(label.getBoundingClientRect().width).toBeGreaterThan(1);
     await expect(create.querySelector('.lucide-arrow-right')).not.toBeNull();

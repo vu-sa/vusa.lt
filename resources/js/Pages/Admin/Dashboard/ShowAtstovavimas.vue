@@ -5,7 +5,10 @@
     :title="$t('visak.overview.title')"
     :head-title="`ViSAK · ${$t('visak.overview.title')}`"
   >
-    <template v-if="timelineFilters.availableTenantsUser.value.length > 1 || canViewTenantOverview" #actions>
+    <template
+      v-if="timelineFilters.availableTenantsUser.value.length > 1 || canViewTenantOverview"
+      #actions
+    >
       <TenantScopeSelector
         v-if="timelineFilters.availableTenantsUser.value.length > 1"
         compact
@@ -13,7 +16,13 @@
         :selected-tenants="timelineFilters.userTenantFilter.value"
         @update:selected-tenants="timelineFilters.setUserTenantFilter"
       />
-      <Button v-if="canViewTenantOverview" as-child variant="outline" voice="sentence" class="gap-3 border-border px-4 font-semibold">
+      <Button
+        v-if="canViewTenantOverview"
+        as-child
+        variant="outline"
+        voice="sentence"
+        class="gap-3 border-border px-4 font-semibold"
+      >
         <Link :href="route('dashboard.atstovavimas.padaliniai')">
           <Building2 class="size-4 text-brand" aria-hidden="true" />
           {{ $t('visak.overview.tenant_link') }}
@@ -21,7 +30,11 @@
       </Button>
     </template>
 
-    <div v-show="!isPrimarySectionEmpty" class="grid gap-12 md:gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16" data-slot="atstovavimas-primary-section">
+    <div
+      v-show="!isPrimarySectionEmpty"
+      class="grid gap-12 md:gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16"
+      data-slot="atstovavimas-primary-section"
+    >
       <div class="flex min-w-0 flex-col gap-12 md:gap-10 lg:gap-14">
         <InstitutionsNeedingAttention
           data-tour="attention-card"
@@ -43,7 +56,11 @@
             show-receiver
           />
         </Deferred>
-        <UpcomingMeetingsList :meetings="scopedUpcoming" :total="scopedUpcomingTotal" :href="route('meetings.index')" />
+        <UpcomingMeetingsList
+          :meetings="scopedUpcoming"
+          :total="scopedUpcomingTotal"
+          :href="route('meetings.index')"
+        />
       </div>
 
       <aside class="flex min-w-0 flex-col gap-12 md:gap-10 lg:gap-14">
@@ -57,10 +74,7 @@
     </div>
 
     <!-- The timeline is a workbench: it renders only once it is near the viewport, and never on a phone. -->
-    <section
-      v-if="isAtLeastMd"
-      data-tour="visak-timeline"
-    >
+    <section v-if="isAtLeastMd" data-tour="visak-timeline">
       <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible" :rows="userScopedInstitutions.length" />
         <UserTimelineSection
@@ -88,7 +102,11 @@
         />
       </div>
     </section>
-    <p v-else class="border-t border-border pt-3 text-sm text-muted-foreground" data-slot="atstovavimas-timeline-phone-note">
+    <p
+      v-else
+      class="border-t border-border pt-3 text-sm text-muted-foreground"
+      data-slot="atstovavimas-timeline-phone-note"
+    >
       {{ $t('visak.overview.timeline.phone_note') }}
       <Link :href="route('meetings.index')" class="text-foreground underline underline-offset-4">
         {{ $t('visak.overview.timeline.phone_link') }}
@@ -97,7 +115,10 @@
 
     <Deferred data="followedInstitutions">
       <template #fallback />
-      <FollowedInstitutionsList v-if="followedInstitutions?.total" :followed="followedInstitutions" />
+      <FollowedInstitutionsList
+        v-if="followedInstitutions?.total"
+        :followed="followedInstitutions"
+      />
       <OverviewSection
         v-else-if="followedInstitutions"
         :title="$t('Sekamos institucijos')"
@@ -124,31 +145,45 @@
 
 <script setup lang="ts">
 import { Deferred, Link } from '@inertiajs/vue3';
+import { Building2, Eye } from '@lucide/vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Building2, Eye } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-import { useAtLeast } from '@/Composables/useAtLeast';
+import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 import type { GanttTimelineBounds } from '@/Components/Graphs/types';
-import { Button } from '@/Components/ui/button';
+import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
+import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
+import type {
+  HomeCoordinator,
+  HomeFollowedInstitutions,
+  HomeMeeting,
+  InstitutionActivityInsight,
+} from '@/Components/Home/types';
+import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
+import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
+import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
+import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { OverviewStatusList } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
-import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
-import CoordinatorCard from '@/Components/Institutions/CoordinatorCard.vue';
-import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
-import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
-import type { HomeCoordinator, HomeFollowedInstitutions, HomeMeeting, InstitutionActivityInsight } from '@/Components/Home/types';
-import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
-import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
+import { Button } from '@/Components/ui/button';
 import { useActionWindow } from '@/Composables/useActionWindow';
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import { entityText } from '@/Utils/entityText';
 
+import CoordinatorSkeleton from './Components/CoordinatorSkeleton.vue';
+import TenantScopeSelector from './Components/TenantScopeSelector.vue';
+import TimelineGanttSkeleton from './Components/TimelineGanttSkeleton.vue';
+import UserTimelineSection from './Components/UserTimelineSection.vue';
+import { useAtstovavimasActions } from './Composables/useAtstovavimasActions';
+import { useAtstovavimasData } from './Composables/useAtstovavimasData';
+import { useInstitutionMeetings } from './Composables/useTenantMeetings';
+import { provideTimelineFilters } from './Composables/useTimelineFilters';
+import type { AtstovavimasInstitution, AtstovavimasUser, GanttActivityRequest } from './types';
 import {
   buildInstitutionNamesMap,
   buildInstitutionPeriodicityMap,
@@ -156,15 +191,6 @@ import {
   calculateInactivePeriods,
   extractDutyMembers,
 } from './utils/ganttHelpers';
-import type { AtstovavimasInstitution, AtstovavimasUser, GanttActivityRequest } from './types';
-import { provideTimelineFilters } from './Composables/useTimelineFilters';
-import { useAtstovavimasData } from './Composables/useAtstovavimasData';
-import { useAtstovavimasActions } from './Composables/useAtstovavimasActions';
-import { useInstitutionMeetings } from './Composables/useTenantMeetings';
-import UserTimelineSection from './Components/UserTimelineSection.vue';
-import TimelineGanttSkeleton from './Components/TimelineGanttSkeleton.vue';
-import TenantScopeSelector from './Components/TenantScopeSelector.vue';
-import CoordinatorSkeleton from './Components/CoordinatorSkeleton.vue';
 
 const props = defineProps<{
   user: AtstovavimasUser;
@@ -190,62 +216,99 @@ const actionWindow = useActionWindow();
 const isAtLeastMd = useAtLeast('md');
 
 const relatedInstitutions = computed<AtstovavimasInstitution[]>(() =>
-  (props.relatedInstitutions ?? []).map(institution => ({ ...institution, id: String(institution.id) })));
+  (props.relatedInstitutions ?? []).map((institution) => ({
+    ...institution,
+    id: String(institution.id),
+  })),
+);
 
 // Getter keeps reactivity when an Inertia partial reload replaces the prop.
-const atstovavimasData = useAtstovavimasData(() => props.user, () => props.userInstitutions);
+const atstovavimasData = useAtstovavimasData(
+  () => props.user,
+  () => props.userInstitutions,
+);
 const timelineFilters = provideTimelineFilters(atstovavimasData.institutions.value, []);
-const actions = useAtstovavimasActions(props.userInstitutions as unknown as App.Entities.Institution[]);
+const actions = useAtstovavimasActions(
+  props.userInstitutions as unknown as App.Entities.Institution[],
+);
 
 provideGanttSettings();
 
 const userScopedInstitutions = computed(() => {
   const selectedTenantIds = new Set(timelineFilters.userTenantFilter.value);
 
-  return atstovavimasData.institutions.value.filter(institution =>
-    selectedTenantIds.has(String(institution.tenant?.id)));
+  return atstovavimasData.institutions.value.filter((institution) =>
+    selectedTenantIds.has(String(institution.tenant?.id)),
+  );
 });
 
-const userScopedInstitutionIds = computed(() =>
-  new Set(userScopedInstitutions.value.map(institution => String(institution.id))));
+const userScopedInstitutionIds = computed(
+  () => new Set(userScopedInstitutions.value.map((institution) => String(institution.id))),
+);
 
 // Followed institutions sit outside the tenant selector, which only lists the user's duty tenants.
 const scopedUpcoming = computed<HomeMeeting[]>(() => {
   const selectedTenantIds = new Set(timelineFilters.userTenantFilter.value);
 
-  return props.upcomingMeetings.items.filter(meeting =>
-    meeting.is_followed || selectedTenantIds.has(String(meeting.tenant_id)));
+  return props.upcomingMeetings.items.filter(
+    (meeting) => meeting.is_followed || selectedTenantIds.has(String(meeting.tenant_id)),
+  );
 });
 
 // Only the unfiltered total is known beyond the capped payload.
 const scopedUpcomingTotal = computed(() =>
-  scopedUpcoming.value.length === props.upcomingMeetings.items.length ? props.upcomingMeetings.total : scopedUpcoming.value.length);
+  scopedUpcoming.value.length === props.upcomingMeetings.items.length
+    ? props.upcomingMeetings.total
+    : scopedUpcoming.value.length,
+);
 
 // Related institutions joined only once their filter is on; the store resets when the set changes.
 const shownRelatedInstitutionIds = computed(() =>
-  timelineFilters.showRelatedInstitutionsUser.value ? relatedInstitutions.value.map(institution => institution.id) : []);
+  timelineFilters.showRelatedInstitutionsUser.value
+    ? relatedInstitutions.value.map((institution) => institution.id)
+    : [],
+);
 
-const meetingInstitutionIds = computed(() => [
-  ...new Set([...atstovavimasData.institutions.value.map(institution => String(institution.id)), ...shownRelatedInstitutionIds.value]),
-].sort());
+const meetingInstitutionIds = computed(() =>
+  [
+    ...new Set([
+      ...atstovavimasData.institutions.value.map((institution) => String(institution.id)),
+      ...shownRelatedInstitutionIds.value,
+    ]),
+  ].sort(),
+);
 
-const institutionMeetings = useInstitutionMeetings(() => meetingInstitutionIds.value, () => props.timelineBounds);
+const institutionMeetings = useInstitutionMeetings(
+  () => meetingInstitutionIds.value,
+  () => props.timelineBounds,
+);
 
 const userScopedGanttMeetings = computed(() => {
   const shown = new Set([...userScopedInstitutionIds.value, ...shownRelatedInstitutionIds.value]);
 
-  return institutionMeetings.meetings.value.filter(meeting => shown.has(String(meeting.institution_id)));
+  return institutionMeetings.meetings.value.filter((meeting) =>
+    shown.has(String(meeting.institution_id)),
+  );
 });
 
-const institutionHasActivity = computed(() => Object.fromEntries(
-  [...atstovavimasData.institutions.value, ...relatedInstitutions.value].map(institution => [
-    String(institution.id),
-    Boolean(institution.last_meeting_date || institution.next_meeting_date || institution.check_ins?.length),
-  ]),
-));
+const institutionHasActivity = computed(() =>
+  Object.fromEntries(
+    [...atstovavimasData.institutions.value, ...relatedInstitutions.value].map((institution) => [
+      String(institution.id),
+      Boolean(
+        institution.last_meeting_date ||
+        institution.next_meeting_date ||
+        institution.check_ins?.length,
+      ),
+    ]),
+  ),
+);
 
 const userScopedGaps = computed(() =>
-  atstovavimasData.userGaps.value.filter(gap => userScopedInstitutionIds.value.has(String(gap.institution_id))));
+  atstovavimasData.userGaps.value.filter((gap) =>
+    userScopedInstitutionIds.value.has(String(gap.institution_id)),
+  ),
+);
 
 // --- User institutions (prioritized, always visible) ------------------------------------------
 
@@ -258,50 +321,73 @@ const myInstitutions = computed<InstitutionActivityInsight[]>(() => {
       return -1;
     }
 
-    return (institution.activity_status.requires_action ? 100 : 0) + (institution.activity_status.priority ?? 0);
+    return (
+      (institution.activity_status.requires_action ? 100 : 0) +
+      (institution.activity_status.priority ?? 0)
+    );
   };
 
   const ownIds = new Set(props.ownInstitutionIds.map(String));
 
   return userScopedInstitutions.value
-    .filter(institution => ownIds.has(String(institution.id)))
-    .sort((a, b) => priorityOf(b) - priorityOf(a) || String(a.name ?? '').localeCompare(String(b.name ?? ''), 'lt'))
-    .map(institution => ({
+    .filter((institution) => ownIds.has(String(institution.id)))
+    .sort(
+      (a, b) =>
+        priorityOf(b) - priorityOf(a) ||
+        String(a.name ?? '').localeCompare(String(b.name ?? ''), 'lt'),
+    )
+    .map((institution) => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),
       governance_scope: institution.governance_scope,
-      tenant_name: showTenant ? institution.tenant?.shortname ?? null : null,
-      tracks_periodicity: institution.tracks_periodicity !== false && institution.activity_status !== null,
+      tenant_name: showTenant ? (institution.tenant?.shortname ?? null) : null,
+      tracks_periodicity:
+        institution.tracks_periodicity !== false && institution.activity_status !== null,
       is_secretary: institution.is_secretary === true || institution.is_administered === true,
       is_administered: institution.is_secretary === true || institution.is_administered === true,
       can_record: institution.can_record,
-      ...(institution.tracks_periodicity !== false && institution.activity_status ? institution.activity_status : { status: null }),
+      ...(institution.tracks_periodicity !== false && institution.activity_status
+        ? institution.activity_status
+        : { status: null }),
     }));
 });
 
 const myInstitutionsHref = computed(() => route('institutions.index', { mine: 1 }));
 
 // The link opens every unit's institutions, so the count covers them all, not just the selected units.
-const myInstitutionsCount = computed(() => (props.ownInstitutionIds.length > MY_INSTITUTIONS_LIMIT ? props.ownInstitutionIds.length : undefined));
+const myInstitutionsCount = computed(() =>
+  props.ownInstitutionIds.length > MY_INSTITUTIONS_LIMIT
+    ? props.ownInstitutionIds.length
+    : undefined,
+);
 
-const isPrimarySectionEmpty = computed(() =>
-  myInstitutions.value.length === 0
-  && scopedUpcoming.value.length === 0
-  && props.coordinators?.length === 0);
+const isPrimarySectionEmpty = computed(
+  () =>
+    myInstitutions.value.length === 0 &&
+    scopedUpcoming.value.length === 0 &&
+    props.coordinators?.length === 0,
+);
 
 function recordActivityFor(institution: InstitutionActivityInsight): void {
-  actionWindow.open({ flow: 'institution.report', institution: { id: institution.id, name: institution.name } });
+  actionWindow.open({
+    flow: 'institution.report',
+    institution: { id: institution.id, name: institution.name },
+  });
 }
 
 // --- The timeline workbench -------------------------------------------------------------------
 
 const timelineAnchor = ref<HTMLElement | null>(null);
 const timelineVisible = ref(false);
-useIntersectionObserver(timelineAnchor, ([entry]) => {
-  if (entry?.isIntersecting) {
-    timelineVisible.value = true;
-  }
-}, { rootMargin: '200px' });
+useIntersectionObserver(
+  timelineAnchor,
+  ([entry]) => {
+    if (entry?.isIntersecting) {
+      timelineVisible.value = true;
+    }
+  },
+  { rootMargin: '200px' },
+);
 
 function loadInitialMeetingWindow(): void {
   institutionMeetings.ensureRange(
@@ -312,9 +398,13 @@ function loadInitialMeetingWindow(): void {
 }
 
 // Fetched on load rather than on scroll: the request is small, and the Gantt is ready when reached.
-watch(isAtLeastMd, (wide) => {
-  if (wide) loadInitialMeetingWindow();
-}, { immediate: true });
+watch(
+  isAtLeastMd,
+  (wide) => {
+    if (wide) loadInitialMeetingWindow();
+  },
+  { immediate: true },
+);
 
 watch(meetingInstitutionIds, (ids, previous) => {
   if (ids.join(',') === previous.join(',')) return;
@@ -336,17 +426,22 @@ watch(institutionMeetings.isFetching, (loading) => {
     meetingsLoadingTimeout = setTimeout(() => {
       meetingsLoadingVisible.value = true;
     }, 300);
-  }
-  else {
+  } else {
     meetingsLoadingVisible.value = false;
   }
 });
 
 const userInstitutionNames = computed(() => buildInstitutionNamesMap(userScopedInstitutions.value));
-const userInstitutionHasPublicMeetings = computed(() => buildInstitutionPublicMeetingsMap(userScopedInstitutions.value));
-const userInstitutionPeriodicity = computed(() => buildInstitutionPeriodicityMap(userScopedInstitutions.value));
+const userInstitutionHasPublicMeetings = computed(() =>
+  buildInstitutionPublicMeetingsMap(userScopedInstitutions.value),
+);
+const userInstitutionPeriodicity = computed(() =>
+  buildInstitutionPeriodicityMap(userScopedInstitutions.value),
+);
 const userDutyMembers = computed(() => extractDutyMembers(userScopedInstitutions.value));
-const userInactivePeriods = computed(() => calculateInactivePeriods(userScopedInstitutions.value, userDutyMembers.value));
+const userInactivePeriods = computed(() =>
+  calculateInactivePeriods(userScopedInstitutions.value, userDutyMembers.value),
+);
 
 const tenantNames = computed(() => {
   const names: Record<string, string> = {};
@@ -393,7 +488,9 @@ const { startTour, startTourIfNew } = useProductTour({
       },
     },
     {
-      element: isAtLeastMd.value ? '[data-tour="action-create"]' : '[data-tour="action-create-mobile"]',
+      element: isAtLeastMd.value
+        ? '[data-tour="action-create"]'
+        : '[data-tour="action-create-mobile"]',
       popover: {
         title: $t('tutorials.atstovavimas_overview.create_meeting.title'),
         description: $t('tutorials.atstovavimas_overview.create_meeting.description'),

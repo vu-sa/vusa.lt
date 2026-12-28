@@ -31,15 +31,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CheckCircle2, FileQuestion, ListX } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted } from 'vue';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
-import { useActionWindowData, type ActionWindowMeeting } from '@/Composables/useActionWindowData';
 import { EmptyState } from '@/Components/Patterns';
 import { Skeleton } from '@/Components/ui/skeleton';
+import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindowData, type ActionWindowMeeting } from '@/Composables/useActionWindowData';
 
 import ActionChoiceButton from '../ActionChoiceButton.vue';
 import ActionChoiceList from '../ActionChoiceList.vue';
@@ -52,7 +52,8 @@ const { meetings, isLoading, error, load } = useActionWindowData();
 onMounted(load);
 
 const emptyTitle = computed(() =>
-  error.value ? $t('action_window.common.error') : $t('action_window.meeting_picker.empty'));
+  error.value ? $t('action_window.common.error') : $t('action_window.meeting_picker.empty'),
+);
 
 const dates = useWindowDates();
 

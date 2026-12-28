@@ -50,7 +50,9 @@ describe('NotificationLink', () => {
     });
 
     for (const ctrlKey of [false, true]) {
-      wrapper.element.dispatchEvent(new MouseEvent('click', { ctrlKey, bubbles: true, cancelable: true }));
+      wrapper.element.dispatchEvent(
+        new MouseEvent('click', { ctrlKey, bubbles: true, cancelable: true }),
+      );
     }
 
     expect(prevented).toEqual([false, false]);
@@ -70,13 +72,19 @@ describe('NotificationLink', () => {
   it('uses the request origin when rendering on the server', async () => {
     vi.stubEnv('SSR', true);
     vi.mocked(usePage).mockReturnValue({
-      ...createMockPage({ app: { url: 'http://www.vusa.test' }, ziggy: { location: 'http://mif.vusa.test/mano' } }),
+      ...createMockPage({
+        app: { url: 'http://www.vusa.test' },
+        ziggy: { location: 'http://mif.vusa.test/mano' },
+      }),
       url: '/mano',
     });
 
-    const html = await renderToString(createSSRApp({
-      render: () => h(NotificationLink, { href: 'http://mif.vusa.test/mano/meetings/1' }, () => 'Posėdis'),
-    }));
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(NotificationLink, { href: 'http://mif.vusa.test/mano/meetings/1' }, () => 'Posėdis'),
+      }),
+    );
 
     expect(html).toContain('data-testid="inertia-link"');
   });

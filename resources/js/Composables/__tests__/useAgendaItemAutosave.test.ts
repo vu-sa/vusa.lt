@@ -1,8 +1,14 @@
-import { effectScope, reactive } from 'vue';
-import { describe, expect, it, vi } from 'vite-plus/test';
 import type { InertiaForm } from '@inertiajs/vue3';
+import { describe, expect, it, vi } from 'vite-plus/test';
+import { effectScope, reactive } from 'vue';
 
-import { createSaveQueue, createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';
+import {
+  createSaveQueue,
+  createVote,
+  useAgendaItemAutosave,
+  type AgendaItemFormData,
+  type EditableVote,
+} from '../useAgendaItemAutosave';
 
 interface PatchOptions {
   onSuccess: (page?: { props: { flash: { data: unknown; error?: string } } }) => void;
@@ -45,7 +51,9 @@ function fakeForm() {
 const setup = () => {
   const fake = fakeForm();
   const scope = effectScope();
-  const autosave = scope.run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+  const autosave = scope.run(() =>
+    useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'),
+  )!;
 
   return { ...fake, autosave };
 };
@@ -55,8 +63,15 @@ describe('useAgendaItemAutosave', () => {
     const { form, respond } = fakeForm();
     Object.assign(form, { template: null, template_data: { full_name: 'Minerva Makgonagal' } });
     const live = form as unknown as AgendaItemFormData;
-    form.data = (() => ({ type: live.type, votes: live.votes, template: live.template, template_data: live.template_data })) as typeof form.data;
-    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+    form.data = (() => ({
+      type: live.type,
+      votes: live.votes,
+      template: live.template,
+      template_data: live.template_data,
+    })) as typeof form.data;
+    const autosave = effectScope().run(() =>
+      useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'),
+    )!;
     let payload: Record<string, unknown> = {};
     form.transform = ((callback: (data: Record<string, unknown>) => Record<string, unknown>) => {
       payload = callback(form.data());
@@ -72,7 +87,10 @@ describe('useAgendaItemAutosave', () => {
 
     Object.assign(form, { template: 'staff_evaluation' });
     autosave.submit();
-    expect(payload).toMatchObject({ template: 'staff_evaluation', template_data: { full_name: 'Minerva Makgonagal' } });
+    expect(payload).toMatchObject({
+      template: 'staff_evaluation',
+      template_data: { full_name: 'Minerva Makgonagal' },
+    });
     respond();
 
     autosave.submit();
@@ -80,7 +98,9 @@ describe('useAgendaItemAutosave', () => {
     expect(payload).not.toHaveProperty('template_data');
     respond();
 
-    Object.assign(form, { template_data: { full_name: 'Minerva Makgonagal', student_opinion: 'Aiškios paskaitos' } });
+    Object.assign(form, {
+      template_data: { full_name: 'Minerva Makgonagal', student_opinion: 'Aiškios paskaitos' },
+    });
     autosave.submit();
     expect(payload.template_data).toEqual({ student_opinion: 'Aiškios paskaitos' });
   });
@@ -88,15 +108,31 @@ describe('useAgendaItemAutosave', () => {
   it('never posts a templated title, and takes the server’s one when the template is removed', () => {
     const personal = 'Minerva Makgonagal — profesorius (atestacija)';
     const { form } = fakeForm();
-    Object.assign(form, { title: { lt: personal, en: '' }, public_title: { lt: '', en: '' }, is_private: false, template: 'staff_evaluation', template_data: { full_name: 'Minerva Makgonagal' } });
+    Object.assign(form, {
+      title: { lt: personal, en: '' },
+      public_title: { lt: '', en: '' },
+      is_private: false,
+      template: 'staff_evaluation',
+      template_data: { full_name: 'Minerva Makgonagal' },
+    });
     const live = form as unknown as AgendaItemFormData;
-    form.data = (() => ({ title: live.title, public_title: live.public_title, is_private: live.is_private, type: live.type, votes: live.votes, template: live.template, template_data: live.template_data })) as typeof form.data;
+    form.data = (() => ({
+      title: live.title,
+      public_title: live.public_title,
+      is_private: live.is_private,
+      type: live.type,
+      votes: live.votes,
+      template: live.template,
+      template_data: live.template_data,
+    })) as typeof form.data;
     let payload: Record<string, unknown> = {};
     form.transform = ((callback: (data: unknown) => Record<string, unknown>) => {
       payload = callback(form.data());
       return form;
     }) as typeof form.transform;
-    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+    const autosave = effectScope().run(() =>
+      useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'),
+    )!;
     const respondWith = (agendaItem: unknown) => {
       const options = form.patch.mock.calls.at(-1)![1];
       options.onSuccess({ props: { flash: { data: null }, agendaItem } } as never);
@@ -108,11 +144,23 @@ describe('useAgendaItemAutosave', () => {
     autosave.submit();
     expect(payload).not.toHaveProperty('title');
     expect(payload).not.toHaveProperty('template_data');
-    respondWith({ id: 'item-1', title: { lt: personal }, type: 'informational', template: 'staff_evaluation', template_data: { full_name: 'Minerva Makgonagal' } });
+    respondWith({
+      id: 'item-1',
+      title: { lt: personal },
+      type: 'informational',
+      template: 'staff_evaluation',
+      template_data: { full_name: 'Minerva Makgonagal' },
+    });
 
     Object.assign(live, { template: null, template_data: null });
     autosave.submit();
-    respondWith({ id: 'item-1', type: 'informational', title: { lt: 'Uždaras klausimas' }, public_title: { lt: 'Uždaras klausimas' }, is_private: true });
+    respondWith({
+      id: 'item-1',
+      type: 'informational',
+      title: { lt: 'Uždaras klausimas' },
+      public_title: { lt: 'Uždaras klausimas' },
+      is_private: true,
+    });
     expect(live.title.lt).toBe('Uždaras klausimas');
     expect(live.is_private).toBe(true);
     expect(form.patch).toHaveBeenCalledTimes(2);
@@ -124,13 +172,20 @@ describe('useAgendaItemAutosave', () => {
 
   it('leaves the given deferred props out of the reload after a save, so their panels keep the scroll', () => {
     const { form } = fakeForm();
-    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1', 700, ['goalLinks']))!;
+    const autosave = effectScope().run(() =>
+      useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1', 700, [
+        'goalLinks',
+      ]),
+    )!;
 
     form.type = 'voting';
     form.isDirty = true;
     autosave.submit();
 
-    expect(form.patch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ preserveScroll: true, except: ['goalLinks'] }));
+    expect(form.patch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ preserveScroll: true, except: ['goalLinks'] }),
+    );
   });
 
   it('navigates only after a save that was already in flight has landed', () => {
@@ -190,10 +245,15 @@ describe('useAgendaItemAutosave', () => {
 
     respond(true, { voteIds: ['vote-old', 'vote-new'] });
 
-    expect(form.votes.map(vote => vote.id)).toEqual(['vote-old', 'vote-new']);
-    expect(form.defaults).toHaveBeenLastCalledWith(expect.objectContaining({
-      votes: [expect.objectContaining({ id: 'vote-old' }), expect.objectContaining({ id: 'vote-new' })],
-    }));
+    expect(form.votes.map((vote) => vote.id)).toEqual(['vote-old', 'vote-new']);
+    expect(form.defaults).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        votes: [
+          expect.objectContaining({ id: 'vote-old' }),
+          expect.objectContaining({ id: 'vote-new' }),
+        ],
+      }),
+    );
     expect(requests).toHaveLength(1);
   });
 
@@ -206,47 +266,66 @@ describe('useAgendaItemAutosave', () => {
     form.votes.push(createVote());
     respond(true, { voteIds: ['vote-first'] });
 
-    expect(form.votes.map(vote => vote.id)).toEqual(['vote-first', null]);
+    expect(form.votes.map((vote) => vote.id)).toEqual(['vote-first', null]);
     expect(requests).toHaveLength(2);
   });
 
   it('sends of a saved vote only the answer given here, and the order only when it changed', () => {
     const { form } = fakeForm();
-    const [first, second] = [{ ...createVote(), id: 'a', order: 0 }, { ...createVote(), id: 'b', order: 1 }];
+    const [first, second] = [
+      { ...createVote(), id: 'a', order: 0 },
+      { ...createVote(), id: 'b', order: 1 },
+    ];
     form.votes = [first, second];
     let payload: { votes?: unknown[] } = {};
     form.transform = ((callback: (data: unknown) => typeof payload) => {
       payload = callback(form.data());
       return form;
     }) as unknown as typeof form.transform;
-    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+    const autosave = effectScope().run(() =>
+      useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'),
+    )!;
 
     form.votes[0]!.decision = 'positive';
     form.votes[0]!.title = { lt: 'Pirmas', en: '' };
     autosave.submit();
-    expect(payload.votes).toEqual([{ id: 'a', decision: 'positive', title: { lt: 'Pirmas' } }, { id: 'b' }]);
+    expect(payload.votes).toEqual([
+      { id: 'a', decision: 'positive', title: { lt: 'Pirmas' } },
+      { id: 'b' },
+    ]);
 
     form.processing = false;
     form.votes.reverse();
     autosave.submit();
-    expect(payload.votes).toMatchObject([{ id: 'b', order: 0 }, { id: 'a', order: 1 }]);
+    expect(payload.votes).toMatchObject([
+      { id: 'b', order: 0 },
+      { id: 'a', order: 1 },
+    ]);
   });
 
   it('sends only the changed fields, and names the votes it knew', () => {
     const { form } = fakeForm();
-    form.votes = [{ ...createVote(), id: 'vote-1' }, { ...createVote(), id: 'vote-2' }];
+    form.votes = [
+      { ...createVote(), id: 'vote-1' },
+      { ...createVote(), id: 'vote-2' },
+    ];
     let payload: Record<string, unknown> = {};
     form.transform = ((callback: (data: unknown) => Record<string, unknown>) => {
       payload = callback(form.data());
       return form;
     }) as typeof form.transform;
-    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+    const autosave = effectScope().run(() =>
+      useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'),
+    )!;
 
     form.votes = form.votes.slice(0, 1);
     form.isDirty = true;
     autosave.submit();
 
-    expect(payload).toEqual({ votes: [expect.objectContaining({ id: 'vote-1', order: 0 })], known_vote_ids: ['vote-1', 'vote-2'] });
+    expect(payload).toEqual({
+      votes: [expect.objectContaining({ id: 'vote-1', order: 0 })],
+      known_vote_ids: ['vote-1', 'vote-2'],
+    });
   });
 
   it('says a refused save failed, tells whoever was leaving, and saves on the next try', () => {
@@ -271,7 +350,9 @@ describe('useAgendaItemAutosave', () => {
     const saved = vi.fn();
     form.isDirty = true;
     autosave.saveThen(saved);
-    requests[0]!.onSuccess({ props: { flash: { data: null, error: 'Vote does not belong to this agenda item.' } } });
+    requests[0]!.onSuccess({
+      props: { flash: { data: null, error: 'Vote does not belong to this agenda item.' } },
+    });
     form.processing = false;
     requests[0]!.onFinish();
 
@@ -283,9 +364,21 @@ describe('useAgendaItemAutosave', () => {
     const queue = createSaveQueue();
     const [first, gone, last] = [fakeForm(), fakeForm(), fakeForm()].map((fake, index) => {
       const scope = effectScope();
-      return { ...fake, scope, autosave: scope.run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, `item-${index}`, 700, [], queue))! };
+      return {
+        ...fake,
+        scope,
+        autosave: scope.run(() =>
+          useAgendaItemAutosave(
+            fake.form as unknown as InertiaForm<AgendaItemFormData>,
+            `item-${index}`,
+            700,
+            [],
+            queue,
+          ),
+        )!,
+      };
     });
-    [first, gone, last].forEach(row => row!.autosave.submit());
+    [first, gone, last].forEach((row) => row!.autosave.submit());
     gone!.scope.stop();
     first!.respond();
 
@@ -297,7 +390,15 @@ describe('useAgendaItemAutosave', () => {
     const queue = createSaveQueue();
     const [first, second] = [fakeForm(), fakeForm()].map((fake, index) => ({
       ...fake,
-      autosave: effectScope().run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, `item-${index}`, 700, [], queue))!,
+      autosave: effectScope().run(() =>
+        useAgendaItemAutosave(
+          fake.form as unknown as InertiaForm<AgendaItemFormData>,
+          `item-${index}`,
+          700,
+          [],
+          queue,
+        ),
+      )!,
     }));
 
     first!.autosave.submit();

@@ -310,7 +310,10 @@ export interface FormBlock {
 
 /** Mirrors `FormBlockResolver`; a closed form carries no fields. */
 export type FormBlockResolved = { type: 'form' } & (
-  | { status: 'open'; form: import('@/Components/Public/Registrations/types').RegistrationDefinition }
+  | {
+      status: 'open';
+      form: import('@/Components/Public/Registrations/types').RegistrationDefinition;
+    }
   | { status: 'closed'; form: { name: string; closed_message: string | null } }
   | { status: 'unavailable'; form: null }
 );

@@ -1,5 +1,8 @@
 <template>
-  <ActionWindowScreen :title="$t('action_window.activity_request.mode.title')" :subtitle="$t('action_window.activity_request.mode.subtitle')">
+  <ActionWindowScreen
+    :title="$t('action_window.activity_request.mode.title')"
+    :subtitle="$t('action_window.activity_request.mode.subtitle')"
+  >
     <ActionChoiceList>
       <ActionChoiceButton
         :title="$t('action_window.activity_request.mode.institutions')"

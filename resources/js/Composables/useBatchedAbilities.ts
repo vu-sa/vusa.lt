@@ -5,7 +5,10 @@ import { useApi } from '@/Composables/useApi';
 type RowId = string | number;
 
 /** Asks the server, in batches of 100, what the user may do with each visible row; undecided rows allow nothing. */
-export function useBatchedAbilities<Ability extends string>(urlFor: (ids: string[]) => string, visibleIds: () => RowId[]) {
+export function useBatchedAbilities<Ability extends string>(
+  urlFor: (ids: string[]) => string,
+  visibleIds: () => RowId[],
+) {
   type Abilities = Partial<Record<Ability, boolean>>;
   const cache = shallowReactive(new Map<string, Abilities>());
   const versions = new Map<string, number>();
@@ -22,16 +25,16 @@ export function useBatchedAbilities<Ability extends string>(urlFor: (ids: string
     try {
       while (!disposed) {
         const ids = [...new Set(visibleIds().map(String))]
-          .filter(id => attempted.get(id) !== (versions.get(id) ?? 0)).slice(0, 100);
+          .filter((id) => attempted.get(id) !== (versions.get(id) ?? 0))
+          .slice(0, 100);
         if (ids.length === 0) break;
-        const batchVersions = ids.map(id => versions.get(id) ?? 0);
-        ids.forEach(id => attempted.set(id, versions.get(id) ?? 0));
+        const batchVersions = ids.map((id) => versions.get(id) ?? 0);
+        ids.forEach((id) => attempted.set(id, versions.get(id) ?? 0));
         url.value = urlFor(ids);
         let failed = false;
         try {
           await api.execute();
-        }
-        catch {
+        } catch {
           failed = true;
         }
         if (disposed) break;
@@ -50,15 +53,18 @@ export function useBatchedAbilities<Ability extends string>(urlFor: (ids: string
           }
         });
       }
-    }
-    finally {
+    } finally {
       running = false;
     }
   }
 
-  watch([() => visibleIds().map(String), revision], () => {
-    void load();
-  }, { immediate: true });
+  watch(
+    [() => visibleIds().map(String), revision],
+    () => {
+      void load();
+    },
+    { immediate: true },
+  );
 
   function invalidate(ids?: RowId[]): void {
     const targets = ids?.map(String) ?? [...new Set([...attempted.keys(), ...cache.keys()])];
@@ -74,5 +80,9 @@ export function useBatchedAbilities<Ability extends string>(urlFor: (ids: string
     api.abort();
   });
 
-  return { isResolved: (id: RowId) => cache.has(String(id)), can: (id: RowId, ability: Ability): boolean => cache.get(String(id))?.[ability] === true, invalidate };
+  return {
+    isResolved: (id: RowId) => cache.has(String(id)),
+    can: (id: RowId, ability: Ability): boolean => cache.get(String(id))?.[ability] === true,
+    invalidate,
+  };
 }

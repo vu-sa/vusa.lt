@@ -35,20 +35,37 @@ const votes = (label: string, counts: [number, number, number, number]) => ({
   key: label,
   label,
   figure: `${counts[0]} / ${counts[0] + counts[1] + counts[2]}`,
-  marks: (['good', 'mid', 'bad', 'open'] as MarkState[]).flatMap((state, index) => Array.from({ length: counts[index]! }, () => ({ state, title: label }))),
+  marks: (['good', 'mid', 'bad', 'open'] as MarkState[]).flatMap((state, index) =>
+    Array.from({ length: counts[index]! }, () => ({ state, title: label })),
+  ),
 });
 const voteGroups = {
   tenant: [votes('MIF', [14, 2, 1, 3]), votes('FF', [9, 3, 2, 0]), votes('KnF', [12, 1, 1, 2])],
-  type: [votes('Taryba', [16, 3, 3, 1]), votes('Dekanatas', [8, 1, 0, 2]), votes('SPK', [11, 2, 1, 2])],
+  type: [
+    votes('Taryba', [16, 3, 3, 1]),
+    votes('Dekanatas', [8, 1, 0, 2]),
+    votes('SPK', [11, 2, 1, 2]),
+  ],
 };
 
 export const Panel = meta.story({
-  args: { icon: Scale, badge: 'Dabar', headline: '78%', summary: '35 iš 45 balsavimų sutapo su studentų pozicija.', footnote: 'Be privačių klausimų' },
-  render: args => ({
+  args: {
+    icon: Scale,
+    badge: 'Dabar',
+    headline: '78%',
+    summary: '35 iš 45 balsavimų sutapo su studentų pozicija.',
+    footnote: 'Be privačių klausimų',
+  },
+  render: (args) => ({
     components: { StateClusters, StateKey, StatisticsModeSwitch, StatisticsPanel },
     setup() {
       const mode = ref<keyof typeof voteGroups>('tenant');
-      const states = [{ state: 'good', label: 'Sutapo' }, { state: 'mid', label: 'Mišru' }, { state: 'bad', label: 'Nesutapo' }, { state: 'open', label: 'Neužpildyta' }];
+      const states = [
+        { state: 'good', label: 'Sutapo' },
+        { state: 'mid', label: 'Mišru' },
+        { state: 'bad', label: 'Nesutapo' },
+        { state: 'open', label: 'Neužpildyta' },
+      ];
 
       return { args, groups: computed(() => voteGroups[mode.value]), mode, states };
     },
@@ -71,12 +88,21 @@ export const Panel = meta.story({
 });
 
 export const Legend = meta.story({
-  render: () => ({ components: { ChartLegend }, setup: () => ({ legend }), template: '<div class="p-6"><ChartLegend :items="legend" /></div>' }),
+  render: () => ({
+    components: { ChartLegend },
+    setup: () => ({ legend }),
+    template: '<div class="p-6"><ChartLegend :items="legend" /></div>',
+  }),
 });
 
 export const Collapsed = meta.story({
   args: { collapsible: true, startCollapsed: true, headline: '8 / 12', summary: 'Posėdžiavo' },
-  render: args => ({ components: { StatisticsPanel }, setup: () => ({ args }), template: '<div class="max-w-2xl p-6"><StatisticsPanel v-bind="args">Turinys</StatisticsPanel></div>' }),
+  render: (args) => ({
+    components: { StatisticsPanel },
+    setup: () => ({ args }),
+    template:
+      '<div class="max-w-2xl p-6"><StatisticsPanel v-bind="args">Turinys</StatisticsPanel></div>',
+  }),
 });
 
 /** Placed against the window, so Docs gives it a frame of its own. */
@@ -85,7 +111,8 @@ export const Tooltip = meta.story({
   render: () => ({
     components: { StatisticsTooltip },
     setup: () => ({ entries: legend.map((item, index) => ({ ...item, value: 12 - index * 4 })) }),
-    template: '<div class="h-56"><StatisticsTooltip visible :x="24" :y="24" title="MIF" subtitle="24 institucijos" :entries note="Spustelėk, kad atidarytum" /></div>',
+    template:
+      '<div class="h-56"><StatisticsTooltip visible :x="24" :y="24" title="MIF" subtitle="24 institucijos" :entries note="Spustelėk, kad atidarytum" /></div>',
   }),
 });
 

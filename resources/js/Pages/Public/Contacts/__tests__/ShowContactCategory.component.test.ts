@@ -8,11 +8,13 @@ import ShowContactCategory from '../ShowContactCategory.vue';
 const stubs = {
   NewInstitutionCard: {
     props: ['institution', 'showMetadata'],
-    template: '<div class="mock-institution-card" :data-show-metadata="showMetadata">{{ institution.name }}</div>',
+    template:
+      '<div class="mock-institution-card" :data-show-metadata="showMetadata">{{ institution.name }}</div>',
   },
   PageTitleBand: {
     props: ['title', 'eyebrow', 'lead'],
-    template: '<div class="mock-title-band"><h1>{{ title }}</h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="tabs" /></div>',
+    template:
+      '<div class="mock-title-band"><h1>{{ title }}</h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="tabs" /></div>',
   },
   PublicBreadcrumbs: {
     template: '<nav class="mock-breadcrumbs" />',
@@ -24,7 +26,10 @@ const stubs = {
 };
 
 const tabProps = {
-  tabs: [{ key: 'all', label: 'Visi kontaktai', href: '/kontaktai' }, { key: 'padaliniai', label: 'Padaliniai', href: '/kontaktai/kategorija/padaliniai' }],
+  tabs: [
+    { key: 'all', label: 'Visi kontaktai', href: '/kontaktai' },
+    { key: 'padaliniai', label: 'Padaliniai', href: '/kontaktai/kategorija/padaliniai' },
+  ],
   activeTab: 'padaliniai',
 };
 

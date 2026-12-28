@@ -1,20 +1,44 @@
 <template>
-  <div ref="wrap" class="relative isolate w-full max-w-full outline-none" tabindex="0"
-    :class="{ 'h-full flex flex-col': props.height === '100%' }">
-    <MeetingsGanttToolbar :show-legend :institution-count="institutions.length"
-      :show-only-with-activity :show-only-with-public-meetings
-      :day-width="dayWidthPx" :group-by :sort-by :fullscreen-active :meetings-loading
-      @show-legend-modal="emit('show-legend-modal')" @update:day-width="onScaleChange"
-      @update:group-by="groupBy = $event" @update:sort-by="sortBy = $event" @fullscreen="emit('fullscreen', true)" />
+  <div
+    ref="wrap"
+    class="relative isolate w-full max-w-full outline-none"
+    tabindex="0"
+    :class="{ 'flex h-full flex-col': props.height === '100%' }"
+  >
+    <MeetingsGanttToolbar
+      :show-legend
+      :institution-count="institutions.length"
+      :show-only-with-activity
+      :show-only-with-public-meetings
+      :day-width="dayWidthPx"
+      :group-by
+      :sort-by
+      :fullscreen-active
+      :meetings-loading
+      @show-legend-modal="emit('show-legend-modal')"
+      @update:day-width="onScaleChange"
+      @update:group-by="groupBy = $event"
+      @update:sort-by="sortBy = $event"
+      @fullscreen="emit('fullscreen', true)"
+    />
 
-    <div ref="chartArea" class="relative isolate flex w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-border" data-slot="meetings-gantt"
-      :style="containerHeight
-        ? { height: containerHeight, maxHeight: VIEWPORT_MAX_HEIGHT }
-        : { maxHeight: `${naturalHeight}px` }"
-      :class="{ 'flex-1 min-h-0': props.height === '100%' }">
+    <div
+      ref="chartArea"
+      class="relative isolate flex w-full max-w-full min-w-0 overflow-hidden rounded-lg border border-border"
+      data-slot="meetings-gantt"
+      :style="
+        containerHeight
+          ? { height: containerHeight, maxHeight: VIEWPORT_MAX_HEIGHT }
+          : { maxHeight: `${naturalHeight}px` }
+      "
+      :class="{ 'min-h-0 flex-1': props.height === '100%' }"
+    >
       <!-- Left: sticky labels -->
-      <div ref="leftLabels" class="relative isolate z-[35] shrink-0 overflow-hidden border-r border-border bg-card"
-        :style="{ width: `${labelWidthPx}px` }">
+      <div
+        ref="leftLabels"
+        class="relative isolate z-[35] shrink-0 overflow-hidden border-r border-border bg-card"
+        :style="{ width: `${labelWidthPx}px` }"
+      >
         <div
           class="grid"
           :style="{
@@ -25,43 +49,76 @@
           <!-- header spacer (align with axis height + its bottom border) -->
           <div class="sticky top-0 z-20 border-b border-border bg-muted" />
           <template v-for="(row, idx) in layoutRows" :key="row.key">
-            <div v-if="row.type === 'group'"
-              class="sticky top-[23px] z-[30] truncate border-b border-border bg-muted px-3 py-1 text-xs font-semibold text-foreground">
+            <div
+              v-if="row.type === 'group'"
+              class="sticky top-[23px] z-[30] truncate border-b border-border bg-muted px-3 py-1 text-xs font-semibold text-foreground"
+            >
               {{ row.label }}
             </div>
-            <div v-else class="flex items-center gap-2 truncate border-b px-3 text-sm" :class="[
-              row.isRelated
-                ? 'border-dashed border-border text-muted-foreground'
-                : 'border-border/60 text-foreground',
-            ]" :title="labelFor(row.institutionId!)">
+            <div
+              v-else
+              class="flex items-center gap-2 truncate border-b px-3 text-sm"
+              :class="[
+                row.isRelated
+                  ? 'border-dashed border-border text-muted-foreground'
+                  : 'border-border/60 text-foreground',
+              ]"
+              :title="labelFor(row.institutionId!)"
+            >
               <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
                 <div class="flex min-w-0 items-center gap-1.5">
                   <!-- A related institution is marked by what it is; one the rep may not open, by a lock. -->
                   <span v-if="row.isRelated" class="shrink-0" :title="getRelationshipTooltip(row)">
-                    <Link2 v-if="row.authorized !== false" class="size-3.5" :aria-label="$t('Susijusi institucija')" />
-                    <Lock v-else class="size-3.5" :aria-label="$t('relationships.not_authorized')" />
+                    <Link2
+                      v-if="row.authorized !== false"
+                      class="size-3.5"
+                      :aria-label="$t('Susijusi institucija')"
+                    />
+                    <Lock
+                      v-else
+                      class="size-3.5"
+                      :aria-label="$t('relationships.not_authorized')"
+                    />
                   </span>
-                  <button type="button" :data-tour="idx === 1 ? 'gantt-institution-row' : undefined"
+                  <button
+                    type="button"
+                    :data-tour="idx === 1 ? 'gantt-institution-row' : undefined"
                     class="cursor-pointer truncate text-left hover:underline focus-visible:underline focus-visible:outline-none"
-                    :aria-label="entityText('open', 'institution') + ': ' + labelFor(row.institutionId!)"
+                    :aria-label="
+                      entityText('open', 'institution') + ': ' + labelFor(row.institutionId!)
+                    "
                     @click="visitInstitution(row.institutionId!, $event)"
                     @auxclick.middle.prevent="visitInstitution(row.institutionId!, $event)"
-                    @keydown.enter.prevent="visitInstitution(row.institutionId!, $event)">
+                    @keydown.enter.prevent="visitInstitution(row.institutionId!, $event)"
+                  >
                     {{ labelFor(row.institutionId!) }}
                   </button>
-                  <span v-if="requestLabels.get(String(row.institutionId))" class="shrink-0 text-status-info" data-slot="gantt-row-request"
-                    :title="requestLabels.get(String(row.institutionId))">
-                    <MailQuestion class="size-3.5" :aria-label="requestLabels.get(String(row.institutionId))" />
+                  <span
+                    v-if="requestLabels.get(String(row.institutionId))"
+                    class="shrink-0 text-status-info"
+                    data-slot="gantt-row-request"
+                    :title="requestLabels.get(String(row.institutionId))"
+                  >
+                    <MailQuestion
+                      class="size-3.5"
+                      :aria-label="requestLabels.get(String(row.institutionId))"
+                    />
                   </span>
-                  <span v-if="props.institutionHasPublicMeetings?.[row.institutionId!]" class="shrink-0 text-muted-foreground"
-                    :title="$t('Vieši posėdžiai')">
+                  <span
+                    v-if="props.institutionHasPublicMeetings?.[row.institutionId!]"
+                    class="shrink-0 text-muted-foreground"
+                    :title="$t('Vieši posėdžiai')"
+                  >
                     <Globe class="size-3.5" :aria-label="$t('Vieši posėdžiai')" />
                   </span>
                 </div>
-                <span v-if="rowDates.get(String(row.institutionId))" data-slot="gantt-row-date"
-                  class="shrink-0 text-xs tabular-nums text-muted-foreground"
-                  :title="rowDateTitle(rowDates.get(String(row.institutionId))!)">{{
-                  labelLast(rowDates.get(String(row.institutionId))!.date) }}</span>
+                <span
+                  v-if="rowDates.get(String(row.institutionId))"
+                  data-slot="gantt-row-date"
+                  class="shrink-0 text-xs text-muted-foreground tabular-nums"
+                  :title="rowDateTitle(rowDates.get(String(row.institutionId))!)"
+                  >{{ labelLast(rowDates.get(String(row.institutionId))!.date) }}</span
+                >
               </div>
             </div>
           </template>
@@ -69,37 +126,59 @@
 
         <!-- Drag handle for the label column width, as on the duty timeline. -->
         <div
-          class="absolute right-0 top-0 z-[40] h-full w-1.5 cursor-col-resize touch-none hover:bg-border"
-          :class="{ 'bg-ring/40': isResizing }" role="separator" :aria-label="$t('Keisti stulpelio plotį')"
-          aria-orientation="vertical" @pointerdown="startLabelResize" />
+          class="absolute top-0 right-0 z-[40] h-full w-1.5 cursor-col-resize touch-none hover:bg-border"
+          :class="{ 'bg-ring/40': isResizing }"
+          role="separator"
+          :aria-label="$t('Keisti stulpelio plotį')"
+          aria-orientation="vertical"
+          @pointerdown="startLabelResize"
+        />
       </div>
 
       <!-- Right: scrollable timeline with sticky header -->
-      <div ref="rightScroll" tabindex="0" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+      <div
+        ref="rightScroll"
+        tabindex="0"
+        class="h-full w-0 min-w-0 flex-1 [scrollbar-width:thin] overflow-auto bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
         <div class="sticky top-0 isolate z-30 border-b border-border bg-background">
-          <svg ref="axisEl" role="group" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
+          <svg
+            ref="axisEl"
+            role="group"
+            :aria-label="$t('Laiko ašis')"
+            class="block"
+            :style="{ height: `${GANTT_AXIS_HEIGHT}px` }"
+          />
         </div>
-        <svg ref="svgEl" :height="contentHeight" role="group" :aria-label="$t('visak.overview.timeline.title')" class="block" />
-        <div v-if="overlayScrollbarClearance" data-slot="gantt-scrollbar-clearance" :style="{ height: `${overlayScrollbarClearance}px` }" aria-hidden="true" />
+        <svg
+          ref="svgEl"
+          :height="contentHeight"
+          role="group"
+          :aria-label="$t('visak.overview.timeline.title')"
+          class="block"
+        />
+        <div
+          v-if="overlayScrollbarClearance"
+          data-slot="gantt-scrollbar-clearance"
+          :style="{ height: `${overlayScrollbarClearance}px` }"
+          aria-hidden="true"
+        />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
-import * as d3 from 'd3';
 import { Globe, Link2, Lock, MailQuestion } from '@lucide/vue';
+import * as d3 from 'd3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 
-import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { useGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
+import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { entityText } from '@/Utils/entityText';
 
-import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
-import { ganttColors } from './ganttColors';
-import MeetingsGanttToolbar from './MeetingsGanttToolbar.vue';
 import {
   useGanttInteractions,
   useGanttViewport,
@@ -110,8 +189,14 @@ import {
   useDragSelection,
   type ParsedDutyMember,
 } from './composables';
-import { GANTT_AXIS_HEIGHT, GANTT_ROW_HEIGHT, type GanttInstitutionMeta } from './composables/useGanttLayout';
 import type { GanttRowDate } from './composables/useGanttLabels';
+import {
+  GANTT_AXIS_HEIGHT,
+  GANTT_ROW_HEIGHT,
+  type GanttInstitutionMeta,
+} from './composables/useGanttLayout';
+import { ganttColors } from './ganttColors';
+import MeetingsGanttToolbar from './MeetingsGanttToolbar.vue';
 import {
   setupDefs,
   renderBackground,
@@ -133,6 +218,7 @@ import {
   type GanttTooltipManager,
   type ParsedActivityRequest,
 } from './renderers';
+import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 
 /** Rows = institutions (grouped by padalinys or type), icons = meetings, striped bars = check-ins. */
 
@@ -146,63 +232,103 @@ export interface GanttActivityRequestInput {
   recipients_count: number;
 }
 
-const props = withDefaults(defineProps<{
-  meetings: Array<{ id: string | number; start_time: string | Date; institution_id: string | number; title?: string; institution?: string; has_calendar_event?: boolean; calendar_event_is_draft?: boolean; type_slug?: string; completion_status?: 'complete' | 'incomplete' | 'no_items'; authorized?: boolean }>;
-  gaps: Array<{ institution_id: string | number; from: string | Date; until: string | Date; mode?: 'heads_up' | 'no_meetings'; note?: string }>;
-  institutions?: Array<GanttInstitutionMeta & { name?: string; is_internal?: boolean }>;
-  institutionNames?: Record<string | number, string>;
-  tenantNames?: Record<string | number, string>;
-  institutionHasPublicMeetings?: Record<string | number, boolean>;
-  /** "Has any past/planned activity", independent of the loaded meeting windows */
-  institutionHasActivity?: Record<string | number, boolean>;
-  showLegend?: boolean;
-  showTodayLine?: boolean;
-  interactive?: boolean;
-  showOnlyWithActivity?: boolean;
-  showOnlyWithPublicMeetings?: boolean;
-  /** Hide VU SA's own bodies. Off by default — everything is drawn unless asked otherwise. */
-  hideInternalInstitutions?: boolean;
-  /** '100%' in focus mode; otherwise the chart fits its rows up to `maxHeight` */
-  height?: string;
-  maxHeight?: number;
-  dutyMembers?: Array<{ institution_id: string | number; user: { id: string; name: string; profile_photo_path?: string | null; activityCategory?: 'today' | 'week' | 'month' | 'stale' | 'never' }; start_date: string | Date; end_date?: string | Date | null }>;
-  inactivePeriods?: Array<{ institution_id: string | number; from: string | Date; until: string | Date }>;
-  showDutyMembers?: boolean;
-  /** Activity rings on member avatars (padaliniai view only) */
-  showActivityStatus?: boolean;
-  /** Days between expected meetings, per institution */
-  institutionPeriodicity?: Record<string | number, number>;
-  /** Markers come without their agenda; the tooltip fetches it on first hover. */
-  agendaLoader?: GanttAgendaLoader;
-  /** Rows whose member history has not arrived yet: no "no members" stripes for them. */
-  membersPending?: string[];
-  /** Date range being fetched, drawn as a pulsing band */
-  /** Requests in flight, each shaded on its own rows and dates. */
-  loadingSegments?: GanttLoadingSegment[];
-  meetingsLoading?: boolean;
-  /** In focus mode the toolbar's full-screen button reads as "exit" */
-  fullscreenActive?: boolean;
-  activityRequests?: GanttActivityRequestInput[];
-  showActivityRequests?: boolean;
-  /** Fixed scrollable date limits (YYYY-MM-DD); when omitted the chart extends on scroll. */
-  timelineBounds?: GanttTimelineBounds;
-}>(), {
-  showLegend: true,
-  showTodayLine: true,
-  interactive: true,
-  showOnlyWithActivity: false,
-  showOnlyWithPublicMeetings: false,
-  hideInternalInstitutions: false,
-  height: undefined,
-  maxHeight: 720,
-  showDutyMembers: true,
-  showActivityStatus: false,
-  showActivityRequests: true,
-});
+const props = withDefaults(
+  defineProps<{
+    meetings: Array<{
+      id: string | number;
+      start_time: string | Date;
+      institution_id: string | number;
+      title?: string;
+      institution?: string;
+      has_calendar_event?: boolean;
+      calendar_event_is_draft?: boolean;
+      type_slug?: string;
+      completion_status?: 'complete' | 'incomplete' | 'no_items';
+      authorized?: boolean;
+    }>;
+    gaps: Array<{
+      institution_id: string | number;
+      from: string | Date;
+      until: string | Date;
+      mode?: 'heads_up' | 'no_meetings';
+      note?: string;
+    }>;
+    institutions?: Array<GanttInstitutionMeta & { name?: string; is_internal?: boolean }>;
+    institutionNames?: Record<string | number, string>;
+    tenantNames?: Record<string | number, string>;
+    institutionHasPublicMeetings?: Record<string | number, boolean>;
+    /** "Has any past/planned activity", independent of the loaded meeting windows */
+    institutionHasActivity?: Record<string | number, boolean>;
+    showLegend?: boolean;
+    showTodayLine?: boolean;
+    interactive?: boolean;
+    showOnlyWithActivity?: boolean;
+    showOnlyWithPublicMeetings?: boolean;
+    /** Hide VU SA's own bodies. Off by default — everything is drawn unless asked otherwise. */
+    hideInternalInstitutions?: boolean;
+    /** '100%' in focus mode; otherwise the chart fits its rows up to `maxHeight` */
+    height?: string;
+    maxHeight?: number;
+    dutyMembers?: Array<{
+      institution_id: string | number;
+      user: {
+        id: string;
+        name: string;
+        profile_photo_path?: string | null;
+        activityCategory?: 'today' | 'week' | 'month' | 'stale' | 'never';
+      };
+      start_date: string | Date;
+      end_date?: string | Date | null;
+    }>;
+    inactivePeriods?: Array<{
+      institution_id: string | number;
+      from: string | Date;
+      until: string | Date;
+    }>;
+    showDutyMembers?: boolean;
+    /** Activity rings on member avatars (padaliniai view only) */
+    showActivityStatus?: boolean;
+    /** Days between expected meetings, per institution */
+    institutionPeriodicity?: Record<string | number, number>;
+    /** Markers come without their agenda; the tooltip fetches it on first hover. */
+    agendaLoader?: GanttAgendaLoader;
+    /** Rows whose member history has not arrived yet: no "no members" stripes for them. */
+    membersPending?: string[];
+    /** Date range being fetched, drawn as a pulsing band */
+    /** Requests in flight, each shaded on its own rows and dates. */
+    loadingSegments?: GanttLoadingSegment[];
+    meetingsLoading?: boolean;
+    /** In focus mode the toolbar's full-screen button reads as "exit" */
+    fullscreenActive?: boolean;
+    activityRequests?: GanttActivityRequestInput[];
+    showActivityRequests?: boolean;
+    /** Fixed scrollable date limits (YYYY-MM-DD); when omitted the chart extends on scroll. */
+    timelineBounds?: GanttTimelineBounds;
+  }>(),
+  {
+    showLegend: true,
+    showTodayLine: true,
+    interactive: true,
+    showOnlyWithActivity: false,
+    showOnlyWithPublicMeetings: false,
+    hideInternalInstitutions: false,
+    height: undefined,
+    maxHeight: 720,
+    showDutyMembers: true,
+    showActivityStatus: false,
+    showActivityRequests: true,
+  },
+);
 
 const emit = defineEmits<{
-  (e: 'create-meeting', payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string }): void;
-  (e: 'create-check-in', payload: { institution_id: string | number; startDate: Date; endDate: Date }): void;
+  (
+    e: 'create-meeting',
+    payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string },
+  ): void;
+  (
+    e: 'create-check-in',
+    payload: { institution_id: string | number; startDate: Date; endDate: Date },
+  ): void;
   (e: 'fullscreen', payload: boolean): void;
   (e: 'show-legend-modal'): void;
   /** The dates on screen changed — consumers lazy-load meetings for them */
@@ -230,35 +356,62 @@ const page = usePage();
 const locale = () => (page.props.app as { locale?: string } | undefined)?.locale ?? 'lt';
 
 const ganttSettings = useGanttSettings();
-const { dayWidthPx, groupBy, sortBy, centerDateTimestamp, setCenterDate, verticalScrollPosition, setVerticalScrollPosition } = ganttSettings;
+const {
+  dayWidthPx,
+  groupBy,
+  sortBy,
+  centerDateTimestamp,
+  setCenterDate,
+  verticalScrollPosition,
+  setVerticalScrollPosition,
+} = ganttSettings;
 const labelWidthPx = ganttSettings.labelWidth;
 
-const { isResizing, startResize: startLabelResize } = useColumnResize(ganttSettings.setLabelWidth, () => labelWidthPx.value);
+const { isResizing, startResize: startLabelResize } = useColumnResize(
+  ganttSettings.setLabelWidth,
+  () => labelWidthPx.value,
+);
 
 const visitInstitution = (id: string | number, event?: MouseEvent | KeyboardEvent) => {
   const url = route('institutions.show', id);
-  if (event && (event.ctrlKey || event.metaKey || (event instanceof MouseEvent && event.button === 1))) {
+  if (
+    event &&
+    (event.ctrlKey || event.metaKey || (event instanceof MouseEvent && event.button === 1))
+  ) {
     window.open(url, '_blank');
-  }
-  else {
+  } else {
     router.visit(url);
   }
 };
 
-const parsedMeetings = computed(() => props.meetings.map(m => ({ ...m, date: new Date(m.start_time) })));
-const parsedGaps = computed(() => props.gaps.map(g => ({ ...g, fromDate: new Date(g.from), untilDate: new Date(g.until) })));
-const parsedDutyMembers = computed(() => (props.dutyMembers ?? []).map(m => ({
-  ...m,
-  startDate: new Date(m.start_date),
-  endDate: m.end_date ? new Date(m.end_date) : null,
-})));
-const parsedInactivePeriods = computed(() => (props.inactivePeriods ?? []).map(p => ({
-  ...p,
-  fromDate: new Date(p.from),
-  untilDate: new Date(p.until),
-})));
+const parsedMeetings = computed(() =>
+  props.meetings.map((m) => ({ ...m, date: new Date(m.start_time) })),
+);
+const parsedGaps = computed(() =>
+  props.gaps.map((g) => ({ ...g, fromDate: new Date(g.from), untilDate: new Date(g.until) })),
+);
+const parsedDutyMembers = computed(() =>
+  (props.dutyMembers ?? []).map((m) => ({
+    ...m,
+    startDate: new Date(m.start_date),
+    endDate: m.end_date ? new Date(m.end_date) : null,
+  })),
+);
+const parsedInactivePeriods = computed(() =>
+  (props.inactivePeriods ?? []).map((p) => ({
+    ...p,
+    fromDate: new Date(p.from),
+    untilDate: new Date(p.until),
+  })),
+);
 
-const { institutions, filteredMeetings, filteredGaps, filteredDutyMembers, filteredInactivePeriods } = useGanttFiltering(
+const {
+  institutions,
+  filteredMeetings,
+  filteredGaps,
+  filteredDutyMembers,
+  filteredInactivePeriods,
+} = useGanttFiltering(
   {
     showOnlyWithActivity: () => props.showOnlyWithActivity,
     showOnlyWithPublicMeetings: () => props.showOnlyWithPublicMeetings,
@@ -278,27 +431,53 @@ const { institutions, filteredMeetings, filteredGaps, filteredDutyMembers, filte
   },
 );
 
-const { mergedTenantNames, labelFor, rowDateFor, fmtDate, fmtDateWithYear, labelLast, getRelationshipTooltip } = useGanttLabels(
-  { institutionNames: () => props.institutionNames, tenantNames: () => props.tenantNames, sortBy: () => sortBy.value },
+const {
+  mergedTenantNames,
+  labelFor,
+  rowDateFor,
+  fmtDate,
+  fmtDateWithYear,
+  labelLast,
+  getRelationshipTooltip,
+} = useGanttLabels(
+  {
+    institutionNames: () => props.institutionNames,
+    tenantNames: () => props.tenantNames,
+    sortBy: () => sortBy.value,
+  },
   { institutions: () => props.institutions, filteredMeetings, filteredGaps },
 );
 
-const rowDates = computed(() => new Map(institutions.value.map(id => [String(id), rowDateFor(id)])));
-const rowDateTitle = ({ date, kind }: GanttRowDate) => `${$t(`visak.gantt.row_date.${kind}`)}: ${fmtDateWithYear.format(date)}`;
+const rowDates = computed(
+  () => new Map(institutions.value.map((id) => [String(id), rowDateFor(id)])),
+);
+const rowDateTitle = ({ date, kind }: GanttRowDate) =>
+  `${$t(`visak.gantt.row_date.${kind}`)}: ${fmtDateWithYear.format(date)}`;
 
-const { layoutRows, rowTop, rowHeightFor, rowCenter, contentHeight, overlayScrollbarClearance, naturalHeight, containerHeight } = useGanttLayout(
+const {
+  layoutRows,
+  rowTop,
+  rowHeightFor,
+  rowCenter,
+  contentHeight,
+  overlayScrollbarClearance,
+  naturalHeight,
+  containerHeight,
+} = useGanttLayout(
   { groupBy, height: () => props.height, maxHeight: props.maxHeight },
   { institutions, institutionsMeta: () => props.institutions, tenantNames: mergedTenantNames },
 );
 
 // Matches the right axis wrapper (GANTT_AXIS_HEIGHT + 1px border-b) and avoids invalid `repeat(0, ...)`.
-const leftGridTemplateRows = computed(() => (
+const leftGridTemplateRows = computed(() =>
   layoutRows.value.length > 0
     ? `${GANTT_AXIS_HEIGHT + 1}px repeat(${layoutRows.value.length}, ${GANTT_ROW_HEIGHT}px)`
-    : `${GANTT_AXIS_HEIGHT + 1}px`
-));
+    : `${GANTT_AXIS_HEIGHT + 1}px`,
+);
 
-const rowIndexByKey = computed(() => new Map(layoutRows.value.map((row, index) => [row.key, index])));
+const rowIndexByKey = computed(
+  () => new Map(layoutRows.value.map((row, index) => [row.key, index])),
+);
 
 // --- Render scheduling -------------------------------------------------------------------------
 // Every trigger (data, scroll past a threshold, zoom, resize, theme) asks for a render; one runs per frame.
@@ -319,8 +498,12 @@ function afterRender(callback: () => void): void {
   scheduleRender();
 }
 
-const minBound = computed(() => (props.timelineBounds ? new Date(`${props.timelineBounds.min}T00:00:00`) : null));
-const maxBound = computed(() => (props.timelineBounds ? new Date(`${props.timelineBounds.max}T00:00:00`) : null));
+const minBound = computed(() =>
+  props.timelineBounds ? new Date(`${props.timelineBounds.min}T00:00:00`) : null,
+);
+const maxBound = computed(() =>
+  props.timelineBounds ? new Date(`${props.timelineBounds.max}T00:00:00`) : null,
+);
 
 const {
   extraBefore,
@@ -352,7 +535,11 @@ const {
 
 // The backend's vacation calendar; winter vacation starts in December, so the year before the range counts too.
 const { periods: vacationPeriods, ensureYears: ensureVacationYears } = useVacationPeriods();
-watch([minTime, maxTime], ([min, max]) => ensureVacationYears(min.getFullYear() - 1, max.getFullYear()), { immediate: true });
+watch(
+  [minTime, maxTime],
+  ([min, max]) => ensureVacationYears(min.getFullYear() - 1, max.getFullYear()),
+  { immediate: true },
+);
 
 // Vertical thresholds are coarser than horizontal ones: each change re-renders the SVG, which competes
 // with the labels column's scroll sync and made it stutter at a finer step.
@@ -364,9 +551,14 @@ const viewport = useGanttViewport(rightScroll, curXRef, {
 });
 
 // Rows marked `authorized: false` are read-only: someone else's padalinys or an unauthorized relation.
-const readOnlyInstitutionIds = computed(() => new Set(
-  (props.institutions ?? []).filter(institution => institution.authorized === false).map(institution => String(institution.id)),
-));
+const readOnlyInstitutionIds = computed(
+  () =>
+    new Set(
+      (props.institutions ?? [])
+        .filter((institution) => institution.authorized === false)
+        .map((institution) => String(institution.id)),
+    ),
+);
 
 function canCreateOn(institutionId: string | number): boolean {
   return !readOnlyInstitutionIds.value.has(String(institutionId));
@@ -378,23 +570,32 @@ function createMeetingOn(payload: { institution_id: string | number; suggestedAt
   }
 }
 
-const dragSelection = useDragSelection(rightScroll, svgEl, curXRef, layoutRows, {
-  onDragComplete: (payload) => {
-    if (canCreateOn(payload.institution_id)) {
-      emit('create-check-in', payload);
-    }
+const dragSelection = useDragSelection(
+  rightScroll,
+  svgEl,
+  curXRef,
+  layoutRows,
+  {
+    onDragComplete: (payload) => {
+      if (canCreateOn(payload.institution_id)) {
+        emit('create-check-in', payload);
+      }
+    },
   },
-}, { marginLeft: margin.left });
+  { marginLeft: margin.left },
+);
 
 // --- Activity requests ------------------------------------------------------------------------
 
-const openRequests = computed(() => (props.showActivityRequests ? props.activityRequests ?? [] : []).map(request => ({
-  ...request,
-  // Date-only at local midnight; the bar runs to the end of the inclusive last day.
-  fromDate: new Date(`${request.period_start.slice(0, 10)}T00:00:00`),
-  lastDate: new Date(`${request.period_end.slice(0, 10)}T00:00:00`),
-  untilDate: d3.timeDay.offset(new Date(`${request.period_end.slice(0, 10)}T00:00:00`), 1),
-})));
+const openRequests = computed(() =>
+  (props.showActivityRequests ? (props.activityRequests ?? []) : []).map((request) => ({
+    ...request,
+    // Date-only at local midnight; the bar runs to the end of the inclusive last day.
+    fromDate: new Date(`${request.period_start.slice(0, 10)}T00:00:00`),
+    lastDate: new Date(`${request.period_end.slice(0, 10)}T00:00:00`),
+    untilDate: d3.timeDay.offset(new Date(`${request.period_end.slice(0, 10)}T00:00:00`), 1),
+  })),
+);
 
 /** Which open requests an institution has, named for its label's mark. */
 const requestLabels = computed(() => {
@@ -421,13 +622,17 @@ function trackPointer(event: PointerEvent): void {
 
 const requestedMeetingIds = computed(() => {
   const ids = new Set<string>();
-  const periods = openRequests.value.filter(request => request.campaign === 'missing_meetings');
+  const periods = openRequests.value.filter((request) => request.campaign === 'missing_meetings');
   if (periods.length === 0) return ids;
 
   for (const meeting of parsedMeetings.value) {
     if (meeting.completion_status === 'complete' || meeting.authorized === false) continue;
-    const asked = periods.some(period => String(period.institution_id) === String(meeting.institution_id)
-      && meeting.date >= period.fromDate && meeting.date < period.untilDate);
+    const asked = periods.some(
+      (period) =>
+        String(period.institution_id) === String(meeting.institution_id) &&
+        meeting.date >= period.fromDate &&
+        meeting.date < period.untilDate,
+    );
     if (asked) ids.add(String(meeting.id));
   }
   return ids;
@@ -469,11 +674,13 @@ function render(): void {
   const top = el.scrollTop - VERTICAL_BUFFER_PX;
   const bottom = el.scrollTop + el.clientHeight + VERTICAL_BUFFER_PX;
 
-  const visibleRows = layoutRows.value.filter(row => row.top + row.height >= top && row.top <= bottom);
+  const visibleRows = layoutRows.value.filter(
+    (row) => row.top + row.height >= top && row.top <= bottom,
+  );
   const visibleInstitutionRows = visibleRows
-    .filter(row => row.type === 'institution')
-    .map(row => ({ key: row.key, institutionId: row.institutionId! }));
-  const visibleKeys = new Set(visibleRows.map(row => row.key));
+    .filter((row) => row.type === 'institution')
+    .map((row) => ({ key: row.key, institutionId: row.institutionId! }));
+  const visibleKeys = new Set(visibleRows.map((row) => row.key));
   const rowKeysByInstitution = new Map<string, string[]>();
   for (const row of visibleInstitutionRows) {
     const keys = rowKeysByInstitution.get(String(row.institutionId)) ?? [];
@@ -482,16 +689,32 @@ function render(): void {
   }
 
   /** Each item once per visible row of its institution, inside the drawn date range. */
-  const place = <T extends { institution_id: string | number }>(items: T[], overlaps: (item: T) => boolean): Array<T & { rowKey: string }> =>
-    items.flatMap(item => (overlaps(item) ? (rowKeysByInstitution.get(String(item.institution_id)) ?? []).map(rowKey => ({ ...item, rowKey })) : []));
+  const place = <T extends { institution_id: string | number }>(
+    items: T[],
+    overlaps: (item: T) => boolean,
+  ): Array<T & { rowKey: string }> =>
+    items.flatMap((item) =>
+      overlaps(item)
+        ? (rowKeysByInstitution.get(String(item.institution_id)) ?? []).map((rowKey) => ({
+            ...item,
+            rowKey,
+          }))
+        : [],
+    );
 
-  const meetings = place(filteredMeetings.value, m => m.date >= drawMin && m.date <= drawMax);
-  const gaps = place(filteredGaps.value, gap => gap.untilDate >= drawMin && gap.fromDate <= drawMax);
-  const members = place(filteredDutyMembers.value, m => (m.endDate ?? drawMax) >= drawMin && m.startDate <= drawMax);
+  const meetings = place(filteredMeetings.value, (m) => m.date >= drawMin && m.date <= drawMax);
+  const gaps = place(
+    filteredGaps.value,
+    (gap) => gap.untilDate >= drawMin && gap.fromDate <= drawMax,
+  );
+  const members = place(
+    filteredDutyMembers.value,
+    (m) => (m.endDate ?? drawMax) >= drawMin && m.startDate <= drawMax,
+  );
   const requests: ParsedActivityRequest[] = place(
-    openRequests.value.filter(request => request.campaign === 'activity_confirmation'),
-    request => request.untilDate >= drawMin && request.fromDate <= drawMax,
-  ).map(request => ({
+    openRequests.value.filter((request) => request.campaign === 'activity_confirmation'),
+    (request) => request.untilDate >= drawMin && request.fromDate <= drawMax,
+  ).map((request) => ({
     institution_id: request.institution_id,
     rowKey: request.rowKey,
     fromDate: request.fromDate,
@@ -540,7 +763,7 @@ function render(): void {
     maxTime: drawMax,
     ...rowGeometry,
     dayWidthPx: dayWidthPx.value,
-    rowIndex: key => rowIndexByKey.value.get(String(key)) ?? 0,
+    rowIndex: (key) => rowIndexByKey.value.get(String(key)) ?? 0,
     markMonthStarts: true,
     vacationPeriods: vacationPeriods.value,
   });
@@ -549,14 +772,14 @@ function render(): void {
   g.append('g')
     .attr('class', 'gantt-row-skeletons')
     .selectAll('rect')
-    .data(layoutRows.value.filter(row => !visibleKeys.has(row.key)))
+    .data(layoutRows.value.filter((row) => !visibleKeys.has(row.key)))
     .enter()
     .append('rect')
     .attr('class', 'gantt-row-skeleton')
     .attr('x', 0)
-    .attr('y', d => d.top + 4)
+    .attr('y', (d) => d.top + 4)
     .attr('width', innerWidth)
-    .attr('height', d => d.height - 8);
+    .attr('height', (d) => d.height - 8);
 
   // Opaque layer first so it covers the grid; the tint goes on top of everything (renderVacationOverlay).
   const vacationContext = {
@@ -576,7 +799,7 @@ function render(): void {
     const x0 = Math.max(0, x(segment.from), visibleLeft);
     const x1 = Math.min(innerWidth, x(segment.until), visibleRight);
     if (x1 <= x0) return [];
-    return visibleInstitutionRows.map(row => ({ key: row.key, x0, x1 }));
+    return visibleInstitutionRows.map((row) => ({ key: row.key, x0, x1 }));
   });
   if (loadingCells.length > 0) {
     g.append('g')
@@ -586,9 +809,9 @@ function render(): void {
       .enter()
       .append('rect')
       .attr('class', 'gantt-loading-range')
-      .attr('x', d => d.x0)
-      .attr('y', d => rowTop(d.key) + 5)
-      .attr('width', d => d.x1 - d.x0)
+      .attr('x', (d) => d.x0)
+      .attr('y', (d) => rowTop(d.key) + 5)
+      .attr('width', (d) => d.x1 - d.x0)
       .attr('height', GANTT_ROW_HEIGHT - 10);
   }
 
@@ -598,12 +821,16 @@ function render(): void {
       x,
       innerWidth,
       inactivePeriods: filteredInactivePeriods.value,
-      dutyMembers: filteredDutyMembers.value.filter(m => rowKeysByInstitution.has(String(m.institution_id))),
+      dutyMembers: filteredDutyMembers.value.filter((m) =>
+        rowKeysByInstitution.has(String(m.institution_id)),
+      ),
       minTime: drawMin,
       maxTime: drawMax,
       ...rowGeometry,
       rows: props.membersPending?.length
-        ? visibleInstitutionRows.filter(row => !membersPendingSet.value.has(String(row.institutionId)))
+        ? visibleInstitutionRows.filter(
+            (row) => !membersPendingSet.value.has(String(row.institutionId)),
+          )
         : visibleInstitutionRows,
     });
   }
@@ -620,7 +847,16 @@ function render(): void {
     locale: locale(),
   });
 
-  renderActivityRequests({ g, x, requests, colors, ...rowGeometry, visibleLeft, visibleRight, tooltipManager });
+  renderActivityRequests({
+    g,
+    x,
+    requests,
+    colors,
+    ...rowGeometry,
+    visibleLeft,
+    visibleRight,
+    tooltipManager,
+  });
 
   renderGaps({ g, x, gaps, colors, rowCenter, ...rowGeometry, onCreateMeeting: createMeetingOn });
 
@@ -640,10 +876,17 @@ function render(): void {
   });
 
   if (props.showDutyMembers) {
-    const groups = new Map<string, { rowKey: string; startDate: Date; members: ParsedDutyMember[] }>();
+    const groups = new Map<
+      string,
+      { rowKey: string; startDate: Date; members: ParsedDutyMember[] }
+    >();
     for (const member of members) {
       const key = `${member.rowKey}|${member.startDate.toDateString()}`;
-      const group = groups.get(key) ?? { rowKey: member.rowKey, startDate: member.startDate, members: [] };
+      const group = groups.get(key) ?? {
+        rowKey: member.rowKey,
+        startDate: member.startDate,
+        members: [],
+      };
       group.members.push(member);
       groups.set(key, group);
     }
@@ -663,7 +906,15 @@ function render(): void {
 
   renderVacationOverlay(vacationContext);
 
-  renderTodayLine({ g, x, innerHeight: height, minTime: minTime.value, maxTime: maxTime.value, colors, showTodayLine: props.showTodayLine });
+  renderTodayLine({
+    g,
+    x,
+    innerHeight: height,
+    minTime: minTime.value,
+    maxTime: maxTime.value,
+    colors,
+    showTodayLine: props.showTodayLine,
+  });
 
   renderHoverEffects({
     g,
@@ -684,12 +935,20 @@ function render(): void {
     onCreateMeeting: createMeetingOn,
   });
 
-  emit('range-changed', x.invert(Math.max(0, visibleLeft)), x.invert(Math.min(innerWidth, visibleRight)));
+  emit(
+    'range-changed',
+    x.invert(Math.max(0, visibleLeft)),
+    x.invert(Math.min(innerWidth, visibleRight)),
+  );
 
   // Meeting responses redraw while the pointer rests on a meeting; its tooltip comes back instead of vanishing.
-  container.querySelector('g.meeting-icon:hover')?.dispatchEvent(new MouseEvent('mouseenter', { clientX: lastPointer.x, clientY: lastPointer.y }));
+  container
+    .querySelector('g.meeting-icon:hover')
+    ?.dispatchEvent(
+      new MouseEvent('mouseenter', { clientX: lastPointer.x, clientY: lastPointer.y }),
+    );
 
-  afterRenderQueue.splice(0).forEach(callback => callback());
+  afterRenderQueue.splice(0).forEach((callback) => callback());
 }
 
 watch(
@@ -716,12 +975,16 @@ watch(
   scheduleRender,
 );
 
-watch(() => dragSelection.state.value, (state) => {
-  const g = d3.select(svgEl.value).select<SVGGElement>('g');
-  if (g.empty() || !curXRef.value) return;
+watch(
+  () => dragSelection.state.value,
+  (state) => {
+    const g = d3.select(svgEl.value).select<SVGGElement>('g');
+    if (g.empty() || !curXRef.value) return;
 
-  renderDragSelection({ g, x: curXRef.value, dragState: state, colors: ganttColors });
-}, { deep: true });
+    renderDragSelection({ g, x: curXRef.value, dragState: state, colors: ganttColors });
+  },
+  { deep: true },
+);
 
 // The view's position survives a reload: center date and vertical scroll, saved while scrolling.
 const savePosition = () => {
@@ -779,7 +1042,7 @@ onMounted(() => {
     if (saveTimeout) clearTimeout(saveTimeout);
     resizeObserver.disconnect();
     themeObserver.disconnect();
-    cleanups.forEach(cleanup => cleanup?.());
+    cleanups.forEach((cleanup) => cleanup?.());
     centerLineManager?.destroy();
     tooltipManager?.destroy();
     tooltipManager = null;

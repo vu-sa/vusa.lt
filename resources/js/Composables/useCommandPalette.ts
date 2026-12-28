@@ -12,12 +12,31 @@
  * const { open, toggle } = useCommandPalette()
  */
 
-import { ref, computed, provide, inject, readonly, onMounted, onUnmounted, type ComputedRef, type InjectionKey, type Ref } from 'vue';
+import {
+  ref,
+  computed,
+  provide,
+  inject,
+  readonly,
+  onMounted,
+  onUnmounted,
+  type ComputedRef,
+  type InjectionKey,
+  type Ref,
+} from 'vue';
 
 // Types
 export interface RecentItem {
   id: string;
-  type: 'meeting' | 'agenda_item' | 'action' | 'news' | 'page' | 'calendar' | 'institution' | 'document';
+  type:
+    | 'meeting'
+    | 'agenda_item'
+    | 'action'
+    | 'news'
+    | 'page'
+    | 'calendar'
+    | 'institution'
+    | 'document';
   title: string;
   href?: string;
   /** Ziggy route name, when the item is an admin page (used for icon lookup) */
@@ -53,7 +72,8 @@ interface CommandPaletteContext {
   clearRecentItems: () => void;
 }
 
-const COMMAND_PALETTE_INJECTION_KEY: InjectionKey<CommandPaletteContext> = Symbol('command-palette');
+const COMMAND_PALETTE_INJECTION_KEY: InjectionKey<CommandPaletteContext> =
+  Symbol('command-palette');
 
 /**
  * Creates the command palette provider context (call in AdminLayout).
@@ -84,8 +104,7 @@ export function createCommandPaletteProvider(recentSource?: RecentSource): Comma
   const toggle = () => {
     if (isOpen.value) {
       close();
-    }
-    else {
+    } else {
       open();
     }
   };
@@ -98,8 +117,7 @@ export function createCommandPaletteProvider(recentSource?: RecentSource): Comma
   const clearRecentItems = () => {
     if (recentSource) {
       recentSource.clearRecent();
-    }
-    else {
+    } else {
       fallbackRecent.value = [];
     }
   };
@@ -163,7 +181,9 @@ export function useCommandPalette(): CommandPaletteContext {
   if (!context) {
     // Return a no-op implementation for graceful fallback
     if (import.meta.env.DEV) {
-      console.warn('useCommandPalette: No provider found. Make sure AdminLayout uses createCommandPaletteProvider.');
+      console.warn(
+        'useCommandPalette: No provider found. Make sure AdminLayout uses createCommandPaletteProvider.',
+      );
     }
 
     const noop = () => {};

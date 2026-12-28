@@ -5,7 +5,10 @@ import { reactive } from 'vue';
 import RCSocialEmbed from '../../RCSocialEmbed.vue';
 import SocialEmbedEditor from '../SocialEmbedEditor.vue';
 
-interface EmbedContent { url: string; platform: 'facebook' | 'instagram' | null }
+interface EmbedContent {
+  url: string;
+  platform: 'facebook' | 'instagram' | null;
+}
 
 describe('SocialEmbedEditor', () => {
   it('labels its controls and identifies a supported URL', async () => {

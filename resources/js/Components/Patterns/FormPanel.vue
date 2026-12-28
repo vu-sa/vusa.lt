@@ -1,10 +1,11 @@
 <template>
-  <section
-    :aria-labelledby="headingId"
-    :class="cn('u-panel', props.class)"
-    data-slot="form-panel"
-  >
-    <Collapsible v-if="collapsible" v-slot="{ open: isOpen }" v-model:open="open" :unmount-on-hide="false">
+  <section :aria-labelledby="headingId" :class="cn('u-panel', props.class)" data-slot="form-panel">
+    <Collapsible
+      v-if="collapsible"
+      v-slot="{ open: isOpen }"
+      v-model:open="open"
+      :unmount-on-hide="false"
+    >
       <div class="relative">
         <h2 :class="cn('text-[15px] leading-5 font-medium tracking-normal text-brand', titleClass)">
           <CollapsibleTrigger
@@ -14,9 +15,17 @@
             ]"
             data-slot="form-panel-trigger"
           >
-            <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+            <component
+              :is="icon"
+              v-if="icon"
+              class="size-4 shrink-0 text-brand"
+              aria-hidden="true"
+            />
             <span :id="headingId" class="shrink-0">{{ title }}</span>
-            <span v-if="count !== undefined && count !== null" class="shrink-0 text-xs font-normal text-muted-foreground">
+            <span
+              v-if="count !== undefined && count !== null"
+              class="shrink-0 text-xs font-normal text-muted-foreground"
+            >
               ({{ count }})
             </span>
             <span
@@ -27,7 +36,10 @@
               {{ summary }}
             </span>
             <ChevronDown
-              :class="['ml-auto size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none', isOpen && 'rotate-180']"
+              :class="[
+                'ml-auto size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+                isOpen && 'rotate-180',
+              ]"
               aria-hidden="true"
             />
           </CollapsibleTrigger>
@@ -54,10 +66,16 @@
     <template v-else>
       <header class="flex items-center gap-2 border-b border-border px-4 py-3">
         <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
-        <h2 :id="headingId" :class="cn('text-[15px] leading-5 font-medium tracking-normal text-brand', titleClass)">
+        <h2
+          :id="headingId"
+          :class="cn('text-[15px] leading-5 font-medium tracking-normal text-brand', titleClass)"
+        >
           {{ title }}
         </h2>
-        <span v-if="count !== undefined && count !== null" class="shrink-0 text-xs font-normal text-muted-foreground">
+        <span
+          v-if="count !== undefined && count !== null"
+          class="shrink-0 text-xs font-normal text-muted-foreground"
+        >
           ({{ count }})
         </span>
         <div v-if="$slots.action" class="ml-auto flex items-center">
@@ -76,36 +94,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId, watch, type Component, type HTMLAttributes } from 'vue';
 import { ChevronDown } from '@lucide/vue';
+import { computed, useId, watch, type Component, type HTMLAttributes } from 'vue';
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { cn } from '@/Utils/Shadcn/utils';
 
 /** A titled group of controls in a form's side column or main canvas; not a SectionCard, which is for records. */
-const props = withDefaults(defineProps<{
-  title: string;
-  description?: string;
-  count?: number | string | null;
-  icon?: Component;
-  /** No body padding: for rows that draw their own hairlines (toggle rows, a `dl`). */
-  flush?: boolean;
-  /** Rarely changed settings: closed behind a chevron. `#action` shows only while open. */
-  collapsible?: boolean;
-  /** What the settings currently are, shown while closed. */
-  summary?: string;
-  /** A field inside has an error: opens the panel. */
-  invalid?: boolean;
-  class?: HTMLAttributes['class'];
-  titleClass?: string;
-}>(), {
-  description: undefined,
-  count: undefined,
-  icon: undefined,
-  summary: undefined,
-  class: undefined,
-  titleClass: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    description?: string;
+    count?: number | string | null;
+    icon?: Component;
+    /** No body padding: for rows that draw their own hairlines (toggle rows, a `dl`). */
+    flush?: boolean;
+    /** Rarely changed settings: closed behind a chevron. `#action` shows only while open. */
+    collapsible?: boolean;
+    /** What the settings currently are, shown while closed. */
+    summary?: string;
+    /** A field inside has an error: opens the panel. */
+    invalid?: boolean;
+    class?: HTMLAttributes['class'];
+    titleClass?: string;
+  }>(),
+  {
+    description: undefined,
+    count: undefined,
+    icon: undefined,
+    summary: undefined,
+    class: undefined,
+    titleClass: undefined,
+  },
+);
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -117,9 +138,13 @@ const descriptionClass = computed(() => [
   props.flush && 'border-b border-border px-4 py-3',
 ]);
 
-watch(() => props.invalid, (invalid) => {
-  if (invalid) {
-    open.value = true;
-  }
-}, { immediate: true });
+watch(
+  () => props.invalid,
+  (invalid) => {
+    if (invalid) {
+      open.value = true;
+    }
+  },
+  { immediate: true },
+);
 </script>

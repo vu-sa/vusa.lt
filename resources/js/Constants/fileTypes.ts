@@ -13,14 +13,14 @@ export const FILEABLE_FILE_TYPES = [
   { value: 'Kita', label: 'Kita' },
 ] as const;
 
-export type FileableFileType = typeof FILEABLE_FILE_TYPES[number]['value'];
+export type FileableFileType = (typeof FILEABLE_FILE_TYPES)[number]['value'];
 
 export const MEETING_PRIMARY_FILE_TYPES: FileableFileType[] = ['Protokolai'];
 
 export const FILEABLE_FILE_ACCEPT = '.pdf,.docx,.pptx,.xlsx';
 
 export const fileTypeLabel = (value: string | null | undefined): string =>
-  FILEABLE_FILE_TYPES.find(type => type.value === value)?.label ?? value ?? 'Kita';
+  FILEABLE_FILE_TYPES.find((type) => type.value === value)?.label ?? value ?? 'Kita';
 
 const NAME_HINTS: Array<[RegExp, FileableFileType]> = [
   [/protokol/i, 'Protokolai'],

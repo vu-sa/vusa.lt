@@ -15,10 +15,12 @@ vi.mock('@/Composables/apiRequest', () => ({
 describe('useCalendarFetch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { locale: 'lt' },
-      tenant: { alias: 'vusa' },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { locale: 'lt' },
+        tenant: { alias: 'vusa' },
+      }),
+    );
     vi.mocked(apiRequest).mockResolvedValue({
       ok: true,
       status: 200,

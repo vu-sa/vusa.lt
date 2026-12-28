@@ -24,8 +24,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
 import FadeTransition from '@/Components/Shared/FadeTransition.vue';
+import { useActionWindow } from '@/Composables/useActionWindow';
 
 import ActionWindowHeader from './ActionWindowHeader.vue';
 import { ACTION_WINDOW_SCREENS, flowIdentity, flowProgress } from './screenRegistry';
@@ -36,9 +36,15 @@ const screen = computed(() => ACTION_WINDOW_SCREENS[current.value.id]);
 
 // A screen opened from the review to change one answer is an amendment, not progress —
 // showing "2 of 5" there would claim the user had gone backwards.
-const progress = computed(() => current.value.params?.returnTo
-  ? null
-  : flowProgress(current.value.id, stack.map(frame => frame.id), skippedScreens.value));
+const progress = computed(() =>
+  current.value.params?.returnTo
+    ? null
+    : flowProgress(
+        current.value.id,
+        stack.map((frame) => frame.id),
+        skippedScreens.value,
+      ),
+);
 
 const isReview = computed(() => current.value.id.endsWith('.review'));
 

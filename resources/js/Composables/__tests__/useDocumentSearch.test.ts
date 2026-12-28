@@ -2,11 +2,11 @@
  * Tests for useDocumentSearch composable (refactored version)
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { trackEvent } from '@/Plugins/umami';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@/Plugins/umami', () => ({ trackEvent: vi.fn() }));
 
@@ -26,13 +26,15 @@ vi.mock('@/Search/public/DocumentSearchService', () => ({
   // The composable constructs the service with `new`, so this must stay a `function`, not an arrow.
   DocumentSearchService: vi.fn().mockImplementation(function () {
     return {
-      performSearch: vi.fn(() => Promise.resolve({
-        hits: [],
-        totalHits: 0,
-        totalPages: 0,
-        currentPage: 0,
-        facets: [],
-      })),
+      performSearch: vi.fn(() =>
+        Promise.resolve({
+          hits: [],
+          totalHits: 0,
+          totalPages: 0,
+          currentPage: 0,
+          facets: [],
+        }),
+      ),
       loadInitialFacets: vi.fn(() => Promise.resolve([])),
       cancelCurrentSearch: vi.fn(),
     };
@@ -102,16 +104,26 @@ describe('useDocumentSearch (refactored)', () => {
   describe('hidden expired documents', () => {
     it('counts the matches the validity filter leaves out, only for a typed query', async () => {
       const { DocumentSearchService } = await import('@/Search/public/DocumentSearchService');
-      const facet = (count: number) => ({ field: 'is_in_effect', label: '', values: count ? [{ value: 'false', label: 'false', count }] : [] });
-      const performSearch = vi.fn(({ query }: { query: string }) => Promise.resolve({
-        hits: [],
-        totalHits: 0,
-        totalPages: 0,
-        currentPage: 1,
-        facets: [facet(query === 'RK-18' ? 2 : 0)],
-      }));
+      const facet = (count: number) => ({
+        field: 'is_in_effect',
+        label: '',
+        values: count ? [{ value: 'false', label: 'false', count }] : [],
+      });
+      const performSearch = vi.fn(({ query }: { query: string }) =>
+        Promise.resolve({
+          hits: [],
+          totalHits: 0,
+          totalPages: 0,
+          currentPage: 1,
+          facets: [facet(query === 'RK-18' ? 2 : 0)],
+        }),
+      );
       vi.mocked(DocumentSearchService).mockImplementationOnce(function () {
-        return { performSearch, loadInitialFacets: vi.fn(() => Promise.resolve([facet(34)])), cancelCurrentSearch: vi.fn() } as never;
+        return {
+          performSearch,
+          loadInitialFacets: vi.fn(() => Promise.resolve([facet(34)])),
+          cancelCurrentSearch: vi.fn(),
+        } as never;
       });
       const { useDocumentSearch } = await import('../useDocumentSearch');
       const controller = useDocumentSearch();

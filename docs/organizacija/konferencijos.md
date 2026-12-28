@@ -49,10 +49,10 @@ Konferencijos, jų gavėjų šaltiniai ir laiškų archyvai pasiekiami Organizac
 
 ### Valdymo būdai {#valdymas}
 
-| Valdymas | Kas nustato gavėjus | Ką rodo platforma |
-|---|---|---|
-| **Rankinis valdymas** | Mailman administratoriai | Gavėjus, statistiką ir archyvą; Mailman niekas nekeičiama |
-| **Automatinis valdymas** | Konferencijos šaltiniai platformoje | Gavėjus su priežastimis, skirtumus su Mailman ir archyvą |
+| Valdymas                 | Kas nustato gavėjus                 | Ką rodo platforma                                         |
+| ------------------------ | ----------------------------------- | --------------------------------------------------------- |
+| **Rankinis valdymas**    | Mailman administratoriai            | Gavėjus, statistiką ir archyvą; Mailman niekas nekeičiama |
+| **Automatinis valdymas** | Konferencijos šaltiniai platformoje | Gavėjus su priežastimis, skirtumus su Mailman ir archyvą  |
 
 Iš Mailman įkeltos naujos konferencijos platformoje atsiranda kaip rankiniu būdu valdomos. Automatinis valdymas
 įjungiamas kiekvienai konferencijai atskirai, peržiūrėjus, kas pasikeis.
@@ -63,19 +63,19 @@ Automatiškai valdomos konferencijos gavėjai – visų jos šaltinių sąjunga,
 Skaičiuojami tik šiandien galiojantys pareigybių laikotarpiai (pabaigos diena dar įskaičiuojama),
 o archyvuotos pareigybės ir institucijos praleidžiamos.
 
-| Šaltinis | Kas įtraukiama | Papildomi nustatymai |
-|---|---|---|
-| **Pareigybė** | Vienos pareigybės užimantieji arba jos paštas | Kuris adresas |
-| **Pareigybės tipas** | Visos to tipo pareigybės, pvz., visi pirmininkai | Kuris adresas, padaliniai, potipiai |
-| **Institucija** | Visų institucijos pareigybių užimantieji | Kuris adresas, tik tam tikri pareigybių tipai |
-| **Institucijos tipas** | Visų to tipo aktyvių institucijų nariai | Kuris adresas, padaliniai, potipiai, išskiriami tipai, pareigybių tipai |
-| **Atsakomybė** | Visos pareigybės, turinčios [atsakomybę](/pagrindai/atsakomybes) – tiesiogiai, per tipą ar instituciją, pvz., visi studentų atstovų koordinatoriai | Kuris adresas, padaliniai |
-| **Kita konferencija** | Kitos konferencijos gavėjai (pvz., `bt` = biuras + taryba) | – |
-| **El. paštas** | Vienas adresas rankiniu būdu | Vardas, pastaba, galiojimo data |
+| Šaltinis               | Kas įtraukiama                                                                                                                                     | Papildomi nustatymai                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Pareigybė**          | Vienos pareigybės užimantieji arba jos paštas                                                                                                      | Kuris adresas                                                           |
+| **Pareigybės tipas**   | Visos to tipo pareigybės, pvz., visi pirmininkai                                                                                                   | Kuris adresas, padaliniai, potipiai                                     |
+| **Institucija**        | Visų institucijos pareigybių užimantieji                                                                                                           | Kuris adresas, tik tam tikri pareigybių tipai                           |
+| **Institucijos tipas** | Visų to tipo aktyvių institucijų nariai                                                                                                            | Kuris adresas, padaliniai, potipiai, išskiriami tipai, pareigybių tipai |
+| **Atsakomybė**         | Visos pareigybės, turinčios [atsakomybę](/pagrindai/atsakomybes) – tiesiogiai, per tipą ar instituciją, pvz., visi studentų atstovų koordinatoriai | Kuris adresas, padaliniai                                               |
+| **Kita konferencija**  | Kitos konferencijos gavėjai (pvz., `bt` = biuras + taryba)                                                                                         | –                                                                       |
+| **El. paštas**         | Vienas adresas rankiniu būdu                                                                                                                       | Vardas, pastaba, galiojimo data                                         |
 
-Pavyzdžiui, konferenciją `centriniai` sudaro institucijos tipas *Studentų atstovų organas* su
-potipiais, tik centriniame padalinyje, išskyrus tipą *VU SA darinys*. Konferenciją visiems padalinių
-koordinatoriams patogiausia sudaryti iš atsakomybės *Studentų atstovų koordinavimas* šaltinio.
+Pavyzdžiui, konferenciją `centriniai` sudaro institucijos tipas _Studentų atstovų organas_ su
+potipiais, tik centriniame padalinyje, išskyrus tipą _VU SA darinys_. Konferenciją visiems padalinių
+koordinatoriams patogiausia sudaryti iš atsakomybės _Studentų atstovų koordinavimas_ šaltinio.
 
 Atsakomybės, pagal kurią sudaroma konferencija, ištrinti negalima.
 
@@ -159,12 +159,12 @@ kartu su pareigybėmis.
 
 ## Kas ką gali {#kas-ka-gali}
 
-| Veiksmas | Stebėtojai | vusa.lt administratoriai | Konferencijos gavėjas |
-|---|---|---|---|
-| Matyti konferencijų sąrašą | Visas | Visas | – |
-| Peržiūrėti konferenciją ir archyvą | Visas | Visas | Tik savo konferencijas |
-| Keisti šaltinius ir valdymą | – | Visas | – |
-| Kurti ir atnaujinti konferencijas iš Mailman | – | ✓ | – |
+| Veiksmas                                     | Stebėtojai | vusa.lt administratoriai | Konferencijos gavėjas  |
+| -------------------------------------------- | ---------- | ------------------------ | ---------------------- |
+| Matyti konferencijų sąrašą                   | Visas      | Visas                    | –                      |
+| Peržiūrėti konferenciją ir archyvą           | Visas      | Visas                    | Tik savo konferencijas |
+| Keisti šaltinius ir valdymą                  | –          | Visas                    | –                      |
+| Kurti ir atnaujinti konferencijas iš Mailman | –          | ✓                        | –                      |
 
 Šias atsakomybes turi:
 

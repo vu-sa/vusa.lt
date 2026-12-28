@@ -1,9 +1,16 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 
 import ShowSupportRequest from './ShowSupportRequest.vue';
 
-const availableStatuses = ['new', 'reviewing', 'planned', 'in_progress', 'done', 'declined'].map(value => ({ value, label: value, badgeVariant: 'default' }));
+const availableStatuses = ['new', 'reviewing', 'planned', 'in_progress', 'done', 'declined'].map(
+  (value) => ({ value, label: value, badgeVariant: 'default' }),
+);
 
 /**
  * Staff open this admin record to read a help request, review its evidence and follow the discussion.

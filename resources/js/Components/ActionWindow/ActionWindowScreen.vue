@@ -2,11 +2,11 @@
   <div data-slot="action-window-screen" class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="title || subtitle || $slots.title || $slots.subtitle"
-      :class="['shrink-0 px-5 pb-3 pt-4 sm:px-6 sm:pt-5', centered && 'text-center']"
+      :class="['shrink-0 px-5 pt-4 pb-3 sm:px-6 sm:pt-5', centered && 'text-center']"
     >
       <h2
         v-if="title || $slots.title"
-        class="text-lg font-semibold leading-snug tracking-tight text-foreground sm:text-xl text-balance"
+        class="text-lg leading-snug font-semibold tracking-tight text-balance text-foreground sm:text-xl"
       >
         <slot name="title">
           {{ title }}
@@ -14,7 +14,10 @@
       </h2>
       <p
         v-if="subtitle || $slots.subtitle"
-        :class="['mt-1.5 text-sm leading-relaxed text-muted-foreground', centered && 'mx-auto max-w-sm']"
+        :class="[
+          'mt-1.5 text-sm leading-relaxed text-muted-foreground',
+          centered && 'mx-auto max-w-sm',
+        ]"
       >
         <slot name="subtitle">
           {{ subtitle }}
@@ -28,7 +31,7 @@
     <div
       :class="[
         'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-7',
-        (title || subtitle || $slots.title || $slots.subtitle) ? '-mt-1 pt-1' : 'pt-4 sm:pt-5',
+        title || subtitle || $slots.title || $slots.subtitle ? '-mt-1 pt-1' : 'pt-4 sm:pt-5',
       ]"
     >
       <slot />

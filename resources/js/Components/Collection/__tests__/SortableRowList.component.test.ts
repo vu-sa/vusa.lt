@@ -4,7 +4,9 @@ import { expect, it, vi } from 'vite-plus/test';
 import SortableRowList from '../SortableRowList.vue';
 
 const { option } = vi.hoisted(() => ({ option: vi.fn() }));
-vi.mock('@/Composables/useMotionAwareSortable', () => ({ useMotionAwareSortable: () => ({ option }) }));
+vi.mock('@/Composables/useMotionAwareSortable', () => ({
+  useMotionAwareSortable: () => ({ option }),
+}));
 
 it('moves rows with arrows and prevents moves while disabled', async () => {
   const wrapper = mount(SortableRowList, { props: { items: ['a', 'b'] } });

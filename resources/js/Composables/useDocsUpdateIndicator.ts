@@ -1,5 +1,5 @@
-import { computed, onMounted, ref } from 'vue';
 import { useStorage } from '@vueuse/core';
+import { computed, onMounted, ref } from 'vue';
 
 import { useDocsHref } from '@/Composables/useDocsHref';
 
@@ -37,8 +37,7 @@ export function useDocsUpdateIndicator() {
       if (!lastSeen.value || lastSeen.value < meta.lastUpdated) {
         hasNewUpdates.value = true;
       }
-    }
-    catch {
+    } catch {
       // Silently fail — indicator just won't show
     }
   });

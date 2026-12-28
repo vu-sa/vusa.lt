@@ -5,17 +5,30 @@ import DutyLineageTimeline from '../DutyLineageTimeline.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const render = (foldBlockedReason: string | null) => mount(DutyLineageTimeline, {
-  props: {
-    canManage: true,
-    events: [{
-      kind: 'took_over',
-      date: '2026-07-01',
-      duties: [{ id: 'd1', link_id: 7, name: 'Koordinatorius', is_active: false, institution_name: null, can_fold: true, fold_blocked_reason: foldBlockedReason }],
-    }],
-  },
-  global: { stubs: { InflectedDutyName: true } },
-});
+const render = (foldBlockedReason: string | null) =>
+  mount(DutyLineageTimeline, {
+    props: {
+      canManage: true,
+      events: [
+        {
+          kind: 'took_over',
+          date: '2026-07-01',
+          duties: [
+            {
+              id: 'd1',
+              link_id: 7,
+              name: 'Koordinatorius',
+              is_active: false,
+              institution_name: null,
+              can_fold: true,
+              fold_blocked_reason: foldBlockedReason,
+            },
+          ],
+        },
+      ],
+    },
+    global: { stubs: { InflectedDutyName: true } },
+  });
 
 describe('DutyLineageTimeline', () => {
   it('shows why a rename is not allowed next to the disabled button', async () => {
@@ -25,7 +38,9 @@ describe('DutyLineageTimeline', () => {
     await button.trigger('click');
 
     expect(button.attributes('disabled')).toBeDefined();
-    expect(wrapper.get(`#${button.attributes('aria-describedby')}`).text()).toBe('Pasikeistų narių teisės.');
+    expect(wrapper.get(`#${button.attributes('aria-describedby')}`).text()).toBe(
+      'Pasikeistų narių teisės.',
+    );
     expect(wrapper.emitted('fold')).toBeUndefined();
   });
 

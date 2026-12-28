@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
+import type { CarriedOrnament, TreeOrnamentData } from '../live/types';
 import OrnamentDialog from '../ornament/OrnamentDialog.vue';
 import SeasonTree from '../SeasonTree.vue';
 import TreeStage from '../TreeStage.vue';
-import type { CarriedOrnament, TreeOrnamentData } from '../live/types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -28,9 +28,22 @@ const ornament = (id: string, userId: string): TreeOrnamentData => ({
   hung_at: '2026-12-02 18:40',
 });
 
-const carriedBy = (userId: string): CarriedOrnament => ({ user: { id: userId, name: userId }, kind: 'straw', color: null, second_color: null, finish: 'plywood', cord: 'twine', border: 'straw', string_length: 50, x: 0.4, y: 0.5 });
+const carriedBy = (userId: string): CarriedOrnament => ({
+  user: { id: userId, name: userId },
+  kind: 'straw',
+  color: null,
+  second_color: null,
+  finish: 'plywood',
+  cord: 'twine',
+  border: 'straw',
+  string_length: 50,
+  x: 0.4,
+  y: 0.5,
+});
 
-function mountStage(overrides: { carrying?: boolean; carried?: CarriedOrnament[]; turnable?: boolean } = {}) {
+function mountStage(
+  overrides: { carrying?: boolean; carried?: CarriedOrnament[]; turnable?: boolean } = {},
+) {
   return mount(TreeStage, {
     props: {
       label: 'Eglutė',
@@ -41,20 +54,32 @@ function mountStage(overrides: { carrying?: boolean; carried?: CarriedOrnament[]
       canModerate: false,
       carrying: overrides.carrying ?? false,
       turnable: overrides.turnable,
-      draft: { kind: 'bulb', color: '#d94a3d', second_color: null, finish: 'plywood', cord: 'twine', border: 'straw', string_length: 50 },
+      draft: {
+        kind: 'bulb',
+        color: '#d94a3d',
+        second_color: null,
+        finish: 'plywood',
+        cord: 'twine',
+        border: 'straw',
+        string_length: 50,
+      },
       poke: null,
     },
   });
 }
 
 const hungLabels = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.findAll('[data-slot="tree-ornament"][role="button"]').map(node => node.attributes('aria-label'));
+  wrapper
+    .findAll('[data-slot="tree-ornament"][role="button"]')
+    .map((node) => node.attributes('aria-label'));
 
 describe('TreeStage', () => {
   it('turns the tree toward the mouse only when turning is on and nothing is carried', () => {
     expect(mountStage().findComponent(SeasonTree).props('sway')).toBe(false);
     expect(mountStage({ turnable: true }).findComponent(SeasonTree).props('sway')).toBe(true);
-    expect(mountStage({ turnable: true, carrying: true }).findComponent(SeasonTree).props('sway')).toBe(false);
+    expect(
+      mountStage({ turnable: true, carrying: true }).findComponent(SeasonTree).props('sway'),
+    ).toBe(false);
   });
 
   it('shows every hung ornament while nobody is moving one', () => {
@@ -69,14 +94,19 @@ describe('TreeStage', () => {
     const wrapper = mountStage();
     expect(wrapper.findAll('[data-slot="floating-heart"]')).toHaveLength(0);
 
-    await wrapper.setProps({ ornaments: [ornament('mine', 'me'), { ...ornament('theirs', 'them'), hearts: 1 }] });
+    await wrapper.setProps({
+      ornaments: [ornament('mine', 'me'), { ...ornament('theirs', 'them'), hearts: 1 }],
+    });
 
     expect(wrapper.findAll('[data-slot="floating-heart"]')).toHaveLength(1);
   });
 
   it('floats up the face of someone else who touches an ornament, never your own', async () => {
     const wrapper = mountStage();
-    const members = [{ id: 'them', name: 'Gabija Petrauskaitė', profile_photo_path: null }, { id: 'me', name: 'Test User', profile_photo_path: null }];
+    const members = [
+      { id: 'them', name: 'Gabija Petrauskaitė', profile_photo_path: null },
+      { id: 'me', name: 'Test User', profile_photo_path: null },
+    ];
     await wrapper.setProps({ members, poke: { id: 'mine', direction: 1, at: 1, by: 'me' } });
     await flushPromises();
     expect(wrapper.findAll('[data-slot="floating-avatar"]')).toHaveLength(0);
@@ -89,7 +119,9 @@ describe('TreeStage', () => {
 
   it('floats the turtle plainly without a circle when an aliased member pokes an ornament', async () => {
     const wrapper = mountStage();
-    await wrapper.setProps({ poke: { id: 'mine', direction: 1, at: 3, by: 'turtle-abc', alias: true } });
+    await wrapper.setProps({
+      poke: { id: 'mine', direction: 1, at: 3, by: 'turtle-abc', alias: true },
+    });
     await flushPromises();
 
     const floating = wrapper.get('[data-slot="floating-avatar"]');
@@ -102,25 +134,35 @@ describe('TreeStage', () => {
   it.each([
     ['touch', null],
     ['mouse', 'theirs'],
-  ])('a %s tap on an ornament opens its dialog only for a mouse (touch pins its card)', async (pointerType, opened) => {
-    const wrapper = mountStage();
-    const theirs = wrapper.find('[data-slot="tree-ornament"][aria-label="them — season.tree.kind_bulb"]');
+  ])(
+    'a %s tap on an ornament opens its dialog only for a mouse (touch pins its card)',
+    async (pointerType, opened) => {
+      const wrapper = mountStage();
+      const theirs = wrapper.find(
+        '[data-slot="tree-ornament"][aria-label="them — season.tree.kind_bulb"]',
+      );
 
-    await theirs.trigger('pointerdown', { pointerType });
-    await theirs.trigger('click');
+      await theirs.trigger('pointerdown', { pointerType });
+      await theirs.trigger('click');
 
-    expect(wrapper.findComponent(OrnamentDialog).props('ornament')?.id ?? null).toBe(opened);
+      expect(wrapper.findComponent(OrnamentDialog).props('ornament')?.id ?? null).toBe(opened);
+    },
+  );
+
+  it("lifts someone else's ornament while they carry it", () => {
+    expect(hungLabels(mountStage({ carried: [carriedBy('them')] }))).toEqual([
+      'season.tree.yours — season.tree.kind_bulb',
+    ]);
   });
 
-  it('lifts someone else\'s ornament while they carry it', () => {
-    expect(hungLabels(mountStage({ carried: [carriedBy('them')] }))).toEqual(['season.tree.yours — season.tree.kind_bulb']);
-  });
-
-  it('shows the turtle over a carry played as the turtle, and lifts nobody\'s ornament', async () => {
-    const turtle: CarriedOrnament = { ...carriedBy('turtle-abc'), user: { id: 'turtle-abc', name: 'season.tree.alias_name', alias: true } };
+  it("shows the turtle over a carry played as the turtle, and lifts nobody's ornament", async () => {
+    const turtle: CarriedOrnament = {
+      ...carriedBy('turtle-abc'),
+      user: { id: 'turtle-abc', name: 'season.tree.alias_name', alias: true },
+    };
     const wrapper = mountStage();
     await wrapper.setProps({ carried: [turtle] });
-    await new Promise(resolve => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     await flushPromises();
 
     expect(wrapper.find('[data-slot="carried-turtle"]').exists()).toBe(true);
@@ -128,7 +170,8 @@ describe('TreeStage', () => {
   });
 
   describe('carrying with the keyboard', () => {
-    const control = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-slot="tree-placement-control"]');
+    const control = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.get('[data-slot="tree-placement-control"]');
 
     const carryingStage = async () => {
       const wrapper = mountStage();
@@ -142,7 +185,9 @@ describe('TreeStage', () => {
       await control(wrapper).trigger('keydown', { key: 'ArrowLeft' });
 
       expect(wrapper.emitted('carry')).toHaveLength(1);
-      expect(wrapper.find('[data-slot="tree-placement-status"]').text()).toBe('season.tree.placement_inside');
+      expect(wrapper.find('[data-slot="tree-placement-status"]').text()).toBe(
+        'season.tree.placement_inside',
+      );
     });
 
     it('hangs it with Enter where it is', async () => {
@@ -170,7 +215,9 @@ describe('TreeStage', () => {
       await control(wrapper).trigger('keydown', { key: 'Enter' });
 
       expect(wrapper.emitted('hang')).toBeUndefined();
-      expect(wrapper.find('[data-slot="tree-placement-status"]').text()).toBe('season.tree.placement_outside');
+      expect(wrapper.find('[data-slot="tree-placement-status"]').text()).toBe(
+        'season.tree.placement_outside',
+      );
     });
   });
 });

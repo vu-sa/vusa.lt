@@ -1,6 +1,6 @@
-import { effectScope, nextTick, ref } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
+import { effectScope, nextTick, ref } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -9,7 +9,11 @@ import { useRowAbilities } from '../useRowAbilities';
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
 
-const mock = vi.hoisted(() => ({ execute: vi.fn(), abort: vi.fn(), queries: [] as { type: string; ids: string[] }[] }));
+const mock = vi.hoisted(() => ({
+  execute: vi.fn(),
+  abort: vi.fn(),
+  queries: [] as { type: string; ids: string[] }[],
+}));
 const payload = ref<Record<string, { update: boolean; delete: boolean }> | null>(null);
 const success = ref(true);
 vi.mock('@/Composables/useApi', () => ({
@@ -40,16 +44,19 @@ beforeEach(() => {
   });
   mock.execute.mockImplementation(async (url: string) => {
     const { ids } = JSON.parse(url) as { ids: string[] };
-    payload.value = Object.fromEntries(ids.map(id => [id, { update: true, delete: false }]));
+    payload.value = Object.fromEntries(ids.map((id) => [id, { update: true, delete: false }]));
   });
 });
 
 describe('useRowAbilities', () => {
   it('hides actions until the batch resolves, then uses only returned decisions', async () => {
     let resolve!: () => void;
-    mock.execute.mockImplementation(() => new Promise<void>((done) => {
-      resolve = done;
-    }));
+    mock.execute.mockImplementation(
+      () =>
+        new Promise<void>((done) => {
+          resolve = done;
+        }),
+    );
     const state = setup(['one', 'denied']);
     expect(state.can('one', 'update')).toBe(false);
     payload.value = { one: { update: true, delete: false } };
@@ -70,7 +77,7 @@ describe('useRowAbilities', () => {
     state.visible.value = ['one', 'two'];
     await nextTick();
     await flushPromises();
-    expect(mock.queries.map(query => query.ids)).toEqual([['one'], ['two']]);
+    expect(mock.queries.map((query) => query.ids)).toEqual([['one'], ['two']]);
     state.visible.value = ['one'];
     await nextTick();
     expect(mock.execute).toHaveBeenCalledTimes(2);
@@ -80,7 +87,7 @@ describe('useRowAbilities', () => {
   it('splits visible rows into batches of at most 100', async () => {
     const state = setup(Array.from({ length: 205 }, (_, index) => String(index)));
     await flushPromises();
-    expect(mock.queries.map(query => query.ids.length)).toEqual([100, 100, 5]);
+    expect(mock.queries.map((query) => query.ids.length)).toEqual([100, 100, 5]);
     expect(state.can('204', 'update')).toBe(true);
     state.scope.stop();
   });
@@ -103,9 +110,12 @@ describe('useRowAbilities', () => {
 
   it('discards an in-flight decision invalidated by a mutation', async () => {
     let resolve!: () => void;
-    mock.execute.mockImplementationOnce(() => new Promise<void>((done) => {
-      resolve = done;
-    }));
+    mock.execute.mockImplementationOnce(
+      () =>
+        new Promise<void>((done) => {
+          resolve = done;
+        }),
+    );
     mock.execute.mockImplementation(async () => {
       payload.value = {};
     });

@@ -32,7 +32,7 @@
           :confirm-label="$t('common.select')"
           :search-placeholder="$t('settings.site_settings.privacy_page_search_placeholder')"
           :empty-message="entityText('not_found', 'page')"
-          @confirm="hits => onConfirm(locale, hits)"
+          @confirm="(hits) => onConfirm(locale, hits)"
         >
           <template #trigger>
             <Button :id="`privacy_page_id_${locale}`" type="button" variant="field" class="w-full">
@@ -49,17 +49,17 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronsUpDown, Globe } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { reactive } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import { Button } from '@/Components/ui/button';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { Button } from '@/Components/ui/button';
 import { entityText } from '@/Utils/entityText';
 
 interface SelectedPage {
@@ -94,18 +94,22 @@ const form = useForm({
 
 const baseFilterBy = (locale: LocaleCode): string => `is_active:=true && lang:=${locale}`;
 
-const initialHits = (page: SelectedPage | null): NormalizedSearchHit[] => page
-  ? [normalizeHit('pages', {
-      id: page.id,
-      title: page.title,
-      tenant_name: page.tenant_shortname,
-      lang: page.lang,
-    })]
-  : [];
+const initialHits = (page: SelectedPage | null): NormalizedSearchHit[] =>
+  page
+    ? [
+        normalizeHit('pages', {
+          id: page.id,
+          title: page.title,
+          tenant_name: page.tenant_shortname,
+          lang: page.lang,
+        }),
+      ]
+    : [];
 
-const triggerLabel = (page: SelectedPage | null): string => page
-  ? `${page.title}${page.tenant_shortname ? ` (${page.tenant_shortname})` : ''}`
-  : $t('settings.site_settings.privacy_page_placeholder');
+const triggerLabel = (page: SelectedPage | null): string =>
+  page
+    ? `${page.title}${page.tenant_shortname ? ` (${page.tenant_shortname})` : ''}`
+    : $t('settings.site_settings.privacy_page_placeholder');
 
 function onConfirm(locale: LocaleCode, hits: NormalizedSearchHit[]): void {
   selected[locale] = hits[0]

@@ -5,7 +5,7 @@
     :aria-label="$t('shell.chrome.main_nav')"
     :class="[
       'flex h-(--shell-bottom-bar) shrink-0 items-stretch border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] md:hidden',
-      'pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))]',
+      'pr-[max(12px,env(safe-area-inset-right))] pl-[max(12px,env(safe-area-inset-left))]',
       'touch-manipulation select-none [-webkit-tap-highlight-color:transparent]',
       // Out of the root cross-fade, so a tapped tab's marker animates once (view-transitions.css).
       '[view-transition-name:admin-bottom-bar]',
@@ -51,7 +51,7 @@
         data-tour="action-create-mobile"
         variant="brand"
         size="icon"
-        class="u-touch transition-transform duration-150 ease-out active:scale-90"
+        class="transition-transform duration-150 ease-out u-touch active:scale-90"
         :aria-label="$t('common.actions')"
         aria-haspopup="dialog"
         @click="emit('create')"
@@ -78,12 +78,14 @@
           :key="unreadPops"
           data-slot="notification-count"
           :class="[
-            'absolute -top-1.5 left-3.5 flex h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-2xs font-semibold leading-none tabular-nums text-brand-foreground',
+            'absolute -top-1.5 left-3.5 flex h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-2xs leading-none font-semibold text-brand-foreground tabular-nums',
             unreadPops > 0 && 'animate-badge-pop',
           ]"
         >
           <span aria-hidden="true">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
-          <span class="sr-only">{{ $t('shell.badges.notifications_unread', { count: String(unreadCount) }) }}</span>
+          <span class="sr-only">{{
+            $t('shell.badges.notifications_unread', { count: String(unreadCount) })
+          }}</span>
         </span>
       </span>
       <span>{{ $t('shell.sections.pranesimai') }}</span>
@@ -105,7 +107,9 @@
           data-slot="impersonation-mark"
           class="absolute -top-1 -right-1.5 size-2.5 border border-background bg-status-attention"
         >
-          <span class="sr-only">{{ $t('Prisijungei kaip') }} {{ page.props.auth?.user?.name }}</span>
+          <span class="sr-only"
+            >{{ $t('Prisijungei kaip') }} {{ page.props.auth?.user?.name }}</span
+          >
         </span>
       </span>
       <span>{{ $t('shell.chrome.menu') }}</span>
@@ -115,15 +119,19 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Bell, Menu, MousePointerClick } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { workspaceIcon } from '@/Constants/adminWorkspaces';
-import { SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import {
+  SHELL_PREFETCH_CACHE_FOR,
+  type AdminSection,
+  type AdminWorkspace,
+} from '@/Composables/useAdminNavigation';
 import { useImpersonation } from '@/Composables/useImpersonation';
 import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
+import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
@@ -150,8 +158,7 @@ const onNotifications = (): boolean => {
   void page.url;
   try {
     return Boolean(route().current('notifications.*'));
-  }
-  catch {
+  } catch {
     return false;
   }
 };
@@ -188,9 +195,12 @@ const press = (tab: Tab) => {
 const page = usePage();
 const { isImpersonating } = useImpersonation();
 
-watch(() => page.url, () => {
-  pending.value = null;
-});
+watch(
+  () => page.url,
+  () => {
+    pending.value = null;
+  },
+);
 
 // Re-keyed only on a rise, so the badge pops for new notifications but not on every page it reappears on.
 const unreadPops = ref(0);

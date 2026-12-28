@@ -21,18 +21,21 @@ watch(decorationsOn, (on) => {
 });
 
 // The server sets these on first load; this keeps them right when the season or the switch changes.
-watch([() => season.value?.key, decorationsOn], ([key, on]) => {
-  if (typeof document === 'undefined') {
-    return;
-  }
-  const root = document.documentElement;
-  if (key && on) {
-    root.setAttribute('data-season', key);
-    root.setAttribute('data-season-loader', key);
-  }
-  else {
-    root.removeAttribute('data-season');
-    root.removeAttribute('data-season-loader');
-  }
-}, { immediate: true });
+watch(
+  [() => season.value?.key, decorationsOn],
+  ([key, on]) => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const root = document.documentElement;
+    if (key && on) {
+      root.setAttribute('data-season', key);
+      root.setAttribute('data-season-loader', key);
+    } else {
+      root.removeAttribute('data-season');
+      root.removeAttribute('data-season-loader');
+    }
+  },
+  { immediate: true },
+);
 </script>

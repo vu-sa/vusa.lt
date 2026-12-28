@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { Select } from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
 
-import ContentGridBlockToolbar from '../ContentGridBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import ContentGridBlockToolbar from '../ContentGridBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {

@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 import CalendarEvent from '@/Pages/Public/CalendarEvent.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -14,11 +14,13 @@ const stubs = {
       isPast: { type: Boolean },
       isLive: { type: Boolean },
     },
-    template: '<a class="event-actions-stub" :data-registration-url="registrationUrl" :data-is-past="String(isPast)" :data-is-live="String(isLive)"><slot /></a>',
+    template:
+      '<a class="event-actions-stub" :data-registration-url="registrationUrl" :data-is-past="String(isPast)" :data-is-live="String(isLive)"><slot /></a>',
   },
   EventDetailsCard: {
     props: { documents: Array },
-    template: '<div class="event-details-card-stub">{{ documents?.map(document => document.title).join() }}</div>',
+    template:
+      '<div class="event-details-card-stub">{{ documents?.map(document => document.title).join() }}</div>',
   },
   PhotoGalleryGridDisplay: {
     props: { element: Object },
@@ -68,7 +70,13 @@ describe('Public/CalendarEvent.vue', () => {
       requires_student_perspective: false,
       institution: { id: '01inst', name: 'VU SA Parlamentas', alias: 'parlamentas' },
       agenda_items: [
-        { id: 'a1', title: 'Dėl veiklos plano', order: 1, type: 'informational', start_time: '18:30:00' },
+        {
+          id: 'a1',
+          title: 'Dėl veiklos plano',
+          order: 1,
+          type: 'informational',
+          start_time: '18:30:00',
+        },
       ],
       documents: [],
       is_publicly_visible: true,
@@ -124,14 +132,16 @@ describe('Public/CalendarEvent.vue', () => {
     it('hands the meeting documents to the details card', () => {
       const withDocs = mountPage({
         meeting: makeMeeting({
-          documents: [{
-            id: 7,
-            title: 'VU SA Parlamento protokolas',
-            content_type: 'VU SA Parlamento protokolai',
-            document_date: '2030-01-01',
-            anonymous_url: 'https://sharepoint.example/doc.pdf',
-            language: 'lt',
-          }],
+          documents: [
+            {
+              id: 7,
+              title: 'VU SA Parlamento protokolas',
+              content_type: 'VU SA Parlamento protokolai',
+              document_date: '2030-01-01',
+              anonymous_url: 'https://sharepoint.example/doc.pdf',
+              language: 'lt',
+            },
+          ],
         }),
       });
 
@@ -195,12 +205,19 @@ describe('Public/CalendarEvent.vue', () => {
         ],
       }),
       calendar: [
-        { id: 2, title: 'Related event', date: '2030-01-02T18:00:00+00:00', main_image_url: 'https://example.com/related.jpg' },
+        {
+          id: 2,
+          title: 'Related event',
+          date: '2030-01-02T18:00:00+00:00',
+          main_image_url: 'https://example.com/related.jpg',
+        },
       ],
     });
 
     expect(wrapper.find('.photo-gallery-grid-stub').attributes('data-columns')).toBe('3');
-    expect(wrapper.get('ul > li img[src="https://example.com/related.jpg"]').attributes('alt')).toBe('');
+    expect(
+      wrapper.get('ul > li img[src="https://example.com/related.jpg"]').attributes('alt'),
+    ).toBe('');
     expect(wrapper.get('ul > li time').attributes('datetime')).toBe('2030-01-02');
   });
 
@@ -209,7 +226,10 @@ describe('Public/CalendarEvent.vue', () => {
    * as the wrong kind of thing there.
    */
   it('calls a past meeting announcement a meeting, not an event', () => {
-    const past = makeEvent({ date: '2020-01-01T18:00:00+00:00', end_date: '2020-01-01T20:00:00+00:00' });
+    const past = makeEvent({
+      date: '2020-01-01T18:00:00+00:00',
+      end_date: '2020-01-01T20:00:00+00:00',
+    });
 
     expect(mountPage({ event: past, meeting: makeMeeting() }).text()).toContain('Posėdis įvyko');
     expect(mountPage({ event: past }).text()).toContain('Renginys įvyko');

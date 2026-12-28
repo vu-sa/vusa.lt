@@ -3,10 +3,10 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick, ref, type Component } from 'vue';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
-import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import DutyForm from '@/Components/AdminForms/DutyForm.vue';
 import type { DutySimilarityMatches } from '@/Components/AdminForms/DuplicateDutyWarning.vue';
+import DutyForm from '@/Components/AdminForms/DutyForm.vue';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -32,10 +32,19 @@ const stubs = {
   Head: true,
   AdminContentPage: { template: '<div><slot /></div>' },
   AdminForm: { template: '<form @submit.prevent><slot name="status-header" /><slot /></form>' },
-  FormElement: { template: '<section><slot name="title" /><slot name="description" /><slot /></section>' },
-  FormFieldWrapper: { props: ['hint'], template: '<div data-slot="form-field"><slot /><p>{{ hint }}</p></div>' },
+  FormElement: {
+    template: '<section><slot name="title" /><slot name="description" /><slot /></section>',
+  },
+  FormFieldWrapper: {
+    props: ['hint'],
+    template: '<div data-slot="form-field"><slot /><p>{{ hint }}</p></div>',
+  },
   Alert: { template: '<div><slot /></div>' },
-  MultiSelect: { name: 'MultiSelect', props: ['modelValue', 'options', 'id'], template: '<div :id="id" />' },
+  MultiSelect: {
+    name: 'MultiSelect',
+    props: ['modelValue', 'options', 'id'],
+    template: '<div :id="id" />',
+  },
   SingleSelect: { template: '<div />' },
   InstitutionSelectDialog: {
     name: 'InstitutionSelectDialog',
@@ -53,7 +62,8 @@ const stubs = {
   UserAvatar: { template: '<div />' },
   Switch: {
     props: ['modelValue'],
-    template: '<button type="button" role="switch" @click="$emit(\'update:modelValue\', !modelValue)" />',
+    template:
+      '<button type="button" role="switch" @click="$emit(\'update:modelValue\', !modelValue)" />',
   },
 };
 
@@ -75,12 +85,22 @@ const emptyDuty = (overrides: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
-  vi.mocked(usePage).mockReturnValue(createMockPage({ app: { url: 'https://vusa.test' }, auth: { user: { isSuperAdmin: true } } }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({ app: { url: 'https://vusa.test' }, auth: { user: { isSuperAdmin: true } } }),
+  );
   useDuplicateDutyCheckMock.mockClear();
-  duplicateMatches.value = { same_institution: [], other_institution: [], other_institution_count: 0 };
+  duplicateMatches.value = {
+    same_institution: [],
+    other_institution: [],
+    other_institution_count: 0,
+  };
 });
 
-const mountForm = (duty = emptyDuty(), extraProps: Record<string, unknown> = {}, extraStubs: Record<string, Component> = {}) =>
+const mountForm = (
+  duty = emptyDuty(),
+  extraProps: Record<string, unknown> = {},
+  extraStubs: Record<string, Component> = {},
+) =>
   mount(DutyForm, {
     props: {
       duty,
@@ -129,7 +149,9 @@ describe('DutyForm.vue — reactive headline', () => {
     await nextTick();
 
     expect(wrapper.get('h1').text()).toContain('Komunikacijos koordinator');
-    expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe('entity_actions.new:duty');
+    expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe(
+      'entity_actions.new:duty',
+    );
     const field = wrapper.get('input#duty-name').element.closest('[data-slot="form-field"]');
     expect(field?.querySelector('[data-testid="duty-ending-trigger"]')).toBeNull();
     expect(wrapper.text()).toContain('forms.helpers.duty_name_inflected_hint');
@@ -167,7 +189,11 @@ describe('DutyForm.vue — reactive headline', () => {
     expect(wrapper.get('h1').classes()).toContain('u-display');
     expect(wrapper.get('h1 [data-testid="duty-ending-underline"]').classes()).toContain('bg-brand');
     expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe('Vadovas');
-    expect(wrapper.find('[data-testid="form-page-bar-title"] [data-testid="duty-ending-trigger"]').exists()).toBe(false);
+    expect(
+      wrapper
+        .find('[data-testid="form-page-bar-title"] [data-testid="duty-ending-trigger"]')
+        .exists(),
+    ).toBe(false);
   });
 
   it('updates the edit headline and follows the selected language', async () => {
@@ -193,14 +219,13 @@ describe('DutyForm.vue — duplicate duty warning wiring', () => {
   });
 
   it('passes the name and institution to the duplicate check, excluding the duty itself on edit', () => {
-    wrapper = mountForm(emptyDuty({ id: 'duty-9', institution_id: 'inst-1', name: { lt: 'Pirmininkas', en: '' } }));
+    wrapper = mountForm(
+      emptyDuty({ id: 'duty-9', institution_id: 'inst-1', name: { lt: 'Pirmininkas', en: '' } }),
+    );
 
     expect(useDuplicateDutyCheckMock).toHaveBeenCalled();
-    const [nameGetter, institutionGetter, excludeGetter] = useDuplicateDutyCheckMock.mock.calls[0] as [
-      () => string,
-      () => string | null,
-      () => string | null,
-    ];
+    const [nameGetter, institutionGetter, excludeGetter] = useDuplicateDutyCheckMock.mock
+      .calls[0] as [() => string, () => string | null, () => string | null];
 
     expect(nameGetter()).toBe('Pirmininkas');
     expect(institutionGetter()).toBe('inst-1');
@@ -209,16 +234,18 @@ describe('DutyForm.vue — duplicate duty warning wiring', () => {
 
   it('renders the warning when the composable reports a same-institution variant', async () => {
     duplicateMatches.value = {
-      same_institution: [{
-        id: 'duty-2',
-        name: 'Komunikacijos koordinatorė',
-        reason: 'same_institution_variant',
-        institution_name: 'VU SA MIF',
-        tenant_shortname: 'VU SA MIF',
-        current_holder_names: [],
-        places_to_occupy: null,
-        can_manage: true,
-      }],
+      same_institution: [
+        {
+          id: 'duty-2',
+          name: 'Komunikacijos koordinatorė',
+          reason: 'same_institution_variant',
+          institution_name: 'VU SA MIF',
+          tenant_shortname: 'VU SA MIF',
+          current_holder_names: [],
+          places_to_occupy: null,
+          can_manage: true,
+        },
+      ],
       other_institution: [],
       other_institution_count: 0,
     };
@@ -242,10 +269,11 @@ describe('DutyForm.vue — ex-officio seats in the assignable-tenants section', 
 
   const tenant = { id: 11, shortname: 'VU SA MIF', type: 'padalinys' };
 
-  const dutyWithTenantRow = (quota: number | null) => emptyDuty({
-    id: 'duty-1',
-    assignable_tenants: [{ id: tenant.id, shortname: tenant.shortname, pivot: { quota } }],
-  });
+  const dutyWithTenantRow = (quota: number | null) =>
+    emptyDuty({
+      id: 'duty-1',
+      assignable_tenants: [{ id: tenant.id, shortname: tenant.shortname, pivot: { quota } }],
+    });
 
   const exOfficioMember = {
     dutiable_id: 'dutiable-1',
@@ -303,7 +331,9 @@ describe('DutyForm.vue — revealing the assignable tenants', () => {
   const tenant = { id: 7, shortname: 'VU SA MIF' };
 
   it('hides the section behind a fill-in action until a tenant is allowed', async () => {
-    const wrapper = mountForm(emptyDuty({ id: 'duty-1', former_names: [] }), { assignableTenants: [tenant] });
+    const wrapper = mountForm(emptyDuty({ id: 'duty-1', former_names: [] }), {
+      assignableTenants: [tenant],
+    });
 
     expect(wrapper.find('[data-testid="assignable-tenants-section"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="allow-external"]').exists()).toBe(false);
@@ -316,10 +346,13 @@ describe('DutyForm.vue — revealing the assignable tenants', () => {
   });
 
   it('clears every tenant and hides the section again', async () => {
-    const wrapper = mountForm(emptyDuty({
-      id: 'duty-1',
-      assignable_tenants: [{ id: tenant.id, shortname: tenant.shortname, pivot: { quota: 2 } }],
-    }), { assignableTenants: [tenant] });
+    const wrapper = mountForm(
+      emptyDuty({
+        id: 'duty-1',
+        assignable_tenants: [{ id: tenant.id, shortname: tenant.shortname, pivot: { quota: 2 } }],
+      }),
+      { assignableTenants: [tenant] },
+    );
 
     await wrapper.find('[data-testid="assignable-tenants-clear"]').trigger('click');
     await nextTick();
@@ -327,7 +360,9 @@ describe('DutyForm.vue — revealing the assignable tenants', () => {
     expect(wrapper.find('[data-testid="assignable-tenants-section"]').exists()).toBe(false);
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).assignable_tenants).toEqual([]);
+    expect(
+      (wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).assignable_tenants,
+    ).toEqual([]);
   });
 });
 
@@ -339,39 +374,48 @@ describe('DutyForm.vue — picking which tenants may assign representatives', ()
 
   /** The tenant picker MultiSelect on the form. */
   const tenantPicker = (w: ReturnType<typeof mount>) => {
-    return w.findAllComponents({ name: 'MultiSelect' }).find(c => c.props('id') === 'assignable-tenants')!;
+    return w
+      .findAllComponents({ name: 'MultiSelect' })
+      .find((c) => c.props('id') === 'assignable-tenants')!;
   };
 
-  const mountWithRows = () => mountForm(
-    emptyDuty({
-      id: 'duty-1',
-      assignable_tenants: [
-        { id: tenantA.id, shortname: tenantA.shortname, pivot: { quota: null } },
-        { id: tenantB.id, shortname: tenantB.shortname, pivot: { quota: null } },
-      ],
-    }),
-    {
-      assignableTenants: [tenantA, tenantB],
-      assignableTenantUsers: { [tenantA.id]: ['user-a'], [tenantB.id]: ['user-b', 'user-c'] },
-    },
-  );
+  const mountWithRows = () =>
+    mountForm(
+      emptyDuty({
+        id: 'duty-1',
+        assignable_tenants: [
+          { id: tenantA.id, shortname: tenantA.shortname, pivot: { quota: null } },
+          { id: tenantB.id, shortname: tenantB.shortname, pivot: { quota: null } },
+        ],
+      }),
+      {
+        assignableTenants: [tenantA, tenantB],
+        assignableTenantUsers: { [tenantA.id]: ['user-a'], [tenantB.id]: ['user-b', 'user-c'] },
+      },
+    );
 
   afterEach(() => {
     wrapper?.unmount();
   });
 
-  it('lists the duty\'s existing assignable tenants as the picker selection', () => {
+  it("lists the duty's existing assignable tenants as the picker selection", () => {
     wrapper = mountWithRows();
 
-    expect((tenantPicker(wrapper).props('modelValue') as Array<{ id: number }>).map(t => t.id))
-      .toEqual([tenantA.id, tenantB.id]);
+    expect(
+      (tenantPicker(wrapper).props('modelValue') as Array<{ id: number }>).map((t) => t.id),
+    ).toEqual([tenantA.id, tenantB.id]);
   });
 
   it('adds a section for a newly picked tenant', async () => {
-    wrapper = mountForm(emptyDuty({
-      id: 'duty-1',
-      assignable_tenants: [{ id: tenantA.id, shortname: tenantA.shortname, pivot: { quota: null } }],
-    }), { assignableTenants: [tenantA, tenantB] });
+    wrapper = mountForm(
+      emptyDuty({
+        id: 'duty-1',
+        assignable_tenants: [
+          { id: tenantA.id, shortname: tenantA.shortname, pivot: { quota: null } },
+        ],
+      }),
+      { assignableTenants: [tenantA, tenantB] },
+    );
 
     tenantPicker(wrapper).vm.$emit('update:modelValue', [tenantA, tenantB]);
     await nextTick();
@@ -379,7 +423,7 @@ describe('DutyForm.vue — picking which tenants may assign representatives', ()
     expect(wrapper.find(`[data-testid="tenant-occupancy-${tenantB.id}"]`).exists()).toBe(true);
   });
 
-  it('keeps each remaining tenant\'s reps with it when another tenant is dropped', async () => {
+  it("keeps each remaining tenant's reps with it when another tenant is dropped", async () => {
     // The reps live in an array parallel to the rows, so dropping a row without
     // dropping its entry would shift every tenant below onto someone else's reps.
     wrapper = mountWithRows();
@@ -403,20 +447,29 @@ describe('DutyForm.vue — picking which tenants may assign representatives', ()
 
   it('offers grouping by unit only while other units may assign representatives', async () => {
     const tenant = { id: 7, shortname: 'VU SA MIF' };
-    expect(mountForm(emptyDuty()).find('[data-testid="contacts-grouping-tenant"]').exists()).toBe(false);
+    expect(mountForm(emptyDuty()).find('[data-testid="contacts-grouping-tenant"]').exists()).toBe(
+      false,
+    );
 
-    wrapper = mountForm(emptyDuty({
-      id: 'duty-1',
-      contacts_grouping: 'tenant',
-      assignable_tenants: [{ id: tenant.id, shortname: tenant.shortname, pivot: { quota: null } }],
-    }), { assignableTenants: [tenant] });
+    wrapper = mountForm(
+      emptyDuty({
+        id: 'duty-1',
+        contacts_grouping: 'tenant',
+        assignable_tenants: [
+          { id: tenant.id, shortname: tenant.shortname, pivot: { quota: null } },
+        ],
+      }),
+      { assignableTenants: [tenant] },
+    );
     expect(wrapper.find('[data-testid="contacts-grouping-tenant"]').exists()).toBe(true);
 
     await wrapper.find('[data-testid="assignable-tenants-clear"]').trigger('click');
     await nextTick();
 
     expect(wrapper.find('[data-testid="contacts-grouping-tenant"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="contacts-grouping-none"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('[data-testid="contacts-grouping-none"]').attributes('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('binds the duty types picker to type ids and offers the types as a tree', async () => {
@@ -434,8 +487,12 @@ describe('DutyForm.vue — picking which tenants may assign representatives', ()
 
     const typePicker = wrapper.findComponent({ name: 'TypeTreeMultiSelect' });
     expect(typePicker.props('modelValue')).toEqual([1]);
-    expect(typePicker.findComponent({ name: 'MultiSelect' }).props('options').map((node: { path: string }) => node.path))
-      .toEqual(['Koordinatorius', 'Koordinatorius › Administratorius']);
+    expect(
+      typePicker
+        .findComponent({ name: 'MultiSelect' })
+        .props('options')
+        .map((node: { path: string }) => node.path),
+    ).toEqual(['Koordinatorius', 'Koordinatorius › Administratorius']);
 
     typePicker.vm.$emit('update:modelValue', [1, 2]);
     await nextTick();
@@ -446,12 +503,13 @@ describe('DutyForm.vue — picking which tenants may assign representatives', ()
 });
 
 describe('DutyForm.vue — duty history', () => {
-  const existing = () => emptyDuty({
-    id: 'duty-1',
-    name: { lt: 'Komunikacijos koordinatorius', en: 'Communications Coordinator' },
-    is_active: true,
-    former_names: [],
-  });
+  const existing = () =>
+    emptyDuty({
+      id: 'duty-1',
+      name: { lt: 'Komunikacijos koordinatorius', en: 'Communications Coordinator' },
+      is_active: true,
+      former_names: [],
+    });
 
   const submittedForm = async (wrapper: ReturnType<typeof mount>) => {
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
@@ -469,7 +527,7 @@ describe('DutyForm.vue — duty history', () => {
 
     expect(wrapper.find('[data-slot="field-history-disclosure"]').attributes('open')).toBeDefined();
     const kept = (await submittedForm(wrapper)).former_names as { name: { lt: string } }[];
-    expect(kept.map(former => former.name.lt)).toEqual(['Komunikacijos koordinatorius']);
+    expect(kept.map((former) => former.name.lt)).toEqual(['Komunikacijos koordinatorius']);
 
     wrapper.findComponent(CollectionRow).vm.$emit('select', 'remove');
     await nextTick();
@@ -478,18 +536,22 @@ describe('DutyForm.vue — duty history', () => {
   });
 
   it('shows former names as compact rows, edits one row at a time, and opens rows with validation errors automatically', async () => {
-    const wrapper = mountForm(emptyDuty({
-      id: 'duty-1',
-      name: { lt: 'Studentų atstovas', en: 'Student representative' },
-      former_names: [
-        { name: { lt: 'Tarybos narys', en: 'Council member' }, used_until: '2024-06-30' },
-        { name: { lt: 'Atstovas', en: 'Representative' }, used_until: '2021-06-30' },
-      ],
-    }));
+    const wrapper = mountForm(
+      emptyDuty({
+        id: 'duty-1',
+        name: { lt: 'Studentų atstovas', en: 'Student representative' },
+        former_names: [
+          { name: { lt: 'Tarybos narys', en: 'Council member' }, used_until: '2024-06-30' },
+          { name: { lt: 'Atstovas', en: 'Representative' }, used_until: '2021-06-30' },
+        ],
+      }),
+    );
 
     const summaries = wrapper.findAll('[data-testid="former-name-summary"]');
     expect(summaries).toHaveLength(2);
-    expect(summaries[0]?.text()).toContain('Tarybos narys · Council member · forms.helpers.former_name_until');
+    expect(summaries[0]?.text()).toContain(
+      'Tarybos narys · Council member · forms.helpers.former_name_until',
+    );
     expect(wrapper.findAll('[data-testid="former-name-editor"]')).toHaveLength(0);
 
     // Edit row 0, then switch to row 1: only one row is open at a time.
@@ -526,7 +588,9 @@ describe('DutyForm.vue — duty history', () => {
     expect(wrapper.findAll('[data-testid="former-name-row"]')).toHaveLength(1);
     expect(wrapper.find('[data-testid="former-name-editor"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="form-fill-former-names"]').exists()).toBe(false);
-    expect(mountForm(emptyDuty()).find('[data-testid="form-fill-former-names"]').exists()).toBe(false);
+    expect(mountForm(emptyDuty()).find('[data-testid="form-fill-former-names"]').exists()).toBe(
+      false,
+    );
   });
 
   it('offers archiving only on an existing duty', () => {
@@ -540,10 +604,15 @@ describe('DutyForm.vue — institution picker', () => {
 
   it('asks why only when a duty with past members changes institution', async () => {
     for (const hasPastTerms of [true, false]) {
-      const wrapper = mountForm(emptyDuty({ id: 'duty-1', institution_id: 'inst-1', has_past_terms: hasPastTerms }), { assignableInstitutions: [institution] });
+      const wrapper = mountForm(
+        emptyDuty({ id: 'duty-1', institution_id: 'inst-1', has_past_terms: hasPastTerms }),
+        { assignableInstitutions: [institution] },
+      );
       expect(wrapper.find('[data-testid="duty-history-split"]').exists()).toBe(false);
 
-      wrapper.findComponent({ name: 'InstitutionSelectDialog' }).vm.$emit('confirm', [{ recordId: 'inst-2' }]);
+      wrapper
+        .findComponent({ name: 'InstitutionSelectDialog' })
+        .vm.$emit('confirm', [{ recordId: 'inst-2' }]);
       await nextTick();
       expect(wrapper.find('[data-testid="duty-history-split"]').exists()).toBe(hasPastTerms);
       wrapper.unmount();
@@ -551,17 +620,25 @@ describe('DutyForm.vue — institution picker', () => {
   });
 
   it('pins the current institution as a real search hit and stores the record id on confirm', async () => {
-    const wrapper = mountForm(emptyDuty({ id: 'duty-1', institution_id: 'inst-1' }), { assignableInstitutions: [institution] });
+    const wrapper = mountForm(emptyDuty({ id: 'duty-1', institution_id: 'inst-1' }), {
+      assignableInstitutions: [institution],
+    });
     const picker = wrapper.findComponent({ name: 'InstitutionSelectDialog' });
 
     // A hit without its collection crashed the result row when the dialog opened.
-    expect(picker.props('initialHits')[0]).toMatchObject({ id: 'institutions-inst-1', recordId: 'inst-1', collection: 'institutions' });
+    expect(picker.props('initialHits')[0]).toMatchObject({
+      id: 'institutions-inst-1',
+      recordId: 'inst-1',
+      collection: 'institutions',
+    });
 
     picker.vm.$emit('confirm', [{ id: 'institutions-inst-2', recordId: 'inst-2' }]);
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
 
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).institution_id).toBe('inst-2');
+    expect(
+      (wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).institution_id,
+    ).toBe('inst-2');
   });
 });
 
@@ -569,7 +646,9 @@ describe('DutyForm.vue — delegated types', () => {
   it('keeps undelegated existing types as read-only when editable selections change', async () => {
     const fixed = { id: 7, title: 'Esamas tipas' };
     const editable = { id: 8, title: 'Deleguotas tipas' };
-    const wrapper = mountForm(emptyDuty({ id: 'duty-1', types: [fixed] }), { dutyTypes: [editable] });
+    const wrapper = mountForm(emptyDuty({ id: 'duty-1', types: [fixed] }), {
+      dutyTypes: [editable],
+    });
     expect(wrapper.get('[data-testid="duty-readonly-types"]').text()).toContain('Esamas tipas');
     const picker = wrapper.findComponent({ name: 'TypeTreeMultiSelect' });
     expect(picker.props('types')).toEqual([editable]);
@@ -577,12 +656,16 @@ describe('DutyForm.vue — delegated types', () => {
     picker.vm.$emit('update:modelValue', [8]);
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).types).toEqual([7, 8]);
+    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).types).toEqual([
+      7, 8,
+    ]);
     wrapper.unmount();
   });
 
   it('shows existing types even when none can be assigned', () => {
-    const wrapper = mountForm(emptyDuty({ id: 'duty-1', types: [{ id: 7, title: 'Esamas tipas' }] }));
+    const wrapper = mountForm(
+      emptyDuty({ id: 'duty-1', types: [{ id: 7, title: 'Esamas tipas' }] }),
+    );
     expect(wrapper.get('[data-testid="duty-readonly-types"]').text()).toContain('Esamas tipas');
     expect(wrapper.find('#duty-types').exists()).toBe(false);
     wrapper.unmount();
@@ -590,17 +673,22 @@ describe('DutyForm.vue — delegated types', () => {
 });
 
 describe('DutyForm informational seat count', () => {
-  it.each([null, undefined])('offers a FormFillActions entry in the main column for an unset reference of %s', async (places) => {
-    const wrapper = mountForm(emptyDuty({ places_to_occupy: places }));
-    expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);
-    const add = wrapper.get('[data-testid="form-fill-seat-count"]');
-    expect(add.element.closest('[data-testid="duty-extras-panel"]')).toBeNull();
-    await add.trigger('click');
-    expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
-    wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
-    await nextTick();
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy).toBe(1);
-  });
+  it.each([null, undefined])(
+    'offers a FormFillActions entry in the main column for an unset reference of %s',
+    async (places) => {
+      const wrapper = mountForm(emptyDuty({ places_to_occupy: places }));
+      expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);
+      const add = wrapper.get('[data-testid="form-fill-seat-count"]');
+      expect(add.element.closest('[data-testid="duty-extras-panel"]')).toBeNull();
+      await add.trigger('click');
+      expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
+      wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
+      await nextTick();
+      expect(
+        (wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy,
+      ).toBe(1);
+    },
+  );
 
   it('lets an entered reference be cleared manually', async () => {
     const wrapper = mountForm();
@@ -610,12 +698,16 @@ describe('DutyForm informational seat count', () => {
     await input.setValue('38');
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy).toBe(38);
+    expect(
+      (wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy,
+    ).toBe(38);
 
     await input.setValue('');
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy).toBeNull();
+    expect(
+      (wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy,
+    ).toBeNull();
     expect(wrapper.find('input#places_to_occupy').exists()).toBe(true);
   });
 
@@ -628,26 +720,42 @@ describe('DutyForm informational seat count', () => {
     expect(wrapper.find('[data-testid="form-fill-seat-count"]').exists()).toBe(true);
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
-    expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy).toBeNull();
+    expect(
+      (wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy,
+    ).toBeNull();
     await wrapper.get('[data-testid="form-fill-seat-count"]').trigger('click');
     expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
   });
 
   it('leads another unit to the record, where its representatives are managed, and offers nothing to save', () => {
-    const wrapper = mountForm(emptyDuty({
-      id: 'duty-1',
-      assignable_tenants: [{ id: 2, pivot: { quota: 2 } }],
-      current_users: [
-        { id: 'u1', name: 'Ieva', pivot: { id: 't1', tenant_id: 2 } },
-      ],
-    }), { canEditDuty: false, actingAssignableTenantIds: [2], assignableTenants: [{ id: 2, shortname: 'VU SA IF' }] }, {
-      FormPage: { name: 'FormPage', props: ['mode'], template: '<div><slot /><aside v-if="$slots.aside"><slot name="aside" /></aside></div>' },
-    });
+    const wrapper = mountForm(
+      emptyDuty({
+        id: 'duty-1',
+        assignable_tenants: [{ id: 2, pivot: { quota: 2 } }],
+        current_users: [{ id: 'u1', name: 'Ieva', pivot: { id: 't1', tenant_id: 2 } }],
+      }),
+      {
+        canEditDuty: false,
+        actingAssignableTenantIds: [2],
+        assignableTenants: [{ id: 2, shortname: 'VU SA IF' }],
+      },
+      {
+        FormPage: {
+          name: 'FormPage',
+          props: ['mode'],
+          template: '<div><slot /><aside v-if="$slots.aside"><slot name="aside" /></aside></div>',
+        },
+      },
+    );
 
     expect(wrapper.findComponent({ name: 'FormPage' }).props('mode')).toBe('view');
     expect(wrapper.get('[data-testid="duty-members-panel"]').text()).toContain('Ieva');
-    expect(wrapper.get('[data-testid="assignable-tenants-manage"]').attributes('href')).toContain('duties.show');
-    expect(wrapper.findComponent({ name: 'DutyHoldersPopover' }).props('holders')).toEqual([expect.objectContaining({ name: 'Ieva' })]);
+    expect(wrapper.get('[data-testid="assignable-tenants-manage"]').attributes('href')).toContain(
+      'duties.show',
+    );
+    expect(wrapper.findComponent({ name: 'DutyHoldersPopover' }).props('holders')).toEqual([
+      expect.objectContaining({ name: 'Ieva' }),
+    ]);
   });
 
   it('hides seat editing controls from delegated editors', () => {
@@ -658,9 +766,17 @@ describe('DutyForm informational seat count', () => {
   });
 
   it('reveals an unset input with a validation error and clears the error when removed', async () => {
-    const wrapper = mountForm(emptyDuty(), {}, {
-      FormPage: { name: 'FormPage', emits: ['submit'], template: '<div><slot /><slot name="aside" /></div>' },
-    });
+    const wrapper = mountForm(
+      emptyDuty(),
+      {},
+      {
+        FormPage: {
+          name: 'FormPage',
+          emits: ['submit'],
+          template: '<div><slot /><slot name="aside" /></div>',
+        },
+      },
+    );
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const form = wrapper.emitted('submit:form')!.at(-1)![0] as unknown as {
       errors: { places_to_occupy?: string };
@@ -688,15 +804,27 @@ describe('current members aside', () => {
   }));
 
   it('previews current members for a delegate and opens permitted records in another tab', () => {
-    const wrapper = mountForm(emptyDuty({ id: 'duty-1', current_users: members }), { canEditDuty: false });
+    const wrapper = mountForm(emptyDuty({ id: 'duty-1', current_users: members }), {
+      canEditDuty: false,
+    });
     const panel = wrapper.get('[data-testid="duty-members-panel"]');
 
     expect(panel.text()).toContain('Narys 0');
     expect(panel.text()).toContain('Narys 4');
     expect(panel.text()).not.toContain('Narys 5');
-    expect(panel.findAll('a').find(link => link.text().includes('Narys 0'))).toBeUndefined();
-    expect(panel.findAll('a').find(link => link.text().includes('Narys 1'))?.attributes('target')).toBe('_blank');
-    expect(panel.findAll('a').find(link => link.text().includes('common.show_more'))?.attributes('target')).toBe('_blank');
+    expect(panel.findAll('a').find((link) => link.text().includes('Narys 0'))).toBeUndefined();
+    expect(
+      panel
+        .findAll('a')
+        .find((link) => link.text().includes('Narys 1'))
+        ?.attributes('target'),
+    ).toBe('_blank');
+    expect(
+      panel
+        .findAll('a')
+        .find((link) => link.text().includes('common.show_more'))
+        ?.attributes('target'),
+    ).toBe('_blank');
     wrapper.unmount();
   });
 
@@ -718,8 +846,12 @@ describe('current members aside', () => {
     await wrapper.get('[data-testid="duty-extras-panel"] button').trigger('click');
 
     const select = wrapper.get('#base_duty_id');
-    expect(select.findAll('option').map(option => option.attributes('value'))).toContain('base-1');
-    expect(select.findAll('option').map(option => option.attributes('value'))).not.toContain('base-2');
+    expect(select.findAll('option').map((option) => option.attributes('value'))).toContain(
+      'base-1',
+    );
+    expect(select.findAll('option').map((option) => option.attributes('value'))).not.toContain(
+      'base-2',
+    );
     wrapper.unmount();
   });
 });

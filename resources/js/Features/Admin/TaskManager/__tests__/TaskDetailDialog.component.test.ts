@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { commonStubs } from '@/tests/stubs';
 import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
+import { commonStubs } from '@/tests/stubs';
 import { TaskActionType } from '@/Types/TaskTypes';
 
 import TaskDetailDialog from '../TaskDetailDialog.vue';
@@ -26,7 +26,10 @@ const mountDialog = (task: TaskDisplayData) =>
 
 describe('assignees', () => {
   it('collapses a long assignee list into an expandable avatar group', () => {
-    const users = Array.from({ length: 20 }, (_, index) => ({ id: `u${index}`, name: `User ${index}` }));
+    const users = Array.from({ length: 20 }, (_, index) => ({
+      id: `u${index}`,
+      name: `User ${index}`,
+    }));
     const wrapper = mountDialog(makeTask({ users }));
 
     expect(wrapper.findComponent({ name: 'UsersAvatarGroup' }).props('max')).toBe(5);
@@ -38,8 +41,9 @@ describe('periodicity gap action', () => {
   it('offers one report action for a periodicity gap task and emits it', async () => {
     const wrapper = mountDialog(makeTask({ action_type: TaskActionType.PeriodicityGap }));
 
-    const report = wrapper.findAll('button')
-      .find(button => button.text().includes('tasks.periodicity_gap.report_no_meeting'));
+    const report = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('tasks.periodicity_gap.report_no_meeting'));
     await report!.trigger('click');
 
     expect(wrapper.emitted('report')).toBeTruthy();
@@ -54,12 +58,14 @@ describe('periodicity gap action', () => {
 
 describe('cancelled task', () => {
   it('says it was cancelled and why, and offers no report action', () => {
-    const wrapper = mountDialog(makeTask({
-      action_type: TaskActionType.PeriodicityGap,
-      can_be_manually_completed: false,
-      completed_at: '2026-10-01T10:00:00Z',
-      cancelled_at: '2026-10-01T10:00:00Z',
-    }));
+    const wrapper = mountDialog(
+      makeTask({
+        action_type: TaskActionType.PeriodicityGap,
+        can_be_manually_completed: false,
+        completed_at: '2026-10-01T10:00:00Z',
+        cancelled_at: '2026-10-01T10:00:00Z',
+      }),
+    );
 
     expect(wrapper.get('[data-slot="task-cancelled"]').text()).toContain('tasks.cancelled');
     expect(wrapper.text()).toContain('tasks.cancelled_hint');
@@ -83,10 +89,14 @@ describe('status', () => {
 describe('actions', () => {
   it('hands the page its own actions back and keeps report on its own event', async () => {
     const wrapper = mount(TaskDetailDialog, {
-      props: { open: true, task: makeTask(), actions: [
-        { key: 'report', label: 'Pranešti', shortLabel: 'Pranešti', primary: true },
-        { key: 'delete', label: 'Ištrinti', shortLabel: 'Ištrinti', destructive: true },
-      ] },
+      props: {
+        open: true,
+        task: makeTask(),
+        actions: [
+          { key: 'report', label: 'Pranešti', shortLabel: 'Pranešti', primary: true },
+          { key: 'delete', label: 'Ištrinti', shortLabel: 'Ištrinti', destructive: true },
+        ],
+      },
       global: { stubs: { ...commonStubs } },
     });
 

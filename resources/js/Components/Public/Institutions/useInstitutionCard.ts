@@ -1,9 +1,9 @@
-import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
-import type { ImageData } from '@/Types/media';
 import { TenantType } from '@/Types/enums';
+import type { ImageData } from '@/Types/media';
 import { stripHtmlTags } from '@/Utils/String';
 
 /** Both a public search hit (InstitutionSearchService) and an `Institution` entity fit this shape. */
@@ -29,7 +29,15 @@ export interface InstitutionCardData {
   types?: Array<{ id?: number; slug?: string; title?: string }>;
 }
 
-const ENTITIES: Record<string, string> = { 'nbsp': ' ', 'amp': '&', 'quot': '"', 'apos': '\'', 'lt': '<', 'gt': '>', '#39': '\'' };
+const ENTITIES: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  lt: '<',
+  gt: '>',
+  '#39': "'",
+};
 
 /** Rich descriptions arrive as HTML from entities; cards show them as one plain paragraph. */
 export function toPlainText(value: unknown): string | null {
@@ -38,7 +46,9 @@ export function toPlainText(value: unknown): string | null {
   }
 
   // Block boundaries become spaces so adjacent paragraphs don't fuse into one word.
-  const text = stripHtmlTags(value.replace(/<(br|\/(p|div|li|h[1-6]|blockquote|tr|td))\b[^>]*>/gi, ' '))
+  const text = stripHtmlTags(
+    value.replace(/<(br|\/(p|div|li|h[1-6]|blockquote|tr|td))\b[^>]*>/gi, ' '),
+  )
     .replace(/&(nbsp|amp|quot|apos|lt|gt|#39);/g, (_, entity: string) => ENTITIES[entity] ?? '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -71,7 +81,9 @@ export function useInstitutionCard(
     const { id, alias, tenant } = toValue(institution);
     const lang = page.props.app?.locale || 'lt';
     // PKP tenants have no site of their own; their contacts live on www.
-    const subdomain = isMainOrPkp.value ? 'www' : (tenant?.alias || resolveTenantSubdomain(tenant?.id ?? undefined));
+    const subdomain = isMainOrPkp.value
+      ? 'www'
+      : tenant?.alias || resolveTenantSubdomain(tenant?.id ?? undefined);
 
     // A padalinys's own institution is its office; visitors come for the coordinators.
     if (alias && tenant?.type === TenantType.Padalinys && alias === tenant.alias) {
@@ -89,7 +101,7 @@ export function useInstitutionCard(
 
     // A PKP tenant's shortname is the project itself, which the title already says.
     return [
-      types?.find(type => type.title && !omitted.includes(type.slug ?? ''))?.title,
+      types?.find((type) => type.title && !omitted.includes(type.slug ?? ''))?.title,
       tenant?.type === TenantType.Pkp ? null : tenant?.shortname,
     ].filter((part): part is string => Boolean(part));
   });

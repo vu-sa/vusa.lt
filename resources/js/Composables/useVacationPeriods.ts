@@ -97,14 +97,16 @@ export function useVacationPeriods() {
     const last = Math.max(...missing);
     const key = `${first}-${last}`;
 
-    const request = pendingRequests.get(key) ?? fetchYears(first, last)
-      .catch(() => {
-        // Allow a later range change to retry.
-        for (const year of missing) {
-          periodsByYear.delete(year);
-        }
-      })
-      .finally(() => pendingRequests.delete(key));
+    const request =
+      pendingRequests.get(key) ??
+      fetchYears(first, last)
+        .catch(() => {
+          // Allow a later range change to retry.
+          for (const year of missing) {
+            periodsByYear.delete(year);
+          }
+        })
+        .finally(() => pendingRequests.delete(key));
 
     pendingRequests.set(key, request);
 
@@ -116,7 +118,7 @@ export function useVacationPeriods() {
    * of its days fall inside the range.
    */
   function periodsInRange(from: Date, to: Date): VacationPeriod[] {
-    return periods.value.filter(period => period.start <= to && period.end >= from);
+    return periods.value.filter((period) => period.start <= to && period.end >= from);
   }
 
   return { periods, ensureYears, periodsInRange };

@@ -8,8 +8,10 @@ import { renderPage } from '@/mocks/renderPage';
 
 import CalendarEvent from './CalendarEvent.vue';
 
-const states = [...Object.keys(calendarEvents), 'meetingWithoutPage'] as Array<keyof typeof calendarEvents | 'meetingWithoutPage'>;
-type State = typeof states[number];
+const states = [...Object.keys(calendarEvents), 'meetingWithoutPage'] as Array<
+  keyof typeof calendarEvents | 'meetingWithoutPage'
+>;
+type State = (typeof states)[number];
 const page = publicPage({ component: 'Public/CalendarEvent' });
 
 /**
@@ -26,13 +28,19 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   args: { state: 'upcoming' },
   render: renderPage<{ state: State }>(CalendarEvent, {
     props: ({ state }) => {
-      const { record, row } = calendarEvents[state === 'meetingWithoutPage' ? 'meetingLinked' : state];
+      const { record, row } =
+        calendarEvents[state === 'meetingWithoutPage' ? 'meetingLinked' : state];
 
       return {
         event: record,
-        calendar: Object.values(calendarEvents).filter(event => event.record.id !== record.id).slice(0, 4).map(event => event.row),
+        calendar: Object.values(calendarEvents)
+          .filter((event) => event.record.id !== record.id)
+          .slice(0, 4)
+          .map((event) => event.row),
         googleLink: row.googleLink,
-        meeting: record.meeting_id ? { ...calendarMeeting, is_publicly_visible: state !== 'meetingWithoutPage' } : null,
+        meeting: record.meeting_id
+          ? { ...calendarMeeting, is_publicly_visible: state !== 'meetingWithoutPage' }
+          : null,
       };
     },
   }),
@@ -50,5 +58,9 @@ export const NoImage = meta.story({ args: { state: 'noImage' } });
 export const MeetingLinked = meta.story({ args: { state: 'meetingLinked' } });
 /** The meeting has no public page, so its decisions are shown on the event. */
 export const MeetingWithoutPage = meta.story({ args: { state: 'meetingWithoutPage' } });
-export const MeetingPhone = meta.story({ ...phoneStory, args: { state: 'meetingLinked' }, tags: ['variant'] });
+export const MeetingPhone = meta.story({
+  ...phoneStory,
+  args: { state: 'meetingLinked' },
+  tags: ['variant'],
+});
 export const Phone = meta.story({ ...phoneStory });

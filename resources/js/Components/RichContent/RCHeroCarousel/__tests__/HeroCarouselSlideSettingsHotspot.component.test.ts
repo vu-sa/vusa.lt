@@ -1,13 +1,13 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import type { HeroCarousel } from '@/Types/contentParts';
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
+import type { HeroCarousel } from '@/Types/contentParts';
 
-import HeroCarouselSlideSettingsHotspot from '../HeroCarouselSlideSettingsHotspot.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import HeroCarouselSlideSettingsHotspot from '../HeroCarouselSlideSettingsHotspot.vue';
 
 type Slide = HeroCarousel['json_content'][number];
 
@@ -19,7 +19,8 @@ const stubs = {
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -73,7 +74,7 @@ describe('HeroCarouselSlideSettingsHotspot', () => {
     hotspots.openPopover('carousel-1:slide-0:settings');
     await wrapper.vm.$nextTick();
 
-    const options = wrapper.findAll('option').map(o => o.attributes('value'));
+    const options = wrapper.findAll('option').map((o) => o.attributes('value'));
     expect(options).toContain('start');
     expect(options).toContain('center');
     expect(options).not.toContain('end');
@@ -97,7 +98,7 @@ describe('HeroCarouselSlideSettingsHotspot', () => {
     await wrapper.vm.$nextTick();
 
     const scrimSelect = wrapper.findAll('select')[1]!;
-    const options = scrimSelect.findAll('option').map(o => o.attributes('value'));
+    const options = scrimSelect.findAll('option').map((o) => o.attributes('value'));
     expect(options).toEqual(['default', 'light', 'medium', 'strong', 'dark']);
 
     await scrimSelect.setValue('default');

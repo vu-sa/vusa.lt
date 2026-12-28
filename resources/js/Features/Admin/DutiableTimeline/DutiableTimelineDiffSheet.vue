@@ -28,10 +28,12 @@
 
         <!-- The headline number: whether the batch actually removed the drift it was for. -->
         <p v-if="hasDiagnosticsDelta" class="border-b border-border px-4 py-2 text-xs font-medium">
-          {{ $t('dutiables.timeline.diff.diagnostics_delta', {
-            before: plan.diagnostics_before.length,
-            after: plan.diagnostics_after.length,
-          }) }}
+          {{
+            $t('dutiables.timeline.diff.diagnostics_delta', {
+              before: plan.diagnostics_before.length,
+              after: plan.diagnostics_after.length,
+            })
+          }}
         </p>
 
         <Alert v-if="plan.self_affecting" variant="destructive" class="mx-4 mt-3">
@@ -41,7 +43,10 @@
         </Alert>
 
         <ScrollArea class="min-h-0 flex-1 px-4">
-          <p v-if="plan.changes.length === 0" class="py-8 text-center text-sm text-muted-foreground">
+          <p
+            v-if="plan.changes.length === 0"
+            class="py-8 text-center text-sm text-muted-foreground"
+          >
             {{ $t('dutiables.timeline.diff.no_changes') }}
           </p>
 
@@ -64,14 +69,33 @@
               <div class="mt-1 flex flex-wrap items-center gap-2 text-xs tabular-nums">
                 <span class="text-muted-foreground">{{ formatPeriod(change.before) }}</span>
                 <ArrowRight class="size-3 text-muted-foreground" />
-                <span :class="change.blocked ? 'text-muted-foreground line-through' : 'text-status-attention'">
+                <span
+                  :class="
+                    change.blocked ? 'text-muted-foreground line-through' : 'text-status-attention'
+                  "
+                >
                   {{ formatPeriod(change.after) }}
                 </span>
               </div>
 
               <ul v-if="change.derived.length > 0" class="mt-1 space-y-0.5 pl-4">
-                <li v-for="derived in change.derived" :key="derived.id" class="text-xs text-muted-foreground">
-                  ↳ {{ timelineDutyName({ ...change, duty_name: derived.duty_name, use_original_duty_name: derived.use_original_duty_name }, usePage().props.app.locale) }} · {{ formatPeriod(derived) }}
+                <li
+                  v-for="derived in change.derived"
+                  :key="derived.id"
+                  class="text-xs text-muted-foreground"
+                >
+                  ↳
+                  {{
+                    timelineDutyName(
+                      {
+                        ...change,
+                        duty_name: derived.duty_name,
+                        use_original_duty_name: derived.use_original_duty_name,
+                      },
+                      usePage().props.app.locale,
+                    )
+                  }}
+                  · {{ formatPeriod(derived) }}
                 </li>
               </ul>
             </li>
@@ -93,18 +117,25 @@
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import { ArrowRight } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { ScrollArea } from '@/Components/ui/scroll-area';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/Components/ui/sheet';
 import { Skeleton } from '@/Components/ui/skeleton';
 
-import type { TimelinePlanPayload } from './types';
 import { timelineDutyName } from './dutyNames';
+import type { TimelinePlanPayload } from './types';
 
 const props = defineProps<{
   open: boolean;
@@ -115,14 +146,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  'confirm': [];
+  confirm: [];
 }>();
 
 const canConfirm = computed(() => (props.plan?.summary.changed ?? 0) > 0);
 
 /** Only worth showing once the diagnostics producer exists; otherwise both sides are 0. */
 const hasDiagnosticsDelta = computed(
-  () => (props.plan?.diagnostics_before.length ?? 0) + (props.plan?.diagnostics_after.length ?? 0) > 0,
+  () =>
+    (props.plan?.diagnostics_before.length ?? 0) + (props.plan?.diagnostics_after.length ?? 0) > 0,
 );
 
 function formatPeriod(period: { start_date: string; end_date: string | null }): string {

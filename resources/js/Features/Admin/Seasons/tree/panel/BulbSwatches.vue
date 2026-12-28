@@ -15,7 +15,10 @@
       data-swatch="none"
       @click="color = null"
     >
-      <span class="absolute top-1/2 left-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-muted-foreground" aria-hidden="true" />
+      <span
+        class="absolute top-1/2 left-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-muted-foreground"
+        aria-hidden="true"
+      />
     </button>
     <button
       v-for="(swatch, index) in swatches"
@@ -33,7 +36,12 @@
       :data-swatch="swatch"
       @click="color = swatch"
     >
-      <span v-if="marks?.[swatch]" class="mx-auto block size-2.5 rounded-full" :style="{ backgroundColor: marks[swatch] }" aria-hidden="true" />
+      <span
+        v-if="marks?.[swatch]"
+        class="mx-auto block size-2.5 rounded-full"
+        :style="{ backgroundColor: marks[swatch] }"
+        aria-hidden="true"
+      />
     </button>
     <label
       v-if="custom"
@@ -52,7 +60,7 @@
         :value="color && color.startsWith('#') ? color : '#000000'"
         :aria-label="$t('season.tree.custom_color')"
         @input="color = ($event.target as HTMLInputElement).value"
-      >
+      />
     </label>
   </div>
 </template>
@@ -64,35 +72,41 @@ import { computed } from 'vue';
 
 import { BULB_SWATCHES, isRainbowBulb, RAINBOW_BULB_STOPS } from '../ornament/types';
 
-const props = withDefaults(defineProps<{
-  label: string;
-  /** Offers "none" first. */
-  optional?: boolean;
-  swatches?: readonly string[];
-  /** A colour picker after the swatches. */
-  custom?: boolean;
-  /** A dot on a swatch: the VU SA bauble shows its seal colour this way. */
-  marks?: Readonly<Record<string, string>>;
-}>(), {
-  optional: false,
-  swatches: () => BULB_SWATCHES,
-  custom: true,
-  marks: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    /** Offers "none" first. */
+    optional?: boolean;
+    swatches?: readonly string[];
+    /** A colour picker after the swatches. */
+    custom?: boolean;
+    /** A dot on a swatch: the VU SA bauble shows its seal colour this way. */
+    marks?: Readonly<Record<string, string>>;
+  }>(),
+  {
+    optional: false,
+    swatches: () => BULB_SWATCHES,
+    custom: true,
+    marks: undefined,
+  },
+);
 
 const color = defineModel<string | null>({ required: true });
 
 const isCustom = computed(() => color.value !== null && !props.swatches.includes(color.value));
 
-const RAINBOW_SWATCH_BACKGROUND = `linear-gradient(180deg, ${RAINBOW_BULB_STOPS.map((stop, index) => {
-  const start = (index * 100) / RAINBOW_BULB_STOPS.length;
-  const end = ((index + 1) * 100) / RAINBOW_BULB_STOPS.length;
-  return `${stop} ${start.toFixed(2)}%, ${stop} ${end.toFixed(2)}%`;
-}).join(', ')})`;
+const RAINBOW_SWATCH_BACKGROUND = `linear-gradient(180deg, ${RAINBOW_BULB_STOPS.map(
+  (stop, index) => {
+    const start = (index * 100) / RAINBOW_BULB_STOPS.length;
+    const end = ((index + 1) * 100) / RAINBOW_BULB_STOPS.length;
+    return `${stop} ${start.toFixed(2)}%, ${stop} ${end.toFixed(2)}%`;
+  },
+).join(', ')})`;
 
-const swatchStyle = (swatch: string) => (isRainbowBulb(swatch)
-  ? { backgroundImage: RAINBOW_SWATCH_BACKGROUND }
-  : { backgroundColor: swatch });
+const swatchStyle = (swatch: string) =>
+  isRainbowBulb(swatch)
+    ? { backgroundImage: RAINBOW_SWATCH_BACKGROUND }
+    : { backgroundColor: swatch };
 
 const SWATCH_NAMES: Readonly<Record<string, string>> = {
   '#bb061e': 'red',
@@ -111,7 +125,7 @@ const SWATCH_NAMES: Readonly<Record<string, string>> = {
   '#d97b93': 'pink',
   '#d9d4c7': 'cream',
   '#2f3b4a': 'navy',
-  'rainbow': 'rainbow',
+  rainbow: 'rainbow',
 };
 
 const swatchLabel = (swatch: string, index: number) => {

@@ -3,7 +3,7 @@
   <div
     role="radiogroup"
     :aria-label="label"
-    class="inline-flex h-9 max-w-full shrink-0 overflow-x-auto rounded-md border u-control-ground p-0.5 [scrollbar-width:none] pointer-coarse:h-11"
+    class="inline-flex h-9 max-w-full shrink-0 [scrollbar-width:none] overflow-x-auto rounded-md border u-control-ground p-0.5 pointer-coarse:h-11"
     data-slot="statistics-mode-switch"
   >
     <button
@@ -14,7 +14,13 @@
       :aria-checked="option.active"
       :data-filter-id="option.id"
       :data-testid="testIdPrefix ? `${testIdPrefix}-${option.id}` : undefined"
-      :class="cn(segmentVariants(), 'shrink-0 whitespace-nowrap font-medium normal-case tracking-normal', option.active && 'bg-foreground/10 font-semibold text-foreground')"
+      :class="
+        cn(
+          segmentVariants(),
+          'shrink-0 font-medium tracking-normal whitespace-nowrap normal-case',
+          option.active && 'bg-foreground/10 font-semibold text-foreground',
+        )
+      "
       @click="option.active || emit('toggle', option.id)"
     >
       {{ option.label }}

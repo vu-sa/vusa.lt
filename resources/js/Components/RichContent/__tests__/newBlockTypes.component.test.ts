@@ -1,15 +1,15 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
 import { mount, type VueWrapper } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { reactive } from 'vue';
 
-import CardStackEditor from '../Types/CardStackEditor.vue';
-import CarouselSlideDeckEditor from '../Types/CarouselSlideDeckEditor.vue';
-import PhotoGalleryGridEditor from '../Types/PhotoGalleryGridEditor.vue';
-import ImageGridDisplay from '../Types/ImageGridDisplay.vue';
 import CardStackDisplay from '../RCCardStack/CardStackDisplay.vue';
 import CarouselSlideDeckDisplay from '../RCCarouselSlideDeck/CarouselSlideDeckDisplay.vue';
 import PhotoGalleryGridDisplay from '../RCPhotoGalleryGrid/PhotoGalleryGridDisplay.vue';
 import { createContentItem } from '../Types';
+import CardStackEditor from '../Types/CardStackEditor.vue';
+import CarouselSlideDeckEditor from '../Types/CarouselSlideDeckEditor.vue';
+import ImageGridDisplay from '../Types/ImageGridDisplay.vue';
+import PhotoGalleryGridEditor from '../Types/PhotoGalleryGridEditor.vue';
 
 /**
  * Regression coverage for the three content types that shipped broken:
@@ -20,7 +20,7 @@ import { createContentItem } from '../Types';
 
 /** $t is mocked to return the key verbatim (see tests/setup.ts), so buttons render their i18n key as text. */
 function findButtonByText(wrapper: VueWrapper, key: string) {
-  const match = wrapper.findAll('button').find(b => b.text().includes(key));
+  const match = wrapper.findAll('button').find((b) => b.text().includes(key));
   if (!match) throw new Error(`No button found containing text "${key}"`);
   return match;
 }
@@ -112,7 +112,12 @@ describe('carousel-slide-deck', () => {
             // deliberately no `decorations`
           },
         ],
-        options: { autoplay: false, autoplayDelay: 8000, showNavigation: true, showThumbnails: true },
+        options: {
+          autoplay: false,
+          autoplayDelay: 8000,
+          showNavigation: true,
+          showThumbnails: true,
+        },
       },
       global: { stubs: { TiptapEditor: true } },
     });
@@ -131,7 +136,10 @@ describe('carousel-slide-deck', () => {
           icon: 'info',
           badge: 'Badge',
           title: 'Title',
-          description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }] },
+          description: {
+            type: 'doc',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
+          },
           imageSrc: '/images/x.webp',
           imageAlt: '',
           imageLeft: false,
@@ -142,7 +150,15 @@ describe('carousel-slide-deck', () => {
     };
     const wrapper = mount(CarouselSlideDeckDisplay, {
       props: { element },
-      global: { stubs: { Carousel: { template: '<div><slot /></div>' }, CarouselContent: { template: '<div><slot /></div>' }, CarouselItem: { template: '<div><slot /></div>' }, CarouselNext: true, CarouselPrevious: true } },
+      global: {
+        stubs: {
+          Carousel: { template: '<div><slot /></div>' },
+          CarouselContent: { template: '<div><slot /></div>' },
+          CarouselItem: { template: '<div><slot /></div>' },
+          CarouselNext: true,
+          CarouselPrevious: true,
+        },
+      },
     });
     expect(wrapper.text()).toContain('Hi');
   });
@@ -152,7 +168,15 @@ describe('carousel-slide-deck', () => {
     const element = {
       type: 'carousel-slide-deck',
       json_content: [
-        { icon: 'info', badge: 'B', title: 'T', description: '', imageSrc: '/x.webp', imageAlt: '', imageLeft: false },
+        {
+          icon: 'info',
+          badge: 'B',
+          title: 'T',
+          description: '',
+          imageSrc: '/x.webp',
+          imageAlt: '',
+          imageLeft: false,
+        },
       ],
       options: { autoplay: '0', autoplayDelay: '8000', showNavigation: '0', showThumbnails: '0' },
     };
@@ -187,7 +211,7 @@ describe('photo-gallery', () => {
     });
 
     const columns = wrapper.find('[aria-label="rich-content.columns"]');
-    const twoColumns = columns.findAll('button').find(button => button.text() === '2')!;
+    const twoColumns = columns.findAll('button').find((button) => button.text() === '2')!;
     await twoColumns.trigger('click');
 
     expect(twoColumns.attributes('aria-pressed')).toBe('true');
@@ -202,7 +226,8 @@ describe('photo-gallery', () => {
     const stubs = {
       TiptapImageButton: {
         emits: ['submit:object'],
-        template: '<button class="image-btn-stub" @click="$emit(\'submit:object\', { src: \'/new.jpg\', alt: \'New alt\', title: \'\' })"><slot /></button>',
+        template:
+          "<button class=\"image-btn-stub\" @click=\"$emit('submit:object', { src: '/new.jpg', alt: 'New alt', title: '' })\"><slot /></button>",
       },
     };
     const item = createContentItem('photo-gallery');
@@ -220,14 +245,22 @@ describe('photo-gallery', () => {
   it('display distributes images round-robin and opens the lightbox at the clicked index', async () => {
     const element = {
       type: 'photo-gallery',
-      json_content: Array.from({ length: 6 }, (_, i) => ({ src: `/img-${i}.webp`, alt: `img ${i}`, heightClass: 'h-52', decorations: [] })),
+      json_content: Array.from({ length: 6 }, (_, i) => ({
+        src: `/img-${i}.webp`,
+        alt: `img ${i}`,
+        heightClass: 'h-52',
+        decorations: [],
+      })),
       options: { columns: '3' as const, gap: 'medium' as const, showLightbox: true },
     };
     const wrapper = mount(PhotoGalleryGridDisplay, {
       props: { element },
       global: {
         stubs: {
-          VueEasyLightbox: { props: ['index', 'visible'], template: '<div data-testid="lightbox" :data-index="index" :data-visible="visible" />' },
+          VueEasyLightbox: {
+            props: ['index', 'visible'],
+            template: '<div data-testid="lightbox" :data-index="index" :data-visible="visible" />',
+          },
         },
       },
     });
@@ -255,14 +288,20 @@ describe('photo-gallery', () => {
       },
       global: {
         stubs: {
-          RCImageHotspot: { emits: ['update:image'], template: '<button class="gallery-hotspot" @click="$emit(\'update:image\', { src: \'/new.webp\', alt: \'New\', title: \'\' })" />' },
+          RCImageHotspot: {
+            emits: ['update:image'],
+            template:
+              "<button class=\"gallery-hotspot\" @click=\"$emit('update:image', { src: '/new.webp', alt: 'New', title: '' })\" />",
+          },
           VueEasyLightbox: true,
         },
       },
     });
 
     await wrapper.find('.gallery-hotspot').trigger('click');
-    const updated = wrapper.emitted('update:element')?.at(-1)?.[0] as { json_content: { src: string; alt: string }[] };
+    const updated = wrapper.emitted('update:element')?.at(-1)?.[0] as {
+      json_content: { src: string; alt: string }[];
+    };
     expect(updated.json_content[0]).toMatchObject({ src: '/new.webp', alt: 'New' });
   });
 
@@ -271,7 +310,9 @@ describe('photo-gallery', () => {
       props: {
         element: {
           type: 'photo-gallery',
-          json_content: [{ src: '/photo.webp', alt: 'Photo', heightClass: 'h-52', decorations: [] }],
+          json_content: [
+            { src: '/photo.webp', alt: 'Photo', heightClass: 'h-52', decorations: [] },
+          ],
           options: { columns: '2', gap: 'medium', showLightbox: true },
         },
         editable: true,
@@ -292,7 +333,9 @@ describe('photo-gallery', () => {
       props: {
         element: {
           type: 'photo-gallery',
-          json_content: [{ src: '/photo.webp', alt: 'Photo', heightClass: 'h-52', decorations: [] }],
+          json_content: [
+            { src: '/photo.webp', alt: 'Photo', heightClass: 'h-52', decorations: [] },
+          ],
           options: { columns: '2', gap: 'medium', showLightbox: true },
         },
         editable: true,
@@ -302,7 +345,8 @@ describe('photo-gallery', () => {
     // RCAddPlaceholder is lazy-loaded (see PhotoGalleryGridDisplay.vue) — resolving that
     // dynamic import can take longer than a single flush, so poll for it.
     await vi.waitFor(() => {
-      if (!wrapper.find('button[aria-label="rich-content.add_image"]').exists()) throw new Error('not ready');
+      if (!wrapper.find('button[aria-label="rich-content.add_image"]').exists())
+        throw new Error('not ready');
     });
 
     expect(wrapper.find('button[aria-label="rich-content.add_image"]').exists()).toBe(true);
@@ -310,7 +354,11 @@ describe('photo-gallery', () => {
 });
 
 describe('image-grid', () => {
-  const lightboxStub = { props: ['index', 'visible', 'imgs'], template: '<div data-testid="lightbox" :data-index="index" :data-visible="visible" :data-count="imgs.length" />' };
+  const lightboxStub = {
+    props: ['index', 'visible', 'imgs'],
+    template:
+      '<div data-testid="lightbox" :data-index="index" :data-visible="visible" :data-count="imgs.length" />',
+  };
   const element = {
     json_content: [
       { colspan: 'col-span-2' as const, image: '/a.webp', alt: 'A' },
@@ -321,32 +369,48 @@ describe('image-grid', () => {
   };
 
   it('opens the clicked photo full screen, skipping empty tiles', async () => {
-    const wrapper = mount(ImageGridDisplay, { props: { element }, global: { stubs: { VueEasyLightbox: lightboxStub } } });
+    const wrapper = mount(ImageGridDisplay, {
+      props: { element },
+      global: { stubs: { VueEasyLightbox: lightboxStub } },
+    });
     expect(wrapper.find('[data-testid="lightbox"]').exists()).toBe(false);
 
     const buttons = wrapper.findAll('button');
     expect(buttons).toHaveLength(2);
     await buttons[1]!.trigger('click');
 
-    expect(wrapper.get('[data-testid="lightbox"]').attributes()).toMatchObject({ 'data-index': '1', 'data-visible': 'true', 'data-count': '2' });
+    expect(wrapper.get('[data-testid="lightbox"]').attributes()).toMatchObject({
+      'data-index': '1',
+      'data-visible': 'true',
+      'data-count': '2',
+    });
   });
 
   it('updates an image from its full-screen hotspot', async () => {
     const wrapper = mount(ImageGridDisplay, {
       props: {
-        element: { json_content: [{ colspan: 'col-span-2', image: '/old.webp', alt: 'Old' }], options: null },
+        element: {
+          json_content: [{ colspan: 'col-span-2', image: '/old.webp', alt: 'Old' }],
+          options: null,
+        },
         editable: true,
         blockKey: 'grid-1',
       },
       global: {
         stubs: {
-          RCImageHotspot: { emits: ['update:image'], template: '<button class="grid-hotspot" @click="$emit(\'update:image\', { src: \'/new.webp\', alt: \'New\', title: \'\' })" />' },
+          RCImageHotspot: {
+            emits: ['update:image'],
+            template:
+              "<button class=\"grid-hotspot\" @click=\"$emit('update:image', { src: '/new.webp', alt: 'New', title: '' })\" />",
+          },
         },
       },
     });
 
     await wrapper.find('.grid-hotspot').trigger('click');
-    const updated = wrapper.emitted('update:element')?.at(-1)?.[0] as { json_content: { image: string; alt: string }[] };
+    const updated = wrapper.emitted('update:element')?.at(-1)?.[0] as {
+      json_content: { image: string; alt: string }[];
+    };
     expect(updated.json_content[0]).toMatchObject({ image: '/new.webp', alt: 'New' });
   });
 });

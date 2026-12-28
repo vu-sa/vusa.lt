@@ -1,12 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import ShowMailingList from '@/Pages/Admin/MailingLists/ShowMailingList.vue';
-import type { MailingListDiffPayload } from '@/Features/Admin/MailingLists/types';
-import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
 import RecordFactStrip from '@/Components/Patterns/RecordFactStrip.vue';
+import type { MailingListDiffPayload } from '@/Features/Admin/MailingLists/types';
+import ShowMailingList from '@/Pages/Admin/MailingLists/ShowMailingList.vue';
 import { commonStubs } from '@/tests/stubs';
+import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -17,7 +17,10 @@ const diff: MailingListDiffPayload = {
   preview_token: 'review-1',
 };
 
-function mountPage(preview?: MailingListDiffPayload, can: { view?: boolean; update: boolean } = { update: true }) {
+function mountPage(
+  preview?: MailingListDiffPayload,
+  can: { view?: boolean; update: boolean } = { update: true },
+) {
   return mount(ShowMailingList, {
     props: {
       mailingList: {
@@ -51,11 +54,22 @@ function mountPage(preview?: MailingListDiffPayload, can: { view?: boolean; upda
         ...commonStubs,
         RecordPage: {
           name: 'RecordPage',
-          props: ['primaryAction', 'overflowActions', 'sections', 'historySubject', 'facts', 'factsDensity'],
+          props: [
+            'primaryAction',
+            'overflowActions',
+            'sections',
+            'historySubject',
+            'facts',
+            'factsDensity',
+          ],
           emits: ['action'],
           template: `<div><button v-if="primaryAction" data-testid="primary" :data-action="primaryAction.key" @click="$emit('action', primaryAction.key)">{{ primaryAction.label }}</button></div>`,
         },
-        MailingListSheetForm: { name: 'MailingListSheetForm', props: ['open'], template: '<div />' },
+        MailingListSheetForm: {
+          name: 'MailingListSheetForm',
+          props: ['open'],
+          template: '<div />',
+        },
         ConfirmDialog: {
           props: ['open', 'description'],
           emits: ['confirm', 'update:open'],
@@ -71,31 +85,40 @@ beforeEach(() => vi.clearAllMocks());
 describe('mailing list review', () => {
   it('keeps recipient counts in the tab and puts sync state and time in one compact fact', async () => {
     const wrapper = mountPage();
-    await wrapper.setProps({ mailingList: {
-      ...wrapper.props('mailingList'),
-      mode: MailingListMode.Managed,
-      last_sync_status: MailingListSyncStatus.Synced,
-      last_synced_at: '2026-10-01T10:00:00+03:00',
-    } });
+    await wrapper.setProps({
+      mailingList: {
+        ...wrapper.props('mailingList'),
+        mode: MailingListMode.Managed,
+        last_sync_status: MailingListSyncStatus.Synced,
+        last_synced_at: '2026-10-01T10:00:00+03:00',
+      },
+    });
     const page = wrapper.getComponent({ name: 'RecordPage' });
-    const strip = mount(RecordFactStrip, { props: { facts: page.props('facts'), density: page.props('factsDensity') } });
+    const strip = mount(RecordFactStrip, {
+      props: { facts: page.props('facts'), density: page.props('factsDensity') },
+    });
 
     expect(strip.find('[data-fact="members"]').exists()).toBe(false);
-    expect(page.props('sections')).toContainEqual(expect.objectContaining({ value: 'gavejai', count: 1 }));
+    expect(page.props('sections')).toContainEqual(
+      expect.objectContaining({ value: 'gavejai', count: 1 }),
+    );
     const sync = strip.get('[data-fact="synced"]');
     expect(sync.attributes('data-status-role')).toBe('success');
     expect(sync.get('dd').text()).toContain('·');
     expect(sync.find('[data-slot="fact-value"]').exists()).toBe(false);
   });
 
-  it.each([undefined, { error: 'Unavailable' }])('requests a preview before offering activation', async (preview) => {
-    const wrapper = mountPage(preview);
-    expect(wrapper.find('[data-testid="primary"]').attributes('data-action')).toBe('preview');
-    await wrapper.find('[data-testid="primary"]').trigger('click');
-    expect(wrapper.find('[data-testid="review"]').exists()).toBe(false);
-    expect(router.reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['diff'] }));
-    expect(router.patch).not.toHaveBeenCalled();
-  });
+  it.each([undefined, { error: 'Unavailable' }])(
+    'requests a preview before offering activation',
+    async (preview) => {
+      const wrapper = mountPage(preview);
+      expect(wrapper.find('[data-testid="primary"]').attributes('data-action')).toBe('preview');
+      await wrapper.find('[data-testid="primary"]').trigger('click');
+      expect(wrapper.find('[data-testid="review"]').exists()).toBe(false);
+      expect(router.reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['diff'] }));
+      expect(router.patch).not.toHaveBeenCalled();
+    },
+  );
 
   it('requires confirmation and submits the reviewed token only once while pending', async () => {
     const wrapper = mountPage(diff);
@@ -105,7 +128,11 @@ describe('mailing list review', () => {
     await wrapper.find('[data-testid="confirm"]').trigger('click');
     await wrapper.find('[data-testid="confirm"]').trigger('click');
     expect(router.patch).toHaveBeenCalledTimes(1);
-    expect(router.patch).toHaveBeenCalledWith(expect.any(String), { mode: 'managed', preview_token: 'review-1' }, expect.objectContaining({ preserveScroll: true, except: ['messages'] }));
+    expect(router.patch).toHaveBeenCalledWith(
+      expect.any(String),
+      { mode: 'managed', preview_token: 'review-1' },
+      expect.objectContaining({ preserveScroll: true, except: ['messages'] }),
+    );
   });
 
   it('closes an approval when the preview changes', async () => {
@@ -125,15 +152,18 @@ describe('mailing list review', () => {
   });
 });
 
-it.each([true, false])('opens the mailing list edit sheet from its collection link only when allowed (%s)', async (allowed) => {
-  window.history.replaceState({}, '', '/mano/mailingLists/list-1?action=edit');
-  const wrapper = mountPage(undefined, { update: allowed });
-  await wrapper.vm.$nextTick();
-  expect(wrapper.findComponent({ name: 'MailingListSheetForm' }).props('open')).toBe(allowed);
-  if (allowed) expect(new URLSearchParams(window.location.search).has('action')).toBe(false);
-  wrapper.unmount();
-  window.history.replaceState({}, '', '/');
-});
+it.each([true, false])(
+  'opens the mailing list edit sheet from its collection link only when allowed (%s)',
+  async (allowed) => {
+    window.history.replaceState({}, '', '/mano/mailingLists/list-1?action=edit');
+    const wrapper = mountPage(undefined, { update: allowed });
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findComponent({ name: 'MailingListSheetForm' }).props('open')).toBe(allowed);
+    if (allowed) expect(new URLSearchParams(window.location.search).has('action')).toBe(false);
+    wrapper.unmount();
+    window.history.replaceState({}, '', '/');
+  },
+);
 
 describe('mailing list archive', () => {
   it('says when older messages could not be loaded and lets the same button retry', async () => {
@@ -150,7 +180,8 @@ describe('mailing list archive', () => {
           Deferred: { template: '<div><slot /></div>' },
           InfiniteScroll: {
             setup: () => ({ fetchNext }),
-            template: '<div><slot name="next" :loading="false" :has-more="true" :failed="true" :fetch="fetchNext" /></div>',
+            template:
+              '<div><slot name="next" :loading="false" :has-more="true" :failed="true" :fetch="fetchNext" /></div>',
           },
         },
       },

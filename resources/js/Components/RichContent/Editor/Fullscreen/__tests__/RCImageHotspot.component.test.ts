@@ -29,7 +29,9 @@ describe('RCImageHotspot', () => {
     hotspots.openPopover('gallery-1:image-0');
     await wrapper.vm.$nextTick();
 
-    const deleteButton = wrapper.findAll('button').find(button => button.text().includes('rich-content.delete_image'));
+    const deleteButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.delete_image'));
     await deleteButton!.trigger('click');
 
     expect(wrapper.emitted('delete')).toHaveLength(1);
@@ -50,7 +52,9 @@ describe('RCImageHotspot', () => {
     hotspots.openPopover('gallery-1:image-0');
     await wrapper.vm.$nextTick();
 
-    const deleteButton = wrapper.findAll('button').find(button => button.text().includes('rich-content.delete_image'));
+    const deleteButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.delete_image'));
     expect(deleteButton!.attributes('disabled')).toBeDefined();
     await deleteButton!.trigger('click');
 

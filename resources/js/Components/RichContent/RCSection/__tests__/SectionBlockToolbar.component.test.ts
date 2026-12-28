@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
-import SectionBlockToolbar from '../SectionBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import SectionBlockToolbar from '../SectionBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {
@@ -18,7 +18,8 @@ const stubs = {
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },

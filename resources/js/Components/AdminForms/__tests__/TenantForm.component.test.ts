@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
 import { trans as $t } from 'laravel-vue-i18n';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -30,7 +30,12 @@ const tenant: EditableTenant = {
   created_at: null,
   updated_at: null,
 };
-const hit = normalizeHit('institutions', { id: '01NEW', name_lt: 'entity_actions.new:institution', tenant_shortname: 'VU SA MIF', is_active: true });
+const hit = normalizeHit('institutions', {
+  id: '01NEW',
+  name_lt: 'entity_actions.new:institution',
+  tenant_shortname: 'VU SA MIF',
+  is_active: true,
+});
 
 let form: ReturnType<typeof createMockForm>;
 beforeEach(() => {
@@ -40,14 +45,27 @@ beforeEach(() => {
   }) as never);
 });
 
-const mountForm = (props: InstanceType<typeof TenantForm>['$props'] = {}) => mount(TenantForm, {
-  props,
-  global: { stubs: {
-    FormPage: { emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><slot /><slot name="aside" /><slot name="danger-zone" /></form>' },
-    CollectionSelectDialog: { name: 'CollectionSelectDialog', props: ['baseFilterBy', 'initialHits'], emits: ['confirm'], template: '<div><slot name="trigger" /></div>' },
-  } },
-});
-const picker = (wrapper: ReturnType<typeof mountForm>) => wrapper.getComponent(CollectionSelectDialog);
+const mountForm = (props: InstanceType<typeof TenantForm>['$props'] = {}) =>
+  mount(TenantForm, {
+    props,
+    global: {
+      stubs: {
+        FormPage: {
+          emits: ['submit'],
+          template:
+            '<form @submit.prevent="$emit(\'submit\')"><slot /><slot name="aside" /><slot name="danger-zone" /></form>',
+        },
+        CollectionSelectDialog: {
+          name: 'CollectionSelectDialog',
+          props: ['baseFilterBy', 'initialHits'],
+          emits: ['confirm'],
+          template: '<div><slot name="trigger" /></div>',
+        },
+      },
+    },
+  });
+const picker = (wrapper: ReturnType<typeof mountForm>) =>
+  wrapper.getComponent(CollectionSelectDialog);
 
 describe('TenantForm', () => {
   it('offers to create the primary institution together with a new unit, on by default', async () => {
@@ -60,7 +78,7 @@ describe('TenantForm', () => {
     expect(wrapper.emitted('submit:form')).toHaveLength(1);
   });
 
-  it('searches the unit\'s own institutions and keeps the chosen string id', async () => {
+  it("searches the unit's own institutions and keeps the chosen string id", async () => {
     const wrapper = mountForm({ tenant });
     expect(wrapper.find('[data-testid="tenant-create-institution"]').exists()).toBe(false);
     expect(form).not.toHaveProperty('create_institution');
@@ -71,17 +89,28 @@ describe('TenantForm', () => {
     picker(wrapper).vm.$emit('confirm', [hit]);
     await wrapper.vm.$nextTick();
     expect(form.primary_institution_id).toBe('01NEW');
-    expect(wrapper.get('#tenant-primary-institution').text()).toContain('entity_actions.new:institution');
+    expect(wrapper.get('#tenant-primary-institution').text()).toContain(
+      'entity_actions.new:institution',
+    );
 
     picker(wrapper).vm.$emit('confirm', []);
     await wrapper.vm.$nextTick();
     expect(form.primary_institution_id).toBeNull();
-    expect(wrapper.get('#tenant-primary-institution').text()).toContain($t('forms.tenants.pick_institution'));
+    expect(wrapper.get('#tenant-primary-institution').text()).toContain(
+      $t('forms.tenants.pick_institution'),
+    );
   });
 
   it('warns about an institution of another unit and does not offer it as chosen', () => {
-    const wrapper = mountForm({ tenant: { ...tenant, primary_institution: { ...institution, tenant: { id: 9, shortname: 'VU SA IF' } } } });
-    expect(wrapper.get('[role="alert"]').text()).toContain($t('forms.tenants.cross_tenant_warning'));
+    const wrapper = mountForm({
+      tenant: {
+        ...tenant,
+        primary_institution: { ...institution, tenant: { id: 9, shortname: 'VU SA IF' } },
+      },
+    });
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      $t('forms.tenants.cross_tenant_warning'),
+    );
     expect(picker(wrapper).props('initialHits')).toEqual([]);
   });
 
@@ -94,6 +123,8 @@ describe('TenantForm', () => {
 
   it('offers deleting only when allowed', () => {
     expect(mountForm({ tenant }).text()).not.toContain($t('entity_actions.delete:tenant'));
-    expect(mountForm({ tenant, canDelete: true }).text()).toContain($t('entity_actions.delete:tenant'));
+    expect(mountForm({ tenant, canDelete: true }).text()).toContain(
+      $t('entity_actions.delete:tenant'),
+    );
   });
 });

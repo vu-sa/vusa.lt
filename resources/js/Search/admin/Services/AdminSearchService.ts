@@ -4,7 +4,11 @@
  * Handles building search parameters and filter strings for Typesense.
  * Provides utilities for converting between URL params and Typesense filters.
  */
-import type { AdminSearchFilters, AdminFacet, CollectionFacetConfig } from '../Types/AdminSearchTypes';
+import type {
+  AdminSearchFilters,
+  AdminFacet,
+  CollectionFacetConfig,
+} from '../Types/AdminSearchTypes';
 
 /**
  * Build a Typesense filter_by string from admin search filters
@@ -27,7 +31,7 @@ export function buildFilterString(
     if (Array.isArray(value) && value.length > 0) {
       // For string arrays, wrap values in brackets and use exact-match operator
       if (typeof value[0] === 'string') {
-        const escapedValues = value.map(v => escapeFilterValue(v as string));
+        const escapedValues = value.map((v) => escapeFilterValue(v as string));
         filterParts.push(`${fieldConfig.field}:=[${escapedValues.join(',')}]`);
       }
       // For number arrays (like years)
@@ -58,7 +62,13 @@ export function buildFilterString(
  */
 export function escapeFilterValue(value: string): string {
   // Typesense requires backtick escaping for special characters and spaces
-  if (value.includes(' ') || value.includes(',') || value.includes(':') || value.includes('`') || value.includes('\\')) {
+  if (
+    value.includes(' ') ||
+    value.includes(',') ||
+    value.includes(':') ||
+    value.includes('`') ||
+    value.includes('\\')
+  ) {
     // Escape backslashes first, then backticks
     return `\`${value.replace(/\\/g, '\\\\').replace(/`/g, '\\`')}\``;
   }
@@ -77,21 +87,17 @@ export function parseFacets(
   currentFilters: AdminSearchFilters,
 ): AdminFacet[] {
   return facetCounts.map((facetCount) => {
-    const fieldConfig = facetConfig.fields.find(
-      f => f.field === facetCount.field_name,
-    );
+    const fieldConfig = facetConfig.fields.find((f) => f.field === facetCount.field_name);
 
     // Get selected values for this field
-    const selectedValues = getSelectedValues(
-      currentFilters[facetCount.field_name],
-    );
+    const selectedValues = getSelectedValues(currentFilters[facetCount.field_name]);
 
     return {
       field: facetCount.field_name,
       label: fieldConfig?.label || facetCount.field_name,
       type: fieldConfig?.type || 'checkbox',
       icon: fieldConfig?.icon,
-      values: facetCount.counts.map(count => ({
+      values: facetCount.counts.map((count) => ({
         value: count.value,
         count: count.count,
         isSelected: selectedValues.includes(count.value),
@@ -105,7 +111,7 @@ export function parseFacets(
  */
 function getSelectedValues(value: unknown): string[] {
   if (Array.isArray(value)) {
-    return value.map(v => String(v));
+    return value.map((v) => String(v));
   }
   if (value !== undefined && value !== null) {
     return [String(value)];
@@ -177,13 +183,11 @@ export function urlParamsToFilters(
 
       // Convert to numbers if it's a year field
       if (fieldConfig.field.includes('year')) {
-        filters[fieldConfig.field] = values.map(Number).filter(n => !isNaN(n));
-      }
-      else {
+        filters[fieldConfig.field] = values.map(Number).filter((n) => !isNaN(n));
+      } else {
         filters[fieldConfig.field] = values;
       }
-    }
-    else if (fieldConfig.type === 'radio') {
+    } else if (fieldConfig.type === 'radio') {
       // Single value field
       filters[fieldConfig.field] = value;
     }
@@ -210,14 +214,11 @@ export function countActiveFilters(
 
     if (Array.isArray(value)) {
       count += value.length;
-    }
-    else if (typeof value === 'boolean' && value === true) {
+    } else if (typeof value === 'boolean' && value === true) {
       count += 1;
-    }
-    else if (typeof value === 'string' && value.length > 0) {
+    } else if (typeof value === 'string' && value.length > 0) {
       count += 1;
-    }
-    else if (typeof value === 'number') {
+    } else if (typeof value === 'number') {
       count += 1;
     }
   }
@@ -264,7 +265,7 @@ export function toggleFilterValue(
   const values = currentValue || [];
 
   if (values.includes(valueToToggle)) {
-    return values.filter(v => v !== valueToToggle);
+    return values.filter((v) => v !== valueToToggle);
   }
 
   return [...values, valueToToggle];
@@ -280,7 +281,7 @@ export function toggleNumericFilterValue(
   const values = currentValue || [];
 
   if (values.includes(valueToToggle)) {
-    return values.filter(v => v !== valueToToggle);
+    return values.filter((v) => v !== valueToToggle);
   }
 
   return [...values, valueToToggle];

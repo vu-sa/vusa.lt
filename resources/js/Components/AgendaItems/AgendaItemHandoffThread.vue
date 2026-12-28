@@ -3,7 +3,10 @@
     <CollapsibleTrigger :class="TOGGLE_CLASS" data-testid="handoff-thread-toggle">
       <MessageSquare class="size-4" aria-hidden="true" />
       {{ count ? `${$t('pending_agenda.thread')} · ${count}` : $t('pending_agenda.thread_start') }}
-      <ChevronDown class="size-4 transition-transform group-data-[state=open]/toggle:rotate-180" aria-hidden="true" />
+      <ChevronDown
+        class="size-4 transition-transform group-data-[state=open]/toggle:rotate-180"
+        aria-hidden="true"
+      />
     </CollapsibleTrigger>
     <CollapsibleContent class="space-y-3 pt-3">
       <p class="flex items-start gap-1.5 text-sm text-muted-foreground">
@@ -23,9 +26,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, Eye, MessageSquare } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import DiscussionPanel from '@/Components/Discussions/DiscussionPanel.vue';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';

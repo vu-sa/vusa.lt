@@ -111,63 +111,125 @@ describe('DocumentSearchService', () => {
     });
 
     it('promotes important types and pins recommendations once while retaining filters', async () => {
-      const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true, data: { ids: ['2'] } }) });
+      const fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: { ids: ['2'] } }),
+      });
       stubGlobal('fetch', fetch);
-      service = new DocumentSearchService(mockClient, 'documents', { importantContentTypes: ['Įstatai', 'Šablonai'], recommendationsUrl: '/api/v1/documents/recommendations' });
-      const result = await service.performSearch({ ...baseFilters, query: 'įstatų', languages: ['Lithuanian'] }, 24, false, 0);
+      service = new DocumentSearchService(mockClient, 'documents', {
+        importantContentTypes: ['Įstatai', 'Šablonai'],
+        recommendationsUrl: '/api/v1/documents/recommendations',
+      });
+      const result = await service.performSearch(
+        { ...baseFilters, query: 'įstatų', languages: ['Lithuanian'] },
+        24,
+        false,
+        0,
+      );
       expect(new URL(fetch.mock.calls[0][0]).searchParams.get('q')).toBe('įstatų');
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        sort_by: '_text_match:desc,_eval(content_type:=[`Įstatai`,`Šablonai`]):desc,document_date:desc',
-        pinned_hits: '2:1',
-        filter_curated_hits: true,
-        enable_overrides: false,
-        filter_by: 'is_active:=true && (language:="Lithuanian")',
-      }), expect.any(AbortSignal));
-      expect(result.hits.filter(hit => hit._searchRecommended)).toHaveLength(1);
-      expect(result.hits.map(hit => hit.id)).toEqual(['1', '2']);
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          sort_by:
+            '_text_match:desc,_eval(content_type:=[`Įstatai`,`Šablonai`]):desc,document_date:desc',
+          pinned_hits: '2:1',
+          filter_curated_hits: true,
+          enable_overrides: false,
+          filter_by: 'is_active:=true && (language:="Lithuanian")',
+        }),
+        expect.any(AbortSignal),
+      );
+      expect(result.hits.filter((hit) => hit._searchRecommended)).toHaveLength(1);
+      expect(result.hits.map((hit) => hit.id)).toEqual(['1', '2']);
     });
 
     it('honours explicit date sorting without fetching recommendations or promoting types', async () => {
       const fetch = vi.fn();
       stubGlobal('fetch', fetch);
-      service = new DocumentSearchService(mockClient, 'documents', { importantContentTypes: ['Įstatai'], recommendationsUrl: '/api/v1/documents/recommendations' });
-      const result = await service.performSearch({ ...baseFilters, query: 'įstatų', sort: 'date_asc' }, 24, false, 0);
+      service = new DocumentSearchService(mockClient, 'documents', {
+        importantContentTypes: ['Įstatai'],
+        recommendationsUrl: '/api/v1/documents/recommendations',
+      });
+      const result = await service.performSearch(
+        { ...baseFilters, query: 'įstatų', sort: 'date_asc' },
+        24,
+        false,
+        0,
+      );
       expect(fetch).not.toHaveBeenCalled();
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({ sort_by: 'document_date:asc,created_at:asc' }), expect.any(AbortSignal));
-      expect(result.hits.some(hit => hit._searchRecommended)).toBe(false);
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({ sort_by: 'document_date:asc,created_at:asc' }),
+        expect.any(AbortSignal),
+      );
+      expect(result.hits.some((hit) => hit._searchRecommended)).toBe(false);
     });
 
     it('keeps default browsing newest first and includes initial recommendations', async () => {
-      stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true, data: { ids: ['2'] } }) }));
-      service = new DocumentSearchService(mockClient, 'documents', { importantContentTypes: ['Įstatai'], recommendationsUrl: '/api/v1/documents/recommendations' });
+      stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({
+          ok: true,
+          status: 200,
+          json: async () => ({ success: true, data: { ids: ['2'] } }),
+        }),
+      );
+      service = new DocumentSearchService(mockClient, 'documents', {
+        importantContentTypes: ['Įstatai'],
+        recommendationsUrl: '/api/v1/documents/recommendations',
+      });
       const result = await service.performSearch(baseFilters, 24, false, 0);
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        q: '*',
-        sort_by: 'document_date:desc,created_at:desc',
-        pinned_hits: '2:1',
-        filter_curated_hits: true,
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          q: '*',
+          sort_by: 'document_date:desc,created_at:desc',
+          pinned_hits: '2:1',
+          filter_curated_hits: true,
+        }),
+        expect.any(AbortSignal),
+      );
       expect(result.hits[1]._searchRecommended).toBe(true);
       await service.performSearch({ ...baseFilters, sort: 'date_desc' }, 24, false, 0);
-      expect(mockClient.search).toHaveBeenLastCalledWith('documents', expect.objectContaining({
-        sort_by: 'document_date:desc,created_at:desc',
-        pinned_hits: '2:1',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenLastCalledWith(
+        'documents',
+        expect.objectContaining({
+          sort_by: 'document_date:desc,created_at:desc',
+          pinned_hits: '2:1',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('keeps the first page pins when loading more without asking for recommendations again', async () => {
-      const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true, data: { ids: ['2'] } }) });
+      const fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: { ids: ['2'] } }),
+      });
       stubGlobal('fetch', fetch);
-      service = new DocumentSearchService(mockClient, 'documents', { recommendationsUrl: '/api/v1/documents/recommendations' });
+      service = new DocumentSearchService(mockClient, 'documents', {
+        recommendationsUrl: '/api/v1/documents/recommendations',
+      });
       await service.performSearch({ ...baseFilters, query: 'įstatų' }, 24, false, 0);
       await service.performSearch({ ...baseFilters, query: 'įstatų' }, 24, true, 1);
       expect(fetch).toHaveBeenCalledTimes(1);
-      expect(mockClient.search).toHaveBeenLastCalledWith('documents', expect.objectContaining({ page: 2, pinned_hits: '2:1' }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenLastCalledWith(
+        'documents',
+        expect.objectContaining({ page: 2, pinned_hits: '2:1' }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('continues ordinary search if recommendations are temporarily unavailable', async () => {
-      stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) }));
-      service = new DocumentSearchService(mockClient, 'documents', { recommendationsUrl: '/api/v1/documents/recommendations' });
+      stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) }),
+      );
+      service = new DocumentSearchService(mockClient, 'documents', {
+        recommendationsUrl: '/api/v1/documents/recommendations',
+      });
       const result = await service.performSearch(baseFilters, 24, false, 0);
       expect(result.hits).toHaveLength(2);
       expect(vi.mocked(mockClient.search).mock.calls[0][1]).not.toHaveProperty('pinned_hits');
@@ -178,25 +240,29 @@ describe('DocumentSearchService', () => {
 
       const result = await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        q: '*',
-        per_page: 24,
-        page: 1,
-        query_by: 'title,summary,content_type,document_year,document_date_formatted',
-        query_by_weights: '10,3,2,6,4',
-        facet_by: 'content_type,tenant_shortname,language,document_date,is_in_effect',
-        max_facet_values: 50,
-        sort_by: 'document_date:desc,created_at:desc',
-        filter_by: 'is_active:=true',
-        prefix: true,
-        infix: 'fallback',
-        prioritize_exact_match: true,
-        prioritize_token_position: true,
-        typo_tokens_threshold: 2,
-        min_len_1typo: 4,
-        min_len_2typo: 7,
-        drop_tokens_threshold: 10,
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          q: '*',
+          per_page: 24,
+          page: 1,
+          query_by: 'title,summary,content_type,document_year,document_date_formatted',
+          query_by_weights: '10,3,2,6,4',
+          facet_by: 'content_type,tenant_shortname,language,document_date,is_in_effect',
+          max_facet_values: 50,
+          sort_by: 'document_date:desc,created_at:desc',
+          filter_by: 'is_active:=true',
+          prefix: true,
+          infix: 'fallback',
+          prioritize_exact_match: true,
+          prioritize_token_position: true,
+          typo_tokens_threshold: 2,
+          min_len_1typo: 4,
+          min_len_2typo: 7,
+          drop_tokens_threshold: 10,
+        }),
+        expect.any(AbortSignal),
+      );
 
       expect(result.hits).toHaveLength(2);
       expect(result.totalHits).toBe(2);
@@ -210,22 +276,26 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        q: 'test search',
-        query_by: 'title,summary,content_type,document_year,document_date_formatted',
-        query_by_weights: '10,3,2,6,4',
-        max_facet_values: 50,
-        prefix: true,
-        infix: 'fallback',
-        prioritize_exact_match: true,
-        prioritize_token_position: true,
-        typo_tokens_threshold: 2,
-        min_len_1typo: 4,
-        min_len_2typo: 7,
-        drop_tokens_threshold: 10,
-        sort_by: '_text_match:desc,document_date:desc',
-        filter_by: 'is_active:=true',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          q: 'test search',
+          query_by: 'title,summary,content_type,document_year,document_date_formatted',
+          query_by_weights: '10,3,2,6,4',
+          max_facet_values: 50,
+          prefix: true,
+          infix: 'fallback',
+          prioritize_exact_match: true,
+          prioritize_token_position: true,
+          typo_tokens_threshold: 2,
+          min_len_1typo: 4,
+          min_len_2typo: 7,
+          drop_tokens_threshold: 10,
+          sort_by: '_text_match:desc,document_date:desc',
+          filter_by: 'is_active:=true',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('applies tenant filters correctly', async () => {
@@ -233,9 +303,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && (tenant_shortname:="vu-sa" || tenant_shortname:="vu-mif")',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true && (tenant_shortname:="vu-sa" || tenant_shortname:="vu-mif")',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('applies content type filters correctly', async () => {
@@ -243,9 +317,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && (content_type:="Protocol" || content_type:="Resolution")',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true && (content_type:="Protocol" || content_type:="Resolution")',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('applies language filters correctly', async () => {
@@ -253,9 +331,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && (language:="Lithuanian" || language:="English")',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true && (language:="Lithuanian" || language:="English")',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('applies date range filters with preset', async () => {
@@ -267,9 +349,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: expect.stringMatching(/document_date:\[\d+\.\.\d+\]/),
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: expect.stringMatching(/document_date:\[\d+\.\.\d+\]/),
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('applies date range filters with custom dates', async () => {
@@ -286,9 +372,13 @@ describe('DocumentSearchService', () => {
       const expectedFrom = Math.floor(fromDate.getTime() / 1000);
       const expectedTo = Math.floor(toDate.getTime() / 1000);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: `is_active:=true && document_date:[${expectedFrom}..${expectedTo}]`,
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: `is_active:=true && document_date:[${expectedFrom}..${expectedTo}]`,
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('combines multiple filters correctly', async () => {
@@ -302,9 +392,14 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && (tenant_shortname:="vu-sa") && (content_type:="Protocol") && (language:="Lithuanian")',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by:
+            'is_active:=true && (tenant_shortname:="vu-sa") && (content_type:="Protocol") && (language:="Lithuanian")',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('hides "Negalioja" documents when effectStatuses excludes false', async () => {
@@ -312,9 +407,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && is_in_effect:!=false',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true && is_in_effect:!=false',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('shows only "Negalioja" documents when effectStatuses is just false', async () => {
@@ -322,9 +421,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && is_in_effect:=false',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true && is_in_effect:=false',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('matches documents with no effective/expiration dates when effectStatuses is just unknown', async () => {
@@ -332,9 +435,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && is_in_effect:!=true && is_in_effect:!=false',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true && is_in_effect:!=true && is_in_effect:!=false',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('applies no effect-status restriction when effectStatuses is empty or omitted', async () => {
@@ -342,9 +449,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by: 'is_active:=true',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('overrides the smart sort default with an explicit sort choice', async () => {
@@ -352,9 +463,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        sort_by: 'document_date:asc,created_at:asc',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          sort_by: 'document_date:asc,created_at:asc',
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('handles load more correctly', async () => {
@@ -362,9 +477,13 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, true, 1); // isLoadMore = true, currentPage = 1
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        page: 2, // Should increment page for load more
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          page: 2, // Should increment page for load more
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('calculates pagination correctly', async () => {
@@ -383,7 +502,7 @@ describe('DocumentSearchService', () => {
 
       expect(result.facets).toHaveLength(3);
 
-      const contentTypeFacet = result.facets.find(f => f.field === 'content_type');
+      const contentTypeFacet = result.facets.find((f) => f.field === 'content_type');
       expect(contentTypeFacet).toBeDefined();
       expect(contentTypeFacet?.values).toHaveLength(2);
       expect(contentTypeFacet?.values[0]).toMatchObject({
@@ -413,9 +532,14 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(filters, 24, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        filter_by: 'is_active:=true && (tenant_shortname:="vu-sa [special]" || tenant_shortname:="test & co")',
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          filter_by:
+            'is_active:=true && (tenant_shortname:="vu-sa [special]" || tenant_shortname:="test & co")',
+        }),
+        expect.any(AbortSignal),
+      );
     });
   });
 
@@ -427,17 +551,20 @@ describe('DocumentSearchService', () => {
     it('loads facets with wildcard search', async () => {
       const facets = await service.loadInitialFacets();
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        q: '*',
-        per_page: 1, // Minimal results needed
-        page: 1,
-        query_by: 'title,summary,content_type,document_year,document_date_formatted',
-        query_by_weights: '10,3,2,6,4',
-        facet_by: 'content_type,tenant_shortname,language,document_date,is_in_effect',
-        max_facet_values: 50,
-        sort_by: 'document_date:desc,created_at:desc',
-        filter_by: 'is_active:=true',
-      }));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          q: '*',
+          per_page: 1, // Minimal results needed
+          page: 1,
+          query_by: 'title,summary,content_type,document_year,document_date_formatted',
+          query_by_weights: '10,3,2,6,4',
+          facet_by: 'content_type,tenant_shortname,language,document_date,is_in_effect',
+          max_facet_values: 50,
+          sort_by: 'document_date:desc,created_at:desc',
+          filter_by: 'is_active:=true',
+        }),
+      );
 
       expect(facets).toHaveLength(3);
     });
@@ -456,23 +583,26 @@ describe('DocumentSearchService', () => {
       const networkError = new Error('fetch failed');
       vi.mocked(mockClient.search).mockRejectedValue(networkError);
 
-      await expect(service.performSearch(baseFilters, 24, false, 0))
-        .rejects.toThrow('Search failed: fetch failed');
+      await expect(service.performSearch(baseFilters, 24, false, 0)).rejects.toThrow(
+        'Search failed: fetch failed',
+      );
     });
 
     it('handles Typesense API errors', async () => {
       const apiError = new Error('Typesense API error: 404 - Collection not found');
       vi.mocked(mockClient.search).mockRejectedValue(apiError);
 
-      await expect(service.performSearch(baseFilters, 24, false, 0))
-        .rejects.toThrow('Search failed: Typesense API error: 404 - Collection not found');
+      await expect(service.performSearch(baseFilters, 24, false, 0)).rejects.toThrow(
+        'Search failed: Typesense API error: 404 - Collection not found',
+      );
     });
 
     it('throws error when client is null', async () => {
       const nullService = new DocumentSearchService(null);
 
-      await expect(nullService.performSearch(baseFilters, 24, false, 0))
-        .rejects.toThrow('Typesense client not initialized');
+      await expect(nullService.performSearch(baseFilters, 24, false, 0)).rejects.toThrow(
+        'Typesense client not initialized',
+      );
     });
 
     it('handles malformed responses', async () => {
@@ -488,9 +618,17 @@ describe('DocumentSearchService', () => {
 
   describe('request cancellation', () => {
     it('supports AbortSignal for cancelling requests', async () => {
-      vi.mocked(mockClient.search).mockImplementation((_collection, _params, signal) => new Promise((_resolve, reject) => {
-        signal?.addEventListener('abort', () => reject(Object.assign(new Error('Search was cancelled'), { name: 'AbortError' })), { once: true });
-      }));
+      vi.mocked(mockClient.search).mockImplementation(
+        (_collection, _params, signal) =>
+          new Promise((_resolve, reject) => {
+            signal?.addEventListener(
+              'abort',
+              () =>
+                reject(Object.assign(new Error('Search was cancelled'), { name: 'AbortError' })),
+              { once: true },
+            );
+          }),
+      );
 
       const result = service.performSearch(baseFilters, 24, false, 0);
       const signal = vi.mocked(mockClient.search).mock.calls[0]?.[2];
@@ -510,9 +648,13 @@ describe('DocumentSearchService', () => {
       // The service passes through per_page as provided
       await service.performSearch(baseFilters, 0, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        per_page: 0, // Passes through the value
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          per_page: 0, // Passes through the value
+        }),
+        expect.any(AbortSignal),
+      );
     });
 
     it('passes through large per_page values', async () => {
@@ -520,28 +662,34 @@ describe('DocumentSearchService', () => {
 
       await service.performSearch(baseFilters, 1000, false, 0);
 
-      expect(mockClient.search).toHaveBeenCalledWith('documents', expect.objectContaining({
-        per_page: 1000, // Passes through large values
-      }), expect.any(AbortSignal));
+      expect(mockClient.search).toHaveBeenCalledWith(
+        'documents',
+        expect.objectContaining({
+          per_page: 1000, // Passes through large values
+        }),
+        expect.any(AbortSignal),
+      );
     });
   });
 
   describe('facet processing', () => {
     it('processes tenant facets with proper labels', async () => {
       const mockResponse = createMockSearchResponse({
-        facet_counts: [{
-          field_name: 'tenant_shortname',
-          counts: [
-            { value: 'vu-sa', count: 5 },
-            { value: 'vu-mif', count: 3 },
-          ],
-        }],
+        facet_counts: [
+          {
+            field_name: 'tenant_shortname',
+            counts: [
+              { value: 'vu-sa', count: 5 },
+              { value: 'vu-mif', count: 3 },
+            ],
+          },
+        ],
       });
       vi.mocked(mockClient.search).mockResolvedValue(mockResponse);
 
       const result = await service.performSearch(baseFilters, 24, false, 0);
 
-      const tenantFacet = result.facets.find(f => f.field === 'tenant_shortname');
+      const tenantFacet = result.facets.find((f) => f.field === 'tenant_shortname');
       expect(tenantFacet?.label).toBe('Organization');
       expect(tenantFacet?.values).toHaveLength(2);
     });
@@ -557,20 +705,22 @@ describe('DocumentSearchService', () => {
 
     it('sorts facet values by count descending', async () => {
       const mockResponse = createMockSearchResponse({
-        facet_counts: [{
-          field_name: 'content_type',
-          counts: [
-            { value: 'Protocol', count: 2 },
-            { value: 'Resolution', count: 5 },
-            { value: 'Decision', count: 3 },
-          ],
-        }],
+        facet_counts: [
+          {
+            field_name: 'content_type',
+            counts: [
+              { value: 'Protocol', count: 2 },
+              { value: 'Resolution', count: 5 },
+              { value: 'Decision', count: 3 },
+            ],
+          },
+        ],
       });
       vi.mocked(mockClient.search).mockResolvedValue(mockResponse);
 
       const result = await service.performSearch(baseFilters, 24, false, 0);
 
-      const contentTypeFacet = result.facets.find(f => f.field === 'content_type');
+      const contentTypeFacet = result.facets.find((f) => f.field === 'content_type');
       expect(contentTypeFacet?.values[0].count).toBe(5); // Resolution should be first
       expect(contentTypeFacet?.values[1].count).toBe(3); // Decision should be second
       expect(contentTypeFacet?.values[2].count).toBe(2); // Protocol should be last

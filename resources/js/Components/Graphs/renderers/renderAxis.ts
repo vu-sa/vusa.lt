@@ -10,8 +10,34 @@ import * as d3 from 'd3';
 import type { GanttColors } from '../ganttColors';
 
 // Lithuanian month names
-const LT_MONTHS_SHORT = ['Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir', 'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Grd'];
-const LT_MONTHS_LONG = ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis', 'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'];
+const LT_MONTHS_SHORT = [
+  'Sau',
+  'Vas',
+  'Kov',
+  'Bal',
+  'Geg',
+  'Bir',
+  'Lie',
+  'Rgp',
+  'Rgs',
+  'Spa',
+  'Lap',
+  'Grd',
+];
+const LT_MONTHS_LONG = [
+  'Sausis',
+  'Vasaris',
+  'Kovas',
+  'Balandis',
+  'Gegužė',
+  'Birželis',
+  'Liepa',
+  'Rugpjūtis',
+  'Rugsėjis',
+  'Spalis',
+  'Lapkritis',
+  'Gruodis',
+];
 
 export interface AxisRenderContext {
   /** Axis SVG element */
@@ -39,7 +65,8 @@ export interface AxisRenderContext {
  */
 function getMonthFormatter(locale: string, short: boolean): (date: Date) => string {
   if (locale === 'lt') {
-    return (date: Date) => short ? LT_MONTHS_SHORT[date.getMonth()]! : LT_MONTHS_LONG[date.getMonth()]!;
+    return (date: Date) =>
+      short ? LT_MONTHS_SHORT[date.getMonth()]! : LT_MONTHS_LONG[date.getMonth()]!;
   }
   // Default to d3 format for English and other locales
   return short ? d3.timeFormat('%b') : d3.timeFormat('%B');
@@ -49,7 +76,17 @@ function getMonthFormatter(locale: string, short: boolean): (date: Date) => stri
  * Render the time axis
  */
 export function renderAxis(ctx: AxisRenderContext): void {
-  const { axisSvg, x, marginLeft, axisHeight, dayWidthPx, minTime, maxTime, colors, locale = 'en' } = ctx;
+  const {
+    axisSvg,
+    x,
+    marginLeft,
+    axisHeight,
+    dayWidthPx,
+    minTime,
+    maxTime,
+    colors,
+    locale = 'en',
+  } = ctx;
 
   if (axisSvg.empty()) return;
 
@@ -58,7 +95,8 @@ export function renderAxis(ctx: AxisRenderContext): void {
 
   // Add a solid background rectangle to prevent content from showing through when scrolling
   if (svgWidth > 0) {
-    axisSvg.insert('rect', ':first-child')
+    axisSvg
+      .insert('rect', ':first-child')
       .attr('x', 0)
       .attr('y', 0)
       .attr('width', svgWidth)
@@ -66,8 +104,7 @@ export function renderAxis(ctx: AxisRenderContext): void {
       .attr('fill', colors.axisBg);
   }
 
-  const axisG = axisSvg.append('g')
-    .attr('transform', `translate(${marginLeft},${axisHeight - 2})`);
+  const axisG = axisSvg.append('g').attr('transform', `translate(${marginLeft},${axisHeight - 2})`);
 
   // Calculate tick interval based on zoom level - show months more frequently
   let tickInterval: ReturnType<typeof d3.timeWeek.every>;
@@ -76,20 +113,16 @@ export function renderAxis(ctx: AxisRenderContext): void {
   if (dayWidthPx < 3) {
     tickInterval = d3.timeMonth.every(2);
     showMonthLabels = true;
-  }
-  else if (dayWidthPx < 4) {
+  } else if (dayWidthPx < 4) {
     tickInterval = d3.timeMonth.every(1);
     showMonthLabels = true;
-  }
-  else if (dayWidthPx < 6) {
+  } else if (dayWidthPx < 6) {
     tickInterval = d3.timeWeek.every(2);
     showMonthLabels = true;
-  }
-  else if (dayWidthPx < 10) {
+  } else if (dayWidthPx < 10) {
     tickInterval = d3.timeWeek.every(1);
     showMonthLabels = true;
-  }
-  else {
+  } else {
     tickInterval = d3.timeWeek.every(1);
     showMonthLabels = dayWidthPx >= 12; // Show months when zoomed in enough
   }
@@ -99,7 +132,8 @@ export function renderAxis(ctx: AxisRenderContext): void {
 
   // Render week ticks (or month ticks at very low zoom)
   // Explicit values over the drawn range only: the scale's domain can span years beyond the screen.
-  const xAxis = d3.axisTop<Date>(x)
+  const xAxis = d3
+    .axisTop<Date>(x)
     .tickValues(tickInterval ? tickInterval.range(minTime, maxTime) : [])
     .tickFormat((d) => {
       // At lower zoom levels, only show the day number
@@ -110,15 +144,13 @@ export function renderAxis(ctx: AxisRenderContext): void {
       return `${shortMonthFmt(d)} ${d3.timeFormat('%d')(d)}`;
     });
 
-  const axisTicksG = axisG.append('g')
-    .attr('class', 'text-2xs')
-    .call(xAxis);
+  const axisTicksG = axisG.append('g').attr('class', 'text-2xs').call(xAxis);
 
-  axisTicksG.selectAll('line,path')
-    .attr('stroke', colors.gridLine);
+  axisTicksG.selectAll('line,path').attr('stroke', colors.gridLine);
 
   // Style tick labels
-  axisTicksG.selectAll<SVGTextElement, Date>('text')
+  axisTicksG
+    .selectAll<SVGTextElement, Date>('text')
     .attr('fill', colors.axisText)
     .style('font-size', dayWidthPx < 10 ? '9px' : '10px')
     .style('visibility', (d) => {
@@ -142,8 +174,7 @@ export function renderAxis(ctx: AxisRenderContext): void {
     // Choose format based on zoom level - use localized names
     const monthFmt = getMonthFormatter(locale, dayWidthPx < 8);
 
-    const monthLabelsG = axisG.append('g')
-      .attr('class', 'month-labels');
+    const monthLabelsG = axisG.append('g').attr('class', 'month-labels');
 
     months.forEach((monthStart) => {
       const monthEnd = d3.timeMonth.offset(monthStart, 1);
@@ -160,7 +191,8 @@ export function renderAxis(ctx: AxisRenderContext): void {
       // Calculate text width to position at start of month
       const labelX = startX + 4;
 
-      monthLabelsG.append('text')
+      monthLabelsG
+        .append('text')
         .attr('x', labelX)
         .attr('y', -8)
         .attr('fill', colors.monthHeaderText)
@@ -176,16 +208,17 @@ export function renderAxis(ctx: AxisRenderContext): void {
   const years = d3.timeYear.range(yStart, yEnd);
   const yearFmt = d3.timeFormat('%Y');
 
-  axisG.append('g')
+  axisG
+    .append('g')
     .attr('class', 'year-labels')
     .selectAll('text')
     .data(years)
     .enter()
     .append('text')
-    .attr('x', d => x(d) + 4)
+    .attr('x', (d) => x(d) + 4)
     .attr('y', -8)
     .attr('fill', colors.axisText)
     .style('font-size', '11px')
     .style('font-weight', '600')
-    .text(d => yearFmt(d));
+    .text((d) => yearFmt(d));
 }

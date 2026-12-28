@@ -6,10 +6,7 @@
           {{ title }}
         </h2>
         <div class="flex items-center gap-2">
-          <span
-            v-if="missingCount && missingCount > 0"
-            class="text-xs text-status-attention"
-          >
+          <span v-if="missingCount && missingCount > 0" class="text-xs text-status-attention">
             {{ $t('Trūksta :count laukų', { count: String(missingCount) }) }}
           </span>
           <span
@@ -35,16 +32,19 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { useId } from 'vue';
 
-withDefaults(defineProps<{
-  title: string;
-  description?: string;
-  badge?: string;
-  missingCount?: number;
-}>(), {
-  description: undefined,
-  badge: undefined,
-  missingCount: undefined,
-});
+withDefaults(
+  defineProps<{
+    title: string;
+    description?: string;
+    badge?: string;
+    missingCount?: number;
+  }>(),
+  {
+    description: undefined,
+    badge: undefined,
+    missingCount: undefined,
+  },
+);
 
 const headingId = `form-section-${useId()}`;
 </script>

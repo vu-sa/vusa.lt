@@ -13,7 +13,7 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-md p-6"><story /></div>' })],
   args: { id: 'story-field', label: 'Pavadinimas' },
-  render: args => ({
+  render: (args) => ({
     components: { FormFieldWrapper, Input },
     setup: () => ({ args }),
     template: `
@@ -28,14 +28,19 @@ export default meta;
 
 export const Required = meta.story({ args: { id: 'story-field-required', required: true } });
 
-export const WithHint = meta.story({ tags: ['variant'], args: { id: 'story-field-hint', hint: 'Rodomas naršyklės skirtuke ir paieškoje.' } });
+export const WithHint = meta.story({
+  tags: ['variant'],
+  args: { id: 'story-field-hint', hint: 'Rodomas naršyklės skirtuke ir paieškoje.' },
+});
 
-export const WithError = meta.story({ args: { id: 'story-field-error', required: true, error: 'Toks pavadinimas jau yra.' } });
+export const WithError = meta.story({
+  args: { id: 'story-field-error', required: true, error: 'Toks pavadinimas jau yra.' },
+});
 
 export const WithCharacterCount = meta.story({
   tags: ['variant'],
   args: { id: 'story-field-count', maxLength: 60 },
-  render: args => ({
+  render: (args) => ({
     components: { FormFieldWrapper, Input },
     setup: () => ({ args, value: ref('Socialinės stipendijos') }),
     template: `

@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import emblaCarouselVue from 'embla-carousel-vue';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
