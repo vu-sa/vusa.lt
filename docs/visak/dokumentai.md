@@ -231,7 +231,7 @@ sukuriama.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris prisijungęs narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Registruoti padalinio susirinkimus ir dokumentus | Savo institucijų dokumentus tvarkantis | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Bet kuris prisijungęs narys | Padalinio administratoriai | Savo institucijų dokumentus tvarkantis | vusa.lt administratoriai |
 |---|---|---|---|---|
 | Naršyti paskelbtus dokumentus ir atverti viešas nuorodas | ✓ | ✓ | ✓ | ✓ |
 | Tikrinti SharePoint iš karto | – | ✓ | ✓ | ✓ |
@@ -239,6 +239,11 @@ sukuriama.
 | Paskelbti, paslėpti ar pasirinkti iš SharePoint | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų, ir be padalinio |
 | Atnaujinti ar bandyti dar kartą sukurti nuorodą | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų padalinių |
 | Ištrinti pašalintus iš SharePoint | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų, ir be padalinio |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Registruoti padalinio susirinkimus ir dokumentus“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 Kitų padalinių paskelbti failai sąraše rodomi, bet jų būsena nekeičiama.
 

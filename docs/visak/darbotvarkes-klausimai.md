@@ -497,7 +497,7 @@ klausimų ir nesuteikia prieigos prie neviešo jų turinio. Vien posėdžio per�
 neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovai ir posėdžių registruotojai | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|---|---|
 | Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
@@ -505,6 +505,11 @@ neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 | Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
 | Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
 | Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Atstovai ir posėdžių registruotojai**: „Atstovauti studentams (-ėms) savo darinyje“, „Registruoti padalinio susirinkimus ir dokumentus“.
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“.
 
 Institucijos narys posėdžio metu – žmogus, kuris posėdžio dieną ėjo pareigas jo institucijoje, net
 jei jo pareigos jau baigėsi. Jis klausimus pildo taip pat, kaip ir patį posėdį; jo pakeitimai matomi

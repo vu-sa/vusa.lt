@@ -111,7 +111,7 @@ Archyvuotos institucijos laiko juostoje nerodomos, įskaitant susijusias institu
 Rodomos institucijos, kurios vėluoja, neturi veiklos arba kurioms artėja terminas (svarbiausios
 pirmiausia). Rodomos pirmos keturios. **Rodyti visas** atveria [institucijų sąrašą](/visak/institucijos#sarasas) su pritaikytu dėmesio filtru ir pasirinktais padalinių bei tipų filtrais. Mygtukas **Fiksuoti veiklą** leidžia užregistruoti posėdį arba pranešti, kad posėdžio
 nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padaliniais (numatytai tik
-**VU organai**; žr. [užklausų taisykles ir 100 institucijų ribą](/visak/institucijos#paklausti)).
+**VU organai**; žr. [užklausų taisykles ir 100 institucijų ribą](/visak/veiklos-uzklausos#paklausti)).
 
 ### Statistikos puslapis {#statistika}
 
@@ -263,7 +263,7 @@ Laiko juostos įrankių juostoje:
   tada **Praėjusi veikla** ir **Nėra informacijos**.
 - **Legenda** (ⓘ) paaiškina spalvas ir žymėjimus; laiko juostą galima atidaryti per visą ekraną.
 
-**Užklausos atstovams.** Tie, kurie gali [klausti atstovų](/visak/institucijos#paklausti), mato
+**Užklausos atstovams.** Tie, kurie gali [klausti atstovų](/visak/veiklos-uzklausos#paklausti), mato
 visas dar neatsakytas užklausas, o atstovai – tik jiems išsiųstas. Tokia institucija pažymėta
 mėlynu laiško ženklu: **Ar vyko posėdis?** rodoma kaip mėlyna punktyrinė juosta per klausiamą
 laikotarpį, o **Papildyk posėdžių įrašus** pažymi neužpildytus posėdžius. Pasirinkus ženklą matyti

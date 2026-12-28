@@ -142,13 +142,17 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio atsakomybės | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Padalinio atsakomybės | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
 |---|---|---|---|
 | Matyti sistemos būsenos puslapį | – | ✓ | ✓ |
 | Matyti paslaugų būseną ir įrenginių statistiką | – | ✓ | ✓ |
 | Matyti raktų galiojimą | – | – | ✓ |
 | Matyti fono darbų klaidų tekstą | – | – | ✓ |
 | Matyti ir vykdyti priežiūros veiksmus | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Revizoriai ir vusa.lt administratoriai**: „Revizuoti VU SA veiklą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 Skiltis matoma tik nariams, turintiems atsakomybių peržiūros teisę (**Revizuoti VU SA veiklą**,
 **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui). Priežiūros veiksmų vykdymas

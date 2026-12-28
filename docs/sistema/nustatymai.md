@@ -202,11 +202,7 @@ paslėpti sveikinimai į laišką nepatenka.
 
 1. Superadministratorius kompiuteryje atveria `/mano/eglute`, spaudžia **Paveikslėlis laiškui**, peržiūri
    paveikslėlį ir spaudžia **Išsaugoti**. Paveikslėlis tinka vieną parą.
-2. Serverio administratorius išsiunčia bandomąjį laišką sau: `php artisan season:send-greeting --to=vardas@vusa.lt`
-   (nurodomas paskyros el. paštas).
-3. Su `--dry-run` parodoma, kiek žmonių gaus laišką ir kurie sveikinimai bus cituojami, bet niekas nesiunčiama.
-4. `php artisan season:send-greeting` parodo tą pačią suvestinę ir, patvirtinus, išsiunčia sveikinimą.
-   Paleidus dar kartą, jis pasiekia tik tuos, kurie jo dar negavo.
+2. Serverio administratorius [išsiunčia sveikinimą](/sistema/serverio-darbai#kaledinis-sveikinimas).
 
 ## Veiksmai
 
@@ -232,22 +228,23 @@ ir pavadinimai, pačių raktų įrašyti nereikia.
 
 Kada įspėjama, aprašyta [Sistemos būsenoje](/sistema/sistemos-busena#raktu-galiojimas).
 
-**Pakeitus raktą:**
-
-1. Entra administravimo centre sukurk naują raktą.
-2. Įrašyk jį serverio `.env` faile (`MICROSOFT_CLIENT_SECRET` arba `SHAREPOINT_CLIENT_SECRET`).
-3. Serveryje atnaujink konfigūracijos talpyklą ir perkrauk eilės procesus.
-4. Nustatymuose įrašyk naują datą ir paspausk **Išsaugoti**.
+Naują raktą įrašo serverio administratorius, žr. [Serverio darbai](/sistema/serverio-darbai#raktai). Po to čia įrašyk naują datą
+ir paspausk **Išsaugoti**.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Padalinio administratoriai | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
 |---|---|---|---|
 | Peržiūrėti nustatymų puslapius | – | ✓ | ✓ |
 | Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | – | – | ✓ |
 | Matyti ir keisti raktų galiojimo datas | – | – | ✓ |
 | Kurti ir keisti bendras VU SA kadencijas | – | – | ✓ |
 | Kurti ir keisti institucijų kadencijas | ✓, savo padalinyje | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Revizoriai ir vusa.lt administratoriai**: „Revizuoti VU SA veiklą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 Nustatymus ir bendras kadencijas taip pat gali keisti narys, kurio atsakomybei atskirai suteikta
 teisė **Nustatymai · redaguoti · visur**. Raktų galiojimo datoms jos nepakanka.

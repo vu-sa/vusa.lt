@@ -10,6 +10,7 @@ Update the affected guide page in the same change, its agreements, statuses and 
 
 ## Guide pages name roles, not permissions
 Say which responsibility allows an action by its Lithuanian title („Vadovauti padaliniui“), never a permission string. Check each one against `database/seeders/ResponsibilitySeeder.php`, which mirrors production, and against policies or role tests; add a missing one there.
+A permission table column that covers several responsibilities gets a short name (**Padalinio administratoriai**), and a list under the table names its responsibilities.
 
 ## Guide claims follow supported behaviour
 Distinguish roles from actor relationships (e.g. teikėjas) and baseline access. Describe UI actions, not backend-only methods. Creating a record does not imply invitations or notifications. Separate enforced rules, suggested defaults and organisational agreements.

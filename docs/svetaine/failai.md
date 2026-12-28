@@ -153,7 +153,7 @@ Jei nėra prieigos prie failų tvarkyklės, tiesioginė nuoroda parodo prieigos 
 Turint prieigą prie savo padalinio aplanko, bendrojo aplanko nuoroda nukreipia į pasiekiamą aplanką.
 Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti paveikslėlių, pervadinti, perkelti ar trinti. Veiksmai, kurių atliktame aplanke negali, nerodomi.
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai | Revizuoti VU SA veiklą | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti savo padalinio aplanką | ✓ | ✓ | ✓ |
 | Matyti visus organizacijos aplankus | – | ✓ | ✓ |
@@ -164,6 +164,11 @@ Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti 
 | Perkelti failus tarp savo aplankų | ✓ | ✓ | ✓ |
 | Pervadinti padalinio aplanką | – | ✓ | ✓ |
 | Įkelti nuotrauką formoje | kas gali redaguoti įrašą | kas gali redaguoti įrašą | kas gali redaguoti įrašą |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

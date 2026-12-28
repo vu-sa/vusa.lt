@@ -131,11 +131,16 @@ per tipus. Jos pažymėtos „Per tipą“ ir keičiamos tipo kortelėje.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai ir stebėtojai | vusa.lt administratoriai |
 |---|---|---|
 | Matyti susijusias institucijas institucijos kortelėje | ✓ | ✓ |
 | Kurti, keisti ir šalinti ryšius | – | ✓ |
 | Matyti ryšius Institucijų grafe | ✓ | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai ir stebėtojai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Matyti visas VU SA atstovavimo veiklas“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 Ryšius tvarkyti gali **Pilnai administruoti ir matyti vusa.lt**, superadministratorius arba narys,
 kurio atsakomybei suteikti visos platformos ryšių leidimai.

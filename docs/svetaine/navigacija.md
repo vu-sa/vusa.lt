@@ -101,7 +101,7 @@ Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp ki
 
 Navigacija daro įtaką visos organizacijos reprezentaciniam įvaizdžiui, todėl jos valdymas yra centralizuotas:
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|
 | Matyti navigacijos sąrašą | – | ✓ |
 | Kurti ir redaguoti meniu punktus | – | ✓ |
@@ -109,6 +109,11 @@ Navigacija daro įtaką visos organizacijos reprezentaciniam įvaizdžiui, todė
 | Tvarkyti poraštės stulpelius | – | ✓ |
 | Šalinti ir atkurti elementus | – | ✓ |
 | Ištrinti visam laikui | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ::: warning Padalinio teisės
 Padalinio atsakomybės (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**) neleidžia tiesiogiai redaguoti bendros svetainės navigacijos. Jei padaliniui reikia naujo meniu punkto viršutinėje navigacijoje, galima kreiptis į Centrinio biuro administratorių (turintį atsakomybę **Pilnai administruoti ir matyti vusa.lt**). Konkretaus padalinio nuorodoms skirtos [Greitosios nuorodos](/svetaine/greitosios-nuorodos).

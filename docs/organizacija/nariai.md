@@ -272,7 +272,7 @@ Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskl
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Bet kuris narys | Padalinio administratoriai | Stebėtojai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|---|
 | Matyti savo profilį | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Matyti padalinio narius | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
@@ -287,6 +287,11 @@ Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskl
 | Generuoti / trinti slaptažodį | – | – | – | – | ✓ |
 | Ištrinti narį į šiukšliadėžę / atkurti | – | ✓, tik savo padaliniui priklausantį narį | – | ✓ | ✓ |
 | Ištrinti narį visam laikui (jei nėra blokatorių) | – | – | – | ✓ | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Stebėtojai**: „Matyti visas VU SA atstovavimo veiklas“, „Revizuoti VU SA veiklą“.
 
 ::: warning Bendrų narių apsauga
 Jei narys praeityje ar šiuo metu turi pareigybių keliuose padaliniuose, vieno padalinio koordinatorius

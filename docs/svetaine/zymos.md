@@ -100,7 +100,7 @@ Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|
 | Priskirti žymą savo naujienai ar renginiui | ✓ | ✓ |
 | Matyti žymų administravimo sąrašą | – | ✓ |
@@ -109,6 +109,11 @@ Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda
 | Sujungti besidubliuojančias žymas | – | ✓ |
 | Trinti į šiukšliadėžę / atkurti | – | ✓ |
 | Ištrinti visam laikui | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ::: info Centralizuotas žymynas
 Žymynas yra bendras visai organizacijai, kad skirtingi padaliniai nekurtų dešimčių besidubliuojančių žymų tiems patiems dalykams. Jei tavo padaliniui trūksta konkrečios temos žymos, kreipkis į Centrinio biuro administratorių (turintį atsakomybę **Pilnai administruoti ir matyti vusa.lt**).

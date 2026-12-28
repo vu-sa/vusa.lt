@@ -36,6 +36,6 @@ laikotarpiai** ir **Konferencija**.
 
 ::: tip Svarbu administratoriams
 Pakeitus pareigybės narius, pasikeičia ir jų teisės, nes teisės ateina per pareigybių atsakomybes
-(žr. [Teisės ir atsakomybės](/pagrindai/teises)). Baigus kadenciją, būtinai atnaujink pareigybes, kitaip
+(žr. [Teisės](/pagrindai/teises)). Baigus kadenciją, būtinai atnaujink pareigybes, kitaip
 buvę nariai išlaikys prieigą.
 :::

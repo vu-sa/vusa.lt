@@ -103,7 +103,7 @@ neskaičiuojama nei kaip atlikta, nei kaip neatlikta. Apie atšaukimą niekam ne
 užduoties neatsakyti klausimai „Ar vyko posėdis?“ nebegalioja, o kai naujiems atstovams terminas
 artės, bus sukurta nauja užduotis – jau jiems.
 
-Pavyzdys ir bendros rankinių bei automatinių užklausų sąlygos – [Institucijų gide](/visak/institucijos#paklausti).
+Pavyzdys ir bendros rankinių bei automatinių užklausų sąlygos – [Institucijų gide](/visak/veiklos-uzklausos#paklausti).
 
 ### Kada užduotis vėluoja {#veluoja}
 

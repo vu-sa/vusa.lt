@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-title: Atsakomybės ir leidimai
+title: Atsakomybių tvarkymas
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Permissions/MeetingPermissionsTest.php
@@ -19,7 +19,7 @@ tests:
   - resources/js/Features/Admin/PermissionMatrix/__tests__/usePermissionDraft.test.ts
 ---
 
-# Atsakomybės ir leidimai
+# Atsakomybių tvarkymas
 
 Darbo srities **Sistema** skiltys **Atsakomybės** (`/mano/responsibilities`) ir **Leidimai**
 (`/mano/permissions`) skirtos atsakomybėms kurti ir jų teisėms nustatyti. Kaip veikia teisės ir
@@ -133,7 +133,7 @@ Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Pareigybę redaguojantis narys | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Pareigybę redaguojantis narys | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
 |---|---|---|---|
 | Matyti atsakomybių sąrašą | – | ✓ | ✓ |
 | Matyti leidimų sąrašą | – | **Pilnai administruoti ir matyti vusa.lt** | ✓ |
@@ -142,6 +142,10 @@ Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami
 | Suteikti atsakomybę tipui ar institucijai | – | – | ✓ |
 | Nustatyti sistemos paskirtis | – | – | ✓ |
 | Atimti tiesiogiai naudotojui suteiktą atsakomybę | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Revizoriai ir vusa.lt administratoriai**: „Revizuoti VU SA veiklą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 Narys, kurio atsakomybei atskirai suteiktos atsakomybių kūrimo, redagavimo ar trynimo teisės, gali
 tvarkyti atsakomybes ir suteikti bet kurią jų pareigybei, tipui ar institucijai.

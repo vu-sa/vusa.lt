@@ -118,7 +118,7 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Bet kuris narys | Padalinio administratoriai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|
 | Matyti padalinių sąrašą | – | – | – | ✓ |
 | Sukurti naują padalinį | – | – | – | ✓ |
@@ -126,6 +126,10 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 | Redaguoti padalinio pagrindinį puslapį | – | ✓, tik savo padalinio | ✓, visų padalinių | ✓ |
 | Ištrinti tuščią padalinį | – | – | – | ✓ |
 | Ištrinti VU SA padalinį | – | – | – | – (blokuojama) |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“.
 
 ::: warning Padalinių administravimas yra centralizuotas
 Padalinių kūrimas, jų pavadinimų ar subdomenų keitimas yra centralizuota superadministratoriaus

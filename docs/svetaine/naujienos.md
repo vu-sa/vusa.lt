@@ -132,7 +132,7 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti naujienų sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
 | Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) |
@@ -140,6 +140,11 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 | Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ |
 | Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 **Revizuoti VU SA veiklą** mato visų padalinių naujienas, o kuria, redaguoja ir trina savo padalinio naujienas.
 

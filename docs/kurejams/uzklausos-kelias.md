@@ -35,7 +35,7 @@ Teisę veiksmui ar įrašui iš adreso patikrina `#[Authorize('update', 'news')]
 Užklausos laukus tikrina **FormRequest** `rules()`, o jo `authorize()` naudojamas tik tada, kai teisė
 priklauso nuo atsiųstų duomenų. Valdiklis naudoja tik `$request->validated()` arba `safe()`. Teisės tikrinamos per Policy
 ir `ModelAuthorizer`, o jų formatas – `{resource}.{action}.{scope}`, pvz. `calendars.create.padalinys`.
-Plačiau – [Teisės ir atsakomybės](/pagrindai/teises).
+Plačiau – [Teisės](/pagrindai/teises).
 
 ## Atsakymas
 

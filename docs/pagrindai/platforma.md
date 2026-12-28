@@ -92,7 +92,7 @@ Veiksmų lange atsakoma po vieną klausimą; grįžus atgal ankstesnis pasirinki
 ::: info Ko nematai – to neturi
 Sritys, skiltys ir veiksmai rodomi tik tada, kai turi teisę jais naudotis. Jie niekada nerodomi
 išjungti. Jei kolega mato skiltį, kurios tu nematai, skiriasi jūsų teisės (žr.
-[Teisės ir atsakomybės](/pagrindai/teises)).
+[Teisės](/pagrindai/teises)).
 :::
 
 ## Mygtukai ir klaviatūra {#mygtukai-ir-klaviatura}

@@ -239,7 +239,7 @@ pakeitimai neišsaugomi ir forma parodo klaidą. Galima rezervuoti ir kitų pada
 Čia svarbios rezervacijos **teikėjo** ir
 [išteklių administravimo](/rezervacijos/#istekliu-administratorius) teisės.
 
-| Veiksmas | Bet kuris narys | Teikėjas | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
+| Veiksmas | Bet kuris narys | Teikėjas | Išteklių administratoriai | Visų rezervacijų administratoriai |
 |---|---|---|---|---|
 | Sukurti rezervaciją | ✓ | ✓ | ✓ | ✓ |
 | Matyti rezervaciją | – | ✓ | ✓, savo padalinio daiktų ar teikėjų | ✓, visų padalinių |
@@ -248,6 +248,11 @@ pakeitimai neišsaugomi ir forma parodo klaidą. Galima rezervuoti ir kitų pada
 | Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
 | Atšaukti paskutinį veiksmą | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
 | Ištrinti rezervaciją | – | ✓, kol nė vienas daiktas nepatvirtintas | ✓, savo padalinio | ✓, visų padalinių |
+
+Šias atsakomybes turi:
+
+- **Išteklių administratoriai**: „Administruoti padalinio rezervacijas ir resursus“, „Vadovauti padaliniui“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Visų rezervacijų administratoriai**: „Valdyti VU SA rezervacijos sistemą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 **Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių rezervacijas (be redagavimo ir
 sprendimų).
