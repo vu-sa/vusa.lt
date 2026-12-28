@@ -9,7 +9,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 /** One picker per kind of date: a day, a moment, a period or a time. Type the value, or pick it from the icon. */
 const meta = preview.meta({
-  title: 'Admin UI/Form fields/Date and time',
+  title: 'Admin UI/Controls/Date and time',
   component: DateTimePicker,
   globals: { surface: 'admin' },
 });

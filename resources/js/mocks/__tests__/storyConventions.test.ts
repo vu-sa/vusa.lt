@@ -50,6 +50,47 @@ const WITHOUT_STORY = [
   'Components/Brand/TagChip.vue',
 ];
 
+/** `ui/` folders shown in another component's story file, which must exist. */
+const UI_COVERED_BY: Record<string, string> = {
+  'alert-dialog': 'Components/ui/dialog/Dialog.stories.ts',
+  badge: 'Components/ui/button/ButtonsAndBadges.stories.ts',
+  calendar: 'Components/AdminForms/DatePickers.stories.ts',
+  collapsible: 'Components/ui/accordion/Expandable.stories.ts',
+  combobox: 'Components/ui/single-select/Selects.stories.ts',
+  command: 'Components/CommandPalette/AdminCommandPalette.stories.ts',
+  'date-picker': 'Components/AdminForms/DatePickers.stories.ts',
+  'field-resize': 'Components/ui/input/TextInputs.stories.ts',
+  'hover-card': 'Components/ui/dropdown-menu/MenusAndPopovers.stories.ts',
+  label: 'Components/ui/checkbox/Choices.stories.ts',
+  menu: 'Components/ui/dropdown-menu/Menus.stories.ts',
+  'multi-select': 'Components/ui/single-select/Selects.stories.ts',
+  'native-select': 'Components/ui/checkbox/Choices.stories.ts',
+  'navigation-menu': 'Components/Public/Layouts/Chrome.stories.ts',
+  'picker-field': 'Components/AdminForms/DatePickers.stories.ts',
+  popover: 'Components/ui/dropdown-menu/MenusAndPopovers.stories.ts',
+  'radio-group': 'Components/ui/checkbox/Choices.stories.ts',
+  'range-calendar': 'Components/AdminForms/DatePickers.stories.ts',
+  select: 'Components/ui/checkbox/Choices.stories.ts',
+  skeleton: 'Components/Patterns/Skeletons.stories.ts',
+  switch: 'Components/ui/checkbox/Choices.stories.ts',
+  table: 'Components/ui/data-table/TableCells.stories.ts',
+  tabs: 'Components/ui/card/CardsAndTabs.stories.ts',
+  textarea: 'Components/ui/input/TextInputs.stories.ts',
+  'time-picker': 'Components/AdminForms/DatePickers.stories.ts',
+  tooltip: 'Components/ui/dropdown-menu/MenusAndPopovers.stories.ts',
+};
+
+/** `ui/` folders with one or two users, or nothing to show on their own. Only ever shorten this list. */
+const UI_WITHOUT_STORY = [
+  'button-group',
+  'pagination',
+  'scroll-area',
+  'separator',
+  'stepper',
+  'toggle',
+  'toggle-group',
+];
+
 const filesUnder = (directory: string, suffix: string) =>
   readdirSync(path.join(ROOT, directory), { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith(suffix))
@@ -152,5 +193,17 @@ describe('story conventions', () => {
       .filter((file) => !new RegExp(`/${path.basename(file, '.vue')}\\.vue'`).test(imported));
 
     expect(missing.sort()).toEqual([...WITHOUT_STORY].sort());
+  });
+
+  it('has a story for every `ui/` component, its own or one that shows it', () => {
+    const withoutOwn = readdirSync(path.join(ROOT, 'Components/ui'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map(({ name }) => name)
+      .filter((name) => !files.some(({ file }) => file.startsWith(`Components/ui/${name}/`)));
+
+    expect(withoutOwn.sort()).toEqual([...Object.keys(UI_COVERED_BY), ...UI_WITHOUT_STORY].sort());
+    expect(
+      Object.values(UI_COVERED_BY).filter((story) => !files.some(({ file }) => file === story)),
+    ).toEqual([]);
   });
 });

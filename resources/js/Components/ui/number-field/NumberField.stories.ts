@@ -12,7 +12,7 @@ import NumberField from './NumberField.vue';
  * Use a text input for numeric identifiers such as phone numbers.
  */
 const meta = preview.meta({
-  title: 'Admin UI/Form fields/Number field',
+  title: 'Admin UI/Controls/Number field',
   component: NumberField,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-xs p-6"><story /></div>' })],

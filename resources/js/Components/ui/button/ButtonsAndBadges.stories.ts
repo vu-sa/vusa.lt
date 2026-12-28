@@ -197,7 +197,7 @@ export const AllButtons = meta.story({
   }),
 });
 
-/** Fixed overview of semantic and content-authored badges. When to use which: `Admin/Design tokens/Tags`. */
+/** Fixed overview of semantic and content-authored badges. When to use which: `Admin UI/Foundations/Design tokens`. */
 export const AllBadges = meta.story({
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
