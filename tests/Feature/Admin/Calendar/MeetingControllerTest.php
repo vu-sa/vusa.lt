@@ -23,6 +23,7 @@ use App\Tasks\Enums\ActionType;
 use Carbon\Carbon;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -1025,6 +1026,16 @@ describe('institution meeting navigation', function (): void {
                 ->where('recordNavigation.nextType', 'remote')
                 ->missing('recordNavigation.meetings')
             );
+    });
+
+    test('orders meetings held at the same moment by id and stops at both ends', function (): void {
+        $meetings = Meeting::factory()->count(3)->hasAttached($this->institution)->create(['start_time' => '2026-02-10 10:00'])->sortBy('id')->values();
+        $show = fn (Meeting $meeting): TestResponse => asUserWithInertia($this->admin)->get(route('meetings.show', $meeting));
+
+        $show($meetings[0])->assertInertia(fn ($page) => $page->where('recordNavigation.position', 1)
+            ->where('recordNavigation.previousHref', null)->where('recordNavigation.nextHref', route('meetings.show', $meetings[1])));
+        $show($meetings[2])->assertInertia(fn ($page) => $page->where('recordNavigation.position', 3)
+            ->where('recordNavigation.previousHref', route('meetings.show', $meetings[1]))->where('recordNavigation.nextHref', null));
     });
 
     test('offers no navigation for an institution\'s only meeting', function (): void {

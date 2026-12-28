@@ -157,6 +157,7 @@ return [
 
     'messages' => [
         'decision_forbidden' => 'Negali priimti šio sprendimo dėl šio ištekliaus.',
+        'approval_too_late' => 'Rezervacijos laikas jau pasibaigė, todėl jos patvirtinti nebegalima.',
         'expected_states_missing' => 'Pateik kiekvieno pasirinkto ištekliaus būseną.',
         'item_already_changed' => 'Kažkas jau pakeitė šį išteklių. Įkelk puslapį iš naujo ir bandyk dar kartą.',
         'edit_requires_created' => 'Išteklių galima redaguoti tik kol jis dar nepatvirtintas. Paprašyk administratoriaus grąžinti jį į pateiktą būseną arba atšauk ir pateik iš naujo.',

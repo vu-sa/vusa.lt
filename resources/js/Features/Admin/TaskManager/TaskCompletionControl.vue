@@ -37,6 +37,7 @@
 
     <Checkbox
       v-else-if="canCompleteByHand(task)"
+      class="relative after:absolute after:-inset-2.5 pointer-coarse:after:-inset-3.5"
       :model-value="Boolean(task.completed_at)"
       :aria-label="task.completed_at ? $t('tasks.collection.reopen') : $t('tasks.collection.complete')"
       @update:model-value="emit('toggle')"

@@ -881,3 +881,64 @@ test('an editor cannot delete a shared registration outside their answer visibil
 
     $this->assertModelExists($answer);
 });
+
+describe('registrations on the form page', function (): void {
+    beforeEach(function (): void {
+        $this->form = Form::factory()->for($this->tenant)->create();
+        $this->nameField = FormField::factory()->for($this->form)->create(['type' => 'string', 'order' => 1, 'options' => null]);
+        $this->yearField = FormField::factory()->for($this->form)->create([
+            'type' => 'enum', 'order' => 2,
+            'options' => ['Pirmas', ['value' => '2', 'label' => ['lt' => 'Antras', 'en' => 'Second']]],
+        ]);
+        $this->register = function (string $name, string $year): Registration {
+            $registration = Registration::factory()->for($this->form)->create();
+            foreach ([[$this->nameField, $name], [$this->yearField, $year]] as [$field, $value]) {
+                $registration->fieldResponses()->make(['response' => ['value' => $value]])->formField()->associate($field)->save();
+            }
+
+            return $registration;
+        };
+        $this->panel = function (array $query, Closure $assert): void {
+            asUserWithInertia($this->admin)->get(route('forms.show', ['form' => $this->form, ...$query]))->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->loadDeferredProps($assert));
+        };
+    });
+
+    test('are sent one page at a time with the full count', function (): void {
+        $registrations = collect(range(1, 17))->map(fn (int $number): Registration => ($this->register)("Narys {$number}", '2'));
+
+        ($this->panel)(['page' => 2, 'sort' => 'id:asc'], fn (Assert $page) => $page
+            ->has('registrationPanel.rows', 2)
+            ->where('registrationPanel.rows.0.id', $registrations[15]->id)
+            ->where("registrationPanel.rows.0.answers.{$this->nameField->id}", 'Narys 16')
+            ->where('registrationPanel.total', 17)
+            ->where('registrationPanel.matching', 17));
+
+        ($this->panel)(['page' => 99], fn (Assert $page) => $page->where('registrationPanel.page', 2)->has('registrationPanel.rows', 2));
+    });
+
+    test('are searched, filtered and sorted by their answers', function (): void {
+        $zita = ($this->register)('Zita_100%', '2');
+        $ana = ($this->register)('ana', 'Pirmas');
+        $berta = ($this->register)('Berta', '2');
+        $ids = fn (array $query, array $expected) => ($this->panel)($query, fn (Assert $page) => $page
+            ->where('registrationPanel.rows', fn ($rows): bool => collect($rows)->pluck('id')->all() === $expected)
+            ->where('registrationPanel.total', 3));
+
+        $ids(['search' => 'BERT'], [$berta->id]);
+        $ids(['search' => 'a_1'], [$zita->id]);
+        $ids(['search' => 'a|'], []);
+        $ids(['filters' => json_encode([$this->yearField->id => ['2']]), 'sort' => 'id:asc'], [$zita->id, $berta->id]);
+        $ids(['sort' => "{$this->nameField->id}:asc"], [$ana->id, $berta->id, $zita->id]);
+        $ids(['sort' => "{$this->nameField->id}:desc"], [$zita->id, $berta->id, $ana->id]);
+        $ids(['sort' => 'password:asc', 'filters' => '{"nope":["x"]}'], [$zita->id, $ana->id, $berta->id]);
+    });
+
+    test('list every choice with a label, however the form stored it', function (): void {
+        asUserWithInertia($this->admin)->get(route('forms.show', $this->form))
+            ->assertInertia(fn (Assert $page) => $page->where('form.form_fields.1.options', [
+                ['value' => 'Pirmas', 'label' => 'Pirmas'],
+                ['value' => '2', 'label' => 'Antras'],
+            ]));
+    });
+});

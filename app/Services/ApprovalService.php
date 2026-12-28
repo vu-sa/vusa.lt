@@ -51,8 +51,9 @@ class ApprovalService
         ?int $step = null,
         ?int $approvedQuantity = null,
         ?string $expectedState = null,
+        bool $closingOldRequest = false,
     ): Approval {
-        return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity, $expectedState): Approval {
+        return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity, $expectedState, $closingOldRequest): Approval {
             if ($approvable instanceof ReservationResource) {
                 $locked = ReservationResource::query()->lockForUpdate()->findOrFail($approvable->getKey());
                 $approvable->setRawAttributes($locked->getAttributes(), true);
@@ -73,6 +74,12 @@ class ApprovalService
 
             if (! $approvable->isDecisionAllowed($decision)) {
                 throw new \InvalidArgumentException(__('Šis veiksmas negalimas dabartinėje būsenoje.'));
+            }
+
+            // A dialog left open past the booking's end would otherwise reserve time already gone.
+            if ($approvable instanceof ReservationResource && $decision === ApprovalDecision::Approved && ! $closingOldRequest
+                && $approvable->state->getValue() === 'created' && $approvable->end_time?->isPast()) {
+                throw new \InvalidArgumentException(__('reservations.messages.approval_too_late'));
             }
 
             if ($approvable instanceof ReservationResource && $decision === ApprovalDecision::Approved && $approvedQuantity !== null) {
@@ -134,7 +141,7 @@ class ApprovalService
             }
 
             $approvals->push(
-                $this->approve($approvable, $user, ApprovalDecision::Approved, $notes)
+                $this->approve($approvable, $user, ApprovalDecision::Approved, $notes, closingOldRequest: true)
             );
 
             $approvable->refresh();

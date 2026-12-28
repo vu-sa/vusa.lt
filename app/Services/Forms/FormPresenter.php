@@ -6,16 +6,13 @@ use App\Actions\GetFormUsages;
 use App\Enums\FormOptionSource;
 use App\Models\Form;
 use App\Models\FormField;
-use App\Models\Institution;
 use App\Models\Registration;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\FormOptionResolver;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\ModelAuthorizer;
-use App\Settings\FormSettings;
 use App\Support\LocalizedRouteSlugs;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 final class FormPresenter
@@ -126,7 +123,7 @@ final class FormPresenter
                 'description' => $field->getTranslation('description', $locale),
                 'type' => $field->type,
                 'subtype' => $field->subtype,
-                'options' => $field->options,
+                'options' => self::choices($field, $locale),
                 'is_required' => $field->is_required,
                 'order' => $field->order,
                 'default_value' => $field->getTranslation('default_value', $locale),
@@ -241,6 +238,29 @@ final class FormPresenter
         return $options;
     }
 
+    /**
+     * Older forms store choices as plain text, newer ones as a value with a translated label.
+     *
+     * @return list<array{value: string|int|float, label: string}>
+     */
+    private static function choices(FormField $field, string $locale): array
+    {
+        $choices = [];
+
+        foreach (self::staticOptions($field) ?? [] as $option) {
+            $value = is_array($option) ? $option['value'] : $option;
+            $label = is_array($option) ? $option['label'] : $option;
+
+            if (is_array($label)) {
+                $label = collect([$label[$locale] ?? null, ...array_values($label)])->first(filled(...));
+            }
+
+            $choices[] = ['value' => $value, 'label' => (string) (filled($label) ? $label : $value)];
+        }
+
+        return $choices;
+    }
+
     /** @return array{canPick: bool, canCreate: bool} */
     public static function blockPermissions(User $user, ModelAuthorizer $authorizer, Tenant $tenant): array
     {
@@ -260,38 +280,6 @@ final class FormPresenter
             'canPick' => $user->can('viewAny', Form::class),
             'canCreate' => $tenantIds !== [],
             'createTenantIds' => $tenantIds,
-        ];
-    }
-
-    /**
-     * @param  Builder<Registration>  $registrationQuery
-     * @return array{registrations: Collection<int, Registration>, institutions: Collection<int, Institution>}
-     */
-    public static function registrationPanel(Form $form, Builder $registrationQuery): array
-    {
-        $registrations = $registrationQuery
-            ->with('fieldResponses')
-            ->latest()
-            ->get();
-
-        $institutions = collect();
-        if (app(FormSettings::class)->student_rep_registration_form_id === $form->id) {
-            $institutionField = $form->optionSourceField(FormOptionSource::Institution);
-
-            if ($institutionField) {
-                $institutionIds = $registrations->flatMap(function ($registration) use ($institutionField): array {
-                    $institutionId = $registration->fieldResponses->firstWhere('form_field_id', $institutionField->id)?->getValue();
-
-                    return $institutionId ? [$institutionId] : [];
-                })->unique();
-
-                $institutions = Institution::whereIn('id', $institutionIds)->get(['id', 'name']);
-            }
-        }
-
-        return [
-            'registrations' => $registrations,
-            'institutions' => $institutions,
         ];
     }
 

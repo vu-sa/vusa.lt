@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { completedTask, taskRow, taskRows } from '@/mocks/adminToolFixtures';
@@ -63,4 +65,14 @@ export const Details = meta.story({
       </OverlayTrigger>`,
   }),
   play: openOverlay,
+});
+
+/** The box stays small, but a tap anywhere in its control completes the task. */
+export const TapBesideTheBox = Playground.extend({
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole('checkbox');
+    const { left, top, height } = box.getBoundingClientRect();
+
+    await expect(document.elementFromPoint(left - 8, top + height / 2)).toBe(box);
+  },
 });

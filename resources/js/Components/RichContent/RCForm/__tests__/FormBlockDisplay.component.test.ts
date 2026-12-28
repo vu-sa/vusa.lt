@@ -29,10 +29,10 @@ describe('FormBlockDisplay', () => {
   const route = vi.fn(() => '/registration/f1');
   beforeEach(() => vi.stubGlobal('route', route));
 
-  it('posts to a relative address, so faculty subdomains stay on their own origin', () => {
+  it('posts to a relative address in the page language, so faculty subdomains stay on their own origin', () => {
     const wrapper = render({ resolved: resolved('open') });
 
-    expect(route).toHaveBeenCalledWith('registrations.store', { form: 'f1' }, false);
+    expect(route).toHaveBeenCalledWith('registrations.store', { form: 'f1', lang: 'lt' }, false);
     expect(wrapper.getComponent(RegistrationForm).props()).toMatchObject({ submitUrl: '/registration/f1', embedded: true });
   });
 

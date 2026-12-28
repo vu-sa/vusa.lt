@@ -9,6 +9,7 @@ use App\Enums\FormOptionSource;
 use App\Exports\FormRegistrationsExport;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexFormRequest;
+use App\Http\Requests\ShowFormRequest;
 use App\Http\Requests\StoreFormRequest;
 use App\Http\Requests\UpdateFormRequest;
 use App\Http\Traits\HandlesSoftDeletes;
@@ -19,6 +20,7 @@ use App\Models\Registration;
 use App\Services\FormAccessService;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\Forms\FormPresenter;
+use App\Services\Forms\FormRegistrationsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
@@ -149,7 +151,7 @@ class FormController extends AdminController
      * Display the specified resource.
      */
     #[Authorize('view', 'form')]
-    public function show(Request $request, Form $form): Response
+    public function show(ShowFormRequest $request, Form $form): Response
     {
         $form->load(['formFields' => fn ($query) => $query->orderBy('order')]);
 
@@ -160,7 +162,7 @@ class FormController extends AdminController
         return Inertia::render('Admin/Forms/ShowForm', [
             'commentsCount' => fn (): int => $form->comments()->notErased()->count(),
             'form' => FormPresenter::record($form, $user),
-            'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
+            'registrationPanel' => Inertia::defer(fn () => FormRegistrationsPresenter::panel($form, $registrationQuery, $request)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,
             'publicUrl' => FormPresenter::publicUrl($form),
             'can' => [

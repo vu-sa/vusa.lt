@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1370,
+  "total": 1366,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -624,7 +624,6 @@
     "resources/js/Pages/Admin/Forms/EditForm.vue | TS2322 | Type 'Form' is not assignable to type 'Record<string, unknown>'.": 1,
     "resources/js/Pages/Admin/Forms/EditForm.vue | TS2322 | Type 'Record<string, unknown>[]' is not assignable to type '{ value: string; label: string; }[]'.": 2,
     "resources/js/Pages/Admin/Forms/EditForm.vue | TS2352 | Conversion of type 'unknown[]' to type 'Record<string, string>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.": 2,
-    "resources/js/Pages/Admin/Forms/ShowForm.vue | TS18046 | 'opt' is of type 'unknown'.": 4,
     "resources/js/Pages/Admin/MailQueue.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 3,
     "resources/js/Pages/Admin/Navigation/CreateNavigation.vue | TS2322 | Type 'Navigation[] | undefined' is not assignable to type 'Navigation[]'.": 1,
     "resources/js/Pages/Admin/Navigation/EditNavigation.vue | TS2322 | Type 'Navigation[] | undefined' is not assignable to type 'Navigation[]'.": 1,

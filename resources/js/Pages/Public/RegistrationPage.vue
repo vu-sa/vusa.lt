@@ -26,7 +26,7 @@
         <p v-if="form.is_closed" class="border border-border bg-secondary/40 p-4 text-muted-foreground" data-testid="form-closed">
           {{ form.closed_message || $t('rich-content.form_closed') }}
         </p>
-        <RegistrationForm v-else :key="form.id" :form :prefilled-values :submit-url="route('registrations.store', { form: form.id })" />
+        <RegistrationForm v-else :key="form.id" :form :prefilled-values :submit-url="route('registrations.store', { form: form.id, lang: $page.props.app.locale })" />
       </div>
     </section>
   </div>

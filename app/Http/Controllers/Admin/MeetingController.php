@@ -42,6 +42,7 @@ use App\Support\LiveRecords;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Carbon;
@@ -295,36 +296,31 @@ class MeetingController extends AdminController
     /** @return array{position: int, total: int, previousHref: string|null, nextHref: string|null, previousDate: string|null, nextDate: string|null, previousType: MeetingType|null, nextType: MeetingType|null}|null */
     private function institutionMeetingNavigation(Meeting $meeting, Institution $institution): ?array
     {
-        $meetings = app(MeetingAccessService::class)->visibleMeetings($institution->meetings()->getQuery(), request()->user())
-            ->orderBy('start_time')
-            ->orderBy('meetings.id')
-            ->get(['meetings.id', 'meetings.start_time', 'meetings.type'])
-            ->map(fn (Meeting $sibling): array => [
-                'id' => (string) $sibling->getKey(),
-                'start_time' => $sibling->start_time->toIso8601String(),
-                'type' => $sibling->type,
-                'href' => route('meetings.show', $sibling),
-            ])
-            ->values();
+        $siblings = app(MeetingAccessService::class)->visibleMeetings($institution->meetings()->getQuery(), request()->user());
+        $total = (clone $siblings)->count();
 
-        $index = $meetings->search(fn (array $sibling): bool => $sibling['id'] === (string) $meeting->getKey());
-
-        if ($index === false || $meetings->count() < 2) {
+        if ($total < 2 || ! (clone $siblings)->whereKey($meeting->getKey())->exists()) {
             return null;
         }
 
-        $previous = $index > 0 ? $meetings->get($index - 1) : null;
-        $next = $meetings->get($index + 1);
+        $beside = fn (string $operator): Builder => (clone $siblings)->where(fn (Builder $query) => $query
+            ->where('meetings.start_time', $operator, $meeting->start_time)
+            ->orWhere(fn (Builder $same) => $same
+                ->where('meetings.start_time', $meeting->start_time)
+                ->where('meetings.id', $operator, $meeting->getKey())));
+        $columns = ['meetings.id', 'meetings.start_time', 'meetings.type'];
+        $previous = $beside('<')->orderByDesc('meetings.start_time')->orderByDesc('meetings.id')->first($columns);
+        $next = $beside('>')->orderBy('meetings.start_time')->orderBy('meetings.id')->first($columns);
 
         return [
-            'position' => $index + 1,
-            'total' => $meetings->count(),
-            'previousHref' => $previous['href'] ?? null,
-            'nextHref' => $next['href'] ?? null,
-            'previousDate' => $previous['start_time'] ?? null,
-            'nextDate' => $next['start_time'] ?? null,
-            'previousType' => $previous['type'] ?? null,
-            'nextType' => $next['type'] ?? null,
+            'position' => $beside('<')->count() + 1,
+            'total' => $total,
+            'previousHref' => $previous === null ? null : route('meetings.show', $previous),
+            'nextHref' => $next === null ? null : route('meetings.show', $next),
+            'previousDate' => $previous?->start_time->toIso8601String(),
+            'nextDate' => $next?->start_time->toIso8601String(),
+            'previousType' => $previous?->type,
+            'nextType' => $next?->type,
         ];
     }
 
