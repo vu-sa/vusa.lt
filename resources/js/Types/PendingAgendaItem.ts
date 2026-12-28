@@ -1,5 +1,11 @@
 import type { AgendaTemplateData, AgendaTemplateSchema } from './AgendaTemplate';
 
+/** The conversation both bodies share; null until someone was told about the item or acted on it. */
+export interface HandoffThread {
+  id: number;
+  comments_count: number;
+}
+
 /** `PendingAgendaItems` row: an item another body accepted, waiting for this one. `id` is the earlier item's. */
 export interface PendingAgendaItem {
   id: string;
@@ -12,6 +18,7 @@ export interface PendingAgendaItem {
   confirmed_at: string;
   /** The earlier item, for viewers who may open it. */
   url: string | null;
+  thread: HandoffThread | null;
 }
 
 /** Waiting items with the templates that fill their rows, which the body itself need not offer. */
@@ -51,6 +58,7 @@ export interface AgendaItemHandoff {
     decision: string | null;
     student_vote: string | null;
     url: string | null;
+    thread: HandoffThread | null;
   } | null;
   to: Array<{
     institution: string;
@@ -60,5 +68,6 @@ export interface AgendaItemHandoff {
     url: string | null;
     /** When the waiting body was told. */
     notified_at: string | null;
+    thread: HandoffThread | null;
   }>;
 }

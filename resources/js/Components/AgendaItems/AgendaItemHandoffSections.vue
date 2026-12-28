@@ -22,6 +22,7 @@
           </div>
         </template>
       </CollectionRowList>
+      <AgendaItemHandoffThread v-if="handoff.from.thread" :thread="handoff.from.thread" :institution="handoff.from.institution" class="mt-5" />
     </OverviewSection>
 
     <OverviewSection v-else id="agenda-item-handoff-to" variant="home" content-ruled :title="$t('pending_agenda.next')" :icon="CornerUpRight" data-testid="agenda-item-handoff-to">
@@ -33,6 +34,9 @@
           </div>
         </template>
       </CollectionRowList>
+      <template v-for="item in handoff.to" :key="item.institution">
+        <AgendaItemHandoffThread v-if="item.thread" :thread="item.thread" :institution="item.institution" class="mt-5" />
+      </template>
     </OverviewSection>
   </div>
 </template>
@@ -48,6 +52,8 @@ import { OverviewSection, StatusText } from '@/Components/Patterns';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { agendaItemStatuses, voteStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import type { AgendaItemHandoff } from '@/Types/PendingAgendaItem';
+
+import AgendaItemHandoffThread from './AgendaItemHandoffThread.vue';
 
 /** Where the same question was considered before (`from`), or where it goes next (`to`). */
 defineProps<{ handoff: AgendaItemHandoff; part: 'from' | 'to' }>();

@@ -177,6 +177,7 @@ Route::post('calendar/{calendar}/duplicate', [CalendarController::class, 'duplic
 Route::resource('agendaItems', AgendaItemController::class)->except(['create']);
 Route::post('agendaItems/reorder', [AgendaItemController::class, 'reorder'])->name('agendaItems.reorder');
 Route::post('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'store'])->name('agendaItems.confirmation.store');
+Route::get('agendaItemHandoffs/{agendaItemHandoff}', [AgendaItemHandoffController::class, 'show'])->name('agendaItemHandoffs.show');
 Route::delete('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'destroy'])->name('agendaItems.confirmation.destroy');
 Route::post('meetings/{meeting}/agenda-confirmation', [AgendaItemConfirmationController::class, 'storeForMeeting'])->name('meetings.agendaConfirmation.store');
 Route::post('agendaItems/{agendaItem}/problems', [AgendaItemProblemController::class, 'store'])->name('agendaItems.problems.store');

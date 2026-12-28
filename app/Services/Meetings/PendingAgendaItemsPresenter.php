@@ -9,17 +9,18 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Services\AgendaItemPresenter;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 /**
  * @phpstan-import-type Row from PendingAgendaItems
  * @phpstan-import-type Entry from PendingAgendaItems
+ * @phpstan-import-type Thread from PendingAgendaItems
  * @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition
  *
- * @phpstan-type From array{institution: string, meeting_date: string, decision: string|null, student_vote: string|null, url: string|null}
- * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null}
+ * @phpstan-type From array{institution: string, meeting_date: string, decision: string|null, student_vote: string|null, url: string|null, thread: Thread|null}
+ * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null, thread: Thread|null}
  */
 final class PendingAgendaItemsPresenter
 {
@@ -83,6 +84,7 @@ final class PendingAgendaItemsPresenter
     {
         $pending = app(PendingAgendaItems::class);
         $pending->preloadViewAccess($viewer, array_column($entries, 'item'));
+        self::countComments(array_column($entries, 'handoff'));
         $gate = Gate::forUser($viewer);
         $handles = [];
         $views = [];
@@ -130,6 +132,7 @@ final class PendingAgendaItemsPresenter
             'receiver' => ['id' => $entry['receiver']->id, 'name' => (string) $entry['receiver']->name],
             'confirmed_at' => $entry['confirmed_at']->toISOString(),
             'url' => $canView ? route('agendaItems.show', $item->id) : null,
+            'thread' => self::thread($entry['handoff']),
         ];
     }
 
@@ -150,10 +153,13 @@ final class PendingAgendaItemsPresenter
         $linkedItems = $outgoing->pluck('agendaItem')->push($incoming?->originItem)->filter();
         $pending->preloadViewAccess($viewer, $linkedItems);
 
+        self::countComments([$incoming, ...$outgoing->all()]);
+        $handoffs = $outgoing->keyBy('institution_id');
+
         $to = [];
         foreach ($pending->waiting($pending->receiverIds(), [$item->id]) as $entry) {
             $receiver = $entry['receiver'];
-            $to[$receiver->id] = self::destination($receiver, 'waiting', notifiedAt: $entry['handoff']?->notified_at);
+            $to[$receiver->id] = self::destination($receiver, 'waiting', $handoffs->get($receiver->id));
         }
 
         foreach ($outgoing as $handoff) {
@@ -165,9 +171,9 @@ final class PendingAgendaItemsPresenter
 
             // Listed first: a trashed meeting restored after a dismissal does hold the item.
             if ($listed?->meeting !== null) {
-                $to[$receiver->id] = self::destination($receiver, 'listed', $listed, Gate::forUser($viewer)->allows('view', $listed));
+                $to[$receiver->id] = self::destination($receiver, 'listed', $handoff, $listed, Gate::forUser($viewer)->allows('view', $listed));
             } elseif ($handoff->dismissed_at !== null) {
-                $to[$receiver->id] = self::destination($receiver, 'dismissed');
+                $to[$receiver->id] = self::destination($receiver, 'dismissed', $handoff);
             }
         }
 
@@ -193,6 +199,7 @@ final class PendingAgendaItemsPresenter
             'decision' => self::sharedOutcome($origin, 'decision'),
             'student_vote' => self::sharedOutcome($origin, 'student_vote'),
             'url' => ! $origin->meeting->trashed() && AgendaItemPresenter::canRead($origin, $viewer) ? route('agendaItems.show', $origin->id) : null,
+            'thread' => self::thread($incoming),
         ];
     }
 
@@ -200,7 +207,7 @@ final class PendingAgendaItemsPresenter
      * @param  'waiting'|'dismissed'|'listed'  $status
      * @return To
      */
-    private static function destination(Institution $receiver, string $status, ?AgendaItem $item = null, bool $canView = false, ?Carbon $notifiedAt = null): array
+    private static function destination(Institution $receiver, string $status, ?AgendaItemHandoff $handoff, ?AgendaItem $item = null, bool $canView = false): array
     {
         return [
             'institution' => (string) $receiver->name,
@@ -208,8 +215,21 @@ final class PendingAgendaItemsPresenter
             'meeting_date' => $item?->meeting?->start_time->toISOString(),
             'decision' => $item !== null && $canView ? self::sharedOutcome($item, 'decision') : null,
             'url' => $item !== null && $canView ? route('agendaItems.show', $item->id) : null,
-            'notified_at' => $notifiedAt?->toISOString(),
+            'notified_at' => $status === 'waiting' ? $handoff?->notified_at?->toISOString() : null,
+            'thread' => self::thread($handoff),
         ];
+    }
+
+    /** @param array<array-key, AgendaItemHandoff|null> $handoffs */
+    private static function countComments(array $handoffs): void
+    {
+        new Collection(array_values(array_filter($handoffs)))->loadCount(['comments' => fn ($query) => $query->whereNull('erased_at')]);
+    }
+
+    /** @return Thread|null */
+    private static function thread(?AgendaItemHandoff $handoff): ?array
+    {
+        return $handoff === null ? null : ['id' => $handoff->id, 'comments_count' => (int) $handoff->getAttribute('comments_count')];
     }
 
     private static function sharedOutcome(AgendaItem $item, string $field): ?string

@@ -10,6 +10,7 @@ use App\Enums\TenantType;
 use App\Events\CommentBroadcast;
 use App\Events\CommentPosted;
 use App\Http\Resources\CommentResource;
+use App\Models\AgendaItemHandoff;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\DutyType;
@@ -566,6 +567,7 @@ describe('reply destinations', function (): void {
             'knowledgeItem' => KnowledgeItem::factory()->create(),
             'meeting' => $this->meeting,
             'agendaItem' => $this->agendaItem,
+            'agendaItemHandoff' => AgendaItemHandoff::factory()->for($this->agendaItem, 'originItem')->for($this->institution)->create(),
             'institution' => $this->institution,
             'duty' => $this->coordinator->duties()->firstOrFail(),
             'form' => Form::factory()->for($this->tenant)->create(),

@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications;
 
+use App\Models\AgendaItemHandoff;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Form;
@@ -25,6 +26,7 @@ class NotificationRecordAccess
     /** @var array<string, class-string<Model>> */
     private const array RECORDS = [
         'AgendaItem' => AgendaItem::class,
+        'AgendaItemHandoff' => AgendaItemHandoff::class,
         'Duty' => Duty::class,
         'Form' => Form::class,
         'Institution' => Institution::class,

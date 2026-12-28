@@ -5,6 +5,7 @@ last_reviewed: 2026-12-28
 tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
+  - tests/Feature/Meetings/AgendaItemHandoffThreadTest.php
   - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
   - tests/Feature/Meetings/AgendaItemTemplateTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
@@ -329,6 +330,23 @@ Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su spre
 o ankstesniame – kas klausimą **Toliau svarsto** ir kada jai pranešta. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
 jo posėdžio.
 
+#### Pokalbis tarp institucijų {#pokalbis}
+
+<ChangelogNote date="2026-12-28" title="Pokalbis tarp institucijų">
+
+Prie perduoto klausimo atstovai gali susirašyti su kita institucija.
+
+</ChangelogNote>
+
+Prie perduoto klausimo galima susirašyti su kita institucija, pavyzdžiui, paklausti, kada jis bus svarstomas:
+
+- klausimo puslapyje, skirtuke **Kontekstas**, spausk **Klausti: …** su institucijos pavadinimu;
+- laukiančiųjų sąraše klausimo meniu **⋯** pasirink **Klausti**.
+
+Šį pokalbį mato ir rašyti gali abi institucijos: tie, kas mato bent vieną iš susietų klausimų arba fiksuoja
+klausimą gavusios institucijos posėdžius. Pats klausimas ir įprasti jo [komentarai](/visak/komentarai) kitai institucijai
+dėl to neatsiveria. Pokalbis atsiranda, kai kitai institucijai pranešama apie klausimą arba ji pati ką nors su juo padaro.
+
 Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo
 apačioje, iš kur juos galima **Grąžinti**. Jei patvirtinimas nuimamas ar posėdis ištrinamas, klausimas iš
 laukiančiųjų dingsta pats. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka. Ištrynus naująjį klausimą, ankstesnis vėl laukia.
@@ -415,6 +433,8 @@ posėdį.
   dabartiniai sekretoriai, o jei jų nėra – studentų atstovai. Jis siunčiamas iš karto, kai klausimas
   [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Ar pranešimas ateis ir el. paštu, pasirenkama
   [pranešimų nustatymuose](/mano/pranesimai).
+- Apie naują žinutę [pokalbyje tarp institucijų](#pokalbis) pranešama abiejų institucijų sekretoriams, o jei jų
+  nėra – studentų atstovams, ir klausimą patvirtinusiam žmogui. Žmogaus, dėl kurio svarstoma, vardas antraštėje nerašomas.
 
 Kai darbotvarkėje yra vidaus klausimų, pranešimas apie jos užpildymą siunčiamas tik visus juos
 skaityti galintiems gavėjams.

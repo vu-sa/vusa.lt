@@ -2,6 +2,7 @@ import type { Notification } from '@/Composables/useNotificationFormatting';
 import { at, people } from '@/Pages/Admin/recordPageFixtures';
 import type { AgendaItemConfirmation, AgendaItemHandoff, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
+import type { CommentData, DiscussionMeta } from '@/Types/discussions';
 import { InstitutionRelationKind } from '@/Types/enums';
 
 import { staffEvaluationTemplate } from './agendaTemplates';
@@ -27,6 +28,7 @@ const waiting = (id: string, name: string, origin: { id: string; name: string },
   receiver: { ...handoffCase.central },
   confirmed_at: confirmedAt,
   url,
+  thread: { id: url ? 2 : 1, comments_count: url ? 2 : 0 },
 });
 
 export const pendingItems: PendingAgendaItem[] = [
@@ -61,6 +63,7 @@ export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHand
     decision: state === 'waiting' ? null : 'positive',
     url: state === 'waiting' ? null : `/mano/agendaItems/${handoffCase.centralItemId}`,
     notified_at: state === 'waiting' ? handoffCase.facultyMeeting : null,
+    thread: state === 'waiting' ? { id: 3, comments_count: 0 } : { id: 2, comments_count: 2 },
   }],
 });
 
@@ -71,6 +74,7 @@ export const handoffAtCentral: AgendaItemHandoff = {
     decision: 'positive',
     student_vote: 'positive',
     url: `/mano/agendaItems/${handoffCase.facultyItemId}`,
+    thread: { id: 2, comments_count: 0 },
   },
   to: [],
 };
@@ -116,4 +120,34 @@ export const waitingNotification: Notification = {
     body: `Laukia svarstymo: ${handoffCase.central.name}`,
     url: `/mano/institutions/${handoffCase.central.id}`,
   },
+};
+
+const said = (index: number, body: string, date: string): CommentData => ({
+  id: `handoff-comment-${index}`,
+  parent_id: null,
+  thread_root_id: null,
+  kind: 'comment',
+  body: `<p>${body}</p>`,
+  is_erased: false,
+  metadata: null,
+  user: { ...people(4)[index]!, id: `user-${index}` },
+  created_at: date,
+  edited_at: null,
+  resolved_at: null,
+  resolved_by: null,
+  mentioned_user_ids: [],
+  reactions: [],
+  can: { update: false, delete: false, resolve: false },
+});
+
+/** As the server answers for a hand-off: no topics, no polls. */
+const threadMeta: DiscussionMeta = {
+  capabilities: { layout: 'conversation', topics: false, polls: false, images: true },
+  me: { duties: [], default_dutiable_id: null, can_moderate: false, can_comment: true },
+};
+
+/** What the two commissions wrote to each other, answered to the thread's own requests. */
+export const handoffThreadRoutes = {
+  'comments.index?commentableType=agendaItemHandoff&commentableId=2': { data: [said(1, 'Ar svarstysite šį mėnesį? Studentų nuomonę galime atsiųsti.', at(-6)), said(3, 'Taip, posėdis kitą antradienį. Atsiųsk, labai praverstų.', at(-5))], meta: threadMeta },
+  'comments.index?commentableType=agendaItemHandoff&commentableId=3': { data: [], meta: threadMeta },
 };

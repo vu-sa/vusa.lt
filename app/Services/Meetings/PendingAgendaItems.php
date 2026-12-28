@@ -21,7 +21,8 @@ use Illuminate\Support\Facades\Gate;
 /**
  * @phpstan-import-type PassRules from InstitutionRelationService
  *
- * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate|null, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null}
+ * @phpstan-type Thread array{id: int, comments_count: int}
+ * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate|null, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null, thread: Thread|null}
  * @phpstan-type OpenEntry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon|null, handoff: AgendaItemHandoff|null}
  * @phpstan-type Entry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon, handoff: AgendaItemHandoff|null}
  */

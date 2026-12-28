@@ -3,7 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
+import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -197,6 +197,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowAgendaItem, {
     states: { ...Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])), [JOINT]: 'Joint meeting' },
     tabs: ['context'],
+    apiRoutes: handoffThreadRoutes,
     props: (args, title) => {
       const scenario: Scenario = scenarios[args.state as keyof typeof scenarios] ?? { label: '' };
       const editor = isEditor(args);
@@ -294,6 +295,20 @@ export const NobodyToNotify = meta.story({ tags: ['variant'], args: { state: 're
 
 /** The next body is named before the vote, and each button says what it fills in. */
 export const BeforeTheVote = meta.story({ tags: ['variant'], args: { state: 'details_missing' } });
+
+/** Both commissions read and write this conversation; the item's own comments stay apart. */
+export const SharedThread = meta.story({ tags: ['variant'], args: { state: 'passed_on_decided', tab: 'context' } });
+
+/** Nothing said yet: one tap opens the conversation. */
+export const AskTheNextBody = meta.story({
+  tags: ['variant'],
+  args: { state: 'passed_on', tab: 'context' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: `Klausti: ${handoffCase.central.name}` }));
+    await expect(await canvas.findByTestId('composer-launcher')).toBeVisible();
+  },
+});
 
 /** "Palanku" goes against the result, so the first tap asks and the second one records it. */
 export const UnlikelyBenefit = meta.story({

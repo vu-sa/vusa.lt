@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Contracts\Commentable;
 use App\Contracts\LockedByArchive;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Traits\HasComments;
+use App\Services\AgendaItemPresenter;
 use App\Support\Archive\ArchiveLock;
 use Database\Factories\AgendaItemHandoffFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $notified_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read string $title
  * @property-read AgendaItem|null $agendaItem
  * @property-read User|null $dismissedBy
  * @property-read Institution|null $institution
@@ -37,10 +42,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['origin_item_id', 'institution_id', 'agenda_item_id', 'dismissed_at', 'dismissed_by', 'notified_at'])]
 #[Hidden(['originItem', 'agendaItem', 'dismissedBy'])]
-class AgendaItemHandoff extends Model implements LockedByArchive
+class AgendaItemHandoff extends Model implements Commentable, LockedByArchive
 {
     /** @use HasFactory<AgendaItemHandoffFactory> */
-    use HasFactory;
+    use HasComments, HasFactory;
 
     #[\Override]
     protected function casts(): array
@@ -49,6 +54,18 @@ class AgendaItemHandoff extends Model implements LockedByArchive
             'dismissed_at' => 'datetime',
             'notified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * What both bodies may be told about it, so notices never carry a private title.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function title(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->originItem->is_private
+            ? AgendaItemPresenter::publicTitle($this->originItem)
+            : (string) $this->originItem->title);
     }
 
     /** @return BelongsTo<AgendaItem, $this> */

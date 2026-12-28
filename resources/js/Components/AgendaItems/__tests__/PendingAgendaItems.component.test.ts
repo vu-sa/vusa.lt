@@ -58,8 +58,8 @@ describe('waiting agenda items', () => {
     }).findAllComponents(CollectionRow).map(row => (row.props('actions') ?? []).map(action => action.key));
 
     expect(keys(false)).toEqual([[], ['origin']]);
-    expect(keys(true)).toEqual([['record', 'dismiss'], ['record', 'origin', 'dismiss']]);
-    expect(keys(true, { id: 'm1', start_time: handoffCase.centralMeeting })[0]).toEqual(['add', 'record', 'dismiss']);
+    expect(keys(true)).toEqual([['record', 'discuss', 'dismiss'], ['record', 'discuss', 'origin', 'dismiss']]);
+    expect(keys(true, { id: 'm1', start_time: handoffCase.centralMeeting })[0]).toEqual(['add', 'record', 'discuss', 'dismiss']);
   });
 
   it('dismisses and restores an item for the receiving body', () => {
@@ -69,6 +69,9 @@ describe('waiting agenda items', () => {
 
     wrapper.findAllComponents(CollectionRow)[0]!.vm.$emit('select', 'record');
     expect(wrapper.emitted('record')).toEqual([[pendingItems[0]]]);
+
+    wrapper.findAllComponents(CollectionRow)[0]!.vm.$emit('select', 'discuss');
+    expect(wrapper.emitted('discuss')).toEqual([[pendingItems[0]!.thread!.id]]);
   });
 
   it('shows where a question came from and where it goes', () => {
@@ -80,5 +83,9 @@ describe('waiting agenda items', () => {
     const next = mount(AgendaItemHandoffSections, { props: { handoff: handoffFromFaculty('waiting'), part: 'to' } });
     expect(next.text()).toContain('pending_agenda.next_waiting');
     expect(next.find('a').exists()).toBe(false);
+    expect(next.findComponent({ name: 'DiscussionPanel' }).exists()).toBe(false);
+
+    const discussed = mount(AgendaItemHandoffSections, { props: { handoff: handoffFromFaculty('decided'), part: 'to' } });
+    expect(discussed.findComponent({ name: 'DiscussionPanel' }).props()).toMatchObject({ commentableType: 'agendaItemHandoff', commentableId: '2' });
   });
 });

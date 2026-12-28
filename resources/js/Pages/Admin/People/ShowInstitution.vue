@@ -65,7 +65,9 @@
         :upcoming-meeting
         class="mb-10"
         @record="item => openMeetingWindow(item.id)"
+        @discuss="handoffThread = $event"
       />
+      <AgendaItemHandoffThreadSheet v-model="handoffThread" :items="[...pendingAgendaItems?.items ?? [], ...pendingAgendaItems?.dismissed ?? []]" />
       <InstitutionOverviewSection
         :institution
         :overview
@@ -302,6 +304,7 @@ import InstitutionActivityRequestHistory from '@/Components/Institutions/Institu
 import { CadenceSection } from '@/Components/Cadences';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
+import AgendaItemHandoffThreadSheet from '@/Components/AgendaItems/AgendaItemHandoffThreadSheet.vue';
 import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
 import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
@@ -351,6 +354,8 @@ const InstitutionRelationsList = defineAsyncComponent(() => import('@/Components
 // --- Sections ---------------------------------------------------------------------------------
 
 const highlightReorder = new URL(usePage().url, 'http://localhost').searchParams.get('highlight') === 'reorder';
+/** A notification about a hand-off leads here when the reader may open neither item. */
+const handoffThread = ref(Number(new URL(usePage().url, 'http://localhost').searchParams.get('handoff')) || null);
 const currentSection = ref(new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview');
 
 const entityIcon = (type: ModelEnum) => getEntityTypeDefinition(type)?.icon;
