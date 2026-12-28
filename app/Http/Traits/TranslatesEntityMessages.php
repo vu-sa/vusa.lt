@@ -11,7 +11,7 @@ namespace App\Http\Traits;
  * entity and never the gender:
  *
  * ```php
- * return $this->redirectBackWithSuccess($this->entityMessage('created', 'news'));
+ * return back()->with('success', $this->entityMessage('created', 'news'));
  * ```
  */
 trait TranslatesEntityMessages

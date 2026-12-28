@@ -138,7 +138,7 @@ class StudySetController extends AdminController
     {
         $studySet->delete();
 
-        return $this->redirectToIndexWithInfo('studySets', $this->entityMessage('deleted', 'studySet'));
+        return to_route('studySets.index')->with('info', $this->entityMessage('deleted', 'studySet'));
     }
 
     private function syncCourses(StudySet $studySet, array $courses): void

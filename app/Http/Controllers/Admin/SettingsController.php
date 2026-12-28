@@ -122,7 +122,7 @@ class SettingsController extends AdminController
         $settings->other_keys = $otherKeys;
         $settings->save();
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     /**
@@ -160,7 +160,7 @@ class SettingsController extends AdminController
             fn ($userId) => Cache::forget(HandleInertiaRequests::adminNavigationCacheKey($userId))
         );
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     /**
@@ -196,7 +196,7 @@ class SettingsController extends AdminController
             PublicInstitution::makeAllSearchable();
         })->afterResponse();
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     public function editSystemPurposes(SettingsSettings $settingsSettings, DutyTypeSettings $dutyTypeSettings, SystemDutyTypes $systemDutyTypes)
@@ -271,7 +271,7 @@ class SettingsController extends AdminController
         $dutyTypeSettings->save();
         $systemDutyTypes->flush();
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     /**
@@ -348,7 +348,7 @@ class SettingsController extends AdminController
             })->afterResponse();
         }
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     /**
@@ -390,7 +390,7 @@ class SettingsController extends AdminController
         // The rules are saved either way; a Typesense outage only delays them until `typesense:apply-search-config`.
         rescue(fn () => $recommendations->synchronize());
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     /**
@@ -444,7 +444,7 @@ class SettingsController extends AdminController
         $siteSettings->privacy_page_id_en = $validated['privacy_page_id_en'] ?? null;
         $siteSettings->save();
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     public function editSeason(SeasonSettings $seasonSettings, SettingsSettings $settingsSettings): InertiaResponse
@@ -472,7 +472,7 @@ class SettingsController extends AdminController
         $seasonSettings->save();
         Season::forgetLastTreeYear();
 
-        return $this->redirectBackWithSuccess(__('settings.messages.updated'));
+        return back()->with('success', __('settings.messages.updated'));
     }
 
     /**

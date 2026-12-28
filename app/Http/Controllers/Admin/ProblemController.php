@@ -277,7 +277,7 @@ class ProblemController extends AdminController
     {
         $problem->delete();
 
-        return $this->redirectToIndexWithInfo('problems', $this->entityMessage('deleted', 'problem'));
+        return to_route('problems.index')->with('info', $this->entityMessage('deleted', 'problem'));
     }
 
     /**

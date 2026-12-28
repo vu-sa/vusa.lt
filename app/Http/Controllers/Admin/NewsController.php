@@ -71,7 +71,7 @@ class NewsController extends AdminController
 
         $newNews = DuplicateNewsAction::execute($news, $user);
 
-        return $this->redirectWithSuccess('news.edit', __('messages.news.duplicated'), $newNews);
+        return to_route('news.edit', $newNews)->with('success', __('messages.news.duplicated'));
     }
 
     /**
@@ -123,7 +123,7 @@ class NewsController extends AdminController
     {
         $news->delete();
 
-        return $this->redirectToIndexWithInfo('news', $this->entityMessage('deleted', 'news'));
+        return to_route('news.index')->with('info', $this->entityMessage('deleted', 'news'));
     }
 
     /**
