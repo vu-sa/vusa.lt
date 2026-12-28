@@ -2,6 +2,7 @@
 
 return [
     'archived_institution' => 'Archived institution',
+    'last_representatives' => 'Last representatives',
     'succession' => [
         'title' => 'Institution history',
         'took_over' => 'Took over from',

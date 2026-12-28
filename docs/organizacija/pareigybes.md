@@ -125,6 +125,9 @@ Bendrų pareigybių [padalinių kvotos](#bendros-pareigybes) tikrinamos atskirai
 
 - Pareigybė be dabartinių narių laikoma **neužimta**. Sąrašuose ji žymima perspėjimo
   ženklu, o pareigybės puslapyje pirmoje kortelėje rodoma būsena **Neužimta**. Klausimo ženklo mygtukas šalia būsenos atveria paaiškinimą.
+- Kai pareigybės šiuo metu niekas neeina, prie jos rodomas paskutinis narys ir jo paskutinė diena, pvz., „Vardenis
+  Pavardenis · iki 2024-11-04“. Jei tą dieną baigė keli, rodomi visi. Taip yra pareigybių sąraše, institucijos ir
+  pareigybės puslapiuose, taip pat ir archyvuotose.
 - [Archyvuota](/organizacija/pareigybiu-istorija#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
 
 <ChangelogNote date="2026-10-25" title="Vietų skaičius – tik informacijai">

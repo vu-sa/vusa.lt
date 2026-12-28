@@ -441,7 +441,7 @@ describe('ShowDuty.vue', () => {
 
   it('lists sibling duties once the deferred panel has loaded', () => {
     const wrapper = mountPage({
-      otherDuties: [{ id: 'duty-2', name: 'Sekretorius', current_users: [{ id: 'u' }] }],
+      otherDuties: [{ id: 'duty-2', name: 'Sekretorius', current_users: [{ id: 'u' }], last_members: [] }],
     });
 
     expect(wrapper.text()).toContain('Kitos pareigybės šioje institucijoje');

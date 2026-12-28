@@ -193,7 +193,7 @@ const scenarios: Record<string, Scenario> = {
     label: 'Archived',
     institution: { is_active: false, archived_at: at(-120), managers: [] },
     page: {
-      duties: duties.map(item => ({ ...item, is_active: false, current_users: [], upcoming_users: [] })),
+      duties: duties.map(item => ({ ...item, is_active: false, current_users: [], upcoming_users: [], last_members: [{ id: 'user-90', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }] })),
       can: { update: false, delete: false, unarchive: true, recordMeeting: false, reportActivity: false, askAboutActivity: false, createProblem: false, createDuty: false, manageLinks: false },
     },
   },

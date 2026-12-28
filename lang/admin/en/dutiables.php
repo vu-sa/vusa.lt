@@ -257,6 +257,7 @@ return [
         'preview_title' => 'How it appears on vusa.lt',
         'public_section' => 'Shown on vusa.lt',
     ],
+    'last_member' => 'Last member',
     'members_count' => ':count member|:count members',
     'other_dates' => 'Other dates',
     'holders_spotlight' => [

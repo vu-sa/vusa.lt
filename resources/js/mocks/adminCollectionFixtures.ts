@@ -1027,6 +1027,8 @@ export const dutyRows = (editable = true) => [
     deleted_at: null,
     dutiables_count: 0,
     current_users_count: 0,
+    members_total: 1,
+    last_members: [{ id: 'user-90', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }],
     can_update: editable,
     can_delete: editable,
     can_view_institution: true,

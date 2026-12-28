@@ -61,7 +61,10 @@
     <template #members>
       <div class="flex min-w-0 flex-col gap-10">
         <OverviewSection v-if="isActive || currentHolders.length > 0" variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
-          <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
+          <div v-if="currentHolders.length === 0" class="space-y-2">
+            <EmptyState compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
+            <LastDutyMembers v-if="lastMembers.length" :members="lastMembers" />
+          </div>
           <CollectionRowList
             v-else
             frame="panel"
@@ -201,8 +204,9 @@
                   <p class="truncate text-sm font-medium text-foreground">
                     <InflectedDutyName :name="sibling.name ?? ''" />
                   </p>
-                  <p class="text-xs text-muted-foreground">
-                    {{ sibling.current_users?.length ?? 0 }} {{ $t('narių') }}
+                  <LastDutyMembers v-if="sibling.last_members.length" :members="sibling.last_members" />
+                  <p v-else class="text-xs text-muted-foreground">
+                    {{ $tChoice('dutiables.members_count', sibling.current_users.length, { count: String(sibling.current_users.length) }) }}
                   </p>
                 </div>
                 <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
@@ -338,7 +342,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import {
   Archive,
   Briefcase,
@@ -374,6 +378,8 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
+import type { LastDutyMember } from '@/Types/DutyAssignment';
 import DutyLineageTimeline, { type LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
@@ -562,6 +568,7 @@ interface DutySibling {
     name: string;
     profile_photo_path: string | null;
   }[];
+  last_members: LastDutyMember[];
 }
 
 interface DutyStudyProgram {
@@ -654,6 +661,17 @@ const holderGroups = computed(() => groupByTerm((props.duty.users ?? []).filter(
 const currentHolders = computed(() => holderGroups.value.current);
 const upcomingHolders = computed(() => holderGroups.value.upcoming);
 const historicalHolders = computed(() => holderGroups.value.ended);
+const lastMembers = computed<LastDutyMember[]>(() => {
+  const lastDay = historicalHolders.value.map(user => user.pivot.end_date ?? '').sort().at(-1);
+
+  return historicalHolders.value.filter(user => user.pivot.end_date === lastDay).map(user => ({
+    id: user.id,
+    name: user.name,
+    profile_photo_path: user.profile_photo_path ?? null,
+    profile_photo_focal_point: user.profile_photo_focal_point ?? null,
+    end_date: lastDay ?? '',
+  }));
+});
 const isActive = computed(() => props.duty.is_active !== false);
 // An inactive duty is expected to be empty; only a staffed one can be vacant.
 const isVacant = computed(() => isActive.value && currentHolders.value.length === 0);

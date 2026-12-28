@@ -170,7 +170,8 @@ naujos institucijos nereikia: pakeisk esamą.
 Abiejų institucijų santraukoje atsiranda skiltis **Institucijos istorija**: **Perėmė iš** arba **Veiklą tęsia** ir data.
 Joje rodomos tik tos institucijos, kurių puslapį gali atverti. Susiejimas prieigos prie kitos institucijos nesuteikia, o
 jos nariai ir posėdžiai lieka jos puslapyje. Susieti ir atsieti gali tie, kurie gali redaguoti naująją instituciją ir
-matyti ankstesnę.
+matyti ankstesnę. **Atsieti** pirmiau paprašo patvirtinti ir pašalina tik ryšį: nariai, posėdžiai ir pareigybės
+nesikeičia.
 
 Archyvuotos institucijos viešas adresas nukreipia į veiklą tęsiančią instituciją, jei ji viena ir rodoma viešai. Kitu
 atveju puslapis nerandamas. Grąžinant iš archyvo instituciją, kurios veiklą tęsia kita, paprašoma patvirtinti.

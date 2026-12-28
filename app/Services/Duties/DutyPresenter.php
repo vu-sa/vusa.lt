@@ -22,8 +22,26 @@ use Illuminate\Support\Collection;
 
 class DutyPresenter
 {
-    /** @return array<string, mixed> */
-    public static function forIndex(Duty $duty, User $actor): array
+    /**
+     * @param  Collection<int, Duty>  $duties
+     * @return list<array<string, mixed>>
+     */
+    public static function indexRows(Collection $duties, User $actor): array
+    {
+        $lastMembers = LastDutyMembers::for($duties);
+        $rows = [];
+        foreach ($duties as $duty) {
+            $rows[] = self::forIndex($duty, $actor, $lastMembers[$duty->id] ?? []);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, end_date: string}>  $lastMembers
+     * @return array<string, mixed>
+     */
+    public static function forIndex(Duty $duty, User $actor, array $lastMembers = []): array
     {
         $row = $duty->toFullArray();
         $tenant = $row['institution']['tenant'] ?? null;
@@ -34,6 +52,7 @@ class DutyPresenter
         return [
             ...$row,
             'tenants' => $tenant === null ? [] : [[...$tenant, 'laravel_through_key' => $row['institution']['id']]],
+            'last_members' => $lastMembers !== [] && $actor->can('view', $duty) ? $lastMembers : [],
             'can_update' => $actor->can('update', $duty),
             'can_delete' => $actor->can('delete', $duty),
             'can_unarchive' => self::canUnarchive($duty, $actor),

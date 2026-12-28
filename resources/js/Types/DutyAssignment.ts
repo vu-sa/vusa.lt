@@ -54,6 +54,15 @@ export interface UserWithPivot {
   pivot?: AssignmentTerm | null;
 }
 
+/** Someone whose term ended on the last day a now empty duty was held. */
+export interface LastDutyMember {
+  id: string;
+  name: string;
+  profile_photo_path: string | null;
+  profile_photo_focal_point: string | null;
+  end_date: string;
+}
+
 export interface DutyWithUsers {
   id: string | number;
   name?: string | { lt?: string; en?: string } | null;
@@ -66,6 +75,7 @@ export interface DutyWithUsers {
   current_users?: UserWithPivot[];
   upcoming_users?: UserWithPivot[];
   previous_users?: UserWithPivot[];
+  last_members?: LastDutyMember[];
 }
 
 export interface ExistingTerm {

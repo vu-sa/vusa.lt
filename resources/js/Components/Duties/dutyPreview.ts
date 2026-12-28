@@ -2,6 +2,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type { DutySearchResult } from '@/Search/core/types';
+import type { LastDutyMember } from '@/Types/DutyAssignment';
 
 interface Member {
   id?: string;
@@ -21,6 +22,7 @@ export interface DutyPreviewModel {
   /** Search documents carry member names; database rows carry only the count. */
   currentMembers?: Member[];
   previousMembers?: Member[];
+  lastMembers?: LastDutyMember[];
 }
 
 type Translation = { lt?: string; en?: string } | string | null | undefined;
@@ -33,6 +35,7 @@ export interface DutyPreviewRecord {
   is_active?: boolean;
   dutiables_count?: number;
   current_users_count?: number;
+  last_members?: LastDutyMember[];
   institution?: { id: string | number; name?: Translation; short_name?: Translation; is_active?: boolean } | null;
   types?: { title: Translation }[];
 }
@@ -68,6 +71,7 @@ export function dutyPreviewFromRecord(duty: DutyPreviewRecord): DutyPreviewModel
       : null,
     types: (duty.types ?? []).map(type => getTranslatedValue(type.title)).filter(Boolean),
     memberCount: duty.current_users_count ?? duty.dutiables_count ?? 0,
+    lastMembers: duty.last_members,
     inactive: duty.is_active === false,
   };
 }

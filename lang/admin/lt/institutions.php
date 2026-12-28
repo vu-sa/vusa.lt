@@ -2,6 +2,7 @@
 
 return [
     'archived_institution' => 'Archyvuota institucija',
+    'last_representatives' => 'Paskutiniai atstovai',
     'succession' => [
         'title' => 'Institucijos istorija',
         'took_over' => 'Perėmė iš',

@@ -49,6 +49,7 @@
             <span>{{ fact }}</span>
           </template>
         </p>
+        <LastDutyMembers v-if="item.last_members?.length && view !== 'preview'" :members="item.last_members" class="mt-1" />
       </CollectionRow>
     </template>
 
@@ -102,6 +103,7 @@
             </span>
           </template>
         </DutyMembersSummary>
+        <LastDutyMembers v-if="item.last_members?.length" :members="item.last_members" stacked class="mt-1 flex" />
       </template>
     </template>
 
@@ -159,6 +161,8 @@ import { DutyIcon } from '@/Components/icons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import DutyMembersSummary from '@/Components/Duties/DutyMembersSummary.vue';
 import DutyPreview from '@/Components/Duties/DutyPreview.vue';
+import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
+import type { LastDutyMember } from '@/Types/DutyAssignment';
 import { dutyPreviewFromRecord } from '@/Components/Duties/dutyPreview';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
@@ -171,7 +175,7 @@ import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import { entityText } from '@/Utils/entityText';
 
 interface Translation { lt?: string; en?: string }
-type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; members_total?: number; can_update?: boolean; can_delete?: boolean; can_unarchive?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
+type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; members_total?: number; last_members?: LastDutyMember[]; can_update?: boolean; can_delete?: boolean; can_unarchive?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };
 
 const props = defineProps<{
   duties: { data: Duty[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
@@ -252,7 +256,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'institution', label: $t('Institucija'), class: 'w-52' },
   { key: 'email', label: $t('El. paštas'), class: 'w-52', sortField: 'email' },
   { key: 'types', label: $t('types.dutyType.title'), class: 'w-48', defaultHidden: true },
-  { key: 'occupancy', label: $t('Nariai'), class: 'w-32', sortField: 'current_users_count' },
+  { key: 'occupancy', label: $t('Nariai'), class: 'w-44', sortField: 'current_users_count' },
 ]);
 const isInactive = (item: Duty) => item.is_active === false;
 const currentUsersCount = (item: Duty) => item.current_users_count ?? 0;

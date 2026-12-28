@@ -257,6 +257,7 @@ return [
         'preview_title' => 'Kaip matys vusa.lt',
         'public_section' => 'Rodoma vusa.lt',
     ],
+    'last_member' => 'Paskutinis narys',
     'members_count' => ':count narys|:count nariai|:count narių',
     'other_dates' => 'Kitos datos',
     'holders_spotlight' => [

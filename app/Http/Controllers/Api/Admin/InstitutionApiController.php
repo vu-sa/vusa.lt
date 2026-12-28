@@ -100,6 +100,7 @@ class InstitutionApiController extends ApiController
                     'name' => $user->name,
                     'profile_photo_path' => $user->profile_photo_path,
                 ])->values(),
+            'last_representatives' => InstitutionPresenter::lastRepresentatives($institution),
             // Decides what to restore with it; a live institution lists its duties on its page.
             'duties' => $institution->trashed() ? InstitutionPresenter::dutiesInTrashPreview($institution) : [],
             'related_institutions' => app(InstitutionRelationService::class)->summaryFor($institution),

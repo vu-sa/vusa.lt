@@ -42,7 +42,7 @@ const cadences = [
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
-    states: { vacant: 'Vacant', occupied: 'Occupied', nested: 'Chosen from another duty', unlinkedBase: 'Base duty without a link', history: 'With history', archived: 'Archived' },
+    states: { vacant: 'Vacant', lapsed: 'Nobody now', occupied: 'Occupied', nested: 'Chosen from another duty', unlinkedBase: 'Base duty without a link', history: 'With history', archived: 'Archived' },
     props: (args, title) => {
       const withHistory = args.state === 'history';
 
@@ -72,6 +72,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           institution: { id: 'institution-1', name: 'VU SA Matematikos ir informatikos fakultete', is_active: true, tenant: { id: 3, shortname: 'VU SA MIF' } },
           users: args.state === 'vacant'
             ? []
+            : args.state === 'lapsed'
+              ? [makeHolder('user-9', 'Rokas Urbonas', '2024-07-20', '2024-11-04')]
             : withHistory
               ? [
                   { ...makeHolder('user-1', 'Ona Onaitė', '2024-07-01', null), cadences: [{ id: 'c-2024', ordinal: 1 }, { id: 'c-2025', ordinal: 2 }] },
@@ -85,7 +87,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         },
         commentsCount: 0,
         can: { update: isEditor(args) && args.state !== 'archived', unarchive: isEditor(args) && args.state === 'archived', managePeople: isEditor(args) && args.state !== 'archived', assignQuota: false, reviewExOfficio: false },
-        otherDuties: [],
+        otherDuties: args.state === 'lapsed'
+          ? [{ id: 'duty-2', name: 'Akademinio proceso koordinatorius', institution_id: 'institution-1', order: 1, current_users: [], last_members: [{ id: 'user-90', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }] }]
+          : [],
         studyPrograms: [],
         quotaTenants: [],
         cadences,
@@ -124,6 +128,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 export default meta;
 
 export const Vacant = meta.story();
+
+/** Nobody holds it now: the last member and their last day are named. */
+export const NobodyNow = meta.story({ tags: ['variant'], args: { state: 'lapsed' } });
 
 /** An occupied duty with no former members yet. */
 export const NoFormerMembers = meta.story({ args: { state: 'occupied' } });
