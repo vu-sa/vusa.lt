@@ -9,7 +9,7 @@ paths:
 `toFullArray()` keeps all translations for admin editing; `toArray()` localizes them for public readers. New or changed admin page props come from typed presenters (`.ai/rules/payloads.md`), so direct `toFullArray()` calls stay with existing holdouts.
 
 ## Keep generated model annotations accurate
-Regenerate with `vendor/bin/sail artisan ide-helper:models -WER` (also run by `composer update`) and commit the edits. Keep translatable `@property` types as `array|string|null`.
+Regenerate with `vendor/bin/sail artisan ide-helper:models -WER` (also run by `composer after-update`) and commit the edits. Keep translatable `@property` types as `array|string|null`.
 Then check `git diff -- app/Models/` for lost nullable morph targets or `@property-read` relations, and restore what the generator cannot infer.
 Annotate keyed collections with key and model types (`Collection<int, User>`), and narrow JSON values with `is_string()` or `is_array()`.
 

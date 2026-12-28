@@ -65,6 +65,7 @@ All Laravel-related commands MUST run through Sail:
 ./vendor/bin/sail artisan migrate      # artisan
 ./vendor/bin/sail artisan test --parallel --compact   # backend tests — see below
 ./vendor/bin/sail composer install
+./vendor/bin/sail composer after-update   # after `composer update`: regenerates types and docblocks, runs Rector and Pint
 ./vendor/bin/sail npm run dev          # vite
 ./vendor/bin/sail npm run build
 ./vendor/bin/sail npm run test         # frontend (Vitest)
