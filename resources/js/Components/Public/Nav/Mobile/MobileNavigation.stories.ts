@@ -88,6 +88,8 @@ export const UnitsPanel = meta.story({
     await userEvent.click(trigger);
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(await body.findByRole('button', { name: /Matematikos ir informatikos fakultete/ })).toBeVisible();
+    await expect(
+      await body.findByRole('button', { name: /Matematikos ir informatikos fakultete/ }),
+    ).toBeVisible();
   },
 });

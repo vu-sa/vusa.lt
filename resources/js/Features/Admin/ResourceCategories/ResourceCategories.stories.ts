@@ -27,7 +27,10 @@ export const Edit = meta.story({
     category: {
       id: 4,
       name: { lt: 'Projektoriai', en: 'Projectors' },
-      description: { lt: 'Projektoriai renginiams ir paskaitoms.', en: 'Projectors for events and lectures.' },
+      description: {
+        lt: 'Projektoriai renginiams ir paskaitoms.',
+        en: 'Projectors for events and lectures.',
+      },
       icon: 'video-24-regular',
     },
   },

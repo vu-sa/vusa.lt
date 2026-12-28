@@ -85,8 +85,8 @@ jobs:
           VITE_REVERB_PORT: ${{ vars.REVERB_PORT }}
           VITE_REVERB_SCHEME: ${{ vars.REVERB_SCHEME }}
         run: |
-          npm run build
-          npm run build:ssr
+          npx vp run build
+          npx vp run build:ssr
 
       # The images are never committed: the newest CI browser run on the branch uploads them. Not
       # necessarily this commit's run — a push that skips browser tests uploads none. Docs hide any
@@ -129,11 +129,11 @@ jobs:
         env:
           # Links in the PDFs point at this environment's app; REVERB_HOST is the app host on both.
           APP_URL: ${{ vars.APP_URL || format('https://{0}', vars.REVERB_HOST) }}
-        run: npm run docs:pdf
+        run: npx vp run docs:pdf
 
       - name: Build docs
         run: |
-          npm run docs:build
+          npx vp run docs:build
           tar -czf docs.tar.gz -C public/gidas .
 
       - name: Package build artifacts

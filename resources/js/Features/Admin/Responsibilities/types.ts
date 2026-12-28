@@ -26,7 +26,13 @@ export interface DutyResponsibilitiesPayload {
 }
 
 export interface DutyResponsibilityOptions {
-  responsibilities: { id: string; title: string; description: string | null; purpose_label: string | null; scopes: ResponsibilityScopeValue[] }[];
+  responsibilities: {
+    id: string;
+    title: string;
+    description: string | null;
+    purpose_label: string | null;
+    scopes: ResponsibilityScopeValue[];
+  }[];
   tenants: { id: number; shortname: string }[];
   types: { id: string; title: string; parent_id: string | null }[];
   institutions: { id: string; name: string }[];
@@ -51,7 +57,13 @@ export interface ResponsibilityGrantsPayload {
     duties_count: number;
     needs_scope?: boolean;
   }[];
-  institutions: { id: string; institution: { id: string; name: string }; scope_type: GrantScopeValue | null; scope_name: string | null; duties_count: number }[];
+  institutions: {
+    id: string;
+    institution: { id: string; name: string };
+    scope_type: GrantScopeValue | null;
+    scope_name: string | null;
+    duties_count: number;
+  }[];
   /** Duties it is switched off for, with what would otherwise give it to them. */
   exemptions: {
     duty: { id: string; name: string };

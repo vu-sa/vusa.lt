@@ -5,10 +5,7 @@
     </p>
     <Suspense v-else>
       <div class="flex flex-col gap-5">
-        <component
-          :is="editorComponent"
-          v-model="jsonContent"
-          v-model:options="contentOptions" />
+        <component :is="editorComponent" v-model="jsonContent" v-model:options="contentOptions" />
         <RCPresentationPicker
           :presentation="false"
           :plain-padding="verticalSpacing"
@@ -20,11 +17,13 @@
       <template #fallback>
         <div class="space-y-3">
           <div class="flex items-center gap-2 text-sm text-muted-foreground">
-            <div class="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-r-transparent" />
-            Loading {{ getContentType(content?.type)?.label || content?.type }} editor...
+            <div
+              class="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-r-transparent"
+            />
+            {{ $t('common.loading') }}
           </div>
           <div class="rounded-lg border border-border bg-(--inset) p-4">
-            <Skeleton class="h-24 w-full mb-3" />
+            <Skeleton class="mb-3 h-24 w-full" />
             <div class="grid grid-cols-3 gap-2">
               <Skeleton class="h-8 w-full" />
               <Skeleton class="h-8 w-full" />
@@ -49,10 +48,10 @@ import { computed, provide, toRef, watch } from 'vue';
 
 import { Skeleton } from '@/Components/ui/skeleton';
 
-import { getContentType, type ContentPart } from './Types';
-import type { VerticalSpacing } from './sectionClasses';
-import { SECTION_PRESENTATION_DISABLED } from './Editor/sectionPresentation';
 import RCPresentationPicker from './Editor/RCPresentationPicker.vue';
+import { SECTION_PRESENTATION_DISABLED } from './Editor/sectionPresentation';
+import type { VerticalSpacing } from './sectionClasses';
+import { getContentType, type ContentPart } from './Types';
 
 // Prevent Vue warning about attribute inheritance
 defineOptions({
@@ -90,11 +89,15 @@ const jsonContent = computed({
 });
 
 // Content saved without options gets its type's defaults, so child editors can bind to them.
-watch(content, (block) => {
-  if (block && block.type !== 'text-box' && !block.options) {
-    block.options = getContentType(block.type).defaultOptions?.() ?? {};
-  }
-}, { immediate: true, flush: 'sync' });
+watch(
+  content,
+  (block) => {
+    if (block && block.type !== 'text-box' && !block.options) {
+      block.options = getContentType(block.type).defaultOptions?.() ?? {};
+    }
+  },
+  { immediate: true, flush: 'sync' },
+);
 
 /**
  * Writable computed for options - enables proper two-way binding
@@ -111,7 +114,9 @@ const contentOptions = computed({
   },
 });
 
-const verticalSpacing = computed(() => contentOptions.value?.verticalSpacing as VerticalSpacing | undefined);
+const verticalSpacing = computed(
+  () => contentOptions.value?.verticalSpacing as VerticalSpacing | undefined,
+);
 
 function setVerticalSpacing(value: VerticalSpacing): void {
   if (contentOptions.value) {

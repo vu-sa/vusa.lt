@@ -1,8 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { MailingListAddressMode, MailingListSourceType, MailingListTenantScope } from '@/Types/enums';
 import { commonStubs } from '@/tests/stubs';
+import {
+  MailingListAddressMode,
+  MailingListSourceType,
+  MailingListTenantScope,
+} from '@/Types/enums';
 
 import MailingListSources from '../MailingListSources.vue';
 import type { MailingListSourceItem } from '../types';

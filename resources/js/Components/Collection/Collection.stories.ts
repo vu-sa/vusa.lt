@@ -5,25 +5,25 @@ import { computed, ref, type Component, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
-import { phoneStory } from '@/mocks/phoneStory';
-import { inDocsFrame } from '@/mocks/overlayStory';
 import { CollectionSkeleton, EmptyState } from '@/Components/Patterns';
 import type { CollectionFacet } from '@/Composables/useCollectionSource';
+import { inDocsFrame } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
 
 import CollectionActiveChips from './CollectionActiveChips.vue';
 import CollectionConfirmAction from './CollectionConfirmAction.vue';
 import CollectionFilterBar from './CollectionFilterBar.vue';
+import CollectionPrimaryCell from './CollectionPrimaryCell.vue';
+import CollectionPublishActions from './CollectionPublishActions.vue';
 import CollectionQuickFilters from './CollectionQuickFilters.vue';
 import CollectionResults from './CollectionResults.vue';
-import CollectionPublishActions from './CollectionPublishActions.vue';
-import { ROW_LIST_PANEL_CLASS } from './rowList';
-import CollectionPrimaryCell from './CollectionPrimaryCell.vue';
 import CollectionRow from './CollectionRow.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSelectionBar from './CollectionSelectionBar.vue';
 import CollectionTitleBand from './CollectionTitleBand.vue';
 import CollectionTrashActions from './CollectionTrashActions.vue';
 import CollectionViewToggle from './CollectionViewToggle.vue';
+import { ROW_LIST_PANEL_CLASS } from './rowList';
 
 const facets: CollectionFacet[] = [
   {
@@ -50,9 +50,36 @@ const facets: CollectionFacet[] = [
 const at = (iso: string) => Date.parse(iso) / 1000;
 
 const meetings = [
-  { id: '1', title: 'Senato posėdis', start_time: at('2026-09-18T07:00:00Z'), institution_name_lt: 'VU SA Senato atstovai', tenant_shortname: 'VU SA', agenda_items_count: 6, type: 'in-person', completion_status: 'incomplete' },
-  { id: '2', title: 'Sprendimas dėl biudžeto', start_time: at('2026-09-12T20:59:00Z'), institution_name_lt: 'VU MIF studentų atstovybė', tenant_shortname: 'VU MIF', agenda_items_count: 1, type: 'email', completion_status: 'complete' },
-  { id: '3', title: 'Tarybos posėdis', start_time: at('2026-09-03T15:00:00Z'), institution_name_lt: 'VU SA Taryba', tenant_shortname: 'VU SA', agenda_items_count: 0, type: 'remote', completion_status: 'no_items' },
+  {
+    id: '1',
+    title: 'Senato posėdis',
+    start_time: at('2026-09-18T07:00:00Z'),
+    institution_name_lt: 'VU SA Senato atstovai',
+    tenant_shortname: 'VU SA',
+    agenda_items_count: 6,
+    type: 'in-person',
+    completion_status: 'incomplete',
+  },
+  {
+    id: '2',
+    title: 'Sprendimas dėl biudžeto',
+    start_time: at('2026-09-12T20:59:00Z'),
+    institution_name_lt: 'VU MIF studentų atstovybė',
+    tenant_shortname: 'VU MIF',
+    agenda_items_count: 1,
+    type: 'email',
+    completion_status: 'complete',
+  },
+  {
+    id: '3',
+    title: 'Tarybos posėdis',
+    start_time: at('2026-09-03T15:00:00Z'),
+    institution_name_lt: 'VU SA Taryba',
+    tenant_shortname: 'VU SA',
+    agenda_items_count: 0,
+    type: 'remote',
+    completion_status: 'no_items',
+  },
 ];
 
 /**
@@ -85,17 +112,18 @@ const meta = preview.meta({
 export default meta;
 
 export const TitleBand = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: { CollectionTitleBand },
     setup: () => ({ args }),
-    template: '<div class="max-w-5xl bg-background p-6 text-foreground"><CollectionTitleBand v-bind="args" /></div>',
+    template:
+      '<div class="max-w-5xl bg-background p-6 text-foreground"><CollectionTitleBand v-bind="args" /></div>',
   }),
 });
 
 export const CreateActionPhone = meta.story({
   ...phoneStory,
   args: { title: 'Tarpkryptinių studijų programų komitetų posėdžiai' },
-  render: args => ({
+  render: (args) => ({
     components: { CollectionTitleBand },
     setup() {
       const created = ref(false);
@@ -126,7 +154,9 @@ export const CreateActionPhone = meta.story({
     await expect(bounds.height).toBe(44);
     await expect(bounds.left).toBeGreaterThanOrEqual(heading.right);
     await expect(bounds.top).toBe(heading.top);
-    await expect(canvas.getByRole('button', { name: 'Importuoti' }).getBoundingClientRect().top).toBeGreaterThan(heading.bottom);
+    await expect(
+      canvas.getByRole('button', { name: 'Importuoti' }).getBoundingClientRect().top,
+    ).toBeGreaterThan(heading.bottom);
     await userEvent.click(create);
     await expect(canvas.getByRole('status')).toHaveTextContent('Atverta posėdžio forma');
   },
@@ -177,18 +207,25 @@ export const ActiveChips = meta.story({
     components: { CollectionActiveChips },
     setup() {
       const chips = [
-        { id: 'tenant_shortname:VU SA', label: 'Padalinys: VU SA', facet: { field: 'tenant_shortname', label: 'Padalinys', value: 'VU SA' } },
+        {
+          id: 'tenant_shortname:VU SA',
+          label: 'Padalinys: VU SA',
+          facet: { field: 'tenant_shortname', label: 'Padalinys', value: 'VU SA' },
+        },
         { id: 'year:2026', label: 'Metai: 2026' },
         { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' },
       ];
 
       return { chips };
     },
-    template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionActiveChips :chips="chips" :total="9" /></div>',
+    template:
+      '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionActiveChips :chips="chips" :total="9" /></div>',
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Šalinti filtrą Padalinys: VU SA' })).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Šalinti filtrą Padalinys: VU SA' }),
+    ).toBeVisible();
   },
 });
 
@@ -210,7 +247,8 @@ export const Loading = meta.story({
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionSkeleton },
-    template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton selectable :rows="4" /></div>',
+    template:
+      '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton selectable :rows="4" /></div>',
   }),
 });
 
@@ -232,14 +270,27 @@ export const RecordActions = meta.story({
     components: { CollectionRowActions },
     setup() {
       const actions = [
-        { key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: '/mano/items/1' },
-        { key: 'edit', label: 'Redaguoti', role: 'edit' as const, icon: Pencil, href: '/mano/items/1/edit' },
+        {
+          key: 'open',
+          label: 'Atidaryti',
+          role: 'open' as const,
+          icon: ArrowUpRight,
+          href: '/mano/items/1',
+        },
+        {
+          key: 'edit',
+          label: 'Redaguoti',
+          role: 'edit' as const,
+          icon: Pencil,
+          href: '/mano/items/1/edit',
+        },
         { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
       ];
 
       return { actions };
     },
-    template: '<div class="max-w-lg bg-background p-4 text-foreground"><CollectionRowActions :actions /></div>',
+    template:
+      '<div class="max-w-lg bg-background p-4 text-foreground"><CollectionRowActions :actions /></div>',
   }),
 });
 
@@ -249,11 +300,15 @@ export const WideTable = meta.story({
   render: () => ({
     components: { CollectionResults: CollectionResults as Component },
     setup() {
-      const items = meetings.map(meeting => ({
+      const items = meetings.map((meeting) => ({
         ...meeting,
         date: new Date(meeting.start_time * 1000).toLocaleDateString('lt-LT'),
-        type_label: { 'in-person': 'Gyvas', 'email': 'El. paštu', 'remote': 'Nuotolinis' }[meeting.type],
-        status: { incomplete: 'Neužpildyta', complete: 'Užpildyta', no_items: 'Nėra darbotvarkės' }[meeting.completion_status],
+        type_label: { 'in-person': 'Gyvas', email: 'El. paštu', remote: 'Nuotolinis' }[
+          meeting.type
+        ],
+        status: { incomplete: 'Neužpildyta', complete: 'Užpildyta', no_items: 'Nėra darbotvarkės' }[
+          meeting.completion_status
+        ],
       }));
       const columns = [
         { key: 'title', label: 'Posėdis', pinned: true, class: 'w-72' },
@@ -264,7 +319,15 @@ export const WideTable = meta.story({
         { key: 'agenda_items_count', label: 'Klausimai', class: 'w-32' },
         { key: 'status', label: 'Būsena', class: 'w-48' },
       ];
-      const rowActions = (item: { id: string }) => [{ key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: `/mano/meetings/${item.id}` }];
+      const rowActions = (item: { id: string }) => [
+        {
+          key: 'open',
+          label: 'Atidaryti',
+          role: 'open' as const,
+          icon: ArrowUpRight,
+          href: `/mano/meetings/${item.id}`,
+        },
+      ];
 
       return { items, columns, rowActions };
     },
@@ -342,7 +405,13 @@ const collectionResults = (state: ResultsState) => () => ({
           { id: 'draft-3', title: 'Sesijos konsultacijų tvarka' },
         ];
     const items = ref(state === 'error' ? [] : rows);
-    const selection = ref(isTrash ? rows.map(item => item.id) : state === 'selection' ? rows.slice(0, 1).map(item => item.id) : []);
+    const selection = ref(
+      isTrash
+        ? rows.map((item) => item.id)
+        : state === 'selection'
+          ? rows.slice(0, 1).map((item) => item.id)
+          : [],
+    );
     const countLabel = 'Pažymėti įrašai';
     const clear = () => {
       selection.value = [];
@@ -353,7 +422,9 @@ const collectionResults = (state: ResultsState) => () => ({
       if (!pending.value) return null;
       const destructive = pending.value === 'delete';
       return {
-        title: destructive ? 'Ištrinti pažymėtus įrašus visam laikui?' : 'Atkurti pažymėtus įrašus?',
+        title: destructive
+          ? 'Ištrinti pažymėtus įrašus visam laikui?'
+          : 'Atkurti pažymėtus įrašus?',
         confirmLabel: destructive ? 'Ištrinti visam laikui' : 'Atkurti',
         destructive,
       };
@@ -364,12 +435,25 @@ const collectionResults = (state: ResultsState) => () => ({
     };
     const applyTrashAction = () => {
       const ids = pending.value === 'delete' ? selection.value.slice(0, 1) : selection.value;
-      items.value = items.value.filter(item => !ids.includes(item.id));
+      items.value = items.value.filter((item) => !ids.includes(item.id));
       pending.value = null;
       clear();
     };
 
-    return { applyTrashAction, clear, countLabel, dialog, error, isTrash, items, pending, retry, selectable, selection, refreshing: state === 'refreshing' };
+    return {
+      applyTrashAction,
+      clear,
+      countLabel,
+      dialog,
+      error,
+      isTrash,
+      items,
+      pending,
+      retry,
+      selectable,
+      selection,
+      refreshing: state === 'refreshing',
+    };
   },
   template: `
     <div class="min-h-64 max-w-3xl bg-background p-6 text-foreground">
@@ -448,7 +532,11 @@ export const TrashActions = meta.story({
 export const CheckboxAlignment = meta.story({
   tags: ['variant'],
   render: () => ({
-    components: { CollectionResults: CollectionResults as Component, CollectionPrimaryCell, CollectionRow },
+    components: {
+      CollectionResults: CollectionResults as Component,
+      CollectionPrimaryCell,
+      CollectionRow,
+    },
     setup() {
       const items = [
         { id: '1', title: 'Senatas' },
@@ -494,13 +582,17 @@ export const CheckboxAlignment = meta.story({
         const lineHeight = Number.parseFloat(getComputedStyle(title).lineHeight);
         const titleBounds = title.getBoundingClientRect();
         await expect(titleBounds.height).toBe(lineHeight * (index + 1));
-        await expect(Math.abs(centre(checkbox) - (titleBounds.top + lineHeight / 2))).toBeLessThanOrEqual(1);
+        await expect(
+          Math.abs(centre(checkbox) - (titleBounds.top + lineHeight / 2)),
+        ).toBeLessThanOrEqual(1);
       }
     }
 
     const header = canvasElement.querySelector('thead')!;
     const selectAll = header.querySelector('[role="checkbox"]')!;
-    const titleHeader = within(header as HTMLElement).getByRole('columnheader', { name: 'Pavadinimas' });
+    const titleHeader = within(header as HTMLElement).getByRole('columnheader', {
+      name: 'Pavadinimas',
+    });
     await expect(Math.abs(centre(selectAll) - centre(titleHeader))).toBeLessThanOrEqual(1);
   },
 });

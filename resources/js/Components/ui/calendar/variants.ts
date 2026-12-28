@@ -3,7 +3,8 @@ import { buttonVariants } from '@/Components/ui/button';
 /** Shared by `ui/calendar` and `ui/range-calendar`, so a day and an arrow look the same in both. */
 export const calendarArrowClass = buttonVariants({ variant: 'outline', size: 'icon-sm' });
 
-export const calendarHeadCellClass = 'w-9 text-xs font-normal text-muted-foreground pointer-coarse:w-10';
+export const calendarHeadCellClass =
+  'w-9 text-xs font-normal text-muted-foreground pointer-coarse:w-10';
 
 export const calendarDayClass = [
   buttonVariants({ variant: 'ghost', voice: 'plain' }),

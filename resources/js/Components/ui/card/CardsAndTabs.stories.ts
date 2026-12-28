@@ -55,7 +55,7 @@ const meta = preview.type<{ args: CardStoryArgs }>().meta({
 export default meta;
 
 export const Default = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle },
     setup: () => ({ args }),
     template: `
@@ -83,10 +83,26 @@ export const AllCardVariants = meta.story({
     components: { Card, CardContent, CardDescription, CardHeader, CardTitle },
     setup: () => ({
       variants: [
-        { variant: 'default', label: 'Numatytoji (default)', text: 'Pagrindinis panelės fonas su kraštine.' },
-        { variant: 'surface', label: 'Įgilinta (surface)', text: 'Ramesnis fonas antrinei informacijai.' },
-        { variant: 'interactive', label: 'Paspaudžiama (interactive)', text: 'Paryškėja užvedus pelę.' },
-        { variant: 'ghost', label: 'Be rėmelio (ghost)', text: 'Skaidrus konteineris be kraštinės.' },
+        {
+          variant: 'default',
+          label: 'Numatytoji (default)',
+          text: 'Pagrindinis panelės fonas su kraštine.',
+        },
+        {
+          variant: 'surface',
+          label: 'Įgilinta (surface)',
+          text: 'Ramesnis fonas antrinei informacijai.',
+        },
+        {
+          variant: 'interactive',
+          label: 'Paspaudžiama (interactive)',
+          text: 'Paryškėja užvedus pelę.',
+        },
+        {
+          variant: 'ghost',
+          label: 'Be rėmelio (ghost)',
+          text: 'Skaidrus konteineris be kraštinės.',
+        },
       ] as const,
     }),
     template: `

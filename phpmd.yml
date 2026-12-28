@@ -1,7 +1,7 @@
 name: VU SR complexity
 description: Method complexity only; PHPStan, Rector and Pint cover the other rulesets.
 paths:
-  - "app/"
+  - 'app/'
 rules:
   # Class-size counts (public methods, fields) fire on every Eloquent model and policy.
   - ref: rulesets/codesize.xml

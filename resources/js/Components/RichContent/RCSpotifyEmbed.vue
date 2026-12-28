@@ -39,25 +39,24 @@
         frameborder="0"
         allowtransparency="true"
         allow="encrypted-media"
-        title="Spotify Embed"
+        title="Spotify"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useDark, useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import SpotifyIcon from '~icons/simple-icons/spotify';
 
 import type { SpotifyEmbed } from '@/Types/contentParts';
 
+import type { BandResolution } from './bandLayout';
+import { isMixcloudUrl, toSpotifyEmbedUrl } from './embedUrl';
 import RCMixcloudEmbed from './RCMixcloudEmbed.vue';
 import RCSpotifyPromoDisplay from './RCSpotifyPromoDisplay.vue';
-import { isMixcloudUrl, toSpotifyEmbedUrl } from './embedUrl';
-import type { BandResolution } from './bandLayout';
-
-import SpotifyIcon from '~icons/simple-icons/spotify';
 
 const props = defineProps<{
   element: SpotifyEmbed;

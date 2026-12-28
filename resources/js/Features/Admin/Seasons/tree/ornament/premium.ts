@@ -15,7 +15,11 @@ export type PremiumTier = 'everyone' | 'personal' | 'padalinys';
 
 /** Which tier opens each look, in the order the picker lists them. */
 export const PREMIUM_TIERS = {
-  finish: { everyone: ['plywood'], personal: ['gilded', 'porcelain'], padalinys: ['stained-glass', 'crystal'] },
+  finish: {
+    everyone: ['plywood'],
+    personal: ['gilded', 'porcelain'],
+    padalinys: ['stained-glass', 'crystal'],
+  },
   cord: { everyone: ['twine'], personal: ['candy', 'ribbon'], padalinys: ['gold', 'beads'] },
   border: { everyone: ['straw'], personal: ['snow', 'fir'], padalinys: ['juosta', 'gilded'] },
 } as const satisfies {
@@ -35,4 +39,6 @@ export const CARD_FRAME: Record<CardBorder, string> = {
 
 /** Which tier opens a look. */
 export const tierOf = (look: keyof typeof PREMIUM_TIERS, option: string): PremiumTier =>
-  (Object.keys(PREMIUM_TIERS[look]) as PremiumTier[]).find(tier => (PREMIUM_TIERS[look][tier] as readonly string[]).includes(option)) ?? 'everyone';
+  (Object.keys(PREMIUM_TIERS[look]) as PremiumTier[]).find((tier) =>
+    (PREMIUM_TIERS[look][tier] as readonly string[]).includes(option),
+  ) ?? 'everyone';

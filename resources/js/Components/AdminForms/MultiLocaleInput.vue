@@ -15,44 +15,47 @@
         :aria-labelledby="fieldLabelId"
         :placeholder="currentPlaceholder"
         :disabled
-        class="pr-12 min-h-20"
+        class="min-h-20 pr-12"
       />
-      <div class="absolute right-1.5 top-1/2 -translate-y-1/2">
+      <div class="absolute top-1/2 right-1.5 -translate-y-1/2">
         <SimpleLocaleButton v-model:locale="inputLang" />
       </div>
     </div>
     <button
       type="button"
-      class="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+      class="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
       @click="toggleLang"
     >
       <span>{{ otherLangFlag }}</span>
-      <span v-if="otherLangValue" class="font-medium truncate max-w-48">{{ otherLangValue }}</span>
+      <span v-if="otherLangValue" class="max-w-48 truncate font-medium">{{ otherLangValue }}</span>
       <span v-else class="italic">{{ inputLang === 'lt' ? 'None' : 'Nėra' }}</span>
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
-import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { LocaleEnum } from '@/Types/enums';
 
 import SimpleLocaleButton from '../Buttons/SimpleLocaleButton.vue';
 
 const fieldLabelId = useFieldLabel();
 
-const props = withDefaults(defineProps<{
-  inputType?: 'text' | 'textarea';
-  placeholder?: string | { lt: string; en: string };
-  disabled?: boolean;
-}>(), {
-  disabled: false,
-});
+const props = withDefaults(
+  defineProps<{
+    inputType?: 'text' | 'textarea';
+    placeholder?: string | { lt: string; en: string };
+    disabled?: boolean;
+  }>(),
+  {
+    disabled: false,
+  },
+);
 
 const inputLang = ref(usePage().props.app.locale);
 
@@ -65,12 +68,11 @@ if (Array.isArray(input.value)) {
 }
 
 const currentValue = computed({
-  get: () => inputLang.value === 'lt' ? input.value.lt : input.value.en,
+  get: () => (inputLang.value === 'lt' ? input.value.lt : input.value.en),
   set: (val: string) => {
     if (inputLang.value === 'lt') {
       input.value.lt = val;
-    }
-    else {
+    } else {
       input.value.en = val;
     }
   },
@@ -82,8 +84,8 @@ const currentPlaceholder = computed(() => {
   return inputLang.value === 'lt' ? props.placeholder.lt : props.placeholder.en;
 });
 
-const otherLangFlag = computed(() => inputLang.value === 'lt' ? '🇬🇧' : '🇱🇹');
-const otherLangValue = computed(() => inputLang.value === 'lt' ? input.value.en : input.value.lt);
+const otherLangFlag = computed(() => (inputLang.value === 'lt' ? '🇬🇧' : '🇱🇹'));
+const otherLangValue = computed(() => (inputLang.value === 'lt' ? input.value.en : input.value.lt));
 
 const toggleLang = () => {
   inputLang.value = inputLang.value === 'lt' ? LocaleEnum.EN : LocaleEnum.LT;

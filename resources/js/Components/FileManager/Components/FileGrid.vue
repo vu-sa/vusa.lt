@@ -18,7 +18,9 @@
     </div>
 
     <div v-if="loading" class="@container/files p-4" data-testid="file-grid-skeleton">
-      <div class="grid grid-cols-2 gap-3 @xl/files:grid-cols-3 @2xl/files:grid-cols-4 @5xl/files:grid-cols-5 @7xl/files:grid-cols-6">
+      <div
+        class="grid grid-cols-2 gap-3 @xl/files:grid-cols-3 @2xl/files:grid-cols-4 @5xl/files:grid-cols-5 @7xl/files:grid-cols-6"
+      >
         <Skeleton v-for="i in 12" :key="i" class="aspect-[4/3] w-full rounded-none" />
       </div>
     </div>
@@ -103,15 +105,25 @@
                 :aria-selected="checked.has(file.path) || selectedFile === file.path"
                 :class="[
                   'cursor-pointer transition-colors',
-                  checked.has(file.path) || selectedFile === file.path ? 'bg-brand/5' : 'hover:bg-secondary/60',
+                  checked.has(file.path) || selectedFile === file.path
+                    ? 'bg-brand/5'
+                    : 'hover:bg-secondary/60',
                 ]"
                 @click="$emit('fileClick', file, $event)"
                 @dblclick="$emit('fileDblclick', file)"
               >
-                <td v-if="!selectionMode" class="px-3 py-1.5" @click.stop="$emit('toggleCheck', file, $event)">
+                <td
+                  v-if="!selectionMode"
+                  class="px-3 py-1.5"
+                  @click.stop="$emit('toggleCheck', file, $event)"
+                >
                   <Checkbox
                     :model-value="checked.has(file.path)"
-                    :aria-label="checked.has(file.path) ? $t('files.ui.uncheck', { name: file.name }) : $t('files.ui.check', { name: file.name })"
+                    :aria-label="
+                      checked.has(file.path)
+                        ? $t('files.ui.uncheck', { name: file.name })
+                        : $t('files.ui.check', { name: file.name })
+                    "
                   />
                 </td>
                 <td class="px-3 py-1.5">
@@ -128,23 +140,35 @@
                       class="size-10 shrink-0 border border-border"
                     />
                     <span class="min-w-0 flex-1">
-                      <span class="block truncate font-medium text-foreground" :title="file.name">{{ file.name }}</span>
+                      <span class="block truncate font-medium text-foreground" :title="file.name">{{
+                        file.name
+                      }}</span>
                       <span class="block truncate text-xs text-muted-foreground">
                         <span class="uppercase">{{ getFileExtension(file.name) || '—' }}</span>
                         <span class="@xl/files:hidden"> · {{ formatBytes(file.size) }}</span>
-                        <template v-if="file.directory"> · {{ relativeToRoot(file.directory) || $t('files.ui.root') }}</template>
+                        <template v-if="file.directory">
+                          · {{ relativeToRoot(file.directory) || $t('files.ui.root') }}</template
+                        >
                       </span>
                     </span>
                   </button>
                 </td>
-                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @xl/files:table-cell">
+                <td
+                  class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @xl/files:table-cell"
+                >
                   {{ formatBytes(file.size) }}
                 </td>
-                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @2xl/files:table-cell">
+                <td
+                  class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @2xl/files:table-cell"
+                >
                   {{ formatDate(file.modified) }}
                 </td>
                 <td v-if="fileActionsFor" class="px-2 py-1.5 text-right" @click.stop>
-                  <ItemActionsMenu :label="file.name" :actions="fileActionsFor(file)" @select="$emit('fileAction', $event, file)" />
+                  <ItemActionsMenu
+                    :label="file.name"
+                    :actions="fileActionsFor(file)"
+                    @select="$emit('fileAction', $event, file)"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -161,20 +185,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { FolderOpen, Upload } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import CollectionLoadMore from '@/Components/Collection/CollectionLoadMore.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Skeleton } from '@/Components/ui/skeleton';
-import { getFileExtension } from '@/Utils/fileIcons';
 import { entityText } from '@/Utils/entityText';
+import { getFileExtension } from '@/Utils/fileIcons';
 
 import type { DirectoryEntry, FileEntry, FileViewMode, ItemAction } from '../types';
 import { formatBytes, formatDate, relativeToRoot } from '../utils';
-
 import FileItem from './FileItem.vue';
 import FileThumb from './FileThumb.vue';
 import FolderStrip from './FolderStrip.vue';
@@ -182,33 +205,36 @@ import ItemActionsMenu from './ItemActionsMenu.vue';
 
 type FolderLike = Pick<DirectoryEntry, 'path' | 'name' | 'items'>;
 
-const props = withDefaults(defineProps<{
-  files: FileEntry[];
-  totalFiles: number;
-  hasMore?: boolean;
-  folders?: DirectoryEntry[];
-  /** Wide screens show the folders in the sidebar tree, so the list here is for narrower ones. */
-  foldersInSidebar?: boolean;
-  view: FileViewMode;
-  selectedFile: string | null;
-  checked: Set<string>;
-  allChecked?: boolean;
-  selectionMode?: boolean;
-  loading?: boolean;
-  /** A search or type filter is narrowing the list. */
-  filtered?: boolean;
-  acceptsDrop?: boolean;
-  folderName?: string;
-  canPreview?: (file: FileEntry) => boolean;
-  fileActionsFor?: (file: FileEntry) => ItemAction[];
-  folderActionsFor?: (directory: FolderLike) => { actions: ItemAction[]; note?: string };
-}>(), {
-  folders: () => [],
-  folderName: '',
-  canPreview: () => false,
-  fileActionsFor: undefined,
-  folderActionsFor: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    files: FileEntry[];
+    totalFiles: number;
+    hasMore?: boolean;
+    folders?: DirectoryEntry[];
+    /** Wide screens show the folders in the sidebar tree, so the list here is for narrower ones. */
+    foldersInSidebar?: boolean;
+    view: FileViewMode;
+    selectedFile: string | null;
+    checked: Set<string>;
+    allChecked?: boolean;
+    selectionMode?: boolean;
+    loading?: boolean;
+    /** A search or type filter is narrowing the list. */
+    filtered?: boolean;
+    acceptsDrop?: boolean;
+    folderName?: string;
+    canPreview?: (file: FileEntry) => boolean;
+    fileActionsFor?: (file: FileEntry) => ItemAction[];
+    folderActionsFor?: (directory: FolderLike) => { actions: ItemAction[]; note?: string };
+  }>(),
+  {
+    folders: () => [],
+    folderName: '',
+    canPreview: () => false,
+    fileActionsFor: undefined,
+    folderActionsFor: undefined,
+  },
+);
 
 const emit = defineEmits<{
   fileClick: [file: FileEntry, event: MouseEvent];

@@ -12,18 +12,26 @@ export function useHoverPopover(open: Ref<boolean>) {
   let openedByHover = false;
   let pinOnPress = false;
 
-  const opening = useTimeoutFn(() => {
-    if (!open.value) {
-      openedByHover = true;
-      open.value = true;
-    }
-  }, OPEN_DELAY, { immediate: false });
+  const opening = useTimeoutFn(
+    () => {
+      if (!open.value) {
+        openedByHover = true;
+        open.value = true;
+      }
+    },
+    OPEN_DELAY,
+    { immediate: false },
+  );
 
-  const closing = useTimeoutFn(() => {
-    if (openedByHover) {
-      open.value = false;
-    }
-  }, CLOSE_DELAY, { immediate: false });
+  const closing = useTimeoutFn(
+    () => {
+      if (openedByHover) {
+        open.value = false;
+      }
+    },
+    CLOSE_DELAY,
+    { immediate: false },
+  );
 
   const pin = () => {
     openedByHover = false;

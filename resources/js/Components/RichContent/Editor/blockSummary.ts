@@ -26,8 +26,7 @@ function truncate(text: string, max = 60): string {
 function hostnameOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
-  }
-  catch {
+  } catch {
     return url;
   }
 }
@@ -39,8 +38,10 @@ function hostnameOf(url: string): string {
  * add a case here when a new content type is registered.
  */
 export function deriveBlockSummary(part: ContentPart): string {
+  /* oxlint-disable typescript/no-explicit-any -- editor JSON, its shape follows the block type */
   const json = part.json_content as any;
   const options = part.options as any;
+  /* oxlint-enable typescript/no-explicit-any */
 
   const noTitle = () => $t('rich-content.summary_no_title');
 

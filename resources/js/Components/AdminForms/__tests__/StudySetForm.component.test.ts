@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
-import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import StudySetForm from '@/Components/AdminForms/StudySetForm.vue';
+import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -57,12 +57,14 @@ describe('StudySetForm.vue', () => {
         stubs: {
           ...commonStubs,
           FormPage: {
-            template: '<form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form>',
+            template:
+              '<form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form>',
             props: ['title', 'locale', 'barTitle', 'activitySubject', 'timestamps'],
           },
           ConfirmDialog: {
             props: ['open'],
-            template: '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
+            template:
+              '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
           },
           FormSection: {
             template: '<section><slot /></section>',
@@ -73,19 +75,23 @@ describe('StudySetForm.vue', () => {
             props: ['id', 'label', 'required', 'error'],
           },
           Textarea: {
-            template: '<textarea data-testid="textarea" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+            template:
+              '<textarea data-testid="textarea" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
             props: ['modelValue'],
           },
           Input: {
-            template: '<input data-testid="input" :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+            template:
+              '<input data-testid="input" :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
             props: ['modelValue', 'type', 'min', 'step', 'id'],
           },
           Checkbox: {
-            template: '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></button>',
+            template:
+              '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></button>',
             props: ['modelValue'],
           },
           Button: {
-            template: '<button type="button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+            template:
+              '<button type="button" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
             props: ['variant', 'size', 'disabled'],
           },
           PlusIcon: { template: '<span class="icon-plus" />' },
@@ -128,7 +134,15 @@ describe('StudySetForm.vue', () => {
       const studySetWithCourse = {
         ...defaultStudySet,
         courses: [
-          { id: 'course-1', _key: 'key-1', name: { lt: 'Kursas', en: 'Course' }, semester: 'autumn', credits: 5, order: 0, is_visible: true },
+          {
+            id: 'course-1',
+            _key: 'key-1',
+            name: { lt: 'Kursas', en: 'Course' },
+            semester: 'autumn',
+            credits: 5,
+            order: 0,
+            is_visible: true,
+          },
         ],
       };
       wrapper = createWrapper({ studySet: studySetWithCourse });
@@ -147,11 +161,21 @@ describe('StudySetForm.vue', () => {
       const studySetWithCourse = {
         ...defaultStudySet,
         courses: [
-          { id: 'course-1', _key: 'key-1', name: { lt: 'Kursas', en: 'Course' }, semester: 'autumn', credits: 5, order: 0, is_visible: true },
+          {
+            id: 'course-1',
+            _key: 'key-1',
+            name: { lt: 'Kursas', en: 'Course' },
+            semester: 'autumn',
+            credits: 5,
+            order: 0,
+            is_visible: true,
+          },
         ],
       };
       wrapper = createWrapper({ studySet: studySetWithCourse });
-      const buttons = wrapper.findAll('button').filter(b => b.text().includes('Pridėti atsiliepimą'));
+      const buttons = wrapper
+        .findAll('button')
+        .filter((b) => b.text().includes('Pridėti atsiliepimą'));
       expect(buttons.length).toBe(1);
       expect(buttons[0]!.attributes('disabled')).toBeUndefined();
     });
@@ -160,7 +184,15 @@ describe('StudySetForm.vue', () => {
       const studySetWithCourse = {
         ...defaultStudySet,
         courses: [
-          { id: 'course-1', _key: 'key-1', name: { lt: 'Kursas', en: 'Course' }, semester: 'autumn', credits: 5, order: 0, is_visible: true },
+          {
+            id: 'course-1',
+            _key: 'key-1',
+            name: { lt: 'Kursas', en: 'Course' },
+            semester: 'autumn',
+            credits: 5,
+            order: 0,
+            is_visible: true,
+          },
         ],
       };
       wrapper = createWrapper({ studySet: studySetWithCourse });
@@ -179,10 +211,25 @@ describe('StudySetForm.vue', () => {
       const studySetWithReview = {
         ...defaultStudySet,
         courses: [
-          { id: 'course-1', _key: 'key-1', name: { lt: 'Kursas', en: 'Course' }, semester: 'autumn', credits: 5, order: 0, is_visible: true },
+          {
+            id: 'course-1',
+            _key: 'key-1',
+            name: { lt: 'Kursas', en: 'Course' },
+            semester: 'autumn',
+            credits: 5,
+            order: 0,
+            is_visible: true,
+          },
         ],
         reviews: [
-          { id: 'review-1', _key: 'key-2', study_set_course_id: 'course-1', lecturer: { lt: 'Dėstytojas', en: 'Lecturer' }, comment: { lt: 'Komentaras', en: 'Comment' }, is_visible: true },
+          {
+            id: 'review-1',
+            _key: 'key-2',
+            study_set_course_id: 'course-1',
+            lecturer: { lt: 'Dėstytojas', en: 'Lecturer' },
+            comment: { lt: 'Komentaras', en: 'Comment' },
+            is_visible: true,
+          },
         ],
       };
       wrapper = createWrapper({ studySet: studySetWithReview });
@@ -190,7 +237,10 @@ describe('StudySetForm.vue', () => {
 
       expect(vm.form.reviews).toHaveLength(1);
 
-      await wrapper.findAll('[data-dynamic-list]')[1]!.get('[data-dynamic-list-row] button[aria-label]').trigger('click');
+      await wrapper
+        .findAll('[data-dynamic-list]')[1]!
+        .get('[data-dynamic-list-row] button[aria-label]')
+        .trigger('click');
 
       expect(vm.form.reviews).toHaveLength(0);
     });
@@ -248,7 +298,9 @@ describe('StudySetForm.vue', () => {
         enableDelete: true,
       });
 
-      const dangerButton = wrapper.findAll('button').find(b => b.text() === 'entity_actions.delete:studySet');
+      const dangerButton = wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'entity_actions.delete:studySet');
       expect(dangerButton).toBeDefined();
     });
 
@@ -270,43 +322,78 @@ describe('StudySetForm.vue', () => {
     });
   });
   it('submits course order by position and retains saved course and review IDs', async () => {
-    wrapper = createWrapper({ studySet: {
-      ...defaultStudySet,
-      courses: ['first', 'second'].map((id, order) => ({
-        id,
-        _key: `key-${id}`,
-        name: { lt: id, en: id },
-        semester: 'autumn',
-        credits: 5,
-        order,
-        is_visible: true,
-      })),
-      reviews: [{ id: 'review', study_set_course_id: 'first', lecturer: { lt: 'Dėstytojas', en: 'Lecturer' }, comment: { lt: 'Komentaras', en: 'Comment' }, is_visible: true }],
-    } });
+    wrapper = createWrapper({
+      studySet: {
+        ...defaultStudySet,
+        courses: ['first', 'second'].map((id, order) => ({
+          id,
+          _key: `key-${id}`,
+          name: { lt: id, en: id },
+          semester: 'autumn',
+          credits: 5,
+          order,
+          is_visible: true,
+        })),
+        reviews: [
+          {
+            id: 'review',
+            study_set_course_id: 'first',
+            lecturer: { lt: 'Dėstytojas', en: 'Lecturer' },
+            comment: { lt: 'Komentaras', en: 'Comment' },
+            is_visible: true,
+          },
+        ],
+      },
+    });
     const courseList = wrapper.findAllComponents(DynamicListInput)[0]!;
     const vm = wrapper.vm as unknown as StudySetFormVm;
     courseList.vm.$emit('update:modelValue', [...vm.form.courses].reverse());
     await nextTick();
 
-    expect(vm.form.courses.map(course => course._key)).toEqual(['key-second', 'key-first']);
-    const transform = (vm.form as unknown as { transform: ReturnType<typeof vi.fn> }).transform.mock.calls[0]![0];
+    expect(vm.form.courses.map((course) => course._key)).toEqual(['key-second', 'key-first']);
+    const transform = (vm.form as unknown as { transform: ReturnType<typeof vi.fn> }).transform.mock
+      .calls[0]![0];
     const payload = transform(vm.form);
-    expect(payload.courses).toMatchObject([{ id: 'second', order: 0 }, { id: 'first', order: 1 }]);
+    expect(payload.courses).toMatchObject([
+      { id: 'second', order: 0 },
+      { id: 'first', order: 1 },
+    ]);
     expect(payload.reviews).toMatchObject([{ id: 'review', study_set_course_id: 'first' }]);
   });
 
   it('explains the save-first workflow and hides adding reviews without saved courses', () => {
     wrapper = createWrapper();
     expect(wrapper.text()).toContain('Pirmiausia išsaugok dalykus.');
-    expect(wrapper.findAll('button').some(button => button.text().includes('Pridėti atsiliepimą'))).toBe(false);
+    expect(
+      wrapper.findAll('button').some((button) => button.text().includes('Pridėti atsiliepimą')),
+    ).toBe(false);
   });
 
   it('preserves saved reviews and removes them when their course is removed', async () => {
-    wrapper = createWrapper({ studySet: {
-      ...defaultStudySet,
-      courses: [{ id: 'course-1', name: { lt: 'Dalykas', en: 'Course' }, semester: 'autumn', credits: 5, order: 0, is_visible: true }],
-      reviews: [{ id: 'review-1', study_set_course_id: 'course-1', lecturer: { lt: 'Dėstytojas', en: 'Lecturer' }, comment: { lt: 'Komentaras', en: 'Comment' }, is_visible: true }],
-    } });
+    wrapper = createWrapper({
+      studySet: {
+        ...defaultStudySet,
+        courses: [
+          {
+            id: 'course-1',
+            name: { lt: 'Dalykas', en: 'Course' },
+            semester: 'autumn',
+            credits: 5,
+            order: 0,
+            is_visible: true,
+          },
+        ],
+        reviews: [
+          {
+            id: 'review-1',
+            study_set_course_id: 'course-1',
+            lecturer: { lt: 'Dėstytojas', en: 'Lecturer' },
+            comment: { lt: 'Komentaras', en: 'Comment' },
+            is_visible: true,
+          },
+        ],
+      },
+    });
     const vm = wrapper.vm as unknown as StudySetFormVm;
     expect(vm.form.reviews).toHaveLength(1);
     expect(wrapper.text()).not.toContain('Pirmiausia išsaugok dalykus.');

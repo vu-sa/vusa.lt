@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import * as d3 from 'd3';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ganttColors } from '@/Components/Graphs/ganttColors';
 
@@ -15,7 +15,8 @@ import type { ParsedCadence, ParsedRow, TimelineGroup, TimelineLayoutRow } from 
  */
 const colors = ganttColors;
 
-const x = d3.scaleTime()
+const x = d3
+  .scaleTime()
   .domain([new Date(2024, 0, 1), new Date(2026, 0, 1)])
   .range([0, 24 * 64]);
 
@@ -85,7 +86,9 @@ describe('renderDutiableBars', () => {
   });
 
   it('notches a start date that is not on a month boundary', () => {
-    const node = drawBars([makeRow({ start_date: '2024-05-18', startDate: new Date(2024, 4, 18, 12) })]);
+    const node = drawBars([
+      makeRow({ start_date: '2024-05-18', startDate: new Date(2024, 4, 18, 12) }),
+    ]);
 
     expect(node.querySelectorAll('g.off-boundary')).toHaveLength(1);
   });
@@ -133,7 +136,9 @@ describe('renderCollapsedGroupBars', () => {
       timelineColors,
       layoutRows: [header],
       collapsed: new Set([group.key]),
-      summaries: new Map([[group.key, { count: 5, start: new Date(2024, 6, 1), end: new Date(2025, 5, 30) }]]),
+      summaries: new Map([
+        [group.key, { count: 5, start: new Date(2024, 6, 1), end: new Date(2025, 5, 30) }],
+      ]),
       innerWidth: 24 * 64,
     });
 
@@ -163,8 +168,26 @@ describe('renderCollapsedGroupBars', () => {
 
 describe('renderCadenceBands', () => {
   const cadences: ParsedCadence[] = [
-    { id: 'cad-1', label: '2024–2025', start_date: '2024-07-01', end_date: '2025-06-30', institution_id: null, is_global: true, startDate: new Date(2024, 6, 1), endDate: new Date(2025, 5, 30) },
-    { id: 'cad-2', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30', institution_id: null, is_global: true, startDate: new Date(2025, 6, 1), endDate: new Date(2026, 5, 30) },
+    {
+      id: 'cad-1',
+      label: '2024–2025',
+      start_date: '2024-07-01',
+      end_date: '2025-06-30',
+      institution_id: null,
+      is_global: true,
+      startDate: new Date(2024, 6, 1),
+      endDate: new Date(2025, 5, 30),
+    },
+    {
+      id: 'cad-2',
+      label: '2025–2026',
+      start_date: '2025-07-01',
+      end_date: '2026-06-30',
+      institution_id: null,
+      is_global: true,
+      startDate: new Date(2025, 6, 1),
+      endDate: new Date(2026, 5, 30),
+    },
   ];
 
   it('draws one neutral band per cadence, alternating like table rows', () => {
@@ -175,15 +198,25 @@ describe('renderCadenceBands', () => {
     const bands = [...g.node()!.querySelectorAll('rect.cadence-band')];
 
     expect(bands).toHaveLength(2);
-    expect(bands.map(band => band.getAttribute('fill'))).toEqual(timelineColors.cadenceBand);
+    expect(bands.map((band) => band.getAttribute('fill'))).toEqual(timelineColors.cadenceBand);
   });
 
   it('marks the filtered cadence and pushes the rest back', () => {
     const g = svgGroup();
 
-    renderCadenceBands({ g, x, innerHeight: 200, colors, timelineColors, cadences, highlightedIds: new Set(['cad-2']) });
+    renderCadenceBands({
+      g,
+      x,
+      innerHeight: 200,
+      colors,
+      timelineColors,
+      cadences,
+      highlightedIds: new Set(['cad-2']),
+    });
 
-    const fills = [...g.node()!.querySelectorAll('rect.cadence-band')].map(band => band.getAttribute('fill'));
+    const fills = [...g.node()!.querySelectorAll('rect.cadence-band')].map((band) =>
+      band.getAttribute('fill'),
+    );
 
     expect(fills).toEqual([timelineColors.cadenceBandDim, timelineColors.cadenceBandHighlight]);
   });

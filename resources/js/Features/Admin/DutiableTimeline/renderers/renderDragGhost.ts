@@ -2,9 +2,8 @@ import type * as d3 from 'd3';
 
 import type { GanttColors } from '@/Components/Graphs/ganttColors';
 
-import { toDateString } from '../composables/useDutiableTimelineData';
 import type { BarDragState } from '../composables/useBarDrag';
-
+import { toDateString } from '../composables/useDutiableTimelineData';
 import { BAR_INSET } from './renderDutiableBars';
 
 export interface DragGhostContext {
@@ -39,21 +38,25 @@ export function renderDragGhost(ctx: DragGhostContext): void {
     return lane ? [{ entry, lane }] : [];
   });
 
-  layer.selectAll('rect.drag-ghost-bar')
+  layer
+    .selectAll('rect.drag-ghost-bar')
     .data(positioned)
     .join('rect')
     .attr('class', 'drag-ghost-bar')
-    .attr('x', d => x(d.entry.start))
-    .attr('y', d => d.lane.top + BAR_INSET / 2)
-    .attr('width', d => Math.max(2, (d.entry.end ? x(d.entry.end) : innerWidth) - x(d.entry.start)))
-    .attr('height', d => d.lane.height - BAR_INSET)
+    .attr('x', (d) => x(d.entry.start))
+    .attr('y', (d) => d.lane.top + BAR_INSET / 2)
+    .attr('width', (d) =>
+      Math.max(2, (d.entry.end ? x(d.entry.end) : innerWidth) - x(d.entry.start)),
+    )
+    .attr('height', (d) => d.lane.height - BAR_INSET)
     .attr('fill', colors.todayLine)
     .attr('fill-opacity', 0.25)
     .attr('stroke', colors.todayLine)
     .attr('stroke-width', 1.5);
 
   if (state.snapTarget !== null) {
-    layer.append('line')
+    layer
+      .append('line')
       .attr('class', 'drag-snap-guide')
       .attr('x1', x(state.snapTarget))
       .attr('x2', x(state.snapTarget))
@@ -74,46 +77,48 @@ export function renderDragGhost(ctx: DragGhostContext): void {
  */
 function renderLabel(
   ctx: DragGhostContext,
-  positioned: Array<{ entry: BarDragState['entries'][number]; lane: { top: number; height: number } }>,
+  positioned: Array<{
+    entry: BarDragState['entries'][number];
+    lane: { top: number; height: number };
+  }>,
 ): void {
   const { layer, x, colors, state } = ctx;
 
-  const anchor = positioned.find(item => item.entry.rowId === state!.anchorRowId) ?? positioned[0];
+  const anchor =
+    positioned.find((item) => item.entry.rowId === state!.anchorRowId) ?? positioned[0];
   if (!anchor) return;
 
   const written = anchor.entry.end
     ? `${toDateString(anchor.entry.start)} → ${toDateString(anchor.entry.end)}`
     : `${toDateString(anchor.entry.start)} → …`;
 
-  const group = layer.append('g')
+  const group = layer
+    .append('g')
     .attr('class', 'drag-ghost-label')
     .attr('pointer-events', 'none')
     .attr('transform', `translate(${x(anchor.entry.start) + 6}, ${anchor.lane.top - 4})`);
 
-  const text = group.append('text')
-    .attr('font-size', 10)
-    .attr('fill', colors.tooltipText);
+  const text = group.append('text').attr('font-size', 10).attr('fill', colors.tooltipText);
 
   text.append('tspan').text(written);
 
   if (state!.snapTarget !== null) {
-    text.append('tspan')
+    text
+      .append('tspan')
       .attr('dx', 6)
       .attr('opacity', 0.65)
       .text(`⇥ ${toDateString(state!.snapTarget)}`);
   }
 
   if (state!.entries.length > 1) {
-    text.append('tspan')
-      .attr('dx', 6)
-      .attr('opacity', 0.65)
-      .text(`×${state!.entries.length}`);
+    text.append('tspan').attr('dx', 6).attr('opacity', 0.65).text(`×${state!.entries.length}`);
   }
 
   // Measured after the tspans exist so the plate always fits the final string.
   const box = (text.node() as SVGTextElement).getBBox?.() ?? { x: 0, y: 0, width: 0, height: 0 };
 
-  group.insert('rect', 'text')
+  group
+    .insert('rect', 'text')
     .attr('x', box.x - 4)
     .attr('y', box.y - 2)
     .attr('width', box.width + 8)

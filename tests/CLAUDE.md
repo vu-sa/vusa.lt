@@ -10,7 +10,7 @@ For test commands, environment setup, the directory tree, and authorization-stat
   - `i18n.ts` — `trans`, `wTrans`, `$t` (uses real generated translations)
   - `route.ts` — `route()` (predictable mock URLs)
 - Component tests live in `resources/js/Components/**/__tests__/`, composable tests in `resources/js/Composables/__tests__/`, search service tests in `resources/js/Search/<area>/__tests__/`.
-- **Real browser tests** (Playwright via `pestphp/pest-plugin-browser`) live in `tests/Browser/` — run explicitly with `vendor/bin/sail pest tests/Browser --parallel` after `sail npm run build` (not part of the default suite). Read `.ai/rules/browser.md` and [Browser/README.md](Browser/README.md) before writing one, especially the subdomain-routing/SmartLink gotcha and the `visitPublicSubdomain()` helper.
+- **Real browser tests** (Playwright via `pestphp/pest-plugin-browser`) live in `tests/Browser/` — run explicitly with `vendor/bin/sail pest tests/Browser --parallel` after `sail npx vp run build` (not part of the default suite). Read `.ai/rules/browser.md` and [Browser/README.md](Browser/README.md) before writing one, especially the subdomain-routing/SmartLink gotcha and the `visitPublicSubdomain()` helper.
 
 For behaviour over time or across features (handovers, long reservation histories), copy a scenario, random run or walkthrough: [README.md](README.md#simulations).
 
@@ -190,7 +190,7 @@ Use `--filter=testName` when iterating on one failing test, not as the default.
 
 **No real `sleep()`/`usleep()` in code paths tests invoke.** Space out dispatched jobs with `->delay()` (`SyncStaleDocumentsJob`), or take the sleep as a constructor parameter. A test that holds a cache lock until the code under test times out calls `Sleep::fake(syncWithCarbon: true)` first, since `Lock::block()` really waits.
 
-**No network in a full-page render.** `TestingServiceProvider` swaps `@googlefonts` for a plain `<link>`. When a test is unexpectedly slow, look for `curl_exec` in an Xdebug trace first.
+**No network in a full-page render.** When a test is unexpectedly slow, look for `curl_exec` in an Xdebug trace first.
 
 **Search indexing is nulled by default; opt in with `usesTypesense()`.** ~14 models hardcode the Typesense engine, so `SCOUT_DRIVER=database` never applies to them, and `TestingServiceProvider` gives every test Scout's `NullEngine`. Call `usesTypesense()` in `beforeEach()` only when the test asserts on search results or index state. It needs a real Typesense (Sail and CI provide one) and isolates collections by prefix per process.
 

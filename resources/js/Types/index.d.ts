@@ -19,7 +19,10 @@ export interface ActiveSeason {
 
 type UserTenant = Pick<App.Entities.Tenant, 'id' | 'shortname' | 'alias'>;
 
-interface SharedTenant extends Pick<App.Entities.Tenant, 'id' | 'alias' | 'shortname' | 'fullname' | 'type' | 'primary_institution_id'> {
+interface SharedTenant extends Pick<
+  App.Entities.Tenant,
+  'id' | 'alias' | 'shortname' | 'fullname' | 'type' | 'primary_institution_id'
+> {
   primary_institution: {
     id: string;
     short_name: string | null;
@@ -38,13 +41,28 @@ export interface StoredPage {
 export type StoredRecentPage = StoredPage & { visited_at: string };
 
 interface NotificationPreview extends Omit<Notification, 'data'> {
-  data: Pick<NotificationData, 'category' | 'modelClass' | 'title' | 'body' | 'excerpt' | 'url' | 'color' | 'text' | 'message' | 'primaryAction'> & {
+  data: Pick<
+    NotificationData,
+    | 'category'
+    | 'modelClass'
+    | 'title'
+    | 'body'
+    | 'excerpt'
+    | 'url'
+    | 'color'
+    | 'text'
+    | 'message'
+    | 'primaryAction'
+  > & {
     subject?: Pick<NonNullable<NotificationData['subject']>, 'name' | 'image'>;
     object?: Pick<NonNullable<NotificationData['object']>, 'modelClass' | 'name' | 'url'>;
   };
 }
 
-interface User extends Pick<App.Entities.User, 'id' | 'name' | 'profile_photo_path' | 'profile_photo_focal_point' | 'show_pronouns'> {
+interface User extends Pick<
+  App.Entities.User,
+  'id' | 'name' | 'profile_photo_path' | 'profile_photo_focal_point' | 'show_pronouns'
+> {
   /** Sent on admin pages only. */
   email: string | null;
   pronouns: DutyPronouns;
@@ -196,7 +214,9 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         label: string;
         description: string | null;
         entityType: ModelEnum | null;
-        target: { kind: 'route'; routeName: string; routeParams?: Record<string, string> } | { kind: 'screen'; screen: string };
+        target:
+          | { kind: 'route'; routeName: string; routeParams?: Record<string, string> }
+          | { kind: 'screen'; screen: string };
       }>;
     }>;
   } | null;
@@ -205,7 +225,12 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
   tenantSwitchTarget?: 'home' | 'same-page';
   seo: { title: string | null };
   tenants: SharedTenant[];
-  institutionTypes: Array<{ id: number; title: string | null; slug: string | null; parent_id: number | null }>;
+  institutionTypes: Array<{
+    id: number;
+    title: string | null;
+    slug: string | null;
+    parent_id: number | null;
+  }>;
   /**
    * Every event type, global (not tenant-scoped). `name` is already the current-locale
    * string here (Spatie translatable resolves it server-side before serializing) — not

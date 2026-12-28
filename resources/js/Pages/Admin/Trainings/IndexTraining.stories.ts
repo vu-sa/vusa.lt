@@ -12,7 +12,11 @@ import IndexTraining from './IndexTraining.vue';
 
 type State = 'editor' | 'reader' | 'long' | 'empty';
 
-const long = Array.from({ length: 12 }, (_, index) => ({ ...trainings[index % 3]!, id: `training-${index}`, date: `${2026 - Math.floor(index / 4)}-0${9 - (index % 4)}-12` }));
+const long = Array.from({ length: 12 }, (_, index) => ({
+  ...trainings[index % 3]!,
+  id: `training-${index}`,
+  date: `${2026 - Math.floor(index / 4)}-0${9 - (index % 4)}-12`,
+}));
 
 /** Trainings that took place, newest first; each opens the page with its files and links. */
 const meta = preview.type<{ args: { state: State } }>().meta({

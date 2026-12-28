@@ -33,7 +33,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     ...pageConfig.parameters,
     controls: { include: ['state'] },
   },
-  render: args => ({
+  render: (args) => ({
     setup() {
       const key = computed(() => args.state);
       const clearAddress = trackPageAddress();
@@ -46,10 +46,11 @@ const meta = preview.type<{ args: { state: State } }>().meta({
           else url.searchParams.delete('faculty');
           window.history.replaceState(window.history.state, '', url.toString());
 
-          return () => h(ShowStudySets, {
-            tenants: studySetTenants,
-            studySetsByTenant: args.state === 'none' ? {} : studySetsByTenant,
-          });
+          return () =>
+            h(ShowStudySets, {
+              tenants: studySetTenants,
+              studySetsByTenant: args.state === 'none' ? {} : studySetsByTenant,
+            });
         },
       });
 
@@ -83,7 +84,10 @@ export const NoMatch = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Ieškoti dalykų ar komplektų...' }), 'neegzistuojantis');
+    await userEvent.type(
+      await canvas.findByRole('searchbox', { name: 'Ieškoti dalykų ar komplektų...' }),
+      'neegzistuojantis',
+    );
     await expect(await canvas.findByText('Nerasta atitinkančių studijų komplektų.')).toBeVisible();
   },
 });

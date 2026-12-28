@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vite-plus/test';
 
 import { KnowledgeItemKind } from '@/Types/enums';
 import type { WikiPageSummary } from '@/Types/learning';
@@ -31,13 +31,19 @@ it('is one link to the article that leads with the bold summary instead of repea
 });
 
 it('falls back to the title without a summary and shows an abbreviation the summary leaves out', () => {
-  const wrapper = mount(WikiLinkCard, { props: { page: page({ summary: '', summaryHtml: '', abbreviation: 'KV' }) } });
+  const wrapper = mount(WikiLinkCard, {
+    props: { page: page({ summary: '', summaryHtml: '', abbreviation: 'KV' }) },
+  });
   expect(wrapper.text()).toContain('Kvorumas');
   expect(wrapper.get('abbr').text()).toBe('KV');
 });
 
-it('puts the document\'s first page beside the summary, as Wikipedia does with a lead image', () => {
-  const wrapper = mount(WikiLinkCard, { props: { page: page({ kind: KnowledgeItemKind.Material, thumbnailUrl: '/thumb/kvorumas' }) } });
-  expect(wrapper.get('[data-slot="wiki-link-card-image"]').attributes('src')).toBe('/thumb/kvorumas');
+it("puts the document's first page beside the summary, as Wikipedia does with a lead image", () => {
+  const wrapper = mount(WikiLinkCard, {
+    props: { page: page({ kind: KnowledgeItemKind.Material, thumbnailUrl: '/thumb/kvorumas' }) },
+  });
+  expect(wrapper.get('[data-slot="wiki-link-card-image"]').attributes('src')).toBe(
+    '/thumb/kvorumas',
+  );
   expect(wrapper.findAll('a')).toHaveLength(1);
 });

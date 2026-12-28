@@ -36,13 +36,14 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: userTrash,
-    props: state => ({
+    props: (state) => ({
       users: paginated(rows(state)),
       deletedCount: userTrash.length,
     }),
-    routes: state => databaseCollection('users', rows(state), row => ({
-      membership: row.is_current ? 'current' : 'former',
-    })),
+    routes: (state) =>
+      databaseCollection('users', rows(state), (row) => ({
+        membership: row.is_current ? 'current' : 'former',
+      })),
   }),
   title: 'Admin/People/Member list',
   component: IndexUser as Component,

@@ -2,8 +2,8 @@ import { expect, screen, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { eventAddressHistory, eventHistory, meetingEventHistory } from '@/mocks/activityFixtures';
-import { eventTypes, tags, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { meetingRoutes } from '@/mocks/apiFixtures';
+import { eventTypes, tags, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
 
 import CalendarForm from './CalendarForm.vue';
@@ -11,7 +11,10 @@ import CalendarForm from './CalendarForm.vue';
 const event = {
   id: 1,
   title: text('Pirmakursių stovykla', 'Freshers camp'),
-  description: text('<p>Trys dienos su būsimais kursiokais.</p>', '<p>Three days with your future course mates.</p>'),
+  description: text(
+    '<p>Trys dienos su būsimais kursiokais.</p>',
+    '<p>Three days with your future course mates.</p>',
+  ),
   location: text('Molėtai', 'Molėtai'),
   organizer: text('VU SA', 'VU SR'),
   cto_url: text('https://www.vusa.lt/stovykla', ''),
@@ -105,7 +108,10 @@ export const CreateLinkingMeeting = CreateWithTitle.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Susieti su posėdžiu' }));
     await expect(await canvas.findByText('Susietas posėdis')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getAllByText('VU SA parlamentas').length).toBeGreaterThan(0), { timeout: 5000 });
+    await waitFor(
+      () => expect(screen.getAllByText('VU SA parlamentas').length).toBeGreaterThan(0),
+      { timeout: 5000 },
+    );
   },
 });
 
@@ -137,11 +143,29 @@ export const EditWithPreviousAddresses = Edit.extend({
     calendar: {
       ...event,
       public_urls: [
-        { id: 1, url: 'https://www.vusa.lt/lt/kalendorius/2026/pirmakursiu-stovykla-2026', locale: 'lt', created_at: '2026-06-02T09:15:00Z' },
-        { id: 2, url: 'https://www.vusa.lt/lt/kalendorius/2026/stovykla', locale: 'lt', created_at: '2026-05-11T12:00:00Z' },
-        { id: 3, url: 'https://www.vusa.lt/en/calendar/2026/first-year-camp', locale: 'en', created_at: '2026-05-11T12:00:00Z' },
+        {
+          id: 1,
+          url: 'https://www.vusa.lt/lt/kalendorius/2026/pirmakursiu-stovykla-2026',
+          locale: 'lt',
+          created_at: '2026-06-02T09:15:00Z',
+        },
+        {
+          id: 2,
+          url: 'https://www.vusa.lt/lt/kalendorius/2026/stovykla',
+          locale: 'lt',
+          created_at: '2026-05-11T12:00:00Z',
+        },
+        {
+          id: 3,
+          url: 'https://www.vusa.lt/en/calendar/2026/first-year-camp',
+          locale: 'en',
+          created_at: '2026-05-11T12:00:00Z',
+        },
       ],
-      legacy_date_urls: { lt: 'https://www.vusa.lt/lt/kalendorius/2026/08/25/pirmakursiu-stovykla', en: null },
+      legacy_date_urls: {
+        lt: 'https://www.vusa.lt/lt/kalendorius/2026/08/25/pirmakursiu-stovykla',
+        en: null,
+      },
     } as never,
   },
   play: async ({ canvas }) => {
@@ -169,7 +193,17 @@ export const MeetingAnnouncement = Edit.extend({
       is_draft: true,
       hero_style: 'minimal',
     } as unknown as CalendarEventForm,
-    meeting: { id: 'meeting-1', start_time: '2026-10-14T16:00:00Z', type: 'in-person', title_noun: 'posėdis', is_joint: false, trashed: false, agenda_items_count: 5, documents_count: 2, institution_name: 'VU SA parlamentas' },
+    meeting: {
+      id: 'meeting-1',
+      start_time: '2026-10-14T16:00:00Z',
+      type: 'in-person',
+      title_noun: 'posėdis',
+      is_joint: false,
+      trashed: false,
+      agenda_items_count: 5,
+      documents_count: 2,
+      institution_name: 'VU SA parlamentas',
+    },
   },
 });
 

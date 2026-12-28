@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -9,7 +9,7 @@ describe('RCEventTypeSelect', () => {
   it('lists every event type from the shared page prop, plus a "no event type" option', () => {
     const wrapper = mount(RCEventTypeSelect, { props: { modelValue: undefined } });
 
-    const values = wrapper.findAll('option').map(o => o.element.value);
+    const values = wrapper.findAll('option').map((o) => o.element.value);
     expect(values).toEqual(['', 'stovykla', 'konferencija']);
   });
 

@@ -1,20 +1,21 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import type { Component } from 'vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import { commonStubs } from '@/tests/stubs';
 
-import HeroButtonsEditable from '../HeroButtonsEditable.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import HeroButtonsEditable from '../HeroButtonsEditable.vue';
 
 const stubs = {
   ...commonStubs,
   HeroButtonHotspot: {
     props: ['button', 'index', 'blockKey', 'onDark'],
     emits: ['update:button', 'remove'],
-    template: '<div class="hotspot-stub" :data-index="index" :data-on-dark="String(onDark)">{{ button.text }}</div>',
+    template:
+      '<div class="hotspot-stub" :data-index="index" :data-on-dark="String(onDark)">{{ button.text }}</div>',
   },
 };
 
@@ -33,7 +34,12 @@ function mountEditable(overrides: Record<string, unknown> = {}) {
 
 describe('HeroButtonsEditable', () => {
   it('renders one hotspot per button', () => {
-    const { wrapper } = mountEditable({ buttons: [{ text: 'A', link: '#a' }, { text: 'B', link: '#b' }] });
+    const { wrapper } = mountEditable({
+      buttons: [
+        { text: 'A', link: '#a' },
+        { text: 'B', link: '#b' },
+      ],
+    });
 
     expect(wrapper.findAll('.hotspot-stub')).toHaveLength(2);
   });
@@ -87,14 +93,24 @@ describe('HeroButtonsEditable', () => {
   });
 
   it('hides the add placeholder once two buttons exist, and refuses a third', async () => {
-    const { wrapper } = mountEditable({ buttons: [{ text: 'A', link: '#a' }, { text: 'B', link: '#b' }] });
+    const { wrapper } = mountEditable({
+      buttons: [
+        { text: 'A', link: '#a' },
+        { text: 'B', link: '#b' },
+      ],
+    });
 
     expect(wrapper.find('button').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('rich-content.add_button');
   });
 
   it('removes only the button whose popover requested removal', async () => {
-    const { wrapper } = mountEditable({ buttons: [{ text: 'A', link: '#a' }, { text: 'B', link: '#b' }] });
+    const { wrapper } = mountEditable({
+      buttons: [
+        { text: 'A', link: '#a' },
+        { text: 'B', link: '#b' },
+      ],
+    });
 
     await wrapper.findAllComponents(stubs.HeroButtonHotspot as Component)[1]!.vm.$emit('remove');
 

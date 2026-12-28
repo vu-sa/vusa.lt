@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { MeetingType } from '@/Types/enums';
 
 import { discussionField, positionField } from '../agendaItemTexts';
 
 const DAY = 86_400_000;
-const meeting = (days: number, type = MeetingType.Remote) => ({ start_time: new Date(Date.now() + days * DAY).toISOString(), type });
+const meeting = (days: number, type = MeetingType.Remote) => ({
+  start_time: new Date(Date.now() + days * DAY).toISOString(),
+  type,
+});
 const T = 'meetings.item.texts';
 
 describe('agenda item hints', () => {
@@ -24,7 +27,15 @@ describe('agenda item hints', () => {
   });
 
   it('points to the position field only where students have one', () => {
-    expect(discussionField({ meeting: meeting(-2), shownPublicly: false }).hint).toBe(`${T}.discussion_not_position`);
-    expect(discussionField({ meeting: meeting(-2), shownPublicly: false, requiresStudentPerspective: false }).hint).toBeUndefined();
+    expect(discussionField({ meeting: meeting(-2), shownPublicly: false }).hint).toBe(
+      `${T}.discussion_not_position`,
+    );
+    expect(
+      discussionField({
+        meeting: meeting(-2),
+        shownPublicly: false,
+        requiresStudentPerspective: false,
+      }).hint,
+    ).toBeUndefined();
   });
 });

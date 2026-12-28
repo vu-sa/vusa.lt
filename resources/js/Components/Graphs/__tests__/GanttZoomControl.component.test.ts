@@ -1,6 +1,6 @@
-import { defineComponent } from 'vue';
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
+import { defineComponent } from 'vue';
 
 import GanttZoomControl from '../GanttZoomControl.vue';
 
@@ -9,7 +9,8 @@ const SliderStub = defineComponent({
   name: 'SliderStub',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: '<input type="range" :value="modelValue?.[0]" @input="$emit(\'update:modelValue\', [Number($event.target.value)])" />',
+  template:
+    '<input type="range" :value="modelValue?.[0]" @input="$emit(\'update:modelValue\', [Number($event.target.value)])" />',
 });
 
 function mountZoom(modelValue: number) {

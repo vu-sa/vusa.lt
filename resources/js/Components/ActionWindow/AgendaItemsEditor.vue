@@ -1,11 +1,9 @@
 <template>
   <div data-slot="agenda-items-editor" class="flex flex-col gap-2">
-    <div
-      v-for="(item, index) in items"
-      :key="index"
-      class="flex items-center gap-2"
-    >
-      <span class="w-5 shrink-0 text-right text-sm tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
+    <div v-for="(item, index) in items" :key="index" class="flex items-center gap-2">
+      <span class="w-5 shrink-0 text-right text-sm text-muted-foreground tabular-nums"
+        >{{ index + 1 }}.</span
+      >
       <Input
         :ref="(el: unknown) => setInputRef(el, index)"
         :model-value="item"
@@ -28,8 +26,16 @@
             : 'text-muted-foreground hover:text-foreground',
         ]"
         :aria-pressed="isPrivate(index)"
-        :aria-label="isPrivate(index) ? $t('meetings.privacy.mark_public') : $t('meetings.privacy.mark_private')"
-        :title="isPrivate(index) ? $t('meetings.privacy.internal_only') : $t('meetings.privacy.mark_private')"
+        :aria-label="
+          isPrivate(index)
+            ? $t('meetings.privacy.mark_public')
+            : $t('meetings.privacy.mark_private')
+        "
+        :title="
+          isPrivate(index)
+            ? $t('meetings.privacy.internal_only')
+            : $t('meetings.privacy.mark_private')
+        "
         @click="togglePrivate(index)"
       >
         <Lock v-if="isPrivate(index)" class="size-4" aria-hidden="true" />
@@ -52,7 +58,13 @@
     <p class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
-    <Button type="button" variant="ghost" size="sm" class="self-start gap-1.5" @click="addAfter(items.length - 1)">
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="gap-1.5 self-start"
+      @click="addAfter(items.length - 1)"
+    >
       <Plus class="size-4" />
       {{ $t('action_window.meeting.agenda.add_another') }}
     </Button>
@@ -60,8 +72,8 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref } from 'vue';
 import { Lock, LockOpen, Plus, X } from '@lucide/vue';
+import { nextTick, ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -77,8 +89,8 @@ const setInputRef = (el: unknown, index: number) => {
   const instance = el as { $el?: HTMLElement } | HTMLElement | null;
   const root = instance && '$el' in instance ? instance.$el : instance;
 
-  inputs.value[index] = (root as HTMLElement | null)?.querySelector?.('input')
-    ?? (root as HTMLInputElement | null);
+  inputs.value[index] =
+    (root as HTMLElement | null)?.querySelector?.('input') ?? (root as HTMLInputElement | null);
 };
 
 const focus = (index: number) => nextTick(() => inputs.value[index]?.focus());
@@ -105,7 +117,9 @@ const addAfter = (index: number) => {
 };
 
 const remove = (index: number) => {
-  privateFlags.value = items.value.map((_, i) => Boolean(privateFlags.value[i])).filter((_, i) => i !== index);
+  privateFlags.value = items.value
+    .map((_, i) => Boolean(privateFlags.value[i]))
+    .filter((_, i) => i !== index);
   const next = items.value.filter((_, i) => i !== index);
   items.value = next.length > 0 ? next : [''];
   focus(Math.max(0, index - 1));

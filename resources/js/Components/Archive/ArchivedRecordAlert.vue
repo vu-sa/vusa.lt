@@ -2,7 +2,14 @@
   <RecordAlert tone="neutral" :icon="Archive" data-slot="archived-record-alert">
     {{ $t('archive.read_only') }}
     <template #actions>
-      <Button type="button" variant="outline" voice="sentence" size="sm" :disabled="pending" @click="unarchive">
+      <Button
+        type="button"
+        variant="outline"
+        voice="sentence"
+        size="sm"
+        :disabled="pending"
+        @click="unarchive"
+      >
         <ArchiveRestore aria-hidden="true" />
         {{ $t('archive.unarchive') }}
       </Button>

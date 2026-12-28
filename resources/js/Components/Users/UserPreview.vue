@@ -27,21 +27,33 @@
 
     <PreviewFacts>
       <PreviewFact :label="$t('El. paštas')">
-        <a v-if="user.email" :href="`mailto:${user.email}`" class="hover:text-brand">{{ user.email }}</a>
-        <template v-else>
-          —
-        </template>
+        <a v-if="user.email" :href="`mailto:${user.email}`" class="hover:text-brand">{{
+          user.email
+        }}</a>
+        <template v-else> — </template>
       </PreviewFact>
       <PreviewFact v-if="user.phone" :label="$t('Telefonas')" :value="user.phone" />
-      <PreviewFact v-if="user.tenantShortname" :label="$t('forms.fields.tenant')" :value="user.tenantShortname" />
+      <PreviewFact
+        v-if="user.tenantShortname"
+        :label="$t('forms.fields.tenant')"
+        :value="user.tenantShortname"
+      />
     </PreviewFacts>
 
     <PreviewSection v-if="user.currentDuties?.length" :title="$t('Pareigos')">
-      <PreviewChipList :items="dutyChips(user.currentDuties)" :max="DUTY_LIMIT" :more-href="showHref" />
+      <PreviewChipList
+        :items="dutyChips(user.currentDuties)"
+        :max="DUTY_LIMIT"
+        :more-href="showHref"
+      />
     </PreviewSection>
 
     <PreviewSection v-if="user.previousDuties?.length" :title="$t('Buvusios pareigos')">
-      <PreviewChipList :items="dutyChips(user.previousDuties)" :max="DUTY_LIMIT" :more-href="showHref" />
+      <PreviewChipList
+        :items="dutyChips(user.previousDuties)"
+        :max="DUTY_LIMIT"
+        :more-href="showHref"
+      />
     </PreviewSection>
 
     <slot />
@@ -52,8 +64,16 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import {
+  PreviewChipList,
+  PreviewFact,
+  PreviewFacts,
+  PreviewPane,
+  PreviewSection,
+  StatusBadge,
+  type PreviewChipItem,
+} from '@/Components/Patterns';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
-import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { deletedMemberStatus } from '@/Constants/statusIcons';
 import { entityText } from '@/Utils/entityText';
@@ -69,6 +89,10 @@ const props = defineProps<{
 const showHref = computed(() => route('users.show', props.user.id));
 
 function dutyChips(duties: { id?: string; name: string }[]): PreviewChipItem[] {
-  return duties.map(duty => ({ id: duty.id, name: duty.name, href: duty.id ? route('duties.show', duty.id) : undefined }));
+  return duties.map((duty) => ({
+    id: duty.id,
+    name: duty.name,
+    href: duty.id ? route('duties.show', duty.id) : undefined,
+  }));
 }
 </script>

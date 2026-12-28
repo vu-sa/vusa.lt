@@ -15,18 +15,27 @@ import {
 
 import type { ReservationDecision } from './types';
 
-export function decisionPivotIds(target: DashboardReservation, decision: ReservationDecision): string[] {
+export function decisionPivotIds(
+  target: DashboardReservation,
+  decision: ReservationDecision,
+): string[] {
   switch (decision) {
     case 'approved': {
       const primary = getPrimaryAction(target);
       return primary?.decision === 'approved' ? primary.pivotIds : [];
     }
-    case 'lent': return getLendablePivotIds(target);
-    case 'rejected': return getRejectablePivotIds(target);
-    case 'not_collected': return getUncollectedPivotIds(target);
-    case 'resolved': return getActionablePivotIds(target);
-    case 'backtracked': return getBacktrackAction(target)?.pivotIds ?? [];
-    case 'cancelled': return getCancellablePivotIds(target);
+    case 'lent':
+      return getLendablePivotIds(target);
+    case 'rejected':
+      return getRejectablePivotIds(target);
+    case 'not_collected':
+      return getUncollectedPivotIds(target);
+    case 'resolved':
+      return getActionablePivotIds(target);
+    case 'backtracked':
+      return getBacktrackAction(target)?.pivotIds ?? [];
+    case 'cancelled':
+      return getCancellablePivotIds(target);
   }
 }
 
@@ -50,13 +59,22 @@ export function useReservationResourceSelection(
     const target = visibleTarget();
     const ids = new Set(decisions.flatMap(([decision]) => decisionPivotIds(target, decision)));
     // The primary and backtrack helpers only return one step on a mixed target.
-    return new Map(target.resources
-      .filter(({ pivot }) => ids.has(String(pivot.id)) || pivot.backtrackable)
-      .map(({ pivot }) => [String(pivot.id), pivot.state] as const));
+    return new Map(
+      target.resources
+        .filter(({ pivot }) => ids.has(String(pivot.id)) || pivot.backtrackable)
+        .map(({ pivot }) => [String(pivot.id), pivot.state] as const),
+    );
   });
   const target = computed<DashboardReservation>(() => {
     const visible = visibleTarget();
-    return { ...visible, resources: visible.resources.filter(({ pivot }) => selected.value.get(String(pivot.id)) === pivot.state && eligible.value.has(String(pivot.id))) };
+    return {
+      ...visible,
+      resources: visible.resources.filter(
+        ({ pivot }) =>
+          selected.value.get(String(pivot.id)) === pivot.state &&
+          eligible.value.has(String(pivot.id)),
+      ),
+    };
   });
   const choices = computed(() => {
     const count = target.value.resources.length;
@@ -70,9 +88,9 @@ export function useReservationResourceSelection(
   });
 
   function toggle(ids: string[]): void {
-    const eligibleIds = ids.filter(id => eligible.value.has(id));
+    const eligibleIds = ids.filter((id) => eligible.value.has(id));
     const next = new Map(selected.value);
-    const deselect = eligibleIds.every(id => next.has(id));
+    const deselect = eligibleIds.every((id) => next.has(id));
     for (const id of eligibleIds) {
       if (deselect) next.delete(id);
       else next.set(id, eligible.value.get(id)!);

@@ -80,8 +80,16 @@
           </p>
         </div>
 
-        <EmptyState v-if="items.length === 0" compact :title="$t('reservations.cart.empty_checkout')" />
-        <ul v-else class="divide-y divide-border rounded-md border border-border bg-field px-3" data-testid="selected-resources">
+        <EmptyState
+          v-if="items.length === 0"
+          compact
+          :title="$t('reservations.cart.empty_checkout')"
+        />
+        <ul
+          v-else
+          class="divide-y divide-border rounded-md border border-border bg-field px-3"
+          data-testid="selected-resources"
+        >
           <ReservationCartItemRow v-for="item in items" :key="item.resource_id" :item />
         </ul>
         <p v-for="message in resourceErrors" :key="message" class="text-xs text-destructive">
@@ -99,7 +107,9 @@
             @click="browseResources"
           >
             <Search class="size-4" aria-hidden="true" />
-            {{ items.length === 0 ? $t('reservations.cart.browse') : $t('reservations.cart.add_more') }}
+            {{
+              items.length === 0 ? $t('reservations.cart.browse') : $t('reservations.cart.add_more')
+            }}
           </Button>
           <ResourceSelectDialog
             v-model:open="resourceDialogOpen"
@@ -109,7 +119,13 @@
             @confirm="onResourcesConfirm"
           >
             <template #trigger>
-              <Button type="button" variant="ghost" voice="sentence" class="u-touch" :disabled="!hasValidRange">
+              <Button
+                type="button"
+                variant="ghost"
+                voice="sentence"
+                class="u-touch"
+                :disabled="!hasValidRange"
+              >
                 <Plus class="size-4" aria-hidden="true" />
                 {{ $t('reservations.cart.quick_add') }}
               </Button>
@@ -122,20 +138,28 @@
     <template #aside>
       <FormPanel :title="$t('reservations.cart.submit_panel')" :icon="Send">
         <div
-          class="flex items-start gap-2 border border-border u-inset p-3 text-xs leading-relaxed text-muted-foreground"
+          class="flex items-start gap-2 u-inset border border-border p-3 text-xs leading-relaxed text-muted-foreground"
           data-testid="reservation-draft-intro"
         >
           <Save class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
           <span>
-            <span class="block font-semibold text-foreground">{{ $t('reservations.cart.draft_intro_title') }}</span>
-            {{ $t('reservations.cart.draft_intro_description', { days: String(cart?.ttlDays ?? 14) }) }}
+            <span class="block font-semibold text-foreground">{{
+              $t('reservations.cart.draft_intro_title')
+            }}</span>
+            {{
+              $t('reservations.cart.draft_intro_description', { days: String(cart?.ttlDays ?? 14) })
+            }}
           </span>
         </div>
 
         <div class="flex items-start gap-2.5">
           <Checkbox id="condition" v-model="conditionAcquaintance" class="mt-0.5" />
           <Label for="condition" class="cursor-pointer text-sm font-normal">
-            {{ $t('Sutinku įdėmiai sekti rezervacijos informaciją, išteklius pasiimti ir grąžinti laiku.') }}
+            {{
+              $t(
+                'Sutinku įdėmiai sekti rezervacijos informaciją, išteklius pasiimti ir grąžinti laiku.',
+              )
+            }}
           </Label>
         </div>
         <p v-if="form.errors.condition" class="text-xs text-destructive">
@@ -148,11 +172,21 @@
       </FormPanel>
 
       <FormPanel :title="$t('reservations.cart.more_about')" :icon="Info">
-        <a class="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4" target="_blank" rel="noopener noreferrer" :href="reservationGuideUrl">
+        <a
+          class="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+          target="_blank"
+          rel="noopener noreferrer"
+          :href="reservationGuideUrl"
+        >
           <ExternalLink class="size-4" aria-hidden="true" />
           {{ $t('Rezervacijų atmintinė') }}
         </a>
-        <a class="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4" target="_blank" rel="noopener noreferrer" :href="rulesHref">
+        <a
+          class="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+          target="_blank"
+          rel="noopener noreferrer"
+          :href="rulesHref"
+        >
           <ExternalLink class="size-4" aria-hidden="true" />
           {{ $t('reservations.cart.rules') }}
         </a>
@@ -175,18 +209,22 @@
 
 <script setup lang="ts">
 import { router, useForm, usePage } from '@inertiajs/vue3';
+import { CloudCheck, ExternalLink, Info, Loader2, Plus, Save, Search, Send } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CloudCheck, ExternalLink, Info, Loader2, Plus, Save, Search, Send } from '@lucide/vue';
 import { capitalize, computed, onMounted, ref, watch } from 'vue';
 
-import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { ResourceSelectDialog } from '@/Components/Pickers';
 import ReservationCartItemRow from '@/Components/Reservations/ReservationCartItemRow.vue';
-import ReservationPeriodFields, { type ReservationPeriod } from '@/Components/Reservations/ReservationPeriodFields.vue';
+import ReservationPeriodFields, {
+  type ReservationPeriod,
+} from '@/Components/Reservations/ReservationPeriodFields.vue';
 import type { ReservationCart } from '@/Components/Reservations/types';
 import { useReservationCart } from '@/Components/Reservations/useReservationCart';
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
@@ -195,8 +233,6 @@ import { Textarea } from '@/Components/ui/textarea';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { RESERVATION_PLACEHOLDERS } from '@/Constants/I18n/Placeholders';
 import type { StatusPresentation } from '@/Constants/statusIcons';
-import { ResourceSelectDialog } from '@/Components/Pickers';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { ModelEnum } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
@@ -209,15 +245,25 @@ const props = defineProps<{
   defaultPeriod: ReservationPeriod;
 }>();
 
-const { items, period: cartPeriod, isSaving, setPeriod, saveDetails, add, clear } = useReservationCart();
+const {
+  items,
+  period: cartPeriod,
+  isSaving,
+  setPeriod,
+  saveDetails,
+  add,
+  clear,
+} = useReservationCart();
 
 const conditionAcquaintance = ref(false);
 
 // The guide is a SharePoint document that exists as two separate files, so the locale picks
 // the URL rather than a translated string.
-const reservationGuideUrl = computed(() => usePage().props.app.locale === 'lt'
-  ? 'https://vustudentuatstovybe.sharepoint.com/:b:/s/vieningai/ERnxptqtoF5DmDiqAbpfBewBjV-z7QcgAZiZi5w5sS1ODQ?e=cP6Zsv'
-  : 'https://vustudentuatstovybe.sharepoint.com/:b:/s/vieningai/ESPcgxR0HqNFj0TBAQL4hmQBLmE5RSN72cEFe9psis3gjg?e=wS2uKj');
+const reservationGuideUrl = computed(() =>
+  usePage().props.app.locale === 'lt'
+    ? 'https://vustudentuatstovybe.sharepoint.com/:b:/s/vieningai/ERnxptqtoF5DmDiqAbpfBewBjV-z7QcgAZiZi5w5sS1ODQ?e=cP6Zsv'
+    : 'https://vustudentuatstovybe.sharepoint.com/:b:/s/vieningai/ESPcgxR0HqNFj0TBAQL4hmQBLmE5RSN72cEFe9psis3gjg?e=wS2uKj',
+);
 
 const rulesHref = useDocsHref('/rezervacijos/rezervacijos#susitarimai');
 
@@ -239,8 +285,9 @@ const fieldIds = {
   end_time: 'reservation-end',
 };
 
-const textsChanged = () => (form.name || null) !== (props.cart?.name ?? null)
-  || (form.description || null) !== (props.cart?.description ?? null);
+const textsChanged = () =>
+  (form.name || null) !== (props.cart?.name ?? null) ||
+  (form.description || null) !== (props.cart?.description ?? null);
 
 // Set once the draft is deleted, so a text save still waiting on its debounce cannot recreate it.
 let discarded = false;
@@ -263,8 +310,7 @@ const browseResources = () => {
   // Also when nothing was typed: the saved draft is what turns the list's buttons into "Pridėti".
   if (!props.cart || textsChanged()) {
     saveDetails({ name: form.name || null, description: form.description || null }, visitList);
-  }
-  else {
+  } else {
     visitList();
   }
 };
@@ -274,12 +320,17 @@ const draftStatus = computed<StatusPresentation | null>(() => {
     return { label: $t('common.saving'), role: 'neutral', icon: Loader2 };
   }
 
-  return props.cart ? { label: $t('reservations.cart.draft_saved'), role: 'neutral', icon: CloudCheck } : null;
+  return props.cart
+    ? { label: $t('reservations.cart.draft_saved'), role: 'neutral', icon: CloudCheck }
+    : null;
 });
 
-watch(() => [form.name, form.description], () => {
-  void saveTexts();
-});
+watch(
+  () => [form.name, form.description],
+  () => {
+    void saveTexts();
+  },
+);
 
 // A cart filled while browsing may have no period yet; the default one is shown, so store it.
 onMounted(() => {
@@ -299,21 +350,25 @@ watch(period, (value) => {
   form.end_time = value.end;
 });
 
-const problemCount = computed(() => items.value.filter(item => item.problem !== null).length);
+const problemCount = computed(() => items.value.filter((item) => item.problem !== null).length);
 
-const resourceErrors = computed(() => Object.entries(form.errors)
-  .filter(([key]) => key.startsWith('resources'))
-  .map(([, message]) => message));
+const resourceErrors = computed(() =>
+  Object.entries(form.errors)
+    .filter(([key]) => key.startsWith('resources'))
+    .map(([, message]) => message),
+);
 
 // --- Quick add without leaving the checkout ---------------------------------------------------
 
 const resourceDialogOpen = ref(false);
 
-const selectedResourceIds = computed(() => items.value.map(item => item.resource_id));
+const selectedResourceIds = computed(() => items.value.map((item) => item.resource_id));
 
 const dateTimeRange = computed(() => ({ start: form.start_time, end: form.end_time }));
 
-const hasValidRange = computed(() => !!form.start_time && !!form.end_time && form.start_time < form.end_time);
+const hasValidRange = computed(
+  () => !!form.start_time && !!form.end_time && form.start_time < form.end_time,
+);
 
 const onResourcesConfirm = (hits: NormalizedSearchHit[]) => {
   const existing = new Set(selectedResourceIds.value);
@@ -337,8 +392,7 @@ const findClientErrors = () => {
   }
   if (items.value.length === 0) {
     errors.resources = $t('reservations.cart.resources_required');
-  }
-  else if (problemCount.value > 0) {
+  } else if (problemCount.value > 0) {
     errors.resources = $t('reservations.cart.fix_before_submit');
   }
   if (!conditionAcquaintance.value) {
@@ -366,9 +420,9 @@ const submit = () => {
   }
 
   form
-    .transform(data => ({
+    .transform((data) => ({
       ...data,
-      resources: items.value.map(item => ({ id: item.resource_id, quantity: item.quantity })),
+      resources: items.value.map((item) => ({ id: item.resource_id, quantity: item.quantity })),
     }))
     .post(route('reservations.store'), { preserveScroll: true });
 };

@@ -4,7 +4,6 @@ import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import { TREE_VIEWBOX, treeOutline, type Point } from '../treeShape';
-
 import { STRING_LENGTH, isAtRest, restingWeight, stepWeight, type Weight } from './stringPhysics';
 
 const IDLE_SPIN = 0.35;
@@ -16,10 +15,13 @@ const IDLE_SPIN = 0.35;
 export function useHangingOrnament(
   layer: Ref<SVGGraphicsElement | null>,
   /** Maps a point seen on the (possibly turned) tree to where it rests; identity by default. */
-  toRest: (seen: Point) => Point = seen => seen,
+  toRest: (seen: Point) => Point = (seen) => seen,
 ) {
   const { isReducedMotion } = useAccessibilityPreferences();
-  const outline = treeOutline().map(({ x, y }): [number, number] => [x * TREE_VIEWBOX.width, y * TREE_VIEWBOX.height]);
+  const outline = treeOutline().map(({ x, y }): [number, number] => [
+    x * TREE_VIEWBOX.width,
+    y * TREE_VIEWBOX.height,
+  ]);
 
   const anchor = ref<Point | null>(null);
   const weight = ref<Point | null>(null);
@@ -63,8 +65,7 @@ export function useHangingOrnament(
 
     if (isReducedMotion.value || !state) {
       state = restingWeight(point, length.value);
-    }
-    else {
+    } else {
       state = stepWeight(state, point, length.value, dt);
       spin.value += (IDLE_SPIN + state.vx * 0.004) * dt;
     }
@@ -108,7 +109,8 @@ export function useHangingOrnament(
     }
   };
 
-  const inside = (point: Point | null) => point !== null && polygonContains(outline, [point.x, point.y]);
+  const inside = (point: Point | null) =>
+    point !== null && polygonContains(outline, [point.x, point.y]);
 
   /** Moves the hand to a point in tree units, e.g. from the keyboard. */
   const moveTo = (point: Point) => {
@@ -137,5 +139,19 @@ export function useHangingOrnament(
 
   onBeforeUnmount(stop);
 
-  return { anchor, weight, length, carrying, placed, spin, pickUp, putDown, onPointerMove, moveTo, hang, hangHere, inside };
+  return {
+    anchor,
+    weight,
+    length,
+    carrying,
+    placed,
+    spin,
+    pickUp,
+    putDown,
+    onPointerMove,
+    moveTo,
+    hang,
+    hangHere,
+    inside,
+  };
 }

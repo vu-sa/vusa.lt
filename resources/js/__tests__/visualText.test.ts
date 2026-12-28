@@ -2,15 +2,26 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 /** Charts, number tiles and their panels: `.ai/rules/visual-text.md`. */
-const VISUALS = ['Components/Statistics', 'Components/Overview', 'Components/Analytics', 'Features/Admin/VisakStatistics', 'Features/Admin/SiteAnalytics'];
+const VISUALS = [
+  'Components/Statistics',
+  'Components/Overview',
+  'Components/Analytics',
+  'Features/Admin/VisakStatistics',
+  'Features/Admin/SiteAnalytics',
+];
 const root = join(process.cwd(), 'resources/js');
-const strings: Record<string, string> = JSON.parse(readFileSync(join(process.cwd(), 'lang/php_admin_lt.json'), 'utf8'));
+const strings: Record<string, string> = JSON.parse(
+  readFileSync(join(process.cwd(), 'lang/php_admin_lt.json'), 'utf8'),
+);
 
-const files = VISUALS.flatMap(folder => readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
-  .filter(file => file.endsWith('.vue')).map(file => join(folder, file)));
+const files = VISUALS.flatMap((folder) =>
+  readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.vue'))
+    .map((file) => join(folder, file)),
+);
 
 /** What the reader sees without asking: not the ⓘ, screen-reader summaries, labels or empty states. */
 function visibleTemplate(source: string): string {
@@ -23,7 +34,14 @@ function visibleTemplate(source: string): string {
 }
 
 function isSentence(text: string): boolean {
-  return text.split('|').some(form => /[.!]$/.test(form.trim()) && !/\sd\.$/.test(form.trim()) && form.trim().split(/\s+/).length >= 4);
+  return text
+    .split('|')
+    .some(
+      (form) =>
+        /[.!]$/.test(form.trim()) &&
+        !/\sd\.$/.test(form.trim()) &&
+        form.trim().split(/\s+/).length >= 4,
+    );
 }
 
 describe('text in visuals', () => {
@@ -35,8 +53,8 @@ describe('text in visuals', () => {
 
   it.each(files)('%s shows no sentences', (file) => {
     const template = visibleTemplate(readFileSync(join(root, file), 'utf8'));
-    const shown = [...template.matchAll(/'([a-z_]+(?:\.[a-z0-9_]+)+)'/g)].map(match => match[1]!);
+    const shown = [...template.matchAll(/'([a-z_]+(?:\.[a-z0-9_]+)+)'/g)].map((match) => match[1]!);
 
-    expect(shown.filter(key => isSentence(strings[key] ?? ''))).toEqual([]);
+    expect(shown.filter((key) => isSentence(strings[key] ?? ''))).toEqual([]);
   });
 });

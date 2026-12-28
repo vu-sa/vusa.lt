@@ -10,7 +10,12 @@
         >
           {{ titleWords.slice(0, -1).join(' ') }}
           <!-- Keeps the arrow from wrapping onto a line of its own. -->
-          <span class="whitespace-nowrap">{{ titleWords.at(-1) }}<ArrowUpRight class="ml-1 inline size-3.5 text-muted-foreground group-hover:text-brand" aria-hidden="true" /></span>
+          <span class="whitespace-nowrap"
+            >{{ titleWords.at(-1)
+            }}<ArrowUpRight
+              class="ml-1 inline size-3.5 text-muted-foreground group-hover:text-brand"
+              aria-hidden="true"
+          /></span>
         </a>
         <Badge v-if="meeting.trashed" variant="destructive">
           {{ $t('meetings.announce.form_alert_trashed') }}
@@ -27,16 +32,20 @@
       </ul>
 
       <FormCallout>
-        {{ isDraft ? $t('meetings.announce.form_alert_draft') : $t('meetings.announce.form_alert_published') }}
+        {{
+          isDraft
+            ? $t('meetings.announce.form_alert_draft')
+            : $t('meetings.announce.form_alert_published')
+        }}
       </FormCallout>
     </div>
   </FormPanel>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowUpRight, CalendarClock } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { meetingRecordTitle } from '@/Components/Meetings/meetingRecordTitle';
 import { FormCallout, FormPanel } from '@/Components/Patterns';
@@ -63,9 +72,11 @@ const { meeting } = defineProps<{
   isDraft: boolean;
 }>();
 
-const titleWords = computed(() => meetingRecordTitle({
-  ...meeting,
-  noun: meeting.title_noun,
-  institution: meeting.is_joint ? null : meeting.institution_name,
-}).split(' '));
+const titleWords = computed(() =>
+  meetingRecordTitle({
+    ...meeting,
+    noun: meeting.title_noun,
+    institution: meeting.is_joint ? null : meeting.institution_name,
+  }).split(' '),
+);
 </script>

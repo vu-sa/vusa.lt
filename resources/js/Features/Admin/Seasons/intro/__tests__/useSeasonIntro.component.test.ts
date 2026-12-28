@@ -1,11 +1,11 @@
-import type { DriveStep, PopoverDOM } from 'driver.js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
-import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import type { DriveStep, PopoverDOM } from 'driver.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
-import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { globalProgress, resetInitialization } from '@/Composables/useTutorialProgress';
+import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import { useSeasonIntro, WELCOME_TOUR_ID } from '../useSeasonIntro';
@@ -34,23 +34,39 @@ const ADVENT = { key: 'advent', year: 2026, treeLocked: false };
 
 const WELCOMED = { [WELCOME_TOUR_ID]: '2026-11-01T00:00:00Z' };
 
-function mountIntro(season: unknown = ADVENT, decorations = true, progress: Record<string, string> = WELCOMED) {
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    season,
-    auth: { user: { tutorial_progress: progress, ui_preferences: { seasonal_decorations: decorations } } },
-  }) as ReturnType<typeof usePage>);
-
-  return mount(defineComponent({
-    setup() {
-      createUIPreferencesProvider();
-      return () => h(defineComponent({
-        setup() {
-          useSeasonIntro();
-          return () => h('div');
+function mountIntro(
+  season: unknown = ADVENT,
+  decorations = true,
+  progress: Record<string, string> = WELCOMED,
+) {
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      season,
+      auth: {
+        user: {
+          tutorial_progress: progress,
+          ui_preferences: { seasonal_decorations: decorations },
         },
-      }));
-    },
-  }));
+      },
+    }) as ReturnType<typeof usePage>,
+  );
+
+  return mount(
+    defineComponent({
+      setup() {
+        createUIPreferencesProvider();
+        return () =>
+          h(
+            defineComponent({
+              setup() {
+                useSeasonIntro();
+                return () => h('div');
+              },
+            }),
+          );
+      },
+    }),
+  );
 }
 
 /** A popover shell like driver.js hands to `onPopoverRender`. */
@@ -83,7 +99,15 @@ describe('useSeasonIntro', () => {
     expect(tour.startTour).not.toHaveBeenCalled();
     expect(sonner.fn).toHaveBeenCalledTimes(1);
 
-    const [, options] = sonner.fn.mock.calls[0] as [string, { duration: number; closeButton: boolean; action: { onClick: () => void }; onDismiss: () => void }];
+    const [, options] = sonner.fn.mock.calls[0] as [
+      string,
+      {
+        duration: number;
+        closeButton: boolean;
+        action: { onClick: () => void };
+        onDismiss: () => void;
+      },
+    ];
     expect(options.duration).toBe(Number.POSITIVE_INFINITY);
     expect(options.closeButton).toBe(true);
 
@@ -107,15 +131,24 @@ describe('useSeasonIntro', () => {
     ['out of season', () => mountIntro(null)],
     ['with the decorations switched off', () => mountIntro(ADVENT, false)],
     ['before the Pradžia welcome tour', () => mountIntro(ADVENT, true, {})],
-    ['after it was seen', () => mountIntro(ADVENT, true, { ...WELCOMED, 'season-advent-2026': 'y' })],
-    ['over a form page', () => {
-      document.body.innerHTML = '<div data-slot="form-page"></div>';
-      mountIntro();
-    }],
-    ['over an open dialog (such as ActionWindow)', () => {
-      document.body.innerHTML = '<div role="dialog"></div>';
-      mountIntro();
-    }],
+    [
+      'after it was seen',
+      () => mountIntro(ADVENT, true, { ...WELCOMED, 'season-advent-2026': 'y' }),
+    ],
+    [
+      'over a form page',
+      () => {
+        document.body.innerHTML = '<div data-slot="form-page"></div>';
+        mountIntro();
+      },
+    ],
+    [
+      'over an open dialog (such as ActionWindow)',
+      () => {
+        document.body.innerHTML = '<div role="dialog"></div>';
+        mountIntro();
+      },
+    ],
   ])('stays shut %s', (_, setup) => {
     setup();
     vi.advanceTimersByTime(1000);
@@ -137,9 +170,12 @@ describe('useSeasonIntro', () => {
     tour.options!.steps()[0]!.popover!.onPopoverRender!(dom, {} as never);
 
     const boxes = dom.wrapper.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-    expect([...dom.wrapper.querySelectorAll('[data-preference]')].map(row => row.getAttribute('data-preference')))
-      .toEqual(['seasonal-decorations']);
-    expect([...boxes].map(box => box.checked)).toEqual([true]);
+    expect(
+      [...dom.wrapper.querySelectorAll('[data-preference]')].map((row) =>
+        row.getAttribute('data-preference'),
+      ),
+    ).toEqual(['seasonal-decorations']);
+    expect([...boxes].map((box) => box.checked)).toEqual([true]);
 
     boxes[0]!.checked = false;
     boxes[0]!.dispatchEvent(new Event('change'));
@@ -149,7 +185,11 @@ describe('useSeasonIntro', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ seasonal_decorations: false });
   });
 
-  it.each([[1, 'season-tree'], [2, 'ornament-box'], [3, 'advent-house']])('draws step %i above its title', async (index) => {
+  it.each([
+    [1, 'season-tree'],
+    [2, 'ornament-box'],
+    [3, 'advent-house'],
+  ])('draws step %i above its title', async (index) => {
     mountIntro();
     const dom = popover();
     const title = document.createElement('header');
@@ -158,7 +198,9 @@ describe('useSeasonIntro', () => {
     tour.options!.steps()[index]!.popover!.onPopoverRender!(dom, {} as never);
     document.body.append(dom.wrapper);
     await vi.dynamicImportSettled();
-    await vi.waitFor(() => expect(dom.wrapper.querySelector('.season-intro-art')?.children.length).toBeGreaterThan(0));
+    await vi.waitFor(() =>
+      expect(dom.wrapper.querySelector('.season-intro-art')?.children.length).toBeGreaterThan(0),
+    );
 
     expect(dom.wrapper.firstElementChild?.className).toBe('season-intro-art');
   });

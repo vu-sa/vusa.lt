@@ -27,12 +27,28 @@
 
     <PreviewFacts>
       <PreviewFact :label="$t('Atsakingas')" :value="problem.responsible_user?.name" />
-      <PreviewFact :label="$t('Įvykio data')" :value="problem.occurred_at ? formatDate(problem.occurred_at) : null" tabular />
-      <PreviewFact v-if="problem.resolved_at" :label="$t('Išspręsta')" :value="formatDate(problem.resolved_at)" tabular />
-      <PreviewFact v-if="problem.categories?.length" :label="$t('Kategorijos')" :value="problem.categories.map(category => getTranslatedValue(category.name)).join(', ')" />
+      <PreviewFact
+        :label="$t('Įvykio data')"
+        :value="problem.occurred_at ? formatDate(problem.occurred_at) : null"
+        tabular
+      />
+      <PreviewFact
+        v-if="problem.resolved_at"
+        :label="$t('Išspręsta')"
+        :value="formatDate(problem.resolved_at)"
+        tabular
+      />
+      <PreviewFact
+        v-if="problem.categories?.length"
+        :label="$t('Kategorijos')"
+        :value="problem.categories.map((category) => getTranslatedValue(category.name)).join(', ')"
+      />
     </PreviewFacts>
 
-    <PreviewSection v-if="problem.institutions?.length" :title="$tChoice('entities.institution.model', 2)">
+    <PreviewSection
+      v-if="problem.institutions?.length"
+      :title="$tChoice('entities.institution.model', 2)"
+    >
       <PreviewChipList :items="institutions" />
     </PreviewSection>
 
@@ -47,8 +63,16 @@
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import {
+  PreviewChipList,
+  PreviewFact,
+  PreviewFacts,
+  PreviewPane,
+  PreviewSection,
+  StatusBadge,
+  type PreviewChipItem,
+} from '@/Components/Patterns';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
-import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, statusFor } from '@/Constants/statusIcons';
@@ -66,9 +90,11 @@ const title = computed(() => getTranslatedValue(props.problem.title) || $t('Be p
 const description = computed(() => getTranslatedValue(props.problem.description));
 const status = computed(() => statusFor(problemStatuses, props.problem.status));
 
-const institutions = computed<PreviewChipItem[]>(() => (props.problem.institutions ?? []).map(institution => ({
-  id: institution.id,
-  name: getTranslatedValue(institution.name),
-  href: route('institutions.show', institution.id),
-})));
+const institutions = computed<PreviewChipItem[]>(() =>
+  (props.problem.institutions ?? []).map((institution) => ({
+    id: institution.id,
+    name: getTranslatedValue(institution.name),
+    href: route('institutions.show', institution.id),
+  })),
+);
 </script>

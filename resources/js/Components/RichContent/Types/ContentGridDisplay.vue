@@ -1,78 +1,133 @@
 <template>
   <RCSection
-    :id="anchorId ? `rc-${anchorId}` : undefined" :title="processedOptions.title"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :title="processedOptions.title"
     :subtitle="processedOptions.subtitle"
-    :eyebrow="processedOptions.eyebrow" :band
-    :align="processedOptions.align ?? 'center'" :heading-level="processedOptions.headingLevel"
-    :show-separator="processedOptions.showSeparator" inner="full"
-    :editable @update:header="updateOptions"
+    :eyebrow="processedOptions.eyebrow"
+    :band
+    :align="processedOptions.align ?? 'center'"
+    :heading-level="processedOptions.headingLevel"
+    :show-separator="processedOptions.showSeparator"
+    inner="full"
+    :editable
+    @update:header="updateOptions"
   >
     <div class="relative">
       <!-- `dividers` turns the gaps into 1px rules: the grid's own background becomes the rule
            colour and each cell paints over it, which is the design's panelled grid (no cards, no
            shadows — just hairlines). `gap-px` overrides the authored gap while it is on. -->
       <div :class="['content-grid', dividers && 'border border-border']">
-        <div class="flex flex-col" :class="dividers ? 'gap-px bg-border' : (processedOptions.gap || 'gap-4')">
+        <div
+          class="flex flex-col"
+          :class="dividers ? 'gap-px bg-border' : processedOptions.gap || 'gap-4'"
+        >
           <div v-for="(row, rowIndex) in rows" :key="rowIndex" class="relative w-full">
             <div v-if="editable" class="mb-1 flex justify-start">
               <RCGridRowOptions
-                :block-key="blockKey ?? ''" :row-index
-                :can-move-up="rowIndex > 0" :can-move-down="rowIndex < rows.length - 1" :can-remove="rows.length > 1"
+                :block-key="blockKey ?? ''"
+                :row-index
+                :can-move-up="rowIndex > 0"
+                :can-move-down="rowIndex < rows.length - 1"
+                :can-remove="rows.length > 1"
                 @move-up="moveRow(rowIndex, rowIndex - 1)"
                 @move-down="moveRow(rowIndex, rowIndex + 1)"
                 @remove="removeRow(rowIndex)"
               />
             </div>
             <!-- Responsive grid - stack columns on mobile if mobileStacking is true -->
-            <div :class="[
-              'grid',
-              dividers ? 'gap-px bg-border' : (processedOptions.gap || 'gap-4'),
-              'grid-cols-12',
-              processedOptions.mobileStacking && (row.columns.length > 2 ? STACK_BELOW_CLASS.many : STACK_BELOW_CLASS.pair),
-              VERTICAL_ALIGN_CLASS[processedOptions.verticalAlign ?? 'stretch'],
-            ]">
-              <div v-for="(column, colIndex) in row.columns" :key="colIndex" :class="[
-                column.width,
-                'relative',
-                processedOptions.equalHeight ? 'h-full' : '',
-                dividers && 'bg-background p-6 @xl/rc-block:p-8',
-              ]">
+            <div
+              :class="[
+                'grid',
+                dividers ? 'gap-px bg-border' : processedOptions.gap || 'gap-4',
+                'grid-cols-12',
+                processedOptions.mobileStacking &&
+                  (row.columns.length > 2 ? STACK_BELOW_CLASS.many : STACK_BELOW_CLASS.pair),
+                VERTICAL_ALIGN_CLASS[processedOptions.verticalAlign ?? 'stretch'],
+              ]"
+            >
+              <div
+                v-for="(column, colIndex) in row.columns"
+                :key="colIndex"
+                :class="[
+                  column.width,
+                  'relative',
+                  processedOptions.equalHeight ? 'h-full' : '',
+                  dividers && 'bg-background p-6 @xl/rc-block:p-8',
+                ]"
+              >
                 <!-- Render content based on type -->
                 <div v-if="column.content.type === 'tiptap'" class="max-w-none tracking-normal">
                   <template v-if="editable">
                     <TiptapEditor
                       v-if="isCellLive(rowIndex, colIndex)"
-                      :model-value="tiptapValue(column)" preset="full"
+                      :model-value="tiptapValue(column)"
+                      preset="full"
                       :placeholder="$t('rich-content.content')"
-                      @update:model-value="updateColumnContent(rowIndex, colIndex, { value: $event })"
+                      @update:model-value="
+                        updateColumnContent(rowIndex, colIndex, { value: $event })
+                      "
                     />
                     <div
-                      v-else class="min-h-12 cursor-text" data-rc-interactive data-rc-grid-cell-content
-                      role="button" tabindex="0"
+                      v-else
+                      class="min-h-12 cursor-text"
+                      data-rc-interactive
+                      data-rc-grid-cell-content
+                      role="button"
+                      tabindex="0"
                       @click="$emit('claim-inline-field', cellFieldId(rowIndex, colIndex))"
-                      @keydown.enter.prevent="$emit('claim-inline-field', cellFieldId(rowIndex, colIndex))"
-                      @keydown.space.prevent="$emit('claim-inline-field', cellFieldId(rowIndex, colIndex))"
+                      @keydown.enter.prevent="
+                        $emit('claim-inline-field', cellFieldId(rowIndex, colIndex))
+                      "
+                      @keydown.space.prevent="
+                        $emit('claim-inline-field', cellFieldId(rowIndex, colIndex))
+                      "
                     >
-                      <RichContentTiptapHTML v-if="hasContent(column.content.value)" :json_content="column.content.value" />
-                      <p v-else class="italic text-muted-foreground/60">
+                      <RichContentTiptapHTML
+                        v-if="hasContent(column.content.value)"
+                        :json_content="column.content.value"
+                      />
+                      <p v-else class="text-muted-foreground/60 italic">
                         {{ $t('rich-content.content') }}
                       </p>
                     </div>
                   </template>
                   <RichContentTiptapHTML v-else :json_content="column.content.value" />
                 </div>
-                <div v-else-if="column.content.type === 'image'" :class="editable ? 'relative overflow-hidden' : 'h-full'">
+                <div
+                  v-else-if="column.content.type === 'image'"
+                  :class="editable ? 'relative overflow-hidden' : 'h-full'"
+                >
                   <template v-if="editable">
-                    <div class="relative overflow-hidden" :class="[processedOptions.equalHeight ? 'h-full' : 'aspect-video', !imageSrc(column) && 'min-h-32']">
+                    <div
+                      class="relative overflow-hidden"
+                      :class="[
+                        processedOptions.equalHeight ? 'h-full' : 'aspect-video',
+                        !imageSrc(column) && 'min-h-32',
+                      ]"
+                    >
                       <MediaImage
-                        :src="imageSrc(column)" sizes="(min-width: 1024px) 50vw, 100vw" class="!size-full rounded-md object-cover" :alt="column.content.alt || ''"
-                        :style="column.content.objectPosition ? { objectPosition: column.content.objectPosition } : undefined" />
+                        :src="imageSrc(column)"
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        class="!size-full rounded-md object-cover"
+                        :alt="column.content.alt || ''"
+                        :style="
+                          column.content.objectPosition
+                            ? { objectPosition: column.content.objectPosition }
+                            : undefined
+                        "
+                      />
                       <RCImageHotspot
-                        :image-url="imageSrc(column)" :alt="column.content.alt" :object-position="column.content.objectPosition"
-                        :block-key="blockKey ?? ''" :image-index="cellFlatIndex(rowIndex, colIndex)" full-tile-trigger
+                        :image-url="imageSrc(column)"
+                        :alt="column.content.alt"
+                        :object-position="column.content.objectPosition"
+                        :block-key="blockKey ?? ''"
+                        :image-index="cellFlatIndex(rowIndex, colIndex)"
+                        full-tile-trigger
                         @update:image="replaceColumnImage(rowIndex, colIndex, $event)"
                         @update:alt="updateColumnContent(rowIndex, colIndex, { alt: $event })"
-                        @update:object-position="updateColumnContent(rowIndex, colIndex, { objectPosition: $event })"
+                        @update:object-position="
+                          updateColumnContent(rowIndex, colIndex, { objectPosition: $event })
+                        "
                         @delete="clearColumnImage(rowIndex, colIndex)"
                       />
                     </div>
@@ -91,12 +146,26 @@
                   />
                 </div>
                 <template v-else-if="column.content.type === 'card'">
-                  <div v-if="editable" class="group relative flex h-full flex-col overflow-hidden border border-border bg-card">
-                    <div class="relative aspect-[16/9] overflow-hidden bg-secondary" :class="{ 'min-h-32': !cardValue(column).image }">
-                      <MediaImage :src="cardValue(column).image" sizes="(min-width: 1024px) 33vw, 100vw" class="size-full object-cover" :alt="cardValue(column).imageAlt || ''" />
+                  <div
+                    v-if="editable"
+                    class="group relative flex h-full flex-col overflow-hidden border border-border bg-card"
+                  >
+                    <div
+                      class="relative aspect-[16/9] overflow-hidden bg-secondary"
+                      :class="{ 'min-h-32': !cardValue(column).image }"
+                    >
+                      <MediaImage
+                        :src="cardValue(column).image"
+                        sizes="(min-width: 1024px) 33vw, 100vw"
+                        class="size-full object-cover"
+                        :alt="cardValue(column).imageAlt || ''"
+                      />
                       <RCImageHotspot
-                        :image-url="cardValue(column).image ?? ''" :alt="cardValue(column).imageAlt"
-                        :block-key="blockKey ?? ''" :image-index="cellFlatIndex(rowIndex, colIndex)" full-tile-trigger
+                        :image-url="cardValue(column).image ?? ''"
+                        :alt="cardValue(column).imageAlt"
+                        :block-key="blockKey ?? ''"
+                        :image-index="cellFlatIndex(rowIndex, colIndex)"
+                        full-tile-trigger
                         @update:image="replaceCardImage(rowIndex, colIndex, $event)"
                         @update:alt="updateCardValue(rowIndex, colIndex, { imageAlt: $event })"
                         @delete="updateCardValue(rowIndex, colIndex, { image: '' })"
@@ -105,8 +174,12 @@
                           <Field class="border-t border-border pt-4">
                             <FieldLabel>{{ $t('rich-content.link_url') }}</FieldLabel>
                             <Input
-                              :model-value="cardValue(column).href" type="url" placeholder="https://…"
-                              @update:model-value="updateCardValue(rowIndex, colIndex, { href: $event as string })"
+                              :model-value="cardValue(column).href"
+                              type="url"
+                              placeholder="https://…"
+                              @update:model-value="
+                                updateCardValue(rowIndex, colIndex, { href: $event as string })
+                              "
                             />
                           </Field>
                         </template>
@@ -114,14 +187,22 @@
                     </div>
                     <div class="flex flex-1 flex-col gap-1.5 p-5">
                       <RCInlineText
-                        as="h3" class="text-base font-bold leading-tight text-foreground"
-                        :model-value="cardValue(column).title ?? ''" editable :placeholder="$t('rich-content.title')"
+                        as="h3"
+                        class="text-base leading-tight font-bold text-foreground"
+                        :model-value="cardValue(column).title ?? ''"
+                        editable
+                        :placeholder="$t('rich-content.title')"
                         @update:model-value="updateCardValue(rowIndex, colIndex, { title: $event })"
                       />
                       <RCInlineText
-                        as="p" class="text-sm text-muted-foreground"
-                        :model-value="cardValue(column).description ?? ''" editable :placeholder="$t('rich-content.description')"
-                        @update:model-value="updateCardValue(rowIndex, colIndex, { description: $event })"
+                        as="p"
+                        class="text-sm text-muted-foreground"
+                        :model-value="cardValue(column).description ?? ''"
+                        editable
+                        :placeholder="$t('rich-content.description')"
+                        @update:model-value="
+                          updateCardValue(rowIndex, colIndex, { description: $event })
+                        "
                       />
                     </div>
                   </div>
@@ -142,9 +223,13 @@
 
                 <RCGridColumnOptions
                   v-if="editable"
-                  :block-key="blockKey ?? ''" :row-index :col-index
-                  :type="column.content.type" :width="column.width"
-                  :can-move-left="colIndex > 0" :can-move-right="colIndex < row.columns.length - 1"
+                  :block-key="blockKey ?? ''"
+                  :row-index
+                  :col-index
+                  :type="column.content.type"
+                  :width="column.width"
+                  :can-move-left="colIndex > 0"
+                  :can-move-right="colIndex < row.columns.length - 1"
                   :can-remove="row.columns.length > 1"
                   @update:type="setColumnType(rowIndex, colIndex, $event)"
                   @update:width="setColumnWidth(rowIndex, colIndex, $event)"
@@ -158,20 +243,24 @@
             <RCAddPlaceholder
               v-if="editable && !isMaxColumnsReached(row)"
               :label="$t('common.add_column')"
-              class="right-0 top-1/2 -translate-y-1/2 translate-x-full"
+              class="top-1/2 right-0 translate-x-full -translate-y-1/2"
               data-rc-grid-add-column
               @click="addColumn(rowIndex)"
             />
           </div>
 
-          <RCAddPlaceholder v-if="editable && !rows.length" :label="$t('common.add_row')" @click="addRow" />
+          <RCAddPlaceholder
+            v-if="editable && !rows.length"
+            :label="$t('common.add_row')"
+            @click="addRow"
+          />
         </div>
       </div>
 
       <RCAddPlaceholder
         v-if="editable && rows.length"
         :label="$t('common.add_row')"
-        class="left-1/2 -bottom-2 -translate-x-1/2 translate-y-full"
+        class="-bottom-2 left-1/2 -translate-x-1/2 translate-y-full"
         data-rc-grid-add-row
         @click="addRow"
       />
@@ -180,18 +269,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, defineAsyncComponent } from 'vue';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import ImageWithDecorations from '@/Components/RichContent/ImageWithDecorations.vue';
 import type { DecorationConfig } from '@/Types/contentParts';
 import { safeHref } from '@/Utils/safeHref';
 
-import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
+import type { BandResolution } from '../bandLayout';
 import RCFeatureCard from '../RCFeatureCard.vue';
 import RCSection from '../RCSection.vue';
-import type { BandResolution } from '../bandLayout';
+import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
 
 // Lazy-loaded: only needed while a tiptap cell is actually being edited in the
 // full-screen editor. A static import would bundle it into every public page
@@ -201,13 +290,23 @@ const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/Tipt
 // import would bundle the row/column editor controls, the image hotspot's focal-point
 // UI, and the card fields into every public page that renders a content grid.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
-const RCAddPlaceholder = defineAsyncComponent(() => import('../Editor/Fullscreen/RCAddPlaceholder.vue'));
-const RCImageHotspot = defineAsyncComponent(() => import('../Editor/Fullscreen/RCImageHotspot.vue'));
-const RCGridColumnOptions = defineAsyncComponent(() => import('../RCContentGrid/RCGridColumnOptions.vue'));
-const RCGridRowOptions = defineAsyncComponent(() => import('../RCContentGrid/RCGridRowOptions.vue'));
-const Field = defineAsyncComponent(() => import('@/Components/ui/field').then(m => m.Field));
-const FieldLabel = defineAsyncComponent(() => import('@/Components/ui/field').then(m => m.FieldLabel));
-const Input = defineAsyncComponent(() => import('@/Components/ui/input').then(m => m.Input));
+const RCAddPlaceholder = defineAsyncComponent(
+  () => import('../Editor/Fullscreen/RCAddPlaceholder.vue'),
+);
+const RCImageHotspot = defineAsyncComponent(
+  () => import('../Editor/Fullscreen/RCImageHotspot.vue'),
+);
+const RCGridColumnOptions = defineAsyncComponent(
+  () => import('../RCContentGrid/RCGridColumnOptions.vue'),
+);
+const RCGridRowOptions = defineAsyncComponent(
+  () => import('../RCContentGrid/RCGridRowOptions.vue'),
+);
+const Field = defineAsyncComponent(() => import('@/Components/ui/field').then((m) => m.Field));
+const FieldLabel = defineAsyncComponent(() =>
+  import('@/Components/ui/field').then((m) => m.FieldLabel),
+);
+const Input = defineAsyncComponent(() => import('@/Components/ui/input').then((m) => m.Input));
 
 // `*:col-span-full` cancels the authored spans, which would otherwise create implicit columns.
 const STACK_BELOW_CLASS = {
@@ -307,8 +406,7 @@ const displayElement = computed(() => {
   if (typeof result.json_content === 'string') {
     try {
       result.json_content = JSON.parse(result.json_content);
-    }
-    catch (e) {
+    } catch (e) {
       console.error('Failed to parse grid JSON content', e);
       // Provide a fallback empty structure
       result.json_content = [];
@@ -319,8 +417,7 @@ const displayElement = computed(() => {
   if (typeof result.options === 'string') {
     try {
       result.options = JSON.parse(result.options);
-    }
-    catch (e) {
+    } catch (e) {
       console.error('Failed to parse grid options', e);
       result.options = {
         gap: 'gap-4',
@@ -336,19 +433,29 @@ const displayElement = computed(() => {
 // Process options to ensure they're properly accessible
 const processedOptions = computed(() => {
   const { options } = displayElement.value;
-  const content = displayElement.value.json_content as { options?: typeof options } | null | undefined;
+  const content = displayElement.value.json_content as
+    | { options?: typeof options }
+    | null
+    | undefined;
 
   // If the json_content has a nested options structure, use that instead
-  if (content && typeof content === 'object' && content.options && typeof content.options === 'object') {
+  if (
+    content &&
+    typeof content === 'object' &&
+    content.options &&
+    typeof content.options === 'object'
+  ) {
     return content.options;
   }
 
   // Otherwise use the top-level options
-  return options || {
-    gap: 'gap-4',
-    mobileStacking: true,
-    equalHeight: false,
-  };
+  return (
+    options || {
+      gap: 'gap-4',
+      mobileStacking: true,
+      equalHeight: false,
+    }
+  );
 });
 
 const dividers = computed(() => processedOptions.value.dividers === true);
@@ -422,13 +529,15 @@ function isMaxColumnsReached(row: GridRow): boolean {
 
 function cardValue(column: GridColumn): GridCardValue {
   const { value } = column.content;
-  return (value && typeof value === 'object') ? value as GridCardValue : {};
+  return value && typeof value === 'object' ? (value as GridCardValue) : {};
 }
 
 /** `tiptap` cell value is either a TipTap doc object or (legacy) an HTML string. */
 function tiptapValue(column: GridColumn): string | Record<string, unknown> | null {
   const { value } = column.content;
-  return (typeof value === 'string' || (value && typeof value === 'object')) ? value as string | Record<string, unknown> : null;
+  return typeof value === 'string' || (value && typeof value === 'object')
+    ? (value as string | Record<string, unknown>)
+    : null;
 }
 
 function imageSrc(column: GridColumn): string {
@@ -439,17 +548,23 @@ function commitRows(newRows: GridRow[]): void {
   emit('update:element', { ...props.element, json_content: newRows });
 }
 
-function updateColumnContent(rowIndex: number, colIndex: number, patch: Partial<GridColumnContent>): void {
-  commitRows(rows.value.map((row, rIdx) => {
-    if (rIdx !== rowIndex) return row;
-    return {
-      ...row,
-      columns: row.columns.map((column, cIdx) => {
-        if (cIdx !== colIndex) return column;
-        return { ...column, content: { ...column.content, ...patch } };
-      }),
-    };
-  }));
+function updateColumnContent(
+  rowIndex: number,
+  colIndex: number,
+  patch: Partial<GridColumnContent>,
+): void {
+  commitRows(
+    rows.value.map((row, rIdx) => {
+      if (rIdx !== rowIndex) return row;
+      return {
+        ...row,
+        columns: row.columns.map((column, cIdx) => {
+          if (cIdx !== colIndex) return column;
+          return { ...column, content: { ...column.content, ...patch } };
+        }),
+      };
+    }),
+  );
 }
 
 function updateCardValue(rowIndex: number, colIndex: number, patch: Partial<GridCardValue>): void {
@@ -458,7 +573,11 @@ function updateCardValue(rowIndex: number, colIndex: number, patch: Partial<Grid
   updateColumnContent(rowIndex, colIndex, { value: { ...currentValue, ...patch } });
 }
 
-function replaceColumnImage(rowIndex: number, colIndex: number, image: { src: string; alt: string; title: string }): void {
+function replaceColumnImage(
+  rowIndex: number,
+  colIndex: number,
+  image: { src: string; alt: string; title: string },
+): void {
   updateColumnContent(rowIndex, colIndex, { value: image.src, alt: image.alt, title: image.title });
 }
 
@@ -466,12 +585,18 @@ function clearColumnImage(rowIndex: number, colIndex: number): void {
   updateColumnContent(rowIndex, colIndex, { value: '' });
 }
 
-function replaceCardImage(rowIndex: number, colIndex: number, image: { src: string; alt: string; title: string }): void {
+function replaceCardImage(
+  rowIndex: number,
+  colIndex: number,
+  image: { src: string; alt: string; title: string },
+): void {
   updateCardValue(rowIndex, colIndex, { image: image.src, imageAlt: image.alt });
 }
 
 function addRow(): void {
-  const newRow: GridRow = { columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }] };
+  const newRow: GridRow = {
+    columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }],
+  };
   const newRows = [...rows.value, newRow];
   commitRows(newRows);
   emit('claim-inline-field', cellFieldId(newRows.length - 1, 0));
@@ -495,7 +620,9 @@ function moveRow(from: number, to: number): void {
  *  author would pick manually for a balanced row, and avoids leaving a stale width
  *  (e.g. two `col-span-6` columns after a third was added, overflowing the 12-col row). */
 function redistributeColumnWidths(columns: GridColumn[]): void {
-  const span = { 1: 'col-span-12', 2: 'col-span-6', 3: 'col-span-4', 4: 'col-span-3' }[columns.length];
+  const span = { 1: 'col-span-12', 2: 'col-span-6', 3: 'col-span-4', 4: 'col-span-3' }[
+    columns.length
+  ];
   if (!span) return;
   columns.forEach((column) => {
     column.width = span;
@@ -551,7 +678,11 @@ function setColumnWidth(rowIndex: number, colIndex: number, width: string): void
 
 function defaultContentForType(type: string): GridColumnContent {
   if (type === 'image') return { type: 'image', value: '' };
-  if (type === 'card') return { type: 'card', value: { image: '', imageAlt: '', title: '', description: '', href: '' } };
+  if (type === 'card')
+    return {
+      type: 'card',
+      value: { image: '', imageAlt: '', title: '', description: '', href: '' },
+    };
   return { type: 'tiptap', value: {} };
 }
 

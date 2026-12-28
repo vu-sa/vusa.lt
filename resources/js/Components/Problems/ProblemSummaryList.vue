@@ -1,20 +1,25 @@
 <template>
-  <CollectionRowList :frame :items="problems" :item-key="problem => problem.id" data-slot="problem-summary-list">
+  <CollectionRowList
+    :frame
+    :items="problems"
+    :item-key="(problem) => problem.id"
+    data-slot="problem-summary-list"
+  >
     <template #default="{ item: problem }">
       <ProblemRow
         :problem
         :title="problem.title"
         :href="route('problems.show', problem.id)"
         :actions="removable ? [{ key: 'unlink', label: $t('Atsieti problemą'), icon: Unlink }] : []"
-        @select="key => key === 'unlink' && $emit('remove', problem)"
+        @select="(key) => key === 'unlink' && $emit('remove', problem)"
       />
     </template>
   </CollectionRowList>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Unlink } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import type { RowListFrame } from '@/Components/Collection/rowList';

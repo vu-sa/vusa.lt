@@ -23,7 +23,7 @@
     <CollectionRowList
       :items="visibleMeetings"
       frame="panel"
-      :item-key="meeting => meeting.id"
+      :item-key="(meeting) => meeting.id"
       data-slot="upcoming-meetings"
     >
       <template #default="{ item: meeting }">
@@ -41,14 +41,18 @@
             </DialogDescription>
           </DialogHeader>
           <div class="min-h-0 flex-1 overflow-y-auto" data-slot="upcoming-meetings-dialog-list">
-            <CollectionRowList :items="meetings" frame="panel" :item-key="meeting => meeting.id">
+            <CollectionRowList :items="meetings" frame="panel" :item-key="(meeting) => meeting.id">
               <template #default="{ item: meeting }">
                 <UpcomingMeetingRow :meeting />
               </template>
             </CollectionRowList>
           </div>
           <!-- The payload is capped; the rest live in the meetings collection. -->
-          <Link v-if="href && allCount > meetings.length" :href class="text-sm underline underline-offset-4">
+          <Link
+            v-if="href && allCount > meetings.length"
+            :href
+            class="text-sm underline underline-offset-4"
+          >
             {{ entityText('all', 'meeting') }}
           </Link>
         </DialogContent>
@@ -59,31 +63,40 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarDays } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { entityText } from '@/Utils/entityText';
 
-import UpcomingMeetingRow from './UpcomingMeetingRow.vue';
 import type { HomeMeeting } from './types';
+import UpcomingMeetingRow from './UpcomingMeetingRow.vue';
 
-const props = withDefaults(defineProps<{
-  meetings: HomeMeeting[];
-  /** Every upcoming meeting, when the server capped `meetings`. */
-  total?: number;
-  href?: string;
-  /** Rows shown on the page; the rest open in a dialog. */
-  limit?: number;
-}>(), {
-  total: undefined,
-  href: undefined,
-  limit: 3,
-});
+const props = withDefaults(
+  defineProps<{
+    meetings: HomeMeeting[];
+    /** Every upcoming meeting, when the server capped `meetings`. */
+    total?: number;
+    href?: string;
+    /** Rows shown on the page; the rest open in a dialog. */
+    limit?: number;
+  }>(),
+  {
+    total: undefined,
+    href: undefined,
+    limit: 3,
+  },
+);
 
 const dialogOpen = ref(false);
 const visibleMeetings = computed(() => props.meetings.slice(0, props.limit));

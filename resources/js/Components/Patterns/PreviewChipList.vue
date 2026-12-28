@@ -1,6 +1,10 @@
 <template>
   <ul v-if="items.length" class="flex flex-wrap items-center gap-1.5" data-slot="preview-chip-list">
-    <li v-for="(item, index) in visibleItems" :key="item.id ?? `${item.name}-${index}`" class="min-w-0">
+    <li
+      v-for="(item, index) in visibleItems"
+      :key="item.id ?? `${item.name}-${index}`"
+      class="min-w-0"
+    >
       <component
         :is="item.href ? PreviewLink : 'span'"
         :href="item.href"
@@ -19,13 +23,15 @@
         <span v-if="item.meta" class="shrink-0 text-muted-foreground">{{ item.meta }}</span>
       </component>
     </li>
-    <li v-if="hiddenCount > 0" class="text-xs font-medium text-muted-foreground" data-slot="preview-chip-more">
+    <li
+      v-if="hiddenCount > 0"
+      class="text-xs font-medium text-muted-foreground"
+      data-slot="preview-chip-more"
+    >
       <PreviewLink v-if="moreHref" :href="moreHref" class="hover:text-brand">
         +{{ hiddenCount }}
       </PreviewLink>
-      <template v-else>
-        +{{ hiddenCount }}
-      </template>
+      <template v-else> +{{ hiddenCount }} </template>
     </li>
   </ul>
   <p v-else-if="emptyMessage" class="text-sm text-muted-foreground">
@@ -51,19 +57,24 @@ export interface PreviewChipItem {
   initials?: string;
 }
 
-const props = withDefaults(defineProps<{
-  items: PreviewChipItem[];
-  /** Long lists collapse to `+N`; a preview is a glance, the record page holds the full list. */
-  max?: number;
-  /** Where `+N` leads, usually the record page. */
-  moreHref?: string;
-  emptyMessage?: string;
-}>(), {
-  max: undefined,
-  moreHref: undefined,
-  emptyMessage: '',
-});
+const props = withDefaults(
+  defineProps<{
+    items: PreviewChipItem[];
+    /** Long lists collapse to `+N`; a preview is a glance, the record page holds the full list. */
+    max?: number;
+    /** Where `+N` leads, usually the record page. */
+    moreHref?: string;
+    emptyMessage?: string;
+  }>(),
+  {
+    max: undefined,
+    moreHref: undefined,
+    emptyMessage: '',
+  },
+);
 
-const visibleItems = computed(() => (props.max === undefined ? props.items : props.items.slice(0, props.max)));
+const visibleItems = computed(() =>
+  props.max === undefined ? props.items : props.items.slice(0, props.max),
+);
 const hiddenCount = computed(() => props.items.length - visibleItems.value.length);
 </script>

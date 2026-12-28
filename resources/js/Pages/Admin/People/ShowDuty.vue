@@ -40,7 +40,11 @@
     <template #fact-email>
       <span class="flex min-w-0 items-center gap-2">
         <Mail class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <a v-if="duty.email" :href="`mailto:${duty.email}`" class="underline underline-offset-4 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+        <a
+          v-if="duty.email"
+          :href="`mailto:${duty.email}`"
+          class="underline underline-offset-4 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+        >
           {{ duty.email }}
         </a>
         <span v-else>—</span>
@@ -50,7 +54,11 @@
     <template #primary-action="{ action }">
       <SpotlightPopover
         :title="$t('Priskirk ir buvusius narius')"
-        :description="$t('Pasirink ankstesnę kadenciją — datos užsipildys pačios, o el. paštas naujam nariui nebūtinas.')"
+        :description="
+          $t(
+            'Pasirink ankstesnę kadenciją — datos užsipildys pačios, o el. paštas naujam nariui nebūtinas.',
+          )
+        "
         :is-dismissed="assignSpotlight.isDismissed.value"
         @dismiss="assignSpotlight.dismiss()"
       >
@@ -60,7 +68,13 @@
 
     <template #members>
       <div class="flex min-w-0 flex-col gap-10">
-        <OverviewSection v-if="isActive || currentHolders.length > 0" variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
+        <OverviewSection
+          v-if="isActive || currentHolders.length > 0"
+          variant="home"
+          :title="$t('Dabartiniai nariai')"
+          :icon="Users"
+          :count="currentHolders.length"
+        >
           <div v-if="currentHolders.length === 0" class="space-y-2">
             <EmptyState compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
             <LastDutyMembers v-if="lastMembers.length" :members="lastMembers" />
@@ -69,7 +83,7 @@
             v-else
             frame="panel"
             :items="currentHolders"
-            :item-key="user => `${user.id}-${user.pivot?.id}`"
+            :item-key="(user) => `${user.id}-${user.pivot?.id}`"
             :row-hover="() => false"
           >
             <template #default="{ item: user }">
@@ -77,7 +91,9 @@
                 :user
                 :can-manage="canAssignMembers"
                 :quota-tenant-name="user.pivot?.tenant?.shortname"
-                :cadence-ordinal="user.cadences?.find(cadence => cadence.id === currentCadenceId)?.ordinal"
+                :cadence-ordinal="
+                  user.cadences?.find((cadence) => cadence.id === currentCadenceId)?.ordinal
+                "
                 :nested-marks="duty.nested_marks?.[user.id]"
                 @edit="openAssignSheet(user.pivot, user)"
                 @end="endTenureTarget = user"
@@ -96,7 +112,7 @@
           <CollectionRowList
             frame="panel"
             :items="upcomingHolders"
-            :item-key="user => `${user.id}-${user.pivot?.id}`"
+            :item-key="(user) => `${user.id}-${user.pivot?.id}`"
             :row-hover="() => false"
           >
             <template #default="{ item: user }">
@@ -130,21 +146,28 @@
                 :data-cadence-group="group.key"
               >
                 <!-- One line through every cadence, with a dot at each; the gap between groups is bridged. -->
-                <span class="absolute top-0 -bottom-6 left-[9.25rem] hidden w-px bg-border group-last/cadence:bottom-0 md:block" aria-hidden="true" />
-                <span class="absolute top-5 left-[9.25rem] hidden size-2 -translate-x-1/2 rounded-xl bg-muted-foreground md:block" aria-hidden="true" />
+                <span
+                  class="absolute top-0 -bottom-6 left-[9.25rem] hidden w-px bg-border group-last/cadence:bottom-0 md:block"
+                  aria-hidden="true"
+                />
+                <span
+                  class="absolute top-5 left-[9.25rem] hidden size-2 -translate-x-1/2 rounded-xl bg-muted-foreground md:block"
+                  aria-hidden="true"
+                />
                 <div class="min-w-0 md:pt-3">
                   <p class="text-sm font-semibold text-foreground tabular-nums">
                     {{ group.cadence ? group.cadence.label : $t('dutiables.other_dates') }}
                   </p>
                   <p v-if="group.cadence" class="text-xs text-muted-foreground tabular-nums">
-                    {{ group.cadence.start_date.slice(0, 7) }} – {{ group.cadence.end_date.slice(0, 7) }}
+                    {{ group.cadence.start_date.slice(0, 7) }} –
+                    {{ group.cadence.end_date.slice(0, 7) }}
                   </p>
                 </div>
                 <div class="min-w-0">
                   <CollectionRowList
                     frame="panel"
                     :items="group.items"
-                    :item-key="entry => entry.rowKey"
+                    :item-key="(entry) => entry.rowKey"
                     :row-hover="() => false"
                     :row-muted="() => true"
                   >
@@ -170,10 +193,16 @@
     </template>
 
     <template #about>
-      <div class="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
+      <div
+        class="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16"
+      >
         <OverviewSection variant="home" :title="$t('Aprašymas')" :icon="FileText">
           <!-- v-html: sanitized on write (Duty::sanitizedHtmlTranslations) -->
-          <div v-if="dutyDescriptionHtml" class="prose prose-sm dark:prose-invert max-w-none" v-html="dutyDescriptionHtml" />
+          <div
+            v-if="dutyDescriptionHtml"
+            class="prose prose-sm dark:prose-invert max-w-none"
+            v-html="dutyDescriptionHtml"
+          />
           <p v-else class="text-sm text-muted-foreground">
             {{ $t('Ši pareigybė neturi aprašymo.') }}
           </p>
@@ -204,9 +233,16 @@
                   <p class="truncate text-sm font-medium text-foreground">
                     <InflectedDutyName :name="sibling.name ?? ''" />
                   </p>
-                  <LastDutyMembers v-if="sibling.last_members.length" :members="sibling.last_members" />
+                  <LastDutyMembers
+                    v-if="sibling.last_members.length"
+                    :members="sibling.last_members"
+                  />
                   <p v-else class="text-xs text-muted-foreground">
-                    {{ $tChoice('dutiables.members_count', sibling.current_users.length, { count: String(sibling.current_users.length) }) }}
+                    {{
+                      $tChoice('dutiables.members_count', sibling.current_users.length, {
+                        count: String(sibling.current_users.length),
+                      })
+                    }}
                   </p>
                 </div>
                 <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
@@ -228,8 +264,17 @@
             data-testid="duty-lineage"
           >
             <template v-if="canManageDuty" #actions>
-              <SectionHeaderAction v-if="splitSuggestion" :icon="Split" :label="$t('dutiables.split.action')" @click="splitSheetOpen = true" />
-              <SectionHeaderAction :icon="Plus" :label="$t('dutiables.lineage.link')" @click="predecessorSheetOpen = true" />
+              <SectionHeaderAction
+                v-if="splitSuggestion"
+                :icon="Split"
+                :label="$t('dutiables.split.action')"
+                @click="splitSheetOpen = true"
+              />
+              <SectionHeaderAction
+                :icon="Plus"
+                :label="$t('dutiables.lineage.link')"
+                @click="predecessorSheetOpen = true"
+              />
             </template>
 
             <p v-if="!hasLineage" class="text-sm text-muted-foreground">
@@ -277,7 +322,11 @@
     </template>
 
     <template v-if="showComments" #activity>
-      <RecordActivity commentable-type="duty" :commentable-id="duty.id" @cancel-empty="hideComments" />
+      <RecordActivity
+        commentable-type="duty"
+        :commentable-id="duty.id"
+        @cancel-empty="hideComments"
+      />
     </template>
   </RecordPage>
 
@@ -306,29 +355,45 @@
     :duty-id="duty.id"
     :institution-id="duty.institution.id"
     :suggestion="splitSuggestion ?? null"
-    :terms="duty.users.map(user => user.pivot)"
+    :terms="duty.users.map((user) => user.pivot)"
   />
 
-  <ExOfficioReviewSheet v-if="exOfficioReviewOpen" v-model:open="exOfficioReviewOpen" :duty-id="duty.id" />
-
-  <DutiableTimelineDialog
-    v-model:open="timelineOpen"
-    scope-type="duty"
-    :scope-id="duty.id"
+  <ExOfficioReviewSheet
+    v-if="exOfficioReviewOpen"
+    v-model:open="exOfficioReviewOpen"
+    :duty-id="duty.id"
   />
+
+  <DutiableTimelineDialog v-model:open="timelineOpen" scope-type="duty" :scope-id="duty.id" />
 
   <ConfirmDialog
     :open="endTenureTarget !== null"
     :title="$t('Užbaigti pareigas šiandien?')"
-    :description="endTenureTarget ? $t('dutiables.assign.still_active_today', { name: endTenureTarget.name }) : undefined"
+    :description="
+      endTenureTarget
+        ? $t('dutiables.assign.still_active_today', { name: endTenureTarget.name })
+        : undefined
+    "
     :confirm-label="$t('Užbaigti pareigas')"
     @update:open="!$event && (endTenureTarget = null)"
     @confirm="endTenure"
   />
 
-  <DeleteOrArchiveDialog v-model:open="deleteDutyOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" @delete="deleteDuty" />
+  <DeleteOrArchiveDialog
+    v-model:open="deleteDutyOpen"
+    entity="duties"
+    :record-id="duty.id"
+    :name="dutyTitle"
+    @delete="deleteDuty"
+  />
 
-  <ArchiveRecordDialog v-if="canManageDuty" v-model:open="archiveOpen" entity="duties" :record-id="duty.id" :name="dutyTitle" />
+  <ArchiveRecordDialog
+    v-if="canManageDuty"
+    v-model:open="archiveOpen"
+    entity="duties"
+    :record-id="duty.id"
+    :name="dutyTitle"
+  />
 
   <AccessChangeWarningDialog
     :open="accessWarningOpen"
@@ -340,9 +405,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import {
   Archive,
   Briefcase,
@@ -366,31 +429,44 @@ import {
   UserX,
   Vote,
 } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, onMounted, ref, watch } from 'vue';
 
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
+import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
-import { ArchivedRecordAlert, ArchiveRecordDialog, DeleteOrArchiveDialog } from '@/Components/Archive';
+import {
+  ArchivedRecordAlert,
+  ArchiveRecordDialog,
+  DeleteOrArchiveDialog,
+} from '@/Components/Archive';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import DutyLineageTimeline, {
+  type LineageLinkedDuty,
+} from '@/Components/Duties/DutyLineageTimeline.vue';
+import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
+import { FileableFilesPanel } from '@/Components/Files';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
+import RecordPage, {
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
 import RecordPageAction from '@/Components/Layouts/RecordPageAction.vue';
+import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
+import type { RecordNextAction } from '@/Components/Patterns';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import CollectionSkeleton from '@/Components/Patterns/Skeletons/CollectionSkeleton.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
+import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
-import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
-import type { LastDutyMember } from '@/Types/DutyAssignment';
-import DutyLineageTimeline, { type LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
-import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons';
-import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
-import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioReviewSheet.vue';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
+import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioReviewSheet.vue';
 import {
   AssignDutyUserSheet,
   DutyPredecessorDialogs,
@@ -405,15 +481,16 @@ import {
   type QuotaTenant,
 } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
-import type { DutyResponsibilitiesPayload, DutyResponsibilityOptions } from '@/Features/Admin/Responsibilities/types';
-import { FileableFilesPanel } from '@/Components/Files';
-import { Skeleton } from '@/Components/ui/skeleton';
+import type {
+  DutyResponsibilitiesPayload,
+  DutyResponsibilityOptions,
+} from '@/Features/Admin/Responsibilities/types';
+import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
+import type { LastDutyMember } from '@/Types/DutyAssignment';
 import type { TenantType } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
-import CollectionSkeleton from '@/Components/Patterns/Skeletons/CollectionSkeleton.vue';
-import type { RecordNextAction } from '@/Components/Patterns';
 
 interface DutyTerm {
   duty_id: string;
@@ -505,9 +582,11 @@ interface DutyInstitutionType {
   pivot: { institution_id: string; institution_type_id: number };
 }
 
-type DutyInstitution = DutyInstitutionAttributes | (DutyInstitutionAttributes & {
-  types: DutyInstitutionType[];
-});
+type DutyInstitution =
+  | DutyInstitutionAttributes
+  | (DutyInstitutionAttributes & {
+      types: DutyInstitutionType[];
+    });
 
 interface DutyType {
   id: number;
@@ -547,16 +626,26 @@ interface DutyRecordAttributes {
   institution: DutyInstitution | null;
   users: DutyHolder[];
   base_duty?: { id: string; name: string; can_view: boolean } | null;
-  nested_marks?: Record<string, { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[]>;
+  nested_marks?: Record<
+    string,
+    {
+      duty_id: string;
+      name: string;
+      use_original_duty_name: boolean;
+      duty_pronouns: { lt: string; en: string };
+    }[]
+  >;
   types: DutyType[];
   former_names: DutyFormerName[];
   sharepointPath: string | null;
   sharepointFolderUrl: string | null;
 }
 
-type DutyRecord = DutyRecordAttributes | (DutyRecordAttributes & {
-  tenants: (DutyTenant & { laravel_through_key: string })[];
-});
+type DutyRecord =
+  | DutyRecordAttributes
+  | (DutyRecordAttributes & {
+      tenants: (DutyTenant & { laravel_through_key: string })[];
+    });
 
 interface DutySibling {
   id: string;
@@ -608,15 +697,26 @@ interface PredecessorTerm {
   name: string;
   profile_photo_path: string | null;
   profile_photo_focal_point: string | null;
-  pivot: Pick<DutyTerm, 'id' | 'start_date' | 'end_date' | 'additional_photo' | 'additional_photo_focal_point'>;
+  pivot: Pick<
+    DutyTerm,
+    'id' | 'start_date' | 'end_date' | 'additional_photo' | 'additional_photo_focal_point'
+  >;
   duty_name: string | null;
   via_duty_id: string;
 }
 
 type DutyLineageEvent =
   | { kind: 'rename'; date: string; name: string | null }
-  | { kind: 'took_over'; date: string; duties: (LineageLinkedDuty & { can_fold: boolean; fold_blocked_reason: string | null })[] }
-  | { kind: 'handed_over'; date: string; duties: Omit<LineageLinkedDuty, 'can_fold' | 'fold_blocked_reason'>[] };
+  | {
+      kind: 'took_over';
+      date: string;
+      duties: (LineageLinkedDuty & { can_fold: boolean; fold_blocked_reason: string | null })[];
+    }
+  | {
+      kind: 'handed_over';
+      date: string;
+      duties: Omit<LineageLinkedDuty, 'can_fold' | 'fold_blocked_reason'>[];
+    };
 
 interface DutyLineage {
   events: DutyLineageEvent[];
@@ -628,7 +728,13 @@ interface DutyLineage {
 const props = defineProps<{
   duty: DutyRecord;
   commentsCount?: number;
-  can: { update: boolean; unarchive: boolean; managePeople: boolean; assignQuota: boolean; reviewExOfficio: boolean };
+  can: {
+    update: boolean;
+    unarchive: boolean;
+    managePeople: boolean;
+    assignQuota: boolean;
+    reviewExOfficio: boolean;
+  };
   otherDuties?: DutySibling[];
   studyPrograms?: DutyStudyProgram[];
   lineage?: DutyLineage;
@@ -651,40 +757,55 @@ const endTenureTarget = ref<DutyHolder | null>(null);
 const selectedDutiable = ref<DutyTerm | null>(null);
 const selectedUserForSheet = ref<DutyHolder | null>(null);
 
-const { report: accessWarningReport, open: accessWarningOpen, guardedSubmit, confirm: accessWarningConfirm, cancel: accessWarningCancel } = useAccessChangeGuard();
+const {
+  report: accessWarningReport,
+  open: accessWarningOpen,
+  guardedSubmit,
+  confirm: accessWarningConfirm,
+  cancel: accessWarningCancel,
+} = useAccessChangeGuard();
 
 const canAssignMembers = computed(() => props.can?.managePeople ?? false);
 const canManageDuty = computed(() => props.can?.update ?? false);
 
 // Current and upcoming keep the server's order, the same as on the public contacts page.
-const holderGroups = computed(() => groupByTerm((props.duty.users ?? []).filter(user => !!user.pivot)));
+const holderGroups = computed(() =>
+  groupByTerm((props.duty.users ?? []).filter((user) => !!user.pivot)),
+);
 const currentHolders = computed(() => holderGroups.value.current);
 const upcomingHolders = computed(() => holderGroups.value.upcoming);
 const historicalHolders = computed(() => holderGroups.value.ended);
 const lastMembers = computed<LastDutyMember[]>(() => {
-  const lastDay = historicalHolders.value.map(user => user.pivot.end_date ?? '').sort().at(-1);
+  const lastDay = historicalHolders.value
+    .map((user) => user.pivot.end_date ?? '')
+    .sort()
+    .at(-1);
 
-  return historicalHolders.value.filter(user => user.pivot.end_date === lastDay).map(user => ({
-    id: user.id,
-    name: user.name,
-    profile_photo_path: user.profile_photo_path ?? null,
-    profile_photo_focal_point: user.profile_photo_focal_point ?? null,
-    end_date: lastDay ?? '',
-  }));
+  return historicalHolders.value
+    .filter((user) => user.pivot.end_date === lastDay)
+    .map((user) => ({
+      id: user.id,
+      name: user.name,
+      profile_photo_path: user.profile_photo_path ?? null,
+      profile_photo_focal_point: user.profile_photo_focal_point ?? null,
+      end_date: lastDay ?? '',
+    }));
 });
 const isActive = computed(() => props.duty.is_active !== false);
 // An inactive duty is expected to be empty; only a staffed one can be vacant.
 const isVacant = computed(() => isActive.value && currentHolders.value.length === 0);
 
-const existingTerms = computed(() => (props.duty.users ?? [])
-  .filter((user: DutyHolder) => !!user.pivot)
-  .map((user: DutyHolder) => ({
-    user_id: String(user.id),
-    start_date: user.pivot?.start_date ?? null,
-    end_date: user.pivot?.end_date ?? null,
-    tenant_id: user.pivot?.tenant_id ?? null,
-    via_dutiable_id: user.pivot?.via_dutiable_id ?? null,
-  })));
+const existingTerms = computed(() =>
+  (props.duty.users ?? [])
+    .filter((user: DutyHolder) => !!user.pivot)
+    .map((user: DutyHolder) => ({
+      user_id: String(user.id),
+      start_date: user.pivot?.start_date ?? null,
+      end_date: user.pivot?.end_date ?? null,
+      tenant_id: user.pivot?.tenant_id ?? null,
+      via_dutiable_id: user.pivot?.via_dutiable_id ?? null,
+    })),
+);
 
 const predecessorTerms = computed(() => props.lineage?.predecessorTerms ?? []);
 const lineage = computed(() => props.lineage);
@@ -713,7 +834,7 @@ interface FormerTimelineEntry {
 
 const formerTimelineGroups = computed(() => {
   const entries: FormerTimelineEntry[] = [
-    ...historicalHolders.value.concat(currentHolders.value).map(user => ({
+    ...historicalHolders.value.concat(currentHolders.value).map((user) => ({
       key: user.pivot.id,
       cadences: user.cadences,
       current: currentHolders.value.includes(user),
@@ -725,7 +846,7 @@ const formerTimelineGroups = computed(() => {
       dutyName: formerNameDuring(user.pivot),
       isPredecessor: false,
     })),
-    ...predecessorTerms.value.map(term => ({
+    ...predecessorTerms.value.map((term) => ({
       key: term.pivot.id,
       cadences: term.cadences,
       user: term,
@@ -736,17 +857,27 @@ const formerTimelineGroups = computed(() => {
     })),
   ];
 
-  const cadences = new Map([
-    ...(props.lineage?.predecessorCadences ?? []),
-    ...(props.cadences ?? []),
-  ].map(cadence => [cadence.id, cadence]));
+  const cadences = new Map(
+    [...(props.lineage?.predecessorCadences ?? []), ...(props.cadences ?? [])].map((cadence) => [
+      cadence.id,
+      cadence,
+    ]),
+  );
 
   return groupFormerTermsByCadence(entries, [...cadences.values()], todayIso());
 });
 
-const formerTimelineCount = computed(() => new Set(formerTimelineGroups.value.flatMap(group => group.items.map(term => term.key))).size);
-const currentCadenceId = computed(() => props.cadences?.find(cadence =>
-  cadence.start_date <= todayIso() && cadence.end_date >= todayIso())?.id);
+const formerTimelineCount = computed(
+  () =>
+    new Set(formerTimelineGroups.value.flatMap((group) => group.items.map((term) => term.key)))
+      .size,
+);
+const currentCadenceId = computed(
+  () =>
+    props.cadences?.find(
+      (cadence) => cadence.start_date <= todayIso() && cadence.end_date >= todayIso(),
+    )?.id,
+);
 
 const dutyTitle = computed(() => getTranslatedValue(props.duty.name));
 
@@ -760,37 +891,62 @@ const dutyStatus = computed<StatusPresentation | undefined>(() => {
 });
 
 const { formatDate } = useDateFormatter();
-const archivedOn = computed(() => props.duty.archived_at ? $t('archive.archived_on', { date: formatDate(props.duty.archived_at, { format: 'full' }) }) : null);
+const archivedOn = computed(() =>
+  props.duty.archived_at
+    ? $t('archive.archived_on', { date: formatDate(props.duty.archived_at, { format: 'full' }) })
+    : null,
+);
 
 const otherDuties = computed(() => props.otherDuties ?? []);
 const hasFiles = computed(() => !!props.duty.sharepointPath);
 
 const dutyDescriptionHtml = computed(() => props.duty.description);
 
-const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
+const { showComments, revealComments, hideComments } = useRevealedComments(
+  () => props.commentsCount ?? 0,
+);
 
-watch(() => props.duty.id, () => {
-  hideComments();
-});
+watch(
+  () => props.duty.id,
+  () => {
+    hideComments();
+  },
+);
 
-const fillActions = computed<RecordNextAction[]>(() => isActive.value && !showComments.value
-  ? [{
-      key: 'comment',
-      label: entityText('add', 'comment'),
-      icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
-      run: revealComments,
-    }]
-  : []);
+const fillActions = computed<RecordNextAction[]>(() =>
+  isActive.value && !showComments.value
+    ? [
+        {
+          key: 'comment',
+          label: entityText('add', 'comment'),
+          icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
+          run: revealComments,
+        },
+      ]
+    : [],
+);
 
 const recordFacts = computed<RecordFact[]>(() => {
   const facts: RecordFact[] = [];
 
   if (props.duty.places_to_occupy != null) {
-    facts.push({ key: 'places', icon: Users, size: 'short', label: $t('Vietų skaičius'), value: props.duty.places_to_occupy });
+    facts.push({
+      key: 'places',
+      icon: Users,
+      size: 'short',
+      label: $t('Vietų skaičius'),
+      value: props.duty.places_to_occupy,
+    });
   }
 
   if (props.duty.institution?.tenant?.shortname) {
-    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('forms.fields.tenant'), value: props.duty.institution.tenant.shortname });
+    facts.push({
+      key: 'tenant',
+      icon: Briefcase,
+      size: 'short',
+      label: $t('forms.fields.tenant'),
+      value: props.duty.institution.tenant.shortname,
+    });
   }
 
   if (props.duty.base_duty) {
@@ -809,11 +965,22 @@ const recordFacts = computed<RecordFact[]>(() => {
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });
 
   if (props.duty.types && props.duty.types.length > 0) {
-    facts.push({ key: 'types', icon: Tags, size: 'long', label: $t('Kategorijos'), value: props.duty.types.map(t => t.title).join(', ') });
+    facts.push({
+      key: 'types',
+      icon: Tags,
+      size: 'long',
+      label: $t('Kategorijos'),
+      value: props.duty.types.map((t) => t.title).join(', '),
+    });
   }
 
   if (props.duty.institution) {
-    facts.push({ key: 'institution', size: 'long', label: $t('Institucija'), value: props.duty.institution.name ?? '' });
+    facts.push({
+      key: 'institution',
+      size: 'long',
+      label: $t('Institucija'),
+      value: props.duty.institution.name ?? '',
+    });
   }
 
   return facts;
@@ -823,7 +990,11 @@ const tabs = computed<RecordPageSection[]>(() => {
   const sections: RecordPageSection[] = [
     { value: 'members', label: $t('Nariai'), count: currentHolders.value.length },
     { value: 'about', label: $t('Apie pareigybę') },
-    { value: 'responsibilities', label: $t('responsibilities.duty.title'), count: props.responsibilities?.items.length },
+    {
+      value: 'responsibilities',
+      label: $t('responsibilities.duty.title'),
+      count: props.responsibilities?.items.length,
+    },
   ];
 
   if (hasFiles.value) {
@@ -843,17 +1014,34 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [
-    { key: 'timeline', group: 'view' as const, label: $t('dutiables.timeline.open'), icon: CalendarRange },
+    {
+      key: 'timeline',
+      group: 'view' as const,
+      label: $t('dutiables.timeline.open'),
+      icon: CalendarRange,
+    },
   ];
 
   if (canAssignMembers.value && props.can?.reviewExOfficio) {
-    actions.push({ key: 'ex-officio-review', group: 'work', label: $t('dutiables.ex_officio_review.title'), icon: ListChecks });
+    actions.push({
+      key: 'ex-officio-review',
+      group: 'work',
+      label: $t('dutiables.ex_officio_review.title'),
+      icon: ListChecks,
+    });
   }
 
   if (canManageDuty.value) {
     actions.push({ key: 'edit', group: 'edit', label: entityText('edit', 'duty'), icon: Edit3 });
     actions.push({ key: 'archive', group: 'change', label: $t('archive.archive'), icon: Archive });
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'duty'), icon: Trash2, destructive: true });
+    actions.push({
+      key: 'delete',
+      group: 'delete',
+      role: 'delete',
+      label: entityText('delete', 'duty'),
+      icon: Trash2,
+      destructive: true,
+    });
   }
 
   return actions;
@@ -900,7 +1088,9 @@ onMounted(() => {
     return;
   }
 
-  const holder = (props.duty.users ?? []).find((user: DutyHolder) => String(user.pivot?.id) === dutiableId);
+  const holder = (props.duty.users ?? []).find(
+    (user: DutyHolder) => String(user.pivot?.id) === dutiableId,
+  );
 
   if (holder?.pivot && props.can?.managePeople) {
     openAssignSheet(holder.pivot, holder);
@@ -908,7 +1098,11 @@ onMounted(() => {
 
   params.delete('dutiable');
   const query = params.toString();
-  window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${window.location.pathname}${query ? `?${query}` : ''}`,
+  );
 });
 
 const predecessorSheetOpen = ref(false);
@@ -916,7 +1110,9 @@ const splitSheetOpen = ref(false);
 const foldTarget = ref<LineageLinkedDuty | null>(null);
 
 const unlinkPredecessor = (linked: LineageLinkedDuty) => {
-  router.delete(route('duties.predecessors.destroy', [props.duty.id, linked.link_id]), { preserveScroll: true });
+  router.delete(route('duties.predecessors.destroy', [props.duty.id, linked.link_id]), {
+    preserveScroll: true,
+  });
 };
 
 const deleteDuty = () => {
@@ -933,11 +1129,14 @@ const endTenure = () => {
 
   // The redirect back re-renders this page, so no manual reload is needed.
   guardedSubmit((acknowledge) => {
-    router.patch(route('dutiables.update', dutiable.id), {
-      end_date: todayIso(),
-      acknowledge_access_change: acknowledge,
-    }, { preserveScroll: true });
+    router.patch(
+      route('dutiables.update', dutiable.id),
+      {
+        end_date: todayIso(),
+        acknowledge_access_change: acknowledge,
+      },
+      { preserveScroll: true },
+    );
   });
 };
-
 </script>

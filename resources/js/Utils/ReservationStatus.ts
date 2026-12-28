@@ -140,7 +140,9 @@ export function isPivotUnresolved(pivot: ReturnCheckable, now: Date = new Date()
 
 /** A reserved item that was never picked up by its start time. */
 export function isPivotPickupOverdue(pivot: PickupCheckable, now: Date = new Date()): boolean {
-  return pivot.state === 'reserved' && pivot.start_time !== null && new Date(pivot.start_time) < now;
+  return (
+    pivot.state === 'reserved' && pivot.start_time !== null && new Date(pivot.start_time) < now
+  );
 }
 
 export function daysUnresolved(pivot: ReturnCheckable, now: Date = new Date()): number {
@@ -153,10 +155,13 @@ export function daysUnresolved(pivot: ReturnCheckable, now: Date = new Date()): 
   return Math.floor(elapsedMs / (1000 * 60 * 60 * 24));
 }
 
-function scopedPivots(reservation: DashboardReservation, options: ScopeOptions = {}): ReservationPivot[] {
+function scopedPivots(
+  reservation: DashboardReservation,
+  options: ScopeOptions = {},
+): ReservationPivot[] {
   return reservation.resources
-    .map(resource => resource.pivot)
-    .filter(pivot => !options.approvableOnly || pivot.approvable);
+    .map((resource) => resource.pivot)
+    .filter((pivot) => !options.approvableOnly || pivot.approvable);
 }
 
 /** Every state, in the order items move through them. Orders the badge's breakdown. */
@@ -185,7 +190,7 @@ export function getReservationStates(
   reservation: DashboardReservation,
   options: ScopeOptions = {},
 ): ReservationStateCount[] {
-  return summarizeStates(scopedPivots(reservation, options).map(pivot => pivot.state));
+  return summarizeStates(scopedPivots(reservation, options).map((pivot) => pivot.state));
 }
 
 /**
@@ -193,9 +198,10 @@ export function getReservationStates(
  * `App.Entities.Reservation` rather than the dashboard's payload shape.
  */
 export function summarizeStates(states: ReservationResourceState[]): ReservationStateCount[] {
-  return STATE_CHAIN
-    .map(state => ({ state, count: states.filter(present => present === state).length }))
-    .filter(({ count }) => count > 0);
+  return STATE_CHAIN.map((state) => ({
+    state,
+    count: states.filter((present) => present === state).length,
+  })).filter(({ count }) => count > 0);
 }
 
 /** Whether any of the reservation's items in scope are in this state. */
@@ -204,7 +210,7 @@ function hasState(
   state: ReservationResourceState,
   options: ScopeOptions = {},
 ): boolean {
-  return scopedPivots(reservation, options).some(pivot => pivot.state === state);
+  return scopedPivots(reservation, options).some((pivot) => pivot.state === state);
 }
 
 /** Whether any scoped pivot is past its reserved window. */
@@ -213,7 +219,7 @@ export function isReservationUnresolved(
   options: ScopeOptions = {},
   now: Date = new Date(),
 ): boolean {
-  return scopedPivots(reservation, options).some(pivot => isPivotUnresolved(pivot, now));
+  return scopedPivots(reservation, options).some((pivot) => isPivotUnresolved(pivot, now));
 }
 
 /** The largest lateness across a row's items, for the "N days late" sub-line. */
@@ -222,8 +228,10 @@ export function reservationDaysUnresolved(
   options: ScopeOptions = {},
   now: Date = new Date(),
 ): number {
-  return scopedPivots(reservation, options)
-    .reduce((worst, pivot) => Math.max(worst, daysUnresolved(pivot, now)), 0);
+  return scopedPivots(reservation, options).reduce(
+    (worst, pivot) => Math.max(worst, daysUnresolved(pivot, now)),
+    0,
+  );
 }
 
 /** What a step's button does: approving advances an item one stage, the other two close what never happened. */
@@ -259,15 +267,20 @@ export function getPrimaryAction(
     kind: step.kind,
     decision: step.kind === 'close' ? expiredDecision : 'approved',
     state: step.state,
-    pivotIds: step.resources.filter(({ pivot }) => pivot.state === step.state).map(({ pivot }) => String(pivot.id)),
+    pivotIds: step.resources
+      .filter(({ pivot }) => pivot.state === step.state)
+      .map(({ pivot }) => String(pivot.id)),
   };
 }
 
 /** Approved items the administrator can record as never collected. */
-export function getUncollectedPivotIds(reservation: DashboardReservation, now: Date = new Date()): string[] {
+export function getUncollectedPivotIds(
+  reservation: DashboardReservation,
+  now: Date = new Date(),
+): string[] {
   return scopedPivots(reservation, { approvableOnly: true })
-    .filter(pivot => pivot.state === 'reserved' && isPivotUnresolved(pivot, now))
-    .map(pivot => String(pivot.id));
+    .filter((pivot) => pivot.state === 'reserved' && isPivotUnresolved(pivot, now))
+    .map((pivot) => String(pivot.id));
 }
 
 /** The most advanced reversible row action, limited to pivots the server marked eligible. */
@@ -275,8 +288,9 @@ export function getBacktrackAction(
   reservation: DashboardReservation,
 ): { state: ReservationResourceState; pivotIds: string[] } | null {
   const pivots = scopedPivots(reservation, { approvableOnly: true });
-  const state = BACKTRACKABLE_STATES.find(candidate =>
-    pivots.some(pivot => pivot.backtrackable && pivot.state === candidate));
+  const state = BACKTRACKABLE_STATES.find((candidate) =>
+    pivots.some((pivot) => pivot.backtrackable && pivot.state === candidate),
+  );
 
   if (state === undefined) {
     return null;
@@ -285,8 +299,8 @@ export function getBacktrackAction(
   return {
     state,
     pivotIds: pivots
-      .filter(pivot => pivot.backtrackable && pivot.state === state)
-      .map(pivot => String(pivot.id)),
+      .filter((pivot) => pivot.backtrackable && pivot.state === state)
+      .map((pivot) => String(pivot.id)),
   };
 }
 
@@ -296,24 +310,29 @@ export function getActionablePivotIds(
   states: ReservationResourceState[] = ACTIONABLE_STATES,
 ): string[] {
   return scopedPivots(reservation, { approvableOnly: true })
-    .filter(pivot => states.includes(pivot.state))
-    .map(pivot => String(pivot.id));
+    .filter((pivot) => states.includes(pivot.state))
+    .map((pivot) => String(pivot.id));
 }
 
 /** Pivot IDs the owner may still call off. */
 export function getCancellablePivotIds(reservation: DashboardReservation): string[] {
   return reservation.resources
-    .map(resource => resource.pivot)
-    .filter(pivot => pivot.cancellable)
-    .map(pivot => String(pivot.id));
+    .map((resource) => resource.pivot)
+    .filter((pivot) => pivot.cancellable)
+    .map((pivot) => String(pivot.id));
 }
 
 /** Approved items the viewer collected and may mark as lent themselves; once the time is over, only a manager closes them. */
-export function getLendablePivotIds(reservation: DashboardReservation, now: Date = new Date()): string[] {
+export function getLendablePivotIds(
+  reservation: DashboardReservation,
+  now: Date = new Date(),
+): string[] {
   return reservation.resources
-    .map(resource => resource.pivot)
-    .filter(pivot => pivot.lendable && pivot.state === 'reserved' && !isPivotUnresolved(pivot, now))
-    .map(pivot => String(pivot.id));
+    .map((resource) => resource.pivot)
+    .filter(
+      (pivot) => pivot.lendable && pivot.state === 'reserved' && !isPivotUnresolved(pivot, now),
+    )
+    .map((pivot) => String(pivot.id));
 }
 
 /** Rows with nothing to act on cannot be selected for a bulk action. */
@@ -334,7 +353,9 @@ export function isReservationActive(
   reservation: DashboardReservation,
   options: ScopeOptions = {},
 ): boolean {
-  return scopedPivots(reservation, options).some(pivot => ACTIONABLE_STATES.includes(pivot.state));
+  return scopedPivots(reservation, options).some((pivot) =>
+    ACTIONABLE_STATES.includes(pivot.state),
+  );
 }
 
 /**
@@ -359,14 +380,19 @@ export function matchesStatusFilter(
 }
 
 /** Translation key for the verb on a primary action's button and its confirmation. */
-export function getPrimaryActionLabelKey({ kind, decision }: Pick<ReservationPrimaryAction, 'kind' | 'decision'>): string {
+export function getPrimaryActionLabelKey({
+  kind,
+  decision,
+}: Pick<ReservationPrimaryAction, 'kind' | 'decision'>): string {
   switch (kind) {
     case 'handOver':
       return 'reservations.actions.hand_over';
     case 'takeBack':
       return 'reservations.actions.mark_returned';
     case 'close':
-      return decision === 'rejected' ? 'reservations.actions.reject' : 'reservations.actions.not_collected';
+      return decision === 'rejected'
+        ? 'reservations.actions.reject'
+        : 'reservations.actions.not_collected';
     default:
       return 'reservations.actions.approve';
   }
@@ -413,35 +439,58 @@ export function getNextStep(
   options: ScopeOptions = {},
   now: Date = new Date(),
 ): ReservationStep | null {
-  const inScope = reservation.resources.filter(resource => !options.approvableOnly || resource.pivot.approvable);
+  const inScope = reservation.resources.filter(
+    (resource) => !options.approvableOnly || resource.pivot.approvable,
+  );
   const priority = options.approvableOnly ? MANAGED_STEP_PRIORITY : OWN_STEP_PRIORITY;
-  const kind = priority.find(candidate => inScope.some(resource => stepKindOf(resource.pivot, now) === candidate));
+  const kind = priority.find((candidate) =>
+    inScope.some((resource) => stepKindOf(resource.pivot, now) === candidate),
+  );
 
   if (kind === undefined) {
     return null;
   }
 
-  const resources = inScope.filter(resource => stepKindOf(resource.pivot, now) === kind);
+  const resources = inScope.filter((resource) => stepKindOf(resource.pivot, now) === kind);
   const dates = resources
-    .map(({ pivot }) => (kind === 'approve' || kind === 'handOver'
-      ? pivot.start_time ?? reservation.start_time
-      : pivot.end_time ?? reservation.end_time))
+    .map(({ pivot }) =>
+      kind === 'approve' || kind === 'handOver'
+        ? (pivot.start_time ?? reservation.start_time)
+        : (pivot.end_time ?? reservation.end_time),
+    )
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
   const at = kind === 'close' ? dates.at(-1)! : dates[0]!;
 
   return {
     kind,
-    state: resources.some(({ pivot }) => pivot.state === 'created') ? 'created' : resources[0]!.pivot.state,
+    state: resources.some(({ pivot }) => pivot.state === 'created')
+      ? 'created'
+      : resources[0]!.pivot.state,
     at,
     overdue: new Date(at) < now,
     resources,
   };
 }
 
-export type ReservationGroupKey = 'late' | 'approve' | 'handOver' | 'takeBack' | 'not_approved' | 'not_collected' | 'done';
+export type ReservationGroupKey =
+  | 'late'
+  | 'approve'
+  | 'handOver'
+  | 'takeBack'
+  | 'not_approved'
+  | 'not_collected'
+  | 'done';
 
 /** What the reader needs first on top; finished items last. */
-const GROUP_ORDER: ReservationGroupKey[] = ['late', 'approve', 'handOver', 'takeBack', 'not_approved', 'not_collected', 'done'];
+const GROUP_ORDER: ReservationGroupKey[] = [
+  'late',
+  'approve',
+  'handOver',
+  'takeBack',
+  'not_approved',
+  'not_collected',
+  'done',
+];
 
 /** Items waiting for the same thing. */
 export interface ReservationStepGroup<T extends ReservationResource = ReservationResource> {
@@ -481,7 +530,9 @@ export function groupByStep<T extends ReservationResource>(
 
     const kind = stepKindOf(items[0]!.pivot, now);
     const shared = kind === 'approve' || kind === 'handOver' ? 'start_time' : 'end_time';
-    const dates = new Set(items.map(({ pivot }) => new Date(pivot[shared] ?? period[shared]).getTime()));
+    const dates = new Set(
+      items.map(({ pivot }) => new Date(pivot[shared] ?? period[shared]).getTime()),
+    );
     // An item with its own period prints it, so the heading may still speak for the rest.
     const parent = new Date(period[shared]).getTime();
     const time = dates.size === 1 ? [...dates][0]! : dates.has(parent) ? parent : null;
@@ -531,13 +582,13 @@ export function computeReservationStats(
   options: ScopeOptions = {},
   now: Date = new Date(),
 ): ReservationStats {
-  const awaiting = reservations.filter(reservation => hasState(reservation, 'created', options));
-  const lent = reservations.filter(reservation => hasState(reservation, 'lent', options));
+  const awaiting = reservations.filter((reservation) => hasState(reservation, 'created', options));
+  const lent = reservations.filter((reservation) => hasState(reservation, 'lent', options));
 
   const dueSoonCutoff = new Date(now.getTime() + DUE_SOON_HOURS * 60 * 60 * 1000);
   const returnedCutoff = new Date(now.getTime() - RETURNED_WINDOW_DAYS * DAY_MS);
 
-  const returnedRecently = reservations.filter(reservation =>
+  const returnedRecently = reservations.filter((reservation) =>
     scopedPivots(reservation, options).some((pivot) => {
       if (pivot.state !== 'returned') {
         return false;
@@ -546,12 +597,15 @@ export function computeReservationStats(
       const at = new Date(pivot.returned_at ?? pivot.updated_at);
 
       return at >= returnedCutoff;
-    }));
+    }),
+  );
 
   const lentQuantity = lent.reduce(
-    (total, reservation) => total + scopedPivots(reservation, options)
-      .filter(pivot => pivot.state === 'lent')
-      .reduce((sum, pivot) => sum + (pivot.quantity ?? 1), 0),
+    (total, reservation) =>
+      total +
+      scopedPivots(reservation, options)
+        .filter((pivot) => pivot.state === 'lent')
+        .reduce((sum, pivot) => sum + (pivot.quantity ?? 1), 0),
     0,
   );
 
@@ -562,10 +616,13 @@ export function computeReservationStats(
 
       return start >= now && start <= dueSoonCutoff;
     }).length,
-    awaitingUnresolved: awaiting.filter(reservation => isReservationUnresolved(reservation, options, now)).length,
+    awaitingUnresolved: awaiting.filter((reservation) =>
+      isReservationUnresolved(reservation, options, now),
+    ).length,
     lent: lent.length,
     lentQuantity,
-    lentUnresolved: lent.filter(reservation => isReservationUnresolved(reservation, options, now)).length,
+    lentUnresolved: lent.filter((reservation) => isReservationUnresolved(reservation, options, now))
+      .length,
     returnedLast30Days: returnedRecently.length,
     maxDaysLate: reservations.reduce(
       (worst, reservation) => Math.max(worst, reservationDaysUnresolved(reservation, options, now)),

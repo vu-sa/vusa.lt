@@ -6,7 +6,9 @@
     data-slot="institution-card"
   >
     <MediaFrame
-      :image="card.image_media ?? imageFromSearch(institution as unknown as Record<string, unknown>)"
+      :image="
+        card.image_media ?? imageFromSearch(institution as unknown as Record<string, unknown>)
+      "
       sizes="(min-width: 1280px) 392px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
       :src="card.image_url ?? undefined"
       :alt="String(institution.name || '')"
@@ -21,13 +23,18 @@
           :alt="`${String(institution.name || '')} logo`"
           class="max-h-16 max-w-[70%] object-contain"
           loading="lazy"
-        >
+        />
         <IFluentBuilding24Regular v-else class="size-10 text-muted-foreground/50" />
       </template>
     </MediaFrame>
 
     <div class="flex flex-1 flex-col p-5">
-      <InstitutionCardHeading :heading-tag :eyebrow :href="url" :title="String(institution.name || '')" />
+      <InstitutionCardHeading
+        :heading-tag
+        :eyebrow
+        :href="url"
+        :title="String(institution.name || '')"
+      />
 
       <InstitutionCardDescription :text="description" />
 
@@ -83,21 +90,20 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import IFluentBuilding24Regular from '~icons/fluent/building-24-regular';
+import IFluentGlobe16Regular from '~icons/fluent/globe-16-regular';
+import IFluentMail16Regular from '~icons/fluent/mail-16-regular';
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
+import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
-import { imageFromSearch } from '@/Types/media';
 import MediaFrame from '@/Components/Brand/MediaFrame.vue';
+import { imageFromSearch } from '@/Types/media';
 import { safeHref } from '@/Utils/safeHref';
 
 import InstitutionCardArrow from './InstitutionCardArrow.vue';
 import InstitutionCardDescription from './InstitutionCardDescription.vue';
 import InstitutionCardHeading from './InstitutionCardHeading.vue';
 import { type InstitutionCardData, useInstitutionCard } from './useInstitutionCard';
-
-import IFluentBuilding24Regular from '~icons/fluent/building-24-regular';
-import IFluentMail16Regular from '~icons/fluent/mail-16-regular';
-import IFluentGlobe16Regular from '~icons/fluent/globe-16-regular';
-import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
-import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
 const props = defineProps<{
   institution: InstitutionCardData | App.Entities.Institution;
@@ -120,5 +126,9 @@ const socialLinkClass = [
   'border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand',
 ];
 
-const formatWebsite = (website: string) => website.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+const formatWebsite = (website: string) =>
+  website
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/$/, '');
 </script>

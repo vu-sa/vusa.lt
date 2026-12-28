@@ -1,10 +1,15 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { mount, flushPromises } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import MeetingReviewScreen from '@/Components/ActionWindow/screens/MeetingReviewScreen.vue';
-import { createActionWindowProvider, type ActionWindowCalendarEventRef, type ActionWindowContext, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowCalendarEventRef,
+  type ActionWindowContext,
+  type ActionWindowInstitutionRef,
+} from '@/Composables/useActionWindow';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -36,13 +41,16 @@ const mountReview = (
 
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open({ flow: 'meeting.create', institution, calendarEvent });
-      return () => h(MeetingReviewScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open({ flow: 'meeting.create', institution, calendarEvent });
+        return () => h(MeetingReviewScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };
@@ -110,8 +118,9 @@ describe('MeetingReviewScreen.vue', () => {
     await flushPromises();
 
     // One "change" button per editable row: type and agenda, never the locked date.
-    const changeButtons = wrapper.findAll('button').filter(button =>
-      button.text().includes('common.change'));
+    const changeButtons = wrapper
+      .findAll('button')
+      .filter((button) => button.text().includes('common.change'));
     expect(changeButtons).toHaveLength(2);
   });
 
@@ -120,7 +129,11 @@ describe('MeetingReviewScreen.vue', () => {
    * deliberately, so the bulk intent gets its own line on the agenda row.
    */
   it('names the bulk intent on the agenda row instead of counting zero questions', async () => {
-    const { wrapper, window } = mountReview({ id: '1', name: 'VU SA Parlamentas', isInternal: true });
+    const { wrapper, window } = mountReview({
+      id: '1',
+      name: 'VU SA Parlamentas',
+      isInternal: true,
+    });
     window.updateMeeting({ open_bulk_agenda: true });
     await flushPromises();
 

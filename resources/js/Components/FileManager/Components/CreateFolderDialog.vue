@@ -2,7 +2,7 @@
   <!-- The picker lives inside a dialog, so its form is inline rather than a second dialog. -->
   <form
     v-if="inline && open"
-    class="mb-3 flex flex-col gap-2 border border-border u-inset p-3 sm:flex-row sm:items-end"
+    class="mb-3 flex flex-col gap-2 u-inset border border-border p-3 sm:flex-row sm:items-end"
     @submit.prevent="create"
   >
     <div class="grid flex-1 gap-1.5">
@@ -31,7 +31,12 @@
 
         <div class="grid gap-2">
           <Label for="folderName">{{ $t('files.ui.new_folder_name') }}</Label>
-          <Input id="folderName" v-model="name" :placeholder="$t('files.ui.folder_name_placeholder')" autocomplete="off" />
+          <Input
+            id="folderName"
+            v-model="name"
+            :placeholder="$t('files.ui.folder_name_placeholder')"
+            autocomplete="off"
+          />
         </div>
 
         <DialogFooter>
@@ -48,12 +53,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { entityText } from '@/Utils/entityText';
@@ -86,17 +98,21 @@ function create(): void {
 
   submitting.value = true;
   busy.value = true;
-  router.post(route('files.createDirectory'), { path: props.path, name: name.value.trim() }, {
-    preserveScroll: true,
-    preserveState: true,
-    onSuccess: () => {
-      close();
-      emit('created');
+  router.post(
+    route('files.createDirectory'),
+    { path: props.path, name: name.value.trim() },
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => {
+        close();
+        emit('created');
+      },
+      onFinish: () => {
+        submitting.value = false;
+        busy.value = false;
+      },
     },
-    onFinish: () => {
-      submitting.value = false;
-      busy.value = false;
-    },
-  });
+  );
 }
 </script>

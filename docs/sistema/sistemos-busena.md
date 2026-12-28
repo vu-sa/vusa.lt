@@ -51,6 +51,7 @@ Atvėrus puslapį arba paspaudus **Atnaujinti**, pateikiamas pagrindinių kompon
 - **Integracijos** – išorinių paslaugų (Microsoft 365, SharePoint, el. pašto ir paieškos) konfigūracija. Ši patikra nustato, ar užpildyti nustatymai, bet ryšio su paslaugomis netikrina.
 
 Kiekviena paslauga turi būseną:
+
 - **Veikia** – konkreti patikra sėkminga; tai nėra visų paslaugos funkcijų patvirtinimas.
 - **Reikia dėmesio** – paslauga veikia, tačiau pastebėtas vėlinimas arba išnaudotas išteklių limitas.
 - **Neveikia** – sutriko ryšys arba įvyko klaida.
@@ -108,6 +109,7 @@ Veiksmai su žyma **Vykdoma eilėje** perduodami foninei užduočių eilei; veik
 ### Prisijungimai pagal įrenginį (30 d.)
 
 Rodo bendrą prisijungimų skaičių per pastarąjį mėnesį ir jų pasiskirstymą procentais:
+
 - **Kompiuteriai** – prisijungimai iš stacionarių ar nešiojamųjų kompiuterių;
 - **Telefonai** – prisijungimai iš išmaniųjų telefonų;
 - **Planšetės** – prisijungimai iš planšetinių kompiuterių;
@@ -142,13 +144,13 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio atsakomybės | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
-|---|---|---|---|
-| Matyti sistemos būsenos puslapį | – | ✓ | ✓ |
-| Matyti paslaugų būseną ir įrenginių statistiką | – | ✓ | ✓ |
-| Matyti raktų galiojimą | – | – | ✓ |
-| Matyti fono darbų klaidų tekstą | – | – | ✓ |
-| Matyti ir vykdyti priežiūros veiksmus | – | – | ✓ |
+| Veiksmas                                       | Padalinio atsakomybės | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
+| ---------------------------------------------- | --------------------- | -------------------------------------- | --------------------- |
+| Matyti sistemos būsenos puslapį                | –                     | ✓                                      | ✓                     |
+| Matyti paslaugų būseną ir įrenginių statistiką | –                     | ✓                                      | ✓                     |
+| Matyti raktų galiojimą                         | –                     | –                                      | ✓                     |
+| Matyti fono darbų klaidų tekstą                | –                     | –                                      | ✓                     |
+| Matyti ir vykdyti priežiūros veiksmus          | –                     | –                                      | ✓                     |
 
 Šias atsakomybes turi:
 

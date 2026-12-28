@@ -1,5 +1,5 @@
-import { computed } from 'vue';
 import { useStorage } from '@vueuse/core';
+import { computed } from 'vue';
 
 /**
  * Cookie notice state.
@@ -22,12 +22,9 @@ const STORAGE_KEY = 'cookie-consent-v2';
 
 // Module-level singleton so every importer (layout, banner, footer) shares one reactive
 // source of truth.
-const consent = useStorage<CookieConsent>(
-  STORAGE_KEY,
-  { decided: false },
-  undefined,
-  { mergeDefaults: true },
-);
+const consent = useStorage<CookieConsent>(STORAGE_KEY, { decided: false }, undefined, {
+  mergeDefaults: true,
+});
 
 export function useCookieConsent() {
   const decided = computed(() => consent.value.decided);

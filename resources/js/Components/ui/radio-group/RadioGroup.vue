@@ -1,15 +1,16 @@
 <template>
-  <RadioGroupRoot
-    data-slot="radio-group"
-    :class="cn('grid gap-3', props.class)"
-    v-bind="forwarded"
-  >
+  <RadioGroupRoot data-slot="radio-group" :class="cn('grid gap-3', props.class)" v-bind="forwarded">
     <slot />
   </RadioGroupRoot>
 </template>
 
 <script setup lang="ts">
-import { RadioGroupRoot, type RadioGroupRootEmits, type RadioGroupRootProps, useForwardPropsEmits } from 'reka-ui';
+import {
+  RadioGroupRoot,
+  type RadioGroupRootEmits,
+  type RadioGroupRootProps,
+  useForwardPropsEmits,
+} from 'reka-ui';
 import { computed, type HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';

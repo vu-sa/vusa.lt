@@ -1,5 +1,5 @@
-import { onUnmounted, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
+import { onUnmounted, watch } from 'vue';
 
 /**
  * Optional (`Inertia::optional()`) props a record page loads per panel. A mutation's redirect would
@@ -22,11 +22,13 @@ export function useOptionalPanelProps<K extends string>(options: {
   const stop = router.on('before', ({ detail: { visit } }) => {
     if (!mutatingMethods.includes(visit.method) || visit.only.length) return;
 
-    visit.except = [...new Set([
-      ...visit.except,
-      ...options.keys.filter(key => !options.isLoaded(key)),
-      ...(options.alwaysExcept ?? []),
-    ])];
+    visit.except = [
+      ...new Set([
+        ...visit.except,
+        ...options.keys.filter((key) => !options.isLoaded(key)),
+        ...(options.alwaysExcept ?? []),
+      ]),
+    ];
     // Nothing excluded: list every prop, so the request stays partial and loaded panels come back.
     if (!visit.except.length) {
       visit.only = Object.keys(usePage().props);
@@ -40,12 +42,12 @@ export function useOptionalPanelProps<K extends string>(options: {
 
   function load(keys: K[]): void {
     if (options.disabled?.()) return;
-    const only = keys.filter(key => !options.isLoaded(key) && !requested.has(key));
+    const only = keys.filter((key) => !options.isLoaded(key) && !requested.has(key));
     if (!only.length) return;
-    only.forEach(key => requested.add(key));
+    only.forEach((key) => requested.add(key));
     router.reload({
       only,
-      onFinish: () => only.forEach(key => requested.delete(key)),
+      onFinish: () => only.forEach((key) => requested.delete(key)),
     });
   }
 

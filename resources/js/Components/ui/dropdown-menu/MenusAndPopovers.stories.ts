@@ -4,7 +4,12 @@ import { ref } from 'vue';
 
 import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
-import { Popover, PopoverContent, PopoverFooterAction, PopoverTrigger } from '@/Components/ui/popover';
+import {
+  Popover,
+  PopoverContent,
+  PopoverFooterAction,
+  PopoverTrigger,
+} from '@/Components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { inDocsFrame } from '@/mocks/overlayStory';
 
@@ -88,7 +93,14 @@ export const Dropdown = meta.story({
 
 export const PopoverPanel = meta.story({
   render: () => ({
-    components: { Button, CalendarDays, Popover, PopoverContent, PopoverFooterAction, PopoverTrigger },
+    components: {
+      Button,
+      CalendarDays,
+      Popover,
+      PopoverContent,
+      PopoverFooterAction,
+      PopoverTrigger,
+    },
     template: `
       <div class="bg-background p-8">
         <Popover>
@@ -117,7 +129,9 @@ export const PopoverPanel = meta.story({
       return;
     }
 
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Posėdžio santrauka' }));
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Posėdžio santrauka' }),
+    );
     await waitFor(() => expect(screen.getByText('MIF tarybos posėdis')).toBeVisible());
   },
 });
@@ -148,6 +162,8 @@ export const TooltipHint = meta.story({
     }
 
     await userEvent.tab();
-    await waitFor(() => expect(screen.getAllByText('Rodyti tik paskutinių 30 dienų įrašus')[0]).toBeVisible());
+    await waitFor(() =>
+      expect(screen.getAllByText('Rodyti tik paskutinių 30 dienų įrašus')[0]).toBeVisible(),
+    );
   },
 });

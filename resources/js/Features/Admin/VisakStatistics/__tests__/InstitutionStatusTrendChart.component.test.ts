@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import InstitutionStatusTrendChart from '../InstitutionStatusTrendChart.vue';
 import type { InstitutionStatusHistoryPoint } from '../types';
 
-function point(date: string, overrides: Partial<InstitutionStatusHistoryPoint> = {}): InstitutionStatusHistoryPoint {
+function point(
+  date: string,
+  overrides: Partial<InstitutionStatusHistoryPoint> = {},
+): InstitutionStatusHistoryPoint {
   return {
     date,
     all: 4,
@@ -116,10 +119,16 @@ describe('InstitutionStatusTrendChart', () => {
         ],
       },
     });
-    expect(wrapper.findAll('rect[data-direction="1"]').map(bar => bar.attributes('data-count'))).toEqual(['2', '3']);
-    expect(wrapper.findAll('rect[data-direction="-1"]').map(bar => bar.attributes('data-count'))).toEqual(['1', '2']);
+    expect(
+      wrapper.findAll('rect[data-direction="1"]').map((bar) => bar.attributes('data-count')),
+    ).toEqual(['2', '3']);
+    expect(
+      wrapper.findAll('rect[data-direction="-1"]').map((bar) => bar.attributes('data-count')),
+    ).toEqual(['1', '2']);
     expect(wrapper.find('mask').exists()).toBe(false);
-    expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class')?.split(' ')[0])).toEqual([
+    expect(
+      wrapper.findAll('path[class^=fill-]').map((path) => path.attributes('class')?.split(' ')[0]),
+    ).toEqual([
       'fill-plot-good',
       'fill-plot-b',
       'fill-plot-mid',
@@ -129,9 +138,13 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.find('[data-testid="trend-count-axis"]').exists()).toBe(true);
     const inspector = wrapper.get('[data-testid="trend-inspector"]');
     await inspector.trigger('focus');
-    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain('2026-05-04');
+    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain(
+      '2026-05-04',
+    );
     await inspector.trigger('keydown', { key: 'ArrowRight' });
-    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain('2026-05-05');
+    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain(
+      '2026-05-05',
+    );
   });
   it('portals inspection outside the chart and dismisses it on scroll', async () => {
     wrapper = mount(InstitutionStatusTrendChart, {
@@ -139,7 +152,9 @@ describe('InstitutionStatusTrendChart', () => {
       attachTo: document.body,
     });
     await wrapper.get('[data-testid="trend-inspector"]').trigger('focus');
-    expect(document.body.querySelector('[data-slot="trend-tooltip"]')?.textContent).toContain('2026-05-01');
+    expect(document.body.querySelector('[data-slot="trend-tooltip"]')?.textContent).toContain(
+      '2026-05-01',
+    );
     expect(wrapper.find('[data-slot="trend-tooltip"]').exists()).toBe(false);
     window.dispatchEvent(new Event('scroll'));
     await wrapper.vm.$nextTick();
@@ -151,9 +166,13 @@ describe('InstitutionStatusTrendChart', () => {
       props: { data: [point('2026-05-01'), point('2026-05-02')], baselineDate: '2026-05-02' },
     });
     await wrapper.vm.$nextTick();
-    const label = wrapper.findAll('text').find(element => element.text() === 'metrics.history.baseline_end');
+    const label = wrapper
+      .findAll('text')
+      .find((element) => element.text() === 'metrics.history.baseline_end');
     expect(label?.attributes('text-anchor')).toBe('end');
-    expect(Number(label?.attributes('y'))).toBeLessThan(Number(wrapper.get('[data-testid=trend-baseline-marker]').attributes('y1')));
+    expect(Number(label?.attributes('y'))).toBeLessThan(
+      Number(wrapper.get('[data-testid=trend-baseline-marker]').attributes('y1')),
+    );
   });
 
   it('starts keyboard inspection on available data and skips missing days', async () => {
@@ -165,28 +184,42 @@ describe('InstitutionStatusTrendChart', () => {
     });
     const inspector = wrapper.get('[data-testid="trend-inspector"]');
     await inspector.trigger('focus');
-    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain('2026-05-01');
+    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain(
+      '2026-05-01',
+    );
     await inspector.trigger('keydown', { key: 'ArrowRight' });
-    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain('2026-05-03');
+    expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain(
+      '2026-05-03',
+    );
   });
 
   it('groups the flow of a long period into bars of the same width', () => {
     const start = new Date('2026-01-01T12:00:00Z');
-    const data = Array.from({ length: 180 }, (_, day) => point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), { left_attention: 1 }));
+    const data = Array.from({ length: 180 }, (_, day) =>
+      point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), {
+        left_attention: 1,
+      }),
+    );
     wrapper = mount(InstitutionStatusTrendChart, { props: { data } });
 
     const bars = wrapper.findAll('rect[data-direction="1"]');
     expect(bars).toHaveLength(90);
-    expect(new Set(bars.map(bar => bar.attributes('data-count')))).toEqual(new Set(['2']));
-    expect(new Set(bars.map(bar => bar.attributes('width')))).toEqual(new Set(['4']));
+    expect(new Set(bars.map((bar) => bar.attributes('data-count')))).toEqual(new Set(['2']));
+    expect(new Set(bars.map((bar) => bar.attributes('width')))).toEqual(new Set(['4']));
   });
 
   it('keeps the last bar apart when its group of days is cut short', () => {
     const start = new Date('2026-01-01T12:00:00Z');
-    const data = Array.from({ length: 181 }, (_, day) => point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), { left_attention: 1 }));
+    const data = Array.from({ length: 181 }, (_, day) =>
+      point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), {
+        left_attention: 1,
+      }),
+    );
     wrapper = mount(InstitutionStatusTrendChart, { props: { data } });
 
-    const edges = wrapper.findAll('rect[data-direction="1"]').map(bar => Number(bar.attributes('x')));
+    const edges = wrapper
+      .findAll('rect[data-direction="1"]')
+      .map((bar) => Number(bar.attributes('x')));
     expect(edges.every((x, index) => index === 0 || x - edges[index - 1]! > 4)).toBe(true);
   });
 });

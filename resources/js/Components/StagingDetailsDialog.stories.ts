@@ -16,10 +16,17 @@ const meta = preview.meta({
   title: 'Admin UI/Shell/Staging details',
   component: StagingDetailsDialog,
   globals: { surface: 'admin' },
-  decorators: [withPageProps({
-    ...defaultPageProps(),
-    staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
-  })],
+  decorators: [
+    withPageProps({
+      ...defaultPageProps(),
+      staging: {
+        isStaging: true,
+        filesReadOnly: true,
+        sharepointReadOnly: true,
+        mailToRequester: true,
+      },
+    }),
+  ],
 });
 
 export default meta;

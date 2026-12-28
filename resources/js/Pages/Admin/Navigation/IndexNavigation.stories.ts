@@ -1,7 +1,12 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import type { AdminFooterColumn, AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from '@/Features/Admin/NavigationBuilder/types';
+import type {
+  AdminFooterColumn,
+  AdminNavigationLink,
+  AdminNavigationRoot,
+  TranslationSummary,
+} from '@/Features/Admin/NavigationBuilder/types';
 import { adminPage } from '@/mocks/adminPageStory';
 import { linkRoutes } from '@/mocks/apiFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -11,7 +16,11 @@ import IndexNavigation from './IndexNavigation.vue';
 
 type State = 'populated' | 'empty' | 'trash';
 
-function navLink(id: number, name: string, overrides: Partial<AdminNavigationLink> = {}): AdminNavigationLink {
+function navLink(
+  id: number,
+  name: string,
+  overrides: Partial<AdminNavigationLink> = {},
+): AdminNavigationLink {
   return {
     id,
     name,
@@ -33,11 +42,15 @@ const headerRoots: AdminNavigationRoot[] = [
     cols: 3,
     links: [
       [
-        navLink(11, 'Studijų kokybė', { extra_attributes: { column: 1, description: 'Kaip pranešti apie problemą' } }),
+        navLink(11, 'Studijų kokybė', {
+          extra_attributes: { column: 1, description: 'Kaip pranešti apie problemą' },
+        }),
         navLink(12, 'Socialinės stipendijos', { extra_attributes: { column: 1 } }),
       ],
       [
-        navLink(13, 'Akademinė informacija', { extra_attributes: { column: 2, small_text: 'Nauja', badge_variant: 'rose' } }),
+        navLink(13, 'Akademinė informacija', {
+          extra_attributes: { column: 2, small_text: 'Nauja', badge_variant: 'rose' },
+        }),
         navLink(14, 'Tarptautinės studijos', { extra_attributes: { column: 2, featured: true } }),
       ],
       [],
@@ -50,7 +63,10 @@ const headerRoots: AdminNavigationRoot[] = [
     cols: 3,
     links: [
       [
-        navLink(21, 'Struktūra', { parent_id: 2, extra_attributes: { type: 'heading', column: 1 } }),
+        navLink(21, 'Struktūra', {
+          parent_id: 2,
+          extra_attributes: { type: 'heading', column: 1 },
+        }),
         navLink(22, 'Padaliniai', { parent_id: 2, extra_attributes: { column: 1 } }),
         navLink(23, 'Kontaktai', { parent_id: 2, extra_attributes: { column: 1 } }),
       ],
@@ -62,24 +78,62 @@ const headerRoots: AdminNavigationRoot[] = [
 
 const footerColumns: AdminFooterColumn[] = [
   {
-    ...navLink(100, 'Studentams', { parent_id: 0, url: '', extra_attributes: { location: 'footer' } }),
+    ...navLink(100, 'Studentams', {
+      parent_id: 0,
+      url: '',
+      extra_attributes: { location: 'footer' },
+    }),
     links: [
-      navLink(101, 'Stipendijos', { parent_id: 100, url: '/lt/stipendijos', extra_attributes: { location: 'footer' } }),
-      navLink(102, 'Bendrabučiai', { parent_id: 100, url: '/lt/bendrabuciai', extra_attributes: { location: 'footer' } }),
+      navLink(101, 'Stipendijos', {
+        parent_id: 100,
+        url: '/lt/stipendijos',
+        extra_attributes: { location: 'footer' },
+      }),
+      navLink(102, 'Bendrabučiai', {
+        parent_id: 100,
+        url: '/lt/bendrabuciai',
+        extra_attributes: { location: 'footer' },
+      }),
     ],
   },
   {
-    ...navLink(200, 'Organizacija', { parent_id: 0, url: '', extra_attributes: { location: 'footer' } }),
+    ...navLink(200, 'Organizacija', {
+      parent_id: 0,
+      url: '',
+      extra_attributes: { location: 'footer' },
+    }),
     links: [
-      navLink(201, 'Dokumentai', { parent_id: 200, url: '/lt/dokumentai', extra_attributes: { location: 'footer' } }),
-      navLink(202, 'Kontaktai', { parent_id: 200, url: '/lt/kontaktai', extra_attributes: { location: 'footer' } }),
+      navLink(201, 'Dokumentai', {
+        parent_id: 200,
+        url: '/lt/dokumentai',
+        extra_attributes: { location: 'footer' },
+      }),
+      navLink(202, 'Kontaktai', {
+        parent_id: 200,
+        url: '/lt/kontaktai',
+        extra_attributes: { location: 'footer' },
+      }),
     ],
   },
 ];
 
 const trashedItems = [
-  { id: 301, name: 'Senoji pagalbos skiltis', url: '/lt/pagalba-2024', parent_id: 1, order: 4, deleted_at: '2026-11-12T09:00:00Z' },
-  { id: 302, name: 'Archyviniai dokumentai', url: '/lt/archyvas', parent_id: 2, order: 5, deleted_at: '2026-11-10T14:30:00Z' },
+  {
+    id: 301,
+    name: 'Senoji pagalbos skiltis',
+    url: '/lt/pagalba-2024',
+    parent_id: 1,
+    order: 4,
+    deleted_at: '2026-11-12T09:00:00Z',
+  },
+  {
+    id: 302,
+    name: 'Archyviniai dokumentai',
+    url: '/lt/archyvas',
+    parent_id: 2,
+    order: 5,
+    deleted_at: '2026-11-10T14:30:00Z',
+  },
 ];
 
 const translationSummary: TranslationSummary = {
@@ -97,7 +151,9 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     apiRoutes: {
       ...linkRoutes,
       '/mock/api.v1.admin.trash.abilities': {
-        data: Object.fromEntries(trashedItems.map(item => [item.id, { restore: true, forceDelete: true }])),
+        data: Object.fromEntries(
+          trashedItems.map((item) => [item.id, { restore: true, forceDelete: true }]),
+        ),
       },
     },
   }),
@@ -113,7 +169,10 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       lang: 'lt',
       showDeleted: state === 'trash',
       deletedCount: state === 'empty' ? 0 : trashedItems.length,
-      translationSummary: state === 'populated' ? translationSummary : { counts: { lt: 0, en: 0 }, mismatchedRoots: [] },
+      translationSummary:
+        state === 'populated'
+          ? translationSummary
+          : { counts: { lt: 0, en: 0 }, mismatchedRoots: [] },
       linkedRoot: null,
     }),
   }),

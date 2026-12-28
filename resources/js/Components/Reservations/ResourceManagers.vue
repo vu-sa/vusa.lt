@@ -12,7 +12,8 @@
           v-if="manager.email"
           :href="`mailto:${manager.email}`"
           class="inline-flex min-h-6 items-center underline underline-offset-4 pointer-coarse:min-h-11"
-        >{{ manager.name }}</a>
+          >{{ manager.name }}</a
+        >
         <span v-else>{{ manager.name }}</span>
       </li>
     </ul>

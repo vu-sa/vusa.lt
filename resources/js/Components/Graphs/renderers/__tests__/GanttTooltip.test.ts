@@ -1,9 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
-import { buildDateTooltipContent, buildMemberTooltipContent, buildMeetingTooltipContent, createGanttTooltip, type GanttTooltipManager } from '../GanttTooltip';
 import { ganttColors } from '../../ganttColors';
+import {
+  buildDateTooltipContent,
+  buildMemberTooltipContent,
+  buildMeetingTooltipContent,
+  createGanttTooltip,
+  type GanttTooltipManager,
+} from '../GanttTooltip';
 
 const { stubProperty, restoreGlobals } = scopedGlobals();
 const managers: GanttTooltipManager[] = [];
@@ -15,7 +21,7 @@ function makeManager() {
 }
 
 afterEach(() => {
-  managers.splice(0).forEach(manager => manager.destroy());
+  managers.splice(0).forEach((manager) => manager.destroy());
   restoreGlobals();
   vi.restoreAllMocks();
 });
@@ -158,7 +164,10 @@ describe('tooltip text', () => {
   const fmt = new Intl.DateTimeFormat('en-GB');
   const value = '<strong>Record</strong> & "name"';
 
-  function expectText(content: Parameters<ReturnType<typeof makeManager>['show']>[0], occurrences: number) {
+  function expectText(
+    content: Parameters<ReturnType<typeof makeManager>['show']>[0],
+    occurrences: number,
+  ) {
     const manager = makeManager();
     manager.show(content, 0, 0);
     const element = manager.getElement().node()!;
@@ -167,24 +176,48 @@ describe('tooltip text', () => {
   }
 
   it('renders meeting, institution and agenda titles as text', () => {
-    expectText(buildMeetingTooltipContent({
-      id: 1,
-      institution_id: 1,
-      date,
-      title: value,
-      agenda_items: [{ id: '1', title: value }],
-    }, () => value, fmt), 3);
+    expectText(
+      buildMeetingTooltipContent(
+        {
+          id: 1,
+          institution_id: 1,
+          date,
+          title: value,
+          agenda_items: [{ id: '1', title: value }],
+        },
+        () => value,
+        fmt,
+      ),
+      3,
+    );
   });
 
   it('renders an email meeting institution as text', () => {
-    expectText(buildMeetingTooltipContent({ id: 1, institution_id: 1, date, type_slug: 'email' }, () => value, fmt), 1);
+    expectText(
+      buildMeetingTooltipContent(
+        { id: 1, institution_id: 1, date, type_slug: 'email' },
+        () => value,
+        fmt,
+      ),
+      1,
+    );
   });
 
   it('renders member names and activity labels as text', () => {
-    expectText(buildMemberTooltipContent({ user: { name: value }, startDate: date, endDate: null }, value), 2);
+    expectText(
+      buildMemberTooltipContent({ user: { name: value }, startDate: date, endDate: null }, value),
+      2,
+    );
   });
 
   it('renders institution names and check-in notes as text', () => {
-    expectText(buildDateTooltipContent(value, date, fmt, fmt, { fromDate: date, untilDate: date, note: value }), 2);
+    expectText(
+      buildDateTooltipContent(value, date, fmt, fmt, {
+        fromDate: date,
+        untilDate: date,
+        note: value,
+      }),
+      2,
+    );
   });
 });

@@ -5,7 +5,13 @@
     </p>
     <Skeleton v-else-if="!flow" :class="preview ? 'h-64' : 'h-96 sm:h-[468px]'" />
     <div v-else-if="preview" class="h-64">
-      <StructureGraph readonly :min-zoom="0.1" :nodes="flow.nodes" :edges="flow.edges" class="!mb-0" />
+      <StructureGraph
+        readonly
+        :min-zoom="0.1"
+        :nodes="flow.nodes"
+        :edges="flow.edges"
+        class="!mb-0"
+      />
     </div>
     <StructureGraphWrapper v-else :nodes="flow.nodes" :edges="flow.edges" />
   </div>
@@ -13,16 +19,16 @@
 
 <script setup lang="ts">
 import type { Edge } from '@xyflow/vue';
-import { computed, shallowRef, watch } from 'vue';
 import { getActiveLanguage } from 'laravel-vue-i18n';
+import { computed, shallowRef, watch } from 'vue';
 
 import { Skeleton } from '@/Components/ui/skeleton';
 
+import type { StructureNode } from './handles';
+import { findGraph } from './registry';
 import StructureGraph from './StructureGraph.vue';
 import StructureGraphWrapper from './StructureGraphWrapper.vue';
-import { findGraph } from './registry';
 import { toFlow, type GraphArticle } from './toFlow';
-import type { StructureNode } from './handles';
 import type { GraphDef } from './types';
 
 const props = defineProps<{
@@ -36,11 +42,21 @@ const props = defineProps<{
 const entry = computed(() => findGraph(props.graphKey));
 const graph = shallowRef<GraphDef | null>(null);
 const flow = computed<{ nodes: StructureNode[]; edges: Edge[] } | null>(() =>
-  graph.value ? toFlow(graph.value, getActiveLanguage() === 'en' ? 'en' : 'lt', { highlight: props.highlight, articles: props.articles }) : null);
+  graph.value
+    ? toFlow(graph.value, getActiveLanguage() === 'en' ? 'en' : 'lt', {
+        highlight: props.highlight,
+        articles: props.articles,
+      })
+    : null,
+);
 
-watch(entry, async (current) => {
-  graph.value = null;
-  const loaded = await current?.load();
-  if (loaded && entry.value === current) graph.value = loaded;
-}, { immediate: true });
+watch(
+  entry,
+  async (current) => {
+    graph.value = null;
+    const loaded = await current?.load();
+    if (loaded && entry.value === current) graph.value = loaded;
+  },
+  { immediate: true },
+);
 </script>

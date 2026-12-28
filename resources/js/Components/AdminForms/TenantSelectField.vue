@@ -1,13 +1,5 @@
 <template>
-  <FormFieldWrapper
-    :id
-    :label="$t('forms.fields.tenant')"
-    :hint
-    required
-    :error
-    :valid
-    :invalid
-  >
+  <FormFieldWrapper :id :label="$t('forms.fields.tenant')" :hint required :error :valid :invalid>
     <NativeSelect
       :id
       v-model="model"
@@ -21,8 +13,10 @@
 
 <script lang="ts">
 /** The main tenant when the actor may use it (e.g. a super admin), otherwise their first. */
-export function pickDefaultTenantId(tenants: Pick<App.Entities.Tenant, 'id' | 'type'>[] = []): number | null {
-  return tenants.find(tenant => tenant.type === 'pagrindinis')?.id ?? tenants[0]?.id ?? null;
+export function pickDefaultTenantId(
+  tenants: Pick<App.Entities.Tenant, 'id' | 'type'>[] = [],
+): number | null {
+  return tenants.find((tenant) => tenant.type === 'pagrindinis')?.id ?? tenants[0]?.id ?? null;
 }
 </script>
 
@@ -34,25 +28,30 @@ import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
-const props = withDefaults(defineProps<{
-  tenants: (Pick<App.Entities.Tenant, 'id' | 'shortname'> & Partial<Pick<App.Entities.Tenant, 'fullname'>>)[];
-  id?: string;
-  disabled?: boolean;
-  hint?: string;
-  error?: string;
-  valid?: boolean;
-  invalid?: boolean;
-}>(), {
-  id: 'tenant',
-  hint: undefined,
-  error: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    tenants: (Pick<App.Entities.Tenant, 'id' | 'shortname'> &
+      Partial<Pick<App.Entities.Tenant, 'fullname'>>)[];
+    id?: string;
+    disabled?: boolean;
+    hint?: string;
+    error?: string;
+    valid?: boolean;
+    invalid?: boolean;
+  }>(),
+  {
+    id: 'tenant',
+    hint: undefined,
+    error: undefined,
+  },
+);
 
 const model = defineModel<number | null>({ default: null });
 
 const tenantOptions = computed(() =>
-  props.tenants.map(tenant => ({
+  props.tenants.map((tenant) => ({
     value: tenant.id,
     label: tenant.shortname || tenant.fullname || '',
-  })));
+  })),
+);
 </script>

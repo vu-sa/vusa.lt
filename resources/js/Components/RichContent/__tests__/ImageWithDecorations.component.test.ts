@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import ImageWithDecorations from '../ImageWithDecorations.vue';
 
@@ -17,7 +17,11 @@ describe('ImageWithDecorations', () => {
 
   it('renders the overlay card when a title or subtitle is set', () => {
     const wrapper = mount(ImageWithDecorations, {
-      props: { src: '/a.jpg', alt: 'A', overlayContent: { title: '1500+', subtitle: 'aktyvių narių' } },
+      props: {
+        src: '/a.jpg',
+        alt: 'A',
+        overlayContent: { title: '1500+', subtitle: 'aktyvių narių' },
+      },
     });
     expect(wrapper.find('.shadow-xl').exists()).toBe(true);
     expect(wrapper.text()).toContain('1500+');

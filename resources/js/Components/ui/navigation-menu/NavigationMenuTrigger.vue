@@ -14,11 +14,7 @@
 
 <script setup lang="ts">
 import { ChevronDown } from '@lucide/vue';
-import {
-  NavigationMenuTrigger,
-  type NavigationMenuTriggerProps,
-  useForwardProps,
-} from 'reka-ui';
+import { NavigationMenuTrigger, type NavigationMenuTriggerProps, useForwardProps } from 'reka-ui';
 import { computed, type HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';

@@ -3,8 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, useTemplateRef, watch } from 'vue';
 import { useIntersectionObserver, useTransition, TransitionPresets } from '@vueuse/core';
+import { computed, inject, ref, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
@@ -27,7 +27,9 @@ const output = useTransition(source, {
   disabled: isReducedMotion,
 });
 
-const displayNumber = computed(() => Math.round(isStatic || isReducedMotion.value ? props.endNumber : output.value));
+const displayNumber = computed(() =>
+  Math.round(isStatic || isReducedMotion.value ? props.endNumber : output.value),
+);
 
 // run the animation only once on intersection
 const { stop } = useIntersectionObserver(target, ([{ isIntersecting }]) => {

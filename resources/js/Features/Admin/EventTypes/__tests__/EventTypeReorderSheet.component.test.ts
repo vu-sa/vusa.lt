@@ -1,9 +1,9 @@
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import EventTypeReorderSheet from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -18,7 +18,8 @@ beforeEach(() => {
 const SheetFormStub = {
   props: ['open', 'title', 'disabled', 'dirty', 'saveLabel'],
   emits: ['submit', 'update:open'],
-  template: '<section v-if="open"><h1>{{ title }}</h1><slot /><button type="button" data-testid="save-order" :disabled="disabled" @click="$emit(\'submit\')">{{ saveLabel }}</button></section>',
+  template:
+    '<section v-if="open"><h1>{{ title }}</h1><slot /><button type="button" data-testid="save-order" :disabled="disabled" @click="$emit(\'submit\')">{{ saveLabel }}</button></section>',
 };
 
 interface PostOptions {
@@ -26,20 +27,21 @@ interface PostOptions {
   onError?: (errors: Record<string, string>) => void;
 }
 
-const mountSheet = () => mount(EventTypeReorderSheet, {
-  props: {
-    open: true,
-    eventTypes: [
-      { id: 10, name: { lt: 'Mokymai', en: 'Trainings' }, is_active: true, sort_order: 0 },
-      { id: 20, name: { lt: 'Posėdžiai', en: 'Meetings' }, is_active: true, sort_order: 1 },
-    ],
-  },
-  global: {
-    stubs: {
-      SheetForm: SheetFormStub,
+const mountSheet = () =>
+  mount(EventTypeReorderSheet, {
+    props: {
+      open: true,
+      eventTypes: [
+        { id: 10, name: { lt: 'Mokymai', en: 'Trainings' }, is_active: true, sort_order: 0 },
+        { id: 20, name: { lt: 'Posėdžiai', en: 'Meetings' }, is_active: true, sort_order: 1 },
+      ],
     },
-  },
-});
+    global: {
+      stubs: {
+        SheetForm: SheetFormStub,
+      },
+    },
+  });
 
 const moveFirstDownAndSave = async (wrapper: ReturnType<typeof mount>): Promise<PostOptions> => {
   await wrapper.get('[data-key="10"] button[aria-label="Perkelti žemiau"]').trigger('click');
@@ -79,7 +81,9 @@ describe('EventTypeReorderSheet.vue', () => {
     options.onError?.({ ids: 'Renginių tipų sąrašas pasikeitė.' });
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.get('[data-slot="event-types-reorder-error"]').text()).toBe('Renginių tipų sąrašas pasikeitė.');
+    expect(wrapper.get('[data-slot="event-types-reorder-error"]').text()).toBe(
+      'Renginių tipų sąrašas pasikeitė.',
+    );
     expect(wrapper.emitted('update:open')).toBeUndefined();
     expect(wrapper.emitted('saved')).toBeUndefined();
     wrapper.unmount();

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import PublicAgendaItemRow from '../PublicAgendaItemRow.vue';
 
@@ -17,7 +17,14 @@ describe('PublicAgendaItemRow', () => {
           brought_by_students: true,
           start_time: '14:00:00',
           end_time: '14:30:00',
-          votes: [{ is_main: true, decision: 'positive', student_vote: 'negative', student_benefit: 'neutral' }],
+          votes: [
+            {
+              is_main: true,
+              decision: 'positive',
+              student_vote: 'negative',
+              student_benefit: 'neutral',
+            },
+          ],
         } as unknown as App.Entities.AgendaItem,
       },
     });
@@ -40,21 +47,49 @@ describe('PublicAgendaItemRow', () => {
   });
 
   it('shows the student position, but not for a private item or a VU SA body', () => {
-    const render = (item: object, requiresStudentPerspective = true) => mount(PublicAgendaItemRow, {
-      props: { requiresStudentPerspective, item: { id: 'a', order: 1, title: 'Klausimas', student_position: 'Mūsų pozicija', ...item } as unknown as App.Entities.AgendaItem },
-    });
+    const render = (item: object, requiresStudentPerspective = true) =>
+      mount(PublicAgendaItemRow, {
+        props: {
+          requiresStudentPerspective,
+          item: {
+            id: 'a',
+            order: 1,
+            title: 'Klausimas',
+            student_position: 'Mūsų pozicija',
+            ...item,
+          } as unknown as App.Entities.AgendaItem,
+        },
+      });
 
-    expect(render({}).get('[data-slot="public-student-position"]').text()).toContain('Mūsų pozicija');
-    expect(render({ is_private: true }).find('[data-slot="public-student-position"]').exists()).toBe(false);
+    expect(render({}).get('[data-slot="public-student-position"]').text()).toContain(
+      'Mūsų pozicija',
+    );
+    expect(
+      render({ is_private: true }).find('[data-slot="public-student-position"]').exists(),
+    ).toBe(false);
     expect(render({}, false).find('[data-slot="public-student-position"]').exists()).toBe(false);
   });
 
   it('leaves out a student benefit nobody assessed', () => {
-    const render = (benefit: string | null) => mount(PublicAgendaItemRow, {
-      props: {
-        item: { id: 'a', order: 1, title: 'Klausimas', type: 'voting', votes: [{ is_main: true, decision: 'positive', student_vote: 'positive', student_benefit: benefit }] } as unknown as App.Entities.AgendaItem,
-      },
-    }).text();
+    const render = (benefit: string | null) =>
+      mount(PublicAgendaItemRow, {
+        props: {
+          item: {
+            id: 'a',
+            order: 1,
+            title: 'Klausimas',
+            type: 'voting',
+            votes: [
+              {
+                is_main: true,
+                decision: 'positive',
+                student_vote: 'positive',
+                student_benefit: benefit,
+              },
+            ],
+          } as unknown as App.Entities.AgendaItem,
+        },
+      }).text();
 
     expect(render(null)).not.toContain('Nauda studentams');
     expect(render('neutral')).toContain('Nauda studentams');
@@ -70,8 +105,22 @@ describe('PublicAgendaItemRow', () => {
           is_private: false,
           type: 'voting',
           votes: [
-            { id: 'a', is_main: false, title: 'Pirmas balsavimas', decision: 'positive', student_vote: 'positive', student_benefit: 'positive' },
-            { id: 'b', is_main: false, title: 'Antras balsavimas', decision: 'negative', student_vote: 'positive', student_benefit: 'negative' },
+            {
+              id: 'a',
+              is_main: false,
+              title: 'Pirmas balsavimas',
+              decision: 'positive',
+              student_vote: 'positive',
+              student_benefit: 'positive',
+            },
+            {
+              id: 'b',
+              is_main: false,
+              title: 'Antras balsavimas',
+              decision: 'negative',
+              student_vote: 'positive',
+              student_benefit: 'negative',
+            },
           ],
         } as unknown as App.Entities.AgendaItem,
       },

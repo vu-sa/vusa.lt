@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
 import { Users } from '@lucide/vue';
-import { describe, expect, it } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import ChartPanel from '../ChartPanel.vue';
 import { tableToCsv } from '../charts/exportChart';
@@ -10,11 +10,24 @@ import { wholeShares } from '../charts/shares';
 import UnitLine from '../charts/UnitLine.vue';
 
 describe('ChartPanel', () => {
-  const views = [{ id: 'line', label: 'Palyginimas' }, { id: 'votes', label: 'Balsavimai' }];
-  const mountPanel = () => mount(ChartPanel, {
-    props: { title: 'Balsavimai', views, table: [['', 'Sutapo'], ['MIF', 12]] },
-    slots: { default: '<template #default="{ view }"><p data-testid="view">{{ view }}</p></template>' },
-  });
+  const views = [
+    { id: 'line', label: 'Palyginimas' },
+    { id: 'votes', label: 'Balsavimai' },
+  ];
+  const mountPanel = () =>
+    mount(ChartPanel, {
+      props: {
+        title: 'Balsavimai',
+        views,
+        table: [
+          ['', 'Sutapo'],
+          ['MIF', 12],
+        ],
+      },
+      slots: {
+        default: '<template #default="{ view }"><p data-testid="view">{{ view }}</p></template>',
+      },
+    });
 
   it('switches between the views and the table', async () => {
     const wrapper = mountPanel();
@@ -52,18 +65,30 @@ describe('ChartPanel', () => {
 });
 
 describe('MeetingRhythm', () => {
-  const row = { key: '1', label: 'Taryba', size: 2, meetings: [{ date: '2026-07-01', tone: 'a' as const, note: '' }, { date: '2026-07-08', tone: 'b' as const, note: '' }, { date: '2026-07-11', tone: 'a' as const, note: '' }] };
+  const row = {
+    key: '1',
+    label: 'Taryba',
+    size: 2,
+    meetings: [
+      { date: '2026-07-01', tone: 'a' as const, note: '' },
+      { date: '2026-07-08', tone: 'b' as const, note: '' },
+      { date: '2026-07-11', tone: 'a' as const, note: '' },
+    ],
+  };
   const period = { from: '2026-07-01', to: '2026-07-21', label: 'Posėdžiai' };
 
   it('draws one cell per started week and only leaves weeks without meetings pale', () => {
     const wrapper = mount(MeetingRhythm, { props: { rows: [row], heat: 'size', ...period } });
-    const fills = wrapper.findAll('rect').map(cell => cell.attributes('style'));
+    const fills = wrapper.findAll('rect').map((cell) => cell.attributes('style'));
     expect(fills).toHaveLength(3);
     expect(fills[2]).not.toBe(fills[1]);
   });
 
   it('counts the longest break, the one since the last meeting included', () => {
-    const gapOf = (to: string) => mount(MeetingRhythm, { props: { rows: [row], ...period, to } }).get('[data-longest-gap]').attributes('data-longest-gap');
+    const gapOf = (to: string) =>
+      mount(MeetingRhythm, { props: { rows: [row], ...period, to } })
+        .get('[data-longest-gap]')
+        .attributes('data-longest-gap');
 
     expect(gapOf('2026-07-12')).toBe('7');
     expect(gapOf('2026-07-21')).toBe('10');
@@ -72,10 +97,14 @@ describe('MeetingRhythm', () => {
 
 it('RateProfile draws no position for a rate without data', () => {
   const rate = { label: 'Posėdžiauja', hint: '', icon: Users };
-  const wrapper = mount(RateProfile, { props: { rates: [
-    { ...rate, key: 'met', value: null, before: null, average: 60 },
-    { ...rate, key: 'aligned', value: 40, before: null, average: null },
-  ] } });
+  const wrapper = mount(RateProfile, {
+    props: {
+      rates: [
+        { ...rate, key: 'met', value: null, before: null, average: 60 },
+        { ...rate, key: 'aligned', value: 40, before: null, average: null },
+      ],
+    },
+  });
   const [empty, known] = wrapper.findAll('li.grid');
   expect(empty!.text()).toContain('–');
   expect(empty!.findAll('[data-slot=rate-now]')).toHaveLength(0);
@@ -83,7 +112,9 @@ it('RateProfile draws no position for a rate without data', () => {
 });
 
 it('UnitLine selects a unit by pointer and keyboard', async () => {
-  const wrapper = mount(UnitLine, { props: { units: [{ key: '7', label: 'MIF', value: 80 }], average: null, label: 'Atitikimas' } });
+  const wrapper = mount(UnitLine, {
+    props: { units: [{ key: '7', label: 'MIF', value: 80 }], average: null, label: 'Atitikimas' },
+  });
   const chip = wrapper.get('[role="button"]');
   await chip.trigger('click');
   await chip.trigger('keydown', { key: 'Enter' });
@@ -96,5 +127,10 @@ it('whole shares always add up to a hundred', () => {
 });
 
 it('CSV keeps quotes and separators inside their cell', async () => {
-  expect(await tableToCsv([['Institucija', 'Posėdžiai'], ['„A"; B', 3]]).text()).toContain('"„A""; B";"3"');
+  expect(
+    await tableToCsv([
+      ['Institucija', 'Posėdžiai'],
+      ['„A"; B', 3],
+    ]).text(),
+  ).toContain('"„A""; B";"3"');
 });

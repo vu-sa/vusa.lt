@@ -76,7 +76,6 @@ const PAGE_PAYLOAD_HOLDOUTS = [
     'StudyProgramController@edit',
     'StudySetController@edit',
     'StudySetController@index',
-    'SupportRequestController@edit',
     'SupportRequestController@show',
     'TaskController@renderCollection',
     'UserController@index',

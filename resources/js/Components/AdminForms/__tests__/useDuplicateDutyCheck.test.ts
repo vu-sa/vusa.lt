@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { ref } from 'vue';
 
 const executeMock = vi.fn();
@@ -29,7 +29,10 @@ describe('useDuplicateDutyCheck', () => {
 
   it('does not query for a name shorter than 3 characters', async () => {
     const name = ref('ab');
-    useDuplicateDutyCheck(() => name.value, () => null);
+    useDuplicateDutyCheck(
+      () => name.value,
+      () => null,
+    );
 
     name.value = 'ab'; // no-op change to be explicit about intent; trigger below covers real change
     name.value = 'a';
@@ -41,7 +44,10 @@ describe('useDuplicateDutyCheck', () => {
   it('builds the request url from the name and institution once debounced', async () => {
     const name = ref('');
     const institutionId = ref<string | null>(null);
-    useDuplicateDutyCheck(() => name.value, () => institutionId.value);
+    useDuplicateDutyCheck(
+      () => name.value,
+      () => institutionId.value,
+    );
 
     name.value = 'Koordinatorius';
     institutionId.value = 'inst-1';
@@ -54,7 +60,10 @@ describe('useDuplicateDutyCheck', () => {
 
   it('omits institution_id from the query when none is given', async () => {
     const name = ref('');
-    useDuplicateDutyCheck(() => name.value, () => null);
+    useDuplicateDutyCheck(
+      () => name.value,
+      () => null,
+    );
 
     name.value = 'Pirmininkas';
     await vi.advanceTimersByTimeAsync(600);
@@ -65,7 +74,11 @@ describe('useDuplicateDutyCheck', () => {
 
   it('includes exclude_id so an edited duty does not match itself', async () => {
     const name = ref('');
-    useDuplicateDutyCheck(() => name.value, () => 'inst-1', () => 'duty-9');
+    useDuplicateDutyCheck(
+      () => name.value,
+      () => 'inst-1',
+      () => 'duty-9',
+    );
 
     name.value = 'Pirmininkas';
     await vi.advanceTimersByTimeAsync(600);
@@ -75,7 +88,10 @@ describe('useDuplicateDutyCheck', () => {
 
   it('debounces rapid typing into a single request', async () => {
     const name = ref('');
-    useDuplicateDutyCheck(() => name.value, () => null);
+    useDuplicateDutyCheck(
+      () => name.value,
+      () => null,
+    );
 
     for (const partial of ['K', 'Ko', 'Koo', 'Koor', 'Koord']) {
       name.value = partial;
@@ -89,19 +105,31 @@ describe('useDuplicateDutyCheck', () => {
 
   it('clears the url (and therefore the last result) when the name is emptied', async () => {
     const name = ref('');
-    const { matches } = useDuplicateDutyCheck(() => name.value, () => null);
+    const { matches } = useDuplicateDutyCheck(
+      () => name.value,
+      () => null,
+    );
 
     name.value = 'Koordinatorius';
     await vi.advanceTimersByTimeAsync(600);
     expect(capturedUrl?.value).not.toBe('');
 
-    dataRef.value = { same_institution: [{ id: 'x' }], other_institution: [], other_institution_count: 0 };
+    dataRef.value = {
+      same_institution: [{ id: 'x' }],
+      other_institution: [],
+      other_institution_count: 0,
+    };
     expect(matches.value.same_institution).toHaveLength(1);
 
     name.value = '';
     await vi.advanceTimersByTimeAsync(600);
 
     expect(capturedUrl?.value).toBe('');
-    expect(matches.value).toEqual({ same_institution: [], same_tenant: [], other_institution: [], other_institution_count: 0 });
+    expect(matches.value).toEqual({
+      same_institution: [],
+      same_tenant: [],
+      other_institution: [],
+      other_institution_count: 0,
+    });
   });
 });

@@ -28,21 +28,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarDays, CalendarSearch, History, type LucideIcon } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted } from 'vue';
 
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime } from '@/Composables/useMeetingCreation';
-import { Skeleton } from '@/Components/ui/skeleton';
 import { isDateOnlyMeetingType } from '@/Types/MeetingType';
 import { fromNaiveDateTimeString } from '@/Utils/dateTime';
 
-import { useWindowDates } from '../useWindowDates';
-import ActionWindowScreen from '../ActionWindowScreen.vue';
-import ActionChoiceList from '../ActionChoiceList.vue';
 import ActionChoiceButton from '../ActionChoiceButton.vue';
+import ActionChoiceList from '../ActionChoiceList.vue';
+import ActionWindowScreen from '../ActionWindowScreen.vue';
+import { useWindowDates } from '../useWindowDates';
 
 const DEFAULT_TIME = '18:00';
 
@@ -58,8 +58,11 @@ const loading = computed(() => isLoading.value);
  * Only ever suggested from this body's own history — a generic "tomorrow at 18:00" is
  * wrong for almost every institution, and a wrong default is worse than none.
  */
-const pattern = computed(() =>
-  institutions.value.find(institution => institution.id === draft.institution?.id)?.meeting_pattern ?? null);
+const pattern = computed(
+  () =>
+    institutions.value.find((institution) => institution.id === draft.institution?.id)
+      ?.meeting_pattern ?? null,
+);
 
 /**
  * An email meeting is a deadline, so the day is the whole answer. The suggested weekday
@@ -75,7 +78,7 @@ const nextOccurrence = (weekday: number, time: string, weeksAhead: number): Date
   date.setHours(hour ?? 18, minute ?? 0, 0, 0);
 
   const currentIsoDay = date.getDay() === 0 ? 7 : date.getDay();
-  const daysAhead = ((weekday - currentIsoDay + 7) % 7) || 7;
+  const daysAhead = (weekday - currentIsoDay + 7) % 7 || 7;
 
   date.setDate(date.getDate() + daysAhead + weeksAhead * 7);
 
@@ -166,9 +169,10 @@ const presets = computed<WhenPreset[]>(() => {
       label: isDateOnly.value
         ? dates.dayWithWeekday(date)
         : `${dates.dayWithWeekday(date)}, ${time}`,
-      detail: weeksAhead === 0
-        ? $t('action_window.meeting.when.usual_hint')
-        : $t('action_window.meeting.when.week_after_hint'),
+      detail:
+        weeksAhead === 0
+          ? $t('action_window.meeting.when.usual_hint')
+          : $t('action_window.meeting.when.week_after_hint'),
       icon: CalendarDays,
       selected: isChosenDay(date),
       pick: () => pickMoment(date),
@@ -178,7 +182,11 @@ const presets = computed<WhenPreset[]>(() => {
   return [...dayPresets, ...upcoming];
 });
 
-const pickedOtherDay = computed(() => !!chosenDay.value && !presets.value.some(preset => preset.selected));
+const pickedOtherDay = computed(
+  () => !!chosenDay.value && !presets.value.some((preset) => preset.selected),
+);
 
-const subtitle = computed(() => pattern.value ? $t('action_window.meeting.when.subtitle') : undefined);
+const subtitle = computed(() =>
+  pattern.value ? $t('action_window.meeting.when.subtitle') : undefined,
+);
 </script>

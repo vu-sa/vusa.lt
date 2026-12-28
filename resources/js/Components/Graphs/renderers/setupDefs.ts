@@ -22,27 +22,29 @@ export function setupDefs(ctx: DefsContext): void {
   const { defs, colors } = ctx;
 
   // Safety band gradient (green glow around meetings)
-  const safeGrad = defs.append('linearGradient')
+  const safeGrad = defs
+    .append('linearGradient')
     .attr('id', 'safeBand')
-    .attr('x1', '0%').attr('x2', '100%')
-    .attr('y1', '0%').attr('y2', '0%');
+    .attr('x1', '0%')
+    .attr('x2', '100%')
+    .attr('y1', '0%')
+    .attr('y2', '0%');
   safeGrad.append('stop').attr('offset', '0%').attr('stop-color', colors.safetyBandStart);
   safeGrad.append('stop').attr('offset', '40%').attr('stop-color', colors.safetyBandMid);
   safeGrad.append('stop').attr('offset', '60%').attr('stop-color', colors.safetyBandMid);
   safeGrad.append('stop').attr('offset', '100%').attr('stop-color', colors.safetyBandEnd);
 
   // Diagonal stripe pattern for inactive periods
-  const inactivePattern = defs.append('pattern')
+  const inactivePattern = defs
+    .append('pattern')
     .attr('id', 'inactiveStripes')
     .attr('patternUnits', 'userSpaceOnUse')
     .attr('width', 8)
     .attr('height', 8)
     .attr('patternTransform', 'rotate(45)');
-  inactivePattern.append('rect')
-    .attr('width', 8)
-    .attr('height', 8)
-    .attr('fill', colors.zebraOdd);
-  inactivePattern.append('line')
+  inactivePattern.append('rect').attr('width', 8).attr('height', 8).attr('fill', colors.zebraOdd);
+  inactivePattern
+    .append('line')
     .attr('x1', 0)
     .attr('y1', 0)
     .attr('x2', 0)
@@ -51,17 +53,16 @@ export function setupDefs(ctx: DefsContext): void {
     .attr('stroke-width', 4);
 
   // Diagonal stripe pattern for check-ins (amber theme, subtle)
-  const checkInPattern = defs.append('pattern')
+  const checkInPattern = defs
+    .append('pattern')
     .attr('id', 'checkInStripes')
     .attr('patternUnits', 'userSpaceOnUse')
     .attr('width', 6)
     .attr('height', 6)
     .attr('patternTransform', 'rotate(-45)');
-  checkInPattern.append('rect')
-    .attr('width', 6)
-    .attr('height', 6)
-    .attr('fill', 'transparent');
-  checkInPattern.append('line')
+  checkInPattern.append('rect').attr('width', 6).attr('height', 6).attr('fill', 'transparent');
+  checkInPattern
+    .append('line')
     .attr('x1', 0)
     .attr('y1', 0)
     .attr('x2', 0)

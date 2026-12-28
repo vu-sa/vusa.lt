@@ -65,7 +65,6 @@ class StudyProgramController extends AdminController
         return Inertia::render('Admin/People/CreateStudyProgram', [
             ...$this->committeeScope($request),
             'tenants' => GetTenantsForUpserts::execute($request->user(), 'studyPrograms.create.padalinys', $this->authorizer),
-            'degreeOptions' => DegreeEnum::getFormOptions(),
         ]);
     }
 
@@ -98,7 +97,6 @@ class StudyProgramController extends AdminController
             ...$this->committeeScope($request),
             'usage' => StudyProgramUsagePresenter::forEdit($studyProgram, $request->user()),
             'tenants' => GetTenantsForUpserts::execute($request->user(), 'studyPrograms.update.padalinys', $this->authorizer),
-            'degreeOptions' => DegreeEnum::getFormOptions(),
         ]);
     }
 

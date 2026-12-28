@@ -1,8 +1,9 @@
-import { quoteFilterValue } from '@/Search/core/services/FilterUtils';
-import type { RawFacet } from '@/Search/core/facets';
-import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
 import { apiRequest } from '@/Composables/apiRequest';
-import type { DocumentSearchFilters, DocumentFacet, SearchError } from '@/Types/DocumentSearchTypes';
+import type { DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
+import type { RawFacet } from '@/Search/core/facets';
+import { quoteFilterValue } from '@/Search/core/services/FilterUtils';
+import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
+import type { DocumentSearchFilters, DocumentFacet } from '@/Types/DocumentSearchTypes';
 
 import {
   DOCUMENT_ACTIVE_FILTER,
@@ -37,7 +38,7 @@ interface SearchParams extends Record<string, unknown> {
   drop_tokens_threshold?: number;
 }
 
-type SearchClient = Pick<TypesenseClient, 'search'>;
+type SearchClient = Pick<TypesenseClient<DocumentDisplayItem>, 'search'>;
 
 export interface DocumentSearchCuration {
   importantContentTypes?: string[];
@@ -50,7 +51,11 @@ export class DocumentSearchService {
   private collectionName: string;
   private recommendedIds: string[] = [];
 
-  constructor(typesenseClient: SearchClient | null, collectionName: string = DOCUMENT_COLLECTION, private curation: DocumentSearchCuration = {}) {
+  constructor(
+    typesenseClient: SearchClient | null,
+    collectionName: string = DOCUMENT_COLLECTION,
+    private curation: DocumentSearchCuration = {},
+  ) {
     this.typesenseClient = typesenseClient;
     this.collectionName = collectionName;
   }
@@ -71,7 +76,7 @@ export class DocumentSearchService {
     isLoadMore = false,
     currentPage = 0,
   ): Promise<{
-    hits: Record<string, unknown>[];
+    hits: DocumentDisplayItem[];
     totalHits: number;
     facets: DocumentFacet[];
     currentPage: number;
@@ -96,12 +101,13 @@ export class DocumentSearchService {
         try {
           const url = new URL(this.curation.recommendationsUrl, window.location.origin);
           url.searchParams.set('q', filters.query.trim());
-          const result = await apiRequest<{ ids: string[] }>(url.toString(), { signal: controller.signal });
+          const result = await apiRequest<{ ids: string[] }>(url.toString(), {
+            signal: controller.signal,
+          });
           if (result.ok && result.data) {
             recommendedIds = result.data.ids;
           }
-        }
-        catch (error) {
+        } catch (error) {
           if (controller.signal.aborted) throw error;
           console.warn('Document recommendations unavailable', error);
         }
@@ -109,12 +115,24 @@ export class DocumentSearchService {
       if (!isLoadMore) this.recommendedIds = recommendedIds;
       searchParams.enable_overrides = false;
       searchParams.filter_curated_hits = true;
-      if (recommendedIds.length) searchParams.pinned_hits = recommendedIds.map((id, index) => `${id}:${index + 1}`).join(',');
-      const response = await this.typesenseClient.search(this.collectionName, searchParams, controller.signal);
+      if (recommendedIds.length)
+        searchParams.pinned_hits = recommendedIds
+          .map((id, index) => `${id}:${index + 1}`)
+          .join(',');
+      const response = await this.typesenseClient.search(
+        this.collectionName,
+        searchParams,
+        controller.signal,
+      );
       if (controller.signal.aborted) throw new DOMException('Search was cancelled', 'AbortError');
 
       // Process results
-      const hits = response.hits?.map(hit => recommendedIds.includes(String(hit.document.id)) ? { ...hit.document, _searchRecommended: true } : hit.document) || [];
+      const hits =
+        response.hits?.map((hit) =>
+          recommendedIds.includes(String(hit.document.id))
+            ? { ...hit.document, _searchRecommended: true }
+            : hit.document,
+        ) || [];
       const totalHits = response.found || 0;
       const totalPages = Math.ceil(totalHits / perPage);
       const newCurrentPage = isLoadMore ? currentPage + 1 : 1;
@@ -129,12 +147,14 @@ export class DocumentSearchService {
         currentPage: newCurrentPage,
         totalPages,
       };
-    }
-    catch (error) {
+    } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
         throw error;
       }
-      throw new Error(`Search failed: ${error instanceof Error ? error.message : 'Unknown error'}`, { cause: error });
+      throw new Error(
+        `Search failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        { cause: error },
+      );
     }
   }
 
@@ -182,8 +202,12 @@ export class DocumentSearchService {
         return DOCUMENT_BROWSE_SORT;
       default: {
         const types = this.curation.importantContentTypes ?? [];
-        const promotion = types.length ? `_eval(content_type:=[${types.map(quoteFilterValue).join(',')}]):desc,` : '';
-        return (query && query !== '*') ? `_text_match:desc,${promotion}document_date:desc` : DOCUMENT_BROWSE_SORT;
+        const promotion = types.length
+          ? `_eval(content_type:=[${types.map(quoteFilterValue).join(',')}]):desc,`
+          : '';
+        return query && query !== '*'
+          ? `_text_match:desc,${promotion}document_date:desc`
+          : DOCUMENT_BROWSE_SORT;
       }
     }
   }
@@ -194,7 +218,9 @@ export class DocumentSearchService {
    * as "neither true nor false" rather than a literal value. Empty or all-three selected
    * both mean "no restriction".
    */
-  private buildEffectStatusFilter(statuses: NonNullable<DocumentSearchFilters['effectStatuses']>): string | null {
+  private buildEffectStatusFilter(
+    statuses: NonNullable<DocumentSearchFilters['effectStatuses']>,
+  ): string | null {
     const hasTrue = statuses.includes('true');
     const hasFalse = statuses.includes('false');
     const hasUnknown = statuses.includes('unknown');
@@ -219,19 +245,19 @@ export class DocumentSearchService {
 
     // Tenant filters - use exact match for each tenant
     if (filters.tenants.length > 0) {
-      const tenantConditions = filters.tenants.map(t => `tenant_shortname:="${t}"`);
+      const tenantConditions = filters.tenants.map((t) => `tenant_shortname:="${t}"`);
       filterConditions.push(`(${tenantConditions.join(' || ')})`);
     }
 
     // Content type filters - use exact match for each type
     if (filters.contentTypes.length > 0) {
-      const typeConditions = filters.contentTypes.map(t => `content_type:="${t}"`);
+      const typeConditions = filters.contentTypes.map((t) => `content_type:="${t}"`);
       filterConditions.push(`(${typeConditions.join(' || ')})`);
     }
 
     // Language filters - use exact match for each language
     if (filters.languages.length > 0) {
-      const langConditions = filters.languages.map(l => `language:="${l}"`);
+      const langConditions = filters.languages.map((l) => `language:="${l}"`);
       filterConditions.push(`(${langConditions.join(' || ')})`);
     }
 
@@ -252,25 +278,27 @@ export class DocumentSearchService {
       if (fromTimestamp > 0 && toTimestamp > 0) {
         return `document_date:[${fromTimestamp}..${toTimestamp}]`;
       }
-    }
-    else if (dateRange.preset === 'year-range' && (dateRange.from || dateRange.to)) {
+    } else if (dateRange.preset === 'year-range' && (dateRange.from || dateRange.to)) {
       const fromTimestamp = this.formatDateToTimestamp(dateRange.from) || 0;
       const toTimestamp = this.formatDateToTimestamp(dateRange.to) || Math.floor(Date.now() / 1000);
 
       if (fromTimestamp > 0 && toTimestamp > 0) {
         return `document_date:[${fromTimestamp}..${toTimestamp}]`;
       }
-    }
-    else if (dateRange.preset && dateRange.preset !== 'custom' && dateRange.preset !== 'year-range') {
+    } else if (
+      dateRange.preset &&
+      dateRange.preset !== 'custom' &&
+      dateRange.preset !== 'year-range'
+    ) {
       const now = Date.now();
       let fromTime: number;
 
       switch (dateRange.preset) {
         case '1year':
-          fromTime = now - (365 * 24 * 60 * 60 * 1000);
+          fromTime = now - 365 * 24 * 60 * 60 * 1000;
           break;
         default:
-          fromTime = now - (3 * 30 * 24 * 60 * 60 * 1000);
+          fromTime = now - 3 * 30 * 24 * 60 * 60 * 1000;
       }
 
       const fromTimestamp = Math.floor(fromTime / 1000);
@@ -288,8 +316,7 @@ export class DocumentSearchService {
     let dateObj: Date;
     if (date instanceof Date) {
       dateObj = date;
-    }
-    else {
+    } else {
       dateObj = new Date(date);
     }
 
@@ -302,14 +329,16 @@ export class DocumentSearchService {
   }
 
   private processFacets(facetCounts: RawFacet[]): DocumentFacet[] {
-    return facetCounts.map(facetData => ({
+    return facetCounts.map((facetData) => ({
       field: facetData.field_name,
       label: this.getFacetLabel(facetData.field_name),
-      values: (facetData.counts || []).map(countData => ({
-        value: countData.value,
-        label: countData.value,
-        count: countData.count,
-      })).sort((a, b) => b.count - a.count),
+      values: (facetData.counts || [])
+        .map((countData) => ({
+          value: countData.value,
+          label: countData.value,
+          count: countData.count,
+        }))
+        .sort((a, b) => b.count - a.count),
     }));
   }
 
@@ -344,8 +373,7 @@ export class DocumentSearchService {
       const response = await this.typesenseClient.search(this.collectionName, searchRequest);
 
       return this.processFacets(response.facet_counts || []);
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Failed to load initial facets:', error);
       return [];
     }

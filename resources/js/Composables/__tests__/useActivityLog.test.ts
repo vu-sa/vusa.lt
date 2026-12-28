@@ -1,9 +1,9 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { useActivityLog } from '@/Composables/useActivityLog';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -43,11 +43,13 @@ describe('useActivityLog', () => {
   });
 
   test('load() populates entries and cursor from the response', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({
-      success: true,
-      data: [makeEntry(1), makeEntry(2)],
-      meta: { cursor: { next: 'abc', prev: null, per_page: 25, has_more: true } },
-    }));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({
+        success: true,
+        data: [makeEntry(1), makeEntry(2)],
+        meta: { cursor: { next: 'abc', prev: null, per_page: 25, has_more: true } },
+      }),
+    );
 
     const { load, entries, hasMore, hasLoadedOnce } = useActivityLog('meeting', '1');
     await load();
@@ -58,33 +60,39 @@ describe('useActivityLog', () => {
   });
 
   test('loadMore() appends to existing entries rather than replacing them', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({
-      success: true,
-      data: [makeEntry(1)],
-      meta: { cursor: { next: 'page2', prev: null, per_page: 25, has_more: true } },
-    }));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({
+        success: true,
+        data: [makeEntry(1)],
+        meta: { cursor: { next: 'page2', prev: null, per_page: 25, has_more: true } },
+      }),
+    );
 
     const { load, loadMore, entries, hasMore } = useActivityLog('meeting', '1');
     await load();
 
-    mockFetch.mockResolvedValueOnce(jsonResponse({
-      success: true,
-      data: [makeEntry(2)],
-      meta: { cursor: { next: null, prev: 'page1', per_page: 25, has_more: false } },
-    }));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({
+        success: true,
+        data: [makeEntry(2)],
+        meta: { cursor: { next: null, prev: 'page1', per_page: 25, has_more: false } },
+      }),
+    );
 
     await loadMore();
 
-    expect(entries.value.map(e => e.id)).toEqual([1, 2]);
+    expect(entries.value.map((e) => e.id)).toEqual([1, 2]);
     expect(hasMore.value).toBe(false);
   });
 
   test('loadMore() is a no-op when there is no next cursor', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({
-      success: true,
-      data: [makeEntry(1)],
-      meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
-    }));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({
+        success: true,
+        data: [makeEntry(1)],
+        meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
+      }),
+    );
 
     const { load, loadMore } = useActivityLog('meeting', '1');
     await load();
@@ -106,11 +114,13 @@ describe('useActivityLog', () => {
   });
 
   test('reset() clears entries, cursor, and hasLoadedOnce', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({
-      success: true,
-      data: [makeEntry(1)],
-      meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
-    }));
+    mockFetch.mockResolvedValueOnce(
+      jsonResponse({
+        success: true,
+        data: [makeEntry(1)],
+        meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
+      }),
+    );
 
     const { load, reset, entries, hasMore, hasLoadedOnce } = useActivityLog('meeting', '1');
     await load();
@@ -122,11 +132,13 @@ describe('useActivityLog', () => {
   });
 
   test('setFilters() resets state and reloads with the new filters applied to the request URL', async () => {
-    mockFetch.mockResolvedValue(jsonResponse({
-      success: true,
-      data: [makeEntry(1)],
-      meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
-    }));
+    mockFetch.mockResolvedValue(
+      jsonResponse({
+        success: true,
+        data: [makeEntry(1)],
+        meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
+      }),
+    );
 
     const { setFilters, filters } = useActivityLog('meeting', '1');
     setFilters({ scope: 'self' });

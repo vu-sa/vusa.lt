@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -12,13 +12,20 @@ beforeEach(() => {
   localStorage.clear();
   mockFetch.mockReset();
   // FileUploadArea loads its allowed types on mount; answer that apart from the upload queue.
-  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => (String(url).includes('files.allowedTypes')
-    ? Promise.resolve(jsonResponse(true, { success: true, data: { extensions: ['pdf', 'jpg', 'png', 'webp'], accept: '*', maxSizeMB: 50 } }))
-    : mockFetch(url, init)));
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+    String(url).includes('files.allowedTypes')
+      ? Promise.resolve(
+          jsonResponse(true, {
+            success: true,
+            data: { extensions: ['pdf', 'jpg', 'png', 'webp'], accept: '*', maxSizeMB: 50 },
+          }),
+        )
+      : mockFetch(url, init),
+  );
 });
 
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
 });
 
 function mountManager(props: Record<string, unknown> = {}) {
@@ -48,7 +55,7 @@ function uploadedResponse(uploaded: Array<{ name: string; path: string }>) {
   return jsonResponse(true, {
     success: true,
     data: {
-      uploaded: uploaded.map(file => ({ ...file, url: `/uploads/${file.name}`, renamed: false })),
+      uploaded: uploaded.map((file) => ({ ...file, url: `/uploads/${file.name}`, renamed: false })),
       failed: [],
       path: 'public/files',
     },
@@ -62,11 +69,10 @@ function jsonResponse(ok: boolean, body: unknown, status = ok ? 200 : 422) {
 
 /** Open the upload panel (the picker's toolbar toggle, or the page's button) and hand FileUploadArea a file. */
 async function startUpload(wrapper: ReturnType<typeof mount>) {
-  const uploadToggle = wrapper.findAll('button').find(b => b.text().includes('files.ui.upload'));
+  const uploadToggle = wrapper.findAll('button').find((b) => b.text().includes('files.ui.upload'));
   if (uploadToggle) {
     await uploadToggle.trigger('click');
-  }
-  else {
+  } else {
     (wrapper.vm as unknown as { openUpload: () => void }).openUpload();
     await flushPromises();
   }
@@ -84,11 +90,17 @@ function uploadButtonIsSpinning(wrapper: ReturnType<typeof mount>) {
 
 describe('FileManager upload', () => {
   it('sends the whole batch as one request', async () => {
-    mockFetch.mockResolvedValue(jsonResponse(true, {
-      success: true,
-      data: { uploaded: [{ name: 'report.pdf', path: 'p', url: '/u', renamed: false }], failed: [], path: 'public/files' },
-      message: 'ok',
-    }));
+    mockFetch.mockResolvedValue(
+      jsonResponse(true, {
+        success: true,
+        data: {
+          uploaded: [{ name: 'report.pdf', path: 'p', url: '/u', renamed: false }],
+          failed: [],
+          path: 'public/files',
+        },
+        message: 'ok',
+      }),
+    );
 
     const wrapper = mountManager();
     await startUpload(wrapper);
@@ -122,7 +134,11 @@ describe('FileManager upload', () => {
   });
 
   it('clears the spinner when the response is not JSON at all', async () => {
-    mockFetch.mockResolvedValue({ ok: false, status: 500, json: () => Promise.reject(new Error('not json')) });
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: () => Promise.reject(new Error('not json')),
+    });
 
     const wrapper = mountManager();
     await startUpload(wrapper);
@@ -131,7 +147,9 @@ describe('FileManager upload', () => {
   });
 
   it('selects the uploaded file so the picker does not make the author find it again', async () => {
-    mockFetch.mockResolvedValue(uploadedResponse([{ name: 'plakatas.webp', path: 'public/files/plakatas.webp' }]));
+    mockFetch.mockResolvedValue(
+      uploadedResponse([{ name: 'plakatas.webp', path: 'public/files/plakatas.webp' }]),
+    );
 
     const wrapper = mountSelector();
     await startUpload(wrapper);
@@ -140,21 +158,25 @@ describe('FileManager upload', () => {
   });
 
   it('selects a browsed file without opening its details drawer', async () => {
-    const wrapper = mountSelector({ files: [{ path: 'public/files/a.png', name: 'a.png', size: 10, modified: 1 }] });
+    const wrapper = mountSelector({
+      files: [{ path: 'public/files/a.png', name: 'a.png', size: 10, modified: 1 }],
+    });
 
-    wrapper.findComponent({ name: 'FileGrid' }).vm.$emit('fileClick', { path: 'public/files/a.png', name: 'a.png' });
+    wrapper
+      .findComponent({ name: 'FileGrid' })
+      .vm.$emit('fileClick', { path: 'public/files/a.png', name: 'a.png' });
     await flushPromises();
     expect(wrapper.findComponent({ name: 'FilePropertiesDrawer' }).exists()).toBe(false);
 
-    expect(wrapper.emitted('fileSelected')).toEqual([
-      ['public/files/a.png', 'browse'],
-    ]);
+    expect(wrapper.emitted('fileSelected')).toEqual([['public/files/a.png', 'browse']]);
   });
 
   it('does not auto-select an upload the picker would refuse on click', async () => {
     // The server can hand back an extension outside the allowlist (a rejected optimisation,
     // an .svg saved as-is); auto-selecting it would smuggle past the click-time guard.
-    mockFetch.mockResolvedValue(uploadedResponse([{ name: 'sutartis.pdf', path: 'public/files/sutartis.pdf' }]));
+    mockFetch.mockResolvedValue(
+      uploadedResponse([{ name: 'sutartis.pdf', path: 'public/files/sutartis.pdf' }]),
+    );
 
     const wrapper = mountSelector();
     await startUpload(wrapper);
@@ -163,7 +185,9 @@ describe('FileManager upload', () => {
   });
 
   it('leaves the selection alone outside selection mode', async () => {
-    mockFetch.mockResolvedValue(uploadedResponse([{ name: 'plakatas.webp', path: 'public/files/plakatas.webp' }]));
+    mockFetch.mockResolvedValue(
+      uploadedResponse([{ name: 'plakatas.webp', path: 'public/files/plakatas.webp' }]),
+    );
 
     const wrapper = mountManager();
     await startUpload(wrapper);
@@ -172,10 +196,16 @@ describe('FileManager upload', () => {
   });
 
   it('keeps the panel open when every file in the batch failed', async () => {
-    mockFetch.mockResolvedValue(jsonResponse(true, {
-      success: true,
-      data: { uploaded: [], failed: [{ name: 'report.pdf', reason: 'unreadable' }], path: 'public/files' },
-    }));
+    mockFetch.mockResolvedValue(
+      jsonResponse(true, {
+        success: true,
+        data: {
+          uploaded: [],
+          failed: [{ name: 'report.pdf', reason: 'unreadable' }],
+          path: 'public/files',
+        },
+      }),
+    );
 
     const wrapper = mountManager();
     await startUpload(wrapper);

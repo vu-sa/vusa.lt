@@ -1,14 +1,14 @@
 import type { AnyExtension } from '@tiptap/core';
-import { StarterKit } from '@tiptap/starter-kit';
-import { TableKit } from '@tiptap/extension-table';
-import { Youtube } from '@tiptap/extension-youtube';
 import { Subscript } from '@tiptap/extension-subscript';
 import { Superscript } from '@tiptap/extension-superscript';
+import { TableKit } from '@tiptap/extension-table';
+import { Youtube } from '@tiptap/extension-youtube';
+import { StarterKit } from '@tiptap/starter-kit';
 
 import { AccessibleImage } from '../AccessibleImage';
 import { CustomHeading } from '../CustomHeading';
-import { TextAlign } from '../TextAlign';
 import { RCTag } from '../RCTag';
+import { TextAlign } from '../TextAlign';
 import { Video } from '../Video';
 
 export function createRenderExtensions(): AnyExtension[] {

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -12,13 +12,15 @@ import RCTenantMultiSelect from '../RCTenantMultiSelect.vue';
 // The shared `tenants` mock fixture (inertia.mock.ts) uses string ids for an unrelated
 // consumer (the tenant switcher) — this component's contract is `App.Entities.Tenant`'s
 // real numeric `id`, so override with a numeric-id fixture rather than relying on that.
-vi.mocked(usePage).mockReturnValue(createMockPage({
-  tenants: [
-    { id: 1, shortname: 'VU SA IF' },
-    { id: 2, shortname: 'VU SA FF' },
-    { id: 3, shortname: 'VU SA MIF' },
-  ],
-}));
+vi.mocked(usePage).mockReturnValue(
+  createMockPage({
+    tenants: [
+      { id: 1, shortname: 'VU SA IF' },
+      { id: 2, shortname: 'VU SA FF' },
+      { id: 3, shortname: 'VU SA MIF' },
+    ],
+  }),
+);
 
 const dropdownStubs = {
   DropdownMenu: { template: '<div><slot /></div>' },
@@ -51,13 +53,15 @@ describe('RCTenantMultiSelect', () => {
     const wrapper = mountSelect('all');
     const items = wrapper.findAll('[role="menuitemcheckbox"]');
     expect(items).toHaveLength(3);
-    expect(items.every(item => item.attributes('data-checked') === 'true')).toBe(true);
+    expect(items.every((item) => item.attributes('data-checked') === 'true')).toBe(true);
     expect(wrapper.get('button').text()).toContain('entity_actions.all:tenant');
   });
 
   it('"None" quick action emits an empty array, not "all"', async () => {
     const wrapper = mountSelect('all');
-    const noneButton = wrapper.findAll('button').find(b => b.text().includes('tenant_scope_none'));
+    const noneButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('tenant_scope_none'));
     await noneButton!.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
@@ -65,7 +69,9 @@ describe('RCTenantMultiSelect', () => {
 
   it('"All" quick action emits the "all" sentinel, not an exhaustive id list', async () => {
     const wrapper = mountSelect([]);
-    const allButton = wrapper.findAll('button').find(b => b.text().includes('entity_actions.all:tenant'));
+    const allButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('entity_actions.all:tenant'));
     await allButton!.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['all']);
@@ -87,7 +93,7 @@ describe('RCTenantMultiSelect', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[2, 1]]);
   });
 
-  it('shows the single selected tenant\'s shortname when exactly one is picked', () => {
+  it("shows the single selected tenant's shortname when exactly one is picked", () => {
     const wrapper = mountSelect([1]);
     expect(wrapper.get('button').text()).toContain('VU SA IF');
   });

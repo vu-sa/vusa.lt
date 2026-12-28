@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { Section } from '@/Types/contentParts';
 
@@ -14,7 +14,9 @@ function makeElement(options: Partial<Section['options']> = {}): Section {
 
 describe('SectionDisplay — public (non-editable)', () => {
   it('renders the header when a title is set', () => {
-    const wrapper = mount(SectionDisplay, { props: { element: makeElement({ title: 'Nariams' }) } });
+    const wrapper = mount(SectionDisplay, {
+      props: { element: makeElement({ title: 'Nariams' }) },
+    });
     expect(wrapper.text()).toContain('Nariams');
     expect(wrapper.find('h2').exists()).toBe(true);
   });
@@ -27,7 +29,9 @@ describe('SectionDisplay — public (non-editable)', () => {
   });
 
   it('renders no contenteditable fields', () => {
-    const wrapper = mount(SectionDisplay, { props: { element: makeElement({ title: 'Nariams' }) } });
+    const wrapper = mount(SectionDisplay, {
+      props: { element: makeElement({ title: 'Nariams' }) },
+    });
     expect(wrapper.find('[contenteditable]').exists()).toBe(false);
   });
 });
@@ -39,7 +43,8 @@ describe('SectionDisplay — editable (full-screen editor)', () => {
   // rather than assume one `flushPromises()` covers it.
   async function waitForInlineFields(wrapper: ReturnType<typeof mount>): Promise<void> {
     await vi.waitFor(() => {
-      if (!wrapper.find('[contenteditable]').exists()) throw new Error('RCInlineText not resolved yet');
+      if (!wrapper.find('[contenteditable]').exists())
+        throw new Error('RCInlineText not resolved yet');
     });
   }
 
@@ -50,14 +55,18 @@ describe('SectionDisplay — editable (full-screen editor)', () => {
   });
 
   it('renders the title at the configured heading level', async () => {
-    const wrapper = mount(SectionDisplay, { props: { element: makeElement({ title: 'Nariams', headingLevel: 3 }), editable: true } });
+    const wrapper = mount(SectionDisplay, {
+      props: { element: makeElement({ title: 'Nariams', headingLevel: 3 }), editable: true },
+    });
     await waitForInlineFields(wrapper);
     expect(wrapper.find('h3[contenteditable]').exists()).toBe(true);
     expect(wrapper.find('h2').exists()).toBe(false);
   });
 
   it('emits update:element with the patched title, preserving other options', async () => {
-    const wrapper = mount(SectionDisplay, { props: { element: makeElement({ title: 'Old', subtitle: 'Sub' }), editable: true } });
+    const wrapper = mount(SectionDisplay, {
+      props: { element: makeElement({ title: 'Old', subtitle: 'Sub' }), editable: true },
+    });
     await waitForInlineFields(wrapper);
     const title = wrapper.find('h2[contenteditable]');
     title.element.textContent = 'New title';
@@ -85,7 +94,12 @@ describe('SectionDisplay — editable (full-screen editor)', () => {
 
   it('does not leak blockKey/activeInlineField as DOM attributes on the root', () => {
     const wrapper = mount(SectionDisplay, {
-      props: { element: makeElement({ title: 'Nariams' }), editable: true, blockKey: 'sec-1', activeInlineField: null },
+      props: {
+        element: makeElement({ title: 'Nariams' }),
+        editable: true,
+        blockKey: 'sec-1',
+        activeInlineField: null,
+      },
     });
     expect(wrapper.attributes('block-key')).toBeUndefined();
     expect(wrapper.attributes('active-inline-field')).toBeUndefined();

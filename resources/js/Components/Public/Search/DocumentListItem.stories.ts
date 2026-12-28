@@ -24,7 +24,11 @@ const meta = preview.meta({
   component: DocumentListItem,
   globals: { surface: 'public' },
   args: { document: { ...document, summary: 'Tarybos posėdis dėl metinio biudžeto.' } },
-  render: args => ({ components: { DocumentListItem }, setup: () => ({ args }), template: '<ul class="max-w-3xl"><DocumentListItem v-bind="args" /></ul>' }),
+  render: (args) => ({
+    components: { DocumentListItem },
+    setup: () => ({ args }),
+    template: '<ul class="max-w-3xl"><DocumentListItem v-bind="args" /></ul>',
+  }),
 });
 
 export default meta;

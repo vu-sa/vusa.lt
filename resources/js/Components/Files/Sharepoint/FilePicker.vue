@@ -8,11 +8,20 @@
         </Button>
       </slot>
     </DialogTrigger>
-    <DialogContent close-at="corner" class="sm:max-w-[95vw] w-[1400px] h-[85vh] p-0 gap-0 overflow-hidden" :show-close-button="true">
+    <DialogContent
+      close-at="corner"
+      class="h-[85vh] w-[1400px] gap-0 overflow-hidden p-0 sm:max-w-[95vw]"
+      :show-close-button="true"
+    >
       <DialogTitle class="sr-only">
         {{ options.title }}
       </DialogTitle>
-      <iframe ref="iframeRef" :name="iframeName" :title="options.title" class="w-full h-full border-0" />
+      <iframe
+        ref="iframeRef"
+        :name="iframeName"
+        :title="options.title"
+        class="h-full w-full border-0"
+      />
     </DialogContent>
   </Dialog>
 </template>
@@ -29,7 +38,6 @@ import type { FilePickerOptions, Item } from './picker.ts';
 
 defineProps<{
   loading?: boolean;
-  round?: boolean;
   size?: ButtonVariants['size'];
 }>();
 
@@ -46,9 +54,12 @@ const iframeRef = ref<HTMLIFrameElement | null>(null);
 
 // SharePoint picker configuration. Configurable via VITE_SHAREPOINT_PICKER_*
 // env vars, falling back to the VU SR archive defaults.
-const sharePointBaseUrl = import.meta.env.VITE_SHAREPOINT_PICKER_BASE_URL ?? 'https://vustudentuatstovybe.sharepoint.com';
-const sharePointSiteUrl = import.meta.env.VITE_SHAREPOINT_PICKER_SITE_URL ?? `${sharePointBaseUrl}/sites/vieningai`;
-const sharePointList = import.meta.env.VITE_SHAREPOINT_PICKER_LIST ?? 'Bendrai naudojami dokumentai';
+const sharePointBaseUrl =
+  import.meta.env.VITE_SHAREPOINT_PICKER_BASE_URL ?? 'https://vustudentuatstovybe.sharepoint.com';
+const sharePointSiteUrl =
+  import.meta.env.VITE_SHAREPOINT_PICKER_SITE_URL ?? `${sharePointBaseUrl}/sites/vieningai`;
+const sharePointList =
+  import.meta.env.VITE_SHAREPOINT_PICKER_LIST ?? 'Bendrai naudojami dokumentai';
 const sharePointFolder = import.meta.env.VITE_SHAREPOINT_PICKER_FOLDER ?? 'Dokumentų sistema';
 
 const options: FilePickerOptions = {
@@ -114,15 +125,17 @@ let msalReady: Promise<unknown> | null = null;
 
 function ensureMsal(): Promise<unknown> {
   if (!msalReady) {
-    msalReady = import('@azure/msal-browser').then(async ({ PublicClientApplication }) => {
-      msalApp = new PublicClientApplication(msalParams);
-      await msalApp.initialize();
-      return msalApp.handleRedirectPromise().catch(() => null);
-    }).catch((error: unknown) => {
-      msalReady = null;
-      msalApp = null;
-      throw error;
-    });
+    msalReady = import('@azure/msal-browser')
+      .then(async ({ PublicClientApplication }) => {
+        msalApp = new PublicClientApplication(msalParams);
+        await msalApp.initialize();
+        return msalApp.handleRedirectPromise().catch(() => null);
+      })
+      .catch((error: unknown) => {
+        msalReady = null;
+        msalApp = null;
+        throw error;
+      });
   }
 
   return msalReady;
@@ -137,8 +150,7 @@ async function getToken(command): Promise<string> {
   try {
     const resp = await app.acquireTokenSilent(authParams!);
     return resp.accessToken;
-  }
-  catch {
+  } catch {
     try {
       const resp = await app.loginPopup(authParams!);
       app.setActiveAccount(resp.account);
@@ -148,10 +160,11 @@ async function getToken(command): Promise<string> {
         return resp2.accessToken;
       }
       throw new Error('Authentication failed: No ID token received');
-    }
-    catch (authError) {
+    } catch (authError) {
       console.error('SharePoint authentication failed:', authError);
-      throw new Error(`Authentication failed: ${authError.message || 'Please try again'}`, { cause: authError });
+      throw new Error(`Authentication failed: ${authError.message || 'Please try again'}`, {
+        cause: authError,
+      });
     }
   }
 }
@@ -196,8 +209,7 @@ async function loadPickerInIframe() {
 
     // Set up PostMessage listener for iframe communication
     setupMessageListener(iframe);
-  }
-  catch (error) {
+  } catch (error) {
     console.error('SharePoint FilePicker error:', error);
     dialogOpen.value = false;
   }
@@ -264,8 +276,7 @@ async function channelMessageListener(message: MessageEvent): Promise<void> {
                 token,
               },
             });
-          }
-          catch (error) {
+          } catch (error) {
             console.error('SharePoint authentication error:', error);
             port?.postMessage({
               type: 'result',
@@ -299,8 +310,7 @@ async function channelMessageListener(message: MessageEvent): Promise<void> {
 
             cleanup();
             dialogOpen.value = false;
-          }
-          catch (error) {
+          } catch (error) {
             port?.postMessage({
               type: 'result',
               id: message.data.id,
@@ -359,8 +369,7 @@ watch(dialogOpen, async (isOpen) => {
   if (isOpen) {
     await nextTick();
     loadPickerInIframe();
-  }
-  else {
+  } else {
     cleanup();
   }
 });

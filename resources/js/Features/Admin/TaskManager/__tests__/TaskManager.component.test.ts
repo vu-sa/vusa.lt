@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
+import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
-import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 
 import TaskManager from '../TaskManager.vue';
 
@@ -40,7 +40,9 @@ const mountManager = (props: Record<string, unknown> = {}) => {
 
 /** AlertDialogContent teleports out of the wrapper, so reach its buttons through the document. */
 const dialogButton = (label: string) =>
-  [...document.body.querySelectorAll('[role="alertdialog"] button')].find(button => button.textContent?.includes(label));
+  [...document.body.querySelectorAll('[role="alertdialog"] button')].find((button) =>
+    button.textContent?.includes(label),
+  );
 
 beforeEach(() => {
   vi.mocked(usePage).mockReturnValue(createMockPage());
@@ -59,7 +61,9 @@ describe('deleting a task', () => {
   it('asks for confirmation before sending the request', async () => {
     const wrapper = mountManager();
 
-    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="delete"]').trigger('click');
+    await wrapper
+      .get('[data-testid="dropdown-menu-content"] [data-action="delete"]')
+      .trigger('click');
     await wrapper.vm.$nextTick();
 
     expect(router.delete).not.toHaveBeenCalled();
@@ -69,7 +73,9 @@ describe('deleting a task', () => {
   it('sends the delete once the confirmation is accepted', async () => {
     const wrapper = mountManager();
 
-    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="delete"]').trigger('click');
+    await wrapper
+      .get('[data-testid="dropdown-menu-content"] [data-action="delete"]')
+      .trigger('click');
     await wrapper.vm.$nextTick();
 
     dialogButton('common.delete')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -86,7 +92,9 @@ describe('deleting a task', () => {
     // here as well meant every deletion announced itself twice.
     const wrapper = mountManager();
 
-    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="delete"]').trigger('click');
+    await wrapper
+      .get('[data-testid="dropdown-menu-content"] [data-action="delete"]')
+      .trigger('click');
     await wrapper.vm.$nextTick();
     dialogButton('common.delete')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await wrapper.vm.$nextTick();
@@ -118,11 +126,17 @@ describe('the list', () => {
 
 describe('quick filters', () => {
   const done: TaskDisplayData = { ...task, id: 'task-2', completed_at: '2026-01-01T00:00:00Z' };
-  const late: TaskDisplayData = { ...task, id: 'task-3', is_overdue: true, action_type: 'periodicity_gap' };
+  const late: TaskDisplayData = {
+    ...task,
+    id: 'task-3',
+    is_overdue: true,
+    action_type: 'periodicity_gap',
+  };
 
   it('lists open tasks by default and swaps in the completed ones from "Atliktos"', async () => {
     const wrapper = mountManager({ tasks: [task, done] });
-    const rowIds = () => wrapper.findAllComponents({ name: 'TaskRow' }).map(row => row.props('task').id);
+    const rowIds = () =>
+      wrapper.findAllComponents({ name: 'TaskRow' }).map((row) => row.props('task').id);
     const completed = wrapper.get('[data-filter-id="completed"]');
 
     expect(rowIds()).toEqual(['task-1']);
@@ -136,7 +150,8 @@ describe('quick filters', () => {
 
   it('narrows the open tasks to the overdue or automatic ones', async () => {
     const wrapper = mountManager({ tasks: [task, done, late] });
-    const rowIds = () => wrapper.findAllComponents({ name: 'TaskRow' }).map(row => row.props('task').id);
+    const rowIds = () =>
+      wrapper.findAllComponents({ name: 'TaskRow' }).map((row) => row.props('task').id);
 
     await wrapper.get('[data-filter-id="overdue"]').trigger('click');
     expect(rowIds()).toEqual(['task-3']);

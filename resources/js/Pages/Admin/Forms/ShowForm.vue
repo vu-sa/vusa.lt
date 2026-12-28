@@ -38,15 +38,11 @@
 
     <template #laukai>
       <div class="max-w-3xl divide-y divide-border">
-        <div
-          v-for="(field, index) in form.form_fields"
-          :key="field.id"
-          class="py-4 first:pt-0"
-        >
+        <div v-for="(field, index) in form.form_fields" :key="field.id" class="py-4 first:pt-0">
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="text-xs tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
+                <span class="text-xs text-muted-foreground tabular-nums">{{ index + 1 }}.</span>
                 <h4 class="text-sm font-semibold text-foreground">
                   {{ field.label }}
                 </h4>
@@ -64,7 +60,9 @@
           </div>
 
           <div v-if="field.options.length > 0" class="mt-3">
-            <span class="text-xs font-medium text-muted-foreground">{{ $t('Galimos reikšmės') }}:</span>
+            <span class="text-xs font-medium text-muted-foreground"
+              >{{ $t('Galimos reikšmės') }}:</span
+            >
             <div class="mt-1.5 flex flex-wrap gap-1.5">
               <span
                 v-for="opt in field.options"
@@ -80,11 +78,20 @@
     </template>
 
     <template #naudojama>
-      <CollectionRowList :items="usages" :item-key="usage => `${usage.type}-${usage.id}-${usage.edit_url ?? ''}`" :row-hover="() => false" frame="box">
+      <CollectionRowList
+        :items="usages"
+        :item-key="(usage) => `${usage.type}-${usage.id}-${usage.edit_url ?? ''}`"
+        :row-hover="() => false"
+        frame="box"
+      >
         <template #default="{ item }">
           <div :class="['flex items-center gap-3', ROW_PADDING_CLASS]">
             <div class="min-w-0 flex-1">
-              <Link v-if="item.edit_url" :href="item.edit_url" :class="['block truncate hover:text-brand', ROW_TITLE_CLASS]">
+              <Link
+                v-if="item.edit_url"
+                :href="item.edit_url"
+                :class="['block truncate hover:text-brand', ROW_TITLE_CLASS]"
+              >
                 {{ item.title }}
               </Link>
               <span v-else :class="['block truncate', ROW_TITLE_CLASS]">{{ item.title }}</span>
@@ -107,7 +114,13 @@
 
     <template #veikla>
       <div data-slot="record-activity">
-        <RecordActivity v-if="showComments" commentable-type="form" :commentable-id="form.id" :landmark="false" @cancel-empty="hideComments" />
+        <RecordActivity
+          v-if="showComments"
+          commentable-type="form"
+          :commentable-id="form.id"
+          :landmark="false"
+          @cancel-empty="hideComments"
+        />
         <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
       </div>
     </template>
@@ -122,25 +135,29 @@
 
 <script setup lang="ts">
 import { Deferred, Link, router } from '@inertiajs/vue3';
+import { Copy, Download, Edit, ExternalLink, Inbox, Trash2 } from '@lucide/vue';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Copy, Download, Edit, ExternalLink, Inbox, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { CollectionSkeleton, ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
+import RecordPage, {
+  type RecordAction,
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
+import { CollectionSkeleton, ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { Badge } from '@/Components/ui/badge';
 import { buttonVariants } from '@/Components/ui/button';
-import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
-import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
 import { formatDateTime } from '@/Utils/dateTime';
-import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
 
 import RegistrationTable from './Components/RegistrationTable.vue';
 import type { FormRecord, RegistrationPanel } from './formRecord';
@@ -158,7 +175,9 @@ const props = defineProps<{
     export: boolean;
   };
 }>();
-const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
+const { showComments, revealComments, hideComments } = useRevealedComments(
+  () => props.commentsCount ?? 0,
+);
 
 const currentSection = ref('registracijos');
 const showDeleteDialog = ref(false);
@@ -172,16 +191,45 @@ const latestRegistrationDate = computed(() => {
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'registrations', size: 'short', label: $t('Registracijos'), value: props.registrationPanel ? String(props.registrationPanel.total) : '—' },
-  { key: 'latest', label: $t('Paskutinė registracija'), value: latestRegistrationDate.value ?? '—' },
-  ...(props.form.close_time ? [{ key: 'close_time', label: $t('forms.fields.close_time'), value: formatDateTime(props.form.close_time) }] : []),
-  ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl, external: true }] : []),
+  {
+    key: 'registrations',
+    size: 'short',
+    label: $t('Registracijos'),
+    value: props.registrationPanel ? String(props.registrationPanel.total) : '—',
+  },
+  {
+    key: 'latest',
+    label: $t('Paskutinė registracija'),
+    value: latestRegistrationDate.value ?? '—',
+  },
+  ...(props.form.close_time
+    ? [
+        {
+          key: 'close_time',
+          label: $t('forms.fields.close_time'),
+          value: formatDateTime(props.form.close_time),
+        },
+      ]
+    : []),
+  ...(props.publicUrl
+    ? [
+        {
+          key: 'public',
+          label: $t('Nuoroda'),
+          value: $t('Vieša forma'),
+          href: props.publicUrl,
+          external: true,
+        },
+      ]
+    : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
   { value: 'registracijos', label: $t('Registracijos'), count: props.registrationPanel?.total },
   { value: 'laukai', label: $t('Formos laukai'), count: props.form.form_fields.length },
-  ...(usages.value.length ? [{ value: 'naudojama', label: $t('forms.fields.usages'), count: usages.value.length }] : []),
+  ...(usages.value.length
+    ? [{ value: 'naudojama', label: $t('forms.fields.usages'), count: usages.value.length }]
+    : []),
   { value: 'veikla', label: $t('Komentarai') },
 ]);
 
@@ -245,8 +293,7 @@ const overflowActions = computed<RecordAction[]>(() => {
 function handleRecordAction(key: string): void {
   if (key === 'copy-link') {
     copyPublicLink();
-  }
-  else if (key === 'delete') {
+  } else if (key === 'delete') {
     showDeleteDialog.value = true;
   }
 }
@@ -284,5 +331,4 @@ const handleDelete = () => {
     },
   });
 };
-
 </script>

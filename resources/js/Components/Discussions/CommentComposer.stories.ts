@@ -43,14 +43,16 @@ export default meta;
 export const Default = meta.story();
 
 /** The panel's main composer: one line until it is focused. */
-export const Resting = meta.story({ args: { collapsible: true, modes: ['comment', 'topic', 'poll'], images: true } });
+export const Resting = meta.story({
+  args: { collapsible: true, modes: ['comment', 'topic', 'poll'], images: true },
+});
 
 export const Editing = meta.story({
   args: { content: commentHtml, showCancel: true, quietMentions: true, submitLabel: 'Išsaugoti' },
 });
 
 export const WithAvatar = Resting.extend({
-  render: args => ({
+  render: (args) => ({
     components: { CommentComposer, UserAvatar },
     setup: () => ({ args, author: people[0] }),
     template: `

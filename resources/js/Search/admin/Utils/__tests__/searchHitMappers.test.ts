@@ -1,16 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
-
-import { createMockPage } from '@/tests/helpers/createMockPage';
-import { meetingCompletionStatuses } from '@/Constants/statusIcons';
-import type { MultiSearchResults } from '@/Search/core/types';
-import { collectAllTabHits, normalizeHit, type AdminSearchCollectionId } from '@/Components/Search/adminSearchCollections';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import {
-  formatSearchDate,
-  formatSearchDateTime,
-  getUserDuties,
-} from '../searchHitMappers';
+  collectAllTabHits,
+  normalizeHit,
+  type AdminSearchCollectionId,
+} from '@/Components/Search/adminSearchCollections';
+import { meetingCompletionStatuses } from '@/Constants/statusIcons';
+import type { MultiSearchResults } from '@/Search/core/types';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+
+import { formatSearchDate, formatSearchDateTime, getUserDuties } from '../searchHitMappers';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -39,8 +39,13 @@ describe('formatSearchDateTime', () => {
 });
 
 describe('normalizeHit', () => {
-  it('shows a document\'s type only as its subtitle, leaving the title the width', () => {
-    const hit = normalizeHit('documents', { id: 'd1', title: 'Protokolas', content_type: 'Protokolas', tenant_shortname: 'VU SA' });
+  it("shows a document's type only as its subtitle, leaving the title the width", () => {
+    const hit = normalizeHit('documents', {
+      id: 'd1',
+      title: 'Protokolas',
+      content_type: 'Protokolas',
+      tenant_shortname: 'VU SA',
+    });
 
     expect(hit.subtitle).toBe('Protokolas');
     expect(hit.contextBadge).toBeUndefined();
@@ -69,7 +74,13 @@ describe('normalizeHit', () => {
   });
 
   it('links an agenda item to its edit page and uses institution as subtitle', () => {
-    const hit = normalizeHit('agenda_items', { id: '3', title: 'Punktas', meeting_title: 'M', meeting_id: '9', institution_name_lt: 'VU Senatas' });
+    const hit = normalizeHit('agenda_items', {
+      id: '3',
+      title: 'Punktas',
+      meeting_title: 'M',
+      meeting_id: '9',
+      institution_name_lt: 'VU Senatas',
+    });
 
     expect(hit.id).toBe('agenda_items-3');
     expect(hit.subtitle).toBe('VU Senatas');
@@ -77,21 +88,42 @@ describe('normalizeHit', () => {
   });
 
   it('joins resource location and category in the subtitle', () => {
-    const hit = normalizeHit('resources', { id: 'r1', name_lt: 'Projektorius', location: 'A101', category_name: 'Technika' });
+    const hit = normalizeHit('resources', {
+      id: 'r1',
+      name_lt: 'Projektorius',
+      location: 'A101',
+      category_name: 'Technika',
+    });
 
     expect(hit.title).toBe('Projektorius');
     expect(hit.subtitle).toBe('A101 • Technika');
   });
 
   it('uses the anonymous_url for documents', () => {
-    const hit = normalizeHit('documents', { id: 'd1', title: 'Doc', anonymous_url: 'https://files.example/d1.pdf' });
+    const hit = normalizeHit('documents', {
+      id: 'd1',
+      title: 'Doc',
+      anonymous_url: 'https://files.example/d1.pdf',
+    });
 
     expect(hit.href).toBe('https://files.example/d1.pdf');
   });
 
-  it('shows a member\'s years of activity, open-ended while a term is in force', () => {
-    const current = normalizeHit('users', { id: 'u1', name: 'Jonas', email: 'j@vusa.lt', term_start_dates: ['2021-09-01', '2024-09-01'], term_end_dates: ['2022-06-30', ''] });
-    const former = normalizeHit('users', { id: 'u2', name: 'Ona', email: 'o@vusa.lt', term_start_dates: ['2019-09-01'], term_end_dates: ['2021-06-30'] });
+  it("shows a member's years of activity, open-ended while a term is in force", () => {
+    const current = normalizeHit('users', {
+      id: 'u1',
+      name: 'Jonas',
+      email: 'j@vusa.lt',
+      term_start_dates: ['2021-09-01', '2024-09-01'],
+      term_end_dates: ['2022-06-30', ''],
+    });
+    const former = normalizeHit('users', {
+      id: 'u2',
+      name: 'Ona',
+      email: 'o@vusa.lt',
+      term_start_dates: ['2019-09-01'],
+      term_end_dates: ['2021-06-30'],
+    });
 
     // Beside the name, not on the duty line, so the years never read as the duty's.
     expect(current.aside).toBe('2021–dabar');
@@ -150,16 +182,30 @@ describe('normalizeHit', () => {
 });
 
 describe('collectAllTabHits', () => {
-  function makeResults(partial: Partial<Record<AdminSearchCollectionId, Record<string, unknown>[]>>): MultiSearchResults<AdminSearchCollectionId> {
-    return Object.fromEntries(Object.entries(partial).map(([id, hits]) => [id, { hits, found: hits.length }]));
+  function makeResults(
+    partial: Partial<Record<AdminSearchCollectionId, Record<string, unknown>[]>>,
+  ): MultiSearchResults<AdminSearchCollectionId> {
+    return Object.fromEntries(
+      Object.entries(partial).map(([id, hits]) => [id, { hits, found: hits.length }]),
+    );
   }
 
   // Real-world int64 scores: these are EQUAL when compared as JS numbers
   // (precision loss past Number.MAX_SAFE_INTEGER), so this guards the BigInt fix.
   const meetingScore = '1157451471441100834';
   const institutionScore = '1157451471441100922';
-  const meeting = { id: 'm1', title: 'Studijų kolegijos posėdis', start_time: 1_700_000_000, _text_match: meetingScore } as never;
-  const institution = { id: 'i1', name_lt: 'Studijų kolegija', created_at: 1_500_000_000, _text_match: institutionScore } as never;
+  const meeting = {
+    id: 'm1',
+    title: 'Studijų kolegijos posėdis',
+    start_time: 1_700_000_000,
+    _text_match: meetingScore,
+  } as never;
+  const institution = {
+    id: 'i1',
+    name_lt: 'Studijų kolegija',
+    created_at: 1_500_000_000,
+    _text_match: institutionScore,
+  } as never;
 
   it('interleaves collections by relevance (text_match) when a query is present', () => {
     const results = makeResults({ meetings: [meeting], institutions: [institution] });
@@ -168,7 +214,7 @@ describe('collectAllTabHits', () => {
 
     // Institution scores higher (BigInt), so it must lead despite meetings ranking
     // first in the static order AND despite the meeting being far more recent.
-    expect(hits.map(hit => hit.collection)).toEqual(['institutions', 'meetings']);
+    expect(hits.map((hit) => hit.collection)).toEqual(['institutions', 'meetings']);
   });
 
   it('falls back to recency as a tiebreak when relevance is equal', () => {
@@ -178,7 +224,7 @@ describe('collectAllTabHits', () => {
 
     const hits = collectAllTabHits(results, { query: 'posėdis' });
 
-    expect(hits.map(hit => hit.recordId)).toEqual(['m2', 'm1']);
+    expect(hits.map((hit) => hit.recordId)).toEqual(['m2', 'm1']);
   });
 
   it('uses the static collection order when there is no query (browse mode)', () => {
@@ -187,7 +233,7 @@ describe('collectAllTabHits', () => {
     const hits = collectAllTabHits(results, { query: '' });
 
     // No query: meetings precede institutions regardless of relevance score.
-    expect(hits.map(hit => hit.collection)).toEqual(['meetings', 'institutions']);
+    expect(hits.map((hit) => hit.collection)).toEqual(['meetings', 'institutions']);
   });
 });
 
@@ -205,13 +251,24 @@ describe('holder-aware search duty names', () => {
       current_duty_use_original_names: [false, true],
     };
 
-    expect(getUserDuties(user, 'current', 'lt')).toEqual([{ id: 'd1', name: 'Koordinatorė' }, { id: 'd2', name: 'Kuratorius' }]);
-    expect(getUserDuties(user, 'current', 'en')).toEqual([{ id: 'd1', name: 'Coordinator' }, { id: 'd2', name: 'Mentor' }]);
+    expect(getUserDuties(user, 'current', 'lt')).toEqual([
+      { id: 'd1', name: 'Koordinatorė' },
+      { id: 'd2', name: 'Kuratorius' },
+    ]);
+    expect(getUserDuties(user, 'current', 'en')).toEqual([
+      { id: 'd1', name: 'Coordinator' },
+      { id: 'd2', name: 'Mentor' },
+    ]);
   });
 
   it('supports old documents with only stored duty names', () => {
-    expect(getUserDuties({ id: 'u', name: 'Petras', previous_duty_names: ['Koordinatorė'] }, 'previous', 'lt'))
-      .toEqual([{ id: undefined, name: 'Koordinatorius' }]);
+    expect(
+      getUserDuties(
+        { id: 'u', name: 'Petras', previous_duty_names: ['Koordinatorė'] },
+        'previous',
+        'lt',
+      ),
+    ).toEqual([{ id: undefined, name: 'Koordinatorius' }]);
   });
 });
 
@@ -219,10 +276,22 @@ describe('English search results', () => {
   it('uses English names and related institution labels across shared search surfaces', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'en' } }));
     const names = { id: '1', name_lt: 'Taryba', name_en: 'Council' };
-    const relation = { id: '1', title: 'Meeting', institution_name_lt: 'Taryba', institution_name_en: 'Council' };
+    const relation = {
+      id: '1',
+      title: 'Meeting',
+      institution_name_lt: 'Taryba',
+      institution_name_en: 'Council',
+    };
 
     expect(normalizeHit('institutions', names).title).toBe('Council');
-    expect(normalizeHit('resources', { ...names, is_reservable: true, category_name: 'Technika', category_name_en: 'Equipment' }).subtitle).toBe('Equipment');
+    expect(
+      normalizeHit('resources', {
+        ...names,
+        is_reservable: true,
+        category_name: 'Technika',
+        category_name_en: 'Equipment',
+      }).subtitle,
+    ).toBe('Equipment');
     expect(normalizeHit('meetings', relation).subtitle).toBe('Council');
     expect(normalizeHit('agenda_items', relation).subtitle).toBe('Council');
     expect(normalizeHit('duties', { ...names, ...relation }).subtitle).toBe('Council');

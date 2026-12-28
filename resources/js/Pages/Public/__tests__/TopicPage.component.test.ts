@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
-import TopicPage from '@/Pages/Public/TopicPage.vue';
 import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
+import TopicPage from '@/Pages/Public/TopicPage.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 function mountPage(description: string | null) {
@@ -13,12 +13,13 @@ function mountPage(description: string | null) {
     setup() {
       createBreadcrumbState('public');
 
-      return () => h(TopicPage, {
-        topic: { id: 1, name: 'Stipendijos', description, alias: 'stipendijos' },
-        news: [],
-        pages: [],
-        events: [],
-      });
+      return () =>
+        h(TopicPage, {
+          topic: { id: 1, name: 'Stipendijos', description, alias: 'stipendijos' },
+          news: [],
+          pages: [],
+          events: [],
+        });
     },
   });
 
@@ -31,7 +32,9 @@ describe('Public/TopicPage.vue', () => {
   });
 
   it('renders the tag description as markup, not as escaped tags', () => {
-    const lead = mountPage('<p>Apie <strong>stipendijas</strong></p>').find('[data-slot="topic-lead"]');
+    const lead = mountPage('<p>Apie <strong>stipendijas</strong></p>').find(
+      '[data-slot="topic-lead"]',
+    );
 
     expect(lead.find('strong').text()).toBe('stipendijas');
     expect(lead.text()).not.toContain('<p>');

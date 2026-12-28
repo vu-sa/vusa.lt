@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 import BannerForm from '@/Components/AdminForms/BannerForm.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -26,15 +26,28 @@ describe('BannerForm.vue', () => {
         stubs: {
           ...commonStubs,
           FormPage: {
-            template: '<div data-testid="form-page"><form @submit.prevent><slot name="title-status" /><slot name="header-actions" /><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
-            props: ['title', 'barTitle', 'backHref', 'backLabel', 'processing', 'dirty', 'errors', 'fieldIds', 'mode', 'entityType'],
+            template:
+              '<div data-testid="form-page"><form @submit.prevent><slot name="title-status" /><slot name="header-actions" /><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
+            props: [
+              'title',
+              'barTitle',
+              'backHref',
+              'backLabel',
+              'processing',
+              'dirty',
+              'errors',
+              'fieldIds',
+              'mode',
+              'entityType',
+            ],
           },
           FormFieldWrapper: {
             template: '<div><label>{{ label }}</label><slot /></div>',
             props: ['id', 'label', 'required', 'hint', 'error'],
           },
           Input: {
-            template: '<input data-testid="input" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+            template:
+              '<input data-testid="input" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
             props: ['modelValue', 'type'],
           },
           ImageUpload: {
@@ -43,7 +56,8 @@ describe('BannerForm.vue', () => {
           },
           ConfirmDialog: {
             props: ['open'],
-            template: '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
+            template:
+              '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
           },
         },
       },
@@ -66,8 +80,12 @@ describe('BannerForm.vue', () => {
   });
 
   it('asks for the unit only when there is a choice, starting from the main one', () => {
-    const units = [{ id: 2, shortname: 'VU SA MIF', type: 'padalinys' }, { id: 1, shortname: 'VU SA', type: 'pagrindinis' }];
-    const tenantOf = () => (wrapper.vm as unknown as { form: { tenant_id: number } }).form.tenant_id;
+    const units = [
+      { id: 2, shortname: 'VU SA MIF', type: 'padalinys' },
+      { id: 1, shortname: 'VU SA', type: 'pagrindinis' },
+    ];
+    const tenantOf = () =>
+      (wrapper.vm as unknown as { form: { tenant_id: number } }).form.tenant_id;
 
     wrapper = createWrapper({ assignableTenants: units });
     expect(wrapper.find('select').exists()).toBe(true);

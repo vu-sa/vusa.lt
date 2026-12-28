@@ -13,14 +13,18 @@ export interface TypeTreeNode<T extends TreeType> {
   ancestors: string[];
 }
 
-const key = (id: TypeId | null | undefined) => (id === null || id === undefined ? null : String(id));
+const key = (id: TypeId | null | undefined) =>
+  id === null || id === undefined ? null : String(id);
 
 /**
  * Types in tree order: each parent followed by its children, siblings by label. A type whose
  * parent is not in the list (filtered out, trashed) becomes a root.
  */
-export function flattenTypeTree<T extends TreeType>(types: T[], labelOf: (type: T) => string): TypeTreeNode<T>[] {
-  const ids = new Set(types.map(type => key(type.id)));
+export function flattenTypeTree<T extends TreeType>(
+  types: T[],
+  labelOf: (type: T) => string,
+): TypeTreeNode<T>[] {
+  const ids = new Set(types.map((type) => key(type.id)));
   const children = new Map<string | null, T[]>();
 
   for (const type of types) {
@@ -33,7 +37,9 @@ export function flattenTypeTree<T extends TreeType>(types: T[], labelOf: (type: 
   const seen = new Set<string>();
 
   const walk = (parent: string | null, depth: number, ancestors: string[]) => {
-    const siblings = [...(children.get(parent) ?? [])].sort((a, b) => labelOf(a).localeCompare(labelOf(b), 'lt'));
+    const siblings = [...(children.get(parent) ?? [])].sort((a, b) =>
+      labelOf(a).localeCompare(labelOf(b), 'lt'),
+    );
 
     for (const type of siblings) {
       const id = key(type.id)!;
@@ -57,7 +63,10 @@ export function flattenTypeTree<T extends TreeType>(types: T[], labelOf: (type: 
 /**
  * The type and every descendant, e.g. what a parent picker must not offer.
  */
-export function typeWithDescendantIds<T extends TreeType>(types: T[], id: TypeId | null | undefined): Set<string> {
+export function typeWithDescendantIds<T extends TreeType>(
+  types: T[],
+  id: TypeId | null | undefined,
+): Set<string> {
   const result = new Set<string>();
   const start = key(id);
 
@@ -75,10 +84,13 @@ export function typeWithDescendantIds<T extends TreeType>(types: T[], id: TypeId
     }
 
     result.add(current);
-    frontier.push(...types.filter(type => key(type.parent_id) === current).map(type => key(type.id)!));
+    frontier.push(
+      ...types.filter((type) => key(type.parent_id) === current).map((type) => key(type.id)!),
+    );
   }
 
   return result;
 }
 
-export const typePath = (node: TypeTreeNode<TreeType>) => [...node.ancestors, node.label].join(' › ');
+export const typePath = (node: TypeTreeNode<TreeType>) =>
+  [...node.ancestors, node.label].join(' › ');

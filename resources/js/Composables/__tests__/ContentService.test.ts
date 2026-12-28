@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -15,10 +15,12 @@ vi.mock('@/Composables/apiRequest', () => ({
 describe('useCalendarFetch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { locale: 'lt' },
-      tenant: { alias: 'vusa' },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { locale: 'lt' },
+        tenant: { alias: 'vusa' },
+      }),
+    );
     vi.mocked(apiRequest).mockResolvedValue({
       ok: true,
       status: 200,

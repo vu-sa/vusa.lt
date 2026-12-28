@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -22,24 +22,26 @@ const chromeStubs = {
 
 describe('MainNavigation.vue', () => {
   it('links the wordmark to the current tenant home page', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { locale: 'lt' },
-      tenant: { alias: 'chgf', homeUrl: 'https://chgf.vusa.test/lt' },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { locale: 'lt' },
+        tenant: { alias: 'chgf', homeUrl: 'https://chgf.vusa.test/lt' },
+      }),
+    );
 
     const wrapper = mount(MainNavigation, {
-      props: { isThemeDark: false },
       global: { stubs: chromeStubs },
     });
 
-    expect(wrapper.findComponent(chromeStubs.SmartLink).props('href')).toBe('https://chgf.vusa.test/lt');
+    expect(wrapper.findComponent(chromeStubs.SmartLink).props('href')).toBe(
+      'https://chgf.vusa.test/lt',
+    );
   });
 
   it('uses an opaque, unblurred header in high-contrast mode', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
 
     const wrapper = mount(MainNavigation, {
-      props: { isThemeDark: false },
       global: { stubs: chromeStubs },
     });
 

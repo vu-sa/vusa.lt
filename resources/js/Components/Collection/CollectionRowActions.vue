@@ -1,7 +1,10 @@
 <template>
   <div
     v-if="actions.length"
-    :class="['flex shrink-0 items-center gap-2', layout === 'preview' ? 'justify-start' : 'justify-end']"
+    :class="[
+      'flex shrink-0 items-center gap-2',
+      layout === 'preview' ? 'justify-start' : 'justify-end',
+    ]"
     data-slot="collection-row-actions"
   >
     <template v-for="action in visibleActions" :key="action.key">
@@ -22,16 +25,33 @@
         :class="[
           action === labelledAction ? rowActionLabelledClass : rowActionIconClass,
           (action.disabled || action.loading) && 'pointer-events-none opacity-50',
-          action.destructive && 'hover:border-destructive hover:bg-destructive/5 hover:text-destructive',
+          action.destructive &&
+            'hover:border-destructive hover:bg-destructive/5 hover:text-destructive',
           stacked && 'max-w-64',
         ]"
-        @click="event => activate(action, event)"
+        @click="(event) => activate(action, event)"
       >
-        <component :is="resolveActionIcon(action)" v-if="resolveActionIcon(action)" :class="[action.role === 'edit' ? rowActionPencilClass : 'size-4', 'shrink-0', action.loading && 'animate-spin']" aria-hidden="true" />
-        <span v-if="action === labelledAction" class="min-w-0 truncate">{{ fullLabels || stacked ? action.label : (action.shortLabel ?? action.label) }}</span>
+        <component
+          :is="resolveActionIcon(action)"
+          v-if="resolveActionIcon(action)"
+          :class="[
+            action.role === 'edit' ? rowActionPencilClass : 'size-4',
+            'shrink-0',
+            action.loading && 'animate-spin',
+          ]"
+          aria-hidden="true"
+        />
+        <span v-if="action === labelledAction" class="min-w-0 truncate">{{
+          fullLabels || stacked ? action.label : (action.shortLabel ?? action.label)
+        }}</span>
       </component>
     </template>
-    <RecordActionMenu :actions="overflowActions" trigger-size="row" @select="emit('select', $event)" @navigate="emit('navigate', $event)" />
+    <RecordActionMenu
+      :actions="overflowActions"
+      trigger-size="row"
+      @select="emit('select', $event)"
+      @navigate="emit('navigate', $event)"
+    />
   </div>
 </template>
 
@@ -43,7 +63,11 @@ import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import { resolveActionIcon, type AdminRecordAction } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 
-import { rowActionIconClass, rowActionLabelledClass, rowActionPencilClass } from './rowActionClasses';
+import {
+  rowActionIconClass,
+  rowActionLabelledClass,
+  rowActionPencilClass,
+} from './rowActionClasses';
 
 export type CollectionRowAction = AdminRecordAction;
 
@@ -56,26 +80,39 @@ const props = defineProps<{
   /** Folds all actions into the menu, with Edit first when available. */
   foldPrimary?: boolean;
 }>();
-const labelledAction = computed(() =>
-  props.actions.find(action => action.primary)
-  ?? props.actions.find(action => action.role === 'edit' && !action.menuOnly)
-  ?? (props.stacked ? undefined : props.actions.find(action => action.role === 'open' && !action.menuOnly)));
+const labelledAction = computed(
+  () =>
+    props.actions.find((action) => action.primary) ??
+    props.actions.find((action) => action.role === 'edit' && !action.menuOnly) ??
+    (props.stacked
+      ? undefined
+      : props.actions.find((action) => action.role === 'open' && !action.menuOnly)),
+);
 const visibleActions = computed(() => {
   if (props.foldPrimary) return [];
 
-  const edit = props.layout === 'preview'
-    ? undefined
-    : props.actions.find(action =>
-        action.role === 'edit' && !action.menuOnly && action !== labelledAction.value);
-  return [labelledAction.value, edit].filter((action): action is CollectionRowAction => Boolean(action));
+  const edit =
+    props.layout === 'preview'
+      ? undefined
+      : props.actions.find(
+          (action) => action.role === 'edit' && !action.menuOnly && action !== labelledAction.value,
+        );
+  return [labelledAction.value, edit].filter((action): action is CollectionRowAction =>
+    Boolean(action),
+  );
 });
 const overflowActions = computed(() => {
-  const actions = props.actions.filter(action => !visibleActions.value.includes(action));
+  const actions = props.actions.filter((action) => !visibleActions.value.includes(action));
   if (props.foldPrimary) {
-    return [...actions.filter(action => action.role === 'edit'), ...actions.filter(action => action.role !== 'edit')];
+    return [
+      ...actions.filter((action) => action.role === 'edit'),
+      ...actions.filter((action) => action.role !== 'edit'),
+    ];
   }
 
-  return props.stacked ? actions.filter(action => action.role !== 'open' || action.menuOnly) : actions;
+  return props.stacked
+    ? actions.filter((action) => action.role !== 'open' || action.menuOnly)
+    : actions;
 });
 
 function activate(action: AdminRecordAction, event: MouseEvent): void {
@@ -85,8 +122,7 @@ function activate(action: AdminRecordAction, event: MouseEvent): void {
   }
   if (action.href) {
     emit('navigate', action.key);
-  }
-  else {
+  } else {
     emit('select', action.key);
   }
 }

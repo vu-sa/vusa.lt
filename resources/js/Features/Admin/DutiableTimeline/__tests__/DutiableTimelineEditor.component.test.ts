@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
@@ -41,38 +41,42 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
   return {
     scope: { type: 'duty', id: 'duty-1', label: 'Parlamento narys', sublabel: 'Parlamentas' },
     groups: [{ key: 'user:u1', kind: 'user', label: 'Vardas Pavardė' }],
-    rows: [{
-      id: 'row-1',
-      group_key: 'user:u1',
-      duty_id: 'duty-1',
-      duty_name: 'Parlamento narys',
-      institution_id: 'inst-1',
-      institution_name: 'Parlamentas',
-      holder_id: 'u1',
-      holder_name: 'Vardas Pavardė',
-      holder_photo: null,
-      tenant_id: null,
-      tenant_shortname: null,
-      cadence_id: 'cad-1',
-      cadence_ids: ['cad-1'],
-      start_date: '2025-05-18',
-      end_date: '2026-06-30',
-      via_dutiable_id: null,
-      extras: null,
-      source: null,
-      derived_ids: [],
-      is_derived: false,
-      editable: true,
-      edit_url: '/mano/dutiables/row-1/edit',
-    }],
-    cadences: [{
-      id: 'cad-1',
-      label: '2025–2026',
-      start_date: '2025-07-01',
-      end_date: '2026-06-30',
-      institution_id: null,
-      is_global: true,
-    }],
+    rows: [
+      {
+        id: 'row-1',
+        group_key: 'user:u1',
+        duty_id: 'duty-1',
+        duty_name: 'Parlamento narys',
+        institution_id: 'inst-1',
+        institution_name: 'Parlamentas',
+        holder_id: 'u1',
+        holder_name: 'Vardas Pavardė',
+        holder_photo: null,
+        tenant_id: null,
+        tenant_shortname: null,
+        cadence_id: 'cad-1',
+        cadence_ids: ['cad-1'],
+        start_date: '2025-05-18',
+        end_date: '2026-06-30',
+        via_dutiable_id: null,
+        extras: null,
+        source: null,
+        derived_ids: [],
+        is_derived: false,
+        editable: true,
+        edit_url: '/mano/dutiables/row-1/edit',
+      },
+    ],
+    cadences: [
+      {
+        id: 'cad-1',
+        label: '2025–2026',
+        start_date: '2025-07-01',
+        end_date: '2026-06-30',
+        institution_id: null,
+        is_global: true,
+      },
+    ],
     cadence_defaults: { start_month_day: '07-01', end_month_day: '06-30' },
     diagnostics: [],
     meta: { row_count: 1, truncated: false, max_rows: 1500 },
@@ -93,8 +97,25 @@ const stubs = {
   ...commonStubs,
   DutiableGantt: {
     name: 'DutiableGantt',
-    props: ['layoutRows', 'rows', 'cadences', 'bandCadences', 'highlightedCadenceIds', 'domain', 'totalHeight', 'collapsed', 'groupSummaries', 'allCollapsed', 'sortMode', 'sortable', 'monthWidthPx', 'selectedIds', 'staged'],
-    template: '<div class="gantt-stub" @click="$emit(\'select\', layoutRows.find(l => l.row)?.row, { ctrlKey: false, metaKey: false })" />',
+    props: [
+      'layoutRows',
+      'rows',
+      'cadences',
+      'bandCadences',
+      'highlightedCadenceIds',
+      'domain',
+      'totalHeight',
+      'collapsed',
+      'groupSummaries',
+      'allCollapsed',
+      'sortMode',
+      'sortable',
+      'monthWidthPx',
+      'selectedIds',
+      'staged',
+    ],
+    template:
+      '<div class="gantt-stub" @click="$emit(\'select\', layoutRows.find(l => l.row)?.row, { ctrlKey: false, metaKey: false })" />',
     emits: ['select', 'toggle-group', 'stage'],
   },
 };
@@ -124,7 +145,9 @@ describe('DutiableTimelineEditor', () => {
 
   it('parses cadence dates into Date objects before handing them down', () => {
     const wrapper = mountEditor();
-    const cadences = wrapper.findComponent({ name: 'DutiableGantt' }).props('cadences') as Array<{ startDate: Date }>;
+    const cadences = wrapper.findComponent({ name: 'DutiableGantt' }).props('cadences') as Array<{
+      startDate: Date;
+    }>;
 
     expect(cadences[0].startDate).toBeInstanceOf(Date);
     expect(cadences[0].startDate.getDate()).toBe(1);
@@ -157,7 +180,9 @@ describe('DutiableTimelineEditor', () => {
 
     // Matching still needs both ladders; only one of them is ever painted.
     expect(gantt.props('cadences')).toHaveLength(2);
-    expect((gantt.props('bandCadences') as Array<{ id: string }>).map(c => c.id)).toEqual(['parl-1']);
+    expect((gantt.props('bandCadences') as Array<{ id: string }>).map((c) => c.id)).toEqual([
+      'parl-1',
+    ]);
   });
 
   it('offers the study-programme sort only where a programme is recorded', () => {
@@ -196,10 +221,14 @@ describe('DutiableTimelineEditor', () => {
     const wrapper = mountEditor();
     const gantt = wrapper.findComponent({ name: 'DutiableGantt' });
 
-    await gantt.vm.$emit('stage', [{ rowId: 'row-1', dates: { start_date: '2025-07-18', end_date: '2026-06-30' } }]);
+    await gantt.vm.$emit('stage', [
+      { rowId: 'row-1', dates: { start_date: '2025-07-18', end_date: '2026-06-30' } },
+    ]);
 
-    expect((gantt.props('staged') as Map<string, unknown>).get('row-1'))
-      .toEqual({ start_date: '2025-07-18', end_date: '2026-06-30' });
+    expect((gantt.props('staged') as Map<string, unknown>).get('row-1')).toEqual({
+      start_date: '2025-07-18',
+      end_date: '2026-06-30',
+    });
     expect(wrapper.text()).toContain('dutiables.timeline.staging.dirty_count');
 
     await wrapper.findComponent({ name: 'DutiableTimelineDirtyBar' }).vm.$emit('discard');
@@ -211,7 +240,9 @@ describe('DutiableTimelineEditor', () => {
     const wrapper = mountEditor();
     const gantt = wrapper.findComponent({ name: 'DutiableGantt' });
 
-    await gantt.vm.$emit('stage', [{ rowId: 'row-1', dates: { start_date: '2025-05-18', end_date: '2026-06-30' } }]);
+    await gantt.vm.$emit('stage', [
+      { rowId: 'row-1', dates: { start_date: '2025-05-18', end_date: '2026-06-30' } },
+    ]);
 
     expect((gantt.props('staged') as Map<string, unknown>).size).toBe(0);
     expect(wrapper.text()).not.toContain('dutiables.timeline.staging.dirty_count');
@@ -221,7 +252,9 @@ describe('DutiableTimelineEditor', () => {
     const wrapper = mountEditor();
     const gantt = wrapper.findComponent({ name: 'DutiableGantt' });
 
-    await gantt.vm.$emit('stage', [{ rowId: 'row-1', dates: { start_date: '2025-07-01', end_date: null } }]);
+    await gantt.vm.$emit('stage', [
+      { rowId: 'row-1', dates: { start_date: '2025-07-01', end_date: null } },
+    ]);
     await wrapper.findComponent({ name: 'DutiableTimelineDirtyBar' }).vm.$emit('preview');
 
     expect(previewExecute).toHaveBeenCalled();
@@ -267,7 +300,14 @@ describe('DutiableTimelineEditor', () => {
       ],
       rows: [
         { ...base },
-        { ...base, id: 'row-2', group_key: 'user:u2', holder_id: 'u2', cadence_id: 'cad-2', cadence_ids: ['cad-2'] },
+        {
+          ...base,
+          id: 'row-2',
+          group_key: 'user:u2',
+          holder_id: 'u2',
+          cadence_id: 'cad-2',
+          cadence_ids: ['cad-2'],
+        },
         {
           ...base,
           id: 'row-3',
@@ -286,10 +326,14 @@ describe('DutiableTimelineEditor', () => {
     const wrapper = mountEditor();
     expect(wrapper.findComponent({ name: 'DutiableGantt' }).props('rows')).toHaveLength(3);
 
-    await wrapper.findComponent({ name: 'DutiableTimelineToolbar' }).vm.$emit('update:cadenceIds', ['cad-1']);
+    await wrapper
+      .findComponent({ name: 'DutiableTimelineToolbar' })
+      .vm.$emit('update:cadenceIds', ['cad-1']);
 
-    const rows = wrapper.findComponent({ name: 'DutiableGantt' }).props('rows') as Array<{ id: string }>;
-    expect(rows.map(row => row.id)).toEqual(['row-1', 'row-3']);
+    const rows = wrapper.findComponent({ name: 'DutiableGantt' }).props('rows') as Array<{
+      id: string;
+    }>;
+    expect(rows.map((row) => row.id)).toEqual(['row-1', 'row-3']);
   });
 
   it('counts a spanning row under every term it covers', () => {
@@ -299,26 +343,33 @@ describe('DutiableTimelineEditor', () => {
       .findComponent({ name: 'DutiableTimelineToolbar' })
       .props('cadenceOptions') as Array<{ value: string; count: number }>;
 
-    expect(options.find(option => option.value === 'cad-1')?.count).toBe(2);
-    expect(options.find(option => option.value === 'cad-2')?.count).toBe(2);
+    expect(options.find((option) => option.value === 'cad-1')?.count).toBe(2);
+    expect(options.find((option) => option.value === 'cad-2')?.count).toBe(2);
   });
 
   it('marks the filtered terms for the chart to highlight', async () => {
     payload.value = multiCadencePayload();
 
     const wrapper = mountEditor();
-    expect(wrapper.findComponent({ name: 'DutiableGantt' }).props('highlightedCadenceIds')).toEqual(new Set());
+    expect(wrapper.findComponent({ name: 'DutiableGantt' }).props('highlightedCadenceIds')).toEqual(
+      new Set(),
+    );
 
-    await wrapper.findComponent({ name: 'DutiableTimelineToolbar' }).vm.$emit('update:cadenceIds', ['cad-2']);
+    await wrapper
+      .findComponent({ name: 'DutiableTimelineToolbar' })
+      .vm.$emit('update:cadenceIds', ['cad-2']);
 
-    expect(wrapper.findComponent({ name: 'DutiableGantt' }).props('highlightedCadenceIds'))
-      .toEqual(new Set(['cad-2']));
+    expect(wrapper.findComponent({ name: 'DutiableGantt' }).props('highlightedCadenceIds')).toEqual(
+      new Set(['cad-2']),
+    );
   });
 
   it('offers no unit filter when nothing records a cross-tenant unit', () => {
     payload.value = makePayload();
 
-    expect(mountEditor().findComponent({ name: 'DutiableTimelineToolbar' }).props('tenantOptions')).toEqual([]);
+    expect(
+      mountEditor().findComponent({ name: 'DutiableTimelineToolbar' }).props('tenantOptions'),
+    ).toEqual([]);
   });
 
   it('warns when the payload was truncated', () => {

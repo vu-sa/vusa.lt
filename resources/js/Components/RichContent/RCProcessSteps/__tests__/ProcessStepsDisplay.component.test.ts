@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ssrRoundTrip } from '@/tests/helpers/ssrRoundTrip';
 import { waitForSelector } from '@/tests/helpers/waitForSelector';
@@ -9,7 +9,7 @@ import ProcessStepsDisplay from '../ProcessStepsDisplay.vue';
 
 function makeElement(steps: Partial<ProcessSteps['json_content'][number]>[] = []): ProcessSteps {
   return {
-    json_content: steps.map(s => ({ title: '', text: '', ...s })),
+    json_content: steps.map((s) => ({ title: '', text: '', ...s })),
     options: { columns: 3 },
   };
 }
@@ -71,7 +71,9 @@ describe('ProcessStepsDisplay — public (non-editable)', () => {
 
   it('keeps paragraph HTML step text through server render and hydration', async () => {
     const { container, hydrationWarnings, unmount } = await ssrRoundTrip(ProcessStepsDisplay, {
-      element: makeElement([{ title: 'Registracija', text: '<p>Pirma pastraipa</p><p>Antra pastraipa</p>' }]),
+      element: makeElement([
+        { title: 'Registracija', text: '<p>Pirma pastraipa</p><p>Antra pastraipa</p>' },
+      ]),
     });
 
     expect(hydrationWarnings).toEqual([]);
@@ -108,21 +110,22 @@ describe('ProcessStepsDisplay — editable (full-screen editor)', () => {
     await titleEditor.find('textarea').setValue('Naujas žingsnis');
     const titleEmitted = wrapper.emitted('update:element');
     expect(titleEmitted).toBeTruthy();
-    expect((titleEmitted!.at(-1)![0] as ProcessSteps).json_content[0]?.title).toBe('Naujas žingsnis');
+    expect((titleEmitted!.at(-1)![0] as ProcessSteps).json_content[0]?.title).toBe(
+      'Naujas žingsnis',
+    );
 
     await textEditor.find('textarea').setValue('Naujas paaiškinimas');
     const textEmitted = wrapper.emitted('update:element');
     expect(textEmitted).toBeTruthy();
-    expect((textEmitted!.at(-1)![0] as ProcessSteps).json_content[0]?.text).toBe('Naujas paaiškinimas');
+    expect((textEmitted!.at(-1)![0] as ProcessSteps).json_content[0]?.text).toBe(
+      'Naujas paaiškinimas',
+    );
   });
 
   it('renders delete button when steps > 1 and emits update:element on delete', async () => {
     const wrapper = mount(ProcessStepsDisplay, {
       props: {
-        element: makeElement([
-          { title: 'Žingsnis 1' },
-          { title: 'Žingsnis 2' },
-        ]),
+        element: makeElement([{ title: 'Žingsnis 1' }, { title: 'Žingsnis 2' }]),
         editable: true,
       },
       global: { stubs: editableStubs },

@@ -1,17 +1,17 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
-import { waitForSelector } from '@/tests/helpers/waitForSelector';
-import type { CardStack } from '@/Types/contentParts';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { waitForSelector } from '@/tests/helpers/waitForSelector';
+import { stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
+import type { CardStack } from '@/Types/contentParts';
 
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
 import CardStackDisplay from '../CardStackDisplay.vue';
 
 function makeElement(cards: Partial<CardStack['json_content'][number]>[] = []): CardStack {
   return {
-    json_content: cards.map(card => ({ icon: '', title: '', description: '', ...card })),
+    json_content: cards.map((card) => ({ icon: '', title: '', description: '', ...card })),
     options: { autoplay: false },
   };
 }
@@ -25,7 +25,11 @@ const popoverStubs = {
   // would keep the whole subtree (RCIconSelect included) out of the DOM.
   Field: { template: '<div><slot /></div>' },
   FieldLabel: { template: '<label><slot /></label>' },
-  RCIconSelect: { props: ['modelValue', 'allowNone'], emits: ['update:modelValue'], template: '<div class="rc-icon-select" />' },
+  RCIconSelect: {
+    props: ['modelValue', 'allowNone'],
+    emits: ['update:modelValue'],
+    template: '<div class="rc-icon-select" />',
+  },
 };
 
 // RCInlineText/RCAddPlaceholder/Popover/Field/RCIconSelect are lazy-loaded (see
@@ -59,8 +63,7 @@ describe('CardStackDisplay — public (non-editable)', () => {
       expect(cards[2]!.attributes('style')).toContain('z-index: 10');
       await vi.advanceTimersByTimeAsync(10000);
       expect(cards[2]!.attributes('style')).toContain('z-index: 10');
-    }
-    finally {
+    } finally {
       wrapper.unmount();
       preferences.reset();
       vi.useRealTimers();
@@ -68,27 +71,35 @@ describe('CardStackDisplay — public (non-editable)', () => {
   });
 
   it('renders the front card as plain, non-editable text', () => {
-    const wrapper = mount(CardStackDisplay, { props: { element: makeElement([{ title: 'Narystė', description: 'Prisijunk' }]) } });
+    const wrapper = mount(CardStackDisplay, {
+      props: { element: makeElement([{ title: 'Narystė', description: 'Prisijunk' }]) },
+    });
     expect(wrapper.text()).toContain('Narystė');
     expect(wrapper.text()).toContain('Prisijunk');
     expect(wrapper.find('[contenteditable]').exists()).toBe(false);
   });
 
   it('renders no add/remove controls', () => {
-    const wrapper = mount(CardStackDisplay, { props: { element: makeElement([{ title: 'A' }, { title: 'B' }]) } });
+    const wrapper = mount(CardStackDisplay, {
+      props: { element: makeElement([{ title: 'A' }, { title: 'B' }]) },
+    });
     expect(wrapper.find('[data-rc-card-stack-remove-item]').exists()).toBe(false);
   });
 });
 
 describe('CardStackDisplay — editable (full-screen editor)', () => {
   async function mountEditable(element: CardStack) {
-    const wrapper = mount(CardStackDisplay, { props: { element, editable: true, blockKey: 'stack-1' } });
+    const wrapper = mount(CardStackDisplay, {
+      props: { element, editable: true, blockKey: 'stack-1' },
+    });
     await waitForSelector(wrapper, '[contenteditable]');
     return wrapper;
   }
 
   it('renders every card title/description inline-editable', async () => {
-    const wrapper = await mountEditable(makeElement([{ title: 'Narystė', description: 'Prisijunk' }]));
+    const wrapper = await mountEditable(
+      makeElement([{ title: 'Narystė', description: 'Prisijunk' }]),
+    );
     const editable = wrapper.findAll('[contenteditable]');
     expect(editable).toHaveLength(2);
     expect(editable[0]?.text()).toBe('Narystė');
@@ -134,7 +145,7 @@ describe('CardStackDisplay — editable (full-screen editor)', () => {
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();
     const patched = emitted!.at(-1)![0] as CardStack;
-    expect(patched.json_content.map(card => card.title)).toEqual(['B']);
+    expect(patched.json_content.map((card) => card.title)).toEqual(['B']);
   });
 
   it('adds a new empty card via the add placeholder', async () => {
@@ -162,7 +173,9 @@ describe('CardStackDisplay — icon popover (full-screen editor)', () => {
   });
 
   it('clicking a background card brings it to the front and opens the popover for it', async () => {
-    const { wrapper, hotspots } = await mountEditableWithPopover(makeElement([{ title: 'A' }, { title: 'B' }]));
+    const { wrapper, hotspots } = await mountEditableWithPopover(
+      makeElement([{ title: 'A' }, { title: 'B' }]),
+    );
 
     const cards = wrapper.findAll('.perspective-1000 > div');
     await cards[1]!.trigger('click');
@@ -170,11 +183,18 @@ describe('CardStackDisplay — icon popover (full-screen editor)', () => {
     expect(hotspots.isPopoverOpen('stack-1:card')).toBe(true);
     // "B" is now the front card — its remove button is the one rendered.
     expect(cards[0]!.find('[data-rc-card-stack-remove-item]').exists()).toBe(false);
-    expect(cards[1]!.get('[data-rc-card-stack-remove-item]').attributes('aria-label')).toBe('rich-content.remove_card');
+    expect(cards[1]!.get('[data-rc-card-stack-remove-item]').attributes('aria-label')).toBe(
+      'rich-content.remove_card',
+    );
   });
 
   it('switches the current card via the popover prev/next controls and updates the icon field', async () => {
-    const { wrapper, hotspots } = await mountEditableWithPopover(makeElement([{ title: 'A', icon: 'icon-a' }, { title: 'B', icon: 'icon-b' }]));
+    const { wrapper, hotspots } = await mountEditableWithPopover(
+      makeElement([
+        { title: 'A', icon: 'icon-a' },
+        { title: 'B', icon: 'icon-b' },
+      ]),
+    );
     hotspots.openPopover('stack-1:card');
     await waitForSelector(wrapper, '.rc-icon-select');
 
@@ -188,11 +208,15 @@ describe('CardStackDisplay — icon popover (full-screen editor)', () => {
   });
 
   it('emits update:element with the patched icon for the current card', async () => {
-    const { wrapper, hotspots } = await mountEditableWithPopover(makeElement([{ title: 'A', icon: '' }]));
+    const { wrapper, hotspots } = await mountEditableWithPopover(
+      makeElement([{ title: 'A', icon: '' }]),
+    );
     hotspots.openPopover('stack-1:card');
     await waitForSelector(wrapper, '.rc-icon-select');
 
-    await wrapper.findComponent(popoverStubs.RCIconSelect).vm.$emit('update:modelValue', 'megaphone');
+    await wrapper
+      .findComponent(popoverStubs.RCIconSelect)
+      .vm.$emit('update:modelValue', 'megaphone');
 
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();

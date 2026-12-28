@@ -26,7 +26,8 @@ const states = {
 
 type State = keyof typeof states;
 
-const rows = (state: State) => (state === 'trash' ? dutyTrash : state === 'empty' ? [] : dutyRows(state !== 'reader'));
+const rows = (state: State) =>
+  state === 'trash' ? dutyTrash : state === 'empty' ? [] : dutyRows(state !== 'reader');
 
 /**
  * Staff use this collection to find duties across institutions, spot vacant seats and merge duplicate duties.
@@ -40,22 +41,36 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: dutyTrash,
-    props: state => ({
+    props: (state) => ({
       duties: paginated(rows(state)),
       deletedCount: dutyTrash.length,
       showDeleted: state === 'trash',
       dutyTypes: dutyTypeOptions,
       mergePreset: null,
     }),
-    routes: state => ({
-      ...databaseCollection('duties', rows(state), row => ({
+    routes: (state) => ({
+      ...databaseCollection('duties', rows(state), (row) => ({
         is_archived: row.is_active ? '0' : '1',
-        duty_type_id: row.types?.map(type => String(type.id)) ?? ['none'],
+        duty_type_id: row.types?.map((type) => String(type.id)) ?? ['none'],
       })),
       '/mock/api.v1.admin.duties.memberTerms': () => ({
         data: [
-          { id: 'user-1', name: 'Ieva Petrauskaitė', profile_photo_path: null, profile_photo_focal_point: null, start_date: '2026-07-01', end_date: null },
-          { id: 'user-2', name: 'Jonas Kazlauskas', profile_photo_path: null, profile_photo_focal_point: null, start_date: '2024-07-01', end_date: '2025-06-30' },
+          {
+            id: 'user-1',
+            name: 'Ieva Petrauskaitė',
+            profile_photo_path: null,
+            profile_photo_focal_point: null,
+            start_date: '2026-07-01',
+            end_date: null,
+          },
+          {
+            id: 'user-2',
+            name: 'Jonas Kazlauskas',
+            profile_photo_path: null,
+            profile_photo_focal_point: null,
+            start_date: '2024-07-01',
+            end_date: '2025-06-30',
+          },
         ],
       }),
     }),
@@ -98,7 +113,8 @@ export const DutyTypesColumn = meta.story({
     await expect(await headers.findByRole('columnheader', { name })).toBeVisible();
 
     // A closing menu releases the page a moment later.
-    const menuClosed = () => waitFor(() => expect(getComputedStyle(columns).pointerEvents).not.toBe('none'));
+    const menuClosed = () =>
+      waitFor(() => expect(getComputedStyle(columns).pointerEvents).not.toBe('none'));
     await menuClosed();
     if (!wasVisible) {
       await userEvent.click(columns);

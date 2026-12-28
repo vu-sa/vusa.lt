@@ -1,7 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
-import { useLocalCollectionSource, useTrashAwareSource, type CollectionSource } from '../useCollectionSource';
+import {
+  useLocalCollectionSource,
+  useTrashAwareSource,
+  type CollectionSource,
+} from '../useCollectionSource';
 
 interface Row {
   id: number;
@@ -18,13 +22,13 @@ const rows: Row[] = [
 function makeSource(items: Row[] = rows) {
   return useLocalCollectionSource<Row>({
     items: ref(items),
-    searchText: row => [row.name],
+    searchText: (row) => [row.name],
     defaultSort: 'name:asc',
     sortOptions: [
-      { value: 'name:asc', label: 'A–Z', by: row => row.name },
-      { value: 'name:desc', label: 'Z–A', by: row => row.name },
+      { value: 'name:asc', label: 'A–Z', by: (row) => row.name },
+      { value: 'name:desc', label: 'Z–A', by: (row) => row.name },
     ],
-    facets: [{ field: 'degree', label: 'Laipsnis', get: row => row.degree }],
+    facets: [{ field: 'degree', label: 'Laipsnis', get: (row) => row.degree }],
   });
 }
 
@@ -39,21 +43,22 @@ describe('useLocalCollectionSource', () => {
 
     source.search('ZURNAL');
 
-    expect(source.items.value.map(row => row.id)).toEqual([1]);
+    expect(source.items.value.map((row) => row.id)).toEqual([1]);
     expect(source.total.value).toBe(1);
   });
 
   it('starts with the default filters until they are cleared, and remembers the clearing', () => {
-    const make = () => useLocalCollectionSource<Row>({
-      items: ref(rows),
-      searchText: row => [row.name],
-      defaultSort: 'name:asc',
-      sortOptions: [{ value: 'name:asc', label: 'A–Z', by: row => row.name }],
-      facets: [{ field: 'degree', label: 'Laipsnis', get: row => row.degree }],
-      defaultFilters: { degree: ['MA'] },
-    });
+    const make = () =>
+      useLocalCollectionSource<Row>({
+        items: ref(rows),
+        searchText: (row) => [row.name],
+        defaultSort: 'name:asc',
+        sortOptions: [{ value: 'name:asc', label: 'A–Z', by: (row) => row.name }],
+        facets: [{ field: 'degree', label: 'Laipsnis', get: (row) => row.degree }],
+        defaultFilters: { degree: ['MA'] },
+      });
     const source = make();
-    expect(source.items.value.map(row => row.id)).toEqual([3]);
+    expect(source.items.value.map((row) => row.id)).toEqual([3]);
 
     source.clearFilters();
     expect(source.total.value).toBe(3);
@@ -63,7 +68,11 @@ describe('useLocalCollectionSource', () => {
   it('sorts with the Lithuanian collator and flips direction', () => {
     const source = makeSource();
 
-    expect(source.items.value.map(row => row.name)).toEqual(['Informacinės sistemos', 'Informatika', 'Žurnalistika']);
+    expect(source.items.value.map((row) => row.name)).toEqual([
+      'Informacinės sistemos',
+      'Informatika',
+      'Žurnalistika',
+    ]);
 
     source.setSortBy('name:desc');
 
@@ -75,12 +84,18 @@ describe('useLocalCollectionSource', () => {
 
     source.toggleFilter('degree', 'MA');
 
-    expect(source.items.value.map(row => row.id)).toEqual([3]);
+    expect(source.items.value.map((row) => row.id)).toEqual([3]);
     expect(source.facets.value[0].values).toEqual([
       { value: 'BA', label: 'BA', count: 2, isSelected: false },
       { value: 'MA', label: 'MA', count: 1, isSelected: true },
     ]);
-    expect(source.chips.value).toEqual([{ id: 'degree:MA', label: 'Laipsnis: MA', facet: { field: 'degree', label: 'Laipsnis', value: 'MA' } }]);
+    expect(source.chips.value).toEqual([
+      {
+        id: 'degree:MA',
+        label: 'Laipsnis: MA',
+        facet: { field: 'degree', label: 'Laipsnis', value: 'MA' },
+      },
+    ]);
   });
 
   it('keeps filters, sort and query in the URL and restores them', () => {
@@ -95,11 +110,15 @@ describe('useLocalCollectionSource', () => {
 
     expect(restored.query.value).toBe('info');
     expect(restored.sortBy.value).toBe('name:desc');
-    expect(restored.items.value.map(row => row.id)).toEqual([2]);
+    expect(restored.items.value.map((row) => row.id)).toEqual([2]);
   });
 
   it('shows 50 at a time and loads the next 50 on demand', () => {
-    const many = Array.from({ length: 120 }, (_, index) => ({ id: index, name: `Programa ${String(index).padStart(3, '0')}`, degree: 'BA' }));
+    const many = Array.from({ length: 120 }, (_, index) => ({
+      id: index,
+      name: `Programa ${String(index).padStart(3, '0')}`,
+      degree: 'BA',
+    }));
     const source = makeSource(many);
 
     expect(source.items.value).toHaveLength(50);

@@ -1,7 +1,11 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'banner'), href: route('banners.create') } : undefined"
-    :row-actions="item => rowActions(item)"
+    :create-action="
+      canCreate && !isDeleted
+        ? { label: entityText('new', 'banner'), href: route('banners.create') }
+        : undefined
+    "
+    :row-actions="(item) => rowActions(item)"
     :source
     collection="banners"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
@@ -16,10 +20,14 @@
     :quick-filters
     :search-placeholder="entityText('search', 'banner')"
     @row-action="(item, key) => deleteActions.select(key)"
-    @quick-filter="id => source.toggleFilter(id, '1')"
+    @quick-filter="(id) => source.toggleFilter(id, '1')"
   >
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => deleteActions.select(key)">
+      <CollectionRow
+        :actions="recordActions"
+        class="px-3 py-2.5 sm:px-4"
+        @select="(key) => deleteActions.select(key)"
+      >
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <HoverCard v-if="item.image_url" :open-delay="150">
             <HoverCardTrigger as-child>
@@ -28,14 +36,17 @@
                 class="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
                 :aria-label="`${$t('common.view')} · ${item.title}`"
               >
-                <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
+                <img :src="item.image_url" :alt="item.title" class="size-full object-cover" />
               </button>
             </HoverCardTrigger>
             <HoverCardContent class="w-80 overflow-hidden p-2 sm:w-96">
-              <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
+              <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain" />
             </HoverCardContent>
           </HoverCard>
-          <div v-else class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
+          <div
+            v-else
+            class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground"
+          >
             <ImageIcon class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
@@ -48,10 +59,14 @@
               >
                 {{ item.title }}
               </Link>
-              <span v-else class="truncate font-semibold text-muted-foreground">{{ item.title }}</span>
+              <span v-else class="truncate font-semibold text-muted-foreground">{{
+                item.title
+              }}</span>
             </div>
             <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span v-if="item.tenant?.shortname" class="font-medium">{{ item.tenant.shortname }}</span>
+              <span v-if="item.tenant?.shortname" class="font-medium">{{
+                item.tenant.shortname
+              }}</span>
               <span v-if="item.tenant?.shortname && item.link_url">·</span>
               <a
                 v-if="item.link_url"
@@ -67,7 +82,9 @@
           </div>
         </div>
         <template #lead>
-          <CollectionStatusIcon :status="item.is_active ? bannerStatuses.active : bannerStatuses.inactive" />
+          <CollectionStatusIcon
+            :status="item.is_active ? bannerStatuses.active : bannerStatuses.inactive"
+          />
         </template>
       </CollectionRow>
     </template>
@@ -81,25 +98,32 @@
               class="size-8 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
               :aria-label="`${$t('common.view')} · ${item.title}`"
             >
-              <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
+              <img :src="item.image_url" :alt="item.title" class="size-full object-cover" />
             </button>
           </HoverCardTrigger>
           <HoverCardContent class="w-80 overflow-hidden p-2 sm:w-96">
-            <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
+            <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain" />
           </HoverCardContent>
         </HoverCard>
-        <div v-else class="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
+        <div
+          v-else
+          class="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground"
+        >
           <ImageIcon class="size-4" />
         </div>
         <Link
           v-if="!isDeleted && rowAbilities.can(item.id, 'update')"
           :href="route('banners.edit', item.id)"
           data-collection-open
-          class="block min-w-0 whitespace-normal wrap-anywhere font-semibold hover:text-brand"
+          class="block min-w-0 font-semibold wrap-anywhere whitespace-normal hover:text-brand"
         >
           {{ item.title }}
         </Link>
-        <span v-else class="block min-w-0 whitespace-normal wrap-anywhere font-semibold text-muted-foreground">{{ item.title }}</span>
+        <span
+          v-else
+          class="block min-w-0 font-semibold wrap-anywhere whitespace-normal text-muted-foreground"
+          >{{ item.title }}</span
+        >
       </div>
 
       <div v-else-if="column.key === 'link_url'" class="truncate">
@@ -126,7 +150,7 @@
         :model-value="item.is_active ? 'active' : 'inactive'"
         :options="statusOptions"
         :editable="rowAbilities.can(item.id, 'update') && !isDeleted"
-        @update:model-value="value => updateStatus(item, value === 'active')"
+        @update:model-value="(value) => updateStatus(item, value === 'active')"
       />
     </template>
 
@@ -136,37 +160,46 @@
         :icon="BannerIcon"
         :title="emptyTitle"
         :description="emptyDescription"
-        :action-label="canCreate && !isDeleted && !isFiltered ? entityText('new', 'banner') : undefined"
+        :action-label="
+          canCreate && !isDeleted && !isFiltered ? entityText('new', 'banner') : undefined
+        "
         @action="router.visit(route('banners.create'))"
       />
     </template>
   </CollectionPage>
-  <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
+  <CollectionConfirmAction
+    :dialog="deleteActions.dialog.value"
+    @confirm="deleteActions.confirm"
+    @cancel="deleteActions.pending.value = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink, Image as ImageIcon, Pencil } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { useRowAbilities } from '@/Composables/useRowAbilities';
-import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
-import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionStatusIcon from '@/Components/Collection/CollectionStatusIcon.vue';
 import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
+import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
+import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
-import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
-import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import { BannerIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
+import {
+  useDatabaseCollectionSource,
+  type DatabaseFacetDefinition,
+} from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { bannerStatuses } from '@/Constants/statusIcons';
-import { BannerIcon } from '@/Components/icons';
-import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
-import { safeHref } from '@/Utils/safeHref';
 import { entityText } from '@/Utils/entityText';
+import { safeHref } from '@/Utils/safeHref';
 
 type BannerRow = App.Entities.Banner;
 
@@ -182,8 +215,6 @@ const props = defineProps<{
       to: number;
     };
   };
-  filters?: Record<string, unknown>;
-  sorting?: { id: string; desc: boolean }[];
   showDeleted?: boolean;
   deletedCount?: number;
 }>();
@@ -192,22 +223,33 @@ const isDeleted = computed(() => Boolean(props.showDeleted));
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.banner));
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.banner));
 
-const rowActions = (item: BannerRow): CollectionRowAction[] => isDeleted.value
-  ? deleteActions.rowActions(item, item.title, true)
-  : rowAbilities.can(item.id, 'update')
-    ? [{ key: 'edit', role: 'edit', label: $t('common.edit'), icon: Pencil, href: route('banners.edit', item.id) }]
-    : [];
+const rowActions = (item: BannerRow): CollectionRowAction[] =>
+  isDeleted.value
+    ? deleteActions.rowActions(item, item.title, true)
+    : rowAbilities.can(item.id, 'update')
+      ? [
+          {
+            key: 'edit',
+            role: 'edit',
+            label: $t('common.edit'),
+            icon: Pencil,
+            href: route('banners.edit', item.id),
+          },
+        ]
+      : [];
 
 const bannerKey = (item: BannerRow) => String(item.id);
-const facets: DatabaseFacetDefinition[] = [{
-  field: 'is_active',
-  label: $t('Būsena'),
-  single: true,
-  values: [
-    { value: '1', label: $t('Aktyvus') },
-    { value: '0', label: $t('Neaktyvus') },
-  ],
-}];
+const facets: DatabaseFacetDefinition[] = [
+  {
+    field: 'is_active',
+    label: $t('Būsena'),
+    single: true,
+    values: [
+      { value: '1', label: $t('Aktyvus') },
+      { value: '0', label: $t('Neaktyvus') },
+    ],
+  },
+];
 
 const source = useDatabaseCollectionSource<BannerRow>({
   endpoint: route('api.v1.admin.banners.index'),
@@ -233,7 +275,9 @@ const source = useDatabaseCollectionSource<BannerRow>({
   facets,
 });
 
-const rowAbilities = useRowAbilities('banners', () => isDeleted.value ? [] : source.items.value.map(item => item.id));
+const rowAbilities = useRowAbilities('banners', () =>
+  isDeleted.value ? [] : source.items.value.map((item) => item.id),
+);
 
 const statusOptions = [
   { value: 'active', status: bannerStatuses.active },
@@ -242,11 +286,15 @@ const statusOptions = [
 
 function updateStatus(item: BannerRow, active: boolean): void {
   const undo = source.patchItems([String(item.id)], { is_active: active });
-  router.patch(route('banners.updateStatus', item.id), { is_active: active }, {
-    preserveScroll: true,
-    preserveState: true,
-    onError: undo,
-  });
+  router.patch(
+    route('banners.updateStatus', item.id),
+    { is_active: active },
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onError: undo,
+    },
+  );
 }
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => {
@@ -254,7 +302,18 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
     return [];
   }
 
-  return [{ id: 'is_active', label: quickFilterLabel($t('Aktyvus'), source.facets?.value.find(facet => facet.field === 'is_active')?.values.find(option => option.value === '1')?.count ?? 0), active: source.filters.value.is_active === '1' }];
+  return [
+    {
+      id: 'is_active',
+      label: quickFilterLabel(
+        $t('Aktyvus'),
+        source.facets?.value
+          .find((facet) => facet.field === 'is_active')
+          ?.values.find((option) => option.value === '1')?.count ?? 0,
+      ),
+      active: source.filters.value.is_active === '1',
+    },
+  ];
 });
 
 const columns = computed<CollectionColumn[]>(() => [
@@ -264,14 +323,22 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'is_active', label: $t('Būsena'), class: 'w-28', sortField: 'is_active' },
 ]);
 
-const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
+const isFiltered = computed(
+  () => source.query.value.trim() !== '' || source.activeFilterCount.value > 0,
+);
 const emptyTitle = computed(() => {
   if (isFiltered.value) return undefined;
   return isDeleted.value ? entityText('empty_trash', 'banner') : entityText('empty', 'banner');
 });
-const emptyDescription = computed(() => isFiltered.value || isDeleted.value
-  ? undefined
-  : $t('Sukurk pirmąjį banerį, kad jis būtų rodomas svetainėje.'));
+const emptyDescription = computed(() =>
+  isFiltered.value || isDeleted.value
+    ? undefined
+    : $t('Sukurk pirmąjį banerį, kad jis būtų rodomas svetainėje.'),
+);
 
-const deleteActions = useCollectionRecordActions<BannerRow>({ source, routePrefix: 'banners', canForceDelete: () => canForceDelete.value });
+const deleteActions = useCollectionRecordActions<BannerRow>({
+  source,
+  routePrefix: 'banners',
+  canForceDelete: () => canForceDelete.value,
+});
 </script>

@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
+import { beforeEach, expect, it, vi } from 'vite-plus/test';
 import { defineComponent } from 'vue';
-import { beforeEach, expect, it, vi } from 'vitest';
 
 import { SheetForm } from '@/Components/Patterns';
 import { commonStubs } from '@/tests/stubs';
@@ -16,13 +16,31 @@ beforeEach(() => vi.clearAllMocks());
 const InstitutionSelectDialog = defineComponent({
   name: 'InstitutionSelectDialog',
   emits: ['confirm', 'update:open'],
-  template: '<div><slot name="trigger" /><button type="button" data-testid="pick" @click="$emit(\'confirm\', [{ recordId: \'01inst\', title: \'Senatas\' }])">pick</button></div>',
+  template:
+    '<div><slot name="trigger" /><button type="button" data-testid="pick" @click="$emit(\'confirm\', [{ recordId: \'01inst\', title: \'Senatas\' }])">pick</button></div>',
 });
 
 it('adds an institution picked in the dialog without saving the sheet', async () => {
   const wrapper = mount(WikiSubjectsSheet, {
-    props: { open: false, itemId: 'item-1', subjects: [], institutionTypes: [], dutyTypes: [], kind: KnowledgeItemKind.Term },
-    global: { stubs: { ...commonStubs, Sheet: commonStubs.Dialog, SheetContent: commonStubs.DialogContent, SheetHeader: commonStubs.DialogHeader, SheetTitle: commonStubs.DialogTitle, SheetDescription: commonStubs.DialogDescription, InstitutionSelectDialog } },
+    props: {
+      open: false,
+      itemId: 'item-1',
+      subjects: [],
+      institutionTypes: [],
+      dutyTypes: [],
+      kind: KnowledgeItemKind.Term,
+    },
+    global: {
+      stubs: {
+        ...commonStubs,
+        Sheet: commonStubs.Dialog,
+        SheetContent: commonStubs.DialogContent,
+        SheetHeader: commonStubs.DialogHeader,
+        SheetTitle: commonStubs.DialogTitle,
+        SheetDescription: commonStubs.DialogDescription,
+        InstitutionSelectDialog,
+      },
+    },
   });
   await wrapper.setProps({ open: true });
   const form = vi.mocked(useForm).mock.results[0]!.value;

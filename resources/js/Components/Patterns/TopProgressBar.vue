@@ -8,10 +8,9 @@
     :aria-valuenow="isIndeterminate ? undefined : boundedValue"
     :aria-busy="isActive"
     :aria-label
-    :class="cn(
-      'pointer-events-none relative h-0.5 w-full overflow-hidden bg-transparent',
-      props.class,
-    )"
+    :class="
+      cn('pointer-events-none relative h-0.5 w-full overflow-hidden bg-transparent', props.class)
+    "
   >
     <!-- Determinate progress track -->
     <div
@@ -21,17 +20,14 @@
     />
 
     <!-- Indeterminate hairline progress bar -->
-    <div
-      v-else
-      class="top-progress-indeterminate h-full bg-brand-fill"
-    />
+    <div v-else class="top-progress-indeterminate h-full bg-brand-fill" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 import type { HTMLAttributes } from 'vue';
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -43,7 +39,6 @@ interface Props {
   class?: HTMLAttributes['class'];
 }
 
-/* eslint-disable vue/no-boolean-default */
 const props = withDefaults(defineProps<Props>(), {
   indeterminate: true,
   active: true,
@@ -51,7 +46,6 @@ const props = withDefaults(defineProps<Props>(), {
   label: undefined,
   class: undefined,
 });
-/* eslint-enable vue/no-boolean-default */
 
 const isIndeterminate = computed(() => props.indeterminate);
 const isActive = computed(() => props.active);

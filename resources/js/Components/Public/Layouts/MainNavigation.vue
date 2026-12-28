@@ -3,7 +3,9 @@
        the same token renders a visibly different RGB depending on what's behind it — this header
        sits on bg-background/90 while SecondMenu below sits on bg-secondary/50. --border-opaque
        (surface.css) flattens that into a fixed color so the two borders read as the same weight. -->
-  <header class="fixed inset-x-0 top-0 z-50 border-b border-(--border-opaque) bg-background/90 backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none">
+  <header
+    class="fixed inset-x-0 top-0 z-50 border-b border-(--border-opaque) bg-background/90 backdrop-blur-sm [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none"
+  >
     <!-- Primary bar. `relative` so the mega-menu panel positions against this row and spans the
          full header width. -->
     <div class="relative mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-6 lg:px-8">
@@ -47,11 +49,15 @@
            phone — they overflowed the bar and pushed the menu button itself off-screen — and all
            three are already in the menu panel's footer, so nothing is lost by collapsing them
            into it. -->
-      <div class="flex shrink-0 items-center gap-2 max-lg:ml-auto [[data-a11y-font-scale=xl]_&]:ml-auto">
+      <div
+        class="flex shrink-0 items-center gap-2 max-lg:ml-auto [[data-a11y-font-scale=xl]_&]:ml-auto"
+      >
         <SearchButton size="icon" :class="cn(navButtonClass, 'max-lg:hidden')" />
         <AccessibilityMenu :class="cn(navButtonClass, 'max-lg:hidden')" />
         <DarkModeSwitch size="icon" :class="cn(navButtonClass, 'max-lg:hidden')" />
-        <MobileNavigation :class="cn(navButtonClass, 'lg:hidden [[data-a11y-font-scale=xl]_&]:!flex')" />
+        <MobileNavigation
+          :class="cn(navButtonClass, 'lg:hidden [[data-a11y-font-scale=xl]_&]:!flex')"
+        />
       </div>
     </div>
 
@@ -64,9 +70,9 @@ import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { AccessibilityMenu, HeaderWordmark } from '@/Components/Public/Base';
-import { cn } from '@/Utils/Shadcn/utils';
 import DarkModeSwitch from '@/Components/Shared/DarkModeButton.vue';
 import { useSecondMenu } from '@/Composables/useSecondMenu';
+import { cn } from '@/Utils/Shadcn/utils';
 
 import MainMenu from '../Nav/MainMenu.vue';
 import MobileNavigation from '../Nav/Mobile/MobileNavigation.vue';
@@ -75,17 +81,15 @@ import SearchButton from '../Nav/SearchButton.vue';
 import SecondMenu from '../Nav/SecondMenu.vue';
 import SmartLink from '../SmartLink.vue';
 
-defineProps<{
-  isThemeDark: boolean;
-}>();
+defineProps<{}>();
 
 const page = usePage();
 
 const { hasSecondMenu } = useSecondMenu();
 
 /** The ghost variant's dark hover utilities need matching public overrides. */
-const navButtonClass = 'border border-border text-foreground/70 transition-colors duration-200 '
-  + 'hover:border-brand hover:bg-transparent hover:text-brand '
-  + 'dark:hover:bg-transparent dark:hover:text-brand';
-
+const navButtonClass =
+  'border border-border text-foreground/70 transition-colors duration-200 ' +
+  'hover:border-brand hover:bg-transparent hover:text-brand ' +
+  'dark:hover:bg-transparent dark:hover:text-brand';
 </script>

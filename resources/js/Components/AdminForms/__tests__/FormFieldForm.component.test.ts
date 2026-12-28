@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { stubSheetForm } from '@/tests/stubs';
 
@@ -29,12 +29,18 @@ function createWrapper(overrides = {}, hasRegistrations = false) {
       },
       hasRegistrations,
       savedField: hasRegistrations ? { is_required: false, ...overrides } : undefined,
-      fieldModels: [{ value: 'tenant', label: 'Padaliniai' }, { value: 'institution', label: 'Institucijos' }],
+      fieldModels: [
+        { value: 'tenant', label: 'Padaliniai' },
+        { value: 'institution', label: 'Institucijos' },
+      ],
     },
     global: {
       stubs: {
         SheetForm: stubSheetForm,
-        TiptapEditor: { props: ['modelValue'], template: '<textarea data-testid="description" :value="modelValue" />' },
+        TiptapEditor: {
+          props: ['modelValue'],
+          template: '<textarea data-testid="description" :value="modelValue" />',
+        },
       },
     },
   });
@@ -44,7 +50,7 @@ function createWrapper(overrides = {}, hasRegistrations = false) {
 
 beforeEach(() => vi.mocked(useForm).mockImplementation(real.useForm));
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
   vi.restoreAllMocks();
 });
 
@@ -82,7 +88,10 @@ describe('form field native selects', () => {
 
     const submit = wrapper.get('form');
     await submit.trigger('submit');
-    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ use_model_options: true, is_required: true });
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      use_model_options: true,
+      is_required: true,
+    });
   });
 
   it('keeps field types locked once registrations exist', () => {
@@ -92,10 +101,13 @@ describe('form field native selects', () => {
   });
 
   it('keeps saved option values and lets new choices remain editable before saving the form', async () => {
-    const wrapper = createWrapper({
-      type: 'enum',
-      options: [{ value: 'original', label: { lt: 'Pirmas', en: 'First' } }],
-    }, true);
+    const wrapper = createWrapper(
+      {
+        type: 'enum',
+        options: [{ value: 'original', label: { lt: 'Pirmas', en: 'First' } }],
+      },
+      true,
+    );
 
     expect(wrapper.get('#is_required').attributes('disabled')).toBeDefined();
     expect(wrapper.find('[data-dynamic-list-row] button').exists()).toBe(false);
@@ -117,14 +129,26 @@ describe('form field native selects', () => {
 
   it('locks one draft choice per equivalent saved value', async () => {
     const label = { lt: 'Pasirinkimas', en: 'Choice' };
-    const wrapper = createWrapper({
-      type: 'enum',
-      options: [{ value: '1', label }, { value: '', label }, { value: '1', label }],
-    }, true);
+    const wrapper = createWrapper(
+      {
+        type: 'enum',
+        options: [
+          { value: '1', label },
+          { value: '', label },
+          { value: '1', label },
+        ],
+      },
+      true,
+    );
 
     await wrapper.setProps({
       open: false,
-      savedField: { options: [{ value: 1, label }, { value: null, label }] },
+      savedField: {
+        options: [
+          { value: 1, label },
+          { value: null, label },
+        ],
+      },
     });
     await wrapper.setProps({ open: true });
 
@@ -135,7 +159,10 @@ describe('form field native selects', () => {
   });
 
   it('locks the model source on an answered field', async () => {
-    const wrapper = createWrapper({ type: 'enum', use_model_options: true, option_source: 'institution' }, true);
+    const wrapper = createWrapper(
+      { type: 'enum', use_model_options: true, option_source: 'institution' },
+      true,
+    );
     await wrapper.get('button[aria-expanded]').trigger('click');
 
     expect(wrapper.get('#use_model_options').attributes('disabled')).toBeDefined();
@@ -143,7 +170,11 @@ describe('form field native selects', () => {
   });
 
   it('edits every translatable text in the language the sheet switch shows', async () => {
-    const wrapper = createWrapper({ type: 'enum', options: [{ value: 'a', label: { lt: 'Taip', en: '' } }], placeholder: null });
+    const wrapper = createWrapper({
+      type: 'enum',
+      options: [{ value: 'a', label: { lt: 'Taip', en: '' } }],
+      placeholder: null,
+    });
 
     await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
     await wrapper.get('#form-field-label').setValue('Question?');

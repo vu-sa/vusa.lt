@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
@@ -12,23 +12,45 @@ afterEach(restoreGlobals);
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const mountSettings = (canEdit = true, typeCount = 0) => mount(EditSystemPurposesSettings, {
-  props: {
-    canEdit,
-    purposes: [{ key: 'reservation_handling', label: 'Rezervacijų administravimas', drives: 'Gavėjai', responsibility_id: 'role-1' }],
-    responsibilities: [{ id: 'role-1', title: 'Rezervacijų administravimas' }],
-    dutyTypes: typeCount ? [{ key: 'coordinator', label: 'Koordinatoriai', drives: 'Viešieji kontaktai', type_id: 1, effective_type_id: 1 }] : [],
-    boardTypeId: null,
-    institutionTypeOptions: [],
-    dutyTypeOptions: Array.from({ length: typeCount }, (_, index) => ({ id: index + 1, title: `Tipas ${index + 1}`, parent_id: null })),
-  },
-  global: {
-    stubs: {
-      FormPage: { template: '<form><slot /></form>' },
-      FormPanel: { template: '<section><slot /></section>' },
+const mountSettings = (canEdit = true, typeCount = 0) =>
+  mount(EditSystemPurposesSettings, {
+    props: {
+      canEdit,
+      purposes: [
+        {
+          key: 'reservation_handling',
+          label: 'Rezervacijų administravimas',
+          drives: 'Gavėjai',
+          responsibility_id: 'role-1',
+        },
+      ],
+      responsibilities: [{ id: 'role-1', title: 'Rezervacijų administravimas' }],
+      dutyTypes: typeCount
+        ? [
+            {
+              key: 'coordinator',
+              label: 'Koordinatoriai',
+              drives: 'Viešieji kontaktai',
+              type_id: 1,
+              effective_type_id: 1,
+            },
+          ]
+        : [],
+      boardTypeId: null,
+      institutionTypeOptions: [],
+      dutyTypeOptions: Array.from({ length: typeCount }, (_, index) => ({
+        id: index + 1,
+        title: `Tipas ${index + 1}`,
+        parent_id: null,
+      })),
     },
-  },
-});
+    global: {
+      stubs: {
+        FormPage: { template: '<form><slot /></form>' },
+        FormPanel: { template: '<section><slot /></section>' },
+      },
+    },
+  });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,7 +71,9 @@ describe('field validation descriptions', () => {
 
     for (const [id, key, hint] of fields) {
       const control = wrapper.get(`select#${id}, input#${id}`);
-      expect(wrapper.get<HTMLLabelElement>(`label[for="${id}"]`).element.control).toBe(control.element);
+      expect(wrapper.get<HTMLLabelElement>(`label[for="${id}"]`).element.control).toBe(
+        control.element,
+      );
       expect(control.attributes('aria-invalid')).toBe('true');
       const [hintId, errorId] = control.attributes('aria-describedby')!.split(' ');
       expect(wrapper.get(`#${hintId}`).text()).toBe(hint);

@@ -37,20 +37,27 @@ export const RELATED_TRASH_ENTITIES = {
 
 export type RelatedTrashCollection = keyof typeof RELATED_TRASH_ENTITIES;
 
-export const hasRelatedTrash = (collection: string): collection is RelatedTrashCollection => collection in RELATED_TRASH_ENTITIES;
+export const hasRelatedTrash = (collection: string): collection is RelatedTrashCollection =>
+  collection in RELATED_TRASH_ENTITIES;
 
-export const relatedKey = (item: Pick<RelatedTrashItem, 'collection' | 'id'>) => `${item.collection}:${item.id}`;
+export const relatedKey = (item: Pick<RelatedTrashItem, 'collection' | 'id'>) =>
+  `${item.collection}:${item.id}`;
 
 /** The keys ticked when the dialog opens. A record listed twice shares one tick. */
 export function initiallyTicked(items: RelatedTrashItem[]): Set<string> {
-  return new Set(items.flatMap(item => [
-    ...(item.ticked ? [relatedKey(item)] : []),
-    ...initiallyTicked(item.children),
-  ]));
+  return new Set(
+    items.flatMap((item) => [
+      ...(item.ticked ? [relatedKey(item)] : []),
+      ...initiallyTicked(item.children),
+    ]),
+  );
 }
 
 /** What comes back: ticked or required, and under something that comes back too. */
-export function chosenRecords(items: RelatedTrashItem[], ticked: ReadonlySet<string>): Map<string, RelatedTrashItem> {
+export function chosenRecords(
+  items: RelatedTrashItem[],
+  ticked: ReadonlySet<string>,
+): Map<string, RelatedTrashItem> {
   const chosen = new Map<string, RelatedTrashItem>();
 
   for (const item of items) {

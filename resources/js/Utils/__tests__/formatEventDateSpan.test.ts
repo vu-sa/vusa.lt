@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import { formatEventDateSpan } from '@/Utils/dateTime';
 import { LocaleEnum } from '@/Types/enums';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 
 describe('formatEventDateSpan', () => {
   it('renders a single timed instant as a date plus a time', () => {
@@ -101,8 +101,12 @@ describe('formatEventDateSpan', () => {
   // The backend sends Europe/Vilnius wall-clock strings; a browser or SSR server in another zone
   // must not shift them. Vitest runs in UTC.
   it('reads zone-less backend strings as Vilnius time, whatever the runtime zone', () => {
-    expect(formatEventDateSpan('2026-08-25 23:30', null, { locale: LocaleEnum.LT }).secondary).toBe('23:30');
-    expect(formatEventDateSpan('2026-08-25T20:30:00Z', null, { locale: LocaleEnum.LT }).secondary).toBe('23:30');
+    expect(formatEventDateSpan('2026-08-25 23:30', null, { locale: LocaleEnum.LT }).secondary).toBe(
+      '23:30',
+    );
+    expect(
+      formatEventDateSpan('2026-08-25T20:30:00Z', null, { locale: LocaleEnum.LT }).secondary,
+    ).toBe('23:30');
   });
 
   it('counts days by the Vilnius calendar', () => {

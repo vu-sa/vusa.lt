@@ -34,7 +34,7 @@ Token values live in `theme/base-tokens.css`, and Tailwind utility aliases live 
 - A chart mark is `--plot-*` with its `-ink`: `good`/`mid`/`bad` judge, `a…e` only tell series apart.
 - No palette hues (`zinc-500`, `red-600`): `admin-redesign/no-raw-hue` blocks them. White and black stay for contrast over a photo. d3 charts take `var(--…)` from `Graphs/ganttColors.ts`, so they follow the theme without a redraw.
 Picking a status role: healthy default → no badge, unless a column or fact exists to state that status; draft, cancelled or archived → neutral; submitted or upcoming → info; in progress → progress; needs action or missing info → attention; done or approved → success; overdue, rejected or failed → danger. Never colour alone. No large coloured surfaces except the neutral ink band.
-Gates: `designTokens.test.ts` guards the token list (both themes, cat hues ≥25° apart, every declared token has a use); `Patterns/DesignTokens.stories.ts` (a11y `error`) guards 4.5:1 contrast via `npm run test:storybook`.
+Gates: `designTokens.test.ts` guards the token list (both themes, cat hues ≥25° apart, every declared token has a use); `Patterns/DesignTokens.stories.ts` (a11y `error`) guards 4.5:1 contrast via `npx vp run test:storybook`.
 
 ## Type: one typeface, one label weight, `text-2xs` as the floor
 - Atkinson everywhere. `font-mono` is admin only and only for machine text (shortcut, slug, URL, permission name, password, typed confirmation); a count takes `tabular-nums`.

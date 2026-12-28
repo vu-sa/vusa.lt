@@ -16,7 +16,10 @@
     :updated-at="isCreate ? undefined : quickLink?.updated_at"
     @submit="emit('submit:form', form)"
   >
-    <template v-if="!isCreate && (quickLink.is_important || quickLink.is_active === false)" #title-status>
+    <template
+      v-if="!isCreate && (quickLink.is_important || quickLink.is_active === false)"
+      #title-status
+    >
       <StatusBadge v-if="quickLink.is_active === false" :status="quickLinkStatuses.inactive" />
       <StatusBadge v-if="quickLink.is_important" :status="importantStatus" />
     </template>
@@ -24,14 +27,17 @@
     <div class="space-y-6">
       <QuickLinkPreview v-if="!isWide" :quick-link="form" :tenant-name />
 
-      <LinkField id="link" v-model="form.link" :label="$t('Nuoroda')" required :error="form.errors.link" :topic-options @linked="fillTitle" />
-
-      <FormFieldWrapper
-        id="text"
-        :label="$t('Mygtuko tekstas')"
+      <LinkField
+        id="link"
+        v-model="form.link"
+        :label="$t('Nuoroda')"
         required
-        :error="form.errors.text"
-      >
+        :error="form.errors.link"
+        :topic-options
+        @linked="fillTitle"
+      />
+
+      <FormFieldWrapper id="text" :label="$t('Mygtuko tekstas')" required :error="form.errors.text">
         <Input
           id="text"
           v-model="form.text"
@@ -41,7 +47,11 @@
       </FormFieldWrapper>
 
       <FormFieldWrapper id="icon" :label="$t('Ikona')" :error="form.errors.icon">
-        <IconPicker id="icon" :icon="form.icon || null" @update:icon="value => form.icon = value" />
+        <IconPicker
+          id="icon"
+          :icon="form.icon || null"
+          @update:icon="(value) => (form.icon = value)"
+        />
       </FormFieldWrapper>
     </div>
 
@@ -82,27 +92,30 @@
     </template>
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
-      <FormDangerZone
-        entity="quickLink"
-        :name="form.text"
-        @confirm="emit('delete')"
-      />
+      <FormDangerZone entity="quickLink" :name="form.text" @confirm="emit('delete')" />
     </template>
   </FormPage>
 </template>
 
 <script setup lang="ts">
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
+import { LayoutGrid, Star } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { LayoutGrid, Star } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import IconPicker from '@/Components/AdminForms/IconPicker.vue';
 import LinkField, { type LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormCheckboxRow, FormDangerZone, FormPanel, FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
+import {
+  FormCheckboxRow,
+  FormDangerZone,
+  FormPanel,
+  FormSegmentedControl,
+  StatusBadge,
+  type FormSegmentOption,
+} from '@/Components/Patterns';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Input } from '@/Components/ui/input';
 import { useAtLeast } from '@/Composables/useAtLeast';
@@ -112,16 +125,32 @@ import { entityText } from '@/Utils/entityText';
 
 import QuickLinkPreview from './QuickLinkPreview.vue';
 
-const props = withDefaults(defineProps<{
-  quickLink: Partial<Pick<App.Entities.QuickLink, 'id' | 'text' | 'link' | 'lang' | 'icon' | 'is_active' | 'is_important' | 'created_at' | 'updated_at'>> & { tenant_id?: number | null };
-  tenantOptions: Record<string, unknown>[];
-  topicOptions?: LinkTopicOption[];
-  rememberKey?: string;
-  enableDelete?: boolean;
-}>(), {
-  topicOptions: () => [],
-  rememberKey: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    quickLink: Partial<
+      Pick<
+        App.Entities.QuickLink,
+        | 'id'
+        | 'text'
+        | 'link'
+        | 'lang'
+        | 'icon'
+        | 'is_active'
+        | 'is_important'
+        | 'created_at'
+        | 'updated_at'
+      >
+    > & { tenant_id?: number | null };
+    tenantOptions: Record<string, unknown>[];
+    topicOptions?: LinkTopicOption[];
+    rememberKey?: string;
+    enableDelete?: boolean;
+  }>(),
+  {
+    topicOptions: () => [],
+    rememberKey: undefined,
+  },
+);
 
 const emit = defineEmits<{
   (event: 'submit:form', form: unknown): void;
@@ -130,13 +159,21 @@ const emit = defineEmits<{
 
 const isCreate = computed(() => !props.quickLink?.id || props.rememberKey === 'CreateQuickLink');
 
-type QuickLinkFormData = Pick<App.Entities.QuickLink, 'icon' | 'is_active' | 'is_important' | 'tenant_id'> & { text: string; link: string; lang: string };
+type QuickLinkFormData = Pick<
+  App.Entities.QuickLink,
+  'icon' | 'is_active' | 'is_important' | 'tenant_id'
+> & { text: string; link: string; lang: string };
 
 const createForm = useForm as unknown as (...args: unknown[]) => InertiaForm<QuickLinkFormData>;
-const form = props.rememberKey ? createForm(props.rememberKey, props.quickLink) : createForm(props.quickLink);
+const form = props.rememberKey
+  ? createForm(props.rememberKey, props.quickLink)
+  : createForm(props.quickLink);
 
 const barTitle = computed(() =>
-  isCreate.value ? entityText('new', 'quickLink') : (props.quickLink.text?.trim() || $t('Greitoji nuoroda')));
+  isCreate.value
+    ? entityText('new', 'quickLink')
+    : props.quickLink.text?.trim() || $t('Greitoji nuoroda'),
+);
 
 const importantStatus: StatusPresentation = {
   label: $t('Svarbi'),
@@ -150,11 +187,16 @@ const langOptions: FormSegmentOption<'lt' | 'en'>[] = [
 ];
 
 const tenantList = computed(() => props.tenantOptions as unknown as App.Entities.Tenant[]);
-const tenantName = computed(() => $t(tenantList.value.find(tenant => tenant.id === form.tenant_id)?.shortname ?? 'VU SA'));
+const tenantName = computed(() =>
+  $t(tenantList.value.find((tenant) => tenant.id === form.tenant_id)?.shortname ?? 'VU SA'),
+);
 const isWide = useAtLeast('lg');
-const fillTitle = useTitleFromLink(() => form.text, (title) => {
-  form.text = title;
-});
+const fillTitle = useTitleFromLink(
+  () => form.text,
+  (title) => {
+    form.text = title;
+  },
+);
 
 defineExpose({
   form,

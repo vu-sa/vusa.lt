@@ -21,39 +21,61 @@ interface AdminPageOptions extends FormStageOptions {
 /** `AdminNavigationCatalog::for()` as a super admin gets it. */
 export const everyWorkspace = catalog.workspaces as unknown as AdminWorkspace[];
 
-const REPRESENTATIVE_ACTIONS = ['new_meeting', 'no_meeting', 'complete_meeting', 'new_problem', 'new_reservation'];
+const REPRESENTATIVE_ACTIONS = [
+  'new_meeting',
+  'no_meeting',
+  'complete_meeting',
+  'new_problem',
+  'new_reservation',
+];
 
 /** What a student representative opens. */
 export const representativeWorkspaces: AdminWorkspace[] = everyWorkspace
   .filter(({ key }) => ['pradzia', 'atstovavimas', 'rezervacijos', 'wiki'].includes(key))
-  .map(workspace => ({ ...workspace, createActions: workspace.createActions.filter(({ key }) => REPRESENTATIVE_ACTIONS.includes(key)) }));
+  .map((workspace) => ({
+    ...workspace,
+    createActions: workspace.createActions.filter(({ key }) =>
+      REPRESENTATIVE_ACTIONS.includes(key),
+    ),
+  }));
 
-const adminLayout = (routeName?: string, routeParams?: RouteParams): Decorator => (_story, { parameters }) => ({
-  components: {
-    AdminStoryPage: defineComponent({
-      components: { AdminLayout },
-      setup() {
-        Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false, ...parameters.inertia });
-        setCurrentRoute(routeName, routeParams);
-        const clearAddress = trackPageAddress();
+const adminLayout =
+  (routeName?: string, routeParams?: RouteParams): Decorator =>
+  (_story, { parameters }) => ({
+    components: {
+      AdminStoryPage: defineComponent({
+        components: { AdminLayout },
+        setup() {
+          Object.assign(inertiaLoading, {
+            deferred: false,
+            infiniteScroll: false,
+            ...parameters.inertia,
+          });
+          setCurrentRoute(routeName, routeParams);
+          const clearAddress = trackPageAddress();
 
-        onBeforeUnmount(() => {
-          Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false });
-          setCurrentRoute();
-          clearAddress();
-        });
-      },
-      template: '<AdminLayout><slot /></AdminLayout>',
-    }),
-  },
-  template: '<AdminStoryPage><story /></AdminStoryPage>',
-});
+          onBeforeUnmount(() => {
+            Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false });
+            setCurrentRoute();
+            clearAddress();
+          });
+        },
+        template: '<AdminLayout><slot /></AdminLayout>',
+      }),
+    },
+    template: '<AdminStoryPage><story /></AdminStoryPage>',
+  });
 
 /**
  * Spread into the meta of a whole admin page: the real shell, navigation, action window and palette around it.
  * A story narrows the navigation with `parameters.pageProps`, e.g. `{ adminNavigation: { workspaces: representativeWorkspaces } }`.
  */
-export const adminPage = ({ routeName, routeParams, pageProps, ...options }: AdminPageOptions = {}) => ({
+export const adminPage = ({
+  routeName,
+  routeParams,
+  pageProps,
+  ...options
+}: AdminPageOptions = {}) => ({
   parameters: {
     layout: 'fullscreen' as const,
     desktopFrame: true,
@@ -61,6 +83,9 @@ export const adminPage = ({ routeName, routeParams, pageProps, ...options }: Adm
   },
   decorators: [
     adminLayout(routeName, routeParams),
-    formStage({ ...options, pageProps: { adminNavigation: { workspaces: everyWorkspace }, ...pageProps } }),
+    formStage({
+      ...options,
+      pageProps: { adminNavigation: { workspaces: everyWorkspace }, ...pageProps },
+    }),
   ],
 });

@@ -34,24 +34,25 @@ export function useResourceAvailability(dateTimeRange: () => DateTimeRange) {
 
   const body = computed(() => ({ ids: requestIds.value, ...dateTimeRange() }));
 
-  const { data, execute, isFetching } = useApiMutation<Record<string, ResourceAvailability>, {
-    ids: string[];
-    start: number;
-    end: number;
-  }>(
-    route('api.v1.admin.resources.availability'),
-    'POST',
-    body,
-    { showErrorToast: false, showSuccessToast: false },
-  );
+  const { data, execute, isFetching } = useApiMutation<
+    Record<string, ResourceAvailability>,
+    {
+      ids: string[];
+      start: number;
+      end: number;
+    }
+  >(route('api.v1.admin.resources.availability'), 'POST', body, {
+    showErrorToast: false,
+    showSuccessToast: false,
+  });
 
   /** Fetch availability for any ids not already known for the current range. */
   const ensure = async (ids: string[]) => {
-    const missing = ids.filter(id => !availability.value.has(id) && !pending.value.has(id));
+    const missing = ids.filter((id) => !availability.value.has(id) && !pending.value.has(id));
     if (missing.length === 0) {
       return;
     }
-    missing.forEach(id => pending.value.add(id));
+    missing.forEach((id) => pending.value.add(id));
     requestIds.value = missing;
 
     await execute();
@@ -64,7 +65,7 @@ export function useResourceAvailability(dateTimeRange: () => DateTimeRange) {
       }
       availability.value = next;
     }
-    missing.forEach(id => pending.value.delete(id));
+    missing.forEach((id) => pending.value.delete(id));
   };
 
   // A new reservation window invalidates every cached availability.

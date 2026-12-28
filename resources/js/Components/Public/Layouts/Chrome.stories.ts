@@ -37,7 +37,7 @@ export const Header = meta.story({
   parameters: { docs: { story: { inline: false, height: '360px' } } },
   render: () => ({
     components: { MainNavigation },
-    template: '<div class="relative min-h-64"><MainNavigation :is-theme-dark="false" /></div>',
+    template: '<div class="relative min-h-64"><MainNavigation /></div>',
   }),
 });
 
@@ -68,7 +68,10 @@ export const MegaMenuPanel = meta.story({
       const item = navItem('VU SA', [
         [
           { name: 'Renginiai', type: 'heading' },
-          navLink('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { type: 'card', image: '/images/placeholders/foto1.jpg' }),
+          navLink('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', {
+            type: 'card',
+            image: '/images/placeholders/foto1.jpg',
+          }),
           navLink('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia'),
         ],
         [
@@ -80,7 +83,8 @@ export const MegaMenuPanel = meta.story({
 
       return { item };
     },
-    template: '<div class="max-w-4xl border border-border"><MainNavigationMenuContent :item="item" is-used-without-root /></div>',
+    template:
+      '<div class="max-w-4xl border border-border"><MainNavigationMenuContent :item="item" is-used-without-root /></div>',
   }),
 });
 
@@ -110,45 +114,52 @@ export const Footer = meta.story({
 });
 
 /** Interactive `MegaMenuPanel` toggles for standalone mode, disabled links and editor icons. */
-export const Playground = meta.type<{
-  args: { isUsedWithoutRoot: boolean; areLinksDisabled: boolean; showEditIcons: boolean };
-}>().story({
-  argTypes: {
-    isUsedWithoutRoot: { control: 'boolean' },
-    areLinksDisabled: { control: 'boolean' },
-    showEditIcons: { control: 'boolean' },
-  },
-  args: {
-    isUsedWithoutRoot: true,
-    areLinksDisabled: false,
-    showEditIcons: false,
-  },
-  parameters: { controls: { include: ['isUsedWithoutRoot', 'areLinksDisabled', 'showEditIcons'] } },
-  render: args => ({
-    components: {
-      MainNavigationMenuContent,
-      NavigationMenu,
-      NavigationMenuItem,
-      NavigationMenuList,
-      NavigationMenuTrigger,
+export const Playground = meta
+  .type<{
+    args: { isUsedWithoutRoot: boolean; areLinksDisabled: boolean; showEditIcons: boolean };
+  }>()
+  .story({
+    argTypes: {
+      isUsedWithoutRoot: { control: 'boolean' },
+      areLinksDisabled: { control: 'boolean' },
+      showEditIcons: { control: 'boolean' },
     },
-    setup() {
-      const item = navItem('VU SA', [
-        [
-          { name: 'Renginiai', type: 'heading' },
-          navLink('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', { type: 'card', image: '/images/placeholders/foto1.jpg' }),
-          navLink('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia'),
-        ],
-        [
-          { name: 'Projektai', type: 'heading' },
-          navLink('START FM', 'https://startfm.lt', 'Studentų radijas 94.2'),
-          navLink('Savanorystė', '/lt/savanoryste', 'Prisidėk prie pokyčių'),
-        ],
-      ]);
+    args: {
+      isUsedWithoutRoot: true,
+      areLinksDisabled: false,
+      showEditIcons: false,
+    },
+    parameters: {
+      controls: { include: ['isUsedWithoutRoot', 'areLinksDisabled', 'showEditIcons'] },
+    },
+    render: (args) => ({
+      components: {
+        MainNavigationMenuContent,
+        NavigationMenu,
+        NavigationMenuItem,
+        NavigationMenuList,
+        NavigationMenuTrigger,
+      },
+      setup() {
+        const item = navItem('VU SA', [
+          [
+            { name: 'Renginiai', type: 'heading' },
+            navLink('Ad Astra', '/lt/ad-astra', 'Integracijos festivalis', {
+              type: 'card',
+              image: '/images/placeholders/foto1.jpg',
+            }),
+            navLink('Pirmakursių stovyklos', '/lt/stovyklos', 'Bendruomenės pradžia'),
+          ],
+          [
+            { name: 'Projektai', type: 'heading' },
+            navLink('START FM', 'https://startfm.lt', 'Studentų radijas 94.2'),
+            navLink('Savanorystė', '/lt/savanoryste', 'Prisidėk prie pokyčių'),
+          ],
+        ]);
 
-      return { args, item };
-    },
-    template: `
+        return { args, item };
+      },
+      template: `
       <div class="p-4">
         <div v-if="args.isUsedWithoutRoot" class="max-w-4xl border border-border">
           <MainNavigationMenuContent
@@ -188,5 +199,5 @@ export const Playground = meta.type<{
         </NavigationMenu>
       </div>
     `,
-  }),
-});
+    }),
+  });

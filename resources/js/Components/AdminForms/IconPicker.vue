@@ -4,7 +4,12 @@
       <PopoverTrigger as-child>
         <Button :id type="button" variant="field" class="w-full" data-testid="icon-picker-trigger">
           <span :class="['flex min-w-0 items-center gap-2.5', icon && 'mr-10']">
-            <Icon v-if="icon" :icon="`fluent:${icon}`" class="size-5 shrink-0" data-testid="icon-picker-current" />
+            <Icon
+              v-if="icon"
+              :icon="`fluent:${icon}`"
+              class="size-5 shrink-0"
+              data-testid="icon-picker-current"
+            />
             <span :class="['truncate', !icon && 'text-muted-foreground']">
               {{ icon ? iconLabel(icon) : $t('Pasirinkti ikoną') }}
             </span>
@@ -13,7 +18,11 @@
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="start" :collision-padding="12" class="w-88 max-w-[calc(100vw-2rem)] space-y-3 p-3">
+      <PopoverContent
+        align="start"
+        :collision-padding="12"
+        class="w-88 max-w-[calc(100vw-2rem)] space-y-3 p-3"
+      >
         <Input
           v-model="query"
           type="search"
@@ -21,13 +30,25 @@
           :aria-label="$t('Ieškoti ikonos')"
           @keydown.enter.prevent="pickFirst"
         />
-        <SegmentedToggle v-model="style" voice="sentence" :options="styleOptions" :label="$t('Ikonos stilius')" />
+        <SegmentedToggle
+          v-model="style"
+          voice="sentence"
+          :options="styleOptions"
+          :label="$t('Ikonos stilius')"
+        />
 
-        <div class="h-64 overflow-y-auto overscroll-contain" data-testid="icon-picker-grid" @scroll.passive="showMore">
+        <div
+          class="h-64 overflow-y-auto overscroll-contain"
+          data-testid="icon-picker-grid"
+          @scroll.passive="showMore"
+        >
           <div v-if="loading" class="flex h-full items-center justify-center">
             <Spinner class="size-5 text-muted-foreground" />
           </div>
-          <p v-else-if="shown.length === 0" class="flex h-full items-center justify-center text-sm text-muted-foreground">
+          <p
+            v-else-if="shown.length === 0"
+            class="flex h-full items-center justify-center text-sm text-muted-foreground"
+          >
             {{ $t('common.nothing_found') }}
           </p>
           <div v-else class="grid grid-cols-6 gap-1">
@@ -38,7 +59,9 @@
               :class="[
                 'flex aspect-square min-h-11 items-center justify-center rounded-md border text-foreground transition-colors',
                 'hover:bg-foreground/[0.07] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                entry.base === currentBase ? 'border-brand bg-brand/5 text-brand' : 'border-transparent',
+                entry.base === currentBase
+                  ? 'border-brand bg-brand/5 text-brand'
+                  : 'border-transparent',
               ]"
               :title="entry.label"
               :aria-label="entry.label"
@@ -78,7 +101,14 @@ import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Input } from '@/Components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import Spinner from '@/Components/ui/spinner/Spinner.vue';
-import { iconLabel, loadIcons, parseIconName, searchIcons, type IconEntry, type IconStyle } from '@/Utils/fluentIconCatalogue';
+import {
+  iconLabel,
+  loadIcons,
+  parseIconName,
+  searchIcons,
+  type IconEntry,
+  type IconStyle,
+} from '@/Utils/fluentIconCatalogue';
 
 const props = defineProps<{
   icon: string | null;
@@ -113,12 +143,16 @@ watch([query, open], () => {
 /** Thousands of icons, drawn a page at a time as the grid is scrolled. */
 function showMore(event: Event): void {
   const grid = event.target as HTMLElement;
-  if (limit.value < found.value.length && grid.scrollTop + grid.clientHeight > grid.scrollHeight - 200) {
+  if (
+    limit.value < found.value.length &&
+    grid.scrollTop + grid.clientHeight > grid.scrollHeight - 200
+  ) {
     limit.value += PAGE;
   }
 }
 
-const nameOf = (entry: IconEntry) => entry.names[style.value] ?? entry.names.regular ?? entry.names.filled!;
+const nameOf = (entry: IconEntry) =>
+  entry.names[style.value] ?? entry.names.regular ?? entry.names.filled!;
 
 watch(open, async (isOpen) => {
   if (!isOpen) {

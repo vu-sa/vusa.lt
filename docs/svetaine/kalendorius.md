@@ -109,14 +109,14 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti kalendoriaus sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
-| Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) |
-| Redaguoti ir dubliuoti renginį | – | ✓ (savo padalinio) | ✓ (visų) |
-| Kurti renginį iš posėdžio puslapio | – | ✓ (jei gali redaguoti posėdį) | ✓ |
-| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                           | Narys be atsakomybės | Padalinio administratoriai    | vusa.lt administratoriai |
+| ---------------------------------- | -------------------- | ----------------------------- | ------------------------ |
+| Matyti kalendoriaus sąrašą         | –                    | ✓ (savo padalinio)            | ✓ (visus padalinius)     |
+| Sukurti naują renginį              | –                    | ✓ (savo padaliniui)           | ✓ (visai organizacijai)  |
+| Redaguoti ir dubliuoti renginį     | –                    | ✓ (savo padalinio)            | ✓ (visų)                 |
+| Kurti renginį iš posėdžio puslapio | –                    | ✓ (jei gali redaguoti posėdį) | ✓                        |
+| Trinti į šiukšliadėžę / atkurti    | –                    | ✓ (savo padalinio)            | ✓ (visų)                 |
+| Ištrinti visam laikui              | –                    | –                             | ✓                        |
 
 Šias atsakomybes turi:
 

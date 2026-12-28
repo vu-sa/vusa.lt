@@ -9,13 +9,23 @@ interface EaseOptions {
  * they look like by then, a running CSS animation included. CSS transitions cannot: they neither start
  * from an animation's current frame nor survive a theme switch, during which `useDark` turns them off.
  */
-export function easeFromCurrent(elements: Iterable<Element>, property: 'transform' | 'opacity' | 'filter'): (options: EaseOptions) => void {
-  const start = [...elements].map(element => ({ element, value: getComputedStyle(element)[property] }));
+export function easeFromCurrent(
+  elements: Iterable<Element>,
+  property: 'transform' | 'opacity' | 'filter',
+): (options: EaseOptions) => void {
+  const start = [...elements].map((element) => ({
+    element,
+    value: getComputedStyle(element)[property],
+  }));
 
   return ({ duration, delay = 0, easing = 'cubic-bezier(0.4, 0, 0.2, 1)' }) => {
     for (const { element, value } of start) {
       // jsdom has no Web Animations.
-      element.animate?.([{ offset: 0, [property]: value, easing }], { duration, delay, fill: 'backwards' });
+      element.animate?.([{ offset: 0, [property]: value, easing }], {
+        duration,
+        delay,
+        fill: 'backwards',
+      });
     }
   };
 }

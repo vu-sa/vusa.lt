@@ -59,7 +59,9 @@ export const Dismissed = meta.story({
 
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Supratau' }));
-    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Supratau' })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.queryByRole('button', { name: 'Supratau' })).not.toBeInTheDocument(),
+    );
   },
 });
 

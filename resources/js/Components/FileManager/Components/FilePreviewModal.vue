@@ -22,10 +22,24 @@
           </div>
 
           <div class="flex shrink-0 items-center gap-1">
-            <Button variant="ghost" size="icon" :title="$t('common.copy_link')" :aria-label="$t('common.copy_link')" @click="emit('copyLink', current)">
+            <Button
+              variant="ghost"
+              size="icon"
+              :title="$t('common.copy_link')"
+              :aria-label="$t('common.copy_link')"
+              @click="emit('copyLink', current)"
+            >
               <Link2 class="size-4" aria-hidden="true" />
             </Button>
-            <Button variant="ghost" size="icon" as="a" :href="originalUrl" :download="current.name" :title="$t('common.download')" :aria-label="$t('common.download')">
+            <Button
+              variant="ghost"
+              size="icon"
+              as="a"
+              :href="originalUrl"
+              :download="current.name"
+              :title="$t('common.download')"
+              :aria-label="$t('common.download')"
+            >
               <Download class="size-4" aria-hidden="true" />
             </Button>
             <Button
@@ -40,7 +54,13 @@
             >
               <ExternalLink class="size-4" aria-hidden="true" />
             </Button>
-            <Button variant="ghost" size="icon" :title="$t('files.ui.details')" :aria-label="$t('files.ui.details')" @click="emit('details', current)">
+            <Button
+              variant="ghost"
+              size="icon"
+              :title="$t('files.ui.details')"
+              :aria-label="$t('files.ui.details')"
+              @click="emit('details', current)"
+            >
               <Info class="size-4" aria-hidden="true" />
             </Button>
             <DialogClose as-child>
@@ -51,7 +71,9 @@
           </div>
         </header>
 
-        <div class="relative flex min-h-0 flex-1 items-center justify-center bg-(--inset) p-2 sm:p-6">
+        <div
+          class="relative flex min-h-0 flex-1 items-center justify-center bg-(--inset) p-2 sm:p-6"
+        >
           <template v-if="kind === 'image'">
             <Spinner v-if="!loaded" class="absolute size-6 text-muted-foreground" />
             <img
@@ -60,10 +82,13 @@
               :srcset
               sizes="100vw"
               :alt="current.name"
-              :class="['max-h-full max-w-full object-contain transition-opacity', loaded ? 'opacity-100' : 'opacity-0']"
+              :class="[
+                'max-h-full max-w-full object-contain transition-opacity',
+                loaded ? 'opacity-100' : 'opacity-0',
+              ]"
               @load="loaded = true"
               @error="loaded = true"
-            >
+            />
           </template>
           <iframe
             v-else-if="kind === 'pdf'"
@@ -73,16 +98,28 @@
             class="size-full border border-border bg-background"
           />
           <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
-          <video v-else-if="kind === 'video'" :key="current.path" :src="originalUrl" controls class="max-h-full max-w-full" />
+          <video
+            v-else-if="kind === 'video'"
+            :key="current.path"
+            :src="originalUrl"
+            controls
+            class="max-h-full max-w-full"
+          />
           <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
-          <audio v-else-if="kind === 'audio'" :key="current.path" :src="originalUrl" controls class="w-full max-w-lg" />
+          <audio
+            v-else-if="kind === 'audio'"
+            :key="current.path"
+            :src="originalUrl"
+            controls
+            class="w-full max-w-lg"
+          />
 
           <template v-if="files.length > 1">
             <Button
               variant="outline"
               size="icon-lg"
               class="absolute top-1/2 left-2 -translate-y-1/2 bg-background/90 sm:left-4"
-              :aria-label="$t('files.ui.previous')"
+              :aria-label="$t('common.previous')"
               @click="step(-1)"
             >
               <ChevronLeft class="size-5" aria-hidden="true" />
@@ -104,17 +141,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight, Download, ExternalLink, Info, Link2, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { Spinner } from '@/Components/ui/spinner';
 import { getFileExtension } from '@/Utils/fileIcons';
 
-import { formatBytes, formatDate, imageSrc, isThumbnailable, previewKind, publicUrl } from '../utils';
 import type { FileEntry } from '../types';
+import {
+  formatBytes,
+  formatDate,
+  imageSrc,
+  isThumbnailable,
+  previewKind,
+  publicUrl,
+} from '../utils';
 
 const props = defineProps<{
   /** The previewable files the arrows step through, in the order the list shows them. */
@@ -125,13 +175,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [path: string | null];
-  'details': [file: FileEntry];
-  'copyLink': [file: FileEntry];
+  details: [file: FileEntry];
+  copyLink: [file: FileEntry];
 }>();
 
 const loaded = ref(false);
 
-const index = computed(() => props.files.findIndex(file => file.path === props.modelValue));
+const index = computed(() => props.files.findIndex((file) => file.path === props.modelValue));
 const current = computed(() => (index.value >= 0 ? props.files[index.value] : null));
 const kind = computed(() => (current.value ? previewKind(current.value.name) : null));
 const originalUrl = computed(() => (current.value ? publicUrl(current.value.path) : ''));
@@ -142,9 +192,12 @@ const srcset = computed(() => {
   return `${imageSrc(current.value.path, 1600)} 1600w, ${imageSrc(current.value.path, 2400)} 2400w`;
 });
 
-watch(() => props.modelValue, () => {
-  loaded.value = false;
-});
+watch(
+  () => props.modelValue,
+  () => {
+    loaded.value = false;
+  },
+);
 
 function step(delta: number) {
   if (props.files.length < 2 || index.value < 0) return;

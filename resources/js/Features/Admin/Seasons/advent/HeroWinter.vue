@@ -3,7 +3,11 @@
        the sky things go behind the greeting, the snowdrift in front of the tree's trunk. -->
   <div class="pointer-events-none absolute inset-0" data-slot="hero-winter">
     <!-- At night, a few warm lights out of focus behind everything. -->
-    <svg class="season-enter-fade absolute inset-0 -z-5 hidden size-full dark:block" aria-hidden="true" data-slot="hero-bokeh">
+    <svg
+      class="season-enter-fade absolute inset-0 -z-5 hidden size-full dark:block"
+      aria-hidden="true"
+      data-slot="hero-bokeh"
+    >
       <defs>
         <radialGradient :id="`${uid}-bokeh`">
           <stop offset="0%" style="stop-color: var(--season-light-glow); stop-opacity: 0.55" />
@@ -24,26 +28,46 @@
     </svg>
 
     <!-- Snow in the band falls as it does over the background, concentrated around the fir tree. -->
-    <div v-if="snow > 0" class="season-enter-fade pointer-events-none absolute inset-0 -z-5 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8" data-slot="hero-snow">
-      <div class="hero-tree-snow relative ml-auto h-full w-80 -mr-4 sm:-mr-6 lg:-mr-8">
+    <div
+      v-if="snow > 0"
+      class="season-enter-fade pointer-events-none absolute inset-0 -z-5 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"
+      data-slot="hero-snow"
+    >
+      <div class="hero-tree-snow relative -mr-4 ml-auto h-full w-80 sm:-mr-6 lg:-mr-8">
         <SnowFall :intensity="snow" :wind :density="0.5" />
       </div>
     </div>
 
     <!-- A fir bough from the window's corner, under the chrome: the hero is inset, so reach out past its measure and the page's top padding. -->
-    <div class="season-enter-reach absolute -top-6 left-[calc(50%-50cqw)] -z-5 h-40 w-80" data-slot="hero-branches">
-      <svg viewBox="0 0 320 160" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+    <div
+      class="season-enter-reach absolute -top-6 left-[calc(50%-50cqw)] -z-5 h-40 w-80"
+      data-slot="hero-branches"
+    >
+      <svg
+        viewBox="0 0 320 160"
+        class="absolute inset-0 h-full w-full overflow-visible"
+        aria-hidden="true"
+      >
         <g transform="translate(320 0) scale(-1 1)">
           <g class="season-bough">
             <FirBough />
-            <DecorOrnament v-for="ornament in ORNAMENTS" :key="ornament.x" v-bind="ornament" :sparkle="ornament.egg && sparkling" />
+            <DecorOrnament
+              v-for="ornament in ORNAMENTS"
+              :key="ornament.x"
+              v-bind="ornament"
+              :sparkle="ornament.egg && sparkling"
+            />
           </g>
         </g>
       </svg>
     </div>
     <!-- The egg hit target sits above the hero text container so pointers can actually reach the hanging straw garden. -->
     <div class="pointer-events-none absolute -top-6 left-[calc(50%-50cqw)] z-10 h-40 w-80">
-      <SnowEggButton class="absolute size-11" :style="{ left: `${320 - EGG.x - 22}px`, top: `${EGG.y}px` }" @sparkle="sparkle" />
+      <SnowEggButton
+        class="absolute size-11"
+        :style="{ left: `${320 - EGG.x - 22}px`, top: `${EGG.y}px` }"
+        @sparkle="sparkle"
+      />
     </div>
 
     <!-- A snow bank along the photo's bottom edge, highest where the fir tree stands. -->
@@ -71,7 +95,14 @@
         </defs>
         <g :mask="`url(#${uid}-drift-mask)`">
           <path :d="DRIFT" :fill="`url(#${uid}-drift)`" class="dark:opacity-80" />
-          <path :d="DRIFT_EDGE" fill="none" style="stroke: var(--season-snow-shade)" stroke-width="1" vector-effect="non-scaling-stroke" class="opacity-70" />
+          <path
+            :d="DRIFT_EDGE"
+            fill="none"
+            style="stroke: var(--season-snow-shade)"
+            stroke-width="1"
+            vector-effect="non-scaling-stroke"
+            class="opacity-70"
+          />
         </g>
       </svg>
     </div>
@@ -81,19 +112,25 @@
 <script setup lang="ts">
 import { useId } from 'vue';
 
-import { seededRandom } from '@/Utils/seededRandom';
 import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
 import { useBackgroundWeather } from '@/Features/Admin/Appearance/useAppearance';
+import { seededRandom } from '@/Utils/seededRandom';
 
 import type { OrnamentKind } from '../tree/ornament/types';
-
 import DecorOrnament from './DecorOrnament.vue';
-import FirBough from './FirBough.vue';
 import { along, STEM_BEND, type Bend } from './firBough';
+import FirBough from './FirBough.vue';
 import SnowEggButton from './SnowEggButton.vue';
 import { useSparkle } from './useSparkle';
 
-const hangFrom = (bend: Bend, t: number, thread: number, kind: OrnamentKind, delay: number, egg = false) => {
+const hangFrom = (
+  bend: Bend,
+  t: number,
+  thread: number,
+  kind: OrnamentKind,
+  delay: number,
+  egg = false,
+) => {
   const [x, y] = along(bend, t);
   return { x, y: y + 4, thread, scale: egg ? 0.42 : 0.3, kind, delay, period: 6, egg };
 };
@@ -105,7 +142,7 @@ const ORNAMENTS = [
 ];
 /** The egg is the middle ornament, the straw garden. */
 const EGG = (() => {
-  const egg = ORNAMENTS.find(ornament => ornament.egg)!;
+  const egg = ORNAMENTS.find((ornament) => ornament.egg)!;
   return { x: egg.x, y: egg.y + egg.thread - 6 };
 })();
 
@@ -145,18 +182,32 @@ const { sparkling, sparkle } = useSparkle();
 /* Softly feathers the falling snow around the fir tree so there is no rectangular cutoff. */
 .hero-tree-snow {
   mask-image: linear-gradient(to right, transparent 0%, black 28%, black 88%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 28%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 28%,
+    black 88%,
+    transparent 100%
+  );
 }
 
 /* Keyframes are the one thing utilities can't express here. */
 @keyframes season-bough-sway {
-  from { transform: rotate(-0.6deg); }
-  to { transform: rotate(0.6deg); }
+  from {
+    transform: rotate(-0.6deg);
+  }
+  to {
+    transform: rotate(0.6deg);
+  }
 }
 
 @keyframes season-hero-bokeh {
-  from { opacity: 0.35; }
-  to { opacity: 0.9; }
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
 }
 
 .season-bough {

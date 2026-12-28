@@ -1,11 +1,13 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import UserSearchField from '@/Components/Pickers/UserSearchField.vue';
 
 const data = ref<unknown[] | null>(null);
-const response = ref<{ success: true; data: unknown[]; meta: { former_count: number } } | null>(null);
+const response = ref<{ success: true; data: unknown[]; meta: { former_count: number } } | null>(
+  null,
+);
 const execute = vi.fn();
 const urls: string[] = [];
 
@@ -73,11 +75,15 @@ describe('UserSearchField.vue', () => {
 
   it('selects the arrowed-to result with Enter and never submits the surrounding form', async () => {
     const onSubmit = vi.fn();
-    const wrapper = mount({
-      components: { UserSearchField },
-      setup: () => ({ onSubmit }),
-      template: '<form @submit.prevent="onSubmit"><UserSearchField :model-value="null" label="Narys" purpose="duty-member" @update:model-value="$emit(\'picked\', $event)" /></form>',
-    }, { global: { stubs: { UserAvatar: true } }, attachTo: document.body });
+    const wrapper = mount(
+      {
+        components: { UserSearchField },
+        setup: () => ({ onSubmit }),
+        template:
+          '<form @submit.prevent="onSubmit"><UserSearchField :model-value="null" label="Narys" purpose="duty-member" @update:model-value="$emit(\'picked\', $event)" /></form>',
+      },
+      { global: { stubs: { UserAvatar: true } }, attachTo: document.body },
+    );
 
     await wrapper.find('input').setValue('jo');
     await vi.advanceTimersByTimeAsync(400);
@@ -95,11 +101,15 @@ describe('UserSearchField.vue', () => {
 
   it('does not submit the form when Enter is pressed with nothing highlighted', async () => {
     const onSubmit = vi.fn();
-    const wrapper = mount({
-      components: { UserSearchField },
-      setup: () => ({ onSubmit }),
-      template: '<form @submit.prevent="onSubmit"><UserSearchField :model-value="null" label="Narys" purpose="duty-member" /></form>',
-    }, { global: { stubs: { UserAvatar: true } }, attachTo: document.body });
+    const wrapper = mount(
+      {
+        components: { UserSearchField },
+        setup: () => ({ onSubmit }),
+        template:
+          '<form @submit.prevent="onSubmit"><UserSearchField :model-value="null" label="Narys" purpose="duty-member" /></form>',
+      },
+      { global: { stubs: { UserAvatar: true } }, attachTo: document.body },
+    );
 
     await wrapper.find('input').trigger('keydown', { key: 'Enter' });
 
@@ -129,7 +139,9 @@ describe('UserSearchField.vue', () => {
   it('shows the chosen member with a way to change them', async () => {
     const wrapper = mountField({ modelValue: hits[0] });
 
-    expect(wrapper.find('[data-testid="member-search-selected"]').text()).toContain('Jonas Jonaitis');
+    expect(wrapper.find('[data-testid="member-search-selected"]').text()).toContain(
+      'Jonas Jonaitis',
+    );
 
     await wrapper.find('[data-testid="member-search-selected"] button').trigger('click');
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null]);
@@ -181,9 +193,17 @@ describe('UserSearchField.vue', () => {
     const nameInput = wrapper.find('[data-testid="member-search-create"] input');
     expect((nameInput.element as HTMLInputElement).value).toBe('Petras Petraitis');
 
-    await wrapper.findAll('[data-testid="member-search-create"] button').find(b => b.text().includes('Naudoti šį narį'))!.trigger('click');
+    await wrapper
+      .findAll('[data-testid="member-search-create"] button')
+      .find((b) => b.text().includes('Naudoti šį narį'))!
+      .trigger('click');
 
-    expect(wrapper.emitted('update:modelValue')!.at(-1)![0]).toEqual({ id: '', name: 'Petras Petraitis', email: undefined, isNew: true });
+    expect(wrapper.emitted('update:modelValue')!.at(-1)![0]).toEqual({
+      id: '',
+      name: 'Petras Petraitis',
+      email: undefined,
+      isNew: true,
+    });
   });
 
   it('does not offer creating anyone without the right to', async () => {

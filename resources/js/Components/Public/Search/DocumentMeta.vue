@@ -1,13 +1,23 @@
 <template>
-  <p class="flex flex-wrap items-center text-xs leading-relaxed text-muted-foreground [&>*:not(:first-child)]:before:px-1.5 [&>*:not(:first-child)]:before:content-['·']" data-slot="document-meta">
+  <p
+    class="flex flex-wrap items-center text-xs leading-relaxed text-muted-foreground [&>*:not(:first-child)]:before:px-1.5 [&>*:not(:first-child)]:before:content-['·']"
+    data-slot="document-meta"
+  >
     <span>{{ getTenantDisplayName() }}</span>
     <span v-if="document.content_type">
-      <SearchMatch :match="document._searchFieldMatches?.content_type" :title="document.content_type" />
+      <SearchMatch
+        :match="document._searchFieldMatches?.content_type"
+        :title="document.content_type"
+      />
     </span>
-    <span v-if="date" class="whitespace-nowrap"><SearchMatch :match="dateMatch" :title="date" /></span>
+    <span v-if="date" class="whitespace-nowrap"
+      ><SearchMatch :match="dateMatch" :title="date"
+    /></span>
     <span v-if="isShortcut">{{ $t('search.document_link_badge') }}</span>
     <span v-if="otherLanguage">{{ otherLanguage }}</span>
-    <span v-if="document.is_in_effect === false" class="font-bold text-foreground">{{ $t('Negalioja') }}</span>
+    <span v-if="document.is_in_effect === false" class="font-bold text-foreground">{{
+      $t('Negalioja')
+    }}</span>
   </p>
 </template>
 
@@ -17,7 +27,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { parseDocumentDate, useDocumentDisplay, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
+import {
+  parseDocumentDate,
+  useDocumentDisplay,
+  type DocumentDisplayItem,
+} from '@/Composables/useDocumentDisplay';
 import { documentDateMatch } from '@/Search/core/matches';
 import { formatDate } from '@/Utils/dateTime';
 

@@ -24,7 +24,8 @@ const states = {
 
 type State = keyof typeof states;
 
-const rows = (state: State) => state === 'trash' ? bannerTrash : state === 'empty' ? [] : bannerRows;
+const rows = (state: State) =>
+  state === 'trash' ? bannerTrash : state === 'empty' ? [] : bannerRows;
 
 /**
  * Website editors use this collection to find partner banners and change which ones appear.
@@ -39,8 +40,15 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     initial: 'results',
     trashRows: bannerTrash,
     rememberedSort: 'title:asc',
-    props: state => ({ banners: paginated(state === 'noMatch' ? [] : rows(state)), showDeleted: state === 'trash', deletedCount: bannerTrash.length }),
-    routes: state => databaseCollection('banners', state === 'loading' ? 'pending' : rows(state), row => ({ is_active: String(row.is_active) })),
+    props: (state) => ({
+      banners: paginated(state === 'noMatch' ? [] : rows(state)),
+      showDeleted: state === 'trash',
+      deletedCount: bannerTrash.length,
+    }),
+    routes: (state) =>
+      databaseCollection('banners', state === 'loading' ? 'pending' : rows(state), (row) => ({
+        is_active: String(row.is_active),
+      })),
   }),
   title: 'Admin/Content/Banner list',
   component: IndexBanner as Component,

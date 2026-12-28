@@ -37,7 +37,11 @@ export function useTiptapCommands(source: MaybeRefOrGetter<Editor | null | undef
       editor.value.chain().focus().setParagraph().run();
       return;
     }
-    editor.value.chain().focus().setHeading({ level: Number(value) as 2 | 3 | 4 }).run();
+    editor.value
+      .chain()
+      .focus()
+      .setHeading({ level: Number(value) as 2 | 3 | 4 })
+      .run();
   }
 
   const currentHeadingSize = computed<HeadingSize | null>(
@@ -47,17 +51,23 @@ export function useTiptapCommands(source: MaybeRefOrGetter<Editor | null | undef
     () => (editor.value?.getAttributes('heading').accent as HeadingAccent | undefined) ?? 'none',
   );
   const currentHeadingSpacing = computed<HeadingSpacing>(
-    () => (editor.value?.getAttributes('heading').spacing as HeadingSpacing | undefined) ?? 'default',
+    () =>
+      (editor.value?.getAttributes('heading').spacing as HeadingSpacing | undefined) ?? 'default',
   );
 
   function setHeadingAttribute(attribute: 'size' | 'accent' | 'spacing', value: string): void {
-    editor.value?.chain().focus().updateAttributes('heading', { [attribute]: value }).run();
+    editor.value
+      ?.chain()
+      .focus()
+      .updateAttributes('heading', { [attribute]: value })
+      .run();
   }
 
   const alignTarget = () => (editor.value?.isActive('heading') ? 'heading' : 'paragraph');
 
   const currentAlignment = computed<TextAlignValue>(
-    () => (editor.value?.getAttributes(alignTarget()).align as TextAlignValue | undefined) ?? 'start',
+    () =>
+      (editor.value?.getAttributes(alignTarget()).align as TextAlignValue | undefined) ?? 'start',
   );
 
   function setAlignment(align: TextAlignValue): void {
@@ -76,18 +86,37 @@ export function useTiptapCommands(source: MaybeRefOrGetter<Editor | null | undef
    * Edits the link under a selection, or inserts `text` as a new link. Inserted as a
    * node, never an HTML string, so quotes or `<` in a URL or label cannot break markup.
    */
-  function insertLink(url: string, text?: string, options: { document?: boolean; replaceSelectionText?: boolean; attrs?: Record<string, unknown> } = {}): void {
+  function insertLink(
+    url: string,
+    text?: string,
+    options: {
+      document?: boolean;
+      replaceSelectionText?: boolean;
+      attrs?: Record<string, unknown>;
+    } = {},
+  ): void {
     if (!editor.value || !url) return;
 
-    const attrs = { href: url, class: options.document ? DOCUMENT_LINK_CLASS : null, ...options.attrs };
+    const attrs = {
+      href: url,
+      class: options.document ? DOCUMENT_LINK_CLASS : null,
+      ...options.attrs,
+    };
     const { from, to } = editor.value.state.selection;
 
     if (from !== to && options.replaceSelectionText) {
-      editor.value.chain().focus().insertContentAt({ from, to }, {
-        type: 'text',
-        text: text?.trim() || url,
-        marks: [{ type: 'link', attrs }],
-      }).run();
+      editor.value
+        .chain()
+        .focus()
+        .insertContentAt(
+          { from, to },
+          {
+            type: 'text',
+            text: text?.trim() || url,
+            marks: [{ type: 'link', attrs }],
+          },
+        )
+        .run();
       return;
     }
 
@@ -96,11 +125,15 @@ export function useTiptapCommands(source: MaybeRefOrGetter<Editor | null | undef
       return;
     }
 
-    editor.value.chain().focus().insertContent({
-      type: 'text',
-      text: text?.trim() || url,
-      marks: [{ type: 'link', attrs }],
-    }).run();
+    editor.value
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'text',
+        text: text?.trim() || url,
+        marks: [{ type: 'link', attrs }],
+      })
+      .run();
   }
 
   function unsetLink(): void {
@@ -109,7 +142,10 @@ export function useTiptapCommands(source: MaybeRefOrGetter<Editor | null | undef
 
   function insertImage(image: { src: string; alt?: string; title?: string } | string): void {
     if (!editor.value) return;
-    const attrs = typeof image === 'string' ? { src: image } : { src: image.src, alt: image.alt ?? '', title: image.title ?? '' };
+    const attrs =
+      typeof image === 'string'
+        ? { src: image }
+        : { src: image.src, alt: image.alt ?? '', title: image.title ?? '' };
     editor.value.chain().focus().setImage(attrs).run();
   }
 

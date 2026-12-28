@@ -9,7 +9,7 @@
       :clear-label="$t('common.clear_search')"
       :data-admin-collection-search="shortcutTarget ? '' : undefined"
       @input="emit('search', ($event.target as HTMLInputElement).value)"
-      @submit="value => emit('search', value, true)"
+      @submit="(value) => emit('search', value, true)"
       @clear="emit('search', '', true)"
     />
 
@@ -37,29 +37,31 @@
 </template>
 
 <script setup lang="ts">
-
-import { trans as $t } from 'laravel-vue-i18n';
 import { SlidersHorizontal } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { ref, watch } from 'vue';
 
 import FilterToggle from '@/Components/Shared/FilterToggle.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 
-const props = withDefaults(defineProps<{
-  /** The committed query; the input follows it when it changes from outside (URL, "Išvalyti visus"). */
-  query: string;
-  placeholder: string;
-  hasFilters: boolean;
-  filtersOpen: boolean;
-  activeFilterCount: number;
-  /** Disable inside modal/sheet pickers so `/` keeps targeting the underlying page. */
-  shortcutTarget?: boolean;
-  /** A search is in flight; the rows stay visible meanwhile, so the field says so. */
-  loading?: boolean;
-}>(), {
-  shortcutTarget: true,
-  loading: false,
-});
+const props = withDefaults(
+  defineProps<{
+    /** The committed query; the input follows it when it changes from outside (URL, "Išvalyti visus"). */
+    query: string;
+    placeholder: string;
+    hasFilters: boolean;
+    filtersOpen: boolean;
+    activeFilterCount: number;
+    /** Disable inside modal/sheet pickers so `/` keeps targeting the underlying page. */
+    shortcutTarget?: boolean;
+    /** A search is in flight; the rows stay visible meanwhile, so the field says so. */
+    loading?: boolean;
+  }>(),
+  {
+    shortcutTarget: true,
+    loading: false,
+  },
+);
 
 const emit = defineEmits<{
   search: [query: string, immediate?: boolean];
@@ -68,9 +70,12 @@ const emit = defineEmits<{
 
 const text = ref(props.query);
 
-watch(() => props.query, (query) => {
-  if (query !== text.value) {
-    text.value = query;
-  }
-});
+watch(
+  () => props.query,
+  (query) => {
+    if (query !== text.value) {
+      text.value = query;
+    }
+  },
+);
 </script>

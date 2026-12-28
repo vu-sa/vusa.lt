@@ -1,11 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { Timetable } from '@/Types/contentParts';
 
 import TimetableDisplay from '../TimetableDisplay.vue';
 
-function makeElement(rows: Timetable['json_content'] = [], options: Timetable['options'] = null): Timetable {
+function makeElement(
+  rows: Timetable['json_content'] = [],
+  options: Timetable['options'] = null,
+): Timetable {
   return {
     type: 'timetable',
     json_content: rows,
@@ -45,15 +48,16 @@ describe('TimetableDisplay', () => {
   it('renders inline editable controls when editable is true', async () => {
     const wrapper = mount(TimetableDisplay, {
       props: {
-        element: makeElement([
-          { startTime: '10:00', endTime: '11:00', title: 'Įvadas' },
-        ]),
+        element: makeElement([{ startTime: '10:00', endTime: '11:00', title: 'Įvadas' }]),
         editable: true,
         blockKey: 'tt-1',
       },
       global: {
         stubs: {
-          RCInlineText: { props: ['modelValue'], template: '<span class="inline-text-mock">{{ modelValue }}</span>' },
+          RCInlineText: {
+            props: ['modelValue'],
+            template: '<span class="inline-text-mock">{{ modelValue }}</span>',
+          },
         },
       },
     });
@@ -62,7 +66,9 @@ describe('TimetableDisplay', () => {
     const [start] = wrapper.findAll('[data-slot="picker-field"] input');
     await start!.setValue('11:45');
 
-    const [updated] = wrapper.emitted('update:element')!.at(-1) as [{ json_content: { startTime: string }[] }];
+    const [updated] = wrapper.emitted('update:element')!.at(-1) as [
+      { json_content: { startTime: string }[] },
+    ];
     expect(updated.json_content[0]!.startTime).toBe('11:45');
     expect(wrapper.findAll('.inline-text-mock').length).toBeGreaterThanOrEqual(1);
   });

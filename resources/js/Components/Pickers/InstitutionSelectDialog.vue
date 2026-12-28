@@ -21,8 +21,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { entityText } from '@/Utils/entityText';
@@ -39,7 +39,7 @@ const props = defineProps<{
 
 defineEmits<{
   'update:open': [open: boolean];
-  'confirm': [hits: NormalizedSearchHit[]];
+  confirm: [hits: NormalizedSearchHit[]];
 }>();
 
 // The assignable set is scoped by whole tenants (InstitutionQueries), so filtering the
@@ -47,7 +47,9 @@ defineEmits<{
 // compact even for global-scope admins.
 const baseFilterBy = computed(() => {
   const tenantIds = [
-    ...new Set(props.institutions.map(i => i.tenant?.id).filter((id): id is number => id != null)),
+    ...new Set(
+      props.institutions.map((i) => i.tenant?.id).filter((id): id is number => id != null),
+    ),
   ];
   return tenantIds.length > 0 ? `tenant_ids:[${tenantIds.join(',')}]` : undefined;
 });

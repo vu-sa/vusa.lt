@@ -14,7 +14,8 @@ export const htmlSourcePlugin = {
         type: 'problem',
         schema: [],
         messages: {
-          missing: 'Put `<!-- v-html: <where this HTML is sanitized> -->` right before this element.',
+          missing:
+            'Put `<!-- v-html: <where this HTML is sanitized> -->` right before this element.',
         },
       },
       create(context) {

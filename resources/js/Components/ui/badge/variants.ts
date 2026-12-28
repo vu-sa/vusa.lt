@@ -9,7 +9,7 @@ export const badgeVariants = cva(
         default: 'border-transparent bg-primary text-primary-foreground',
         secondary: 'border-border u-tag text-secondary-foreground',
         destructive: 'border-status-danger-border bg-status-danger-surface text-status-danger',
-        outline: 'border-border [backdrop-filter:var(--surface-blur)] text-foreground',
+        outline: 'border-border text-foreground [backdrop-filter:var(--surface-blur)]',
         success: 'border-status-success-border bg-status-success-surface text-status-success',
         warning: 'border-status-attention-border bg-status-attention-surface text-status-attention',
         // Content-authored colours (navigation link badges); solid, since a tint means a status.
@@ -20,8 +20,8 @@ export const badgeVariants = cva(
         zinc: 'border-transparent bg-muted-foreground text-background',
       },
       voice: {
-        brand: 'uppercase tracking-wide',
-        sentence: 'normal-case tracking-normal',
+        brand: 'tracking-wide uppercase',
+        sentence: 'tracking-normal normal-case',
       },
     },
     defaultVariants: {

@@ -1,6 +1,6 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, it, expect, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
 
@@ -30,17 +30,19 @@ describe('PublicBreadcrumbs Fallback Mode', () => {
  * A host that provides real breadcrumb state, so the breadcrumbs can be rendered as pages
  * render them. `createBreadcrumbState` uses provide/inject, hence the wrapper component.
  */
-function renderWithTrail(variant?: 'inline', trail = [
-  { label: 'Pradinis', href: '/lt' },
-  { label: 'Naujienos', href: '/lt/naujienos' },
-  { label: 'Straipsnis' },
-]) {
+function renderWithTrail(
+  trail = [
+    { label: 'Pradinis', href: '/lt' },
+    { label: 'Naujienos', href: '/lt/naujienos' },
+    { label: 'Straipsnis' },
+  ],
+) {
   const Host = defineComponent({
     setup() {
       const state = createBreadcrumbState('public');
       state.set(trail);
 
-      return () => h(PublicBreadcrumbs, variant ? { variant } : {});
+      return () => h(PublicBreadcrumbs);
     },
   });
 
@@ -78,9 +80,13 @@ describe('PublicBreadcrumbs shortening', () => {
   /** Breakpoint classes, not a JS breakpoint, so the server renders what the phone hydrates. */
   it('keeps home and the parent on phones and the last four on desktop', () => {
     const labels = ['Pradinis', 'A', 'B', 'C', 'D', 'Tėvinis', 'Puslapis'];
-    const nav = renderWithTrail(undefined, labels.map(label => ({ label, href: '/lt' }))).find('nav');
+    const nav = renderWithTrail(labels.map((label) => ({ label, href: '/lt' }))).find('nav');
 
-    const itemClass = (label: string) => nav.findAll('ol > li').find(el => el.text().endsWith(label))?.classes();
+    const itemClass = (label: string) =>
+      nav
+        .findAll('ol > li')
+        .find((el) => el.text().endsWith(label))
+        ?.classes();
 
     expect(nav.text()).not.toMatch(/\bA\b|\bB\b/);
     expect(itemClass('Pradinis')).not.toContain('max-sm:hidden');

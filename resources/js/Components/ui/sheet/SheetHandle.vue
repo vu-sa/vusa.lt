@@ -2,7 +2,12 @@
   <!-- Escape and the close button serve the keyboard, so the handle stays out of the accessibility tree.
        It drags across its full width but never past its own row, or it would take taps from what scrolls under it. -->
   <div
-    :class="cn('sticky top-0 z-10 flex h-7 w-full shrink-0 cursor-grab touch-none items-center justify-center bg-inherit active:cursor-grabbing', props.class)"
+    :class="
+      cn(
+        'sticky top-0 z-10 flex h-7 w-full shrink-0 cursor-grab touch-none items-center justify-center bg-inherit active:cursor-grabbing',
+        props.class,
+      )
+    "
     aria-hidden="true"
     data-slot="sheet-handle"
     @pointerdown="start"
@@ -40,7 +45,15 @@ const FLICK_REST = 100;
 
 const dialog = injectDialogRootContext(null);
 
-let drag: { pointerId: number; sheet: HTMLElement; fill: string; startY: number; lastY: number; lastTime: number; speed: number } | null = null;
+let drag: {
+  pointerId: number;
+  sheet: HTMLElement;
+  fill: string;
+  startY: number;
+  lastY: number;
+  lastTime: number;
+  speed: number;
+} | null = null;
 
 function start(event: PointerEvent): void {
   const grip = event.currentTarget as HTMLElement;
@@ -52,7 +65,15 @@ function start(event: PointerEvent): void {
 
   grip.setPointerCapture?.(event.pointerId);
   sheet.style.transition = 'none';
-  drag = { pointerId: event.pointerId, sheet, fill: getComputedStyle(sheet).backgroundColor, startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, speed: 0 };
+  drag = {
+    pointerId: event.pointerId,
+    sheet,
+    fill: getComputedStyle(sheet).backgroundColor,
+    startY: event.clientY,
+    lastY: event.clientY,
+    lastTime: event.timeStamp,
+    speed: 0,
+  };
 }
 
 function move(event: PointerEvent): void {
@@ -74,7 +95,8 @@ function move(event: PointerEvent): void {
 }
 
 function springBack(sheet: HTMLElement): void {
-  sheet.style.transition = 'transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 300ms cubic-bezier(0.2, 0.9, 0.3, 1)';
+  sheet.style.transition =
+    'transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 300ms cubic-bezier(0.2, 0.9, 0.3, 1)';
   sheet.style.transform = '';
   sheet.style.boxShadow = '';
 }
@@ -89,7 +111,10 @@ async function end(event: PointerEvent): Promise<void> {
   const distance = event.clientY - startY;
   drag = null;
 
-  if (distance > Math.min(CLOSE_DISTANCE, sheet.offsetHeight * CLOSE_SHARE) || (speed > FLICK_SPEED && distance > FLICK_DISTANCE)) {
+  if (
+    distance > Math.min(CLOSE_DISTANCE, sheet.offsetHeight * CLOSE_SHARE) ||
+    (speed > FLICK_SPEED && distance > FLICK_DISTANCE)
+  ) {
     dialog?.onOpenChange(false);
     await nextTick();
 

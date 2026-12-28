@@ -18,12 +18,7 @@
       @pointercancel="isDragging = false"
       @keydown="nudge"
     >
-      <img
-        :src="imageUrl"
-        alt=""
-        class="block h-auto w-full select-none"
-        draggable="false"
-      >
+      <img :src="imageUrl" alt="" class="block h-auto w-full select-none" draggable="false" />
 
       <!-- Simple circle indicator -->
       <div
@@ -38,9 +33,16 @@
     <div class="flex items-center justify-between gap-4">
       <p class="text-xs text-muted-foreground">
         {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
-        <span class="tabular-nums whitespace-nowrap text-foreground">{{ displayValue }}</span>
+        <span class="whitespace-nowrap text-foreground tabular-nums">{{ displayValue }}</span>
       </p>
-      <Button type="button" variant="outline" size="sm" voice="sentence" class="shrink-0" @click="resetToDefault">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        class="shrink-0"
+        @click="resetToDefault"
+      >
         {{ $t('Atstatyti') }}
       </Button>
     </div>
@@ -120,7 +122,12 @@ function drag(event: PointerEvent) {
   updatePositionFromEvent(event);
 }
 
-const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const STEPS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 function nudge(event: KeyboardEvent) {
   const step = STEPS[event.key];
@@ -128,7 +135,8 @@ function nudge(event: KeyboardEvent) {
 
   event.preventDefault();
   const size = event.shiftKey ? 10 : 2;
-  const move = (value: number, by: number) => Math.round(Math.max(0, Math.min(100, value + by * size)));
+  const move = (value: number, by: number) =>
+    Math.round(Math.max(0, Math.min(100, value + by * size)));
   emit('update:modelValue', `${move(currentX.value, step[0])}% ${move(currentY.value, step[1])}%`);
 }
 

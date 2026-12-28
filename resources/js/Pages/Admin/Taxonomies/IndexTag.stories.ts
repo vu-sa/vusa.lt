@@ -9,7 +9,7 @@ import { pageForm } from '@/mocks/formStory';
 
 import IndexTag from './IndexTag.vue';
 
-const tagRows = tags.map(tag => ({
+const tagRows = tags.map((tag) => ({
   ...tag,
   name: text(tag.name),
   description: text(),
@@ -23,7 +23,14 @@ const apiData: Record<string, unknown> = {
 
 /** Tags and topics for news and events. */
 const meta = preview.meta({
-  ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { tag: true }, forceDelete: {} } } } }),
+  ...pageForm({
+    pageProps: {
+      auth: {
+        ...defaultPageProps().auth,
+        can: { index: {}, create: { tag: true }, forceDelete: {} },
+      },
+    },
+  }),
   title: 'Admin/Types and categories/Tag list',
   component: IndexTag,
   globals: { surface: 'admin' },
@@ -35,13 +42,18 @@ const meta = preview.meta({
     tags: tagRows as never,
     deletedCount: 0,
   },
-  render: args => ({
+  render: (args) => ({
     components: { IndexTag },
     setup() {
       // The form stage owns the fetch spy and restores it on unmount.
       spyOn(window, 'fetch').mockImplementation((input) => {
-        const { pathname } = new URL(input instanceof Request ? input.url : input, window.location.origin);
-        return Promise.resolve(Response.json({ ...EMPTY_API_BODY, data: apiData[pathname] ?? EMPTY_API_BODY.data }));
+        const { pathname } = new URL(
+          input instanceof Request ? input.url : input,
+          window.location.origin,
+        );
+        return Promise.resolve(
+          Response.json({ ...EMPTY_API_BODY, data: apiData[pathname] ?? EMPTY_API_BODY.data }),
+        );
       });
       return { args };
     },

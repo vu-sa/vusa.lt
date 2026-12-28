@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -57,13 +57,16 @@ const ornament = (overrides: Partial<TreeOrnamentData> = {}): TreeOrnamentData =
   ...overrides,
 });
 
-const open = (props: InstanceType<typeof OrnamentDialog>['$props']) => mount(OrnamentDialog, { props, global: { stubs: commonStubs } });
+const open = (props: InstanceType<typeof OrnamentDialog>['$props']) =>
+  mount(OrnamentDialog, { props, global: { stubs: commonStubs } });
 
 describe('OrnamentDialog', () => {
-  it('shows someone else\'s ornament with its greeting and lets you heart it', async () => {
+  it("shows someone else's ornament with its greeting and lets you heart it", async () => {
     const wrapper = open({ ornament: ornament(), canGreet: true });
 
-    expect(wrapper.find('[data-slot="ornament-dialog-greeting"]').text()).toContain('Ramių švenčių!');
+    expect(wrapper.find('[data-slot="ornament-dialog-greeting"]').text()).toContain(
+      'Ramių švenčių!',
+    );
     expect(wrapper.text()).toContain('Gabija Petrauskaitė');
     expect(wrapper.find('[data-slot="ornament-greeting-form"]').exists()).toBe(false);
 
@@ -90,7 +93,9 @@ describe('OrnamentDialog', () => {
     await wrapper.setProps({ ornament: ornament({ hearts: 2 }) });
     await flushPromises();
     expect(loadHearts).toHaveBeenCalledTimes(2);
-    expect(wrapper.get('[data-slot="ornament-heart-givers"]').findAllComponents({ name: 'UserAvatar' })).toHaveLength(2);
+    expect(
+      wrapper.get('[data-slot="ornament-heart-givers"]').findAllComponents({ name: 'UserAvatar' }),
+    ).toHaveLength(2);
   });
 
   it('asks for nobody when the ornament has no hearts yet', async () => {
@@ -106,12 +111,19 @@ describe('OrnamentDialog', () => {
     const wrapper = open({ ornament: ornament({ greeting: null, border: 'fir' }) });
 
     expect(wrapper.find('[data-slot="ornament-dialog-card"]').exists()).toBe(false);
-    expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe('fir');
+    expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe(
+      'fir',
+    );
   });
 
   it('lets you write your own greeting, picking up a hidden one where it was', async () => {
     const saveGreeting = vi.fn().mockResolvedValue(null);
-    const wrapper = open({ ornament: ornament({ greeting: null, greeting_hidden: true, greeting_original: 'Senas' }), own: true, canGreet: true, saveGreeting });
+    const wrapper = open({
+      ornament: ornament({ greeting: null, greeting_hidden: true, greeting_original: 'Senas' }),
+      own: true,
+      canGreet: true,
+      saveGreeting,
+    });
 
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Senas');
     expect(wrapper.find('[data-slot="ornament-heart"]').exists()).toBe(false);
@@ -123,16 +135,29 @@ describe('OrnamentDialog', () => {
 
   it('picks an earned border, wears it at once and saves it with the greeting', async () => {
     const saveGreeting = vi.fn().mockResolvedValue(null);
-    const wrapper = open({ ornament: ornament(), own: true, canGreet: true, allowedBorders: ['straw', 'snow', 'fir'], saveGreeting });
-    const option = (border: string) => wrapper.find(`[data-slot="ornament-greeting-form"] [data-option="${border}"]`);
+    const wrapper = open({
+      ornament: ornament(),
+      own: true,
+      canGreet: true,
+      allowedBorders: ['straw', 'snow', 'fir'],
+      saveGreeting,
+    });
+    const option = (border: string) =>
+      wrapper.find(`[data-slot="ornament-greeting-form"] [data-option="${border}"]`);
 
     // Locked: it stays unpicked and says what is missing.
     await option('juosta').trigger('click');
-    expect(wrapper.find('[data-slot="card-border-note"]').text()).toContain('season.tree.tier_padalinys');
-    expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe('straw');
+    expect(wrapper.find('[data-slot="card-border-note"]').text()).toContain(
+      'season.tree.tier_padalinys',
+    );
+    expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe(
+      'straw',
+    );
 
     await option('snow').trigger('click');
-    expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe('snow');
+    expect(wrapper.find('[data-slot="ornament-dialog-view"]').attributes('data-border')).toBe(
+      'snow',
+    );
 
     await wrapper.find('[data-slot="ornament-greeting-form"]').trigger('submit');
     expect(saveGreeting).toHaveBeenCalledWith('Ramių švenčių!', 'snow');
@@ -147,7 +172,9 @@ describe('OrnamentDialog', () => {
     const saveGreeting = vi.fn().mockResolvedValue(null);
     const wrapper = open({ ornament: ornament(), own: true, canGreet: true, saveGreeting });
 
-    expect(wrapper.get('[data-slot="ornament-greeting-save"]').attributes('disabled')).toBeUndefined();
+    expect(
+      wrapper.get('[data-slot="ornament-greeting-save"]').attributes('disabled'),
+    ).toBeUndefined();
     await wrapper.find('[data-slot="ornament-greeting-form"]').trigger('submit');
     expect(saveGreeting).not.toHaveBeenCalled();
     expect(wrapper.emitted('close')).toHaveLength(1);

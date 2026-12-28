@@ -76,7 +76,10 @@ export function profileForPreset(preset: EditorPreset): ToolbarProfile {
   return preset === 'minimal' ? 'marks' : preset;
 }
 
-export function toolsFor(profile: ToolbarProfile, options: { disableTables?: boolean } = {}): ToolbarTools {
+export function toolsFor(
+  profile: ToolbarProfile,
+  options: { disableTables?: boolean } = {},
+): ToolbarTools {
   const tools = { ...PROFILES[profile] };
   if (options.disableTables) {
     tools.table = false;

@@ -47,17 +47,17 @@ Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategori
 
 ### Išteklio duomenys
 
-| Laukas | Privalomas | Paaiškinimas |
-|---|---|---|
-| Pavadinimas (LT / EN) | LT – taip | Tikslus daikto pavadinimas. |
-| Aprašymas (LT / EN) | LT – taip | Būklė, komplektacija, naudojimo pastabos. |
-| Vieta | Taip | Kur daiktas laikomas ir kur jį atsiimti. |
-| Identifikatorius | Ne | Inventorinis numeris ar kitas vidinis žymuo. |
-| Padalinys | Taip | Savininkas. Rinktis galima tik iš padalinių, kuriuose esi išteklių administratorius. |
-| Kiekis | Taip, ≥ 1 | Kiek vienetų iš viso turi padalinys. |
-| Galima rezervuoti | Taip | Jei išjungta, išteklius matomas sąraše, bet jo įdėti į krepšelį negalima. |
-| Kategorija | Ne | Žr. [Kategorijos](/rezervacijos/kategorijos). |
-| Nuotraukos | Ne | JPG, PNG arba WEBP, iki 10 MB kiekviena. Jas mato ir rezervuojantys. |
+| Laukas                | Privalomas | Paaiškinimas                                                                         |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------ |
+| Pavadinimas (LT / EN) | LT – taip  | Tikslus daikto pavadinimas.                                                          |
+| Aprašymas (LT / EN)   | LT – taip  | Būklė, komplektacija, naudojimo pastabos.                                            |
+| Vieta                 | Taip       | Kur daiktas laikomas ir kur jį atsiimti.                                             |
+| Identifikatorius      | Ne         | Inventorinis numeris ar kitas vidinis žymuo.                                         |
+| Padalinys             | Taip       | Savininkas. Rinktis galima tik iš padalinių, kuriuose esi išteklių administratorius. |
+| Kiekis                | Taip, ≥ 1  | Kiek vienetų iš viso turi padalinys.                                                 |
+| Galima rezervuoti     | Taip       | Jei išjungta, išteklius matomas sąraše, bet jo įdėti į krepšelį negalima.            |
+| Kategorija            | Ne         | Žr. [Kategorijos](/rezervacijos/kategorijos).                                        |
+| Nuotraukos            | Ne         | JPG, PNG arba WEBP, iki 10 MB kiekviena. Jas mato ir rezervuojantys.                 |
 
 Išteklių sąrašo miniatiūra imama iš pirmos likusios nuotraukos. Išteklio puslapyje paspaudus nuotrauką prie pavadinimo arba skirtuke **Apie**, ji atveriama per visą ekraną. Pridėjus ar pašalinus nuotraukas, ji atnaujinama ir paieškoje; pašalinus visas nuotraukas miniatiūra neberodoma.
 
@@ -106,13 +106,13 @@ administratoriai ir mygtukas įdėti į krepšelį.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Išteklių administratoriai | Visų rezervacijų administratoriai |
-|---|---|---|---|
-| Matyti išteklius ir jų užimtumą | ✓, visų padalinių | ✓ | ✓ |
-| Įdėti į krepšelį ir rezervuoti | ✓ | ✓ | ✓ |
-| Sukurti išteklių | – | ✓, savo padaliniui | ✓, visų padalinių |
-| Redaguoti, archyvuoti, ištrinti, atkurti | – | ✓, savo padalinio | ✓, visų padalinių |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                                 | Bet kuris narys   | Išteklių administratoriai | Visų rezervacijų administratoriai |
+| ---------------------------------------- | ----------------- | ------------------------- | --------------------------------- |
+| Matyti išteklius ir jų užimtumą          | ✓, visų padalinių | ✓                         | ✓                                 |
+| Įdėti į krepšelį ir rezervuoti           | ✓                 | ✓                         | ✓                                 |
+| Sukurti išteklių                         | –                 | ✓, savo padaliniui        | ✓, visų padalinių                 |
+| Redaguoti, archyvuoti, ištrinti, atkurti | –                 | ✓, savo padalinio         | ✓, visų padalinių                 |
+| Ištrinti visam laikui                    | –                 | –                         | ✓                                 |
 
 Šias atsakomybes turi:
 

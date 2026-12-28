@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
 import * as d3 from 'd3';
+import { describe, expect, it } from 'vite-plus/test';
 
-import { describeDragEntry, monthDelta, nearestSnap, shiftByMonths } from '../composables/useBarDrag';
+import {
+  describeDragEntry,
+  monthDelta,
+  nearestSnap,
+  shiftByMonths,
+} from '../composables/useBarDrag';
 import { parseTimelineDate, toDateString } from '../composables/useDutiableTimelineData';
 
 describe('monthDelta', () => {
@@ -44,7 +49,8 @@ describe('shiftByMonths', () => {
 });
 
 describe('nearestSnap', () => {
-  const scale = d3.scaleTime()
+  const scale = d3
+    .scaleTime()
     .domain([new Date(2024, 0, 1), new Date(2025, 0, 1)])
     .range([0, 366 * 4]); // ~4px a day, so 10px is about two and a half days
 
@@ -74,16 +80,20 @@ describe('nearestSnap', () => {
 
 describe('describeDragEntry', () => {
   it('shows both dates, and marks an open-ended period as unfinished', () => {
-    expect(describeDragEntry({
-      rowId: 'a',
-      start: parseTimelineDate('2024-07-18'),
-      end: parseTimelineDate('2025-07-17'),
-    })).toBe('2024-07-18 → 2025-07-17');
+    expect(
+      describeDragEntry({
+        rowId: 'a',
+        start: parseTimelineDate('2024-07-18'),
+        end: parseTimelineDate('2025-07-17'),
+      }),
+    ).toBe('2024-07-18 → 2025-07-17');
 
-    expect(describeDragEntry({
-      rowId: 'a',
-      start: parseTimelineDate('2024-07-18'),
-      end: null,
-    })).toBe('2024-07-18 → …');
+    expect(
+      describeDragEntry({
+        rowId: 'a',
+        start: parseTimelineDate('2024-07-18'),
+        end: null,
+      }),
+    ).toBe('2024-07-18 → …');
   });
 });

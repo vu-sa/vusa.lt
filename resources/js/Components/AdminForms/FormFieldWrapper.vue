@@ -1,7 +1,18 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
-    <div :class="['flex justify-between gap-2', $slots['label-end'] ? 'items-center' : 'items-baseline']">
-      <Label :id="labelId" :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--label-weight) text-foreground', labelClass)">
+    <div
+      :class="[
+        'flex justify-between gap-2',
+        $slots['label-end'] ? 'items-center' : 'items-baseline',
+      ]"
+    >
+      <Label
+        :id="labelId"
+        :for="id"
+        :class="
+          cn('flex items-center gap-1.5 text-sm font-(--label-weight) text-foreground', labelClass)
+        "
+      >
         {{ label }}
         <span v-if="required" class="text-destructive">*</span>
         <!-- Validation status indicators -->
@@ -35,7 +46,11 @@
       </Label>
       <!-- A control over this field alone, e.g. its LT | EN switch. -->
       <slot name="label-end" />
-      <span v-if="charCount !== undefined" class="text-2xs font-bold tabular-nums" :class="charCountClass">
+      <span
+        v-if="charCount !== undefined"
+        class="text-2xs font-bold tabular-nums"
+        :class="charCountClass"
+      >
         {{ charCount }}<span v-if="maxLength">/{{ maxLength }}</span>
       </span>
     </div>
@@ -52,9 +67,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
 import { AlertCircle, CheckCircle2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, useId } from 'vue';
 
 import { Label } from '@/Components/ui/label';
 import Spinner from '@/Components/ui/spinner/Spinner.vue';
@@ -84,7 +99,9 @@ provideFieldLabel(labelId);
 const hintId = computed(() => `${props.id}-hint`);
 const errorId = computed(() => `${props.id}-error`);
 const controlAttrs = computed(() => ({
-  'aria-describedby': [props.hint && hintId.value, props.error && errorId.value].filter(Boolean).join(' ') || undefined,
+  'aria-describedby':
+    [props.hint && hintId.value, props.error && errorId.value].filter(Boolean).join(' ') ||
+    undefined,
   'aria-invalid': props.error || props.invalid ? true : undefined,
 }));
 

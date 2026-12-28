@@ -1,5 +1,9 @@
 <template>
-  <PeopleSearchField v-model="selected" input-id="support-request-involved-users" :aria-label="$t('Susiję nariai')" />
+  <PeopleSearchField
+    v-model="selected"
+    input-id="support-request-involved-users"
+    :aria-label="$t('Susiję nariai')"
+  />
 </template>
 
 <script setup lang="ts">

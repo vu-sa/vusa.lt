@@ -1,14 +1,18 @@
 <template>
   <label
-    :class="cn(
-      'flex cursor-pointer items-start justify-between gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
-      props.class,
-    )"
+    :class="
+      cn(
+        'flex cursor-pointer items-start justify-between gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
+        props.class,
+      )
+    "
     data-slot="form-toggle-row"
   >
     <span class="flex flex-col gap-0.5">
       <span class="text-sm font-semibold text-foreground">{{ label }}</span>
-      <span v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">{{ hint }}</span>
+      <span v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">{{
+        hint
+      }}</span>
     </span>
     <Switch
       v-model="model"

@@ -14,7 +14,10 @@
 
         <OverviewSection :title="$t('appearance.background.title')" data-section="background">
           <template #actions>
-            <InfoHint :title="$t('appearance.background.auto')" :text="$t('appearance.background.auto_hint')" />
+            <InfoHint
+              :title="$t('appearance.background.auto')"
+              :text="$t('appearance.background.auto_hint')"
+            />
           </template>
           <p v-if="contrast" class="text-sm text-muted-foreground" data-testid="high-contrast-note">
             {{ $t('appearance.background.high_contrast') }}
@@ -22,8 +25,16 @@
           <BackgroundPicker />
         </OverviewSection>
 
-        <OverviewSection v-if="background.scene" :title="$t('appearance.precipitation.title')" data-section="precipitation">
-          <p v-if="isReducedMotion" class="text-sm text-muted-foreground" data-testid="reduced-motion-note">
+        <OverviewSection
+          v-if="background.scene"
+          :title="$t('appearance.precipitation.title')"
+          data-section="precipitation"
+        >
+          <p
+            v-if="isReducedMotion"
+            class="text-sm text-muted-foreground"
+            data-testid="reduced-motion-note"
+          >
             {{ $t('appearance.precipitation.reduced_motion') }}
           </p>
           <FormSegmentedControl
@@ -46,7 +57,9 @@
               class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               data-slot="weather-city-row"
             >
-              <span class="text-sm font-semibold text-foreground">{{ $t('appearance.weather.city') }}</span>
+              <span class="text-sm font-semibold text-foreground">{{
+                $t('appearance.weather.city')
+              }}</span>
               <div class="sm:w-64 sm:shrink-0">
                 <FormSegmentedControl
                   v-model="city"
@@ -111,7 +124,8 @@ onMounted(dismissNewTag);
 
 const { scheme } = useColorScheme();
 const { background, precipitation } = useAppearance();
-const { setPrecipitation, heroWeather, setHeroWeather, heroHeight, setHeroHeight } = useUIPreferences();
+const { setPrecipitation, heroWeather, setHeroWeather, heroHeight, setHeroHeight } =
+  useUIPreferences();
 const { isReducedMotion, contrast } = useAccessibilityPreferences();
 // Only the city is set here; the background asks for its weather itself.
 const { city: weatherCity, choose } = useCityWeather(() => false);
@@ -130,10 +144,19 @@ const themes = computed(() => [
 const precipitations = computed(() => [
   { value: 'off' as const, label: $t('appearance.precipitation.off'), icon: CloudOff },
   { value: 'weather' as const, label: $t('appearance.precipitation.weather'), icon: CloudRain },
-  ...(background.value.constantSnow ? [{ value: 'snow' as const, label: $t('appearance.precipitation.snow'), icon: Snowflake }] : []),
+  ...(background.value.constantSnow
+    ? [{ value: 'snow' as const, label: $t('appearance.precipitation.snow'), icon: Snowflake }]
+    : []),
 ]);
 
-const photoHeights = computed(() => (['low', 'medium', 'high'] as const).map(value => ({ value, label: $t(`appearance.hero_height.${value}`) })));
+const photoHeights = computed(() =>
+  (['low', 'medium', 'high'] as const).map((value) => ({
+    value,
+    label: $t(`appearance.hero_height.${value}`),
+  })),
+);
 
-const cities = computed(() => WEATHER_CITIES.map(value => ({ value, label: $t(`appearance.city.${value}`) })));
+const cities = computed(() =>
+  WEATHER_CITIES.map((value) => ({ value, label: $t(`appearance.city.${value}`) })),
+);
 </script>

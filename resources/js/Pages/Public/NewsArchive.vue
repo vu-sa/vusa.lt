@@ -7,7 +7,7 @@
       :lead="$t('seo.news_archive_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 
@@ -34,7 +34,12 @@
               <IFluentFilter20Regular class="size-4" />
             </template>
             <template #trailing>
-              <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+              <IFluentChevronDown16Regular
+                :class="[
+                  'size-3.5 transition-transform duration-200',
+                  showFilterBar && 'rotate-180',
+                ]"
+              />
             </template>
           </FilterToggle>
 
@@ -49,7 +54,8 @@
           <!-- Padalinys Filter Popover -->
           <PublicFilterPopover
             :label="$t('Padalinys')"
-            :options="tenantOptions" field="tenant_shortname"
+            :options="tenantOptions"
+            field="tenant_shortname"
             :selected="selectedTenants"
             searchable
             :search-placeholder="`${$t('news.archive.search_unit')}...`"
@@ -61,7 +67,8 @@
           <!-- Year Filter Popover -->
           <PublicFilterPopover
             :label="$t('Metai')"
-            :options="yearOptions" field="year"
+            :options="yearOptions"
+            field="year"
             :selected="selectedYears"
             searchable
             :search-placeholder="`${$t('news.archive.search_year')}...`"
@@ -74,7 +81,8 @@
           <PublicFilterPopover
             v-if="tagOptions.length > 0"
             :label="$t('Žymos')"
-            :options="tagOptions" field="tag_names"
+            :options="tagOptions"
+            field="tag_names"
             :selected="selectedTags"
             searchable
             :search-placeholder="`${$t('news.archive.search_tag')}...`"
@@ -85,15 +93,17 @@
         </div>
 
         <!-- Active Filter Chips & Hit Count (space reserved to prevent layout shift on clear) -->
-        <div class="min-h-9 flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-2.5">
+        <div
+          class="flex min-h-9 flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-2.5"
+        >
           <!-- Active Filter Chips or reserved empty spacer -->
-          <div class="flex min-h-8 flex-wrap pointer-coarse:min-h-11 items-center gap-2">
+          <div class="flex min-h-8 flex-wrap items-center gap-2 pointer-coarse:min-h-11">
             <template v-if="hasActiveFilters">
               <ActiveFilterChips
                 class="flex-wrap"
                 :chips="activeChips"
                 :label="$t('common.active_filters')"
-                @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+                @remove="(id) => activeChips.find((chip) => chip.id === id)?.remove()"
                 @clear="clearFilters"
               >
                 <template #remove-icon>
@@ -105,7 +115,10 @@
           </div>
 
           <!-- Total count indicator -->
-          <div role="status" class="text-xs uppercase tracking-wider text-muted-foreground shrink-0">
+          <div
+            role="status"
+            class="shrink-0 text-xs tracking-wider text-muted-foreground uppercase"
+          >
             <template v-if="!isLoading">
               {{ $t('Rasta :count naujienų', { count: totalHits }) }}
             </template>
@@ -120,12 +133,8 @@
           v-if="isLoading && news.length === 0"
           class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <div
-            v-for="n in 6"
-            :key="n"
-            class="flex flex-col animate-pulse"
-          >
-            <div class="aspect-[16/9] bg-secondary border border-border" />
+          <div v-for="n in 6" :key="n" class="flex animate-pulse flex-col">
+            <div class="aspect-[16/9] border border-border bg-secondary" />
             <div class="mt-4 h-5 w-3/4 bg-secondary" />
             <div class="mt-2 h-4 w-1/2 bg-secondary" />
             <div class="mt-4 h-4 w-1/4 bg-secondary" />
@@ -142,12 +151,7 @@
             <IFluentNews24Regular aria-hidden="true" />
           </template>
           <template v-if="hasActiveFilters" #default>
-            <Button
-              voice="brand"
-              variant="outline"
-              size="sm"
-              @click="clearFilters"
-            >
+            <Button voice="brand" variant="outline" size="sm" @click="clearFilters">
               {{ $t('common.clear_filters') }}
             </Button>
           </template>
@@ -157,25 +161,16 @@
         <div v-else class="space-y-12">
           <!-- Featured Lead Article (always the first article) -->
           <div v-if="featuredArticle" class="border-b border-border pb-12">
-            <NewsCard
-              :news="featuredArticle"
-              size="featured"
-              heading-tag="h2"
-              eager
-              show-excerpt
-            />
+            <NewsCard :news="featuredArticle" size="featured" heading-tag="h2" eager show-excerpt />
           </div>
 
           <!-- News Grid for remaining articles -->
-          <ul v-if="gridArticles.length > 0" class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            v-if="gridArticles.length > 0"
+            class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+          >
             <li v-for="item in gridArticles" :key="item.id">
-              <NewsCard
-                class="h-full"
-                :news="item"
-                size="sm"
-                heading-tag="h2"
-                show-excerpt
-              />
+              <NewsCard class="h-full" :news="item" size="sm" heading-tag="h2" show-excerpt />
             </li>
           </ul>
 
@@ -199,41 +194,45 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
-
-import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import { useNewsSearch, type NewsSearchSort, type FacetOption } from '@/Composables/useNewsSearch';
-import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import { PageTitleBand, PublicEmptyState, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
-import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
-import FilterToggle from '@/Components/Shared/FilterToggle.vue';
-import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
-import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
-import NewsCard from '@/Components/Public/News/NewsCard.vue';
-import { Button } from '@/Components/ui/button';
-import type { NewsItem } from '@/Types/contentParts';
-
-import IFluentNews24Regular from '~icons/fluent/news-24-regular';
-import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
-import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
-import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
-import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 import IFluentArrowSort24Regular from '~icons/fluent/arrow-sort-24-regular';
 import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-lines-24-regular';
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
+import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
+import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
+import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
+import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
+import IFluentNews24Regular from '~icons/fluent/news-24-regular';
+
+import {
+  PageTitleBand,
+  PublicEmptyState,
+  PublicSearchInput,
+  PublicSortMenu,
+  type PublicSortOption,
+} from '@/Components/Public/Base';
+import PublicFilterPopover, {
+  type FilterOption,
+} from '@/Components/Public/Base/PublicFilterPopover.vue';
+import NewsCard from '@/Components/Public/News/NewsCard.vue';
+import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
+import { Button } from '@/Components/ui/button';
+import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import { useNewsSearch, type NewsSearchSort, type FacetOption } from '@/Composables/useNewsSearch';
+import type { NewsItem } from '@/Types/contentParts';
 
 // Breadcrumbs in band placement per redesign
 usePageBreadcrumbs(
-  () => BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createBreadcrumbItem(
-      'Naujienos',
-      undefined,
-      IFluentNews24Regular,
-    ),
-  ]),
+  () =>
+    BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createBreadcrumbItem('Naujienos', undefined, IFluentNews24Regular),
+    ]),
   { placement: 'band' },
 );
 
@@ -317,8 +316,8 @@ const sortOptions: PublicSortOption<NewsSearchSort>[] = [
 // overlay live counts from the facet response where available.
 const tenantOptions = computed<FilterOption[]>(() => {
   if (props.allTenants?.length) {
-    const counts = new Map(tenantFacets.value.map(f => [f.value, f.count]));
-    return props.allTenants.map(t => ({
+    const counts = new Map(tenantFacets.value.map((f) => [f.value, f.count]));
+    return props.allTenants.map((t) => ({
       label: t.shortname,
       value: t.shortname,
       count: counts.get(t.shortname),
@@ -357,9 +356,31 @@ const gridArticles = computed<NewsItem[]>(() => {
   return news.value.slice(1);
 });
 const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
-  ...(query.value.trim() ? [{ id: 'query', label: `"${query.value.trim()}"`, remove: () => { query.value = ''; } }] : []),
-  ...(selectedTenants.value ?? []).map(value => ({ id: `0-${value}`, label: value, remove: () => toggleTenant(value) })),
-  ...(selectedYears.value ?? []).map(value => ({ id: `1-${value}`, label: String(value), remove: () => toggleYear(value) })),
-  ...(selectedTags.value ?? []).map(value => ({ id: `2-${value}`, label: value, remove: () => toggleTag(value) })),
+  ...(query.value.trim()
+    ? [
+        {
+          id: 'query',
+          label: `"${query.value.trim()}"`,
+          remove: () => {
+            query.value = '';
+          },
+        },
+      ]
+    : []),
+  ...(selectedTenants.value ?? []).map((value) => ({
+    id: `0-${value}`,
+    label: value,
+    remove: () => toggleTenant(value),
+  })),
+  ...(selectedYears.value ?? []).map((value) => ({
+    id: `1-${value}`,
+    label: String(value),
+    remove: () => toggleYear(value),
+  })),
+  ...(selectedTags.value ?? []).map((value) => ({
+    id: `2-${value}`,
+    label: value,
+    remove: () => toggleTag(value),
+  })),
 ]);
 </script>

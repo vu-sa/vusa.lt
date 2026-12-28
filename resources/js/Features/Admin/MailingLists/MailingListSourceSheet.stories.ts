@@ -24,7 +24,7 @@ const meta = preview.meta({
       dutyTypes,
       institutions: [{ id: 'inst-1', name: 'MIF taryba' }],
       mailingLists: [{ id: 'list-2', address: 'koordinatoriai@vusa.lt' }],
-      responsibilities: responsibilities.map(item => ({ ...item, purpose: null })),
+      responsibilities: responsibilities.map((item) => ({ ...item, purpose: null })),
     },
   },
 });

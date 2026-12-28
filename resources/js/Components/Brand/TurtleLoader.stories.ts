@@ -5,7 +5,9 @@ import preview from '#storybook/preview';
 import bladeMarkup from '../../../views/turtle-loader.blade.php?raw';
 
 /** The loader is Blade (outside the Inertia root); drop Blade comments and inline fallback style. */
-const markup = bladeMarkup.replace(/\{\{--[\s\S]*?--\}\}/g, '').replace(/<style>[\s\S]*?<\/style>/, '');
+const markup = bladeMarkup
+  .replace(/\{\{--[\s\S]*?--\}\}/g, '')
+  .replace(/<style>[\s\S]*?<\/style>/, '');
 
 interface LoaderArgs {
   seasonal: boolean;
@@ -18,16 +20,22 @@ const meta = preview.type<{ args: LoaderArgs }>().meta({
   // Its state lives on <html>, which inline Docs previews share: the turtles came out hidden there.
   tags: ['!autodocs'],
   args: { seasonal: false, enlarged: true },
-  argTypes: { seasonal: { control: 'boolean', description: 'In season: `data-season-loader` on <html>' }, enlarged: { control: 'boolean' } },
-  render: args => ({
+  argTypes: {
+    seasonal: { control: 'boolean', description: 'In season: `data-season-loader` on <html>' },
+    enlarged: { control: 'boolean' },
+  },
+  render: (args) => ({
     setup() {
       onMounted(() => {
         document.documentElement.classList.add('nprogress-busy');
         document.documentElement.toggleAttribute('data-season-loader', args.seasonal);
       });
-      watch(() => args.seasonal, (seasonal) => {
-        document.documentElement.toggleAttribute('data-season-loader', seasonal);
-      });
+      watch(
+        () => args.seasonal,
+        (seasonal) => {
+          document.documentElement.toggleAttribute('data-season-loader', seasonal);
+        },
+      );
       onBeforeUnmount(() => {
         document.documentElement.classList.remove('nprogress-busy');
         document.documentElement.removeAttribute('data-season-loader');

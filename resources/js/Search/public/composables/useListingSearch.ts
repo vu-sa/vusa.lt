@@ -1,8 +1,12 @@
-import { computed, getCurrentInstance, onMounted, onScopeDispose, ref, watch, type Ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
+import { computed, getCurrentInstance, onMounted, onScopeDispose, ref, watch, type Ref } from 'vue';
 
-import { provideFacetSearch, type FacetOption as FacetCount, type RawFacet } from '@/Search/core/facets';
+import {
+  provideFacetSearch,
+  type FacetOption as FacetCount,
+  type RawFacet,
+} from '@/Search/core/facets';
 import { SearchClientFactory } from '@/Search/core/services/SearchClientFactory';
 
 import { readSearchParams, replaceSearchParams } from '../searchUrl';
@@ -32,33 +36,54 @@ interface ListingSearchOptions<TDocument, TItem> {
   mapDocument: (document: TDocument, locale: string) => TItem;
 }
 
-export function listingDateSort(field: string, sort: ListingSearchSort, hasQuery: boolean, defaultDirection: 'asc' | 'desc'): string {
+export function listingDateSort(
+  field: string,
+  sort: ListingSearchSort,
+  hasQuery: boolean,
+  defaultDirection: 'asc' | 'desc',
+): string {
   if (sort === 'date_asc') return `${field}:asc`;
   if (sort === 'date_desc') return `${field}:desc`;
   const dateSort = `${field}:${defaultDirection}`;
   return hasQuery ? `_text_match:desc,${dateSort}` : dateSort;
 }
 
-function updateFacetOptions(targets: ReadonlyMap<string, Ref<FacetOption[]>>, facets: RawFacet[] = []): void {
+function updateFacetOptions(
+  targets: ReadonlyMap<string, Ref<FacetOption[]>>,
+  facets: RawFacet[] = [],
+): void {
   for (const { field_name: field, counts } of facets) {
     const target = targets.get(field);
     if (!target) continue;
-    const options = counts.map(({ value, count }) => ({ label: String(value), value: String(value), count }));
+    const options = counts.map(({ value, count }) => ({
+      label: String(value),
+      value: String(value),
+      count,
+    }));
     if (field === 'year') options.sort((a, b) => Number(b.value) - Number(a.value));
     target.value = options;
   }
 }
 
-export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions<TDocument, TItem>) {
+export function useListingSearch<TDocument, TItem>(
+  options: ListingSearchOptions<TDocument, TItem>,
+) {
   const page = usePage();
   const locale = computed(() => page.props.app?.locale || 'lt');
   const search = computed(() =>
-    SearchClientFactory.resolvePublicSearch<TDocument>(page.props.typesenseConfig, options.collection, locale.value));
+    SearchClientFactory.resolvePublicSearch<TDocument>(
+      page.props.typesenseConfig,
+      options.collection,
+      locale.value,
+    ),
+  );
 
   const params = readSearchParams();
   const query = ref(params.get('q') || '');
   const sortParam = params.get('sort');
-  const sortBy = ref<ListingSearchSort>(sortParam === 'date_asc' || sortParam === 'date_desc' ? sortParam : 'relevance');
+  const sortBy = ref<ListingSearchSort>(
+    sortParam === 'date_asc' || sortParam === 'date_desc' ? sortParam : 'relevance',
+  );
   const filterEntries = Object.entries(options.filters);
   const facetTargets = new Map(Object.entries(options.facets));
   const facetFields = [...facetTargets.keys()];
@@ -81,7 +106,9 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
   /** The last first-page search failed, so the shown page (often server-seeded) has nothing to append to. */
   let replaceFailed = false;
 
-  provideFacetSearch(async (field, text, signal) => search.value?.client.searchFacet(field, text, signal) ?? []);
+  provideFacetSearch(
+    async (field, text, signal) => search.value?.client.searchFacet(field, text, signal) ?? [],
+  );
 
   function syncUrlParams() {
     const params = new URLSearchParams();
@@ -121,39 +148,48 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
     const searchQuery = query.value.trim() || '*';
 
     try {
-      const response = await connection.client.search(connection.collection, {
-        q: searchQuery,
-        query_by: options.queryBy,
-        query_by_weights: options.queryByWeights,
-        filter_by: options.buildFilters(requestLocale).join(' && '),
-        sort_by: options.buildSort(sortBy.value, searchQuery !== '*'),
-        facetFilters: Object.fromEntries(facetFields.map(field => [field, options.buildFilters(requestLocale, field).join(' && ')])),
-        facet_by: facetFields.join(','),
-        max_facet_values: 50,
-        per_page: options.perPage,
-        page: targetPage,
-        prefix: true,
-        infix: 'fallback',
-        prioritize_exact_match: true,
-        prioritize_token_position: true,
-      }, controller.signal);
+      const response = await connection.client.search(
+        connection.collection,
+        {
+          q: searchQuery,
+          query_by: options.queryBy,
+          query_by_weights: options.queryByWeights,
+          filter_by: options.buildFilters(requestLocale).join(' && '),
+          sort_by: options.buildSort(sortBy.value, searchQuery !== '*'),
+          facetFilters: Object.fromEntries(
+            facetFields.map((field) => [
+              field,
+              options.buildFilters(requestLocale, field).join(' && '),
+            ]),
+          ),
+          facet_by: facetFields.join(','),
+          max_facet_values: 50,
+          per_page: options.perPage,
+          page: targetPage,
+          prefix: true,
+          infix: 'fallback',
+          prioritize_exact_match: true,
+          prioritize_token_position: true,
+        },
+        controller.signal,
+      );
       if (activeRequest !== controller || controller.signal.aborted) return;
 
-      const hits = (response.hits ?? []).map(({ document }) => options.mapDocument(document, requestLocale));
+      const hits = (response.hits ?? []).map(({ document }) =>
+        options.mapDocument(document, requestLocale),
+      );
       items.value = append ? [...items.value, ...hits] : hits;
       totalHits.value = response.found ?? 0;
       currentPage.value = targetPage;
       canAppend = true;
       updateFacetOptions(facetTargets, response.facet_counts);
       syncUrlParams();
-    }
-    catch (err: unknown) {
+    } catch (err: unknown) {
       if (controller.signal.aborted || activeRequest !== controller) return;
       if (err instanceof Error && err.name === 'AbortError') return;
       error.value = err instanceof Error ? err.message : 'Search failed';
       if (!append) replaceFailed = true;
-    }
-    finally {
+    } finally {
       if (activeRequest === controller) {
         activeRequest = null;
         isLoading.value = false;
@@ -169,12 +205,20 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
     activeRequest?.abort();
   }
 
-  watch(query, () => {
-    invalidateResults();
-    debouncedSearch();
-  }, { flush: 'sync' });
+  watch(
+    query,
+    () => {
+      invalidateResults();
+      void debouncedSearch();
+    },
+    { flush: 'sync' },
+  );
 
-  const filterSources = [sortBy, ...Object.values(options.filters), ...(options.additionalFilterSources ?? [])];
+  const filterSources = [
+    sortBy,
+    ...Object.values(options.filters),
+    ...(options.additionalFilterSources ?? []),
+  ];
   watch(filterSources, invalidateResults, { deep: true, flush: 'sync' });
   watch(filterSources, () => performSearch(), { deep: true });
 
@@ -188,11 +232,23 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
     if (!hasMore.value) return;
     // Retry the first page rather than leave "show more" dead after a failed refresh.
     if (replaceFailed && !activeRequest) {
-      performSearch(false);
+      void performSearch(false);
       return;
     }
-    performSearch(true);
+    void performSearch(true);
   };
 
-  return { query, sortBy, items, totalHits, currentPage, isLoading, isLoadingMore, hasMore, error, loadMore, performSearch };
+  return {
+    query,
+    sortBy,
+    items,
+    totalHits,
+    currentPage,
+    isLoading,
+    isLoadingMore,
+    hasMore,
+    error,
+    loadMore,
+    performSearch,
+  };
 }

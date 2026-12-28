@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { InstitutionActivityStatusName } from '@/Types/InstitutionActivity';
 
-import { useAtstovavimasData } from '../useAtstovavimasData';
 import type { AtstovavimasInstitution, AtstovavimasUser } from '../../types';
+import { useAtstovavimasData } from '../useAtstovavimasData';
 
 const institution = (
   id: string,
@@ -38,6 +38,6 @@ describe('useAtstovavimasData', () => {
 
     const data = useAtstovavimasData(user, userInstitutions);
 
-    expect(data.institutions.value.map(item => item.id)).toEqual(['1', '2']);
+    expect(data.institutions.value.map((item) => item.id)).toEqual(['1', '2']);
   });
 });

@@ -115,26 +115,43 @@ export function getZonedParts(date: Date, timeZone: string = VILNIUS_TIMEZONE): 
 
 function zoneOffsetMs(date: Date, timeZone: string): number {
   const p = getZonedParts(date, timeZone);
-  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
-    - (date.getTime() - date.getUTCMilliseconds());
+  return (
+    Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) -
+    (date.getTime() - date.getUTCMilliseconds())
+  );
 }
 
 // `Y-m-d`, `Y-m-d H:i` or `Y-m-d H:i:s(.u)` with no zone designator — how the backend
 // serialises its Europe/Vilnius wall-clock casts.
-const NAIVE_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?)?$/;
+const NAIVE_DATE_TIME =
+  /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?)?$/;
 
-function isValidWallClock(year: number, month: number, day: number, hour: number, minute: number, second: number): boolean {
+function isValidWallClock(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+): boolean {
   return (
-    month >= 1 && month <= 12
-    && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate()
-    && hour >= 0 && hour <= 23
-    && minute >= 0 && minute <= 59
-    && second >= 0 && second <= 59
+    month >= 1 &&
+    month <= 12 &&
+    day >= 1 &&
+    day <= new Date(Date.UTC(year, month, 0)).getUTCDate() &&
+    hour >= 0 &&
+    hour <= 23 &&
+    minute >= 0 &&
+    minute <= 59 &&
+    second >= 0 &&
+    second <= 59
   );
 }
 
 function parseNaiveInZone(match: RegExpExecArray, timeZone: string): Date | null {
-  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] = match.slice(1, 7).map(value => Number(value ?? 0));
+  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] = match
+    .slice(1, 7)
+    .map((value) => Number(value ?? 0));
   const fraction = match[7] ?? '0';
 
   if (!isValidWallClock(year, month, day, hour, minute, second)) {
@@ -188,11 +205,7 @@ export function formatDate(input: DateInput, options: FormatDateOptions = {}): s
   const date = parseDate(input);
   if (!date) return '';
 
-  const {
-    format = 'iso',
-    locale = DEFAULT_LOCALE,
-    timeZone = VILNIUS_TIMEZONE,
-  } = options;
+  const { format = 'iso', locale = DEFAULT_LOCALE, timeZone = VILNIUS_TIMEZONE } = options;
 
   if (format === 'iso') {
     // In Lithuanian locale, lt-LT formats date as YYYY-MM-DD
@@ -255,11 +268,7 @@ export function formatTime(input: DateInput, options: FormatTimeOptions = {}): s
   const date = parseDate(input);
   if (!date) return '';
 
-  const {
-    locale = DEFAULT_LOCALE,
-    timeZone = VILNIUS_TIMEZONE,
-    includeSeconds = false,
-  } = options;
+  const { locale = DEFAULT_LOCALE, timeZone = VILNIUS_TIMEZONE, includeSeconds = false } = options;
 
   const formatter = new Intl.DateTimeFormat(locale, {
     timeZone,
@@ -279,11 +288,7 @@ export function formatDateTime(input: DateInput, options: FormatDateTimeOptions 
   const date = parseDate(input);
   if (!date) return '';
 
-  const {
-    format = 'iso',
-    locale = DEFAULT_LOCALE,
-    timeZone = VILNIUS_TIMEZONE,
-  } = options;
+  const { format = 'iso', locale = DEFAULT_LOCALE, timeZone = VILNIUS_TIMEZONE } = options;
 
   const dateStr = formatDate(date, { format, locale, timeZone });
   const timeStr = formatTime(date, { locale, timeZone });
@@ -333,8 +338,10 @@ export function formatNearDate(input: DateInput, options: FormatNearOptions = {}
   // Under 1 minute
   if (absMs < MINUTE_MS) {
     if (diffMs > 0) {
-      return new Intl.RelativeTimeFormat(locale, { style: 'short' })
-        .format(Math.ceil(diffMs / 1000), 'second');
+      return new Intl.RelativeTimeFormat(locale, { style: 'short' }).format(
+        Math.ceil(diffMs / 1000),
+        'second',
+      );
     }
     return isLt ? 'ką tik' : 'just now';
   }
@@ -436,7 +443,11 @@ export function formatDateWith(
 }
 
 /** Whether two moments fall on the same calendar day in Europe/Vilnius. */
-export function isSameDay(a: DateInput, b: DateInput, timeZone: string = VILNIUS_TIMEZONE): boolean {
+export function isSameDay(
+  a: DateInput,
+  b: DateInput,
+  timeZone: string = VILNIUS_TIMEZONE,
+): boolean {
   const first = formatDate(a, { timeZone });
   return first !== '' && first === formatDate(b, { timeZone });
 }
@@ -543,7 +554,12 @@ function formatDayCount(startDate: Date, endDate: Date, locale: string, timeZone
     return `${days} ${days === 1 ? 'day' : 'days'}`;
   }
 
-  const forms: Record<string, string> = { one: 'diena', few: 'dienos', many: 'dienos', other: 'dienų' };
+  const forms: Record<string, string> = {
+    one: 'diena',
+    few: 'dienos',
+    many: 'dienos',
+    other: 'dienų',
+  };
 
   return `${days} ${forms[new Intl.PluralRules('lt').select(days)] ?? forms.other}`;
 }
@@ -555,8 +571,10 @@ function formatDayCount(startDate: Date, endDate: Date, locale: string, timeZone
 export function toNaiveDateTimeString(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
 
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
-    + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
 }
 
 const NAIVE_PICKER_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
@@ -572,7 +590,9 @@ export function fromNaiveDateTimeString(value: string | null | undefined): Date 
     return null;
   }
 
-  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] = match.slice(1, 7).map(part => Number(part ?? 0));
+  const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] = match
+    .slice(1, 7)
+    .map((part) => Number(part ?? 0));
   if (!isValidWallClock(year, month, day, hour, minute, second)) {
     return null;
   }

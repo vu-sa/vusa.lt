@@ -107,14 +107,17 @@
       </div>
 
       <aside class="min-w-0" data-slot="requester-guide-sidebar">
-        <OverviewSection
-          :title="$t('reservations.overview.how_it_works.title')"
-          :icon="BookOpen"
-        >
+        <OverviewSection :title="$t('reservations.overview.how_it_works.title')" :icon="BookOpen">
           <div :class="[PANEL_CLASS, 'divide-y divide-border/60']">
             <ol class="divide-y divide-border/60">
-              <li v-for="(step, index) in howItWorksSteps" :key="step.key" class="flex items-start gap-3 px-4 py-3.5">
-                <span class="flex size-6 shrink-0 items-center justify-center border border-border bg-secondary text-xs font-semibold tabular-nums text-foreground">
+              <li
+                v-for="(step, index) in howItWorksSteps"
+                :key="step.key"
+                class="flex items-start gap-3 px-4 py-3.5"
+              >
+                <span
+                  class="flex size-6 shrink-0 items-center justify-center border border-border bg-secondary text-xs font-semibold text-foreground tabular-nums"
+                >
                   {{ index + 1 }}
                 </span>
                 <div class="min-w-0">
@@ -162,7 +165,6 @@
 
 <script setup lang="ts">
 import { Deferred, Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   Archive,
   ArrowRight,
@@ -175,6 +177,7 @@ import {
   PackageSearch,
   Plus,
 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, type Component } from 'vue';
 
 import { ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
@@ -193,32 +196,37 @@ import type {
 } from '@/Components/Reservations/types';
 import { Button } from '@/Components/ui/button';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import type { DashboardReservation, ReservationStepKind } from '@/Utils/ReservationStatus';
 import { entityText } from '@/Utils/entityText';
+import type { DashboardReservation, ReservationStepKind } from '@/Utils/ReservationStatus';
 
-const props = withDefaults(defineProps<{
-  managesResources: boolean;
-  reservationCart: ReservationCart | null;
-  browseCategories?: BrowseCategoryItem[];
-  counts: Record<ReservationStepKind | 'lateReturns' | 'mine', number>;
-  takeBack?: ReservationTableRow[];
-  approve?: ReservationTableRow[];
-  handOver?: ReservationTableRow[];
-  close?: ReservationTableRow[];
-  myUpcoming?: ReservationTableRow[];
-}>(), {
-  browseCategories: () => [],
-  takeBack: undefined,
-  approve: undefined,
-  handOver: undefined,
-  close: undefined,
-  myUpcoming: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    managesResources: boolean;
+    reservationCart: ReservationCart | null;
+    browseCategories?: BrowseCategoryItem[];
+    counts: Record<ReservationStepKind | 'lateReturns' | 'mine', number>;
+    takeBack?: ReservationTableRow[];
+    approve?: ReservationTableRow[];
+    handOver?: ReservationTableRow[];
+    close?: ReservationTableRow[];
+    myUpcoming?: ReservationTableRow[];
+  }>(),
+  {
+    browseCategories: () => [],
+    takeBack: undefined,
+    approve: undefined,
+    handOver: undefined,
+    close: undefined,
+    myUpcoming: undefined,
+  },
+);
 
 // A draft opened only to browse, with nothing in it yet, is nothing to come back to.
-const startedDraft = computed(() => (props.reservationCart && (props.reservationCart.count > 0 || props.reservationCart.name)
-  ? props.reservationCart
-  : null));
+const startedDraft = computed(() =>
+  props.reservationCart && (props.reservationCart.count > 0 || props.reservationCart.name)
+    ? props.reservationCart
+    : null,
+);
 
 interface Queue {
   key: ReservationStepKind;
@@ -230,7 +238,9 @@ interface Queue {
   href: string;
 }
 
-const myUnfinishedHref = computed(() => route('reservations.index', { scope: 'mine', state: 'created,reserved,lent' }));
+const myUnfinishedHref = computed(() =>
+  route('reservations.index', { scope: 'mine', state: 'created,reserved,lent' }),
+);
 
 const administeredHref = (filters: Record<string, string | number>) =>
   route('reservations.index', { scope: 'administered', ...filters });

@@ -2,12 +2,30 @@
   <OverviewPage :title="section.title" :lead="section.description || undefined">
     <template #actions>
       <p class="text-sm text-muted-foreground" data-slot="section-meta">
-        <span class="tabular-nums">{{ transChoice('learning.wiki.alphabet_lead', pages.length, { count: String(pages.length) }) }}</span>
+        <span class="tabular-nums">{{
+          transChoice('learning.wiki.alphabet_lead', pages.length, { count: String(pages.length) })
+        }}</span>
       </p>
-      <Button v-if="editing" type="button" variant="outline" voice="sentence" size="sm" data-testid="edit-section" @click="editOpen = true">
+      <Button
+        v-if="editing"
+        type="button"
+        variant="outline"
+        voice="sentence"
+        size="sm"
+        data-testid="edit-section"
+        @click="editOpen = true"
+      >
         <Pencil class="size-4" aria-hidden="true" />{{ entityText('edit', 'knowledgeSection') }}
       </Button>
-      <Button v-if="canReorder && pages.length > 1 && !reordering" type="button" variant="outline" voice="sentence" size="sm" data-testid="reorder-section-items" @click="startReorder">
+      <Button
+        v-if="canReorder && pages.length > 1 && !reordering"
+        type="button"
+        variant="outline"
+        voice="sentence"
+        size="sm"
+        data-testid="reorder-section-items"
+        @click="startReorder"
+      >
         <ArrowDownUp class="size-4" aria-hidden="true" />{{ $t('Keisti tvarką') }}
       </Button>
       <ActivityLogSheet v-if="editing" subject-type="knowledgeSection" :subject-id="section.id" />
@@ -21,10 +39,21 @@
             {{ $t('learning.wiki.section_reorder_hint') }}
           </p>
           <div class="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost" voice="sentence" :disabled="saving" @click="reordering = false">
+            <Button
+              type="button"
+              variant="ghost"
+              voice="sentence"
+              :disabled="saving"
+              @click="reordering = false"
+            >
               {{ $t('common.cancel') }}
             </Button>
-            <Button type="button" :disabled="saving || !orderChanged" data-testid="save-section-order" @click="saveOrder">
+            <Button
+              type="button"
+              :disabled="saving || !orderChanged"
+              data-testid="save-section-order"
+              @click="saveOrder"
+            >
               {{ $t('Išsaugoti tvarką') }}
             </Button>
           </div>
@@ -38,7 +67,9 @@
         >
           <template #default="{ item: page, index }">
             <p class="flex min-w-0 items-baseline gap-2 py-2.5">
-              <span class="w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{{ index + 1 }}</span>
+              <span class="w-5 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{{
+                index + 1
+              }}</span>
               <span class="truncate font-semibold">{{ page.title }}</span>
             </p>
           </template>
@@ -65,14 +96,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t, transChoice } from 'laravel-vue-i18n';
 import { ArrowDownUp, Pencil } from '@lucide/vue';
+import { trans as $t, transChoice } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
-import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import SortableRowList from '@/Components/Collection/SortableRowList.vue';
+import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
@@ -92,16 +123,20 @@ const props = defineProps<{
   editing?: { options: LearningSectionOption[]; scopes: LearningSectionScopes } | null;
 }>();
 const editOpen = ref(false);
-const locale = computed(() => (usePage().props.app as { locale?: string } | undefined)?.locale === 'en' ? 'en' : 'lt');
+const locale = computed(() =>
+  (usePage().props.app as { locale?: string } | undefined)?.locale === 'en' ? 'en' : 'lt',
+);
 
 const { formatDate } = useDateFormatter();
 const done = computed(() => new Set(props.doneIds));
-const previews = computed(() => Object.fromEntries(props.pages.map(page => [page.id, page])));
+const previews = computed(() => Object.fromEntries(props.pages.map((page) => [page.id, page])));
 
 const reordering = ref(false);
 const draft = ref<WikiPageSummary[]>([]);
 const saving = ref(false);
-const orderChanged = computed(() => draft.value.some((page, index) => page.id !== props.pages[index]?.id));
+const orderChanged = computed(() =>
+  draft.value.some((page, index) => page.id !== props.pages[index]?.id),
+);
 
 function startReorder(): void {
   draft.value = [...props.pages];
@@ -110,10 +145,18 @@ function startReorder(): void {
 
 function saveOrder(): void {
   saving.value = true;
-  router.post(route('knowledgeSections.items.reorder', props.section.id), { items: draft.value.map(page => page.id) }, {
-    preserveScroll: true,
-    onSuccess: () => { reordering.value = false; },
-    onFinish: () => { saving.value = false; },
-  });
+  router.post(
+    route('knowledgeSections.items.reorder', props.section.id),
+    { items: draft.value.map((page) => page.id) },
+    {
+      preserveScroll: true,
+      onSuccess: () => {
+        reordering.value = false;
+      },
+      onFinish: () => {
+        saving.value = false;
+      },
+    },
+  );
 }
 </script>

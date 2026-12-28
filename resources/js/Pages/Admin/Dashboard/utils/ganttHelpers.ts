@@ -7,7 +7,6 @@ import type {
   AtstovavimasInstitution,
   GanttDutyMember,
   InactivePeriod,
-  GanttMeeting,
   GanttInstitution,
   GanttInstitutionType,
 } from '../types';
@@ -32,7 +31,7 @@ export function extractDutyMembers(institutions: AtstovavimasInstitution[]): Gan
   const members: GanttDutyMember[] = [];
 
   for (const institution of institutions) {
-    for (const period of (institution.membership_periods ?? [])) {
+    for (const period of institution.membership_periods ?? []) {
       members.push({
         institution_id: String(institution.id),
         duty_id: String(period.duty_id),
@@ -53,15 +52,17 @@ export function extractDutyMembers(institutions: AtstovavimasInstitution[]): Gan
 
 /** Check-ins as Gantt gaps; date-only values sit at local midnight, like the chart's time scale. */
 export function extractCheckInGaps(institutions: AtstovavimasInstitution[]): AtstovavimasGap[] {
-  return institutions.flatMap(institution => (institution.check_ins ?? [])
-    .filter(checkIn => checkIn?.start_date && checkIn?.end_date)
-    .map(checkIn => ({
-      institution_id: institution.id,
-      from: parseDateOnly(checkIn.start_date),
-      until: parseDateOnly(checkIn.end_date),
-      mode: 'no_meetings' as const,
-      note: checkIn.note || undefined,
-    })));
+  return institutions.flatMap((institution) =>
+    (institution.check_ins ?? [])
+      .filter((checkIn) => checkIn?.start_date && checkIn?.end_date)
+      .map((checkIn) => ({
+        institution_id: institution.id,
+        from: parseDateOnly(checkIn.start_date),
+        until: parseDateOnly(checkIn.end_date),
+        mode: 'no_meetings' as const,
+        note: checkIn.note || undefined,
+      })),
+  );
 }
 
 /**
@@ -86,8 +87,9 @@ export function calculateInactivePeriods(
 
     if (instMembers.length === 0) continue;
 
-    const sortedMembers = [...instMembers].sort((a, b) =>
-      a.start_date.getTime() - b.start_date.getTime());
+    const sortedMembers = [...instMembers].sort(
+      (a, b) => a.start_date.getTime() - b.start_date.getTime(),
+    );
 
     let coveredUntil: Date | null = null;
 
@@ -124,7 +126,7 @@ export function formatInstitutionsForGantt(
   institutions: AtstovavimasInstitution[],
   isRelated = false,
 ): GanttInstitution[] {
-  return institutions.map(i => ({
+  return institutions.map((i) => ({
     id: i.id,
     name: getInstitutionDisplayName(i),
     tenant_id: i.tenant?.id === undefined ? undefined : String(i.tenant.id),
@@ -139,7 +141,12 @@ export function formatInstitutionsForGantt(
 }
 
 /** What the Gantt sorts and sections rows by; server-derived, so independent of the loaded meeting windows. */
-export function ganttActivityDates(institution: AtstovavimasInstitution): Pick<GanttInstitution, 'last_meeting_date' | 'next_meeting_date' | 'last_activity_at' | 'has_check_ins'> {
+export function ganttActivityDates(
+  institution: AtstovavimasInstitution,
+): Pick<
+  GanttInstitution,
+  'last_meeting_date' | 'next_meeting_date' | 'last_activity_at' | 'has_check_ins'
+> {
   return {
     last_meeting_date: institution.last_meeting_date ?? null,
     next_meeting_date: institution.next_meeting_date ?? null,
@@ -148,21 +155,31 @@ export function ganttActivityDates(institution: AtstovavimasInstitution): Pick<G
   };
 }
 
-export function ganttInstitutionTypes(institution: AtstovavimasInstitution): GanttInstitutionType[] {
-  return (institution.types ?? []).map(type => ({
+export function ganttInstitutionTypes(
+  institution: AtstovavimasInstitution,
+): GanttInstitutionType[] {
+  return (institution.types ?? []).map((type) => ({
     id: String(type.id),
-    title: typeof type.title === 'string' ? type.title : getInstitutionDisplayName({ name: type.title }),
+    title:
+      typeof type.title === 'string' ? type.title : getInstitutionDisplayName({ name: type.title }),
   }));
 }
 
 /**
  * Get display name for an institution, handling various name formats.
  */
-export function getInstitutionDisplayName(institution: AtstovavimasInstitution | { name?: unknown; shortname?: unknown; id?: unknown } | null | undefined): string {
+export function getInstitutionDisplayName(
+  institution:
+    | AtstovavimasInstitution
+    | { name?: unknown; shortname?: unknown; id?: unknown }
+    | null
+    | undefined,
+): string {
   const name = institution?.name;
-  const translated = typeof name === 'object' && name !== null
-    ? (name as { lt?: unknown; en?: unknown }).lt ?? (name as { lt?: unknown; en?: unknown }).en
-    : name;
+  const translated =
+    typeof name === 'object' && name !== null
+      ? ((name as { lt?: unknown; en?: unknown }).lt ?? (name as { lt?: unknown; en?: unknown }).en)
+      : name;
   const shortname = institution && 'shortname' in institution ? institution.shortname : undefined;
 
   return String(translated ?? shortname ?? institution?.id ?? '');
@@ -203,9 +220,10 @@ export function buildInstitutionPeriodicityMap(
   const result: Record<string, number> = {};
   for (const inst of institutions) {
     // Untracked bodies still show their meetings on the Gantt, without periodicity safety bands.
-    result[String(inst.id)] = inst.tracks_periodicity === false || inst.in_summary === false
-      ? 0
-      : inst.meeting_periodicity_days ?? 30;
+    result[String(inst.id)] =
+      inst.tracks_periodicity === false || inst.in_summary === false
+        ? 0
+        : (inst.meeting_periodicity_days ?? 30);
   }
   return result;
 }

@@ -18,6 +18,8 @@ return [
     'image_selection_help_text' => 'Select an image from the file manager and provide accessibility information.',
     'selected_image' => 'Selected image',
     'skip_to_main_content' => 'Skip to main content',
+    'carousel' => 'carousel',
+    'carousel_slide' => 'slide',
     'carousel_previous_slide' => 'Previous slide',
     'carousel_next_slide' => 'Next slide',
     'carousel_go_to_slide' => 'Go to slide :index',

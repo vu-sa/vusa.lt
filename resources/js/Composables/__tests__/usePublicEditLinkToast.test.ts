@@ -1,6 +1,6 @@
-import { defineComponent, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
+import { defineComponent, nextTick, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
@@ -11,14 +11,19 @@ const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
 
 vi.mock('vue-sonner', () => ({
-  toast: Object.assign(
-    vi.fn(),
-    { dismiss: vi.fn() },
-  ),
+  toast: Object.assign(vi.fn(), { dismiss: vi.fn() }),
 }));
 
-const LINK: PublicEditLink = { url: 'https://www.vusa.test/mano/pages/1/edit', type: 'page', id: 1 };
-const OTHER_LINK: PublicEditLink = { url: 'https://www.vusa.test/mano/news/2/edit', type: 'news', id: 2 };
+const LINK: PublicEditLink = {
+  url: 'https://www.vusa.test/mano/pages/1/edit',
+  type: 'page',
+  id: 1,
+};
+const OTHER_LINK: PublicEditLink = {
+  url: 'https://www.vusa.test/mano/news/2/edit',
+  type: 'news',
+  id: 2,
+};
 
 const openMock = vi.fn();
 
@@ -33,12 +38,14 @@ beforeEach(() => {
  * has mounted and subscribed.
  */
 function mountWithComposable(linkGetter: () => PublicEditLink | null | undefined): void {
-  mount(defineComponent({
-    setup() {
-      usePublicEditLinkToast(linkGetter);
-      return () => null;
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        usePublicEditLinkToast(linkGetter);
+        return () => null;
+      },
+    }),
+  );
 }
 
 describe('usePublicEditLinkToast', () => {

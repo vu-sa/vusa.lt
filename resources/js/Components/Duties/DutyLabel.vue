@@ -15,7 +15,6 @@
 </template>
 
 <script setup lang="ts">
-
 import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { Badge } from '@/Components/ui/badge';
 import type { DutyNameHolder } from '@/Utils/String';
@@ -44,5 +43,4 @@ defineProps<{
   /** Per-assignment override: keep the stored duty name uninflected. */
   useOriginalDutyName?: boolean;
 }>();
-
 </script>

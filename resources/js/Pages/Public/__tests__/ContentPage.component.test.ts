@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -66,11 +66,21 @@ describe('Public/ContentPage.vue', () => {
 
   it('aligns the text to the left only beside a contents list', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage());
-    const content = { parts: [{ id: 1, type: 'shadcn-accordion', json_content: [], options: { title: 'Klausimai' } }] };
-    const align = (showContents: boolean) => mount(ContentPage, {
-      props: { navigationItemId: 1, page: makePage({ content, show_table_of_contents: showContents }) },
-      global: { stubs },
-    }).get('.rc-canvas').attributes('data-align');
+    const content = {
+      parts: [
+        { id: 1, type: 'shadcn-accordion', json_content: [], options: { title: 'Klausimai' } },
+      ],
+    };
+    const align = (showContents: boolean) =>
+      mount(ContentPage, {
+        props: {
+          navigationItemId: 1,
+          page: makePage({ content, show_table_of_contents: showContents }),
+        },
+        global: { stubs },
+      })
+        .get('.rc-canvas')
+        .attributes('data-align');
 
     expect(align(true)).toBe('start');
     expect(align(false)).toBeUndefined();
@@ -82,7 +92,9 @@ describe('Public/ContentPage.vue', () => {
     const wrapper = mount(ContentPage, {
       props: {
         navigationItemId: 1,
-        page: makePage({ title: 'A long title that needs more room to remain readable across every viewport' }),
+        page: makePage({
+          title: 'A long title that needs more room to remain readable across every viewport',
+        }),
       },
       global: { stubs },
     });
@@ -97,11 +109,19 @@ describe('Public/ContentPage.vue', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage());
 
     const wrapper = mount(ContentPage, {
-      props: { navigationItemId: 1, page: makePage({ highlights: ['Svarbu'], children: [{ title: 'Vaikas', url: '/lt/vaikas' }] }) },
+      props: {
+        navigationItemId: 1,
+        page: makePage({
+          highlights: ['Svarbu'],
+          children: [{ title: 'Vaikas', url: '/lt/vaikas' }],
+        }),
+      },
       global: { stubs },
     });
 
-    const order = Array.from(wrapper.get('.rc-canvas').element.children).map(child => child.tagName + (child.className === 'rc-stub' ? '.content' : ''));
+    const order = Array.from(wrapper.get('.rc-canvas').element.children).map(
+      (child) => child.tagName + (child.className === 'rc-stub' ? '.content' : ''),
+    );
     expect(order).toEqual(['ASIDE', 'DIV.content', 'SECTION', 'FOOTER']);
   });
 
@@ -117,33 +137,46 @@ describe('Public/ContentPage.vue', () => {
   });
 
   it.each([
-    [999, [['Tėvinis puslapis', '/lt/tevinis'], ['Vaikinis puslapis', undefined]]],
+    [
+      999,
+      [
+        ['Tėvinis puslapis', '/lt/tevinis'],
+        ['Vaikinis puslapis', undefined],
+      ],
+    ],
     [2, [['Navigacijos puslapis', '/lt/navigacija']]],
-  ])('uses the appropriate breadcrumb trail for navigation item %s', (navigationItemId, expectedTrail) => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      mainNavigation: [{ id: 2, name: 'Navigacijos puslapis', url: '/lt/navigacija' }],
-    }));
+  ])(
+    'uses the appropriate breadcrumb trail for navigation item %s',
+    (navigationItemId, expectedTrail) => {
+      vi.mocked(usePage).mockReturnValue(
+        createMockPage({
+          mainNavigation: [{ id: 2, name: 'Navigacijos puslapis', url: '/lt/navigacija' }],
+        }),
+      );
 
-    let state!: ReturnType<typeof createBreadcrumbState>;
-    const Host = defineComponent({
-      setup() {
-        state = createBreadcrumbState('public');
-        return () =>
-          h(ContentPage, {
-            navigationItemId,
-            page: makePage({
-              title: 'Vaikinis puslapis',
-              ancestors: [
-                { id: 1, title: 'Tėvinis puslapis', permalink: 'tevinis', url: '/lt/tevinis' },
-              ],
-            }),
-          });
-      },
-    });
+      let state!: ReturnType<typeof createBreadcrumbState>;
+      const Host = defineComponent({
+        setup() {
+          state = createBreadcrumbState('public');
+          return () =>
+            h(ContentPage, {
+              navigationItemId,
+              page: makePage({
+                title: 'Vaikinis puslapis',
+                ancestors: [
+                  { id: 1, title: 'Tėvinis puslapis', permalink: 'tevinis', url: '/lt/tevinis' },
+                ],
+              }),
+            });
+        },
+      });
 
-    const wrapper = mount(Host, { global: { stubs } });
+      const wrapper = mount(Host, { global: { stubs } });
 
-    expect(state.breadcrumbs.value.slice(1).map(crumb => [crumb.label, crumb.href])).toEqual(expectedTrail);
-    wrapper.unmount();
-  });
+      expect(state.breadcrumbs.value.slice(1).map((crumb) => [crumb.label, crumb.href])).toEqual(
+        expectedTrail,
+      );
+      wrapper.unmount();
+    },
+  );
 });

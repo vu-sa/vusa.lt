@@ -9,15 +9,18 @@
     :data-active="active || undefined"
     role="region"
     :aria-label="label"
-    :class="active && 'fixed inset-0 z-[45] m-0! h-dvh! max-h-none! w-screen overflow-hidden bg-background p-3 sm:p-4'"
+    :class="
+      active &&
+      'fixed inset-0 z-[45] m-0! h-dvh! max-h-none! w-screen overflow-hidden bg-background p-3 sm:p-4'
+    "
   >
     <slot :active :toggle />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onUnmounted, watch } from 'vue';
 import { useEventListener } from '@vueuse/core';
+import { onUnmounted, watch } from 'vue';
 
 defineProps<{
   label: string;
@@ -26,7 +29,8 @@ defineProps<{
 const active = defineModel<boolean>('active', { default: false });
 
 /** A layer that owns Escape first: closing it must not also drop out of full screen. */
-const OPEN_LAYER = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"], [data-slot="popover-content"][data-state="open"]';
+const OPEN_LAYER =
+  '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"], [data-slot="popover-content"][data-state="open"]';
 
 let returnFocus: HTMLElement | null = null;
 

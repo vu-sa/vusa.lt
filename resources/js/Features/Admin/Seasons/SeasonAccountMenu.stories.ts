@@ -9,22 +9,22 @@ import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { withPageProps } from '@/mocks/withPageProps';
+import type { ActiveSeason } from '@/Types';
 
 import SeasonSettingsButton from './SeasonSettingsButton.vue';
 import { useSeasonSettings } from './useSeasonSettings';
-
-import type { ActiveSeason } from '@/Types';
 
 const defaults = usePage().props;
 const season: ActiveSeason = { key: 'advent', year: 2026, treeLocked: false };
 const decorationsSwitch = '[data-preference="seasonal-decorations"]';
 const appearanceLink = '[data-slot="appearance-link"]';
 
-const findVisible = (root: HTMLElement, selector: string) => waitFor(async () => {
-  const element = root.querySelector<HTMLElement>(selector);
-  await expect(element).toBeVisible();
-  return element!;
-});
+const findVisible = (root: HTMLElement, selector: string) =>
+  waitFor(async () => {
+    const element = root.querySelector<HTMLElement>(selector);
+    await expect(element).toBeVisible();
+    return element!;
+  });
 
 async function openAppearanceMenu(canvasElement: HTMLElement) {
   const { body } = canvasElement.ownerDocument;
@@ -55,7 +55,8 @@ const meta = preview.meta({
         fetchSpy.mockRestore();
       });
     },
-    template: '<div class="flex h-[30rem] items-start justify-end gap-2 bg-background p-4 text-foreground"><SeasonSettingsButton /><ShellAccountMenu /></div>',
+    template:
+      '<div class="flex h-[30rem] items-start justify-end gap-2 bg-background p-4 text-foreground"><SeasonSettingsButton /><ShellAccountMenu /></div>',
   }),
 });
 
@@ -82,8 +83,12 @@ export const InSeason = meta.story({
     // While the menu fades out it still takes Escape for itself.
     await waitFor(() => expect(body.querySelector('[role="menu"]')).toBeNull());
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(body.querySelector('[data-slot="season-settings-dialog"]')).toBeNull());
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-settings-open"]')).toHaveFocus());
+    await waitFor(() =>
+      expect(body.querySelector('[data-slot="season-settings-dialog"]')).toBeNull(),
+    );
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="season-settings-open"]')).toHaveFocus(),
+    );
   },
 });
 

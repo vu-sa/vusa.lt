@@ -44,7 +44,10 @@
           </section>
 
           <section>
-            <p v-if="items.length === 0" class="border-y border-border py-6 text-sm text-muted-foreground">
+            <p
+              v-if="items.length === 0"
+              class="border-y border-border py-6 text-sm text-muted-foreground"
+            >
               {{ $t('reservations.cart.empty_description') }}
             </p>
             <ul v-else class="divide-y divide-border border-y border-border">
@@ -57,7 +60,9 @@
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        >
           <Button
             v-if="cart"
             variant="ghost"
@@ -98,18 +103,24 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowRight } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { Button } from '@/Components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/Components/ui/sheet';
 import { useSheetSide } from '@/Composables/useSheetSide';
 
-import { useReservationCart } from './useReservationCart';
-import ReservationPeriodFields from './ReservationPeriodFields.vue';
 import ReservationCartItemRow from './ReservationCartItemRow.vue';
+import ReservationPeriodFields from './ReservationPeriodFields.vue';
+import { useReservationCart } from './useReservationCart';
 
 const { cart, items, period, sheetOpen, setPeriod, clear } = useReservationCart();
 

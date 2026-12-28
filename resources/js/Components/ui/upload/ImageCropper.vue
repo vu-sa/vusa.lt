@@ -2,16 +2,37 @@
   <div :class="cn('flex flex-col', props.class)" data-slot="image-cropper">
     <DialogHeader class="gap-1 px-4 pt-6 text-left sm:px-6">
       <DialogTitle>{{ $t('Redaguoti nuotrauką') }}</DialogTitle>
-      <DialogDescription>{{ $t('Vilk nuotrauką arba kadro rėmelį. Mastelį keisk ratuku arba valdikliais.') }}</DialogDescription>
+      <DialogDescription>{{
+        $t('Vilk nuotrauką arba kadro rėmelį. Mastelį keisk ratuku arba valdikliais.')
+      }}</DialogDescription>
     </DialogHeader>
 
     <div class="mx-4 mt-4 grid gap-4 sm:mx-6 sm:grid-cols-[minmax(0,1fr)_11rem]">
       <div class="relative min-w-0 overflow-hidden rounded-md bg-ink">
-        <cropper-canvas ref="canvas" class="h-[clamp(180px,30dvh,480px)] sm:h-[clamp(220px,40dvh,480px)] w-full" background scale-step="0.1">
-          <cropper-image ref="image" :src :alt="$t('Apkerpama nuotrauka')" rotatable scalable translatable />
+        <cropper-canvas
+          ref="canvas"
+          class="h-[clamp(180px,30dvh,480px)] w-full sm:h-[clamp(220px,40dvh,480px)]"
+          background
+          scale-step="0.1"
+        >
+          <cropper-image
+            ref="image"
+            :src
+            :alt="$t('Apkerpama nuotrauka')"
+            rotatable
+            scalable
+            translatable
+          />
           <cropper-shade />
           <cropper-handle action="select" plain hidden />
-          <cropper-selection ref="selection" :id="selectionId" initial-coverage="0.8" movable resizable zoomable>
+          <cropper-selection
+            ref="selection"
+            :id="selectionId"
+            initial-coverage="0.8"
+            movable
+            resizable
+            zoomable
+          >
             <cropper-grid role="grid" covered />
             <cropper-crosshair centered />
             <cropper-handle action="move" plain />
@@ -25,7 +46,11 @@
             <cropper-handle action="sw-resize" />
           </cropper-selection>
         </cropper-canvas>
-        <div v-if="isProcessing" class="absolute inset-0 flex items-center justify-center bg-ink/70" role="status">
+        <div
+          v-if="isProcessing"
+          class="absolute inset-0 flex items-center justify-center bg-ink/70"
+          role="status"
+        >
           <div class="flex items-center gap-2 text-white">
             <LoaderCircle class="size-5 animate-spin" aria-hidden="true" />
             <span class="text-sm font-medium">{{ $t('Apdorojama...') }}</span>
@@ -36,8 +61,17 @@
         <figcaption class="shrink-0 text-xs font-semibold text-muted-foreground">
           {{ $t('rich-content.preview') }}
         </figcaption>
-        <div ref="previewBox" class="flex h-20 min-w-0 flex-1 items-center sm:h-44 sm:flex-none sm:items-start sm:justify-start" data-slot="crop-preview">
-          <cropper-viewer ref="preview" :selection="`#${selectionId}`" resize="vertical" class="overflow-hidden rounded-sm border border-border" />
+        <div
+          ref="previewBox"
+          class="flex h-20 min-w-0 flex-1 items-center sm:h-44 sm:flex-none sm:items-start sm:justify-start"
+          data-slot="crop-preview"
+        >
+          <cropper-viewer
+            ref="preview"
+            :selection="`#${selectionId}`"
+            resize="vertical"
+            class="overflow-hidden rounded-sm border border-border"
+          />
         </div>
       </figure>
     </div>
@@ -52,7 +86,13 @@
           :aria-label="$t('Proporcijos')"
         />
         <div class="flex min-w-50 flex-1 items-center gap-2">
-          <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_out')" @click="zoomOut">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            :aria-label="$t('common.zoom_out')"
+            @click="zoomOut"
+          >
             <ZoomOut aria-hidden="true" />
           </Button>
           <Slider
@@ -64,15 +104,33 @@
             class="min-w-24 flex-1"
             @update:model-value="handleZoom"
           />
-          <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_in')" @click="zoomIn">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            :aria-label="$t('common.zoom_in')"
+            @click="zoomIn"
+          >
             <ZoomIn aria-hidden="true" />
           </Button>
         </div>
         <div class="flex items-center gap-2">
-          <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('Pasukti į kairę')" @click="rotate(-90)">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            :aria-label="$t('Pasukti į kairę')"
+            @click="rotate(-90)"
+          >
             <RotateCcw aria-hidden="true" />
           </Button>
-          <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('Pasukti į dešinę')" @click="rotate(90)">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            :aria-label="$t('Pasukti į dešinę')"
+            @click="rotate(90)"
+          >
             <RotateCw aria-hidden="true" />
           </Button>
           <Button type="button" variant="outline" size="xs" @click="resetEditor">
@@ -85,11 +143,19 @@
       </p>
     </div>
 
-    <DialogFooter class="sticky bottom-0 flex-row gap-2 max-sm:*:flex-1 border-t border-border bg-popover px-4 py-4 sm:px-6">
+    <DialogFooter
+      class="sticky bottom-0 flex-row gap-2 border-t border-border bg-popover px-4 py-4 max-sm:*:flex-1 sm:px-6"
+    >
       <Button type="button" variant="outline" @click="emit('cancel')">
         {{ $t('common.cancel') }}
       </Button>
-      <Button type="button" variant="brand" voice="sentence" :disabled="isProcessing || !isReady" @click="handleCrop">
+      <Button
+        type="button"
+        variant="brand"
+        voice="sentence"
+        :disabled="isProcessing || !isReady"
+        @click="handleCrop"
+      >
         <LoaderCircle v-if="isProcessing" class="animate-spin" aria-hidden="true" />
         <Crop v-else aria-hidden="true" />
         {{ isProcessing ? $t('Apdorojama...') : $t('Išsaugoti kadrą') }}
@@ -100,8 +166,8 @@
 
 <script setup lang="ts">
 import 'cropperjs';
-import type { CropperCanvas, CropperImage, CropperSelection, CropperViewer } from 'cropperjs';
 import { Crop, LoaderCircle, RotateCcw, RotateCw, Undo2, ZoomIn, ZoomOut } from '@lucide/vue';
+import type { CropperCanvas, CropperImage, CropperSelection, CropperViewer } from 'cropperjs';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef, watch } from 'vue';
 
@@ -152,16 +218,23 @@ const aspectRatioPresets = [
 
 function ratioChoice(ratio: number): string {
   if (!Number.isFinite(ratio) || ratio <= 0) return 'free';
-  return aspectRatioPresets.find(preset => Math.abs(preset.ratio - ratio) < 0.0001)?.value ?? String(ratio);
+  return (
+    aspectRatioPresets.find((preset) => Math.abs(preset.ratio - ratio) < 0.0001)?.value ??
+    String(ratio)
+  );
 }
 
-const aspectRatioOptions = computed(() => aspectRatioPresets.map(({ value, label }) => ({ value, label: $t(label) })));
+const aspectRatioOptions = computed(() =>
+  aspectRatioPresets.map(({ value, label }) => ({ value, label: $t(label) })),
+);
 
 const selectedAspectRatio = ref(ratioChoice(props.aspectRatio));
 const currentAspectRatio = computed(() => {
   if (selectedAspectRatio.value === 'free') return 0;
-  return aspectRatioPresets.find(preset => preset.value === selectedAspectRatio.value)?.ratio
-    ?? Number(selectedAspectRatio.value);
+  return (
+    aspectRatioPresets.find((preset) => preset.value === selectedAspectRatio.value)?.ratio ??
+    Number(selectedAspectRatio.value)
+  );
 });
 const isProcessing = ref(false);
 const isReady = ref(false);
@@ -186,9 +259,12 @@ function applyAspectRatio() {
 }
 
 watch(selectedAspectRatio, applyAspectRatio);
-watch(() => props.aspectRatio, (ratio) => {
-  selectedAspectRatio.value = ratioChoice(ratio);
-});
+watch(
+  () => props.aspectRatio,
+  (ratio) => {
+    selectedAspectRatio.value = ratioChoice(ratio);
+  },
+);
 
 function fitImage() {
   if (!image.value || !canvas.value || !naturalImageSize.width || !naturalImageSize.height) return;
@@ -196,7 +272,10 @@ function fitImage() {
   const canvasHeight = canvas.value.clientHeight;
   if (!canvasWidth || !canvasHeight) return;
 
-  const scale = Math.min(canvasWidth / naturalImageSize.width, canvasHeight / naturalImageSize.height);
+  const scale = Math.min(
+    canvasWidth / naturalImageSize.width,
+    canvasHeight / naturalImageSize.height,
+  );
   image.value.$setTransform(
     scale,
     0,
@@ -210,7 +289,8 @@ function fitImage() {
 }
 
 function placeSelectionWithinImage() {
-  if (!canvas.value || !selection.value || !naturalImageSize.width || !naturalImageSize.height) return;
+  if (!canvas.value || !selection.value || !naturalImageSize.width || !naturalImageSize.height)
+    return;
   const canvasWidth = canvas.value.clientWidth;
   const canvasHeight = canvas.value.clientHeight;
 
@@ -234,7 +314,7 @@ function placeSelectionWithinImage() {
 function sizePreview(event: Event) {
   const { width, height } = (event as CustomEvent<{ width: number; height: number }>).detail ?? {};
   if (!preview.value || !previewBox.value || !width || !height) return;
-  preview.value.style.width = `${Math.min(previewBox.value.clientWidth, previewBox.value.clientHeight * width / height)}px`;
+  preview.value.style.width = `${Math.min(previewBox.value.clientWidth, (previewBox.value.clientHeight * width) / height)}px`;
 }
 
 function handleCanvasTransform() {
@@ -250,12 +330,11 @@ onMounted(async () => {
     naturalImageSize = { width: loadedImage.naturalWidth, height: loadedImage.naturalHeight };
     fitImage();
     applyAspectRatio();
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     placeSelectionWithinImage();
     canvas.value?.addEventListener('transform', handleCanvasTransform);
     isReady.value = true;
-  }
-  catch {
+  } catch {
     cropError.value = $t('Nepavyko atverti nuotraukos. Bandyk dar kartą.');
   }
 });
@@ -301,15 +380,28 @@ async function handleCrop() {
     const scale = imageScale();
     const sourceWidth = selection.value.width / scale;
     const sourceHeight = selection.value.height / scale;
-    if (!Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth <= 0 || sourceHeight <= 0) {
+    if (
+      !Number.isFinite(sourceWidth) ||
+      !Number.isFinite(sourceHeight) ||
+      sourceWidth <= 0 ||
+      sourceHeight <= 0
+    ) {
       throw new Error('Invalid crop area');
     }
 
-    const outputScale = Math.min(1, props.maxOutputWidth / sourceWidth, props.maxOutputHeight / sourceHeight);
+    const outputScale = Math.min(
+      1,
+      props.maxOutputWidth / sourceWidth,
+      props.maxOutputHeight / sourceHeight,
+    );
     const outputWidth = Math.max(1, Math.round(sourceWidth * outputScale));
     const resultCanvas = await selection.value.$toCanvas({ width: outputWidth });
     const blob = await new Promise<Blob>((resolve, reject) => {
-      resultCanvas.toBlob(value => value ? resolve(value) : reject(new Error('Image encoding failed')), props.outputFormat, props.quality);
+      resultCanvas.toBlob(
+        (value) => (value ? resolve(value) : reject(new Error('Image encoding failed'))),
+        props.outputFormat,
+        props.quality,
+      );
     });
     const dataUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
@@ -318,11 +410,9 @@ async function handleCrop() {
       reader.readAsDataURL(blob);
     });
     emit('crop', { dataUrl, blob });
-  }
-  catch {
+  } catch {
     cropError.value = $t('Nepavyko apkirpti nuotraukos. Bandyk dar kartą.');
-  }
-  finally {
+  } finally {
     isProcessing.value = false;
   }
 }

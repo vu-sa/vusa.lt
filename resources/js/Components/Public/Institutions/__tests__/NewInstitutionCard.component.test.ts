@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { ssrRoundTrip } from '@/tests/helpers/ssrRoundTrip';
 
@@ -44,8 +44,12 @@ describe('NewInstitutionCard', () => {
     expect(img?.getAttribute('src')).toBe('/images/start-fm.jpg');
     expect(img?.classList.contains('grayscale')).toBe(false);
     expect(container.querySelector('a[href="mailto:info@startfm.lt"]')).not.toBeNull();
-    expect(container.querySelector('[data-slot="institution-card-eyebrow"]')?.textContent).toContain('Studentų radijas');
-    expect(container.querySelector('[data-slot="media-frame"]')?.textContent).not.toContain('Studentų radijas');
+    expect(
+      container.querySelector('[data-slot="institution-card-eyebrow"]')?.textContent,
+    ).toContain('Studentų radijas');
+    expect(container.querySelector('[data-slot="media-frame"]')?.textContent).not.toContain(
+      'Studentų radijas',
+    );
     unmount();
   });
 });

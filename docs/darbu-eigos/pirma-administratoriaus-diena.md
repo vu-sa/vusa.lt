@@ -24,12 +24,12 @@ Ką patikrinti pirmą kartą prisijungus su naujomis pareigomis.
 
 ## Pagal tavo atsakomybes {#pagal-atsakomybes}
 
-| Jei rūpiniesi | Pradėk nuo | Pirmas darbas |
-|---|---|---|
-| Studentų atstovais | [Padaliniai](/visak/padaliniai) | [Užfiksuoti ir užbaigti posėdį](/darbu-eigos/posedzio-fiksavimas) |
-| Svetaine | [Svetainė](/svetaine/) | [Paskelbti naujieną](/darbu-eigos/naujienos-skelbimas) |
-| Daiktais | [Rezervacijos](/rezervacijos/) | [Paskolinti ir susigrąžinti daiktą](/darbu-eigos/daikto-skolinimas) |
-| Padalinio nariais | [Organizacija](/organizacija/) | [Pridėti narį ir suteikti prieigą](/darbu-eigos/nario-pridejimas) |
+| Jei rūpiniesi      | Pradėk nuo                      | Pirmas darbas                                                       |
+| ------------------ | ------------------------------- | ------------------------------------------------------------------- |
+| Studentų atstovais | [Padaliniai](/visak/padaliniai) | [Užfiksuoti ir užbaigti posėdį](/darbu-eigos/posedzio-fiksavimas)   |
+| Svetaine           | [Svetainė](/svetaine/)          | [Paskelbti naujieną](/darbu-eigos/naujienos-skelbimas)              |
+| Daiktais           | [Rezervacijos](/rezervacijos/)  | [Paskolinti ir susigrąžinti daiktą](/darbu-eigos/daikto-skolinimas) |
+| Padalinio nariais  | [Organizacija](/organizacija/)  | [Pridėti narį ir suteikti prieigą](/darbu-eigos/nario-pridejimas)   |
 
 ## Jei kas nors neaišku {#neaisku}
 

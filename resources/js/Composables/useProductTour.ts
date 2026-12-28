@@ -1,10 +1,16 @@
-/** Tours share tutorial progress and fall back to local storage offline. */
-import { ref, computed, onUnmounted, watch } from 'vue';
 import type { Driver, DriveStep, Config } from 'driver.js';
 import { trans as $t } from 'laravel-vue-i18n';
+/** Tours share tutorial progress and fall back to local storage offline. */
+import { ref, computed, onUnmounted, watch } from 'vue';
 
 import { useAccessibilityPreferences } from './useAccessibilityPreferences';
-import { globalProgress, completeProgress, resetProgress, initProgress, isInitialized } from './useTutorialProgress';
+import {
+  globalProgress,
+  completeProgress,
+  resetProgress,
+  initProgress,
+  isInitialized,
+} from './useTutorialProgress';
 
 export interface ProductTourOptions {
   /**
@@ -87,15 +93,13 @@ export function useProductTour(options: ProductTourOptions) {
   async function startTour(isVoluntary = false): Promise<void> {
     if (disposed || starting || isActive.value) return;
     starting = true;
-    let driver: typeof import('driver.js')['driver'];
+    let driver: (typeof import('driver.js'))['driver'];
     try {
       [{ driver }] = await Promise.all([import('driver.js'), import('driver.js/dist/driver.css')]);
-    }
-    catch (error) {
+    } catch (error) {
       console.warn('Failed to load product tour:', error);
       return;
-    }
-    finally {
+    } finally {
       starting = false;
     }
     if (disposed) return;
@@ -106,10 +110,11 @@ export function useProductTour(options: ProductTourOptions) {
     // rendered, and skip the step when none is (a hidden ancestor leaves no client rects).
     const steps = rawSteps.flatMap((step) => {
       if (!step.element || typeof window === 'undefined') return [step];
-      const candidates = typeof step.element === 'string'
-        ? [...document.querySelectorAll(step.element)]
-        : [step.element as Element];
-      const visible = candidates.find(el => el.getClientRects().length > 0);
+      const candidates =
+        typeof step.element === 'string'
+          ? [...document.querySelectorAll(step.element)]
+          : [step.element as Element];
+      const visible = candidates.find((el) => el.getClientRects().length > 0);
       return visible ? [{ ...step, element: visible }] : [];
     });
 
@@ -121,7 +126,7 @@ export function useProductTour(options: ProductTourOptions) {
     // Create driver instance with merged config
     driverInstance = driver({
       // Step configuration
-      steps: steps.map(step => ({
+      steps: steps.map((step) => ({
         ...step,
         // Disable interaction with highlighted elements
         disableActiveInteraction: true,
@@ -183,7 +188,7 @@ export function useProductTour(options: ProductTourOptions) {
         // Users don't want to see tours again if they've dismissed them
         if (!hasMarkedComplete) {
           hasMarkedComplete = true;
-          markCompleted();
+          void markCompleted();
           onComplete?.();
         }
 
@@ -218,7 +223,7 @@ export function useProductTour(options: ProductTourOptions) {
     if (!hasCompleted.value) {
       // Small delay to ensure DOM is ready
       requestAnimationFrame(() => {
-        startTour();
+        void startTour();
       });
     }
   }
@@ -260,7 +265,7 @@ export function useProductTour(options: ProductTourOptions) {
       // This handles the case where user navigates away mid-tour
       if (isActive.value && !hasMarkedComplete) {
         hasMarkedComplete = true;
-        markCompleted();
+        void markCompleted();
         onComplete?.();
       }
 

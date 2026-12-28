@@ -6,13 +6,17 @@
       :create-item="createDecoration"
       :empty-text="$t('rich-content.no_decorations')"
       :add-first-text="$t('rich-content.add_first_decoration')"
-      :add-text="$t('rich-content.add_decoration')">
+      :add-text="$t('rich-content.add_decoration')"
+    >
       <template #item="{ item, update }">
         <div class="flex flex-col gap-3">
           <div class="grid grid-cols-2 gap-4">
             <Field>
               <FieldLabel>{{ $t('rich-content.decoration_type') }}</FieldLabel>
-              <Select :model-value="item.type" @update:model-value="update({ ...item, type: $event })">
+              <Select
+                :model-value="item.type"
+                @update:model-value="update({ ...item, type: $event })"
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -31,7 +35,10 @@
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.decoration_position') }}</FieldLabel>
-              <Select :model-value="item.position" @update:model-value="update({ ...item, position: $event })">
+              <Select
+                :model-value="item.position"
+                @update:model-value="update({ ...item, position: $event })"
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -54,7 +61,10 @@
           </div>
           <Field>
             <FieldLabel>{{ $t('rich-content.decoration_size') }}</FieldLabel>
-            <Select :model-value="item.size" @update:model-value="update({ ...item, size: $event })">
+            <Select
+              :model-value="item.size"
+              @update:model-value="update({ ...item, size: $event })"
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -85,10 +95,16 @@
  */
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { DecorationConfig } from '@/Types/contentParts';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import type { DecorationConfig } from '@/Types/contentParts';
 
 defineProps<{
   label?: string;

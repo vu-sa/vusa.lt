@@ -4,11 +4,16 @@ import { highlightText, matchTitle, type SearchMatchDocument } from '@/Search/co
 
 import type { SearchHit } from '../Utils/searchHitMappers';
 
-export function useSearchHitMatches(hit: MaybeRefOrGetter<Pick<SearchHit<string>, 'raw' | 'title' | 'meta' | 'subtitle'>>) {
+export function useSearchHitMatches(
+  hit: MaybeRefOrGetter<Pick<SearchHit<string>, 'raw' | 'title' | 'meta' | 'subtitle'>>,
+) {
   const matches = computed(() => toValue(hit).raw as SearchMatchDocument);
-  const titleMatch = computed(() => matchTitle(toValue(hit).title, matches.value._searchTitleMatches));
+  const titleMatch = computed(() =>
+    matchTitle(toValue(hit).title, matches.value._searchTitleMatches),
+  );
   const fieldMatches = computed(() => Object.values(matches.value._searchFieldMatches ?? {}));
-  const highlightIn = (text?: string) => text ? fieldMatches.value.map(match => highlightText(text, match)).find(Boolean) : undefined;
+  const highlightIn = (text?: string) =>
+    text ? fieldMatches.value.map((match) => highlightText(text, match)).find(Boolean) : undefined;
   const metaMatch = computed(() => highlightIn(toValue(hit).meta));
   const contextMatch = computed(() => {
     const inSubtitle = highlightIn(toValue(hit).subtitle);

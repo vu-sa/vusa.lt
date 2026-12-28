@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import {
   detectSocialPlatform,
@@ -12,7 +12,9 @@ import {
 describe('isMixcloudUrl', () => {
   it('detects mixcloud.com and player-widget hosts', () => {
     expect(isMixcloudUrl('https://www.mixcloud.com/startfm/tiesiogiai-is-vu-sa/')).toBe(true);
-    expect(isMixcloudUrl('https://player-widget.mixcloud.com/widget/iframe/?feed=%2Fstartfm%2F')).toBe(true);
+    expect(
+      isMixcloudUrl('https://player-widget.mixcloud.com/widget/iframe/?feed=%2Fstartfm%2F'),
+    ).toBe(true);
   });
 
   it('rejects a Spotify URL', () => {
@@ -27,7 +29,9 @@ describe('isMixcloudUrl', () => {
 describe('toMixcloudEmbedUrl', () => {
   it('converts a page URL to the widget iframe URL', () => {
     const url = toMixcloudEmbedUrl('https://www.mixcloud.com/startfm/tiesiogiai-is-vu-sa/', false);
-    expect(url).toBe('https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=1&feed=%2Fstartfm%2Ftiesiogiai-is-vu-sa%2F');
+    expect(url).toBe(
+      'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=1&feed=%2Fstartfm%2Ftiesiogiai-is-vu-sa%2F',
+    );
   });
 
   it('sets light=0 in dark mode', () => {
@@ -36,15 +40,24 @@ describe('toMixcloudEmbedUrl', () => {
   });
 
   it('updates the light param on an already-widget URL instead of re-wrapping it', () => {
-    const url = toMixcloudEmbedUrl('https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=1&feed=%2Fx%2F', true);
-    expect(url).toBe('https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=%2Fx%2F');
+    const url = toMixcloudEmbedUrl(
+      'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=1&feed=%2Fx%2F',
+      true,
+    );
+    expect(url).toBe(
+      'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=%2Fx%2F',
+    );
   });
 });
 
 describe('toSpotifyEmbedUrl', () => {
   it('appends the theme param for a Spotify URL', () => {
-    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', false)).toBe('https://open.spotify.com/embed/show/abc?theme=1');
-    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', true)).toBe('https://open.spotify.com/embed/show/abc?theme=0');
+    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', false)).toBe(
+      'https://open.spotify.com/embed/show/abc?theme=1',
+    );
+    expect(toSpotifyEmbedUrl('https://open.spotify.com/show/abc', true)).toBe(
+      'https://open.spotify.com/embed/show/abc?theme=0',
+    );
   });
 
   it.each([
@@ -53,10 +66,16 @@ describe('toSpotifyEmbedUrl', () => {
     'https://open.spotify.com/embed/playlist/7c8GDVP6FDFLvcVQGoloBC?theme=0',
     'https://spotify.com/playlist/7c8GDVP6FDFLvcVQGoloBC/',
   ])('turns %s into the address Spotify allows in a frame', (url) => {
-    expect(toSpotifyEmbedUrl(url, false)).toBe('https://open.spotify.com/embed/playlist/7c8GDVP6FDFLvcVQGoloBC?theme=1');
+    expect(toSpotifyEmbedUrl(url, false)).toBe(
+      'https://open.spotify.com/embed/playlist/7c8GDVP6FDFLvcVQGoloBC?theme=1',
+    );
   });
 
-  it.each(['https://open.spotify.com/', 'https://open.spotify.com/search/vusa', 'https://open.spotify.com/user/vusa'])('has no player for %s', (url) => {
+  it.each([
+    'https://open.spotify.com/',
+    'https://open.spotify.com/search/vusa',
+    'https://open.spotify.com/user/vusa',
+  ])('has no player for %s', (url) => {
     expect(toSpotifyEmbedUrl(url, false)).toBe('');
     expect(isAudioEmbedUrl(url)).toBe(false);
   });
@@ -68,9 +87,13 @@ describe('toSpotifyEmbedUrl', () => {
 
 describe('detectSocialPlatform', () => {
   it('detects standard and mobile Facebook URLs', () => {
-    expect(detectSocialPlatform('https://www.facebook.com/vustudentusatstovybe/posts/123456')).toBe('facebook');
+    expect(detectSocialPlatform('https://www.facebook.com/vustudentusatstovybe/posts/123456')).toBe(
+      'facebook',
+    );
     expect(detectSocialPlatform('https://facebook.com/photo/?fbid=123456')).toBe('facebook');
-    expect(detectSocialPlatform('https://m.facebook.com/permalink.php?story_fbid=123&id=456')).toBe('facebook');
+    expect(detectSocialPlatform('https://m.facebook.com/permalink.php?story_fbid=123&id=456')).toBe(
+      'facebook',
+    );
     expect(detectSocialPlatform('https://web.facebook.com/watch/?v=123456')).toBe('facebook');
     expect(detectSocialPlatform('https://facebook.com/reel/123456')).toBe('facebook');
     expect(detectSocialPlatform('https://facebook.com/share/p/123456/')).toBe('facebook');
@@ -85,7 +108,9 @@ describe('detectSocialPlatform', () => {
     expect(detectSocialPlatform('https://www.instagram.com/tv/C_abc123/')).toBe('instagram');
     expect(detectSocialPlatform('https://instagr.am/p/C_abc123/')).toBe('instagram');
     expect(detectSocialPlatform('https://m.instagram.com/p/C_abc123/')).toBe('instagram');
-    expect(detectSocialPlatform('https://www.instagram.com/p/C_abc123/?igsh=abc123xyz#details')).toBe('instagram');
+    expect(
+      detectSocialPlatform('https://www.instagram.com/p/C_abc123/?igsh=abc123xyz#details'),
+    ).toBe('instagram');
   });
 
   it('rejects lookalike, spoofed, and credential-bearing domains', () => {
@@ -124,13 +149,15 @@ describe('detectSocialPlatform', () => {
 
 describe('toInstagramEmbedUrl', () => {
   it('strips query parameters and hash while preserving trailing slash', () => {
-    expect(toInstagramEmbedUrl('https://www.instagram.com/p/C_abc123/?igsh=tracking123#fragment'))
-      .toBe('https://www.instagram.com/p/C_abc123/');
+    expect(
+      toInstagramEmbedUrl('https://www.instagram.com/p/C_abc123/?igsh=tracking123#fragment'),
+    ).toBe('https://www.instagram.com/p/C_abc123/');
   });
 
   it('adds trailing slash if missing', () => {
-    expect(toInstagramEmbedUrl('https://www.instagram.com/p/C_abc123'))
-      .toBe('https://www.instagram.com/p/C_abc123/');
+    expect(toInstagramEmbedUrl('https://www.instagram.com/p/C_abc123')).toBe(
+      'https://www.instagram.com/p/C_abc123/',
+    );
   });
 
   it('returns empty string for falsy input', () => {

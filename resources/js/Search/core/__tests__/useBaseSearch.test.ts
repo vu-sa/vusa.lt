@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
 
 import { useBaseSearch } from '../composables/useBaseSearch';
 import type { BaseFacet, BaseSearchFilters, ProcessedSearchResult } from '../types';
@@ -16,17 +16,19 @@ const response = (id: string): ProcessedSearchResult<BaseFacet> => ({
 function createSearch() {
   const performSearch = vi.fn().mockResolvedValue(response('initial'));
   let search!: ReturnType<typeof useBaseSearch>;
-  mount(defineComponent({
-    setup() {
-      search = useBaseSearch<BaseSearchFilters, BaseFacet>({
-        defaultFilters: { query: '*' },
-        searchService: { performSearch, loadInitialFacets: async () => [] },
-        filterKeyMapper: () => [],
-        debounceDelay: 10,
-      });
-      return () => null;
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        search = useBaseSearch<BaseSearchFilters, BaseFacet>({
+          defaultFilters: { query: '*' },
+          searchService: { performSearch, loadInitialFacets: async () => [] },
+          filterKeyMapper: () => [],
+          debounceDelay: 10,
+        });
+        return () => null;
+      },
+    }),
+  );
   return { search, performSearch };
 }
 
@@ -34,7 +36,13 @@ describe('base search request ordering', () => {
   it('runs a query typed during a search and ignores the older response', async () => {
     const { search, performSearch } = createSearch();
     let resolveOld!: (value: ProcessedSearchResult<BaseFacet>) => void;
-    performSearch.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }))
+    performSearch
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveOld = resolve;
+          }),
+      )
       .mockResolvedValueOnce(response('latest'));
     search.search('older', true);
 
@@ -49,8 +57,7 @@ describe('base search request ordering', () => {
       await flushPromises();
 
       expect(search.results.value).toEqual([{ id: 'latest' }]);
-    }
-    finally {
+    } finally {
       vi.useRealTimers();
     }
   });
@@ -61,8 +68,18 @@ describe('base search request ordering', () => {
     let resolveMore!: (value: ProcessedSearchResult<BaseFacet>) => void;
     let resolveReset!: (value: ProcessedSearchResult<BaseFacet>) => void;
     performSearch
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveMore = resolve; }))
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveReset = resolve; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveMore = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveReset = resolve;
+          }),
+      );
     search.loadMore();
     search.search('reset', true);
     search.loadMore();

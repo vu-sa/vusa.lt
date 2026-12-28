@@ -6,7 +6,10 @@ import { nextTick, ref, watch, type Ref, type WatchSource } from 'vue';
  * "more" menu can list exactly what the row cannot show. jsdom has no layout (`clientWidth`
  * is 0), so nothing is ever flagged there.
  */
-export function useOverflowingItems(container: Ref<HTMLElement | null>, items: WatchSource<unknown>) {
+export function useOverflowingItems(
+  container: Ref<HTMLElement | null>,
+  items: WatchSource<unknown>,
+) {
   const itemRefs = ref<(HTMLElement | null)[]>([]);
   const overflowIndexes = ref<Set<number>>(new Set());
 

@@ -1,10 +1,16 @@
 <template>
   <div class="u-panel">
     <div class="flex items-center gap-2 border-b p-3">
-      <button type="button" class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${rootName}`">
+      <button
+        type="button"
+        class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing"
+        :aria-label="`${$t('Tempti')}: ${rootName}`"
+      >
         <GripVertical class="size-4" />
       </button>
-      <span class="text-base font-semibold" :class="[!root.is_active && 'text-muted-foreground']">{{ rootName }}</span>
+      <span class="text-base font-semibold" :class="[!root.is_active && 'text-muted-foreground']">{{
+        rootName
+      }}</span>
       <Badge v-if="!root.is_active" variant="secondary">
         {{ $t('navigation.builder.inactive') }}
       </Badge>
@@ -21,24 +27,49 @@
                 :aria-label="`${$t('navigation.builder.active')}: ${rootName}`"
                 :disabled="pending"
                 :model-value="root.is_active"
-                @update:model-value="val => $emit('toggle-active', root, val)"
+                @update:model-value="(val) => $emit('toggle-active', root, val)"
               />
             </span>
           </TooltipTrigger>
           <TooltipContent>
-            {{ root.is_active ? $t('navigation.builder.active') : $t('navigation.builder.inactive') }}
+            {{
+              root.is_active ? $t('navigation.builder.active') : $t('navigation.builder.inactive')
+            }}
           </TooltipContent>
         </Tooltip>
-        <ActivityLogSheet v-model:open="historyOpen" subject-type="navigation" :subject-id="String(root.id)" hide-trigger />
-        <Button size="icon-sm" variant="ghost" :title="$t('activity.title')" :aria-label="`${$t('activity.title')}: ${rootName}`" @click="historyOpen = true">
+        <ActivityLogSheet
+          v-model:open="historyOpen"
+          subject-type="navigation"
+          :subject-id="String(root.id)"
+          hide-trigger
+        />
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          :title="$t('activity.title')"
+          :aria-label="`${$t('activity.title')}: ${rootName}`"
+          @click="historyOpen = true"
+        >
           <History class="size-4" aria-hidden="true" />
         </Button>
-        <Button size="icon-sm" variant="ghost" data-testid="edit-root" :aria-label="`${$t('common.edit')}: ${rootName}`" @click="$emit('edit', root)">
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          data-testid="edit-root"
+          :aria-label="`${$t('common.edit')}: ${rootName}`"
+          @click="$emit('edit', root)"
+        >
           <Pencil class="size-4" aria-hidden="true" />
         </Button>
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-sm" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${rootName}`">
+            <Button
+              :disabled="pending"
+              size="icon-sm"
+              variant="ghost"
+              class="text-destructive hover:text-destructive"
+              :aria-label="`${$t('common.delete')}: ${rootName}`"
+            >
               <Trash2 class="size-4" />
             </Button>
           </AlertDialogTrigger>
@@ -47,11 +78,17 @@
               <AlertDialogTitle destructive>
                 {{ $t('navigation.builder.delete_confirm_title') }}
               </AlertDialogTitle>
-              <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
+              <AlertDialogDescription>{{
+                $t('navigation.builder.delete_confirm_description')
+              }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete', root)">
+              <AlertDialogAction
+                variant="destructive"
+                :disabled="pending"
+                @click="$emit('delete', root)"
+              >
                 {{ $t('common.delete') }}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -60,7 +97,10 @@
       </div>
     </div>
 
-    <div class="grid gap-3 p-3 lg:grid-cols-3" :class="[!root.is_active && 'text-muted-foreground']">
+    <div
+      class="grid gap-3 p-3 lg:grid-cols-3"
+      :class="[!root.is_active && 'text-muted-foreground']"
+    >
       <NavigationColumn
         v-for="(column, index) in root.links"
         :key="index"
@@ -69,12 +109,18 @@
         :links="column"
         :index
         @toggle-active="(link, val) => $emit('toggle-link-active', link, val)"
-        @delete="link => $emit('delete-link', link)"
+        @delete="(link) => $emit('delete-link', link)"
       />
     </div>
 
     <div class="border-t p-2">
-      <Button :as="Link" variant="ghost" size="sm" class="gap-1.5" :href="route('navigation.create', { parent_id: root.id, lang: root.lang })">
+      <Button
+        :as="Link"
+        variant="ghost"
+        size="sm"
+        class="gap-1.5"
+        :href="route('navigation.create', { parent_id: root.id, lang: root.lang })"
+      >
         <Plus class="size-3.5" />
         {{ $t('navigation.builder.add_link') }}
       </Button>
@@ -83,18 +129,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, unref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
-import { insertNodeAt, removeNode } from '@vueuse/integrations/useSortable';
 import { GripVertical, History, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { insertNodeAt, removeNode } from '@vueuse/integrations/useSortable';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, nextTick, ref, shallowRef, unref } from 'vue';
 
 import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
-import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
-import { Button } from '@/Components/ui/button';
-import { Badge } from '@/Components/ui/badge';
-import { Switch } from '@/Components/ui/switch';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/Components/ui/tooltip';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -106,9 +147,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/Components/ui/alert-dialog';
+import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
+import { Switch } from '@/Components/ui/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/Components/ui/tooltip';
+import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 
-import type { AdminNavigationLink, AdminNavigationRoot } from './types';
 import NavigationColumn from './NavigationColumn.vue';
+import type { AdminNavigationLink, AdminNavigationRoot } from './types';
 
 const props = defineProps<{
   pending?: boolean;
@@ -173,7 +219,7 @@ function isCard(link: AdminNavigationLink | undefined): boolean {
 
 function findLinkById(id: number): AdminNavigationLink | undefined {
   for (const column of props.root.links) {
-    const found = column.find(l => l.id === id);
+    const found = column.find((l) => l.id === id);
     if (found) {
       return found;
     }
@@ -187,7 +233,7 @@ function handleSortMove(evt: SortMoveEvent): boolean {
     return true;
   }
 
-  const toIndex = columnEls.findIndex(elRef => elRef.value === evt.to);
+  const toIndex = columnEls.findIndex((elRef) => elRef.value === evt.to);
   if (toIndex === -1) {
     return true;
   }
@@ -203,8 +249,8 @@ function handleSortMove(evt: SortMoveEvent): boolean {
 }
 
 function handleSortEnd(evt: SortEndEvent) {
-  const fromIndex = columnEls.findIndex(elRef => elRef.value === evt.from);
-  const toIndex = columnEls.findIndex(elRef => elRef.value === evt.to);
+  const fromIndex = columnEls.findIndex((elRef) => elRef.value === evt.from);
+  const toIndex = columnEls.findIndex((elRef) => elRef.value === evt.to);
 
   if (fromIndex === -1 || toIndex === -1 || evt.oldIndex == null || evt.newIndex == null) {
     return;

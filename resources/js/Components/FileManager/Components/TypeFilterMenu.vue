@@ -16,33 +16,40 @@
       <DropdownMenuItem
         v-for="option in options"
         :key="option.id"
-        :class="[
-          'items-start',
-          option.count === 0 && option.id !== 'all' && 'opacity-60',
-        ]"
+        :class="['items-start', option.count === 0 && option.id !== 'all' && 'opacity-60']"
         :data-type-filter="option.id"
         @select="$emit('update:modelValue', option.id)"
       >
         <component :is="option.icon" class="mt-0.5 size-4" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="flex items-center justify-between gap-2">
-            <span :class="['text-sm', modelValue === option.id && 'font-semibold text-brand']">{{ option.label }}</span>
+            <span :class="['text-sm', modelValue === option.id && 'font-semibold text-brand']">{{
+              option.label
+            }}</span>
             <span class="text-xs text-muted-foreground tabular-nums">{{ option.count }}</span>
           </span>
-          <span v-if="option.extensions" class="mt-0.5 block truncate text-xs text-muted-foreground" :title="option.extensionsTitle">
+          <span
+            v-if="option.extensions"
+            class="mt-0.5 block truncate text-xs text-muted-foreground"
+            :title="option.extensionsTitle"
+          >
             {{ option.extensions }}
           </span>
         </span>
-        <Check v-if="modelValue === option.id" class="mt-0.5 size-4 text-brand" aria-hidden="true" />
+        <Check
+          v-if="modelValue === option.id"
+          class="mt-0.5 size-4 text-brand"
+          aria-hidden="true"
+        />
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Check, ChevronDown, Files } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, type Component } from 'vue';
 
 import { controlVariants } from '@/Components/ui/control';
 import {
@@ -53,8 +60,8 @@ import {
 } from '@/Components/ui/dropdown-menu';
 import { getFileKindIcon } from '@/Utils/fileIcons';
 
-import { extensionsForKind, TYPE_FILTER_KINDS } from '../utils';
 import type { TypeFilter } from '../types';
+import { extensionsForKind, TYPE_FILTER_KINDS } from '../utils';
 
 interface TypeOption {
   id: TypeFilter;
@@ -81,19 +88,23 @@ const SHOWN_EXTENSIONS = 6;
 const options = computed<TypeOption[]>(() => [
   { id: 'all', label: $t('files.kinds.all'), icon: Files, count: props.totalCount },
   ...TYPE_FILTER_KINDS.map((kind) => {
-    const extensions = extensionsForKind(kind).map(ext => ext.toUpperCase());
+    const extensions = extensionsForKind(kind).map((ext) => ext.toUpperCase());
     return {
       id: kind,
       label: $t(`files.kinds.${kind}`),
       icon: getFileKindIcon(kind),
       count: props.counts[kind] ?? 0,
-      extensions: kind === 'other'
-        ? $t('files.kinds.other_hint')
-        : extensions.slice(0, SHOWN_EXTENSIONS).join(', ') + (extensions.length > SHOWN_EXTENSIONS ? '…' : ''),
+      extensions:
+        kind === 'other'
+          ? $t('files.kinds.other_hint')
+          : extensions.slice(0, SHOWN_EXTENSIONS).join(', ') +
+            (extensions.length > SHOWN_EXTENSIONS ? '…' : ''),
       extensionsTitle: extensions.join(', '),
     };
   }),
 ]);
 
-const activeOption = computed(() => options.value.find(option => option.id === props.modelValue) ?? options.value[0]);
+const activeOption = computed(
+  () => options.value.find((option) => option.id === props.modelValue) ?? options.value[0],
+);
 </script>

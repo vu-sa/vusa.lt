@@ -1,6 +1,10 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'eventType'), onClick: () => openSheet() } : undefined"
+    :create-action="
+      canCreate && !isDeleted
+        ? { label: entityText('new', 'eventType'), onClick: () => openSheet() }
+        : undefined
+    "
     :row-actions
     :source
     collection="eventTypes"
@@ -11,7 +15,7 @@
     :trash="{ resource: 'eventTypes', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     compact
-    :row-muted="item => !item.is_active"
+    :row-muted="(item) => !item.is_active"
     table-fixed
     :search-placeholder="entityText('search', 'eventType')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -30,10 +34,19 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+      <CollectionRow
+        :actions="recordActions"
+        class="px-3 py-2.5 sm:px-4"
+        @select="(key) => selectRowAction(key, item)"
+      >
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <component :is="operatingStatuses.inactive.icon" v-if="!item.is_active" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <component
+              :is="operatingStatuses.inactive.icon"
+              v-if="!item.is_active"
+              class="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
             <span v-if="!item.is_active" class="sr-only">{{ $t('Neaktyvus') }}:</span>
             <button
               v-if="canUpdate && !isDeleted"
@@ -55,7 +68,12 @@
 
     <template #cell="{ item, column }">
       <div v-if="column.key === 'name'" class="flex min-w-0 items-center gap-2">
-        <component :is="operatingStatuses.inactive.icon" v-if="!item.is_active" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <component
+          :is="operatingStatuses.inactive.icon"
+          v-if="!item.is_active"
+          class="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
         <span v-if="!item.is_active" class="sr-only">{{ $t('Neaktyvus') }}:</span>
         <button
           v-if="canUpdate && !isDeleted"
@@ -71,7 +89,7 @@
         </span>
       </div>
 
-      <span v-else-if="column.key === 'slug'" class="text-sm font-mono text-muted-foreground">
+      <span v-else-if="column.key === 'slug'" class="font-mono text-sm text-muted-foreground">
         {{ item.slug }}
       </span>
     </template>
@@ -80,7 +98,9 @@
       <EmptyState
         mode="empty"
         :icon="CalendarIcon"
-        :title="isDeleted ? entityText('empty_trash', 'eventType') : entityText('empty', 'eventType')"
+        :title="
+          isDeleted ? entityText('empty_trash', 'eventType') : entityText('empty', 'eventType')
+        "
         :description="isDeleted ? undefined : $t('Sukurk renginio tipą renginiams grupuoti.')"
         :action-label="canCreate && !isDeleted ? entityText('new', 'eventType') : undefined"
         @action="openSheet()"
@@ -88,39 +108,38 @@
     </template>
   </CollectionPage>
 
-  <EventTypeSheetForm
-    v-model:open="sheetOpen"
-    :event-type="editing"
-    @saved="editing = null"
-  />
+  <EventTypeSheetForm v-model:open="sheetOpen" :event-type="editing" @saved="editing = null" />
 
-  <EventTypeReorderSheet
-    v-model:open="reorderOpen"
-    :event-types="reorderableEventTypes"
+  <EventTypeReorderSheet v-model:open="reorderOpen" :event-types="reorderableEventTypes" />
+  <CollectionConfirmAction
+    :dialog="deleteActions.dialog.value"
+    @confirm="deleteActions.confirm"
+    @cancel="deleteActions.pending.value = null"
   />
-  <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowDownUp } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, toRef } from 'vue';
 
-import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
-import type { CollectionColumn } from '@/Components/Collection/types';
-import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
-import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import type { CollectionColumn } from '@/Components/Collection/types';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { CalendarIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { operatingStatuses } from '@/Constants/statusIcons';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import EventTypeReorderSheet, { type ReorderableEventType } from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
+import { operatingStatuses } from '@/Constants/statusIcons';
+import EventTypeReorderSheet, {
+  type ReorderableEventType,
+} from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
 import { entityText } from '@/Utils/entityText';
 
@@ -150,7 +169,8 @@ const canUpdate = computed(() => props.abilities.update);
 const canDelete = computed(() => props.abilities.delete);
 const canRestore = computed(() => props.abilities.restore);
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.eventType));
-const rowActions = (item: EventTypeRow): CollectionRowAction[] => deleteActions.rowActions(item, title(item), isDeleted);
+const rowActions = (item: EventTypeRow): CollectionRowAction[] =>
+  deleteActions.rowActions(item, title(item), isDeleted);
 
 function selectRowAction(key: string, item: EventTypeRow): void {
   if (key.startsWith('edit:')) openSheet(item);
@@ -173,20 +193,30 @@ const title = (item: EventTypeRow) => {
 
 const source = useLocalCollectionSource<EventTypeRow>({
   items: toRef(props, 'eventTypes'),
-  searchText: item => [getTranslatedValue(item.name, 'lt'), getTranslatedValue(item.name, 'en'), item.slug],
+  searchText: (item) => [
+    getTranslatedValue(item.name, 'lt'),
+    getTranslatedValue(item.name, 'en'),
+    item.slug,
+  ],
   defaultSort: 'sort_order:asc',
   sortOptions: () => [
-    { value: 'sort_order:asc', label: $t('Pagal rikiavimo tvarką'), by: item => item.sort_order },
-    { value: 'sort_order:desc', label: $t('Pagal rikiavimo tvarką (atvirkščiai)'), by: item => item.sort_order },
+    { value: 'sort_order:asc', label: $t('Pagal rikiavimo tvarką'), by: (item) => item.sort_order },
+    {
+      value: 'sort_order:desc',
+      label: $t('Pagal rikiavimo tvarką (atvirkščiai)'),
+      by: (item) => item.sort_order,
+    },
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: title },
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: title },
   ],
-  facets: [{
-    field: 'is_active',
-    label: $t('Būsena'),
-    get: item => (item.is_active ? '1' : '0'),
-    valueLabel: value => (value === '1' ? $t('Aktyvus') : $t('Neaktyvus')),
-  }],
+  facets: [
+    {
+      field: 'is_active',
+      label: $t('Būsena'),
+      get: (item) => (item.is_active ? '1' : '0'),
+      valueLabel: (value) => (value === '1' ? $t('Aktyvus') : $t('Neaktyvus')),
+    },
+  ],
 });
 
 const columns = computed<CollectionColumn[]>(() => [

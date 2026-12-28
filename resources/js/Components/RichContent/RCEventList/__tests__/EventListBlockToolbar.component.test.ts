@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import EventListBlockToolbar from '../EventListBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import EventListBlockToolbar from '../EventListBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {
@@ -12,21 +12,41 @@ const stubs = {
     emits: ['move-up', 'move-down', 'delete', 'open-form'],
     template: '<div class="shell-stub"><slot /></div>',
   },
-  RCWidthPicker: { props: ['modelValue', 'allowedWidths'], emits: ['update:modelValue'], template: '<div class="width-picker-stub" />' },
-  RCSectionToolbarOptions: { props: ['modelValue', 'presentationDisabled'], template: '<div class="section-toolbar-options-stub" />' },
+  RCWidthPicker: {
+    props: ['modelValue', 'allowedWidths'],
+    emits: ['update:modelValue'],
+    template: '<div class="width-picker-stub" />',
+  },
+  RCSectionToolbarOptions: {
+    props: ['modelValue', 'presentationDisabled'],
+    template: '<div class="section-toolbar-options-stub" />',
+  },
 };
 
 function makeContent(options: Record<string, unknown> = {}): ContentPart {
   return {
     type: 'event-list',
     json_content: {},
-    options: { mode: 'upcoming', tenantScope: 'current', groupBy: 'none', limit: 12, style: 'cards', ...options },
+    options: {
+      mode: 'upcoming',
+      tenantScope: 'current',
+      groupBy: 'none',
+      limit: 12,
+      style: 'cards',
+      ...options,
+    },
   };
 }
 
 function mountToolbar(content: ContentPart) {
   return mount(EventListBlockToolbar, {
-    props: { content, blockKey: 'event-list-1', canMoveUp: true, canMoveDown: true, canDelete: true },
+    props: {
+      content,
+      blockKey: 'event-list-1',
+      canMoveUp: true,
+      canMoveDown: true,
+      canDelete: true,
+    },
     global: { stubs },
   });
 }
@@ -39,7 +59,9 @@ describe('EventListBlockToolbar', () => {
 
   it('toggling groupBy to tenant emits update:content with the merged options', async () => {
     const wrapper = mountToolbar(makeContent());
-    const tenantGroupButton = wrapper.findAll('button').find(b => b.text().includes('group_by_tenant'));
+    const tenantGroupButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('group_by_tenant'));
     await tenantGroupButton!.trigger('click');
 
     const emitted = wrapper.emitted('update:content');

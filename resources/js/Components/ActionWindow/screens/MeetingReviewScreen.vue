@@ -49,7 +49,7 @@
          delegates into the option is absent rather than offered and refused. -->
     <label
       v-if="canAnnounce"
-      class="mt-4 flex cursor-pointer select-none items-start gap-3 u-panel p-4"
+      class="mt-4 flex cursor-pointer items-start gap-3 u-panel p-4 select-none"
     >
       <Checkbox
         :model-value="!!draft.meeting.announce_in_calendar"
@@ -68,34 +68,40 @@
 
     <template #footer>
       <ActionWindowPrimaryButton :loading="submitting" @click="submit">
-        {{ submitting ? $t('action_window.meeting.review.submitting') : $t('action_window.meeting.review.submit') }}
+        {{
+          submitting
+            ? $t('action_window.meeting.review.submitting')
+            : $t('action_window.meeting.review.submit')
+        }}
       </ActionWindowPrimaryButton>
     </template>
   </ActionWindowScreen>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import { trans as $t, transChoice as $tChoice, getActiveLanguage } from 'laravel-vue-i18n';
 import { CalendarPlus, TriangleAlert } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice, getActiveLanguage } from 'laravel-vue-i18n';
+import { computed, onMounted } from 'vue';
 
-import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
-import { useMeetingCreation } from '@/Composables/useMeetingCreation';
-import { invalidateActionWindowData, useActionWindowData } from '@/Composables/useActionWindowData';
 import { Checkbox } from '@/Components/ui/checkbox';
+import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
+import { invalidateActionWindowData, useActionWindowData } from '@/Composables/useActionWindowData';
+import { useMeetingCreation } from '@/Composables/useMeetingCreation';
 import { getMeetingTypeOptions, isDateOnlyMeetingType } from '@/Types/MeetingType';
 
+import ActionWindowPrimaryButton from '../ActionWindowPrimaryButton.vue';
+import ActionWindowScreen from '../ActionWindowScreen.vue';
 import ReviewRow from '../ReviewRow.vue';
 import { useWindowDates } from '../useWindowDates';
-import ActionWindowScreen from '../ActionWindowScreen.vue';
-import ActionWindowPrimaryButton from '../ActionWindowPrimaryButton.vue';
 
 const { draft, stack, editFromHere, close, isDateLocked, updateMeeting } = useActionWindow();
 
 // A screen the flow skipped (a caller-supplied institution) is not on the stack,
 // so offering "change" on it would be a dead button.
-const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
-const { submitting, errors, submitMeeting } = useMeetingCreation(useScreenState('submitting', () => false));
+const isOnStack = (id: ScreenId) => stack.some((frame) => frame.id === id);
+const { submitting, errors, submitMeeting } = useMeetingCreation(
+  useScreenState('submitting', () => false),
+);
 // A field error (a template row's name) has no field on this screen, so it is shown here rather than lost.
 const errorMessage = computed(() => errors.value.general ?? Object.values(errors.value)[0]);
 
@@ -114,14 +120,17 @@ const canAnnounce = computed(() => {
     return false;
   }
 
-  return draft.institution?.isInternal
-    ?? institutions.value.find(institution => institution.id === draft.institution?.id)?.is_internal
-    ?? false;
+  return (
+    draft.institution?.isInternal ??
+    institutions.value.find((institution) => institution.id === draft.institution?.id)
+      ?.is_internal ??
+    false
+  );
 });
 
 const typeLabel = computed(() => {
   const options = getMeetingTypeOptions(getActiveLanguage() === 'en' ? 'en' : 'lt');
-  return options.find(option => option.value === (draft.meeting.type ?? null))?.label;
+  return options.find((option) => option.value === (draft.meeting.type ?? null))?.label;
 });
 
 const whenLabel = computed(() => {
@@ -146,13 +155,16 @@ const agendaLabel = computed(() => {
 });
 
 const submit = () => {
-  submitMeeting({ meeting: draft.meeting, agendaItems: draft.agendaItems }, {
-    onSuccess: () => {
-      // The new meeting changes both lists the window offers, so drop the cache
-      // before the window closes rather than showing stale advice next time.
-      invalidateActionWindowData();
-      close();
+  submitMeeting(
+    { meeting: draft.meeting, agendaItems: draft.agendaItems },
+    {
+      onSuccess: () => {
+        // The new meeting changes both lists the window offers, so drop the cache
+        // before the window closes rather than showing stale advice next time.
+        invalidateActionWindowData();
+        close();
+      },
     },
-  });
+  );
 };
 </script>

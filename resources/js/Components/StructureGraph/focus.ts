@@ -28,8 +28,12 @@ function withMembers(ids: Iterable<string>, nodes: FocusNode[]): Set<string> {
  * What stays visible when one node is in focus: the node and its members, whatever an
  * edge ties them to (a group with all its members), and the groups all of those sit in.
  */
-export function focusOn(id: string, nodes: FocusNode[], edges: FocusEdge[]): { nodes: Set<string>; edges: Set<string> } {
-  const parentOf = new Map(nodes.map(node => [node.id, node.parentId]));
+export function focusOn(
+  id: string,
+  nodes: FocusNode[],
+  edges: FocusEdge[],
+): { nodes: Set<string>; edges: Set<string> } {
+  const parentOf = new Map(nodes.map((node) => [node.id, node.parentId]));
   const inside = withMembers([id], nodes);
 
   const tied = new Set<string>();
@@ -44,7 +48,8 @@ export function focusOn(id: string, nodes: FocusNode[], edges: FocusEdge[]): { n
 
   const keptNodes = new Set([...inside, ...withMembers(tied, nodes)]);
   for (const nodeId of [...keptNodes]) {
-    for (let parent = parentOf.get(nodeId); parent; parent = parentOf.get(parent)) keptNodes.add(parent);
+    for (let parent = parentOf.get(nodeId); parent; parent = parentOf.get(parent))
+      keptNodes.add(parent);
   }
 
   return { nodes: keptNodes, edges: keptEdges };

@@ -18,7 +18,10 @@
     >
       <AdventHouseIcon :today />
     </span>
-    <span class="text-2xs font-bold tracking-[0.2em] text-foreground uppercase [text-shadow:0_0_6px_var(--background)]">{{ $t('season.calendar.title') }}</span>
+    <span
+      class="text-2xs font-bold tracking-[0.2em] text-foreground uppercase [text-shadow:0_0_6px_var(--background)]"
+      >{{ $t('season.calendar.title') }}</span
+    >
   </button>
 </template>
 
@@ -43,8 +46,13 @@ const emit = defineEmits<{ open: [] }>();
 }
 
 @keyframes advent-launcher-glow {
-  0%, 100% { filter: drop-shadow(0 0 2px color-mix(in oklch, var(--season-light-glow) 40%, transparent)); }
-  50% { filter: drop-shadow(0 0 8px color-mix(in oklch, var(--season-light-glow) 60%, transparent)); }
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px color-mix(in oklch, var(--season-light-glow) 40%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px color-mix(in oklch, var(--season-light-glow) 60%, transparent));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

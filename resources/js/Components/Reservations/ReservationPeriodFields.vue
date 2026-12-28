@@ -2,7 +2,9 @@
   <div class="space-y-3" data-slot="reservation-period-fields">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="space-y-1.5">
-        <Label :for="`${idPrefix}-start`" class="text-sm font-medium">{{ $t('reservations.cart.start') }}{{ required ? ' *' : '' }}</Label>
+        <Label :for="`${idPrefix}-start`" class="text-sm font-medium"
+          >{{ $t('reservations.cart.start') }}{{ required ? ' *' : '' }}</Label
+        >
         <DateTimePicker
           :id="`${idPrefix}-start`"
           :model-value="start"
@@ -17,7 +19,9 @@
       </div>
 
       <div class="space-y-1.5">
-        <Label :for="`${idPrefix}-end`" class="text-sm font-medium">{{ $t('reservations.cart.end') }}{{ required ? ' *' : '' }}</Label>
+        <Label :for="`${idPrefix}-end`" class="text-sm font-medium"
+          >{{ $t('reservations.cart.end') }}{{ required ? ' *' : '' }}</Label
+        >
         <DateTimePicker
           :id="`${idPrefix}-end`"
           :model-value="end"
@@ -47,17 +51,20 @@ export interface ReservationPeriod {
   end: number;
 }
 
-const props = withDefaults(defineProps<{
-  modelValue: ReservationPeriod | null;
-  idPrefix?: string;
-  required?: boolean;
-  startError?: string;
-  endError?: string;
-}>(), {
-  idPrefix: 'reservation-period',
-  startError: undefined,
-  endError: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue: ReservationPeriod | null;
+    idPrefix?: string;
+    required?: boolean;
+    startError?: string;
+    endError?: string;
+  }>(),
+  {
+    idPrefix: 'reservation-period',
+    startError: undefined,
+    endError: undefined,
+  },
+);
 
 const emit = defineEmits<{
   'update:modelValue': [value: ReservationPeriod];
@@ -72,7 +79,7 @@ const end = ref<Date | null>(toDate(props.modelValue?.end));
 const endBeforeStart = computed(() => !!start.value && !!end.value && end.value <= start.value);
 
 const valid = computed(() => !!start.value && !!end.value && !endBeforeStart.value);
-watch(valid, value => emit('update:valid', value), { immediate: true });
+watch(valid, (value) => emit('update:valid', value), { immediate: true });
 
 // Only a complete, forward period is saved; a half-picked one stays local until it is.
 const commit = () => {
@@ -98,10 +105,13 @@ const onEnd = (value: Date | null) => {
 };
 
 // The server answers every change with a fresh cart; only resync when it disagrees.
-watch(() => props.modelValue, (period) => {
-  if (period?.start !== start.value?.getTime() || period?.end !== end.value?.getTime()) {
-    start.value = toDate(period?.start);
-    end.value = toDate(period?.end);
-  }
-});
+watch(
+  () => props.modelValue,
+  (period) => {
+    if (period?.start !== start.value?.getTime() || period?.end !== end.value?.getTime()) {
+      start.value = toDate(period?.start);
+      end.value = toDate(period?.end);
+    }
+  },
+);
 </script>

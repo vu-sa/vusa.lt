@@ -2,8 +2,6 @@
 
 ## What and why
 
-
-
 ## Done when
 
 - [ ] `./dev/check-changed.sh` passes

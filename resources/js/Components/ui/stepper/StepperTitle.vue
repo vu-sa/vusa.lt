@@ -1,14 +1,17 @@
 <template>
-  <StepperTitle v-bind="forwarded" :class="cn('text-md font-semibold whitespace-nowrap', props.class)">
+  <StepperTitle
+    v-bind="forwarded"
+    :class="cn('text-md font-semibold whitespace-nowrap', props.class)"
+  >
     <slot />
   </StepperTitle>
 </template>
 
 <script lang="ts" setup>
-import type { StepperTitleProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { StepperTitleProps } from 'reka-ui';
 import { StepperTitle, useForwardProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

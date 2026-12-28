@@ -36,19 +36,30 @@
         </dt>
         <dd class="mt-1">
           <div class="flex items-center gap-2">
-            <component :is="shownPublicly ? Eye : EyeOff" :class="['size-4 shrink-0', shownPublicly ? 'text-status-success' : 'text-muted-foreground']" aria-hidden="true" />
+            <component
+              :is="shownPublicly ? Eye : EyeOff"
+              :class="[
+                'size-4 shrink-0',
+                shownPublicly ? 'text-status-success' : 'text-muted-foreground',
+              ]"
+              aria-hidden="true"
+            />
             <a
               v-if="shownPublicly && visibility.url"
               :href="visibility.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground"
+              class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:decoration-foreground"
             >
               {{ meetingVisibilityLabel(visibility) }}
               <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
             </a>
-            <span v-else-if="internalOnly" class="min-w-0 text-muted-foreground">{{ $t('meetings.privacy.internal_only') }}</span>
-            <span v-else class="min-w-0 text-muted-foreground">{{ meetingVisibilityLabel(visibility) }}</span>
+            <span v-else-if="internalOnly" class="min-w-0 text-muted-foreground">{{
+              $t('meetings.privacy.internal_only')
+            }}</span>
+            <span v-else class="min-w-0 text-muted-foreground">{{
+              meetingVisibilityLabel(visibility)
+            }}</span>
             <div v-if="editable || explained" class="-my-1 flex shrink-0 items-center gap-0.5">
               <SpotlightPopover
                 v-if="editable"
@@ -93,7 +104,10 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
-import { meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
+import {
+  meetingVisibilityLabel,
+  type MeetingPublicVisibility,
+} from '@/Components/Meetings/meetingPublicVisibility';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';

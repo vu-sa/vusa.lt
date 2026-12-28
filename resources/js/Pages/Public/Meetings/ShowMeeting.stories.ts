@@ -4,18 +4,32 @@ import type { Component } from 'vue';
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { meeting, meetingDocuments, meetingInstitution, meetingRepresentatives, nextMeeting, previousMeeting, publishedMeetingEvent } from '@/mocks/publicDirectoryFixtures';
+import {
+  meeting,
+  meetingDocuments,
+  meetingInstitution,
+  meetingRepresentatives,
+  nextMeeting,
+  previousMeeting,
+} from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
 import ShowMeeting from './ShowMeeting.vue';
 
 const states = ['agenda', 'documents', 'noAgenda', 'internalBody', 'upcoming'] as const;
-type State = typeof states[number];
+type State = (typeof states)[number];
 const page = publicPage({ component: 'Public/Meetings/ShowMeeting' });
 const internalInstitution = { id: 'mif-valdyba', name: 'VU SA MIF valdyba' };
 const internalMeetingId = 'mif-valdybos-posedis';
-const internalVote = { id: 'konsultaciju-balsavimas', is_main: true, is_consensus: true, decision: 'positive', student_vote: null, student_benefit: null };
+const internalVote = {
+  id: 'konsultaciju-balsavimas',
+  is_main: true,
+  is_consensus: true,
+  decision: 'positive',
+  student_vote: null,
+  student_benefit: null,
+};
 const internalMeeting = {
   id: internalMeetingId,
   title: 'VU SA MIF valdybos posėdis',
@@ -24,19 +38,21 @@ const internalMeeting = {
   start_time: meeting.start_time,
   end_time: meeting.end_time,
   requires_student_perspective: false,
-  agenda_items: [{
-    id: 'konsultaciju-laikas',
-    meeting_id: internalMeetingId,
-    order: 1,
-    title: 'Pirmakursių konsultacijų laikas',
-    type: 'voting',
-    description: 'Sutarta rugsėjį rengti konsultacijas ketvirtadieniais.',
-    student_position: null,
-    brought_by_students: false,
-    is_private: false,
-    main_vote: internalVote,
-    votes: [internalVote],
-  }],
+  agenda_items: [
+    {
+      id: 'konsultaciju-laikas',
+      meeting_id: internalMeetingId,
+      order: 1,
+      title: 'Pirmakursių konsultacijų laikas',
+      type: 'voting',
+      description: 'Sutarta rugsėjį rengti konsultacijas ketvirtadieniais.',
+      student_position: null,
+      brought_by_students: false,
+      is_private: false,
+      main_vote: internalVote,
+      votes: [internalVote],
+    },
+  ],
 };
 const variants = {
   agenda: {},
@@ -49,13 +65,11 @@ const variants = {
     previousMeeting: null,
     nextMeeting: null,
     requiresStudentPerspective: false,
-    calendarEvent: null,
   },
   upcoming: {
     meeting: { ...meeting, ...nextMeeting, description: null, end_time: null, agenda_items: [] },
     previousMeeting: { id: meeting.id, start_time: meeting.start_time, type: meeting.type },
     nextMeeting: null,
-    calendarEvent: null,
   },
 };
 
@@ -80,7 +94,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       nextMeeting,
       documents: [],
       requiresStudentPerspective: true,
-      calendarEvent: publishedMeetingEvent,
       ...variants[state],
     }),
   }),

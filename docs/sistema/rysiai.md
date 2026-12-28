@@ -75,8 +75,8 @@ pvz., visų fakultetų dekanatus.
 ### Ryšio pobūdis {#pobudis}
 
 Pobūdis paaiškina, ką ryšys reiškia, ir rodomas sąrašuose bei grafe. Matomumui jis įtakos neturi.
-Galimi pobūdžiai: *Patariamasis*, *Tvirtina sudėtį*, *Klausimai keliauja toliau*, *Kuruoja*,
-*Bendradarbiauja* ir *Susijusi*.
+Galimi pobūdžiai: _Patariamasis_, _Tvirtina sudėtį_, _Klausimai keliauja toliau_, _Kuruoja_,
+_Bendradarbiauja_ ir _Susijusi_.
 
 ### Perduodami klausimai {#perduodami-klausimai}
 
@@ -134,11 +134,11 @@ per tipus. Jos pažymėtos „Per tipą“ ir keičiamos tipo kortelėje.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio administratoriai ir stebėtojai | vusa.lt administratoriai |
-|---|---|---|
-| Matyti susijusias institucijas institucijos kortelėje | ✓ | ✓ |
-| Kurti, keisti ir šalinti ryšius | – | ✓ |
-| Matyti ryšius Institucijų grafe | ✓ | ✓ |
+| Veiksmas                                              | Padalinio administratoriai ir stebėtojai | vusa.lt administratoriai |
+| ----------------------------------------------------- | ---------------------------------------- | ------------------------ |
+| Matyti susijusias institucijas institucijos kortelėje | ✓                                        | ✓                        |
+| Kurti, keisti ir šalinti ryšius                       | –                                        | ✓                        |
+| Matyti ryšius Institucijų grafe                       | ✓                                        | ✓                        |
 
 Šias atsakomybes turi:
 

@@ -2,9 +2,9 @@ import { Calendar, FileText, Users } from '@lucide/vue';
 import { onMounted, onUnmounted, ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
-import { phoneStory } from '@/mocks/phoneStory';
 import { EntityLinkCard, NavigationTiles, SectionHeaderAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { phoneStory } from '@/mocks/phoneStory';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import CollectionPrimaryCell from './CollectionPrimaryCell.vue';
@@ -19,7 +19,16 @@ const meta = preview.meta({
   subcomponents: { CollectionPrimaryCell, NavigationTiles, EntityLinkCard, SectionHeaderAction },
   globals: { surface: 'admin' },
   render: () => ({
-    components: { Button, Calendar, CollectionPrimaryCell, CollectionRow, CollectionRowList, EntityLinkCard, NavigationTiles, SectionHeaderAction },
+    components: {
+      Button,
+      Calendar,
+      CollectionPrimaryCell,
+      CollectionRow,
+      CollectionRowList,
+      EntityLinkCard,
+      NavigationTiles,
+      SectionHeaderAction,
+    },
     setup() {
       const root = ref<HTMLElement | null>(null);
       onMounted(() => {
@@ -42,14 +51,17 @@ const meta = preview.meta({
         const existing = timers.get(link);
         if (existing) clearTimeout(existing);
         link.setAttribute('data-loading', '');
-        timers.set(link, setTimeout(() => {
-          link.removeAttribute('data-loading');
-          timers.delete(link);
-        }, 2000));
+        timers.set(
+          link,
+          setTimeout(() => {
+            link.removeAttribute('data-loading');
+            timers.delete(link);
+          }, 2000),
+        );
       }
 
       onUnmounted(() => {
-        timers.forEach(timer => clearTimeout(timer));
+        timers.forEach((timer) => clearTimeout(timer));
         timers.clear();
       });
 
@@ -62,9 +74,18 @@ const meta = preview.meta({
         ROW_SUB_CLASS,
         ROW_TITLE_CLASS,
         Users,
-        rows: [{ id: 1, title: 'Ramybės būsena' }, { id: 2, title: 'Atidaroma', pending: '' }],
-        actions: [{ key: 'open', label: 'Atidaryti', role: 'open', primary: true }, { key: 'edit', label: 'Redaguoti' }],
-        tiles: [{ key: 'a', href: '#', label: 'Naujienos', icon: FileText }, { key: 'b', href: '#', label: 'Kalendorius', icon: Calendar }],
+        rows: [
+          { id: 1, title: 'Ramybės būsena' },
+          { id: 2, title: 'Atidaroma', pending: '' },
+        ],
+        actions: [
+          { key: 'open', label: 'Atidaryti', role: 'open', primary: true },
+          { key: 'edit', label: 'Redaguoti' },
+        ],
+        tiles: [
+          { key: 'a', href: '#', label: 'Naujienos', icon: FileText },
+          { key: 'b', href: '#', label: 'Kalendorius', icon: Calendar },
+        ],
       };
     },
     template: `
@@ -98,5 +119,8 @@ const meta = preview.meta({
 export default meta;
 
 export const Pending = meta.story();
-export const PendingDarkCheck = Pending.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
+export const PendingDarkCheck = Pending.extend({
+  tags: ['dark-check'],
+  globals: { theme: 'dark' },
+});
 export const Phone = Pending.extend({ ...phoneStory, tags: ['variant'] });

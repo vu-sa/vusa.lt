@@ -1,7 +1,12 @@
 import { defineAsyncComponent, type Component } from 'vue';
 
+// The page parser draws sections itself, so this is always loaded.
+import SectionDisplay from '../RCSection/SectionDisplay.vue';
+
 export type BlockWidth = 'prose' | 'content' | 'wide' | 'full';
-export interface ContentTypeSkeleton { height: string }
+export interface ContentTypeSkeleton {
+  height: string;
+}
 export interface ContentDisplayType {
   value: string;
   defaultWidth: BlockWidth;
@@ -19,7 +24,7 @@ export interface ContentDisplayType {
 }
 const DEFAULT_SKELETON: ContentTypeSkeleton = { height: 'min-h-[100px]' };
 export const displayTypeRegistry: Record<string, ContentDisplayType> = {
-  'tiptap': {
+  tiptap: {
     value: 'tiptap',
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content'],
@@ -48,16 +53,16 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('./ImageGridDisplay.vue')),
     skeleton: { height: 'min-h-[300px]' },
   },
-  'hero': {
+  hero: {
     value: 'hero',
     defaultWidth: 'full',
     allowedWidths: ['content', 'wide', 'full'],
     selfSpaced: true,
-    bandRole: options => (options?.variant === 'panel' ? 'flow' : 'band'),
+    bandRole: (options) => (options?.variant === 'panel' ? 'flow' : 'band'),
     display: defineAsyncComponent(() => import('../RCHeroSection/HeroElement.vue')),
     skeleton: { height: 'min-h-[45rem]' },
   },
-  'news': {
+  news: {
     value: 'news',
     defaultWidth: 'full',
     allowedWidths: ['content', 'wide', 'full'],
@@ -67,14 +72,16 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('@/Components/Public/NewsElement.vue')),
     skeleton: { height: 'min-h-[400px]' },
   },
-  'calendar': {
+  calendar: {
     value: 'calendar',
     defaultWidth: 'full',
     allowedWidths: ['content', 'wide', 'full'],
     selfSpaced: true,
     bandRole: 'band',
     serverResolved: true,
-    display: defineAsyncComponent(() => import('@/Components/Public/FullWidth/EventCalendarElement.vue')),
+    display: defineAsyncComponent(
+      () => import('@/Components/Public/FullWidth/EventCalendarElement.vue'),
+    ),
     skeleton: { height: 'min-h-[500px]' },
   },
   'institution-list': {
@@ -92,7 +99,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content', 'wide', 'full'],
     selfSpaced: true,
-    bandRole: options => (options?.variant === 'promo' ? 'band' : 'flow'),
+    bandRole: (options) => (options?.variant === 'promo' ? 'band' : 'flow'),
     display: defineAsyncComponent(() => import('../RCSpotifyEmbed.vue')),
   },
   'social-embed': {
@@ -117,7 +124,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('../RCNumberStatSection/RCNumberSection.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },
-  'form': {
+  form: {
     value: 'form',
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content'],
@@ -140,7 +147,9 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     selfSpaced: true,
     bandRole: 'band',
     usesSectionChrome: true,
-    display: defineAsyncComponent(() => import('../RCCarouselSlideDeck/CarouselSlideDeckDisplay.vue')),
+    display: defineAsyncComponent(
+      () => import('../RCCarouselSlideDeck/CarouselSlideDeckDisplay.vue'),
+    ),
     skeleton: { height: 'min-h-[600px]' },
   },
   'hero-carousel': {
@@ -169,7 +178,9 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     selfSpaced: true,
     bandRole: 'band',
     usesSectionChrome: true,
-    display: defineAsyncComponent(() => import('../RCPhotoGalleryGrid/PhotoGalleryGridDisplay.vue')),
+    display: defineAsyncComponent(
+      () => import('../RCPhotoGalleryGrid/PhotoGalleryGridDisplay.vue'),
+    ),
     skeleton: { height: 'min-h-[400px]' },
   },
   'link-list': {
@@ -194,14 +205,14 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('../RCEventList/EventListDisplay.vue')),
     skeleton: { height: 'min-h-[300px]' },
   },
-  'section': {
+  section: {
     value: 'section',
     defaultWidth: 'full',
     allowedWidths: ['content', 'wide', 'full'],
     selfSpaced: true,
     bandRole: 'band',
     usesSectionChrome: true,
-    display: defineAsyncComponent(() => import('../RCSection/SectionDisplay.vue')),
+    display: SectionDisplay,
     skeleton: { height: 'min-h-[120px]' },
   },
   'process-steps': {
@@ -226,7 +237,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('../RCPersonQuote/PersonQuoteDisplay.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },
-  'timetable': {
+  timetable: {
     value: 'timetable',
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content', 'wide'],

@@ -18,24 +18,27 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
-import FacetPopover from '@/Components/Shared/FacetPopover.vue';
 import type { FacetListOption } from '@/Components/Shared/FacetOptionList.vue';
+import FacetPopover from '@/Components/Shared/FacetPopover.vue';
 
 export type FilterOption = FacetListOption;
 
-const props = withDefaults(defineProps<{
-  field?: string;
-  label: string;
-  options: FilterOption[];
-  selected: string[];
-  searchable?: boolean;
-  searchPlaceholder?: string;
-  triggerClass?: HTMLAttributes['class'];
-}>(), {
-  field: undefined,
-  searchPlaceholder: '',
-  triggerClass: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    field?: string;
+    label: string;
+    options: FilterOption[];
+    selected: string[];
+    searchable?: boolean;
+    searchPlaceholder?: string;
+    triggerClass?: HTMLAttributes['class'];
+  }>(),
+  {
+    field: undefined,
+    searchPlaceholder: '',
+    triggerClass: undefined,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'toggle', value: string): void;
@@ -44,6 +47,8 @@ const emit = defineEmits<{
 
 /** Public listings debounce their search or watch the selection, so a toggle per missing value still searches once. */
 function selectAll(values: string[]): void {
-  values.filter(value => !props.selected.includes(value)).forEach(value => emit('toggle', value));
+  values
+    .filter((value) => !props.selected.includes(value))
+    .forEach((value) => emit('toggle', value));
 }
 </script>

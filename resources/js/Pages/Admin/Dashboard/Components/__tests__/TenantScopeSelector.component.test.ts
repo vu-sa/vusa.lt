@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import TenantScopeSelector from '../TenantScopeSelector.vue';
 
@@ -73,7 +73,7 @@ describe('TenantScopeSelector', () => {
   it('selects all tenants from the quick action', async () => {
     wrapper = createWrapper(['1']);
 
-    const selectAllButton = wrapper.findAll('button').find(button => button.text() === 'Visi');
+    const selectAllButton = wrapper.findAll('button').find((button) => button.text() === 'Visi');
     await selectAllButton?.trigger('click');
 
     expect(wrapper.emitted('update:selectedTenants')?.[0]).toEqual([['1', '2']]);
@@ -82,7 +82,9 @@ describe('TenantScopeSelector', () => {
   it('keeps only the first selected tenant from the quick action', async () => {
     wrapper = createWrapper(['2', '1']);
 
-    const keepOneButton = wrapper.findAll('button').find(button => button.text() === 'visak.tenant_scope.keep_one');
+    const keepOneButton = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'visak.tenant_scope.keep_one');
     await keepOneButton?.trigger('click');
 
     expect(wrapper.emitted('update:selectedTenants')?.[0]).toEqual([['2']]);
@@ -92,7 +94,9 @@ describe('TenantScopeSelector', () => {
   it('disables the keep-one action when only one tenant is selected', () => {
     wrapper = createWrapper(['1']);
 
-    const keepOneButton = wrapper.findAll('button').find(button => button.text() === 'visak.tenant_scope.keep_one');
+    const keepOneButton = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'visak.tenant_scope.keep_one');
     expect(keepOneButton?.attributes('disabled')).toBeDefined();
   });
 });

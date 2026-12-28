@@ -14,7 +14,15 @@ const meta = preview.meta({
   component: BannerForm,
   globals: { surface: 'admin' },
   args: {
-    banner: { id: 1, title: 'Tapk VU SA nariu', link_url: 'https://www.vusa.lt/tapk-nariu', is_active: 1, tenant_id: tenants[0]?.id, image_media: formImage, ...timestamps },
+    banner: {
+      id: 1,
+      title: 'Tapk VU SA nariu',
+      link_url: 'https://www.vusa.lt/tapk-nariu',
+      is_active: 1,
+      tenant_id: tenants[0]?.id,
+      image_media: formImage,
+      ...timestamps,
+    },
     assignableTenants: tenants,
     enableDelete: true,
   },

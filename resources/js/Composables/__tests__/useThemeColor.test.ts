@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { initThemeColor } from '../useThemeColor';
 
@@ -18,13 +18,15 @@ describe('initThemeColor', () => {
     document.documentElement.classList.add('dark');
     await Promise.resolve();
 
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#090807');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
+      '#090807',
+    );
 
     document.documentElement.classList.remove('dark');
     await Promise.resolve();
 
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#f5f3ef');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
+      '#f5f3ef',
+    );
   });
 });

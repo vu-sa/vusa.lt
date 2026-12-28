@@ -16,10 +16,13 @@ import { computed } from 'vue';
 import ResourceThumb from './ResourceThumb.vue';
 
 /** The first photos of a reservation's items; one icon when none of them has a photo. */
-const props = withDefaults(defineProps<{
-  photos: string[];
-  max?: number;
-}>(), { max: 3 });
+const props = withDefaults(
+  defineProps<{
+    photos: string[];
+    max?: number;
+  }>(),
+  { max: 3 },
+);
 
 const shown = computed(() => props.photos.slice(0, props.max));
 </script>

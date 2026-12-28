@@ -6,9 +6,22 @@
     {{ $t('Paspausk elementą – liks matomi tik su juo susiję.') }}
   </p>
 
-  <dialog ref="dialogRef" class="m-0 h-dvh max-h-none w-dvw max-w-none bg-background p-4 text-foreground backdrop:bg-black/50" @close="showGraph = false">
+  <dialog
+    ref="dialogRef"
+    class="m-0 h-dvh max-h-none w-dvw max-w-none bg-background p-4 text-foreground backdrop:bg-black/50"
+    @close="showGraph = false"
+  >
     <div class="h-full">
-      <StructureGraph v-if="showGraph" :min-zoom="0.2" :nodes :edges :animated scroll-zoom show-close @close="dialogRef?.close()" />
+      <StructureGraph
+        v-if="showGraph"
+        :min-zoom="0.2"
+        :nodes
+        :edges
+        :animated
+        scroll-zoom
+        show-close
+        @close="dialogRef?.close()"
+      />
     </div>
   </dialog>
 </template>

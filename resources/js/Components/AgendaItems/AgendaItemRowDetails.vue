@@ -1,14 +1,28 @@
 <template>
   <div ref="content" class="space-y-2" data-slot="agenda-item-row-details">
-    <AgendaItemTypeChoices v-if="editable && !form.type" :form :allowed-types @chosen="playTypeChoice" />
+    <AgendaItemTypeChoices
+      v-if="editable && !form.type"
+      :form
+      :allowed-types
+      @chosen="playTypeChoice"
+    />
 
-    <div v-if="form.type === 'voting' && (editing || form.votes.length)" :class="form.votes.length > 1 ? 'space-y-3' : 'flex items-end gap-x-6'">
-      <AgendaItemVotes :class="editing && 'w-full'" :form dense :editable="editing" :requires-student-perspective />
+    <div
+      v-if="form.type === 'voting' && (editing || form.votes.length)"
+      :class="form.votes.length > 1 ? 'space-y-3' : 'flex items-end gap-x-6'"
+    >
+      <AgendaItemVotes
+        :class="editing && 'w-full'"
+        :form
+        dense
+        :editable="editing"
+        :requires-student-perspective
+      />
       <button
         v-if="editable && !editing"
         ref="changeButton"
         type="button"
-        class="relative text-sm text-muted-foreground before:absolute before:-inset-3 underline underline-offset-4 hover:text-foreground"
+        class="relative text-sm text-muted-foreground underline underline-offset-4 before:absolute before:-inset-3 hover:text-foreground"
         data-testid="agenda-row-change-votes"
         @click="reopen"
       >
@@ -22,7 +36,7 @@
           {{ text.label }}
         </dt>
         <!-- The title leads to the whole text. -->
-        <dd class="line-clamp-2 max-w-prose text-sm whitespace-pre-line wrap-anywhere">
+        <dd class="line-clamp-2 max-w-prose text-sm wrap-anywhere whitespace-pre-line">
           {{ text.value }}
         </dd>
       </div>
@@ -39,7 +53,11 @@
     <p v-if="isEmpty" class="text-sm text-muted-foreground">
       {{ $t('meetings.agenda.nothing_recorded') }}
     </p>
-    <AgendaItemSaveStatus v-if="saveStatus === 'failed'" :status="saveStatus" @retry="saveThen(() => {})" />
+    <AgendaItemSaveStatus
+      v-if="saveStatus === 'failed'"
+      :status="saveStatus"
+      @retry="saveThen(() => {})"
+    />
   </div>
 </template>
 
@@ -48,7 +66,14 @@ import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
-import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableAgendaItemSource, type SaveQueue } from '@/Composables/useAgendaItemAutosave';
+import {
+  agendaItemFormData,
+  createVote,
+  useAgendaItemAutosave,
+  type AgendaItemFormData,
+  type EditableAgendaItemSource,
+  type SaveQueue,
+} from '@/Composables/useAgendaItemAutosave';
 import { getOutcomeVotes, isVoteComplete } from '@/Composables/useAgendaItemStyling';
 import { useAgendaItemTypeMotion } from '@/Composables/useAgendaItemTypeMotion';
 import type { FullAgendaItem } from '@/Types/MeetingPage';
@@ -73,32 +98,56 @@ const props = defineProps<{
 }>();
 
 // The list's texts come in one language, so they are only shown, never sent back.
-const source = (): EditableAgendaItemSource & { id: string } => ({ ...props.item, description: null, student_position: null });
+const source = (): EditableAgendaItemSource & { id: string } => ({
+  ...props.item,
+  description: null,
+  student_position: null,
+});
 const initial = agendaItemFormData(source());
 if (props.editable && initial.type === 'voting' && !initial.votes.length) {
   initial.votes.push(createVote());
 }
 const form = useForm<AgendaItemFormData>(initial);
-const { saveStatus, saveThen, sendNow, hasPending, adoptServer } = useAgendaItemAutosave(form, props.item.id, 700, props.except, props.queue);
+const { saveStatus, saveThen, sendNow, hasPending, adoptServer } = useAgendaItemAutosave(
+  form,
+  props.item.id,
+  700,
+  props.except,
+  props.queue,
+);
 watch([() => props.item, () => form.processing], ([, processing]) => {
   if (processing) return;
   adoptServer(source());
   // A vote a colleague removed while it was answered here is saved as a new one, without the title shown in one language.
-  form.votes.filter(vote => !vote.id).forEach(vote => (vote.title = createVote().title));
-  if (props.editable && form.type === 'voting' && !form.votes.length) adoptServer({ ...source(), votes: [createVote()] });
+  form.votes.filter((vote) => !vote.id).forEach((vote) => (vote.title = createVote().title));
+  if (props.editable && form.type === 'voting' && !form.votes.length)
+    adoptServer({ ...source(), votes: [createVote()] });
 });
 
 const complete = computed(() => {
-  const votes = getOutcomeVotes({ id: props.item.id, votes: form.votes.map(({ is_main, decision, student_vote }) => ({ is_main, decision, student_vote })) });
+  const votes = getOutcomeVotes({
+    id: props.item.id,
+    votes: form.votes.map(({ is_main, decision, student_vote }) => ({
+      is_main,
+      decision,
+      student_vote,
+    })),
+  });
 
-  return votes.length > 0 && votes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective));
+  return (
+    votes.length > 0 &&
+    votes.every((vote) => isVoteComplete(vote, props.requiresStudentPerspective))
+  );
 });
 const reopened = ref(false);
-const editing = computed(() => props.editable && form.type === 'voting' && (reopened.value || !complete.value));
+const editing = computed(
+  () => props.editable && form.type === 'voting' && (reopened.value || !complete.value),
+);
 
 const content = useTemplateRef<HTMLElement>('content');
 const changeButton = useTemplateRef<HTMLButtonElement>('changeButton');
-const firstChoice = () => content.value?.querySelector<HTMLElement>('[data-row] [aria-pressed], [data-row] button');
+const firstChoice = () =>
+  content.value?.querySelector<HTMLElement>('[data-row] [aria-pressed], [data-row] button');
 const reopen = async () => {
   reopened.value = true;
   await nextTick();
@@ -113,14 +162,22 @@ watch(editing, async (now, before) => {
 
 const playTypeMotion = useAgendaItemTypeMotion(() => content.value);
 const titleLink = () => content.value?.closest('[data-row-key]')?.querySelector<HTMLElement>('a');
-const playTypeChoice = (button: HTMLElement) => playTypeMotion(button, () => firstChoice() ?? titleLink());
+const playTypeChoice = (button: HTMLElement) =>
+  playTypeMotion(button, () => firstChoice() ?? titleLink());
 
-const texts = computed(() => [
-  { label: $t('meetings.item.description'), value: props.item.description },
-  { label: $t('meetings.item.student_position'), value: props.item.student_position },
-].filter((text): text is { label: string; value: string } => Boolean(text.value)));
-const isEmpty = computed(() => !texts.value.length && !props.item.position_progress
-  && !(form.type === 'voting' && form.votes.length) && !(props.editable && !form.type));
+const texts = computed(() =>
+  [
+    { label: $t('meetings.item.description'), value: props.item.description },
+    { label: $t('meetings.item.student_position'), value: props.item.student_position },
+  ].filter((text): text is { label: string; value: string } => Boolean(text.value)),
+);
+const isEmpty = computed(
+  () =>
+    !texts.value.length &&
+    !props.item.position_progress &&
+    !(form.type === 'voting' && form.votes.length) &&
+    !(props.editable && !form.type),
+);
 
 defineExpose({ hasPending, saveThen, sendNow });
 </script>

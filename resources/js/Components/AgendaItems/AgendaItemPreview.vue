@@ -33,14 +33,22 @@
         <AgendaItemTypeMark :type="item.type" />
       </PreviewFact>
       <PreviewFact v-if="institutionName" :label="$t('Institucija')">
-        <PreviewLink v-if="item.institution_ids?.length" :href="route('institutions.show', item.institution_ids[0])" class="hover:text-brand">
+        <PreviewLink
+          v-if="item.institution_ids?.length"
+          :href="route('institutions.show', item.institution_ids[0])"
+          class="hover:text-brand"
+        >
           {{ institutionName }}
         </PreviewLink>
         <template v-else>
           {{ institutionName }}
         </template>
       </PreviewFact>
-      <PreviewFact v-if="item.tenant_shortnames?.length" :label="$t('forms.fields.tenant')" :value="item.tenant_shortnames[0]" />
+      <PreviewFact
+        v-if="item.tenant_shortnames?.length"
+        :label="$t('forms.fields.tenant')"
+        :value="item.tenant_shortnames[0]"
+      />
       <PreviewFact :label="$t('Data')" :value="meetingDate" tabular />
       <PreviewFact v-if="studentVote" :label="$t('Kaip balsavo studentai')">
         <StatusBadge :status="studentVote" />
@@ -51,7 +59,7 @@
     </PreviewFacts>
 
     <PreviewSection v-if="item.description" :title="$t('meetings.item.description')">
-      <p class="whitespace-pre-line text-sm text-muted-foreground">
+      <p class="text-sm whitespace-pre-line text-muted-foreground">
         {{ item.description }}
       </p>
     </PreviewSection>
@@ -62,11 +70,17 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
+import {
+  PreviewFact,
+  PreviewFacts,
+  PreviewPane,
+  PreviewSection,
+  StatusBadge,
+} from '@/Components/Patterns';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
-import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import { statusFor, studentBenefitStatuses, voteStatuses } from '@/Constants/statusIcons';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
@@ -82,7 +96,11 @@ const showHref = computed(() => route('agendaItems.show', props.item.id));
 const institutionName = computed(() => getSearchTranslation(props.item, 'institution_name'));
 const decisionStatus = computed(() => statusFor(voteStatuses, props.item.decision));
 const studentVote = computed(() => statusFor(voteStatuses, props.item.student_vote));
-const studentBenefit = computed(() => statusFor(studentBenefitStatuses, props.item.student_benefit));
+const studentBenefit = computed(() =>
+  statusFor(studentBenefitStatuses, props.item.student_benefit),
+);
 // Search documents store Unix seconds.
-const meetingDate = computed(() => (props.item.meeting_start_time ? formatDate(props.item.meeting_start_time * 1000) : null));
+const meetingDate = computed(() =>
+  props.item.meeting_start_time ? formatDate(props.item.meeting_start_time * 1000) : null,
+);
 </script>

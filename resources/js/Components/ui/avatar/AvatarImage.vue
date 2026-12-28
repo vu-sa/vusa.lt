@@ -1,9 +1,5 @@
 <template>
-  <AvatarImage
-    data-slot="avatar-image"
-    v-bind="props"
-    class="aspect-square size-full object-cover"
-  >
+  <AvatarImage data-slot="avatar-image" v-bind="props" class="aspect-square size-full object-cover">
     <slot />
   </AvatarImage>
 </template>

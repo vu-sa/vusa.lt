@@ -15,22 +15,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import type { Editor } from '@tiptap/core';
 import { Bold, Italic, Strikethrough, Underline } from '@lucide/vue';
+import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import TiptapToolButton from './TiptapToolButton.vue';
 
-const props = withDefaults(defineProps<{
-  editor: Editor;
-  showBold?: boolean;
-  marks?: ('bold' | 'italic' | 'underline' | 'strike')[];
-}>(), {
-  // eslint-disable-next-line vue/no-boolean-default -- existing editor fields offer bold by default.
-  showBold: true,
-  marks: () => ['bold', 'italic', 'underline'],
-});
+const props = withDefaults(
+  defineProps<{
+    editor: Editor;
+    showBold?: boolean;
+    marks?: ('bold' | 'italic' | 'underline' | 'strike')[];
+  }>(),
+  {
+    showBold: true,
+    marks: () => ['bold', 'italic', 'underline'],
+  },
+);
 
 const emit = defineEmits<{ engage: [] }>();
 
@@ -46,6 +48,12 @@ const definitions = [
   { name: 'strike', label: 'rich-content.strikethrough', icon: Strikethrough },
 ] as const;
 
-const availableMarks = computed(() => definitions.filter(mark =>
-  props.marks.includes(mark.name) && Boolean(props.editor.schema.marks[mark.name]) && (mark.name !== 'bold' || props.showBold)));
+const availableMarks = computed(() =>
+  definitions.filter(
+    (mark) =>
+      props.marks.includes(mark.name) &&
+      Boolean(props.editor.schema.marks[mark.name]) &&
+      (mark.name !== 'bold' || props.showBold),
+  ),
+);
 </script>

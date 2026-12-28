@@ -13,7 +13,12 @@ export interface FileableFileItem {
 /** The managers' document view filter (`api.v1.admin.documents.folder`'s `show`). */
 export type DocumentStatusFilter = 'all' | 'pending' | 'published' | 'hidden' | 'removed';
 
-export type DocumentProblem = 'institution' | 'unknown_institution' | 'content_type' | 'document_date' | 'language';
+export type DocumentProblem =
+  | 'institution'
+  | 'unknown_institution'
+  | 'content_type'
+  | 'document_date'
+  | 'language';
 
 /** A SharePoint archive file as the managers' views list it (DocumentRowResource). */
 export interface DocumentFolderRow {
@@ -42,7 +47,11 @@ export interface DocumentFolderRow {
 export interface DocumentFolderListing {
   path: string;
   breadcrumbs: { name: string; path: string }[];
-  folders: { name: string; path: string; counts: Record<'published' | 'pending' | 'hidden', number> }[];
+  folders: {
+    name: string;
+    path: string;
+    counts: Record<'published' | 'pending' | 'hidden', number>;
+  }[];
   files: DocumentFolderRow[];
   /** Ask with this offset for the next files; null when all are shown. */
   next_offset: number | null;

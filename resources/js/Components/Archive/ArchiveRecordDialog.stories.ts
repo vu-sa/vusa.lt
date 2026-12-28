@@ -8,7 +8,9 @@ import ArchiveRecordDialog from './ArchiveRecordDialog.vue';
 import type { ArchiveSummary } from './types';
 
 const answer = (summary: Partial<ArchiveSummary>) => () => {
-  const fetch = stubApi({ archive: { endingCount: 0, effectiveEndDate: '2026-12-26', blockers: [], ...summary } });
+  const fetch = stubApi({
+    archive: { endingCount: 0, effectiveEndDate: '2026-12-26', blockers: [], ...summary },
+  });
   return () => fetch.mockRestore();
 };
 
@@ -56,7 +58,13 @@ export const Blocked = meta.story({
   },
 });
 
-export const Duty = meta.story({ tags: ['variant'], args: { entity: 'duties', name: 'Studentų atstovas' } });
+export const Duty = meta.story({
+  tags: ['variant'],
+  args: { entity: 'duties', name: 'Studentų atstovas' },
+});
 
 /** Programmes and types also leave the lists they are chosen from. */
-export const NoLongerOffered = meta.story({ tags: ['variant'], args: { entity: 'studyPrograms', name: 'Bioinformatika' } });
+export const NoLongerOffered = meta.story({
+  tags: ['variant'],
+  args: { entity: 'studyPrograms', name: 'Bioinformatika' },
+});

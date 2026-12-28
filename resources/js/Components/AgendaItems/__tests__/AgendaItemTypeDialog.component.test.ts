@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
@@ -7,7 +7,10 @@ import { commonStubs } from '@/tests/stubs';
 
 import { createAgendaItemForm } from './createAgendaItemForm';
 
-function factory(formOverrides: Partial<AgendaItemFormData> = {}, meeting?: { start_time?: string | null; type?: string | null }) {
+function factory(
+  formOverrides: Partial<AgendaItemFormData> = {},
+  meeting?: { start_time?: string | null; type?: string | null },
+) {
   const form = createAgendaItemForm({ type: 'informational', votes: [], ...formOverrides });
   const wrapper = mount(AgendaItemTypeDialog, {
     props: { open: true, form, meeting },
@@ -17,7 +20,8 @@ function factory(formOverrides: Partial<AgendaItemFormData> = {}, meeting?: { st
   return { wrapper, form };
 }
 
-const choice = (wrapper: ReturnType<typeof mount>, value: string) => wrapper.get(`[data-testid="agenda-item-type-${value}"]`);
+const choice = (wrapper: ReturnType<typeof mount>, value: string) =>
+  wrapper.get(`[data-testid="agenda-item-type-${value}"]`);
 
 describe('AgendaItemTypeDialog', () => {
   afterEach(() => {
@@ -27,14 +31,20 @@ describe('AgendaItemTypeDialog', () => {
   it('offers the five item types, withdrawn and break included, and marks the current one', () => {
     const { wrapper } = factory();
 
-    ['voting', 'informational', 'deferred', 'withdrawn', 'break'].forEach(value => expect(choice(wrapper, value).exists()).toBe(true));
+    ['voting', 'informational', 'deferred', 'withdrawn', 'break'].forEach((value) =>
+      expect(choice(wrapper, value).exists()).toBe(true),
+    );
     expect(choice(wrapper, 'informational').attributes('aria-pressed')).toBe('true');
     expect(choice(wrapper, 'voting').attributes('aria-pressed')).toBe('false');
   });
 
   it('offers only the types the template allows', () => {
     const wrapper = mount(AgendaItemTypeDialog, {
-      props: { open: true, form: createAgendaItemForm({ type: 'voting', votes: [] }), allowedTypes: ['voting', 'deferred'] },
+      props: {
+        open: true,
+        form: createAgendaItemForm({ type: 'voting', votes: [] }),
+        allowedTypes: ['voting', 'deferred'],
+      },
       global: { stubs: { ...commonStubs, VisuallyHidden: { template: '<span><slot /></span>' } } },
     });
 

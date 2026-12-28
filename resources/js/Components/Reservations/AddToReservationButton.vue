@@ -61,27 +61,30 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarPlus, Check, Plus } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { Button, type ButtonVariants } from '@/Components/ui/button';
 
 import { useReservationCart } from './useReservationCart';
 
-const props = withDefaults(defineProps<{
-  resourceId: string;
-  size?: ButtonVariants['size'];
-  variant?: ButtonVariants['variant'];
-  label?: string;
-  /** Before any reservation is started: open the resource, or start a reservation with it. */
-  withoutDraft?: 'view' | 'reserve';
-}>(), {
-  size: 'sm',
-  variant: 'outline',
-  label: undefined,
-  withoutDraft: 'view',
-});
+const props = withDefaults(
+  defineProps<{
+    resourceId: string;
+    size?: ButtonVariants['size'];
+    variant?: ButtonVariants['variant'];
+    label?: string;
+    /** Before any reservation is started: open the resource, or start a reservation with it. */
+    withoutDraft?: 'view' | 'reserve';
+  }>(),
+  {
+    size: 'sm',
+    variant: 'outline',
+    label: undefined,
+    withoutDraft: 'view',
+  },
+);
 
 const emit = defineEmits<{
   added: [];

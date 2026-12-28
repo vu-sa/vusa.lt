@@ -2,6 +2,8 @@
 @layer theme, base, xyflow, components, utilities;
 @import 'tailwindcss' source(none);
 @import 'tw-animate-css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 @import './theme/base-tokens.css';
 @import './theme/design-tokens.css';
 @import './theme/surface-palette.css';

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -65,7 +65,12 @@ describe('CollectionConfirmAction', () => {
       title: '',
       confirmLabel: '',
       destructive: true,
-      keepsHistory: { entity: 'institutions' as const, id: 'i1', name: 'Taryba', onArchived: vi.fn() },
+      keepsHistory: {
+        entity: 'institutions' as const,
+        id: 'i1',
+        name: 'Taryba',
+        onArchived: vi.fn(),
+      },
     };
     const wrapper = mount(CollectionConfirmAction, { props: { dialog }, global: { stubs } });
     await flushPromises();

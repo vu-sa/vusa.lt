@@ -1,10 +1,18 @@
 <template>
   <FormPage
-    :title="form.title[activeLocale] || form.title.lt || (isCreate ? entityText('new', 'role') : $t('responsibilities.entity.singular'))"
+    :title="
+      form.title[activeLocale] ||
+      form.title.lt ||
+      (isCreate ? entityText('new', 'role') : $t('responsibilities.entity.singular'))
+    "
     :bar-title="isCreate ? entityText('new', 'role') : (responsibility.title?.lt ?? '')"
     :entity-type="ModelEnum.ROLE"
     required-note
-    :back-href="isCreate ? route('responsibilities.index') : route('responsibilities.show', responsibility.id!)"
+    :back-href="
+      isCreate
+        ? route('responsibilities.index')
+        : route('responsibilities.show', responsibility.id!)
+    "
     :back-label="$t('shell.sections.roles')"
     :processing="form.processing"
     :dirty="form.isDirty"
@@ -25,7 +33,11 @@
         :required="activeLocale === 'lt'"
         :error="form.errors[`title.${activeLocale}`]"
       >
-        <Input id="title" v-model="form.title[activeLocale]" :placeholder="$t('responsibilities.form.title_example')" />
+        <Input
+          id="title"
+          v-model="form.title[activeLocale]"
+          :placeholder="$t('responsibilities.form.title_example')"
+        />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -45,9 +57,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { Input } from '@/Components/ui/input';
@@ -57,7 +69,10 @@ import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
-interface Translations { lt: string; en: string }
+interface Translations {
+  lt: string;
+  en: string;
+}
 
 export interface ResponsibilityFormData {
   title: Translations;
@@ -65,21 +80,34 @@ export interface ResponsibilityFormData {
 }
 
 const { responsibility, rememberKey } = defineProps<{
-  responsibility: { id?: string; title?: Partial<Translations> | null; description?: Partial<Translations> | null; purpose_label?: string | null };
+  responsibility: {
+    id?: string;
+    title?: Partial<Translations> | null;
+    description?: Partial<Translations> | null;
+    purpose_label?: string | null;
+  };
   rememberKey?: string;
 }>();
 
-const emit = defineEmits<(event: 'submit:form', form: InertiaForm<ResponsibilityFormData>) => void>();
+const emit =
+  defineEmits<(event: 'submit:form', form: InertiaForm<ResponsibilityFormData>) => void>();
 
 const isCreate = !responsibility.id;
 const activeLocale = ref<'lt' | 'en'>('lt');
 
-const fieldIds = { 'title.lt': 'title', 'title.en': 'title', 'description.lt': 'description', 'description.en': 'description' };
+const fieldIds = {
+  'title.lt': 'title',
+  'title.en': 'title',
+  'description.lt': 'description',
+  'description.en': 'description',
+};
 
 const initial: ResponsibilityFormData = {
   title: { lt: '', en: '', ...(responsibility.title ?? {}) } as Translations,
   description: { lt: '', en: '', ...(responsibility.description ?? {}) } as Translations,
 };
 
-const form = rememberKey ? useForm<ResponsibilityFormData>(rememberKey, initial) : useForm<ResponsibilityFormData>(initial);
+const form = rememberKey
+  ? useForm<ResponsibilityFormData>(rememberKey, initial)
+  : useForm<ResponsibilityFormData>(initial);
 </script>

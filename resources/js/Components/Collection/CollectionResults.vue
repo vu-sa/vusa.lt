@@ -1,19 +1,30 @@
 <template>
-  <div class="relative min-w-0 max-w-full" data-slot="collection-results">
+  <div class="relative max-w-full min-w-0" data-slot="collection-results">
     <!-- Overlaid, not in flow: inserting it on every sort or search pushed the table down and back. -->
-    <TopProgressBar v-if="refreshing" class="absolute inset-x-0 top-0" :label="$t('Kraunami duomenys')" />
+    <TopProgressBar
+      v-if="refreshing"
+      class="absolute inset-x-0 top-0"
+      :label="$t('Kraunami duomenys')"
+    />
 
-    <div class="mb-3 flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3" data-slot="collection-results-toolbar">
+    <div
+      class="mb-3 flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3"
+      data-slot="collection-results-toolbar"
+    >
       <div class="flex min-h-9 min-w-0 items-center gap-3 sm:gap-4">
         <p v-if="hasSearched && !error" class="text-xs text-muted-foreground" aria-live="polite">
-          {{ $t('Rasta') }} <span class="font-semibold tabular-nums text-foreground">{{ total }}</span>
+          {{ $t('Rasta') }}
+          <span class="font-semibold text-foreground tabular-nums">{{ total }}</span>
         </p>
-        <label v-if="selectable && view !== 'table' && allItems.length > 0" class="inline-flex items-center gap-3 text-xs font-medium text-muted-foreground">
+        <label
+          v-if="selectable && view !== 'table' && allItems.length > 0"
+          class="inline-flex items-center gap-3 text-xs font-medium text-muted-foreground"
+        >
           <Checkbox
             :disabled="!hasSelectableRows"
             :model-value="allSelectedState"
             :aria-label="$t('Pažymėti visus rodomus')"
-            @update:model-value="value => table.toggleAllRowsSelected(value === true)"
+            @update:model-value="(value) => table.toggleAllRowsSelected(value === true)"
           />
           <span class="max-sm:sr-only">{{ $t('Pažymėti visus rodomus') }}</span>
         </label>
@@ -26,7 +37,9 @@
           @update:model-value="emit('sort', $event)"
         />
 
-        <DropdownMenu v-if="view === 'table' && (hideableColumns.length > 0 || (tableFixed && hasCustomWidths))">
+        <DropdownMenu
+          v-if="view === 'table' && (hideableColumns.length > 0 || (tableFixed && hasCustomWidths))"
+        >
           <DropdownMenuTrigger as-child>
             <button type="button" :class="controlVariants({ size: 'sm', voice: 'sentence' })">
               <Columns3 class="size-4" aria-hidden="true" />
@@ -38,13 +51,18 @@
               v-for="column in hideableColumns"
               :key="column.key"
               :model-value="table.getColumn(column.key)?.getIsVisible() ?? true"
-              @update:model-value="value => table.getColumn(column.key)?.toggleVisibility(value === true)"
+              @update:model-value="
+                (value) => table.getColumn(column.key)?.toggleVisibility(value === true)
+              "
               @select.prevent
             >
               {{ capitalize(column.label) }}
             </DropdownMenuCheckboxItem>
             <DropdownMenuSeparator v-if="tableFixed && hasCustomWidths && hideableColumns.length" />
-            <DropdownMenuItem v-if="tableFixed && hasCustomWidths" @select="table.resetColumnSizing(true)">
+            <DropdownMenuItem
+              v-if="tableFixed && hasCustomWidths"
+              @select="table.resetColumnSizing(true)"
+            >
               {{ $t('common.reset_column_widths') }}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -78,11 +96,18 @@
 
     <div
       v-else
-      :class="view === 'preview' ? 'grid min-w-0 max-w-full gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]' : ''"
+      :class="
+        view === 'preview'
+          ? 'grid max-w-full min-w-0 gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]'
+          : ''
+      "
     >
       <div class="min-w-0">
         <TableFrame v-if="view === 'table'" ref="tableFrame" data-slot="collection-table">
-          <Table :class="tableFixed ? 'table-fixed' : undefined" :style="tableFixed ? tableStyle : undefined">
+          <Table
+            :class="tableFixed ? 'table-fixed' : undefined"
+            :style="tableFixed ? tableStyle : undefined"
+          >
             <TableHeader>
               <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                 <TableHead
@@ -90,12 +115,16 @@
                   :key="header.id"
                   :class="[
                     header.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(header.id)?.class,
-                    header.id === ACTIONS_COLUMN_ID ? [headClass(), !tableFixed && 'w-px'] : 'whitespace-nowrap',
+                    header.id === ACTIONS_COLUMN_ID
+                      ? [headClass(), !tableFixed && 'w-px']
+                      : 'whitespace-nowrap',
                     tableFixed && columnOf(header.id) && 'group/resize relative',
                   ]"
                   :style="headerStyle(header.id)"
                   :aria-sort="ariaSort(header.column.getIsSorted())"
-                  :aria-labelledby="tableFixed && columnOf(header.id) ? headerLabelId(header.id) : undefined"
+                  :aria-labelledby="
+                    tableFixed && columnOf(header.id) ? headerLabelId(header.id) : undefined
+                  "
                 >
                   <template v-if="header.id === SELECT_COLUMN_ID">
                     <div class="flex items-center">
@@ -103,7 +132,7 @@
                         :disabled="!hasSelectableRows"
                         :model-value="allSelectedState"
                         :aria-label="$t('Pažymėti visus rodomus')"
-                        @update:model-value="value => table.toggleAllRowsSelected(value === true)"
+                        @update:model-value="(value) => table.toggleAllRowsSelected(value === true)"
                       />
                     </div>
                   </template>
@@ -111,28 +140,62 @@
                     v-else-if="header.column.getCanSort()"
                     type="button"
                     class="-mx-1 inline-flex items-center gap-1.5 px-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                    :class="tableFixed && columnWidths[header.id] !== undefined ? 'max-w-full [&>svg]:shrink-0' : undefined"
+                    :class="
+                      tableFixed && columnWidths[header.id] !== undefined
+                        ? 'max-w-full [&>svg]:shrink-0'
+                        : undefined
+                    "
                     @click="header.column.toggleSorting(header.column.getIsSorted() === 'asc')"
                   >
-                    <span :id="headerLabelId(header.id)" :class="tableFixed && columnWidths[header.id] !== undefined ? 'truncate' : undefined">{{ header.column.columnDef.header }}</span>
-                    <ArrowUp v-if="header.column.getIsSorted() === 'asc'" class="size-3.5 text-brand" aria-hidden="true" />
-                    <ArrowDown v-else-if="header.column.getIsSorted() === 'desc'" class="size-3.5 text-brand" aria-hidden="true" />
+                    <span
+                      :id="headerLabelId(header.id)"
+                      :class="
+                        tableFixed && columnWidths[header.id] !== undefined ? 'truncate' : undefined
+                      "
+                      >{{ header.column.columnDef.header }}</span
+                    >
+                    <ArrowUp
+                      v-if="header.column.getIsSorted() === 'asc'"
+                      class="size-3.5 text-brand"
+                      aria-hidden="true"
+                    />
+                    <ArrowDown
+                      v-else-if="header.column.getIsSorted() === 'desc'"
+                      class="size-3.5 text-brand"
+                      aria-hidden="true"
+                    />
                     <ArrowUpDown v-else class="size-3.5 opacity-50" aria-hidden="true" />
                   </button>
-                  <span v-else :id="headerLabelId(header.id)" :class="tableFixed && columnWidths[header.id] !== undefined ? 'block truncate' : undefined">
+                  <span
+                    v-else
+                    :id="headerLabelId(header.id)"
+                    :class="
+                      tableFixed && columnWidths[header.id] !== undefined
+                        ? 'block truncate'
+                        : undefined
+                    "
+                  >
                     {{ header.column.columnDef.header }}
                   </span>
                   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- a focusable separator is a widget -->
                   <div
                     v-if="tableFixed && columnOf(header.id)"
-                    class="absolute inset-y-0 right-0 z-1 flex w-3 cursor-col-resize touch-none select-none justify-center outline-none pointer-coarse:w-6"
+                    class="absolute inset-y-0 right-0 z-1 flex w-3 cursor-col-resize touch-none justify-center outline-none select-none pointer-coarse:w-6"
                     role="separator"
                     tabindex="0"
                     aria-orientation="vertical"
                     :aria-labelledby="headerLabelId(header.id)"
                     :aria-valuemin="MIN_COLUMN_WIDTH"
-                    :aria-valuemax="Math.max(4096, focusedWidth?.width ?? 0, header.column.getSize())"
-                    :aria-valuenow="Math.round(focusedWidth?.id === header.id ? focusedWidth.width : header.column.getSize())"
+                    :aria-valuemax="
+                      Math.max(4096, focusedWidth?.width ?? 0, header.column.getSize())
+                    "
+                    :aria-valuenow="
+                      Math.round(
+                        focusedWidth?.id === header.id
+                          ? focusedWidth.width
+                          : header.column.getSize(),
+                      )
+                    "
                     @focus="focusedWidth = { id: header.id, width: renderedWidth($event) }"
                     @blur="focusedWidth = null"
                     @pointerdown.stop="startResize($event, header.id)"
@@ -143,7 +206,10 @@
                     @keydown.left.prevent.stop="resizeWithKey($event, header.id, -16)"
                     @keydown.right.prevent.stop="resizeWithKey($event, header.id, 16)"
                   >
-                    <span class="my-1 w-px bg-current opacity-0 group-hover/resize:opacity-70 group-focus-within/resize:opacity-70 pointer-coarse:opacity-70" aria-hidden="true" />
+                    <span
+                      class="my-1 w-px bg-current opacity-0 group-focus-within/resize:opacity-70 group-hover/resize:opacity-70 pointer-coarse:opacity-70"
+                      aria-hidden="true"
+                    />
                   </div>
                 </TableHead>
               </TableRow>
@@ -153,15 +219,20 @@
                 v-for="row in table.getRowModel().rows"
                 :key="row.id"
                 :data-state="row.getIsSelected() ? 'selected' : undefined"
-                :class="[TABLE_ROW_PENDING_CLASS, 'group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]', rowMuted?.(row.original) && ROW_MUTED_CLASS]"
+                :class="[
+                  TABLE_ROW_PENDING_CLASS,
+                  'group hover:bg-foreground/[0.05] data-[state=selected]:bg-foreground/[0.07]',
+                  rowMuted?.(row.original) && ROW_MUTED_CLASS,
+                ]"
               >
                 <TableCell
                   v-for="cell in row.getVisibleCells()"
                   :key="cell.id"
                   :class="[
                     cell.column.id === SELECT_COLUMN_ID ? 'w-12' : columnOf(cell.column.id)?.class,
-                    selectable && (cell.column.id === SELECT_COLUMN_ID || cell.column.id === columns[0]?.key)
-                      && 'align-top pt-5 leading-6 pointer-coarse:pt-6.5',
+                    selectable &&
+                      (cell.column.id === SELECT_COLUMN_ID || cell.column.id === columns[0]?.key) &&
+                      'pt-5 align-top leading-6 pointer-coarse:pt-6.5',
                     cell.column.id === ACTIONS_COLUMN_ID ? cellClass() : '',
                   ]"
                 >
@@ -172,15 +243,26 @@
                       :model-value="row.getIsSelected()"
                       :aria-label="$t('Pažymėti')"
                       @click.capture="rememberShift"
-                      @update:model-value="value => toggleRow(row.id, value === true, { range: shiftHeld })"
+                      @update:model-value="
+                        (value) => toggleRow(row.id, value === true, { range: shiftHeld })
+                      "
                     />
                   </div>
-                  <div v-else-if="cell.column.id === ACTIONS_COLUMN_ID" ref="actionGroups" data-slot="collection-actions-group" class="ml-auto flex w-max items-center justify-end gap-2">
-                    <slot v-if="canShowTableAction?.(row.original)" name="table-action" :item="row.original" />
+                  <div
+                    v-else-if="cell.column.id === ACTIONS_COLUMN_ID"
+                    ref="actionGroups"
+                    data-slot="collection-actions-group"
+                    class="ml-auto flex w-max items-center justify-end gap-2"
+                  >
+                    <slot
+                      v-if="canShowTableAction?.(row.original)"
+                      name="table-action"
+                      :item="row.original"
+                    />
                     <CollectionRowActions
                       :actions="rowActions?.(row.original) ?? []"
-                      @select="key => emit('rowAction', row.original, key)"
-                      @navigate="key => emit('rowNavigate', row.original, key)"
+                      @select="(key) => emit('rowAction', row.original, key)"
+                      @navigate="(key) => emit('rowNavigate', row.original, key)"
                     />
                   </div>
                   <slot
@@ -208,7 +290,12 @@
             :data-collection-key="row.id"
             class="min-w-0"
           >
-            <slot name="card" :item="row.original" :actions="rowActions?.(row.original) ?? []" :pinned="isPinned(row.original)" />
+            <slot
+              name="card"
+              :item="row.original"
+              :actions="rowActions?.(row.original) ?? []"
+              :pinned="isPinned(row.original)"
+            />
           </li>
         </ul>
 
@@ -219,24 +306,40 @@
             :data-collection-key="row.id"
             :class="[
               ROW_ITEM_CLASS,
-              selectable && 'leading-6 [&_[data-collection-row]]:pt-2.5 [&_[data-collection-row-body]]:items-start',
+              selectable &&
+                'leading-6 [&_[data-collection-row-body]]:items-start [&_[data-collection-row]]:pt-2.5',
               view === 'preview' && 'cursor-pointer',
-              (view === 'preview' && selectedKey === row.id) || row.getIsSelected() ? 'bg-secondary' : '',
+              (view === 'preview' && selectedKey === row.id) || row.getIsSelected()
+                ? 'bg-secondary'
+                : '',
               rowMuted?.(row.original) && ROW_MUTED_CLASS,
             ]"
           >
-            <div v-if="selectable" class="flex w-10 shrink-0 items-start pl-3 pt-3.5 sm:w-12 sm:pl-4">
+            <div
+              v-if="selectable"
+              class="flex w-10 shrink-0 items-start pt-3.5 pl-3 sm:w-12 sm:pl-4"
+            >
               <Checkbox
                 v-if="row.getCanSelect() || selectionPending?.(row.original)"
                 :disabled="!row.getCanSelect()"
                 :model-value="row.getIsSelected()"
                 :aria-label="$t('Pažymėti')"
                 @click.capture="rememberShift"
-                @update:model-value="value => toggleRow(row.id, value === true, { range: shiftHeld })"
+                @update:model-value="
+                  (value) => toggleRow(row.id, value === true, { range: shiftHeld })
+                "
               />
             </div>
             <div class="min-w-0 flex-1">
-              <slot name="row" :index :item="row.original" :actions="rowActions?.(row.original) ?? []" :view :selected="selectedKey === row.id" :pinned="isPinned(row.original)" />
+              <slot
+                name="row"
+                :index
+                :item="row.original"
+                :actions="rowActions?.(row.original) ?? []"
+                :view
+                :selected="selectedKey === row.id"
+                :pinned="isPinned(row.original)"
+              />
             </div>
           </li>
         </ul>
@@ -253,7 +356,12 @@
         ]"
         data-slot="collection-preview"
       >
-        <slot v-if="selectedItem" name="preview" :item="selectedItem" :actions="rowActions?.(selectedItem) ?? []" />
+        <slot
+          v-if="selectedItem"
+          name="preview"
+          :item="selectedItem"
+          :actions="rowActions?.(selectedItem) ?? []"
+        />
         <p v-else class="p-6 text-sm text-muted-foreground">
           {{ $t('Pasirink įrašą, kad matytum jo peržiūrą.') }}
         </p>
@@ -263,12 +371,16 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { trans as $t } from 'laravel-vue-i18n';
-import { useEventListener } from '@vueuse/core';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
+import { useEventListener } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, toRef, watch, useId, useTemplateRef } from 'vue';
 
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import {
+  ACTIONS_COLUMN_ID,
+  SELECT_COLUMN_ID,
+  useCollectionTable,
+} from '@/Components/Collection/useCollectionTable';
 import { CollectionSkeleton, EmptyState, RecordAlert, TopProgressBar } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -281,56 +393,71 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/Components/ui/table';
 import type { CollectionSortOption } from '@/Composables/useCollectionSource';
-import { capitalize } from '@/Utils/String';
-import { ACTIONS_COLUMN_ID, SELECT_COLUMN_ID, useCollectionTable } from '@/Components/Collection/useCollectionTable';
 import type { CollectionViewMode } from '@/Composables/useCollectionView';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { capitalize } from '@/Utils/String';
 
-import type { CollectionColumn } from './types';
 import CollectionLoadMore from './CollectionLoadMore.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSortSelect from './CollectionSortSelect.vue';
-import { ROW_ITEM_CLASS, ROW_LIST_PANEL_CLASS, ROW_MUTED_CLASS, TABLE_ROW_PENDING_CLASS } from './rowList';
+import {
+  ROW_ITEM_CLASS,
+  ROW_LIST_PANEL_CLASS,
+  ROW_MUTED_CLASS,
+  TABLE_ROW_PENDING_CLASS,
+} from './rowList';
 import TableFrame from './TableFrame.vue';
 import { fixedColumnWidthRem, MIN_COLUMN_WIDTH, tableMinWidth } from './tableWidth';
+import type { CollectionColumn } from './types';
 import { useActionsColumn } from './useActionsColumn';
 
-const props = withDefaults(defineProps<{
-  collection: string;
-  view: CollectionViewMode;
-  items: readonly T[];
-  /** Rows shown above the results while the index catches up with a change the user just made. */
-  pinned?: readonly T[];
-  itemKey: (item: T) => string;
-  columns?: CollectionColumn[];
-  rowActions?: (item: T) => AdminRecordAction[];
-  canShowTableAction?: (item: T) => boolean;
-  isLoading: boolean;
-  isLoadingMore: boolean;
-  hasSearched: boolean;
-  hasMore: boolean;
-  error: string | null;
-  /** A query or filter is narrowing the list: an empty result is "no results", not "nothing yet". */
-  isFiltered: boolean;
-  selectedKey: string | null;
-  selectable?: boolean;
-  selectionPending?: (item: T) => boolean;
-  canSelect?: (item: T) => boolean;
-  sortBy?: string;
-  sortOptions?: CollectionSortOption[];
-  total: number;
-  tableFixed?: boolean;
-  /** Rows that recede: the record exists but no longer needs attention. */
-  rowMuted?: (item: T) => boolean;
-}>(), {
-  pinned: () => [],
-  canShowTableAction: undefined,
-  columns: () => [],
-  canSelect: undefined,
-  sortBy: '',
-  sortOptions: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    collection: string;
+    view: CollectionViewMode;
+    items: readonly T[];
+    /** Rows shown above the results while the index catches up with a change the user just made. */
+    pinned?: readonly T[];
+    itemKey: (item: T) => string;
+    columns?: CollectionColumn[];
+    rowActions?: (item: T) => AdminRecordAction[];
+    canShowTableAction?: (item: T) => boolean;
+    isLoading: boolean;
+    isLoadingMore: boolean;
+    hasSearched: boolean;
+    hasMore: boolean;
+    error: string | null;
+    /** A query or filter is narrowing the list: an empty result is "no results", not "nothing yet". */
+    isFiltered: boolean;
+    selectedKey: string | null;
+    selectable?: boolean;
+    selectionPending?: (item: T) => boolean;
+    canSelect?: (item: T) => boolean;
+    sortBy?: string;
+    sortOptions?: CollectionSortOption[];
+    total: number;
+    tableFixed?: boolean;
+    /** Rows that recede: the record exists but no longer needs attention. */
+    rowMuted?: (item: T) => boolean;
+  }>(),
+  {
+    pinned: () => [],
+    canShowTableAction: undefined,
+    columns: () => [],
+    canSelect: undefined,
+    sortBy: '',
+    sortOptions: () => [],
+  },
+);
 
 const selection = defineModel<string[]>('selection', { default: () => [] });
 
@@ -345,23 +472,39 @@ const emit = defineEmits<{
 }>();
 
 defineSlots<{
-  'row': (props: { item: T; index: number; actions: AdminRecordAction[]; view: CollectionViewMode; selected: boolean; pinned: boolean }) => unknown;
-  'card'?: (props: { item: T; actions: AdminRecordAction[]; pinned: boolean }) => unknown;
-  'cell': (props: { item: T; actions: AdminRecordAction[]; column: CollectionColumn; pinned: boolean }) => unknown;
+  row: (props: {
+    item: T;
+    index: number;
+    actions: AdminRecordAction[];
+    view: CollectionViewMode;
+    selected: boolean;
+    pinned: boolean;
+  }) => unknown;
+  card?: (props: { item: T; actions: AdminRecordAction[]; pinned: boolean }) => unknown;
+  cell: (props: {
+    item: T;
+    actions: AdminRecordAction[];
+    column: CollectionColumn;
+    pinned: boolean;
+  }) => unknown;
   'table-action'?: (props: { item: T }) => unknown;
-  'preview': (props: { item: T; actions: AdminRecordAction[] }) => unknown;
-  'empty': () => unknown;
+  preview: (props: { item: T; actions: AdminRecordAction[] }) => unknown;
+  empty: () => unknown;
 }>();
 
 const pinnedList = computed(() => {
   const present = new Set(props.items.map(props.itemKey));
 
-  return props.pinned.filter(item => !present.has(props.itemKey(item)));
+  return props.pinned.filter((item) => !present.has(props.itemKey(item)));
 });
 
 const allItems = computed<readonly T[]>(() => [...pinnedList.value, ...props.items]);
 
-const hasRowActions = computed(() => allItems.value.some(item => props.canShowTableAction?.(item) || (props.rowActions?.(item).length ?? 0) > 0));
+const hasRowActions = computed(() =>
+  allItems.value.some(
+    (item) => props.canShowTableAction?.(item) || (props.rowActions?.(item).length ?? 0) > 0,
+  ),
+);
 
 const { table, hideableColumns, columnWidths, toggleRow } = useCollectionTable<T>({
   collection: props.collection,
@@ -371,14 +514,16 @@ const { table, hideableColumns, columnWidths, toggleRow } = useCollectionTable<T
   hasRowActions,
   actionsLabel: $t('common.actions'),
   selectable: toRef(props, 'selectable'),
-  canSelect: item => props.canSelect?.(item) ?? true,
+  canSelect: (item) => props.canSelect?.(item) ?? true,
   selection,
   sortBy: toRef(props, 'sortBy'),
   sortOptions: toRef(props, 'sortOptions'),
-  setSortBy: value => emit('sort', value),
+  setSortBy: (value) => emit('sort', value),
 });
 
-const hasSelectableRows = computed(() => table.getRowModel().rows.some(row => row.getCanSelect()));
+const hasSelectableRows = computed(() =>
+  table.getRowModel().rows.some((row) => row.getCanSelect()),
+);
 
 // The checkbox's update event carries no modifiers, so the click that precedes it records Shift.
 let shiftHeld = false;
@@ -388,7 +533,7 @@ const rememberShift = (event: MouseEvent) => {
 
 const headerIdPrefix = useId();
 const headerLabelId = (id: string) => `${headerIdPrefix}-${id}`;
-const columnOf = (id: string) => props.columns.find(column => column.key === id);
+const columnOf = (id: string) => props.columns.find((column) => column.key === id);
 
 const allSelectedState = computed<boolean | 'indeterminate'>(() => {
   if (table.getIsAllRowsSelected()) {
@@ -408,26 +553,36 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
 
 const isInitialLoad = computed(() => !props.hasSearched && props.items.length === 0);
 const refreshing = computed(() => props.isLoading && props.items.length > 0);
-const selectedItem = computed(() => allItems.value.find(item => props.itemKey(item) === props.selectedKey) ?? null);
-const isPinned = (item: T) => pinnedList.value.some(candidate => props.itemKey(candidate) === props.itemKey(item));
+const selectedItem = computed(
+  () => allItems.value.find((item) => props.itemKey(item) === props.selectedKey) ?? null,
+);
+const isPinned = (item: T) =>
+  pinnedList.value.some((candidate) => props.itemKey(candidate) === props.itemKey(item));
 
 const rowsEl = ref<HTMLElement | null>(null);
 const tableFrame = useTemplateRef<InstanceType<typeof TableFrame>>('tableFrame');
 const tableEl = computed(() => tableFrame.value?.scroller ?? null);
 
-const { actionGroups, actionsWidth, measureScroll, headClass, cellClass } = useActionsColumn(tableEl);
+const { actionGroups, actionsWidth, measureScroll, headClass, cellClass } =
+  useActionsColumn(tableEl);
 
 const hasCustomWidths = computed(() => Object.keys(columnWidths.value).length > 0);
 const tableStyle = computed(() => {
-  const visible = props.columns.filter(column => table.getColumn(column.key)?.getIsVisible() ?? true);
+  const visible = props.columns.filter(
+    (column) => table.getColumn(column.key)?.getIsVisible() ?? true,
+  );
   const widths = columnWidths.value;
   const minWidth = tableMinWidth(visible, {
     selectable: props.selectable,
     actionsWidth: hasRowActions.value ? actionsWidth.value : undefined,
     widths,
   });
-  const allSized = visible.some(column => widths[column.key] !== undefined)
-    && visible.every(column => widths[column.key] !== undefined || fixedColumnWidthRem(column.class) !== undefined);
+  const allSized =
+    visible.some((column) => widths[column.key] !== undefined) &&
+    visible.every(
+      (column) =>
+        widths[column.key] !== undefined || fixedColumnWidthRem(column.class) !== undefined,
+    );
 
   return { minWidth, width: allSized ? minWidth : undefined };
 });
@@ -443,13 +598,16 @@ const focusedWidth = ref<{ id: string; width: number } | null>(null);
 let drag: { id: string; pointer: number; x: number; width: number } | null = null;
 
 function renderedWidth(event: Event): number {
-  return Math.max(MIN_COLUMN_WIDTH, (event.currentTarget as HTMLElement).parentElement?.getBoundingClientRect().width ?? 0);
+  return Math.max(
+    MIN_COLUMN_WIDTH,
+    (event.currentTarget as HTMLElement).parentElement?.getBoundingClientRect().width ?? 0,
+  );
 }
 
 function resizeColumn(id: string, width: number): void {
   width = Math.max(MIN_COLUMN_WIDTH, Math.round(width));
   if (focusedWidth.value?.id === id) focusedWidth.value.width = width;
-  table.setColumnSizing(current => ({ ...current, [id]: width }));
+  table.setColumnSizing((current) => ({ ...current, [id]: width }));
 }
 
 /** Columns sharing the table's spare width absorb every change, so the dragged edge would trail the pointer. */
@@ -459,16 +617,24 @@ function holdFlexibleColumns(event: Event): void {
     const config = columnOf(column.id);
 
     return config && heads?.[index] && columnWidths.value[column.id] === undefined
-      ? [{ id: column.id, head: heads[index], isFlexible: fixedColumnWidthRem(config.class) === undefined }]
+      ? [
+          {
+            id: column.id,
+            head: heads[index],
+            isFlexible: fixedColumnWidthRem(config.class) === undefined,
+          },
+        ]
       : [];
   });
   // With no flexible column on screen, and no width set yet, the fixed ones stretch to fill the table.
-  const flexible = unsized.filter(column => column.isFlexible);
+  const flexible = unsized.filter((column) => column.isFlexible);
   const held = flexible.length > 0 || tableStyle.value.width !== undefined ? flexible : unsized;
 
   if (held.length > 0) {
-    const widths = Object.fromEntries(held.map(({ id, head }) => [id, Math.round(head.getBoundingClientRect().width)]));
-    table.setColumnSizing(current => ({ ...widths, ...current }));
+    const widths = Object.fromEntries(
+      held.map(({ id, head }) => [id, Math.round(head.getBoundingClientRect().width)]),
+    );
+    table.setColumnSizing((current) => ({ ...widths, ...current }));
   }
 }
 
@@ -480,7 +646,12 @@ function startResize(event: PointerEvent, id: string): void {
 }
 
 function moveResize(event: PointerEvent): void {
-  if (!drag || drag.pointer !== event.pointerId || (drag.x === event.clientX && columnWidths.value[drag.id] === undefined)) return;
+  if (
+    !drag ||
+    drag.pointer !== event.pointerId ||
+    (drag.x === event.clientX && columnWidths.value[drag.id] === undefined)
+  )
+    return;
   holdFlexibleColumns(event);
   resizeColumn(drag.id, drag.width + event.clientX - drag.x);
 }
@@ -507,31 +678,45 @@ watch(allItems, () => nextTick(measureScroll));
  * meaning, and secondary controls inside the row are left alone.
  * Delegated on the list so rows stay plain markup.
  */
-useEventListener(rowsEl, 'click', (event: MouseEvent) => {
-  if (props.view !== 'preview' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
-    return;
-  }
+useEventListener(
+  rowsEl,
+  'click',
+  (event: MouseEvent) => {
+    if (
+      props.view !== 'preview' ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
 
-  const target = event.target as Element | null;
-  const row = target?.closest('[data-collection-key]');
-  if (!row) {
-    return;
-  }
+    const target = event.target as Element | null;
+    const row = target?.closest('[data-collection-key]');
+    if (!row) {
+      return;
+    }
 
-  const opener = target?.closest('[data-collection-open]');
-  if (!opener && target?.closest('a, button, input, select, textarea, [role="button"], [role="checkbox"]')) {
-    return;
-  }
+    const opener = target?.closest('[data-collection-open]');
+    if (
+      !opener &&
+      target?.closest('a, button, input, select, textarea, [role="button"], [role="checkbox"]')
+    ) {
+      return;
+    }
 
-  const key = row.getAttribute('data-collection-key');
-  if (!key) {
-    return;
-  }
+    const key = row.getAttribute('data-collection-key');
+    if (!key) {
+      return;
+    }
 
-  if (opener) {
-    event.preventDefault();
-    event.stopPropagation();
-  }
-  emit('select', key);
-}, { capture: true });
+    if (opener) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    emit('select', key);
+  },
+  { capture: true },
+);
 </script>

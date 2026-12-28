@@ -19,7 +19,7 @@ const screen = (loader: AsyncComponentLoader): Component =>
   defineAsyncComponent({ loader, loadingComponent: ScreenLoading, delay: 150 });
 
 export const ACTION_WINDOW_SCREENS: Record<ScreenId, Component> = {
-  'persona': screen(() => import('./screens/PersonaScreen.vue')),
+  persona: screen(() => import('./screens/PersonaScreen.vue')),
   'persona.actions': screen(() => import('./screens/PersonaActionsScreen.vue')),
   'institution.report': screen(() => import('./screens/InstitutionReportScreen.vue')),
   'meeting.institution': screen(() => import('./screens/InstitutionPickerScreen.vue')),
@@ -86,21 +86,23 @@ export function flowProgress(
   visited: ScreenId[],
   skipped: ScreenId[] = [],
 ): FlowProgress | null {
-  const flow = FLOWS.find(steps => steps.some(screens => screens.includes(current)));
+  const flow = FLOWS.find((steps) => steps.some((screens) => screens.includes(current)));
 
   if (!flow) {
     return null;
   }
 
-  const withoutInstitution = flow[0]!.some(id => visited.includes(id)) ? flow : flow.slice(1);
-  const steps = withoutInstitution.filter(screens => !screens.every(id => skipped.includes(id)));
-  const index = steps.findIndex(screens => screens.includes(current));
+  const withoutInstitution = flow[0]!.some((id) => visited.includes(id)) ? flow : flow.slice(1);
+  const steps = withoutInstitution.filter(
+    (screens) => !screens.every((id) => skipped.includes(id)),
+  );
+  const index = steps.findIndex((screens) => screens.includes(current));
 
   if (index < 0) {
     return null;
   }
 
-  const parts = visited.filter(id => steps[index]!.includes(id)).length;
+  const parts = visited.filter((id) => steps[index]!.includes(id)).length;
 
   return { step: index + 1, total: steps.length, parts: Math.max(parts, 1) };
 }
@@ -136,5 +138,5 @@ const FLOW_IDENTITIES: Array<{ screens: ScreenId[]; identity: FlowIdentity }> = 
 ];
 
 export function flowIdentity(current: ScreenId): FlowIdentity | null {
-  return FLOW_IDENTITIES.find(entry => entry.screens.includes(current))?.identity ?? null;
+  return FLOW_IDENTITIES.find((entry) => entry.screens.includes(current))?.identity ?? null;
 }

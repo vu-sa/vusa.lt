@@ -7,28 +7,40 @@
         data-slot="account-menu-trigger"
         :data-impersonating="impersonatorName ? true : undefined"
         :class="[
-          'u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors',
+          'h-8 gap-2 pr-2.5 pl-3 transition-colors u-touch',
           impersonatorName
             ? 'border border-status-attention-border !bg-status-attention-surface'
             : 'focus-visible:bg-foreground/[0.07]',
         ]"
       >
         <span v-if="impersonatorName" class="sr-only">{{ $t('Prisijungei kaip') }} </span>
-        <span class="sr-only">{{ user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account') }}</span>
+        <span class="sr-only">{{
+          user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account')
+        }}</span>
         <span class="relative inline-flex" aria-hidden="true">
           <Avatar class="size-7">
             <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" alt="" />
-            <AvatarFallback class="border border-border bg-secondary text-xs font-semibold text-foreground">
+            <AvatarFallback
+              class="border border-border bg-secondary text-xs font-semibold text-foreground"
+            >
               {{ initials(user?.name) }}
             </AvatarFallback>
           </Avatar>
           <!-- Your own ornament shows here below the 32px other avatars need. -->
-          <SeasonAvatarBadge v-if="decorationsOn && user?.id" :user-id="String(user.id)" :size="28" />
+          <SeasonAvatarBadge
+            v-if="decorationsOn && user?.id"
+            :user-id="String(user.id)"
+            :size="28"
+          />
         </span>
         <span
-          :class="['max-w-28 truncate text-xs font-semibold text-foreground', !impersonatorName && 'hidden lg:inline']"
+          :class="[
+            'max-w-28 truncate text-xs font-semibold text-foreground',
+            !impersonatorName && 'hidden lg:inline',
+          ]"
           aria-hidden="true"
-        >{{ user?.name }}</span>
+          >{{ user?.name }}</span
+        >
         <ChevronDown
           class="hidden size-3.5 text-muted-foreground transition-transform duration-200 lg:inline"
           :class="{ 'rotate-180': isOpen }"
@@ -50,7 +62,11 @@
           {{ $t('Pradinė paskyra') }}: {{ impersonatorName }}
         </p>
       </div>
-      <DropdownMenuItem v-if="impersonatorName" data-slot="impersonation-stop" @select="stopImpersonating">
+      <DropdownMenuItem
+        v-if="impersonatorName"
+        data-slot="impersonation-stop"
+        @select="stopImpersonating"
+      >
         <Undo2 />
         <span>{{ $t('Grįžti į savo paskyrą') }}</span>
       </DropdownMenuItem>
@@ -88,18 +104,25 @@
         <DropdownMenuSubTrigger data-slot="appearance-settings-trigger">
           <Palette />
           <span class="flex-1">{{ $t('shell.account.appearance') }}</span>
-          <Badge v-if="appearanceSpotlight.isVisible.value" data-slot="appearance-new-badge">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
+          <Badge v-if="appearanceSpotlight.isVisible.value" data-slot="appearance-new-badge">{{
+            $t('tutorials.spotlight_eyebrow')
+          }}</Badge>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent class="w-64">
           <DropdownMenuItem as-child>
             <Link :href="route('profile.appearance')" data-slot="appearance-link">
               <Wallpaper />
               <span class="flex-1">{{ $t('appearance.all_settings') }}</span>
-              <Badge v-if="appearanceSpotlight.isVisible.value">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
+              <Badge v-if="appearanceSpotlight.isVisible.value">{{
+                $t('tutorials.spotlight_eyebrow')
+              }}</Badge>
             </Link>
           </DropdownMenuItem>
           <SeasonAccountMenuItems />
-          <DropdownMenuItem data-slot="accessibility-settings-open" @select="openAccessibilitySettings">
+          <DropdownMenuItem
+            data-slot="accessibility-settings-open"
+            @select="openAccessibilitySettings"
+          >
             <IFluentAccessibility24Regular />
             <span>{{ $t('accessibility.menu_title') }}</span>
           </DropdownMenuItem>
@@ -169,11 +192,19 @@
 
       <template v-if="canImpersonate || isStaging">
         <DropdownMenuSeparator />
-        <DropdownMenuItem v-if="canImpersonate" data-slot="impersonation-open" @select="openImpersonatePicker">
+        <DropdownMenuItem
+          v-if="canImpersonate"
+          data-slot="impersonation-open"
+          @select="openImpersonatePicker"
+        >
           <UserCog />
           <span>{{ $t('Apsimesti nariu') }}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem v-if="isStaging" data-slot="staging-details-open" @select="openStagingDetails">
+        <DropdownMenuItem
+          v-if="isStaging"
+          data-slot="staging-details-open"
+          @select="openStagingDetails"
+        >
           <FlaskConical />
           <span>{{ $t('staging.title') }}</span>
         </DropdownMenuItem>
@@ -182,10 +213,7 @@
       <DropdownMenuSeparator />
 
       <!-- Session actions -->
-      <DropdownMenuItem
-        variant="destructive"
-        @select="logout"
-      >
+      <DropdownMenuItem variant="destructive" @select="logout">
         <LogOut />
         <span>{{ $t('auth.logout') }}</span>
       </DropdownMenuItem>
@@ -208,7 +236,6 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   ArrowUpRight,
   Bell,
@@ -231,8 +258,13 @@ import {
   UserRound,
   Wallpaper,
 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
+import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
+import ISimpleIconsGithub from '~icons/simple-icons/github';
+import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 
+import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -248,20 +280,15 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useLogout } from '@/Composables/useLogout';
 import { useShellAccountActions } from '@/Composables/useShellAccountActions';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
-import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
 import { SeasonAccountMenuItems, SeasonAvatarBadge, useSeason } from '@/Features/Admin/Seasons';
-import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
-import { initials } from '@/Utils/String';
-
 import type { PageProps } from '@/Types';
-import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
-import ISimpleIconsGithub from '~icons/simple-icons/github';
-import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
+import { initials } from '@/Utils/String';
 
 const page = usePage<PageProps>();
 const user = computed(() => page.props.auth?.user);

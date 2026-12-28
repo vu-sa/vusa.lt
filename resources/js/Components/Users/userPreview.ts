@@ -21,7 +21,10 @@ export interface UserPreviewModel {
   previousDuties?: DutyLink[];
 }
 
-export function userPreviewFromSearch(user: UserSearchResult, locale = getActiveLanguage()): UserPreviewModel {
+export function userPreviewFromSearch(
+  user: UserSearchResult,
+  locale = getActiveLanguage(),
+): UserPreviewModel {
   return {
     id: user.id,
     name: user.name,
@@ -34,6 +37,9 @@ export function userPreviewFromSearch(user: UserSearchResult, locale = getActive
   };
 }
 
-export function userPreviewFromRecord(user: { id: string | number; name: string; email?: string | null; phone?: string | null }, isDeleted = false): UserPreviewModel {
+export function userPreviewFromRecord(
+  user: { id: string | number; name: string; email?: string | null; phone?: string | null },
+  isDeleted = false,
+): UserPreviewModel {
   return { id: String(user.id), name: user.name, email: user.email, phone: user.phone, isDeleted };
 }

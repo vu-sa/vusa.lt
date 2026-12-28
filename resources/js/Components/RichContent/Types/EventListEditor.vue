@@ -15,7 +15,6 @@
 import type { EventList } from '@/Types/contentParts';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
-
 import EventListOptionsFields from './EventListOptionsFields.vue';
 
 defineModel<EventList['json_content']>({ required: true });

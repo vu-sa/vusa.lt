@@ -6,17 +6,27 @@
     </Button>
 
     <Dialog v-model:open="open">
-      <DialogContent class="max-h-[94svh] overflow-y-auto sm:max-w-md" data-slot="tree-picture-dialog">
+      <DialogContent
+        class="max-h-[94svh] overflow-y-auto sm:max-w-md"
+        data-slot="tree-picture-dialog"
+      >
         <DialogHeader>
           <DialogTitle>{{ $t('season.picture.title') }}</DialogTitle>
           <DialogDescription>{{ $t('season.picture.description') }}</DialogDescription>
         </DialogHeader>
 
-        <div class="flex aspect-[5/6] max-h-[55svh] items-center justify-center border border-border bg-muted">
+        <div
+          class="flex aspect-[5/6] max-h-[55svh] items-center justify-center border border-border bg-muted"
+        >
           <p v-if="error" class="p-4 text-center text-sm text-status-danger" role="alert">
             {{ error }}
           </p>
-          <img v-else-if="preview" :src="preview" :alt="$t('season.picture.preview')" class="h-full w-full object-contain">
+          <img
+            v-else-if="preview"
+            :src="preview"
+            :alt="$t('season.picture.preview')"
+            class="h-full w-full object-contain"
+          />
           <Spinner v-else />
         </div>
 
@@ -41,7 +51,14 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ref, shallowRef } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { Spinner } from '@/Components/ui/spinner';
 import { apiRequest } from '@/Composables/useApi';
 import { useToasts } from '@/Composables/useToasts';
@@ -70,8 +87,7 @@ const take = async () => {
   open.value = true;
   try {
     picture.value = await takeTreePicture(props.page);
-  }
-  catch {
+  } catch {
     error.value = $t('season.tree.error');
   }
 };
@@ -83,7 +99,10 @@ const save = async () => {
   const body = new FormData();
   body.append('picture', picture.value, 'tree.jpg');
   saving.value = true;
-  const result = await apiRequest(route('api.v1.admin.seasonTree.picture.save', { year: props.year }), { method: 'POST', body, showErrorToast: true });
+  const result = await apiRequest(
+    route('api.v1.admin.seasonTree.picture.save', { year: props.year }),
+    { method: 'POST', body, showErrorToast: true },
+  );
   saving.value = false;
 
   if (result.ok) {

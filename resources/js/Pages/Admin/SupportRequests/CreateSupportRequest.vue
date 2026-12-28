@@ -9,42 +9,38 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import SupportRequestForm from '@/Components/SupportRequests/SupportRequestForm.vue';
-import type {
-  SupportRequestRoleOption,
-  SupportRequestTaxonomyItem,
-} from '@/Types/supportRequests';
+import type { SupportRequestRoleOption, SupportRequestTaxonomyItem } from '@/Types/supportRequests';
 
 defineProps<{
   types: SupportRequestTaxonomyItem[];
   areas: SupportRequestTaxonomyItem[];
   roles: SupportRequestRoleOption[];
-  service?: SupportRequestTaxonomyItem;
 }>();
 
-const reportContext = computed<{ url?: string; viewport?: string; browser?: string } | undefined>(() => {
-  if (typeof window === 'undefined') {
-    return undefined;
-  }
+const reportContext = computed<{ url?: string; viewport?: string; browser?: string } | undefined>(
+  () => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
 
-  try {
-    const raw = new URLSearchParams(window.location.search).get('context');
-    const context = raw ? JSON.parse(raw) as Record<string, unknown> : null;
+    try {
+      const raw = new URLSearchParams(window.location.search).get('context');
+      const context = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
 
-    return context && typeof context.url === 'string'
-      ? {
-          url: context.url,
-          viewport: typeof context.viewport === 'string' ? context.viewport : undefined,
-          browser: typeof context.browser === 'string' ? context.browser : undefined,
-        }
-      : undefined;
-  }
-  catch {
-    return undefined;
-  }
-});
-
+      return context && typeof context.url === 'string'
+        ? {
+            url: context.url,
+            viewport: typeof context.viewport === 'string' ? context.viewport : undefined,
+            browser: typeof context.browser === 'string' ? context.browser : undefined,
+          }
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+);
 </script>

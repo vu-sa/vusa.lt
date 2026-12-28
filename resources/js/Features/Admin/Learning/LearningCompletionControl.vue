@@ -1,5 +1,8 @@
 <template>
-  <div class="flex h-6 w-11 shrink-0 items-center justify-center" data-slot="learning-completion-control">
+  <div
+    class="flex h-6 w-11 shrink-0 items-center justify-center"
+    data-slot="learning-completion-control"
+  >
     <Tooltip v-if="automatic">
       <TooltipTrigger as-child>
         <span
@@ -16,10 +19,16 @@
             'cursor-default outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
             checked
               ? 'bg-status-success-surface text-status-success'
-              : (branded ? 'bg-background text-brand' : 'bg-background text-muted-foreground'),
+              : branded
+                ? 'bg-background text-brand'
+                : 'bg-background text-muted-foreground',
           ]"
         >
-          <Zap class="size-3.5" role="img" :aria-label="$t(checked ? 'learning.path.auto_help' : 'learning.path.auto_pending')" />
+          <Zap
+            class="size-3.5"
+            role="img"
+            :aria-label="$t(checked ? 'learning.path.auto_help' : 'learning.path.auto_pending')"
+          />
         </span>
       </TooltipTrigger>
       <TooltipContent>{{ $t('learning.path.auto_tracking') }}</TooltipContent>
@@ -40,18 +49,29 @@
             : 'enabled:hover:border-foreground enabled:hover:bg-muted data-[state=checked]:bg-foreground data-[state=checked]:text-background data-[state=checked]:enabled:hover:bg-foreground/80',
         ]"
       />
-      <span v-if="celebrating" :class="['learning-check-burst pointer-events-none absolute inset-0 border-2', branded ? 'border-brand' : 'border-foreground']" aria-hidden="true" />
+      <span
+        v-if="celebrating"
+        :class="[
+          'learning-check-burst pointer-events-none absolute inset-0 border-2',
+          branded ? 'border-brand' : 'border-foreground',
+        ]"
+        aria-hidden="true"
+      />
     </span>
     <span :id="hintId" class="sr-only">
-      {{ step.importance ? $t(`learning.importance.${step.importance}`) : $t('learning.path.self_learned') }}
+      {{
+        step.importance
+          ? $t(`learning.importance.${step.importance}`)
+          : $t('learning.path.self_learned')
+      }}
       <template v-if="automatic">. {{ $t('learning.path.auto_tracking') }}</template>
     </span>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { Zap } from '@lucide/vue';
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/Components/ui/tooltip';
@@ -68,37 +88,61 @@ watch(checked, (value, previous) => {
   if (value !== true || previous === true) return;
   celebrating.value = true;
   clearTimeout(celebrationTimer);
-  celebrationTimer = setTimeout(() => { celebrating.value = false; }, 700);
+  celebrationTimer = setTimeout(() => {
+    celebrating.value = false;
+  }, 700);
 });
 onBeforeUnmount(() => clearTimeout(celebrationTimer));
 const hintId = useId();
-const automatic = computed(() => ('automaticallyTracked' in props.step && props.step.automaticallyTracked) || props.step.autoCompleted);
+const automatic = computed(
+  () =>
+    ('automaticallyTracked' in props.step && props.step.automaticallyTracked) ||
+    props.step.autoCompleted,
+);
 const branded = computed(() => props.step.importance === 'essential');
 const appearance = computed(() => [
   'relative flex size-5 shrink-0 items-center justify-center border-2 bg-clip-padding',
-  'pointer-coarse:before:absolute pointer-coarse:before:-inset-3 pointer-coarse:before:content-[\'\']',
+  "pointer-coarse:before:absolute pointer-coarse:before:-inset-3 pointer-coarse:before:content-['']",
   automatic.value && checked.value === true
     ? 'border-status-success-border'
-    : branded.value ? 'border-brand data-[state=checked]:border-brand-fill' : 'border-muted-foreground data-[state=checked]:border-foreground',
+    : branded.value
+      ? 'border-brand data-[state=checked]:border-brand-fill'
+      : 'border-muted-foreground data-[state=checked]:border-foreground',
   props.step.importance === 'optional' && 'border-dashed',
 ]);
 </script>
 
 <style scoped>
 @keyframes learning-check-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.25); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes learning-check-draw {
-  from { stroke-dashoffset: 24; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes learning-check-burst {
-  from { opacity: 0.7; transform: scale(1); }
-  to { opacity: 0; transform: scale(2.2); }
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 
 .learning-check[data-celebrating] {

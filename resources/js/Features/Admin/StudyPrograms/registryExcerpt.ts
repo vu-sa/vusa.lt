@@ -15,5 +15,9 @@ export function registryExcerpt(csv: string): string {
     }
   }
 
-  return records.filter((record, index) => index === 0 || INSTITUTION_CODES.some(code => record.includes(code))).join('\n');
+  return records
+    .filter(
+      (record, index) => index === 0 || INSTITUTION_CODES.some((code) => record.includes(code)),
+    )
+    .join('\n');
 }

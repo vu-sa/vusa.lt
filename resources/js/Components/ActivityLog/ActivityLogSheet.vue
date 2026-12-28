@@ -1,7 +1,12 @@
 <template>
   <Sheet v-model:open="open">
     <SheetTrigger v-if="!hideTrigger" as-child>
-      <Button size="icon" variant="outline" :title="$t('activity.title')" :aria-label="$t('activity.title')">
+      <Button
+        size="icon"
+        variant="outline"
+        :title="$t('activity.title')"
+        :aria-label="$t('activity.title')"
+      >
         <History class="size-4" />
       </Button>
     </SheetTrigger>
@@ -16,7 +21,10 @@
         </SheetTitle>
       </SheetHeader>
 
-      <div v-if="activityLog.hasRelated.value" class="flex flex-wrap items-center gap-2 border-b border-border px-6 py-3">
+      <div
+        v-if="activityLog.hasRelated.value"
+        class="flex flex-wrap items-center gap-2 border-b border-border px-6 py-3"
+      >
         <Button
           size="sm"
           voice="sentence"
@@ -41,7 +49,10 @@
           class="ml-auto w-auto min-w-32"
           :aria-label="$t('activity.filter.subject_type')"
           :model-value="subjectTypeFilter"
-          :options="[{ value: 'all', label: $t('activity.filter.all_types') }, ...availableSubjectTypeOptions]"
+          :options="[
+            { value: 'all', label: $t('activity.filter.all_types') },
+            ...availableSubjectTypeOptions,
+          ]"
           @update:model-value="(value) => setSubjectType(String(value))"
         />
       </div>
@@ -62,13 +73,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { History } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { ScrollArea } from '@/Components/ui/scroll-area';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { ScrollArea } from '@/Components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Components/ui/sheet';
 import { useActivityLog } from '@/Composables/useActivityLog';
 import { useSheetSide } from '@/Composables/useSheetSide';
@@ -92,8 +103,9 @@ const subjectTypeFilter = computed(() => activityLog.filters.value.subject_type 
 
 const availableSubjectTypeOptions = computed(() =>
   activityLog.availableSubjectTypes.value
-    .map(type => ({ value: type, label: subjectTypeLabel(type) }))
-    .sort((a, b) => a.label.localeCompare(b.label)));
+    .map((type) => ({ value: type, label: subjectTypeLabel(type) }))
+    .sort((a, b) => a.label.localeCompare(b.label)),
+);
 
 /** Types are aliases from App\Support\Auditables, some snake_case, while entities.php keys are camelCase. */
 function subjectTypeLabel(type: string): string {
@@ -109,7 +121,10 @@ function setScope(next: 'tree' | 'self'): void {
 }
 
 function setSubjectType(value: string): void {
-  activityLog.setFilters({ ...activityLog.filters.value, subject_type: value === 'all' ? undefined : value });
+  activityLog.setFilters({
+    ...activityLog.filters.value,
+    subject_type: value === 'all' ? undefined : value,
+  });
 }
 
 watch(open, (isOpen) => {

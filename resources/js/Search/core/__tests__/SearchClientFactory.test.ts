@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
 import {
   SearchClientFactory,
@@ -43,7 +43,8 @@ describe('SearchClientFactory', () => {
         SearchClientFactory.createTypesenseClient({
           apiKey: 'test-key',
           nodes: [],
-        })).toThrow('No Typesense nodes configured');
+        }),
+      ).toThrow('No Typesense nodes configured');
     });
   });
 
@@ -108,33 +109,25 @@ describe('SearchParamsBuilder', () => {
     });
 
     it('handles array query_by', () => {
-      const params = new SearchParamsBuilder()
-        .queryBy(['field1', 'field2', 'field3'])
-        .build();
+      const params = new SearchParamsBuilder().queryBy(['field1', 'field2', 'field3']).build();
 
       expect(params.query_by).toBe('field1,field2,field3');
     });
 
     it('handles string query_by', () => {
-      const params = new SearchParamsBuilder()
-        .queryBy('single_field')
-        .build();
+      const params = new SearchParamsBuilder().queryBy('single_field').build();
 
       expect(params.query_by).toBe('single_field');
     });
 
     it('defaults sort direction to desc', () => {
-      const params = new SearchParamsBuilder()
-        .sortBy('date')
-        .build();
+      const params = new SearchParamsBuilder().sortBy('date').build();
 
       expect(params.sort_by).toBe('date:desc');
     });
 
     it('skips filterBy when empty', () => {
-      const params = new SearchParamsBuilder()
-        .filterBy('')
-        .build();
+      const params = new SearchParamsBuilder().filterBy('').build();
 
       expect(params.filter_by).toBeUndefined();
     });
@@ -144,33 +137,25 @@ describe('SearchParamsBuilder', () => {
 describe('FilterBuilder', () => {
   describe('equals', () => {
     it('builds exact match for string', () => {
-      const filter = new FilterBuilder()
-        .equals('status', 'active')
-        .build();
+      const filter = new FilterBuilder().equals('status', 'active').build();
 
       expect(filter).toBe('status:=active');
     });
 
     it('builds exact match for number', () => {
-      const filter = new FilterBuilder()
-        .equals('year', 2024)
-        .build();
+      const filter = new FilterBuilder().equals('year', 2024).build();
 
       expect(filter).toBe('year:2024');
     });
 
     it('builds exact match for boolean', () => {
-      const filter = new FilterBuilder()
-        .equals('is_active', true)
-        .build();
+      const filter = new FilterBuilder().equals('is_active', true).build();
 
       expect(filter).toBe('is_active:true');
     });
 
     it('skips undefined values', () => {
-      const filter = new FilterBuilder()
-        .equals('status', undefined as any)
-        .build();
+      const filter = new FilterBuilder().equals('status', undefined as any).build();
 
       expect(filter).toBe('');
     });
@@ -178,50 +163,38 @@ describe('FilterBuilder', () => {
 
   describe('anyOf', () => {
     it('builds array filter for strings', () => {
-      const filter = new FilterBuilder()
-        .anyOf('tenant', ['VU SA', 'MIF', 'CHGF'])
-        .build();
+      const filter = new FilterBuilder().anyOf('tenant', ['VU SA', 'MIF', 'CHGF']).build();
 
       expect(filter).toBe('tenant:[VU SA,MIF,CHGF]');
     });
 
     it('builds array filter for numbers', () => {
-      const filter = new FilterBuilder()
-        .anyOf('year', [2023, 2024])
-        .build();
+      const filter = new FilterBuilder().anyOf('year', [2023, 2024]).build();
 
       expect(filter).toBe('year:[2023,2024]');
     });
 
     it('skips empty arrays', () => {
-      const filter = new FilterBuilder()
-        .anyOf('tenant', [])
-        .build();
+      const filter = new FilterBuilder().anyOf('tenant', []).build();
 
       expect(filter).toBe('');
     });
 
     it('escapes special characters in values', () => {
-      const filter = new FilterBuilder()
-        .anyOf('title', ['Test, Value', 'Normal'])
-        .build();
+      const filter = new FilterBuilder().anyOf('title', ['Test, Value', 'Normal']).build();
 
       expect(filter).toContain('`Test, Value`');
     });
 
     it('escapes backslashes in values', () => {
-      const filter = new FilterBuilder()
-        .anyOf('path', ['dir\\file'])
-        .build();
+      const filter = new FilterBuilder().anyOf('path', ['dir\\file']).build();
 
       expect(filter).toContain('`dir\\\\file`');
     });
 
     it('escapes backslash followed by backtick correctly', () => {
       // Security fix: backslashes must be escaped before backticks
-      const filter = new FilterBuilder()
-        .anyOf('value', ['test\\`injection'])
-        .build();
+      const filter = new FilterBuilder().anyOf('value', ['test\\`injection']).build();
 
       // Input: test\`injection
       // After backslash escape: test\\`injection
@@ -231,9 +204,7 @@ describe('FilterBuilder', () => {
     });
 
     it('handles complex injection patterns', () => {
-      const filter = new FilterBuilder()
-        .anyOf('field', ['\\`end\\`'])
-        .build();
+      const filter = new FilterBuilder().anyOf('field', ['\\`end\\`']).build();
 
       // Verifies proper escaping prevents filter injection
       expect(filter).toContain('`\\\\\\`end\\\\\\``');
@@ -242,33 +213,25 @@ describe('FilterBuilder', () => {
 
   describe('range', () => {
     it('builds range with min and max', () => {
-      const filter = new FilterBuilder()
-        .range('price', 10, 100)
-        .build();
+      const filter = new FilterBuilder().range('price', 10, 100).build();
 
       expect(filter).toBe('price:[10..100]');
     });
 
     it('builds gte filter with min only', () => {
-      const filter = new FilterBuilder()
-        .range('price', 10, undefined)
-        .build();
+      const filter = new FilterBuilder().range('price', 10, undefined).build();
 
       expect(filter).toBe('price:>=10');
     });
 
     it('builds lte filter with max only', () => {
-      const filter = new FilterBuilder()
-        .range('price', undefined, 100)
-        .build();
+      const filter = new FilterBuilder().range('price', undefined, 100).build();
 
       expect(filter).toBe('price:<=100');
     });
 
     it('skips when no values provided', () => {
-      const filter = new FilterBuilder()
-        .range('price', undefined, undefined)
-        .build();
+      const filter = new FilterBuilder().range('price', undefined, undefined).build();
 
       expect(filter).toBe('');
     });
@@ -279,9 +242,7 @@ describe('FilterBuilder', () => {
       const from = new Date('2024-01-01T00:00:00Z');
       const to = new Date('2024-12-31T23:59:59Z');
 
-      const filter = new FilterBuilder()
-        .timestampRange('created_at', from, to)
-        .build();
+      const filter = new FilterBuilder().timestampRange('created_at', from, to).build();
 
       expect(filter).toMatch(/created_at:\[\d+\.\.\d+\]/);
     });
@@ -289,9 +250,7 @@ describe('FilterBuilder', () => {
     it('handles from only', () => {
       const from = new Date('2024-01-01T00:00:00Z');
 
-      const filter = new FilterBuilder()
-        .timestampRange('created_at', from, undefined)
-        .build();
+      const filter = new FilterBuilder().timestampRange('created_at', from, undefined).build();
 
       expect(filter).toMatch(/created_at:>=\d+/);
     });
@@ -299,9 +258,7 @@ describe('FilterBuilder', () => {
     it('handles to only', () => {
       const to = new Date('2024-12-31T23:59:59Z');
 
-      const filter = new FilterBuilder()
-        .timestampRange('created_at', undefined, to)
-        .build();
+      const filter = new FilterBuilder().timestampRange('created_at', undefined, to).build();
 
       expect(filter).toMatch(/created_at:<=\d+/);
     });

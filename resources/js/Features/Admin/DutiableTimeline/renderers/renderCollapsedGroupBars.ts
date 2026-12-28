@@ -28,17 +28,18 @@ export function renderCollapsedGroupBars(ctx: CollapsedGroupBarContext): void {
   const { g, x, timelineColors, layoutRows, collapsed, summaries, innerWidth } = ctx;
 
   const lanes = layoutRows
-    .filter(lane => lane.type === 'tenant' && collapsed.has(lane.key) && summaries.has(lane.key))
-    .map(lane => ({ lane, summary: summaries.get(lane.key)! }));
+    .filter((lane) => lane.type === 'tenant' && collapsed.has(lane.key) && summaries.has(lane.key))
+    .map((lane) => ({ lane, summary: summaries.get(lane.key)! }));
 
   const layer = g.append('g').attr('class', 'collapsed-group-bars').attr('pointer-events', 'none');
 
-  layer.selectAll('rect.collapsed-group-bar')
+  layer
+    .selectAll('rect.collapsed-group-bar')
     .data(lanes)
     .join('rect')
     .attr('class', 'collapsed-group-bar')
-    .attr('x', d => x(d.summary.start))
-    .attr('y', d => d.lane.top + (d.lane.height - BAR_HEIGHT) / 2)
+    .attr('x', (d) => x(d.summary.start))
+    .attr('y', (d) => d.lane.top + (d.lane.height - BAR_HEIGHT) / 2)
     .attr('width', (d) => {
       const right = d.summary.end ? x(d.summary.end) : innerWidth;
 

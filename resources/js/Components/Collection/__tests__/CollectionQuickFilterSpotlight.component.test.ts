@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
 
 import CollectionQuickFilterSpotlight from '../CollectionQuickFilterSpotlight.vue';
 
@@ -11,7 +11,11 @@ vi.mock('@/Composables/useFeatureSpotlight', () => ({
 
 describe('CollectionQuickFilterSpotlight', () => {
   it('dismisses discovery when the filter is used and emits the filter id', async () => {
-    const spotlight = { id: 'user-duplicates-v1', title: 'Dublikatai', description: 'Rask sutampančius profilius.' };
+    const spotlight = {
+      id: 'user-duplicates-v1',
+      title: 'Dublikatai',
+      description: 'Rask sutampančius profilius.',
+    };
     const wrapper = mount(CollectionQuickFilterSpotlight, {
       props: { filter: { id: 'duplicates', label: 'Galimi dublikatai', active: false }, spotlight },
       global: { stubs: { SpotlightPopover: { template: '<div><slot /></div>' } } },

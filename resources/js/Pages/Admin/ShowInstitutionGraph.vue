@@ -1,20 +1,15 @@
 <template>
   <div class="min-h-full" data-slot="workbench">
     <Head :title="$t('Institucijų vizualizacija')" />
-    <header class="border-b border-border pb-6 pt-6 sm:pt-10">
+    <header class="border-b border-border pt-6 pb-6 sm:pt-10">
       <p class="u-eyebrow">
         {{ $t('Institucijos') }}
       </p>
-      <h1 class="u-display mt-3 break-words text-2xl sm:text-4xl lg:text-5xl">
+      <h1 class="u-display mt-3 text-2xl break-words sm:text-4xl lg:text-5xl">
         {{ $t('Institucijų vizualizacija') }}
       </h1>
     </header>
-    <Graph
-      :institution-relationships
-      :institutions
-      :types
-      :type-relationships
-    />
+    <Graph :institution-relationships :institutions :types :type-relationships />
   </div>
 </template>
 
@@ -46,5 +41,4 @@ defineProps<{
   types: TypeGraphNode[];
   typeRelationships: InstitutionGraphEdge[];
 }>();
-
 </script>

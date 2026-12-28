@@ -8,7 +8,12 @@ const problemFacts: RecordFact[] = [
   { key: 'occurred_at', size: 'short', label: 'Data', value: '2026-11-12' },
   { key: 'tenant', size: 'short', label: 'Padalinys', value: 'VU SA MIF' },
   { key: 'responsible', label: 'Atsakingas asmuo', value: 'Rūta Petraitė' },
-  { key: 'categories', size: 'long', label: 'Kategorijos', value: 'Studijų kokybė, Egzaminų ir atsiskaitymų tvarka, Tvarkaraščiai' },
+  {
+    key: 'categories',
+    size: 'long',
+    label: 'Kategorijos',
+    value: 'Studijų kokybė, Egzaminų ir atsiskaitymų tvarka, Tvarkaraščiai',
+  },
 ];
 
 const metadataOnlyFacts: RecordFact[] = [
@@ -44,7 +49,12 @@ export const SecondaryStatus = meta.story({
   args: {
     facts: [
       { key: 'members', size: 'short', label: 'Gavėjai', value: 50 },
-      { key: 'synced', label: 'Sinchronizuota', value: 'prieš 2 d.', status: { label: 'Pavyko', role: 'success', icon: CircleCheck } },
+      {
+        key: 'synced',
+        label: 'Sinchronizuota',
+        value: 'prieš 2 d.',
+        status: { label: 'Pavyko', role: 'success', icon: CircleCheck },
+      },
     ],
   },
 });
@@ -54,8 +64,19 @@ export const Compact = meta.story({
   args: {
     density: 'compact',
     facts: [
-      { key: 'status', label: 'Veiklos būklė', status: { label: 'Aktyvi', role: 'success', icon: CircleCheck }, detail: 'Paskutinis posėdis: 2026 m. lapkričio 23 d.' },
-      { key: 'visibility', size: 'short', label: 'Posėdžiai', icon: Globe, value: 'Vieši posėdžiai' },
+      {
+        key: 'status',
+        label: 'Veiklos būklė',
+        status: { label: 'Aktyvi', role: 'success', icon: CircleCheck },
+        detail: 'Paskutinis posėdis: 2026 m. lapkričio 23 d.',
+      },
+      {
+        key: 'visibility',
+        size: 'short',
+        label: 'Posėdžiai',
+        icon: Globe,
+        value: 'Vieši posėdžiai',
+      },
     ],
   },
 });

@@ -77,7 +77,13 @@
       <template v-if="showReset">
         <DropdownMenuSeparator />
         <div class="p-1">
-          <Button size="sm" variant="ghost" voice="sentence" class="w-full justify-start text-muted-foreground" @click="$emit('reset')">
+          <Button
+            size="sm"
+            variant="ghost"
+            voice="sentence"
+            class="w-full justify-start text-muted-foreground"
+            @click="$emit('reset')"
+          >
             <RotateCcw class="mr-2 size-4" />
             {{ $t('Atstatyti filtrus') }}
           </Button>
@@ -88,8 +94,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link2, RotateCcw, SlidersHorizontal } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
 import {
@@ -102,29 +108,32 @@ import {
 } from '@/Components/ui/dropdown-menu';
 
 /** What the meetings timeline shows. Padaliniai and grouping live in their own controls. */
-withDefaults(defineProps<{
-  showOnlyWithActivity: boolean;
-  showOnlyWithPublicMeetings: boolean;
-  hideInternalInstitutions?: boolean;
-  showDutyMembers: boolean;
-  showActivityStatus?: boolean;
-  showActivityStatusOption?: boolean;
-  showActivityRequests?: boolean;
-  /** Only for people who may see activity requests */
-  showActivityRequestsOption?: boolean;
-  showRelatedInstitutions?: boolean;
-  hasRelatedInstitutions?: boolean;
-  showReset?: boolean;
-}>(), {
-  showReset: true,
-  showRelatedInstitutions: true,
-  hasRelatedInstitutions: false,
-  showActivityStatus: false,
-  showActivityStatusOption: false,
-  showActivityRequests: true,
-  showActivityRequestsOption: false,
-  hideInternalInstitutions: false,
-});
+withDefaults(
+  defineProps<{
+    showOnlyWithActivity: boolean;
+    showOnlyWithPublicMeetings: boolean;
+    hideInternalInstitutions?: boolean;
+    showDutyMembers: boolean;
+    showActivityStatus?: boolean;
+    showActivityStatusOption?: boolean;
+    showActivityRequests?: boolean;
+    /** Only for people who may see activity requests */
+    showActivityRequestsOption?: boolean;
+    showRelatedInstitutions?: boolean;
+    hasRelatedInstitutions?: boolean;
+    showReset?: boolean;
+  }>(),
+  {
+    showReset: true,
+    showRelatedInstitutions: true,
+    hasRelatedInstitutions: false,
+    showActivityStatus: false,
+    showActivityStatusOption: false,
+    showActivityRequests: true,
+    showActivityRequestsOption: false,
+    hideInternalInstitutions: false,
+  },
+);
 
 defineEmits<{
   'update:showOnlyWithActivity': [value: boolean];
@@ -134,6 +143,6 @@ defineEmits<{
   'update:showActivityStatus': [value: boolean];
   'update:showActivityRequests': [value: boolean];
   'update:showRelatedInstitutions': [value: boolean];
-  'reset': [];
+  reset: [];
 }>();
 </script>

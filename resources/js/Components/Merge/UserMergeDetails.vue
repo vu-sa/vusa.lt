@@ -16,9 +16,15 @@
         </label>
       </RadioGroup>
       <p class="text-xs text-muted-foreground">
-        {{ $t(canUpdateIdentity ? 'users.merge.login_email_hint' : 'users.merge.login_email_locked') }}
+        {{
+          $t(canUpdateIdentity ? 'users.merge.login_email_hint' : 'users.merge.login_email_locked')
+        }}
       </p>
-      <p v-if="!canUpdateIdentity" class="text-xs text-muted-foreground" data-testid="logins-dropped">
+      <p
+        v-if="!canUpdateIdentity"
+        class="text-xs text-muted-foreground"
+        data-testid="logins-dropped"
+      >
         {{ $t('users.merge.logins_dropped') }}
       </p>
     </fieldset>
@@ -28,7 +34,7 @@
       :records
       :target-id
       :login-email
-      @loading="value => emit('loading', value)"
+      @loading="(value) => emit('loading', value)"
     />
 
     <p class="text-xs text-muted-foreground">
@@ -42,8 +48,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted, watch } from 'vue';
 
 import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 
@@ -58,13 +64,17 @@ const loginEmail = defineModel<string | null>({ default: null });
 const dutiableEmailIds = defineModel<string[]>('dutiableEmailIds', { default: () => [] });
 const emit = defineEmits<{ loading: [value: boolean] }>();
 
-const target = computed(() => props.records.find(record => String(record.id) === String(props.targetId)));
+const target = computed(() =>
+  props.records.find((record) => String(record.id) === String(props.targetId)),
+);
 const canUpdateIdentity = computed(() => target.value?.can_update_identity === true);
-const emails = computed(() => [...new Set(
-  (canUpdateIdentity.value ? props.records : [target.value])
-    .map(record => record?.email)
-    .filter((email): email is string => Boolean(email)),
-)]);
+const emails = computed(() => [
+  ...new Set(
+    (canUpdateIdentity.value ? props.records : [target.value])
+      .map((record) => record?.email)
+      .filter((email): email is string => Boolean(email)),
+  ),
+]);
 
 // Default to the kept record's own address, so keeping a record never silently changes its login.
 // On mount rather than `immediate`: a write during the parent's render would not re-render it.

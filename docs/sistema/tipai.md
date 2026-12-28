@@ -35,8 +35,8 @@ Institucijų ir pareigybių tipai tvarkomi atskirai. Renkantis sąrašą išliek
 
 Skiltyje **Sistema → Tipai ir kategorijos** pasirenkamas vienas iš penkių sąrašų:
 
-- **Institucijų tipai** grupuoja institucijas, nustato valdymo sritį ir institucijų ryšius. Kurio tipo institucijos rodomos kaip *Valdyba* padalinio kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys).
-- **Pareigybių tipai** grupuoja pareigybes; tipui suteiktas atsakomybes gauna visos to tipo ir jo potipių pareigybės. Kurie tipai rodomi kaip *Koordinatoriai* ir *Kuratoriai* viešuose kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys); tokio tipo ištrinti negalima.
+- **Institucijų tipai** grupuoja institucijas, nustato valdymo sritį ir institucijų ryšius. Kurio tipo institucijos rodomos kaip _Valdyba_ padalinio kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys).
+- **Pareigybių tipai** grupuoja pareigybes; tipui suteiktas atsakomybes gauna visos to tipo ir jo potipių pareigybės. Kurie tipai rodomi kaip _Koordinatoriai_ ir _Kuratoriai_ viešuose kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys); tokio tipo ištrinti negalima.
 - **Renginių tipai** apibūdina kalendoriaus įvykius. [Plačiau](/svetaine/renginiu-tipai)
 - **Išteklių kategorijos** grupuoja rezervuojamus išteklius. [Plačiau](/rezervacijos/kategorijos)
 - **Problemų kategorijos** grupuoja registruojamas problemas. [Plačiau](/visak/problemos)
@@ -86,8 +86,8 @@ Pareigybės potipis gauna ir tėvinių tipų atsakomybes. Pareigybių tipams neg
 
 Tipo skirtuke **Atsakomybės** matyti visi jam galiojantys suteikimai ir jų aprėptis, taip pat
 iš tėvinių tipų paveldėti suteikimai, pažymėti „Paveldėta iš tipo …“. Pavyzdžiui, jei
-*Koordinatoriaus (-ės)* tipui suteikta **Atnaujinti ir tvarkyti problemų sąrašą**, ją gauna ir
-*Padalinio ar iniciatyvos vadovo (-ės)* bei *Administratoriaus (-ės)* potipių pareigybės. Atvirkščiai neveikia: potipiui suteikta atsakomybė
+_Koordinatoriaus (-ės)_ tipui suteikta **Atnaujinti ir tvarkyti problemų sąrašą**, ją gauna ir
+_Padalinio ar iniciatyvos vadovo (-ės)_ bei _Administratoriaus (-ės)_ potipių pareigybės. Atvirkščiai neveikia: potipiui suteikta atsakomybė
 tėviniam tipui neperduodama. Atverk
 atsakomybę arba spausk **Atverti atsakomybes**, tada jos skirtuke **Kam suteikta** spausk
 **Pridėti tipą**. Pasirink tipą ir, jei paskirtis to reikalauja, padalinį, institucijų tipą ar

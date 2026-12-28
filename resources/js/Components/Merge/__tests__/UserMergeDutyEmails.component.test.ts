@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -8,21 +8,54 @@ import UserMergeDutyEmails from '../UserMergeDutyEmails.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const options = [
-  { id: 'p1', source_user_id: 'source', duty: 'Pirmininkas', institution: 'Taryba', email: 'old@vusa.lt', start_date: '2024-01-01', end_date: null, overlap_group: 'g1' },
-  { id: 'p2', source_user_id: 'other', duty: 'Pirmininkas', institution: 'Taryba', email: 'other@vusa.lt', start_date: '2024-06-01', end_date: null, overlap_group: 'g1' },
-  { id: 'p3', source_user_id: 'source', duty: 'Atstovas', institution: 'Senatas', email: 'old@vusa.lt', start_date: '2020-01-01', end_date: '2021-01-01', overlap_group: 'g2' },
+  {
+    id: 'p1',
+    source_user_id: 'source',
+    duty: 'Pirmininkas',
+    institution: 'Taryba',
+    email: 'old@vusa.lt',
+    start_date: '2024-01-01',
+    end_date: null,
+    overlap_group: 'g1',
+  },
+  {
+    id: 'p2',
+    source_user_id: 'other',
+    duty: 'Pirmininkas',
+    institution: 'Taryba',
+    email: 'other@vusa.lt',
+    start_date: '2024-06-01',
+    end_date: null,
+    overlap_group: 'g1',
+  },
+  {
+    id: 'p3',
+    source_user_id: 'source',
+    duty: 'Atstovas',
+    institution: 'Senatas',
+    email: 'old@vusa.lt',
+    start_date: '2020-01-01',
+    end_date: '2021-01-01',
+    overlap_group: 'g2',
+  },
 ];
 const fetchMock = vi.fn();
 const originalFetch = globalThis.fetch;
 const Checkbox = {
   props: ['modelValue', 'id'],
   emits: ['update:modelValue'],
-  template: '<input :id="id" type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
+  template:
+    '<input :id="id" type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
 };
-const render = () => mount(UserMergeDutyEmails, {
-  props: { records: [{ id: 'kept' }, { id: 'source' }, { id: 'other' }], targetId: 'kept', loginEmail: 'login@stud.vu.lt' },
-  global: { stubs: { ...commonStubs, Checkbox } },
-});
+const render = () =>
+  mount(UserMergeDutyEmails, {
+    props: {
+      records: [{ id: 'kept' }, { id: 'source' }, { id: 'other' }],
+      targetId: 'kept',
+      loginEmail: 'login@stud.vu.lt',
+    },
+    global: { stubs: { ...commonStubs, Checkbox } },
+  });
 
 describe('UserMergeDutyEmails', () => {
   beforeEach(() => {
@@ -35,7 +68,9 @@ describe('UserMergeDutyEmails', () => {
         headers: new Headers({ 'content-type': 'application/json' }),
         json: async () => response,
         text: async () => JSON.stringify(response),
-        clone() { return this; },
+        clone() {
+          return this;
+        },
       };
     });
   });
@@ -46,7 +81,11 @@ describe('UserMergeDutyEmails', () => {
     await flushPromises();
 
     expect(wrapper.findAll('input[type=checkbox]')).toHaveLength(3);
-    expect(wrapper.findAll('input[type=checkbox]').every(input => !(input.element as HTMLInputElement).checked)).toBe(true);
+    expect(
+      wrapper
+        .findAll('input[type=checkbox]')
+        .every((input) => !(input.element as HTMLInputElement).checked),
+    ).toBe(true);
     expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body)).toEqual({
       kept_user_id: 'kept',
       source_user_ids: ['source', 'other'],
@@ -72,7 +111,10 @@ describe('UserMergeDutyEmails', () => {
     await flushPromises();
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
-    expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body).source_user_ids).toEqual(['kept', 'other']);
+    expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body).source_user_ids).toEqual([
+      'kept',
+      'other',
+    ]);
   });
 
   it('reports a preview failure and permits retrying', async () => {

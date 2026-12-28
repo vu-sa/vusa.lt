@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import { getContentSample } from '../samples';
 import { getAllContentTypes } from '../index';
+import { getContentSample } from '../samples';
 
 const TYPES_WITHOUT_LIVE_PREVIEW = ['news', 'calendar', 'spotify-embed', 'social-embed'];
 

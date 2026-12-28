@@ -1,11 +1,17 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 import SearchResultListItem from '../SearchResultListItem.vue';
 
-const hit = { id: 'r-1', recordId: '1', collection: 'resources', title: 'Alpha', raw: {} } as unknown as NormalizedSearchHit;
+const hit = {
+  id: 'r-1',
+  recordId: '1',
+  collection: 'resources',
+  title: 'Alpha',
+  raw: {},
+} as unknown as NormalizedSearchHit;
 
 const stubs = { SearchHitRow: { template: '<span class="hit-row" />' } };
 
@@ -40,8 +46,16 @@ describe('SearchResultListItem selection mode', () => {
   });
 
   it('reports the selection on the control in both modes', () => {
-    expect(mountItem({ selectable: true, multiple: true, checked: true }).get('[role="checkbox"]').attributes('aria-checked')).toBe('true');
-    expect(mountItem({ selectable: true, multiple: false, checked: true }).get('[role="radio"]').attributes('aria-checked')).toBe('true');
+    expect(
+      mountItem({ selectable: true, multiple: true, checked: true })
+        .get('[role="checkbox"]')
+        .attributes('aria-checked'),
+    ).toBe('true');
+    expect(
+      mountItem({ selectable: true, multiple: false, checked: true })
+        .get('[role="radio"]')
+        .attributes('aria-checked'),
+    ).toBe('true');
   });
 
   it('renders selection and details as separate buttons', async () => {

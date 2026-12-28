@@ -25,6 +25,9 @@ export const Empty = meta.story();
 
 export const WithFiles = meta.story({
   args: {
-    initialFiles: [new File(['x'], 'MIF tarybos protokolas.pdf', { type: 'application/pdf' }), new File(['x'], 'Darbotvarkė.docx')],
+    initialFiles: [
+      new File(['x'], 'MIF tarybos protokolas.pdf', { type: 'application/pdf' }),
+      new File(['x'], 'Darbotvarkė.docx'),
+    ],
   },
 });

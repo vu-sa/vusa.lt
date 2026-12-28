@@ -1,6 +1,10 @@
 import type { RawFacet } from '@/Search/core/facets';
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
-import type { InstitutionSearchFilters, InstitutionFacet } from '@/Types/InstitutionSearchTypes';
+import type {
+  InstitutionSearchFilters,
+  InstitutionSearchHit,
+  InstitutionFacet,
+} from '@/Types/InstitutionSearchTypes';
 
 import {
   INSTITUTION_COLLECTION,
@@ -33,6 +37,7 @@ interface SearchParams extends Record<string, unknown> {
 }
 
 export interface RawInstitutionDocument {
+  id: string;
   name_lt?: string;
   name_en?: string;
   short_name_lt?: string;
@@ -119,7 +124,7 @@ export class InstitutionSearchService {
     currentPage = 0,
     locale = this.getLocale(),
   ): Promise<{
-    hits: Array<Record<string, unknown>>;
+    hits: InstitutionSearchHit[];
     totalHits: number;
     facets: InstitutionFacet[];
     currentPage: number;
@@ -138,11 +143,15 @@ export class InstitutionSearchService {
     const searchParams = this.buildSearchParams(filters, perPage, isLoadMore, currentPage, locale);
 
     try {
-      const response = await this.typesenseClient.search(this.collectionName, searchParams, controller.signal);
+      const response = await this.typesenseClient.search(
+        this.collectionName,
+        searchParams,
+        controller.signal,
+      );
       if (controller.signal.aborted) throw new DOMException('Search was cancelled', 'AbortError');
 
       // Process results — normalize Typesense flat fields into the shape components expect
-      const hits = response.hits?.map(hit => this.normalizeDocument(hit.document, locale)) || [];
+      const hits = response.hits?.map((hit) => this.normalizeDocument(hit.document, locale)) || [];
       const totalHits = response.found || 0;
       const totalPages = Math.ceil(totalHits / perPage);
       const newCurrentPage = isLoadMore ? currentPage + 1 : 1;
@@ -157,12 +166,14 @@ export class InstitutionSearchService {
         currentPage: newCurrentPage,
         totalPages,
       };
-    }
-    catch (error) {
+    } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
         throw error;
       }
-      throw new Error(`Search failed: ${error instanceof Error ? error.message : 'Unknown error'}`, { cause: error });
+      throw new Error(
+        `Search failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        { cause: error },
+      );
     }
   }
 
@@ -184,9 +195,7 @@ export class InstitutionSearchService {
       page: isLoadMore ? currentPage + 1 : 1,
       // Key institutions (display_priority) lead the browse list and win ties between similarly
       // relevant hits; Typesense accepts at most three sort fields.
-      sort_by: (query && query !== '*')
-        ? INSTITUTION_RELEVANCE_SORT
-        : institutionBrowseSort(locale),
+      sort_by: query && query !== '*' ? INSTITUTION_RELEVANCE_SORT : institutionBrowseSort(locale),
     };
 
     // Build filter conditions
@@ -208,13 +217,15 @@ export class InstitutionSearchService {
 
     // Tenant filters - use exact match for each tenant
     if (filters.tenants.length > 0) {
-      const tenantConditions = filters.tenants.map(t => `tenant_shortname:="${t}"`);
+      const tenantConditions = filters.tenants.map((t) => `tenant_shortname:="${t}"`);
       filterConditions.push(`(${tenantConditions.join(' || ')})`);
     }
 
     if (filters.types.length > 0) {
-      const slugs = [...new Set(filters.types.flatMap(slug => [slug, ...(this.typeDescendants[slug] ?? [])]))];
-      filterConditions.push(`(${slugs.map(slug => `type_slugs:="${slug}"`).join(' || ')})`);
+      const slugs = [
+        ...new Set(filters.types.flatMap((slug) => [slug, ...(this.typeDescendants[slug] ?? [])])),
+      ];
+      filterConditions.push(`(${slugs.map((slug) => `type_slugs:="${slug}"`).join(' || ')})`);
     }
 
     // Has contacts filter
@@ -225,10 +236,13 @@ export class InstitutionSearchService {
     return filterConditions;
   }
 
-  private normalizeDocument(doc: RawInstitutionDocument, locale: string): Record<string, unknown> {
+  private normalizeDocument(doc: RawInstitutionDocument, locale: string): InstitutionSearchHit {
     // Pick the locale-appropriate name/short_name, falling back to the other locale
     const name = (locale === 'en' ? doc.name_en || doc.name_lt : doc.name_lt || doc.name_en) || '';
-    const short_name = (locale === 'en' ? doc.short_name_en || doc.short_name_lt : doc.short_name_lt || doc.short_name_en) || null;
+    const short_name =
+      (locale === 'en'
+        ? doc.short_name_en || doc.short_name_lt
+        : doc.short_name_lt || doc.short_name_en) || null;
 
     // Reconstruct types array from parallel Typesense arrays
     const typeSlugs: string[] = doc.type_slugs || [];
@@ -236,25 +250,30 @@ export class InstitutionSearchService {
     const typeTitlesEn: string[] = doc.type_titles_en || [];
     const types = typeSlugs.map((slug, i) => ({
       slug,
-      title: locale === 'en' ? (typeTitlesEn[i] || typeTitlesLt[i] || slug) : (typeTitlesLt[i] || typeTitlesEn[i] || slug),
+      title:
+        locale === 'en'
+          ? typeTitlesEn[i] || typeTitlesLt[i] || slug
+          : typeTitlesLt[i] || typeTitlesEn[i] || slug,
     }));
 
     // Reconstruct nested tenant object from flat tenant_* fields
-    const tenant = doc.tenant_alias != null
-      ? {
-          id: doc.tenant_id ?? null,
-          alias: doc.tenant_alias,
-          shortname: doc.tenant_shortname || null,
-          type: doc.tenant_type || null,
-        }
-      : null;
+    const tenant =
+      doc.tenant_alias != null
+        ? {
+            id: doc.tenant_id ?? null,
+            alias: doc.tenant_alias,
+            shortname: doc.tenant_shortname || null,
+            type: doc.tenant_type || null,
+          }
+        : null;
 
     const contacts = Array.isArray(doc.contacts) ? doc.contacts : [];
 
     // Reconstruct lightweight duties array so components expecting duties.current_users work seamlessly
-    const duties = Array.isArray(doc.duties) && doc.duties.length > 0
-      ? doc.duties
-      : (contacts.length > 0
+    const duties =
+      Array.isArray(doc.duties) && doc.duties.length > 0
+        ? doc.duties
+        : contacts.length > 0
           ? Object.values(
               contacts.reduce((acc: Record<string, DutyHit>, c: ContactHit) => {
                 const dutyId = c.duty_id || 'default';
@@ -278,9 +297,12 @@ export class InstitutionSearchService {
                 return acc;
               }, {}),
             )
-          : []);
+          : [];
 
-    const description = (locale === 'en' ? doc.description_en || doc.description_lt : doc.description_lt || doc.description_en) || null;
+    const description =
+      (locale === 'en'
+        ? doc.description_en || doc.description_lt
+        : doc.description_lt || doc.description_en) || null;
 
     return {
       ...doc,
@@ -296,14 +318,16 @@ export class InstitutionSearchService {
   }
 
   private processFacets(facetCounts: RawFacet[]): InstitutionFacet[] {
-    return facetCounts.map(facetData => ({
+    return facetCounts.map((facetData) => ({
       field: facetData.field_name,
       label: this.getFacetLabel(facetData.field_name),
-      values: (facetData.counts || []).map(countData => ({
-        value: countData.value,
-        label: countData.value,
-        count: countData.count,
-      })).sort((a, b) => b.count - a.count),
+      values: (facetData.counts || [])
+        .map((countData) => ({
+          value: countData.value,
+          label: countData.value,
+          count: countData.count,
+        }))
+        .sort((a, b) => b.count - a.count),
     }));
   }
 
@@ -335,8 +359,7 @@ export class InstitutionSearchService {
       const response = await this.typesenseClient.search(this.collectionName, searchRequest);
 
       return this.processFacets(response.facet_counts || []);
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Failed to load initial facets:', error);
       return [];
     }

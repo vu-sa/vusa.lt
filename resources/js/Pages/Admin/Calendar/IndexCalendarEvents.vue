@@ -1,12 +1,20 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isTrash ? { label: entityText('new', 'calendar'), href: route('calendar.create') } : undefined"
-    :row-actions="item => actionsFor(item)"
+    :create-action="
+      canCreate && !isTrash
+        ? { label: entityText('new', 'calendar'), href: route('calendar.create') }
+        : undefined
+    "
+    :row-actions="(item) => actionsFor(item)"
     :source
     collection="calendar"
     :eyebrow
     :title="$t('Renginiai')"
-    :lead="isTrash ? undefined : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
+    :lead="
+      isTrash
+        ? undefined
+        : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')
+    "
     default-view="table"
     :item-key="eventKey"
     :columns
@@ -16,15 +24,25 @@
     :trash="{ resource: 'calendar', count: deletedCount, active: isTrash }"
     :search-placeholder="entityText('search', 'calendar')"
     @row-action="(item, key) => select(key, item)"
-    @quick-filter="id => source.toggleFilter(id, 'true')"
+    @quick-filter="(id) => source.toggleFilter(id, 'true')"
   >
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
+      <CollectionRow
+        :actions="view === 'preview' ? [] : recordActions"
+        class="px-3 py-2.5 sm:px-4"
+        @select="(key) => select(key, item)"
+      >
         <template v-if="view !== 'preview'" #lead>
-          <CollectionStatusIcon :status="item.is_draft ? contentStatuses.draft : contentStatuses.published" />
+          <CollectionStatusIcon
+            :status="item.is_draft ? contentStatuses.draft : contentStatuses.published"
+          />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :title="titleOf(item)" :clickable="view === 'preview'" :href="isTrash ? undefined : route('calendar.edit', item.id)" />
+          <CollectionPrimaryCell
+            :title="titleOf(item)"
+            :clickable="view === 'preview'"
+            :href="isTrash ? undefined : route('calendar.edit', item.id)"
+          />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
           {{ [dateOf(item), item.tenant?.shortname].filter(Boolean).join(' · ') }}
@@ -40,7 +58,9 @@
         :href="isTrash ? undefined : route('calendar.edit', item.id)"
         :sub="item.tenant?.shortname"
       />
-      <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
+      <span v-else-if="column.key === 'date'" class="text-muted-foreground tabular-nums">{{
+        dateOf(item)
+      }}</span>
       <NativeSelect
         v-else-if="column.key === 'type' && rowAbilities.can(item.id, 'update') && !isTrash"
         size="sm"
@@ -48,33 +68,44 @@
         :aria-label="$t('Renginio tipas')"
         :model-value="item.event_type_id == null ? 'none' : String(item.event_type_id)"
         :options="eventTypeOptions"
-        @update:model-value="value => updateType(item, String(value))"
+        @update:model-value="(value) => updateType(item, String(value))"
       />
-      <span v-else-if="column.key === 'type'" class="text-muted-foreground">{{ eventTypeOf(item) }}</span>
+      <span v-else-if="column.key === 'type'" class="text-muted-foreground">{{
+        eventTypeOf(item)
+      }}</span>
       <CollectionStatusMenu
         v-else-if="column.key === 'status'"
         :status="item.is_draft ? contentStatuses.draft : contentStatuses.published"
         :model-value="item.is_draft ? 'draft' : 'published'"
         :options="statusOptions"
         :editable="rowAbilities.can(item.id, 'update') && !isTrash"
-        @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
+        @update:model-value="(value) => updateEvent(item, { is_draft: value === 'draft' })"
       />
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
     </template>
 
     <template #preview="{ item, actions: recordActions }">
-      <CalendarEventPreview :key="item.id" :event="calendarEventPreviewFromRecord(item)" :trashed="isTrash">
+      <CalendarEventPreview
+        :key="item.id"
+        :event="calendarEventPreviewFromRecord(item)"
+        :trashed="isTrash"
+      >
         <template #status>
           <CollectionStatusMenu
             :status="item.is_draft ? contentStatuses.draft : contentStatuses.published"
             :model-value="item.is_draft ? 'draft' : 'published'"
             :options="statusOptions"
             :editable="rowAbilities.can(item.id, 'update') && !isTrash"
-            @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
+            @update:model-value="(value) => updateEvent(item, { is_draft: value === 'draft' })"
           />
         </template>
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => select(key, item)" />
+          <CollectionRowActions
+            :actions="recordActions"
+            layout="preview"
+            full-labels
+            @select="(key) => select(key, item)"
+          />
         </template>
       </CalendarEventPreview>
     </template>
@@ -84,14 +115,20 @@
         mode="empty"
         :icon="CalendarIcon"
         :title="isTrash ? entityText('empty_trash', 'calendar') : entityText('empty', 'calendar')"
-        :description="isTrash ? undefined : $t('Renginys atsiras viešame kalendoriuje, kai jį paskelbsi.')"
+        :description="
+          isTrash ? undefined : $t('Renginys atsiras viešame kalendoriuje, kai jį paskelbsi.')
+        "
         :action-label="canCreate && !isTrash ? entityText('new', 'calendar') : undefined"
         :action-href="canCreate && !isTrash ? route('calendar.create') : undefined"
       />
     </template>
   </CollectionPage>
 
-  <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
+  <CollectionConfirmAction
+    :dialog="actions.dialog.value"
+    @confirm="actions.confirm"
+    @cancel="actions.pending.value = null"
+  />
 </template>
 
 <script setup lang="ts">
@@ -99,27 +136,31 @@ import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import CalendarEventPreview from '@/Components/Calendar/CalendarEventPreview.vue';
+import ContentViewsCell from '@/Components/Analytics/ContentViewsCell.vue';
+import { useContentViews } from '@/Components/Analytics/useContentViews';
 import { calendarEventPreviewFromRecord } from '@/Components/Calendar/calendarEventPreview';
+import CalendarEventPreview from '@/Components/Calendar/CalendarEventPreview.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
-import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionStatusIcon from '@/Components/Collection/CollectionStatusIcon.vue';
 import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { CalendarIcon } from '@/Components/icons';
-import ContentViewsCell from '@/Components/Analytics/ContentViewsCell.vue';
-import { useContentViews } from '@/Components/Analytics/useContentViews';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
-import { contentStatuses } from '@/Constants/statusIcons';
 import { NativeSelect } from '@/Components/ui/native-select';
+import {
+  isTrashView,
+  useDatabaseCollectionSource,
+  type DatabaseFacetDefinition,
+} from '@/Composables/useCollectionSource';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
-import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
-import { isTrashView, useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import { contentStatuses } from '@/Constants/statusIcons';
 import { formatDateTime } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
@@ -143,7 +184,7 @@ const eyebrow = computed(() => $t('shell.workspaces.svetaine.title'));
 
 const eventTypeOptions = computed(() => [
   { value: 'none', label: $t('Be tipo') },
-  ...props.eventTypes.map(type => ({
+  ...props.eventTypes.map((type) => ({
     value: String(type.id),
     label: getTranslatedValue(type.name),
   })),
@@ -158,7 +199,10 @@ const facets: DatabaseFacetDefinition[] = [
   {
     field: 'event_type_id',
     label: $t('Renginio tipas'),
-    values: props.eventTypes.map(type => ({ value: String(type.id), label: getTranslatedValue(type.name) })),
+    values: props.eventTypes.map((type) => ({
+      value: String(type.id),
+      label: getTranslatedValue(type.name),
+    })),
   },
   {
     field: 'is_draft',
@@ -168,7 +212,12 @@ const facets: DatabaseFacetDefinition[] = [
       { value: '1', label: $t('Juodraštis') },
     ],
   },
-  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('common.yes') }] },
+  {
+    field: 'untyped',
+    label: $t('Be tipo'),
+    single: true,
+    values: [{ value: 'true', label: $t('common.yes') }],
+  },
 ];
 
 const source = useDatabaseCollectionSource<EventRow>({
@@ -195,15 +244,30 @@ const source = useDatabaseCollectionSource<EventRow>({
   facets,
 });
 
-const quickFilters = computed<CollectionQuickFilter[]>(() => (isTrash
-  ? []
-  : [{ id: 'untyped', label: quickFilterLabel($t('Be tipo'), source.facets?.value.find(facet => facet.field === 'untyped')?.values.find(option => option.value === 'true')?.count ?? 0), active: source.filters.value.untyped === 'true' }]));
+const quickFilters = computed<CollectionQuickFilter[]>(() =>
+  isTrash
+    ? []
+    : [
+        {
+          id: 'untyped',
+          label: quickFilterLabel(
+            $t('Be tipo'),
+            source.facets?.value
+              .find((facet) => facet.field === 'untyped')
+              ?.values.find((option) => option.value === 'true')?.count ?? 0,
+          ),
+          active: source.filters.value.untyped === 'true',
+        },
+      ],
+);
 
-const rowAbilities = useRowAbilities('calendar', () => isTrash ? [] : source.items.value.map(item => item.id));
+const rowAbilities = useRowAbilities('calendar', () =>
+  isTrash ? [] : source.items.value.map((item) => item.id),
+);
 
 const actions = useCollectionRecordActions({
   source,
-  canEdit: item => rowAbilities.can(item.id, 'update'),
+  canEdit: (item) => rowAbilities.can(item.id, 'update'),
   routePrefix: 'calendar',
   canDuplicate: () => canCreate.value,
   canDelete: () => canCreate.value,
@@ -213,7 +277,8 @@ const actions = useCollectionRecordActions({
 
 const eventKey = (item: EventRow) => String(item.id);
 const titleOf = (item: EventRow) => getTranslatedValue(item.title) || $t('Be pavadinimo');
-const eventTypeOf = (item: EventRow) => (item.event_type ? getTranslatedValue(item.event_type.name) : $t('Be tipo'));
+const eventTypeOf = (item: EventRow) =>
+  item.event_type ? getTranslatedValue(item.event_type.name) : $t('Be tipo');
 const dateOf = (item: EventRow) => (item.date ? formatDateTime(item.date) : '—');
 
 const actionsFor = (item: EventRow) => actions.rowActions(item, titleOf(item), isTrash);
@@ -232,7 +297,7 @@ function updateEvent(item: EventRow, patch: Partial<EventRow>): void {
 }
 
 function updateType(item: EventRow, value: string): void {
-  const eventType = props.eventTypes.find(type => String(type.id) === value);
+  const eventType = props.eventTypes.find((type) => String(type.id) === value);
   updateEvent(item, { event_type_id: eventType?.id ?? null, event_type: eventType });
 }
 
@@ -244,6 +309,15 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'date', label: $t('Data'), class: 'w-48', sortField: 'date' },
   { key: 'type', label: $t('Renginio tipas'), class: 'w-44' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
+  ...(isTrash
+    ? []
+    : [
+        {
+          key: 'views',
+          label: $t('analytics.views_column'),
+          class: 'w-24 text-right',
+          defaultHidden: true,
+        },
+      ]),
 ]);
 </script>

@@ -14,7 +14,9 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import InstitutionForm, { type InstitutionStudyProgram } from '@/Components/AdminForms/InstitutionForm.vue';
+import InstitutionForm, {
+  type InstitutionStudyProgram,
+} from '@/Components/AdminForms/InstitutionForm.vue';
 
 defineProps<{
   assignableTenants: Array<App.Entities.Tenant>;

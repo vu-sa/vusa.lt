@@ -39,7 +39,7 @@ fi
 npm ci --no-audit --no-fund
 
 # Feature tests that render error pages need the Vite manifest.
-npm run build
+npx vp run build
 
 # Pest TIA resolves the default branch through origin/HEAD, which a fresh clone lacks.
 if ! git symbolic-ref -q refs/remotes/origin/HEAD >/dev/null; then

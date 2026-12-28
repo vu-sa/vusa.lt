@@ -1,6 +1,11 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { activitySeverityOrder, activityStates, periodStates, type SquareStatePresentation } from './periodStates';
+import {
+  activitySeverityOrder,
+  activityStates,
+  periodStates,
+  type SquareStatePresentation,
+} from './periodStates';
 import type {
   GridColorMode,
   InstitutionActivityBucket,
@@ -31,23 +36,38 @@ export function columnHeading(column: StatisticsColumn): string {
  * - `multi`: per-body types (e.g. SPK), each rendered in its own detailed unit chart below
  * - `grid`: all columns shown in TenantTypeGrid (single first, then multi separated by a hairline)
  */
-export function splitColumns(types: StatisticsType[], tenants: StatisticsTenant[], otherTitle: string): {
+export function splitColumns(
+  types: StatisticsType[],
+  tenants: StatisticsTenant[],
+  otherTitle: string,
+): {
   single: StatisticsColumn[];
   multi: StatisticsColumn[];
   grid: StatisticsColumn[];
 } {
-  const institutions = tenants.flatMap(tenant => tenant.institutions);
-  const present = (id: number | null) => institutions.some(institution => institution.type_id === id);
-  const shown = types.filter(type => present(type.id));
+  const institutions = tenants.flatMap((tenant) => tenant.institutions);
+  const present = (id: number | null) =>
+    institutions.some((institution) => institution.type_id === id);
+  const shown = types.filter((type) => present(type.id));
   const single: StatisticsColumn[] = shown
-    .filter(type => !type.per_body)
-    .map(type => ({ id: type.id, title: type.title, shortName: type.short_name ?? null, perBody: false }));
+    .filter((type) => !type.per_body)
+    .map((type) => ({
+      id: type.id,
+      title: type.title,
+      shortName: type.short_name ?? null,
+      perBody: false,
+    }));
   if (present(null)) {
     single.push({ id: null, title: otherTitle, shortName: otherTitle, perBody: false });
   }
   const multi: StatisticsColumn[] = shown
-    .filter(type => type.per_body)
-    .map(type => ({ id: type.id, title: type.title, shortName: type.short_name ?? null, perBody: true }));
+    .filter((type) => type.per_body)
+    .map((type) => ({
+      id: type.id,
+      title: type.title,
+      shortName: type.short_name ?? null,
+      perBody: true,
+    }));
 
   return {
     single,
@@ -56,8 +76,11 @@ export function splitColumns(types: StatisticsType[], tenants: StatisticsTenant[
   };
 }
 
-export function institutionsOf(tenant: StatisticsTenant, typeId: number | null): StatisticsInstitution[] {
-  return tenant.institutions.filter(institution => institution.type_id === typeId);
+export function institutionsOf(
+  tenant: StatisticsTenant,
+  typeId: number | null,
+): StatisticsInstitution[] {
+  return tenant.institutions.filter((institution) => institution.type_id === typeId);
 }
 
 export function tenantMeetings(tenant: StatisticsTenant): number {
@@ -116,16 +139,20 @@ export interface UnitSquareModel {
 
 /** Same rule as the export's „Pagal tipą“: any meeting is met, all declared is none, anything else is not filled. */
 function summedState(institutions: StatisticsInstitution[]): InstitutionPeriodState {
-  if (institutions.some(institution => institution.state === 'met')) {
+  if (institutions.some((institution) => institution.state === 'met')) {
     return 'met';
   }
 
-  return institutions.every(institution => institution.state === 'declared_none') ? 'declared_none' : 'no_info';
+  return institutions.every((institution) => institution.state === 'declared_none')
+    ? 'declared_none'
+    : 'no_info';
 }
 
 function summedActivityStatus(institutions: StatisticsInstitution[]): InstitutionActivityBucket {
   for (const bucket of activitySeverityOrder) {
-    if (institutions.some(institution => (institution.activity_status ?? 'no_activity') === bucket)) {
+    if (
+      institutions.some((institution) => (institution.activity_status ?? 'no_activity') === bucket)
+    ) {
       return bucket;
     }
   }
@@ -133,8 +160,13 @@ function summedActivityStatus(institutions: StatisticsInstitution[]): Institutio
   return 'no_activity';
 }
 
-export function squarePresentation(square: UnitSquareModel, colorMode: GridColorMode = 'period'): SquareStatePresentation {
-  return colorMode === 'status' ? activityStates[square.activityStatus] : periodStates[square.state];
+export function squarePresentation(
+  square: UnitSquareModel,
+  colorMode: GridColorMode = 'period',
+): SquareStatePresentation {
+  return colorMode === 'status'
+    ? activityStates[square.activityStatus]
+    : periodStates[square.state];
 }
 
 export function squareFor(
@@ -145,21 +177,32 @@ export function squareFor(
 ): UnitSquareModel {
   const state = summedState(institutions);
   const activityStatus = summedActivityStatus(institutions);
-  const meetings = meetingsOverride ?? institutions.reduce((sum, institution) => sum + institution.meetings_count, 0);
+  const meetings =
+    meetingsOverride ??
+    institutions.reduce((sum, institution) => sum + institution.meetings_count, 0);
   const unrepresented = unrepresentedCount(institutions);
-  const vacantSeats = institutions.some(institution => !isUnstaffed(institution) && institution.duties_vacant > 0);
+  const vacantSeats = institutions.some(
+    (institution) => !isUnstaffed(institution) && institution.duties_vacant > 0,
+  );
   const representatives = uniqueRepresentatives(institutions);
-  const activeReps = representatives.length > 0
-    ? representatives.length
-    : institutions.reduce((sum, institution) => sum + institution.active_representatives, 0);
+  const activeReps =
+    representatives.length > 0
+      ? representatives.length
+      : institutions.reduce((sum, institution) => sum + institution.active_representatives, 0);
   const dutiesTotal = institutions.reduce((sum, institution) => sum + institution.duties_total, 0);
-  const dutiesVacant = institutions.reduce((sum, institution) => sum + institution.duties_vacant, 0);
+  const dutiesVacant = institutions.reduce(
+    (sum, institution) => sum + institution.duties_vacant,
+    0,
+  );
   const dutiesFilled = filledDuties(dutiesTotal, dutiesVacant);
   const parts = [name];
   if (institutions.length > 1) {
     parts.push($t('visak.statistics.square.bodies', { count: String(institutions.length) }));
   }
-  parts.push($t(periodStates[state].labelKey), $t('visak.statistics.meetings_short', { count: String(meetings) }));
+  parts.push(
+    $t(periodStates[state].labelKey),
+    $t('visak.statistics.meetings_short', { count: String(meetings) }),
+  );
   if (unrepresented > 0) {
     parts.push($t('visak.statistics.square.unrepresented', { count: String(unrepresented) }));
   }

@@ -12,7 +12,9 @@
       <SectionHeaderAction
         tone="muted"
         :icon="expanded ? ChevronUp : ChevronDown"
-        :label="expanded ? $t('dutiables.timeline.collapse_all') : $t('dutiables.timeline.expand_all')"
+        :label="
+          expanded ? $t('dutiables.timeline.collapse_all') : $t('dutiables.timeline.expand_all')
+        "
         :aria-expanded="expanded"
         @click="expanded = !expanded"
       />
@@ -25,9 +27,19 @@
             {{ duty.name }}
           </Link>
         </h3>
-        <CollectionRowList :items="duty.terms" frame="panel" :item-key="(term: PastMemberTerm) => term.pivot.id" :row-hover="() => false">
+        <CollectionRowList
+          :items="duty.terms"
+          frame="panel"
+          :item-key="(term: PastMemberTerm) => term.pivot.id"
+          :row-hover="() => false"
+        >
           <template #default="{ item: term }">
-            <MemberTermRow :user="term" :can-manage="false" :duty-name="term.duty_name" hide-contacts />
+            <MemberTermRow
+              :user="term"
+              :can-manage="false"
+              :duty-name="term.duty_name"
+              hide-contacts
+            />
           </template>
         </CollectionRowList>
       </section>
@@ -36,10 +48,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, ChevronUp, History } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
@@ -55,5 +67,7 @@ const props = defineProps<{
 }>();
 
 const expanded = ref(props.open);
-const memberCount = computed(() => new Set(props.duties.flatMap(duty => duty.terms.map(term => term.id))).size);
+const memberCount = computed(
+  () => new Set(props.duties.flatMap((duty) => duty.terms.map((term) => term.id))).size,
+);
 </script>

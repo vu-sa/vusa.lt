@@ -56,7 +56,9 @@ export const ACTIVE_HOTSPOT_KEY: InjectionKey<UseActiveHotspotReturn> = Symbol('
 export function injectActiveHotspot(): UseActiveHotspotReturn {
   const hotspots = inject(ACTIVE_HOTSPOT_KEY);
   if (!hotspots) {
-    throw new Error('injectActiveHotspot() called outside RCFullscreenEditor.vue\'s provide() — this component only mounts inside the full-screen editor.');
+    throw new Error(
+      "injectActiveHotspot() called outside RCFullscreenEditor.vue's provide() — this component only mounts inside the full-screen editor.",
+    );
   }
   return hotspots;
 }

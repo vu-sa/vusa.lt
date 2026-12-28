@@ -24,6 +24,13 @@ export const Create = meta.story();
 
 export const Edit = meta.story({
   args: {
-    root: { id: 1, name: 'Studentams', url: '#', lang: 'lt', is_active: true, extra_attributes: {} },
+    root: {
+      id: 1,
+      name: 'Studentams',
+      url: '#',
+      lang: 'lt',
+      is_active: true,
+      extra_attributes: {},
+    },
   },
 });

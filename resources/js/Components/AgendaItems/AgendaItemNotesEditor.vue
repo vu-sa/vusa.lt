@@ -1,5 +1,10 @@
 <template>
-  <div :class="['agenda-notes-editor tiptap-editor tiptap-editor--framed relative text-base sm:text-sm', textareaVariants()]">
+  <div
+    :class="[
+      'agenda-notes-editor tiptap-editor tiptap-editor--framed relative text-base sm:text-sm',
+      textareaVariants(),
+    ]"
+  >
     <BubbleMenu
       v-if="editor"
       :editor
@@ -21,49 +26,57 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue';
-import { EditorContent, useEditor } from '@tiptap/vue-3';
-import { BubbleMenu } from '@tiptap/vue-3/menus';
+import type { Editor } from '@tiptap/core';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import Mention from '@tiptap/extension-mention';
 import { Placeholder } from '@tiptap/extensions';
-import { StarterKit } from '@tiptap/starter-kit';
-import { trans as $t } from 'laravel-vue-i18n';
 import { PluginKey } from '@tiptap/pm/state';
-import type { Editor } from '@tiptap/core';
 import type { EditorState } from '@tiptap/pm/state';
+import { StarterKit } from '@tiptap/starter-kit';
+import { EditorContent, useEditor } from '@tiptap/vue-3';
+import { BubbleMenu } from '@tiptap/vue-3/menus';
+import { trans as $t } from 'laravel-vue-i18n';
+import { onBeforeUnmount, ref } from 'vue';
 import type { Awareness } from 'y-protocols/awareness';
 import type * as Y from 'yjs';
 
-import TiptapFormattingButtons from '@/Components/TipTap/TiptapFormattingButtons.vue';
-import { bubbleMenuParent, textBubbleClass, textBubbleOffset } from '@/Components/TipTap/bubbleMenuVisibility';
-import TiptapLinkPopover from '@/Components/TipTap/TiptapLinkPopover.vue';
-import { createSuggestionRenderer } from '@/Components/TipTap/composables/createSuggestionRenderer';
 import AgendaItemNotesMentionList from '@/Components/AgendaItems/AgendaItemNotesMentionList.vue';
+import {
+  bubbleMenuParent,
+  textBubbleClass,
+  textBubbleOffset,
+} from '@/Components/TipTap/bubbleMenuVisibility';
+import { createSuggestionRenderer } from '@/Components/TipTap/composables/createSuggestionRenderer';
 import { notesSlashItems, SlashMenu } from '@/Components/TipTap/slashMenu';
+import TiptapFormattingButtons from '@/Components/TipTap/TiptapFormattingButtons.vue';
+import TiptapLinkPopover from '@/Components/TipTap/TiptapLinkPopover.vue';
 import { textareaVariants } from '@/Components/ui/textarea';
 import type { NotesMentionUser } from '@/Composables/useAgendaItemNotes';
+
 import '@/Components/TipTap/tiptap-base.css';
 import '@/Components/TipTap/mention.css';
 
-const props = withDefaults(defineProps<{
-  doc: Y.Doc;
-  awareness: Awareness;
-  userName: string;
-  userColor: string;
-  representatives?: NotesMentionUser[];
-  editable?: boolean;
-  placeholder?: string;
-  /** Height limits of the text area; it scrolls inside the frame. */
-  contentClass?: string;
-}>(), {
-  representatives: () => [],
-  editable: true,
-  placeholder: '',
-  contentClass: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    doc: Y.Doc;
+    awareness: Awareness;
+    userName: string;
+    userColor: string;
+    representatives?: NotesMentionUser[];
+    editable?: boolean;
+    placeholder?: string;
+    /** Height limits of the text area; it scrolls inside the frame. */
+    contentClass?: string;
+  }>(),
+  {
+    representatives: () => [],
+    editable: true,
+    placeholder: '',
+    contentClass: undefined,
+  },
+);
 
 const emit = defineEmits<{ htmlChange: [html: string]; contentError: [] }>();
 
@@ -78,11 +91,12 @@ const mentionSuggestion = {
   pluginKey: mentionPluginKey,
   items: ({ query }: { query: string }) => {
     const q = query.toLowerCase();
-    return props.representatives
-      .filter(user => user.name.toLowerCase().includes(q))
-      .slice(0, 8);
+    return props.representatives.filter((user) => user.name.toLowerCase().includes(q)).slice(0, 8);
   },
-  render: createSuggestionRenderer<NotesMentionUser, { id: string; label: string }>(AgendaItemNotesMentionList, mentionPluginKey),
+  render: createSuggestionRenderer<NotesMentionUser, { id: string; label: string }>(
+    AgendaItemNotesMentionList,
+    mentionPluginKey,
+  ),
 };
 
 /** Waits a microtask: the Yjs binding renders the reduced content just before it reports `contentError`. */
@@ -135,7 +149,7 @@ const editor = useEditor({
   editorProps: {
     attributes: {
       'aria-label': $t('Pastabos'),
-      'class': 'rc-prose-editing tracking-normal focus:outline-none px-4 py-3 min-h-24',
+      class: 'rc-prose-editing tracking-normal focus:outline-none px-4 py-3 min-h-24',
     },
   },
   onCreate: ({ editor: instance }) => reportHtml(instance),
@@ -144,7 +158,13 @@ const editor = useEditor({
 
 // --- Menu visibility (focus-gated so menus never linger when the editor is not active) ---
 
-function bubbleShouldShow({ editor: instance, state }: { editor: Editor; state: EditorState }): boolean {
+function bubbleShouldShow({
+  editor: instance,
+  state,
+}: {
+  editor: Editor;
+  state: EditorState;
+}): boolean {
   return linkOpen.value || (instance.isFocused && !state.selection.empty);
 }
 

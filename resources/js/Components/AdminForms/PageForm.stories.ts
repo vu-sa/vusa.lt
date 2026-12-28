@@ -46,7 +46,15 @@ export default meta;
 
 export const Create = meta.story({
   args: {
-    page: { title: '', permalink: '', content: { parts: [] }, lang: 'lt', tenant_id: null, is_active: true, highlights: [] } as never,
+    page: {
+      title: '',
+      permalink: '',
+      content: { parts: [] },
+      lang: 'lt',
+      tenant_id: null,
+      is_active: true,
+      highlights: [],
+    } as never,
     assignableTenants: tenants as never,
     rememberKey: 'CreatePage',
     submitUrl: '/mano/pages',
@@ -58,29 +66,59 @@ export const Create = meta.story({
 export const Edit = meta.story();
 
 /** Only the author's colleagues see it. */
-export const Draft = meta.story({ tags: ['variant'], args: { page: { ...page, is_active: false } as never } });
+export const Draft = meta.story({
+  tags: ['variant'],
+  args: { page: { ...page, is_active: false } as never },
+});
 
-export const WithParent = meta.story({ tags: ['variant'], args: { page: { ...page, parent_id: 1, parent: { id: 1, title: 'Stipendijos' } } as never } });
+export const WithParent = meta.story({
+  tags: ['variant'],
+  args: { page: { ...page, parent_id: 1, parent: { id: 1, title: 'Stipendijos' } } as never },
+});
 
-export const WithTranslation = meta.story({ args: { page: { ...page, other_lang_id: 11 } as never } });
+export const WithTranslation = meta.story({
+  args: { page: { ...page, other_lang_id: 11 } as never },
+});
 
-export const LongContent = meta.story({ args: { page: { ...page, show_table_of_contents: false, content: longContent } as never } });
+export const LongContent = meta.story({
+  args: { page: { ...page, show_table_of_contents: false, content: longContent } as never },
+});
 
 /** The contents list squeezes blocks meant to be wide, so the form says so. */
-export const ContentsListWarning = meta.story({ args: { page: { ...page, content: longContent } as never } });
+export const ContentsListWarning = meta.story({
+  args: { page: { ...page, content: longContent } as never },
+});
 
 /** The form opens with what the author left unsaved last time. */
 export const UnsavedChangesRestored = meta.story({
-  parameters: { apiRoutes: unsavedDraft(page, { title: 'Socialinės stipendijos studentams', show_table_of_contents: false }) },
+  parameters: {
+    apiRoutes: unsavedDraft(page, {
+      title: 'Socialinės stipendijos studentams',
+      show_table_of_contents: false,
+    }),
+  },
 });
 
 /** A colleague saved the page since, so continuing could overwrite their work. */
 export const ChooseVersion = meta.story({
-  parameters: { apiRoutes: unsavedDraft(page, { title: 'Socialinės stipendijos studentams', content_version: 'older' }) },
+  parameters: {
+    apiRoutes: unsavedDraft(page, {
+      title: 'Socialinės stipendijos studentams',
+      content_version: 'older',
+    }),
+  },
 });
 
 export const SaveRejected = meta.story({
-  parameters: { apiRoutes: { 'contentEditor.pages.update': { httpStatus: 422, message: 'Patikrink pažymėtus laukus.', errors: { title: ['Pavadinimas privalomas.'], permalink: ['Tokia nuoroda jau yra.'] } } } },
+  parameters: {
+    apiRoutes: {
+      'contentEditor.pages.update': {
+        httpStatus: 422,
+        message: 'Patikrink pažymėtus laukus.',
+        errors: { title: ['Pavadinimas privalomas.'], permalink: ['Tokia nuoroda jau yra.'] },
+      },
+    },
+  },
   play: submitForm,
 });
 

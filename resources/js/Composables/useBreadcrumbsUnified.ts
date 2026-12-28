@@ -1,7 +1,16 @@
-import { type Component, type InjectionKey, ref, readonly, provide, inject, onUnmounted, watch, type Ref } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-
+import {
+  type Component,
+  type InjectionKey,
+  ref,
+  readonly,
+  provide,
+  inject,
+  onUnmounted,
+  watch,
+  type Ref,
+} from 'vue';
 import Home24Filled from '~icons/fluent/home24-filled';
 
 /**
@@ -40,7 +49,8 @@ export type BreadcrumbPlacement = 'layout' | 'band';
 /**
  * Injection key for the breadcrumbs context
  */
-const breadcrumbsSymbol: InjectionKey<ReturnType<typeof createBreadcrumbState>> = Symbol('breadcrumbs-unified');
+const breadcrumbsSymbol: InjectionKey<ReturnType<typeof createBreadcrumbState>> =
+  Symbol('breadcrumbs-unified');
 
 /**
  * Create a breadcrumb item
@@ -167,9 +177,9 @@ export function useBreadcrumbs() {
 
   if (!breadcrumbs) {
     console.warn(
-      '🍞 [Breadcrumbs] State not provided. Using fallback mode.\n'
-      + 'Make sure to use createBreadcrumbState() in your layout component for full functionality.\n'
-      + 'Breadcrumbs will not be displayed but the app will continue to work.',
+      '🍞 [Breadcrumbs] State not provided. Using fallback mode.\n' +
+        'Make sure to use createBreadcrumbState() in your layout component for full functionality.\n' +
+        'Breadcrumbs will not be displayed but the app will continue to work.',
     );
 
     // Return a fallback breadcrumb state that does nothing but doesn't break
@@ -197,7 +207,10 @@ export function useBreadcrumbs() {
  * This is the recommended way to set breadcrumbs in pages
  */
 export function usePageBreadcrumbs(
-  breadcrumbsOrGetter: BreadcrumbItem[] | (() => BreadcrumbItem[]) | Ref<BreadcrumbItem[] | undefined>,
+  breadcrumbsOrGetter:
+    | BreadcrumbItem[]
+    | (() => BreadcrumbItem[])
+    | Ref<BreadcrumbItem[] | undefined>,
   options: {
     includeHome?: boolean;
     clearOnUnmount?: boolean;
@@ -206,13 +219,18 @@ export function usePageBreadcrumbs(
     placement?: BreadcrumbPlacement;
   } = {},
 ) {
-  const { includeHome = true, clearOnUnmount = false, persistDuringNavigation = true, placement = 'layout' } = options;
+  const {
+    includeHome = true,
+    clearOnUnmount = false,
+    persistDuringNavigation = true,
+    placement = 'layout',
+  } = options;
   const breadcrumbState = useBreadcrumbs();
   const { set, clear, getHomeBreadcrumb } = breadcrumbState;
 
   // If we're in fallback mode, just return early - no need to set up watchers
   if ('__isFallback' in breadcrumbState) {
-    return { updateBreadcrumbs: () => { } };
+    return { updateBreadcrumbs: () => {} };
   }
 
   // Update breadcrumbs with current value
@@ -221,11 +239,9 @@ export function usePageBreadcrumbs(
 
     if (typeof breadcrumbsOrGetter === 'function') {
       items = breadcrumbsOrGetter();
-    }
-    else if ('value' in breadcrumbsOrGetter) {
+    } else if ('value' in breadcrumbsOrGetter) {
       items = breadcrumbsOrGetter.value;
-    }
-    else {
+    } else {
       items = breadcrumbsOrGetter;
     }
 
@@ -235,19 +251,18 @@ export function usePageBreadcrumbs(
       return;
     }
 
-    const hasHome = items.some(item =>
-      item.href === getHomeBreadcrumb().href
-      || item.label === $t('Pradinis'));
+    const hasHome = items.some(
+      (item) => item.href === getHomeBreadcrumb().href || item.label === $t('Pradinis'),
+    );
 
-    set((includeHome && !hasHome) ? [getHomeBreadcrumb(), ...items] : items, placement);
+    set(includeHome && !hasHome ? [getHomeBreadcrumb(), ...items] : items, placement);
   }
 
   // Written during setup, not on mount: SSR never mounts, so a mount-time write left the server
   // HTML without a trail and it popped in after hydration.
   if ('value' in breadcrumbsOrGetter) {
     watch(() => breadcrumbsOrGetter.value, updateBreadcrumbs, { immediate: true });
-  }
-  else {
+  } else {
     updateBreadcrumbs();
   }
 
@@ -284,10 +299,7 @@ export const BreadcrumbHelpers = {
    * @example BreadcrumbHelpers.publicContent([{label: 'About', href: '/about'}])
    */
   publicContent(items: BreadcrumbItem[]): BreadcrumbItem[] {
-    return [
-      getHomeBreadcrumb('public'),
-      ...items,
-    ];
+    return [getHomeBreadcrumb('public'), ...items];
   },
 
   /**
@@ -295,7 +307,10 @@ export const BreadcrumbHelpers = {
    * @param navigationItemId The navigation item ID to build path from
    * @param mainNavigation The main navigation structure from page props
    */
-  buildNavigationPath(navigationItemId: number | null, mainNavigation: NavigationTreeNode[]): BreadcrumbItem[] {
+  buildNavigationPath(
+    navigationItemId: number | null,
+    mainNavigation: NavigationTreeNode[],
+  ): BreadcrumbItem[] {
     if (!navigationItemId) return [];
 
     const breadcrumbItems: BreadcrumbItem[] = [];

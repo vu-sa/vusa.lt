@@ -1,12 +1,12 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import ShowKnowledgeBase from '@/Pages/Admin/Knowledge/ShowKnowledgeBase.vue';
-import { KnowledgeItemKind } from '@/Types/enums';
-import type { WikiIndexEntry } from '@/Types/learning';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
+import { KnowledgeItemKind } from '@/Types/enums';
+import type { WikiIndexEntry } from '@/Types/learning';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 beforeEach(() => {
@@ -14,7 +14,11 @@ beforeEach(() => {
   vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/knowledge' });
 });
 
-const entry = (id: string, title: string, overrides: Partial<WikiIndexEntry> = {}): WikiIndexEntry => ({
+const entry = (
+  id: string,
+  title: string,
+  overrides: Partial<WikiIndexEntry> = {},
+): WikiIndexEntry => ({
   id,
   kind: KnowledgeItemKind.Term,
   title,
@@ -35,9 +39,22 @@ const sections = [
   { id: 'empty', title: 'Tuščias', description: '', order: 3 },
 ];
 const index = [
-  entry('akreditacija', 'Akreditacija', { sectionId: 'first', order: 1, summary: 'Leidimas vykdyti studijas.', updatedAt: '2026-11-01T00:00:00Z' }),
-  entry('skvc', 'Studijų kokybės vertinimo centras', { abbreviation: 'SKVC', sectionId: 'first', updatedAt: '2026-11-10T00:00:00Z' }),
-  entry('slides', 'Mokymų skaidrės', { sectionId: 'first', order: 2, kind: KnowledgeItemKind.Material }),
+  entry('akreditacija', 'Akreditacija', {
+    sectionId: 'first',
+    order: 1,
+    summary: 'Leidimas vykdyti studijas.',
+    updatedAt: '2026-11-01T00:00:00Z',
+  }),
+  entry('skvc', 'Studijų kokybės vertinimo centras', {
+    abbreviation: 'SKVC',
+    sectionId: 'first',
+    updatedAt: '2026-11-10T00:00:00Z',
+  }),
+  entry('slides', 'Mokymų skaidrės', {
+    sectionId: 'first',
+    order: 2,
+    kind: KnowledgeItemKind.Material,
+  }),
   entry('senatas', 'Senatas', { sectionId: 'second' }),
   entry('zodis', 'Žodynas'),
 ];
@@ -63,16 +80,31 @@ describe('Wiki home', () => {
 
   it('shows sections as portals, recent changes and letters', () => {
     const wrapper = render();
-    const portals = wrapper.get('[data-slot="wiki-sections"]').findAll('h3').map(heading => heading.text());
+    const portals = wrapper
+      .get('[data-slot="wiki-sections"]')
+      .findAll('h3')
+      .map((heading) => heading.text());
     expect(portals).toEqual(['Pirmas', 'Antras', 'learning.wiki.unsorted']);
-    expect(wrapper.get('#section-first').findAll('[data-slot="wiki-page-list"] li').map(row => row.get('a').attributes('href'))).toEqual([
+    expect(
+      wrapper
+        .get('#section-first')
+        .findAll('[data-slot="wiki-page-list"] li')
+        .map((row) => row.get('a').attributes('href')),
+    ).toEqual([
       '/mano/knowledge/items/skvc',
       '/mano/knowledge/items/akreditacija',
       '/mano/knowledge/items/slides',
     ]);
     expect(wrapper.text()).not.toContain('Tuščias');
-    expect(wrapper.get('[data-slot="wiki-aside"]').findAll('[data-slot="wiki-page-list"] li')[0]!.text()).toContain('SKVC');
-    expect(wrapper.get('[data-slot="wiki-aside"]').findAll('nav li').map(letter => letter.text())).toEqual(['A', 'S', 'Ž']);
+    expect(
+      wrapper.get('[data-slot="wiki-aside"]').findAll('[data-slot="wiki-page-list"] li')[0]!.text(),
+    ).toContain('SKVC');
+    expect(
+      wrapper
+        .get('[data-slot="wiki-aside"]')
+        .findAll('nav li')
+        .map((letter) => letter.text()),
+    ).toEqual(['A', 'S', 'Ž']);
     wrapper.unmount();
   });
 
@@ -80,7 +112,9 @@ describe('Wiki home', () => {
     const wrapper = render();
     await wrapper.get('[data-slot="wiki-search"] input').setValue('skvc');
     expect(wrapper.find('[data-slot="wiki-sections"]').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="wiki-results"]').text()).toContain('Studijų kokybės vertinimo centras');
+    expect(wrapper.get('[data-slot="wiki-results"]').text()).toContain(
+      'Studijų kokybės vertinimo centras',
+    );
     await wrapper.get('[data-slot="wiki-search"] input').setValue('zodynas');
     expect(wrapper.get('[data-slot="wiki-results"]').findAll('li')).toHaveLength(1);
     await wrapper.get('[data-slot="wiki-search"] input').setValue('vykdyti');
@@ -90,7 +124,9 @@ describe('Wiki home', () => {
 
   it('ticks learned articles in lists', () => {
     const wrapper = render({ doneIds: ['skvc'] });
-    expect(wrapper.get('[data-slot="wiki-aside"]').findAll('[data-slot="wiki-page-learned"]')).toHaveLength(1);
+    expect(
+      wrapper.get('[data-slot="wiki-aside"]').findAll('[data-slot="wiki-page-learned"]'),
+    ).toHaveLength(1);
     wrapper.unmount();
   });
 });

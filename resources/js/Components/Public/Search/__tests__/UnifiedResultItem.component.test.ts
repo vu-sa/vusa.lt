@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vite-plus/test';
 
 import UnifiedResultItem from '../UnifiedResultItem.vue';
 
@@ -12,7 +12,8 @@ it('renders the readable part of a search summary', () => {
       doc: {
         id: 1,
         title: 'Naujiena',
-        short: '<style>p{}</style><script>void(0)</script><p>Tekstas &amp; <strong>žodžiai</strong></p><img src="/photo.png" onload="void(0)">',
+        short:
+          '<style>p{}</style><script>void(0)</script><p>Tekstas &amp; <strong>žodžiai</strong></p><img src="/photo.png" onload="void(0)">',
       },
       icon: { template: '<span />' },
     },
@@ -50,13 +51,26 @@ it('uses doc.public_url for cross-tenant news and page search hits', () => {
     },
   });
 
-  expect(newsWrapper.find('a').attributes('href')).toBe('https://mif.vusa.test/lt/naujiena/mif-naujiena');
+  expect(newsWrapper.find('a').attributes('href')).toBe(
+    'https://mif.vusa.test/lt/naujiena/mif-naujiena',
+  );
   expect(pageWrapper.find('a').attributes('href')).toBe('https://mif.vusa.test/lt/mif-puslapis');
 });
 
 it('labels an excerpt from a document file, but not from a page body', () => {
-  const doc = { id: 1, title: 'Protokolas', _searchMatch: { field: 'body', segments: [{ text: 'dėl ', matched: false }, { text: 'stipendijų', matched: true }] } };
-  const render = (collection: 'documents' | 'pages') => mount(UnifiedResultItem, { props: { collection, doc, icon: { template: '<span />' } } });
+  const doc = {
+    id: 1,
+    title: 'Protokolas',
+    _searchMatch: {
+      field: 'body',
+      segments: [
+        { text: 'dėl ', matched: false },
+        { text: 'stipendijų', matched: true },
+      ],
+    },
+  };
+  const render = (collection: 'documents' | 'pages') =>
+    mount(UnifiedResultItem, { props: { collection, doc, icon: { template: '<span />' } } });
 
   expect(render('documents').text()).toContain('search.document_found_in_text');
   expect(render('documents').get('mark').text()).toBe('stipendijų');

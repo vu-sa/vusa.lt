@@ -55,12 +55,12 @@ Tipui suteikiant atsakomybę su paskirtimi, galima rinktis apimtį „Savo padal
 
 Kelios atsakomybės papildomai nurodo sistemai, kam siųsti užduotis, registracijas ar pranešimus:
 
-| Paskirtis | Ką lemia |
-|---|---|
-| Studentų atstovavimas | Kas laikomas studentų atstovu: rodomas posėdžiuose, gauna užduotis (kai nėra sekretoriaus) ir veiklos užklausas. |
-| Studentų atstovų koordinavimas | Į ką kreipiasi VU organų studentų atstovai, kas gauna jų registracijas ir posėdžių pranešimus. |
-| Narių registracija | Kas gauna ir mato naujų narių registracijas savo padalinyje. |
-| Rezervacijų administravimas | Kas rodomas kaip dabartinis išteklių kontaktas ir gauna padalinio rezervacijų peržiūras bei priminimus. |
+| Paskirtis                      | Ką lemia                                                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Studentų atstovavimas          | Kas laikomas studentų atstovu: rodomas posėdžiuose, gauna užduotis (kai nėra sekretoriaus) ir veiklos užklausas. |
+| Studentų atstovų koordinavimas | Į ką kreipiasi VU organų studentų atstovai, kas gauna jų registracijas ir posėdžių pranešimus.                   |
+| Narių registracija             | Kas gauna ir mato naujų narių registracijas savo padalinyje.                                                     |
+| Rezervacijų administravimas    | Kas rodomas kaip dabartinis išteklių kontaktas ir gauna padalinio rezervacijų peržiūras bei priminimus.          |
 
 Kuri atsakomybė atlieka kurią paskirtį, nustatoma
 [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys). Plati prieiga (pvz., „Vadovauti

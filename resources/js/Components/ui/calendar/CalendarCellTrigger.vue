@@ -1,11 +1,13 @@
 <template>
   <CalendarCellTrigger
     data-slot="calendar-cell-trigger"
-    :class="cn(
-      calendarDayClass,
-      'data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary',
-      props.class,
-    )"
+    :class="
+      cn(
+        calendarDayClass,
+        'data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary',
+        props.class,
+      )
+    "
     v-bind="forwardedProps"
   >
     <slot />
@@ -20,9 +22,12 @@ import { cn } from '@/Utils/Shadcn/utils';
 
 import { calendarDayClass } from './variants';
 
-const props = withDefaults(defineProps<CalendarCellTriggerProps & { class?: HTMLAttributes['class'] }>(), {
-  as: 'button',
-});
+const props = withDefaults(
+  defineProps<CalendarCellTriggerProps & { class?: HTMLAttributes['class'] }>(),
+  {
+    as: 'button',
+  },
+);
 
 const delegatedProps = computed(() => {
   const { class: _, ...delegated } = props;

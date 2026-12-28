@@ -10,7 +10,6 @@
 import { computed } from 'vue';
 
 import type { NavItem } from '../types';
-
 import MobileNavLinkRow from './MobileNavLinkRow.vue';
 
 const props = defineProps<{

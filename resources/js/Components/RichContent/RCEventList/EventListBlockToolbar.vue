@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -22,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * `event-list`'s whole-block toolbar — same shape as `LinkListBlockToolbar.vue`:
  * `RCBlockToolbarShell`'s generic chrome, width/presentation pickers, and
@@ -29,18 +34,17 @@
  * fetch configuration, which has no on-canvas representation to click into.
  */
 import { computed, onMounted } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { EventList } from '@/Types/contentParts';
 import { FieldLabel } from '@/Components/ui/field';
+import type { EventList } from '@/Types/contentParts';
 
+import type { BlockPresentation } from '../bandLayout';
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCSectionToolbarOptions from '../Editor/RCSectionToolbarOptions.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import type { BlockPresentation } from '../bandLayout';
 import type { PlainPadding } from '../sectionClasses';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 import EventListOptionsFields from '../Types/EventListOptionsFields.vue';
 
 const props = defineProps<{
@@ -62,16 +66,22 @@ const emit = defineEmits<{
 }>();
 
 const eventListOptions = computed(() => (props.content.options ?? {}) as EventList['options']);
-const presentation = computed<BlockPresentation | undefined>(() => eventListOptions.value.presentation);
+const presentation = computed<BlockPresentation | undefined>(
+  () => eventListOptions.value.presentation,
+);
 const plainPadding = computed<PlainPadding | undefined>(() => eventListOptions.value.plainPadding);
 
 const contentType = computed(() => getContentType('event-list'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (eventListOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (eventListOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 const options = computed<EventList['options']>({
   get: () => eventListOptions.value,
-  set: value => emit('update:content', { ...props.content, options: value }),
+  set: (value) => emit('update:content', { ...props.content, options: value }),
 });
 
 // See LinkListBlockToolbar.vue's identical guard: EventListOptionsFields mutates
@@ -79,7 +89,10 @@ const options = computed<EventList['options']>({
 // read-only fallback above.
 onMounted(() => {
   if (!props.content.options) {
-    emit('update:content', { ...props.content, options: (contentType.value.defaultOptions?.() ?? {}) as EventList['options'] });
+    emit('update:content', {
+      ...props.content,
+      options: (contentType.value.defaultOptions?.() ?? {}) as EventList['options'],
+    });
   }
 });
 
@@ -88,10 +101,16 @@ function setWidth(width: BlockWidth): void {
 }
 
 function setPresentation(value: BlockPresentation): void {
-  emit('update:content', { ...props.content, options: { ...eventListOptions.value, presentation: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...eventListOptions.value, presentation: value },
+  });
 }
 
 function setPlainPadding(value: PlainPadding): void {
-  emit('update:content', { ...props.content, options: { ...eventListOptions.value, plainPadding: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...eventListOptions.value, plainPadding: value },
+  });
 }
 </script>

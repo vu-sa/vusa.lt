@@ -5,21 +5,20 @@
  * Presets: marks (one short line), minimal (person quote), full (everything else)
  */
 import type { AnyExtension, Editor } from '@tiptap/core';
-import { StarterKit } from '@tiptap/starter-kit';
-import { CharacterCount, Placeholder } from '@tiptap/extensions';
 import { FileHandler } from '@tiptap/extension-file-handler';
-import { TableKit } from '@tiptap/extension-table';
-import { Youtube } from '@tiptap/extension-youtube';
 import { Subscript } from '@tiptap/extension-subscript';
 import { Superscript } from '@tiptap/extension-superscript';
+import { TableKit } from '@tiptap/extension-table';
+import { Youtube } from '@tiptap/extension-youtube';
+import { CharacterCount, Placeholder } from '@tiptap/extensions';
+import { StarterKit } from '@tiptap/starter-kit';
 
 import { AccessibleImage } from '../AccessibleImage';
 import { CustomHeading } from '../CustomHeading';
-import { TextAlign } from '../TextAlign';
-import { RCTag } from '../RCTag';
-import { Video } from '../Video';
 import { isValidTiptapLink } from '../linkUrl';
-
+import { RCTag } from '../RCTag';
+import { TextAlign } from '../TextAlign';
+import { Video } from '../Video';
 import { StoredHtmlWrappers } from './StoredHtmlWrappers';
 
 export type EditorPreset = 'minimal' | 'full' | 'marks';
@@ -107,9 +106,7 @@ const ALLOWED_MIME_TYPES = [
  * Features: bold, italic, underline, strike, lists, links
  */
 export function createMinimalExtensions(options: PresetOptions = {}): AnyExtension[] {
-  const extensions: AnyExtension[] = [
-    createStarterKit(false, options.disableLinks),
-  ];
+  const extensions: AnyExtension[] = [createStarterKit(false, options.disableLinks)];
 
   if (options.placeholder) {
     extensions.push(
@@ -136,7 +133,8 @@ export function createCommentExtensions(options: PresetOptions = {}): AnyExtensi
       },
     }),
   ];
-  if (options.placeholder) extensions.push(Placeholder.configure({ placeholder: options.placeholder }));
+  if (options.placeholder)
+    extensions.push(Placeholder.configure({ placeholder: options.placeholder }));
   return extensions;
 }
 
@@ -165,7 +163,8 @@ export function createMarksExtensions(options: PresetOptions = {}): AnyExtension
     );
   }
 
-  if (options.maxCharacters != null) extensions.push(CharacterCount.configure({ limit: options.maxCharacters, autoTrim: false }));
+  if (options.maxCharacters != null)
+    extensions.push(CharacterCount.configure({ limit: options.maxCharacters, autoTrim: false }));
 
   return extensions;
 }
@@ -259,7 +258,10 @@ export function createFullExtensions(options: PresetOptions = {}): AnyExtension[
 /**
  * Get extensions for a preset
  */
-export function getExtensionsForPreset(preset: EditorPreset, options: PresetOptions = {}): AnyExtension[] {
+export function getExtensionsForPreset(
+  preset: EditorPreset,
+  options: PresetOptions = {},
+): AnyExtension[] {
   switch (preset) {
     case 'minimal':
       return createMinimalExtensions(options);

@@ -1,12 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
 
-import HeroButtonHotspot from '../HeroButtonHotspot.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import HeroButtonHotspot from '../HeroButtonHotspot.vue';
 
 const stubs = {
   ...commonStubs,
@@ -18,7 +18,8 @@ const stubs = {
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -42,13 +43,18 @@ function mountHotspot(overrides: Record<string, unknown> = {}) {
 
 describe('HeroButtonHotspot', () => {
   it('renders the button text and the outline variant', () => {
-    const { wrapper } = mountHotspot({ button: { text: 'Skaityti', link: '#', variant: 'outline' as const } });
+    const { wrapper } = mountHotspot({
+      button: { text: 'Skaityti', link: '#', variant: 'outline' as const },
+    });
     expect(wrapper.text()).toContain('Skaityti');
     expect(wrapper.find('button').classes()).toContain('u-control');
   });
 
   it('renders brand-outline-on-dark when onDark is true', () => {
-    const { wrapper } = mountHotspot({ button: { text: 'Skaityti', link: '#', variant: 'outline' as const }, onDark: true });
+    const { wrapper } = mountHotspot({
+      button: { text: 'Skaityti', link: '#', variant: 'outline' as const },
+      onDark: true,
+    });
     expect(wrapper.find('button').classes()).toContain('border-white/25');
     expect(wrapper.find('button').classes()).toContain('text-white');
   });
@@ -106,7 +112,10 @@ describe('HeroButtonHotspot', () => {
     hotspots.openPopover('hero-1:buttons:0');
     await wrapper.vm.$nextTick();
 
-    await wrapper.findAll('button').find(button => button.text() === 'rich-content.remove_button')!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'rich-content.remove_button')!
+      .trigger('click');
 
     expect(wrapper.emitted('remove')).toHaveLength(1);
   });

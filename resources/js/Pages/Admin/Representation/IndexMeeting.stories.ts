@@ -38,12 +38,13 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: meetingTrash,
-    props: state => ({
-      defaultTenantShortnames: state === 'lag' || state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
+    props: (state) => ({
+      defaultTenantShortnames:
+        state === 'lag' || state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
       deletedCount: meetingTrash.length,
       recentlyChanged: state === 'lag' ? [recentMeeting] : [],
     }),
-    routes: state => searchCollection('meetings', meetingRows, state, meetingTrash),
+    routes: (state) => searchCollection('meetings', meetingRows, state, meetingTrash),
   }),
   title: 'Admin/Meetings/Meeting list',
   component: IndexMeeting as Component,

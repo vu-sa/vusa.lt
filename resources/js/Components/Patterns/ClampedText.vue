@@ -1,6 +1,12 @@
 <template>
   <div class="max-w-prose" data-slot="clamped-text">
-    <p ref="paragraph" :class="['whitespace-pre-line text-sm leading-relaxed text-foreground wrap-anywhere', !expanded && 'line-clamp-3']">
+    <p
+      ref="paragraph"
+      :class="[
+        'text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-foreground',
+        !expanded && 'line-clamp-3',
+      ]"
+    >
       {{ text }}
     </p>
     <button

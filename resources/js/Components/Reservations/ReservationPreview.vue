@@ -6,7 +6,10 @@
     :href="showHref"
   >
     <template #status>
-      <ReservationStateSummary :states="getReservationStates(reservation, scope)" :unresolved="isReservationUnresolved(reservation, scope)" />
+      <ReservationStateSummary
+        :states="getReservationStates(reservation, scope)"
+        :unresolved="isReservationUnresolved(reservation, scope)"
+      />
     </template>
 
     <template #actions>
@@ -33,13 +36,20 @@
         <li
           v-for="resource in reservation.resources"
           :key="resource.pivot.id"
-          :class="['flex items-center gap-3 text-sm', isForeign(resource) && 'text-muted-foreground']"
+          :class="[
+            'flex items-center gap-3 text-sm',
+            isForeign(resource) && 'text-muted-foreground',
+          ]"
         >
           <ResourceThumb :url="resource.image_url" size="sm" />
           <span class="min-w-0">
             {{ resource.name }}
-            <span v-if="resource.pivot.quantity > 1" class="text-muted-foreground tabular-nums">×{{ resource.pivot.quantity }}</span>
-            <span v-if="isForeign(resource) && resource.tenant" class="block text-xs">{{ resource.tenant.shortname }}</span>
+            <span v-if="resource.pivot.quantity > 1" class="text-muted-foreground tabular-nums"
+              >×{{ resource.pivot.quantity }}</span
+            >
+            <span v-if="isForeign(resource) && resource.tenant" class="block text-xs">{{
+              resource.tenant.shortname
+            }}</span>
           </span>
         </li>
       </ul>
@@ -51,13 +61,18 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection } from '@/Components/Patterns';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
 import { Button } from '@/Components/ui/button';
 import { formatDate } from '@/Utils/dateTime';
-import { getReservationStates, isReservationUnresolved, type DashboardReservation, type ReservationResource } from '@/Utils/ReservationStatus';
 import { entityText } from '@/Utils/entityText';
+import {
+  getReservationStates,
+  isReservationUnresolved,
+  type DashboardReservation,
+  type ReservationResource,
+} from '@/Utils/ReservationStatus';
 
 import ResourceThumb from './ResourceThumb.vue';
 
@@ -68,9 +83,14 @@ const props = defineProps<{
 const showHref = computed(() => route('reservations.show', props.reservation.id));
 
 // A resource administrator decides only on their own resources, so the state reads from those.
-const scope = computed(() => ({ approvableOnly: props.reservation.resources.some(resource => resource.pivot.approvable) }));
+const scope = computed(() => ({
+  approvableOnly: props.reservation.resources.some((resource) => resource.pivot.approvable),
+}));
 
-const isForeign = (resource: ReservationResource) => scope.value.approvableOnly && !resource.pivot.approvable;
+const isForeign = (resource: ReservationResource) =>
+  scope.value.approvableOnly && !resource.pivot.approvable;
 
-const period = computed(() => `${formatDate(props.reservation.start_time)} – ${formatDate(props.reservation.end_time)}`);
+const period = computed(
+  () => `${formatDate(props.reservation.start_time)} – ${formatDate(props.reservation.end_time)}`,
+);
 </script>

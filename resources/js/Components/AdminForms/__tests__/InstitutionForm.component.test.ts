@@ -1,7 +1,7 @@
 import type * as Inertia from '@inertiajs/vue3';
 import { useForm } from '@inertiajs/vue3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import InstitutionForm from '@/Components/AdminForms/InstitutionForm.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
@@ -11,7 +11,9 @@ import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-vi.stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
+vi.stubGlobal('route', (name?: string) =>
+  name === undefined ? { current: () => false } : `/mocked/${name}`,
+);
 
 /** FormPage is stubbed so the test can read the mode it is given and fire its submit. */
 const stubs = {
@@ -20,7 +22,8 @@ const stubs = {
     name: 'FormPage',
     props: ['title', 'barTitle', 'mode', 'errors'],
     emits: ['submit'],
-    template: '<form data-testid="form-page" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
+    template:
+      '<form data-testid="form-page" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
   },
   TypeTreeMultiSelect: true,
   TiptapEditor: true,
@@ -30,7 +33,12 @@ const stubs = {
 };
 
 const types = [
-  { id: 1, title: 'VU SA padalinys', parent_id: null, extra_attributes: { governance_scope: 'vusa' } },
+  {
+    id: 1,
+    title: 'VU SA padalinys',
+    parent_id: null,
+    extra_attributes: { governance_scope: 'vusa' },
+  },
   { id: 2, title: 'VU organas', parent_id: null, extra_attributes: { governance_scope: 'vu' } },
 ];
 
@@ -93,7 +101,11 @@ describe('InstitutionForm.vue', () => {
     expect(wrapper.find('#institution-study-programs').exists()).toBe(false);
     wrapper.unmount();
 
-    wrapper = mountForm({ institution: { ...institution, types: [2] }, committeeTypeIds: [2], studyPrograms });
+    wrapper = mountForm({
+      institution: { ...institution, types: [2] },
+      committeeTypeIds: [2],
+      studyPrograms,
+    });
     expect(wrapper.findComponent({ name: 'MultiSelect' }).props('options')).toEqual([
       { value: 'p2', label: 'Chemija (MA)' },
       { value: 'p1', label: 'Fizika (BA) · VU SA MIF' },
@@ -101,21 +113,42 @@ describe('InstitutionForm.vue', () => {
     wrapper.unmount();
 
     // A linked programme stays visible after the type changes.
-    wrapper = mountForm({ institution: { ...institution, study_program_ids: ['p2'] }, committeeTypeIds: [2], studyPrograms });
-    expect(wrapper.findComponent({ name: 'MultiSelect' }).props('modelValue')).toEqual([{ value: 'p2', label: 'Chemija (MA)' }]);
+    wrapper = mountForm({
+      institution: { ...institution, study_program_ids: ['p2'] },
+      committeeTypeIds: [2],
+      studyPrograms,
+    });
+    expect(wrapper.findComponent({ name: 'MultiSelect' }).props('modelValue')).toEqual([
+      { value: 'p2', label: 'Chemija (MA)' },
+    ]);
   });
 
   it('selects several study programmes, marking only the chosen ones', async () => {
     // jsdom has no layout, so it has no scrollIntoView for the list to call.
     Element.prototype.scrollIntoView = vi.fn();
-    const studyPrograms = ['Fizika', 'Chemija', 'Biologija'].map((name, index) => ({ id: `p${index}`, name, degree: 'BA', tenant_id: 2, tenant: 'VU SA FF' }));
+    const studyPrograms = ['Fizika', 'Chemija', 'Biologija'].map((name, index) => ({
+      id: `p${index}`,
+      name,
+      degree: 'BA',
+      tenant_id: 2,
+      tenant: 'VU SA FF',
+    }));
     wrapper = mount(InstitutionForm, {
-      props: { institution: { ...institution, types: [2] }, institutionTypes: types, assignableTenants: [], committeeTypeIds: [2], studyPrograms } as never,
+      props: {
+        institution: { ...institution, types: [2] },
+        institutionTypes: types,
+        assignableTenants: [],
+        committeeTypeIds: [2],
+        studyPrograms,
+      } as never,
       global: { stubs },
       attachTo: document.body,
     });
     const options = () => [...document.body.querySelectorAll<HTMLElement>('[role="option"]')];
-    const chosen = () => options().filter(option => option.getAttribute('aria-selected') === 'true').map(option => option.textContent?.trim());
+    const chosen = () =>
+      options()
+        .filter((option) => option.getAttribute('aria-selected') === 'true')
+        .map((option) => option.textContent?.trim());
 
     await wrapper.get('input#institution-study-programs').trigger('click');
     await flushPromises();
@@ -203,7 +236,9 @@ describe('InstitutionForm.vue', () => {
       expect(field.props('baseUrl')).toBe('https://ff.vusa.lt/lt/kontaktai');
       expect(field.props('permalink')).toBe('ff-taryba');
       expect(field.props('disabled')).toBe(false);
-      expect(wrapper.getComponent(PublicUrlHistoryCard).props('urls')).toEqual(withAddress.public_urls);
+      expect(wrapper.getComponent(PublicUrlHistoryCard).props('urls')).toEqual(
+        withAddress.public_urls,
+      );
     });
 
     it('uses PermalinkField on create and follows the chosen padalinys', async () => {
@@ -227,7 +262,9 @@ describe('InstitutionForm.vue', () => {
       expect(wrapper.findComponent(PublicUrlHistoryCard).exists()).toBe(false);
 
       await wrapper.get('select#institution-tenant').setValue('2');
-      expect(wrapper.getComponent(PermalinkField).props('baseUrl')).toBe('https://ff.vusa.lt/lt/kontaktai');
+      expect(wrapper.getComponent(PermalinkField).props('baseUrl')).toBe(
+        'https://ff.vusa.lt/lt/kontaktai',
+      );
     });
 
     it('locks a pinned alias', () => {
@@ -248,7 +285,11 @@ describe('InstitutionForm.vue', () => {
       expect(field.props()).toMatchObject({ changed: true, keepOldUrl: false });
 
       await wrapper.setProps({ institution: { ...withAddress, alias: 'mano-adresas' } });
-      expect(field.props()).toMatchObject({ changed: false, keepOldUrl: true, permalink: 'mano-adresas' });
+      expect(field.props()).toMatchObject({
+        changed: false,
+        keepOldUrl: true,
+        permalink: 'mano-adresas',
+      });
     });
 
     it('warns that a rename moves an untouched alias, but not once the alias is hand-edited', async () => {
@@ -271,7 +312,13 @@ describe('InstitutionForm.vue', () => {
     [7, 'Keisti tvarką', true],
     [1, 'Pareigybės', false],
   ])('lists the duties with a link to the record (%i duties)', (count, label, hasRest) => {
-    wrapper = mountForm({ duties: Array.from({ length: count }, (_, index) => ({ id: `d${index}`, name: `Pareigybė ${index}`, can_view: index > 0 })) });
+    wrapper = mountForm({
+      duties: Array.from({ length: count }, (_, index) => ({
+        id: `d${index}`,
+        name: `Pareigybė ${index}`,
+        can_view: index > 0,
+      })),
+    });
 
     const panel = wrapper.get('[data-testid="institution-duties-panel"]');
     const link = panel.get('[data-slot="section-header-action"]');
@@ -290,7 +337,10 @@ describe('InstitutionForm.vue', () => {
 
   it('checks a typed alias, but not an empty one the server fills in', async () => {
     const { alias: _alias, ...blank } = institution;
-    wrapper = mountForm({ institution: { ...blank, id: undefined }, rememberKey: 'CreateInstitution' });
+    wrapper = mountForm({
+      institution: { ...blank, id: undefined },
+      rememberKey: 'CreateInstitution',
+    });
     const form = vi.mocked(useForm).mock.results.at(-1)!.value;
     const alias = wrapper.get('#institution-alias');
 

@@ -1,6 +1,11 @@
 import preview from '#storybook/preview';
 import { dayAt } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 
 import ShowDuty from './ShowDuty.vue';
 
@@ -42,7 +47,15 @@ const cadences = [
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
-    states: { vacant: 'Vacant', lapsed: 'Nobody now', occupied: 'Occupied', nested: 'Chosen from another duty', unlinkedBase: 'Base duty without a link', history: 'With history', archived: 'Archived' },
+    states: {
+      vacant: 'Vacant',
+      lapsed: 'Nobody now',
+      occupied: 'Occupied',
+      nested: 'Chosen from another duty',
+      unlinkedBase: 'Base duty without a link',
+      history: 'With history',
+      archived: 'Archived',
+    },
     props: (args, title) => {
       const withHistory = args.state === 'history';
 
@@ -55,7 +68,16 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
             ? { id: 'duty-9', name: 'Tarybos narys', can_view: args.state === 'nested' }
             : null,
           nested_marks: withHistory
-            ? { 'user-1': [{ duty_id: 'duty-7', name: 'Pirmininkas', use_original_duty_name: false, duty_pronouns: { lt: '', en: '' } }] }
+            ? {
+                'user-1': [
+                  {
+                    duty_id: 'duty-7',
+                    name: 'Pirmininkas',
+                    use_original_duty_name: false,
+                    duty_pronouns: { lt: '', en: '' },
+                  },
+                ],
+              }
             : {},
           places_to_occupy: 2,
           description: '<p>Rūpinasi padalinio komunikacija.</p>',
@@ -65,31 +87,85 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           is_active: args.state !== 'archived',
           archived_at: args.state === 'archived' ? '2026-08-31T10:00:00Z' : null,
           former_names: withHistory
-            ? [{ id: 'fn-1', duty_id: 'duty-1', name: 'Viešųjų ryšių koordinatorius', used_until: '2024-06-30', created_at: null, updated_at: null }]
+            ? [
+                {
+                  id: 'fn-1',
+                  duty_id: 'duty-1',
+                  name: 'Viešųjų ryšių koordinatorius',
+                  used_until: '2024-06-30',
+                  created_at: null,
+                  updated_at: null,
+                },
+              ]
             : [],
           sharepointPath: null,
           sharepointFolderUrl: null,
-          institution: { id: 'institution-1', name: 'VU SA Matematikos ir informatikos fakultete', is_active: true, tenant: { id: 3, shortname: 'VU SA MIF' } },
-          users: args.state === 'vacant'
-            ? []
-            : args.state === 'lapsed'
-              ? [makeHolder('user-9', 'Rokas Urbonas', '2024-07-20', '2024-11-04')]
-              : withHistory
-                ? [
-                    { ...makeHolder('user-1', 'Ona Onaitė', '2024-07-01', null), cadences: [{ id: 'c-2024', ordinal: 1 }, { id: 'c-2025', ordinal: 2 }] },
-                    { ...makeHolder('user-2', 'Jonas Jonaitis', '2025-07-01', '2026-06-30'), cadences: [{ id: 'c-2025', ordinal: 2 }] },
-                    { ...makeHolder('user-3', 'Ieva Petrauskaitė', '2024-07-01', '2025-06-30'), cadences: [{ id: 'c-2024', ordinal: 1 }] },
-                    { ...makeHolder('user-4', 'Lukas Žukauskas', '2023-07-01', '2024-06-30'), cadences: [{ id: 'c-2023', ordinal: 1 }] },
-                    makeHolder('user-5', 'Gabija Stankutė', '2020-09-01', '2021-06-30'),
-                  ]
-                : [holder],
+          institution: {
+            id: 'institution-1',
+            name: 'VU SA Matematikos ir informatikos fakultete',
+            is_active: true,
+            tenant: { id: 3, shortname: 'VU SA MIF' },
+          },
+          users:
+            args.state === 'vacant'
+              ? []
+              : args.state === 'lapsed'
+                ? [makeHolder('user-9', 'Rokas Urbonas', '2024-07-20', '2024-11-04')]
+                : withHistory
+                  ? [
+                      {
+                        ...makeHolder('user-1', 'Ona Onaitė', '2024-07-01', null),
+                        cadences: [
+                          { id: 'c-2024', ordinal: 1 },
+                          { id: 'c-2025', ordinal: 2 },
+                        ],
+                      },
+                      {
+                        ...makeHolder('user-2', 'Jonas Jonaitis', '2025-07-01', '2026-06-30'),
+                        cadences: [{ id: 'c-2025', ordinal: 2 }],
+                      },
+                      {
+                        ...makeHolder('user-3', 'Ieva Petrauskaitė', '2024-07-01', '2025-06-30'),
+                        cadences: [{ id: 'c-2024', ordinal: 1 }],
+                      },
+                      {
+                        ...makeHolder('user-4', 'Lukas Žukauskas', '2023-07-01', '2024-06-30'),
+                        cadences: [{ id: 'c-2023', ordinal: 1 }],
+                      },
+                      makeHolder('user-5', 'Gabija Stankutė', '2020-09-01', '2021-06-30'),
+                    ]
+                  : [holder],
           types: [{ id: 1, title: 'Koordinatoriai' }],
         },
         commentsCount: 0,
-        can: { update: isEditor(args) && args.state !== 'archived', unarchive: isEditor(args) && args.state === 'archived', managePeople: isEditor(args) && args.state !== 'archived', assignQuota: false, reviewExOfficio: false },
-        otherDuties: args.state === 'lapsed'
-          ? [{ id: 'duty-2', name: 'Akademinio proceso koordinatorius', institution_id: 'institution-1', order: 1, current_users: [], last_members: [{ id: 'user-90', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }] }]
-          : [],
+        can: {
+          update: isEditor(args) && args.state !== 'archived',
+          unarchive: isEditor(args) && args.state === 'archived',
+          managePeople: isEditor(args) && args.state !== 'archived',
+          assignQuota: false,
+          reviewExOfficio: false,
+        },
+        otherDuties:
+          args.state === 'lapsed'
+            ? [
+                {
+                  id: 'duty-2',
+                  name: 'Akademinio proceso koordinatorius',
+                  institution_id: 'institution-1',
+                  order: 1,
+                  current_users: [],
+                  last_members: [
+                    {
+                      id: 'user-90',
+                      name: 'Rokas Urbonas',
+                      profile_photo_path: null,
+                      profile_photo_focal_point: null,
+                      end_date: '2024-11-04',
+                    },
+                  ],
+                },
+              ]
+            : [],
         studyPrograms: [],
         quotaTenants: [],
         cadences,
@@ -97,7 +173,21 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           ? {
               events: [
                 { kind: 'rename', date: '2024-06-30', name: 'Viešųjų ryšių koordinatorius' },
-                { kind: 'took_over', date: '2023-07-01', duties: [{ id: 'duty-0', link_id: 1, name: 'Informacijos koordinatorius', is_active: false, institution_name: 'VU SA MIF', can_fold: false, fold_blocked_reason: null }] },
+                {
+                  kind: 'took_over',
+                  date: '2023-07-01',
+                  duties: [
+                    {
+                      id: 'duty-0',
+                      link_id: 1,
+                      name: 'Informacijos koordinatorius',
+                      is_active: false,
+                      institution_name: 'VU SA MIF',
+                      can_fold: false,
+                      fold_blocked_reason: null,
+                    },
+                  ],
+                },
               ],
               predecessorTerms: [
                 {
@@ -105,7 +195,13 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
                   name: 'Emilija Balčiūnaitė',
                   profile_photo_path: null,
                   profile_photo_focal_point: null,
-                  pivot: { id: 'pred-1', start_date: '2023-07-01', end_date: '2024-06-30', additional_photo: null, additional_photo_focal_point: null },
+                  pivot: {
+                    id: 'pred-1',
+                    start_date: '2023-07-01',
+                    end_date: '2024-06-30',
+                    additional_photo: null,
+                    additional_photo_focal_point: null,
+                  },
                   duty_name: 'Informacijos koordinatorius',
                   via_duty_id: 'duty-0',
                   cadences: [{ id: 'c-2023', ordinal: 1 }],
@@ -114,7 +210,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
               suggestedLinkDate: '2026-12-01',
             }
           : { events: [], predecessorTerms: [], suggestedLinkDate: '2026-12-01' },
-        splitSuggestion: withHistory ? { institution: { id: 'institution-0', name: 'VU SA MIF biuras' }, date: '2024-07-01' } : null,
+        splitSuggestion: withHistory
+          ? { institution: { id: 'institution-0', name: 'VU SA MIF biuras' }, date: '2024-07-01' }
+          : null,
         responsibilities: { items: [] },
         files: [],
       };
@@ -141,7 +239,10 @@ export const WithHistory = meta.story({ args: { state: 'history' } });
 /** A duty held by someone chosen from another duty's members. */
 export const ChosenFromAnotherDuty = meta.story({ args: { state: 'nested' } });
 
-export const BaseDutyWithoutLink = meta.story({ tags: ['variant'], args: { state: 'unlinkedBase' } });
+export const BaseDutyWithoutLink = meta.story({
+  tags: ['variant'],
+  args: { state: 'unlinkedBase' },
+});
 
 export const Archived = meta.story({ args: { state: 'archived' } });
 

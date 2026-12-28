@@ -1,7 +1,7 @@
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
@@ -10,7 +10,10 @@ import IndexUser from '../IndexUser.vue';
 
 const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false }));
 vi.mock('@/Composables/useRowAbilities', () => ({
-  useRowAbilities: () => ({ can: (_id: string, ability: 'update' | 'delete') => rowAbilityState[ability], invalidate: vi.fn() }),
+  useRowAbilities: () => ({
+    can: (_id: string, ability: 'update' | 'delete') => rowAbilityState[ability],
+    invalidate: vi.fn(),
+  }),
 }));
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -39,13 +42,25 @@ vi.mock('@/Composables/useAdminNavigation', () => ({
 const CollectionPage = {
   props: ['quickFilters', 'source', 'rowActions', 'columns'],
   emits: ['quickFilter'],
-  template: '<div><slot name="cell" :item="source.items.value[0]" :column="{ key: \'last_action\' }" /></div>',
+  template:
+    '<div><slot name="cell" :item="source.items.value[0]" :column="{ key: \'last_action\' }" /></div>',
 };
 
-const render = () => mount(IndexUser, {
-  props: { users: { data: [], meta: { total: 0, per_page: 20, current_page: 1, last_page: 1 } }, deletedCount: 0 },
-  global: { stubs: { ...commonStubs, CollectionPage, MergeRecordsDialog: true, CollectionConfirmAction: true } },
-});
+const render = () =>
+  mount(IndexUser, {
+    props: {
+      users: { data: [], meta: { total: 0, per_page: 20, current_page: 1, last_page: 1 } },
+      deletedCount: 0,
+    },
+    global: {
+      stubs: {
+        ...commonStubs,
+        CollectionPage,
+        MergeRecordsDialog: true,
+        CollectionConfirmAction: true,
+      },
+    },
+  });
 
 describe('IndexUser duplicate filter', () => {
   beforeEach(() => {
@@ -59,7 +74,11 @@ describe('IndexUser duplicate filter', () => {
     const wrapper = render();
     const page = wrapper.findComponent(CollectionPage);
 
-    expect(page.props('quickFilters').map((filter: { id: string }) => filter.id)).toEqual(['current', 'former', 'duplicates']);
+    expect(page.props('quickFilters').map((filter: { id: string }) => filter.id)).toEqual([
+      'current',
+      'former',
+      'duplicates',
+    ]);
     page.vm.$emit('quickFilter', 'duplicates');
     expect(state.setFilter).toHaveBeenCalledWith('duplicates', 'possible');
   });
@@ -77,7 +96,12 @@ describe('IndexUser duplicate filter', () => {
     window.history.replaceState({}, '', '/mano/users?showDeleted=true&duplicates=possible');
     const wrapper = render();
 
-    expect(wrapper.findComponent(CollectionPage).props('quickFilters').map((filter: { id: string }) => filter.id)).toEqual(['current', 'former']);
+    expect(
+      wrapper
+        .findComponent(CollectionPage)
+        .props('quickFilters')
+        .map((filter: { id: string }) => filter.id),
+    ).toEqual(['current', 'former']);
     expect(state.setFilter).toHaveBeenCalledWith('duplicates', undefined);
   });
 });
@@ -86,41 +110,69 @@ beforeEach(() => {
   rowAbilityState.update = false;
   rowAbilityState.delete = false;
   state.items = [{ id: 'u1', name: 'Narys', last_action: null }];
-  vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { isSuperAdmin: false } } }) as never);
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({ auth: { user: { isSuperAdmin: false } } }) as never,
+  );
 });
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
-it.each([true, false])('uses the full user update policy, independently of identity edits (%s)', (allowed) => {
-  state.trash = false;
-  rowAbilityState.update = allowed;
-  const wrapper = render();
-  const actions = wrapper.findComponent(CollectionPage).props('rowActions')({ id: 'u1', name: 'Narys', can_update_identity: !allowed });
-  expect(actions.some(action => action.role === 'edit')).toBe(allowed);
-  expect(actions.find(action => action.role === 'open')).toMatchObject({ primary: true, href: route('users.show', 'u1') });
-  if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
-  wrapper.unmount();
-});
+it.each([true, false])(
+  'uses the full user update policy, independently of identity edits (%s)',
+  (allowed) => {
+    state.trash = false;
+    rowAbilityState.update = allowed;
+    const wrapper = render();
+    const actions = wrapper.findComponent(CollectionPage).props('rowActions')({
+      id: 'u1',
+      name: 'Narys',
+      can_update_identity: !allowed,
+    });
+    expect(actions.some((action) => action.role === 'edit')).toBe(allowed);
+    expect(actions.find((action) => action.role === 'open')).toMatchObject({
+      primary: true,
+      href: route('users.show', 'u1'),
+    });
+    if (allowed) expect(actions.find((action) => action.role === 'edit')?.menuOnly).toBeUndefined();
+    wrapper.unmount();
+  },
+);
 
 describe('IndexUser last_action column', () => {
   it('exposes the hidden sortable last_action column only to super admins', () => {
     const regular = render();
-    expect(regular.findComponent(CollectionPage).props('columns').some((c: { key: string }) => c.key === 'last_action')).toBe(false);
+    expect(
+      regular
+        .findComponent(CollectionPage)
+        .props('columns')
+        .some((c: { key: string }) => c.key === 'last_action'),
+    ).toBe(false);
     regular.unmount();
 
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { isSuperAdmin: true } } }) as never);
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ auth: { user: { isSuperAdmin: true } } }) as never,
+    );
     const superAdmin = render();
-    const col = superAdmin.findComponent(CollectionPage).props('columns').find((c: { key: string }) => c.key === 'last_action');
-    expect(col).toMatchObject({ key: 'last_action', sortField: 'last_action', defaultHidden: true });
+    const col = superAdmin
+      .findComponent(CollectionPage)
+      .props('columns')
+      .find((c: { key: string }) => c.key === 'last_action');
+    expect(col).toMatchObject({
+      key: 'last_action',
+      sortField: 'last_action',
+      defaultHidden: true,
+    });
     superAdmin.unmount();
   });
 
   it('renders relative time with exact date-time title, or never when empty', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-27T12:00:00Z'));
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { isSuperAdmin: true } } }) as never);
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ auth: { user: { isSuperAdmin: true } } }) as never,
+    );
 
     state.items = [{ id: 'u1', name: 'Narys', last_action: '2026-12-25T10:30:00Z' }];
     const withTime = render();

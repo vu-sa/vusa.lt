@@ -1,6 +1,6 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import type { InertiaForm } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, nextTick } from 'vue';
 
 import ProblemForm from '@/Components/AdminForms/ProblemForm.vue';
@@ -25,7 +25,9 @@ const CollectionSelectDialogStub = defineComponent({
 const stubs = {
   ...commonStubs,
   AdminForm: { template: '<form @submit.prevent><slot /></form>' },
-  FormElement: { template: '<section><slot name="title" /><slot name="description" /><slot /></section>' },
+  FormElement: {
+    template: '<section><slot name="title" /><slot name="description" /><slot /></section>',
+  },
   MultiLocaleInput: { template: '<div />' },
   MultiSelect: { template: '<div />' },
   CollectionSelectDialog: CollectionSelectDialogStub,
@@ -51,16 +53,19 @@ const emptyProblem = () => ({
   institutions: [],
 });
 
-const mountForm = (overrides: Record<string, unknown> = {}) => mount(ProblemForm, {
-  props: {
-    form: createMockForm(emptyProblem()) as unknown as InertiaForm<ReturnType<typeof emptyProblem>>,
-    tenants: [],
-    categories: [],
-    institutions: [],
-    ...overrides,
-  },
-  global: { stubs },
-});
+const mountForm = (overrides: Record<string, unknown> = {}) =>
+  mount(ProblemForm, {
+    props: {
+      form: createMockForm(emptyProblem()) as unknown as InertiaForm<
+        ReturnType<typeof emptyProblem>
+      >,
+      tenants: [],
+      categories: [],
+      institutions: [],
+      ...overrides,
+    },
+    global: { stubs },
+  });
 
 const institutionHit = (id: string, title: string): NormalizedSearchHit => ({
   id: `institutions-${id}`,
@@ -73,20 +78,31 @@ const institutionHit = (id: string, title: string): NormalizedSearchHit => ({
 describe('ProblemForm.vue — calendar dates', () => {
   afterEach(() => vi.useRealTimers());
 
-  it.each(['2026-03-15', '2026-03-15T00:00:00+02:00'])('preserves the existing occurred date %s', (occurred_at) => {
-    const wrapper = mountForm({ problem: { ...emptyProblem(), occurred_at, resolved_at: '2026-03-16' } });
+  it.each(['2026-03-15', '2026-03-15T00:00:00+02:00'])(
+    'preserves the existing occurred date %s',
+    (occurred_at) => {
+      const wrapper = mountForm({
+        problem: { ...emptyProblem(), occurred_at, resolved_at: '2026-03-16' },
+      });
 
-    expect((wrapper.get('#problem-occurred-at').element as HTMLInputElement).value).toBe('2026-03-15');
-    expect((wrapper.get('#problem-resolved-at').element as HTMLInputElement).value).toBe('2026-03-16');
-    wrapper.unmount();
-  });
+      expect((wrapper.get('#problem-occurred-at').element as HTMLInputElement).value).toBe(
+        '2026-03-15',
+      );
+      expect((wrapper.get('#problem-resolved-at').element as HTMLInputElement).value).toBe(
+        '2026-03-16',
+      );
+      wrapper.unmount();
+    },
+  );
 
   it('defaults to today in Vilnius just after midnight', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-03-14T22:30:00Z'));
     const wrapper = mountForm();
 
-    expect((wrapper.get('#problem-occurred-at').element as HTMLInputElement).value).toBe('2026-03-15');
+    expect((wrapper.get('#problem-occurred-at').element as HTMLInputElement).value).toBe(
+      '2026-03-15',
+    );
     wrapper.unmount();
   });
 });
@@ -94,7 +110,9 @@ describe('ProblemForm.vue — calendar dates', () => {
 describe('ProblemForm.vue — mobile field spacing', () => {
   it('gives the paired date fields a row gap, not just a column gap', () => {
     // `gap-x-4` alone leaves no space between the fields once the pair stacks.
-    const pairedGrid = mountForm().get('#problem-occurred-at').element.closest('.grid[class*="auto-fit"]');
+    const pairedGrid = mountForm()
+      .get('#problem-occurred-at')
+      .element.closest('.grid[class*="auto-fit"]');
 
     expect(pairedGrid?.classList).toContain('gap-4');
     expect(pairedGrid?.classList).not.toContain('gap-x-4');
@@ -104,7 +122,9 @@ describe('ProblemForm.vue — mobile field spacing', () => {
 describe('ProblemForm.vue — field requirements', () => {
   it('links internal support requests to the support request list', () => {
     const wrapper = mountForm();
-    const supportLink = wrapper.findAll('a').find(link => link.text() === 'problems.internal_support.link');
+    const supportLink = wrapper
+      .findAll('a')
+      .find((link) => link.text() === 'problems.internal_support.link');
 
     expect(supportLink?.attributes('href')).toBe(route('mySupportRequests.index'));
     expect(wrapper.text()).toContain('problems.internal_support.guidance');
@@ -121,7 +141,9 @@ describe('ProblemForm.vue — field requirements', () => {
       'problem-institutions',
     ];
 
-    expect(wrapper.get('[data-testid="form-page-required-note"]').text()).toBe('forms.required_note');
+    expect(wrapper.get('[data-testid="form-page-required-note"]').text()).toBe(
+      'forms.required_note',
+    );
     expect(wrapper.text()).not.toContain('problems.form.translation_requirement');
 
     for (const id of optionalFieldIds) {
@@ -151,7 +173,10 @@ describe('ProblemForm.vue — institution picker', () => {
   it('preserves numeric tenant ids and clears institutions when the tenant changes', async () => {
     const wrapper = mountForm({
       problem: { ...emptyProblem(), tenant_id: 3, institutions: ['inst-1'] },
-      tenants: [{ id: 3, shortname: 'MIF' }, { id: 4, shortname: 'FF' }],
+      tenants: [
+        { id: 3, shortname: 'MIF' },
+        { id: 4, shortname: 'FF' },
+      ],
       institutions: [{ id: 'inst-1', name: 'Faculty council', tenant_id: 3 }],
     });
     const { form } = wrapper.vm as unknown as {
@@ -163,7 +188,10 @@ describe('ProblemForm.vue — institution picker', () => {
     expect(form.institutions).toEqual([]);
     expect(wrapper.findComponent(CollectionSelectDialogStub).props('initialHits')).toEqual([]);
     await wrapper.get('form').trigger('submit');
-    expect(wrapper.emitted('submit:form')?.[0]?.[0]).toMatchObject({ tenant_id: 4, institutions: [] });
+    expect(wrapper.emitted('submit:form')?.[0]?.[0]).toMatchObject({
+      tenant_id: 4,
+      institutions: [],
+    });
     wrapper.unmount();
   });
 
@@ -171,7 +199,10 @@ describe('ProblemForm.vue — institution picker', () => {
     const form = createMockForm({ ...emptyProblem(), tenant_id: 3, institutions: ['inst-1'] });
     const wrapper = mountForm({
       form,
-      tenants: [{ id: 3, shortname: 'MIF' }, { id: 4, shortname: 'VU SA' }],
+      tenants: [
+        { id: 3, shortname: 'MIF' },
+        { id: 4, shortname: 'VU SA' },
+      ],
       institutions: [{ id: 'inst-1', name: 'Faculty council', tenant_id: 3 }],
     });
 
@@ -185,7 +216,9 @@ describe('ProblemForm.vue — institution picker', () => {
     picker.vm.$emit('confirm', [institutionHit('inst-2', 'Student council')]);
     await nextTick();
 
-    expect((wrapper.vm as unknown as { form: { institutions: string[] } }).form.institutions).toEqual(['inst-2']);
+    expect(
+      (wrapper.vm as unknown as { form: { institutions: string[] } }).form.institutions,
+    ).toEqual(['inst-2']);
     expect(wrapper.find('#problem-institutions').text()).toContain('Student council');
   });
 });
@@ -217,11 +250,19 @@ describe('ProblemForm.vue — responsible member picker', () => {
     picker.vm.$emit('update:modelValue', { id: 'user-1', name: 'Jonas Jonaitis' });
     await nextTick();
 
-    expect((wrapper.vm as unknown as { form: { responsible_user_id: string | null } }).form.responsible_user_id).toBe('user-1');
-    expect(wrapper.get('[data-testid="member-search-selected"]').text()).toContain('Jonas Jonaitis');
+    expect(
+      (wrapper.vm as unknown as { form: { responsible_user_id: string | null } }).form
+        .responsible_user_id,
+    ).toBe('user-1');
+    expect(wrapper.get('[data-testid="member-search-selected"]').text()).toContain(
+      'Jonas Jonaitis',
+    );
 
     await wrapper.get('[data-testid="member-search-selected"] button').trigger('click');
-    expect((wrapper.vm as unknown as { form: { responsible_user_id: string | null } }).form.responsible_user_id).toBeNull();
+    expect(
+      (wrapper.vm as unknown as { form: { responsible_user_id: string | null } }).form
+        .responsible_user_id,
+    ).toBeNull();
     wrapper.unmount();
   });
 });

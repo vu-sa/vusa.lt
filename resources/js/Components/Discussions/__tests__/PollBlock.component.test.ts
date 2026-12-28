@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import PollBlock from '@/Components/Discussions/PollBlock.vue';
 import type { PollData } from '@/Types/discussions';
@@ -15,7 +15,14 @@ function makePoll(overrides: Partial<PollData> = {}): PollData {
     is_closed: false,
     total_votes: 3,
     tallies: [
-      { option_id: 'a', count: 2, voters: [{ id: 'u1', name: 'Ada' }, { id: 'u2', name: 'Ben' }] },
+      {
+        option_id: 'a',
+        count: 2,
+        voters: [
+          { id: 'u1', name: 'Ada' },
+          { id: 'u2', name: 'Ben' },
+        ],
+      },
       { option_id: 'b', count: 1, voters: [{ id: 'u3', name: 'Cira' }] },
     ],
     my_option_ids: ['a'],
@@ -24,7 +31,7 @@ function makePoll(overrides: Partial<PollData> = {}): PollData {
 }
 
 describe('PollBlock', () => {
-  it('renders each option with its count and percentage, marking the viewer\'s choice', () => {
+  it("renders each option with its count and percentage, marking the viewer's choice", () => {
     const wrapper = mount(PollBlock, { props: { poll: makePoll() } });
 
     const options = wrapper.findAll('[data-testid="poll-option-vote"]');
@@ -39,7 +46,10 @@ describe('PollBlock', () => {
   it('lists who voted for each option on request', async () => {
     const wrapper = mount(PollBlock, { props: { poll: makePoll() }, attachTo: document.body });
 
-    await wrapper.findAll('button').find(button => button.text() === 'discussions.poll.who_voted')!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'discussions.poll.who_voted')!
+      .trigger('click');
 
     await vi.waitFor(() => expect(document.body.textContent).toContain('Ada, Ben'));
     wrapper.unmount();

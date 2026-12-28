@@ -2,7 +2,9 @@
   <div
     :class="[
       'flex shrink-0 flex-col gap-1.5 text-center',
-      hasNavigation || clockStart ? 'w-20 pointer-coarse:w-[5.875rem] sm:w-28 sm:pointer-coarse:w-28' : 'w-16',
+      hasNavigation || clockStart
+        ? 'w-20 sm:w-28 pointer-coarse:w-[5.875rem] sm:pointer-coarse:w-28'
+        : 'w-16',
     ]"
     data-slot="agenda-item-plate"
   >
@@ -18,7 +20,9 @@
             :aria-label="`${$t('Punktas')} ${position} / ${total}`"
             data-testid="agenda-item-position"
           >
-            <span class="text-xl font-semibold leading-none text-foreground sm:text-2xl">{{ position }}</span>
+            <span class="text-xl leading-none font-semibold text-foreground sm:text-2xl">{{
+              position
+            }}</span>
             <span class="text-xs font-medium text-muted-foreground">/ {{ total }}</span>
           </button>
         </PopoverTrigger>
@@ -33,9 +37,15 @@
                 ]"
                 @click="goTo(item.id)"
               >
-                <span class="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{{ index + 1 }}</span>
+                <span class="w-5 shrink-0 text-right text-muted-foreground tabular-nums">{{
+                  index + 1
+                }}</span>
                 <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
-                <CircleDashed v-if="item.missing" class="size-4 shrink-0 text-status-attention" :aria-label="missingFieldsLabel(item.missing)" />
+                <CircleDashed
+                  v-if="item.missing"
+                  class="size-4 shrink-0 text-status-attention"
+                  :aria-label="missingFieldsLabel(item.missing)"
+                />
               </button>
             </li>
           </ol>
@@ -43,14 +53,18 @@
       </Popover>
       <span
         v-else
-        class="flex items-center justify-center text-2xl font-semibold leading-none text-foreground tabular-nums"
+        class="flex items-center justify-center text-2xl leading-none font-semibold text-foreground tabular-nums"
         :aria-label="`${$t('Punktas')} ${position}`"
         data-testid="agenda-item-position"
       >
         {{ position }}
       </span>
 
-      <span v-if="clockStart" class="absolute top-1/2 left-1/2 h-7 w-px -translate-1/2 bg-border" aria-hidden="true" />
+      <span
+        v-if="clockStart"
+        class="absolute top-1/2 left-1/2 h-7 w-px -translate-1/2 bg-border"
+        aria-hidden="true"
+      />
 
       <span
         v-if="clockStart"
@@ -67,7 +81,11 @@
 
     <!-- Both places stay, so ‹ and › never swap at either end of the agenda. -->
     <TooltipProvider v-if="hasNavigation" :delay-duration="150">
-      <div role="group" class="grid grid-cols-2 gap-1.5" :aria-label="$t('meetings.item.other_items')">
+      <div
+        role="group"
+        class="grid grid-cols-2 gap-1.5"
+        :aria-label="$t('meetings.item.other_items')"
+      >
         <template v-for="step in steps" :key="step.key">
           <Tooltip v-if="step.href">
             <TooltipTrigger as-child>
@@ -88,14 +106,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight, CircleDashed } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import AnalogClock from '@/Components/Meetings/AnalogClock.vue';
+import {
+  missingFieldsLabel,
+  type AgendaItemMissingAction,
+} from '@/Components/Meetings/meetingCompletion';
 import { stepButtonClass } from '@/Components/ui/control';
-import { missingFieldsLabel, type AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 
@@ -118,16 +139,21 @@ const popoverOpen = ref(false);
 
 const total = computed(() => props.siblings.length);
 const hasNavigation = computed(() => total.value > 1);
-const currentIndex = computed(() => props.siblings.findIndex(item => item.id === props.currentId));
+const currentIndex = computed(() =>
+  props.siblings.findIndex((item) => item.id === props.currentId),
+);
 
-const normalizeTime = (value?: string | null): string | null => (value ? String(value).slice(0, 5) : null);
+const normalizeTime = (value?: string | null): string | null =>
+  value ? String(value).slice(0, 5) : null;
 
 const start = computed(() => normalizeTime(props.startTime));
 const end = computed(() => normalizeTime(props.endTime));
 const clockStart = computed(() => start.value ?? end.value);
 const clockEnd = computed(() => (start.value && end.value ? end.value : null));
 const clockLabel = computed(() => start.value ?? (end.value ? `–${end.value}` : null));
-const timeRange = computed(() => (start.value && end.value ? `${start.value}–${end.value}` : clockLabel.value));
+const timeRange = computed(() =>
+  start.value && end.value ? `${start.value}–${end.value}` : clockLabel.value,
+);
 
 const itemHref = (id: string) => route('agendaItems.show', { agendaItem: id });
 
@@ -136,9 +162,8 @@ const goTo = (id: string) => {
   router.visit(itemHref(id));
 };
 
-const describe = (name: string, item: AgendaItemPlateSibling | undefined, index: number) => (item
-  ? `${name}: ${index + 1}. ${item.title}`
-  : name);
+const describe = (name: string, item: AgendaItemPlateSibling | undefined, index: number) =>
+  item ? `${name}: ${index + 1}. ${item.title}` : name;
 
 const steps = computed(() => {
   const index = currentIndex.value;

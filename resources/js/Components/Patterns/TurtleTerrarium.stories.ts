@@ -18,20 +18,27 @@ const meta = preview.meta({
   args: { hour: 12, class: 'pt-16' },
   argTypes: { hour: { control: { type: 'range', min: 0, max: 23 } } },
   parameters: { controls: { include: ['hour'] } },
-  decorators: [() => ({ template: '<div class="flex h-72 justify-center overflow-hidden"><div class="w-72 origin-top scale-200"><story /></div></div>' })],
+  decorators: [
+    () => ({
+      template:
+        '<div class="flex h-72 justify-center overflow-hidden"><div class="w-72 origin-top scale-200"><story /></div></div>',
+    }),
+  ],
 });
 
 export default meta;
 
-const turtleIn = (canvasElement: HTMLElement) => canvasElement.querySelector<SVGSVGElement>('svg.turtle')!;
-const slotIn = (canvasElement: HTMLElement, slot: string) => canvasElement.querySelector(`[data-slot="${slot}"]`);
+const turtleIn = (canvasElement: HTMLElement) =>
+  canvasElement.querySelector<SVGSVGElement>('svg.turtle')!;
+const slotIn = (canvasElement: HTMLElement, slot: string) =>
+  canvasElement.querySelector(`[data-slot="${slot}"]`);
 
 const pointAt = (turtle: SVGSVGElement, x: number, y: number) => {
   const box = turtle.getBoundingClientRect();
   return fireEvent.pointerMove(window, {
     pointerType: 'mouse',
-    clientX: box.left + x / 64 * box.width,
-    clientY: box.top + y / 37 * box.height,
+    clientX: box.left + (x / 64) * box.width,
+    clientY: box.top + (y / 37) * box.height,
   });
 };
 
@@ -46,10 +53,14 @@ export const NibblesAtThePointer = meta.story({
     const turtle = turtleIn(canvasElement);
 
     await pointAt(turtle, -30, 20);
-    await waitFor(() => expect(turtle).toHaveAttribute('data-state', 'watching'), { timeout: 3000 });
+    await waitFor(() => expect(turtle).toHaveAttribute('data-state', 'watching'), {
+      timeout: 3000,
+    });
 
     await pointAt(turtle, 0, 18);
-    await waitFor(() => expect(turtle).toHaveAttribute('data-state', 'nibbling'), { timeout: 3000 });
+    await waitFor(() => expect(turtle).toHaveAttribute('data-state', 'nibbling'), {
+      timeout: 3000,
+    });
 
     await pointAt(turtle, 40, 15);
     await waitFor(() => expect(turtle).toHaveAttribute('data-state', 'idle'), { timeout: 3000 });
@@ -83,7 +94,11 @@ export const EatsDroppedLeaves = meta.story({
     const scene = slotIn(canvasElement, 'turtle-terrarium')!;
     const box = scene.getBoundingClientRect();
     const leaves = () => canvasElement.querySelectorAll('[data-slot="turtle-leaf"]');
-    const dropAt = (share: number) => fireEvent.click(scene, { clientX: box.left + box.width * share, clientY: box.top + box.height * 0.8 });
+    const dropAt = (share: number) =>
+      fireEvent.click(scene, {
+        clientX: box.left + box.width * share,
+        clientY: box.top + box.height * 0.8,
+      });
 
     await dropAt(0.2);
     await dropAt(0.9);

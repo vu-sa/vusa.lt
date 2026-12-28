@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -36,27 +36,36 @@ const task = (overrides: Partial<TaskDisplayData> = {}): TaskDisplayData => ({
 
 const counts = { pending: 4, overdue: 2, auto: 1, assigned: 3, completed: 5, past_terms: 0 };
 
-const mountPage = (props: Record<string, unknown> = {}) => mount(IndexTask, {
-  props: {
-    scope: 'mine',
-    data: [task()],
-    meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 },
-    taskCounts: counts,
-    canViewAllTasks: false,
-    tenants: [],
-    ...props,
-  },
-  global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub } },
-});
+const mountPage = (props: Record<string, unknown> = {}) =>
+  mount(IndexTask, {
+    props: {
+      scope: 'mine',
+      data: [task()],
+      meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 },
+      taskCounts: counts,
+      canViewAllTasks: false,
+      tenants: [],
+      ...props,
+    },
+    global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub } },
+  });
 
 const quickFilterLabels = (wrapper: ReturnType<typeof mount>) =>
-  (wrapper.findComponent(CollectionPageStub).props('quickFilters') as { label: string }[]).map(filter => filter.label);
+  (wrapper.findComponent(CollectionPageStub).props('quickFilters') as { label: string }[]).map(
+    (filter) => filter.label,
+  );
 
 describe('IndexTask', () => {
   it('offers the way to all tasks only on the personal list of a user who may read them', () => {
     expect(mountPage().find('[data-testid="actions"] a').exists()).toBe(false);
-    expect(mountPage({ canViewAllTasks: true }).find('[data-testid="actions"] a').text()).toContain('entity_actions.all:task');
-    expect(mountPage({ scope: 'tenant', canViewAllTasks: true }).find('[data-testid="actions"] a').exists()).toBe(false);
+    expect(mountPage({ canViewAllTasks: true }).find('[data-testid="actions"] a').text()).toContain(
+      'entity_actions.all:task',
+    );
+    expect(
+      mountPage({ scope: 'tenant', canViewAllTasks: true })
+        .find('[data-testid="actions"] a')
+        .exists(),
+    ).toBe(false);
   });
 
   it('puts the counts on the quick filters, with "assigned to me" only in the padalinys scope', () => {
@@ -65,7 +74,9 @@ describe('IndexTask', () => {
       'tasks.collection.automatic · 1',
       'tasks.collection.completed · 5',
     ]);
-    expect(quickFilterLabels(mountPage({ scope: 'tenant' }))).toContain('tasks.collection.assigned_to_me · 3');
+    expect(quickFilterLabels(mountPage({ scope: 'tenant' }))).toContain(
+      'tasks.collection.assigned_to_me · 3',
+    );
   });
 
   it('offers tasks of previous terms only on the personal list, and only when there are any', async () => {
@@ -87,21 +98,33 @@ describe('IndexTask', () => {
   });
 
   it('filters by task type apart from the record the task is about', () => {
-    const source = mountPage().findComponent(CollectionPageStub).props('source') as { facets: { value: { field: string; label: string; values: { value: string }[] }[] } };
-    const facet = (field: string) => source.facets.value.find(candidate => candidate.field === field)!;
+    const source = mountPage().findComponent(CollectionPageStub).props('source') as {
+      facets: { value: { field: string; label: string; values: { value: string }[] }[] };
+    };
+    const facet = (field: string) =>
+      source.facets.value.find((candidate) => candidate.field === field)!;
 
     expect(facet('action_type').label).toBe('tasks.collection.facet_type');
-    expect(facet('action_type').values.map(value => value.value)).toContain('periodicity_gap');
+    expect(facet('action_type').values.map((value) => value.value)).toContain('periodicity_gap');
     expect(facet('taskable_type').label).toBe('tasks.collection.facet_subject');
   });
 
   it('offers a padalinys filter only in the padalinys scope, and only with more than one to choose from', () => {
-    const tenants = [{ id: 1, shortname: 'VU SA MIF' }, { id: 2, shortname: 'VU SA FSF' }];
+    const tenants = [
+      { id: 1, shortname: 'VU SA MIF' },
+      { id: 2, shortname: 'VU SA FSF' },
+    ];
     const facetFields = (wrapper: ReturnType<typeof mount>) =>
-      (wrapper.findComponent(CollectionPageStub).props('source') as { facets: { value: { field: string }[] } }).facets.value.map(facet => facet.field);
+      (
+        wrapper.findComponent(CollectionPageStub).props('source') as {
+          facets: { value: { field: string }[] };
+        }
+      ).facets.value.map((facet) => facet.field);
 
     expect(facetFields(mountPage({ scope: 'tenant', tenants }))).toContain('tenant');
-    expect(facetFields(mountPage({ scope: 'tenant', tenants: tenants.slice(0, 1) }))).not.toContain('tenant');
+    expect(facetFields(mountPage({ scope: 'tenant', tenants: tenants.slice(0, 1) }))).not.toContain(
+      'tenant',
+    );
     expect(facetFields(mountPage({ tenants }))).not.toContain('tenant');
   });
 
@@ -159,57 +182,109 @@ describe('IndexTask', () => {
     );
   });
 
-  it.each(['flash', 'http', 'network'] as const)('restores a task after a %s delete failure', async (failure) => {
-    const wrapper = mountPage({ data: [task({ can_delete: true })] });
-    wrapper.findComponent({ name: 'TaskRow' }).vm.$emit('action', 'delete');
-    await wrapper.vm.$nextTick();
-    wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('[data-testid="row"]').exists()).toBe(false);
-    const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
-    if (failure === 'flash') options?.onSuccess?.(createMockPage({ flash: { error: 'Forbidden' } }));
-    if (failure === 'http') options?.onHttpException?.({ status: 500 } as never);
-    if (failure === 'network') options?.onNetworkError?.(new Error('Offline'));
-    options?.onFinish?.({} as never);
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('[data-testid="row"]').exists()).toBe(true);
-    wrapper.unmount();
-  });
+  it.each(['flash', 'http', 'network'] as const)(
+    'restores a task after a %s delete failure',
+    async (failure) => {
+      const wrapper = mountPage({ data: [task({ can_delete: true })] });
+      wrapper.findComponent({ name: 'TaskRow' }).vm.$emit('action', 'delete');
+      await wrapper.vm.$nextTick();
+      wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('[data-testid="row"]').exists()).toBe(false);
+      const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
+      if (failure === 'flash')
+        options?.onSuccess?.(createMockPage({ flash: { error: 'Forbidden' } }));
+      if (failure === 'http') options?.onHttpException?.({ status: 500 } as never);
+      if (failure === 'network') options?.onNetworkError?.(new Error('Offline'));
+      options?.onFinish?.({} as never);
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('[data-testid="row"]').exists()).toBe(true);
+      wrapper.unmount();
+    },
+  );
 
-  it.each([null, '2026-01-01T00:00:00Z'])('keeps completion/reopening in the preview without an open action (%s)', (completedAt) => {
-    const wrapper = mountPreview({ completed_at: completedAt });
-    const complete = wrapper.get('[data-slot="preview-pane"] [data-action="complete"]');
-    expect(complete.text()).toBe(completedAt ? 'tasks.collection.reopen' : 'tasks.collection.complete');
-    expect(wrapper.find('[data-slot="preview-pane"] [data-action="open"]').exists()).toBe(false);
-  });
+  it.each([null, '2026-01-01T00:00:00Z'])(
+    'keeps completion/reopening in the preview without an open action (%s)',
+    (completedAt) => {
+      const wrapper = mountPreview({ completed_at: completedAt });
+      const complete = wrapper.get('[data-slot="preview-pane"] [data-action="complete"]');
+      expect(complete.text()).toBe(
+        completedAt ? 'tasks.collection.reopen' : 'tasks.collection.complete',
+      );
+      expect(wrapper.find('[data-slot="preview-pane"] [data-action="open"]').exists()).toBe(false);
+    },
+  );
 
   it('labels the due workflow step, otherwise opening the task', () => {
     const wrapper = mountPage();
     const actionsFor = wrapper.findComponent(CollectionPageStub).props('rowActions');
-    expect(actionsFor(task()).find(action => action.key === 'open')).toMatchObject({ primary: true, menuOnly: false });
-    const actions = actionsFor(task({ taskable_type: 'institution', action_type: 'periodicity_gap', can_be_manually_completed: false }));
-    expect(actions.find(action => action.key === 'report')).toMatchObject({ primary: true });
-    expect(actions.find(action => action.key === 'open')).toMatchObject({ primary: false, menuOnly: true });
-    expect(actions.some(action => action.key === 'complete')).toBe(false);
-    const agenda = actionsFor(task({ action_type: 'agenda_creation', can_be_manually_completed: false }));
-    expect(agenda.find(action => action.key === 'agenda')).toMatchObject({ primary: true });
-    expect(agenda.find(action => action.key === 'open')).toMatchObject({ primary: false, menuOnly: true });
+    expect(actionsFor(task()).find((action) => action.key === 'open')).toMatchObject({
+      primary: true,
+      menuOnly: false,
+    });
+    const actions = actionsFor(
+      task({
+        taskable_type: 'institution',
+        action_type: 'periodicity_gap',
+        can_be_manually_completed: false,
+      }),
+    );
+    expect(actions.find((action) => action.key === 'report')).toMatchObject({ primary: true });
+    expect(actions.find((action) => action.key === 'open')).toMatchObject({
+      primary: false,
+      menuOnly: true,
+    });
+    expect(actions.some((action) => action.key === 'complete')).toBe(false);
+    const agenda = actionsFor(
+      task({ action_type: 'agenda_creation', can_be_manually_completed: false }),
+    );
+    expect(agenda.find((action) => action.key === 'agenda')).toMatchObject({ primary: true });
+    expect(agenda.find((action) => action.key === 'open')).toMatchObject({
+      primary: false,
+      menuOnly: true,
+    });
     wrapper.unmount();
   });
 
   it('leaves the actions to the preview pane beside it', () => {
-    const task = { taskable_type: 'institution', action_type: 'periodicity_gap', can_be_manually_completed: false, can_delete: true };
-    const rowActions = (view: string) => mount(IndexTask, {
-      props: {
-        scope: 'mine',
-        data: [{ id: 'task-1', name: 'Pranešti', taskable_id: 'i-1', taskable: { id: 'i-1', name: 'MIF SA' }, completed_at: null, ...task }],
-        meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 },
-        taskCounts: counts,
-        canViewAllTasks: false,
-        tenants: [],
-      },
-      global: { stubs: { ...commonStubs, CollectionPage: { ...CollectionPageStub, props: [...CollectionPageStub.props], setup: () => ({ view }) } } },
-    }).find('[data-slot="collection-row-actions"]').exists();
+    const task = {
+      taskable_type: 'institution',
+      action_type: 'periodicity_gap',
+      can_be_manually_completed: false,
+      can_delete: true,
+    };
+    const rowActions = (view: string) =>
+      mount(IndexTask, {
+        props: {
+          scope: 'mine',
+          data: [
+            {
+              id: 'task-1',
+              name: 'Pranešti',
+              taskable_id: 'i-1',
+              taskable: { id: 'i-1', name: 'MIF SA' },
+              completed_at: null,
+              ...task,
+            },
+          ],
+          meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 },
+          taskCounts: counts,
+          canViewAllTasks: false,
+          tenants: [],
+        },
+        global: {
+          stubs: {
+            ...commonStubs,
+            CollectionPage: {
+              ...CollectionPageStub,
+              props: [...CollectionPageStub.props],
+              setup: () => ({ view }),
+            },
+          },
+        },
+      })
+        .find('[data-slot="collection-row-actions"]')
+        .exists();
 
     expect(rowActions('rows')).toBe(true);
     expect(rowActions('preview')).toBe(false);
@@ -218,10 +293,23 @@ describe('IndexTask', () => {
 
 function mountPreview(overrides: Partial<TaskDisplayData> = {}) {
   return mount(IndexTask, {
-    props: { scope: 'mine', data: [task(overrides)], meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 }, taskCounts: counts, canViewAllTasks: false, tenants: [] },
-    global: { stubs: {
-      ...commonStubs,
-      CollectionPage: { name: 'CollectionPage', props: ['source', 'rowActions'], template: '<div><slot name="preview" :item="source.items.value[0]" /></div>' },
-    } },
+    props: {
+      scope: 'mine',
+      data: [task(overrides)],
+      meta: { total: 1, per_page: 50, current_page: 1, last_page: 1 },
+      taskCounts: counts,
+      canViewAllTasks: false,
+      tenants: [],
+    },
+    global: {
+      stubs: {
+        ...commonStubs,
+        CollectionPage: {
+          name: 'CollectionPage',
+          props: ['source', 'rowActions'],
+          template: '<div><slot name="preview" :item="source.items.value[0]" /></div>',
+        },
+      },
+    },
   });
 }

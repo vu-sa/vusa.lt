@@ -3,15 +3,25 @@
     data-slot="carousel"
     :class="cn('relative', props.class)"
     role="region"
-    aria-roledescription="carousel"
+    :aria-roledescription="$t('accessibility.carousel')"
     tabindex="0"
     @keydown="onKeyDown"
   >
-    <slot :can-scroll-next :can-scroll-prev :carousel-api :carousel-ref :orientation :scroll-next :scroll-prev />
+    <slot
+      :can-scroll-next
+      :can-scroll-prev
+      :carousel-api
+      :carousel-ref
+      :orientation
+      :scroll-next
+      :scroll-prev
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
+
 import { cn } from '@/Utils/Shadcn/utils';
 
 import type { CarouselEmits, CarouselProps, WithClassAsProps } from './interface';
@@ -23,7 +33,15 @@ const props = withDefaults(defineProps<CarouselProps & WithClassAsProps>(), {
 
 const emits = defineEmits<CarouselEmits>();
 
-const { canScrollNext, canScrollPrev, carouselApi, carouselRef, orientation, scrollNext, scrollPrev } = useProvideCarousel(props, emits);
+const {
+  canScrollNext,
+  canScrollPrev,
+  carouselApi,
+  carouselRef,
+  orientation,
+  scrollNext,
+  scrollPrev,
+} = useProvideCarousel(props, emits);
 
 defineExpose({
   canScrollNext,

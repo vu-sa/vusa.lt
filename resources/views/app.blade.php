@@ -106,7 +106,7 @@
     @include('feed::links')
 
     {{-- Fonts --}}
-    @googlefonts
+    {{ \App\Support\FontPreloads::render() }}
 
     {{-- CSS and JS --}}
     @vite(['resources/css/app.css', 'resources/js/app.ts'])

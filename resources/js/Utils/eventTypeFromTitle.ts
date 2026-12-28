@@ -13,7 +13,10 @@ const TITLE_RULES: ReadonlyArray<readonly [string, RegExp]> = [
 ];
 
 /** An explicit susirinkimas title is more specific than the linked-meeting signal. */
-export function guessEventTypeSlug(titles: Array<string | null | undefined>, hasMeeting = false): string | null {
+export function guessEventTypeSlug(
+  titles: Array<string | null | undefined>,
+  hasMeeting = false,
+): string | null {
   const haystack = titles.filter(Boolean).join('\n');
 
   if (/susirinkim/iu.test(haystack)) {

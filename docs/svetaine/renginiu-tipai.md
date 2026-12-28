@@ -72,14 +72,14 @@ Paspausk tipo pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**. At
 
 Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalinių kalendorius, juos tvarko tik **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius:
 
-| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|
-| Priskirti tipą renginiui | ✓ (kuriant renginį) | ✓ |
-| Matyti tipų administravimo sąrašą | – | ✓ |
-| Sukurti naują tipą | – | ✓ |
-| Redaguoti tipus ir rikiavimo tvarką | – | ✓ |
-| Ištrinti į šiukšliadėžę / atkurti | – | ✓ |
-| Ištrinti visam laikui | – | ✓ (tik jei nėra priskirtų renginių) |
+| Veiksmas                            | Padalinio administratoriai | vusa.lt administratoriai            |
+| ----------------------------------- | -------------------------- | ----------------------------------- |
+| Priskirti tipą renginiui            | ✓ (kuriant renginį)        | ✓                                   |
+| Matyti tipų administravimo sąrašą   | –                          | ✓                                   |
+| Sukurti naują tipą                  | –                          | ✓                                   |
+| Redaguoti tipus ir rikiavimo tvarką | –                          | ✓                                   |
+| Ištrinti į šiukšliadėžę / atkurti   | –                          | ✓                                   |
+| Ištrinti visam laikui               | –                          | ✓ (tik jei nėra priskirtų renginių) |
 
 Šias atsakomybes turi:
 

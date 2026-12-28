@@ -17,4 +17,4 @@ echo "🌐 Installing Playwright Chromium browser..."
 
 echo "✅ Storybook browser testing environment is ready!"
 echo ""
-echo "You can now run: sail npm run test:storybook"
+echo "You can now run: sail npx vp run test:storybook"

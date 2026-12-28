@@ -24,7 +24,8 @@ const sampleTerm: MyDutyTerm = {
   roles: [
     {
       title: 'Studentų atstovas',
-      description: 'Atstovauja studentams institucijos posėdžiuose, fiksuoja darbotvarkės klausimus ir informuoja padalinį apie priimtus sprendimus.',
+      description:
+        'Atstovauja studentams institucijos posėdžiuose, fiksuoja darbotvarkės klausimus ir informuoja padalinį apie priimtus sprendimus.',
     },
     {
       title: 'Institucijos sekretorius',
@@ -58,7 +59,7 @@ const meta = preview.meta({
     term: sampleTerm,
     defaultOpen: true,
   },
-  render: args => ({
+  render: (args) => ({
     components: { MyDutyTermRow, OverviewSection },
     setup: () => ({ args, Briefcase, PANEL_CLASS }),
     template: `

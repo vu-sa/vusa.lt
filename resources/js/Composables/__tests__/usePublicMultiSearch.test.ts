@@ -2,14 +2,14 @@
  * Tests for usePublicMultiSearch — the unified public search composable.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { flushPromises } from '@vue/test-utils';
-import { ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
+import { ref } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { trackEvent } from '@/Plugins/umami';
+import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -22,7 +22,9 @@ vi.mock('@vueuse/core', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vueuse/core')>();
   return {
     ...actual,
-    useLocalStorage: vi.fn((_key: string, defaultValue: unknown) => ref(Array.isArray(defaultValue) ? [...defaultValue] : defaultValue)),
+    useLocalStorage: vi.fn((_key: string, defaultValue: unknown) =>
+      ref(Array.isArray(defaultValue) ? [...defaultValue] : defaultValue),
+    ),
   };
 });
 
@@ -43,9 +45,15 @@ const fakeMultiSearchResponse = (searches: Array<{ collection: string }>) => ({
     const meta = scores[search.collection] ?? { score: 1, found: 1 };
     return {
       found: meta.found,
-      hits: meta.found > 0
-        ? [{ document: { id: `${search.collection}-1`, title: `${search.collection} hit` }, text_match: meta.score }]
-        : [],
+      hits:
+        meta.found > 0
+          ? [
+              {
+                document: { id: `${search.collection}-1`, title: `${search.collection} hit` },
+                text_match: meta.score,
+              },
+            ]
+          : [],
     };
   }),
 });
@@ -151,11 +159,13 @@ describe('usePublicMultiSearch', () => {
             return entry
               ? {
                   found: 1,
-                  hits: [{
-                    document: { id: `${search.collection}-1` },
-                    text_match: entry.rounded,
-                    text_match_info: { score: entry.score },
-                  }],
+                  hits: [
+                    {
+                      document: { id: `${search.collection}-1` },
+                      text_match: entry.rounded,
+                      text_match_info: { score: entry.score },
+                    },
+                  ],
                 }
               : { found: 0, hits: [] };
           }),
@@ -191,7 +201,9 @@ describe('usePublicMultiSearch', () => {
       expect(searches[0].page).toBe(2);
       return {
         ok: true,
-        json: async () => ({ results: [{ found: 5, hits: [{ document: { id: 'documents-2' }, text_match: 90 }] }] }),
+        json: async () => ({
+          results: [{ found: 5, hits: [{ document: { id: 'documents-2' }, text_match: 90 }] }],
+        }),
       };
     });
 
@@ -298,7 +310,9 @@ describe('usePublicMultiSearch', () => {
     await flushPromises();
     // No filter yet: every collection uses the browse/preview page size.
     let body = JSON.parse(mockFetch.mock.calls[0][1].body);
-    expect(body.searches.find((s: { collection: string }) => s.collection === 'documents').per_page).toBe(5);
+    expect(
+      body.searches.find((s: { collection: string }) => s.collection === 'documents').per_page,
+    ).toBe(5);
 
     controller.toggleCollection('documents');
     await flushPromises();
@@ -354,7 +368,9 @@ describe('usePublicMultiSearch', () => {
     await flushPromises();
 
     const body = JSON.parse(mockFetch.mock.lastCall?.[1].body);
-    const byCollection = Object.fromEntries(body.searches.map((s: { collection: string }) => [s.collection, s]));
+    const byCollection = Object.fromEntries(
+      body.searches.map((s: { collection: string }) => [s.collection, s]),
+    );
 
     expect(byCollection.documents).toMatchObject({
       query_by: 'title,summary,content_type,document_year,document_date_formatted',

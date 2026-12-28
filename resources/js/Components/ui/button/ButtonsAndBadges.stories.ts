@@ -60,46 +60,50 @@ const meta = preview.meta({
 
 export default meta;
 
-export const ButtonPlayground = meta.type<{
-  args: {
-    label: string;
-    variant: NonNullable<ButtonVariants['variant']>;
-    voice: NonNullable<ButtonVariants['voice']>;
-    size: NonNullable<ButtonVariants['size']>;
-    disabled: boolean;
-    loading: boolean;
-    withIcon: boolean;
-  };
-}>().story({
-  argTypes: {
-    label: { control: 'text' },
-    variant: { control: 'select', options: BUTTON_VARIANTS },
-    voice: { control: 'inline-radio', options: ['sentence', 'brand', 'plain'] },
-    size: { control: 'select', options: BUTTON_SIZES },
-    disabled: { control: 'boolean' },
-    loading: { control: 'boolean' },
-    withIcon: { control: 'boolean' },
-  },
-  args: {
-    label: 'Išsaugoti pakeitimus',
-    variant: 'brand',
-    voice: 'brand',
-    size: 'default',
-    disabled: false,
-    loading: false,
-    withIcon: true,
-  },
-  parameters: {
-    controls: { include: ['label', 'variant', 'voice', 'size', 'disabled', 'loading', 'withIcon'] },
-  },
-  render: args => ({
-    components: { Button, ChevronsUpDown, Plus },
-    setup() {
-      const isIcon = () => args.size.startsWith('icon');
-
-      return { args, isIcon };
+export const ButtonPlayground = meta
+  .type<{
+    args: {
+      label: string;
+      variant: NonNullable<ButtonVariants['variant']>;
+      voice: NonNullable<ButtonVariants['voice']>;
+      size: NonNullable<ButtonVariants['size']>;
+      disabled: boolean;
+      loading: boolean;
+      withIcon: boolean;
+    };
+  }>()
+  .story({
+    argTypes: {
+      label: { control: 'text' },
+      variant: { control: 'select', options: BUTTON_VARIANTS },
+      voice: { control: 'inline-radio', options: ['sentence', 'brand', 'plain'] },
+      size: { control: 'select', options: BUTTON_SIZES },
+      disabled: { control: 'boolean' },
+      loading: { control: 'boolean' },
+      withIcon: { control: 'boolean' },
     },
-    template: `
+    args: {
+      label: 'Išsaugoti pakeitimus',
+      variant: 'brand',
+      voice: 'brand',
+      size: 'default',
+      disabled: false,
+      loading: false,
+      withIcon: true,
+    },
+    parameters: {
+      controls: {
+        include: ['label', 'variant', 'voice', 'size', 'disabled', 'loading', 'withIcon'],
+      },
+    },
+    render: (args) => ({
+      components: { Button, ChevronsUpDown, Plus },
+      setup() {
+        const isIcon = () => args.size.startsWith('icon');
+
+        return { args, isIcon };
+      },
+      template: `
       <div :class="args.variant === 'brand-outline-on-dark' ? 'inline-block rounded-md bg-ink p-4' : 'inline-block'">
         <Button
           type="button"
@@ -116,35 +120,37 @@ export const ButtonPlayground = meta.type<{
         </Button>
       </div>
     `,
-  }),
-});
+    }),
+  });
 
-export const BadgePlayground = meta.type<{
-  args: {
-    label: string;
-    variant: NonNullable<BadgeVariants['variant']>;
-    voice: NonNullable<BadgeVariants['voice']>;
-  };
-}>().story({
-  argTypes: {
-    label: { control: 'text' },
-    variant: { control: 'select', options: BADGE_VARIANTS },
-    voice: { control: 'inline-radio', options: ['sentence', 'brand'] },
-  },
-  args: {
-    label: 'VU SA MIF',
-    variant: 'secondary',
-    voice: 'sentence',
-  },
-  parameters: {
-    controls: { include: ['label', 'variant', 'voice'] },
-  },
-  render: args => ({
-    components: { Badge },
-    setup: () => ({ args }),
-    template: '<Badge :variant="args.variant" :voice="args.voice">{{ args.label }}</Badge>',
-  }),
-});
+export const BadgePlayground = meta
+  .type<{
+    args: {
+      label: string;
+      variant: NonNullable<BadgeVariants['variant']>;
+      voice: NonNullable<BadgeVariants['voice']>;
+    };
+  }>()
+  .story({
+    argTypes: {
+      label: { control: 'text' },
+      variant: { control: 'select', options: BADGE_VARIANTS },
+      voice: { control: 'inline-radio', options: ['sentence', 'brand'] },
+    },
+    args: {
+      label: 'VU SA MIF',
+      variant: 'secondary',
+      voice: 'sentence',
+    },
+    parameters: {
+      controls: { include: ['label', 'variant', 'voice'] },
+    },
+    render: (args) => ({
+      components: { Badge },
+      setup: () => ({ args }),
+      template: '<Badge :variant="args.variant" :voice="args.voice">{{ args.label }}</Badge>',
+    }),
+  });
 
 /** Fixed overview of every button variant, voice and size. */
 export const AllButtons = meta.story({

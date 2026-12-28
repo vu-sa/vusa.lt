@@ -4,7 +4,7 @@
     v-if="isStaging"
     data-slot="staging-watermark"
     aria-hidden="true"
-    class="pointer-events-none fixed inset-0 z-[100] select-none bg-status-attention opacity-[0.06] print:hidden dark:opacity-[0.075]"
+    class="pointer-events-none fixed inset-0 z-[100] bg-status-attention opacity-[0.06] select-none dark:opacity-[0.075] print:hidden"
     :style="{
       maskImage: tile,
       WebkitMaskImage: tile,

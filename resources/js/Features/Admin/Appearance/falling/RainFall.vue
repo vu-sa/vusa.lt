@@ -13,17 +13,20 @@ import { ref } from 'vue';
 
 import { particleCount, useFallingCanvas, type FallingParticle } from './useFallingCanvas';
 
-const props = withDefaults(defineProps<{
-  /** 0 none, 1 light, 2 moderate, 3 heavy — as the weather reports it. */
-  intensity: number;
-  /** Wind in m/s; it slants the rain. */
-  wind?: number;
-  /** Share of the drops to draw: a working page gets fewer. */
-  density?: number;
-}>(), {
-  wind: 0,
-  density: 1,
-});
+const props = withDefaults(
+  defineProps<{
+    /** 0 none, 1 light, 2 moderate, 3 heavy — as the weather reports it. */
+    intensity: number;
+    /** Wind in m/s; it slants the rain. */
+    wind?: number;
+    /** Share of the drops to draw: a working page gets fewer. */
+    density?: number;
+  }>(),
+  {
+    wind: 0,
+    density: 1,
+  },
+);
 
 interface Drop extends FallingParticle {
   /** 0 far, 1 near: near drops are longer, faster and clearer. */

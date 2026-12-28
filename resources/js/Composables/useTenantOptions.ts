@@ -1,6 +1,6 @@
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { TenantType } from '@/Types/enums';
 
@@ -31,7 +31,9 @@ export function useTenantOptions(prependOptions?: TenantOption[]) {
     // subdomain of their own to switch to. This used to also carry an unexplained
     // `tenant.id <= 17` cut-off, which would have silently hidden the 18th padalinys.
     const tenantOptions = page.props.tenants
-      .filter(tenant => tenant.type === TenantType.Padalinys || tenant.type === TenantType.Pagrindinis)
+      .filter(
+        (tenant) => tenant.type === TenantType.Padalinys || tenant.type === TenantType.Pagrindinis,
+      )
       .map((tenant): TenantOption => ({
         // The unit's name is whatever follows "atstovybė " in its full name — but the main
         // tenant *is* "Vilniaus universiteto Studentų atstovybė", so nothing follows and the
@@ -58,20 +60,16 @@ export function useTenantOptions(prependOptions?: TenantOption[]) {
 
   /** The other tenant's subdomain URL, at the destination declared by the current page. */
   const tenantSwitchUrl = (key: string | string[]): string => {
-    let alias: string = Array.isArray(key) ? key[0] ?? '' : key;
+    let alias: string = Array.isArray(key) ? (key[0] ?? '') : key;
 
-    const hostWithoutSubdomain = window.location.host
-      .split('.')
-      .slice(1)
-      .join('.');
+    const hostWithoutSubdomain = window.location.host.split('.').slice(1).join('.');
 
     if (alias === 'vusa') {
       alias = 'www';
     }
 
-    const path = page.props.tenantSwitchTarget === 'same-page'
-      ? page.url
-      : `/${page.props.app.locale}`;
+    const path =
+      page.props.tenantSwitchTarget === 'same-page' ? page.url : `/${page.props.app.locale}`;
 
     return `${window.location.protocol}//${alias}.${hostWithoutSubdomain}${path}`;
   };
@@ -80,12 +78,13 @@ export function useTenantOptions(prependOptions?: TenantOption[]) {
     window.location.href = tenantSwitchUrl(key);
   };
 
-  const currentLabel = (mainTenantLabel?: string) => computed(() => {
-    if (page.props.tenant?.alias === 'vusa') {
-      return $t(mainTenantLabel ?? 'Padaliniai');
-    }
-    return $t(page.props.tenant?.shortname?.split(' ').pop() ?? 'Padaliniai');
-  });
+  const currentLabel = (mainTenantLabel?: string) =>
+    computed(() => {
+      if (page.props.tenant?.alias === 'vusa') {
+        return $t(mainTenantLabel ?? 'Padaliniai');
+      }
+      return $t(page.props.tenant?.shortname?.split(' ').pop() ?? 'Padaliniai');
+    });
 
   return {
     options,

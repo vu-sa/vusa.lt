@@ -1,5 +1,9 @@
 export function scopedGlobals() {
-  const originals: Array<{ target: object; name: string; descriptor: PropertyDescriptor | undefined }> = [];
+  const originals: Array<{
+    target: object;
+    name: string;
+    descriptor: PropertyDescriptor | undefined;
+  }> = [];
 
   function stubProperty(target: object, name: string, value: unknown) {
     originals.push({ target, name, descriptor: Object.getOwnPropertyDescriptor(target, name) });
@@ -14,8 +18,7 @@ export function scopedGlobals() {
     for (const { target, name, descriptor } of originals.reverse()) {
       if (descriptor) {
         Object.defineProperty(target, name, descriptor);
-      }
-      else {
+      } else {
         Reflect.deleteProperty(target, name);
       }
     }

@@ -25,7 +25,8 @@ const states = {
 
 type State = keyof typeof states;
 
-const rows = (state: State) => state === 'trash' ? eventTrash : state === 'empty' ? [] : eventRows;
+const rows = (state: State) =>
+  state === 'trash' ? eventTrash : state === 'empty' ? [] : eventRows;
 
 /**
  * Website editors use this admin collection to find calendar entries, preview events and manage publication.
@@ -41,12 +42,17 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     trashRows: eventTrash,
     rememberedSort: 'date:asc',
     sharedProps: () => ({ eventTypes }),
-    props: state => ({ calendar: paginated(state === 'noMatch' ? [] : rows(state)), eventTypes, deletedCount: eventTrash.length }),
-    routes: state => databaseCollection('calendar', state === 'loading' ? 'pending' : rows(state), row => ({
-      event_type_id: row.event_type_id !== null ? String(row.event_type_id) : '',
-      is_draft: row.is_draft ? '1' : '0',
-      untyped: row.event_type_id === null ? 'true' : 'false',
-    })),
+    props: (state) => ({
+      calendar: paginated(state === 'noMatch' ? [] : rows(state)),
+      eventTypes,
+      deletedCount: eventTrash.length,
+    }),
+    routes: (state) =>
+      databaseCollection('calendar', state === 'loading' ? 'pending' : rows(state), (row) => ({
+        event_type_id: row.event_type_id !== null ? String(row.event_type_id) : '',
+        is_draft: row.is_draft ? '1' : '0',
+        untyped: row.event_type_id === null ? 'true' : 'false',
+      })),
   }),
   title: 'Admin/Content/Calendar event list',
   component: IndexCalendarEvents as Component,

@@ -7,9 +7,9 @@
       :show-close-button="false"
       :class="[
         dockedDialogClass,
-        'fixed bottom-0 top-auto left-0 flex h-[90dvh] w-full max-w-none',
+        'fixed top-auto bottom-0 left-0 flex h-[90dvh] w-full max-w-none',
         'translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0',
-        'md:bottom-auto md:top-1/2 md:left-1/2 md:h-[85dvh] md:w-[calc(100%-2rem)]',
+        'md:top-1/2 md:bottom-auto md:left-1/2 md:h-[85dvh] md:w-[calc(100%-2rem)]',
         'md:max-w-5xl md:-translate-x-1/2 md:-translate-y-1/2',
       ]"
       @open-auto-focus.prevent
@@ -32,7 +32,9 @@
         />
       </div>
 
-      <DialogFooter class="flex-row flex-wrap items-center justify-between gap-3 border-t px-3 py-3 sm:px-5">
+      <DialogFooter
+        class="flex-row flex-wrap items-center justify-between gap-3 border-t px-3 py-3 sm:px-5"
+      >
         <Button
           v-if="clearLabel && initialHits?.length"
           variant="ghost"
@@ -50,7 +52,12 @@
           <Button variant="outline" voice="sentence" @click="cancel">
             {{ $t('common.cancel') }}
           </Button>
-          <Button variant="brand" voice="sentence" :disabled="!allowEmpty && selectedCount === 0" @click="confirm">
+          <Button
+            variant="brand"
+            voice="sentence"
+            :disabled="!allowEmpty && selectedCount === 0"
+            @click="confirm"
+          >
             {{ confirmLabel ?? $t('Pridėti pasirinktus') }}
           </Button>
         </div>
@@ -60,9 +67,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, shallowRef, watch } from 'vue';
 
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { Button } from '@/Components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -72,9 +81,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/Components/ui/dialog';
-import { Button } from '@/Components/ui/button';
 import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 const props = defineProps<{
   open: boolean;
@@ -92,7 +99,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [open: boolean];
-  'confirm': [hits: NormalizedSearchHit[]];
+  confirm: [hits: NormalizedSearchHit[]];
 }>();
 
 // Map retains selected hit objects in selection order even after a new search hides them.
@@ -105,7 +112,7 @@ watch(
   () => props.open,
   (open) => {
     if (open) {
-      selected.value = new Map((props.initialHits ?? []).map(hit => [hit.id, hit]));
+      selected.value = new Map((props.initialHits ?? []).map((hit) => [hit.id, hit]));
     }
   },
   { immediate: true },
@@ -115,8 +122,7 @@ const onToggle = (hit: NormalizedSearchHit) => {
   const next = new Map(selected.value);
   if (next.has(hit.id)) {
     next.delete(hit.id);
-  }
-  else {
+  } else {
     if (!props.multiple) {
       next.clear();
     }

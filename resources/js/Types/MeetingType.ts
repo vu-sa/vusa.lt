@@ -7,7 +7,7 @@ export const MeetingType = {
   Email: 'email',
 } as const;
 
-export type MeetingTypeValue = typeof MeetingType[keyof typeof MeetingType] | null;
+export type MeetingTypeValue = (typeof MeetingType)[keyof typeof MeetingType] | null;
 
 export interface MeetingTypeOption {
   value: MeetingTypeValue;

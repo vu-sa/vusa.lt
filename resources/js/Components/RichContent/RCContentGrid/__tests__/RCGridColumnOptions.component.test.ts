@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
 
-import RCGridColumnOptions from '../RCGridColumnOptions.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import RCGridColumnOptions from '../RCGridColumnOptions.vue';
 
 const stubs = {
   ...commonStubs,
@@ -14,7 +14,8 @@ const stubs = {
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -72,9 +73,15 @@ describe('RCGridColumnOptions', () => {
     hotspots.openPopover('grid-1:col-0-0');
     await wrapper.vm.$nextTick();
 
-    const buttons = wrapper.findAll('button').filter(b => b.text().includes('rich-content.move_left') || b.text().includes('rich-content.move_right'));
-    const moveLeft = buttons.find(b => b.text().includes('rich-content.move_left'))!;
-    const moveRight = buttons.find(b => b.text().includes('rich-content.move_right'))!;
+    const buttons = wrapper
+      .findAll('button')
+      .filter(
+        (b) =>
+          b.text().includes('rich-content.move_left') ||
+          b.text().includes('rich-content.move_right'),
+      );
+    const moveLeft = buttons.find((b) => b.text().includes('rich-content.move_left'))!;
+    const moveRight = buttons.find((b) => b.text().includes('rich-content.move_right'))!;
     expect(moveLeft.attributes('disabled')).toBeDefined();
     expect(moveRight.attributes('disabled')).toBeUndefined();
 
@@ -94,7 +101,9 @@ describe('RCGridColumnOptions', () => {
     hotspots.openPopover('grid-1:col-0-0');
     await wrapper.vm.$nextTick();
 
-    const removeButtons = wrapper.findAll('button').filter(b => b.text().includes('common.remove_column'));
+    const removeButtons = wrapper
+      .findAll('button')
+      .filter((b) => b.text().includes('common.remove_column'));
     expect(removeButtons[0]!.attributes('disabled')).toBeDefined();
   });
 
@@ -103,7 +112,9 @@ describe('RCGridColumnOptions', () => {
     hotspots.openPopover('grid-1:col-0-0');
     await wrapper.vm.$nextTick();
 
-    const removeButtons = wrapper.findAll('button').filter(b => b.text().includes('common.remove_column'));
+    const removeButtons = wrapper
+      .findAll('button')
+      .filter((b) => b.text().includes('common.remove_column'));
     await removeButtons[0]!.trigger('click');
     expect(wrapper.emitted('remove')).toBeTruthy();
   });

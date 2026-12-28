@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import MemberTermsSummary from '@/Components/Users/MemberTermsSummary.vue';
@@ -51,7 +51,9 @@ describe('MemberTermsSummary.vue', () => {
       global: { stubs },
     });
 
-    const sections = wrapper.findAll('[data-testid="member-terms-list"] section').map(section => section.text());
+    const sections = wrapper
+      .findAll('[data-testid="member-terms-list"] section')
+      .map((section) => section.text());
 
     expect(sections).toHaveLength(2);
     expect(sections[0]).toContain('Parlamentas');
@@ -74,7 +76,11 @@ describe('MemberTermsSummary.vue', () => {
 
   it('shows only the total for a former member', () => {
     const wrapper = mount(MemberTermsSummary, {
-      props: { duties: [term('Valdyba', '2019-07-01', '2020-06-30')], currentCount: 0, totalCount: 1 },
+      props: {
+        duties: [term('Valdyba', '2019-07-01', '2020-06-30')],
+        currentCount: 0,
+        totalCount: 1,
+      },
       global: { stubs },
     });
 
@@ -84,17 +90,22 @@ describe('MemberTermsSummary.vue', () => {
   it('renders an avatar per line when user data is supplied', () => {
     const wrapper = mount(MemberTermsSummary, {
       props: {
-        duties: [{
-          label: 'Ieva Petrauskaitė',
-          user: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: '/photos/ieva.jpg' },
-          pivot: { start_date: '2026-07-01', end_date: null },
-        }],
+        duties: [
+          {
+            label: 'Ieva Petrauskaitė',
+            user: { id: 'u1', name: 'Ieva Petrauskaitė', profile_photo_path: '/photos/ieva.jpg' },
+            pivot: { start_date: '2026-07-01', end_date: null },
+          },
+        ],
         currentCount: 1,
         totalCount: 1,
       },
       global: { stubs },
     });
 
-    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({ id: 'u1', profile_photo_path: '/photos/ieva.jpg' });
+    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({
+      id: 'u1',
+      profile_photo_path: '/photos/ieva.jpg',
+    });
   });
 });

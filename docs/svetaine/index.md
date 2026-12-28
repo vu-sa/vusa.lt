@@ -17,20 +17,20 @@ kalendoriui, meniu, baneriams ir failams. Kiekvienas padalinys tvarko savo sveta
 Kiekviena skiltis rodoma tik turintiems teisę matyti tos rūšies įrašus. Apžvalga rodoma turintiems
 teisę matyti puslapius.
 
-| Skiltis | Adresas |
-|---|---|
-| Apžvalga | `/mano/dashboard/svetaine` |
-| Puslapiai | `/mano/pages` |
-| Naujienos | `/mano/news` |
-| Kalendorius | `/mano/calendar` |
-| Baneriai | `/mano/banners` |
-| Navigacija | `/mano/navigation` |
-| Greitosios nuorodos | `/mano/quickLinks` |
-| Renginių tipai | `/mano/eventTypes` |
-| Žymos | `/mano/tags` |
-| Failai | `/mano/files` |
-| Dokumentai | `/mano/documents` |
-| Studijų rinkiniai | `/mano/studySets` |
+| Skiltis             | Adresas                    |
+| ------------------- | -------------------------- |
+| Apžvalga            | `/mano/dashboard/svetaine` |
+| Puslapiai           | `/mano/pages`              |
+| Naujienos           | `/mano/news`               |
+| Kalendorius         | `/mano/calendar`           |
+| Baneriai            | `/mano/banners`            |
+| Navigacija          | `/mano/navigation`         |
+| Greitosios nuorodos | `/mano/quickLinks`         |
+| Renginių tipai      | `/mano/eventTypes`         |
+| Žymos               | `/mano/tags`               |
+| Failai              | `/mano/files`              |
+| Dokumentai          | `/mano/documents`          |
+| Studijų rinkiniai   | `/mano/studySets`          |
 
 Dokumentų skiltis aprašyta ViSAK skyriuje: [Dokumentai](/visak/dokumentai).
 

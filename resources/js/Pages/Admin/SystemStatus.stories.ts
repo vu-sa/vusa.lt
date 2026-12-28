@@ -1,13 +1,21 @@
-import type { Component } from 'vue';
 import { expect, userEvent, within } from 'storybook/test';
-
-import SystemStatus from './SystemStatus.vue';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { adminPage } from '@/mocks/adminPageStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
-const healthyWork = { status: 'healthy', message: null, problems: [], details: [{ key: 'Nepavykusios užduotys', value: '0' }, { key: 'Paskutinė kopija', value: '2026-12-27 01:31' }] };
+import SystemStatus from './SystemStatus.vue';
+
+const healthyWork = {
+  status: 'healthy',
+  message: null,
+  problems: [],
+  details: [
+    { key: 'Nepavykusios užduotys', value: '0' },
+    { key: 'Paskutinė kopija', value: '2026-12-27 01:31' },
+  ],
+};
 const status = {
   redis: { status: 'healthy', version: '7.2' },
   database: { status: 'healthy', tables: 148 },
@@ -17,9 +25,28 @@ const status = {
   background_work: healthyWork,
 };
 const problems = [
-  { name: 'database-backup', state: 'failing', last_success: '2026-12-25T01:31:00Z', last_failure: '2026-12-27T01:30:00Z', error: 'Creating database backup...\nNot enough disk space for a backup: 310 MB free, 512 MB needed.' },
-  { name: 'fetch-mailing-list-archives', state: 'skipped', last_success: '2026-12-26T22:00:00Z', last_failure: null, error: null },
-  { name: 'rep-metric-snapshot', state: 'late', last_success: null, last_failure: null, error: null },
+  {
+    name: 'database-backup',
+    state: 'failing',
+    last_success: '2026-12-25T01:31:00Z',
+    last_failure: '2026-12-27T01:30:00Z',
+    error:
+      'Creating database backup...\nNot enough disk space for a backup: 310 MB free, 512 MB needed.',
+  },
+  {
+    name: 'fetch-mailing-list-archives',
+    state: 'skipped',
+    last_success: '2026-12-26T22:00:00Z',
+    last_failure: null,
+    error: null,
+  },
+  {
+    name: 'rep-metric-snapshot',
+    state: 'late',
+    last_success: null,
+    last_failure: null,
+    error: null,
+  },
 ];
 
 /**
@@ -39,7 +66,17 @@ export default meta;
 export const Default = meta.story();
 
 export const BackgroundProblems = meta.story({
-  args: { status: { ...status, background_work: { ...healthyWork, status: 'warning', message: '3 darbai reikalauja dėmesio', problems } } },
+  args: {
+    status: {
+      ...status,
+      background_work: {
+        ...healthyWork,
+        status: 'warning',
+        message: '3 darbai reikalauja dėmesio',
+        problems,
+      },
+    },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const error = await canvas.findByText(/Not enough disk space/);
@@ -50,6 +87,13 @@ export const BackgroundProblems = meta.story({
   },
 });
 
-export const BackgroundProblemsPhone = meta.story({ ...phoneStory, args: BackgroundProblems.input.args });
+export const BackgroundProblemsPhone = meta.story({
+  ...phoneStory,
+  args: BackgroundProblems.input.args,
+});
 
-export const BackgroundProblemsDarkCheck = meta.story({ args: BackgroundProblems.input.args, globals: { theme: 'dark' }, tags: ['variant', 'dark-check'] });
+export const BackgroundProblemsDarkCheck = meta.story({
+  args: BackgroundProblems.input.args,
+  globals: { theme: 'dark' },
+  tags: ['variant', 'dark-check'],
+});

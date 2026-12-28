@@ -12,7 +12,12 @@ import { publicPageProps, type publicTenants } from './publicPageProps';
 import { publicSearchRoutes } from './publicSearch';
 import { storyLocale } from './storyLocale';
 
-const VISITOR_STORAGE = ['vusa-show-filters-expanded', 'document-search-state', 'meeting-search-state', 'institution-search-state'];
+const VISITOR_STORAGE = [
+  'vusa-show-filters-expanded',
+  'document-search-state',
+  'meeting-search-state',
+  'institution-search-state',
+];
 
 interface PublicPageOptions {
   /** The Inertia component name, e.g. `Public/NewsArchive`; some chrome depends on it. */
@@ -28,37 +33,64 @@ interface PublicPageOptions {
 }
 
 /** What a public page gets from the site around it, without the header and footer: props, requests and clean visitor storage. */
-export const publicStage = ({ component = '', tenant, path = 'lt', otherLangURL = '/en', pageProps, apiRoutes }: PublicPageOptions = {}): Decorator => (_story, { parameters }) => {
-  const PublicStage = defineComponent({
-    setup(_, { slots }) {
-      const defaults = publicPageProps(parameters.tenant ?? tenant);
-      const [url, otherURL] = storyLocale.value === 'lt' ? [`/${path}`, otherLangURL] : [otherLangURL, `/${path}`];
-      const props = { ...defaults, app: { ...defaults.app, path: url.slice(1) }, otherLangURL: otherURL, ...pageProps, ...parameters.pageProps };
-      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? url, component, props }));
-      const fetchSpy = stubApi(undefined, { ...publicSearchRoutes({}), ...apiRoutes, ...parameters.apiRoutes });
-      Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false, ...parameters.inertia });
+export const publicStage =
+  ({
+    component = '',
+    tenant,
+    path = 'lt',
+    otherLangURL = '/en',
+    pageProps,
+    apiRoutes,
+  }: PublicPageOptions = {}): Decorator =>
+  (_story, { parameters }) => {
+    const PublicStage = defineComponent({
+      setup(_, { slots }) {
+        const defaults = publicPageProps(parameters.tenant ?? tenant);
+        const [url, otherURL] =
+          storyLocale.value === 'lt' ? [`/${path}`, otherLangURL] : [otherLangURL, `/${path}`];
+        const props = {
+          ...defaults,
+          app: { ...defaults.app, path: url.slice(1) },
+          otherLangURL: otherURL,
+          ...pageProps,
+          ...parameters.pageProps,
+        };
+        usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? url, component, props }));
+        const fetchSpy = stubApi(undefined, {
+          ...publicSearchRoutes({}),
+          ...apiRoutes,
+          ...parameters.apiRoutes,
+        });
+        Object.assign(inertiaLoading, {
+          deferred: false,
+          infiniteScroll: false,
+          ...parameters.inertia,
+        });
 
-      const consent = useCookieConsent();
-      if (parameters.consentUndecided) consent.reopen();
-      else consent.acknowledge();
-      VISITOR_STORAGE.forEach(key => localStorage.removeItem(key));
+        const consent = useCookieConsent();
+        if (parameters.consentUndecided) consent.reopen();
+        else consent.acknowledge();
+        VISITOR_STORAGE.forEach((key) => localStorage.removeItem(key));
 
-      const clearAddress = trackPageAddress();
+        const clearAddress = trackPageAddress();
 
-      onBeforeUnmount(() => {
-        fetchSpy.mockRestore();
-        Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false });
-        clearAddress();
-      });
+        onBeforeUnmount(() => {
+          fetchSpy.mockRestore();
+          Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false });
+          clearAddress();
+        });
 
-      return () => slots.default?.();
-    },
-  });
+        return () => slots.default?.();
+      },
+    });
 
-  return { components: { PublicStage }, template: '<PublicStage><story /></PublicStage>' };
-};
+    return { components: { PublicStage }, template: '<PublicStage><story /></PublicStage>' };
+  };
 
-const publicLayout: Decorator = () => ({ components: { PublicLayout }, template: '<PublicLayout><story /></PublicLayout>' });
+const publicLayout: Decorator = () => ({
+  components: { PublicLayout },
+  template: '<PublicLayout><story /></PublicLayout>',
+});
 
 /** Spread into the meta of a whole public page: the real layout around it, framed on Docs. */
 export const publicPage = (options?: PublicPageOptions) => ({

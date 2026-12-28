@@ -18,12 +18,16 @@
       <span class="whitespace-nowrap">{{ visibleLabel }}</span>
     </template>
     <template #trigger-empty>
-      <span class="flex size-6 items-center justify-center border border-dashed border-muted-foreground/50">
+      <span
+        class="flex size-6 items-center justify-center border border-dashed border-muted-foreground/50"
+      >
         <UserPlus class="size-3.5" aria-hidden="true" />
       </span>
     </template>
     <template v-if="!avatarsOnly" #trigger-suffix>
-      <span v-if="holders.length === 1" class="hidden max-w-40 truncate sm:inline">{{ holders[0]!.name }}</span>
+      <span v-if="holders.length === 1" class="hidden max-w-40 truncate sm:inline">{{
+        holders[0]!.name
+      }}</span>
     </template>
 
     <template #user-additional-info="{ user }">
@@ -55,7 +59,13 @@
     </template>
 
     <template #popover-footer>
-      <PopoverFooterAction v-if="canManage" voice="sentence" class="border-t border-border" data-slot="duty-holders-assign" @click="assign">
+      <PopoverFooterAction
+        v-if="canManage"
+        voice="sentence"
+        class="border-t border-border"
+        data-slot="duty-holders-assign"
+        @click="assign"
+      >
         <UserPlus class="size-4" aria-hidden="true" />
         {{ $t('Pridėti asmenį') }}
       </PopoverFooterAction>
@@ -76,21 +86,24 @@ import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 /** Who holds a duty, behind its avatars: each holder's term can be edited from here. */
-const props = withDefaults(defineProps<{
-  holders: UserWithPivot[];
-  canManage?: boolean;
-  max?: number;
-  /** Without the "Užima" label and name, for narrow rows. */
-  avatarsOnly?: boolean;
-  newTab?: boolean;
-}>(), {
-  max: 4,
-});
+const props = withDefaults(
+  defineProps<{
+    holders: UserWithPivot[];
+    canManage?: boolean;
+    max?: number;
+    /** Without the "Užima" label and name, for narrow rows. */
+    avatarsOnly?: boolean;
+    newTab?: boolean;
+  }>(),
+  {
+    max: 4,
+  },
+);
 
 const emit = defineEmits<{
-  'assign': [];
+  assign: [];
   'edit-term': [user: UserWithPivot];
-  'opened': [];
+  opened: [];
 }>();
 
 const open = ref(false);
@@ -100,11 +113,16 @@ watch(open, (value) => {
   }
 });
 
-const visibleLabel = computed(() => props.holders.length > 2 ? `${$t('Užima')} ${props.holders.length}` : $t('Užima'));
+const visibleLabel = computed(() =>
+  props.holders.length > 2 ? `${$t('Užima')} ${props.holders.length}` : $t('Užima'),
+);
 
-const triggerLabel = computed(() => `${visibleLabel.value}: ${props.holders.length
-  ? props.holders.map(user => user.name).join(', ')
-  : $t('Neužimta')}`);
+const triggerLabel = computed(
+  () =>
+    `${visibleLabel.value}: ${
+      props.holders.length ? props.holders.map((user) => user.name).join(', ') : $t('Neužimta')
+    }`,
+);
 
 const editTerm = (user: UserWithPivot) => {
   open.value = false;

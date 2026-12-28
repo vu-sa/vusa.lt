@@ -19,6 +19,7 @@ use App\Notifications\SupportRequestStatusChangedNotification;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\SupportRequests\SupportRequestPresenter;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -63,20 +64,19 @@ class SupportRequestController extends AdminController
     }
 
     #[Authorize('update', 'support_request')]
-    public function edit(SupportRequest $supportRequest): Response
+    public function edit(Request $request, SupportRequest $supportRequest): Response
     {
+        $user = $request->user();
+
         return Inertia::render('Admin/SupportRequests/EditSupportRequest', [
-            ...$this->showPayload($supportRequest),
-            'isEditing' => true,
+            'supportRequest' => SupportRequestPresenter::record($this->loadDetails($supportRequest), $user),
+            ...MySupportRequestController::formOptions($user, $supportRequest),
         ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function showPayload(SupportRequest $supportRequest): array
+    private function loadDetails(SupportRequest $supportRequest): SupportRequest
     {
-        $supportRequest->load([
+        return $supportRequest->load([
             'creator:id,name,profile_photo_path',
             'assignedTo:id,name,profile_photo_path',
             'type',
@@ -87,6 +87,14 @@ class SupportRequestController extends AdminController
             'involvedUsers:users.id,users.name,users.profile_photo_path',
             'media',
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function showPayload(SupportRequest $supportRequest): array
+    {
+        $this->loadDetails($supportRequest);
 
         $user = auth()->user();
         abort_unless($user instanceof User, 403);

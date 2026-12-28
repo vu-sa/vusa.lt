@@ -1,7 +1,12 @@
 <template>
   <tr
     data-slot="table-row"
-    :class="cn('border-b border-border/60 transition-colors last:border-b-0 hover:bg-secondary/40 data-[state=selected]:bg-brand/5', props.class)"
+    :class="
+      cn(
+        'border-b border-border/60 transition-colors last:border-b-0 hover:bg-secondary/40 data-[state=selected]:bg-brand/5',
+        props.class,
+      )
+    "
   >
     <slot />
   </tr>

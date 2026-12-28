@@ -36,7 +36,7 @@ const meta = preview.meta({
       setup() {
         function toggle(value: string): void {
           const next = args.selected.includes(value)
-            ? args.selected.filter(item => item !== value)
+            ? args.selected.filter((item) => item !== value)
             : [...args.selected, value];
           Object.assign(args, { selected: next });
           updateArgs({ selected: next });
@@ -87,7 +87,9 @@ export const WithSelection = meta.story({
     const count = await body.findByText('(3)');
     await waitFor(() => expect(count).toBeVisible());
     await userEvent.click(await body.findByRole('button', { name: 'Išvalyti' }));
-    await waitFor(() => expect(body.queryByRole('button', { name: 'Išvalyti' })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(body.queryByRole('button', { name: 'Išvalyti' })).not.toBeInTheDocument(),
+    );
   },
 });
 

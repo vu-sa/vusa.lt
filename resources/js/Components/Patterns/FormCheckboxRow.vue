@@ -1,12 +1,14 @@
 <template>
   <label
     :for="id"
-    :class="cn(
-      'flex cursor-pointer gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
-      hint ? 'items-start' : 'items-center',
-      disabled && 'cursor-not-allowed',
-      props.class,
-    )"
+    :class="
+      cn(
+        'flex cursor-pointer gap-3 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-foreground/[0.05]',
+        hint ? 'items-start' : 'items-center',
+        disabled && 'cursor-not-allowed',
+        props.class,
+      )
+    "
     data-slot="form-checkbox-row"
   >
     <Checkbox
@@ -17,8 +19,13 @@
       @update:model-value="model = $event === true"
     />
     <span class="flex flex-col gap-0.5">
-      <span :class="['text-sm leading-5 font-semibold text-foreground', disabled && 'opacity-60']">{{ label }}</span>
-      <span v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">{{ hint }}</span>
+      <span
+        :class="['text-sm leading-5 font-semibold text-foreground', disabled && 'opacity-60']"
+        >{{ label }}</span
+      >
+      <span v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">{{
+        hint
+      }}</span>
     </span>
   </label>
 </template>

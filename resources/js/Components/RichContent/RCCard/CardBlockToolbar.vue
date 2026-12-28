@@ -1,10 +1,16 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
-    @move-up="$emit('move-up')" @move-down="$emit('move-down')"
-    @delete="$emit('delete')" @open-form="$emit('open-form')"
+    @move-up="$emit('move-up')"
+    @move-down="$emit('move-down')"
+    @delete="$emit('delete')"
+    @open-form="$emit('open-form')"
   >
     <div class="flex flex-col gap-3">
       <div v-if="allowedWidths.length > 1" class="flex items-center justify-between gap-2">
@@ -17,15 +23,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted } from 'vue';
 
-import type { ShadcnCard } from '@/Types/contentParts';
 import { FieldLabel } from '@/Components/ui/field';
+import type { ShadcnCard } from '@/Types/contentParts';
 
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 import CardOptionsFields from '../Types/CardOptionsFields.vue';
 
@@ -48,16 +54,23 @@ const emit = defineEmits<{
 
 const contentType = computed(() => getContentType('shadcn-card'));
 const cardOptions = computed(() => (props.content.options ?? {}) as ShadcnCard['options']);
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => cardOptions.value.width ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => cardOptions.value.width ?? contentType.value.defaultWidth,
+);
 const options = computed<ShadcnCard['options']>({
   get: () => cardOptions.value,
-  set: value => emit('update:content', { ...props.content, options: value }),
+  set: (value) => emit('update:content', { ...props.content, options: value }),
 });
 
 onMounted(() => {
   if (!props.content.options) {
-    emit('update:content', { ...props.content, options: (contentType.value.defaultOptions?.() ?? {}) as ShadcnCard['options'] });
+    emit('update:content', {
+      ...props.content,
+      options: (contentType.value.defaultOptions?.() ?? {}) as ShadcnCard['options'],
+    });
   }
 });
 

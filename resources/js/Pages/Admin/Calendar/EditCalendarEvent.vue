@@ -20,7 +20,12 @@ import { router, usePage, type InertiaForm } from '@inertiajs/vue3';
 import type { CalendarRelatedMeeting } from '@/Components/AdminForms/Calendar/CalendarRelatedMeetingPanel.vue';
 import CalendarForm from '@/Components/AdminForms/CalendarForm.vue';
 
-const { calendar, canUpdate, availableTags = [], meeting = null } = defineProps<{
+const {
+  calendar,
+  canUpdate,
+  availableTags = [],
+  meeting = null,
+} = defineProps<{
   calendar: App.Entities.Calendar;
   canUpdate: boolean;
   eventTypes: App.Entities.EventType[];
@@ -32,12 +37,14 @@ const { calendar, canUpdate, availableTags = [], meeting = null } = defineProps<
 
 function handleUpdateCalendar(form: unknown) {
   const inertiaForm = form as InertiaForm<CalendarEventForm>;
-  inertiaForm.transform(data => ({
-    ...data,
-    _method: 'patch',
-  })).post(route('calendar.update', calendar.id), {
-    preserveScroll: true,
-    forceFormData: true,
-  });
+  inertiaForm
+    .transform((data) => ({
+      ...data,
+      _method: 'patch',
+    }))
+    .post(route('calendar.update', calendar.id), {
+      preserveScroll: true,
+      forceFormData: true,
+    });
 }
 </script>

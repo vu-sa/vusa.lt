@@ -41,26 +41,26 @@ Sukūrus problemą, atveriamas jos puslapis, kuriame galima tęsti jos sprendimo
 
 ### Ką sudaro problema
 
-| Laukas | Privaloma | Pastabos |
-|---|---|---|
-| Pavadinimas | Taip, bent viena kalba | Iki 255 simbolių |
-| Aprašymas | Taip, bent viena kalba | Kas, kur ir kada įvyko, ką tai paveikė |
-| Padalinys | Taip | Tik tas, kuriame gali kelti problemas |
-| Būsena | Taip | Nauja problema – **Atvira** |
-| Įvykio data | Taip | Numatytoji – šiandien |
-| Atlikti žingsniai, Sprendimas | Ne | Galima papildyti vėliau |
-| Atsakingas asmuo, išsprendimo data | Ne | Žr. [Būsenos](#busenos) ir [Atsakingas asmuo](#atsakingas) |
-| Kategorijos, institucijos | Ne | Institucijos – tik problemos padalinio |
+| Laukas                             | Privaloma              | Pastabos                                                   |
+| ---------------------------------- | ---------------------- | ---------------------------------------------------------- |
+| Pavadinimas                        | Taip, bent viena kalba | Iki 255 simbolių                                           |
+| Aprašymas                          | Taip, bent viena kalba | Kas, kur ir kada įvyko, ką tai paveikė                     |
+| Padalinys                          | Taip                   | Tik tas, kuriame gali kelti problemas                      |
+| Būsena                             | Taip                   | Nauja problema – **Atvira**                                |
+| Įvykio data                        | Taip                   | Numatytoji – šiandien                                      |
+| Atlikti žingsniai, Sprendimas      | Ne                     | Galima papildyti vėliau                                    |
+| Atsakingas asmuo, išsprendimo data | Ne                     | Žr. [Būsenos](#busenos) ir [Atsakingas asmuo](#atsakingas) |
+| Kategorijos, institucijos          | Ne                     | Institucijos – tik problemos padalinio                     |
 
 <DocScreenshot name="problem-form" alt="Naujos problemos forma: pavadinimas, aprašymas, atlikti žingsniai, padalinys, būsena, atsakingas asmuo, datos, kategorijos ir institucijos" caption="Problemos forma. Lietuviškas ir angliškas tekstas pildomi perjungus kalbą." />
 
 ### Būsenos {#busenos}
 
-| Būsena | Reiškia |
-|---|---|
-| **Atvira** | Problema užregistruota, bet dar nespręsta |
-| **Vykdoma** | Problema šiuo metu sprendžiama |
-| **Išspręsta** | Problema išspręsta |
+| Būsena        | Reiškia                                   |
+| ------------- | ----------------------------------------- |
+| **Atvira**    | Problema užregistruota, bet dar nespręsta |
+| **Vykdoma**   | Problema šiuo metu sprendžiama            |
+| **Išspręsta** | Problema išspręsta                        |
 
 Išsprendimo data seka būseną: pažymėjus problemą **Išspręsta** be datos, įrašoma šiandienos data,
 o grąžinus į **Atvira** ar **Vykdoma** – data išvaloma. Tai galioja ir formoje, ir problemos puslapyje.
@@ -161,14 +161,14 @@ Problemas kelia ir tvarko **studentų atstovai** ir **koordinatoriai**. Koordina
 **Atnaujinti ir tvarkyti problemų sąrašą** gauna automatiškai pagal pareigybės tipą „Koordinatorius (-ė)“ (žr.
 [Atsakomybės pagal pareigybės tipą](/pagrindai/teises#roles-pagal-pareigybes-tipa)).
 
-| Veiksmas | Bet kuris narys | Atstovai ir iniciatyvos | Problemų tvarkytojai | Pilnai administruoti ir matyti vusa.lt |
-|---|---|---|---|---|
-| Matyti visų padalinių problemas | ✓ | ✓ | ✓ | ✓ |
-| Užregistruoti problemą | – | ✓, savo padalinyje | ✓, savo padalinyje | ✓ |
-| Redaguoti ir keisti būseną | – | ✓, **bet kurią** savo padalinio | ✓, savo padalinio | ✓ |
-| Ištrinti ir atkurti | – | – | ✓, savo padalinio | ✓ |
-| Tvarkyti kategorijas | – | – | – | ✓ |
-| Galutinai ištrinti | – | – | – | ✓ |
+| Veiksmas                        | Bet kuris narys | Atstovai ir iniciatyvos         | Problemų tvarkytojai | Pilnai administruoti ir matyti vusa.lt |
+| ------------------------------- | --------------- | ------------------------------- | -------------------- | -------------------------------------- |
+| Matyti visų padalinių problemas | ✓               | ✓                               | ✓                    | ✓                                      |
+| Užregistruoti problemą          | –               | ✓, savo padalinyje              | ✓, savo padalinyje   | ✓                                      |
+| Redaguoti ir keisti būseną      | –               | ✓, **bet kurią** savo padalinio | ✓, savo padalinio    | ✓                                      |
+| Ištrinti ir atkurti             | –               | –                               | ✓, savo padalinio    | ✓                                      |
+| Tvarkyti kategorijas            | –               | –                               | –                    | ✓                                      |
+| Galutinai ištrinti              | –               | –                               | –                    | ✓                                      |
 
 Šias atsakomybes turi:
 

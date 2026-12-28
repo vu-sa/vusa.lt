@@ -6,7 +6,7 @@
       :lead="pageDescription || undefined"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
       <template v-if="tabs.length > 1" #tabs>
         <LinkTabs :tabs :active="activeTab" :label="$t('Kontaktai')" :rule="false" />
@@ -33,7 +33,9 @@
           :bodies="type.institutions"
           :limit="onlyPageType ? 24 : 6"
           :show-all="search !== ''"
-          :omit-type-slugs="[type.slug, categoryType?.slug].filter(slug => typeof slug === 'string')"
+          :omit-type-slugs="
+            [type.slug, categoryType?.slug].filter((slug) => typeof slug === 'string')
+          "
         />
         <RepresentativeTypeSection
           v-if="singleBodies.length > 0"
@@ -67,28 +69,38 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
 
-import { LinkTabs, type LinkTab, PageTitleBand, PublicEmptyState, PublicSearchInput } from '@/Components/Public/Base';
-import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import { TypeIcon } from '@/Components/icons';
+import {
+  LinkTabs,
+  type LinkTab,
+  PageTitleBand,
+  PublicEmptyState,
+  PublicSearchInput,
+} from '@/Components/Public/Base';
 import RepresentativeTypeSection from '@/Components/Public/Institutions/RepresentativeTypeSection.vue';
 import type { RepresentativeBody } from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 import { toPlainText } from '@/Components/Public/Institutions/useInstitutionCard';
+import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { useTenantOptions } from '@/Composables/useTenantOptions';
-import { TypeIcon } from '@/Components/icons';
-
-import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
 
 /** `ShowRepresentativeBodiesRequest::ALL_UNITS` */
 const ALL_UNITS = 'visi';
 
 const props = defineProps<{
-  types: Array<{ id: number; slug: string | null; title: string; institutions: RepresentativeBody[] }>;
+  types: Array<{
+    id: number;
+    slug: string | null;
+    title: string;
+    institutions: RepresentativeBody[];
+  }>;
   categoryType: { id: number; slug: string; title: string; description: string | null } | null;
   /** Alias of the unit whose bodies are listed; null for every unit. */
   unit: string | null;
@@ -111,15 +123,16 @@ const pageDescription = computed(() => {
 });
 
 usePageBreadcrumbs(
-  () => BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createRouteBreadcrumb(
-      $t('Kontaktai'),
-      'contacts',
-      { subdomain: 'www', lang: page.props.app?.locale ?? 'lt' },
-      IFluentPeople16Regular,
-    ),
-    BreadcrumbHelpers.createBreadcrumbItem($t(pageTitle.value), undefined, TypeIcon),
-  ]),
+  () =>
+    BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createRouteBreadcrumb(
+        $t('Kontaktai'),
+        'contacts',
+        { subdomain: 'www', lang: page.props.app?.locale ?? 'lt' },
+        IFluentPeople16Regular,
+      ),
+      BreadcrumbHelpers.createBreadcrumbItem($t(pageTitle.value), undefined, TypeIcon),
+    ]),
   { placement: 'band' },
 );
 
@@ -134,26 +147,43 @@ function chooseUnit(alias: string): void {
   url.searchParams.delete('all');
   url.searchParams.set('padalinys', alias);
 
-  router.visit(url.toString(), { only: ['types', 'unit'], preserveState: true, preserveScroll: true });
+  router.visit(url.toString(), {
+    only: ['types', 'unit'],
+    preserveState: true,
+    preserveScroll: true,
+  });
 }
 
 const matches = (body: RepresentativeBody, query: string) =>
-  [body.name, ...body.representatives.map(person => person.name)].some(text => text.toLowerCase().includes(query));
+  [body.name, ...body.representatives.map((person) => person.name)].some((text) =>
+    text.toLowerCase().includes(query),
+  );
 
 const shownTypes = computed(() => {
   const query = search.value.trim().toLowerCase();
 
   return props.types
-    .map(type => ({ ...type, institutions: query ? type.institutions.filter(body => matches(body, query)) : type.institutions }))
-    .filter(type => type.institutions.length > 0)
+    .map((type) => ({
+      ...type,
+      institutions: query
+        ? type.institutions.filter((body) => matches(body, query))
+        : type.institutions,
+    }))
+    .filter((type) => type.institutions.length > 0)
     .sort((a, b) => b.institutions.length - a.institutions.length);
 });
 
 // The page title already names a category's only type.
 const onlyPageType = computed(() => props.categoryType !== null && props.types.length === 1);
 
-const severalBodies = computed(() => shownTypes.value.filter(type => onlyPageType.value || type.institutions.length > 1));
-const singleBodies = computed(() => (onlyPageType.value
-  ? []
-  : shownTypes.value.filter(type => type.institutions.length === 1).flatMap(type => type.institutions)));
+const severalBodies = computed(() =>
+  shownTypes.value.filter((type) => onlyPageType.value || type.institutions.length > 1),
+);
+const singleBodies = computed(() =>
+  onlyPageType.value
+    ? []
+    : shownTypes.value
+        .filter((type) => type.institutions.length === 1)
+        .flatMap((type) => type.institutions),
+);
 </script>

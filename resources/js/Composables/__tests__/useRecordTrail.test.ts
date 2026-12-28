@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, nextTick, reactive } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -18,14 +18,21 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const loadedTranslations = vi.hoisted((): Record<string, string> => ({}));
 vi.mock('laravel-vue-i18n', () => ({
-  trans: (key: string, replace: Record<string, string> = {}) => Object.entries(replace)
-    .reduce((text, [name, value]) => text.replace(`:${name}`, value), loadedTranslations[key] ?? key),
+  trans: (key: string, replace: Record<string, string> = {}) =>
+    Object.entries(replace).reduce(
+      (text, [name, value]) => text.replace(`:${name}`, value),
+      loadedTranslations[key] ?? key,
+    ),
 }));
 
 const senatas = { id: 'senatas', name: 'Vilniaus universiteto senatas' };
 const taryba = { id: 'taryba', name: 'Vilniaus universiteto taryba' };
 const meeting = { id: 'm1', start_time: '2026-09-12T10:00:00', institutions: [senatas] };
-const jointMeeting = { id: 'm2', start_time: '2026-09-20T10:00:00', institutions: [senatas, taryba] };
+const jointMeeting = {
+  id: 'm2',
+  start_time: '2026-09-20T10:00:00',
+  institutions: [senatas, taryba],
+};
 
 const page = reactive({ ...createMockPage(), component: 'Admin/Representation/ShowMeeting' });
 
@@ -49,9 +56,18 @@ describe('useRecordTrail', () => {
     enterMeeting(meeting);
     enterAgendaItem({ id: 'a1', title: 'Dėl studijų programų' }, 3, meeting);
 
-    expect(crumbFor('institucijos')).toMatchObject({ href: '/mocked-route/institutions.show?institution=senatas', label: senatas.name });
-    expect(crumbFor('posedziai')).toMatchObject({ href: '/mocked-route/meetings.show?meeting=m1', label: '2026-09-12' });
-    expect(crumbFor('darbotvarkes_klausimai')).toMatchObject({ href: '/mocked-route/agendaItems.show?agendaItem=a1', title: 'Dėl studijų programų' });
+    expect(crumbFor('institucijos')).toMatchObject({
+      href: '/mocked-route/institutions.show?institution=senatas',
+      label: senatas.name,
+    });
+    expect(crumbFor('posedziai')).toMatchObject({
+      href: '/mocked-route/meetings.show?meeting=m1',
+      label: '2026-09-12',
+    });
+    expect(crumbFor('darbotvarkes_klausimai')).toMatchObject({
+      href: '/mocked-route/agendaItems.show?agendaItem=a1',
+      title: 'Dėl studijų programų',
+    });
     expect(crumbFor('apzvalga')).toBeUndefined();
   });
 

@@ -6,7 +6,7 @@
       :lead="$t('search.institution_page_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
 
       <template v-if="tabs.length > 1" #tabs>
@@ -19,7 +19,10 @@
       <!-- Search, Filter Controls & View Mode -->
       <div class="space-y-4" data-nosnippet>
         <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <PublicSearchInput v-model="searchInput" :placeholder="$t('search.search_institutions_placeholder')" />
+          <PublicSearchInput
+            v-model="searchInput"
+            :placeholder="$t('search.search_institutions_placeholder')"
+          />
 
           <!-- Filter Button (opens filter popovers row) -->
           <FilterToggle
@@ -32,7 +35,12 @@
               <IFluentFilter20Regular class="size-4" />
             </template>
             <template #trailing>
-              <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+              <IFluentChevronDown16Regular
+                :class="[
+                  'size-3.5 transition-transform duration-200',
+                  showFilterBar && 'rotate-180',
+                ]"
+              />
             </template>
           </FilterToggle>
         </div>
@@ -45,7 +53,8 @@
           <!-- Tenant / Padalinys Filter Popover -->
           <PublicFilterPopover
             :label="$t('Padalinys')"
-            :options="tenantOptions" field="tenant_shortname"
+            :options="tenantOptions"
+            field="tenant_shortname"
             :selected="filters.tenants || []"
             searchable
             :search-placeholder="`${$t('Ieškoti padalinio')}...`"
@@ -58,7 +67,8 @@
           <PublicFilterPopover
             v-if="typeOptions.length > 0"
             :label="$t('search.institution_type')"
-            :options="typeOptions" field="type_slugs"
+            :options="typeOptions"
+            field="type_slugs"
             :selected="filters.types || []"
             searchable
             :search-placeholder="`${$t('Ieškoti tipo')}...`"
@@ -69,15 +79,12 @@
         </div>
 
         <!-- Active Filter Tags -->
-        <div
-          v-if="hasActiveFilters"
-          class="flex flex-wrap items-center gap-1.5 pt-1"
-        >
+        <div v-if="hasActiveFilters" class="flex flex-wrap items-center gap-1.5 pt-1">
           <ActiveFilterChips
             class="flex-wrap"
             :chips="activeChips"
             :label="$t('common.active_filters')"
-            @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+            @remove="(id) => activeChips.find((chip) => chip.id === id)?.remove()"
             @clear="clearAllFilters"
           >
             <template #remove-icon>
@@ -88,21 +95,30 @@
       </div>
 
       <p class="mt-8 border-b border-border pb-3 text-sm text-muted-foreground" role="status">
-        {{ isSearching ? $t('search.searching') : $tChoice('search.results_count', totalHits, { count: String(totalHits) }) }}
+        {{
+          isSearching
+            ? $t('search.searching')
+            : $tChoice('search.results_count', totalHits, { count: String(totalHits) })
+        }}
       </p>
 
       <!-- Results -->
       <div class="mt-6">
         <!-- Initial Loading Skeletons -->
-        <div v-if="isSearching && !hasResults" class="grid items-start grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <InstitutionResultsSkeleton
-            v-for="i in 6"
-            :key="`skeleton-${i}`"
-          />
+        <div
+          v-if="isSearching && !hasResults"
+          class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
+          <InstitutionResultsSkeleton v-for="i in 6" :key="`skeleton-${i}`" />
         </div>
 
         <!-- Empty State -->
-        <PublicEmptyState v-else-if="!hasResults && !isSearching" heading-tag="h2" :title="$t('search.no_institutions_found')" :description="$t('search.no_institutions_criteria')">
+        <PublicEmptyState
+          v-else-if="!hasResults && !isSearching"
+          heading-tag="h2"
+          :title="$t('search.no_institutions_found')"
+          :description="$t('search.no_institutions_criteria')"
+        >
           <template #icon>
             <IFluentBuilding20Regular aria-hidden="true" />
           </template>
@@ -114,7 +130,7 @@
         </PublicEmptyState>
 
         <!-- Results Grid -->
-        <ul v-else class="grid items-start grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul v-else class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
           <li v-for="institution in institutions" :key="institution.id">
             <StudentRepInstitutionCard
               v-if="isStudentRepInstitution(institution)"
@@ -134,10 +150,7 @@
 
         <!-- Loading More Skeletons -->
         <div v-if="isLoadingMore" class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <InstitutionResultsSkeleton
-            v-for="i in 3"
-            :key="`more-skeleton-${i}`"
-          />
+          <InstitutionResultsSkeleton v-for="i in 3" :key="`more-skeleton-${i}`" />
         </div>
 
         <!-- Load More Button -->
@@ -154,30 +167,38 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { useDebounceFn, useStorage } from '@vueuse/core';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { ref, computed, watch, onMounted } from 'vue';
+import IFluentBuilding20Regular from '~icons/fluent/building-20-regular';
+import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
+import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
+import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
+import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
 
-import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import { useInstitutionSearch } from '@/Composables/useInstitutionSearch';
-import { LinkTabs, type LinkTab, PageTitleBand, PublicEmptyState, PublicSearchInput } from '@/Components/Public/Base';
+import {
+  LinkTabs,
+  type LinkTab,
+  PageTitleBand,
+  PublicEmptyState,
+  PublicSearchInput,
+} from '@/Components/Public/Base';
+import PublicFilterPopover, {
+  type FilterOption,
+} from '@/Components/Public/Base/PublicFilterPopover.vue';
+import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionCard.vue';
+import StudentRepInstitutionCard from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import InstitutionResultsSkeleton from '@/Components/Public/Search/InstitutionResultsSkeleton.vue';
 import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
 import FilterToggle from '@/Components/Shared/FilterToggle.vue';
 import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
-import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
 import { Button } from '@/Components/ui/button';
-import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionCard.vue';
-import StudentRepInstitutionCard from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
-import InstitutionResultsSkeleton from '@/Components/Public/Search/InstitutionResultsSkeleton.vue';
+import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import { useInstitutionSearch } from '@/Composables/useInstitutionSearch';
 import { InstitutionScope, TenantType } from '@/Types/enums';
-
-import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
-import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
-import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
-import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
-import IFluentBuilding20Regular from '~icons/fluent/building-20-regular';
+import type { InstitutionSearchHit } from '@/Types/InstitutionSearchTypes';
 
 interface InstitutionTypeNode {
   slug: string;
@@ -193,13 +214,6 @@ interface Props {
   activeTab?: string;
 }
 
-interface SearchInstitutionItem {
-  id: string;
-  is_student_representation?: boolean;
-  type_slugs?: string[];
-  types?: Array<{ slug?: string }>;
-}
-
 const props = withDefaults(defineProps<Props>(), {
   institutionTypes: () => [],
   studentRepTypeSlugs: () => [],
@@ -207,33 +221,42 @@ const props = withDefaults(defineProps<Props>(), {
   activeTab: 'all',
 });
 
-const isStudentRepInstitution = (inst: SearchInstitutionItem): boolean => {
+const isStudentRepInstitution = (inst: InstitutionSearchHit): boolean => {
   if (inst.is_student_representation === true) {
     return true;
   }
-  const slugs: string[] = inst.type_slugs || inst.types?.map(t => t.slug).filter((s): s is string => Boolean(s)) || [];
-  return slugs.some(slug => props.studentRepTypeSlugs.includes(slug));
+  const slugs: string[] =
+    inst.type_slugs || inst.types?.map((t) => t.slug).filter((s): s is string => Boolean(s)) || [];
+  return slugs.some((slug) => props.studentRepTypeSlugs.includes(slug));
 };
 
 /** As `InstitutionScopeResolver::forInstitution()`: a VU, national or international type wins, and no scope means VU. */
-const scopeOf = (inst: SearchInstitutionItem): `${InstitutionScope}` => {
-  const slugs = inst.type_slugs || inst.types?.map(type => type.slug) || [];
+const scopeOf = (inst: InstitutionSearchHit): `${InstitutionScope}` => {
+  const slugs = inst.type_slugs || inst.types?.map((type) => type.slug) || [];
   const scopes = props.institutionTypes
-    .filter(type => slugs.includes(type.slug))
-    .flatMap(type => type.governance_scope ?? []);
+    .filter((type) => slugs.includes(type.slug))
+    .flatMap((type) => type.governance_scope ?? []);
 
-  return scopes.find(scope => scope !== InstitutionScope.Vusa) ?? scopes[0] ?? InstitutionScope.University;
+  return (
+    scopes.find((scope) => scope !== InstitutionScope.Vusa) ??
+    scopes[0] ??
+    InstitutionScope.University
+  );
 };
 
-const childTypes = (slug: string) => props.institutionTypes.filter(type => type.parent_slug === slug);
+const childTypes = (slug: string) =>
+  props.institutionTypes.filter((type) => type.parent_slug === slug);
 
-const descendantSlugs = (slug: string): string[] => childTypes(slug).flatMap(child => [child.slug, ...descendantSlugs(child.slug)]);
+const descendantSlugs = (slug: string): string[] =>
+  childTypes(slug).flatMap((child) => [child.slug, ...descendantSlugs(child.slug)]);
 
-const rootTypes = computed(() => props.institutionTypes.filter(type => !type.parent_slug));
+const rootTypes = computed(() => props.institutionTypes.filter((type) => !type.parent_slug));
 
 const page = usePage();
 const searchController = useInstitutionSearch({
-  typeDescendants: Object.fromEntries(props.institutionTypes.map(type => [type.slug, descendantSlugs(type.slug)])),
+  typeDescendants: Object.fromEntries(
+    props.institutionTypes.map((type) => [type.slug, descendantSlugs(type.slug)]),
+  ),
 });
 const {
   results: institutions,
@@ -264,31 +287,28 @@ function applyCurrentTenantFilter(): void {
 
 // Breadcrumbs in band placement per redesign
 usePageBreadcrumbs(
-  () => BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createBreadcrumbItem(
-      $t('Kontaktai'),
-      undefined,
-      IFluentPeople16Regular,
-    ),
-  ]),
+  () =>
+    BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createBreadcrumbItem($t('Kontaktai'), undefined, IFluentPeople16Regular),
+    ]),
   { placement: 'band' },
 );
 
 const getTypeLabel = (typeSlug: string) => {
-  return props.institutionTypes.find(type => type.slug === typeSlug)?.title || typeSlug;
+  return props.institutionTypes.find((type) => type.slug === typeSlug)?.title || typeSlug;
 };
 
 // Tenant options computed from facets
 const tenantFacet = computed(() => {
-  return facets.value.find(f => f.field === 'tenant_shortname');
+  return facets.value.find((f) => f.field === 'tenant_shortname');
 });
 
 const tenantOptions = computed<FilterOption[]>(() => {
   const facet = tenantFacet.value;
   if (!facet?.values) return [];
   return [...facet.values]
-    .sort((a, b) => b.count - a.count)
-    .map(v => ({
+    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
+    .map((v) => ({
       value: String(v.value),
       label: String(v.value),
       count: v.count,
@@ -301,23 +321,28 @@ const clearTenants = () => {
 
 // Institution type options computed from facets
 const typeFacet = computed(() => {
-  return facets.value.find(f => f.field === 'type_slugs');
+  return facets.value.find((f) => f.field === 'type_slugs');
 });
 
 // Parents are listed above their sub-types. A parent filter also matches its sub-types, so its
 // own facet count would undercount; it gets none rather than a misleading one.
 const typeOptions = computed<FilterOption[]>(() => {
-  const counts = new Map((typeFacet.value?.values ?? []).map(v => [String(v.value), v.count]));
+  const counts = new Map((typeFacet.value?.values ?? []).map((v) => [String(v.value), v.count]));
 
   const branch = (type: InstitutionTypeNode, depth: number): FilterOption[] => {
     const children = childTypes(type.slug);
     return [
-      { value: type.slug, label: type.title, depth, count: children.length > 0 ? null : (counts.get(type.slug) ?? 0) },
-      ...children.flatMap(child => branch(child, depth + 1)),
+      {
+        value: type.slug,
+        label: type.title,
+        depth,
+        count: children.length > 0 ? null : (counts.get(type.slug) ?? 0),
+      },
+      ...children.flatMap((child) => branch(child, depth + 1)),
     ];
   };
 
-  return rootTypes.value.flatMap(type => branch(type, 0));
+  return rootTypes.value.flatMap((type) => branch(type, 0));
 });
 
 const clearTypes = () => {
@@ -355,8 +380,7 @@ const debouncedSearch = useDebounceFn((query: string) => {
   const trimmed = query.trim();
   if (trimmed) {
     searchController.search(trimmed, false);
-  }
-  else {
+  } else {
     searchController.search('*', false);
   }
 }, 200);
@@ -365,12 +389,15 @@ watch(searchInput, (newQuery) => {
   debouncedSearch(newQuery);
 });
 
-watch(() => filters.value.query, (q) => {
-  const displayQ = (q === '*' || !q) ? '' : q;
-  if (displayQ !== searchInput.value) {
-    searchInput.value = displayQ;
-  }
-});
+watch(
+  () => filters.value.query,
+  (q) => {
+    const displayQ = q === '*' || !q ? '' : q;
+    if (displayQ !== searchInput.value) {
+      searchInput.value = displayQ;
+    }
+  },
+);
 
 // Extract initial params from URL on mount
 const parseInitialUrlParams = () => {
@@ -389,8 +416,7 @@ const parseInitialUrlParams = () => {
     const val = params.get(`tenants[${i}]`);
     if (val) {
       tenants.push(val);
-    }
-    else {
+    } else {
       break;
     }
   }
@@ -404,8 +430,7 @@ const parseInitialUrlParams = () => {
     const val = params.get(`types[${i}]`);
     if (val) {
       types.push(val);
-    }
-    else {
+    } else {
       break;
     }
   }
@@ -422,14 +447,31 @@ onMounted(async () => {
   const initialQuery = filters.value.query?.trim();
   if (initialQuery && initialQuery !== '*') {
     searchController.search(initialQuery, true);
-  }
-  else {
+  } else {
     searchController.search('*', true);
   }
 });
 const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
-  ...(hasActiveQuery.value ? [{ id: 'query', label: `"${filters.value.query.trim()}"`, remove: () => { searchInput.value = ''; } }] : []),
-  ...(filters.value.tenants ?? []).map((value: string) => ({ id: `0-${value}`, label: value, remove: () => searchController.toggleTenant(value) })),
-  ...(filters.value.types ?? []).map((value: string) => ({ id: `1-${value}`, label: getTypeLabel(value), remove: () => searchController.toggleType(value) })),
+  ...(hasActiveQuery.value
+    ? [
+        {
+          id: 'query',
+          label: `"${filters.value.query.trim()}"`,
+          remove: () => {
+            searchInput.value = '';
+          },
+        },
+      ]
+    : []),
+  ...(filters.value.tenants ?? []).map((value: string) => ({
+    id: `0-${value}`,
+    label: value,
+    remove: () => searchController.toggleTenant(value),
+  })),
+  ...(filters.value.types ?? []).map((value: string) => ({
+    id: `1-${value}`,
+    label: getTypeLabel(value),
+    remove: () => searchController.toggleType(value),
+  })),
 ]);
 </script>

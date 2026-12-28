@@ -1,16 +1,33 @@
 <template>
   <details v-if="disclosure" :class="PANEL_CLASS" data-slot="wiki-contents">
-    <summary class="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
-      <List class="size-4 text-muted-foreground" aria-hidden="true" />{{ $t('learning.wiki.contents') }}
+    <summary
+      class="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+    >
+      <List class="size-4 text-muted-foreground" aria-hidden="true" />{{
+        $t('learning.wiki.contents')
+      }}
     </summary>
     <ul class="border-t border-border/60 py-1">
       <li v-for="heading in headings" :key="heading.id">
-        <a :href="`#${heading.id}`" :class="['flex min-h-11 items-center px-4 text-sm', heading.level === 3 && 'pl-8 text-muted-foreground']">{{ heading.title }}</a>
+        <a
+          :href="`#${heading.id}`"
+          :class="[
+            'flex min-h-11 items-center px-4 text-sm',
+            heading.level === 3 && 'pl-8 text-muted-foreground',
+          ]"
+          >{{ heading.title }}</a
+        >
       </li>
     </ul>
   </details>
-  <nav v-else ref="nav" class="space-y-2" :aria-label="$t('learning.wiki.contents')" data-slot="wiki-contents">
-    <p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
+  <nav
+    v-else
+    ref="nav"
+    class="space-y-2"
+    :aria-label="$t('learning.wiki.contents')"
+    data-slot="wiki-contents"
+  >
+    <p class="text-2xs font-semibold tracking-widest text-muted-foreground uppercase">
       {{ $t('learning.wiki.contents') }}
     </p>
     <ul class="border-l border-border">
@@ -21,18 +38,21 @@
           :class="[
             '-ml-px block border-l-2 py-1 text-sm leading-snug transition-colors',
             heading.level === 3 ? 'pl-6' : 'pl-3',
-            heading.id === activeId ? 'border-brand-fill font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+            heading.id === activeId
+              ? 'border-brand-fill font-semibold text-foreground'
+              : 'border-transparent text-muted-foreground hover:text-foreground',
           ]"
-        >{{ heading.title }}</a>
+          >{{ heading.title }}</a
+        >
       </li>
     </ul>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, shallowRef, watch } from 'vue';
-import { useEventListener, useThrottleFn } from '@vueuse/core';
 import { List } from '@lucide/vue';
+import { useEventListener, useThrottleFn } from '@vueuse/core';
+import { onMounted, ref, shallowRef, watch } from 'vue';
 
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
 

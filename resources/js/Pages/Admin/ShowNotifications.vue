@@ -7,10 +7,12 @@
     :title="$t('Pranešimai')"
     default-view="rows"
     :available-views="['rows']"
-    :item-key="item => item.id"
+    :item-key="(item) => item.id"
     :quick-filters
     @row-navigate="markUnreadRowAsRead"
-    @row-action="(item, key) => key === 'read' ? handleMarkAsRead(item.id) : handleDelete(item.id)"
+    @row-action="
+      (item, key) => (key === 'read' ? handleMarkAsRead(item.id) : handleDelete(item.id))
+    "
     @quick-filter="toggleUnread"
   >
     <template #actions>
@@ -42,34 +44,52 @@
       </DropdownMenu>
     </template>
     <template #row="{ item, actions }">
-      <NotificationCard :notification="item" :actions @mark-as-read="handleMarkAsRead" @delete="handleDelete" />
+      <NotificationCard
+        :notification="item"
+        :actions
+        @mark-as-read="handleMarkAsRead"
+        @delete="handleDelete"
+      />
     </template>
     <template #empty>
       <EmptyState
-        :title="unreadOnly ? $t('notifications.index.empty_unread_title') : $t('notifications.index.empty_all_title')"
-        :description="unreadOnly ? $t('notifications.index.empty_unread_body') : $t('notifications.index.empty_all_body')"
+        :title="
+          unreadOnly
+            ? $t('notifications.index.empty_unread_title')
+            : $t('notifications.index.empty_all_title')
+        "
+        :description="
+          unreadOnly
+            ? $t('notifications.index.empty_unread_body')
+            : $t('notifications.index.empty_all_body')
+        "
       />
     </template>
   </CollectionPage>
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { MoreHorizontal, Settings } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, toRef } from 'vue';
 
-import { markNotificationRead } from '@/Composables/markNotificationRead';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import { notificationRowActions } from '@/Features/Admin/Notifications/notificationRowActions';
-import NotificationCard from '@/Features/Admin/Notifications/NotificationCard.vue';
-import { Button } from '@/Components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 import { EmptyState } from '@/Components/Patterns';
-import { useToasts } from '@/Composables/useToasts';
+import { Button } from '@/Components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
+import { markNotificationRead } from '@/Composables/markNotificationRead';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { Notification } from '@/Composables/useNotificationFormatting';
+import { useToasts } from '@/Composables/useToasts';
+import NotificationCard from '@/Features/Admin/Notifications/NotificationCard.vue';
+import { notificationRowActions } from '@/Features/Admin/Notifications/notificationRowActions';
 
 const props = defineProps<{ notifications: Notification[] }>();
 
@@ -78,23 +98,36 @@ const eyebrow = computed(() => $t('shell.workspaces.pradzia.title'));
 const toasts = useToasts();
 const source = useLocalCollectionSource<Notification>({
   items: toRef(props, 'notifications'),
-  searchText: item => [item.data.title, item.data.body, item.data.message],
+  searchText: (item) => [item.data.title, item.data.body, item.data.message],
   defaultSort: 'created_at:desc',
-  sortOptions: () => [{ value: 'created_at:desc', label: $t('Naujausi'), by: item => item.created_at }],
-  facets: [{
-    field: 'read',
-    label: $t('Būsena'),
-    get: item => item.read_at ? 'read' : 'unread',
-    valueLabel: value => value === 'unread' ? $t('notifications.index.filter_unread') : $t('Visi'),
-  }],
+  sortOptions: () => [
+    { value: 'created_at:desc', label: $t('Naujausi'), by: (item) => item.created_at },
+  ],
+  facets: [
+    {
+      field: 'read',
+      label: $t('Būsena'),
+      get: (item) => (item.read_at ? 'read' : 'unread'),
+      valueLabel: (value) =>
+        value === 'unread' ? $t('notifications.index.filter_unread') : $t('Visi'),
+    },
+  ],
 });
 
-const unreadCount = computed(() => props.notifications.filter(item => !item.read_at).length);
-const readCount = computed(() => props.notifications.filter(item => item.read_at).length);
-const unreadOnly = computed(() => source.filters.value.read === 'unread' || (Array.isArray(source.filters.value.read) && source.filters.value.read.includes('unread')));
+const unreadCount = computed(() => props.notifications.filter((item) => !item.read_at).length);
+const readCount = computed(() => props.notifications.filter((item) => item.read_at).length);
+const unreadOnly = computed(
+  () =>
+    source.filters.value.read === 'unread' ||
+    (Array.isArray(source.filters.value.read) && source.filters.value.read.includes('unread')),
+);
 
 const quickFilters = computed(() => [
-  { id: 'unread', label: quickFilterLabel($t('notifications.index.filter_unread'), unreadCount.value), active: unreadOnly.value },
+  {
+    id: 'unread',
+    label: quickFilterLabel($t('notifications.index.filter_unread'), unreadCount.value),
+    active: unreadOnly.value,
+  },
   { id: 'all', label: $t('Visi'), active: !unreadOnly.value },
 ]);
 
@@ -103,10 +136,14 @@ function toggleUnread(id: string): void {
 }
 
 const handleMarkAsRead = (id: string) => {
-  router.post(route('notifications.markAsRead', id), {}, {
-    preserveScroll: true,
-    only: ['notifications'],
-  });
+  router.post(
+    route('notifications.markAsRead', id),
+    {},
+    {
+      preserveScroll: true,
+      only: ['notifications'],
+    },
+  );
 };
 
 const handleDelete = (id: string) => {
@@ -120,13 +157,17 @@ const handleDelete = (id: string) => {
 };
 
 const handleMarkAllAsRead = () => {
-  router.post(route('notifications.mark-as-read.all'), {}, {
-    preserveScroll: true,
-    only: ['notifications'],
-    onSuccess: () => {
-      toasts.success($t('notifications.index.all_marked_read'));
+  router.post(
+    route('notifications.mark-as-read.all'),
+    {},
+    {
+      preserveScroll: true,
+      only: ['notifications'],
+      onSuccess: () => {
+        toasts.success($t('notifications.index.all_marked_read'));
+      },
     },
-  });
+  );
 };
 
 const handleDeleteRead = () => {

@@ -8,10 +8,17 @@
     <PeopleContactList :people="coordinators" :compact>
       <template #details="{ person: coordinator }">
         <p v-if="coordinator.duty" class="line-clamp-2 text-xs text-muted-foreground">
-          <InflectedDutyName :name="coordinator.duty" :holder="coordinator" :use-original-duty-name="coordinator.use_original_duty_name" />
+          <InflectedDutyName
+            :name="coordinator.duty"
+            :holder="coordinator"
+            :use-original-duty-name="coordinator.use_original_duty_name"
+          />
         </p>
         <!-- Only worth saying when there is a choice of whom to ask. -->
-        <p v-if="coordinators.length > 1 && coordinator.institutions?.length" class="line-clamp-2 text-xs text-muted-foreground">
+        <p
+          v-if="coordinators.length > 1 && coordinator.institutions?.length"
+          class="line-clamp-2 text-xs text-muted-foreground"
+        >
           {{ $t('Kuruoja') }}: {{ coordinator.institutions.join(', ') }}
         </p>
       </template>
@@ -20,14 +27,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { UserRound } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import PeopleContactList from '@/Components/Avatars/PeopleContactList.vue';
-import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
+import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import type { HomeCoordinator } from '@/Components/Home/types';
+import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { resolveDutyNameGender } from '@/Utils/String';
 
 const props = defineProps<{

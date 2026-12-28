@@ -2,12 +2,14 @@
   <Badge v-if="label" variant="outline" data-slot="purpose-chip">
     <Compass class="size-3" aria-hidden="true" />{{ label }}
   </Badge>
-  <span v-else-if="showAccess" class="text-xs text-muted-foreground">{{ $t('responsibilities.index.access_only') }}</span>
+  <span v-else-if="showAccess" class="text-xs text-muted-foreground">{{
+    $t('responsibilities.index.access_only')
+  }}</span>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Compass } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { Badge } from '@/Components/ui/badge';
 

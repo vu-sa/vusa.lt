@@ -43,11 +43,11 @@ and generates the search keys. At the end it prints the remaining steps:
    # Arch/Fedora:  sudo trust anchor root-ca.crt
    ```
 
-   Firefox keeps its own store: import the file under *Settings → Privacy & Security → Certificates*. If the
+   Firefox keeps its own store: import the file under _Settings → Privacy & Security → Certificates_. If the
    certificate was created before `.env` set `SSL_DOMAIN`/`SSL_ALT_NAME`, remove the `*_sail-nginx` Docker
    volume and restart, so a certificate for `*.vusa.test` is generated.
 
-3. **Start Vite** with `./vendor/bin/sail npm run dev` and open <https://www.vusa.test>. Log in at `/mano` with
+3. **Start Vite** with `./vendor/bin/sail npx vp run dev` and open <https://www.vusa.test>. Log in at `/mano` with
    **test@test.com** / **password**.
 
 Later, `./vendor/bin/sail up -d` starts the containers again.
@@ -58,13 +58,14 @@ Later, `./vendor/bin/sail up -d` starts the containers again.
 
 Run everything through Sail (`./vendor/bin/sail …`):
 
-| What | Command |
-| --- | --- |
-| Check only what your branch changed (formatting, lint, types, related tests) | `./dev/check-changed.sh` |
-| Backend tests | `./vendor/bin/sail artisan test --parallel --compact` |
-| Frontend tests | `./vendor/bin/sail npm run test` |
-| Storybook | `./vendor/bin/sail npm run storybook` |
-| The guide (`docs/`) | `./vendor/bin/sail npm run docs:dev` |
+| What                                                                         | Command                                               |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Check only what your branch changed (formatting, lint, types, related tests) | `./dev/check-changed.sh`                              |
+| Backend tests                                                                | `./vendor/bin/sail artisan test --parallel --compact` |
+| Frontend tests                                                               | `./vendor/bin/sail npx vp run test`                   |
+| Storybook                                                                    | `./vendor/bin/sail npx vp run storybook`              |
+| Build contents and a test runner in the browser, at `localhost:9999`         | `./vendor/bin/sail npx vp run devtools`               |
+| The guide (`docs/`)                                                          | `./vendor/bin/sail npx vp run docs:dev`               |
 
 ## Where to read next
 

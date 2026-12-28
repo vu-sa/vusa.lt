@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useData } from 'vitepress'
-import { computed } from 'vue'
+import { useData } from 'vitepress';
+import { computed } from 'vue';
 
-const { frontmatter } = useData()
+const { frontmatter } = useData();
 const reviewed = computed(() => {
-  const value = frontmatter.value.last_reviewed
-  return typeof value === 'string' ? value.slice(0, 10) : null
-})
+  const value = frontmatter.value.last_reviewed;
+  return typeof value === 'string' ? value.slice(0, 10) : null;
+});
 </script>
 
 <template>

@@ -3,7 +3,14 @@
     <PopoverContent
       data-slot="popover-content"
       v-bind="{ ...forwarded, ...$attrs }"
-      :class="cn(overlayPanelClass, overlayMotionClass, 'w-72 origin-(--reka-popover-content-transform-origin) p-4', props.class)"
+      :class="
+        cn(
+          overlayPanelClass,
+          overlayMotionClass,
+          'w-72 origin-(--reka-popover-content-transform-origin) p-4',
+          props.class,
+        )
+      "
     >
       <slot />
     </PopoverContent>

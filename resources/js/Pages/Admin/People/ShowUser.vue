@@ -25,12 +25,19 @@
     </template>
 
     <template #fact-email>
-      <a v-if="user.email" :href="`mailto:${user.email}`" class="underline underline-offset-4">{{ user.email }}</a>
+      <a v-if="user.email" :href="`mailto:${user.email}`" class="underline underline-offset-4">{{
+        user.email
+      }}</a>
       <span v-else>—</span>
     </template>
 
     <template #fact-phone>
-      <a v-if="user.phone" :href="`tel:${user.phone}`" class="tabular-nums underline underline-offset-4">{{ user.phone }}</a>
+      <a
+        v-if="user.phone"
+        :href="`tel:${user.phone}`"
+        class="tabular-nums underline underline-offset-4"
+        >{{ user.phone }}</a
+      >
       <span v-else>—</span>
     </template>
 
@@ -43,7 +50,11 @@
 
     <template #alert>
       <!-- Shown once: the server flashes the password on the redirect and never keeps it. -->
-      <RecordAlert v-if="generatedPassword" :title="$t('Sugeneruotas slaptažodis:')" data-testid="generated-password">
+      <RecordAlert
+        v-if="generatedPassword"
+        :title="$t('Sugeneruotas slaptažodis:')"
+        data-testid="generated-password"
+      >
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
           <Button type="button" variant="outline" size="sm" @click="copyPassword">
@@ -52,7 +63,9 @@
           </Button>
         </div>
         <p class="pt-1.5 text-xs text-muted-foreground">
-          {{ $t('Šis slaptažodis bus rodomas tik vieną kartą! Įsitikink, kad jį išsaugojai saugiai.') }}
+          {{
+            $t('Šis slaptažodis bus rodomas tik vieną kartą! Įsitikink, kad jį išsaugojai saugiai.')
+          }}
         </p>
       </RecordAlert>
     </template>
@@ -71,7 +84,7 @@
           <CollectionRowList
             frame="panel"
             :items="group.rows"
-            :item-key="row => `${row.duty.id}-${row.duty.pivot?.id}`"
+            :item-key="(row) => `${row.duty.id}-${row.duty.pivot?.id}`"
             :row-hover="() => false"
             :row-muted="() => group.key === 'previous'"
           >
@@ -101,7 +114,13 @@
     </template>
 
     <template #access>
-      <OverviewSection variant="home" content-ruled :title="$t('users.access.title')" :icon="Shield" class="max-w-2xl">
+      <OverviewSection
+        variant="home"
+        content-ruled
+        :title="$t('users.access.title')"
+        :icon="Shield"
+        class="max-w-2xl"
+      >
         <div class="border-y border-border">
           <FormToggleRow
             :model-value="isSuperAdmin"
@@ -123,7 +142,11 @@
         <template #fallback>
           <CollectionSkeleton :rows="3" />
         </template>
-        <UserActivityRequestHistory v-if="activityRequests" :key="user.id" :history="activityRequests" />
+        <UserActivityRequestHistory
+          v-if="activityRequests"
+          :key="user.id"
+          :history="activityRequests"
+        />
       </Deferred>
     </template>
 
@@ -132,11 +155,7 @@
         <template #fallback>
           <CollectionSkeleton :rows="3" />
         </template>
-        <TaskManager
-          v-if="tasks"
-          :tasks
-          @open-task-detail="openTaskDetail"
-        />
+        <TaskManager v-if="tasks" :tasks @open-task-detail="openTaskDetail" />
       </Deferred>
     </template>
   </RecordPage>
@@ -152,7 +171,11 @@
   <ConfirmDialog
     :open="superAdminTarget !== null"
     :title="$t(superAdminTarget ? 'users.access.grant_title' : 'users.access.revoke_title')"
-    :description="$t(superAdminTarget ? 'users.access.grant_description' : 'users.access.revoke_description', { name: user.name })"
+    :description="
+      $t(superAdminTarget ? 'users.access.grant_description' : 'users.access.revoke_description', {
+        name: user.name,
+      })
+    "
     :confirm-label="$t(superAdminTarget ? 'users.access.grant' : 'users.access.revoke')"
     :destructive="superAdminTarget === false"
     @update:open="!$event && (superAdminTarget = null)"
@@ -170,7 +193,9 @@
   <ConfirmDialog
     v-model:open="generateOpen"
     :title="$t('Ar tikrai nori sugeneruoti naują slaptažodį šiam naudotojui?')"
-    :description="user.has_password ? $t('Dėmesio: Tai pakeis esamą naudotojo slaptažodį!') : undefined"
+    :description="
+      user.has_password ? $t('Dėmesio: Tai pakeis esamą naudotojo slaptažodį!') : undefined
+    "
     :confirm-label="$t('Generuoti')"
     @confirm="generatePassword"
   />
@@ -200,20 +225,41 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue';
 import { Deferred, router, usePage } from '@inertiajs/vue3';
+import {
+  Briefcase,
+  CalendarClock,
+  CalendarRange,
+  Copy,
+  Edit3,
+  History,
+  KeyRound,
+  Plus,
+  Shield,
+  Trash2,
+} from '@lucide/vue';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Briefcase, CalendarClock, CalendarRange, Copy, Edit3, History, KeyRound, Plus, Shield, Trash2 } from '@lucide/vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 
-import UserActivityRequestHistory, { type UserActivityRequestHistory as RequestHistory } from '@/Components/Institutions/UserActivityRequestHistory.vue';
+import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import type { AssignmentTerm } from '@/Types/DutyAssignment';
-import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
-import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection, RecordAlert } from '@/Components/Patterns';
+import UserActivityRequestHistory, {
+  type UserActivityRequestHistory as RequestHistory,
+} from '@/Components/Institutions/UserActivityRequestHistory.vue';
+import RecordPage, {
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
+import {
+  CollectionSkeleton,
+  ConfirmDialog,
+  EmptyState,
+  FormToggleRow,
+  OverviewSection,
+  RecordAlert,
+} from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -221,16 +267,35 @@ import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
-import { AssignDutyUserSheet, MemberTermsSummary, UserTermRow, groupByTerm, nestSeats, termYearSpan } from '@/Features/Admin/Occupancy';
+import {
+  AssignDutyUserSheet,
+  MemberTermsSummary,
+  UserTermRow,
+  groupByTerm,
+  nestSeats,
+  termYearSpan,
+} from '@/Features/Admin/Occupancy';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
+import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
+import type { AssignmentTerm } from '@/Types/DutyAssignment';
 import { ModelEnum } from '@/Types/enums';
-import { changeDutyNameEndings } from '@/Utils/String';
-import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
+import { changeDutyNameEndings } from '@/Utils/String';
 
-const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
+const TaskDetailDialog = defineAsyncComponent(
+  () => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'),
+);
 
-interface Pivot { id?: string; via_dutiable_id?: string | null; tenant_id?: number | null; start_date?: string; end_date?: string | null; additional_email?: string | null; use_original_duty_name?: boolean }
+interface Pivot {
+  id?: string;
+  via_dutiable_id?: string | null;
+  tenant_id?: number | null;
+  start_date?: string;
+  end_date?: string | null;
+  additional_email?: string | null;
+  use_original_duty_name?: boolean;
+}
 type UserDuty = App.Entities.Duty & { pivot?: Pivot };
 
 const props = defineProps<{
@@ -259,13 +324,27 @@ const props = defineProps<{
     taskable_id: string;
     users?: Array<{ id: string; name: string; profile_photo_path?: string | null }>;
   }>;
-  taskStats: { total: number; completed: number; pending: number; overdue: number; autoCompleting: number };
+  taskStats: {
+    total: number;
+    completed: number;
+    pending: number;
+    overdue: number;
+    autoCompleting: number;
+  };
   /** From the controller, not `auth.can`: the flat map holds index/create/forceDelete only. */
   activityRequests?: RequestHistory;
-  can?: { viewActivityRequests?: boolean; update: boolean; delete?: boolean; updateSuperAdmin?: boolean; managePasswords?: boolean };
+  can?: {
+    viewActivityRequests?: boolean;
+    update: boolean;
+    delete?: boolean;
+    updateSuperAdmin?: boolean;
+    managePasswords?: boolean;
+  };
   isSuperAdmin?: boolean;
   /** Deferred (`userPanels`): the Priskirti sheet's options, sent only to someone who may act on it. */
-  assignment?: { studyPrograms: (App.Entities.StudyProgram & { tenant_id?: number | null })[] } | null;
+  assignment?: {
+    studyPrograms: (App.Entities.StudyProgram & { tenant_id?: number | null })[];
+  } | null;
 }>();
 
 // --- Sections and key facts -------------------------------------------------------------------
@@ -279,40 +358,67 @@ const allTerms = computed(() => [
 ]);
 const allDuties = allTerms;
 
-const termRows = (duties: UserDuty[], previous: boolean) => nestSeats(duties, previous).map(({ item, nested, sourceId }) => {
-  const source = sourceId ? allTerms.value.find(term => term.pivot?.id === sourceId) : undefined;
+const termRows = (duties: UserDuty[], previous: boolean) =>
+  nestSeats(duties, previous).map(({ item, nested, sourceId }) => {
+    const source = sourceId
+      ? allTerms.value.find((term) => term.pivot?.id === sourceId)
+      : undefined;
 
-  return {
-    duty: item,
-    nested,
-    sourceLabel: source
-      ? changeDutyNameEndings(props.user, source.name, usePage().props.app.locale, dutyHolder.value.pronouns, source.pivot?.use_original_duty_name ?? false)
-      : undefined,
-  };
-});
+    return {
+      duty: item,
+      nested,
+      sourceLabel: source
+        ? changeDutyNameEndings(
+            props.user,
+            source.name,
+            usePage().props.app.locale,
+            dutyHolder.value.pronouns,
+            source.pivot?.use_original_duty_name ?? false,
+          )
+        : undefined,
+    };
+  });
 
 const dutyGroups = computed(() => {
   const groups = groupByTerm(allTerms.value);
 
   return [
     { key: 'current', title: $t('Dabartinės pareigos'), icon: Briefcase, duties: groups.current },
-    { key: 'upcoming', title: $t('Būsimos pareigos'), icon: CalendarClock, duties: groups.upcoming },
+    {
+      key: 'upcoming',
+      title: $t('Būsimos pareigos'),
+      icon: CalendarClock,
+      duties: groups.upcoming,
+    },
     { key: 'previous', title: $t('Buvusios pareigos'), icon: History, duties: groups.ended },
-  ].filter(group => group.duties.length > 0).map(group => ({
-    ...group,
-    rows: termRows(group.duties, group.key === 'previous'),
-  }));
+  ]
+    .filter((group) => group.duties.length > 0)
+    .map((group) => ({
+      ...group,
+      rows: termRows(group.duties, group.key === 'previous'),
+    }));
 });
 
-const currentDuties = computed(() => dutyGroups.value.find(group => group.key === 'current')?.duties ?? []);
-const yearSpan = computed(() => termYearSpan(allTerms.value.map(duty => duty.pivot ?? {}), $t('dabar')));
-const showAccessSection = computed(() => Boolean(props.isSuperAdmin || props.can?.updateSuperAdmin));
+const currentDuties = computed(
+  () => dutyGroups.value.find((group) => group.key === 'current')?.duties ?? [],
+);
+const yearSpan = computed(() =>
+  termYearSpan(
+    allTerms.value.map((duty) => duty.pivot ?? {}),
+    $t('dabar'),
+  ),
+);
+const showAccessSection = computed(() =>
+  Boolean(props.isSuperAdmin || props.can?.updateSuperAdmin),
+);
 
 const tabs = computed<RecordPageSection[]>(() => [
   { value: 'duties', label: $t('Pareigos'), count: allDuties.value.length },
   ...(showAccessSection.value ? [{ value: 'access', label: $t('users.access.title') }] : []),
   // `pending`, not `total`: a finished task is not something the reader still has to act on.
-  ...(props.can?.viewActivityRequests ? [{ value: 'activityRequests', label: $t('activity_requests.personal.record_title') }] : []),
+  ...(props.can?.viewActivityRequests
+    ? [{ value: 'activityRequests', label: $t('activity_requests.personal.record_title') }]
+    : []),
   { value: 'tasks', label: $t('Užduotys'), count: props.taskStats.pending },
 ]);
 
@@ -326,7 +432,13 @@ const recordFacts = computed<RecordFact[]>(() => {
   }
 
   if (props.user.facebook_url) {
-    facts.push({ key: 'facebook', label: 'Facebook', value: $t('Facebook'), href: props.user.facebook_url, external: true });
+    facts.push({
+      key: 'facebook',
+      label: 'Facebook',
+      value: $t('Facebook'),
+      href: props.user.facebook_url,
+      external: true,
+    });
   }
 
   if (yearSpan.value) {
@@ -345,7 +457,7 @@ const pronounsBadge = computed(() => {
 
   const { pronouns } = props.user;
 
-  return typeof pronouns === 'string' ? pronouns : (getTranslatedValue(pronouns) || null);
+  return typeof pronouns === 'string' ? pronouns : getTranslatedValue(pronouns) || null;
 });
 
 const dutyHolder = computed(() => ({ name: props.user.name, pronouns: props.user.pronouns }));
@@ -360,7 +472,13 @@ const subtitle = computed(() => {
 
   const { locale } = usePage().props.app;
 
-  return changeDutyNameEndings(props.user, primary.name, locale, dutyHolder.value.pronouns, primary.pivot?.use_original_duty_name ?? false);
+  return changeDutyNameEndings(
+    props.user,
+    primary.name,
+    locale,
+    dutyHolder.value.pronouns,
+    primary.pivot?.use_original_duty_name ?? false,
+  );
 });
 
 // --- Actions ----------------------------------------------------------------------------------
@@ -370,26 +488,50 @@ const canDelete = computed(() => props.can?.delete ?? false);
 const canManagePasswords = computed(() => props.can?.managePasswords ?? false);
 
 const primaryAction = computed<ActionDescriptor | undefined>(() =>
-  canEdit.value ? { key: 'assign', label: entityText('add', 'duty'), icon: Plus } : undefined);
+  canEdit.value ? { key: 'assign', label: entityText('add', 'duty'), icon: Plus } : undefined,
+);
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (canEdit.value) {
     actions.push({ key: 'edit', group: 'edit', label: $t('common.edit'), icon: Edit3 });
-    actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
+    actions.push({
+      key: 'timeline',
+      group: 'view',
+      label: $t('dutiables.timeline.open'),
+      icon: CalendarRange,
+    });
   }
 
   if (canManagePasswords.value) {
-    actions.push({ key: 'generate-password', group: 'work', label: $t('Generuoti naują slaptažodį'), icon: KeyRound });
+    actions.push({
+      key: 'generate-password',
+      group: 'work',
+      label: $t('Generuoti naują slaptažodį'),
+      icon: KeyRound,
+    });
 
     if (props.user.has_password) {
-      actions.push({ key: 'delete-password', group: 'change', label: $t('Ištrinti slaptažodį'), icon: Trash2, destructive: true });
+      actions.push({
+        key: 'delete-password',
+        group: 'change',
+        label: $t('Ištrinti slaptažodį'),
+        icon: Trash2,
+        destructive: true,
+      });
     }
   }
 
   if (canDelete.value) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'user'), icon: Trash2, destructive: true });
+    actions.push({
+      key: 'delete',
+      group: 'delete',
+      role: 'delete',
+      label: entityText('delete', 'user'),
+      icon: Trash2,
+      destructive: true,
+    });
   }
 
   return actions;
@@ -431,13 +573,20 @@ const passwordVisitOptions = {
   except: ['tasks', 'activityRequests', 'assignment'],
 };
 
-const generatePassword = () => router.post(route('users.generatePassword', props.user.id), {}, passwordVisitOptions);
+const generatePassword = () =>
+  router.post(route('users.generatePassword', props.user.id), {}, passwordVisitOptions);
 
-const deletePassword = () => router.delete(route('users.deletePassword', props.user.id), passwordVisitOptions);
+const deletePassword = () =>
+  router.delete(route('users.deletePassword', props.user.id), passwordVisitOptions);
 
 // The server flashes the generated password on the redirect back to this page.
-const generatedPassword = computed(() => (usePage().props.flash as { data?: string } | undefined)?.data ?? null);
-const { copy: copyToClipboard, copied: hasCopied } = useClipboard({ legacy: true, copiedDuring: 2000 });
+const generatedPassword = computed(
+  () => (usePage().props.flash as { data?: string } | undefined)?.data ?? null,
+);
+const { copy: copyToClipboard, copied: hasCopied } = useClipboard({
+  legacy: true,
+  copiedDuring: 2000,
+});
 
 const copyPassword = () => {
   if (!generatedPassword.value) {
@@ -470,7 +619,13 @@ const openTermSheet = (duty: UserDuty) => {
 
 // The switch shows the saved state; flipping it asks first, since it grants or ends full access.
 const superAdminTarget = ref<boolean | null>(null);
-const { report: accessWarningReport, open: accessWarningOpen, guardedSubmit, confirm: accessWarningConfirm, cancel: accessWarningCancel } = useAccessChangeGuard();
+const {
+  report: accessWarningReport,
+  open: accessWarningOpen,
+  guardedSubmit,
+  confirm: accessWarningConfirm,
+  cancel: accessWarningCancel,
+} = useAccessChangeGuard();
 
 const saveSuperAdmin = () => {
   const target = superAdminTarget.value;
@@ -481,18 +636,16 @@ const saveSuperAdmin = () => {
   }
 
   guardedSubmit((acknowledge) => {
-    router.put(route('users.superAdmin.update', props.user.id), { is_super_admin: target, acknowledge_access_change: acknowledge }, { preserveScroll: true });
+    router.put(
+      route('users.superAdmin.update', props.user.id),
+      { is_super_admin: target, acknowledge_access_change: acknowledge },
+      { preserveScroll: true },
+    );
   });
 };
 
 // --- Tasks ------------------------------------------------------------------------------------
 
-const {
-  showTaskDetail,
-  selectedDetailTask,
-  openTaskDetail,
-  closeTaskDetail,
-  reportFromDetail,
-} = useTaskActionDialogs();
-
+const { showTaskDetail, selectedDetailTask, openTaskDetail, closeTaskDetail, reportFromDetail } =
+  useTaskActionDialogs();
 </script>

@@ -1,5 +1,9 @@
 <template>
-  <div :class="[PANEL_CLASS, 'space-y-3 p-3']" data-slot="structure-place" :data-testid="`structure-place-${index}`">
+  <div
+    :class="[PANEL_CLASS, 'space-y-3 p-3']"
+    data-slot="structure-place"
+    :data-testid="`structure-place-${index}`"
+  >
     <div class="flex items-start gap-2">
       <div class="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
         <NativeSelect
@@ -40,15 +44,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue';
 import { X } from '@lucide/vue';
+import { computed, shallowRef, watch } from 'vue';
 
-import { Button } from '@/Components/ui/button';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
-import { NativeSelect } from '@/Components/ui/native-select';
 import FlowGraph from '@/Components/StructureGraph/FlowGraph.vue';
 import { findGraph, graphRegistry } from '@/Components/StructureGraph/registry';
 import type { GraphDef } from '@/Components/StructureGraph/types';
+import { Button } from '@/Components/ui/button';
+import { NativeSelect } from '@/Components/ui/native-select';
 
 const props = defineProps<{
   index: number;
@@ -65,19 +69,27 @@ const node = defineModel<string | null>('node', { required: true });
 
 const definition = shallowRef<GraphDef | null>(null);
 
-const graphOptions = computed(() => graphRegistry
-  .filter(entry => entry.key === graph.value || !props.taken.includes(entry.key))
-  .map(entry => ({ value: entry.key, label: entry.title[props.locale] })));
-const nodeOptions = computed(() => (definition.value?.nodes ?? [])
-  .map(item => ({ value: item.id, label: item.label[props.locale] || item.label.lt }))
-  .filter(item => item.label !== '')
-  .sort((a, b) => a.label.localeCompare(b.label, props.locale)));
+const graphOptions = computed(() =>
+  graphRegistry
+    .filter((entry) => entry.key === graph.value || !props.taken.includes(entry.key))
+    .map((entry) => ({ value: entry.key, label: entry.title[props.locale] })),
+);
+const nodeOptions = computed(() =>
+  (definition.value?.nodes ?? [])
+    .map((item) => ({ value: item.id, label: item.label[props.locale] || item.label.lt }))
+    .filter((item) => item.label !== '')
+    .sort((a, b) => a.label.localeCompare(b.label, props.locale)),
+);
 
-watch(graph, async (key, previous) => {
-  definition.value = null;
-  // A node belongs to one graph, so another graph clears it.
-  if (previous !== undefined && key !== previous) node.value = null;
-  const loaded = await findGraph(key)?.load();
-  if (loaded && graph.value === key) definition.value = loaded;
-}, { immediate: true });
+watch(
+  graph,
+  async (key, previous) => {
+    definition.value = null;
+    // A node belongs to one graph, so another graph clears it.
+    if (previous !== undefined && key !== previous) node.value = null;
+    const loaded = await findGraph(key)?.load();
+    if (loaded && graph.value === key) definition.value = loaded;
+  },
+  { immediate: true },
+);
 </script>

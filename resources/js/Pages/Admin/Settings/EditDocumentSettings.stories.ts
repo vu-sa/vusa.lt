@@ -18,7 +18,14 @@ const meta = preview.meta({
     canEdit: true,
     selected_content_types: ['Įstatai'],
     available_content_types: ['Įstatai', 'Nutarimai', 'Protokolai'],
-    recommendations: [{ document_id: '1', phrases: ['stipendija', 'parama'], enabled: true, show_without_query: true }],
+    recommendations: [
+      {
+        document_id: '1',
+        phrases: ['stipendija', 'parama'],
+        enabled: true,
+        show_without_query: true,
+      },
+    ],
     selected_documents: [{ id: '1', title: 'Stipendijų skyrimo tvarka', is_active: true }],
   },
 });

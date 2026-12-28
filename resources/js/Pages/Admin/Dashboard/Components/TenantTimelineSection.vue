@@ -30,57 +30,94 @@
             :show-activity-status-option
             :show-activity-requests="filters.showActivityRequestsTenant.value"
             :show-activity-requests-option
-            @update:show-only-with-activity="(val: boolean) => filters.showOnlyWithActivityTenant.value = val"
-            @update:show-only-with-public-meetings="(val: boolean) => filters.showOnlyWithPublicMeetingsTenant.value = val"
-            @update:hide-internal-institutions="(val: boolean) => filters.hideInternalInstitutionsTenant.value = val"
-            @update:show-duty-members="(val: boolean) => filters.showDutyMembersTenant.value = val"
-            @update:show-activity-status="(val: boolean) => filters.showActivityStatusTenant.value = val"
-            @update:show-activity-requests="(val: boolean) => filters.showActivityRequestsTenant.value = val"
+            @update:show-only-with-activity="
+              (val: boolean) => (filters.showOnlyWithActivityTenant.value = val)
+            "
+            @update:show-only-with-public-meetings="
+              (val: boolean) => (filters.showOnlyWithPublicMeetingsTenant.value = val)
+            "
+            @update:hide-internal-institutions="
+              (val: boolean) => (filters.hideInternalInstitutionsTenant.value = val)
+            "
+            @update:show-duty-members="
+              (val: boolean) => (filters.showDutyMembersTenant.value = val)
+            "
+            @update:show-activity-status="
+              (val: boolean) => (filters.showActivityStatusTenant.value = val)
+            "
+            @update:show-activity-requests="
+              (val: boolean) => (filters.showActivityRequestsTenant.value = val)
+            "
             @reset="filters.resetTenantFilters()"
           />
         </div>
       </template>
 
       <!-- A skeleton only before the first load: a reload keeps the chart, and its scroll position, mounted. -->
-      <TimelineGanttSkeleton v-if="!isReady || (!filters.tenantInstitutionsLoaded.value && filters.tenantInstitutionsLoading.value)" />
+      <TimelineGanttSkeleton
+        v-if="
+          !isReady ||
+          (!filters.tenantInstitutionsLoaded.value && filters.tenantInstitutionsLoading.value)
+        "
+      />
       <EmptyState
         v-else-if="!filters.tenantInstitutionsLoaded.value && tenantInstitutions.length === 0"
         compact
         :title="$t('Pasirink padalinį norėdami matyti institucijų laiko juostą')"
       />
       <div v-else data-tour="gantt-chart" :class="active && 'min-h-0 flex-1'">
-        <TimelineGanttChart :class="active && 'h-full'" :height="active ? '100%' : undefined" :fullscreen-active="active"
-          :institutions="tenantInstitutions" :meetings :gaps
+        <TimelineGanttChart
+          :class="active && 'h-full'"
+          :height="active ? '100%' : undefined"
+          :fullscreen-active="active"
+          :institutions="tenantInstitutions"
+          :meetings
+          :gaps
           :show-only-with-activity="filters.showOnlyWithActivityTenant.value"
           :show-only-with-public-meetings="filters.showOnlyWithPublicMeetingsTenant.value"
           :hide-internal-institutions="filters.hideInternalInstitutionsTenant.value"
-          :institution-names :tenant-names :institution-has-public-meetings
+          :institution-names
+          :tenant-names
+          :institution-has-public-meetings
           :institution-has-activity
           :institution-periodicity
-          :duty-members :inactive-periods :show-duty-members="filters.showDutyMembersTenant.value"
+          :duty-members
+          :inactive-periods
+          :show-duty-members="filters.showDutyMembersTenant.value"
           :show-activity-status="filters.showActivityStatusTenant.value"
-          :activity-requests :show-activity-requests="filters.showActivityRequestsTenant.value"
-          :loading-segments :agenda-loader :members-pending :meetings-loading="meetingsLoading || filters.tenantInstitutionsLoading.value"
+          :activity-requests
+          :show-activity-requests="filters.showActivityRequestsTenant.value"
+          :loading-segments
+          :agenda-loader
+          :members-pending
+          :meetings-loading="meetingsLoading || filters.tenantInstitutionsLoading.value"
           :timeline-bounds
-          :empty-message="$t('Šiame padalinyje nėra institucijų')" @create-meeting="$emit('create-meeting', $event)"
+          :empty-message="$t('Šiame padalinyje nėra institucijų')"
+          @create-meeting="$emit('create-meeting', $event)"
           @create-check-in="$emit('create-check-in', $event)"
           @fullscreen="toggle"
-          @range-changed="(min: Date, max: Date) => $emit('range-changed', min, max)" />
+          @range-changed="(min: Date, max: Date) => $emit('range-changed', min, max)"
+        />
       </div>
     </OverviewSection>
   </FocusModeFrame>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarRange } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref, onMounted } from 'vue';
 
+import type {
+  GanttAgendaLoader,
+  GanttLoadingSegment,
+  GanttTimelineBounds,
+} from '@/Components/Graphs/types';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import FocusModeFrame from '@/Components/Patterns/FocusModeFrame.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 
+import { useTimelineFilters } from '../Composables/useTimelineFilters';
 import type {
   GanttMeeting,
   AtstovavimasGap,
@@ -90,12 +127,10 @@ import type {
   GanttDutyMember,
   InactivePeriod,
 } from '../types';
-import { useTimelineFilters } from '../Composables/useTimelineFilters';
-
-import TimelineGanttChart from './TimelineGanttChart.vue';
-import TimelineGanttSkeleton from './TimelineGanttSkeleton.vue';
 import GanttFilterDropdown from './GanttFilterDropdown.vue';
 import TenantScopeSelector from './TenantScopeSelector.vue';
+import TimelineGanttChart from './TimelineGanttChart.vue';
+import TimelineGanttSkeleton from './TimelineGanttSkeleton.vue';
 
 defineProps<{
   availableTenants: AtstovavimasTenant[];
@@ -123,7 +158,9 @@ defineProps<{
 }>();
 
 defineEmits<{
-  'create-meeting': [payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string }];
+  'create-meeting': [
+    payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string },
+  ];
   'create-check-in': [payload: { institution_id: string | number; startDate: Date; endDate: Date }];
   'range-changed': [min: Date, max: Date];
 }>();

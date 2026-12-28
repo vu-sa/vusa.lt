@@ -30,9 +30,21 @@
         </defs>
         <circle r="30" :fill="`url(#${uid}-glow)`" />
         <!-- Day: a sun with short straw rays. Night: a crescent moon. -->
-        <g v-if="!isDark" style="stroke: var(--season-straw-shade)" stroke-width="2.2" stroke-linecap="round">
+        <g
+          v-if="!isDark"
+          style="stroke: var(--season-straw-shade)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        >
           <circle r="9" style="fill: var(--season-straw-light)" />
-          <line v-for="k in 8" :key="k" :x1="ray(k, 13).x" :y1="ray(k, 13).y" :x2="ray(k, k % 2 ? 19 : 17).x" :y2="ray(k, k % 2 ? 19 : 17).y" />
+          <line
+            v-for="k in 8"
+            :key="k"
+            :x1="ray(k, 13).x"
+            :y1="ray(k, 13).y"
+            :x2="ray(k, k % 2 ? 19 : 17).x"
+            :y2="ray(k, k % 2 ? 19 : 17).y"
+          />
         </g>
         <path
           v-else
@@ -75,19 +87,22 @@ const changeSky = async () => {
   if (setting.value) {
     return;
   }
-  const transition = (document as Document & { startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> } }).startViewTransition;
+  const transition = (
+    document as Document & {
+      startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> };
+    }
+  ).startViewTransition;
   if (isReducedMotion.value || !transition) {
     await flip();
     return;
   }
 
   setting.value = true;
-  await new Promise(resolve => setTimeout(resolve, 500));
+  await new Promise((resolve) => setTimeout(resolve, 500));
   document.documentElement.classList.add('season-dusk');
   try {
     await transition.call(document, flip).finished;
-  }
-  finally {
+  } finally {
     document.documentElement.classList.remove('season-dusk');
     setting.value = false;
   }

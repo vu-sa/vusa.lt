@@ -9,7 +9,11 @@
     <div class="min-w-0 space-y-1">
       <div class="flex flex-wrap items-center gap-2">
         <Link :href="route('duties.show', duty.id)" class="max-w-full min-w-0 hover:underline">
-          <DutyLabel :duty="{ name: nameDuringTerm, institution: duty.institution }" :holder :use-original-duty-name="Boolean(term.use_original_duty_name)" />
+          <DutyLabel
+            :duty="{ name: nameDuringTerm, institution: duty.institution }"
+            :holder
+            :use-original-duty-name="Boolean(term.use_original_duty_name)"
+          />
         </Link>
         <span v-if="term.via_dutiable_id" :class="chipClass">{{ $t('Ex-officio') }}</span>
         <span v-if="term.tenant_id" :class="chipClass">{{ $t('Deleguota') }}</span>
@@ -22,15 +26,27 @@
         <Calendar class="size-3 shrink-0" aria-hidden="true" />
         {{ tenure }}
       </p>
-      <p v-if="studyScope" class="text-xs text-muted-foreground" data-testid="user-term-study-scope">
+      <p
+        v-if="studyScope"
+        class="text-xs text-muted-foreground"
+        data-testid="user-term-study-scope"
+      >
         {{ studyScope }}
       </p>
       <p v-if="term.additional_email" class="truncate text-xs text-muted-foreground">
         {{ $t('Kontaktinis') }}: <span class="text-foreground">{{ term.additional_email }}</span>
       </p>
-      <p v-if="missingStudyProgram" class="flex items-center gap-1 text-xs text-status-attention" data-testid="missing-study-program">
+      <p
+        v-if="missingStudyProgram"
+        class="flex items-center gap-1 text-xs text-status-attention"
+        data-testid="missing-study-program"
+      >
         <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
-        {{ $t('Ši pareigybė grupuoja kontaktus pagal studijų programą, bet priskyrimui ji nenurodyta.') }}
+        {{
+          $t(
+            'Ši pareigybė grupuoja kontaktus pagal studijų programą, bet priskyrimui ji nenurodyta.',
+          )
+        }}
       </p>
     </div>
   </CollectionRow>
@@ -38,8 +54,8 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Calendar, CalendarCheck, Edit3, TriangleAlert } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -71,7 +87,11 @@ const props = defineProps<{
     name: string;
     contacts_grouping?: string | null;
     former_names?: FormerDutyName[] | null;
-    institution?: { name: string; is_active?: boolean | number; tenant?: { shortname?: string | null } | null } | null;
+    institution?: {
+      name: string;
+      is_active?: boolean | number;
+      tenant?: { shortname?: string | null } | null;
+    } | null;
     pivot?: Term | null;
   };
   /** Whose duty it is: the name ending follows their pronouns. */
@@ -86,11 +106,14 @@ const emit = defineEmits<{
   (e: 'end'): void;
 }>();
 
-const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass =
+  'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
 const term = computed<Term>(() => props.duty.pivot ?? {});
 const status = computed(() => termStatus(term.value));
-const nameDuringTerm = computed(() => dutyNameOn(props.duty.name, props.duty.former_names, term.value.start_date));
+const nameDuringTerm = computed(() =>
+  dutyNameOn(props.duty.name, props.duty.former_names, term.value.start_date),
+);
 
 // Ex-officio terms follow their source, and a term that is over has nothing left to end.
 const canEnd = computed(() => status.value === 'current' && !term.value.via_dutiable_id);
@@ -102,7 +125,9 @@ const rowActions = computed<CollectionRowAction[]>(() => {
 
   return [
     { key: 'edit', label: $t('common.edit'), icon: Edit3, role: 'edit', menuOnly: true },
-    ...(canEnd.value ? [{ key: 'end', label: $t('Užbaigti pareigas'), icon: CalendarCheck, menuOnly: true }] : []),
+    ...(canEnd.value
+      ? [{ key: 'end', label: $t('Užbaigti pareigas'), icon: CalendarCheck, menuOnly: true }]
+      : []),
   ];
 });
 
@@ -118,8 +143,13 @@ const onSelect = (key: string) => {
 };
 
 // A duty that groups its public contacts by programme has nothing to group this term under.
-const missingStudyProgram = computed(() =>
-  props.duty.contacts_grouping === 'study_program' && !term.value.study_programs?.length && !term.value.study_degrees?.length && status.value !== 'ended');
+const missingStudyProgram = computed(
+  () =>
+    props.duty.contacts_grouping === 'study_program' &&
+    !term.value.study_programs?.length &&
+    !term.value.study_degrees?.length &&
+    status.value !== 'ended',
+);
 
 const studyScope = computed(() => studyScopeLabel(term.value));
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { projectOnCone, unprojectFromCone } from '../coneProjection';
 import { treeShape } from '../treeShape';
@@ -7,7 +7,11 @@ const shape = treeShape();
 
 describe('cone projection', () => {
   it('leaves a point where it is while the tree faces front', () => {
-    expect(projectOnCone(shape, { x: 560, y: 700 }, 0)).toMatchObject({ x: 560, y: 700, depth: expect.any(Number) });
+    expect(projectOnCone(shape, { x: 560, y: 700 }, 0)).toMatchObject({
+      x: 560,
+      y: 700,
+      depth: expect.any(Number),
+    });
   });
 
   it('carries an ornament round with the tree and back again', () => {

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -47,7 +47,8 @@ describe('CalendarSyncModal', () => {
         stubs: {
           Dialog: {
             props: ['open'],
-            template: '<div v-if="open"><slot /><button data-testid="close-btn" @click="$emit(\'update:open\', false)">Close</button></div>',
+            template:
+              '<div v-if="open"><slot /><button data-testid="close-btn" @click="$emit(\'update:open\', false)">Close</button></div>',
           },
           DialogContent: { template: '<div><slot /></div>' },
           DialogHeader: { template: '<div><slot /></div>' },

@@ -53,22 +53,34 @@ export const FIELD_EXAMPLES = {
   form: { lt: 'pvz. Registracija į stovyklą', en: 'e.g. Camp registration' },
   /** The default the public form shows (`rich-content.form_closed`). */
   formClosed: { lt: 'Atsakymai nebepriimami.', en: 'This form no longer accepts answers.' },
-  problem: { lt: 'pvz. Per vėlai skelbiami tvarkaraščiai', en: 'e.g. Timetables are published too late' },
+  problem: {
+    lt: 'pvz. Per vėlai skelbiami tvarkaraščiai',
+    en: 'e.g. Timetables are published too late',
+  },
   agendaItem: { lt: 'pvz. Dėl studijų kainų', en: 'e.g. Tuition fees' },
   institution: { lt: 'pvz. Komunikacijos komitetas', en: 'e.g. Communication committee' },
   institutionShort: { lt: 'pvz. Komunikacija', en: 'e.g. Communication' },
   address: { lt: 'pvz. Universiteto g. 3, Vilnius', en: 'e.g. Universiteto St. 3, Vilnius' },
   workingHours: { lt: 'pvz. I–V 9.00–17.00', en: 'e.g. Mon–Fri 9.00–17.00' },
   goal: { lt: 'pvz. Ilgesnis bibliotekos darbo laikas', en: 'e.g. Longer library opening hours' },
-  goalResult: { lt: 'pvz. Per sesiją biblioteka dirba visą parą', en: 'e.g. The library is open around the clock during exams' },
-  goalStep: { lt: 'pvz. Susitikimas su bibliotekos vadovu', en: 'e.g. Meeting with the head of the library' },
+  goalResult: {
+    lt: 'pvz. Per sesiją biblioteka dirba visą parą',
+    en: 'e.g. The library is open around the clock during exams',
+  },
+  goalStep: {
+    lt: 'pvz. Susitikimas su bibliotekos vadovu',
+    en: 'e.g. Meeting with the head of the library',
+  },
   studySet: { lt: 'pvz. Pirmo kurso konspektai', en: 'e.g. First-year notes' },
   course: { lt: 'pvz. Mikroekonomika', en: 'e.g. Microeconomics' },
   formField: { lt: 'pvz. Fakultetas', en: 'e.g. Faculty' },
   eventType: { lt: 'pvz. Mokymai', en: 'e.g. Training' },
   knowledgeItem: { lt: 'pvz. Studijų programos komitetas', en: 'e.g. Study programme committee' },
   abbreviation: { lt: 'pvz. SPK', en: 'e.g. SPC' },
-  learningStep: { lt: 'pvz. Susipažink su savo institucija', en: 'e.g. Get to know your institution' },
+  learningStep: {
+    lt: 'pvz. Susipažink su savo institucija',
+    en: 'e.g. Get to know your institution',
+  },
   training: { lt: 'pvz. Rudens atstovų mokymai', en: 'e.g. Autumn training' },
   learningSection: { lt: 'pvz. Studijų kokybė', en: 'e.g. Study quality' },
   tag: { lt: 'pvz. Stipendijos', en: 'e.g. Scholarships' },
@@ -77,7 +89,10 @@ export const FIELD_EXAMPLES = {
 } as const;
 
 export const FORM_FIELD_EXAMPLES = {
-  description: { lt: 'Dalyvio vardas bus spausdinamas pažymėjime.', en: 'The participant’s name will appear on the certificate.' },
+  description: {
+    lt: 'Dalyvio vardas bus spausdinamas pažymėjime.',
+    en: 'The participant’s name will appear on the certificate.',
+  },
   optionValue: { lt: 'pvz. nuotoliu', en: 'e.g. online' },
   optionLabel: { lt: 'pvz. Dalyvausiu nuotoliu', en: 'e.g. I’ll attend online' },
   defaultValue: { lt: 'pvz. Vilnius', en: 'e.g. Vilnius' },

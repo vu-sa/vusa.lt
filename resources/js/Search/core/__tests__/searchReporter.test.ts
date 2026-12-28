@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { trackEvent } from '@/Plugins/umami';
 import { createSearchReporter } from '@/Search/core/searchReporter';

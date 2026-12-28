@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex items-start gap-2 border border-border u-inset p-3 text-xs leading-relaxed text-muted-foreground"
+    class="flex items-start gap-2 u-inset border border-border p-3 text-xs leading-relaxed text-muted-foreground"
     data-slot="form-callout"
   >
     <Info class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />

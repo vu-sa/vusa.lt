@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { NumberStatSection } from '@/Types/contentParts';
 
@@ -28,8 +28,8 @@ describe('RCNumberSection', () => {
 
     await wrapper.find('[data-add]').trigger('click');
 
-    expect(wrapper.emitted('update:element')).toEqual([[
-      { json_content: [{ endNumber: 0, label: '' }], options: { title: '' } },
-    ]]);
+    expect(wrapper.emitted('update:element')).toEqual([
+      [{ json_content: [{ endNumber: 0, label: '' }], options: { title: '' } }],
+    ]);
   });
 });

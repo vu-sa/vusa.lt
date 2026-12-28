@@ -30,14 +30,19 @@ const Link = defineComponent({
     cacheFor: [String, Number, Array],
   },
   setup(props, { slots }) {
-    return () => h('a', {
-      'href': props.href,
-      'data-testid': 'inertia-link',
-      'onClick': (e: Event) => {
-        e.preventDefault();
-        console.log('Inertia Link clicked:', props.href);
-      },
-    }, slots.default?.());
+    return () =>
+      h(
+        'a',
+        {
+          href: props.href,
+          'data-testid': 'inertia-link',
+          onClick: (e: Event) => {
+            e.preventDefault();
+            console.log('Inertia Link clicked:', props.href);
+          },
+        },
+        slots.default?.(),
+      );
   },
 });
 
@@ -59,17 +64,23 @@ const WhenVisible = defineComponent({
     always: { type: Boolean, default: false },
   },
   setup(_, { slots }) {
-    return () => h('div', { 'data-testid': 'inertia-when-visible' }, slots.default?.({ fetching: false }));
+    return () =>
+      h('div', { 'data-testid': 'inertia-when-visible' }, slots.default?.({ fetching: false }));
   },
 });
 
 const InfiniteScroll = defineComponent({
   name: 'InfiniteScroll',
   setup(_, { slots }) {
-    return () => h('div', { 'data-testid': 'inertia-infinite-scroll' }, [
-      slots.default?.({ loading: inertiaLoading.infiniteScroll }),
-      slots.next?.({ loading: inertiaLoading.infiniteScroll, fetch: () => {}, hasMore: inertiaLoading.infiniteScroll }),
-    ]);
+    return () =>
+      h('div', { 'data-testid': 'inertia-infinite-scroll' }, [
+        slots.default?.({ loading: inertiaLoading.infiniteScroll }),
+        slots.next?.({
+          loading: inertiaLoading.infiniteScroll,
+          fetch: () => {},
+          hasMore: inertiaLoading.infiniteScroll,
+        }),
+      ]);
   },
 });
 
@@ -126,81 +137,98 @@ export function createInertiaMock(spy: SpyFactory) {
     }),
     // Test helpers to fire router events at registered listeners
     __trigger: (eventName: string, event?: unknown) => {
-      [...(listeners[eventName] ?? [])].forEach(cb => cb(event));
+      [...(listeners[eventName] ?? [])].forEach((cb) => cb(event));
     },
     __triggerBefore: (event: unknown) => {
-      [...(listeners.before ?? [])].forEach(cb => cb(event));
+      [...(listeners.before ?? [])].forEach((cb) => cb(event));
     },
   };
 
   // Mock useForm for Inertia forms
   const formVisit = () => spy<[url: string, options?: Record<string, unknown>], void>();
 
-  const useForm = spy((keyOrData: string | Record<string, unknown> = {}, rememberedData?: Record<string, unknown>) => {
-    // `useForm('RememberKey', data)` keeps a draft across navigations; the mock only needs the data.
-    const data = typeof keyOrData === 'string' ? (rememberedData ?? {}) : keyOrData;
-    const fields = reactive({
-      ...data,
-      data: () => data,
-      errors: {},
-      hasErrors: false,
-      isDirty: false,
-      processing: false,
-      progress: null,
-      wasSuccessful: false,
-      recentlySuccessful: false,
-      defaults: spy(),
-      reset: spy(),
-      clearErrors: spy(),
-      setError: spy(),
-      submit: spy(),
-      get: formVisit(),
-      post: formVisit(),
-      put: formVisit(),
-      patch: formVisit(),
-      delete: formVisit(),
-      cancel: spy(),
-      validating: false,
-      valid: spy((_field?: string) => false),
-      invalid: spy((_field?: string) => false),
-    });
+  const useForm = spy(
+    (
+      keyOrData: string | Record<string, unknown> = {},
+      rememberedData?: Record<string, unknown>,
+    ) => {
+      // `useForm('RememberKey', data)` keeps a draft across navigations; the mock only needs the data.
+      const data = typeof keyOrData === 'string' ? (rememberedData ?? {}) : keyOrData;
+      const fields = reactive({
+        ...data,
+        data: () => data,
+        errors: {},
+        hasErrors: false,
+        isDirty: false,
+        processing: false,
+        progress: null,
+        wasSuccessful: false,
+        recentlySuccessful: false,
+        defaults: spy(),
+        reset: spy(),
+        clearErrors: spy(),
+        setError: spy(),
+        submit: spy(),
+        get: formVisit(),
+        post: formVisit(),
+        put: formVisit(),
+        patch: formVisit(),
+        delete: formVisit(),
+        cancel: spy(),
+        validating: false,
+        valid: spy((_field?: string) => false),
+        invalid: spy((_field?: string) => false),
+      });
 
-    type ChainMethod = (...args: unknown[]) => MockForm;
-    type MockForm = typeof fields & {
-      transform: ChainMethod;
-      withPrecognition: ChainMethod;
-      validate: ChainMethod;
-      setValidationTimeout: ChainMethod;
-    };
-    const chain: ChainMethod = () => form;
-    const form: MockForm = Object.assign(fields, {
-      transform: spy(chain),
-      withPrecognition: spy(chain),
-      validate: spy(chain),
-      setValidationTimeout: spy(chain),
-    });
+      type ChainMethod = (...args: unknown[]) => MockForm;
+      type MockForm = typeof fields & {
+        transform: ChainMethod;
+        withPrecognition: ChainMethod;
+        validate: ChainMethod;
+        setValidationTimeout: ChainMethod;
+      };
+      const chain: ChainMethod = () => form;
+      const form: MockForm = Object.assign(fields, {
+        transform: spy(chain),
+        withPrecognition: spy(chain),
+        validate: spy(chain),
+        setValidationTimeout: spy(chain),
+      });
 
-    return form;
-  });
+      return form;
+    },
+  );
 
   // Mock useHttp, Inertia v3's standalone XHR hook. Reactive so components that read
   // `http.processing` in a computed re-render; callers drive the callbacks themselves via
   // the spy, e.g. vi.mocked(http.get).mock.calls[0][1].onSuccess(payload).
-  const useHttp = spy((data: Record<string, unknown> = {}) => reactive({
-    ...data,
-    processing: false,
-    errors: {},
-    hasErrors: false,
-    response: null,
-    get: spy(),
-    post: spy(),
-    put: spy(),
-    patch: spy(),
-    delete: spy(),
-    cancel: spy(),
-    reset: spy(),
-    clearErrors: spy(),
-  }));
+  const useHttp = spy((data: Record<string, unknown> = {}) =>
+    reactive({
+      ...data,
+      processing: false,
+      errors: {},
+      hasErrors: false,
+      response: null,
+      get: spy(),
+      post: spy(),
+      put: spy(),
+      patch: spy(),
+      delete: spy(),
+      cancel: spy(),
+      reset: spy(),
+      clearErrors: spy(),
+    }),
+  );
 
-  return { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll };
+  return {
+    useRemember,
+    router,
+    useForm,
+    useHttp,
+    Head,
+    Link,
+    Deferred,
+    WhenVisible,
+    InfiniteScroll,
+  };
 }

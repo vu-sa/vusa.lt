@@ -25,17 +25,22 @@ export const liveUpdatesHeld = ref(false);
 
 const RECHECK_MS = 400;
 /** Popovers share the dialog role, but leave the page usable and can stay open for long. */
-const OPEN_OVERLAY = ':is([role="dialog"], [role="alertdialog"])[data-state="open"]:not([data-slot="popover-content"])';
+const OPEN_OVERLAY =
+  ':is([role="dialog"], [role="alertdialog"])[data-state="open"]:not([data-slot="popover-content"])';
 /** Unsaved work kept in the page itself, such as a new order of rows. */
 const UNSAVED_DRAFT = '[data-dirty]';
-const TYPING_TARGET = 'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="search"]), [contenteditable="true"]';
+const TYPING_TARGET =
+  'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="search"]), [contenteditable="true"]';
 
 const listeners = new Set<(update: LiveUpdate) => void>();
 const held = new Map<string, () => void>();
 let recheck: ReturnType<typeof setTimeout> | null = null;
 
 export function isReaderBusy(): boolean {
-  return document.querySelector(`${OPEN_OVERLAY}, ${UNSAVED_DRAFT}`) !== null || document.activeElement?.matches(TYPING_TARGET) === true;
+  return (
+    document.querySelector(`${OPEN_OVERLAY}, ${UNSAVED_DRAFT}`) !== null ||
+    document.activeElement?.matches(TYPING_TARGET) === true
+  );
 }
 
 function releaseWhenFree(): void {
@@ -48,7 +53,7 @@ function releaseWhenFree(): void {
     const refreshes = [...held.values()];
     held.clear();
     liveUpdatesHeld.value = false;
-    refreshes.forEach(refresh => refresh());
+    refreshes.forEach((refresh) => refresh());
   }, RECHECK_MS);
 }
 
@@ -79,8 +84,11 @@ export function onLiveUpdate(listener: (update: LiveUpdate) => void): () => void
   return () => listeners.delete(listener);
 }
 
-function announce(channel: string, { actor = null, at = new Date().toISOString(), deleted = false }: Partial<LiveUpdate>): void {
-  listeners.forEach(listener => listener({ channel, actor, at, deleted }));
+function announce(
+  channel: string,
+  { actor = null, at = new Date().toISOString(), deleted = false }: Partial<LiveUpdate>,
+): void {
+  listeners.forEach((listener) => listener({ channel, actor, at, deleted }));
 }
 
 /** Inertia's Echo transport, loading Echo with the first page that has live props. */
@@ -90,7 +98,10 @@ export function createLiveTransport(loadEcho = () => import('@/echo')): LiveTran
   let connectedBefore = false;
   let dropped = false;
   const deletedChannels = new Set<string>();
-  const inner = createEchoTransport({ echo: () => echoModule!.initEcho(), echoIsConfigured: () => echoModule !== null });
+  const inner = createEchoTransport({
+    echo: () => echoModule!.initEcho(),
+    echoIsConfigured: () => echoModule !== null,
+  });
 
   const socketId = () => inner.socketId?.() ?? null;
   sendSocketIdFrom(socketId);
@@ -121,27 +132,30 @@ export function createLiveTransport(loadEcho = () => import('@/echo')): LiveTran
       let unsubscribe: (() => void) | null = null;
       let left = false;
 
-      void loadEcho().then((module) => {
-        if (left) return;
-        echoModule = module;
-        unsubscribe = inner.subscribe(channel, event, (payload) => {
-          const update = (payload ?? {}) as Partial<LiveUpdate>;
-          announce(channel.name, update);
-          // Reloading a deleted record would open its 404 page over the reader's work.
-          if (update.deleted) {
-            deletedChannels.add(channel.name);
-            dropHeld(key);
-            dropHeld('reconnect');
-            return;
-          }
-          deletedChannels.delete(channel.name);
-          refreshWhenFree(key, () => handler(payload));
+      void loadEcho()
+        .then((module) => {
+          if (left) return;
+          echoModule = module;
+          unsubscribe = inner.subscribe(channel, event, (payload) => {
+            const update = (payload ?? {}) as Partial<LiveUpdate>;
+            announce(channel.name, update);
+            // Reloading a deleted record would open its 404 page over the reader's work.
+            if (update.deleted) {
+              deletedChannels.add(channel.name);
+              dropHeld(key);
+              dropHeld('reconnect');
+              return;
+            }
+            deletedChannels.delete(channel.name);
+            refreshWhenFree(key, () => handler(payload));
+          });
+          // Echo reports only later changes, and notifications usually connected it on an earlier page.
+          if (!connectedBefore && module.initEcho().connector.connectionStatus() === 'connected')
+            reportStatus(true);
+        })
+        .catch((error: unknown) => {
+          console.warn(`Live updates are off for "${channel.name}".`, error);
         });
-        // Echo reports only later changes, and notifications usually connected it on an earlier page.
-        if (!connectedBefore && module.initEcho().connector.connectionStatus() === 'connected') reportStatus(true);
-      }).catch((error: unknown) => {
-        console.warn(`Live updates are off for "${channel.name}".`, error);
-      });
 
       return () => {
         left = true;

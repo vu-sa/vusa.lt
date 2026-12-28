@@ -1,17 +1,26 @@
-import { computed } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
+import { computed } from 'vue';
 
 import { useBaseSearch } from '@/Search/core/composables/useBaseSearch';
 import { FilterUtils } from '@/Search/core/services/FilterUtils';
-import { MeetingSearchService } from '@/Search/public/MeetingSearchService';
+import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
 import { usePublicSearchService } from '@/Search/public/composables/usePublicSearchService';
-import type { MeetingSearchFilters, MeetingFacet, MeetingSearchPreferences, MeetingSearchController } from '@/Types/MeetingSearchTypes';
+import { MeetingSearchService } from '@/Search/public/MeetingSearchService';
+import type {
+  MeetingSearchFilters,
+  MeetingFacet,
+  MeetingSearchDocument,
+  MeetingSearchPreferences,
+} from '@/Types/MeetingSearchTypes';
 
-export const useMeetingSearch = (): MeetingSearchController => {
-  const meetingPreferences = useLocalStorage<MeetingSearchPreferences>('meeting-search-preferences', {
-    viewMode: 'list',
-    recentSearches: [],
-  });
+export const useMeetingSearch = () => {
+  const meetingPreferences = useLocalStorage<MeetingSearchPreferences>(
+    'meeting-search-preferences',
+    {
+      viewMode: 'list',
+      recentSearches: [],
+    },
+  );
 
   // Default filters for meeting search
   const defaultFilters: MeetingSearchFilters = {
@@ -38,7 +47,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
     }
   };
 
-  const baseSearch = useBaseSearch<MeetingSearchFilters, MeetingFacet, Record<string, unknown>>({
+  const baseSearch = useBaseSearch<MeetingSearchFilters, MeetingFacet, MeetingSearchDocument>({
     defaultFilters,
     searchService: null,
     filterKeyMapper,
@@ -48,8 +57,12 @@ export const useMeetingSearch = (): MeetingSearchController => {
     excludeFromFilterCount: ['sort'],
   });
 
-  const { searchClient, initializeSearchClient } = usePublicSearchService(baseSearch, 'public_meetings', (client, collection, getLocale) =>
-    new MeetingSearchService(client, collection, getLocale));
+  const { searchClient, initializeSearchClient } = usePublicSearchService(
+    baseSearch,
+    'public_meetings',
+    (client: TypesenseClient<MeetingSearchDocument>, collection, getLocale) =>
+      new MeetingSearchService(client, collection, getLocale),
+  );
 
   const toggleTenant = (tenantShortname: string) => {
     const current = baseSearch.filters.value.tenants;
@@ -57,7 +70,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
       ...baseSearch.filters.value,
       tenants: FilterUtils.toggleArrayValue(current, tenantShortname),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const toggleInstitutionType = (type: string) => {
@@ -66,7 +79,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
       ...baseSearch.filters.value,
       institutionTypes: FilterUtils.toggleArrayValue(current, type),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const toggleYear = (year: number) => {
@@ -75,7 +88,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
       ...baseSearch.filters.value,
       years: FilterUtils.toggleArrayValue(current, year),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const toggleSuccessRate = (range: string) => {
@@ -84,7 +97,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
       ...baseSearch.filters.value,
       successRateRanges: FilterUtils.toggleArrayValue(current, range),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setDateRange = (dateRange: MeetingSearchFilters['dateRange']) => {
@@ -96,7 +109,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
         preset: dateRange.preset,
       },
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setSortBy = (sort: MeetingSearchFilters['sort']) => {
@@ -105,7 +118,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
       ...baseSearch.filters.value,
       sort,
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setViewMode = (mode: 'list' | 'compact') => {
@@ -122,7 +135,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
       dateRange: {},
       sort: 'relevance',
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const clearRecentSearches = () => {
@@ -131,7 +144,7 @@ export const useMeetingSearch = (): MeetingSearchController => {
 
   const removeRecentSearch = (searchToRemove: string) => {
     meetingPreferences.value.recentSearches = meetingPreferences.value.recentSearches.filter(
-      s => s !== searchToRemove,
+      (s) => s !== searchToRemove,
     );
   };
 

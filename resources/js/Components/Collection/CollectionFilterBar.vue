@@ -17,12 +17,16 @@
       capitalize
       clearable
       :select-all="!facet.single && facet.type !== 'year-pills'"
-      @toggle="value => emit('toggle', facet.field, value)"
-      @select-all="values => emit('setFacet', facet.field, values)"
+      @toggle="(value) => emit('toggle', facet.field, value)"
+      @select-all="(values) => emit('setFacet', facet.field, values)"
       @clear="emit('setFacet', facet.field, undefined)"
     >
       <template v-if="facet.type === 'year-pills'" #default>
-        <CollectionFacetOptions :facet class="p-2" @toggle="(field, value) => emit('toggle', field, value)" />
+        <CollectionFacetOptions
+          :facet
+          class="p-2"
+          @toggle="(field, value) => emit('toggle', field, value)"
+        />
       </template>
     </FacetPopover>
     <button
@@ -38,7 +42,11 @@
     </button>
   </div>
 
-  <Sheet v-if="!inline && !isAtLeastMd" :open="sheetOpen" @update:open="value => emit('update:sheetOpen', value)">
+  <Sheet
+    v-if="!inline && !isAtLeastMd"
+    :open="sheetOpen"
+    @update:open="(value) => emit('update:sheetOpen', value)"
+  >
     <SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
       <SheetHeader>
         <SheetTitle>{{ $t('Filtrai') }}</SheetTitle>
@@ -48,22 +56,41 @@
       </SheetHeader>
 
       <div class="flex flex-col gap-5 px-4 pb-4">
-        <CollectionQuickFilters :filters="quickFilters" wrap @toggle="id => emit('quickFilter', id)" />
+        <CollectionQuickFilters
+          :filters="quickFilters"
+          wrap
+          @toggle="(id) => emit('quickFilter', id)"
+        />
         <section v-for="facet in facets" :key="facet.field">
           <div class="mb-1 flex items-center justify-between gap-3">
             <h3 class="text-2xs u-caps text-muted-foreground">
               {{ capitalize(facet.label) }}
             </h3>
             <button
-              v-if="!facet.single && facet.type !== 'year-pills' && facet.values.some(value => !value.isSelected)"
+              v-if="
+                !facet.single &&
+                facet.type !== 'year-pills' &&
+                facet.values.some((value) => !value.isSelected)
+              "
               type="button"
               class="min-h-11 text-xs font-medium text-muted-foreground hover:text-brand"
-              @click="emit('setFacet', facet.field, facet.values.map(value => value.value))"
+              @click="
+                emit(
+                  'setFacet',
+                  facet.field,
+                  facet.values.map((value) => value.value),
+                )
+              "
             >
               {{ $t('Žymėti visus') }}
             </button>
           </div>
-          <CollectionFacetOptions :facet unbounded class="border-y border-border" @toggle="(field, value) => emit('toggle', field, value)" />
+          <CollectionFacetOptions
+            :facet
+            unbounded
+            class="border-y border-border"
+            @toggle="(field, value) => emit('toggle', field, value)"
+          />
         </section>
         <button
           v-if="trash"
@@ -91,8 +118,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import FacetPopover from '@/Components/Shared/FacetPopover.vue';
 import { Button } from '@/Components/ui/button';
@@ -108,9 +135,9 @@ import {
 import type { CollectionFacet } from '@/Composables/useCollectionSource';
 import { capitalize } from '@/Utils/String';
 
-import type { CollectionQuickFilter, CollectionTrash } from './types';
-import CollectionQuickFilters from './CollectionQuickFilters.vue';
 import CollectionFacetOptions from './CollectionFacetOptions.vue';
+import CollectionQuickFilters from './CollectionQuickFilters.vue';
+import type { CollectionQuickFilter, CollectionTrash } from './types';
 
 defineProps<{
   facets: CollectionFacet[];
@@ -127,14 +154,15 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'toggle': [field: string, value: string];
+  toggle: [field: string, value: string];
   /** Sets a whole facet at once (select all, clear), so the source fetches once. */
-  'setFacet': [field: string, values: string[] | undefined];
-  'quickFilter': [id: string];
-  'clear': [];
-  'toggleTrash': [];
+  setFacet: [field: string, values: string[] | undefined];
+  quickFilter: [id: string];
+  clear: [];
+  toggleTrash: [];
   'update:sheetOpen': [open: boolean];
 }>();
 
-const selectedValues = (facet: CollectionFacet) => facet.values.filter(value => value.isSelected).map(value => value.value);
+const selectedValues = (facet: CollectionFacet) =>
+  facet.values.filter((value) => value.isSelected).map((value) => value.value);
 </script>

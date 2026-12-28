@@ -1,13 +1,22 @@
 import { apiRequest } from '@/Composables/apiRequest';
 import type { ApiMethod } from '@/Composables/apiRequest';
-import type { CommentData, CommentDraft, DiscussionMeta, MentionableUser } from '@/Types/discussions';
+import type {
+  CommentData,
+  CommentDraft,
+  DiscussionMeta,
+  MentionableUser,
+} from '@/Types/discussions';
 
 export function useDiscussionApi(commentableType: string, commentableId: string) {
   async function request<T>(url: string, method: ApiMethod, body?: unknown): Promise<T> {
     return (await send<T>(url, method, body)).data;
   }
 
-  async function send<T, M = unknown>(url: string, method: ApiMethod, body?: unknown): Promise<{ data: T; meta: M | null }> {
+  async function send<T, M = unknown>(
+    url: string,
+    method: ApiMethod,
+    body?: unknown,
+  ): Promise<{ data: T; meta: M | null }> {
     const result = await apiRequest<T>(url, { method, body });
     if (result.status === 0) throw new TypeError(result.message ?? 'Network error');
     if (!result.ok || result.body === null) {
@@ -21,7 +30,10 @@ export function useDiscussionApi(commentableType: string, commentableId: string)
 
   return {
     async fetchThread(): Promise<{ comments: CommentData[]; meta: DiscussionMeta | null }> {
-      const { data, meta } = await send<CommentData[], DiscussionMeta>(route('api.v1.admin.comments.index', params), 'GET');
+      const { data, meta } = await send<CommentData[], DiscussionMeta>(
+        route('api.v1.admin.comments.index', params),
+        'GET',
+      );
       return { comments: data, meta };
     },
 
@@ -42,17 +54,26 @@ export function useDiscussionApi(commentableType: string, commentableId: string)
     },
 
     togglePollVote(id: string, optionId: string): Promise<CommentData> {
-      return request<CommentData>(route('api.v1.admin.comments.poll.votes.toggle', { comment: id }), 'PUT', {
-        option_id: optionId,
-      });
+      return request<CommentData>(
+        route('api.v1.admin.comments.poll.votes.toggle', { comment: id }),
+        'PUT',
+        {
+          option_id: optionId,
+        },
+      );
     },
 
     updateComment(id: string, body: string): Promise<CommentData> {
-      return request<CommentData>(route('api.v1.admin.comments.update', { comment: id }), 'PATCH', { body });
+      return request<CommentData>(route('api.v1.admin.comments.update', { comment: id }), 'PATCH', {
+        body,
+      });
     },
 
     deleteComment(id: string): Promise<CommentData> {
-      return request<CommentData>(route('api.v1.admin.comments.destroy', { comment: id }), 'DELETE');
+      return request<CommentData>(
+        route('api.v1.admin.comments.destroy', { comment: id }),
+        'DELETE',
+      );
     },
 
     closeTopic(id: string): Promise<CommentData> {
@@ -60,11 +81,18 @@ export function useDiscussionApi(commentableType: string, commentableId: string)
     },
 
     reopenTopic(id: string): Promise<CommentData> {
-      return request<CommentData>(route('api.v1.admin.comments.resolve', { comment: id }), 'DELETE');
+      return request<CommentData>(
+        route('api.v1.admin.comments.resolve', { comment: id }),
+        'DELETE',
+      );
     },
 
     toggleReaction(id: string, emoji: string): Promise<CommentData> {
-      return request<CommentData>(route('api.v1.admin.comments.reactions.toggle', { comment: id }), 'PUT', { emoji });
+      return request<CommentData>(
+        route('api.v1.admin.comments.reactions.toggle', { comment: id }),
+        'PUT',
+        { emoji },
+      );
     },
   };
 }

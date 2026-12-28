@@ -1,29 +1,30 @@
 <script setup lang="ts">
-import { useData } from 'vitepress'
-import DefaultTheme from 'vitepress/theme'
-import { ref, onMounted } from 'vue'
-import TestEvidence from './TestEvidence.vue'
-import DocReview from './DocReview.vue'
-import DocReviewDate from './DocReviewDate.vue'
+import { useData } from 'vitepress';
+import DefaultTheme from 'vitepress/theme';
+import { ref, onMounted } from 'vue';
 
-const { Layout } = DefaultTheme
-const { lang } = useData()
+import DocReview from './DocReview.vue';
+import DocReviewDate from './DocReviewDate.vue';
+import TestEvidence from './TestEvidence.vue';
 
-const lastUpdated = ref<string | null>(null)
-const latestChangelog = ref('v2')
+const { Layout } = DefaultTheme;
+const { lang } = useData();
+
+const lastUpdated = ref<string | null>(null);
+const latestChangelog = ref('v2');
 
 onMounted(async () => {
   try {
-    const res = await fetch('/gidas/changelog-meta.json')
+    const res = await fetch('/gidas/changelog-meta.json');
     if (res.ok) {
-      const meta = await res.json()
-      lastUpdated.value = meta.lastUpdated
-      latestChangelog.value = meta.latestChangelog ?? latestChangelog.value
+      const meta = await res.json();
+      lastUpdated.value = meta.lastUpdated;
+      latestChangelog.value = meta.latestChangelog ?? latestChangelog.value;
     }
   } catch {
     // silently ignore
   }
-})
+});
 </script>
 
 <template>
@@ -31,7 +32,7 @@ onMounted(async () => {
     <template #nav-bar-title-before>
       <div class="vusa-logo-mark" aria-hidden="true"></div>
     </template>
-    
+
     <template #doc-before><DocReview /></template>
 
     <template #doc-footer-before>
@@ -62,8 +63,12 @@ onMounted(async () => {
   width: 24px;
   height: 24px;
   margin-right: 8px;
-  background: linear-gradient(135deg, var(--vusa-red) 0%, var(--vusa-red) 55%, var(--vusa-yellow) 55%);
+  background: linear-gradient(
+    135deg,
+    var(--vusa-red) 0%,
+    var(--vusa-red) 55%,
+    var(--vusa-yellow) 55%
+  );
   flex-shrink: 0;
 }
-
 </style>

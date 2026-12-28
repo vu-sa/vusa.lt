@@ -1,11 +1,16 @@
 <template>
   <Dialog :open="showModal" @update:open="showModal = $event">
-    <DialogContent class="sm:max-w-4xl max-h-[90vh] !p-0 flex flex-col">
+    <DialogContent class="flex max-h-[90vh] flex-col !p-0 sm:max-w-4xl">
       <div class="px-6 pt-6">
         <DialogHeader>
-          <DialogTitle>{{ $t('accessibility.select_image') || 'Pasirinkti paveikslėlį' }}</DialogTitle>
+          <DialogTitle>{{
+            $t('accessibility.select_image') || 'Pasirinkti paveikslėlį'
+          }}</DialogTitle>
           <DialogDescription>
-            {{ $t('accessibility.image_selection_help_text') || 'Pasirink paveikslėlį iš failų tvarkyklės ir nustatyk jo prieinamumo savybes.' }}
+            {{
+              $t('accessibility.image_selection_help_text') ||
+              'Pasirink paveikslėlį iš failų tvarkyklės ir nustatyk jo prieinamumo savybes.'
+            }}
           </DialogDescription>
         </DialogHeader>
 
@@ -39,14 +44,18 @@
         </div>
       </div>
 
-      <div class="space-y-4 overflow-y-auto px-6 pb-6 flex-1">
+      <div class="flex-1 space-y-4 overflow-y-auto px-6 pb-6">
         <!-- Step 1: File selection -->
         <div v-if="currentStep === 1">
           <FileSelector
-            :upload-accept="selectionType === 'video' ? '.mp4,.webm,.ogg' : '.jpg,.jpeg,.png,.gif,.webp,.svg'"
-            :upload-extensions="selectionType === 'video'
-              ? ['mp4','webm','ogg']
-              : ['jpg','jpeg','png','gif','webp','svg']"
+            :upload-accept="
+              selectionType === 'video' ? '.mp4,.webm,.ogg' : '.jpg,.jpeg,.png,.gif,.webp,.svg'
+            "
+            :upload-extensions="
+              selectionType === 'video'
+                ? ['mp4', 'webm', 'ogg']
+                : ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg']
+            "
             @submit="handleFileSelected"
           />
         </div>
@@ -54,22 +63,22 @@
         <!-- Step 2: Details form with preview -->
         <div v-else-if="currentStep === 2" class="space-y-4">
           <!-- Selected image preview - compact layout -->
-          <div class="border rounded-md p-3 bg-muted">
+          <div class="rounded-md border bg-muted p-3">
             <div class="flex items-center gap-3">
-              <img :src="selectedImageUrl" alt="Preview" class="w-12 h-12 object-cover rounded-sm border flex-shrink-0">
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-foreground truncate">
+              <img
+                :src="selectedImageUrl"
+                alt=""
+                class="h-12 w-12 flex-shrink-0 rounded-sm border object-cover"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-foreground">
                   {{ getImageName(selectedImageUrl) }}
                 </p>
                 <p class="text-xs text-muted-foreground">
                   {{ $t('accessibility.selected_image') }}
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                @click="goBackToSelection"
-              >
+              <Button variant="ghost" size="sm" @click="goBackToSelection">
                 {{ $t('common.change_selection') }}
               </Button>
             </div>
@@ -83,32 +92,47 @@
                   <span class="text-destructive">*</span>
                 </Label>
                 <Input
-                  id="image-alt" v-model="details.alt" :aria-invalid="!!errors.alt"
+                  id="image-alt"
+                  v-model="details.alt"
+                  :aria-invalid="!!errors.alt"
                   :aria-describedby="errors.alt ? 'image-alt-error' : undefined"
                   :placeholder="$t('accessibility.alt_text_placeholder')"
                   :disabled="isDecorative"
                   maxlength="125"
                 />
-                <p v-if="errors.alt" id="image-alt-error" class="text-sm text-destructive" role="alert">
+                <p
+                  v-if="errors.alt"
+                  id="image-alt-error"
+                  class="text-sm text-destructive"
+                  role="alert"
+                >
                   {{ errors.alt }}
                 </p>
 
                 <Collapsible v-model:open="altHelpOpen">
                   <div class="flex items-center justify-between gap-2">
                     <CollapsibleTrigger as-child>
-                      <Button type="button" variant="ghost" size="sm"
-                        class="h-auto gap-2 p-0 text-xs font-normal has-[>svg]:p-0 text-muted-foreground hover:bg-transparent hover:text-foreground">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        class="h-auto gap-2 p-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground has-[>svg]:p-0"
+                      >
                         <Info class="size-4" />
                         {{ $t('accessibility.why_alt_required') }}
-                        <ChevronDown class="size-3 transition-transform duration-200"
-                          :class="{ 'rotate-180': altHelpOpen }" />
+                        <ChevronDown
+                          class="size-3 transition-transform duration-200"
+                          :class="{ 'rotate-180': altHelpOpen }"
+                        />
                       </Button>
                     </CollapsibleTrigger>
-                    <span class="text-xs tabular-nums text-muted-foreground">
+                    <span class="text-xs text-muted-foreground tabular-nums">
                       {{ details.alt.length }}/125
                     </span>
                   </div>
-                  <CollapsibleContent class="space-y-1 pt-2 text-xs leading-relaxed text-muted-foreground">
+                  <CollapsibleContent
+                    class="space-y-1 pt-2 text-xs leading-relaxed text-muted-foreground"
+                  >
                     <p>{{ $t('accessibility.alt_text_required_explanation') }}</p>
                     <p>{{ $t('accessibility.alt_text_example') }}</p>
                   </CollapsibleContent>
@@ -127,11 +151,21 @@
                   {{ $t('accessibility.title_text') }}
                 </Label>
                 <Input
-                  id="image-title" v-model="details.title" maxlength="200" :aria-invalid="!!errors.title"
-                  :aria-describedby="errors.title ? 'image-title-error image-title-hint' : 'image-title-hint'"
+                  id="image-title"
+                  v-model="details.title"
+                  maxlength="200"
+                  :aria-invalid="!!errors.title"
+                  :aria-describedby="
+                    errors.title ? 'image-title-error image-title-hint' : 'image-title-hint'
+                  "
                   :placeholder="$t('accessibility.title_text_placeholder')"
                 />
-                <p v-if="errors.title" id="image-title-error" class="text-sm text-destructive" role="alert">
+                <p
+                  v-if="errors.title"
+                  id="image-title-error"
+                  class="text-sm text-destructive"
+                  role="alert"
+                >
                   {{ errors.title }}
                 </p>
                 <p id="image-title-hint" class="text-xs text-muted-foreground">
@@ -160,11 +194,7 @@
           <Button variant="secondary" @click="goBackToSelection">
             {{ $t('common.back') }}
           </Button>
-          <Button
-            type="submit"
-            form="image-details-form"
-            :disabled="!selectedImageUrl"
-          >
+          <Button type="submit" form="image-details-form" :disabled="!selectedImageUrl">
             {{ $t('common.insert') }}
           </Button>
         </template>
@@ -174,15 +204,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, Info } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, reactive, ref, watch } from 'vue';
 
+import FileSelector from '@/Components/FileManager/FileSelector.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import {
   Stepper,
   StepperItem,
@@ -192,8 +231,6 @@ import {
   StepperTitle,
   StepperDescription,
 } from '@/Components/ui/stepper';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
-import FileSelector from '@/Components/FileManager/FileSelector.vue';
 
 const props = defineProps<{
   selectionType?: 'image' | 'video';
@@ -202,7 +239,8 @@ const props = defineProps<{
 
 const showModal = defineModel<boolean>('showModal', { default: false });
 
-const emit = defineEmits<(e: 'submit', imageData: { src: string; alt: string; title: string }) => void>();
+const emit =
+  defineEmits<(e: 'submit', imageData: { src: string; alt: string; title: string }) => void>();
 
 const selectedImageUrl = ref<string>('');
 const currentStep = ref<number>(1);
@@ -214,9 +252,15 @@ const attempted = ref(false);
 const errors = computed(() => {
   const result: { alt?: string; title?: string } = {};
   if (!attempted.value) return result;
-  if (!isDecorative.value && !details.alt.trim()) result.alt = $t('accessibility.alt_text_required');
-  else if (!isDecorative.value && details.alt.length > 125) result.alt = $t('validation.max.string', { attribute: $t('accessibility.alt_text'), max: 125 });
-  if (details.title.length > 200) result.title = $t('validation.max.string', { attribute: $t('accessibility.title_text'), max: 200 });
+  if (!isDecorative.value && !details.alt.trim())
+    result.alt = $t('accessibility.alt_text_required');
+  else if (!isDecorative.value && details.alt.length > 125)
+    result.alt = $t('validation.max.string', { attribute: $t('accessibility.alt_text'), max: 125 });
+  if (details.title.length > 200)
+    result.title = $t('validation.max.string', {
+      attribute: $t('accessibility.title_text'),
+      max: 200,
+    });
   return result;
 });
 

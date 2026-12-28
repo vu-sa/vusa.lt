@@ -3,7 +3,12 @@
     <!-- z-1: the field's blur would otherwise paint over the icon. -->
     <component
       :is="icon"
-      :class="cn('pointer-events-none absolute top-1/2 left-3 z-1 size-4 -translate-y-1/2 text-brand', iconClass)"
+      :class="
+        cn(
+          'pointer-events-none absolute top-1/2 left-3 z-1 size-4 -translate-y-1/2 text-brand',
+          iconClass,
+        )
+      "
       aria-hidden="true"
     />
     <Input v-model="modelValue" v-bind="$attrs" :class="cn('pl-10', props.class)" />

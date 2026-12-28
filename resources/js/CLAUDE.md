@@ -106,16 +106,16 @@ let wrapper: ReturnType<typeof mount>;
 
 ```bash
 # Component tests only
-vendor/bin/sail npx vitest run --project component
+vendor/bin/sail npx vp test run --project component
 
 # Specific component test file
-vendor/bin/sail npx vitest run --project component resources/js/Components/AdminForms/__tests__/StudyProgramForm.component.test.ts
+vendor/bin/sail npx vp test run --project component resources/js/Components/AdminForms/__tests__/StudyProgramForm.component.test.ts
 
 # Unit tests
-vendor/bin/sail npx vitest run --project unit
+vendor/bin/sail npx vp test run --project unit
 
 # One story file, in Chromium
-vendor/bin/sail npx vitest run --project storybook resources/js/Components/ui/dialog/Dialog.stories.ts
+vendor/bin/sail npx vp test run --project storybook resources/js/Components/ui/dialog/Dialog.stories.ts
 ```
 
 ## What CI actually runs

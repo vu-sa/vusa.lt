@@ -7,9 +7,9 @@
  * it is sent.
  */
 
-import { ref, readonly } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref, readonly } from 'vue';
 
 import type { MeetingTypeValue } from '@/Types/MeetingType';
 
@@ -67,8 +67,10 @@ export interface SubmitMeetingCallbacks {
 export function toLocalDateTime(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
 
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-    + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
 }
 
 export function useMeetingCreation(submitting = ref(false)) {
@@ -79,7 +81,10 @@ export function useMeetingCreation(submitting = ref(false)) {
    * redirects to the new meeting, and letting that redirect happen is what
    * takes the user somewhere useful when the window closes.
    */
-  const submitMeeting = ({ meeting, agendaItems }: SubmitMeetingPayload, callbacks: SubmitMeetingCallbacks = {}) => {
+  const submitMeeting = (
+    { meeting, agendaItems }: SubmitMeetingPayload,
+    callbacks: SubmitMeetingCallbacks = {},
+  ) => {
     if (submitting.value) {
       return;
     }
@@ -87,24 +92,29 @@ export function useMeetingCreation(submitting = ref(false)) {
     submitting.value = true;
     errors.value = {};
 
-    router.post(route('meetings.store'), {
-      ...meeting,
-      agendaItems: agendaItems.length > 0 ? agendaItems : undefined,
-    }, {
-      preserveScroll: true,
-      onSuccess: () => {
-        callbacks.onSuccess?.();
+    router.post(
+      route('meetings.store'),
+      {
+        ...meeting,
+        agendaItems: agendaItems.length > 0 ? agendaItems : undefined,
       },
-      onError: (received) => {
-        errors.value = Object.keys(received).length > 0
-          ? received
-          : { general: $t('Nepavyko sukurti susitikimo. Bandyk dar kartą.') };
-        callbacks.onError?.(errors.value);
+      {
+        preserveScroll: true,
+        onSuccess: () => {
+          callbacks.onSuccess?.();
+        },
+        onError: (received) => {
+          errors.value =
+            Object.keys(received).length > 0
+              ? received
+              : { general: $t('Nepavyko sukurti susitikimo. Bandyk dar kartą.') };
+          callbacks.onError?.(errors.value);
+        },
+        onFinish: () => {
+          submitting.value = false;
+        },
       },
-      onFinish: () => {
-        submitting.value = false;
-      },
-    });
+    );
   };
 
   return {

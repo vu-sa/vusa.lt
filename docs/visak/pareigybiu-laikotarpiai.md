@@ -82,7 +82,7 @@ pareigybės laikotarpį**. Joje:
 
 <DocScreenshot name="dutiable-sheet" phone alt="Forma „Redaguoti pareigybės laikotarpį“: pareigybė, narys, kadencija, pradžios ir pabaigos datos ir suskleisti papildomi nustatymai" caption="Vieno pareigybės laikotarpio forma pareigybės puslapyje." />
 
-*Ex officio* laikotarpio (žr. [Ex officio pareigos](#ex-officio)) datų formoje keisti negalima, o
+_Ex officio_ laikotarpio (žr. [Ex officio pareigos](#ex-officio)) datų formoje keisti negalima, o
 užbaigti ar ištrinti jo nesiūloma.
 
 ## Kaip tai veikia
@@ -106,15 +106,15 @@ Kairėje – pareigybės, po kiekviena – ją ėję ar einantys žmonės ir kie
 Kiekviena juosta – vienas laikotarpis. Prie nario rodoma žyma, jei priskyrimas turi papildomų
 duomenų (kontaktinę nuotrauką, el. paštą, studijų programą ar viešą aprašymą).
 
-| Juosta | Reikšmė |
-|---|---|
-| **Tamsi** | Dabartinės pareigos: pabaigos nėra arba ji dar neatėjo. |
-| **Pilka** | Pasibaigusios pareigos. |
-| **Blyški su punktyriniu kraštu** | *Ex officio* pareigos – jos sekamos iš kitos pareigybės. |
-| **Gintarinė** | Neišsaugotas pakeitimas. Kaip pasikeis susiję *ex officio* laikotarpiai, matyti peržiūroje prieš išsaugant. |
-| **Su violetiniu kraštu** | Žmogus atstovauja kitam padaliniui. |
-| **Su rodykle dešinėje** | Laikotarpis neterminuotas. |
-| **Su įpjova ir punktyru** | Pradžia ar pabaiga ne mėnesio pradžioje / pabaigoje – data, pvz., 18 d., nurodyta sąmoningai. |
+| Juosta                           | Reikšmė                                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Tamsi**                        | Dabartinės pareigos: pabaigos nėra arba ji dar neatėjo.                                                     |
+| **Pilka**                        | Pasibaigusios pareigos.                                                                                     |
+| **Blyški su punktyriniu kraštu** | _Ex officio_ pareigos – jos sekamos iš kitos pareigybės.                                                    |
+| **Gintarinė**                    | Neišsaugotas pakeitimas. Kaip pasikeis susiję _ex officio_ laikotarpiai, matyti peržiūroje prieš išsaugant. |
+| **Su violetiniu kraštu**         | Žmogus atstovauja kitam padaliniui.                                                                         |
+| **Su rodykle dešinėje**          | Laikotarpis neterminuotas.                                                                                  |
+| **Su įpjova ir punktyru**        | Pradžia ar pabaiga ne mėnesio pradžioje / pabaigoje – data, pvz., 18 d., nurodyta sąmoningai.               |
 
 Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įrankių juostoje.
 
@@ -130,9 +130,9 @@ Pagal kadencijas pritraukiamos tempiamos juostos, siūlomi taisymai ir veikia my
 
 ### Ex officio pareigos {#ex-officio}
 
-Kai kurios pareigybės suteikia kitas pareigas automatiškai (*ex officio*), pvz., pirmininkas kartu
+Kai kurios pareigybės suteikia kitas pareigas automatiškai (_ex officio_), pvz., pirmininkas kartu
 tampa kito organo nariu. Tokio laikotarpio datos visada sutampa su šaltinio laikotarpiu: pakeitus
-šaltinį, kartu pasikeičia ir *ex officio* laikotarpis. Šio laikotarpio tempti ar keisti
+šaltinį, kartu pasikeičia ir _ex officio_ laikotarpis. Šio laikotarpio tempti ar keisti
 rankiniu būdu negalima – jį pažymėjus, šoniniame skydelyje pateikiamas mygtukas šaltinio įrašui pažymėti.
 
 ### Filtrai ir rodinys
@@ -185,7 +185,7 @@ Pažymėk juostą grafike arba varnelę prie vardo (su **Ctrl / ⌘** – kelias
 - pažymėjus kelis: **Taikyti datas** visiems iš karto, o to paties žmogaus tos pačios pareigybės
   laikotarpius – **Sujungti** į vieną (nuo ankstyviausios pradžios iki vėliausios pabaigos). Išsaugomas
   ankstesnysis įrašas, perimantis vėlesnių įrašų papildomus duomenis (el. paštą, nuotrauką, programą);
-  jei bent vienas laikotarpis neterminuotas, sujungtas įrašas taip pat lieka neterminuotas (*ex officio*
+  jei bent vienas laikotarpis neterminuotas, sujungtas įrašas taip pat lieka neterminuotas (_ex officio_
   laikotarpių sujungti negalima). Jei tarp pasirinktų laikotarpių yra dar vienas, kurį sujungimas apimtų, pasirink ir jį.
 
 ### Siūlomi taisymai {#pasiulymai}
@@ -194,23 +194,23 @@ Tvarkyklė pati randa neatitikimus. Ne kiekvienas jų – klaida: iš anksto pa�
 pataisymai, kurie laikotarpį **trumpina** ir todėl negali niekam netyčia grąžinti teisių. Kitus
 pataisymus galima pažymėti ranka ir paspausti **Taikyti pažymėtus**. Paspaudus pasiūlymą, pažymimi su juo susiję įrašai.
 
-| Pasiūlymas | Kada atsiranda | Pataisymas |
-|---|---|---|
-| Persidengiantys laikotarpiai | To paties žmogaus du tos pačios pareigybės laikotarpiai persidengia. | Ankstesnis baigiamas diena prieš vėlesnio pradžią. **Pažymėtas iš anksto.** |
-| Pabaiga anksčiau už pradžią | Įrašo datos sukeistos. | Pabaiga išvaloma. Nepažymėtas, nes taip laikotarpis tampa neterminuotas. |
-| Vienas laikotarpis baigiasi kito pradžios dieną | Pabaiga turėtų būti diena prieš kitą pradžią. | Pabaiga perkeliama diena anksčiau. |
-| *Ex officio* datos nesutampa su šaltiniu | Automatinis sekimas nesuveikė. | Tvarkoma perkeliant šaltinio laikotarpį. |
-| Data nesutampa su kadencijos riba | Data nuo ribos nutolusi ne daugiau kaip 45 dienas. | Lygiuojama su kadencija. |
-| Neterminuota nuo ankstesnės kadencijos | Neterminuotas laikotarpis prasidėjo jau pasibaigusioje kadencijoje. Dažniausiai tai **perrinktas narys**, todėl pasiūlymai suskleisti į vieną eilutę. | Jei žmogus pareigų nebeeina – užbaigti tos kadencijos pabaiga. |
-| Perrinkta kelioms kadencijoms | Laikotarpis apima kelias kadencijas. Tai ne klaida, rodoma tik informacijai, suskleista. | Nėra. |
-| Įtartinas *ex officio* įrašas be šaltinio | Laikotarpis nesusietas su šaltiniu, nors žmogus tuo pačiu metu ėjo jį suteikiančias pareigas. Kas šaltinio pareigų tuo metu nėjo, nežymimas. | Pareigybės puslapyje pasirink [Tikrinti ex officio](#ex-officio-tikrinimas). |
+| Pasiūlymas                                      | Kada atsiranda                                                                                                                                        | Pataisymas                                                                   |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Persidengiantys laikotarpiai                    | To paties žmogaus du tos pačios pareigybės laikotarpiai persidengia.                                                                                  | Ankstesnis baigiamas diena prieš vėlesnio pradžią. **Pažymėtas iš anksto.**  |
+| Pabaiga anksčiau už pradžią                     | Įrašo datos sukeistos.                                                                                                                                | Pabaiga išvaloma. Nepažymėtas, nes taip laikotarpis tampa neterminuotas.     |
+| Vienas laikotarpis baigiasi kito pradžios dieną | Pabaiga turėtų būti diena prieš kitą pradžią.                                                                                                         | Pabaiga perkeliama diena anksčiau.                                           |
+| _Ex officio_ datos nesutampa su šaltiniu        | Automatinis sekimas nesuveikė.                                                                                                                        | Tvarkoma perkeliant šaltinio laikotarpį.                                     |
+| Data nesutampa su kadencijos riba               | Data nuo ribos nutolusi ne daugiau kaip 45 dienas.                                                                                                    | Lygiuojama su kadencija.                                                     |
+| Neterminuota nuo ankstesnės kadencijos          | Neterminuotas laikotarpis prasidėjo jau pasibaigusioje kadencijoje. Dažniausiai tai **perrinktas narys**, todėl pasiūlymai suskleisti į vieną eilutę. | Jei žmogus pareigų nebeeina – užbaigti tos kadencijos pabaiga.               |
+| Perrinkta kelioms kadencijoms                   | Laikotarpis apima kelias kadencijas. Tai ne klaida, rodoma tik informacijai, suskleista.                                                              | Nėra.                                                                        |
+| Įtartinas _ex officio_ įrašas be šaltinio       | Laikotarpis nesusietas su šaltiniu, nors žmogus tuo pačiu metu ėjo jį suteikiančias pareigas. Kas šaltinio pareigų tuo metu nėjo, nežymimas.          | Pareigybės puslapyje pasirink [Tikrinti ex officio](#ex-officio-tikrinimas). |
 
 ### Peržiūra ir išsaugojimas
 
 Kai yra neišsaugotų pakeitimų, įrankių juostoje rodomas jų skaičius ir trys mygtukai:
 
 - **Atšaukti** – atmeta visus neišsaugotus pakeitimus;
-- **Peržiūrėti** – parodo, kaip įrašai atrodys po pakeitimų, kurie bus praleisti ir kiek *ex officio*
+- **Peržiūrėti** – parodo, kaip įrašai atrodys po pakeitimų, kurie bus praleisti ir kiek _ex officio_
   įrašų pasikeis kartu;
 - **Išsaugoti** – įrašo pakeitimus.
 
@@ -222,12 +222,12 @@ pareigybėje ir pagal to paties padalinio kvotą. Jei taisai du tokius laikotarp
 
 ## Kas ką gali {#teises}
 
-| Atsakomybė | Atidaryti tvarkyklę | Keisti laikotarpius |
-|---|---|---|
-| **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Redaguoti savo iniciatyvų informaciją ir resursus** | ✓ | ✓, savo padalinio pareigybėse |
-| **Matyti visas VU SA atstovavimo veiklas** | ✓ | – |
-| **Pilnai administruoti ir matyti vusa.lt** | ✓ | ✓, visų padalinių pareigybėse |
-| **Atstovauti studentams (-ėms) savo darinyje** | – | – |
+| Atsakomybė                                                                                                                                                                                       | Atidaryti tvarkyklę | Keisti laikotarpius           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- | ----------------------------- |
+| **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Redaguoti savo iniciatyvų informaciją ir resursus** | ✓                   | ✓, savo padalinio pareigybėse |
+| **Matyti visas VU SA atstovavimo veiklas**                                                                                                                                                       | ✓                   | –                             |
+| **Pilnai administruoti ir matyti vusa.lt**                                                                                                                                                       | ✓                   | ✓, visų padalinių pareigybėse |
+| **Atstovauti studentams (-ėms) savo darinyje**                                                                                                                                                   | –                   | –                             |
 
 - **Revizuoti VU SA veiklą** leidžia atidaryti tvarkyklę ir peržiūrėti visus laikotarpius, o keisti – tik savo pareigybių.
 - Institucija rodoma tik tada, kai tavo atsakomybė leidžia ją matyti.
@@ -239,52 +239,52 @@ pareigybėje ir pagal to paties padalinio kvotą. Jei taisai du tokius laikotarp
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas nutinka |
-|---|---|
-| Išsaugomas pakeitimas, liečiantis **tavo paties** pareigas | Pirmiausia parodomas įspėjimas, kad gali prarasti teises; pakeitimas įrašomas tik jį patvirtinus. |
-| Pasikeičia šaltinio laikotarpis | Susiję *ex officio* laikotarpiai atnaujinami automatiškai. |
-| Pasikeičia bet kuris laikotarpis | Teisės iš karto skaičiuojamos pagal naujas datas: pasibaigus pareigoms, su jomis suteiktos teisės dingsta. |
+| Kada                                                       | Kas nutinka                                                                                                |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Išsaugomas pakeitimas, liečiantis **tavo paties** pareigas | Pirmiausia parodomas įspėjimas, kad gali prarasti teises; pakeitimas įrašomas tik jį patvirtinus.          |
+| Pasikeičia šaltinio laikotarpis                            | Susiję _ex officio_ laikotarpiai atnaujinami automatiškai.                                                 |
+| Pasikeičia bet kuris laikotarpis                           | Teisės iš karto skaičiuojamos pagal naujas datas: pasibaigus pareigoms, su jomis suteiktos teisės dingsta. |
 
 ## Ex officio priskyrimų peržiūra
 
-Peržiūra rodoma tik pasirinkus savarankišką laikotarpį, kuris sutampa su to paties žmogaus pareigomis, suteikiančiomis šią *ex officio* vietą. Tada galima patvirtinti, kad jis nepriklauso nuo kitų pareigų, arba susieti jį su siūlomu šaltiniu. Patvirtintą laikotarpį vėliau vis dar galima susieti. Susiejant rodomos naujos datos: vėliau jos seks šaltinį, o ištrynus šaltinį bus ištrintas ir susietas priskyrimas. Keisti galima tik priskyrimus, kuriuos turi teisę valdyti. Automatinis sinchronizavimas savarankiškų laikotarpių nekeičia.
+Peržiūra rodoma tik pasirinkus savarankišką laikotarpį, kuris sutampa su to paties žmogaus pareigomis, suteikiančiomis šią _ex officio_ vietą. Tada galima patvirtinti, kad jis nepriklauso nuo kitų pareigų, arba susieti jį su siūlomu šaltiniu. Patvirtintą laikotarpį vėliau vis dar galima susieti. Susiejant rodomos naujos datos: vėliau jos seks šaltinį, o ištrynus šaltinį bus ištrintas ir susietas priskyrimas. Keisti galima tik priskyrimus, kuriuos turi teisę valdyti. Automatinis sinchronizavimas savarankiškų laikotarpių nekeičia.
 
 Sujungus šaltinio laikotarpius, susieti ex officio priskyrimai apima visą sujungtą laikotarpį, įskaitant pertraukas. Papildomi susietų priskyrimų duomenys išsaugomi. Neaiškūs seni priskyrimai žymimi peržiūrai; įspėjimas savaime nereiškia, kad pareigos suteiktos klaidingai.
 
 ### Tikrinimas visoje istorijoje {#ex-officio-tikrinimas}
 
-### Kaip *ex officio* laikotarpiai seka pagrindines pareigas {#ex-officio-sekimas}
+### Kaip _ex officio_ laikotarpiai seka pagrindines pareigas {#ex-officio-sekimas}
 
-Kiekvienam pagrindinių pareigų laikotarpiui, pagal kiekvieną pareigybės formoje nurodytą ryšį, tenka vienas prijungtas *ex officio* laikotarpis su tomis pačiomis datomis.
+Kiekvienam pagrindinių pareigų laikotarpiui, pagal kiekvieną pareigybės formoje nurodytą ryšį, tenka vienas prijungtas _ex officio_ laikotarpis su tomis pačiomis datomis.
 
-| Kas nutinka | Rezultatas |
-| --- | --- |
-| Pridedamas ar keičiamas pagrindinių pareigų laikotarpis | Prijungtas laikotarpis sukuriamas arba atnaujinamas tuo pačiu išsaugojimu. |
-| Ištrinamas pagrindinių pareigų laikotarpis | Ištrinami ir prijungti laikotarpiai. |
-| Pareigybei pridedamas ryšys | Dabartiniams ir būsimiems laikotarpiams sukuriami prijungti laikotarpiai su pagrindinių pareigų datomis. Praeities laikotarpius pridėk per **Tikrinti ex officio**. |
-| Pašalinamas ryšys | Prijungtos pareigos baigiasi iš karto. Anksčiau prasidėjusių laikotarpių paskutinė pareigų diena yra vakar, o šiandien ar vėliau turėję prasidėti laikotarpiai atšaukiami. Pasibaigę laikotarpiai toliau nebesikeičia. Tą patį ryšį pridėjus iš naujo, laikotarpis vėl seka pagrindines pareigas, todėl pertrauka istorijoje nelieka. |
+| Kas nutinka                                             | Rezultatas                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pridedamas ar keičiamas pagrindinių pareigų laikotarpis | Prijungtas laikotarpis sukuriamas arba atnaujinamas tuo pačiu išsaugojimu.                                                                                                                                                                                                                                                            |
+| Ištrinamas pagrindinių pareigų laikotarpis              | Ištrinami ir prijungti laikotarpiai.                                                                                                                                                                                                                                                                                                  |
+| Pareigybei pridedamas ryšys                             | Dabartiniams ir būsimiems laikotarpiams sukuriami prijungti laikotarpiai su pagrindinių pareigų datomis. Praeities laikotarpius pridėk per **Tikrinti ex officio**.                                                                                                                                                                   |
+| Pašalinamas ryšys                                       | Prijungtos pareigos baigiasi iš karto. Anksčiau prasidėjusių laikotarpių paskutinė pareigų diena yra vakar, o šiandien ar vėliau turėję prasidėti laikotarpiai atšaukiami. Pasibaigę laikotarpiai toliau nebesikeičia. Tą patį ryšį pridėjus iš naujo, laikotarpis vėl seka pagrindines pareigas, todėl pertrauka istorijoje nelieka. |
 
-Kai *ex officio* ryšys suteikia ar panaikina nario pareigas, pakeitimas matomas nario ir susietos
+Kai _ex officio_ ryšys suteikia ar panaikina nario pareigas, pakeitimas matomas nario ir susietos
 pareigybės veiklos žurnaluose.
 
-Pašalinus ryšį, pasibaigęs laikotarpis lieka pažymėtas kaip *ex officio* ir užrakintas. Jei žmogus šias pareigas eina toliau arba laikotarpį reikia ištrinti, laikotarpių tvarkyklėje pasirink jį ir spausk **Atsieti nuo pareigų**. Datos lieka tokios pačios, o laikotarpis tampa savarankiškas, todėl jį galima keisti ar ištrinti. Kol ryšys yra, atsieti negalima: pirmiausia jį pašalink pareigybės formoje.
+Pašalinus ryšį, pasibaigęs laikotarpis lieka pažymėtas kaip _ex officio_ ir užrakintas. Jei žmogus šias pareigas eina toliau arba laikotarpį reikia ištrinti, laikotarpių tvarkyklėje pasirink jį ir spausk **Atsieti nuo pareigų**. Datos lieka tokios pačios, o laikotarpis tampa savarankiškas, todėl jį galima keisti ar ištrinti. Kol ryšys yra, atsieti negalima: pirmiausia jį pašalink pareigybės formoje.
 
-Institucijos uždarymo metu pasibaigę laikotarpiai nekeičiami. Vėl atidarius instituciją, *ex officio* laikotarpis tęsiamas nuo atidarymo dienos, o uždarymo metas neatkuriamas.
+Institucijos uždarymo metu pasibaigę laikotarpiai nekeičiami. Vėl atidarius instituciją, _ex officio_ laikotarpis tęsiamas nuo atidarymo dienos, o uždarymo metas neatkuriamas.
 
-Kas naktį sistema tikrina, ar *ex officio* laikotarpiai sutampa su pagrindinėmis pareigomis ir ar kurio nors netrūksta. Radinius matyti sistemos būsenos puslapyje. Tikrinimas nieko nekeičia.
+Kas naktį sistema tikrina, ar _ex officio_ laikotarpiai sutampa su pagrindinėmis pareigomis ir ar kurio nors netrūksta. Radinius matyti sistemos būsenos puslapyje. Tikrinimas nieko nekeičia.
 
 ### Tikrinimas {#ex-officio-tikrinimo-eiga}
 
-Pareigybės puslapyje atidaryk papildomų veiksmų meniu ir pasirink **Tikrinti ex officio**. Veiksmas rodomas, jei gali tvarkyti pareigybės narius ir pareigybė susijusi su *ex officio* pareigomis. Tikrinama tik ši pareigybė: atidarius šaltinio pareigybę, rodomi tik jos pačios suteikiami laikotarpiai, o atidarius tikslinę – visi jos laikotarpiai ir jų šaltiniai.
+Pareigybės puslapyje atidaryk papildomų veiksmų meniu ir pasirink **Tikrinti ex officio**. Veiksmas rodomas, jei gali tvarkyti pareigybės narius ir pareigybė susijusi su _ex officio_ pareigomis. Tikrinama tik ši pareigybė: atidarius šaltinio pareigybę, rodomi tik jos pačios suteikiami laikotarpiai, o atidarius tikslinę – visi jos laikotarpiai ir jų šaltiniai.
 
 Sistema peržiūri visą istoriją ir siūlo:
 
-| Pasiūlymas | Kada | Kas pasikeičia |
-| --- | --- | --- |
-| Susieti su šaltiniu | Laikotarpis sutampa su šaltinio pareigomis, bet nesusietas. | Laikotarpis perima šaltinio datas. Laikas už šaltinio ribų lieka atskiru savarankišku laikotarpiu. |
-| Pridėti trūkstamą laikotarpį | Žmogus ėjo šaltinio pareigas, bet *ex officio* laikotarpio nėra. | Sukuriamas susietas laikotarpis, taip pat ir pasibaigusiems laikotarpiams. |
-| Suvienodinti datas | Susieto laikotarpio datos nesutampa su šaltiniu. | Datos perkeliamos pagal šaltinį. |
-| Ištrinti dubliuojantį įrašą | Nesusietą laikotarpį visą dengia to paties padalinio susieti laikotarpiai. | Trūkstami duomenys perkeliami į susietą laikotarpį, o įrašas ištrinamas. |
+| Pasiūlymas                   | Kada                                                                       | Kas pasikeičia                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Susieti su šaltiniu          | Laikotarpis sutampa su šaltinio pareigomis, bet nesusietas.                | Laikotarpis perima šaltinio datas. Laikas už šaltinio ribų lieka atskiru savarankišku laikotarpiu. |
+| Pridėti trūkstamą laikotarpį | Žmogus ėjo šaltinio pareigas, bet _ex officio_ laikotarpio nėra.           | Sukuriamas susietas laikotarpis, taip pat ir pasibaigusiems laikotarpiams.                         |
+| Suvienodinti datas           | Susieto laikotarpio datos nesutampa su šaltiniu.                           | Datos perkeliamos pagal šaltinį.                                                                   |
+| Ištrinti dubliuojantį įrašą  | Nesusietą laikotarpį visą dengia to paties padalinio susieti laikotarpiai. | Trūkstami duomenys perkeliami į susietą laikotarpį, o įrašas ištrinamas.                           |
 
 Prieš taikant rodomos senos ir naujos datos. Iš anksto pažymėti tik pakeitimai, kurie nekeičia šiandienos prieigos ir vietų kvotos. Trūkstamus laikotarpius, dublikatus ir pakeitimus, kurie keičia prieigą ar padalinį, pažymi pats. Būsimų pareigų teisės galioja jau dabar, todėl toks pakeitimas laikomas prieigos pakeitimu.
 
@@ -293,6 +293,6 @@ Sistema nežino, nuo kada pareigos suteikia kitas, todėl istorijai taiko šiand
 - **Šaltinio pareigos baigėsi, bet laikotarpis tęsiasi.** Pasirink, ar užbaigti jį kartu su šaltiniu (numatyta), ar likusį laiką palikti savarankišku laikotarpiu.
 - **Sutapimas turi būti ilgesnis nei 7 dienos.** Trumpesnis sutapimas laikomas kadencijų persidengimu.
 - **Niekas nesiūloma**, jei žmogus šaltinio pareigų tuo metu nėjo arba laikotarpis patvirtintas kaip savarankiškas.
-- **Kai kurie įrašai tik išvardijami** su priežastimi: kai laikotarpis tik iš dalies sutampa su jau susietu, kai šaltinis pats yra *ex officio* laikotarpis arba kai neturi teisės tvarkyti visų susijusių laikotarpių.
+- **Kai kurie įrašai tik išvardijami** su priežastimi: kai laikotarpis tik iš dalies sutampa su jau susietu, kai šaltinis pats yra _ex officio_ laikotarpis arba kai neturi teisės tvarkyti visų susijusių laikotarpių.
 - Atskiriant išsaugoma kiekviena diena, net jei liko tik kelios. Laikotarpio dalis prarandama tik pasirinkus užbaigti jį kartu su šaltiniu.
 - Atskirti savarankiški laikotarpiai nuotraukos neperima – ji lieka pradiniame įraše.

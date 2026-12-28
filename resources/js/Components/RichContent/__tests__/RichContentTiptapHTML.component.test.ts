@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ssrRoundTrip } from '@/tests/helpers/ssrRoundTrip';
 
@@ -14,7 +14,10 @@ const tableDoc = {
         {
           type: 'tableRow',
           content: [
-            { type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Header' }] }] },
+            {
+              type: 'tableHeader',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Header' }] }],
+            },
           ],
         },
       ],
@@ -48,15 +51,17 @@ describe('RichContentTiptapHTML', () => {
       props: {
         json_content: {
           type: 'doc',
-          content: [{
-            type: 'paragraph',
-            content: [
-              { type: 'text', text: 'm' },
-              { type: 'text', text: '2', marks: [{ type: 'superscript' }] },
-              { type: 'text', text: 'H' },
-              { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
-            ],
-          }],
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                { type: 'text', text: 'm' },
+                { type: 'text', text: '2', marks: [{ type: 'superscript' }] },
+                { type: 'text', text: 'H' },
+                { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
+              ],
+            },
+          ],
         },
       },
     });
@@ -74,7 +79,9 @@ describe('RichContentTiptapHTML', () => {
   });
 
   it('hydrates the server markup without a mismatch', async () => {
-    const { container, hydrationWarnings, unmount } = await ssrRoundTrip(RichContentTiptapHTML, { json_content: paragraphDoc });
+    const { container, hydrationWarnings, unmount } = await ssrRoundTrip(RichContentTiptapHTML, {
+      json_content: paragraphDoc,
+    });
 
     expect(hydrationWarnings).toEqual([]);
     expect(container.textContent).toContain('Just text');

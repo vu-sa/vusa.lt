@@ -1,7 +1,7 @@
 /* Consolidated theme colors for Tailwind CSS v4 */
 @theme inline {
   /* Font Families */
-  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   /* Admin only, for text a machine reads: shortcuts, slugs, addresses, permission names. Counts take `tabular-nums`. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 

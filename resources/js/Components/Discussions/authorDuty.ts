@@ -1,8 +1,8 @@
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
+import type { CommentAuthorDuty } from '@/Types/discussions';
 import { formatDateWith } from '@/Utils/dateTime';
 import { changeDutyNameEndings } from '@/Utils/String';
-import type { CommentAuthorDuty } from '@/Types/discussions';
 
 interface DutyHolder {
   name: string | null;
@@ -10,23 +10,41 @@ interface DutyHolder {
 }
 
 /** The duty name as its holder reads it: gendered in Lithuanian unless the term keeps the original. */
-export function authorDutyName(duty: CommentAuthorDuty, holder: DutyHolder | null | undefined): string {
+export function authorDutyName(
+  duty: CommentAuthorDuty,
+  holder: DutyHolder | null | undefined,
+): string {
   // A duty deleted since, or without a name in this language, arrives as null.
   if (!duty.name) return '';
-  return changeDutyNameEndings(holder, duty.name, getActiveLanguage(), holder?.pronouns, duty.use_original_duty_name);
+  return changeDutyNameEndings(
+    holder,
+    duty.name,
+    getActiveLanguage(),
+    holder?.pronouns,
+    duty.use_original_duty_name,
+  );
 }
 
-export function authorDutyLabel(duty: CommentAuthorDuty, holder: DutyHolder | null | undefined): string {
-  return [authorDutyName(duty, holder), duty.tenant ?? duty.institution].filter(Boolean).join(' · ');
+export function authorDutyLabel(
+  duty: CommentAuthorDuty,
+  holder: DutyHolder | null | undefined,
+): string {
+  return [authorDutyName(duty, holder), duty.tenant ?? duty.institution]
+    .filter(Boolean)
+    .join(' · ');
 }
 
-const monthOf = (date: string) => formatDateWith(date, { year: 'numeric', month: '2-digit' }, { locale: getActiveLanguage() });
+const monthOf = (date: string) =>
+  formatDateWith(date, { year: 'numeric', month: '2-digit' }, { locale: getActiveLanguage() });
 
 /** "2024-09 – 2025-06", or "nuo 2025-09" while the term runs. */
 export function authorDutyPeriod(duty: CommentAuthorDuty): string {
   if (!duty.start_date) return '';
   return duty.end_date
-    ? $t('discussions.author_duty.period', { from: monthOf(duty.start_date), to: monthOf(duty.end_date) })
+    ? $t('discussions.author_duty.period', {
+        from: monthOf(duty.start_date),
+        to: monthOf(duty.end_date),
+      })
     : $t('discussions.author_duty.since', { from: monthOf(duty.start_date) });
 }
 

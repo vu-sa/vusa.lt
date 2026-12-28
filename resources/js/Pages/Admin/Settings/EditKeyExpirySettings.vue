@@ -11,7 +11,11 @@
     :required-note="form.other_keys.length > 0"
     @submit="handleFormSubmit"
   >
-    <FormPanel title="Microsoft" :description="$t('settings.key_expiry.microsoft_description')" :icon="KeyRound">
+    <FormPanel
+      title="Microsoft"
+      :description="$t('settings.key_expiry.microsoft_description')"
+      :icon="KeyRound"
+    >
       <FormFieldWrapper
         v-for="key in MICROSOFT_KEYS"
         :id="key.field"
@@ -24,7 +28,7 @@
           :id="key.field"
           :model-value="form[key.field]"
           clearable
-          @update:model-value="date => form[key.field] = toIsoDay(date) ?? null"
+          @update:model-value="(date) => (form[key.field] = toIsoDay(date) ?? null)"
         />
       </FormFieldWrapper>
     </FormPanel>
@@ -59,7 +63,7 @@
             <DatePicker
               :id="`other_keys.${index}.expires_on`"
               :model-value="key.expires_on"
-              @update:model-value="date => key.expires_on = toIsoDay(date) ?? null"
+              @update:model-value="(date) => (key.expires_on = toIsoDay(date) ?? null)"
             />
           </FormFieldWrapper>
           <!-- Below the label's line, level with the inputs. -->
@@ -67,15 +71,23 @@
             type="button"
             variant="ghost"
             size="icon"
-            class="u-touch col-start-2 row-start-1 mt-7 sm:col-start-3"
-            :aria-label="key.name ? $t('settings.key_expiry.remove', { name: key.name }) : $t('settings.key_expiry.remove_unnamed')"
+            class="col-start-2 row-start-1 mt-7 u-touch sm:col-start-3"
+            :aria-label="
+              key.name
+                ? $t('settings.key_expiry.remove', { name: key.name })
+                : $t('settings.key_expiry.remove_unnamed')
+            "
             @click="removeKey(index)"
           >
             <Trash2 class="size-4" />
           </Button>
         </li>
       </ul>
-      <FillActionButton :label="$t('settings.key_expiry.add')" data-testid="add-key" @click="addKey" />
+      <FillActionButton
+        :label="$t('settings.key_expiry.add')"
+        data-testid="add-key"
+        @click="addKey"
+      />
     </FormPanel>
   </FormPage>
 </template>
@@ -94,7 +106,11 @@ import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { toIsoDay } from '@/Utils/dateTime';
 
-interface OtherKey { id: string | null; name: string; expires_on: string | null }
+interface OtherKey {
+  id: string | null;
+  name: string;
+  expires_on: string | null;
+}
 
 const props = defineProps<{
   microsoft_login_expires_on: string | null;
@@ -110,14 +126,15 @@ const MICROSOFT_KEYS = [
 const form = useForm({
   microsoft_login_expires_on: props.microsoft_login_expires_on,
   sharepoint_expires_on: props.sharepoint_expires_on,
-  other_keys: props.other_keys.map(key => ({ ...key })),
+  other_keys: props.other_keys.map((key) => ({ ...key })),
 });
 
 // New rows have no id until saved, so each row carries its own key for rendering.
 let nextRowKey = 0;
 const rowKeys = ref(props.other_keys.map(() => nextRowKey++));
 
-const errorFor = (field: string): string | undefined => (form.errors as Record<string, string | undefined>)[field];
+const errorFor = (field: string): string | undefined =>
+  (form.errors as Record<string, string | undefined>)[field];
 
 async function addKey(): Promise<void> {
   form.other_keys.push({ id: null, name: '', expires_on: null });
@@ -137,7 +154,7 @@ function handleFormSubmit(): void {
     preserveScroll: true,
     // The server gives new rows their ids; without them the next save would create the rows again.
     onSuccess: () => {
-      form.other_keys = props.other_keys.map(key => ({ ...key }));
+      form.other_keys = props.other_keys.map((key) => ({ ...key }));
       form.defaults();
     },
   });

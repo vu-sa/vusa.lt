@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import MeetingCard from '../MeetingCard.vue';
 import { titleWithoutGeneratedDate } from '../meetingTitle';
@@ -30,7 +30,13 @@ describe('MeetingCard', () => {
     title: '2026 balandžio 23 d. 15.00 val. posėdis',
     start_time: '2026-04-23 15:00:00',
     agenda_items_count: 4,
-    outcome: { completion_status: 'complete', vote_alignment_status: 'mixed', outcome_aligned: 2, outcome_misaligned: 1, outcome_discussed: 1 },
+    outcome: {
+      completion_status: 'complete',
+      vote_alignment_status: 'mixed',
+      outcome_aligned: 2,
+      outcome_misaligned: 1,
+      outcome_discussed: 1,
+    },
     has_protocol: true,
     has_report: false,
   };
@@ -54,15 +60,21 @@ describe('MeetingCard', () => {
   });
 
   it('names a meeting with its own title by that title, and a remote one as remote', () => {
-    const custom = mount(MeetingCard, { props: { meeting: { ...meeting, title: 'Metinė konferencija' }, href: '/m' } });
-    const remote = mount(MeetingCard, { props: { meeting: { ...meeting, type: 'remote' }, href: '/m' } });
+    const custom = mount(MeetingCard, {
+      props: { meeting: { ...meeting, title: 'Metinė konferencija' }, href: '/m' },
+    });
+    const remote = mount(MeetingCard, {
+      props: { meeting: { ...meeting, type: 'remote' }, href: '/m' },
+    });
 
     expect(custom.text()).toContain('Metinė konferencija');
     expect(remote.text()).toContain('Nuotolinis posėdis');
   });
 
   it('marks a meeting still to come', () => {
-    const upcoming = mount(MeetingCard, { props: { meeting: { ...meeting, start_time: '2999-01-01 10:00:00' }, href: '/m' } });
+    const upcoming = mount(MeetingCard, {
+      props: { meeting: { ...meeting, start_time: '2999-01-01 10:00:00' }, href: '/m' },
+    });
     const past = mount(MeetingCard, { props: { meeting, href: '/m' } });
 
     expect(upcoming.find('[data-slot="meeting-card-upcoming"]').exists()).toBe(true);
@@ -74,7 +86,17 @@ describe('MeetingCard', () => {
 
 it('shows a separate year only for meetings outside the current year', () => {
   const year = new Date().getFullYear();
-  const make = (value: number) => mount(MeetingCard, { props: { meeting: { id: '1', title: 'Meeting', start_time: `${value}-06-01 12:00:00` }, href: '/m' } });
-  expect(make(year - 1).get('[data-slot="meeting-card-year"]').text()).toContain(String(year - 1));
+  const make = (value: number) =>
+    mount(MeetingCard, {
+      props: {
+        meeting: { id: '1', title: 'Meeting', start_time: `${value}-06-01 12:00:00` },
+        href: '/m',
+      },
+    });
+  expect(
+    make(year - 1)
+      .get('[data-slot="meeting-card-year"]')
+      .text(),
+  ).toContain(String(year - 1));
   expect(make(year).find('[data-slot="meeting-card-year"]').exists()).toBe(false);
 });

@@ -5,15 +5,15 @@ Reference copies of the supervisor programs running on the VPS, captured from
 undocumented and unversioned — nothing in the repo said these processes existed, which is part of why
 the deploy went years without restarting them.
 
-| Program | procs | What it runs |
-|---|---|---|
-| `laravel-worker` | 2 | production `queue:work` (including SharePoint link publishing and revoking) |
-| `laravel-long-running-worker` | 1 | production `queue:work long-running` (SharePoint document discovery, weekly file check; up to 30 min per job) — **to be installed** |
-| `staging-laravel-worker` | 1 | staging `queue:work` |
-| `staging-long-running-worker` | 1 | staging equivalent of the above — **to be installed** |
-| `reverb` | 1 | production `reverb:start` (WebSockets) |
-| `staging-reverb` | 1 | staging `reverb:start` on `127.0.0.1:6002`, only with `STAGING_BROADCASTING_ENABLED=true` |
-| `staging-inertia-ssr` | 1 | staging Node SSR renderer on `127.0.0.1:13715`, used only with `INERTIA_SSR_ENABLED=true` |
+| Program                       | procs | What it runs                                                                                                                        |
+| ----------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `laravel-worker`              | 2     | production `queue:work` (including SharePoint link publishing and revoking)                                                         |
+| `laravel-long-running-worker` | 1     | production `queue:work long-running` (SharePoint document discovery, weekly file check; up to 30 min per job) — **to be installed** |
+| `staging-laravel-worker`      | 1     | staging `queue:work`                                                                                                                |
+| `staging-long-running-worker` | 1     | staging equivalent of the above — **to be installed**                                                                               |
+| `reverb`                      | 1     | production `reverb:start` (WebSockets)                                                                                              |
+| `staging-reverb`              | 1     | staging `reverb:start` on `127.0.0.1:6002`, only with `STAGING_BROADCASTING_ENABLED=true`                                           |
+| `staging-inertia-ssr`         | 1     | staging Node SSR renderer on `127.0.0.1:13715`, used only with `INERTIA_SSR_ENABLED=true`                                           |
 
 `typesense.conf` and `umami.conf` also live on the server but are not Laravel processes, so they are
 not mirrored here.
@@ -84,7 +84,7 @@ and had accumulated 53 days of uptime — dozens of deploys — before that step
 
 `inertia-ssr.conf` is a new reference, not an installed VPS program. It runs one Node 24 worker,
 bound to `127.0.0.1:13714`, with a 384 MiB heap limit. Its `autostart=false` prevents installation
-from enabling the pilot. Build with `vendor/bin/sail npm run build:ssr`; CI packages
+from enabling the pilot. Build with `vendor/bin/sail npx vp run build:ssr`; CI packages
 `bootstrap/ssr` with the client assets. Enabled deployments stop the renderer after `online`;
 Supervisor restarts it with the new bundle. Disabled deployments leave it alone.
 

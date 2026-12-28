@@ -52,17 +52,17 @@
     [content-end] minmax(0, var(--rc-wide-step))
     [wide-end] minmax(var(--rc-gutter), 1fr) [full-end];
 
-  @media (width >=640px) {
+  @media (width >= 640px) {
     --rc-inset: 1.5rem;
   }
 
   /* Wide blocks end where the masthead's text does: `max-w-7xl` less its padding. */
-  @media (width >=768px) {
+  @media (width >= 768px) {
     --rc-content-step: 6rem;
     --rc-wide-step: calc((76rem - var(--rc-measure)) / 2 - var(--rc-content-step));
   }
 
-  @media (width >=1024px) {
+  @media (width >= 1024px) {
     --rc-inset: 2rem;
   }
 }
@@ -82,7 +82,7 @@
 }
 
 /* Only a full-width block pads its content; any other ends where its column does. */
-.rc-canvas>:not(.rc-full) {
+.rc-canvas > :not(.rc-full) {
   --rc-inset: 0rem;
 }
 
@@ -91,11 +91,14 @@
 
    Gated to ≥1024px, the breakpoint where `.rc-shell` goes two-column and `.rc-aside`
    appears; below it the default centered template applies. */
-@media (width >=1024px) {
+@media (width >= 1024px) {
   .rc-canvas[data-align='start'] {
     grid-template-columns:
       [full-start] max(var(--rc-gutter), (100% - 76rem) / 2)
-      [wide-start content-start prose-start] min(var(--rc-measure), 100% - var(--rc-gutter) * 2) [prose-end]
+      [wide-start content-start prose-start] min(
+        var(--rc-measure),
+        100% - var(--rc-gutter) * 2
+      ) [prose-end]
       minmax(0, calc(var(--rc-content-step) * 2)) [content-end]
       minmax(0, calc(var(--rc-wide-step) * 2)) [wide-end]
       minmax(0, 1fr) [full-end];
@@ -105,53 +108,53 @@
 /* Shorthand only: `grid-column-start: prose` alone would leave `grid-column-end`
    at `auto` (span 1 track) instead of resolving to the matching `prose-end` line.
    Always assign through the single-value ident shorthand, never split longhands. */
-.rc-canvas>* {
+.rc-canvas > * {
   grid-column: prose;
   min-width: 0;
 }
 
-.rc-canvas>.rc-content {
+.rc-canvas > .rc-content {
   grid-column: content;
 }
 
-.rc-canvas>.rc-wide {
+.rc-canvas > .rc-wide {
   grid-column: wide;
 }
 
-.rc-canvas>.rc-full {
+.rc-canvas > .rc-full {
   grid-column: full;
 }
 
 /* Vertical rhythm. `.rc-flush` marks a block whose own `py-*` already makes the gap, and
    `.rc-ground` one whose tint or photo would otherwise start right under the text beside it
    (blockLayout.ts decides both). */
-.rc-canvas>*+* {
+.rc-canvas > * + * {
   margin-block-start: var(--rc-flow);
 }
 
-.rc-canvas>.rc-flush,
-.rc-canvas>.rc-flush+* {
+.rc-canvas > .rc-flush,
+.rc-canvas > .rc-flush + * {
   margin-block-start: 0;
 }
 
-.rc-canvas>:not(.rc-flush, .sr-only)+.rc-ground,
-.rc-canvas>.rc-ground+:not(.rc-flush) {
+.rc-canvas > :not(.rc-flush, .sr-only) + .rc-ground,
+.rc-canvas > .rc-ground + :not(.rc-flush) {
   margin-block-start: 4rem;
 }
 
 /* The home page's hidden h1 takes no room, so nothing needs a gap after it. */
-.rc-canvas>.sr-only+* {
+.rc-canvas > .sr-only + * {
   margin-block-start: 0;
 }
 
 /* The page's own padding is already the gap above an opening heading. */
-.rc-canvas>:first-child>.rc-prose>:first-child {
+.rc-canvas > :first-child > .rc-prose > :first-child {
   margin-block-start: 0;
 }
 
 /* A page that opens on a band starts at its edge. */
-.rc-canvas:has(>.rc-edge:first-child),
-.rc-shell:not(:has(>.rc-aside)):has(>.rc-canvas>.rc-edge:first-child) {
+.rc-canvas:has(> .rc-edge:first-child),
+.rc-shell:not(:has(> .rc-aside)):has(> .rc-canvas > .rc-edge:first-child) {
   padding-block-start: 0;
 }
 
@@ -168,8 +171,8 @@
   gap: 3rem;
 }
 
-@media (width >=1024px) {
-  .rc-shell:has(>.rc-aside) {
+@media (width >= 1024px) {
+  .rc-shell:has(> .rc-aside) {
     grid-template-columns: minmax(0, 1fr) 17rem;
     max-width: 80rem;
     margin-inline: auto;
@@ -199,7 +202,7 @@
   container-type: inline-size;
 }
 
-.rc-host>.rc-canvas {
+.rc-host > .rc-canvas {
   --rc-bleed: 100cqw;
 }
 
@@ -213,8 +216,8 @@
 
 /* Beside a ToC the canvas sits 11rem left of the window's centre (half of aside + gap + end
    padding). The ground still spans the window; the padding keeps content off the ToC. */
-@media (width >=1024px) {
-  .rc-shell:has(>.rc-aside) .rc-viewport {
+@media (width >= 1024px) {
+  .rc-shell:has(> .rc-aside) .rc-viewport {
     --rc-frame: max(0px, (100vw - 80rem) / 2);
 
     margin-inline: calc(50% - 50vw + 11rem);
@@ -222,12 +225,12 @@
   }
 
   /* A band narrower than the canvas still starts where the text does. */
-  .rc-shell:has(>.rc-aside) .rc-viewport>.mx-auto {
+  .rc-shell:has(> .rc-aside) .rc-viewport > .mx-auto {
     margin-inline-start: 0;
   }
 
   /* A photo band would run under the ToC and hide it, so this one keeps to the canvas. */
-  .rc-shell:has(>.rc-aside) .rc-viewport[data-slot='hero-carousel'] {
+  .rc-shell:has(> .rc-aside) .rc-viewport[data-slot='hero-carousel'] {
     width: auto;
     max-width: none;
     margin-inline: 0;

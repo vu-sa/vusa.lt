@@ -25,30 +25,36 @@ export function useDutiableTimelineData(
 ) {
   const includeEnded = options.includeEnded ?? ref(true);
 
-  const url = computed(() => route('api.v1.admin.dutiableTimeline.index', {
-    scope: scopeType.value,
-    scope_id: scopeId.value,
-    include_ended: includeEnded.value ? 1 : 0,
-  }));
+  const url = computed(() =>
+    route('api.v1.admin.dutiableTimeline.index', {
+      scope: scopeType.value,
+      scope_id: scopeId.value,
+      include_ended: includeEnded.value ? 1 : 0,
+    }),
+  );
 
   const { data, error, isFetching, execute } = useApi<TimelinePayload>(url, {
     immediate: options.immediate ?? true,
     refetch: true,
   });
 
-  const rows = computed<ParsedRow[]>(() => (data.value?.rows ?? []).map(row => ({
-    ...row,
-    // Defaulted here rather than at every read: an older cached payload predates the field.
-    cadence_ids: row.cadence_ids ?? [],
-    startDate: parseTimelineDate(row.start_date),
-    endDate: row.end_date ? parseTimelineDate(row.end_date) : null,
-  })));
+  const rows = computed<ParsedRow[]>(() =>
+    (data.value?.rows ?? []).map((row) => ({
+      ...row,
+      // Defaulted here rather than at every read: an older cached payload predates the field.
+      cadence_ids: row.cadence_ids ?? [],
+      startDate: parseTimelineDate(row.start_date),
+      endDate: row.end_date ? parseTimelineDate(row.end_date) : null,
+    })),
+  );
 
-  const cadences = computed<ParsedCadence[]>(() => (data.value?.cadences ?? []).map(cadence => ({
-    ...cadence,
-    startDate: parseTimelineDate(cadence.start_date),
-    endDate: parseTimelineDate(cadence.end_date),
-  })));
+  const cadences = computed<ParsedCadence[]>(() =>
+    (data.value?.cadences ?? []).map((cadence) => ({
+      ...cadence,
+      startDate: parseTimelineDate(cadence.start_date),
+      endDate: parseTimelineDate(cadence.end_date),
+    })),
+  );
 
   const groups = computed(() => data.value?.groups ?? []);
   const diagnostics = computed(() => data.value?.diagnostics ?? []);
@@ -77,8 +83,8 @@ export function useDutiableTimelineData(
       return [new Date(now.getFullYear() - 1, 0, 1), new Date(now.getFullYear() + 1, 11, 31)];
     }
 
-    const min = new Date(Math.min(...dates.map(d => d.getTime())));
-    const max = new Date(Math.max(...dates.map(d => d.getTime())));
+    const min = new Date(Math.min(...dates.map((d) => d.getTime())));
+    const max = new Date(Math.max(...dates.map((d) => d.getTime())));
 
     // Whole months on both ends keeps the month grid from starting mid-column.
     return [
@@ -91,5 +97,17 @@ export function useDutiableTimelineData(
   // the previous scope's bars under the new header.
   watch([scopeType, scopeId], () => void execute());
 
-  return { data, rows, groups, cadences, scope, meta, domain, diagnostics, error, isFetching, execute };
+  return {
+    data,
+    rows,
+    groups,
+    cadences,
+    scope,
+    meta,
+    domain,
+    diagnostics,
+    error,
+    isFetching,
+    execute,
+  };
 }

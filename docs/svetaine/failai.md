@@ -99,7 +99,7 @@ Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek tele
 
 - **Aplankai:** kompiuteryje rodomi medyje kairėje. Telefone ir failo pasirinkimo lange aplankai surašyti virš failų; jei jų daugiau nei šeši, visi matomi paspaudus **Rodyti visus aplankus**.
 - **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais. PDF failo miniatiūra rodo pirmąjį puslapį.
-- **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., *JPG, PNG, WEBP*) ir kiek tokių failų yra aplanke.
+- **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., _JPG, PNG, WEBP_) ir kiek tokių failų yra aplanke.
 - **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis. Naujausi failai matomi surikiavus pagal datą.
 - **Paieška:** ieškoma dabartiniame aplanke. Pradėjus rašyti atsiranda mygtukas **Visuose aplankuose**, kuris ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.
 - **Rodoma po 50 failų**, daugiau – paspaudus **Rodyti daugiau**.
@@ -153,17 +153,17 @@ Jei nėra prieigos prie failų tvarkyklės, tiesioginė nuoroda parodo prieigos 
 Turint prieigą prie savo padalinio aplanko, bendrojo aplanko nuoroda nukreipia į pasiekiamą aplanką.
 Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti paveikslėlių, pervadinti, perkelti ar trinti. Veiksmai, kurių atliktame aplanke negali, nerodomi.
 
-| Veiksmas | Padalinio administratoriai | Revizuoti VU SA veiklą | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti savo padalinio aplanką | ✓ | ✓ | ✓ |
-| Matyti visus organizacijos aplankus | – | ✓ | ✓ |
-| Įkelti failus į savo aplanką | ✓ | ✓ | ✓ |
-| Kurti aplankus savo kataloge | ✓ | ✓ | ✓ |
-| Trinti failus ir tuščius aplankus savo kataloge | ✓ | – | ✓ |
-| Pervadinti failus ir aplankus savo kataloge | ✓ | ✓ | ✓ |
-| Perkelti failus tarp savo aplankų | ✓ | ✓ | ✓ |
-| Pervadinti padalinio aplanką | – | ✓ | ✓ |
-| Įkelti nuotrauką formoje | kas gali redaguoti įrašą | kas gali redaguoti įrašą | kas gali redaguoti įrašą |
+| Veiksmas                                        | Padalinio administratoriai | Revizuoti VU SA veiklą   | vusa.lt administratoriai |
+| ----------------------------------------------- | -------------------------- | ------------------------ | ------------------------ |
+| Matyti savo padalinio aplanką                   | ✓                          | ✓                        | ✓                        |
+| Matyti visus organizacijos aplankus             | –                          | ✓                        | ✓                        |
+| Įkelti failus į savo aplanką                    | ✓                          | ✓                        | ✓                        |
+| Kurti aplankus savo kataloge                    | ✓                          | ✓                        | ✓                        |
+| Trinti failus ir tuščius aplankus savo kataloge | ✓                          | –                        | ✓                        |
+| Pervadinti failus ir aplankus savo kataloge     | ✓                          | ✓                        | ✓                        |
+| Perkelti failus tarp savo aplankų               | ✓                          | ✓                        | ✓                        |
+| Pervadinti padalinio aplanką                    | –                          | ✓                        | ✓                        |
+| Įkelti nuotrauką formoje                        | kas gali redaguoti įrašą   | kas gali redaguoti įrašą | kas gali redaguoti įrašą |
 
 Šias atsakomybes turi:
 

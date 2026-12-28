@@ -366,6 +366,8 @@ describe('creator editing permissions', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/SupportRequests/EditSupportRequest')
                 ->where('supportRequest.id', $request->id)
+                ->has('types')
+                ->missing('assignees')
             );
 
         asUser($this->user)->put(route('supportRequests.update', $request->id), [

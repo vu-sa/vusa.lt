@@ -1,12 +1,17 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
-    <Label :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--label-weight) text-foreground', labelClass)">
+    <Label
+      :for="id"
+      :class="
+        cn('flex items-center gap-1.5 text-sm font-(--label-weight) text-foreground', labelClass)
+      "
+    >
       {{ label ?? $t('Nuoroda') }}
     </Label>
 
     <div
       :class="[
-        'flex min-h-10 items-stretch overflow-hidden pointer-coarse:min-h-11 rounded-md border border-border bg-field text-sm transition-[color,background-color,border-color,box-shadow]',
+        'flex min-h-10 items-stretch overflow-hidden rounded-md border border-border bg-field text-sm transition-[color,background-color,border-color,box-shadow] pointer-coarse:min-h-11',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         inputValidationClass,
       ]"
@@ -71,48 +76,51 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { Check, Copy, ExternalLink, Info, Link2 } from '@lucide/vue';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Check, Copy, ExternalLink, Info, Link2 } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import { Alert } from '@/Components/ui/alert';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Label } from '@/Components/ui/label';
-import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
-import { cn } from '@/Utils/Shadcn/utils';
+import { Checkbox } from '@/Components/ui/checkbox';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
 import { entityText } from '@/Utils/entityText';
+import { cn } from '@/Utils/Shadcn/utils';
 
-const props = withDefaults(defineProps<{
-  id?: string;
-  permalink?: string;
-  baseUrl: string;
-  disabled?: boolean;
-  viewUrl?: string;
-  explanation?: string;
-  /** Overrides the default "Nuoroda" label — useful when several fields sit side by side. */
-  label?: string;
-  labelClass?: string;
-  /** The address differs from the saved one, so there is no page behind it to open yet. */
-  changed?: boolean;
-  /** Names the record the old address leads to; left out where old addresses always stop working. */
-  keepOldUrlLabel?: string;
-  /** Mirrors FormFieldWrapper validation wiring. */
-  validating?: boolean;
-  valid?: boolean;
-  invalid?: boolean;
-  hint?: string;
-}>(), {
-  id: 'permalink',
-  permalink: undefined,
-  viewUrl: undefined,
-  explanation: undefined,
-  keepOldUrlLabel: undefined,
-  label: undefined,
-  labelClass: undefined,
-  hint: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    id?: string;
+    permalink?: string;
+    baseUrl: string;
+    disabled?: boolean;
+    viewUrl?: string;
+    explanation?: string;
+    /** Overrides the default "Nuoroda" label — useful when several fields sit side by side. */
+    label?: string;
+    labelClass?: string;
+    /** The address differs from the saved one, so there is no page behind it to open yet. */
+    changed?: boolean;
+    /** Names the record the old address leads to; left out where old addresses always stop working. */
+    keepOldUrlLabel?: string;
+    /** Mirrors FormFieldWrapper validation wiring. */
+    validating?: boolean;
+    valid?: boolean;
+    invalid?: boolean;
+    hint?: string;
+  }>(),
+  {
+    id: 'permalink',
+    permalink: undefined,
+    viewUrl: undefined,
+    explanation: undefined,
+    keepOldUrlLabel: undefined,
+    label: undefined,
+    labelClass: undefined,
+    hint: undefined,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:permalink', value: string): void;

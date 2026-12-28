@@ -9,9 +9,9 @@ import { phoneStory } from '@/mocks/phoneStory';
 import PermissionMatrix from './PermissionMatrix.vue';
 
 const sets = {
-  'Nothing': [],
-  'Representation': grantedIn('atstovavimas'),
-  'Website': grantedIn('svetaine'),
+  Nothing: [],
+  Representation: grantedIn('atstovavimas'),
+  Website: grantedIn('svetaine'),
   'Everything of the unit': grantedIn(...permissionCatalog.areas),
 };
 
@@ -27,7 +27,12 @@ const meta = preview.meta({
     docs: { story: { inline: false, height: '720px' } },
   },
   argTypes: { granted: { control: 'select', options: Object.keys(sets), mapping: sets } },
-  args: { catalog: permissionCatalog, granted: sets.Representation, readonly: false, processing: false },
+  args: {
+    catalog: permissionCatalog,
+    granted: sets.Representation,
+    readonly: false,
+    processing: false,
+  },
 });
 
 export default meta;

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import type { SectionOptions } from '@/Types/contentParts';
@@ -23,8 +23,10 @@ describe('RCSectionToolbarOptions', () => {
     const options = ref<SectionOptions>({});
     const wrapper = mount(RCSectionToolbarOptions, {
       props: {
-        'modelValue': options.value,
-        'onUpdate:modelValue': (val: SectionOptions) => { options.value = val; },
+        modelValue: options.value,
+        'onUpdate:modelValue': (val: SectionOptions) => {
+          options.value = val;
+        },
       },
       global: { stubs },
     });
@@ -37,8 +39,10 @@ describe('RCSectionToolbarOptions', () => {
     const options = ref<SectionOptions>({ title: 'Mano sekcija' });
     const wrapper = mount(RCSectionToolbarOptions, {
       props: {
-        'modelValue': options.value,
-        'onUpdate:modelValue': (val: SectionOptions) => { options.value = val; },
+        modelValue: options.value,
+        'onUpdate:modelValue': (val: SectionOptions) => {
+          options.value = val;
+        },
       },
       global: { stubs },
     });
@@ -51,8 +55,10 @@ describe('RCSectionToolbarOptions', () => {
     const options = ref<SectionOptions>({});
     const wrapper = mount(RCSectionToolbarOptions, {
       props: {
-        'modelValue': options.value,
-        'onUpdate:modelValue': (val: SectionOptions) => { options.value = val; },
+        modelValue: options.value,
+        'onUpdate:modelValue': (val: SectionOptions) => {
+          options.value = val;
+        },
       },
       global: { stubs },
     });
@@ -64,11 +70,17 @@ describe('RCSectionToolbarOptions', () => {
   });
 
   it('clicking remove section clears title, subtitle, eyebrow and reverts to "Add section" button', async () => {
-    const options = ref<SectionOptions>({ title: 'Pavadinimas', subtitle: 'Paantraštė', eyebrow: 'Kicker' });
+    const options = ref<SectionOptions>({
+      title: 'Pavadinimas',
+      subtitle: 'Paantraštė',
+      eyebrow: 'Kicker',
+    });
     const wrapper = mount(RCSectionToolbarOptions, {
       props: {
-        'modelValue': options.value,
-        'onUpdate:modelValue': (val: SectionOptions) => { options.value = val; },
+        modelValue: options.value,
+        'onUpdate:modelValue': (val: SectionOptions) => {
+          options.value = val;
+        },
       },
       global: { stubs },
     });

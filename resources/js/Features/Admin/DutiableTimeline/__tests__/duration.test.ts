@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { formatDuration } from '../duration';
 
@@ -7,7 +7,8 @@ import { formatDuration } from '../duration';
  * with what number — rather than the wording, which lives in lang/admin/{lt,en}.
  */
 vi.mock('laravel-vue-i18n', () => ({
-  trans: (key: string, replacements?: Record<string, string>) => `${key.split('.').pop()}:${replacements?.value}`,
+  trans: (key: string, replacements?: Record<string, string>) =>
+    `${key.split('.').pop()}:${replacements?.value}`,
 }));
 
 const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);

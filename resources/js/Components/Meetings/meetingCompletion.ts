@@ -5,22 +5,29 @@ export type MeetingMissingAction =
   | { type: 'agenda_missing' }
   | { type: 'agenda_item_type_missing'; agenda_item_id: string; title: string; position: number }
   | { type: 'agenda_item_details_missing'; agenda_item_id: string; title: string; position: number }
-  | { type: 'agenda_item_confirmation_missing'; agenda_item_id: string; title: string; position: number }
   | {
-    type: 'agenda_item_vote_missing';
-    agenda_item_id: string;
-    title: string;
-    position: number;
-    missing_fields: Array<'decision' | 'student_vote'>;
-  };
+      type: 'agenda_item_confirmation_missing';
+      agenda_item_id: string;
+      title: string;
+      position: number;
+    }
+  | {
+      type: 'agenda_item_vote_missing';
+      agenda_item_id: string;
+      title: string;
+      position: number;
+      missing_fields: Array<'decision' | 'student_vote'>;
+    };
 
 export type AgendaItemMissingAction = Exclude<MeetingMissingAction, { type: 'agenda_missing' }>;
 
-export const isAgendaItemAction = (action: MeetingMissingAction): action is AgendaItemMissingAction =>
-  action.type !== 'agenda_missing';
+export const isAgendaItemAction = (
+  action: MeetingMissingAction,
+): action is AgendaItemMissingAction => action.type !== 'agenda_missing';
 
 /** Filled in, only waiting for someone to confirm it. */
-export const isConfirmationAction = (action: MeetingMissingAction): boolean => action.type === 'agenda_item_confirmation_missing';
+export const isConfirmationAction = (action: MeetingMissingAction): boolean =>
+  action.type === 'agenda_item_confirmation_missing';
 
 const FIELD_KEYS = {
   decision: 'meetings.completion.field_decision',
@@ -41,9 +48,12 @@ export function missingFieldsLabel(action: MeetingMissingAction): string {
     return $t('agenda_confirmation.unconfirmed');
   }
 
-  const fields = action.type === 'agenda_item_type_missing'
-    ? [$t('meetings.completion.field_type')]
-    : (action.missing_fields.length ? action.missing_fields : ['decision' as const]).map(field => $t(FIELD_KEYS[field]));
+  const fields =
+    action.type === 'agenda_item_type_missing'
+      ? [$t('meetings.completion.field_type')]
+      : (action.missing_fields.length ? action.missing_fields : ['decision' as const]).map(
+          (field) => $t(FIELD_KEYS[field]),
+        );
 
   return $t('meetings.completion.missing', { fields: fields.join(', ') });
 }

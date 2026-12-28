@@ -2,7 +2,12 @@
   <ListboxRoot
     data-slot="command"
     v-bind="forwarded"
-    :class="cn('rounded-lg bg-popover text-popover-foreground flex h-full w-full flex-col overflow-hidden', props.class)"
+    :class="
+      cn(
+        'flex h-full w-full flex-col overflow-hidden rounded-lg bg-popover text-popover-foreground',
+        props.class,
+      )
+    "
   >
     <slot />
   </ListboxRoot>
@@ -64,8 +69,7 @@ function filterItems() {
   for (const [id, value] of allItems.value) {
     const score = contains(value, filterState.search);
     filterState.filtered.items.set(id, score ? 1 : 0);
-    if (score)
-      itemCount++;
+    if (score) itemCount++;
   }
 
   // Check which groups have at least 1 item shown
@@ -85,9 +89,12 @@ function handleSelect() {
   filterState.search = '';
 }
 
-watch(() => filterState.search, () => {
-  filterItems();
-});
+watch(
+  () => filterState.search,
+  () => {
+    filterItems();
+  },
+);
 
 provideCommandContext({
   allItems,

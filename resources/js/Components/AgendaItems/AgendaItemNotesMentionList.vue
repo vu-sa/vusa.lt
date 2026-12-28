@@ -14,7 +14,7 @@
         ]"
         @click="selectItem(index)"
       >
-        <UserAvatar :user="(item as any)" :size="22" />
+        <UserAvatar :user="item as any" :size="22" />
         <span class="truncate text-foreground">{{ item.name }}</span>
       </button>
     </template>
@@ -25,8 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref, watch } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import type { NotesMentionUser } from '@/Composables/useAgendaItemNotes';
@@ -38,9 +38,12 @@ const props = defineProps<{
 
 const selectedIndex = ref(0);
 
-watch(() => props.items, () => {
-  selectedIndex.value = 0;
-});
+watch(
+  () => props.items,
+  () => {
+    selectedIndex.value = 0;
+  },
+);
 
 function selectItem(index: number) {
   const item = props.items[index];

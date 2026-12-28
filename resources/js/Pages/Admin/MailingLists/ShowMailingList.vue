@@ -19,11 +19,23 @@
       <span class="text-sm text-muted-foreground">{{ mailingList.address }}</span>
     </template>
 
-    <template v-if="canView && (!mailmanConfigured || mailingList.last_sync_status === 'needs_review' || mailingList.last_sync_status === 'failed')" #alert>
+    <template
+      v-if="
+        canView &&
+        (!mailmanConfigured ||
+          mailingList.last_sync_status === 'needs_review' ||
+          mailingList.last_sync_status === 'failed')
+      "
+      #alert
+    >
       <RecordAlert>
-        {{ !mailmanConfigured ? $t('mailing_lists.not_configured') : mailingList.last_sync_status === 'failed'
-          ? (mailingList.last_sync_error ?? $t('mailing_lists.messages.sync_failed'))
-          : $t('mailing_lists.diff.needs_review') }}
+        {{
+          !mailmanConfigured
+            ? $t('mailing_lists.not_configured')
+            : mailingList.last_sync_status === 'failed'
+              ? (mailingList.last_sync_error ?? $t('mailing_lists.messages.sync_failed'))
+              : $t('mailing_lists.diff.needs_review')
+        }}
       </RecordAlert>
     </template>
 
@@ -58,9 +70,20 @@
           <CollectionSkeleton :rows="4" />
         </template>
         <p v-if="!mailingList.archive_complete" class="mb-4 text-sm text-muted-foreground">
-          {{ $t('mailing_lists.archive.importing', { count: String(mailingList.archive_imported), total: String(mailingList.archive_total) }) }}
+          {{
+            $t('mailing_lists.archive.importing', {
+              count: String(mailingList.archive_imported),
+              total: String(mailingList.archive_total),
+            })
+          }}
         </p>
-        <InfiniteScroll data="messages" manual only-next preserve-url :params="{ onHttpException: () => false }">
+        <InfiniteScroll
+          data="messages"
+          manual
+          only-next
+          preserve-url
+          :params="{ onHttpException: () => false }"
+        >
           <MailingListArchive :messages="messages?.data ?? []" />
           <template #next="{ loading, fetch, hasMore, failed }">
             <div v-if="hasMore" class="mt-4 flex flex-wrap items-center gap-3">
@@ -82,7 +105,12 @@
   <ConfirmDialog
     v-model:open="confirmManagedOpen"
     :title="$t('mailing_lists.confirm_managed.title')"
-    :description="$t('mailing_lists.confirm_managed.description', { add: String(confirmationDiff?.add?.length ?? 0), remove: String(confirmationDiff?.remove?.length ?? 0) })"
+    :description="
+      $t('mailing_lists.confirm_managed.description', {
+        add: String(confirmationDiff?.add?.length ?? 0),
+        remove: String(confirmationDiff?.remove?.length ?? 0),
+      })
+    "
     :confirm-label="$t('mailing_lists.confirm_managed.confirm')"
     @confirm="applyReviewed"
   />
@@ -97,15 +125,34 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed, ref, watch } from 'vue';
 import { Deferred, InfiniteScroll, router } from '@inertiajs/vue3';
+import {
+  Archive,
+  CalendarDays,
+  Copy,
+  Hand,
+  Landmark,
+  Layers,
+  Pencil,
+  RefreshCw,
+} from '@lucide/vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Archive, CalendarDays, Copy, Hand, Landmark, Layers, Pencil, RefreshCw } from '@lucide/vue';
+import { onMounted, computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { CollectionSkeleton, ConfirmDialog, RecordAlert, type RecordNextAction } from '@/Components/Patterns';
+import RecordPage, {
+  type RecordAction,
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
+import {
+  CollectionSkeleton,
+  ConfirmDialog,
+  RecordAlert,
+  type RecordNextAction,
+} from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { mailingListModes, mailingListSyncStatuses } from '@/Constants/statusIcons';
 import MailingListArchive from '@/Features/Admin/MailingLists/MailingListArchive.vue';
 import MailingListRecipients from '@/Features/Admin/MailingLists/MailingListRecipients.vue';
@@ -121,7 +168,6 @@ import type {
   MailingListSummary,
 } from '@/Features/Admin/MailingLists/types';
 import { MailingListMode, ModelEnum } from '@/Types/enums';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { formatDate } from '@/Utils/dateTime';
 
 const { formatNearDate } = useDateFormatter();
@@ -146,7 +192,9 @@ const props = defineProps<{
 }>();
 
 const canView = computed(() => props.can.view !== false);
-const currentSection = ref(!canView.value ? 'archyvas' : (!props.sources.length && props.can.update ? 'saltiniai' : 'gavejai'));
+const currentSection = ref(
+  !canView.value ? 'archyvas' : !props.sources.length && props.can.update ? 'saltiniai' : 'gavejai',
+);
 const editOpen = ref(false);
 const confirmManagedOpen = ref(false);
 const confirmUnmanagedOpen = ref(false);
@@ -155,14 +203,23 @@ const processing = ref(false);
 const previewReady = computed(() => !!props.diff?.preview_token && !props.diff.error);
 const reload = { preserveScroll: true, except: ['messages'], onFinish: finishProcessing };
 
-watch(() => props.diff?.preview_token, () => {
-  confirmManagedOpen.value = false;
-});
+watch(
+  () => props.diff?.preview_token,
+  () => {
+    confirmManagedOpen.value = false;
+  },
+);
 
 const managed = computed(() => props.mailingList.mode === MailingListMode.Managed);
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'tenant', icon: Landmark, size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.mailingList.tenant?.shortname ?? '—' },
+  {
+    key: 'tenant',
+    icon: Landmark,
+    size: 'short',
+    label: $tChoice('entities.tenant.model', 1),
+    value: props.mailingList.tenant?.shortname ?? '—',
+  },
   {
     key: 'last_post',
     icon: CalendarDays,
@@ -171,31 +228,49 @@ const facts = computed<RecordFact[]>(() => [
     value: props.mailingList.last_post_at ? formatDate(props.mailingList.last_post_at) : '—',
   },
   ...(managed.value
-    ? [{
-        key: 'synced',
-        icon: RefreshCw,
-        label: $t('mailing_lists.fields.last_synced'),
-        value: props.mailingList.last_synced_at ? formatNearDate(props.mailingList.last_synced_at) : '—',
-        status: props.mailingList.last_sync_status ? mailingListSyncStatuses[props.mailingList.last_sync_status] : undefined,
-      }]
+    ? [
+        {
+          key: 'synced',
+          icon: RefreshCw,
+          label: $t('mailing_lists.fields.last_synced'),
+          value: props.mailingList.last_synced_at
+            ? formatNearDate(props.mailingList.last_synced_at)
+            : '—',
+          status: props.mailingList.last_sync_status
+            ? mailingListSyncStatuses[props.mailingList.last_sync_status]
+            : undefined,
+        },
+      ]
     : []),
   {
     key: 'archive',
     icon: Archive,
     label: $t('mailing_lists.fields.archive_policy'),
-    value: props.mailingList.archive_policy ? $t(`mailing_lists.archive_policies.${props.mailingList.archive_policy}`) : '—',
+    value: props.mailingList.archive_policy
+      ? $t(`mailing_lists.archive_policies.${props.mailingList.archive_policy}`)
+      : '—',
   },
 ]);
 
-const nextActions = computed<RecordNextAction[]>(() => (props.can.update && !props.sources.length
-  ? [{ key: 'sources', label: $t('mailing_lists.sources.add'), icon: Layers, run: showSources }]
-  : []));
+const nextActions = computed<RecordNextAction[]>(() =>
+  props.can.update && !props.sources.length
+    ? [{ key: 'sources', label: $t('mailing_lists.sources.add'), icon: Layers, run: showSources }]
+    : [],
+);
 
 const sections = computed<RecordPageSection[]>(() => [
   ...(canView.value
     ? [
-        { value: 'gavejai', label: $t('mailing_lists.sections.recipients'), count: props.mailingList.member_count },
-        { value: 'saltiniai', label: $t('mailing_lists.sections.sources'), count: props.sources.length },
+        {
+          value: 'gavejai',
+          label: $t('mailing_lists.sections.recipients'),
+          count: props.mailingList.member_count,
+        },
+        {
+          value: 'saltiniai',
+          label: $t('mailing_lists.sections.sources'),
+          count: props.sources.length,
+        },
       ]
     : []),
   { value: 'archyvas', label: $t('mailing_lists.sections.archive') },
@@ -209,7 +284,10 @@ const primaryAction = computed<RecordAction | undefined>(() => {
   if (processing.value) {
     return { key: 'pending', label: $t('Įkeliama…'), icon: RefreshCw };
   }
-  if (!previewReady.value && (!managed.value || props.mailingList.last_sync_status === 'needs_review')) {
+  if (
+    !previewReady.value &&
+    (!managed.value || props.mailingList.last_sync_status === 'needs_review')
+  ) {
     return { key: 'preview', label: $t('mailing_lists.actions.load_preview'), icon: RefreshCw };
   }
 
@@ -219,9 +297,25 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 });
 
 const overflowActions = computed<RecordAction[]>(() => [
-  { key: 'copy', group: 'view' as const, label: $t('mailing_lists.actions.copy_address'), icon: Copy },
-  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('common.edit'), icon: Pencil }] : []),
-  ...(props.can.update && managed.value ? [{ key: 'disable-managed', group: 'work' as const, label: $t('mailing_lists.actions.disable_managed'), icon: Hand }] : []),
+  {
+    key: 'copy',
+    group: 'view' as const,
+    label: $t('mailing_lists.actions.copy_address'),
+    icon: Copy,
+  },
+  ...(props.can.update
+    ? [{ key: 'edit', group: 'edit' as const, label: $t('common.edit'), icon: Pencil }]
+    : []),
+  ...(props.can.update && managed.value
+    ? [
+        {
+          key: 'disable-managed',
+          group: 'work' as const,
+          label: $t('mailing_lists.actions.disable_managed'),
+          icon: Hand,
+        },
+      ]
+    : []),
 ]);
 
 function finishProcessing(): void {
@@ -242,8 +336,7 @@ function handleAction(key: string): void {
   if (key === 'sync') {
     if (props.diff?.needs_review || props.mailingList.last_sync_status === 'needs_review') {
       openReview();
-    }
-    else {
+    } else {
       processing.value = true;
       router.post(route('mailingLists.sync', props.mailingList.id), {}, reload);
     }
@@ -256,7 +349,8 @@ function handleAction(key: string): void {
       toast.error($t('mailing_lists.actions.copy_failed'));
       return;
     }
-    void navigator.clipboard.writeText(props.mailingList.address)
+    void navigator.clipboard
+      .writeText(props.mailingList.address)
       .then(() => toast.success($t('mailing_lists.actions.address_copied')))
       .catch(() => toast.error($t('mailing_lists.actions.copy_failed')));
   }
@@ -275,9 +369,12 @@ function applyReviewed(): void {
   processing.value = true;
   if (managed.value) {
     router.post(route('mailingLists.sync', props.mailingList.id), { preview_token: token }, reload);
-  }
-  else {
-    router.patch(route('mailingLists.mode', props.mailingList.id), { mode: 'managed', preview_token: token }, reload);
+  } else {
+    router.patch(
+      route('mailingLists.mode', props.mailingList.id),
+      { mode: 'managed', preview_token: token },
+      reload,
+    );
   }
 }
 

@@ -7,7 +7,9 @@ export interface StatusTrendSummary {
 }
 
 /** First vs last day of overdue institutions; null when there is no history to compare. */
-export function summarizeStatusTrend(points: readonly InstitutionStatusHistoryPoint[]): StatusTrendSummary | null {
+export function summarizeStatusTrend(
+  points: readonly InstitutionStatusHistoryPoint[],
+): StatusTrendSummary | null {
   const first = points[0];
   const last = points.at(-1);
   if (!first || !last) {

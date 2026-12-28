@@ -2,8 +2,13 @@ import { computed, ref } from 'vue';
 
 import type { SearchMatchDocument } from '@/Search/core/matches';
 import { FilterUtils, quoteFilterValue } from '@/Search/core/services/FilterUtils';
-import { listingDateSort, useListingSearch, type FacetOption, type ListingSearchSort } from '@/Search/public/composables/useListingSearch';
 import { CALENDAR_COLLECTION, CALENDAR_SEARCH_DEFAULTS } from '@/Search/public/calendar';
+import {
+  listingDateSort,
+  useListingSearch,
+  type FacetOption,
+  type ListingSearchSort,
+} from '@/Search/public/composables/useListingSearch';
 import { parseDate, todayIso } from '@/Utils/dateTime';
 
 export type { FacetOption };
@@ -67,8 +72,7 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
     // Tab date condition
     if (tab.value === 'upcoming') {
       conditions.push(`ends_at:>=${startOfToday}`);
-    }
-    else if (tab.value === 'past') {
+    } else if (tab.value === 'past') {
       conditions.push(`ends_at:<${startOfToday}`);
     }
 
@@ -102,7 +106,10 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
     return conditions;
   };
 
-  const { items: events, ...listing } = useListingSearch<CalendarEventDocument, CalendarEventDocument>({
+  const { items: events, ...listing } = useListingSearch<
+    CalendarEventDocument,
+    CalendarEventDocument
+  >({
     collection: CALENDAR_COLLECTION,
     perPage,
     unavailableMessage: 'Typesense is not configured',
@@ -120,26 +127,31 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
       if (isRemoteOnly.value) params.set('remote', '1');
     },
     buildFilters: buildFilterConditions,
-    buildSort: (sort, hasQuery) => listingDateSort('date', sort, hasQuery, tab.value === 'upcoming' ? 'asc' : 'desc'),
+    buildSort: (sort, hasQuery) =>
+      listingDateSort('date', sort, hasQuery, tab.value === 'upcoming' ? 'asc' : 'desc'),
     // Calendar listing also searches description and location beyond the shared defaults.
     queryBy: `${CALENDAR_SEARCH_DEFAULTS.query_by},description,location`,
     queryByWeights: `${CALENDAR_SEARCH_DEFAULTS.query_by_weights},3,2`,
-    mapDocument: document => document,
+    mapDocument: (document) => document,
   });
 
   const { query, sortBy } = listing;
 
-  const hasActiveFilters = computed(() =>
-    Boolean(query.value.trim())
-    || selectedEventTypes.value.length > 0
-    || selectedTenants.value.length > 0
-    || selectedYears.value.length > 0
-    || isRemoteOnly.value);
-  const activeFilterCount = computed(() =>
-    selectedEventTypes.value.length
-    + selectedTenants.value.length
-    + selectedYears.value.length
-    + (isRemoteOnly.value ? 1 : 0));
+  const hasActiveFilters = computed(
+    () =>
+      Boolean(query.value.trim()) ||
+      selectedEventTypes.value.length > 0 ||
+      selectedTenants.value.length > 0 ||
+      selectedYears.value.length > 0 ||
+      isRemoteOnly.value,
+  );
+  const activeFilterCount = computed(
+    () =>
+      selectedEventTypes.value.length +
+      selectedTenants.value.length +
+      selectedYears.value.length +
+      (isRemoteOnly.value ? 1 : 0),
+  );
 
   const setTab = (newTab: CalendarSearchTab) => {
     if (tab.value === newTab) return;
@@ -147,7 +159,10 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
   };
 
   const toggleEventType = (eventTypeName: string) => {
-    selectedEventTypes.value = FilterUtils.toggleArrayValue(selectedEventTypes.value, eventTypeName);
+    selectedEventTypes.value = FilterUtils.toggleArrayValue(
+      selectedEventTypes.value,
+      eventTypeName,
+    );
   };
 
   const toggleTenant = (tenantShortname: string) => {

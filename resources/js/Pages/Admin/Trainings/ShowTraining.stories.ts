@@ -21,9 +21,15 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   args: { state: 'reader' },
   render: renderPage<{ state: State }>(ShowTraining, {
     props: ({ state }) => ({
-      training: state === 'empty' ? { ...trainingPage, description: '', links: [], files: [] } : trainingPage,
+      training:
+        state === 'empty'
+          ? { ...trainingPage, description: '', links: [], files: [] }
+          : trainingPage,
       linkedPages: {},
-      editing: state === 'editor' ? { training: trainingEditData, canTargetEverywhere: true, tenants } : null,
+      editing:
+        state === 'editor'
+          ? { training: trainingEditData, canTargetEverywhere: true, tenants }
+          : null,
       canDelete: state === 'editor',
     }),
   }),

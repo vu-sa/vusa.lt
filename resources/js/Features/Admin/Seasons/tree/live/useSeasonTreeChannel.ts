@@ -6,11 +6,10 @@
  */
 
 import { useThrottleFn } from '@vueuse/core';
-import { onUnmounted, ref } from 'vue';
 import type Echo from 'laravel-echo';
+import { onUnmounted, ref } from 'vue';
 
 import type { EmblemTexts } from '../ornament/ornamentText';
-
 import type { CarriedOrnament, TreeOrnamentData } from './types';
 
 export interface TreeMember {
@@ -62,40 +61,53 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
         return;
       }
       echo = initEcho();
-      channel = echo.join(channelName)
-        .on('pusher:subscription_succeeded', ({ me, members: subscribedMembers }: {
-          me: { id: string; info: TreeMember } | null;
-          members: Record<string, TreeMember>;
-        }) => {
-          if (revision !== connectionRevision) {
-            return;
-          }
-          isConnected.value = me !== null && me.id === me.info.id && (me.info.alias === true) === asTurtle;
-          members.value = Object.values(subscribedMembers);
-          if (!isConnected.value && retry) {
-            // Pusher can reuse a pending authorization from before the switch.
-            queueMicrotask(() => {
-              if (revision === connectionRevision) {
-                disconnect();
-                void connect(asTurtle, false);
-              }
-            });
-          }
-        })
+      channel = echo
+        .join(channelName)
+        .on(
+          'pusher:subscription_succeeded',
+          ({
+            me,
+            members: subscribedMembers,
+          }: {
+            me: { id: string; info: TreeMember } | null;
+            members: Record<string, TreeMember>;
+          }) => {
+            if (revision !== connectionRevision) {
+              return;
+            }
+            isConnected.value =
+              me !== null && me.id === me.info.id && (me.info.alias === true) === asTurtle;
+            members.value = Object.values(subscribedMembers);
+            if (!isConnected.value && retry) {
+              // Pusher can reuse a pending authorization from before the switch.
+              queueMicrotask(() => {
+                if (revision === connectionRevision) {
+                  disconnect();
+                  void connect(asTurtle, false);
+                }
+              });
+            }
+          },
+        )
         .joining((user: TreeMember) => {
-          members.value = [...members.value.filter(member => member.id !== user.id), user];
+          members.value = [...members.value.filter((member) => member.id !== user.id), user];
         })
         .leaving((user: TreeMember) => {
-          members.value = members.value.filter(member => member.id !== user.id);
+          members.value = members.value.filter((member) => member.id !== user.id);
           handlers.onDrop?.(user.id);
         })
         .listen('.ornament.saved', (ornament: SavedOrnament) => handlers.onSaved?.(ornament))
-        .listen('.ornament.hearts', (update: { id: string; hearts: number }) => handlers.onHearts?.(update))
+        .listen('.ornament.hearts', (update: { id: string; hearts: number }) =>
+          handlers.onHearts?.(update),
+        )
         .listenForWhisper('carry', (carried: CarriedOrnament) => handlers.onCarry?.(carried))
         .listenForWhisper('drop', ({ userId }: { userId: string }) => handlers.onDrop?.(userId))
-        .listenForWhisper('poke', (poke: { id: string; direction: number; by?: string; alias?: boolean }) => handlers.onPoke?.(poke));
-    }
-    catch (error) {
+        .listenForWhisper(
+          'poke',
+          (poke: { id: string; direction: number; by?: string; alias?: boolean }) =>
+            handlers.onPoke?.(poke),
+        );
+    } catch (error) {
       console.error('[Reverb] Failed to join the tree channel:', error);
     }
   }
@@ -111,12 +123,17 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
     }
   }
 
-  const subscribedChannel = () => isConnected.value && channel?.subscription.subscribed ? channel : null;
-  const sendCarry = useThrottleFn((carried: CarriedOrnament, revision: number) => {
-    if (revision === carryRevision) {
-      subscribedChannel()?.whisper('carry', carried);
-    }
-  }, () => carryInterval(members.value.length), true);
+  const subscribedChannel = () =>
+    isConnected.value && channel?.subscription.subscribed ? channel : null;
+  const sendCarry = useThrottleFn(
+    (carried: CarriedOrnament, revision: number) => {
+      if (revision === carryRevision) {
+        subscribedChannel()?.whisper('carry', carried);
+      }
+    },
+    () => carryInterval(members.value.length),
+    true,
+  );
   const whisperCarry = (carried: CarriedOrnament) => sendCarry(carried, carryRevision);
   const whisperDrop = (userId: string) => {
     carryRevision++;
@@ -129,5 +146,14 @@ export function useSeasonTreeChannel(year: number, handlers: SeasonTreeChannelHa
 
   onUnmounted(disconnect);
 
-  return { members, isConnected, connect, disconnect, whisperCarry, whisperDrop, whisperPoke, socketId };
+  return {
+    members,
+    isConnected,
+    connect,
+    disconnect,
+    whisperCarry,
+    whisperDrop,
+    whisperPoke,
+    socketId,
+  };
 }

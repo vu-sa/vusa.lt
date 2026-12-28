@@ -1,6 +1,6 @@
 import type * as Inertia from '@inertiajs/vue3';
 import { useForm } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick, reactive, ref } from 'vue';
 
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
@@ -39,7 +39,7 @@ describe('useSheetCrudForm', () => {
       record: () => null,
       blank: () => ({ name: { lt: '', en: '' }, notes: '' }),
       storeUrl: () => '/items',
-      updateUrl: id => `/items/${id}`,
+      updateUrl: (id) => `/items/${id}`,
     });
 
     expect(open.value).toBe(true);
@@ -62,7 +62,7 @@ describe('useSheetCrudForm', () => {
       record: () => null,
       blank: () => ({ name: { lt: '', en: '' }, notes: '' }),
       storeUrl: () => '/items',
-      updateUrl: id => `/items/${id}`,
+      updateUrl: (id) => `/items/${id}`,
       visitOptions: { headers: { 'X-Sheet': 'true' } },
     });
 
@@ -80,10 +80,13 @@ describe('useSheetCrudForm', () => {
     expect(form.isDirty).toBe(false);
     // The next new record starts blank.
     expect(form.name.lt).toBe('');
-    expect(post).toHaveBeenCalledWith('/items', expect.objectContaining({
-      preserveScroll: true,
-      headers: { 'X-Sheet': 'true' },
-    }));
+    expect(post).toHaveBeenCalledWith(
+      '/items',
+      expect.objectContaining({
+        preserveScroll: true,
+        headers: { 'X-Sheet': 'true' },
+      }),
+    );
     expect(onUpdateOpen).toHaveBeenCalledWith(false);
     expect(onSaved).toHaveBeenCalledTimes(1);
   });
@@ -95,9 +98,9 @@ describe('useSheetCrudForm', () => {
       onSaved: vi.fn(),
       record: () => ({ id: 3, name: { lt: 'Pradinis', en: '' }, notes: null }),
       blank: () => ({ name: { lt: '', en: '' }, notes: '' }),
-      fromRecord: raw => ({ id: raw.id, name: raw.name, notes: raw.notes ?? '' }),
+      fromRecord: (raw) => ({ id: raw.id, name: raw.name, notes: raw.notes ?? '' }),
       storeUrl: () => '/items',
-      updateUrl: id => `/items/${id}`,
+      updateUrl: (id) => `/items/${id}`,
     });
 
     form.name.lt = 'Atmestas';
@@ -125,9 +128,9 @@ describe('useSheetCrudForm', () => {
       onSaved: vi.fn(),
       record: () => record.value,
       blank: () => ({ name: { lt: '', en: '' }, notes: '' }),
-      fromRecord: raw => ({ id: raw.id, name: raw.name, notes: raw.notes ?? '' }),
+      fromRecord: (raw) => ({ id: raw.id, name: raw.name, notes: raw.notes ?? '' }),
       storeUrl: () => '/items',
-      updateUrl: id => `/items/${id}`,
+      updateUrl: (id) => `/items/${id}`,
     });
 
     expect(form.name).toEqual({ lt: 'Pradinis', en: 'Initial' });
@@ -143,7 +146,10 @@ describe('useSheetCrudForm', () => {
 
     const patch = vi.spyOn(form, 'patch').mockImplementation(() => {});
     submit();
-    expect(patch).toHaveBeenCalledWith('/items/9', expect.objectContaining({ preserveScroll: true }));
+    expect(patch).toHaveBeenCalledWith(
+      '/items/9',
+      expect.objectContaining({ preserveScroll: true }),
+    );
 
     record.value = null;
     await nextTick();

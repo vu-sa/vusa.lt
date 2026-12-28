@@ -28,8 +28,8 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import type { SlashCommandItem } from './slashMenu';
 
@@ -41,9 +41,12 @@ const props = defineProps<{
 const selectedIndex = ref(0);
 const buttons = useTemplateRef<HTMLButtonElement[]>('buttons');
 
-watch(() => props.items, () => {
-  selectedIndex.value = 0;
-});
+watch(
+  () => props.items,
+  () => {
+    selectedIndex.value = 0;
+  },
+);
 
 watch(selectedIndex, async (index) => {
   await nextTick();

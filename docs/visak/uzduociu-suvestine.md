@@ -47,14 +47,14 @@ užduotys**.
 
 ## Kas ką gali {#teises}
 
-| Atsakomybė | Ką mato suvestinėje |
-|---|---|
-| **Vadovauti padaliniui** | Savo padalinio posėdžių, institucijų ir rezervacijų užduotis |
-| **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** | Savo padalinio posėdžių ir institucijų užduotis. Rezervacijų užduočių nemato – jas tvarko [išteklių administratoriai](/rezervacijos/#istekliu-administratorius) |
-| **Matyti visas VU SA atstovavimo veiklas** | Visų padalinių posėdžių ir institucijų užduotis (tik peržiūra). Rezervacijų užduočių nemato |
-| **Revizuoti VU SA veiklą** | Visų padalinių posėdžių, institucijų ir rezervacijų užduotis (tik peržiūra) |
-| **Pilnai administruoti ir matyti vusa.lt** | Visų padalinių posėdžių, institucijų ir rezervacijų užduotis |
-| **Atstovauti studentams (-ėms) savo darinyje** ir kiti nariai | Suvestinė neprieinama, skiltis nerodoma. Savo užduotis mato [Mano → Užduotys](/mano/uzduotys) |
+| Atsakomybė                                                    | Ką mato suvestinėje                                                                                                                                             |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vadovauti padaliniui**                                      | Savo padalinio posėdžių, institucijų ir rezervacijų užduotis                                                                                                    |
+| **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**     | Savo padalinio posėdžių ir institucijų užduotis. Rezervacijų užduočių nemato – jas tvarko [išteklių administratoriai](/rezervacijos/#istekliu-administratorius) |
+| **Matyti visas VU SA atstovavimo veiklas**                    | Visų padalinių posėdžių ir institucijų užduotis (tik peržiūra). Rezervacijų užduočių nemato                                                                     |
+| **Revizuoti VU SA veiklą**                                    | Visų padalinių posėdžių, institucijų ir rezervacijų užduotis (tik peržiūra)                                                                                     |
+| **Pilnai administruoti ir matyti vusa.lt**                    | Visų padalinių posėdžių, institucijų ir rezervacijų užduotis                                                                                                    |
+| **Atstovauti studentams (-ėms) savo darinyje** ir kiti nariai | Suvestinė neprieinama, skiltis nerodoma. Savo užduotis mato [Mano → Užduotys](/mano/uzduotys)                                                                   |
 
 Matyti užduotį suvestinėje dar nereiškia, kad galima ją pažymėti atlikta: žymimasis langelis rodomas tik
 prie užduočių, kurias leidžiama keisti (naudotojas yra atsakingas arba jo atsakomybė leidžia keisti

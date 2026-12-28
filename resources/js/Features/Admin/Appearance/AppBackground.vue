@@ -1,12 +1,21 @@
 <template>
   <div v-if="background.scene" data-slot="app-background" :data-background="background.key">
     <!-- Behind everything: the scene, turned down so it never competes with the page. -->
-    <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-slot="app-background-scene">
+    <div
+      class="pointer-events-none fixed inset-0 -z-10"
+      aria-hidden="true"
+      data-slot="app-background-scene"
+    >
       <component :is="background.scene" :cloud-cover="shownCloudCover(weather)" />
     </div>
 
     <!-- Between the scene and the page, thinned for working pages, never over what people read. -->
-    <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-slot="app-background-falling" data-seasonal-quiet>
+    <div
+      class="pointer-events-none fixed inset-0 -z-10"
+      aria-hidden="true"
+      data-slot="app-background-falling"
+      data-seasonal-quiet
+    >
       <SnowFall :intensity="snow" :wind :density="DENSITY" />
       <RainFall :intensity="rain" :wind :density="DENSITY" />
     </div>

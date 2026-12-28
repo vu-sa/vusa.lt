@@ -8,9 +8,16 @@
     :href
     :href-label
   >
-    <InstitutionAttentionList :institutions="visibleInstitutions" @record="emit('record', $event)" />
+    <InstitutionAttentionList
+      :institutions="visibleInstitutions"
+      @record="emit('record', $event)"
+    />
 
-    <div v-if="askable" class="-ml-3 flex flex-wrap items-center gap-x-1 gap-y-1" data-slot="institutions-needing-attention-actions">
+    <div
+      v-if="askable"
+      class="-ml-3 flex flex-wrap items-center gap-x-1 gap-y-1"
+      data-slot="institutions-needing-attention-actions"
+    >
       <SpotlightPopover
         :title="$t('visak.activity_request.spotlight_title')"
         :description="$t('visak.activity_request.spotlight_body')"
@@ -32,17 +39,17 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark, MailQuestion } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { Button } from '@/Components/ui/button';
+import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 
-import type { InstitutionActivityInsight } from './types';
 import InstitutionAttentionList from './InstitutionAttentionList.vue';
+import type { InstitutionActivityInsight } from './types';
 
 const props = defineProps<{
   institutions: InstitutionActivityInsight[];
@@ -74,6 +81,6 @@ function ask(): void {
 const sectionTitle = computed(() => props.title ?? $t('Tavo institucijos'));
 
 const visibleInstitutions = computed(() =>
-  props.limit === undefined ? props.institutions : props.institutions.slice(0, props.limit));
-
+  props.limit === undefined ? props.institutions : props.institutions.slice(0, props.limit),
+);
 </script>

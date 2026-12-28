@@ -9,12 +9,7 @@
       @created="afterMutation"
     />
 
-    <div
-      :class="[
-        'grid grid-cols-1 u-panel',
-        hasSidebar && 'lg:grid-cols-[260px_minmax(0,1fr)]',
-      ]"
-    >
+    <div :class="['grid grid-cols-1 u-panel', hasSidebar && 'lg:grid-cols-[260px_minmax(0,1fr)]']">
       <FileManagerSidebar
         v-if="hasSidebar"
         :directories="treeDirectories"
@@ -26,7 +21,10 @@
         @drop-files="handleFileUpload"
       />
 
-      <section :class="['flex min-w-0 flex-col', hasSidebar && 'border-border lg:border-l']" :aria-label="$t('files.ui.files')">
+      <section
+        :class="['flex min-w-0 flex-col', hasSidebar && 'border-border lg:border-l']"
+        :aria-label="$t('files.ui.files')"
+      >
         <FileManagerHeader
           ref="headerRef"
           :path="props.path"
@@ -54,12 +52,17 @@
           @navigate-to-path="openFolderPath"
         />
 
-        <TopProgressBar :active="busy || !!props.refreshing" :label="$t('files.ui.updating')" class="-mt-0.5" />
+        <TopProgressBar
+          :active="busy || !!props.refreshing"
+          :label="$t('files.ui.updating')"
+          class="-mt-0.5"
+        />
 
         <div v-if="isUploadMode" class="flex-1 p-4">
           <div v-if="!props.selectionMode" class="mb-3 flex items-center justify-between gap-2">
             <p class="text-sm text-muted-foreground">
-              {{ $t('files.ui.uploading_into') }} <span class="font-medium text-foreground">{{ currentFolderLabel }}</span>
+              {{ $t('files.ui.uploading_into') }}
+              <span class="font-medium text-foreground">{{ currentFolderLabel }}</span>
             </p>
             <Button variant="outline" voice="sentence" size="sm" @click="isUploadMode = false">
               <ArrowLeft class="size-4" aria-hidden="true" />
@@ -116,12 +119,24 @@
       :count-label="$t('files.ui.checked')"
       @clear="clearChecked"
     >
-      <Button variant="outline" voice="sentence" size="sm" :disabled="downloading" @click="downloadChecked">
+      <Button
+        variant="outline"
+        voice="sentence"
+        size="sm"
+        :disabled="downloading"
+        @click="downloadChecked"
+      >
         <Spinner v-if="downloading" class="size-4" />
         <Download v-else class="size-4" aria-hidden="true" />
         <span class="max-sm:sr-only">{{ $t('common.download') }}</span>
       </Button>
-      <Button v-if="abilities.update" variant="outline" voice="sentence" size="sm" @click="moveTarget = [...checked]">
+      <Button
+        v-if="abilities.update"
+        variant="outline"
+        voice="sentence"
+        size="sm"
+        @click="moveTarget = [...checked]"
+      >
         <FolderInput class="size-4" aria-hidden="true" />
         <span class="max-sm:sr-only">{{ $t('files.ui.move') }}</span>
       </Button>
@@ -144,7 +159,10 @@
       :abilities
       @preview="selectedEntry && (previewPath = selectedEntry.path)"
       @delete="selectedEntry && (pendingDelete = { kind: 'file', paths: [selectedEntry.path] })"
-      @rename="selectedEntry && (renameTarget = { path: selectedEntry.path, name: selectedEntry.name, isFolder: false })"
+      @rename="
+        selectedEntry &&
+        (renameTarget = { path: selectedEntry.path, name: selectedEntry.name, isFolder: false })
+      "
       @move="selectedEntry && (moveTarget = [selectedEntry.path])"
       @copy-link="selectedEntry && copyLink(selectedEntry)"
       @close="selectedFile = null"
@@ -153,7 +171,12 @@
     <FilePreviewModal
       v-model="previewPath"
       :files="previewableFiles"
-      @details="(file) => { previewPath = null; selectedFile = file.path; }"
+      @details="
+        (file) => {
+          previewPath = null;
+          selectedFile = file.path;
+        }
+      "
       @copy-link="copyLink"
     />
 
@@ -189,11 +212,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { ArrowLeft, Download, FolderInput, Trash2 } from '@lucide/vue';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, Download, FolderInput, Trash2 } from '@lucide/vue';
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import FileUploadArea from '@/Components/FileUpload/FileUploadArea.vue';
@@ -205,8 +228,8 @@ import { Spinner } from '@/Components/ui/spinner';
 import { SessionExpiredError } from '@/Composables/apiRequest';
 import { uploadFiles, type UploadedFileResult } from '@/Composables/useFileUpload';
 import { useToasts } from '@/Composables/useToasts';
-import { getFileExtension } from '@/Utils/fileIcons';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import { getFileExtension } from '@/Utils/fileIcons';
 
 import CreateFolderDialog from './Components/CreateFolderDialog.vue';
 import DeleteFilesDialog from './Components/DeleteFilesDialog.vue';
@@ -218,39 +241,57 @@ import FilePropertiesDrawer from './Components/FilePropertiesDrawer.vue';
 import MoveDialog from './Components/MoveDialog.vue';
 import RenameDialog from './Components/RenameDialog.vue';
 import { downloadPaths, fileActionsFor, folderActionsFor, type FolderLike } from './fileActions';
-import type { DirectoryEntry, FileEntry, FileManagerAbilities, FileManagerViewState, FileViewMode } from './types';
+import type {
+  DirectoryEntry,
+  FileEntry,
+  FileManagerAbilities,
+  FileManagerViewState,
+  FileViewMode,
+} from './types';
 import { useFileChecks } from './useFileChecks';
 import { FILE_PAGE_SIZE, useFileView } from './useFileView';
 import { previewKind, publicUrl, relativeToRoot } from './utils';
 
-interface PendingDelete { kind: 'file' | 'files' | 'folder'; paths: string[] }
+interface PendingDelete {
+  kind: 'file' | 'files' | 'folder';
+  paths: string[];
+}
 
-const props = withDefaults(defineProps<{
-  directories: DirectoryEntry[];
-  files: FileEntry[];
-  path: string;
-  /** Picking a file for an editor: clicks choose instead of opening details. */
-  selectionMode?: boolean;
-  allowUploadInSelection?: boolean;
-  uploadAccept?: string;
-  uploadExtensions?: string[];
-  /** Navigating to another folder: the list is replaced by a skeleton. */
-  listLoading?: boolean;
-  /** Refreshing the open folder in place: the list stays, a progress line shows. */
-  refreshing?: boolean;
-  /** Recursive search results, when the caller is searching every folder. */
-  searchResults?: FileEntry[] | null;
-  searching?: boolean;
-  /** Defaults to everything; the server enforces the real permissions either way. */
-  abilities?: FileManagerAbilities;
-  initialState?: Partial<FileManagerViewState>;
-}>(), {
-  uploadAccept: undefined,
-  uploadExtensions: undefined,
-  searchResults: null,
-  abilities: () => ({ upload: true, createDirectory: true, deleteDirectory: true, update: true, delete: true }),
-  initialState: () => ({}),
-});
+const props = withDefaults(
+  defineProps<{
+    directories: DirectoryEntry[];
+    files: FileEntry[];
+    path: string;
+    /** Picking a file for an editor: clicks choose instead of opening details. */
+    selectionMode?: boolean;
+    allowUploadInSelection?: boolean;
+    uploadAccept?: string;
+    uploadExtensions?: string[];
+    /** Navigating to another folder: the list is replaced by a skeleton. */
+    listLoading?: boolean;
+    /** Refreshing the open folder in place: the list stays, a progress line shows. */
+    refreshing?: boolean;
+    /** Recursive search results, when the caller is searching every folder. */
+    searchResults?: FileEntry[] | null;
+    searching?: boolean;
+    /** Defaults to everything; the server enforces the real permissions either way. */
+    abilities?: FileManagerAbilities;
+    initialState?: Partial<FileManagerViewState>;
+  }>(),
+  {
+    uploadAccept: undefined,
+    uploadExtensions: undefined,
+    searchResults: null,
+    abilities: () => ({
+      upload: true,
+      createDirectory: true,
+      deleteDirectory: true,
+      update: true,
+      delete: true,
+    }),
+    initialState: () => ({}),
+  },
+);
 
 provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
@@ -309,23 +350,31 @@ const moveTarget = ref<string[] | null>(null);
 const hasSidebar = computed(() => !props.selectionMode);
 const abilities = computed(() => props.abilities);
 
-const previewableFiles = computed(() => displayedFiles.value.filter(file => previewKind(file.name) !== null));
+const previewableFiles = computed(() =>
+  displayedFiles.value.filter((file) => previewKind(file.name) !== null),
+);
 
 const selectedEntry = computed<FileEntry | null>(() => {
   if (!selectedFile.value) return null;
-  return displayedFiles.value.find(file => file.path === selectedFile.value)
-    ?? (props.files ?? []).find(file => file.path === selectedFile.value)
-    ?? null;
+  return (
+    displayedFiles.value.find((file) => file.path === selectedFile.value) ??
+    (props.files ?? []).find((file) => file.path === selectedFile.value) ??
+    null
+  );
 });
 
 const checks = useFileChecks(displayedFiles);
 const { checked, allChecked } = checks;
 
-const currentFolderLabel = computed(() => relativeToRoot(props.path).split('/').pop() || $t('files.ui.root'));
+const currentFolderLabel = computed(
+  () => relativeToRoot(props.path).split('/').pop() || $t('files.ui.root'),
+);
 
-const listTitle = computed(() => (isRecursiveSearch.value
-  ? $t('files.ui.search_everywhere_title', { search: search.value.trim() })
-  : undefined));
+const listTitle = computed(() =>
+  isRecursiveSearch.value
+    ? $t('files.ui.search_everywhere_title', { search: search.value.trim() })
+    : undefined,
+);
 
 const viewState = computed<FileManagerViewState>(() => ({
   q: search.value,
@@ -335,7 +384,7 @@ const viewState = computed<FileManagerViewState>(() => ({
   file: selectedFile.value,
 }));
 
-watch(viewState, state => emit('stateChange', state));
+watch(viewState, (state) => emit('stateChange', state));
 if (initialTypeWasReset) {
   emit('stateChange', viewState.value);
 }
@@ -348,21 +397,27 @@ watch([search, searchEverywhere], ([query, recursive]) => {
   emit('search', query.trim(), recursive);
 });
 
-watch(() => props.path, () => {
-  selectedFile.value = null;
-  clearChecked();
-  visibleCount.value = FILE_PAGE_SIZE;
-  isUploadMode.value = false;
-});
+watch(
+  () => props.path,
+  () => {
+    selectedFile.value = null;
+    clearChecked();
+    visibleCount.value = FILE_PAGE_SIZE;
+    isUploadMode.value = false;
+  },
+);
 
 /** A file that disappeared (deleted, moved, renamed) cannot stay open or ticked. */
-watch(() => props.files, (files) => {
-  const present = new Set((files ?? []).map(file => file.path));
-  if (selectedFile.value && !present.has(selectedFile.value) && !isRecursiveSearch.value) {
-    selectedFile.value = null;
-  }
-  checks.keepOnly(present);
-});
+watch(
+  () => props.files,
+  (files) => {
+    const present = new Set((files ?? []).map((file) => file.path));
+    if (selectedFile.value && !present.has(selectedFile.value) && !isRecursiveSearch.value) {
+      selectedFile.value = null;
+    }
+    checks.keepOnly(present);
+  },
+);
 
 watch(isUploadMode, (uploading) => {
   if (uploading) {
@@ -399,7 +454,7 @@ function afterMutation() {
 
 function isSelectable(name: string): boolean {
   if (!props.uploadExtensions?.length) return true;
-  return props.uploadExtensions.map(ext => ext.toLowerCase()).includes(getFileExtension(name));
+  return props.uploadExtensions.map((ext) => ext.toLowerCase()).includes(getFileExtension(name));
 }
 
 function pick(file: FileEntry) {
@@ -414,8 +469,7 @@ function pick(file: FileEntry) {
 function handleToggleCheck(file: FileEntry, event?: MouseEvent) {
   if (event?.shiftKey) {
     checks.range(file);
-  }
-  else {
+  } else {
     checks.toggle(file);
   }
 }
@@ -428,11 +482,9 @@ function handleFileClick(file: FileEntry, event?: MouseEvent) {
 
   if (event?.shiftKey) {
     checks.range(file);
-  }
-  else if (event?.ctrlKey || event?.metaKey || checked.value.size > 0) {
+  } else if (event?.ctrlKey || event?.metaKey || checked.value.size > 0) {
     checks.toggle(file);
-  }
-  else {
+  } else {
     selectedFile.value = selectedFile.value === file.path ? null : file.path;
   }
 }
@@ -440,8 +492,7 @@ function handleFileClick(file: FileEntry, event?: MouseEvent) {
 function handleFileDoubleClick(file: FileEntry) {
   if (props.selectionMode) {
     pick(file);
-  }
-  else if (previewKind(file.name) !== null) {
+  } else if (previewKind(file.name) !== null) {
     selectedFile.value = null;
     previewPath.value = file.path;
   }
@@ -488,8 +539,7 @@ function handleFileAction(key: string, file: FileEntry) {
 function handleFolderAction(key: string, directory: FolderLike) {
   if (key === 'rename') {
     renameTarget.value = { path: directory.path, name: directory.name, isFolder: true };
-  }
-  else if (key === 'delete') {
+  } else if (key === 'delete') {
     pendingDelete.value = { kind: 'folder', paths: [directory.path] };
   }
 }
@@ -506,11 +556,10 @@ async function downloadChecked() {
   downloading.value = true;
   try {
     await downloadPaths([...checked.value]);
-  }
-  catch (error) {
-    if (!(error instanceof SessionExpiredError)) toasts.error(error instanceof Error ? error.message : $t('files.errors.archive_failed'));
-  }
-  finally {
+  } catch (error) {
+    if (!(error instanceof SessionExpiredError))
+      toasts.error(error instanceof Error ? error.message : $t('files.errors.archive_failed'));
+  } finally {
     downloading.value = false;
   }
 }
@@ -552,7 +601,7 @@ function confirmDelete() {
       if (selectedFile.value && removed.has(selectedFile.value)) {
         selectedFile.value = null;
       }
-      checks.keepOnly(new Set([...checked.value].filter(path => !removed.has(path))));
+      checks.keepOnly(new Set([...checked.value].filter((path) => !removed.has(path))));
       afterMutation();
     },
     onFinish: () => {
@@ -562,11 +611,9 @@ function confirmDelete() {
 
   if (pending.kind === 'folder') {
     router.delete(route('files.deleteDirectory', { path: pending.paths[0] }), options);
-  }
-  else if (pending.kind === 'files') {
+  } else if (pending.kind === 'files') {
     router.delete(route('files.bulkDelete'), { ...options, data: { paths: pending.paths } });
-  }
-  else {
+  } else {
     router.delete(route('files.delete', { path: pending.paths[0] }), options);
   }
 }
@@ -582,8 +629,7 @@ async function handleFileUpload(files: File[], targetPath: string = props.path) 
 
     if (result.failed.length > 0) {
       toasts.error($t('files.errors.upload_partial', { count: String(result.failed.length) }));
-    }
-    else if (result.message) {
+    } else if (result.message) {
       toasts.success(result.message);
     }
 
@@ -593,12 +639,10 @@ async function handleFileUpload(files: File[], targetPath: string = props.path) 
       emit('update', props.path);
       selectUploadedFile(result.uploaded);
     }
-  }
-  catch (error: unknown) {
+  } catch (error: unknown) {
     if (error instanceof SessionExpiredError) return;
     toasts.error(error instanceof Error ? error.message : $t('files.errors.upload_all_failed'));
-  }
-  finally {
+  } finally {
     busy.value = false;
   }
 }
@@ -606,7 +650,7 @@ async function handleFileUpload(files: File[], targetPath: string = props.path) 
 function selectUploadedFile(uploaded: UploadedFileResult[]) {
   if (!props.selectionMode) return;
 
-  const file = uploaded.find(candidate => isSelectable(candidate.name));
+  const file = uploaded.find((candidate) => isSelectable(candidate.name));
   if (!file) return;
 
   selectedFile.value = file.path;
@@ -617,23 +661,36 @@ function selectUploadedFile(uploaded: UploadedFileResult[]) {
 
 function isTyping(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
-  return !!element && (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable);
+  return (
+    !!element &&
+    (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable)
+  );
 }
 
-const overlayOpen = computed(() => [selectedFile.value, previewPath.value, pendingDelete.value, renameTarget.value, moveTarget.value]
-  .some(value => value !== null) || showCreateFolder.value);
+const overlayOpen = computed(
+  () =>
+    [
+      selectedFile.value,
+      previewPath.value,
+      pendingDelete.value,
+      renameTarget.value,
+      moveTarget.value,
+    ].some((value) => value !== null) || showCreateFolder.value,
+);
 
 function handleKeyDown(event: KeyboardEvent) {
   if (overlayOpen.value || props.selectionMode || isTyping(event.target)) return;
 
   if (event.key === 'Escape' && checked.value.size > 0) {
     clearChecked();
-  }
-  else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a' && displayedFiles.value.length > 0) {
+  } else if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === 'a' &&
+    displayedFiles.value.length > 0
+  ) {
     event.preventDefault();
-    checked.value = new Set(displayedFiles.value.map(file => file.path));
-  }
-  else if (event.key === '/') {
+    checked.value = new Set(displayedFiles.value.map((file) => file.path));
+  } else if (event.key === '/') {
     event.preventDefault();
     headerRef.value?.focusSearch();
   }
@@ -646,5 +703,4 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown);
 });
-
 </script>

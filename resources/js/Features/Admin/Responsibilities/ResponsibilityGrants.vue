@@ -25,23 +25,41 @@
       <p v-if="group.hint" class="text-xs text-muted-foreground">
         {{ $t(group.hint) }}
       </p>
-      <CollectionRowList v-if="group.items.length" :items="group.items" :item-key="row => row.id" frame="panel">
+      <CollectionRowList
+        v-if="group.items.length"
+        :items="group.items"
+        :item-key="(row) => row.id"
+        frame="panel"
+      >
         <template #default="{ item: row }">
           <CollectionRow :class="ROW_PADDING_CLASS" :data-testid="`grant-${group.key}`">
             <template v-if="row.user" #lead>
               <UserAvatar :user="row.user" :size="32" />
             </template>
-            <Link :href="row.href" class="flex min-h-11 min-w-0 flex-col justify-center rounded-xs focus-visible:outline-2 focus-visible:outline-ring">
+            <Link
+              :href="row.href"
+              class="flex min-h-11 min-w-0 flex-col justify-center rounded-xs focus-visible:outline-2 focus-visible:outline-ring"
+            >
               <span class="text-sm font-medium hover:underline">
-                <InflectedDutyName v-if="group.key === 'duty' || group.key === 'exemption'" :name="row.label" />
+                <InflectedDutyName
+                  v-if="group.key === 'duty' || group.key === 'exemption'"
+                  :name="row.label"
+                />
                 <template v-else>{{ row.label }}</template>
               </span>
-              <span v-if="row.detail || row.scope" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span
+                v-if="row.detail || row.scope"
+                class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+              >
                 {{ row.detail }}
                 <Badge v-if="row.scope" variant="outline" class="sm:hidden">{{ row.scope }}</Badge>
               </span>
             </Link>
-            <span v-if="row.warning" class="flex items-start gap-1.5 text-xs text-status-attention" :data-testid="row.needsScope ? 'grant-needs-scope' : undefined">
+            <span
+              v-if="row.warning"
+              class="flex items-start gap-1.5 text-xs text-status-attention"
+              :data-testid="row.needsScope ? 'grant-needs-scope' : undefined"
+            >
               <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {{ row.warning }}
             </span>
@@ -54,18 +72,27 @@
                 variant="ghost"
                 size="sm"
                 voice="sentence"
-                class="u-touch shrink-0"
+                class="shrink-0 u-touch"
                 @click="reapply(row.id)"
               >
                 {{ $t('responsibilities.duty.unexempt') }}
               </Button>
               <Button
-                v-else-if="group.key !== 'exemption' && (group.key === 'user' ? canRemoveUsers && !isSuperAdmin : canUpdate)"
+                v-else-if="
+                  group.key !== 'exemption' &&
+                  (group.key === 'user' ? canRemoveUsers && !isSuperAdmin : canUpdate)
+                "
                 variant="ghost"
                 size="sm"
                 voice="sentence"
-                class="u-touch shrink-0"
-                @click="removeTarget = { kind: group.key === 'user' ? 'user' : 'grant', id: row.id, label: row.label }"
+                class="shrink-0 u-touch"
+                @click="
+                  removeTarget = {
+                    kind: group.key === 'user' ? 'user' : 'grant',
+                    id: row.id,
+                    label: row.label,
+                  }
+                "
               >
                 {{ $t('responsibilities.grants.remove') }}
               </Button>
@@ -82,20 +109,42 @@
       :description="$t('responsibilities.grants.sheet_description')"
       :save-label="$t('responsibilities.grants.submit')"
       :processing="form.processing"
-      :disabled="!form.grantee_id || (scopes.length > 0 && form.scope_type !== OWN_TENANT && !form.scope_id) || (form.grantee_type === DUTY_TYPE && typeGrantBlockedBy.length > 0)"
+      :disabled="
+        !form.grantee_id ||
+        (scopes.length > 0 && form.scope_type !== OWN_TENANT && !form.scope_id) ||
+        (form.grantee_type === DUTY_TYPE && typeGrantBlockedBy.length > 0)
+      "
       :dirty="form.isDirty"
       @submit="submit"
     >
       <div class="space-y-6">
         <FormFieldWrapper id="grantee_type" :label="$t('responsibilities.grants.to')">
-          <FormSegmentedControl v-model="form.grantee_type" :options="granteeOptions" :label="$t('responsibilities.grants.to')" test-id-prefix="grantee" />
+          <FormSegmentedControl
+            v-model="form.grantee_type"
+            :options="granteeOptions"
+            :label="$t('responsibilities.grants.to')"
+            test-id-prefix="grantee"
+          />
         </FormFieldWrapper>
 
-        <DutySearchField v-if="form.grantee_type === DUTY" v-model="selectedDuty" include-inactive :error="form.errors.grantee_id" />
+        <DutySearchField
+          v-if="form.grantee_type === DUTY"
+          v-model="selectedDuty"
+          include-inactive
+          :error="form.errors.grantee_id"
+        />
 
         <template v-else-if="form.grantee_type === DUTY_TYPE">
-          <p v-if="typeGrantBlockedBy.length" class="text-sm text-status-attention" data-testid="type-grant-blocked">
-            {{ $t('responsibilities.validation.not_type_grantable', { permissions: typeGrantBlockedBy.join(', ') }) }}
+          <p
+            v-if="typeGrantBlockedBy.length"
+            class="text-sm text-status-attention"
+            data-testid="type-grant-blocked"
+          >
+            {{
+              $t('responsibilities.validation.not_type_grantable', {
+                permissions: typeGrantBlockedBy.join(', '),
+              })
+            }}
           </p>
           <FormFieldWrapper
             v-else
@@ -137,7 +186,13 @@
         </FormFieldWrapper>
 
         <template v-if="scopes.length">
-          <FormFieldWrapper v-if="scopeOptions.length > 1" id="grant_scope_type" :label="$t('responsibilities.sheet.scope')" :hint="$t('responsibilities.grants.scope_hint')" :error="form.errors.scope_type">
+          <FormFieldWrapper
+            v-if="scopeOptions.length > 1"
+            id="grant_scope_type"
+            :label="$t('responsibilities.sheet.scope')"
+            :hint="$t('responsibilities.grants.scope_hint')"
+            :error="form.errors.scope_type"
+          >
             <FormSegmentedControl
               v-model="form.scope_type"
               :options="scopeOptions"
@@ -145,10 +200,26 @@
               test-id-prefix="grant-scope"
             />
           </FormFieldWrapper>
-          <p v-if="form.scope_type === OWN_TENANT" class="text-sm text-muted-foreground" data-testid="grant-own-tenant-hint">
-            {{ $t(form.grantee_type === INSTITUTION ? 'responsibilities.grants.institution_tenant_hint' : 'responsibilities.grants.own_tenant_hint') }}
+          <p
+            v-if="form.scope_type === OWN_TENANT"
+            class="text-sm text-muted-foreground"
+            data-testid="grant-own-tenant-hint"
+          >
+            {{
+              $t(
+                form.grantee_type === INSTITUTION
+                  ? 'responsibilities.grants.institution_tenant_hint'
+                  : 'responsibilities.grants.own_tenant_hint',
+              )
+            }}
           </p>
-          <FormFieldWrapper v-else id="grant_scope_id" :label="$t(`responsibilities.sheet.${form.scope_type}`)" :error="form.errors.scope_id" required>
+          <FormFieldWrapper
+            v-else
+            id="grant_scope_id"
+            :label="$t(`responsibilities.sheet.${form.scope_type}`)"
+            :error="form.errors.scope_id"
+            required
+          >
             <p v-if="!options" class="text-sm text-muted-foreground">
               {{ $t('Įkeliama…') }}
             </p>
@@ -194,28 +265,41 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Ban, Briefcase, Landmark, Plus, Tags, TriangleAlert, UserRound } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
+import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
-import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { ConfirmDialog, EmptyState, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
-import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
+import {
+  ConfirmDialog,
+  EmptyState,
+  FormSegmentedControl,
+  OverviewSection,
+  SectionHeaderAction,
+  SheetForm,
+  type FormSegmentOption,
+} from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
 import { permissionLabel } from '@/Features/Admin/PermissionMatrix/permissionLabels';
 
-import type { GrantScopeValue, ResponsibilityGrantOptions, ResponsibilityGrantsPayload, ResponsibilityScopeValue } from './types';
+import type {
+  GrantScopeValue,
+  ResponsibilityGrantOptions,
+  ResponsibilityGrantsPayload,
+  ResponsibilityScopeValue,
+} from './types';
 
 const DUTY = 'duty';
 const DUTY_TYPE = 'duty_type';
@@ -223,24 +307,27 @@ const INSTITUTION = 'institution';
 const OWN_TENANT = 'own_tenant';
 type Grantee = typeof DUTY | typeof DUTY_TYPE | typeof INSTITUTION;
 
-const props = withDefaults(defineProps<{
-  roleId: string;
-  grants: ResponsibilityGrantsPayload;
-  /** Levels the responsibility's purpose may cover; empty for most responsibilities. */
-  scopes: ResponsibilityScopeValue[];
-  canUpdate: boolean;
-  /** Only a super admin may take away a responsibility someone holds directly. */
-  canRemoveUsers?: boolean;
-  isSuperAdmin?: boolean;
-  dutyTypeOptions: { id: number; title: string; parent_id: number | null }[];
-  /** Permissions that keep this responsibility from being given to a duty type. */
-  typeGrantBlockedBy?: string[];
-  /** Optional prop: loaded when the sheet opens. */
-  options?: ResponsibilityGrantOptions;
-}>(), {
-  typeGrantBlockedBy: () => [],
-  options: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    roleId: string;
+    grants: ResponsibilityGrantsPayload;
+    /** Levels the responsibility's purpose may cover; empty for most responsibilities. */
+    scopes: ResponsibilityScopeValue[];
+    canUpdate: boolean;
+    /** Only a super admin may take away a responsibility someone holds directly. */
+    canRemoveUsers?: boolean;
+    isSuperAdmin?: boolean;
+    dutyTypeOptions: { id: number; title: string; parent_id: number | null }[];
+    /** Permissions that keep this responsibility from being given to a duty type. */
+    typeGrantBlockedBy?: string[];
+    /** Optional prop: loaded when the sheet opens. */
+    options?: ResponsibilityGrantOptions;
+  }>(),
+  {
+    typeGrantBlockedBy: () => [],
+    options: undefined,
+  },
+);
 
 interface GrantRow {
   id: string;
@@ -263,7 +350,9 @@ const groups = computed(() => {
       title: 'responsibilities.grants.users',
       icon: UserRound,
       visible: isSuperAdmin || grants.users.length,
-      hint: isSuperAdmin ? 'responsibilities.grants.users_super_admin_hint' : 'responsibilities.grants.users_hint',
+      hint: isSuperAdmin
+        ? 'responsibilities.grants.users_super_admin_hint'
+        : 'responsibilities.grants.users_hint',
       items: grants.users.map((holder): GrantRow => ({
         id: holder.id,
         label: holder.name,
@@ -287,10 +376,22 @@ const groups = computed(() => {
         id: grant.id,
         label: grant.duty.name,
         href: route('duties.show', grant.duty.id),
-        detail: [grant.institution?.name, grant.tenant, $tChoice('responsibilities.grants.holders', grant.holders_count, { count: grant.holders_count })].filter(Boolean).join(' · '),
-        scope: grant.scope_name ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ${grant.scope_name}` : null,
+        detail: [
+          grant.institution?.name,
+          grant.tenant,
+          $tChoice('responsibilities.grants.holders', grant.holders_count, {
+            count: grant.holders_count,
+          }),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        scope: grant.scope_name
+          ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ${grant.scope_name}`
+          : null,
         warning: grant.missing_permissions.length
-          ? $t('responsibilities.grants.missing', { permissions: grant.missing_permissions.map(permissionLabel).join(', ') })
+          ? $t('responsibilities.grants.missing', {
+              permissions: grant.missing_permissions.map(permissionLabel).join(', '),
+            })
           : undefined,
       })),
     },
@@ -306,7 +407,9 @@ const groups = computed(() => {
         id: grant.id,
         label: grant.type.title,
         href: route('dutyTypes.show', grant.type.id),
-        detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }),
+        detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, {
+          count: grant.duties_count,
+        }),
         scope: scopeLabel(grant),
         needsScope: grant.needs_scope,
         warning: grant.needs_scope ? $t('types.grant_needs_scope') : undefined,
@@ -324,7 +427,9 @@ const groups = computed(() => {
         id: grant.id,
         label: grant.institution.name,
         href: route('institutions.show', grant.institution.id),
-        detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }),
+        detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, {
+          count: grant.duties_count,
+        }),
         scope: scopeLabel(grant),
       })),
     },
@@ -341,15 +446,25 @@ const groups = computed(() => {
         detail: [
           exemption.institution,
           exemption.tenant,
-          ...exemption.sources.map(({ source, name }) => $t(`responsibilities.duty.via_${source}`, { name: name ?? '' })),
-        ].filter(Boolean).join(' · '),
+          ...exemption.sources.map(({ source, name }) =>
+            $t(`responsibilities.duty.via_${source}`, { name: name ?? '' }),
+          ),
+        ]
+          .filter(Boolean)
+          .join(' · '),
         canReapply: exemption.can_reapply,
       })),
     },
-  ].filter(group => group.visible);
+  ].filter((group) => group.visible);
 });
 
-const { report: accessWarningReport, open: accessWarningOpen, guardedSubmit, confirm: accessWarningConfirm, cancel: accessWarningCancel } = useAccessChangeGuard();
+const {
+  report: accessWarningReport,
+  open: accessWarningOpen,
+  guardedSubmit,
+  confirm: accessWarningConfirm,
+  cancel: accessWarningCancel,
+} = useAccessChangeGuard();
 const sheetOpen = ref(false);
 const removeTarget = ref<{ kind: 'grant' | 'user'; id: string; label: string } | null>(null);
 let dutyHit: DutyHit | null = null;
@@ -374,14 +489,21 @@ const scopeOptions = computed<FormSegmentOption<GrantScopeValue>[]>(() => {
   const values: GrantScopeValue[] = {
     [DUTY]: [...props.scopes],
     [DUTY_TYPE]: hasTenant ? [OWN_TENANT, ...props.scopes] : [...props.scopes],
-    [INSTITUTION]: props.scopes.map((scope): GrantScopeValue => (scope === 'tenant' ? OWN_TENANT : scope)),
+    [INSTITUTION]: props.scopes.map((scope): GrantScopeValue =>
+      scope === 'tenant' ? OWN_TENANT : scope,
+    ),
   }[form.grantee_type];
 
-  return values.map(scope => ({ value: scope, label: $t(`responsibilities.scopes.${scope}`) }));
+  return values.map((scope) => ({ value: scope, label: $t(`responsibilities.scopes.${scope}`) }));
 });
 
-function scopeLabel(grant: { scope_type: GrantScopeValue | null; scope_name: string | null }): string | null {
-  return grant.scope_type === OWN_TENANT ? $t('responsibilities.scopes.own_tenant') : grant.scope_name;
+function scopeLabel(grant: {
+  scope_type: GrantScopeValue | null;
+  scope_name: string | null;
+}): string | null {
+  return grant.scope_type === OWN_TENANT
+    ? $t('responsibilities.scopes.own_tenant')
+    : grant.scope_name;
 }
 
 // Pickers work on whole objects; the form stores ids.
@@ -393,8 +515,11 @@ const selectedDuty = computed<DutyHit | null>({
   },
 });
 const selectedInstitution = computed({
-  get: () => props.options?.institutions.find(institution => institution.id === form.grantee_id) ?? null,
-  set: (institution: { id: string } | null) => { form.grantee_id = institution?.id ?? ''; },
+  get: () =>
+    props.options?.institutions.find((institution) => institution.id === form.grantee_id) ?? null,
+  set: (institution: { id: string } | null) => {
+    form.grantee_id = institution?.id ?? '';
+  },
 });
 
 const scopeTargets = computed(() => {
@@ -403,24 +528,38 @@ const scopeTargets = computed(() => {
   }
 
   return {
-    tenant: props.options.tenants.map(tenant => ({ id: tenant.id, label: tenant.shortname })),
-    institution_type: props.options.institutionTypes.map(type => ({ id: type.id, label: type.title })),
-    institution: props.options.institutions.map(institution => ({ id: institution.id, label: institution.name })),
+    tenant: props.options.tenants.map((tenant) => ({ id: tenant.id, label: tenant.shortname })),
+    institution_type: props.options.institutionTypes.map((type) => ({
+      id: type.id,
+      label: type.title,
+    })),
+    institution: props.options.institutions.map((institution) => ({
+      id: institution.id,
+      label: institution.name,
+    })),
   }[form.scope_type === OWN_TENANT || !form.scope_type ? 'tenant' : form.scope_type];
 });
 const selectedScope = computed({
-  get: () => scopeTargets.value.find(target => target.id === form.scope_id) ?? null,
-  set: (target: { id: string } | null) => { form.scope_id = target?.id ?? ''; },
+  get: () => scopeTargets.value.find((target) => target.id === form.scope_id) ?? null,
+  set: (target: { id: string } | null) => {
+    form.scope_id = target?.id ?? '';
+  },
 });
 
-watch(() => form.grantee_type, () => {
-  form.grantee_id = '';
-  dutyHit = null;
-  form.scope_type = scopeOptions.value[0]?.value ?? null;
-});
-watch(() => form.scope_type, () => {
-  form.scope_id = '';
-});
+watch(
+  () => form.grantee_type,
+  () => {
+    form.grantee_id = '';
+    dutyHit = null;
+    form.scope_type = scopeOptions.value[0]?.value ?? null;
+  },
+);
+watch(
+  () => form.scope_type,
+  () => {
+    form.scope_id = '';
+  },
+);
 
 // A full visit drops the deferred grants and swaps the list for its skeleton, which resets the scroll.
 const GRANT_CHANGE_PROPS = ['grants', 'people', 'facts', 'can', 'flash'];
@@ -441,7 +580,13 @@ function submit(): void {
         return { grantee_type: data.grantee_type, grantee_id: data.grantee_id };
       }
 
-      return data.scope_type === OWN_TENANT ? { grantee_type: data.grantee_type, grantee_id: data.grantee_id, scope_type: data.scope_type } : data;
+      return data.scope_type === OWN_TENANT
+        ? {
+            grantee_type: data.grantee_type,
+            grantee_id: data.grantee_id,
+            scope_type: data.scope_type,
+          }
+        : data;
     })
     .post(route('responsibilities.grants.store', props.roleId), {
       preserveScroll: true,
@@ -454,7 +599,11 @@ function submit(): void {
 }
 
 function reapply(dutyId: string): void {
-  router.delete(route('duties.responsibilities.unexempt', dutyId), { data: { role_id: props.roleId }, preserveScroll: true, only: GRANT_CHANGE_PROPS });
+  router.delete(route('duties.responsibilities.unexempt', dutyId), {
+    data: { role_id: props.roleId },
+    preserveScroll: true,
+    only: GRANT_CHANGE_PROPS,
+  });
 }
 
 function remove(): void {
@@ -463,9 +612,10 @@ function remove(): void {
 
   if (target) {
     guardedSubmit((acknowledge) => {
-      const url = target.kind === 'user'
-        ? route('responsibilities.users.destroy', { role: props.roleId, user: target.id })
-        : route('responsibilities.grants.destroy', { role: props.roleId, grant: target.id });
+      const url =
+        target.kind === 'user'
+          ? route('responsibilities.users.destroy', { role: props.roleId, user: target.id })
+          : route('responsibilities.grants.destroy', { role: props.roleId, grant: target.id });
 
       router.delete(url, {
         data: { acknowledge_access_change: acknowledge },

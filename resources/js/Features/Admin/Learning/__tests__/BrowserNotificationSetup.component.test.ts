@@ -1,7 +1,7 @@
 import { router, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { ref } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 

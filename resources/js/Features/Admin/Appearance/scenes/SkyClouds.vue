@@ -15,7 +15,12 @@
       </linearGradient>
       <!-- Each cloud's puffs are cut off along its base, so it sits on a flat underside like a cumulus. -->
       <clipPath v-for="cloud in clouds" :id="`${uid}-base-${cloud.key}`" :key="cloud.key">
-        <rect :x="cloud.left" :y="cloud.base - cloud.height" :width="cloud.width" :height="cloud.height" />
+        <rect
+          :x="cloud.left"
+          :y="cloud.base - cloud.height"
+          :width="cloud.width"
+          :height="cloud.height"
+        />
       </clipPath>
     </defs>
 
@@ -25,7 +30,11 @@
       :key="cloud.key"
       class="season-cloud"
       :opacity="cloud.opacity * (strength === 'ambient' ? 0.7 : 1)"
-      :style="{ animationDuration: `${cloud.drift}s`, animationDelay: `-${cloud.delay}s`, animationTimingFunction: `steps(${Math.round(cloud.drift * 10)})` }"
+      :style="{
+        animationDuration: `${cloud.drift}s`,
+        animationDelay: `-${cloud.delay}s`,
+        animationTimingFunction: `steps(${Math.round(cloud.drift * 10)})`,
+      }"
     >
       <g :clip-path="`url(#${uid}-base-${cloud.key})`" :fill="`url(#${uid}-cloud)`">
         <circle v-for="(puff, i) in cloud.puffs" :key="i" :cx="puff.x" :cy="puff.y" :r="puff.r" />
@@ -51,7 +60,11 @@ const MAX_CLOUDS = 6;
 
 const uid = useId();
 
-interface Puff { x: number; y: number; r: number }
+interface Puff {
+  x: number;
+  y: number;
+  r: number;
+}
 
 /** Evenly spaced across the sky, appearing in an order that keeps even two or three clouds apart. */
 const ORDER = [2, 4, 0, 5, 1, 3] as const;
@@ -79,7 +92,7 @@ const slots = (() => {
     // A long low puff fills the underside so the base reads as one soft line.
     puffs.push({ x: center, y: base + width * 0.12, r: width * 0.2 });
 
-    const tallest = Math.max(...puffs.map(puff => puff.r * 1.6));
+    const tallest = Math.max(...puffs.map((puff) => puff.r * 1.6));
     return {
       key: k,
       puffs,
@@ -94,7 +107,9 @@ const slots = (() => {
   });
 })();
 
-const clouds = computed(() => slots.slice(0, Math.ceil((Math.max(0, Math.min(100, props.cover)) / 100) * MAX_CLOUDS)));
+const clouds = computed(() =>
+  slots.slice(0, Math.ceil((Math.max(0, Math.min(100, props.cover)) / 100) * MAX_CLOUDS)),
+);
 </script>
 
 <style scoped>
@@ -102,8 +117,12 @@ const clouds = computed(() => slots.slice(0, Math.ceil((Math.max(0, Math.min(100
    stepped ten times a second (the inline timing function) — under half a pixel a step, so it still looks
    smooth without repainting every frame. */
 @keyframes season-cloud-drift {
-  from { transform: translateX(-140px); }
-  to { transform: translateX(140px); }
+  from {
+    transform: translateX(-140px);
+  }
+  to {
+    transform: translateX(140px);
+  }
 }
 
 .season-cloud {

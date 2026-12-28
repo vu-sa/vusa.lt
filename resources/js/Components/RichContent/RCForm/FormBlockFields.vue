@@ -1,7 +1,12 @@
 <template>
   <div class="flex flex-col gap-4">
     <div v-if="canPick && canCreate" class="w-full">
-      <FormSegmentedControl v-model="mode" :options="modes" :label="$t('rich-content.form_source')" test-id-prefix="form-block-mode" />
+      <FormSegmentedControl
+        v-model="mode"
+        :options="modes"
+        :label="$t('rich-content.form_source')"
+        test-id-prefix="form-block-mode"
+      />
     </div>
 
     <template v-if="mode === 'pick'">
@@ -24,16 +29,33 @@
           </template>
         </SingleSelect>
       </Field>
-      <p v-if="formId && !isFetching && !chosen" class="text-sm text-muted-foreground" data-testid="form-block-no-access">
+      <p
+        v-if="formId && !isFetching && !chosen"
+        class="text-sm text-muted-foreground"
+        data-testid="form-block-no-access"
+      >
         {{ $t('rich-content.form_no_access') }}
       </p>
       <div v-if="chosen" class="flex flex-wrap gap-2">
-        <a :href="route('forms.show', chosen.id)" target="_blank" rel="noopener noreferrer" :class="buttonVariants({ variant: 'outline', size: 'sm', voice: 'sentence' })" data-testid="form-block-answers">
+        <a
+          :href="route('forms.show', chosen.id)"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="buttonVariants({ variant: 'outline', size: 'sm', voice: 'sentence' })"
+          data-testid="form-block-answers"
+        >
           <Inbox class="size-4" aria-hidden="true" />
           {{ $t('rich-content.form_answers') }}
-          <span class="tabular-nums text-muted-foreground">{{ chosen.answers }}</span>
+          <span class="text-muted-foreground tabular-nums">{{ chosen.answers }}</span>
         </a>
-        <a v-if="chosen.canUpdate" :href="route('forms.edit', chosen.id)" target="_blank" rel="noopener noreferrer" :class="buttonVariants({ variant: 'outline', size: 'sm', voice: 'sentence' })" data-testid="form-block-edit">
+        <a
+          v-if="chosen.canUpdate"
+          :href="route('forms.edit', chosen.id)"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="buttonVariants({ variant: 'outline', size: 'sm', voice: 'sentence' })"
+          data-testid="form-block-edit"
+        >
           <Pencil class="size-4" aria-hidden="true" />
           {{ $t('common.edit') }}
         </a>
@@ -51,15 +73,28 @@
         <FieldLabel>{{ $t('rich-content.form_question') }}</FieldLabel>
         <MultiLocaleInput v-model:input="question" />
       </Field>
-      <FormSegmentedControl v-model="answer" :options="answers" :label="$t('rich-content.form_answer_type')" />
+      <FormSegmentedControl
+        v-model="answer"
+        :options="answers"
+        :label="$t('rich-content.form_answer_type')"
+      />
       <div class="flex min-h-11 items-center gap-3">
         <Checkbox :id="anonymousId" v-model="anonymous" />
-        <Label :for="anonymousId" class="cursor-pointer">{{ $t('forms.fields.is_anonymous') }}</Label>
+        <Label :for="anonymousId" class="cursor-pointer">{{
+          $t('forms.fields.is_anonymous')
+        }}</Label>
       </div>
       <p v-if="error" role="alert" class="text-sm text-destructive">
         {{ error }}
       </p>
-      <Button type="button" variant="brand" class="self-start" :disabled="isCreating || !hasQuestion" data-testid="form-block-create" @click="create">
+      <Button
+        type="button"
+        variant="brand"
+        class="self-start"
+        :disabled="isCreating || !hasQuestion"
+        data-testid="form-block-create"
+        @click="create"
+      >
         <Loader2 v-if="isCreating" class="size-4 animate-spin" />
         {{ entityText('add', 'form') }}
       </Button>
@@ -68,13 +103,13 @@
 </template>
 
 <script setup lang="ts">
+import { Inbox, Loader2, Pencil } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 /**
  * Chooses the form a block embeds, or creates a one-question form for it. A created form is saved
  * at once and stays in the forms list even when the page is not saved.
  */
 import { computed, onMounted, ref, useId } from 'vue';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { Inbox, Loader2, Pencil } from '@lucide/vue';
 
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
@@ -122,15 +157,22 @@ const toChoice = (row: FormRow) => ({
   answers: row.registrations_count,
   canUpdate: row.can.update,
 });
-const choices = computed(() => rows.value.filter(row => row.can.embed || row.id === formId.value).map(toChoice));
+const choices = computed(() =>
+  rows.value.filter((row) => row.can.embed || row.id === formId.value).map(toChoice),
+);
 const chosen = computed({
-  get: () => choices.value.find(choice => choice.id === formId.value) ?? null,
-  set: (choice) => { formId.value = choice?.id ?? null; },
+  get: () => choices.value.find((choice) => choice.id === formId.value) ?? null,
+  set: (choice) => {
+    formId.value = choice?.id ?? null;
+  },
 });
 
 onMounted(async () => {
   if (canPick.value) {
-    const { data } = await apiRequest<{ items: FormRow[] }>(route('api.v1.admin.forms.index', { per_page: 100 }), { showErrorToast: true });
+    const { data } = await apiRequest<{ items: FormRow[] }>(
+      route('api.v1.admin.forms.index', { per_page: 100 }),
+      { showErrorToast: true },
+    );
     rows.value = [...rows.value, ...(data?.items ?? [])];
   }
   isFetching.value = false;
@@ -158,7 +200,15 @@ async function create() {
       path: { lt: null, en: null },
       tenant_id: tenantId.value,
       is_anonymous: anonymous.value,
-      form_fields: [{ type: 'string', subtype: answer.value === 'long' ? 'textarea' : null, label: question.value, is_required: true, order: 1 }],
+      form_fields: [
+        {
+          type: 'string',
+          subtype: answer.value === 'long' ? 'textarea' : null,
+          label: question.value,
+          is_required: true,
+          order: 1,
+        },
+      ],
     },
   });
   isCreating.value = false;

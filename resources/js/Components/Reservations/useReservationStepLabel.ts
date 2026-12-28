@@ -23,7 +23,11 @@ export function useReservationStepLabel() {
   }
 
   function moment(value: string): string {
-    const near = formatNearDate(value, { granularity: 'day', thresholdDays: 1, locale: locale.value });
+    const near = formatNearDate(value, {
+      granularity: 'day',
+      thresholdDays: 1,
+      locale: locale.value,
+    });
     const isNear = Math.abs(new Date(value).getTime() - Date.now()) < SOON_MS && !/\d/.test(near);
     const day = isNear ? near.charAt(0).toUpperCase() + near.slice(1) : shortDate(value);
 
@@ -31,7 +35,15 @@ export function useReservationStepLabel() {
   }
 
   /** `mine` speaks to the person who made the reservation. */
-  function caption(step: { kind: ReservationStepKind; state: ReservationResourceState; at: string; overdue: boolean }, mine: boolean): string {
+  function caption(
+    step: {
+      kind: ReservationStepKind;
+      state: ReservationResourceState;
+      at: string;
+      overdue: boolean;
+    },
+    mine: boolean,
+  ): string {
     const key = () => {
       switch (step.kind) {
         case 'approve':

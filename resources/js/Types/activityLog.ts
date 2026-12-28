@@ -3,7 +3,13 @@
  * (fields) and App\Services\ActivityChangeFormatter (change shape).
  */
 
-export type ActivityEvent = 'created' | 'updated' | 'deleted' | 'restored' | 'relation_updated' | 'content_reordered';
+export type ActivityEvent =
+  | 'created'
+  | 'updated'
+  | 'deleted'
+  | 'restored'
+  | 'relation_updated'
+  | 'content_reordered';
 
 export type ActivityChangeType =
   | 'text'

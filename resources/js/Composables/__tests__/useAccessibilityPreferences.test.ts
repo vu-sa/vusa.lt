@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 const originalMatchMedia = window.matchMedia;
@@ -43,7 +43,8 @@ describe('useAccessibilityPreferences', () => {
 
   it('starts at the defaults and applies a neutral scale', async () => {
     const { useAccessibilityPreferences } = await loadFresh();
-    const { fontScale, contrast, underlineLinks, reduceMotion, isDefault } = useAccessibilityPreferences();
+    const { fontScale, contrast, underlineLinks, reduceMotion, isDefault } =
+      useAccessibilityPreferences();
 
     expect(fontScale.value).toBe('m');
     expect(contrast.value).toBe(false);
@@ -57,7 +58,8 @@ describe('useAccessibilityPreferences', () => {
 
   it('drives the root element and persists when a preference changes', async () => {
     const { useAccessibilityPreferences, FONT_SCALES } = await loadFresh();
-    const { fontScale, contrast, underlineLinks, reduceMotion, isDefault } = useAccessibilityPreferences();
+    const { fontScale, contrast, underlineLinks, reduceMotion, isDefault } =
+      useAccessibilityPreferences();
 
     fontScale.value = 'xl';
     contrast.value = true;
@@ -65,8 +67,9 @@ describe('useAccessibilityPreferences', () => {
     reduceMotion.value = true;
     await nextTick();
 
-    expect(document.documentElement.style.getPropertyValue('--a11y-font-scale'))
-      .toBe(String(FONT_SCALES.xl));
+    expect(document.documentElement.style.getPropertyValue('--a11y-font-scale')).toBe(
+      String(FONT_SCALES.xl),
+    );
     expect(document.documentElement.dataset.a11yFontScale).toBe('xl');
     expect(document.documentElement.classList.contains('a11y-contrast')).toBe(true);
     expect(document.documentElement.classList.contains('a11y-underline')).toBe(true);
@@ -82,12 +85,15 @@ describe('useAccessibilityPreferences', () => {
   });
 
   it('restores stored preferences on a later visit', async () => {
-    localStorage.setItem('vusa-a11y', JSON.stringify({
-      fontScale: 'l',
-      contrast: true,
-      underlineLinks: false,
-      reduceMotion: true,
-    }));
+    localStorage.setItem(
+      'vusa-a11y',
+      JSON.stringify({
+        fontScale: 'l',
+        contrast: true,
+        underlineLinks: false,
+        reduceMotion: true,
+      }),
+    );
 
     const { useAccessibilityPreferences } = await loadFresh();
     const { fontScale, contrast, underlineLinks, reduceMotion } = useAccessibilityPreferences();
@@ -225,7 +231,9 @@ describe('useAccessibilityPreferences', () => {
     const storage = window.localStorage;
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
-      get: () => { throw new DOMException('Blocked', 'SecurityError'); },
+      get: () => {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
     });
 
     try {
@@ -235,9 +243,12 @@ describe('useAccessibilityPreferences', () => {
       preferences.reduceMotion.value = true;
       await nextTick();
       expect(document.documentElement.classList.contains('reduce-motion')).toBe(true);
-    }
-    finally {
-      Object.defineProperty(window, 'localStorage', { configurable: true, writable: true, value: storage });
+    } finally {
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        writable: true,
+        value: storage,
+      });
     }
   });
 });

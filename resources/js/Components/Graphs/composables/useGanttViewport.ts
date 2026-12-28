@@ -1,5 +1,5 @@
-import { ref, computed, getCurrentScope, onScopeDispose, type Ref, type ComputedRef } from 'vue';
 import type * as d3 from 'd3';
+import { ref, computed, getCurrentScope, onScopeDispose, type Ref, type ComputedRef } from 'vue';
 
 export interface ViewportBounds {
   /** Left edge of viewport in pixels */
@@ -164,7 +164,7 @@ export function useGanttViewport(
       const bounds = viewportBounds.value;
       if (!bounds) return all;
 
-      return all.filter(r => r.top + r.height >= bounds.top && r.top <= bounds.bottom);
+      return all.filter((r) => r.top + r.height >= bounds.top && r.top <= bounds.bottom);
     });
   }
 

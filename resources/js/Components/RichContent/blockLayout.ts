@@ -1,6 +1,6 @@
 import { resolveBand, resolveBandRole, type BandResolution } from './bandLayout';
-import { getDisplayType, type BlockWidth } from './Types/display';
 import { PLAIN_PADDING_CLASS, type VerticalSpacing } from './sectionClasses';
+import { getDisplayType, type BlockWidth } from './Types/display';
 
 const WIDTH_CLASS: Record<BlockWidth, string> = {
   prose: '',
@@ -27,8 +27,11 @@ export function blockLayoutClasses(element: LayoutableElement, band?: BandResolu
   const contentType = getDisplayType(element.type);
   const width = (element.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth;
   const widthClass = WIDTH_CLASS[width];
-  const verticalSpacing = (element.options?.verticalSpacing as VerticalSpacing | undefined) ?? 'none';
-  return [widthClass, ...flowClasses(element, band), PLAIN_PADDING_CLASS[verticalSpacing]].filter(Boolean);
+  const verticalSpacing =
+    (element.options?.verticalSpacing as VerticalSpacing | undefined) ?? 'none';
+  return [widthClass, ...flowClasses(element, band), PLAIN_PADDING_CLASS[verticalSpacing]].filter(
+    Boolean,
+  );
 }
 
 /**

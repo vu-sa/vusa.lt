@@ -8,7 +8,7 @@
         :class="[
           'size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)]',
           'animate-pulse transition-transform hover:scale-125 focus-visible:scale-125',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
+          'focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none',
         ]"
         data-rc-interactive
         :aria-label="$t('rich-content.edit_image')"
@@ -22,23 +22,42 @@
         v-if="hotspots.isPopoverOpen(hotspotId)"
         class="max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto"
         @close-auto-focus.prevent
-        @pointer-down-outside="(e) => { if (isImageModalOpen) e.preventDefault(); }"
-        @interact-outside="(e) => { if (isImageModalOpen) e.preventDefault(); }"
+        @pointer-down-outside="
+          (e) => {
+            if (isImageModalOpen) e.preventDefault();
+          }
+        "
+        @interact-outside="
+          (e) => {
+            if (isImageModalOpen) e.preventDefault();
+          }
+        "
       >
         <div class="flex flex-col gap-5">
           <Field>
             <FieldLabel>{{ $t('rich-content.slide_image') }}</FieldLabel>
-            <Button v-if="!slide.imageSrc" type="button" variant="outline" size="sm" @click="isImageModalOpen = true">
+            <Button
+              v-if="!slide.imageSrc"
+              type="button"
+              variant="outline"
+              size="sm"
+              @click="isImageModalOpen = true"
+            >
               <IFluentImage24Regular class="mr-1.5 size-4" />
               {{ $t('rich-content.select_image') }}
             </Button>
             <div v-else class="flex items-center gap-3">
-              <img :src="slide.imageSrc" alt="" class="aspect-video h-16 rounded-lg object-cover">
+              <img :src="slide.imageSrc" alt="" class="aspect-video h-16 rounded-lg object-cover" />
               <Button type="button" variant="outline" size="sm" @click="isImageModalOpen = true">
                 <IFluentImage24Regular class="mr-1.5 size-4" />
                 {{ $t('rich-content.select_image') }}
               </Button>
-              <Button type="button" variant="destructive" size="sm" @click="patchSlide({ imageSrc: '' })">
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                @click="patchSlide({ imageSrc: '' })"
+              >
                 {{ $t('rich-content.delete_image') }}
               </Button>
             </div>
@@ -76,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * One of two per-slide hotspots rendered in `HeroCarouselSlideView.vue`'s slide-actions
  * row (the other is `HeroCarouselSlideSettingsHotspot.vue`, for text position/darkness).
@@ -84,7 +104,7 @@
  * and would otherwise overlap it.
  */
 import { ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
 import { Button } from '@/Components/ui/button';
@@ -95,8 +115,6 @@ import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
 import type { HeroCarousel } from '@/Types/contentParts';
 
 import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
-
-import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 type Slide = HeroCarousel['json_content'][number];
 

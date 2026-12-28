@@ -32,5 +32,6 @@ export function ornamentText(kind: string, field: OrnamentTextField, emblems: Em
 export function useOrnamentText() {
   const emblems = inject(emblemTextsKey, null);
 
-  return (kind: string, field: OrnamentTextField) => ornamentText(kind, field, emblems?.value ?? {});
+  return (kind: string, field: OrnamentTextField) =>
+    ornamentText(kind, field, emblems?.value ?? {});
 }

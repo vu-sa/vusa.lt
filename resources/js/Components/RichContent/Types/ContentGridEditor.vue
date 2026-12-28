@@ -12,7 +12,7 @@
       <RCSectionOptions v-model="options" />
 
       <!-- Grid Options -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <FormFieldWrapper id="gap" :label="$t('Tarpai')">
           <Select v-model="options.gap">
             <SelectTrigger>
@@ -27,25 +27,40 @@
         </FormFieldWrapper>
         <FormFieldWrapper id="mobileStacking" :label="$t('Mobilusis vaizdas')">
           <div class="flex items-center gap-2">
-            <Switch :model-value="options.mobileStacking" @update:model-value="val => options.mobileStacking = val" />
+            <Switch
+              :model-value="options.mobileStacking"
+              @update:model-value="(val) => (options.mobileStacking = val)"
+            />
             <span class="text-sm">{{ $t('Dėti stulpelius vertikaliai') }}</span>
           </div>
         </FormFieldWrapper>
         <FormFieldWrapper id="equalHeight" :label="$t('Vienodas aukštis')">
           <div class="flex items-center gap-2">
-            <Switch :model-value="options.equalHeight" @update:model-value="val => options.equalHeight = val" />
+            <Switch
+              :model-value="options.equalHeight"
+              @update:model-value="(val) => (options.equalHeight = val)"
+            />
             <span class="text-sm">{{ $t('Vienodo aukščio stulpeliai') }}</span>
           </div>
         </FormFieldWrapper>
-        <FormFieldWrapper id="dividers" :label="$t('rich-content.grid_dividers')"
-          :hint="$t('rich-content.grid_dividers_help')">
+        <FormFieldWrapper
+          id="dividers"
+          :label="$t('rich-content.grid_dividers')"
+          :hint="$t('rich-content.grid_dividers_help')"
+        >
           <div class="flex items-center gap-2">
-            <Switch :model-value="options.dividers" @update:model-value="val => options.dividers = val" />
+            <Switch
+              :model-value="options.dividers"
+              @update:model-value="(val) => (options.dividers = val)"
+            />
             <span class="text-sm">{{ $t('rich-content.grid_dividers_on') }}</span>
           </div>
         </FormFieldWrapper>
         <FormFieldWrapper id="verticalAlign" :label="$t('rich-content.grid_vertical_align')">
-          <Select :model-value="options.verticalAlign ?? 'stretch'" @update:model-value="options.verticalAlign = $event">
+          <Select
+            :model-value="options.verticalAlign ?? 'stretch'"
+            @update:model-value="options.verticalAlign = $event"
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -70,20 +85,37 @@
       <!-- Row management -->
       <div v-for="(row, rowIndex) in json_content" :key="rowIndex" class="flex flex-col gap-4">
         <div
-          class="flex w-full items-center gap-4 rounded-md border border-border bg-(--inset) p-3">
+          class="flex w-full items-center gap-4 rounded-md border border-border bg-(--inset) p-3"
+        >
           <h4 class="font-medium">
             {{ $t('Eilutė :number', { number: String(rowIndex + 1) }) }}
           </h4>
           <div class="flex-grow" />
           <ButtonGroup>
-            <Button v-if="rowIndex > 0" variant="ghost" size="icon-sm" class="rounded-full" @click="moveRow(rowIndex, rowIndex - 1)">
+            <Button
+              v-if="rowIndex > 0"
+              variant="ghost"
+              size="icon-sm"
+              class="rounded-full"
+              @click="moveRow(rowIndex, rowIndex - 1)"
+            >
               <IFluentArrowUp24Filled />
             </Button>
-            <Button v-if="rowIndex < json_content.length - 1" variant="ghost" size="icon-sm" class="rounded-full"
-              @click="moveRow(rowIndex, rowIndex + 1)">
+            <Button
+              v-if="rowIndex < json_content.length - 1"
+              variant="ghost"
+              size="icon-sm"
+              class="rounded-full"
+              @click="moveRow(rowIndex, rowIndex + 1)"
+            >
               <IFluentArrowDown24Filled />
             </Button>
-            <Button variant="ghost" size="icon-sm" class="rounded-full" @click="removeRow(rowIndex)">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              class="rounded-full"
+              @click="removeRow(rowIndex)"
+            >
               <IFluentDelete24Filled />
             </Button>
           </ButtonGroup>
@@ -93,16 +125,30 @@
         <div class="w-full">
           <!-- Grid content -->
           <div :class="['grid', options.gap || 'gap-4', 'grid-cols-12']">
-            <div v-for="(column, colIndex) in row.columns" :key="colIndex"
-              :class="[column.width, 'flex flex-col gap-2 rounded-md border border-border bg-(--inset) p-4']">
+            <div
+              v-for="(column, colIndex) in row.columns"
+              :key="colIndex"
+              :class="[
+                column.width,
+                'flex flex-col gap-2 rounded-md border border-border bg-(--inset) p-4',
+              ]"
+            >
               <div class="flex items-center gap-4">
-                <FormFieldWrapper id="`width-${rowIndex}-${colIndex}`" :label="$t('Plotis')" class="max-w-[140px]">
+                <FormFieldWrapper
+                  id="`width-${rowIndex}-${colIndex}`"
+                  :label="$t('Plotis')"
+                  class="max-w-[140px]"
+                >
                   <Select v-model="column.width">
                     <SelectTrigger>
                       <SelectValue :placeholder="$t('Plotis')" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem v-for="opt in columnWidthOptions" :key="opt.value" :value="opt.value">
+                      <SelectItem
+                        v-for="opt in columnWidthOptions"
+                        :key="opt.value"
+                        :value="opt.value"
+                      >
                         {{ $t(opt.label) }}
                       </SelectItem>
                     </SelectContent>
@@ -110,27 +156,50 @@
                 </FormFieldWrapper>
                 <div class="flex-grow" />
                 <ButtonGroup>
-                  <Button v-if="colIndex > 0" variant="ghost" size="icon-sm" class="rounded-full" @click="moveColumn(rowIndex, colIndex, colIndex - 1)">
+                  <Button
+                    v-if="colIndex > 0"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="rounded-full"
+                    @click="moveColumn(rowIndex, colIndex, colIndex - 1)"
+                  >
                     <IFluentArrowLeft24Filled />
                   </Button>
-                  <Button v-if="colIndex < row.columns.length - 1" variant="ghost" size="icon-sm" class="rounded-full"
-                    @click="moveColumn(rowIndex, colIndex, colIndex + 1)">
+                  <Button
+                    v-if="colIndex < row.columns.length - 1"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="rounded-full"
+                    @click="moveColumn(rowIndex, colIndex, colIndex + 1)"
+                  >
                     <IFluentArrowRight24Filled />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" class="rounded-full" @click="removeColumn(rowIndex, colIndex)">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    class="rounded-full"
+                    @click="removeColumn(rowIndex, colIndex)"
+                  >
                     <IFluentDelete24Filled />
                   </Button>
                 </ButtonGroup>
               </div>
 
               <!-- Column content type selector -->
-              <FormFieldWrapper :id="`content-type-${rowIndex}-${colIndex}`" :label="$t('Turinio tipas')">
+              <FormFieldWrapper
+                :id="`content-type-${rowIndex}-${colIndex}`"
+                :label="$t('Turinio tipas')"
+              >
                 <Select v-model="column.content.type">
                   <SelectTrigger>
                     <SelectValue :placeholder="$t('Turinio tipas')" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem v-for="opt in columnContentOptions" :key="opt.value" :value="opt.value">
+                    <SelectItem
+                      v-for="opt in columnContentOptions"
+                      :key="opt.value"
+                      :value="opt.value"
+                    >
                       {{ $t(opt.label) }}
                     </SelectItem>
                   </SelectContent>
@@ -143,42 +212,89 @@
                   <TiptapEditor v-model="column.content.value" preset="full" />
                 </div>
                 <div v-else-if="column.content.type === 'image'" class="flex flex-col gap-3">
-                  <FormFieldWrapper :id="`image-${rowIndex}-${colIndex}`" :label="$t('rich-content.image')">
+                  <FormFieldWrapper
+                    :id="`image-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.image')"
+                  >
                     <div>
-                      <TiptapImageButton v-if="!column.content.value"
-                        @submit:object="(img) => { column.content.value = img.src; column.content.alt = img.alt; }">
+                      <TiptapImageButton
+                        v-if="!column.content.value"
+                        @submit:object="
+                          (img) => {
+                            column.content.value = img.src;
+                            column.content.alt = img.alt;
+                          }
+                        "
+                      >
                         {{ $t('rich-content.select_image') }}
                       </TiptapImageButton>
                       <div v-else class="relative">
-                        <img :src="column.content.value" :alt="column.content.alt ?? ''" class="aspect-video w-full rounded-lg object-cover"
-                          :style="column.content.objectPosition ? { objectPosition: column.content.objectPosition } : undefined">
+                        <img
+                          :src="column.content.value"
+                          :alt="column.content.alt ?? ''"
+                          class="aspect-video w-full rounded-lg object-cover"
+                          :style="
+                            column.content.objectPosition
+                              ? { objectPosition: column.content.objectPosition }
+                              : undefined
+                          "
+                        />
                         <div class="absolute top-1 right-1 flex gap-1">
-                          <Button size="icon-sm" variant="ghost" class="rounded-full bg-popover/80"
-                            @click="openFocalPoint(column)">
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            class="rounded-full bg-popover/80"
+                            @click="openFocalPoint(column)"
+                          >
                             <IFluentTarget24Regular />
                           </Button>
-                          <Button size="icon-sm" variant="ghost" class="rounded-full bg-popover/80"
-                            @click="column.content.value = null">
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            class="rounded-full bg-popover/80"
+                            @click="column.content.value = null"
+                          >
                             <IFluentDismiss20Regular />
                           </Button>
                         </div>
                       </div>
                     </div>
                   </FormFieldWrapper>
-                  <FormFieldWrapper :id="`image-alt-${rowIndex}-${colIndex}`" :label="$t('rich-content.image_alt_text')">
-                    <Input v-model="column.content.alt" type="text" :placeholder="$t('rich-content.example_image_alt_text')" />
+                  <FormFieldWrapper
+                    :id="`image-alt-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.image_alt_text')"
+                  >
+                    <Input
+                      v-model="column.content.alt"
+                      type="text"
+                      :placeholder="$t('rich-content.example_image_alt_text')"
+                    />
                   </FormFieldWrapper>
-                  <FormFieldWrapper :id="`image-overlay-${rowIndex}-${colIndex}`" :label="$t('rich-content.overlay_content')">
+                  <FormFieldWrapper
+                    :id="`image-overlay-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.overlay_content')"
+                  >
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <Input :model-value="column.content.overlayContent?.title"
-                        type="text" :aria-label="$t('rich-content.overlay_title')" :placeholder="$t('rich-content.example_overlay_title')"
-                        @update:model-value="setOverlayField(column, 'title', $event as string)" />
-                      <Input :model-value="column.content.overlayContent?.subtitle"
-                        type="text" :aria-label="$t('rich-content.overlay_subtitle')" :placeholder="$t('rich-content.example_overlay_subtitle')"
-                        @update:model-value="setOverlayField(column, 'subtitle', $event as string)" />
+                      <Input
+                        :model-value="column.content.overlayContent?.title"
+                        type="text"
+                        :aria-label="$t('rich-content.overlay_title')"
+                        :placeholder="$t('rich-content.example_overlay_title')"
+                        @update:model-value="setOverlayField(column, 'title', $event as string)"
+                      />
+                      <Input
+                        :model-value="column.content.overlayContent?.subtitle"
+                        type="text"
+                        :aria-label="$t('rich-content.overlay_subtitle')"
+                        :placeholder="$t('rich-content.example_overlay_subtitle')"
+                        @update:model-value="setOverlayField(column, 'subtitle', $event as string)"
+                      />
                     </div>
                     <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <Select :model-value="column.content.overlayCorner ?? 'bottom-left'" @update:model-value="column.content.overlayCorner = $event">
+                      <Select
+                        :model-value="column.content.overlayCorner ?? 'bottom-left'"
+                        @update:model-value="column.content.overlayCorner = $event"
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -197,7 +313,10 @@
                           </SelectItem>
                         </SelectContent>
                       </Select>
-                      <Select :model-value="column.content.overlayPadding ?? 'md'" @update:model-value="column.content.overlayPadding = $event">
+                      <Select
+                        :model-value="column.content.overlayPadding ?? 'md'"
+                        @update:model-value="column.content.overlayPadding = $event"
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -214,38 +333,64 @@
                         </SelectContent>
                       </Select>
                       <div class="flex items-center gap-2">
-                        <Switch :model-value="column.content.overlayOverhang" @update:model-value="val => column.content.overlayOverhang = val" />
+                        <Switch
+                          :model-value="column.content.overlayOverhang"
+                          @update:model-value="(val) => (column.content.overlayOverhang = val)"
+                        />
                         <span class="text-sm">{{ $t('rich-content.overlay_overhang') }}</span>
                       </div>
                     </div>
                   </FormFieldWrapper>
                   <RCDecorationListEditor
                     :model-value="imageDecorations(column)"
-                    @update:model-value="column.content.decorations = $event" />
+                    @update:model-value="column.content.decorations = $event"
+                  />
                 </div>
                 <div v-else-if="column.content.type === 'card'" class="flex flex-col gap-3">
-                  <FormFieldWrapper :id="`card-image-${rowIndex}-${colIndex}`" :label="$t('rich-content.image')">
+                  <FormFieldWrapper
+                    :id="`card-image-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.image')"
+                  >
                     <div>
-                      <TiptapImageButton v-if="!cardValue(column).image"
-                        @submit:object="updateCardImage(column, $event)">
+                      <TiptapImageButton
+                        v-if="!cardValue(column).image"
+                        @submit:object="updateCardImage(column, $event)"
+                      >
                         {{ $t('rich-content.select_image') }}
                       </TiptapImageButton>
                       <div v-else class="relative">
-                        <img :src="cardValue(column).image" alt="" class="aspect-video w-full rounded-lg object-cover">
-                        <Button class="absolute top-1 right-1 rounded-full" size="icon-sm" variant="ghost"
-                          @click="cardValue(column).image = ''">
+                        <img
+                          :src="cardValue(column).image"
+                          alt=""
+                          class="aspect-video w-full rounded-lg object-cover"
+                        />
+                        <Button
+                          class="absolute top-1 right-1 rounded-full"
+                          size="icon-sm"
+                          variant="ghost"
+                          @click="cardValue(column).image = ''"
+                        >
                           <IFluentDismiss20Regular />
                         </Button>
                       </div>
                     </div>
                   </FormFieldWrapper>
-                  <FormFieldWrapper :id="`card-title-${rowIndex}-${colIndex}`" :label="$t('rich-content.title')">
+                  <FormFieldWrapper
+                    :id="`card-title-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.title')"
+                  >
                     <Input v-model="cardValue(column).title" type="text" />
                   </FormFieldWrapper>
-                  <FormFieldWrapper :id="`card-description-${rowIndex}-${colIndex}`" :label="$t('rich-content.description')">
+                  <FormFieldWrapper
+                    :id="`card-description-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.description')"
+                  >
                     <Input v-model="cardValue(column).description" type="text" />
                   </FormFieldWrapper>
-                  <FormFieldWrapper :id="`card-href-${rowIndex}-${colIndex}`" :label="$t('rich-content.link_url')">
+                  <FormFieldWrapper
+                    :id="`card-href-${rowIndex}-${colIndex}`"
+                    :label="$t('rich-content.link_url')"
+                  >
                     <Input v-model="cardValue(column).href" type="url" placeholder="https://…" />
                   </FormFieldWrapper>
                 </div>
@@ -255,14 +400,18 @@
 
           <!-- Add column button -->
           <div class="mt-2 flex justify-center">
-            <Button variant="ghost" :disabled="isMaxColumnsReached(row)" @click="addColumn(rowIndex)">
+            <Button
+              variant="ghost"
+              :disabled="isMaxColumnsReached(row)"
+              @click="addColumn(rowIndex)"
+            >
               <IFluentAdd24Filled />
               {{ $t('common.add_column') }}
             </Button>
             <TooltipProvider v-if="isMaxColumnsReached(row)">
               <Tooltip>
                 <TooltipTrigger as-child>
-                  <span class="ml-2 text-muted-foreground flex items-center">
+                  <span class="ml-2 flex items-center text-muted-foreground">
                     <IFluentInfo16Filled class="mr-1" />
                   </span>
                 </TooltipTrigger>
@@ -295,7 +444,11 @@
           titled
           :image-url="focalPointColumn.content.value"
           :model-value="focalPointColumn.content.objectPosition ?? null"
-          @update:model-value="(val: string) => { if (focalPointColumn) focalPointColumn.content.objectPosition = val; }"
+          @update:model-value="
+            (val: string) => {
+              if (focalPointColumn) focalPointColumn.content.objectPosition = val;
+            }
+          "
         />
       </DialogContent>
     </Dialog>
@@ -305,18 +458,24 @@
 <script setup lang="ts">
 import { defineModel, computed, onMounted, ref, watch } from 'vue';
 
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
-import type { ContentGrid } from '@/Types/contentParts';
 import { Button } from '@/Components/ui/button';
 import { ButtonGroup } from '@/Components/ui/button-group';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
-import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
+import type { ContentGrid } from '@/Types/contentParts';
 
 import RCDecorationListEditor from '../Editor/RCDecorationListEditor.vue';
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
@@ -376,7 +535,12 @@ function openFocalPoint(column) {
 }
 
 function setOverlayField(column, field: 'title' | 'subtitle', value: string) {
-  column.content.overlayContent = { title: '', subtitle: '', ...column.content.overlayContent, [field]: value };
+  column.content.overlayContent = {
+    title: '',
+    subtitle: '',
+    ...column.content.overlayContent,
+    [field]: value,
+  };
 }
 
 function imageDecorations(column) {
@@ -403,7 +567,9 @@ function updateCardImage(column, imageData) {
  * still tolerates the old wrapped shape for rows saved under that bug, so no
  * migration is needed — this only changes what gets written going forward.
  */
-const isModelValueInitialized = computed(() => Array.isArray(json_content.value) && json_content.value.length > 0);
+const isModelValueInitialized = computed(
+  () => Array.isArray(json_content.value) && json_content.value.length > 0,
+);
 
 function createDefaultRow() {
   return {
@@ -484,14 +650,11 @@ function redistributeColumnWidths(row) {
   let spanValue;
   if (colCount === 1) {
     spanValue = 'col-span-12';
-  }
-  else if (colCount === 2) {
+  } else if (colCount === 2) {
     spanValue = 'col-span-6';
-  }
-  else if (colCount === 3) {
+  } else if (colCount === 3) {
     spanValue = 'col-span-4';
-  }
-  else if (colCount === 4) {
+  } else if (colCount === 4) {
     spanValue = 'col-span-3';
   }
 

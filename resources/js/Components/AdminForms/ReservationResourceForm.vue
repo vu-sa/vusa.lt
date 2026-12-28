@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- Loading state -->
-    <div v-if="spinning" class="flex flex-col items-center justify-center py-8 gap-3">
+    <div v-if="spinning" class="flex flex-col items-center justify-center gap-3 py-8">
       <Spinner class="size-6" />
       <p class="text-sm text-muted-foreground">
         {{ $t('Kraunami visi resursai...') }}
@@ -10,7 +10,12 @@
 
     <!-- Form content -->
     <div v-else class="space-y-4">
-      <p v-for="(error, field) in reservationResourceForm.errors" :key="field" role="alert" class="text-sm text-destructive">
+      <p
+        v-for="(error, field) in reservationResourceForm.errors"
+        :key="field"
+        role="alert"
+        class="text-sm text-destructive"
+      >
         {{ error }}
       </p>
       <ReservationPeriodFields
@@ -33,7 +38,10 @@
         >
           <template #trigger>
             <Button id="resource-select" type="button" variant="field" class="w-full">
-              <span class="inline-flex items-center gap-2 truncate" :class="{ 'text-muted-foreground': !selectedResource }">
+              <span
+                class="inline-flex items-center gap-2 truncate"
+                :class="{ 'text-muted-foreground': !selectedResource }"
+              >
                 <component :is="ResourceIcon" class="size-4" />
                 {{ selectedResource?.name ?? `${$t('Pasirink')}...` }}
               </span>
@@ -51,7 +59,11 @@
         id="quantity-input"
         :label="$t('forms.fields.quantity')"
         required
-        :hint="reservationResourceForm.resource_id && capacityMax > 0 ? `${$t('Maksimalus kiekis')}: ${capacityMax}` : undefined"
+        :hint="
+          reservationResourceForm.resource_id && capacityMax > 0
+            ? `${$t('Maksimalus kiekis')}: ${capacityMax}`
+            : undefined
+        "
         :error="quantityError"
       >
         <NumberField
@@ -63,29 +75,35 @@
           class="w-full max-w-xs"
         />
       </FormFieldWrapper>
-      <Button variant="brand" :disabled="!canSubmit || reservationResourceForm.processing" @click="handleSubmit">
+      <Button
+        variant="brand"
+        :disabled="!canSubmit || reservationResourceForm.processing"
+        @click="handleSubmit"
+      >
         <Spinner v-if="reservationResourceForm.processing" class="mr-2 size-4" />
-        {{ $t("common.submit") }}
+        {{ $t('common.submit') }}
       </Button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { type InertiaForm, router, useForm } from '@inertiajs/vue3';
 import { ChevronsUpDown } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { type InertiaForm, router, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 
-import { Button } from '@/Components/ui/button';
-import { Badge } from '@/Components/ui/badge';
-import { Spinner } from '@/Components/ui/spinner';
-import { NumberField } from '@/Components/ui/number-field';
-import ReservationPeriodFields, { type ReservationPeriod } from '@/Components/Reservations/ReservationPeriodFields.vue';
-import { capitalize } from '@/Utils/String';
 import { ResourceIcon } from '@/Components/icons';
 import { ResourceSelectDialog } from '@/Components/Pickers';
+import ReservationPeriodFields, {
+  type ReservationPeriod,
+} from '@/Components/Reservations/ReservationPeriodFields.vue';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
+import { NumberField } from '@/Components/ui/number-field';
+import { Spinner } from '@/Components/ui/spinner';
+import { capitalize } from '@/Utils/String';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
@@ -99,7 +117,6 @@ const props = defineProps<{
     end_time: number;
   }>;
   reservationResourceFormRouteName: string;
-  currentlyUsedCapacity?: number;
   allResources?: App.Entities.Resource[];
   rememberKey?: 'CreateReservationResource';
 }>();
@@ -129,11 +146,11 @@ const quantityError = computed(() => {
 
 const canSubmit = computed(() => {
   return (
-    periodValid.value
-    && reservationResourceForm.resource_id !== null
-    && reservationResourceForm.quantity >= 1
-    && reservationResourceForm.quantity <= capacityMax.value
-    && !quantityError.value
+    periodValid.value &&
+    reservationResourceForm.resource_id !== null &&
+    reservationResourceForm.quantity >= 1 &&
+    reservationResourceForm.quantity <= capacityMax.value &&
+    !quantityError.value
   );
 });
 
@@ -141,14 +158,16 @@ const canSubmit = computed(() => {
 const selectedResource = computed({
   get: () => {
     if (!reservationResourceForm.resource_id) return null;
-    return allResourceOptions.value.find(r => String(r.id) === reservationResourceForm.resource_id) ?? null;
+    return (
+      allResourceOptions.value.find((r) => String(r.id) === reservationResourceForm.resource_id) ??
+      null
+    );
   },
   set: (val: App.Entities.Resource | null) => {
     if (val) {
       reservationResourceForm.resource_id = String(val.id);
       reservationResourceForm.quantity = 1;
-    }
-    else {
+    } else {
       reservationResourceForm.resource_id = null;
     }
   },
@@ -162,18 +181,22 @@ const resourceDateTimeRange = computed(() => ({
 }));
 
 const resourceInitialHits = computed<NormalizedSearchHit[]>(() => {
-  const current = props.allResources?.find(r => String(r.id) === reservationResourceForm.resource_id);
+  const current = props.allResources?.find(
+    (r) => String(r.id) === reservationResourceForm.resource_id,
+  );
   if (!current) {
     return [];
   }
-  return [normalizeHit('resources', {
-    id: current.id,
-    name_lt: current.name,
-    name_en: current.name,
-    capacity: current.capacity,
-    is_reservable: current.is_reservable,
-    tenant_shortname: current.tenant?.shortname,
-  })];
+  return [
+    normalizeHit('resources', {
+      id: current.id,
+      name_lt: current.name,
+      name_en: current.name,
+      capacity: current.capacity,
+      is_reservable: current.is_reservable,
+      tenant_shortname: current.tenant?.shortname,
+    }),
+  ];
 });
 
 function onResourceConfirm(hits: NormalizedSearchHit[]) {
@@ -185,9 +208,7 @@ function onResourceConfirm(hits: NormalizedSearchHit[]) {
 }
 
 const isReservationResourceSameForUpdate = computed(() => {
-  return (
-    reservationResourceForm.resource_id === props.reservationResourceForm.resource_id
-  );
+  return reservationResourceForm.resource_id === props.reservationResourceForm.resource_id;
 });
 
 const getAllResources = (startTime: number, endTime: number) => {
@@ -201,7 +222,7 @@ const getAllResources = (startTime: number, endTime: number) => {
 
   router.reload({
     data: {
-      'dateTimeRange': {
+      dateTimeRange: {
         start: startTime,
         end: endTime,
       },
@@ -217,10 +238,7 @@ const getAllResources = (startTime: number, endTime: number) => {
 
 // Load resources on mount instead of using top-level await
 onMounted(() => {
-  getAllResources(
-    props.reservationResourceForm.start_time,
-    props.reservationResourceForm.end_time,
-  );
+  getAllResources(props.reservationResourceForm.start_time, props.reservationResourceForm.end_time);
 });
 
 const onPeriodChange = ({ start, end }: ReservationPeriod) => {
@@ -238,33 +256,32 @@ const onPeriodChange = ({ start, end }: ReservationPeriod) => {
 };
 
 const allResourceOptions = computed(() => {
-  return props.allResources?.map(resource => ({
-    ...resource,
-    disabled:
-      resource.lowestCapacityAtDateTimeRange === 0 || !resource.is_reservable,
-  })) ?? [];
+  return (
+    props.allResources?.map((resource) => ({
+      ...resource,
+      disabled: resource.lowestCapacityAtDateTimeRange === 0 || !resource.is_reservable,
+    })) ?? []
+  );
 });
 
 const capacityMax = computed(() => {
-  const capacity = props.allResources?.find(
-    resource => String(resource.id) === reservationResourceForm.resource_id,
-  )?.lowestCapacityAtDateTimeRange ?? 1;
+  const capacity =
+    props.allResources?.find(
+      (resource) => String(resource.id) === reservationResourceForm.resource_id,
+    )?.lowestCapacityAtDateTimeRange ?? 1;
 
   return capacity;
 });
 
 const handleSubmit = () => {
   if (props.reservationResourceFormRouteName === 'reservationResources.update') {
-    reservationResourceForm.put(
-      route('reservationResources.update', reservationResourceForm.id),
-      {
-        preserveScroll: true,
-        onSuccess: () => {
-          reservationResourceForm.reset();
-          emit('success');
-        },
+    reservationResourceForm.put(route('reservationResources.update', reservationResourceForm.id), {
+      preserveScroll: true,
+      onSuccess: () => {
+        reservationResourceForm.reset();
+        emit('success');
       },
-    );
+    });
     return;
   }
   reservationResourceForm.post(route('reservationResources.store'), {

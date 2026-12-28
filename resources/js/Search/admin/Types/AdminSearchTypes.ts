@@ -65,11 +65,7 @@ export interface DateRange {
 /**
  * Search status states
  */
-export type AdminSearchStatus =
-  | 'idle'
-  | 'searching'
-  | 'loading-more'
-  | 'error';
+export type AdminSearchStatus = 'idle' | 'searching' | 'loading-more' | 'error';
 
 /**
  * Search error with user-friendly message

@@ -1,15 +1,26 @@
 <template>
   <RCSection
-    :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title" :subtitle="element.options?.subtitle"
-    :eyebrow="element.options?.eyebrow" :band
-    :align="element.options?.align ?? 'center'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator" inner="wide"
-    :editable @update:header="updateOptions"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :title="element.options?.title"
+    :subtitle="element.options?.subtitle"
+    :eyebrow="element.options?.eyebrow"
+    :band
+    :align="element.options?.align ?? 'center'"
+    :heading-level="element.options?.headingLevel"
+    :show-separator="element.options?.showSeparator"
+    inner="wide"
+    :editable
+    @update:header="updateOptions"
   >
     <!-- Grouped cards — one RCFeatureCard per group (tenant), events as a footer link list. -->
-    <div v-if="hasGroups && style === 'cards'" class="grid gap-6" :class="smartGridCols(groups.length)">
+    <div
+      v-if="hasGroups && style === 'cards'"
+      class="grid gap-6"
+      :class="smartGridCols(groups.length)"
+    >
       <RCFeatureCard
-        v-for="group in groups" :key="group.key"
+        v-for="group in groups"
+        :key="group.key"
         :title="group.label"
         :cover-image="coverImageFor(group.items)"
         :cover-alt="group.label"
@@ -26,15 +37,22 @@
             >
               <DatePlate v-if="event.date" :date="event.date" size="sm" />
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-medium text-foreground transition-colors group-hover:text-brand">
+                <p
+                  class="text-sm font-medium text-foreground transition-colors group-hover:text-brand"
+                >
                   {{ dateSpan(event).primary }}
                 </p>
-                <p v-if="event.location" class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                <p
+                  v-if="event.location"
+                  class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"
+                >
                   <IFluentLocation20Regular class="size-3 shrink-0" />
                   <span class="truncate">{{ event.location }}</span>
                 </p>
               </div>
-              <IFluentChevronRight12Regular class="mt-2 size-3 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
+              <IFluentChevronRight12Regular
+                class="mt-2 size-3 shrink-0 text-muted-foreground transition-colors group-hover:text-brand"
+              />
             </SmartLink>
           </li>
         </ul>
@@ -44,7 +62,8 @@
     <!-- Ungrouped cards -->
     <div v-else-if="style === 'cards'" class="grid gap-6" :class="smartGridCols(items.length)">
       <RCFeatureCard
-        v-for="event in items" :key="event.id"
+        v-for="event in items"
+        :key="event.id"
         :title="event.title"
         :cover-image="event.imageUrl"
         :image="event.image_media"
@@ -62,7 +81,15 @@
       </RCFeatureCard>
     </div>
 
-    <HairlineList v-else-if="!isEmpty" as="ul" :class="element.options?.title && element.options?.showSeparator !== false ? 'border-t-0' : undefined">
+    <HairlineList
+      v-else-if="!isEmpty"
+      as="ul"
+      :class="
+        element.options?.title && element.options?.showSeparator !== false
+          ? 'border-t-0'
+          : undefined
+      "
+    >
       <li v-for="event in items" :key="event.id">
         <EventRow
           :title="event.title"
@@ -86,19 +113,19 @@
 </template>
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Displays the `event-list` block's server-resolved payload (see `EventListResolver`).
  */
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
-import { usePage } from '@inertiajs/vue3';
 
-import type { EventListResolved, EventListResolvedItem } from '@/Types/contentParts';
 import { DatePlate, HairlineList } from '@/Components/Public/Base';
 import EventRow from '@/Components/Public/Calendar/EventRow.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
-import { formatEventDateSpan } from '@/Utils/dateTime';
+import type { EventListResolved, EventListResolvedItem } from '@/Types/contentParts';
 import { LocaleEnum } from '@/Types/enums';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
 
 import type { BandResolution } from '../bandLayout';
@@ -149,6 +176,6 @@ const dateSpan = (event: EventListResolvedItem) =>
   formatEventDateSpan(event.date, event.endDate, { allDay: event.isAllDay, locale: locale.value });
 
 function coverImageFor(items: EventListResolvedItem[]): string | null {
-  return items.find(item => item.imageUrl)?.imageUrl ?? null;
+  return items.find((item) => item.imageUrl)?.imageUrl ?? null;
 }
 </script>

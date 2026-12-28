@@ -3,7 +3,14 @@
     <DropdownMenuContent
       data-slot="dropdown-menu-content"
       v-bind="{ ...forwarded, ...$attrs }"
-      :class="cn(overlayPanelClass, overlayMotionClass, 'max-h-(--reka-dropdown-menu-content-available-height) min-w-[8rem] origin-(--reka-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto p-1', props.class)"
+      :class="
+        cn(
+          overlayPanelClass,
+          overlayMotionClass,
+          'max-h-(--reka-dropdown-menu-content-available-height) min-w-[8rem] origin-(--reka-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto p-1',
+          props.class,
+        )
+      "
     >
       <slot />
     </DropdownMenuContent>

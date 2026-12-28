@@ -22,7 +22,8 @@ const states = {
 
 type State = keyof typeof states;
 
-const rows = (state: State) => (state === 'trash' ? formTrash : state === 'empty' ? [] : formRows(state !== 'reader'));
+const rows = (state: State) =>
+  state === 'trash' ? formTrash : state === 'empty' ? [] : formRows(state !== 'reader');
 
 /**
  * Organisers use this collection to browse registration forms, see submission counts and open public links.
@@ -36,15 +37,16 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: formTrash,
-    props: state => ({
+    props: (state) => ({
       forms: paginated(rows(state)),
       showDeleted: state === 'trash',
       deletedCount: formTrash.length,
       can: { create: state !== 'reader' },
     }),
-    routes: state => databaseCollection('forms', rows(state), row => ({
-      'tenant.id': String(row.tenant.id),
-    })),
+    routes: (state) =>
+      databaseCollection('forms', rows(state), (row) => ({
+        'tenant.id': String(row.tenant.id),
+      })),
   }),
   title: 'Admin/Registrations/Form list',
   component: IndexForm as Component,

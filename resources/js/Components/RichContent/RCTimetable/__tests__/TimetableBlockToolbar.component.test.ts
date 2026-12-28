@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@/Composables/useApi', () => ({
   useApi: () => ({
@@ -9,15 +9,13 @@ vi.mock('@/Composables/useApi', () => ({
   }),
 }));
 
-import TimetableBlockToolbar from '../TimetableBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import TimetableBlockToolbar from '../TimetableBlockToolbar.vue';
 
 function makeContent(overrides: Partial<ContentPart> = {}): ContentPart {
   return {
     type: 'timetable',
-    json_content: [
-      { startTime: '10:00', endTime: '11:00', title: 'Atidarymas' },
-    ],
+    json_content: [{ startTime: '10:00', endTime: '11:00', title: 'Atidarymas' }],
     options: { title: 'Dienotvarkė' },
     ...overrides,
   };
@@ -62,7 +60,7 @@ describe('TimetableBlockToolbar', () => {
       },
     });
 
-    const addBtn = wrapper.findAll('button').find(b => b.text().includes('common.add_row'));
+    const addBtn = wrapper.findAll('button').find((b) => b.text().includes('common.add_row'));
     expect(addBtn).toBeDefined();
     await addBtn!.trigger('click');
 

@@ -5,13 +5,19 @@
     <!-- The hero owns its spacing: Pradžia's band sits straight under the chrome. -->
     <slot v-if="$slots.hero" name="hero" />
 
-    <header v-else class="flex flex-col gap-4 pt-3 md:pt-5 lg:pt-8 sm:flex-row sm:items-end sm:justify-between" data-slot="overview-title-band">
+    <header
+      v-else
+      class="flex flex-col gap-4 pt-3 sm:flex-row sm:items-end sm:justify-between md:pt-5 lg:pt-8"
+      data-slot="overview-title-band"
+    >
       <div class="min-w-0">
         <p v-if="eyebrow" class="text-xs u-caps text-brand">
           {{ eyebrow }}
         </p>
         <slot name="heading">
-          <h1 class="u-display mt-3 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl">
+          <h1
+            class="u-display mt-3 text-4xl leading-[1.08] text-balance text-foreground sm:text-5xl"
+          >
             {{ title }}
           </h1>
         </slot>
@@ -37,8 +43,11 @@
 import { Head } from '@inertiajs/vue3';
 import { computed, provide } from 'vue';
 
+import {
+  createOverviewStatusRegistry,
+  OVERVIEW_STATUS_KEY,
+} from '@/Components/Patterns/overviewStatus';
 import OverviewStatusList from '@/Components/Patterns/OverviewStatusList.vue';
-import { createOverviewStatusRegistry, OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 
 defineProps<{
   eyebrow?: string;
@@ -62,5 +71,7 @@ defineSlots<{
 const statusRegistry = createOverviewStatusRegistry();
 provide(OVERVIEW_STATUS_KEY, statusRegistry);
 
-const statusEntries = computed(() => [...statusRegistry.entries].map(([id, entry]) => ({ id, ...entry })));
+const statusEntries = computed(() =>
+  [...statusRegistry.entries].map(([id, entry]) => ({ id, ...entry })),
+);
 </script>

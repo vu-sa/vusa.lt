@@ -78,6 +78,7 @@ Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp ki
    - **Skirtukas** – linija, kuriai nieko pildyti nereikia.
 
    Tipą gali pakeisti bet kada. Kol neišsaugai, kitų tipų laukų reikšmės lieka, o išsaugojus lieka tik tos, kurias tipas rodo.
+
 2. **Nuoroda** – įrašyk adresą arba spausk **Pasirinkti iš svetainės** ir surask puslapį, naujieną, renginį, instituciją, dokumentą ar temą; rezultatus gali susiaurinti pagal rūšį. Po adresu matyti, ką jis atveria, pvz., „Puslapis · Stipendijos“, taip pat ar įrašas nepaskelbtas arba neberandamas. **Pakeisti** leidžia pasirinkti kitą. Jei pavadinimas dar tuščias, įrašomas susieto įrašo pavadinimas.
 3. **Paveikslėlis** (tik kortelei) – įkelk, apkirpk ir nustatyk fokuso tašką arba spausk **Rinktis iš failų**. Patamsinimą ir suliejimą keisk slankikliais, o gradientą ir aukštį rinkis iš savo paveikslėlio pavyzdžių.
 4. **Pabrėžimas** – ženkliuko tekstas ir spalva, o paprastai nuorodai ir išskyrimas raudona linija. Ikoną rinkis prie nuorodos ar antraštės; jos gali ieškoti ir lietuviškai, pvz., „kalendorius“.
@@ -101,14 +102,14 @@ Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp ki
 
 Navigacija daro įtaką visos organizacijos reprezentaciniam įvaizdžiui, todėl jos valdymas yra centralizuotas:
 
-| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|
-| Matyti navigacijos sąrašą | – | ✓ |
-| Kurti ir redaguoti meniu punktus | – | ✓ |
-| Keisti rikiavimo tvarką | – | ✓ |
-| Tvarkyti poraštės stulpelius | – | ✓ |
-| Šalinti ir atkurti elementus | – | ✓ |
-| Ištrinti visam laikui | – | ✓ |
+| Veiksmas                         | Padalinio administratoriai | vusa.lt administratoriai |
+| -------------------------------- | -------------------------- | ------------------------ |
+| Matyti navigacijos sąrašą        | –                          | ✓                        |
+| Kurti ir redaguoti meniu punktus | –                          | ✓                        |
+| Keisti rikiavimo tvarką          | –                          | ✓                        |
+| Tvarkyti poraštės stulpelius     | –                          | ✓                        |
+| Šalinti ir atkurti elementus     | –                          | ✓                        |
+| Ištrinti visam laikui            | –                          | ✓                        |
 
 Šias atsakomybes turi:
 

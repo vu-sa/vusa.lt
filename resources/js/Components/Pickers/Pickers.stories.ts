@@ -24,7 +24,13 @@ const meta = preview.meta({
     controls: { include: ['multiple', 'title', 'description', 'confirmLabel', 'allowEmpty'] },
     docs: { story: { inline: false, height: '640px' } },
   },
-  args: { open: false, collection: 'institutions', multiple: false, title: 'Pasirink instituciją', allowEmpty: false },
+  args: {
+    open: false,
+    collection: 'institutions',
+    multiple: false,
+    title: 'Pasirink instituciją',
+    allowEmpty: false,
+  },
 });
 
 export default meta;
@@ -52,8 +58,12 @@ export const SeveralRecords = meta.story({
     await expect(third).toHaveFocus();
     await userEvent.keyboard('{ArrowUp}');
     await expect(second).toHaveFocus();
-    await expect(await screen.findByRole('heading', { name: second!.getAttribute('aria-label')! })).toBeVisible();
-    await expect(await screen.findByRole('link', { name: 'Atidaryti instituciją' })).toHaveAttribute('target', '_blank');
+    await expect(
+      await screen.findByRole('heading', { name: second!.getAttribute('aria-label')! }),
+    ).toBeVisible();
+    await expect(
+      await screen.findByRole('link', { name: 'Atidaryti instituciją' }),
+    ).toHaveAttribute('target', '_blank');
     await expect(await screen.findByText(/^1 pasirinkt/)).toBeVisible();
     await userEvent.type(screen.getByRole('searchbox'), 'istorijos');
     await expect((await screen.findAllByText('Istorijos SPK'))[0]).toBeVisible();
@@ -77,7 +87,8 @@ export const Inline = meta.story({
   parameters: { controls: { disable: true } },
   render: () => ({
     components: { InlineCollectionSelect },
-    template: '<div class="max-w-xl"><InlineCollectionSelect collection="duties" confirm-label="Pridėti" multiple /></div>',
+    template:
+      '<div class="max-w-xl"><InlineCollectionSelect collection="duties" confirm-label="Pridėti" multiple /></div>',
   }),
 });
 
@@ -86,7 +97,8 @@ export const People = meta.story({
   render: () => ({
     components: { PeopleSearchField },
     setup: () => ({ chosen: ref<MemberHit[]>([{ id: 'user-9', name: 'Ona Onaitė' }]) }),
-    template: '<div class="max-w-md"><PeopleSearchField v-model="chosen" aria-label="Žmonės" /></div>',
+    template:
+      '<div class="max-w-md"><PeopleSearchField v-model="chosen" aria-label="Žmonės" /></div>',
   }),
 });
 
@@ -119,7 +131,9 @@ export const OneRecordPhone = OneRecord.extend({
     await userEvent.click(details);
     const back = screen.getByRole('button', { name: 'Atgal į sąrašą' });
     await expect(back).toHaveFocus();
-    await expect(await screen.findByRole('link', { name: 'Atidaryti instituciją' })).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(
+      await screen.findByRole('link', { name: 'Atidaryti instituciją' }),
+    ).toHaveAttribute('rel', 'noopener noreferrer');
     await userEvent.click(back);
     await expect(details).toHaveFocus();
     await expect(row).toBeChecked();

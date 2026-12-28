@@ -1,10 +1,25 @@
 <template>
-  <section v-if="!content.url || resolvedEmbedUrl || editable" :id="anchorElementId" class="@container/rc-block" :class="band?.classes ?? []">
+  <section
+    v-if="!content.url || resolvedEmbedUrl || editable"
+    :id="anchorElementId"
+    class="@container/rc-block"
+    :class="band?.classes ?? []"
+  >
     <div class="mx-auto max-w-[calc(76rem+2*var(--rc-inset,1rem))] px-(--rc-inset,1rem)">
-      <div class="grid items-stretch gap-8 @min-[52rem]/rc-block:grid-cols-2 @min-[52rem]/rc-block:gap-14">
+      <div
+        class="grid items-stretch gap-8 @min-[52rem]/rc-block:grid-cols-2 @min-[52rem]/rc-block:gap-14"
+      >
         <!-- Text side -->
-        <div :class="['flex flex-col justify-center', textLeft ? 'order-first' : 'order-last @min-[52rem]/rc-block:order-first']">
-          <EyebrowLabel v-if="content.eyebrow || editable" class="inline-flex w-fit items-center gap-2 border border-brand px-3 py-1.5">
+        <div
+          :class="[
+            'flex flex-col justify-center',
+            textLeft ? 'order-first' : 'order-last @min-[52rem]/rc-block:order-first',
+          ]"
+        >
+          <EyebrowLabel
+            v-if="content.eyebrow || editable"
+            class="inline-flex w-fit items-center gap-2 border border-brand px-3 py-1.5"
+          >
             <IconHeadphones class="size-3.5" />
             <RCInlineText
               v-if="editable"
@@ -20,7 +35,10 @@
             </template>
           </EyebrowLabel>
 
-          <h2 v-if="content.title || editable" class="u-display mt-5 text-pretty text-3xl text-foreground @xl/rc-block:text-4xl">
+          <h2
+            v-if="content.title || editable"
+            class="u-display mt-5 text-3xl text-pretty text-foreground @xl/rc-block:text-4xl"
+          >
             <RCInlineText
               v-if="editable"
               as="span"
@@ -57,14 +75,14 @@
                 @keydown.space.prevent="$emit('claim-inline-field', bodyFieldId)"
               >
                 <RichContentTiptapHTML v-if="hasBody" :json_content="content.body" />
-                <p v-else class="italic text-muted-foreground/60">
+                <p v-else class="text-muted-foreground/60 italic">
                   {{ $t('rich-content.content') }}
                 </p>
               </div>
               <RCAddPlaceholder
                 v-if="!hasBody && !isBodyActive"
                 :label="$t('rich-content.content')"
-                class="left-0 -bottom-2 translate-y-full"
+                class="-bottom-2 left-0 translate-y-full"
                 @click="$emit('claim-inline-field', bodyFieldId)"
               />
             </template>
@@ -78,21 +96,37 @@
             class="mt-6"
             @update:buttons="updateField('buttons', $event)"
           />
-          <HeroButtons v-else-if="content.buttons?.length" :buttons="content.buttons" class="mt-6" />
+          <HeroButtons
+            v-else-if="content.buttons?.length"
+            :buttons="content.buttons"
+            class="mt-6"
+          />
         </div>
 
         <!-- Embed side -->
-        <div :class="['relative overflow-hidden border border-border bg-ink @min-[52rem]/rc-block:h-full', textLeft ? 'order-last' : 'order-first @min-[52rem]/rc-block:order-last']">
+        <div
+          :class="[
+            'relative overflow-hidden border border-border bg-ink @min-[52rem]/rc-block:h-full',
+            textLeft ? 'order-last' : 'order-first @min-[52rem]/rc-block:order-last',
+          ]"
+        >
           <MediaImage
             v-if="content.panelImage"
             :src="content.panelImage"
             sizes="(min-width: 832px) 50vw, 100vw"
             alt=""
-            class="absolute inset-0 h-full w-full object-cover opacity-25 grayscale" />
-          <div v-if="content.panelImage" class="absolute inset-0 bg-gradient-to-br from-ink/85 to-ink" />
+            class="absolute inset-0 h-full w-full object-cover opacity-25 grayscale"
+          />
+          <div
+            v-if="content.panelImage"
+            class="absolute inset-0 bg-gradient-to-br from-ink/85 to-ink"
+          />
 
           <div class="relative flex h-full flex-col justify-center gap-6 p-7 @xl/rc-block:p-9">
-            <div v-if="content.panelLabel || editable" class="flex items-center gap-2 text-2xs font-bold uppercase tracking-[0.24em] text-white/70">
+            <div
+              v-if="content.panelLabel || editable"
+              class="flex items-center gap-2 text-2xs font-bold tracking-[0.24em] text-white/70 uppercase"
+            >
               <span class="size-2 shrink-0 animate-pulse bg-brand" />
               <RCInlineText
                 v-if="editable"
@@ -113,9 +147,17 @@
               :src="mounted ? resolvedEmbedUrl : undefined"
               frameborder="0"
               allowtransparency="true"
-              :allow="isMixcloud ? 'encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share;' : 'encrypted-media'"
-              :title="isMixcloud ? 'Mixcloud Embed' : 'Spotify Embed'"
-              :class="['block w-full border-0', isMixcloud ? 'h-[120px] min-h-[120px]' : 'h-[352px]', editable && 'pointer-events-none']"
+              :allow="
+                isMixcloud
+                  ? 'encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share;'
+                  : 'encrypted-media'
+              "
+              :title="isMixcloud ? 'Mixcloud' : 'Spotify'"
+              :class="[
+                'block w-full border-0',
+                isMixcloud ? 'h-[120px] min-h-[120px]' : 'h-[352px]',
+                editable && 'pointer-events-none',
+              ]"
             />
             <div
               v-else-if="editable"
@@ -123,7 +165,7 @@
               data-rc-interactive
             >
               <SpotifyIcon class="mb-2 size-8 opacity-60" />
-              <p class="text-xs uppercase tracking-wider">
+              <p class="text-xs tracking-wider uppercase">
                 {{ $t('rich-content.enter_spotify_url') }}
               </p>
             </div>
@@ -135,24 +177,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue';
 import { useDark, useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, defineAsyncComponent } from 'vue';
+import IconHeadphones from '~icons/fluent/headphones24-regular';
+import SpotifyIcon from '~icons/simple-icons/spotify';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import { EyebrowLabel } from '@/Components/Public/Base';
 import type { SpotifyEmbed } from '@/Types/contentParts';
 
-import RichContentTiptapHTML from './RichContentTiptapHTML.vue';
+import type { BandResolution } from './bandLayout';
+import RCAddPlaceholder from './Editor/Fullscreen/RCAddPlaceholder.vue';
+import RCInlineText from './Editor/Fullscreen/RCInlineText.vue';
+import { isMixcloudUrl, toMixcloudEmbedUrl, toSpotifyEmbedUrl } from './embedUrl';
 import HeroButtons from './RCHeroSection/HeroButtons.vue';
 import HeroButtonsEditable from './RCHeroSection/HeroButtonsEditable.vue';
-import RCInlineText from './Editor/Fullscreen/RCInlineText.vue';
-import RCAddPlaceholder from './Editor/Fullscreen/RCAddPlaceholder.vue';
-import { isMixcloudUrl, toMixcloudEmbedUrl, toSpotifyEmbedUrl } from './embedUrl';
-import type { BandResolution } from './bandLayout';
-
-import IconHeadphones from '~icons/fluent/headphones24-regular';
-import SpotifyIcon from '~icons/simple-icons/spotify';
+import RichContentTiptapHTML from './RichContentTiptapHTML.vue';
 
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
 
@@ -190,11 +231,16 @@ const isDark = useDark();
 // server can't know it, and setting it after hydration would load the player twice.
 const mounted = useMounted();
 
-const resolvedEmbedUrl = computed(() => (isMixcloud.value
-  ? toMixcloudEmbedUrl(content.value.url, isDark.value)
-  : toSpotifyEmbedUrl(content.value.url, isDark.value)));
+const resolvedEmbedUrl = computed(() =>
+  isMixcloud.value
+    ? toMixcloudEmbedUrl(content.value.url, isDark.value)
+    : toSpotifyEmbedUrl(content.value.url, isDark.value),
+);
 
-function updateField<K extends keyof SpotifyEmbed['json_content']>(key: K, value: SpotifyEmbed['json_content'][K]): void {
+function updateField<K extends keyof SpotifyEmbed['json_content']>(
+  key: K,
+  value: SpotifyEmbed['json_content'][K],
+): void {
   emit('update:element', {
     ...props.element,
     json_content: {

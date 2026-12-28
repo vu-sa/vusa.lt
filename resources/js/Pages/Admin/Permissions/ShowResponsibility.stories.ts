@@ -1,5 +1,10 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 
 import ShowResponsibility from './ShowResponsibility.vue';
 
@@ -27,7 +32,16 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           is_super_admin: false,
           updated_at: null,
         },
-        facts: { permissions: 24, duties: 18, direct: 6, via_types: 12, via_institutions: 0, users: 0, people: 21, gaps: purpose ? 3 : 0 },
+        facts: {
+          permissions: 24,
+          duties: 18,
+          direct: 6,
+          via_types: 12,
+          via_institutions: 0,
+          users: 0,
+          people: 21,
+          gaps: purpose ? 3 : 0,
+        },
         catalog: { areas: [], resources: [], retired: [] },
         grantedPermissions: [],
         legacyPermissions: [],
@@ -36,7 +50,12 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         typeGrantBlockedBy: [],
         grants: { duties: [], dutyTypes: [], institutions: [], exemptions: [], users: [] },
         people: [],
-        can: { update: isEditor(args), delete: isEditor(args), manageSettings: isEditor(args), removeUsers: false },
+        can: {
+          update: isEditor(args),
+          delete: isEditor(args),
+          manageSettings: isEditor(args),
+          removeUsers: false,
+        },
       };
     },
   }),

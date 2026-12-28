@@ -42,11 +42,11 @@ export class ErrorUtils {
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
       return (
-        message.includes('fetch')
-        || message.includes('network')
-        || message.includes('connection')
-        || message.includes('failed to fetch')
-        || message.includes('net::err')
+        message.includes('fetch') ||
+        message.includes('network') ||
+        message.includes('connection') ||
+        message.includes('failed to fetch') ||
+        message.includes('net::err')
       );
     }
     return false;
@@ -80,9 +80,9 @@ export class ErrorUtils {
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
       return (
-        message.includes('401')
-        || message.includes('unauthorized')
-        || message.includes('unauthenticated')
+        message.includes('401') ||
+        message.includes('unauthorized') ||
+        message.includes('unauthenticated')
       );
     }
     return false;
@@ -256,9 +256,7 @@ export class RecentSearchManager {
     }
 
     // Remove existing instance (case-insensitive)
-    const filtered = recentSearches.filter(
-      s => s.toLowerCase() !== trimmed.toLowerCase(),
-    );
+    const filtered = recentSearches.filter((s) => s.toLowerCase() !== trimmed.toLowerCase());
 
     // Add to beginning and limit to max
     return [trimmed, ...filtered].slice(0, this.MAX_RECENT_SEARCHES);
@@ -275,6 +273,6 @@ export class RecentSearchManager {
    * Remove a specific search from recent searches
    */
   static removeRecentSearch(recentSearches: string[], searchToRemove: string): string[] {
-    return recentSearches.filter(search => search !== searchToRemove);
+    return recentSearches.filter((search) => search !== searchToRemove);
   }
 }

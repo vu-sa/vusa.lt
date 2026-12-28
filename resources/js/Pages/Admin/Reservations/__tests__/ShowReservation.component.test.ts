@@ -1,12 +1,17 @@
-import type * as VueUse from '@vueuse/core';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import type * as VueUse from '@vueuse/core';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 import { ref } from 'vue';
 
-import { commonStubs } from '@/tests/stubs';
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import {
+  at,
+  reservationRecord,
+  type RecordInput,
+  type ReservationViewer,
+} from '@/Components/Reservations/reservationStoryFixtures';
 import ShowReservation from '@/Pages/Admin/Reservations/ShowReservation.vue';
-import { at, reservationRecord, type RecordInput, type ReservationViewer } from '@/Components/Reservations/reservationStoryFixtures';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -28,9 +33,10 @@ const mockRoute = (name?: string, params?: Record<string, unknown>) => {
   }
 
   const paramEntries = params ? Object.entries(params).filter(([, v]) => v !== undefined) : [];
-  const queryString = paramEntries.length > 0
-    ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
-    : '';
+  const queryString =
+    paramEntries.length > 0
+      ? `?${paramEntries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`
+      : '';
 
   return `/mocked-route/${name}${queryString}`;
 };
@@ -60,15 +66,24 @@ const stubs = {
   },
   RecordActivity: {
     props: ['subjectType', 'subjectId', 'commentableType', 'commentableId'],
-    template: '<div data-testid="record-activity" :data-commentable-type="commentableType" :data-commentable-id="commentableId" />',
+    template:
+      '<div data-testid="record-activity" :data-commentable-type="commentableType" :data-commentable-id="commentableId" />',
   },
   ReservationProgress: {
     props: ['states'],
-    template: '<div data-testid="progress">{{ states.map(s => s.state + ":" + s.count).join("|") }}</div>',
+    template:
+      '<div data-testid="progress">{{ states.map(s => s.state + ":" + s.count).join("|") }}</div>',
   },
   ReservationResourceList: {
     name: 'ReservationResourceList',
-    props: ['resources', 'target', 'canEdit', 'reservationStartTime', 'reservationEndTime', 'coveredPivotIds'],
+    props: [
+      'resources',
+      'target',
+      'canEdit',
+      'reservationStartTime',
+      'reservationEndTime',
+      'coveredPivotIds',
+    ],
     template: '<div data-testid="resource-list" />',
   },
   ReservationDecisionDialog: {
@@ -104,12 +119,15 @@ const past: [string, string] = [at(-4, 9), at(-2, 17)];
 const description = 'Reikia renginiui vasario 5 d.';
 
 function makeRecord(items: RecordInput['items'] = [], viewer: ReservationViewer = 'manager') {
-  return reservationRecord({
-    name: 'Test Reservation',
-    description,
-    period: future,
-    items: items.map(item => ({ approvals: [], ...item })),
-  }, viewer);
+  return reservationRecord(
+    {
+      name: 'Test Reservation',
+      description,
+      period: future,
+      items: items.map((item) => ({ approvals: [], ...item })),
+    },
+    viewer,
+  );
 }
 
 function createWrapper(record = makeRecord(), props: Partial<ReturnType<typeof makeRecord>> = {}) {
@@ -117,7 +135,11 @@ function createWrapper(record = makeRecord(), props: Partial<ReturnType<typeof m
 }
 
 const visibleIds = (wrapper: ReturnType<typeof mount>) =>
-  (wrapper.findComponent({ name: 'ReservationResourceList' }).props('resources') as { id: string }[]).map(resource => resource.id);
+  (
+    wrapper.findComponent({ name: 'ReservationResourceList' }).props('resources') as {
+      id: string;
+    }[]
+  ).map((resource) => resource.id);
 
 describe('ShowReservation.vue', () => {
   beforeEach(() => {
@@ -152,51 +174,67 @@ describe('ShowReservation.vue', () => {
   });
 
   it('shows how many items are at each step', () => {
-    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }, { name: 'Megafonas', state: 'lent' }]));
+    const wrapper = createWrapper(
+      makeRecord([{ name: 'Projektorius' }, { name: 'Megafonas', state: 'lent' }]),
+    );
 
     expect(wrapper.get('[data-testid="progress"]').text()).toBe('created:1|lent:1');
   });
 
   it('leaves late returns to the alert, so the header does not offer them too', () => {
-    const wrapper = createWrapper(makeRecord([
-      { name: 'Projektorius', state: 'lent', period: past },
-      { name: 'Megafonas', state: 'lent' },
-    ]));
+    const wrapper = createWrapper(
+      makeRecord([
+        { name: 'Projektorius', state: 'lent', period: past },
+        { name: 'Megafonas', state: 'lent' },
+      ]),
+    );
 
     expect(wrapper.get('[data-testid="primary"]').text()).toBe('entity_actions.add:resource');
-    expect(wrapper.findComponent({ name: 'ReservationResourceList' }).props('coveredPivotIds')).toEqual([['1']]);
+    expect(
+      wrapper.findComponent({ name: 'ReservationResourceList' }).props('coveredPivotIds'),
+    ).toEqual([['1']]);
   });
 
   it('surfaces an overdue alert banner once without repeating it in the sidebar', () => {
-    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius', state: 'lent', period: past }]));
+    const wrapper = createWrapper(
+      makeRecord([{ name: 'Projektorius', state: 'lent', period: past }]),
+    );
 
     expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(true);
-    expect(wrapper.get('[data-slot="reservation-details-aside"]').text()).not.toContain('reservations.unresolved_days');
+    expect(wrapper.get('[data-slot="reservation-details-aside"]').text()).not.toContain(
+      'reservations.unresolved_days',
+    );
   });
 
   it('closes only the overdue items from the alert, as never collected when nobody took them', async () => {
-    const wrapper = createWrapper(makeRecord([
-      { name: 'Projektorius', state: 'reserved', period: past },
-      { name: 'Megafonas' },
-    ]));
+    const wrapper = createWrapper(
+      makeRecord([
+        { name: 'Projektorius', state: 'reserved', period: past },
+        { name: 'Megafonas' },
+      ]),
+    );
 
     await wrapper.get('[data-testid="overdue-resolve-action"]').trigger('click');
 
     const dialog = wrapper.findComponent({ name: 'ReservationDecisionDialog' });
     const targets = dialog.props('targets') as { resources: { id: string }[] }[];
     expect(dialog.props('decision')).toBe('not_collected');
-    expect(targets.flatMap(target => target.resources.map(resource => resource.id))).toEqual(['resource-0']);
+    expect(targets.flatMap((target) => target.resources.map((resource) => resource.id))).toEqual([
+      'resource-0',
+    ]);
   });
 
   it('does not offer to resolve an overdue item the viewer does not manage', () => {
-    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius', state: 'lent', period: past }], 'reader'));
+    const wrapper = createWrapper(
+      makeRecord([{ name: 'Projektorius', state: 'lent', period: past }], 'reader'),
+    );
 
     expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(false);
   });
 
-  it('edits an item without its own period from the reservation\'s dates', async () => {
+  it("edits an item without its own period from the reservation's dates", async () => {
     const record = makeRecord([{ name: 'Projektorius' }]);
     const [resource] = record.reservation.resources;
     const wrapper = createWrapper(record);
@@ -205,7 +243,9 @@ describe('ShowReservation.vue', () => {
       pivot: { ...resource!.pivot, start_time: null, end_time: null },
     });
 
-    const vm = wrapper.vm as unknown as { reservationResourceForm: { start_time: number; end_time: number } };
+    const vm = wrapper.vm as unknown as {
+      reservationResourceForm: { start_time: number; end_time: number };
+    };
     expect(vm.reservationResourceForm.start_time).toBe(new Date(future[0]).getTime());
     expect(vm.reservationResourceForm.end_time).toBe(new Date(future[1]).getTime());
   });
@@ -217,11 +257,13 @@ describe('ShowReservation.vue', () => {
   });
 
   it('filters the resource list down to the selected unit chip', async () => {
-    const wrapper = createWrapper(makeRecord([
-      { name: 'Projektorius' },
-      { name: 'Megafonas', unit: 'chgf' },
-      { name: 'Palapinė', unit: 'chgf' },
-    ]));
+    const wrapper = createWrapper(
+      makeRecord([
+        { name: 'Projektorius' },
+        { name: 'Megafonas', unit: 'chgf' },
+        { name: 'Palapinė', unit: 'chgf' },
+      ]),
+    );
 
     expect(wrapper.find('[data-testid="tenant-filter"]').exists()).toBe(true);
     expect(visibleIds(wrapper)).toEqual(['resource-0', 'resource-1', 'resource-2']);
@@ -233,8 +275,12 @@ describe('ShowReservation.vue', () => {
 
   it('feeds the list the flagged decision target, not the record payload', () => {
     const items = [{ name: 'Projektorius' }];
-    const wrapper = createWrapper(makeRecord(items, 'reader'), { decisionTarget: makeRecord(items).decisionTarget });
-    const target = wrapper.findComponent({ name: 'ReservationResourceList' }).props('target') as { resources: { pivot: { approvable: boolean } }[] };
+    const wrapper = createWrapper(makeRecord(items, 'reader'), {
+      decisionTarget: makeRecord(items).decisionTarget,
+    });
+    const target = wrapper.findComponent({ name: 'ReservationResourceList' }).props('target') as {
+      resources: { pivot: { approvable: boolean } }[];
+    };
 
     expect(target.resources[0].pivot.approvable).toBe(true);
   });
@@ -248,18 +294,24 @@ describe('ShowReservation.vue', () => {
     });
 
     it('uses the real next-stage verb on the primary button when multiple items await hand-over or return', async () => {
-      const wrapper = createWrapper(makeRecord([
-        { name: 'Projektorius', state: 'reserved' },
-        { name: 'Megafonas', state: 'reserved' },
-      ]));
+      const wrapper = createWrapper(
+        makeRecord([
+          { name: 'Projektorius', state: 'reserved' },
+          { name: 'Megafonas', state: 'reserved' },
+        ]),
+      );
 
-      expect(wrapper.find('[data-testid="primary"]').text()).toContain('reservations.actions.hand_over');
+      expect(wrapper.find('[data-testid="primary"]').text()).toContain(
+        'reservations.actions.hand_over',
+      );
       expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-open')).toBe('false');
 
       await wrapper.find('[data-testid="primary"]').trigger('click');
 
       expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-open')).toBe('true');
-      expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-decision')).toBe('approved');
+      expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-decision')).toBe(
+        'approved',
+      );
     });
 
     it('offers the single decision as primary for a read-only manager viewing one actionable item', () => {
@@ -277,7 +329,9 @@ describe('ShowReservation.vue', () => {
     });
 
     it('offers no editing actions to someone who may only view', () => {
-      const wrapper = createWrapper(makeRecord([{ name: 'Projektorius', state: 'reserved' }], 'reader'));
+      const wrapper = createWrapper(
+        makeRecord([{ name: 'Projektorius', state: 'reserved' }], 'reader'),
+      );
 
       expect(wrapper.find('[data-testid="primary"]').exists()).toBe(false);
       expect(wrapper.find('[data-testid="overflow-add-user"]').exists()).toBe(false);

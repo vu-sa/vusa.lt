@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -7,13 +7,14 @@ import BlockPickerDialog from '../BlockPickerDialog.vue';
 
 const BlockPreviewRendererStub = {
   props: ['element'],
-  template: '<div data-testid="block-preview-renderer" :data-type="element?.type" :data-variant="element?.options?.variant" />',
+  template:
+    '<div data-testid="block-preview-renderer" :data-type="element?.type" :data-variant="element?.options?.variant" />',
 };
 
 const mountedWrappers: ReturnType<typeof mount>[] = [];
 
 afterEach(() => {
-  mountedWrappers.forEach(wrapper => wrapper.unmount());
+  mountedWrappers.forEach((wrapper) => wrapper.unmount());
   mountedWrappers.length = 0;
 });
 
@@ -31,17 +32,27 @@ describe('BlockPickerDialog', () => {
   it('lists every registered type under "All" by default', async () => {
     const wrapper = await mountDialog();
     // 16 registered types plus "Tekstas" appearing once each — count list items via their icon+label rows.
-    expect(wrapper.findAll('button').filter(b => b.text().includes('Tekstas')).length).toBeGreaterThan(0);
+    expect(
+      wrapper.findAll('button').filter((b) => b.text().includes('Tekstas')).length,
+    ).toBeGreaterThan(0);
   });
 
   it('filters the type list by category', async () => {
     const wrapper = await mountDialog();
-    const embedsCategoryBtn = wrapper.findAll('button').find(b => b.text().includes('rich-content.category_embed'))!;
+    const embedsCategoryBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('rich-content.category_embed'))!;
     await embedsCategoryBtn.trigger('click');
 
     // tiptap ("Tekstas") is category "text", so it must disappear once "embed" is selected.
-    const middleColumnButtons = wrapper.findAll('button').filter(b => b.text().includes('Teksto laukas') || b.text().includes('Tekstas'));
-    expect(middleColumnButtons.some(b => b.text().includes('Tekstas') && !b.text().includes('Teksto laukas'))).toBe(false);
+    const middleColumnButtons = wrapper
+      .findAll('button')
+      .filter((b) => b.text().includes('Teksto laukas') || b.text().includes('Tekstas'));
+    expect(
+      middleColumnButtons.some(
+        (b) => b.text().includes('Tekstas') && !b.text().includes('Teksto laukas'),
+      ),
+    ).toBe(false);
   });
 
   it('filters the type list by search term', async () => {
@@ -49,9 +60,9 @@ describe('BlockPickerDialog', () => {
     await wrapper.find('input[type="search"]').setValue('Kortelė');
     await flushPromises();
 
-    const visibleLabels = wrapper.findAll('button').map(b => b.text());
-    expect(visibleLabels.some(t => t.includes('Kortelė'))).toBe(true);
-    expect(visibleLabels.some(t => t === 'Tekstas')).toBe(false);
+    const visibleLabels = wrapper.findAll('button').map((b) => b.text());
+    expect(visibleLabels.some((t) => t.includes('Kortelė'))).toBe(true);
+    expect(visibleLabels.some((t) => t === 'Tekstas')).toBe(false);
   });
 
   it('shows a "nothing found" message when the search matches nothing', async () => {
@@ -66,7 +77,7 @@ describe('BlockPickerDialog', () => {
     await wrapper.find('input[type="search"]').setValue('Naujienos');
     await flushPromises();
 
-    const newsItem = wrapper.findAll('button').find(b => b.text().includes('Naujienos'))!;
+    const newsItem = wrapper.findAll('button').find((b) => b.text().includes('Naujienos'))!;
     await newsItem.trigger('mouseenter');
     await flushPromises();
 
@@ -78,7 +89,7 @@ describe('BlockPickerDialog', () => {
     await wrapper.find('input[type="search"]').setValue('Kortelė');
     await flushPromises();
 
-    const cardItem = wrapper.findAll('button').find(b => b.text().includes('Kortelė'))!;
+    const cardItem = wrapper.findAll('button').find((b) => b.text().includes('Kortelė'))!;
     await cardItem.trigger('click');
     await flushPromises();
 
@@ -91,7 +102,7 @@ describe('BlockPickerDialog', () => {
     await wrapper.find('input[type="search"]').setValue('Hero');
     await flushPromises();
 
-    const heroItem = wrapper.findAll('button').find(b => b.text().includes('Hero'))!;
+    const heroItem = wrapper.findAll('button').find((b) => b.text().includes('Hero'))!;
     await heroItem.trigger('mouseenter');
     await flushPromises();
 
@@ -99,7 +110,7 @@ describe('BlockPickerDialog', () => {
     expect(preview().attributes('data-variant')).toBe('split');
 
     // Four hero variants: split (default), centered, banner, panel.
-    const panelVariantButton = wrapper.findAll('button').find(b => b.text() === 'Panelė');
+    const panelVariantButton = wrapper.findAll('button').find((b) => b.text() === 'Panelė');
     expect(panelVariantButton).toBeTruthy();
 
     await panelVariantButton!.trigger('click');
@@ -113,11 +124,11 @@ describe('BlockPickerDialog', () => {
     await wrapper.find('input[type="search"]').setValue('Kortelė');
     await flushPromises();
 
-    const cardItem = wrapper.findAll('button').find(b => b.text().includes('Kortelė'))!;
+    const cardItem = wrapper.findAll('button').find((b) => b.text().includes('Kortelė'))!;
     await cardItem.trigger('mouseenter');
     await flushPromises();
 
-    expect(wrapper.findAll('button').some(b => b.text() === 'Panelė')).toBe(false);
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Panelė')).toBe(false);
   });
 
   it('resets search and category each time it is reopened', async () => {

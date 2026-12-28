@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import ActiveFilterChips from '../ActiveFilterChips.vue';
 import FilterToggle from '../FilterToggle.vue';
@@ -24,7 +24,10 @@ describe('FilterToggle', () => {
 });
 
 describe('ActiveFilterChips', () => {
-  const chips = [{ id: 'a', label: 'Senatas' }, { id: 'b', label: '2026' }];
+  const chips = [
+    { id: 'a', label: 'Senatas' },
+    { id: 'b', label: '2026' },
+  ];
 
   it('removes one chip by its id and clears them all', async () => {
     const wrapper = mount(ActiveFilterChips, { props: { chips } });
@@ -38,7 +41,9 @@ describe('ActiveFilterChips', () => {
   });
 
   it('offers nothing to clear without chips', () => {
-    expect(mount(ActiveFilterChips, { props: { chips: [], label: 'Aktyvūs filtrai' } }).text()).toBe('');
+    expect(
+      mount(ActiveFilterChips, { props: { chips: [], label: 'Aktyvūs filtrai' } }).text(),
+    ).toBe('');
   });
 });
 

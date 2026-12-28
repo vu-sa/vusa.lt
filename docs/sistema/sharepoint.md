@@ -30,9 +30,9 @@ galima pasirinkti ir SharePoint lange (**Pasirinkti iš SharePoint**); jam reiki
 
 SharePoint naudojamas dviem tikslais:
 
-| Kas | Kur aprašyta | Ar rodoma viešai |
-|---|---|---|
-| Įrašų failai – posėdžių, institucijų, pareigybių ir jų tipų skirtukas **Failai** | [Įrašų failai](/visak/failai) | Niekada |
+| Kas                                                                                | Kur aprašyta                    | Ar rodoma viešai                                        |
+| ---------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------- |
+| Įrašų failai – posėdžių, institucijų, pareigybių ir jų tipų skirtukas **Failai**   | [Įrašų failai](/visak/failai)   | Niekada                                                 |
 | Dokumentų archyvas – nuostatai, nutarimai, protokolai ir kiti skelbiami dokumentai | [Dokumentai](/visak/dokumentai) | Taip, per vusa.lt dokumentų paiešką ir viešus posėdžius |
 
 Įrašų failai turi savo aplankus `General` medyje. Pakeitus institucijos, pareigybės ar mokymų
@@ -41,7 +41,7 @@ sutrikimo pervadinimas kartojamas pagal naujausius įrašo duomenis. Aplankų ra
 
 ### Apsauga ne gamybinėse aplinkose
 
-Bandomojoje (*staging*) aplinkoje failų keitimas, šalinimas ir nuorodų kūrimas ar atšaukimas
+Bandomojoje (_staging_) aplinkoje failų keitimas, šalinimas ir nuorodų kūrimas ar atšaukimas
 blokuojamas, kai įjungtas skaitymo režimas arba pasirinkta neleistina svetainė ar gamybinis
 diskas. Veiksmas nėra imituojamas ir automatiškai nenukreipiamas į kitą diską.
 

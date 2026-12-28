@@ -10,21 +10,31 @@
         :data-kind="row.kind"
         data-testid="templated-agenda-row"
       >
-        <span class="w-5 shrink-0 pt-3 text-right text-sm tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
+        <span class="w-5 shrink-0 pt-3 text-right text-sm text-muted-foreground tabular-nums"
+          >{{ index + 1 }}.</span
+        >
 
         <div v-if="row.kind === 'template'" class="min-w-0 flex-1 space-y-2">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-sm">
             <p class="font-medium text-foreground">
               {{ schemaOf(row)?.label }}
             </p>
-            <p v-if="schemaOf(row)?.always_private" class="flex items-center gap-1 text-xs text-muted-foreground" data-testid="templated-rows-private">
+            <p
+              v-if="schemaOf(row)?.always_private"
+              class="flex items-center gap-1 text-xs text-muted-foreground"
+              data-testid="templated-rows-private"
+            >
               <Lock class="size-3.5" aria-hidden="true" />
               {{ $t('agenda_templates.ui.private_short') }}
             </p>
-            <p v-if="row.originName" class="text-xs text-muted-foreground" data-testid="templated-row-origin">
+            <p
+              v-if="row.originName"
+              class="text-xs text-muted-foreground"
+              data-testid="templated-row-origin"
+            >
               {{ $t('pending_agenda.from', { institution: row.originName }) }}
             </p>
-            <span v-if="row.startTime" class="text-xs tabular-nums text-muted-foreground">
+            <span v-if="row.startTime" class="text-xs text-muted-foreground tabular-nums">
               {{ row.endTime ? `${row.startTime}–${row.endTime}` : row.startTime }}
             </span>
           </div>
@@ -50,10 +60,17 @@
               :aria-label="field.label"
               :error="errorFor(index, field.key)"
               :data-field="field.key"
-              @update:model-value="(value: string | number | null | undefined) => setField(index, field.key, value)"
+              @update:model-value="
+                (value: string | number | null | undefined) => setField(index, field.key, value)
+              "
             />
           </div>
-          <p v-for="message in rowErrors(index)" :key="message" class="text-sm text-destructive" role="alert">
+          <p
+            v-for="message in rowErrors(index)"
+            :key="message"
+            class="text-sm text-destructive"
+            role="alert"
+          >
             {{ message }}
           </p>
         </div>
@@ -65,7 +82,12 @@
             :aria-label="$t('agenda_templates.ui.plain')"
             @update:model-value="(value: string | number) => setTitle(index, String(value))"
           />
-          <p v-for="message in rowErrors(index)" :key="message" class="mt-2 text-sm text-destructive" role="alert">
+          <p
+            v-for="message in rowErrors(index)"
+            :key="message"
+            class="mt-2 text-sm text-destructive"
+            role="alert"
+          >
             {{ message }}
           </p>
         </div>
@@ -84,8 +106,16 @@
                 : 'text-muted-foreground hover:text-foreground',
             ]"
             :aria-pressed="Boolean(row.is_private)"
-            :aria-label="row.is_private ? $t('meetings.privacy.mark_public') : $t('meetings.privacy.mark_private')"
-            :title="row.is_private ? $t('meetings.privacy.internal_only') : $t('meetings.privacy.mark_private')"
+            :aria-label="
+              row.is_private
+                ? $t('meetings.privacy.mark_public')
+                : $t('meetings.privacy.mark_private')
+            "
+            :title="
+              row.is_private
+                ? $t('meetings.privacy.internal_only')
+                : $t('meetings.privacy.mark_private')
+            "
             @click="togglePrivate(index)"
           >
             <Lock v-if="row.is_private" class="size-4" aria-hidden="true" />
@@ -108,15 +138,19 @@
 
     <AgendaTemplateChoices :schemas :compact="rows.length > 0" @choose="add" />
 
-    <p v-if="rows.some(canTogglePrivate)" class="text-xs text-muted-foreground" data-testid="templated-rows-plain-hint">
+    <p
+      v-if="rows.some(canTogglePrivate)"
+      class="text-xs text-muted-foreground"
+      data-testid="templated-rows-plain-hint"
+    >
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Lock, LockOpen, X } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -124,36 +158,44 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 
 import AgendaTemplateChoices from './AgendaTemplateChoices.vue';
-import PendingAgendaPicker from './PendingAgendaPicker.vue';
 import type { AgendaTemplateSchema } from './agendaTemplates';
+import PendingAgendaPicker from './PendingAgendaPicker.vue';
 import { filledTemplatedRows, newAgendaRow, type TemplatedAgendaRow } from './templatedAgendaRows';
 
-const props = withDefaults(defineProps<{
-  schemas: AgendaTemplateSchema[];
-  /** Items other bodies passed on to this one. */
-  pending?: PendingAgendaItems | null;
-  /** Server errors for the rows, keyed `{errorPrefix}.{index}.{field}`. */
-  errors?: Partial<Record<string, string>>;
-  errorPrefix?: string;
-}>(), {
-  pending: null,
-  errors: () => ({}),
-  errorPrefix: 'templateData',
-});
+const props = withDefaults(
+  defineProps<{
+    schemas: AgendaTemplateSchema[];
+    /** Items other bodies passed on to this one. */
+    pending?: PendingAgendaItems | null;
+    /** Server errors for the rows, keyed `{errorPrefix}.{index}.{field}`. */
+    errors?: Partial<Record<string, string>>;
+    errorPrefix?: string;
+  }>(),
+  {
+    pending: null,
+    errors: () => ({}),
+    errorPrefix: 'templateData',
+  },
+);
 
 const rows = defineModel<TemplatedAgendaRow[]>({ required: true });
 
-const schemaOf = (row: TemplatedAgendaRow) => (row.kind === 'template'
-  ? [...props.schemas, ...(props.pending?.schemas ?? [])].find(schema => schema.key === row.template)
-  : undefined);
+const schemaOf = (row: TemplatedAgendaRow) =>
+  row.kind === 'template'
+    ? [...props.schemas, ...(props.pending?.schemas ?? [])].find(
+        (schema) => schema.key === row.template,
+      )
+    : undefined;
 
 // What identifies the item, and whatever the server requires; the rest is filled in on the item after the sitting.
 const identityFields = (row: TemplatedAgendaRow) => {
   const schema = schemaOf(row);
-  return schema?.fields.filter(field => field.group === null || field.required) ?? [];
+  return schema?.fields.filter((field) => field.group === null || field.required) ?? [];
 };
-const textFields = (row: TemplatedAgendaRow) => identityFields(row).filter(field => field.kind !== 'select');
-const selectFields = (row: TemplatedAgendaRow) => identityFields(row).filter(field => field.kind === 'select');
+const textFields = (row: TemplatedAgendaRow) =>
+  identityFields(row).filter((field) => field.kind !== 'select');
+const selectFields = (row: TemplatedAgendaRow) =>
+  identityFields(row).filter((field) => field.kind === 'select');
 
 const replace = (index: number, row: TemplatedAgendaRow) => {
   rows.value = rows.value.map((current, i) => (i === index ? row : current));
@@ -172,7 +214,8 @@ const setTitle = (index: number, title: string) => {
   replace(index, { ...row, title });
 };
 
-const canTogglePrivate = (row: TemplatedAgendaRow) => row.kind === 'other' || !schemaOf(row)?.always_private;
+const canTogglePrivate = (row: TemplatedAgendaRow) =>
+  row.kind === 'other' || !schemaOf(row)?.always_private;
 
 const togglePrivate = (index: number) => {
   const row = rows.value[index];
@@ -181,7 +224,10 @@ const togglePrivate = (index: number) => {
 };
 
 const add = (template: string | null) => {
-  rows.value = [...rows.value, newAgendaRow(props.schemas.find(schema => schema.key === template) ?? null)];
+  rows.value = [
+    ...rows.value,
+    newAgendaRow(props.schemas.find((schema) => schema.key === template) ?? null),
+  ];
 };
 
 const remove = (index: number) => {
@@ -191,7 +237,7 @@ const remove = (index: number) => {
 // Blank rows are dropped before posting, so the server numbers rows by their place among the filled ones.
 const payloadIndex = computed(() => {
   const filled = filledTemplatedRows(rows.value);
-  return rows.value.map(row => filled.indexOf(row));
+  return rows.value.map((row) => filled.indexOf(row));
 });
 
 const errorFor = (index: number, key: string) => {
@@ -205,8 +251,10 @@ const rowErrors = (index: number) => {
   if (!row || position === -1) return [];
 
   return [
-    ...identityFields(row).map(field => errorFor(index, field.key)),
-    ...['agendaItemTitles', 'templates', 'originItemIds', props.errorPrefix].map(list => props.errors[`${list}.${position}`]),
+    ...identityFields(row).map((field) => errorFor(index, field.key)),
+    ...['agendaItemTitles', 'templates', 'originItemIds', props.errorPrefix].map(
+      (list) => props.errors[`${list}.${position}`],
+    ),
   ].filter((message): message is string => Boolean(message));
 };
 </script>

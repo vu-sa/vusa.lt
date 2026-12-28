@@ -8,12 +8,15 @@ import { storyLocale } from './storyLocale';
  * and so do props passed as a function.
  * The mock is shared, so on a Docs page the last rendered story's props win.
  */
-export function withPageProps(pageProps: Record<string, unknown> | (() => Record<string, unknown>), url?: string): Decorator {
+export function withPageProps(
+  pageProps: Record<string, unknown> | (() => Record<string, unknown>),
+  url?: string,
+): Decorator {
   return (story) => {
     const props = typeof pageProps === 'function' ? pageProps() : pageProps;
     usePage.mockImplementation(() => ({
       ...(url ? { url } : {}),
-      props: { ...props, app: { ...props.app as object | undefined, locale: storyLocale.value } },
+      props: { ...props, app: { ...(props.app as object | undefined), locale: storyLocale.value } },
     }));
 
     return story();

@@ -26,6 +26,13 @@ export const Create = meta.story();
 
 export const Edit = meta.story({
   args: {
-    mailingList: { id: 'list-1', address: 'atstovai@vusa.lt', display_name: 'Studentų atstovai', description: 'Visi VU studentų atstovai.', tenant: tenants[0], ...timestamps } as never,
+    mailingList: {
+      id: 'list-1',
+      address: 'atstovai@vusa.lt',
+      display_name: 'Studentų atstovai',
+      description: 'Visi VU studentų atstovai.',
+      tenant: tenants[0],
+      ...timestamps,
+    } as never,
   },
 });

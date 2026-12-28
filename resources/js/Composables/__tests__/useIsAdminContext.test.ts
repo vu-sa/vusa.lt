@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
+import { describe, it, expect, vi } from 'vite-plus/test';
 
 import { useIsAdminContext } from '@/Composables/useIsAdminContext';
 import { createMockPage } from '@/tests/helpers/createMockPage';

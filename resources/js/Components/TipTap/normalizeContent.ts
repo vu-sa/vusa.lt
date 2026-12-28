@@ -13,7 +13,10 @@
 export function normalizeContent(
   value: string | Record<string, unknown> | null,
 ): string | Record<string, unknown> {
-  if (!value || (typeof value === 'object' && (Object.keys(value).length === 0 || isEmptyDoc(value)))) {
+  if (
+    !value ||
+    (typeof value === 'object' && (Object.keys(value).length === 0 || isEmptyDoc(value)))
+  ) {
     return '';
   }
 

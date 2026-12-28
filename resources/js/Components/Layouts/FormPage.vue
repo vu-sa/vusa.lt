@@ -1,10 +1,6 @@
 <template>
   <div
-    :class="[
-      'mx-auto w-full',
-      mode === 'view' ? 'pb-8' : 'pb-28 md:pb-12',
-      containerWidthClass,
-    ]"
+    :class="['mx-auto w-full', mode === 'view' ? 'pb-8' : 'pb-28 md:pb-12', containerWidthClass]"
     data-slot="form-page"
   >
     <Head>
@@ -19,15 +15,22 @@
           :href="backHref"
           class="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-brand"
         >
-          <span class="flex size-9 items-center justify-center rounded-md border border-(--button-outline-border) bg-(--button-outline-fill) backdrop-blur-sm transition-colors group-hover:border-(--button-outline-hover-border) group-hover:bg-(--button-outline-hover-fill) group-active:bg-(--button-outline-active-fill) pointer-coarse:size-11">
+          <span
+            class="flex size-9 items-center justify-center rounded-md border border-(--button-outline-border) bg-(--button-outline-fill) backdrop-blur-sm transition-colors group-hover:border-(--button-outline-hover-border) group-hover:bg-(--button-outline-hover-fill) group-active:bg-(--button-outline-active-fill) pointer-coarse:size-11"
+          >
             <ArrowLeft class="size-4" />
           </span>
-          <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ backLabel ?? $t('common.go_back') }}</span>
+          <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{
+            backLabel ?? $t('common.go_back')
+          }}</span>
         </Link>
 
         <div class="min-w-0 flex-1 border-l border-border pl-3">
-          <div class="flex items-center gap-2 min-w-0">
-            <p class="truncate text-sm font-semibold text-foreground" data-testid="form-page-bar-title">
+          <div class="flex min-w-0 items-center gap-2">
+            <p
+              class="truncate text-sm font-semibold text-foreground"
+              data-testid="form-page-bar-title"
+            >
               <slot name="bar-title">
                 {{ barTitle ?? title }}
               </slot>
@@ -46,7 +49,13 @@
             :subject-type="activitySubject.type"
             :subject-id="String(activitySubject.id)"
           />
-          <Button v-if="publicUrl" as-child variant="outline" size="sm" class="hidden sm:inline-flex">
+          <Button
+            v-if="publicUrl"
+            as-child
+            variant="outline"
+            size="sm"
+            class="hidden sm:inline-flex"
+          >
             <a :href="publicUrl" target="_blank" rel="noopener noreferrer">
               <Eye class="size-4" />
               {{ $t('Peržiūrėti viešai') }}
@@ -81,24 +90,38 @@
       ]"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <EntityTypeMark v-if="entityType" :type="entityType" size="sm" class="text-xs font-semibold u-caps" />
+        <EntityTypeMark
+          v-if="entityType"
+          :type="entityType"
+          size="sm"
+          class="text-xs u-caps font-semibold"
+        />
         <span v-if="entityType" class="h-3 border-l border-border" aria-hidden="true" />
         <p class="text-xs u-caps text-brand" data-testid="form-page-eyebrow">
-          {{ mode === 'create' ? $t('Kuri naują') : mode === 'view' ? $t('Peržiūri') : $t('Redaguoji') }}
+          {{
+            mode === 'create'
+              ? $t('Kuri naują')
+              : mode === 'view'
+                ? $t('Peržiūri')
+                : $t('Redaguoji')
+          }}
         </p>
       </div>
 
-      <h1 class="u-display text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl">
+      <h1 class="u-display text-4xl leading-[1.08] text-balance text-foreground sm:text-5xl">
         <slot name="title">
           {{ title }}
         </slot>
       </h1>
-      <p v-if="lead" class="max-w-xl text-pretty leading-relaxed text-muted-foreground">
+      <p v-if="lead" class="max-w-xl leading-relaxed text-pretty text-muted-foreground">
         {{ lead }}
       </p>
       <DocsLink v-if="docsHref" :href="docsHref" />
 
-      <div v-if="availableLocales.length > 1 || $slots['locale-addon']" class="flex flex-wrap items-center gap-3 pt-2">
+      <div
+        v-if="availableLocales.length > 1 || $slots['locale-addon']"
+        class="flex flex-wrap items-center gap-3 pt-2"
+      >
         <FormLocaleSwitch
           v-if="availableLocales.length > 1"
           :locale="currentLocale"
@@ -118,7 +141,7 @@
       ref="summary"
       role="alert"
       tabindex="-1"
-      class="mt-8 scroll-mt-[calc(var(--shell-chrome-height,0px)+1rem)] rounded-md border border-status-danger/20 bg-status-danger-surface/75 p-4 text-status-danger outline-none backdrop-blur-sm [.a11y-contrast_&]:bg-status-danger-surface [.a11y-contrast_&]:backdrop-blur-none"
+      class="mt-8 scroll-mt-[calc(var(--shell-chrome-height,0px)+1rem)] rounded-md border border-status-danger/20 bg-status-danger-surface/75 p-4 text-status-danger backdrop-blur-sm outline-none [.a11y-contrast_&]:bg-status-danger-surface [.a11y-contrast_&]:backdrop-blur-none"
       data-testid="form-page-errors"
     >
       <p class="text-sm font-semibold">
@@ -140,10 +163,7 @@
     <form
       :id="formId"
       ref="formEl"
-      :class="[
-        'mt-8',
-        $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12',
-      ]"
+      :class="['mt-8', $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12']"
       @submit.prevent="mode !== 'view' && submit()"
     >
       <div class="flex min-w-0 flex-col gap-8" data-slot="form-page-main">
@@ -153,20 +173,24 @@
 
         <slot />
 
-        <details
-          v-if="$slots['advanced']"
-          class="group border-t border-border pt-6"
-        >
-          <summary class="u-touch flex cursor-pointer items-center justify-between text-sm font-semibold text-foreground select-none">
+        <details v-if="$slots['advanced']" class="group border-t border-border pt-6">
+          <summary
+            class="flex cursor-pointer items-center justify-between text-sm font-semibold text-foreground select-none u-touch"
+          >
             <span>{{ $t('Papildomi nustatymai') }}</span>
-            <ChevronDown class="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+            <ChevronDown
+              class="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+            />
           </summary>
           <div class="mt-6 space-y-6">
             <slot name="advanced" />
           </div>
         </details>
 
-        <div v-if="$slots['danger-zone'] && !$slots.aside" class="border-t border-destructive/20 pt-8">
+        <div
+          v-if="$slots['danger-zone'] && !$slots.aside"
+          class="border-t border-destructive/20 pt-8"
+        >
           <slot name="danger-zone" />
         </div>
       </div>
@@ -176,7 +200,8 @@
         :class="[
           'flex min-w-0 flex-col gap-6',
           // The negative margin lets it use the page's bottom padding, or the end of the page pushes it under the top bar.
-          stickyAside && 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:-mb-36 lg:self-start',
+          stickyAside &&
+            'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:-mb-36 lg:self-start',
         ]"
         data-testid="form-page-aside"
       >
@@ -184,7 +209,11 @@
 
         <ModelTimestamps :created-at :updated-at data-testid="form-page-meta" />
 
-        <div v-if="$slots['danger-zone']" class="flex flex-col gap-3" data-testid="form-page-danger-zone">
+        <div
+          v-if="$slots['danger-zone']"
+          class="flex flex-col gap-3"
+          data-testid="form-page-danger-zone"
+        >
           <slot name="danger-zone" />
         </div>
       </aside>
@@ -204,12 +233,7 @@
         <SaveState v-if="saveState" :state="saveState" />
         <span v-else />
 
-        <Button
-          variant="brand"
-          type="submit"
-          :form="formId"
-          :disabled="processing || disabled"
-        >
+        <Button variant="brand" type="submit" :form="formId" :disabled="processing || disabled">
           <Loader2 v-if="processing" class="size-4 animate-spin" />
           <Save v-else class="size-4" />
           {{ saveLabel ?? $t('common.save') }}
@@ -221,83 +245,99 @@
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, ChevronDown, Eye, Loader2, Save } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
-import { computed, h, nextTick, onUnmounted, ref, useId, watch, type FunctionalComponent } from 'vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import {
+  computed,
+  h,
+  nextTick,
+  onUnmounted,
+  ref,
+  useId,
+  watch,
+  type FunctionalComponent,
+} from 'vue';
 
-import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import DocsLink from '@/Components/Patterns/DocsLink.vue';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
-import { Button } from '@/Components/ui/button';
-import { SHELL_FORM_BAR_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
-import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import FormRequiredNote from '@/Components/Patterns/FormRequiredNote.vue';
 import ModelTimestamps from '@/Components/Patterns/ModelTimestamps.vue';
+import { Button } from '@/Components/ui/button';
+import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
+import {
+  SHELL_FORM_BAR_ID,
+  SHELL_MOBILE_ACTIONS_ID,
+  useShellFocus,
+} from '@/Composables/useShellFocus';
 import type { ModelEnum } from '@/Types/enums';
 
-const props = withDefaults(defineProps<{
-  title: string;
-  /** The bar's (and tab's) title when it should state the saved record while `title` follows the fields. */
-  barTitle?: string;
-  headTitle?: string;
-  lead?: string;
-  /** The guide page that walks through this form's job, from `useDocsHref()`. */
-  docsHref?: string;
-  entityType?: ModelEnum | string;
-  backHref?: string;
-  backLabel?: string;
-  saveLabel?: string;
-  processing?: boolean;
-  dirty?: boolean;
-  /** Follows "Neišsaugota", e.g. that a private copy is kept. */
-  dirtyNote?: string;
-  disabled?: boolean;
-  errors?: Record<string, string>;
-  /** Maps an error key (`name.lt`) to the id of the field it belongs to, when they differ. */
-  fieldIds?: Record<string, string>;
-  /** `create` says "Kuri naują" and never claims anything is already saved. */
-  mode?: 'create' | 'edit' | 'view';
-  locale?: 'lt' | 'en';
-  /** Opt-in: the switch only emits `update:locale`, so it is dead unless the form binds `v-model:locale`. */
-  availableLocales?: Array<'lt' | 'en'>;
-  missingLocaleCounts?: Record<string, number>;
-  /** Width of a single-column form; a form with an `#aside` is always `6xl`. */
-  maxWidth?: '2xl' | '4xl' | '5xl' | 'full';
-  /** Where visitors see this record; adds "Peržiūrėti viešai" to the bar. */
-  publicUrl?: string;
-  /** Adds the change-history sheet to the bar. */
-  activitySubject?: { type: string; id: number | string };
-  /** Record facts listed at the end of the `#aside`. */
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  requiredNote?: boolean | string;
-  /** Keeps the `#aside` in view beside a longer main column, e.g. for a live preview. */
-  stickyAside?: boolean;
-}>(), {
-  barTitle: undefined,
-  headTitle: undefined,
-  lead: undefined,
-  docsHref: undefined,
-  entityType: undefined,
-  backHref: undefined,
-  backLabel: undefined,
-  saveLabel: undefined,
-  dirtyNote: undefined,
-  errors: () => ({}),
-  fieldIds: () => ({}),
-  mode: 'edit',
-  locale: 'lt',
-  availableLocales: () => [],
-  missingLocaleCounts: () => ({}),
-  maxWidth: '2xl',
-  publicUrl: undefined,
-  activitySubject: undefined,
-  createdAt: undefined,
-  updatedAt: undefined,
-  requiredNote: false,
-});
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    /** The bar's (and tab's) title when it should state the saved record while `title` follows the fields. */
+    barTitle?: string;
+    headTitle?: string;
+    lead?: string;
+    /** The guide page that walks through this form's job, from `useDocsHref()`. */
+    docsHref?: string;
+    entityType?: ModelEnum | string;
+    backHref?: string;
+    backLabel?: string;
+    saveLabel?: string;
+    processing?: boolean;
+    dirty?: boolean;
+    /** Follows "Neišsaugota", e.g. that a private copy is kept. */
+    dirtyNote?: string;
+    disabled?: boolean;
+    errors?: Record<string, string>;
+    /** Maps an error key (`name.lt`) to the id of the field it belongs to, when they differ. */
+    fieldIds?: Record<string, string>;
+    /** `create` says "Kuri naują" and never claims anything is already saved. */
+    mode?: 'create' | 'edit' | 'view';
+    locale?: 'lt' | 'en';
+    /** Opt-in: the switch only emits `update:locale`, so it is dead unless the form binds `v-model:locale`. */
+    availableLocales?: Array<'lt' | 'en'>;
+    missingLocaleCounts?: Record<string, number>;
+    /** Width of a single-column form; a form with an `#aside` is always `6xl`. */
+    maxWidth?: '2xl' | '4xl' | '5xl' | 'full';
+    /** Where visitors see this record; adds "Peržiūrėti viešai" to the bar. */
+    publicUrl?: string;
+    /** Adds the change-history sheet to the bar. */
+    activitySubject?: { type: string; id: number | string };
+    /** Record facts listed at the end of the `#aside`. */
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    requiredNote?: boolean | string;
+    /** Keeps the `#aside` in view beside a longer main column, e.g. for a live preview. */
+    stickyAside?: boolean;
+  }>(),
+  {
+    barTitle: undefined,
+    headTitle: undefined,
+    lead: undefined,
+    docsHref: undefined,
+    entityType: undefined,
+    backHref: undefined,
+    backLabel: undefined,
+    saveLabel: undefined,
+    dirtyNote: undefined,
+    errors: () => ({}),
+    fieldIds: () => ({}),
+    mode: 'edit',
+    locale: 'lt',
+    availableLocales: () => [],
+    missingLocaleCounts: () => ({}),
+    maxWidth: '2xl',
+    publicUrl: undefined,
+    activitySubject: undefined,
+    createdAt: undefined,
+    updatedAt: undefined,
+    requiredNote: false,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'submit'): void;
@@ -305,9 +345,9 @@ const emit = defineEmits<{
 }>();
 
 const slots = defineSlots<{
-  'default'?: () => unknown;
-  'aside'?: () => unknown;
-  'advanced'?: () => unknown;
+  default?: () => unknown;
+  aside?: () => unknown;
+  advanced?: () => unknown;
   'required-note'?: () => unknown;
   /** Below the fields; in a two-column form, at the end of the `#aside`. */
   'danger-zone'?: () => unknown;
@@ -365,20 +405,25 @@ const SaveState: FunctionalComponent<{ state: SaveStateKind }> = ({ state }) => 
     saved: $t('Visi pakeitimai išsaugoti'),
   }[state];
 
-  return h('span', {
-    'class': [
-      'flex items-center gap-1.5 text-xs',
-      // The dot carries the colour: orange text would be too faint on the bar's winter glass.
-      state === 'dirty' ? 'text-foreground' : 'text-muted-foreground',
+  return h(
+    'span',
+    {
+      class: [
+        'flex items-center gap-1.5 text-xs',
+        // The dot carries the colour: orange text would be too faint on the bar's winter glass.
+        state === 'dirty' ? 'text-foreground' : 'text-muted-foreground',
+      ],
+      role: 'status',
+      'aria-live': 'polite',
+      'data-save-state': state,
+    },
+    [
+      state === 'saving' && h(Loader2, { class: 'size-3 animate-spin' }),
+      state === 'dirty' &&
+        h('span', { class: 'size-1.5 bg-status-attention motion-safe:animate-pulse' }),
+      label,
     ],
-    'role': 'status',
-    'aria-live': 'polite',
-    'data-save-state': state,
-  }, [
-    state === 'saving' && h(Loader2, { class: 'size-3 animate-spin' }),
-    state === 'dirty' && h('span', { class: 'size-1.5 bg-status-attention motion-safe:animate-pulse' }),
-    label,
-  ]);
+  );
 };
 
 const currentLocale = computed(() => props.locale);
@@ -395,11 +440,15 @@ const formId = `form-page-${useId()}`;
 const summary = ref<HTMLElement | null>(null);
 
 /** In this order, so a toolbar button never wins over the field it belongs to. */
-const CONTROLS = ['[contenteditable="true"]', 'input:not([type="hidden"]), select, textarea', 'button, [tabindex="0"]'];
+const CONTROLS = [
+  '[contenteditable="true"]',
+  'input:not([type="hidden"]), select, textarea',
+  'button, [tabindex="0"]',
+];
 
 const focusField = async (key: string) => {
   // `title.en` has a field only while the form shows English.
-  const keyLocale = props.availableLocales.find(locale => key.endsWith(`.${locale}`));
+  const keyLocale = props.availableLocales.find((locale) => key.endsWith(`.${locale}`));
   if (keyLocale && keyLocale !== props.locale) {
     setLocale(keyLocale);
     await nextTick();
@@ -407,16 +456,19 @@ const focusField = async (key: string) => {
   }
 
   const id = props.fieldIds[key] ?? key;
-  const field = document.getElementById(id)
-    ?? document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`)
+  const field =
+    document.getElementById(id) ??
+    document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`) ??
     // A picker may not carry the id itself; its label still names the field.
-    ?? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.closest<HTMLElement>('[data-slot="form-field"]');
+    document
+      .querySelector(`label[for="${CSS.escape(id)}"]`)
+      ?.closest<HTMLElement>('[data-slot="form-field"]');
 
   if (field) {
     field.scrollIntoView({ block: 'center' });
     const inside = field.matches(CONTROLS.join(', '))
       ? undefined
-      : CONTROLS.map(selector => field.querySelector<HTMLElement>(selector)).find(Boolean);
+      : CONTROLS.map((selector) => field.querySelector<HTMLElement>(selector)).find(Boolean);
     (inside ?? field).focus({ preventScroll: true });
   }
 };
@@ -430,16 +482,19 @@ const submit = () => {
   emit('submit');
 };
 
-watch(() => [props.processing, Object.keys(props.errors).join('|')] as const, async ([processing, keys], [wasProcessing]) => {
-  if (!awaitingSave || processing || (!keys && !wasProcessing)) {
-    return;
-  }
+watch(
+  () => [props.processing, Object.keys(props.errors).join('|')] as const,
+  async ([processing, keys], [wasProcessing]) => {
+    if (!awaitingSave || processing || (!keys && !wasProcessing)) {
+      return;
+    }
 
-  awaitingSave = false;
-  await nextTick();
-  summary.value?.scrollIntoView({ block: 'start', behavior: preferredScrollBehavior() });
-  summary.value?.focus({ preventScroll: true });
-});
+    awaitingSave = false;
+    await nextTick();
+    summary.value?.scrollIntoView({ block: 'start', behavior: preferredScrollBehavior() });
+    summary.value?.focus({ preventScroll: true });
+  },
+);
 
 const formEl = ref<HTMLFormElement | null>(null);
 
@@ -452,8 +507,12 @@ useEventListener(formEl, 'keydown', (event: KeyboardEvent) => {
     }
   }
   // Esc only leaves the field, never the page; an open combobox or suggestion list closes first.
-  else if (event.key === 'Escape' && !event.defaultPrevented && event.target instanceof HTMLElement
-    && event.target.getAttribute('aria-expanded') !== 'true') {
+  else if (
+    event.key === 'Escape' &&
+    !event.defaultPrevented &&
+    event.target instanceof HTMLElement &&
+    event.target.getAttribute('aria-expanded') !== 'true'
+  ) {
     event.target.blur();
   }
 });

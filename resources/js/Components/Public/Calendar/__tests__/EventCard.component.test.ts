@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { Link, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 
 import EventCard from '@/Components/Public/Calendar/EventCard.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -41,7 +41,9 @@ describe('Calendar/EventCard.vue', () => {
   });
 
   it('shows a remote badge instead of a location for a remote event, even if location is set', () => {
-    const wrapper = mountCard({ event: makeEvent({ is_remote: true, location: 'Should not show' }) });
+    const wrapper = mountCard({
+      event: makeEvent({ is_remote: true, location: 'Should not show' }),
+    });
 
     expect(wrapper.text()).toContain('Nuotolinis renginys');
     expect(wrapper.text()).not.toContain('Should not show');
@@ -89,7 +91,9 @@ describe('Calendar/EventCard.vue', () => {
       event: makeEvent({ public_url: 'https://vusa.lt/lt/kalendorius/renginio-pavadinimas' }),
     });
 
-    expect(wrapper.find('a[href="https://vusa.lt/lt/kalendorius/renginio-pavadinimas"]').exists()).toBe(true);
+    expect(
+      wrapper.find('a[href="https://vusa.lt/lt/kalendorius/renginio-pavadinimas"]').exists(),
+    ).toBe(true);
     expect(wrapper.html()).not.toContain('calendar.event?calendar=1');
   });
 
@@ -100,19 +104,28 @@ describe('Calendar/EventCard.vue', () => {
   });
 
   it('keeps same-origin public navigation in Inertia by default', () => {
-    const wrapper = mountCard({ event: makeEvent({ public_url: `${window.location.origin}/lt/renginys` }) });
+    const wrapper = mountCard({
+      event: makeEvent({ public_url: `${window.location.origin}/lt/renginys` }),
+    });
 
     expect(wrapper.findAllComponents(Link)).toHaveLength(3);
   });
 
-  it.each(['upcoming', 'past'])('uses native links throughout the %s variant when Inertia is disabled', (variant) => {
-    const wrapper = mountCard({
-      event: makeEvent({ public_url: `${window.location.origin}/lt/renginys` }),
-      inertia: false,
-      variant,
-    });
+  it.each(['upcoming', 'past'])(
+    'uses native links throughout the %s variant when Inertia is disabled',
+    (variant) => {
+      const wrapper = mountCard({
+        event: makeEvent({ public_url: `${window.location.origin}/lt/renginys` }),
+        inertia: false,
+        variant,
+      });
 
-    expect(wrapper.findComponent(Link).exists()).toBe(false);
-    expect(wrapper.findAll('a').every(link => link.attributes('href') === `${window.location.origin}/lt/renginys`)).toBe(true);
-  });
+      expect(wrapper.findComponent(Link).exists()).toBe(false);
+      expect(
+        wrapper
+          .findAll('a')
+          .every((link) => link.attributes('href') === `${window.location.origin}/lt/renginys`),
+      ).toBe(true);
+    },
+  );
 });

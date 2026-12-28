@@ -2,12 +2,20 @@
   <div class="flex flex-col gap-4">
     <Field>
       <FieldLabel>{{ $t('rich-content.eyebrow') }}</FieldLabel>
-      <Input v-model="modelValue!.eyebrow" type="text" :placeholder="$t('rich-content.example_eyebrow')" />
+      <Input
+        v-model="modelValue!.eyebrow"
+        type="text"
+        :placeholder="$t('rich-content.example_eyebrow')"
+      />
     </Field>
 
     <Field>
       <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-      <Input v-model="modelValue!.title" type="text" :placeholder="$t('rich-content.example_title')" />
+      <Input
+        v-model="modelValue!.title"
+        type="text"
+        :placeholder="$t('rich-content.example_title')"
+      />
     </Field>
 
     <InstitutionListOptionsFields v-model="options" />
@@ -17,9 +25,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 
-import type { InstitutionList } from '@/Types/contentParts';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
+import type { InstitutionList } from '@/Types/contentParts';
 
 import InstitutionListOptionsFields from './InstitutionListOptionsFields.vue';
 

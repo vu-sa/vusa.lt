@@ -4,7 +4,10 @@
     :class="[ROW_PADDING_CLASS, !notification.read_at && 'bg-(--inset)']"
     data-slot="notification-row"
     @navigate="markRead"
-    @select="key => key === 'read' ? emit('markAsRead', notification.id) : emit('delete', notification.id)"
+    @select="
+      (key) =>
+        key === 'read' ? emit('markAsRead', notification.id) : emit('delete', notification.id)
+    "
   >
     <template #lead>
       <EntityTypeMark v-if="modelType" :type="modelType" size="lg" icon-only class="mt-0.5" />
@@ -20,8 +23,14 @@
 
     <div class="space-y-1">
       <p class="flex min-h-5 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-        <span v-if="!notification.read_at" class="size-1.5 shrink-0 rounded-sm bg-brand-fill" aria-hidden="true" />
-        <span class="text-2xs font-semibold uppercase tracking-wide text-brand">{{ categoryTag }}</span>
+        <span
+          v-if="!notification.read_at"
+          class="size-1.5 shrink-0 rounded-sm bg-brand-fill"
+          aria-hidden="true"
+        />
+        <span class="text-2xs font-semibold tracking-wide text-brand uppercase">{{
+          categoryTag
+        }}</span>
         <time :datetime="notification.created_at">{{ formattedTime }}</time>
       </p>
 
@@ -31,12 +40,21 @@
           :src="notification.data.subject.image"
           :alt="notification.data.subject.name"
           class="size-5 shrink-0 object-cover"
-        >
+        />
         <h2
           class="line-clamp-2 text-sm leading-snug text-pretty"
-          :class="notification.read_at ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
+          :class="
+            notification.read_at
+              ? 'font-medium text-muted-foreground'
+              : 'font-semibold text-foreground'
+          "
         >
-          <NotificationLink v-if="url" :href="url" class="transition-colors hover:text-brand" @click="markRead">
+          <NotificationLink
+            v-if="url"
+            :href="url"
+            class="transition-colors hover:text-brand"
+            @click="markRead"
+          >
             {{ title }}
           </NotificationLink>
           <span v-else>{{ title }}</span>
@@ -47,26 +65,36 @@
         {{ message }}
       </p>
 
-      <p v-if="excerpt" class="line-clamp-3 border-l-2 border-border pl-2 text-sm text-muted-foreground" data-slot="notification-excerpt">
+      <p
+        v-if="excerpt"
+        class="line-clamp-3 border-l-2 border-border pl-2 text-sm text-muted-foreground"
+        data-slot="notification-excerpt"
+      >
         {{ excerpt }}
       </p>
 
       <ContextFacts v-if="context.length" class="mt-2" data-slot="notification-context">
-        <ContextFact v-for="row in context" :key="row.label" :label="row.label" :value="row.value" />
+        <ContextFact
+          v-for="row in context"
+          :key="row.label"
+          :label="row.label"
+          :value="row.value"
+        />
       </ContextFacts>
     </div>
   </CollectionRow>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import NotificationLink from '@/Components/Notifications/NotificationLink.vue';
 import { ContextFact, ContextFacts } from '@/Components/Patterns';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { markNotificationRead } from '@/Composables/markNotificationRead';
 import {
   getNotificationIcon,
   getNotificationFamily,
@@ -79,9 +107,8 @@ import {
   formatNotificationTime,
   type Notification,
 } from '@/Composables/useNotificationFormatting';
-import NotificationLink from '@/Components/Notifications/NotificationLink.vue';
-import { markNotificationRead } from '@/Composables/markNotificationRead';
 import { familyStyle } from '@/Constants/entityTypes';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 import { notificationRowActions } from './notificationRowActions';
 

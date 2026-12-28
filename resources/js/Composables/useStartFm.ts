@@ -2,10 +2,7 @@ import { inject, onScopeDispose, provide, ref, shallowRef, type InjectionKey } f
 
 export type StartFmStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'error';
 
-const STREAMS = [
-  'https://eteris.startfm.lt/startfm.mp3',
-  'https://eteris.startfm.lt/startfm.m4a',
-];
+const STREAMS = ['https://eteris.startfm.lt/startfm.mp3', 'https://eteris.startfm.lt/startfm.m4a'];
 
 function createStartFmContext() {
   const isOpen = ref(false);
@@ -72,13 +69,11 @@ function createStartFmContext() {
       if (currentAttempt !== attempt || !isOpen.value) return;
       clearConnectionTimeout();
       status.value = 'playing';
-    }
-    catch (error) {
+    } catch (error) {
       if (currentAttempt !== attempt || !isOpen.value) return;
       if (error instanceof DOMException && error.name === 'NotSupportedError') {
         onError();
-      }
-      else {
+      } else {
         clearConnectionTimeout();
         status.value = 'error';
       }
@@ -98,8 +93,7 @@ function createStartFmContext() {
       attempt++;
       status.value = 'paused';
       audio.value?.pause();
-    }
-    else {
+    } else {
       open();
     }
   }
@@ -144,8 +138,7 @@ function createStartFmContext() {
     if (streamIndex < STREAMS.length - 1) {
       streamIndex++;
       void play();
-    }
-    else {
+    } else {
       clearConnectionTimeout();
       attempt++;
       status.value = 'error';

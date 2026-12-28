@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
 
@@ -33,18 +33,27 @@ describe('useCollectionFilterMemory', () => {
     useCollectionFilterMemory(['state']).remember();
 
     visit('/mano/reservations?search=projektorius');
-    expect(useCollectionFilterMemory(['state']).restore()).toEqual({ decided: true, restored: false });
+    expect(useCollectionFilterMemory(['state']).restore()).toEqual({
+      decided: true,
+      restored: false,
+    });
     expect(search().has('state')).toBe(false);
   });
 
   it('reports a first visit as undecided, so the page may apply its defaults', () => {
-    expect(useCollectionFilterMemory(['state']).restore()).toEqual({ decided: false, restored: false });
+    expect(useCollectionFilterMemory(['state']).restore()).toEqual({
+      decided: false,
+      restored: false,
+    });
   });
 
   it('remembers a cleared list as decided, so the defaults do not come back', () => {
     useCollectionFilterMemory(['state']).remember();
 
-    expect(useCollectionFilterMemory(['state']).restore()).toEqual({ decided: true, restored: false });
+    expect(useCollectionFilterMemory(['state']).restore()).toEqual({
+      decided: true,
+      restored: false,
+    });
   });
 
   it('keeps each page apart and leaves the trash view out', () => {

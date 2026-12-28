@@ -1,17 +1,25 @@
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
+import preview from '#storybook/preview';
 import { at, reservationRecord } from '@/Components/Reservations/reservationStoryFixtures';
 import { inDocsFrame } from '@/mocks/overlayStory';
-import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 
 import ShowResource from './ShowResource.vue';
 
-const { decisionTarget: loan } = reservationRecord({
-  name: 'Studentų konferencija',
-  period: [at(-1, 9), at(2, 17)],
-  items: [{ name: 'Projektorius', state: 'lent', quantity: 2 }],
-}, 'manager');
+const { decisionTarget: loan } = reservationRecord(
+  {
+    name: 'Studentų konferencija',
+    period: [at(-1, 9), at(2, 17)],
+    items: [{ name: 'Projektorius', state: 'lent', quantity: 2 }],
+  },
+  'manager',
+);
 const { id, name, profile_photo_path } = loan.users[0]!;
 const requester = { id, name, profile_photo_path };
 
@@ -23,7 +31,15 @@ const projectorPhoto = '/images/placeholders/projector.webp';
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResource, {
-    states: { available: 'Available', with_photo: 'With photo', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan', managed_loan: 'Manage a current loan', archived: 'Archived' },
+    states: {
+      available: 'Available',
+      with_photo: 'With photo',
+      all_out: 'All out',
+      not_reservable: 'Not reservable',
+      overdue: 'Overdue loan',
+      managed_loan: 'Manage a current loan',
+      archived: 'Archived',
+    },
     props: (args, title) => ({
       resource: {
         id: 'resource-1',
@@ -40,18 +56,50 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         images: args.state === 'with_photo' ? [projectorPhoto] : [],
       },
       availableNow: args.state === 'all_out' ? 0 : 3,
-      currentLoans: args.state === 'overdue'
-        ? [{ id: 1, reservation_id: null, name: null, href: null, quantity: 1, state: 'lent', start_time: Date.now() - 9e8, end_time: Date.now() - 2e8, overdue: true }]
-        : args.state === 'managed_loan'
-          ? [{ id: 2, reservation_id: loan.id, name: loan.name, href: '#', quantity: 2, state: 'lent', start_time: Date.parse(loan.start_time), end_time: Date.parse(loan.end_time), overdue: false, reservation: { ...loan, users: [requester] } }]
-          : [],
+      currentLoans:
+        args.state === 'overdue'
+          ? [
+              {
+                id: 1,
+                reservation_id: null,
+                name: null,
+                href: null,
+                quantity: 1,
+                state: 'lent',
+                start_time: Date.now() - 9e8,
+                end_time: Date.now() - 2e8,
+                overdue: true,
+              },
+            ]
+          : args.state === 'managed_loan'
+            ? [
+                {
+                  id: 2,
+                  reservation_id: loan.id,
+                  name: loan.name,
+                  href: '#',
+                  quantity: 2,
+                  state: 'lent',
+                  start_time: Date.parse(loan.start_time),
+                  end_time: Date.parse(loan.end_time),
+                  overdue: false,
+                  reservation: { ...loan, users: [requester] },
+                },
+              ]
+            : [],
       upcoming: [],
       managers: [],
       history: [],
       reservationCart: null,
-      can: args.state === 'archived'
-        ? { update: false, unarchive: isEditor(args), delete: false, reserve: false }
-        : { update: isEditor(args), unarchive: false, delete: isEditor(args), reserve: args.state !== 'not_reservable' },
+      can:
+        args.state === 'archived'
+          ? { update: false, unarchive: isEditor(args), delete: false, reserve: false }
+          : {
+              update: isEditor(args),
+              unarchive: false,
+              delete: isEditor(args),
+              reserve: args.state !== 'not_reservable',
+            },
     }),
   }),
   title: 'Admin/Resources/Resource',
@@ -89,6 +137,8 @@ export const Archived = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole('button', { name: 'Grąžinti iš archyvo' })).toBeVisible();
-    await expect(canvas.queryByRole('tab', { name: /Užimtumas|Prieinamumas/ })).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('tab', { name: /Užimtumas|Prieinamumas/ }),
+    ).not.toBeInTheDocument();
   },
 });

@@ -2,8 +2,8 @@
   <details :open class="group" data-slot="field-history-disclosure" @toggle="onToggle">
     <summary
       :class="[
-        'u-touch inline-flex cursor-pointer items-center gap-1.5',
-        'text-xs font-semibold uppercase tracking-wide text-foreground/80 hover:text-foreground transition-colors select-none',
+        'inline-flex cursor-pointer items-center gap-1.5 u-touch',
+        'text-xs font-semibold tracking-wide text-foreground/80 uppercase transition-colors select-none hover:text-foreground',
       ]"
     >
       <ChevronDown class="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />

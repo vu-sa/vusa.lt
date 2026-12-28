@@ -2,11 +2,21 @@
   <div class="space-y-1.5" data-slot="inline-search-field">
     <Label v-if="label" :for="inputId" class="text-sm font-medium">{{ label }}</Label>
 
-    <div v-if="selected" class="flex items-center justify-between gap-3 rounded-md border border-border bg-field p-2.5" :data-testid="selectedTestId">
+    <div
+      v-if="selected"
+      class="flex items-center justify-between gap-3 rounded-md border border-border bg-field p-2.5"
+      :data-testid="selectedTestId"
+    >
       <slot name="selected" :hit="selected">
         <SearchHitRow :hit="selected" trailing="none" />
       </slot>
-      <Button type="button" variant="ghost" size="sm" class="u-touch shrink-0" @click="emit('clear')">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        class="shrink-0 u-touch"
+        @click="emit('clear')"
+      >
         <X class="size-4" />
         <span class="sr-only">{{ clearLabel }}</span>
       </Button>
@@ -14,7 +24,9 @@
 
     <slot v-else name="body">
       <div class="relative">
-        <Search class="pointer-events-none absolute z-1 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search
+          class="pointer-events-none absolute top-1/2 left-3 z-1 size-4 -translate-y-1/2 text-muted-foreground"
+        />
         <Input
           :id="inputId"
           v-model="query"
@@ -31,11 +43,20 @@
           @keydown.up.prevent="move(-1)"
           @keydown.enter.prevent="chooseActive"
         />
-        <Loader2 v-if="searching" class="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+        <Loader2
+          v-if="searching"
+          class="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
+        />
       </div>
 
       <!-- Stay in flow so the sheet body scrolls without clipping the results. -->
-      <ul v-if="showList" :id="listId" role="listbox" :aria-label="$t('Paieškos rezultatai')" class="max-h-64 divide-y divide-border overflow-y-auto u-panel">
+      <ul
+        v-if="showList"
+        :id="listId"
+        role="listbox"
+        :aria-label="$t('Paieškos rezultatai')"
+        class="max-h-64 divide-y divide-border overflow-y-auto u-panel"
+      >
         <li
           v-for="(hit, index) in hits"
           :id="optionId(index)"
@@ -70,10 +91,17 @@
           @click="loadMore"
           @keydown.enter.prevent="loadMore"
         >
-          <Loader2 v-if="loadingMore" class="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+          <Loader2
+            v-if="loadingMore"
+            class="size-4 animate-spin text-muted-foreground"
+            aria-hidden="true"
+          />
           {{ moreLabel ?? $t('Rodyti daugiau (:shown iš :total)', { shown: hits.length, total }) }}
         </li>
-        <li v-if="hits.length === 0 && !hasMore && (searching || !hideEmpty)" class="px-3 py-4 text-center text-sm text-muted-foreground">
+        <li
+          v-if="hits.length === 0 && !hasMore && (searching || !hideEmpty)"
+          class="px-3 py-4 text-center text-sm text-muted-foreground"
+        >
           {{ searching ? $t('Ieškoma…') : emptyMessage }}
         </li>
         <slot name="after-hits" />
@@ -86,14 +114,14 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Loader2, Search, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, useId, watch } from 'vue';
 
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 import SearchHitRow from '../Search/SearchHitRow.vue';
 
@@ -132,7 +160,11 @@ const optionId = (index: number) => `inline-search-option-${uid}-${index}`;
 const activeIndex = ref(-1);
 const showList = computed(() => query.value.trim().length >= 2);
 const optionCount = computed(() => props.hits.length + (props.hasMore ? 1 : 0));
-const activeOptionId = computed(() => activeIndex.value >= 0 && activeIndex.value < optionCount.value ? optionId(activeIndex.value) : undefined);
+const activeOptionId = computed(() =>
+  activeIndex.value >= 0 && activeIndex.value < optionCount.value
+    ? optionId(activeIndex.value)
+    : undefined,
+);
 
 watch(query, () => {
   activeIndex.value = -1;
@@ -142,9 +174,12 @@ const move = (step: 1 | -1) => {
   if (!optionCount.value) {
     return;
   }
-  activeIndex.value = activeIndex.value < 0
-    ? (step === 1 ? 0 : optionCount.value - 1)
-    : (activeIndex.value + step + optionCount.value) % optionCount.value;
+  activeIndex.value =
+    activeIndex.value < 0
+      ? step === 1
+        ? 0
+        : optionCount.value - 1
+      : (activeIndex.value + step + optionCount.value) % optionCount.value;
 };
 
 const choose = (hit: NormalizedSearchHit) => {

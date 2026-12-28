@@ -11,7 +11,13 @@ const statusHistory = statusHistoryFor([oneUnitId], [], 30).points;
 
 const alerts = [
   { key: 'news_drafts', label: 'Naujienų juodraščiai', count: 4, href: '/mano/news' },
-  { key: 'future_duty_holders', label: 'Nariai su būsimomis pareigomis', count: 12, href: '/mano/users', quiet: true },
+  {
+    key: 'future_duty_holders',
+    label: 'Nariai su būsimomis pareigomis',
+    count: 12,
+    href: '/mano/users',
+    quiet: true,
+  },
 ];
 
 /** Workspace overview layout (`OverviewPage`), alert rows (`OverviewAlerts`) and section charts. */
@@ -27,7 +33,13 @@ export default meta;
 
 export const FullPage = meta.story({
   render: () => ({
-    components: { InstitutionStatusTrendChart, OverviewAlerts, OverviewPage, OverviewChart, OverviewSection },
+    components: {
+      InstitutionStatusTrendChart,
+      OverviewAlerts,
+      OverviewPage,
+      OverviewChart,
+      OverviewSection,
+    },
     setup: () => ({ alerts, statusHistory }),
     template: `
       <div class="max-w-4xl bg-background p-6 text-foreground">

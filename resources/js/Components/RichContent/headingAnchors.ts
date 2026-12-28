@@ -13,7 +13,7 @@ export function collectHeadingIds(value: unknown, ids = new Set<string>()): Set<
   const record = value as Record<string, unknown>;
   const id = (record.attrs as Record<string, unknown> | undefined)?.id;
   if (record.type === 'heading' && typeof id === 'string' && VALID_ID.test(id)) ids.add(id);
-  Object.values(record).forEach(child => collectHeadingIds(child, ids));
+  Object.values(record).forEach((child) => collectHeadingIds(child, ids));
   return ids;
 }
 
@@ -22,11 +22,17 @@ export function normalizeHeadingAnchors(value: unknown, locked?: Set<string>): v
   const used = new Set<string>();
   function walk(node: unknown) {
     if (!node || typeof node !== 'object') return;
-    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
     const record = node as Record<string, unknown>;
     if (record.type === 'heading') {
       const attrs = (record.attrs ??= {}) as Record<string, unknown>;
-      const old = typeof attrs.id === 'string' && VALID_ID.test(attrs.id) && (!locked || locked.has(attrs.id)) ? attrs.id : '';
+      const old =
+        typeof attrs.id === 'string' && VALID_ID.test(attrs.id) && (!locked || locked.has(attrs.id))
+          ? attrs.id
+          : '';
       const base = old || latinizeId(richText(record)) || 'heading';
       let id = base;
       let suffix = 1;

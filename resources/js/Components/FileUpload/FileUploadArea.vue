@@ -3,10 +3,10 @@
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- dropping is extra; the file input inside takes keyboard and click -->
     <div
       :class="[
-        'relative border-2 border-dashed rounded-lg p-8 text-center transition-colors',
+        'relative rounded-lg border-2 border-dashed p-8 text-center transition-colors',
         isDragOver
           ? 'border-brand bg-brand/5'
-          : 'border-muted-foreground hover:border-brand hover:bg-muted/50'
+          : 'border-muted-foreground hover:border-brand hover:bg-muted/50',
       ]"
       @drop="handleDrop"
       @dragover.prevent
@@ -16,27 +16,25 @@
         ref="fileInput"
         type="file"
         multiple
-        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         :accept="acceptString"
-        aria-label="Įkelk failus"
+        :aria-label="$t('files.ui.upload')"
         @change="handleFileSelect"
-      >
+      />
 
       <div class="flex flex-col items-center gap-3">
         <IFluentCloudArrowUp24Regular class="h-12 w-12 text-muted-foreground" />
         <div>
-          <p class="text-base font-medium text-foreground">
-            Įkelk failus
-          </p>
-          <p class="text-sm text-muted-foreground mt-1">
-            Vilk failus čia arba <span class="text-brand font-medium">spustelėk pasirinkimui</span>
+          <p class="text-base font-medium text-foreground">{{ $t('files.ui.upload') }}</p>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {{ $t('Vilk arba spustelėk') }}
           </p>
           <div class="mt-2 space-y-1">
             <p class="text-xs text-muted-foreground">
-              <span class="font-medium">Palaikomi formatai:</span> {{ formattedExtensions }}
+              {{ formattedExtensions }}
             </p>
             <p class="text-xs text-muted-foreground">
-              <span class="font-medium">Maksimalus dydis:</span> {{ allowedTypes?.maxSizeMB || maxSizeMB }}MB per failą
+              {{ $t('files.ui.max_size', { size: String(allowedTypes?.maxSizeMB || maxSizeMB) }) }}
             </p>
           </div>
         </div>
@@ -47,26 +45,26 @@
     <div v-if="selectedFiles.length > 0" class="space-y-3">
       <div class="flex items-center justify-between">
         <p class="text-sm font-medium text-foreground">
-          Pasirinkti failai ({{ selectedFiles.length }})
+          {{ $t('files.ui.checked') }} ({{ selectedFiles.length }})
         </p>
         <Button variant="outline" size="sm" @click="clearFiles">
-          <IFluentDismiss24Regular class="h-4 w-4 mr-1" />
-          Išvalyti
+          <IFluentDismiss24Regular class="mr-1 h-4 w-4" />
+          {{ $t('common.clear') }}
         </Button>
       </div>
 
-      <div class="space-y-2 max-h-48 overflow-y-auto">
+      <div class="max-h-48 space-y-2 overflow-y-auto">
         <div
           v-for="(file, index) in selectedFiles"
           :key="index"
-          class="flex items-center gap-3 p-3 border border-border u-inset"
+          class="flex items-center gap-3 u-inset border border-border p-3"
         >
           <component
             :is="getFileIcon(file.name)"
-            class="h-8 w-8 text-muted-foreground flex-shrink-0"
+            class="h-8 w-8 flex-shrink-0 text-muted-foreground"
           />
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-foreground truncate">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-foreground">
               {{ file.name }}
             </p>
             <p class="text-xs text-muted-foreground">
@@ -86,19 +84,21 @@
       </div>
 
       <!-- Upload Button -->
-      <div class="flex justify-end items-center pt-2">
+      <div class="flex items-center justify-end pt-2">
         <Button
           :disabled="loading || selectedFiles.length === 0"
           class="min-w-24"
           @click="uploadFiles"
         >
           <div v-if="loading" class="flex items-center gap-2">
-            <div class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            Įkeliama...
+            <div
+              class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+            />
+            {{ $t('Įkeliama') }}…
           </div>
           <div v-else class="flex items-center gap-2">
             <IFluentCloudArrowUp24Regular class="h-4 w-4" />
-            Įkelti
+            {{ $t('common.upload') }}
           </div>
         </Button>
       </div>
@@ -107,11 +107,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref, onMounted, computed } from 'vue';
 
-import { apiRequest } from '@/Composables/apiRequest';
 import { Button } from '@/Components/ui/button';
+import { apiRequest } from '@/Composables/apiRequest';
 import { formatFileSize, getFileIcon } from '@/Utils/fileIcons';
 
 interface AllowedFileTypes {
@@ -138,7 +138,7 @@ const props = withDefaults(defineProps<FileUploadProps>(), {
 });
 
 const emit = defineEmits<{
-  'upload': [files: File[]];
+  upload: [files: File[]];
   'files-selected': [files: File[]];
 }>();
 
@@ -171,7 +171,7 @@ const formattedExtensions = computed(() => {
   if (allowedTypes.value) {
     return (allowedTypes.value.extensions ?? []).join(', ').toUpperCase();
   }
-  return 'Visi formatai';
+  return $t('files.kinds.all');
 });
 
 onMounted(async () => {
@@ -187,11 +187,9 @@ onMounted(async () => {
     if (result.data && Array.isArray(result.data.extensions)) {
       allowedTypes.value = result.data;
     }
-  }
-  catch (error) {
+  } catch (error) {
     console.warn('Could not fetch allowed file types:', error);
-  }
-  finally {
+  } finally {
     loadingAllowedTypes.value = false;
   }
 });
@@ -220,9 +218,10 @@ function addFiles(files: File[]) {
     }
 
     // Resolve allowed extensions: custom filter or server-provided
-    const allowedExts = (props.forceAccept && props.extensions?.length)
-      ? props.extensions.map(e => e.toLowerCase())
-      : (allowedTypes.value?.extensions || undefined);
+    const allowedExts =
+      props.forceAccept && props.extensions?.length
+        ? props.extensions.map((e) => e.toLowerCase())
+        : allowedTypes.value?.extensions || undefined;
 
     if (allowedExts) {
       const fileExtension = file.name.split('.').pop()?.toLowerCase();

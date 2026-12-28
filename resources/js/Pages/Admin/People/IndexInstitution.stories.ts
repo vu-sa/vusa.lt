@@ -31,7 +31,9 @@ const states = {
 
 type State = keyof typeof states;
 
-const twoUnits = institutionRows.map((row, index) => (index === 1 ? { ...row, tenant_id: 2, tenant_ids: [2], tenant_shortname: 'VU SA MIF' } : row));
+const twoUnits = institutionRows.map((row, index) =>
+  index === 1 ? { ...row, tenant_id: 2, tenant_ids: [2], tenant_shortname: 'VU SA MIF' } : row,
+);
 
 /**
  * Staff and representatives use this admin collection to find institutions, check their activity and follow the ones they work with.
@@ -45,7 +47,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: institutionTrash,
-    query: state => ({
+    query: (state) => ({
       view: 'table',
       ...(state === 'noMatch' ? noMatchQuery : {}),
       ...(state === 'trash' ? trashQuery : {}),
@@ -53,15 +55,22 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       ...(state === 'mineEmpty' ? { mine: '1' } : {}),
       ...(state === 'followedEmpty' ? { followed: '1' } : {}),
     }),
-    props: state => ({
-      defaultTenantShortnames: state === 'empty' || state === 'twoUnits' ? [] : tenantScope.defaultTenantShortnames,
+    props: (state) => ({
+      defaultTenantShortnames:
+        state === 'empty' || state === 'twoUnits' ? [] : tenantScope.defaultTenantShortnames,
       deletedCount: institutionTrash.length,
       followedInstitutionIds: state === 'followedEmpty' ? [] : [institutionRows[1]!.id],
       ownInstitutionIds: state === 'mineEmpty' ? [] : [institutionRows[2]!.id],
       attentionInstitutionIds: state === 'attention' ? [institutionRows[3]!.id] : null,
       publicMeetingTypeIds: [1],
     }),
-    routes: state => searchCollection('institutions', state === 'twoUnits' ? twoUnits : institutionRows, state, institutionTrash),
+    routes: (state) =>
+      searchCollection(
+        'institutions',
+        state === 'twoUnits' ? twoUnits : institutionRows,
+        state,
+        institutionTrash,
+      ),
   }),
   title: 'Admin/Institutions/Institution list',
   component: IndexInstitution as Component,
@@ -88,11 +97,15 @@ export const MergeInstitutions = meta.story({
     await userEvent.click(checkboxes[0]!);
     await userEvent.click(checkboxes[1]!);
     await userEvent.click(canvas.getByRole('button', { name: 'Sujungti' }));
-    const dialog = within(await within((canvasElement as HTMLElement).ownerDocument.body).findByRole('dialog'));
+    const dialog = within(
+      await within((canvasElement as HTMLElement).ownerDocument.body).findByRole('dialog'),
+    );
     const submit = dialog.getByRole('button', { name: /^Sujungti$/ });
 
     await expect(submit).toBeDisabled();
-    await userEvent.click(dialog.getByRole('button', { name: new RegExp(institutionRows[0]!.name_lt) }));
+    await userEvent.click(
+      dialog.getByRole('button', { name: new RegExp(institutionRows[0]!.name_lt) }),
+    );
     await expect(submit).toBeEnabled();
   },
 });
@@ -107,6 +120,8 @@ export const MergeBlocked = meta.story({
     }
 
     await expect(canvas.getByRole('button', { name: 'Sujungti' })).toBeDisabled();
-    await expect(canvas.getByText('Institucijos turi priklausyti tam pačiam padaliniui.')).toBeVisible();
+    await expect(
+      canvas.getByText('Institucijos turi priklausyti tam pačiam padaliniui.'),
+    ).toBeVisible();
   },
 });

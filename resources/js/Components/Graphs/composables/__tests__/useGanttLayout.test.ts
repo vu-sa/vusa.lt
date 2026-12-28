@@ -1,13 +1,26 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, ref } from 'vue';
 
 import type { GanttGroupBy } from '@/Components/Graphs/composables/useGanttSettings';
 
 import { resetScrollbarSizeCache } from '../../scrollbarSize';
-import { GANTT_AXIS_HEIGHT, GANTT_ROW_HEIGHT, OVERLAY_SCROLLBAR_CLEARANCE_PX, useGanttLayout, type GanttInstitutionMeta } from '../useGanttLayout';
+import {
+  GANTT_AXIS_HEIGHT,
+  GANTT_ROW_HEIGHT,
+  OVERLAY_SCROLLBAR_CLEARANCE_PX,
+  useGanttLayout,
+  type GanttInstitutionMeta,
+} from '../useGanttLayout';
 
 const institutions: GanttInstitutionMeta[] = [
-  { id: 'senatas', tenant_id: 1, types: [{ id: 't-council', title: 'Taryba' }, { id: 't-senate', title: 'Senatas ir jo komitetai' }] },
+  {
+    id: 'senatas',
+    tenant_id: 1,
+    types: [
+      { id: 't-council', title: 'Taryba' },
+      { id: 't-senate', title: 'Senatas ir jo komitetai' },
+    ],
+  },
   { id: 'kolegija', tenant_id: 2, types: [{ id: 't-council', title: 'Taryba' }] },
   { id: 'untyped', tenant_id: 2, types: [] },
 ];
@@ -16,7 +29,7 @@ function build(groupBy: GanttGroupBy) {
   return useGanttLayout(
     { groupBy: ref(groupBy), height: () => undefined },
     {
-      institutions: computed(() => institutions.map(i => i.id)),
+      institutions: computed(() => institutions.map((i) => i.id)),
       institutionsMeta: () => institutions,
       tenantNames: computed(() => ({ 1: 'VU SA', 2: 'VU SA MIF' })),
     },
@@ -24,26 +37,44 @@ function build(groupBy: GanttGroupBy) {
 }
 
 const outline = (layout: ReturnType<typeof build>) =>
-  layout.layoutRows.value.map(row => (row.type === 'group' ? `# ${row.label}` : String(row.institutionId)));
+  layout.layoutRows.value.map((row) =>
+    row.type === 'group' ? `# ${row.label}` : String(row.institutionId),
+  );
 
 describe('useGanttLayout', () => {
   it('sections by padalinys', () => {
-    expect(outline(build('tenant'))).toEqual(['# VU SA', 'senatas', '# VU SA MIF', 'kolegija', 'untyped']);
+    expect(outline(build('tenant'))).toEqual([
+      '# VU SA',
+      'senatas',
+      '# VU SA MIF',
+      'kolegija',
+      'untyped',
+    ]);
   });
 
   it('sections by type, repeating an institution under each of its types and putting the untyped last', () => {
     const layout = build('type');
 
-    expect(outline(layout)).toEqual(['# Senatas ir jo komitetai', 'senatas', '# Taryba', 'senatas', 'kolegija', '# Be tipo', 'untyped']);
+    expect(outline(layout)).toEqual([
+      '# Senatas ir jo komitetai',
+      'senatas',
+      '# Taryba',
+      'senatas',
+      'kolegija',
+      '# Be tipo',
+      'untyped',
+    ]);
     expect(layout.rowKeysByInstitution.value.get('senatas')).toHaveLength(2);
-    expect(new Set(layout.layoutRows.value.map(row => row.key)).size).toBe(layout.layoutRows.value.length);
+    expect(new Set(layout.layoutRows.value.map((row) => row.key)).size).toBe(
+      layout.layoutRows.value.length,
+    );
   });
 
   it('lists every institution once, without headers, when ungrouped', () => {
     const layout = build('none');
 
     expect(outline(layout)).toEqual(['senatas', 'kolegija', 'untyped']);
-    expect(layout.layoutRows.value.map(row => row.top)).toEqual([0, 28, 56]);
+    expect(layout.layoutRows.value.map((row) => row.top)).toEqual([0, 28, 56]);
   });
 });
 
@@ -60,14 +91,17 @@ describe('useGanttLayout upcoming sections', () => {
     { id: 'met-before', last_meeting_date: new Date(2026, 8, 1).toISOString() },
   ];
 
-  const outlineAt = (at: Date) => outline(useGanttLayout(
-    { groupBy: ref<GanttGroupBy>('upcoming'), height: () => undefined, now: () => at },
-    {
-      institutions: computed(() => upcoming.map(i => i.id)),
-      institutionsMeta: () => upcoming,
-      tenantNames: computed(() => ({})),
-    },
-  ));
+  const outlineAt = (at: Date) =>
+    outline(
+      useGanttLayout(
+        { groupBy: ref<GanttGroupBy>('upcoming'), height: () => undefined, now: () => at },
+        {
+          institutions: computed(() => upcoming.map((i) => i.id)),
+          institutionsMeta: () => upcoming,
+          tenantNames: computed(() => ({})),
+        },
+      ),
+    );
 
   it('sections by when the next meeting is, in time order, then past activity and nothing', () => {
     expect(outlineAt(now)).toEqual([
@@ -92,8 +126,15 @@ describe('useGanttLayout upcoming sections', () => {
 
     expect(lateInMonth).not.toContain('# visak.gantt.upcoming_groups.this_month');
     // Monday the 26th: next week runs 2–8 November.
-    expect(lateInMonth.slice(lateInMonth.indexOf('# visak.gantt.upcoming_groups.next_week'), -1).slice(0, 3))
-      .toEqual(['# visak.gantt.upcoming_groups.next_week', 'later', '# visak.gantt.upcoming_groups.past']);
+    expect(
+      lateInMonth
+        .slice(lateInMonth.indexOf('# visak.gantt.upcoming_groups.next_week'), -1)
+        .slice(0, 3),
+    ).toEqual([
+      '# visak.gantt.upcoming_groups.next_week',
+      'later',
+      '# visak.gantt.upcoming_groups.past',
+    ]);
   });
 });
 
@@ -103,13 +144,23 @@ describe('useGanttLayout height sizing', () => {
     vi.restoreAllMocks();
   });
 
-  const layoutFor = (count: number, options: { groupBy?: GanttGroupBy; height?: string; maxHeight?: number } = {}) => {
-    const items: GanttInstitutionMeta[] = Array.from({ length: count }, (_, i) => ({ id: `inst-${i}`, tenant_id: 1 }));
+  const layoutFor = (
+    count: number,
+    options: { groupBy?: GanttGroupBy; height?: string; maxHeight?: number } = {},
+  ) => {
+    const items: GanttInstitutionMeta[] = Array.from({ length: count }, (_, i) => ({
+      id: `inst-${i}`,
+      tenant_id: 1,
+    }));
 
     return useGanttLayout(
-      { groupBy: ref<GanttGroupBy>(options.groupBy ?? 'none'), height: () => options.height, maxHeight: options.maxHeight },
       {
-        institutions: computed(() => items.map(i => i.id)),
+        groupBy: ref<GanttGroupBy>(options.groupBy ?? 'none'),
+        height: () => options.height,
+        maxHeight: options.maxHeight,
+      },
+      {
+        institutions: computed(() => items.map((i) => i.id)),
         institutionsMeta: () => items,
         tenantNames: computed(() => ({ 1: 'VU SA' })),
       },
@@ -150,7 +201,9 @@ describe('useGanttLayout height sizing', () => {
   it('caps inline containerHeight at maxHeight while keeping naturalHeight uncapped', () => {
     const layout = layoutFor(30, { groupBy: 'none', maxHeight: 400 });
 
-    expect(layout.naturalHeight.value).toBe(30 * GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX);
+    expect(layout.naturalHeight.value).toBe(
+      30 * GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX,
+    );
     expect(layout.containerHeight.value).toBe('400px');
   });
 
@@ -158,6 +211,8 @@ describe('useGanttLayout height sizing', () => {
     const layout = layoutFor(2, { groupBy: 'none', height: '100%' });
 
     expect(layout.containerHeight.value).toBeUndefined();
-    expect(layout.naturalHeight.value).toBe(2 * GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX);
+    expect(layout.naturalHeight.value).toBe(
+      2 * GANTT_ROW_HEIGHT + GANTT_AXIS_HEIGHT + 3 + OVERLAY_SCROLLBAR_CLEARANCE_PX,
+    );
   });
 });

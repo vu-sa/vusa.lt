@@ -45,17 +45,17 @@ užklausą; išjungus bandymą, tikslai ir veiksmai išlieka.
 
 ### Ką sudaro tikslas
 
-| Laukas | Privaloma | Pastabos |
-|---|---|---|
-| Pavadinimas | Taip, bent viena kalba | Iki 255 simbolių |
-| Padalinys | Taip | Tik tas, kuriame gali kurti tikslus |
-| Būsena | Taip | Naujas tikslas – **Planuojamas** |
-| Kadencija | Ne | Numatytoji – dabartinė |
-| Laukiamas rezultatas | Ne | Iš ko suprasi, kad tikslas pasiektas; vienas ar du sakiniai |
-| Aprašymas | Ne | Plačiau apie tikslą |
-| Atsakinga pareigybė | Ne | Tik to paties padalinio pareigybė |
-| Rodomas vusa.lt | Ne | Žr. [Viešas puslapis](#viesas) |
-| Metų įvertinimas | Ne | Pildomas redaguojant, dažniausiai metų pabaigoje |
+| Laukas               | Privaloma              | Pastabos                                                    |
+| -------------------- | ---------------------- | ----------------------------------------------------------- |
+| Pavadinimas          | Taip, bent viena kalba | Iki 255 simbolių                                            |
+| Padalinys            | Taip                   | Tik tas, kuriame gali kurti tikslus                         |
+| Būsena               | Taip                   | Naujas tikslas – **Planuojamas**                            |
+| Kadencija            | Ne                     | Numatytoji – dabartinė                                      |
+| Laukiamas rezultatas | Ne                     | Iš ko suprasi, kad tikslas pasiektas; vienas ar du sakiniai |
+| Aprašymas            | Ne                     | Plačiau apie tikslą                                         |
+| Atsakinga pareigybė  | Ne                     | Tik to paties padalinio pareigybė                           |
+| Rodomas vusa.lt      | Ne                     | Žr. [Viešas puslapis](#viesas)                              |
+| Metų įvertinimas     | Ne                     | Pildomas redaguojant, dažniausiai metų pabaigoje            |
 
 Atsakinga yra **pareigybė**, o ne žmogus: pasikeitus pareigas einančiam nariui, tikslas lieka
 priskirtas tai pačiai pareigybei. Tikslo puslapio viršuje šalia pareigybės nuorodos matyti ją einantis
@@ -63,26 +63,26 @@ narys. Jei pareigybę eina keli nariai, jų sąrašą atveria narių inicialų g
 
 ### Būsenos {#busenos}
 
-| Būsena | Reiškia |
-|---|---|
+| Būsena          | Reiškia                                     |
+| --------------- | ------------------------------------------- |
 | **Planuojamas** | Tikslas užsibrėžtas, darbas dar neprasidėjo |
-| **Vykdomas** | Tikslo siekiama |
-| **Pasiektas** | Tikslas pasiektas |
-| **Nepasiektas** | Kadencija baigėsi, tikslas nepasiektas |
-| **Atsisakyta** | Nuspręsta tikslo nebesiekti |
+| **Vykdomas**    | Tikslo siekiama                             |
+| **Pasiektas**   | Tikslas pasiektas                           |
+| **Nepasiektas** | Kadencija baigėsi, tikslas nepasiektas      |
+| **Atsisakyta**  | Nuspręsta tikslo nebesiekti                 |
 
 ### Tikslo veiksmai {#tikslo-veiksmai}
 
 Veiksmas – vienas įrašas apie tai, kas padaryta. Jį sudaro:
 
-| Laukas | Privaloma | Pastabos |
-|---|---|---|
-| Kas padaryta | Taip, bent viena kalba | Trumpas aprašas, pvz., „Pateiktas raštas dekanui“ |
-| Data | Taip | Kada tai įvyko |
-| Atliko | Ne | Vienas ar keli nariai. Naujam veiksmui iš anksto parinktas tas, kas jį užrašo |
-| Plačiau | Ne | Laisvas tekstas |
-| Susiję su | Ne | [Darbotvarkės klausimas](/visak/darbotvarkes-klausimai) arba [dokumentas](/visak/dokumentai) |
-| Nuoroda | Ne | Bet kuri `https://` nuoroda, pvz., į protokolą ar straipsnį |
+| Laukas       | Privaloma              | Pastabos                                                                                     |
+| ------------ | ---------------------- | -------------------------------------------------------------------------------------------- |
+| Kas padaryta | Taip, bent viena kalba | Trumpas aprašas, pvz., „Pateiktas raštas dekanui“                                            |
+| Data         | Taip                   | Kada tai įvyko                                                                               |
+| Atliko       | Ne                     | Vienas ar keli nariai. Naujam veiksmui iš anksto parinktas tas, kas jį užrašo                |
+| Plačiau      | Ne                     | Laisvas tekstas                                                                              |
+| Susiję su    | Ne                     | [Darbotvarkės klausimas](/visak/darbotvarkes-klausimai) arba [dokumentas](/visak/dokumentai) |
+| Nuoroda      | Ne                     | Bet kuri `https://` nuoroda, pvz., į protokolą ar straipsnį                                  |
 
 Prie kiekvieno veiksmo rodoma, kas jį **atliko** ir kas **užrašė** (jei tai ne tas pats žmogus).
 Susieti galima tik su tuo darbotvarkės klausimu ar dokumentu, kurį pats gali atidaryti. Kolega,
@@ -125,12 +125,12 @@ Pažymėjus **Rodomas vusa.lt**, tikslas atsiranda padalinio svetainėje adresu
 `{padalinys}.vusa.lt/lt/tikslai` (angliškai – `/en/goals`). Tikslai sugrupuoti pagal kadenciją,
 naujausia – viršuje. Kiekvienas tikslas turi savo puslapį.
 
-| Viešai rodoma | Viešai nerodoma |
-|---|---|
-| Pavadinimas, būsena, kadencija, laukiamas rezultatas, aprašymas | Susietos problemos |
-| Atsakingos pareigybės pavadinimas | Pareigybę einančių narių vardai |
-| Metų įvertinimas – kai tikslas **Pasiektas**, **Nepasiektas** arba **Atsisakyta** | Kas ir kada tikslą sukūrė |
-| Tikslo veiksmai su data ir aprašu, išskyrus susietus su viešai nerodomu klausimu | Kas veiksmą atliko ir užrašė |
+| Viešai rodoma                                                                                    | Viešai nerodoma                                                         |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Pavadinimas, būsena, kadencija, laukiamas rezultatas, aprašymas                                  | Susietos problemos                                                      |
+| Atsakingos pareigybės pavadinimas                                                                | Pareigybę einančių narių vardai                                         |
+| Metų įvertinimas – kai tikslas **Pasiektas**, **Nepasiektas** arba **Atsisakyta**                | Kas ir kada tikslą sukūrė                                               |
+| Tikslo veiksmai su data ir aprašu, išskyrus susietus su viešai nerodomu klausimu                 | Kas veiksmą atliko ir užrašė                                            |
 | Veiksmo nuoroda; posėdis – jei posėdžio puslapis viešas; dokumentas – jei jis viešai pasiekiamas | Darbotvarkės klausimai ir dokumentai, kurių lankytojas negali atidaryti |
 
 ::: warning Tikslo veiksmai matomi viešai
@@ -182,14 +182,14 @@ būseną, padalinį ir kadenciją.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bandomojo padalinio narys | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti įjungtų padalinių tikslus | ✓ | ✓ | ✓ |
-| Kurti, redaguoti, ištrinti tikslą | – | ✓, savo padalinyje | ✓ |
-| Susieti ir atsieti problemas | – | ✓, savo padalinio tikslams | ✓ |
-| Užrašyti veiksmą prie tikslo | – | ✓, savo padalinio tikslams | ✓ |
-| Užrašyti veiksmą prie problemos | Jei gali redaguoti problemą | Jei gali redaguoti problemą | ✓ |
-| Pridėti darbotvarkės klausimą prie tikslo | – | ✓, savo padalinio tikslams, jei klausimą gali atidaryti | ✓ |
+| Veiksmas                                  | Bandomojo padalinio narys   | Padalinio administratoriai                              | vusa.lt administratoriai |
+| ----------------------------------------- | --------------------------- | ------------------------------------------------------- | ------------------------ |
+| Matyti įjungtų padalinių tikslus          | ✓                           | ✓                                                       | ✓                        |
+| Kurti, redaguoti, ištrinti tikslą         | –                           | ✓, savo padalinyje                                      | ✓                        |
+| Susieti ir atsieti problemas              | –                           | ✓, savo padalinio tikslams                              | ✓                        |
+| Užrašyti veiksmą prie tikslo              | –                           | ✓, savo padalinio tikslams                              | ✓                        |
+| Užrašyti veiksmą prie problemos           | Jei gali redaguoti problemą | Jei gali redaguoti problemą                             | ✓                        |
+| Pridėti darbotvarkės klausimą prie tikslo | –                           | ✓, savo padalinio tikslams, jei klausimą gali atidaryti | ✓                        |
 
 Šias atsakomybes turi:
 

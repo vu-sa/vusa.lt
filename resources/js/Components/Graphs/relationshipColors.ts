@@ -11,8 +11,8 @@ export interface RelationshipStyle {
 
 /** Edge styling keyed by category (used by the main graph legend). */
 export const EDGE_TYPE_STYLES: Record<RelationshipType, RelationshipStyle> = {
-  'direct': { color: '#10b981', labelKey: 'relationships.graph.type_direct' },
-  'type': { color: '#8b5cf6', labelKey: 'relationships.graph.type_type_based' },
+  direct: { color: '#10b981', labelKey: 'relationships.graph.type_direct' },
+  type: { color: '#8b5cf6', labelKey: 'relationships.graph.type_type_based' },
   'cross-tenant': { color: '#f97316', labelKey: 'relationships.graph.type_cross_tenant' },
 };
 
@@ -26,7 +26,10 @@ export const SCOPE_STYLES: Record<RelationshipScope, RelationshipStyle> = {
 
 const FALLBACK_COLOR = '#a1a1aa';
 
-export function edgeCategory(edge: { via?: string | null; cross_tenant?: boolean | null }): RelationshipType {
+export function edgeCategory(edge: {
+  via?: string | null;
+  cross_tenant?: boolean | null;
+}): RelationshipType {
   if (edge.cross_tenant) {
     return 'cross-tenant';
   }

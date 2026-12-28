@@ -26,7 +26,14 @@
             ]"
             @click="$emit('toggle', tally.emoji)"
           >
-            <component :is="tally.reaction.icon" :class="['size-3.5', tally.reaction.fillWhenActive && tally.reacted_by_me ? 'fill-current' : '']" aria-hidden="true" />
+            <component
+              :is="tally.reaction.icon"
+              :class="[
+                'size-3.5',
+                tally.reaction.fillWhenActive && tally.reacted_by_me ? 'fill-current' : '',
+              ]"
+              aria-hidden="true"
+            />
             <span class="relative inline-flex overflow-hidden">
               <Transition
                 mode="out-in"
@@ -40,13 +47,24 @@
             </span>
           </button>
         </HoverCardTrigger>
-        <HoverCardContent side="top" align="start" :side-offset="6" class="w-auto max-w-64 p-2.5" data-slot="reaction-voters">
+        <HoverCardContent
+          side="top"
+          align="start"
+          :side-offset="6"
+          class="w-auto max-w-64 p-2.5"
+          data-slot="reaction-voters"
+        >
           <p class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
             <component :is="tally.reaction.icon" class="size-3.5 text-brand" aria-hidden="true" />
             {{ $t(tally.reaction.label) }} · {{ tally.count }}
           </p>
           <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {{ tally.users.map(user => user.name).filter(Boolean).join(', ') }}
+            {{
+              tally.users
+                .map((user) => user.name)
+                .filter(Boolean)
+                .join(', ')
+            }}
           </p>
         </HoverCardContent>
       </HoverCard>
@@ -55,8 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { REACTIONS, reactionFor } from '@/Components/Discussions/reactions';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
@@ -67,10 +85,12 @@ const props = defineProps<{ reactions: CommentReactionTally[] }>();
 defineEmits<{ toggle: [emoji: string] }>();
 
 // A fixed order, so a chip never jumps when someone else reacts; unknown values are skipped.
-const known = computed(() => props.reactions
-  .flatMap((tally) => {
-    const reaction = reactionFor(tally.emoji);
-    return reaction ? [{ ...tally, reaction }] : [];
-  })
-  .sort((a, b) => REACTIONS.indexOf(a.reaction) - REACTIONS.indexOf(b.reaction)));
+const known = computed(() =>
+  props.reactions
+    .flatMap((tally) => {
+      const reaction = reactionFor(tally.emoji);
+      return reaction ? [{ ...tally, reaction }] : [];
+    })
+    .sort((a, b) => REACTIONS.indexOf(a.reaction) - REACTIONS.indexOf(b.reaction)),
+);
 </script>

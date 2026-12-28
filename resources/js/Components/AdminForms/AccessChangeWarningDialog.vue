@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,7 +56,7 @@ defineProps<{
 
 defineEmits<{
   'update:open': [value: boolean];
-  'confirm': [];
-  'cancel': [];
+  confirm: [];
+  cancel: [];
 }>();
 </script>

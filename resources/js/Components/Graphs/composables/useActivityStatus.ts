@@ -7,7 +7,9 @@ import type { RepresentativeActivityCategory } from '../types';
 /** The five backend categories fold into four levels ('today' and 'week' are both active). */
 export type ActivityLevel = 'active' | 'recent' | 'stale' | 'never';
 
-export function getActivityLevel(category: RepresentativeActivityCategory | undefined): ActivityLevel | null {
+export function getActivityLevel(
+  category: RepresentativeActivityCategory | undefined,
+): ActivityLevel | null {
   if (!category) return null;
 
   switch (category) {
@@ -38,7 +40,9 @@ export function getActivityRole(category: RepresentativeActivityCategory | undef
 }
 
 /** Ring colour for the D3 Gantt, which sets SVG attributes rather than classes. */
-export function getActivityRingColor(category: RepresentativeActivityCategory | undefined): string | null {
+export function getActivityRingColor(
+  category: RepresentativeActivityCategory | undefined,
+): string | null {
   return getActivityLevel(category) ? `var(--status-${getActivityRole(category)})` : null;
 }
 

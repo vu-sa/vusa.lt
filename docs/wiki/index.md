@@ -22,14 +22,14 @@ kitą nurodo tekste, o Wiki turi savo sritį darbo sričių pasirinkime.
 
 </ChangelogNote>
 
-| Skiltis | Adresas | Kas mato |
-|---|---|---|
-| [Wiki](/wiki/straipsniai#pradzia) | `/mano/knowledge` | Visi |
-| [Mokymosi kelias](/wiki/kelias) | `/mano/learning` | Visi |
-| [Mokymai](/wiki/mokymai) | `/mano/knowledge/trainings` | Visi |
-| [Rodyklė A–Ž](/wiki/straipsniai#rodykle) | `/mano/knowledge/a-z` | Visi |
-| [Biblioteka](/wiki/straipsniai#biblioteka) | `/mano/knowledge/library` | Wiki redaktoriai ir Mokymosi kelio tvarkytojai |
-| Kelio žingsniai | `/mano/learning/library` | Turintys teisę kurti arba redaguoti kelio žingsnius; [gidas](/wiki/kelias#teises) |
+| Skiltis                                    | Adresas                     | Kas mato                                                                          |
+| ------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------- |
+| [Wiki](/wiki/straipsniai#pradzia)          | `/mano/knowledge`           | Visi                                                                              |
+| [Mokymosi kelias](/wiki/kelias)            | `/mano/learning`            | Visi                                                                              |
+| [Mokymai](/wiki/mokymai)                   | `/mano/knowledge/trainings` | Visi                                                                              |
+| [Rodyklė A–Ž](/wiki/straipsniai#rodykle)   | `/mano/knowledge/a-z`       | Visi                                                                              |
+| [Biblioteka](/wiki/straipsniai#biblioteka) | `/mano/knowledge/library`   | Wiki redaktoriai ir Mokymosi kelio tvarkytojai                                    |
+| Kelio žingsniai                            | `/mano/learning/library`    | Turintys teisę kurti arba redaguoti kelio žingsnius; [gidas](/wiki/kelias#teises) |
 
 Įrašai paaiškina sąvokas ir institucijas, **Mokymuose** laikomos konkrečių mokymų skaidrės ir įrašai, o
 **Mokymosi kelyje** rodoma, ką iš viso to verta padaryti ir perskaityti būtent tau.

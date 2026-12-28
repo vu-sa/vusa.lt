@@ -1,8 +1,12 @@
 <template>
   <RCBlockToolbarShell
     :dialog-open="activeImageIndex !== null"
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -11,7 +15,7 @@
   >
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between border-b border-border pb-2.5">
-        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {{ $t('rich-content.images') }} ({{ images.length }})
         </span>
         <Button variant="outline" size="sm" @click="activeImageIndex = -1">
@@ -21,40 +25,70 @@
       </div>
 
       <div v-if="images.length" class="flex max-h-48 flex-col gap-1.5 overflow-y-auto pr-0.5">
-        <div v-for="(image, index) in images" :key="index"
-          class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-1.5 text-xs">
-          <button type="button"
+        <div
+          v-for="(image, index) in images"
+          :key="index"
+          class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-1.5 text-xs"
+        >
+          <button
+            type="button"
             class="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted transition-opacity hover:opacity-80"
-            :title="$t('rich-content.select_image')" @click="activeImageIndex = index">
-            <img v-if="image.src" :src="image.src" :alt="image.alt" class="size-full object-cover">
+            :title="$t('rich-content.select_image')"
+            @click="activeImageIndex = index"
+          >
+            <img
+              v-if="image.src"
+              :src="image.src"
+              :alt="image.alt"
+              class="size-full object-cover"
+            />
             <IFluentImage24Regular v-else class="size-4 text-muted-foreground" />
           </button>
           <span class="min-w-0 flex-1 truncate font-medium text-foreground">
             {{ image.alt || image.title || `${$t('rich-content.image')} ${index + 1}` }}
           </span>
-          <Button type="button" variant="ghost" size="icon" class="size-7"
-            :disabled="index === 0" :title="$t('common.move_up')" @click="moveImage(index, index - 1)">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            class="size-7"
+            :disabled="index === 0"
+            :title="$t('common.move_up')"
+            @click="moveImage(index, index - 1)"
+          >
             <IFluentArrowUp24Regular class="size-3.5" />
           </Button>
-          <Button type="button" variant="ghost" size="icon" class="size-7"
-            :disabled="index === images.length - 1" :title="$t('common.move_down')" @click="moveImage(index, index + 1)">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            class="size-7"
+            :disabled="index === images.length - 1"
+            :title="$t('common.move_down')"
+            @click="moveImage(index, index + 1)"
+          >
             <IFluentArrowDown24Regular class="size-3.5" />
           </Button>
-          <Button type="button" variant="ghost" size="icon" class="size-7 text-muted-foreground hover:text-destructive"
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            class="size-7 text-muted-foreground hover:text-destructive"
             :disabled="images.length <= 1"
-            :title="$t('rich-content.delete_image')" @click="removeImage(index)">
+            :title="$t('rich-content.delete_image')"
+            @click="removeImage(index)"
+          >
             <IFluentDelete24Regular class="size-3.5" />
           </Button>
         </div>
       </div>
 
-      <div v-if="allowedWidths.length > 1" class="flex items-center justify-between border-t border-border pt-3">
+      <div
+        v-if="allowedWidths.length > 1"
+        class="flex items-center justify-between border-t border-border pt-3"
+      >
         <FieldLabel>{{ $t('rich-content.width') }}</FieldLabel>
-        <RCWidthPicker
-          :model-value="currentWidth"
-          :allowed-widths
-          @update:model-value="setWidth"
-        />
+        <RCWidthPicker :model-value="currentWidth" :allowed-widths @update:model-value="setWidth" />
       </div>
 
       <template v-if="isPhotoGallery">
@@ -63,17 +97,14 @@
             <FieldLabel>{{ $t('rich-content.columns') }}</FieldLabel>
             <Select
               :model-value="galleryOptions.columns"
-              @update:model-value="updateGalleryOptions({ columns: $event as PhotoGalleryGrid['options']['columns'] })"
+              @update:model-value="
+                updateGalleryOptions({ columns: $event as PhotoGalleryGrid['options']['columns'] })
+              "
             >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="2">
-                  2
-                </SelectItem><SelectItem value="3">
-                  3
-                </SelectItem><SelectItem value="4">
-                  4
-                </SelectItem>
+                <SelectItem value="2"> 2 </SelectItem><SelectItem value="3"> 3 </SelectItem
+                ><SelectItem value="4"> 4 </SelectItem>
               </SelectContent>
             </Select>
           </Field>
@@ -81,15 +112,15 @@
             <FieldLabel>{{ $t('rich-content.gap_size') }}</FieldLabel>
             <Select
               :model-value="galleryOptions.gap"
-              @update:model-value="updateGalleryOptions({ gap: $event as PhotoGalleryGrid['options']['gap'] })"
+              @update:model-value="
+                updateGalleryOptions({ gap: $event as PhotoGalleryGrid['options']['gap'] })
+              "
             >
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="small">
-                  {{ $t('rich-content.small') }}
-                </SelectItem><SelectItem value="medium">
-                  {{ $t('rich-content.medium') }}
-                </SelectItem><SelectItem value="large">
+                <SelectItem value="small"> {{ $t('rich-content.small') }} </SelectItem
+                ><SelectItem value="medium"> {{ $t('rich-content.medium') }} </SelectItem
+                ><SelectItem value="large">
                   {{ $t('rich-content.large') }}
                 </SelectItem>
               </SelectContent>
@@ -111,7 +142,11 @@
       <ImageSelector
         :show-modal="activeImageIndex !== null"
         selection-type="image"
-        @update:show-modal="(open) => { if (!open) activeImageIndex = null; }"
+        @update:show-modal="
+          (open) => {
+            if (!open) activeImageIndex = null;
+          }
+        "
         @submit="onImageSubmit"
       />
     </template>
@@ -119,32 +154,47 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
-import { Button } from '@/Components/ui/button';
-import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { Switch } from '@/Components/ui/switch';
-import type { ImageGrid, PhotoGalleryGrid } from '@/Types/contentParts';
-
-import RCWidthPicker from '../RCWidthPicker.vue';
-import RCSectionToolbarOptions from '../RCSectionToolbarOptions.vue';
-import { withWidth } from '../blockWidth';
-import { addImage, imageLists, moveItem, removeItem, replaceImage, type PickedImage } from '../imageList';
-import { getContentType, type BlockWidth, type ContentPart } from '../../Types';
-
-import RCBlockToolbarShell from './RCBlockToolbarShell.vue';
-
+import { computed, ref } from 'vue';
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentArrowDown24Regular from '~icons/fluent/arrow-down24-regular';
 import IFluentArrowUp24Regular from '~icons/fluent/arrow-up24-regular';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
+import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
+import { Button } from '@/Components/ui/button';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import { Switch } from '@/Components/ui/switch';
+import type { ImageGrid, PhotoGalleryGrid } from '@/Types/contentParts';
+
+import { getContentType, type BlockWidth, type ContentPart } from '../../Types';
+import { withWidth } from '../blockWidth';
+import {
+  addImage,
+  imageLists,
+  moveItem,
+  removeItem,
+  replaceImage,
+  type PickedImage,
+} from '../imageList';
+import RCSectionToolbarOptions from '../RCSectionToolbarOptions.vue';
+import RCWidthPicker from '../RCWidthPicker.vue';
+import RCBlockToolbarShell from './RCBlockToolbarShell.vue';
+
 type ImageListPart = ContentPart<ImageGrid['json_content'] | PhotoGalleryGrid['json_content']>;
-interface ListedImage { src: string; alt: string; title?: string }
+interface ListedImage {
+  src: string;
+  alt: string;
+  title?: string;
+}
 
 const props = defineProps<{
   content: ImageListPart;
@@ -167,21 +217,28 @@ const activeImageIndex = ref<number | null>(null);
 const isPhotoGallery = computed(() => props.content.type === 'photo-gallery');
 const list = computed(() => imageLists[isPhotoGallery.value ? 'photo-gallery' : 'image-grid']);
 const contentType = computed(() => getContentType(props.content.type));
-const allowedWidths = computed<BlockWidth[]>(() => (
-  contentType.value.allowedWidths ?? [contentType.value.defaultWidth]
-));
-const currentWidth = computed<BlockWidth>(() => (
-  (props.content.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth
-));
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (props.content.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 const galleryOptions = computed<PhotoGalleryGrid['options']>({
-  get: () => (props.content.options ?? { columns: '4', gap: 'medium', showLightbox: true }) as PhotoGalleryGrid['options'],
-  set: options => emit('update:content', { ...props.content, options }),
+  get: () =>
+    (props.content.options ?? {
+      columns: '4',
+      gap: 'medium',
+      showLightbox: true,
+    }) as PhotoGalleryGrid['options'],
+  set: (options) => emit('update:content', { ...props.content, options }),
 });
-const images = computed<ListedImage[]>(() => props.content.json_content.map(image => ({
-  src: String((image as Record<string, unknown>)[list.value.srcKey] ?? ''),
-  alt: image.alt ?? '',
-  title: image.title,
-})));
+const images = computed<ListedImage[]>(() =>
+  props.content.json_content.map((image) => ({
+    src: String((image as Record<string, unknown>)[list.value.srcKey] ?? ''),
+    alt: image.alt ?? '',
+    title: image.title,
+  })),
+);
 
 function emitImages(json_content: object[]): void {
   emit('update:content', { ...props.content, json_content } as ImageListPart);
@@ -191,9 +248,16 @@ function onImageSubmit(image: PickedImage): void {
   const index = activeImageIndex.value;
   if (index === null) return;
 
-  emitImages(index === -1
-    ? addImage<object>(props.content.json_content, list.value.srcKey, list.value.createItem, image)
-    : replaceImage<object>(props.content.json_content, index, list.value.srcKey, image));
+  emitImages(
+    index === -1
+      ? addImage<object>(
+          props.content.json_content,
+          list.value.srcKey,
+          list.value.createItem,
+          image,
+        )
+      : replaceImage<object>(props.content.json_content, index, list.value.srcKey, image),
+  );
   activeImageIndex.value = null;
 }
 

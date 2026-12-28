@@ -17,7 +17,10 @@
     <template v-if="goal.responsible_duty" #fact-duty>
       <div class="flex min-w-0 items-center gap-2">
         <Briefcase class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <Link :href="route('duties.show', goal.responsible_duty.id)" class="min-w-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+        <Link
+          :href="route('duties.show', goal.responsible_duty.id)"
+          class="min-w-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+        >
           <InflectedDutyName :name="goal.responsible_duty.name" />
         </Link>
         <template v-if="holders.length">
@@ -39,8 +42,18 @@
 
     <template #fact-public>
       <div class="flex min-w-0 items-center gap-2">
-        <component :is="visibility.icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <a v-if="publicHref" :href="publicHref" target="_blank" rel="noopener noreferrer" class="underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+        <component
+          :is="visibility.icon"
+          class="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <a
+          v-if="publicHref"
+          :href="publicHref"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+        >
           {{ visibility.value }}
         </a>
         <span v-else>{{ visibility.value }}</span>
@@ -67,10 +80,18 @@
     <template #problemos>
       <div class="space-y-4">
         <ul v-if="problems.length" class="divide-y divide-border">
-          <li v-for="problem in problems" :key="problem.id" class="flex min-h-11 items-center gap-3 px-2 py-2 sm:px-3">
+          <li
+            v-for="problem in problems"
+            :key="problem.id"
+            class="flex min-h-11 items-center gap-3 px-2 py-2 sm:px-3"
+          >
             <Link :href="route('problems.show', problem.id)" class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium hover:text-brand">{{ problem.title }}</span>
-              <span v-if="problem.tenant" class="block text-xs text-muted-foreground">{{ problem.tenant }}</span>
+              <span class="block truncate text-sm font-medium hover:text-brand">{{
+                problem.title
+              }}</span>
+              <span v-if="problem.tenant" class="block text-xs text-muted-foreground">{{
+                problem.tenant
+              }}</span>
             </Link>
             <StatusBadge :status="problemStatuses[problem.status as ProblemStatus]" />
             <Button
@@ -93,7 +114,12 @@
           :action-label="can.update ? $t('goals.problems.link') : undefined"
           @action="linkOpen = true"
         />
-        <Button v-if="can.update && problems.length" variant="outline" voice="sentence" @click="linkOpen = true">
+        <Button
+          v-if="can.update && problems.length"
+          variant="outline"
+          voice="sentence"
+          @click="linkOpen = true"
+        >
           <Plus class="size-4" />
           {{ $t('goals.problems.link') }}
         </Button>
@@ -104,21 +130,38 @@
       <div :class="['grid gap-10', (expectedResult || evaluation) && 'xl:grid-cols-2 xl:gap-16']">
         <OverviewSection variant="home" :title="$t('entities.goal.description')" :icon="FileText">
           <!-- v-html: sanitized on write (Goal::sanitizedHtmlTranslations) -->
-          <div v-if="description" class="prose prose-zinc dark:prose-invert max-w-none text-sm" v-html="description" />
-          <p v-else class="text-sm italic text-muted-foreground">
+          <div
+            v-if="description"
+            class="prose prose-zinc dark:prose-invert max-w-none text-sm"
+            v-html="description"
+          />
+          <p v-else class="text-sm text-muted-foreground italic">
             {{ $t('Aprašymas nepateiktas.') }}
           </p>
         </OverviewSection>
 
         <div v-if="expectedResult || evaluation" class="flex min-w-0 flex-col gap-10">
-          <OverviewSection v-if="expectedResult" variant="home" :title="$t('entities.goal.expected_result')" :icon="Target">
+          <OverviewSection
+            v-if="expectedResult"
+            variant="home"
+            :title="$t('entities.goal.expected_result')"
+            :icon="Target"
+          >
             <p class="text-sm leading-relaxed">
               {{ expectedResult }}
             </p>
           </OverviewSection>
-          <OverviewSection v-if="evaluation" variant="home" :title="$t('entities.goal.evaluation')" :icon="ClipboardCheck">
+          <OverviewSection
+            v-if="evaluation"
+            variant="home"
+            :title="$t('entities.goal.evaluation')"
+            :icon="ClipboardCheck"
+          >
             <!-- v-html: sanitized on write (Goal::sanitizedHtmlTranslations) -->
-            <div class="prose prose-zinc dark:prose-invert max-w-none text-sm" v-html="evaluation" />
+            <div
+              class="prose prose-zinc dark:prose-invert max-w-none text-sm"
+              v-html="evaluation"
+            />
           </OverviewSection>
         </div>
       </div>
@@ -129,14 +172,20 @@
     v-model:open="stepOpen"
     :parent="{ type: 'goal', id: goal.id }"
     :step="editingStep"
-    :link-options="problems.map(problem => ({ id: problem.id, title: problem.title }))"
+    :link-options="problems.map((problem) => ({ id: problem.id, title: problem.title }))"
   />
 
   <LinkProblemSheet v-model:open="linkOpen" :goal-id="goal.id" :options="problemOptions" />
 
   <ConfirmDialog
     :open="stepToDelete !== null"
-    v-bind="deleteDialog(stepToDelete ? translatedText(stepToDelete.title, locale) : '', { entity: 'step', irreversible: true, note: $t('goals.steps.delete_description') })"
+    v-bind="
+      deleteDialog(stepToDelete ? translatedText(stepToDelete.title, locale) : '', {
+        entity: 'step',
+        irreversible: true,
+        note: $t('goals.steps.delete_description'),
+      })
+    "
     @update:open="!$event && (stepToDelete = null)"
     @confirm="deleteStep"
   />
@@ -150,14 +199,31 @@
 
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
+import {
+  Briefcase,
+  CalendarRange,
+  ClipboardCheck,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  FileText,
+  Landmark,
+  Pencil,
+  Plus,
+  Target,
+  Trash2,
+} from '@lucide/vue';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Briefcase, CalendarRange, ClipboardCheck, ExternalLink, Eye, EyeOff, FileText, Landmark, Pencil, Plus, Target, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { ProblemIcon } from '@/Components/icons';
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, {
+  type RecordAction,
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, EmptyState, OverviewSection, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { goalStatuses, problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
@@ -167,9 +233,9 @@ import StepSheetForm from '@/Features/Admin/Goals/StepSheetForm.vue';
 import { translatedText, type GoalStep, type Translated } from '@/Features/Admin/Goals/types';
 import type { GoalStatus } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
-import { safeHref } from '@/Utils/safeHref';
-import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
+import { safeHref } from '@/Utils/safeHref';
 
 const props = defineProps<{
   goal: {
@@ -205,7 +271,9 @@ const description = computed(() => translatedText(props.goal.description, locale
 const expectedResult = computed(() => translatedText(props.goal.expected_result, locale));
 const evaluation = computed(() => translatedText(props.goal.evaluation, locale));
 
-const holders = computed(() => (props.goal.responsible_duty?.holders ?? []).map(name => ({ name })));
+const holders = computed(() =>
+  (props.goal.responsible_duty?.holders ?? []).map((name) => ({ name })),
+);
 const publicHref = computed(() => safeHref(props.goal.public_url));
 
 const visibility = computed<RecordFact>(() => ({
@@ -216,12 +284,32 @@ const visibility = computed<RecordFact>(() => ({
 }));
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'tenant', icon: Landmark, size: 'short', label: $tChoice('entities.tenant.model', 1), value: props.goal.tenant.shortname },
+  {
+    key: 'tenant',
+    icon: Landmark,
+    size: 'short',
+    label: $tChoice('entities.tenant.model', 1),
+    value: props.goal.tenant.shortname,
+  },
   ...(props.goal.cadence
-    ? [{ key: 'cadence', icon: CalendarRange, size: 'short' as const, label: $t('entities.goal.cadence'), value: props.goal.cadence.label }]
+    ? [
+        {
+          key: 'cadence',
+          icon: CalendarRange,
+          size: 'short' as const,
+          label: $t('entities.goal.cadence'),
+          value: props.goal.cadence.label,
+        },
+      ]
     : []),
   visibility.value,
-  { key: 'duty', icon: Briefcase, size: 'long', label: $t('entities.goal.responsible_duty'), value: '—' },
+  {
+    key: 'duty',
+    icon: Briefcase,
+    size: 'long',
+    label: $t('entities.goal.responsible_duty'),
+    value: '—',
+  },
 ]);
 
 const sections = computed<RecordPageSection[]>(() => [
@@ -230,14 +318,46 @@ const sections = computed<RecordPageSection[]>(() => [
   { value: 'apie', label: $t('goals.sections.about') },
 ]);
 
-const primaryAction = computed<RecordAction | undefined>(() => (props.can.update
-  ? { key: 'add-step', label: entityText('add', 'step'), icon: Plus }
-  : undefined));
+const primaryAction = computed<RecordAction | undefined>(() =>
+  props.can.update ? { key: 'add-step', label: entityText('add', 'step'), icon: Plus } : undefined,
+);
 
 const overflowActions = computed<RecordAction[]>(() => [
-  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('goals.edit', props.goal.id) }] : []),
-  ...(props.goal.public_url ? [{ key: 'public', group: 'view' as const, label: $t('goals.public_link'), icon: ExternalLink, href: props.goal.public_url, external: true }] : []),
-  ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: entityText('delete', 'goal'), icon: Trash2, destructive: true }] : []),
+  ...(props.can.update
+    ? [
+        {
+          key: 'edit',
+          group: 'edit' as const,
+          label: $t('common.edit'),
+          icon: Pencil,
+          href: route('goals.edit', props.goal.id),
+        },
+      ]
+    : []),
+  ...(props.goal.public_url
+    ? [
+        {
+          key: 'public',
+          group: 'view' as const,
+          label: $t('goals.public_link'),
+          icon: ExternalLink,
+          href: props.goal.public_url,
+          external: true,
+        },
+      ]
+    : []),
+  ...(props.can.delete
+    ? [
+        {
+          key: 'delete',
+          group: 'delete' as const,
+          role: 'delete' as const,
+          label: entityText('delete', 'goal'),
+          icon: Trash2,
+          destructive: true,
+        },
+      ]
+    : []),
 ]);
 
 function handleAction(key: string): void {
@@ -256,10 +376,14 @@ function deleteStep(): void {
   }
   const { id } = stepToDelete.value;
   stepToDelete.value = null;
-  router.delete(route('goals.steps.destroy', { goal: props.goal.id, step: id }), { preserveScroll: true });
+  router.delete(route('goals.steps.destroy', { goal: props.goal.id, step: id }), {
+    preserveScroll: true,
+  });
 }
 
 function unlinkProblem(problemId: string): void {
-  router.delete(route('goals.problems.unlink', { goal: props.goal.id, problem: problemId }), { preserveScroll: true });
+  router.delete(route('goals.problems.unlink', { goal: props.goal.id, problem: problemId }), {
+    preserveScroll: true,
+  });
 }
 </script>

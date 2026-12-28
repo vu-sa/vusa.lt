@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 
@@ -26,7 +26,9 @@ describe('AgendaItemNotesEditor', () => {
     doc.getXmlFragment('default').insert(0, [block('paragraph', 'Įprasta')]);
     const wrapper = mountEditor(doc);
     await flushPromises();
-    await vi.waitFor(() => expect(wrapper.emitted('htmlChange')?.at(-1)).toEqual([expect.stringContaining('Įprasta')]));
+    await vi.waitFor(() =>
+      expect(wrapper.emitted('htmlChange')?.at(-1)).toEqual([expect.stringContaining('Įprasta')]),
+    );
     expect(wrapper.emitted('contentError')).toBeUndefined();
     wrapper.unmount();
   });
@@ -56,7 +58,7 @@ describe('AgendaItemNotesEditor', () => {
       Y.applyUpdate(doc, Y.encodeStateAsUpdate(peer), 'peer');
     }
     await vi.waitFor(() => expect(wrapper.emitted('contentError')).toHaveLength(1));
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 20));
 
     expect(fragment.toString()).toContain('Nauja');
     expect(wrapper.emitted('htmlChange')?.length ?? 0).toBe(reported);

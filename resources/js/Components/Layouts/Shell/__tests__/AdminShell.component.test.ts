@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 import { createShellFocusProvider, type ShellFocusContext } from '@/Composables/useShellFocus';
@@ -8,7 +8,6 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
 import AdminShell from '../AdminShell.vue';
-
 import { atstovavimas, pradzia } from './fixtures';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -31,7 +30,10 @@ const stubs = {
   SectionTabs: { template: '<nav data-testid="section-tabs" v-bind="$attrs" />' },
   MobileBottomBar: { template: '<nav data-testid="bottom-bar" />' },
   MobileContextBar: { template: '<div data-testid="context-bar"></div>' },
-  ShellTopBar: { props: ['focused'], template: '<header data-testid="top-bar" :data-focused="focused"></header>' },
+  ShellTopBar: {
+    props: ['focused'],
+    template: '<header data-testid="top-bar" :data-focused="focused"></header>',
+  },
 };
 
 function mountShell() {
@@ -107,9 +109,11 @@ describe('AdminShell focus mode', () => {
 describe('AdminShell on phones', () => {
   const onRoute = (routeName: string) => {
     stubGlobal('route', () => ({ current: () => routeName, params: {} }));
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      adminNavigation: { workspaces: [pradzia, atstovavimas] },
-    }) as ReturnType<typeof usePage>);
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        adminNavigation: { workspaces: [pradzia, atstovavimas] },
+      }) as ReturnType<typeof usePage>,
+    );
   };
 
   it('wires the dashboard context bar and hides its tabs below md', () => {
@@ -117,7 +121,9 @@ describe('AdminShell on phones', () => {
     const { wrapper } = mountShell();
 
     expect(wrapper.find('[data-testid="section-tabs"]').classes()).toContain('max-md:hidden');
-    expect(wrapper.get('[data-slot="shell-chrome"]').find('[data-testid="context-bar"]').exists()).toBe(true);
+    expect(
+      wrapper.get('[data-slot="shell-chrome"]').find('[data-testid="context-bar"]').exists(),
+    ).toBe(true);
   });
 });
 

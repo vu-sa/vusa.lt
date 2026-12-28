@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/vue3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { MockForm } from '@/tests/helpers/createMockForm';
 
@@ -22,7 +22,10 @@ function render(canEdit = true) {
     },
     global: {
       stubs: {
-        FormPage: { emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><slot /></form>' },
+        FormPage: {
+          emits: ['submit'],
+          template: '<form @submit.prevent="$emit(\'submit\')"><slot /></form>',
+        },
       },
     },
   });

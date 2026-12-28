@@ -14,7 +14,10 @@ const meta = preview.meta({
   },
   args: {
     canEdit: true,
-    selectedPages: { lt: { id: '1', title: 'Privatumo politika', lang: 'lt', tenant_shortname: 'VU SA' }, en: null },
+    selectedPages: {
+      lt: { id: '1', title: 'Privatumo politika', lang: 'lt', tenant_shortname: 'VU SA' },
+      en: null,
+    },
   },
 });
 

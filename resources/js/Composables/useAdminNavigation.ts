@@ -1,5 +1,5 @@
-import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 
 import type { PageProps } from '@/Types/index';
 
@@ -26,14 +26,14 @@ export const menuItems = (workspace: AdminWorkspace): AdminMenuItem[] =>
   workspace.menu.map(({ sections, ...item }) => ({
     ...item,
     pages: workspace.sections
-      .filter(section => sections.includes(section.key))
+      .filter((section) => sections.includes(section.key))
       .sort((a, b) => sections.indexOf(a.key) - sections.indexOf(b.key)),
   }));
 
 export const menuItemHref = (item: AdminMenuItem): string => sectionHref(item.pages[0]!);
 
 export const holdsSection = (item: AdminMenuItem, section: AdminSection | undefined): boolean =>
-  item.pages.some(page => page.key === section?.key);
+  item.pages.some((page) => page.key === section?.key);
 
 /** The pages to list under an entry's own row, which already stands for a first page of the same name. */
 export const innerPages = (item: AdminMenuItem): AdminSection[] =>
@@ -65,41 +65,43 @@ export function resolveActive(
     return { workspace: undefined, section: undefined };
   }
 
-  const candidates = workspaces.flatMap(workspace => workspace.sections.flatMap((section) => {
-    const pattern = (section.matches ?? []).find(candidate => patternMatches(candidate, routeName));
-    const paramsAgree = Object.entries(section.routeParams).every(([key, value]) => String(params[key] ?? '') === String(value));
+  const candidates = workspaces.flatMap((workspace) =>
+    workspace.sections.flatMap((section) => {
+      const pattern = (section.matches ?? []).find((candidate) =>
+        patternMatches(candidate, routeName),
+      );
+      const paramsAgree = Object.entries(section.routeParams).every(
+        ([key, value]) => String(params[key] ?? '') === String(value),
+      );
 
-    return pattern !== undefined && paramsAgree
-      ? [{ workspace, section, withParams: Object.keys(section.routeParams).length > 0, exact: pattern === routeName }]
-      : [];
-  }));
+      return pattern !== undefined && paramsAgree
+        ? [
+            {
+              workspace,
+              section,
+              withParams: Object.keys(section.routeParams).length > 0,
+              exact: pattern === routeName,
+            },
+          ]
+        : [];
+    }),
+  );
 
   const best = candidates.reduce<(typeof candidates)[number] | undefined>((winner, candidate) => {
     if (!winner) {
       return candidate;
     }
 
-    const rank = (item: typeof candidate) => Number(item.withParams) * 4 + Number(item.exact) * 2
-      + Number(item.workspace.key === preferredWorkspaceKey);
+    const rank = (item: typeof candidate) =>
+      Number(item.withParams) * 4 +
+      Number(item.exact) * 2 +
+      Number(item.workspace.key === preferredWorkspaceKey);
 
     return rank(candidate) > rank(winner) ? candidate : winner;
   }, undefined);
 
   return { workspace: best?.workspace, section: best?.section };
 }
-
-const pathOf = (href: string | undefined): string | undefined => {
-  if (!href) {
-    return undefined;
-  }
-
-  try {
-    return new URL(href, 'http://shell.invalid').pathname.replace(/\/$/, '') || '/';
-  }
-  catch {
-    return undefined;
-  }
-};
 
 // Pages outside every section (profile, Visi skyriai) keep the last workspace instead of
 // snapping back to Pradžia mid-task.
@@ -110,8 +112,7 @@ function currentRoute(): { name: string | undefined; params: Record<string, unkn
     const current = route();
 
     return { name: current.current(), params: current.params ?? {} };
-  }
-  catch {
+  } catch {
     return { name: undefined, params: {} };
   }
 }
@@ -119,11 +120,12 @@ function currentRoute(): { name: string | undefined; params: Record<string, unkn
 export function useAdminNavigation() {
   const page = usePage<PageProps>();
   const workspaces = computed(() => page.props.adminNavigation?.workspaces ?? []);
-  const sections = computed(() => workspaces.value.flatMap(workspace => workspace.sections));
+  const sections = computed(() => workspaces.value.flatMap((workspace) => workspace.sections));
 
-  const sectionForRoute = (routeName: string): AdminSection | undefined => sections.value.find(section => section.routeName === routeName);
+  const sectionForRoute = (routeName: string): AdminSection | undefined =>
+    sections.value.find((section) => section.routeName === routeName);
   const hasCollectionAction = (routeName: string, key: string): boolean =>
-    sectionForRoute(routeName)?.collectionActions.some(action => action.key === key) ?? false;
+    sectionForRoute(routeName)?.collectionActions.some((action) => action.key === key) ?? false;
 
   // `page.url` is read only to re-run on navigation; Ziggy's `route()` is not reactive.
   const resolved = computed(() => {
@@ -133,16 +135,30 @@ export function useAdminNavigation() {
     return resolveActive(workspaces.value, name, params, lastWorkspaceKey.value);
   });
 
-  watch(resolved, (active) => {
-    if (active.workspace) {
-      lastWorkspaceKey.value = active.workspace.key;
-    }
-  }, { immediate: true });
+  watch(
+    resolved,
+    (active) => {
+      if (active.workspace) {
+        lastWorkspaceKey.value = active.workspace.key;
+      }
+    },
+    { immediate: true },
+  );
 
-  const activeWorkspace = computed(() => resolved.value.workspace
-    ?? workspaces.value.find(workspace => workspace.key === lastWorkspaceKey.value)
-    ?? workspaces.value[0]);
+  const activeWorkspace = computed(
+    () =>
+      resolved.value.workspace ??
+      workspaces.value.find((workspace) => workspace.key === lastWorkspaceKey.value) ??
+      workspaces.value[0],
+  );
   const activeSection = computed(() => resolved.value.section);
 
-  return { workspaces, sections, sectionForRoute, hasCollectionAction, activeWorkspace, activeSection };
+  return {
+    workspaces,
+    sections,
+    sectionForRoute,
+    hasCollectionAction,
+    activeWorkspace,
+    activeSection,
+  };
 }

@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
-import { h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
+import { h } from 'vue';
 
 import EventHero from '@/Components/Public/Calendar/EventHero.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
@@ -71,7 +71,9 @@ describe('Calendar/EventHero.vue', () => {
       main_image_focal_point: '40% 25%',
     });
 
-    expect(wrapper.find('[data-slot="event-hero"] img').attributes('style')).toContain('object-position: 40% 25%');
+    expect(wrapper.find('[data-slot="event-hero"] img').attributes('style')).toContain(
+      'object-position: 40% 25%',
+    );
   });
 
   it('renders date plate with day number and month', () => {
@@ -150,11 +152,9 @@ describe('Calendar/EventHero.vue', () => {
     expect(wrapper.find('.actions-stub').attributes('data-on-image')).toBe('false');
   });
 
-  it('renders inline breadcrumbs inside the container', () => {
+  it('renders breadcrumbs inside the container', () => {
     const wrapper = mountHero();
 
-    const breadcrumbs = wrapper.findComponent(PublicBreadcrumbs);
-    expect(breadcrumbs.exists()).toBe(true);
-    expect(breadcrumbs.props('variant')).toBe('inline');
+    expect(wrapper.findComponent(PublicBreadcrumbs).exists()).toBe(true);
   });
 });

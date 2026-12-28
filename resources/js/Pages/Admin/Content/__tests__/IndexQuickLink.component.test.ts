@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 import IndexQuickLink from '@/Pages/Admin/Content/IndexQuickLink.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -20,7 +20,18 @@ vi.mock('@vueuse/integrations/useSortable', () => ({
 /** The collection shell is covered by its own suite; here it only hands over its slots and events. */
 const CollectionPageStub = {
   name: 'CollectionPage',
-  props: ['source', 'quickFilters', 'trash', 'keepParams', 'title', 'rowActions', 'defaultView', 'columns', 'createAction', 'rowMuted'],
+  props: [
+    'source',
+    'quickFilters',
+    'trash',
+    'keepParams',
+    'title',
+    'rowActions',
+    'defaultView',
+    'columns',
+    'createAction',
+    'rowMuted',
+  ],
   emits: ['quickFilter', 'rowAction'],
   template: `
     <div data-testid="collection-page">
@@ -44,9 +55,39 @@ const SheetFormStub = {
 };
 
 const links = [
-  { id: 1, text: 'Stipendijos', link: '/stipendijos', icon: null, order: 1, is_active: true, is_important: false, tenant_id: 10, lang: 'lt' },
-  { id: 2, text: 'Bendrabučiai', link: '/bendrabuciai', icon: null, order: 2, is_active: true, is_important: true, tenant_id: 10, lang: 'lt' },
-  { id: 3, text: 'Kontaktai', link: '/kontaktai', icon: null, order: 3, is_active: true, is_important: false, tenant_id: 10, lang: 'lt' },
+  {
+    id: 1,
+    text: 'Stipendijos',
+    link: '/stipendijos',
+    icon: null,
+    order: 1,
+    is_active: true,
+    is_important: false,
+    tenant_id: 10,
+    lang: 'lt',
+  },
+  {
+    id: 2,
+    text: 'Bendrabučiai',
+    link: '/bendrabuciai',
+    icon: null,
+    order: 2,
+    is_active: true,
+    is_important: true,
+    tenant_id: 10,
+    lang: 'lt',
+  },
+  {
+    id: 3,
+    text: 'Kontaktai',
+    link: '/kontaktai',
+    icon: null,
+    order: 3,
+    is_active: true,
+    is_important: false,
+    tenant_id: 10,
+    lang: 'lt',
+  },
 ];
 
 const tenants = [
@@ -72,7 +113,12 @@ function createWrapper(props: Record<string, unknown> = {}) {
         SheetForm: SheetFormStub,
         CollectionConfirmAction: true,
         CollectionRowActions: true,
-        CollectionStatusMenu: { name: 'CollectionStatusMenu', props: ['status', 'modelValue', 'options', 'editable'], emits: ['update:modelValue'], template: '<span />' },
+        CollectionStatusMenu: {
+          name: 'CollectionStatusMenu',
+          props: ['status', 'modelValue', 'options', 'editable'],
+          emits: ['update:modelValue'],
+          template: '<span />',
+        },
         NativeSelect: {
           name: 'NativeSelect',
           props: ['modelValue', 'options'],
@@ -93,7 +139,11 @@ describe('IndexQuickLink.vue', () => {
     sessionStorage.clear();
     localStorage.clear();
     window.history.replaceState({}, '', '/mano/quickLinks');
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { quickLink: true }, forceDelete: { quickLink: false } } } }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: { can: { create: { quickLink: true }, forceDelete: { quickLink: false } } },
+      }),
+    );
   });
 
   afterEach(() => {
@@ -102,16 +152,26 @@ describe('IndexQuickLink.vue', () => {
 
   describe('scope', () => {
     it('shows all languages and tenants together with standard filters and a table by default', () => {
-      wrapper = createWrapper({ quickLinks: [...links, { ...links[0], id: 4, text: 'English', lang: 'en' }, { ...links[0], id: 5, text: 'MIF', tenant_id: 11 }] });
+      wrapper = createWrapper({
+        quickLinks: [
+          ...links,
+          { ...links[0], id: 4, text: 'English', lang: 'en' },
+          { ...links[0], id: 5, text: 'MIF', tenant_id: 11 },
+        ],
+      });
       const collection = wrapper.findComponent({ name: 'CollectionPage' });
       expect(collection.props('defaultView')).toBe('table');
       expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(5);
-      expect(collection.props('source').facets.value.map((facet: { field: string }) => facet.field)).toEqual(['tenant_id', 'language', 'is_active']);
+      expect(
+        collection.props('source').facets.value.map((facet: { field: string }) => facet.field),
+      ).toEqual(['tenant_id', 'language', 'is_active']);
       expect(wrapper.findComponent({ name: 'NativeSelect' }).exists()).toBe(false);
     });
 
     it('filters languages locally without reloading the page', async () => {
-      wrapper = createWrapper({ quickLinks: [...links, { ...links[0], id: 4, text: 'English', lang: 'en' }] });
+      wrapper = createWrapper({
+        quickLinks: [...links, { ...links[0], id: 4, text: 'English', lang: 'en' }],
+      });
       wrapper.findComponent({ name: 'CollectionPage' }).vm.$emit('quickFilter', 'en');
       await nextTick();
       expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);
@@ -120,7 +180,13 @@ describe('IndexQuickLink.vue', () => {
     });
 
     it('combines tenant and language filters and keeps them across the trash toggle', async () => {
-      wrapper = createWrapper({ quickLinks: [...links, { ...links[0], id: 4, text: 'English', lang: 'en' }, { ...links[0], id: 5, text: 'MIF English', tenant_id: 11, lang: 'en' }] });
+      wrapper = createWrapper({
+        quickLinks: [
+          ...links,
+          { ...links[0], id: 4, text: 'English', lang: 'en' },
+          { ...links[0], id: 5, text: 'MIF English', tenant_id: 11, lang: 'en' },
+        ],
+      });
       const collection = wrapper.findComponent({ name: 'CollectionPage' });
       collection.props('source').setFilter('tenant_id', ['11']);
       collection.props('source').setFilter('language', ['en']);
@@ -142,7 +208,11 @@ describe('IndexQuickLink.vue', () => {
       menu().vm.$emit('update:modelValue', 'inactive');
       await nextTick();
       expect(menu().props('modelValue')).toBe('inactive');
-      expect(router.patch).toHaveBeenCalledWith('/mocked-route/quickLinks.updateStatus', { is_active: false }, expect.any(Object));
+      expect(router.patch).toHaveBeenCalledWith(
+        '/mocked-route/quickLinks.updateStatus',
+        { is_active: false },
+        expect.any(Object),
+      );
 
       vi.mocked(router.patch).mock.calls[0]![2]!.onNetworkError?.(new Error('Offline'));
       await nextTick();
@@ -151,7 +221,9 @@ describe('IndexQuickLink.vue', () => {
 
     it('is read-only without update rights', () => {
       wrapper = createWrapper();
-      expect(wrapper.findAllComponents({ name: 'CollectionStatusMenu' })[0]!.props('editable')).toBe(false);
+      expect(
+        wrapper.findAllComponents({ name: 'CollectionStatusMenu' })[0]!.props('editable'),
+      ).toBe(false);
     });
 
     it('mutes and marks inactive links, and filters by status', async () => {
@@ -169,7 +241,9 @@ describe('IndexQuickLink.vue', () => {
   });
 
   it('hides edit and delete while row permission is unknown and keeps reorder', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { quickLink: false } } } }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ auth: { can: { create: { quickLink: false } } } }),
+    );
     wrapper = createWrapper();
     const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions');
     expect(rowActions(links[0])).toEqual([
@@ -177,34 +251,47 @@ describe('IndexQuickLink.vue', () => {
     ]);
   });
 
-  it.each([false, true])('preserves default restoration and the force-delete gate (%s)', (forceDelete) => {
-    window.history.replaceState({}, '', '/mano/quickLinks?showDeleted=true');
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: {
-      create: { quickLink: false },
-      forceDelete: { quickLink: forceDelete },
-    } } }));
-    wrapper = createWrapper();
-    const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions');
-    const actions = rowActions(links[0]);
-    expect(actions.map((action: { key: string }) => action.key.split(':')[0])).toEqual([
-      'restore',
-      ...(forceDelete ? ['forceDelete'] : []),
-    ]);
-    expect(actions[0].primary).toBe(!forceDelete);
-  });
+  it.each([false, true])(
+    'preserves default restoration and the force-delete gate (%s)',
+    (forceDelete) => {
+      window.history.replaceState({}, '', '/mano/quickLinks?showDeleted=true');
+      vi.mocked(usePage).mockReturnValue(
+        createMockPage({
+          auth: {
+            can: {
+              create: { quickLink: false },
+              forceDelete: { quickLink: forceDelete },
+            },
+          },
+        }),
+      );
+      wrapper = createWrapper();
+      const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions');
+      const actions = rowActions(links[0]);
+      expect(actions.map((action: { key: string }) => action.key.split(':')[0])).toEqual([
+        'restore',
+        ...(forceDelete ? ['forceDelete'] : []),
+      ]);
+      expect(actions[0].primary).toBe(!forceDelete);
+    },
+  );
 
   describe('create', () => {
     it('offers the create action outside the trash', () => {
       wrapper = createWrapper();
 
-      expect(wrapper.getComponent({ name: 'CollectionPage' }).props('createAction')?.href).toBe('/mocked-route/quickLinks.create?tenant=10&lang=lt');
+      expect(wrapper.getComponent({ name: 'CollectionPage' }).props('createAction')?.href).toBe(
+        '/mocked-route/quickLinks.create?tenant=10&lang=lt',
+      );
     });
 
     it('hides create and reorder in the trash', () => {
       window.history.replaceState({}, '', '/mano/quickLinks?showDeleted=true');
       wrapper = createWrapper();
 
-      expect(wrapper.getComponent({ name: 'CollectionPage' }).props('createAction')).toBeUndefined();
+      expect(
+        wrapper.getComponent({ name: 'CollectionPage' }).props('createAction'),
+      ).toBeUndefined();
       expect(wrapper.find('[data-testid="reorder-button"]').exists()).toBe(false);
     });
   });
@@ -215,7 +302,9 @@ describe('IndexQuickLink.vue', () => {
 
       expect(wrapper.find('[data-testid="reorder-button"]').exists()).toBe(false);
       const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions');
-      expect(rowActions(links[0]).some((action: { key: string }) => action.key === 'reorder')).toBe(false);
+      expect(rowActions(links[0]).some((action: { key: string }) => action.key === 'reorder')).toBe(
+        false,
+      );
     });
 
     it('opens with the saved order and cannot save until something moves', async () => {
@@ -223,7 +312,7 @@ describe('IndexQuickLink.vue', () => {
 
       await wrapper.find('[data-testid="reorder-button"]').trigger('click');
 
-      const items = wrapper.findAll('[data-testid="reorder-item"]').map(item => item.text());
+      const items = wrapper.findAll('[data-testid="reorder-item"]').map((item) => item.text());
       expect(items[0]).toContain('Stipendijos');
       expect(items[2]).toContain('Kontaktai');
       expect(wrapper.find('[data-testid="save-order"]').attributes('disabled')).toBeDefined();
@@ -267,15 +356,24 @@ describe('IndexQuickLink.vue', () => {
       expect(selects[1].props('modelValue')).toBe('en');
       await wrapper.findAll('[aria-label="Perkelti aukščiau"]')[1].trigger('click');
       await wrapper.find('[data-testid="save-order"]').trigger('click');
-      expect(router.post).toHaveBeenCalledWith('/mocked-route/quickLinks.update-order', {
-        orderList: [{ id: 5, order: 1 }, { id: 4, order: 2 }],
-        tenant_id: 11,
-        lang: 'en',
-      }, expect.any(Object));
+      expect(router.post).toHaveBeenCalledWith(
+        '/mocked-route/quickLinks.update-order',
+        {
+          orderList: [
+            { id: 5, order: 1 },
+            { id: 4, order: 2 },
+          ],
+          tenant_id: 11,
+          lang: 'en',
+        },
+        expect.any(Object),
+      );
     });
 
     it('prefills ordering from filters and switches groups inside the sheet', async () => {
-      wrapper = createWrapper({ quickLinks: [...links, { ...links[0], id: 4, text: 'English', tenant_id: 11, lang: 'en' }] });
+      wrapper = createWrapper({
+        quickLinks: [...links, { ...links[0], id: 4, text: 'English', tenant_id: 11, lang: 'en' }],
+      });
       const source = wrapper.findComponent({ name: 'CollectionPage' }).props('source');
       source.setFilter('tenant_id', ['11']);
       source.setFilter('language', ['en']);
@@ -294,8 +392,12 @@ describe('IndexQuickLink.vue', () => {
 
       await wrapper.find('[data-testid="reorder-button"]').trigger('click');
 
-      expect(wrapper.findAll('[aria-label="Perkelti aukščiau"]')[0].attributes('disabled')).toBeDefined();
-      expect(wrapper.findAll('[aria-label="Perkelti žemiau"]')[2].attributes('disabled')).toBeDefined();
+      expect(
+        wrapper.findAll('[aria-label="Perkelti aukščiau"]')[0].attributes('disabled'),
+      ).toBeDefined();
+      expect(
+        wrapper.findAll('[aria-label="Perkelti žemiau"]')[2].attributes('disabled'),
+      ).toBeDefined();
     });
   });
 

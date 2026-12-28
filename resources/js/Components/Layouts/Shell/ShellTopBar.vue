@@ -7,7 +7,9 @@
       !focused && 'max-md:hidden',
     ]"
   >
-    <div class="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-5 sm:px-8 md:h-16 md:gap-3 lg:px-12">
+    <div
+      class="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-5 sm:px-8 md:h-16 md:gap-3 lg:px-12"
+    >
       <Link
         v-if="!focused"
         :href="route('dashboard')"
@@ -15,12 +17,15 @@
         :cache-for="SHELL_PREFETCH_CACHE_FOR"
         class="mr-1 flex shrink-0 items-center gap-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:mr-3"
       >
-        <img :src="logoSrc" alt="VU SA" width="1200" height="428" class="h-10 w-auto dark:invert">
+        <img :src="logoSrc" alt="VU SA" width="1200" height="428" class="h-10 w-auto dark:invert" />
       </Link>
 
       <!-- A form teleports its editor bar (back, save state, actions, save) in here. Always
            rendered: on a hard load the shell mounts before the form can switch focus on. -->
-      <div :id="SHELL_FORM_BAR_ID" :class="focused ? 'flex min-w-0 flex-1 items-center gap-2' : 'contents'" />
+      <div
+        :id="SHELL_FORM_BAR_ID"
+        :class="focused ? 'flex min-w-0 flex-1 items-center gap-2' : 'contents'"
+      />
 
       <template v-if="!focused">
         <WorkspacePicker
@@ -64,22 +69,25 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { MousePointerClick } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import NotificationsIndicator from '@/Components/Layouts/Shell/NotificationsIndicator.vue';
 import { Button } from '@/Components/ui/button';
-import { SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import {
+  SHELL_PREFETCH_CACHE_FOR,
+  type AdminSection,
+  type AdminWorkspace,
+} from '@/Composables/useAdminNavigation';
 import { SHELL_FORM_BAR_ID } from '@/Composables/useShellFocus';
 import { SeasonSettingsButton } from '@/Features/Admin/Seasons';
+import type { PageProps } from '@/Types/index';
 import { getAppLogoSrc } from '@/Utils/AppLogo';
 
-import WorkspacePicker from './WorkspacePicker.vue';
-import ShellAccountMenu from './ShellAccountMenu.vue';
 import PaletteField from './PaletteField.vue';
-
-import type { PageProps } from '@/Types/index';
+import ShellAccountMenu from './ShellAccountMenu.vue';
+import WorkspacePicker from './WorkspacePicker.vue';
 
 defineProps<{
   workspaces: AdminWorkspace[];

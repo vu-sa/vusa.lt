@@ -1,5 +1,5 @@
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 /** Mirrors App\Services\FileUsageScanner::scanFileUsage(). */
 export interface FileUsageDetail {
@@ -32,18 +32,22 @@ export function useFileUsageScan() {
     result.value = null;
     scannedPath.value = path;
 
-    router.post(route('files.scanUsage'), { path }, {
-      preserveState: true,
-      preserveScroll: true,
-      onSuccess: (page) => {
-        // A later scan replaced this one while it was in flight.
-        if (scannedPath.value !== path) return;
-        result.value = (page.props.flash?.data as FileUsageResult | undefined) ?? null;
+    router.post(
+      route('files.scanUsage'),
+      { path },
+      {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: (page) => {
+          // A later scan replaced this one while it was in flight.
+          if (scannedPath.value !== path) return;
+          result.value = (page.props.flash?.data as FileUsageResult | undefined) ?? null;
+        },
+        onFinish: () => {
+          scanning.value = false;
+        },
       },
-      onFinish: () => {
-        scanning.value = false;
-      },
-    });
+    );
   }
 
   function reset() {
@@ -69,21 +73,25 @@ export function useFilesUsageScan() {
     failed.value = false;
     results.value = null;
 
-    router.post(route('files.scanUsageBulk'), { paths }, {
-      preserveState: true,
-      preserveScroll: true,
-      onSuccess: (page) => {
-        const data = page.props.flash?.data as { files?: ScannedFileUsage[] } | undefined;
-        results.value = data?.files ?? null;
-        failed.value = results.value === null;
+    router.post(
+      route('files.scanUsageBulk'),
+      { paths },
+      {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: (page) => {
+          const data = page.props.flash?.data as { files?: ScannedFileUsage[] } | undefined;
+          results.value = data?.files ?? null;
+          failed.value = results.value === null;
+        },
+        onError: () => {
+          failed.value = true;
+        },
+        onFinish: () => {
+          scanning.value = false;
+        },
       },
-      onError: () => {
-        failed.value = true;
-      },
-      onFinish: () => {
-        scanning.value = false;
-      },
-    });
+    );
   }
 
   return { scanning, failed, results, scan };

@@ -141,9 +141,9 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 ## Running
 
 ```bash
-./vendor/bin/sail npm run storybook        # interactive UI (http://localhost:6006)
-./vendor/bin/sail npm run storybook:build  # verify production build + docgen
-./vendor/bin/sail npm run test:storybook -- --run  # Chromium browser + a11y tests
+./vendor/bin/sail npx vp run storybook        # interactive UI (http://localhost:6006)
+./vendor/bin/sail npx vp run storybook:build  # verify production build + docgen
+./vendor/bin/sail npx vp run test:storybook  # Chromium browser + a11y tests
 ```
 
 CI's `storybook-tests` job runs the last command and must pass. `js-tests` excludes the storybook project, so run it locally after changing stories. CI does not run `storybook:build`.

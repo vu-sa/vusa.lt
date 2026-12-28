@@ -87,14 +87,14 @@ the page under test resolves a tenant from the subdomain.
 
 `resources/js/admin.ts` registers the PWA service worker (workbox, `scope: '/mano'`) on every
 admin page boot — including `/login`. Its install precaches ~20 assets through the plugin's
-in-process test server, which is slow enough that on a CI runner the *activation* can land in
+in-process test server, which is slow enough that on a CI runner the _activation_ can land in
 the middle of a later `navigate()`. Chromium then restarts the navigation so the now-active
 worker can handle it, and Playwright's `goto` fails with `Navigation to "…" is interrupted by
 another navigation to "…"` — to the very same URL, which makes it look nonsensical. Locally the
 install always finishes before the next `goto`, so this failure mode **only reproduces in CI**.
 
 `loginAsAdmin()` (in `tests/Pest.php`) therefore calls `disableServiceWorker()`, which stubs
-`navigator.serviceWorker.register` in the live document *and* as a context init script for every
+`navigator.serviceWorker.register` in the live document _and_ as a context init script for every
 future document, and unregisters anything the page already managed to register.
 
 ## The client-render gotcha (and why waitForURL won't help)
@@ -113,15 +113,15 @@ GitHub Actions.
 
 **Assets must be same-origin, or nothing runs.** `LaravelHttpServer::bootstrap()` points the asset
 origin at `127.0.0.1:$port` while `visitPublicSubdomain()` loads the page from `<sub>.vusa.test:$port`.
-A `<script type="module">` is *always* fetched in CORS mode, and the plugin serves files under
+A `<script type="module">` is _always_ fetched in CORS mode, and the plugin serves files under
 `public/` by short-circuiting **before** the HTTP kernel — so `HandleCors` never runs and the
 response has no `Access-Control-Allow-Origin`. Chromium blocks the Vite entry outright: `#app` stays
 empty forever, and neither `consoleLogs()` nor `javaScriptErrors()` reports a thing. The helper
 fixes this with `useAssetOrigin("http://{$host}:{$port}")`; don't remove it.
 
 **These tests run against `public/build`, not the Vite dev server.** `visitPublicSubdomain()` forces
-the manifest path via `useHotFile()`, so run `sail npm run build` first. Without this, a developer
-running `sail npm run dev` tests a completely different code path from CI — which is exactly how the
+the manifest path via `useHotFile()`, so run `sail npx vp run build` first. Without this, a developer
+running `sail npx vp run dev` tests a completely different code path from CI — which is exactly how the
 CORS bug above passed locally and failed in CI three times running.
 
 When a wait does fail, read the `Requests:` line first: a resource at `-> 0` was blocked, not slow.
@@ -175,4 +175,4 @@ A test can also save a reference frame for the VitePress docs with
   needs `usesTypesenseInBrowser()` and its records indexed (`Model::query()->get()->searchable()`):
   it points the in-container browser at `typesense:8108` and mints a throwaway search key for
   the test's prefixed collections, since the dev key cannot read them.
-- Preview locally with `vendor/bin/sail npm run docs:screenshots`, then `docs:dev`.
+- Preview locally with `vendor/bin/sail npx vp run docs:screenshots`, then `docs:dev`.

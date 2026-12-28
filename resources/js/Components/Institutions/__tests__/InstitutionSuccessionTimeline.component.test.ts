@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import DutyLineageTimeline from '@/Components/Duties/DutyLineageTimeline.vue';
 import { ConfirmDialog } from '@/Components/Patterns';
@@ -8,18 +8,47 @@ import InstitutionSuccessionTimeline from '../InstitutionSuccessionTimeline.vue'
 
 let wrapper: ReturnType<typeof mount>;
 
-const linkedInstitution = { id: 'institution-8', link_id: 1, name: 'Chemijos SPK', is_active: false };
-const linkedDuty = { id: 'duty-8', link_id: 2, name: 'Chemijos atstovas', is_active: false, institution_name: null };
+const linkedInstitution = {
+  id: 'institution-8',
+  link_id: 1,
+  name: 'Chemijos SPK',
+  is_active: false,
+};
+const linkedDuty = {
+  id: 'duty-8',
+  link_id: 2,
+  name: 'Chemijos atstovas',
+  is_active: false,
+  institution_name: null,
+};
 
 const timelines = [
-  ['institution', 'succession-unlink', linkedInstitution, () => mount(InstitutionSuccessionTimeline, {
-    props: { events: [{ kind: 'took_over', date: '2024-11-05', institutions: [linkedInstitution] }], canManage: true },
-    global: { stubs: { ConfirmDialog: true } },
-  })],
-  ['duty', 'lineage-unlink', linkedDuty, () => mount(DutyLineageTimeline, {
-    props: { events: [{ kind: 'took_over', date: '2024-11-05', duties: [linkedDuty] }], canManage: true },
-    global: { stubs: { ConfirmDialog: true } },
-  })],
+  [
+    'institution',
+    'succession-unlink',
+    linkedInstitution,
+    () =>
+      mount(InstitutionSuccessionTimeline, {
+        props: {
+          events: [{ kind: 'took_over', date: '2024-11-05', institutions: [linkedInstitution] }],
+          canManage: true,
+        },
+        global: { stubs: { ConfirmDialog: true } },
+      }),
+  ],
+  [
+    'duty',
+    'lineage-unlink',
+    linkedDuty,
+    () =>
+      mount(DutyLineageTimeline, {
+        props: {
+          events: [{ kind: 'took_over', date: '2024-11-05', duties: [linkedDuty] }],
+          canManage: true,
+        },
+        global: { stubs: { ConfirmDialog: true } },
+      }),
+  ],
 ] as const;
 
 describe.each(timelines)('unlinking a previous %s', (_name, button, linked, mountTimeline) => {

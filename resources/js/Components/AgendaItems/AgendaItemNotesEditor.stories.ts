@@ -10,10 +10,17 @@ import AgendaItemNotesEditor from './AgendaItemNotesEditor.vue';
 /** Shared meeting notes, here with a local document: "/" adds a block, "@" mentions a representative. */
 const meta = preview.meta({
   title: 'Admin UI/Text editors/Meeting notes',
-  component: AgendaItemNotesEditor as new () => { $props: { userName?: string; userColor?: string; representatives?: typeof people; placeholder?: string } },
+  component: AgendaItemNotesEditor as new () => {
+    $props: {
+      userName?: string;
+      userColor?: string;
+      representatives?: typeof people;
+      placeholder?: string;
+    };
+  },
   globals: { surface: 'admin' },
   decorators: [formStage(), () => ({ template: '<div class="max-w-2xl p-6"><story /></div>' })],
-  render: args => ({
+  render: (args) => ({
     components: { AgendaItemNotesEditor },
     setup() {
       const doc = notesDoc(true);
@@ -21,7 +28,12 @@ const meta = preview.meta({
     },
     template: '<AgendaItemNotesEditor v-bind="args" :doc :awareness />',
   }),
-  args: { userName: 'Ieva Petrauskaitė', userColor: '#7b1c1c', representatives: people, placeholder: 'Rašyk pastabas…' },
+  args: {
+    userName: 'Ieva Petrauskaitė',
+    userColor: '#7b1c1c',
+    representatives: people,
+    placeholder: 'Rašyk pastabas…',
+  },
 });
 
 export default meta;

@@ -17,7 +17,7 @@ and snippet-exclusion wiring, and `PublicSeoRenderTest` checks metadata after br
 
 ## Head: one owner, always complete
 - Every public page-rendering action calls `PublicController::applyPageHead()`. Public pages never import
-  Inertia's `<Head>` (ESLint blocks it): a client title replaces the server one after hydration,
+  Inertia's `<Head>` (linted): a client title replaces the server one after hydration,
   and Google indexes the replacement.
 - **Title**: `<specific thing>` plus the derived ` - <tenant shortname>` suffix. Static page labels
   use translations without a hardcoded brand suffix; authored titles remain intact. Use `: ` for

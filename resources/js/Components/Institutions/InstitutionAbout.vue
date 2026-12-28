@@ -1,7 +1,11 @@
 <template>
   <div v-if="description?.trim()" class="max-w-prose" data-slot="institution-about">
     <!-- v-html: sanitized on write (Institution::sanitizedHtmlTranslations) -->
-    <div v-if="expanded" class="prose prose-sm dark:prose-invert max-w-none text-muted-foreground" v-html="description" />
+    <div
+      v-if="expanded"
+      class="prose prose-sm dark:prose-invert max-w-none text-muted-foreground"
+      v-html="description"
+    />
     <p v-else ref="clamped" class="line-clamp-2 text-sm text-muted-foreground">
       {{ plainText }}
     </p>
@@ -26,7 +30,9 @@ const props = defineProps<{
   description?: string | null;
 }>();
 
-const hasRichContent = computed(() => /<(?:a|img|video|iframe|table|ul|ol)\b/i.test(props.description ?? ''));
+const hasRichContent = computed(() =>
+  /<(?:a|img|video|iframe|table|ul|ol)\b/i.test(props.description ?? ''),
+);
 const expanded = ref(false);
 const overflows = ref(false);
 const clamped = ref<HTMLElement | null>(null);
@@ -52,8 +58,11 @@ const measure = () => {
 };
 
 useResizeObserver(clamped, measure);
-watch(() => props.description, () => {
-  expanded.value = false;
-  requestAnimationFrame(measure);
-});
+watch(
+  () => props.description,
+  () => {
+    expanded.value = false;
+    requestAnimationFrame(measure);
+  },
+);
 </script>

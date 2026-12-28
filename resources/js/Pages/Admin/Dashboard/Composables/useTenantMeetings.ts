@@ -1,10 +1,14 @@
-import { computed, getCurrentScope, onScopeDispose, ref, shallowRef, type ComputedRef } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, getCurrentScope, onScopeDispose, ref, shallowRef, type ComputedRef } from 'vue';
 
+import type {
+  GanttAgendaLoader,
+  GanttLoadingSegment,
+  GanttTimelineBounds,
+} from '@/Components/Graphs/types';
 import { apiRequest } from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
 import { toNaiveDateTimeString } from '@/Utils/dateTime';
-import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';
 
 import type { AtstovavimasTenantMeeting, GanttMeeting } from '../types';
 
@@ -45,7 +49,10 @@ function chunk(segment: Window, months: number): Window[] {
   let { from } = segment;
   while (from <= segment.until) {
     const d = new Date(from);
-    const until = Math.min(segment.until, new Date(d.getFullYear(), d.getMonth() + months, 1).getTime() - 1);
+    const until = Math.min(
+      segment.until,
+      new Date(d.getFullYear(), d.getMonth() + months, 1).getTime() - 1,
+    );
     chunks.push({ from, until });
     from = until + 1;
   }
@@ -54,7 +61,12 @@ function chunk(segment: Window, months: number): Window[] {
 
 interface WindowedMeetingsSource {
   groups: () => Array<string[] | null>;
-  request: (from: string, until: string, refresh: boolean, institutionIds: string[] | null) => { url: string; params: URLSearchParams };
+  request: (
+    from: string,
+    until: string,
+    refresh: boolean,
+    institutionIds: string[] | null,
+  ) => { url: string; params: URLSearchParams };
   chunkMonths?: number;
   agendaParams: () => URLSearchParams;
   bounds?: () => GanttTimelineBounds | undefined;
@@ -62,12 +74,15 @@ interface WindowedMeetingsSource {
 
 type AgendaItems = NonNullable<Awaited<ReturnType<GanttAgendaLoader>>>;
 
-export function useTenantMeetings(tenantIds: () => Array<string | number>, bounds?: () => GanttTimelineBounds | undefined) {
+export function useTenantMeetings(
+  tenantIds: () => Array<string | number>,
+  bounds?: () => GanttTimelineBounds | undefined,
+) {
   return useWindowedMeetings({
-    groups: () => tenantIds().length ? [null] : [],
+    groups: () => (tenantIds().length ? [null] : []),
     request: (from, until, refresh) => {
       const params = new URLSearchParams();
-      tenantIds().forEach(id => params.append('tenant_ids[]', String(id)));
+      tenantIds().forEach((id) => params.append('tenant_ids[]', String(id)));
       params.set('from', from);
       params.set('until', until);
       if (refresh) params.set('refresh', '1');
@@ -75,14 +90,17 @@ export function useTenantMeetings(tenantIds: () => Array<string | number>, bound
     },
     agendaParams: () => {
       const params = new URLSearchParams();
-      tenantIds().forEach(id => params.append('tenant_ids[]', String(id)));
+      tenantIds().forEach((id) => params.append('tenant_ids[]', String(id)));
       return params;
     },
     bounds,
   });
 }
 
-export function useInstitutionMeetings(institutionIds: () => Array<string | number>, bounds?: () => GanttTimelineBounds | undefined) {
+export function useInstitutionMeetings(
+  institutionIds: () => Array<string | number>,
+  bounds?: () => GanttTimelineBounds | undefined,
+) {
   return useWindowedMeetings({
     groups: () => {
       const ids = [...new Set(institutionIds().map(String))].sort();
@@ -94,7 +112,7 @@ export function useInstitutionMeetings(institutionIds: () => Array<string | numb
     },
     request: (from, until, _refresh, ids) => {
       const params = new URLSearchParams();
-      ids?.forEach(id => params.append('institution_ids[]', id));
+      ids?.forEach((id) => params.append('institution_ids[]', id));
       params.set('from', from);
       params.set('to', until);
       return { url: route('api.v1.admin.atstovavimas.meetings'), params };
@@ -119,11 +137,16 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
   let range: Window | null = null;
 
   const meetings: ComputedRef<GanttMeeting[]> = computed(() =>
-    [...meetingsById.value.values()].sort((a, b) => a.start_time.getTime() - b.start_time.getTime()));
-  const loadingSegments = computed<GanttLoadingSegment[]>(() => inFlight.value.map(({ window }) => ({
-    from: new Date(window.from),
-    until: new Date(window.until),
-  })));
+    [...meetingsById.value.values()].sort(
+      (a, b) => a.start_time.getTime() - b.start_time.getTime(),
+    ),
+  );
+  const loadingSegments = computed<GanttLoadingSegment[]>(() =>
+    inFlight.value.map(({ window }) => ({
+      from: new Date(window.from),
+      until: new Date(window.until),
+    })),
+  );
 
   function plan() {
     if (!range) return [];
@@ -133,11 +156,13 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
     const groups = source.groups();
     return chunk(range, chunkMonths)
       .sort((a, b) => distance(a) - distance(b))
-      .flatMap(window => groups.map(institutionIds => ({
-        window,
-        institutionIds,
-        key: `${window.from}:${institutionIds?.join(',') ?? '*'}`,
-      })));
+      .flatMap((window) =>
+        groups.map((institutionIds) => ({
+          window,
+          institutionIds,
+          key: `${window.from}:${institutionIds?.join(',') ?? '*'}`,
+        })),
+      );
   }
 
   async function fetchWindow(task: Task): Promise<void> {
@@ -150,44 +175,50 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
     );
 
     try {
-      const result = await apiRequest<AtstovavimasTenantMeeting[]>(`${url}?${params}`, { signal: controller.signal });
-      if (!result.ok) throw new Error(result.message ?? `Failed to fetch meetings window (HTTP ${result.status})`);
+      const result = await apiRequest<AtstovavimasTenantMeeting[]>(`${url}?${params}`, {
+        signal: controller.signal,
+      });
+      if (!result.ok)
+        throw new Error(
+          result.message ?? `Failed to fetch meetings window (HTTP ${result.status})`,
+        );
       if (!Array.isArray(result.data)) throw new Error('Unexpected meetings response shape');
       if (controller.signal.aborted) return;
 
       const map = new Map(meetingsById.value);
       for (const meeting of result.data) {
-        map.set(`${meeting.institution_id}:${meeting.id}`, { ...meeting, start_time: new Date(meeting.start_time) });
+        map.set(`${meeting.institution_id}:${meeting.id}`, {
+          ...meeting,
+          start_time: new Date(meeting.start_time),
+        });
       }
       meetingsById.value = map;
       loaded.add(key);
       forceRefresh.delete(key);
-    }
-    catch (error) {
+    } catch (error) {
       if (controller.signal.aborted) return;
 
       if (!lastError.value) toasts.error($t('visak.gantt.meetings_load_failed'));
       lastError.value = error instanceof Error ? error.message : String(error);
       failed.add(key);
-    }
-    finally {
+    } finally {
       if (!controller.signal.aborted) {
-        inFlight.value = inFlight.value.filter(t => t !== task);
+        inFlight.value = inFlight.value.filter((t) => t !== task);
         schedule();
       }
     }
   }
 
   function schedule(): void {
-    const activeKeys = new Set(inFlight.value.map(task => task.key));
+    const activeKeys = new Set(inFlight.value.map((task) => task.key));
     const next = plan()
       .filter(({ key }) => !loaded.has(key) && !failed.has(key) && !activeKeys.has(key))
       .slice(0, CONCURRENCY - inFlight.value.length)
-      .map(task => ({ ...task, controller: new AbortController() }));
+      .map((task) => ({ ...task, controller: new AbortController() }));
     if (!next.length) return;
 
     inFlight.value = [...inFlight.value, ...next];
-    next.forEach(task => void fetchWindow(task));
+    next.forEach((task) => void fetchWindow(task));
   }
 
   let scheduleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -197,13 +228,18 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
   }
 
   function ensureRange(from: Date, until: Date, { pad = true }: { pad?: boolean } = {}): void {
-    const bufferMs = pad ? Math.max(MIN_BUFFER_DAYS * MS_PER_DAY, (until.getTime() - from.getTime()) / 4) : 0;
+    const bufferMs = pad
+      ? Math.max(MIN_BUFFER_DAYS * MS_PER_DAY, (until.getTime() - from.getTime()) / 4)
+      : 0;
     const limits = source.bounds?.();
     const minTs = limits ? new Date(`${limits.min}T00:00:00`).getTime() : -Infinity;
     const maxTs = limits ? new Date(`${limits.max}T23:59:59`).getTime() : Infinity;
     const clampedFrom = Math.max(minTs, from.getTime() - bufferMs);
     const clampedUntil = Math.min(maxTs, until.getTime() + bufferMs);
-    const next = { from: chunkStart(clampedFrom, chunkMonths), until: chunkEnd(clampedUntil, chunkMonths) };
+    const next = {
+      from: chunkStart(clampedFrom, chunkMonths),
+      until: chunkEnd(clampedUntil, chunkMonths),
+    };
     if (next.from === range?.from && next.until === range.until) return;
 
     range = next;
@@ -220,7 +256,7 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
 
   function clear(): void {
     clearTimeout(scheduleTimer);
-    inFlight.value.forEach(task => task.controller.abort());
+    inFlight.value.forEach((task) => task.controller.abort());
     inFlight.value = [];
     meetingsById.value = new Map();
     loaded.clear();
@@ -244,7 +280,10 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
     const cached = agendas.get(key);
     if (cached) return cached;
 
-    const url = new URL(route('api.v1.admin.atstovavimas.meetings.agenda', { meeting: meeting.id }), window.location.origin);
+    const url = new URL(
+      route('api.v1.admin.atstovavimas.meetings.agenda', { meeting: meeting.id }),
+      window.location.origin,
+    );
     source.agendaParams().forEach((value, name) => url.searchParams.append(name, value));
     url.searchParams.set('institution_id', String(meeting.institution_id));
     const request = apiRequest<{ agenda_items?: AgendaItems }>(url.toString())
@@ -268,5 +307,15 @@ function useWindowedMeetings(source: WindowedMeetingsSource) {
 
   if (getCurrentScope()) onScopeDispose(clear);
 
-  return { meetings, isFetching, loadingSegments, lastError, ensureRange, refresh, reset, retry, loadAgenda };
+  return {
+    meetings,
+    isFetching,
+    loadingSegments,
+    lastError,
+    ensureRange,
+    refresh,
+    reset,
+    retry,
+    loadAgenda,
+  };
 }

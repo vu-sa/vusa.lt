@@ -1,12 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
-import { reactive } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
+import { reactive } from 'vue';
 
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { ssrRoundTrip } from '@/tests/helpers/ssrRoundTrip';
 import { commonStubs } from '@/tests/stubs';
-import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import MobileNavigation from '../MobileNavigation.vue';
 
@@ -19,8 +19,12 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
  */
 const iconStubs = {
   LineHorizontal320Filled: { template: '<span class="icon-menu" />' },
-  IFluentGrid24Filled: { template: '<span data-slot="mano-vusa-button-icon" class="icon-grid-filled" />' },
-  IFluentGrid24Regular: { template: '<span data-slot="mano-vusa-button-icon" class="icon-grid" />' },
+  IFluentGrid24Filled: {
+    template: '<span data-slot="mano-vusa-button-icon" class="icon-grid-filled" />',
+  },
+  IFluentGrid24Regular: {
+    template: '<span data-slot="mano-vusa-button-icon" class="icon-grid" />',
+  },
   IFluentDismiss24Regular: { template: '<span class="icon-close" />' },
   IFluentAdd24Regular: { template: '<span class="icon-add" />' },
   IFluentLocation24Regular: { template: '<span class="icon-location" />' },
@@ -35,10 +39,18 @@ const mainNavigation = [
     cols: 2,
     links: [
       [{ name: 'Struktūra', url: '/struktura' }],
-      [{ name: 'Strategija', url: '/strategija' }, { name: 'Tvarumas', url: '/tvarumas' }],
+      [
+        { name: 'Strategija', url: '/strategija' },
+        { name: 'Tvarumas', url: '/tvarumas' },
+      ],
     ],
   },
-  { id: '2', name: 'Studijos ir mokslas', cols: 1, links: [[{ name: 'Stipendijos', url: '/stipendijos' }]] },
+  {
+    id: '2',
+    name: 'Studijos ir mokslas',
+    cols: 1,
+    links: [[{ name: 'Stipendijos', url: '/stipendijos' }]],
+  },
 ];
 
 function buildMockPage(overrides: Record<string, unknown> = {}) {
@@ -122,7 +134,9 @@ describe('MobileNavigation.vue', () => {
   it('opens navigation as a modal dialog', async () => {
     const wrapper = await openNav();
 
-    expect(document.querySelector('[data-slot="mobile-navigation"]')?.getAttribute('aria-modal')).toBe('true');
+    expect(
+      document.querySelector('[data-slot="mobile-navigation"]')?.getAttribute('aria-modal'),
+    ).toBe('true');
     await wrapper.vm.$nextTick();
     expect(document.body.style.overflow).toBe('hidden');
 
@@ -156,8 +170,7 @@ describe('MobileNavigation.vue', () => {
       expect(document.querySelector('[data-slot="mobile-navigation"]')).toBeNull();
       await flushPromises();
       expect(document.body.style.pointerEvents).not.toBe('none');
-    }
-    finally {
+    } finally {
       wrapper.unmount();
       preferences.reset();
       window.matchMedia = original;
@@ -212,13 +225,17 @@ describe('MobileNavigation.vue', () => {
     await wrapper.vm.$nextTick();
 
     expect(document.querySelector(popupSelector)?.getAttribute('data-state')).toBe('closed');
-    expect(document.querySelector('[data-slot="mobile-navigation"]')?.getAttribute('data-state')).toBe('open');
+    expect(
+      document.querySelector('[data-slot="mobile-navigation"]')?.getAttribute('data-state'),
+    ).toBe('open');
 
     wrapper.unmount();
   });
 
   it('shows the authenticated account row as a public outline button', async () => {
-    const wrapper = await openNav({ auth: { user: { id: 1, name: 'Testas Testauskas' }, can: {} } });
+    const wrapper = await openNav({
+      auth: { user: { id: 1, name: 'Testas Testauskas' }, can: {} },
+    });
 
     const accountLink = document.querySelector('a[title="Testas Testauskas"]') as HTMLElement;
     expect(accountLink).not.toBeNull();
@@ -237,13 +254,16 @@ describe('MobileNavigation.vue', () => {
   it('keeps the footer controls visually consistent and opens accessibility preferences', async () => {
     const wrapper = await openNav();
     const localeTrigger = document.querySelector('[data-slot="locale-button"]') as HTMLElement;
-    const accessibilityTrigger = document.querySelector('[data-slot="accessibility-menu-trigger"]') as HTMLElement;
+    const accessibilityTrigger = document.querySelector(
+      '[data-slot="accessibility-menu-trigger"]',
+    ) as HTMLElement;
 
     expect(accessibilityTrigger.className).toContain('hover:border-brand');
     expect(accessibilityTrigger.className).toContain('dark:hover:text-brand');
 
-    const searchButton = [...document.querySelectorAll('a')]
-      .find(link => link.textContent?.includes('Paieška')) as HTMLElement;
+    const searchButton = [...document.querySelectorAll('a')].find((link) =>
+      link.textContent?.includes('Paieška'),
+    ) as HTMLElement;
     expect(searchButton.className).toContain('h-9');
 
     localeTrigger.click();
@@ -256,7 +276,9 @@ describe('MobileNavigation.vue', () => {
     accessibilityTrigger.click();
     await wrapper.vm.$nextTick();
 
-    const accessibilityMenu = document.querySelector('[data-slot="accessibility-menu"]') as HTMLElement;
+    const accessibilityMenu = document.querySelector(
+      '[data-slot="accessibility-menu"]',
+    ) as HTMLElement;
     expect(accessibilityMenu).not.toBeNull();
     expect(accessibilityMenu.className).toContain('z-[70]');
 

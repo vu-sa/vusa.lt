@@ -1,7 +1,6 @@
 import { expect, screen } from 'storybook/test';
 
 import preview from '#storybook/preview';
-import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,8 +12,16 @@ import {
   AlertDialogTitle,
 } from '@/Components/ui/alert-dialog';
 import { Button } from '@/Components/ui/button';
+import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '.';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '.';
 
 /** A dialog confirms or shows one thing; small forms use a sheet. A confirmation has no close button, only its two answers. */
 const meta = preview.meta({
@@ -28,7 +35,16 @@ export default meta;
 
 export const Default = meta.story({
   render: () => ({
-    components: { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, OverlayTrigger },
+    components: {
+      Button,
+      Dialog,
+      DialogContent,
+      DialogDescription,
+      DialogFooter,
+      DialogHeader,
+      DialogTitle,
+      OverlayTrigger,
+    },
     template: `
       <OverlayTrigger v-slot="{ open, setOpen }" label="Dalytis"><Dialog :open @update:open="setOpen">
         <DialogContent>
@@ -48,7 +64,17 @@ export const Default = meta.story({
 
 export const Confirmation = meta.story({
   render: () => ({
-    components: { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, OverlayTrigger },
+    components: {
+      AlertDialog,
+      AlertDialogAction,
+      AlertDialogCancel,
+      AlertDialogContent,
+      AlertDialogDescription,
+      AlertDialogFooter,
+      AlertDialogHeader,
+      AlertDialogTitle,
+      OverlayTrigger,
+    },
     template: `
       <OverlayTrigger v-slot="{ open, setOpen }" label="Paskelbti naujieną"><AlertDialog :open @update:open="setOpen">
         <AlertDialogContent>
@@ -69,7 +95,17 @@ export const Confirmation = meta.story({
 /** What deletes, removes or takes access away: the danger colour, and an icon beside the title. */
 export const DangerousConfirmation = meta.story({
   render: () => ({
-    components: { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, OverlayTrigger },
+    components: {
+      AlertDialog,
+      AlertDialogAction,
+      AlertDialogCancel,
+      AlertDialogContent,
+      AlertDialogDescription,
+      AlertDialogFooter,
+      AlertDialogHeader,
+      AlertDialogTitle,
+      OverlayTrigger,
+    },
     template: `
       <OverlayTrigger v-slot="{ open, setOpen }" label="Ištrinti posėdį"><AlertDialog :open @update:open="setOpen">
         <AlertDialogContent>

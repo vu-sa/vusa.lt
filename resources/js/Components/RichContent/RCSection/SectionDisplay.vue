@@ -1,8 +1,26 @@
 <template>
-  <component :is="band?.isBand === false ? 'div' : 'section'" :id="anchorId ? `rc-${anchorId}` : undefined"
-    :class="band?.classes ?? []">
-    <div :class="['@container/rc-block relative z-10 mx-auto w-full px-(--rc-inset,1rem)', INNER_CLASS[inner]]">
-      <SectionHeader v-if="!editable && title" :id="headingId" :title :subtitle :eyebrow :align :level="headingLevel" :show-separator :inverted="band?.tint === 'emphasis'" />
+  <component
+    :is="band?.isBand === false ? 'div' : 'section'"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :class="band?.classes ?? []"
+  >
+    <div
+      :class="[
+        '@container/rc-block relative z-10 mx-auto w-full px-(--rc-inset,1rem)',
+        INNER_CLASS[inner],
+      ]"
+    >
+      <SectionHeader
+        v-if="!editable && title"
+        :id="headingId"
+        :title
+        :subtitle
+        :eyebrow
+        :align
+        :level="headingLevel"
+        :show-separator
+        :inverted="band?.tint === 'emphasis'"
+      />
 
       <!-- Editable: same fields as SectionHeader.vue, laid out identically, but every
            field is a click-to-edit RCInlineText — plain text, not a rich TipTap doc (this
@@ -11,21 +29,47 @@
            something to click in the full-screen canvas — the public branch above still
            renders nothing at all in that case. -->
       <div v-else-if="editable" :class="headerRootClass">
-        <div :class="['flex flex-wrap items-end justify-between gap-x-8 gap-y-3', showSeparator && 'border-b border-border pb-5']">
+        <div
+          :class="[
+            'flex flex-wrap items-end justify-between gap-x-8 gap-y-3',
+            showSeparator && 'border-b border-border pb-5',
+          ]"
+        >
           <div :class="['min-w-0', align === 'start' ? 'flex-1' : 'mx-auto text-center']">
             <EyebrowLabel v-if="eyebrow || editable" class="mb-2">
-              <RCInlineText as="span" :model-value="eyebrow ?? ''" editable
-                :placeholder="$t('rich-content.section_eyebrow')" @update:model-value="updateOptions({ eyebrow: $event })" />
+              <RCInlineText
+                as="span"
+                :model-value="eyebrow ?? ''"
+                editable
+                :placeholder="$t('rich-content.section_eyebrow')"
+                @update:model-value="updateOptions({ eyebrow: $event })"
+              />
             </EyebrowLabel>
             <RCInlineText
               :as="`h${resolvedLevel}`"
-              :model-value="title ?? ''" editable :placeholder="$t('rich-content.title')"
-              :class="['u-display scroll-mt-32 text-balance text-foreground', SECTION_HEADING_SIZE_CLASS[resolvedLevel]]"
+              :model-value="title ?? ''"
+              editable
+              :placeholder="$t('rich-content.title')"
+              :class="[
+                'u-display scroll-mt-32 text-balance text-foreground',
+                SECTION_HEADING_SIZE_CLASS[resolvedLevel],
+              ]"
               @update:model-value="updateOptions({ title: $event })"
             />
-            <p v-if="subtitle || editable" :class="['mt-4 max-w-2xl leading-relaxed text-muted-foreground', align === 'start' ? '' : 'mx-auto']">
-              <RCInlineText as="span" :model-value="subtitle ?? ''" editable
-                :placeholder="$t('rich-content.subtitle')" @update:model-value="updateOptions({ subtitle: $event })" />
+            <p
+              v-if="subtitle || editable"
+              :class="[
+                'mt-4 max-w-2xl leading-relaxed text-muted-foreground',
+                align === 'start' ? '' : 'mx-auto',
+              ]"
+            >
+              <RCInlineText
+                as="span"
+                :model-value="subtitle ?? ''"
+                editable
+                :placeholder="$t('rich-content.subtitle')"
+                @update:model-value="updateOptions({ subtitle: $event })"
+              />
             </p>
           </div>
         </div>
@@ -46,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Display for the standalone `section` block — a marker block that
  * `RichContentParser`'s `groupedContent` groups every following content part under,
@@ -57,7 +102,6 @@
  * section actually wraps.
  */
 import { computed, defineAsyncComponent } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import type { BandResolution } from '../bandLayout';
 
@@ -66,11 +110,11 @@ import type { BandResolution } from '../bandLayout';
 // section marker, which never reaches this branch at all.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
 
-import { provideSectionLevel } from '@/Composables/usePageHeading';
-import SectionHeader from '@/Components/RichContent/SectionHeader.vue';
 import { EyebrowLabel } from '@/Components/Public/Base';
-import { latinizeId } from '@/Utils/String';
+import SectionHeader from '@/Components/RichContent/SectionHeader.vue';
+import { provideSectionLevel } from '@/Composables/usePageHeading';
 import type { Section } from '@/Types/contentParts';
+import { latinizeId } from '@/Utils/String';
 
 import {
   INNER_CLASS,

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, ref, watch } from 'vue';
 
 import { MAX_LEAVES, useTurtleFeeding } from '../useTurtleFeeding';
@@ -14,7 +14,7 @@ describe('useTurtleFeeding', () => {
     scope = effectScope();
     scope.run(() => {
       turtle = useTurtleFeeding(ref(false));
-      watch(turtle.errand, errand => errand === 'eating' && turtle.finish(), { flush: 'post' });
+      watch(turtle.errand, (errand) => errand === 'eating' && turtle.finish(), { flush: 'post' });
     });
   });
 
@@ -24,7 +24,8 @@ describe('useTurtleFeeding', () => {
   });
 
   const waitUntil = async (reached: () => boolean) => {
-    for (let waited = 0; waited < 60_000 && !reached(); waited += 50) await vi.advanceTimersByTimeAsync(50);
+    for (let waited = 0; waited < 60_000 && !reached(); waited += 50)
+      await vi.advanceTimersByTimeAsync(50);
     expect(reached()).toBe(true);
   };
 
@@ -76,7 +77,7 @@ describe('useTurtleFeeding', () => {
     await waitUntil(() => turtle.errand.value !== undefined);
 
     const errands: unknown[] = [];
-    scope.run(() => watch(turtle.errand, errand => errands.push(errand), { flush: 'sync' }));
+    scope.run(() => watch(turtle.errand, (errand) => errands.push(errand), { flush: 'sync' }));
     await waitUntil(() => turtle.errand.value === undefined);
 
     expect(errands.indexOf(undefined)).toBe(errands.length - 1);

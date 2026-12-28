@@ -1,14 +1,13 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router, usePage, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { apiRequest, type ApiResult } from '@/Composables/apiRequest';
+import type { PageProps } from '@/Types/index';
 import type { ImageData } from '@/Types/media';
 
 import { recoveryStorage, type RecoveryCopy } from './contentEditorStorage';
-
-import type { PageProps } from '@/Types/index';
 
 export type ContentKind = 'pages' | 'news';
 export interface ContentEditorData extends Record<string, unknown> {
@@ -35,31 +34,68 @@ export interface ContentEditorData extends Record<string, unknown> {
   content?: { parts: Array<{ id?: number; key?: string; [key: string]: unknown }> };
 }
 
-export function contentEditorRequestError(result: Pick<ApiResult<unknown>, 'status' | 'message' | 'body'>): string {
+export function contentEditorRequestError(
+  result: Pick<ApiResult<unknown>, 'status' | 'message' | 'body'>,
+): string {
   if (result.status === 0) return `TypeError: ${result.message ?? 'Network error'}`;
   if (result.body === null) return 'SyntaxError: Unexpected end of JSON input';
   return result.message ?? `Request failed (${result.status})`;
 }
 
 export function editorSnapshot(data: Record<string, unknown>): ContentEditorData {
-  const fields = ['id', 'title', 'permalink', 'lang', 'tenant_id', 'parent_id', 'is_active', 'show_table_of_contents', 'show_title', 'show_breadcrumbs', 'highlights', 'featured_image_media', 'meta_description', 'draft', 'publish_time', 'short', 'image_media', 'tags', 'other_lang_id', 'pairing_confirmation', 'content_version', 'content'];
-  return JSON.parse(JSON.stringify(Object.fromEntries(fields.filter(key => key in data).map(key => [key, data[key]]))));
+  const fields = [
+    'id',
+    'title',
+    'permalink',
+    'lang',
+    'tenant_id',
+    'parent_id',
+    'is_active',
+    'show_table_of_contents',
+    'show_title',
+    'show_breadcrumbs',
+    'highlights',
+    'featured_image_media',
+    'meta_description',
+    'draft',
+    'publish_time',
+    'short',
+    'image_media',
+    'tags',
+    'other_lang_id',
+    'pairing_confirmation',
+    'content_version',
+    'content',
+  ];
+  return JSON.parse(
+    JSON.stringify(
+      Object.fromEntries(fields.filter((key) => key in data).map((key) => [key, data[key]])),
+    ),
+  );
 }
 
-const isBlank = (value: unknown) => value === null || value === undefined || value === ''
-  || (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0);
+const isBlank = (value: unknown) =>
+  value === null ||
+  value === undefined ||
+  value === '' ||
+  (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0);
 
 function ordered(item: unknown): unknown {
   if (Array.isArray(item)) return item.map(ordered);
   if (item === null || typeof item !== 'object') return item;
-  return Object.fromEntries(Object.entries(item)
-    .map(([key, child]) => [key, ordered(child)] as const)
-    .filter(([, child]) => !isBlank(child))
-    .sort(([a], [b]) => a.localeCompare(b)));
+  return Object.fromEntries(
+    Object.entries(item)
+      .map(([key, child]) => [key, ordered(child)] as const)
+      .filter(([, child]) => !isBlank(child))
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
 }
 
 /** What an author would call the same content: key order, block keys, finished image conversions and null against '' do not count. */
-function comparable(value: Record<string, unknown>, ignored: string[] = []): Record<string, unknown> {
+function comparable(
+  value: Record<string, unknown>,
+  ignored: string[] = [],
+): Record<string, unknown> {
   const copy = editorSnapshot(value);
   for (const field of ['content_version', 'pairing_confirmation', ...ignored]) delete copy[field];
   for (const field of ['featured_image_media', 'image_media']) {
@@ -70,7 +106,13 @@ function comparable(value: Record<string, unknown>, ignored: string[] = []): Rec
     }
   }
   if (!copy.highlights?.length) delete copy.highlights;
-  if (copy.content) copy.content.parts = copy.content.parts.map(part => ({ id: part.id, type: part.type, json_content: part.json_content, options: part.options }));
+  if (copy.content)
+    copy.content.parts = copy.content.parts.map((part) => ({
+      id: part.id,
+      type: part.type,
+      json_content: part.json_content,
+      options: part.options,
+    }));
   return ordered(copy) as Record<string, unknown>;
 }
 
@@ -82,13 +124,16 @@ export function changedFields(a: Record<string, unknown>, b: Record<string, unkn
   const [left, right] = [comparable(a), comparable(b)];
   // A new record's publish time is the moment its form opened, so it always differs.
   const ignored = left.id && right.id ? ['id'] : ['id', 'publish_time'];
-  return Object.keys({ ...left, ...right }).filter(key => !ignored.includes(key) && JSON.stringify(left[key]) !== JSON.stringify(right[key]));
+  return Object.keys({ ...left, ...right }).filter(
+    (key) => !ignored.includes(key) && JSON.stringify(left[key]) !== JSON.stringify(right[key]),
+  );
 }
 
 function withHighlightsHtml(copy: RecoveryCopy): RecoveryCopy {
   const highlights = copy.snapshot.highlights as string[] | null | undefined;
   if (copy.highlights_html || !highlights?.length) return copy;
-  const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const escape = (text: string) =>
+    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   return { ...copy, snapshot: { ...copy.snapshot, highlights: highlights.map(escape) } };
 }
 
@@ -116,28 +161,64 @@ export function cloneTranslation(data: ContentEditorData): ContentEditorData {
 }
 
 /** The fields "copy the other language" fills in; everything else a new version inherits as settings. */
-export const TRANSLATION_TEXT_FIELDS = ['title', 'short', 'meta_description', 'highlights', 'content'] as const;
+export const TRANSLATION_TEXT_FIELDS = [
+  'title',
+  'short',
+  'meta_description',
+  'highlights',
+  'content',
+] as const;
 
 export function blankTranslation(data: ContentEditorData): ContentEditorData {
   const copy = cloneTranslation(data);
-  const blank: ContentEditorData = { title: '', short: '', meta_description: '', highlights: [], content: { parts: [{ type: 'tiptap', json_content: {}, options: { is_active: true }, key: crypto.randomUUID() }] } };
+  const blank: ContentEditorData = {
+    title: '',
+    short: '',
+    meta_description: '',
+    highlights: [],
+    content: {
+      parts: [
+        {
+          type: 'tiptap',
+          json_content: {},
+          options: { is_active: true },
+          key: crypto.randomUUID(),
+        },
+      ],
+    },
+  };
   for (const field of TRANSLATION_TEXT_FIELDS) {
     if (field in copy) Object.assign(copy, { [field]: blank[field] });
   }
   return copy;
 }
 
-export function useContentEditor<T extends Record<string, unknown>>(kind: ContentKind, form: InertiaForm<T>, options: { stay?: boolean; identity?: string; onSaved?: (data: ContentEditorData) => void | Promise<void>; /** Choices about the save itself, kept out of recovery copies. */ requestFields?: () => Record<string, unknown> } = {}) {
+export function useContentEditor<T extends Record<string, unknown>>(
+  kind: ContentKind,
+  form: InertiaForm<T>,
+  options: {
+    stay?: boolean;
+    identity?: string;
+    onSaved?: (data: ContentEditorData) => void | Promise<void>;
+    /** Choices about the save itself, kept out of recovery copies. */ requestFields?: () => Record<
+      string,
+      unknown
+    >;
+  } = {},
+) {
   const userId = usePage<PageProps>().props.auth?.user?.id ?? 'anonymous';
   const currentId = ref<number | undefined>(form.data().id as number | undefined);
   const pointer = `content-editor:${userId}:${kind}:new`;
-  let identity = options.identity ?? (currentId.value ? `record-${currentId.value}` : `new-${crypto.randomUUID()}`);
+  let identity =
+    options.identity ??
+    (currentId.value ? `record-${currentId.value}` : `new-${crypto.randomUUID()}`);
   if (!currentId.value && !options.identity) {
     try {
       identity = localStorage.getItem(pointer) ?? identity;
       localStorage.setItem(pointer, identity);
+    } catch {
+      /* Server recovery remains available when browser storage is blocked. */
     }
-    catch { /* Server recovery remains available when browser storage is blocked. */ }
   }
   const storageKey = `${userId}:${kind}:${identity}`;
   const draftUrl = route('api.v1.admin.contentEditor.drafts.update', { kind, identity });
@@ -148,7 +229,9 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   const ready = ref(false);
   const revision = ref(0);
   let draftId: number | undefined;
-  const status = ref<'idle' | 'local' | 'syncing' | 'synced' | 'offline' | 'conflict' | 'unavailable'>('idle');
+  const status = ref<
+    'idle' | 'local' | 'syncing' | 'synced' | 'offline' | 'conflict' | 'unavailable'
+  >('idle');
   /** The latest edits survive closing the page. */
   const copyKept = computed(() => ['local', 'syncing', 'synced'].includes(status.value));
   const saveError = ref('');
@@ -172,7 +255,11 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     savedRecord.value = data;
   }
 
-  const liveCopy = (): EditorCopy => ({ snapshot: snapshot(), updated_at: new Date().toISOString(), source: 'local' });
+  const liveCopy = (): EditorCopy => ({
+    snapshot: snapshot(),
+    updated_at: new Date().toISOString(),
+    source: 'local',
+  });
 
   function followDraft(draft?: { id?: number; revision?: number } | null) {
     revision.value = draft?.revision ?? 0;
@@ -199,10 +286,15 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         if (status.value === 'local') status.value = 'idle';
         return;
       }
-      await recoveryStorage(storageKey, 'put', { snapshot: snapshot(), updated_at: new Date().toISOString(), revision: revision.value, draft_id: draftId, highlights_html: true });
+      await recoveryStorage(storageKey, 'put', {
+        snapshot: snapshot(),
+        updated_at: new Date().toISOString(),
+        revision: revision.value,
+        draft_id: draftId,
+        highlights_html: true,
+      });
       if (status.value !== 'conflict') status.value = 'local';
-    }
-    catch {
+    } catch {
       status.value = 'unavailable';
     }
   }
@@ -218,28 +310,30 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   /** Removes the server copy once the form matches the saved version again. */
   async function retireServerCopy() {
     if (revision.value === 0) return;
-    const result = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
-    if (result.status === 409 && result.body !== null) askAboutServerCopy((result.body as { data?: RecoveryCopy | null }).data);
+    const result = await apiRequest(draftUrl, {
+      method: 'DELETE',
+      body: { revision: revision.value },
+    });
+    if (result.status === 409 && result.body !== null)
+      askAboutServerCopy((result.body as { data?: RecoveryCopy | null }).data);
     else if (result.ok && result.body !== null) {
       followDraft();
       restored.value = null;
       status.value = 'idle';
       if (dirty()) serverTimer = setTimeout(sync, 2000);
-    }
-    else status.value = 'offline';
+    } else status.value = 'offline';
   }
 
   async function performSync() {
-    if (disposed || !ready.value || syncing || form.processing || status.value === 'conflict') return;
+    if (disposed || !ready.value || syncing || form.processing || status.value === 'conflict')
+      return;
     syncing = true;
     if (!dirty()) {
       try {
         await retireServerCopy();
-      }
-      catch {
+      } catch {
         status.value = 'offline';
-      }
-      finally {
+      } finally {
         syncing = false;
       }
       return;
@@ -253,34 +347,39 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       });
       if (result.status === 409 && result.body !== null) {
         askAboutServerCopy((result.body as { data?: RecoveryCopy | null }).data);
-      }
-      else if (result.ok && result.data) {
+      } else if (result.ok && result.data) {
         followDraft(result.data);
         status.value = 'synced';
-        if (JSON.stringify(sent) !== JSON.stringify(snapshot())) serverTimer = setTimeout(sync, 2000);
-      }
-      else status.value = 'offline';
-    }
-    catch {
+        if (JSON.stringify(sent) !== JSON.stringify(snapshot()))
+          serverTimer = setTimeout(sync, 2000);
+      } else status.value = 'offline';
+    } catch {
       status.value = 'offline';
-    }
-    finally {
+    } finally {
       syncing = false;
     }
   }
 
-  watch(() => form.data(), () => {
-    if (!ready.value) return;
-    clearTimeout(localTimer);
-    clearTimeout(serverTimer);
-    localTimer = setTimeout(localBackup, 300);
-    serverTimer = setTimeout(sync, 2000);
-  }, { deep: true });
+  watch(
+    () => form.data(),
+    () => {
+      if (!ready.value) return;
+      clearTimeout(localTimer);
+      clearTimeout(serverTimer);
+      localTimer = setTimeout(localBackup, 300);
+      serverTimer = setTimeout(sync, 2000);
+    },
+    { deep: true },
+  );
 
   function fill(data: ContentEditorData) {
     // JSON drops undefined fields, so whatever the version lacks is cleared by hand.
-    const missing = Object.keys(snapshot()).filter(key => !(key in data));
-    Object.assign(form, Object.fromEntries(missing.map(key => [key, undefined])), JSON.parse(JSON.stringify(data)));
+    const missing = Object.keys(snapshot()).filter((key) => !(key in data));
+    Object.assign(
+      form,
+      Object.fromEntries(missing.map((key) => [key, undefined])),
+      JSON.parse(JSON.stringify(data)),
+    );
     currentId.value = form.data().id as number | undefined;
     form.clearErrors();
     saveError.value = '';
@@ -290,7 +389,10 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
 
   async function continueWith(copy: EditorCopy) {
     fill(copy.snapshot);
-    restored.value = { updated_at: copy.updated_at, fields: changedFields(copy.snapshot, JSON.parse(baseline)) };
+    restored.value = {
+      updated_at: copy.updated_at,
+      fields: changedFields(copy.snapshot, JSON.parse(baseline)),
+    };
     ready.value = true;
     if (copy.source === 'server') {
       status.value = 'synced';
@@ -318,14 +420,17 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     // The pending autosave met a newer server copy, which the author has not seen yet.
     if (!asked && copies.value.length) return;
     try {
-      const result = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
+      const result = await apiRequest(draftUrl, {
+        method: 'DELETE',
+        body: { revision: revision.value },
+      });
       if (!result.ok || result.body === null) {
         status.value = 'offline';
         ready.value = wasReady;
         return;
       }
       await recoveryStorage(storageKey, 'delete');
-      const saved = copies.value.find(copy => copy.source === 'saved')?.snapshot;
+      const saved = copies.value.find((copy) => copy.source === 'saved')?.snapshot;
       if (saved) {
         baseline = JSON.stringify(editorSnapshot(saved));
         savedRecord.value = JSON.parse(baseline);
@@ -336,8 +441,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       restored.value = null;
       ready.value = true;
       status.value = 'idle';
-    }
-    catch {
+    } catch {
       status.value = 'offline';
       ready.value = wasReady;
     }
@@ -358,11 +462,24 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     saveError.value = '';
     recordConflict.value = false;
     try {
-      const url = route(`api.v1.admin.contentEditor.${kind}.${currentId.value ? 'update' : 'store'}`, currentId.value ? { [kind === 'pages' ? 'page' : 'news']: currentId.value } : undefined);
-      const result = await apiRequest<ContentEditorData>(url, { method: currentId.value ? 'PATCH' : 'POST', body: { ...sent, ...options.requestFields?.() } });
+      const url = route(
+        `api.v1.admin.contentEditor.${kind}.${currentId.value ? 'update' : 'store'}`,
+        currentId.value ? { [kind === 'pages' ? 'page' : 'news']: currentId.value } : undefined,
+      );
+      const result = await apiRequest<ContentEditorData>(url, {
+        method: currentId.value ? 'PATCH' : 'POST',
+        body: { ...sent, ...options.requestFields?.() },
+      });
       if (!result.ok || !result.data) {
         if (result.status === 422 && result.body !== null) {
-          form.setError(Object.fromEntries(Object.entries(result.errors ?? {}).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])) as Partial<Record<keyof T, string>>);
+          form.setError(
+            Object.fromEntries(
+              Object.entries(result.errors ?? {}).map(([key, value]) => [
+                key,
+                Array.isArray(value) ? value[0] : value,
+              ]),
+            ) as Partial<Record<keyof T, string>>,
+          );
         }
         recordConflict.value = result.status === 409 && result.body !== null;
         saveError.value = contentEditorRequestError(result);
@@ -371,7 +488,12 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       }
       const saved = result.data;
       const unchanged = JSON.stringify(snapshot()) === JSON.stringify(sent);
-      const committed = { ...sent, id: saved.id, content_version: saved.content_version, permalink: saved.permalink };
+      const committed = {
+        ...sent,
+        id: saved.id,
+        content_version: saved.content_version,
+        permalink: saved.permalink,
+      };
       for (const field of ['image_media', 'featured_image_media'] as const) {
         if (!(field in sent) || !(field in saved)) continue;
         const live = form.data()[field] as ContentEditorData[typeof field];
@@ -380,20 +502,37 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         committed[field] = canonical;
         if (JSON.stringify(live) === JSON.stringify(original)) {
           Object.assign(form, { [field]: canonical });
-        }
-        else if (live && original && canonical && live.id === original.id && live.url === original.url) {
-          Object.assign(form, { [field]: { ...canonical, focal_point: live.focal_point, alt: live.alt, author: live.author } });
+        } else if (
+          live &&
+          original &&
+          canonical &&
+          live.id === original.id &&
+          live.url === original.url
+        ) {
+          Object.assign(form, {
+            [field]: {
+              ...canonical,
+              focal_point: live.focal_point,
+              alt: live.alt,
+              author: live.author,
+            },
+          });
         }
       }
       for (const savedPart of saved.content?.parts ?? []) {
         const part = form.data().content as ContentEditorData['content'];
-        const live = part?.parts.find(p => savedPart.key ? p.key === savedPart.key : p.id === savedPart.id);
+        const live = part?.parts.find((p) =>
+          savedPart.key ? p.key === savedPart.key : p.id === savedPart.id,
+        );
         if (live) live.id = savedPart.id;
-        const original = committed.content?.parts.find(p => savedPart.key ? p.key === savedPart.key : p.id === savedPart.id);
+        const original = committed.content?.parts.find((p) =>
+          savedPart.key ? p.key === savedPart.key : p.id === savedPart.id,
+        );
         if (original) original.id = savedPart.id;
       }
       Object.assign(form, { id: saved.id, content_version: saved.content_version });
-      if (form.data().permalink === sent.permalink) Object.assign(form, { permalink: saved.permalink });
+      if (form.data().permalink === sent.permalink)
+        Object.assign(form, { permalink: saved.permalink });
       form.defaults(committed as Partial<T>);
       baseline = JSON.stringify(editorSnapshot(committed));
       currentId.value = saved.id;
@@ -403,24 +542,23 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       await options.onSaved?.(saved);
       if (unchanged) {
         try {
-          const cleanup = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
+          const cleanup = await apiRequest(draftUrl, {
+            method: 'DELETE',
+            body: { revision: revision.value },
+          });
           if (cleanup.status === 409 && cleanup.body !== null) {
             askAboutServerCopy((cleanup.body as { data?: RecoveryCopy | null }).data);
-          }
-          else if (cleanup.ok && cleanup.body !== null) {
+          } else if (cleanup.ok && cleanup.body !== null) {
             followDraft();
             status.value = 'idle';
-          }
-          else status.value = 'offline';
-        }
-        catch {
+          } else status.value = 'offline';
+        } catch {
           status.value = 'offline';
         }
         if (!dirty()) {
           try {
             await recoveryStorage(storageKey, 'delete');
-          }
-          catch {
+          } catch {
             status.value = 'unavailable';
           }
         }
@@ -429,18 +567,17 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       if (!sent.id && !stay && !dirty()) {
         try {
           localStorage.removeItem(pointer);
+        } catch {
+          /* A blocked storage API must not turn a completed save into an error. */
         }
-        catch { /* A blocked storage API must not turn a completed save into an error. */ }
         form.defaults();
         const redirect = result.meta?.redirect_url;
         router.visit(typeof redirect === 'string' ? redirect : route(`${kind}.edit`, saved.id));
       }
-    }
-    catch (error) {
+    } catch (error) {
       saveError.value = String(error);
       await localBackup();
-    }
-    finally {
+    } finally {
       form.processing = false;
       if (dirty()) void sync();
     }
@@ -449,42 +586,58 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   async function loadCurrent() {
     if (!currentId.value) return;
     try {
-      const result = await apiRequest<ContentEditorData & { updated_at: string }>(route('api.v1.admin.contentEditor.show', { kind, record: currentId.value }));
+      const result = await apiRequest<ContentEditorData & { updated_at: string }>(
+        route('api.v1.admin.contentEditor.show', { kind, record: currentId.value }),
+      );
       if (!result.ok || !result.data) {
         saveError.value = contentEditorRequestError(result);
         return;
       }
       const current = result.data;
-      copies.value = [{ snapshot: snapshot(), source: 'local', updated_at: new Date().toISOString() }, { snapshot: editorSnapshot(current), source: 'saved', updated_at: current.updated_at }];
+      copies.value = [
+        { snapshot: snapshot(), source: 'local', updated_at: new Date().toISOString() },
+        { snapshot: editorSnapshot(current), source: 'saved', updated_at: current.updated_at },
+      ];
       ready.value = false;
       // Choosing a copy acknowledges this exact server version; the user's body is retained.
       Object.assign(form, { content_version: current.content_version });
       copies.value[0].snapshot.content_version = current.content_version;
       recordConflict.value = false;
+    } catch (error) {
+      saveError.value = String(error);
     }
-    catch (error) { saveError.value = String(error); }
   }
 
   /** Continues the author's last unsaved changes, asking only when picking for them could lose something. */
   async function offerCopies(local?: RecoveryCopy, server?: RecoveryCopy & { id?: number }) {
     const typed = dirty() ? liveCopy() : undefined;
-    const createdId = !currentId.value && [local, server].map(copy => copy?.snapshot.id).find(Boolean);
+    const createdId =
+      !currentId.value && [local, server].map((copy) => copy?.snapshot.id).find(Boolean);
     if (createdId) await openCreatedRecord(createdId as number);
     const opened = JSON.parse(baseline) as ContentEditorData;
     const found: EditorCopy[] = [];
     if (local && !sameContent(local.snapshot, opened)) found.push({ ...local, source: 'local' });
-    if (server && !sameContent(server.snapshot, opened)) found.push({ ...server, source: 'server' });
+    if (server && !sameContent(server.snapshot, opened))
+      found.push({ ...server, source: 'server' });
     if (found.length === 2) {
       if (sameContent(local!.snapshot, server!.snapshot)) found.shift();
       // A device copy made on top of the server copy already contains it.
-      else if (local!.draft_id === server!.id && (local!.revision ?? 0) >= (server!.revision ?? 0)) found.pop();
+      else if (local!.draft_id === server!.id && (local!.revision ?? 0) >= (server!.revision ?? 0))
+        found.pop();
     }
     if (typed && found.length) found.unshift(typed);
-    const outdated = Boolean(opened.id) && found.some(copy => copy.snapshot.content_version !== opened.content_version);
+    const outdated =
+      Boolean(opened.id) &&
+      found.some((copy) => copy.snapshot.content_version !== opened.content_version);
     if (outdated) {
       // Choosing a copy next to the saved version acknowledges that version.
-      for (const copy of found) copy.snapshot = { ...copy.snapshot, content_version: opened.content_version };
-      found.push({ snapshot: opened, source: 'saved', updated_at: String(form.data().updated_at ?? '') });
+      for (const copy of found)
+        copy.snapshot = { ...copy.snapshot, content_version: opened.content_version };
+      found.push({
+        snapshot: opened,
+        source: 'saved',
+        updated_at: String(form.data().updated_at ?? ''),
+      });
     }
     if (found.length === 1) {
       await continueWith(found[0]!);
@@ -501,13 +654,16 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   /** The first save went through while the author kept typing: "saved" now means that record, not the blank form. */
   async function openCreatedRecord(id: number) {
     try {
-      const result = await apiRequest<ContentEditorData>(route('api.v1.admin.contentEditor.show', { kind, record: id }));
+      const result = await apiRequest<ContentEditorData>(
+        route('api.v1.admin.contentEditor.show', { kind, record: id }),
+      );
       if (!result.ok || !result.data?.id) return;
       baseline = JSON.stringify(editorSnapshot(result.data));
       savedRecord.value = JSON.parse(baseline);
       form.defaults(JSON.parse(baseline));
+    } catch {
+      /* The copy still opens; only discarding falls back to the blank form. */
     }
-    catch { /* The copy still opens; only discarding falls back to the blank form. */ }
   }
 
   const unload = (event: BeforeUnloadEvent) => {
@@ -527,18 +683,19 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         local = undefined;
       }
       if (local) local = withHighlightsHtml(local);
+    } catch {
+      status.value = 'unavailable';
     }
-    catch { status.value = 'unavailable'; }
     let server: (RecoveryCopy & { id?: number }) | undefined;
     try {
       const result = await apiRequest<RecoveryCopy & { id?: number }>(draftUrl);
       if (result.ok && result.body !== null) {
         server = result.data?.snapshot ? result.data : undefined;
         followDraft(server);
-      }
-      else status.value = 'offline';
+      } else status.value = 'offline';
+    } catch {
+      status.value = 'offline';
     }
-    catch { status.value = 'offline'; }
     await offerCopies(local, server);
   });
   onBeforeUnmount(() => {
@@ -550,5 +707,21 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     window.removeEventListener('beforeunload', unload);
   });
   const saving = computed(() => form.processing);
-  return { copies, restored, copyKept, ready, saving, status, saveError, recordConflict, restore, discard, save, loadCurrent, currentId, savedRecord, acknowledgePairing };
+  return {
+    copies,
+    restored,
+    copyKept,
+    ready,
+    saving,
+    status,
+    saveError,
+    recordConflict,
+    restore,
+    discard,
+    save,
+    loadCurrent,
+    currentId,
+    savedRecord,
+    acknowledgePairing,
+  };
 }

@@ -1,5 +1,5 @@
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 import { addDaysIso } from '@/Utils/dateTime';
 
@@ -11,7 +11,10 @@ import type { CadenceDraft, CadenceRow } from './index';
  * Both surfaces post to the same `settings.cadences.*` routes; who may do so is decided
  * by CadencePolicy from the `institution_id` in the payload, not by which page called.
  */
-export function useCadenceCrud(institutionId: string | null = null, options: { only?: string[] } = {}) {
+export function useCadenceCrud(
+  institutionId: string | null = null,
+  options: { only?: string[] } = {},
+) {
   const editingId = ref<string | null>(null);
   const adding = ref(false);
   const processing = ref(false);
@@ -27,8 +30,12 @@ export function useCadenceCrud(institutionId: string | null = null, options: { o
       processing.value = true;
       errors.value = {};
     },
-    onError: (failed: Record<string, string>) => { errors.value = failed; },
-    onFinish: () => { processing.value = false; },
+    onError: (failed: Record<string, string>) => {
+      errors.value = failed;
+    },
+    onFinish: () => {
+      processing.value = false;
+    },
   };
 
   function reset(): void {
@@ -48,24 +55,43 @@ export function useCadenceCrud(institutionId: string | null = null, options: { o
   }
 
   function create(value: CadenceDraft, scopeId: string | null = institutionId): void {
-    router.post(route('settings.cadences.store'), { ...value, institution_id: scopeId }, {
-      ...visitOptions,
-      onSuccess: reset,
-    });
+    router.post(
+      route('settings.cadences.store'),
+      { ...value, institution_id: scopeId },
+      {
+        ...visitOptions,
+        onSuccess: reset,
+      },
+    );
   }
 
   function update(cadence: CadenceRow, value: CadenceDraft): void {
-    router.patch(route('settings.cadences.update', cadence.id), {
-      ...value,
-      institution_id: cadence.institution_id,
-    }, { ...visitOptions, onSuccess: reset });
+    router.patch(
+      route('settings.cadences.update', cadence.id),
+      {
+        ...value,
+        institution_id: cadence.institution_id,
+      },
+      { ...visitOptions, onSuccess: reset },
+    );
   }
 
   function destroy(cadence: CadenceRow): void {
     router.delete(route('settings.cadences.destroy', cadence.id), visitOptions);
   }
 
-  return { editingId, adding, processing, errors, reset, startEditing, startAdding, create, update, destroy };
+  return {
+    editingId,
+    adding,
+    processing,
+    errors,
+    reset,
+    startEditing,
+    startAdding,
+    create,
+    update,
+    destroy,
+  };
 }
 
 /**

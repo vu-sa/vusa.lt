@@ -3,33 +3,33 @@
  * by hand, so no layout dependency is needed. Every `file` must exist in the repo; a test checks this.
  */
 
-export type Locale = 'lt' | 'en'
+export type Locale = 'lt' | 'en';
 
-export type Translated = Record<Locale, string>
+export type Translated = Record<Locale, string>;
 
-export type FlowNodeKind = 'client' | 'http' | 'logic' | 'data' | 'async' | 'response' | 'error'
+export type FlowNodeKind = 'client' | 'http' | 'logic' | 'data' | 'async' | 'response' | 'error';
 
 export interface FlowNode {
-  id: string
-  kind: FlowNodeKind
-  label: Translated
-  detail: Translated
+  id: string;
+  kind: FlowNodeKind;
+  label: Translated;
+  detail: Translated;
   /** Repo-relative path, linked to GitHub. */
-  file?: string
-  position: { x: number, y: number }
+  file?: string;
+  position: { x: number; y: number };
 }
 
 export interface FlowEdge {
-  source: string
-  target: string
-  label?: Translated
-  branch?: 'error' | 'async'
+  source: string;
+  target: string;
+  label?: Translated;
+  branch?: 'error' | 'async';
 }
 
 export interface Flow {
-  title: Translated
-  nodes: FlowNode[]
-  edges: FlowEdge[]
+  title: Translated;
+  nodes: FlowNode[];
+  edges: FlowEdge[];
 }
 
 export const kindLabels: Record<FlowNodeKind, Translated> = {
@@ -40,7 +40,7 @@ export const kindLabels: Record<FlowNodeKind, Translated> = {
   async: { lt: 'Fone (eilė, įvykiai)', en: 'In the background (queue, events)' },
   response: { lt: 'Atsakymas', en: 'Response' },
   error: { lt: 'Klaida', en: 'Error' },
-}
+};
 
 const requestLifecycle: Flow = {
   title: { lt: 'Užklausos kelias', en: 'Request lifecycle' },
@@ -71,8 +71,8 @@ const requestLifecycle: Flow = {
       kind: 'http',
       label: { lt: '/mano/* – administravimas', en: '/mano/* – admin' },
       detail: {
-        lt: 'routes/admin.php su web + auth middleware. Maršrutų pavadinimai be admin. priešdėlio, pvz. route(\'calendar.store\').',
-        en: 'routes/admin.php with web + auth middleware. Route names have no admin. prefix, e.g. route(\'calendar.store\').',
+        lt: "routes/admin.php su web + auth middleware. Maršrutų pavadinimai be admin. priešdėlio, pvz. route('calendar.store').",
+        en: "routes/admin.php with web + auth middleware. Route names have no admin. prefix, e.g. route('calendar.store').",
       },
       file: 'routes/admin.php',
       position: { x: 0, y: 230 },
@@ -191,8 +191,8 @@ const requestLifecycle: Flow = {
       kind: 'response',
       label: { lt: 'Redirect + flash', en: 'Redirect + flash' },
       detail: {
-        lt: 'Po įrašymo grąžinamas back() arba to_route() su ->with(\'success\', …). Naršyklė atlieka naują GET, o žinutė parodoma kaip pranešimas (toast).',
-        en: 'After a write the controller returns back() or to_route() with ->with(\'success\', …). The browser makes a new GET and the message shows as a toast.',
+        lt: "Po įrašymo grąžinamas back() arba to_route() su ->with('success', …). Naršyklė atlieka naują GET, o žinutė parodoma kaip pranešimas (toast).",
+        en: "After a write the controller returns back() or to_route() with ->with('success', …). The browser makes a new GET and the message shows as a toast.",
       },
       position: { x: 0, y: 790 },
     },
@@ -281,8 +281,18 @@ const requestLifecycle: Flow = {
     { source: 'routeAdmin', target: 'formRequest' },
     { source: 'formRequest', target: 'policy' },
     { source: 'policy', target: 'adminController' },
-    { source: 'formRequest', target: 'errors', branch: 'error', label: { lt: 'netinka', en: 'invalid' } },
-    { source: 'policy', target: 'errors', branch: 'error', label: { lt: 'nėra teisės', en: 'denied' } },
+    {
+      source: 'formRequest',
+      target: 'errors',
+      branch: 'error',
+      label: { lt: 'netinka', en: 'invalid' },
+    },
+    {
+      source: 'policy',
+      target: 'errors',
+      branch: 'error',
+      label: { lt: 'nėra teisės', en: 'denied' },
+    },
     { source: 'routePublic', target: 'publicController' },
     { source: 'routeApi', target: 'apiController' },
     { source: 'adminController', target: 'services' },
@@ -290,7 +300,11 @@ const requestLifecycle: Flow = {
     { source: 'apiController', target: 'services' },
     { source: 'services', target: 'model' },
     { source: 'model', target: 'sideEffects', branch: 'async' },
-    { source: 'adminController', target: 'redirect', label: { lt: 'įrašius', en: 'after a write' } },
+    {
+      source: 'adminController',
+      target: 'redirect',
+      label: { lt: 'įrašius', en: 'after a write' },
+    },
     { source: 'model', target: 'inertiaResponse', label: { lt: 'skaitant', en: 'on a read' } },
     { source: 'apiController', target: 'jsonResponse' },
     { source: 'redirect', target: 'inertiaResponse' },
@@ -299,7 +313,7 @@ const requestLifecycle: Flow = {
     { source: 'htmlOrJson', target: 'vueEntry' },
     { source: 'vueEntry', target: 'page' },
   ],
-}
+};
 
 const sideEffects: Flow = {
   title: { lt: 'Kas vyksta įrašius', en: 'What happens after a save' },
@@ -431,7 +445,12 @@ const sideEffects: Flow = {
     { source: 'save', target: 'savedHook' },
     { source: 'save', target: 'activityLog' },
     { source: 'save', target: 'scout', branch: 'async' },
-    { source: 'save', target: 'events', branch: 'async', label: { lt: 'kiti modeliai', en: 'other models' } },
+    {
+      source: 'save',
+      target: 'events',
+      branch: 'async',
+      label: { lt: 'kiti modeliai', en: 'other models' },
+    },
     { source: 'scout', target: 'worker', branch: 'async' },
     { source: 'worker', target: 'typesense', branch: 'async' },
     { source: 'events', target: 'jobs', branch: 'async' },
@@ -439,7 +458,7 @@ const sideEffects: Flow = {
     { source: 'scheduler', target: 'notifications', branch: 'async' },
     { source: 'scheduler', target: 'jobs', branch: 'async' },
   ],
-}
+};
 
 const calendarExample: Flow = {
   title: { lt: 'Pavyzdys: renginys kalendoriuje', en: 'Example: a calendar event' },
@@ -449,8 +468,8 @@ const calendarExample: Flow = {
       kind: 'client',
       label: { lt: 'CreateCalendarEvent.vue', en: 'CreateCalendarEvent.vue' },
       detail: {
-        lt: 'CalendarForm.vue laiko laukus useForm() objekte. Pateikus kviečiama form.post(route(\'calendar.store\'), { forceFormData: true }) – nuotraukos keliauja multipart užklausa.',
-        en: 'CalendarForm.vue keeps the fields in a useForm() object. Submitting calls form.post(route(\'calendar.store\'), { forceFormData: true }) – images travel as a multipart request.',
+        lt: "CalendarForm.vue laiko laukus useForm() objekte. Pateikus kviečiama form.post(route('calendar.store'), { forceFormData: true }) – nuotraukos keliauja multipart užklausa.",
+        en: "CalendarForm.vue keeps the fields in a useForm() object. Submitting calls form.post(route('calendar.store'), { forceFormData: true }) – images travel as a multipart request.",
       },
       file: 'resources/js/Pages/Admin/Calendar/CreateCalendarEvent.vue',
       position: { x: 0, y: 0 },
@@ -460,8 +479,8 @@ const calendarExample: Flow = {
       kind: 'http',
       label: { lt: 'POST /mano/calendar', en: 'POST /mano/calendar' },
       detail: {
-        lt: 'Route::resource(\'calendar\', …) su web + auth middleware. Precognition leidžia formai tikrinti laukus dar prieš pateikimą.',
-        en: 'Route::resource(\'calendar\', …) with web + auth middleware. Precognition lets the form validate fields before submitting.',
+        lt: "Route::resource('calendar', …) su web + auth middleware. Precognition leidžia formai tikrinti laukus dar prieš pateikimą.",
+        en: "Route::resource('calendar', …) with web + auth middleware. Precognition lets the form validate fields before submitting.",
       },
       file: 'routes/admin.php',
       position: { x: 0, y: 110 },
@@ -471,8 +490,8 @@ const calendarExample: Flow = {
       kind: 'logic',
       label: { lt: 'StoreCalendarRequest::authorize()', en: 'StoreCalendarRequest::authorize()' },
       detail: {
-        lt: 'can(\'create\', Calendar::class) → CalendarPolicy → ModelAuthorizer patikrina calendars.create.* teisę.',
-        en: 'can(\'create\', Calendar::class) → CalendarPolicy → ModelAuthorizer checks a calendars.create.* permission.',
+        lt: "can('create', Calendar::class) → CalendarPolicy → ModelAuthorizer patikrina calendars.create.* teisę.",
+        en: "can('create', Calendar::class) → CalendarPolicy → ModelAuthorizer checks a calendars.create.* permission.",
       },
       file: 'app/Http/Requests/StoreCalendarRequest.php',
       position: { x: 0, y: 220 },
@@ -548,8 +567,8 @@ const calendarExample: Flow = {
       kind: 'response',
       label: { lt: 'redirect → calendar.index', en: 'redirect → calendar.index' },
       detail: {
-        lt: '->with(\'success\', …) įdeda žinutę į sesiją. Naršyklė atlieka GET /mano/calendar.',
-        en: '->with(\'success\', …) puts the message in the session. The browser makes GET /mano/calendar.',
+        lt: "->with('success', …) įdeda žinutę į sesiją. Naršyklė atlieka GET /mano/calendar.",
+        en: "->with('success', …) puts the message in the session. The browser makes GET /mano/calendar.",
       },
       position: { x: 0, y: 660 },
     },
@@ -567,7 +586,10 @@ const calendarExample: Flow = {
     {
       id: 'publicRoute',
       kind: 'http',
-      label: { lt: 'GET /lt/kalendorius/2026/{permalink}', en: 'GET /en/calendar/2026/{permalink}' },
+      label: {
+        lt: 'GET /lt/kalendorius/2026/{permalink}',
+        en: 'GET /en/calendar/2026/{permalink}',
+      },
       detail: {
         lt: 'Lankytojas atidaro renginį. Maršrutas routes/web.php, grupė main (viešoji navigacija), SetLocale nustato kalbą iš URL.',
         en: 'A visitor opens the event. The route is in routes/web.php, in the main group (public navigation); SetLocale takes the language from the URL.',
@@ -611,7 +633,10 @@ const calendarExample: Flow = {
     {
       id: 'eventMain',
       kind: 'response',
-      label: { lt: 'Inertia::render(\'Public/CalendarEvent\')', en: 'Inertia::render(\'Public/CalendarEvent\')' },
+      label: {
+        lt: "Inertia::render('Public/CalendarEvent')",
+        en: "Inertia::render('Public/CalendarEvent')",
+      },
       detail: {
         lt: 'calendarEventMain() sudeda renginį, nuotraukas, susijusius renginius ir SEO duomenis (applyPageHead, JSON-LD).',
         en: 'calendarEventMain() adds the event, images, related events and SEO data (applyPageHead, JSON-LD).',
@@ -644,19 +669,27 @@ const calendarExample: Flow = {
     { source: 'redirectIndex', target: 'indexPage' },
     { source: 'publicRoute', target: 'tenant' },
     { source: 'tenant', target: 'canonical' },
-    { source: 'canonical', target: 'notFound', branch: 'error', label: { lt: 'nerasta', en: 'not found' } },
+    {
+      source: 'canonical',
+      target: 'notFound',
+      branch: 'error',
+      label: { lt: 'nerasta', en: 'not found' },
+    },
     { source: 'canonical', target: 'calendarModel', label: { lt: 'skaito', en: 'reads' } },
     { source: 'calendarModel', target: 'eventMain' },
     { source: 'eventMain', target: 'publicPage' },
   ],
-}
+};
 
-export const flows = { requestLifecycle, sideEffects, calendarExample } satisfies Record<string, Flow>
+export const flows = { requestLifecycle, sideEffects, calendarExample } satisfies Record<
+  string,
+  Flow
+>;
 
-export type FlowName = keyof typeof flows
+export type FlowName = keyof typeof flows;
 
-export const repositoryUrl = 'https://github.com/vu-sa/vusa.lt'
+export const repositoryUrl = 'https://github.com/vu-sa/vusa.lt';
 
 export function fileUrl(file: string): string {
-  return `${repositoryUrl}/blob/main/${file}`
+  return `${repositoryUrl}/blob/main/${file}`;
 }

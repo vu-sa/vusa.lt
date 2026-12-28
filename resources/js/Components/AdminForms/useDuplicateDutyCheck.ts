@@ -1,5 +1,5 @@
-import { useDebouncedQuery } from '@/Composables/useDebouncedQuery';
 import type { DutySimilarityMatches } from '@/Components/AdminForms/DuplicateDutyWarning.vue';
+import { useDebouncedQuery } from '@/Composables/useDebouncedQuery';
 
 const EMPTY_MATCHES: DutySimilarityMatches = {
   same_institution: [],
@@ -23,7 +23,11 @@ export function useDuplicateDutyCheck(
   institutionId: () => string | null | undefined,
   excludeDutyId: () => string | null | undefined = () => null,
 ) {
-  const { data: matches, isChecking, check } = useDebouncedQuery<DutySimilarityMatches>({
+  const {
+    data: matches,
+    isChecking,
+    check,
+  } = useDebouncedQuery<DutySimilarityMatches>({
     url: () => {
       const currentName = (name() ?? '').trim();
 

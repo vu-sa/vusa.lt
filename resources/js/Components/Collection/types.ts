@@ -27,9 +27,26 @@ export interface CollectionColumn {
 }
 
 /** Keys of `App\Support\TrashCollections::MODELS`. */
-export type TrashResource = 'banners' | 'calendar' | 'duties' | 'dutyTypes' | 'eventTypes' | 'forms' | 'institutions'
-  | 'institutionTypes' | 'meetings' | 'navigation' | 'news' | 'pages' | 'problems' | 'quickLinks' | 'resources'
-  | 'studyPrograms' | 'studySets' | 'tags' | 'users';
+export type TrashResource =
+  | 'banners'
+  | 'calendar'
+  | 'duties'
+  | 'dutyTypes'
+  | 'eventTypes'
+  | 'forms'
+  | 'institutions'
+  | 'institutionTypes'
+  | 'meetings'
+  | 'navigation'
+  | 'news'
+  | 'pages'
+  | 'problems'
+  | 'quickLinks'
+  | 'resources'
+  | 'studyPrograms'
+  | 'studySets'
+  | 'tags'
+  | 'users';
 
 /** Trash is a filter over the same collection (.ai/rules/js-pages-admin.md), not its own page. */
 export interface CollectionTrash {

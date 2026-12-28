@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -43,7 +43,8 @@ function mountWith(items: NewsItem[], element: News = makeElement()) {
 describe('NewsElement', () => {
   it('features the newest article and lists the next three as their own links', () => {
     const items = Array.from({ length: 6 }, (_, i) =>
-      makeItem({ id: i + 1, title: `Naujiena ${i + 1}`, permalink: `naujiena-${i + 1}` }));
+      makeItem({ id: i + 1, title: `Naujiena ${i + 1}`, permalink: `naujiena-${i + 1}` }),
+    );
 
     const wrapper = mountWith(items);
 
@@ -95,7 +96,12 @@ describe('NewsElement', () => {
 
   it('in full-screen editor mode, editing the title bubbles update:element', async () => {
     const wrapper = mount(NewsElement, {
-      props: { element: makeElement('Naujausios'), resolved: { type: 'news', items: [makeItem()] }, editable: true, blockKey: 'news-1' },
+      props: {
+        element: makeElement('Naujausios'),
+        resolved: { type: 'news', items: [makeItem()] },
+        editable: true,
+        blockKey: 'news-1',
+      },
       global: { stubs },
     });
 
@@ -112,7 +118,12 @@ describe('NewsElement', () => {
 
   it('in full-screen editor mode, editing the eyebrow bubbles update:element', async () => {
     const wrapper = mount(NewsElement, {
-      props: { element: makeElement('Naujausios', 'Aktualu'), resolved: { type: 'news', items: [makeItem()] }, editable: true, blockKey: 'news-1' },
+      props: {
+        element: makeElement('Naujausios', 'Aktualu'),
+        resolved: { type: 'news', items: [makeItem()] },
+        editable: true,
+        blockKey: 'news-1',
+      },
       global: { stubs },
     });
 
@@ -139,7 +150,7 @@ describe('NewsElement', () => {
     });
 
     const wrapper = mountWith([featured, second]);
-    const hrefs = wrapper.findAll('a').map(link => link.attributes('href'));
+    const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'));
 
     expect(hrefs).toContain('https://mif.vusa.test/lt/naujiena/mif-naujiena');
     expect(hrefs).toContain('https://tspmi.vusa.test/lt/naujiena/tspmi-naujiena');

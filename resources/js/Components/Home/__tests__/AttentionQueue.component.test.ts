@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -34,7 +34,9 @@ const task = (overrides: Partial<HomeTask> = {}): HomeTask => ({
 const stats = { total: 1, overdue: 0, dueSoon: 0 };
 
 const mountQueue = (tasks: HomeTask[], overrides: Partial<typeof stats> = {}) =>
-  mount(AttentionQueue, { props: { tasks, stats: { ...stats, ...overrides }, moreHref: '/mano/tasks' } });
+  mount(AttentionQueue, {
+    props: { tasks, stats: { ...stats, ...overrides }, moreHref: '/mano/tasks' },
+  });
 
 describe('AttentionQueue', () => {
   it('shows simple task rows beneath a quiet heading', () => {
@@ -69,10 +71,17 @@ describe('AttentionQueue', () => {
   });
 
   it('says how late an overdue task is and shows upcoming dates as relative, colouring only overdue dates', () => {
-    const wrapper = mountQueue([
-      task({ id: '1', is_overdue: true, due_date: new Date(Date.now() - 10 * day).toISOString() }),
-      task({ id: '2', due_date: new Date(Date.now() + 3 * day).toISOString() }),
-    ], { total: 2, overdue: 1 });
+    const wrapper = mountQueue(
+      [
+        task({
+          id: '1',
+          is_overdue: true,
+          due_date: new Date(Date.now() - 10 * day).toISOString(),
+        }),
+        task({ id: '2', due_date: new Date(Date.now() + 3 * day).toISOString() }),
+      ],
+      { total: 2, overdue: 1 },
+    );
 
     const dates = wrapper.findAll('time');
     expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(false);
@@ -85,16 +94,25 @@ describe('AttentionQueue', () => {
   });
 
   it('labels a date-only deadline as today and keeps hours for a timed deadline', () => {
-    const wrapper = mountQueue([
-      task({ has_timed_deadline: false, due_date: '2026-11-25T22:00:00Z' }),
-      task({ id: '2', has_timed_deadline: true, due_date: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() }),
-    ], { total: 2 });
+    const wrapper = mountQueue(
+      [
+        task({ has_timed_deadline: false, due_date: '2026-11-25T22:00:00Z' }),
+        task({
+          id: '2',
+          has_timed_deadline: true,
+          due_date: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+        }),
+      ],
+      { total: 2 },
+    );
 
-    expect(wrapper.findAll('time').map(date => date.text())).toEqual(['šiandien', 'po 2 val.']);
+    expect(wrapper.findAll('time').map((date) => date.text())).toEqual(['šiandien', 'po 2 val.']);
   });
 
   it('uses the current language for relative dates', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'en' } }) as ReturnType<typeof usePage>);
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ app: { locale: 'en' } }) as ReturnType<typeof usePage>,
+    );
 
     const wrapper = mountQueue([task({ due_date: new Date(Date.now() + 3 * day).toISOString() })]);
 
@@ -114,7 +132,7 @@ describe('AttentionQueue', () => {
     expect(mountQueue([], { total: 2 }).text()).toContain('Artimiausiu metu užduočių nėra');
   });
 
-  it('hands an empty queue to the page\'s all-clear list instead of showing its own section', () => {
+  it("hands an empty queue to the page's all-clear list instead of showing its own section", () => {
     const registry = { set: vi.fn(), remove: vi.fn() };
     const wrapper = mount(AttentionQueue, {
       props: { tasks: [], stats: { ...stats, total: 0 }, moreHref: '/mano/tasks' },
@@ -122,10 +140,13 @@ describe('AttentionQueue', () => {
     });
 
     expect(wrapper.find('[data-slot="attention-queue"]').exists()).toBe(false);
-    expect(registry.set).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
-      title: 'home.tasks_title',
-      emptyText: 'Šiuo metu nieko nelaukia',
-    }));
+    expect(registry.set).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        title: 'home.tasks_title',
+        emptyText: 'Šiuo metu nieko nelaukia',
+      }),
+    );
   });
 
   it('renders a task with nothing left to link to as plain text, not a dead link', () => {

@@ -1,13 +1,21 @@
-import { ref, reactive, computed, readonly, toRaw, type DeepReadonly } from 'vue';
-import { router } from '@inertiajs/vue3';
 import type { Errors, Page } from '@inertiajs/core';
+import { router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { ref, reactive, computed, readonly, toRaw, type DeepReadonly } from 'vue';
 
 import type { ImageData } from '@/Types/media';
 import { addDaysIso, formatDate, todayIso } from '@/Utils/dateTime';
-import { inheritedLanguages, languagesToChoice, MENTORING_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
+import {
+  inheritedLanguages,
+  languagesToChoice,
+  MENTORING_LANGUAGES,
+  type StudyLanguage,
+} from '@/Utils/studyLanguages';
 
-export interface TermNote { lt: string; en: string }
+export interface TermNote {
+  lt: string;
+  en: string;
+}
 
 /** What a kuratorius covers; copied to a successor and editable without ending the term. */
 export interface StudyDetails {
@@ -22,7 +30,12 @@ const NOTE_LENGTH = 100;
 
 export type StudyDetailsPatch = Partial<StudyDetails>;
 
-export const emptyStudyDetails = (): StudyDetails => ({ studyProgramIds: [], studyDegrees: [], languages: null, note: { lt: '', en: '' } });
+export const emptyStudyDetails = (): StudyDetails => ({
+  studyProgramIds: [],
+  studyDegrees: [],
+  languages: null,
+  note: { lt: '', en: '' },
+});
 
 export interface UserChange {
   userId: string;
@@ -56,7 +69,12 @@ export interface HolderTerm {
   end_date?: string | null;
   via_dutiable_id?: string | null;
   tenant_id?: number | string | null;
-  study_programs?: { id: string; name: string; degree?: string | null; languages?: string[] | null }[];
+  study_programs?: {
+    id: string;
+    name: string;
+    degree?: string | null;
+    languages?: string[] | null;
+  }[];
   study_degrees?: string[];
   languages?: string[] | null;
   study_program_note?: TermNote | null;
@@ -147,11 +165,15 @@ interface DutyQuotaSeat extends QuotaPeriod {
 function peakSeats(seats: DutyQuotaSeat[], windows: QuotaPeriod[], today: string): number {
   const covers = (period: QuotaPeriod, day: string) =>
     period.start_date <= day && (period.end_date === null || period.end_date >= day);
-  const starts = new Set([today, ...seats.map(seat => seat.start_date), ...windows.map(window => window.start_date)]);
+  const starts = new Set([
+    today,
+    ...seats.map((seat) => seat.start_date),
+    ...windows.map((window) => window.start_date),
+  ]);
   let peak = 0;
   for (const day of starts) {
-    if (day < today || !windows.some(window => covers(window, day))) continue;
-    const people = new Set(seats.filter(seat => covers(seat, day)).map(seat => seat.user_id));
+    if (day < today || !windows.some((window) => covers(window, day))) continue;
+    const people = new Set(seats.filter((seat) => covers(seat, day)).map((seat) => seat.user_id));
     peak = Math.max(peak, people.size);
   }
   return peak;
@@ -174,39 +196,51 @@ export interface DutyHolderFacts {
   readOnly: boolean;
 }
 
-interface HolderPivot { start_date?: string | null; via_dutiable_id?: string | null; tenant_id?: number | string | null }
+interface HolderPivot {
+  start_date?: string | null;
+  via_dutiable_id?: string | null;
+  tenant_id?: number | string | null;
+}
 
 export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   const sharedDefaults = () => ({ startDate: todayIso(), endDate: null, endDateEdited: false });
-  const state = (options.draft ?? reactive<DutyUserWizardState>({
-    currentStep: options.preSelectedDuty ? 3 : options.preSelectedInstitution ? 2 : 1,
-    maxCompletedStep: options.preSelectedDuty ? 2 : options.preSelectedInstitution ? 1 : 0,
+  const state = (options.draft ??
+    reactive<DutyUserWizardState>({
+      currentStep: options.preSelectedDuty ? 3 : options.preSelectedInstitution ? 2 : 1,
+      maxCompletedStep: options.preSelectedDuty ? 2 : options.preSelectedInstitution ? 1 : 0,
 
-    institution: options.preSelectedInstitution,
-    duty: options.preSelectedDuty,
+      institution: options.preSelectedInstitution,
+      duty: options.preSelectedDuty,
 
-    userChanges: [],
-    newUsersToCreate: [],
-    sharedDates: sharedDefaults(),
+      userChanges: [],
+      newUsersToCreate: [],
+      sharedDates: sharedDefaults(),
 
-    loading: {
-      submission: false,
-      institutions: false,
-      duties: false,
-    },
-    errors: {},
-    validation: {
-      institution: !!options.preSelectedInstitution,
-      duty: !!options.preSelectedDuty,
-      users: false,
-      canProceed: false,
-    },
-  })) as DutyUserWizardState;
+      loading: {
+        submission: false,
+        institutions: false,
+        duties: false,
+      },
+      errors: {},
+      validation: {
+        institution: !!options.preSelectedInstitution,
+        duty: !!options.preSelectedDuty,
+        users: false,
+        canProceed: false,
+      },
+    })) as DutyUserWizardState;
 
   const cadences = ref<DutyCadenceDates[]>([]);
-  const quota = computed(() => options.assignmentQuotas?.find(item => item.duty_id === state.duty?.id));
-  const holderRows = computed(() => (state.duty?.current_or_upcoming_users ?? []).filter(user =>
-    !quota.value || Number((user as { pivot?: HolderPivot }).pivot?.tenant_id) === quota.value.tenant_id));
+  const quota = computed(() =>
+    options.assignmentQuotas?.find((item) => item.duty_id === state.duty?.id),
+  );
+  const holderRows = computed(() =>
+    (state.duty?.current_or_upcoming_users ?? []).filter(
+      (user) =>
+        !quota.value ||
+        Number((user as { pivot?: HolderPivot }).pivot?.tenant_id) === quota.value.tenant_id,
+    ),
+  );
   const holderFacts = computed(() => {
     const facts = new Map<string, DutyHolderFacts>();
     for (const row of holderRows.value) {
@@ -214,7 +248,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       const start = pivot?.start_date?.slice(0, 10) ?? null;
       const known = facts.get(row.id);
       facts.set(row.id, {
-        startDate: known?.startDate && (!start || known.startDate < start) ? known.startDate : start,
+        startDate:
+          known?.startDate && (!start || known.startDate < start) ? known.startDate : start,
         exOfficioOnly: (known?.exOfficioOnly ?? true) && Boolean(pivot?.via_dutiable_id),
         readOnly: (known?.readOnly ?? true) && !isManageable(pivot),
       });
@@ -222,38 +257,56 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     return facts;
   });
-  const currentUsers = computed(() => holderRows.value.filter((row, index, rows) => rows.findIndex(other => other.id === row.id) === index));
+  const currentUsers = computed(() =>
+    holderRows.value.filter(
+      (row, index, rows) => rows.findIndex((other) => other.id === row.id) === index,
+    ),
+  );
   /** Without a quota the user acts for the duty's own padalinys, so seats another padalinys filled are not theirs to change. */
-  const isManageable = (pivot?: HolderPivot) => !pivot?.via_dutiable_id && (Boolean(quota.value) || pivot?.tenant_id == null);
+  const isManageable = (pivot?: HolderPivot) =>
+    !pivot?.via_dutiable_id && (Boolean(quota.value) || pivot?.tenant_id == null);
   /** The manual term a holder's row describes: the running one, else the next to start. */
   const holderTerm = (userId: string): HolderTerm | undefined => {
     const terms = holderRows.value
-      .filter(row => row.id === userId)
-      .map(row => (row as unknown as { pivot: HolderTerm }).pivot)
+      .filter((row) => row.id === userId)
+      .map((row) => (row as unknown as { pivot: HolderTerm }).pivot)
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
-    return terms.find(isManageable) ?? terms.find(term => !term.via_dutiable_id) ?? terms[0];
+    return terms.find(isManageable) ?? terms.find((term) => !term.via_dutiable_id) ?? terms[0];
   };
-  const holderIds = computed(() => new Set(currentUsers.value.map(user => user.id)));
-  const hasHolderChange = (userId: string) => state.userChanges.some(change =>
-    change.userId === userId || change.replacesUserIds?.includes(userId));
-  const canContinue = (userId: string) => !holderFacts.value.get(userId)?.readOnly
-    && !state.userChanges.some(change => (change.userId === userId && (change.action === 'remove' || change.nextTerm))
-      || change.replacesUserIds?.includes(userId));
-  const canBookNextTerm = (userId: string) => !hasHolderChange(userId) && plannedEnd(userId) !== null;
+  const holderIds = computed(() => new Set(currentUsers.value.map((user) => user.id)));
+  const hasHolderChange = (userId: string) =>
+    state.userChanges.some(
+      (change) => change.userId === userId || change.replacesUserIds?.includes(userId),
+    );
+  const canContinue = (userId: string) =>
+    !holderFacts.value.get(userId)?.readOnly &&
+    !state.userChanges.some(
+      (change) =>
+        (change.userId === userId && (change.action === 'remove' || change.nextTerm)) ||
+        change.replacesUserIds?.includes(userId),
+    );
+  const canBookNextTerm = (userId: string) =>
+    !hasHolderChange(userId) && plannedEnd(userId) !== null;
 
   const quotaProjection = computed(() => {
     const today = todayIso();
-    const removals = new Map(state.userChanges.filter(change => change.action === 'remove')
-      .map(change => [change.userId, change.endDate ?? addDaysIso(today, -1)]));
+    const removals = new Map(
+      state.userChanges
+        .filter((change) => change.action === 'remove')
+        .map((change) => [change.userId, change.endDate ?? addDaysIso(today, -1)]),
+    );
     const remaining = (quota.value?.seats ?? []).flatMap((seat) => {
       const lastDay = seat.ex_officio ? undefined : removals.get(seat.user_id);
       if (!lastDay) return [seat];
       if (lastDay < seat.start_date) return [];
-      return [{ ...seat, end_date: seat.end_date && seat.end_date < lastDay ? seat.end_date : lastDay }];
+      return [
+        { ...seat, end_date: seat.end_date && seat.end_date < lastDay ? seat.end_date : lastDay },
+      ];
     });
-    const additions = state.userChanges.filter(change => change.action === 'add' && !change.continues)
-      .map(change => ({
+    const additions = state.userChanges
+      .filter((change) => change.action === 'add' && !change.continues)
+      .map((change) => ({
         user_id: change.userId,
         start_date: change.startDate ?? state.sharedDates.startDate,
         end_date: change.endDate ?? null,
@@ -265,7 +318,9 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const sharedCoversFuture = endDate === null || (endDate >= today && endDate >= startDate);
     return {
       seats,
-      sharedPeak: sharedCoversFuture ? peakSeats(seats, [{ start_date: startDate, end_date: endDate }], today) : null,
+      sharedPeak: sharedCoversFuture
+        ? peakSeats(seats, [{ start_date: startDate, end_date: endDate }], today)
+        : null,
       addedPeak: peakSeats(seats, additions, today),
     };
   });
@@ -279,16 +334,31 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     if (limit == null || !quotaReached.value) return null;
     const { startDate, endDate, endDateEdited } = state.sharedDates;
     const { seats } = quotaProjection.value;
-    const starts = seats.flatMap(seat => seat.end_date && seat.end_date >= startDate ? [addDaysIso(seat.end_date, 1)] : []).sort();
-    return starts.find((start) => {
-      const end = endDateEdited ? endDate : suggestedEndDate(start) ?? null;
-      return (end === null || end >= start) && peakSeats(seats, [{ start_date: start, end_date: end }], todayIso()) < limit;
-    }) ?? null;
+    const starts = seats
+      .flatMap((seat) =>
+        seat.end_date && seat.end_date >= startDate ? [addDaysIso(seat.end_date, 1)] : [],
+      )
+      .sort();
+    return (
+      starts.find((start) => {
+        const end = endDateEdited ? endDate : (suggestedEndDate(start) ?? null);
+        return (
+          (end === null || end >= start) &&
+          peakSeats(seats, [{ start_date: start, end_date: end }], todayIso()) < limit
+        );
+      }) ?? null
+    );
   });
-  const quotaExceeded = computed(() => quota.value?.limit != null && quotaProjection.value.addedPeak > quota.value.limit);
+  const quotaExceeded = computed(
+    () => quota.value?.limit != null && quotaProjection.value.addedPeak > quota.value.limit,
+  );
 
   const suggestedEndDate = (startDate?: string) =>
-    startDate ? cadences.value.find(cadence => cadence.start_date <= startDate && startDate <= cadence.end_date)?.end_date : undefined;
+    startDate
+      ? cadences.value.find(
+          (cadence) => cadence.start_date <= startDate && startDate <= cadence.end_date,
+        )?.end_date
+      : undefined;
 
   const setCadences = (dates: DutyCadenceDates[]) => {
     cadences.value = [...dates].sort((a, b) => a.start_date.localeCompare(b.start_date));
@@ -343,17 +413,25 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   const currentStepValid = computed(() => {
     switch (state.currentStep) {
-      case 1: return state.validation.institution;
-      case 2: return state.validation.duty;
-      case 3: return state.validation.users;
-      case 4: return true; // Review step
-      default: return false;
+      case 1:
+        return state.validation.institution;
+      case 2:
+        return state.validation.duty;
+      case 3:
+        return state.validation.users;
+      case 4:
+        return true; // Review step
+      default:
+        return false;
     }
   });
 
   const canProceedToNext = computed(() => {
-    return currentStepValid.value && !state.loading.submission
-      && (state.currentStep < 3 || (!quotaExceeded.value && hasChanges.value));
+    return (
+      currentStepValid.value &&
+      !state.loading.submission &&
+      (state.currentStep < 3 || (!quotaExceeded.value && hasChanges.value))
+    );
   });
 
   const canGoToPrevious = computed(() => {
@@ -368,13 +446,21 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const people = new Set(holderIds.value);
     for (const change of state.userChanges) {
       if (change.action === 'add') people.add(change.userId);
-      else if (!holderRows.value.some(row => row.id === change.userId
-        && Boolean((row as { pivot?: HolderPivot }).pivot?.via_dutiable_id))) people.delete(change.userId);
+      else if (
+        !holderRows.value.some(
+          (row) =>
+            row.id === change.userId &&
+            Boolean((row as { pivot?: HolderPivot }).pivot?.via_dutiable_id),
+        )
+      )
+        people.delete(change.userId);
     }
     return people.size;
   });
 
-  const hasChanges = computed(() => state.userChanges.length > 0 || state.newUsersToCreate.length > 0);
+  const hasChanges = computed(
+    () => state.userChanges.length > 0 || state.newUsersToCreate.length > 0,
+  );
 
   // Track if lazy data has been loaded
   const lazyDataLoaded = ref({
@@ -417,11 +503,9 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     if (state.currentStep < totalSteps.value) {
       state.currentStep++;
-    }
-    else if (options.submit) {
+    } else if (options.submit) {
       options.submit();
-    }
-    else {
+    } else {
       submitChanges();
     }
   };
@@ -463,8 +547,9 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     clearStepErrors(3);
 
     // Check that all additions have start dates
-    const missingStartDates = state.userChanges
-      .filter(c => c.action === 'add' && !c.continues && !c.startDate);
+    const missingStartDates = state.userChanges.filter(
+      (c) => c.action === 'add' && !c.continues && !c.startDate,
+    );
 
     if (missingStartDates.length > 0) {
       setStepError(3, 'start_date', [$t('Visi nauji nariai turi turėti pradžios datą')]);
@@ -473,8 +558,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     }
 
     // Check that all removals have end dates
-    const missingEndDates = state.userChanges
-      .filter(c => c.action === 'remove' && !c.endDate);
+    const missingEndDates = state.userChanges.filter((c) => c.action === 'remove' && !c.endDate);
 
     if (missingEndDates.length > 0) {
       setStepError(3, 'end_date', [$t('Visi šalinami nariai turi turėti pabaigos datą')]);
@@ -484,8 +568,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     // Check that end_date is not before start_date for additions
     const invalidAdditionDates = state.userChanges
-      .filter(c => c.action === 'add' && c.startDate && c.endDate)
-      .filter(c => new Date(c.endDate!) < new Date(c.startDate!));
+      .filter((c) => c.action === 'add' && c.startDate && c.endDate)
+      .filter((c) => new Date(c.endDate!) < new Date(c.startDate!));
 
     if (invalidAdditionDates.length > 0) {
       setStepError(3, 'date_range', [$t('Pabaigos data negali būti ankstesnė nei pradžios data')]);
@@ -494,7 +578,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     }
 
     // Check new users have required fields
-    const invalidNewUsers = state.newUsersToCreate.filter(u => !u.name);
+    const invalidNewUsers = state.newUsersToCreate.filter((u) => !u.name);
     if (invalidNewUsers.length > 0) {
       setStepError(3, 'new_users', [$t('Naujas narys turi turėti vardą')]);
       state.validation.users = false;
@@ -583,19 +667,31 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   };
 
   // User change methods
-  const addUserToAdd = (user: App.Entities.User, options: { startDate?: string; endDate?: string | null; details?: StudyDetails; replacesUserIds?: string[]; isNewUser?: boolean; photo?: ImageData | null } = {}) => {
+  const addUserToAdd = (
+    user: App.Entities.User,
+    options: {
+      startDate?: string;
+      endDate?: string | null;
+      details?: StudyDetails;
+      replacesUserIds?: string[];
+      isNewUser?: boolean;
+      photo?: ImageData | null;
+    } = {},
+  ) => {
     // A successor takes the seat being freed, so a full quota does not stop a handover.
     if (quotaReached.value && !options.replacesUserIds?.length) return;
 
     const nextTerm = holderIds.value.has(user.id) && !options.replacesUserIds?.length;
     if (nextTerm && !canBookNextTerm(user.id)) return;
 
-    const startDate = options.startDate || (nextTerm ? nextTermStart(user.id) : state.sharedDates.startDate);
+    const startDate =
+      options.startDate || (nextTerm ? nextTermStart(user.id) : state.sharedDates.startDate);
     const { details, replacesUserIds, isNewUser, photo } = options;
     const dates = {
       startDate,
       startDateEdited: Boolean(options.startDate),
-      endDate: options.endDate === undefined ? additionEndDate({ startDate, nextTerm }) : options.endDate,
+      endDate:
+        options.endDate === undefined ? additionEndDate({ startDate, nextTerm }) : options.endDate,
       nextTerm,
       endDateEdited: options.endDate !== undefined,
       details,
@@ -604,11 +700,10 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       isNewUser,
       photo,
     };
-    const existing = state.userChanges.find(change => change.userId === user.id);
+    const existing = state.userChanges.find((change) => change.userId === user.id);
     if (existing) {
       Object.assign(existing, { action: 'add', ...dates });
-    }
-    else {
+    } else {
       state.userChanges.push({
         userId: user.id,
         userName: user.name,
@@ -625,12 +720,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   /** The day a holder's own terms already run out; null while one is open-ended. */
   const plannedEnd = (userId: string): string | null => {
     const ends = holderRows.value
-      .filter(row => row.id === userId)
-      .map(row => (row as { pivot?: HolderPivot & { end_date?: string | null } }).pivot)
+      .filter((row) => row.id === userId)
+      .map((row) => (row as { pivot?: HolderPivot & { end_date?: string | null } }).pivot)
       .filter(isManageable)
-      .map(pivot => pivot?.end_date?.slice(0, 10) ?? null);
+      .map((pivot) => pivot?.end_date?.slice(0, 10) ?? null);
 
-    return ends.length && ends.every(end => end !== null) ? ends.sort().at(-1)! : null;
+    return ends.length && ends.every((end) => end !== null) ? ends.sort().at(-1)! : null;
   };
 
   /** Ending never prolongs a term, so a later day falls back to the planned one. */
@@ -651,15 +746,17 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   /** Keeps the outgoing holder's last day next to the successor's first, until it is changed by hand. */
   function syncHandover(addition: UserChange) {
     const startDate = addition.continues ? state.sharedDates.startDate : addition.startDate;
-    if (startDate) addition.replacesUserIds?.forEach(outgoingId => syncOutgoing(outgoingId, startDate));
+    if (startDate)
+      addition.replacesUserIds?.forEach((outgoingId) => syncOutgoing(outgoingId, startDate));
   }
 
   function syncOutgoing(outgoingId: string, startDate: string) {
     const endDate = handoverEndDate(outgoingId, startDate);
-    const index = state.userChanges.findIndex(change => change.userId === outgoingId);
+    const index = state.userChanges.findIndex((change) => change.userId === outgoingId);
     const removal = state.userChanges[index];
 
-    if (removal && (removal.action !== 'remove' || !removal.fromHandover || removal.endDateEdited)) return;
+    if (removal && (removal.action !== 'remove' || !removal.fromHandover || removal.endDateEdited))
+      return;
     if (!endDate) {
       if (removal) state.userChanges.splice(index, 1);
       return;
@@ -669,7 +766,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       return;
     }
 
-    const outgoing = currentUsers.value.find(user => user.id === outgoingId);
+    const outgoing = currentUsers.value.find((user) => user.id === outgoingId);
     if (outgoing) {
       state.userChanges.push({
         userId: outgoing.id,
@@ -687,27 +784,34 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const term = holderTerm(userId);
 
     return {
-      studyProgramIds: (term?.study_programs ?? []).map(program => program.id),
+      studyProgramIds: (term?.study_programs ?? []).map((program) => program.id),
       studyDegrees: [...(term?.study_degrees ?? [])],
-      languages: term?.languages?.length ? [...term.languages] as StudyLanguage[] : null,
+      languages: term?.languages?.length ? ([...term.languages] as StudyLanguage[]) : null,
       note: { lt: term?.study_program_note?.lt ?? '', en: term?.study_program_note?.en ?? '' },
     };
   };
 
   /** What the outgoing holders leave together, which is what their one successor starts with. */
   const combinedDetails = (parts: StudyDetails[]): StudyDetails => {
-    const known = currentUsers.value.flatMap(user => holderTerm(user.id)?.study_programs ?? []);
-    const programsOf = (ids: string[]) => known.filter(program => ids.includes(program.id));
-    const joined = (locale: keyof TermNote) => [...new Set(parts.map(part => part.note[locale].trim()).filter(Boolean))].join(', ').slice(0, NOTE_LENGTH);
-    const studyProgramIds = [...new Set(parts.flatMap(part => part.studyProgramIds))];
-    const spoken = parts.flatMap(part => part.languages ?? inheritedLanguages(programsOf(part.studyProgramIds)));
-    const languages = MENTORING_LANGUAGES.filter(language => spoken.includes(language));
-    const followsProgrammes = parts.every(part => !part.languages)
-      || languagesToChoice(languages) === languagesToChoice(inheritedLanguages(programsOf(studyProgramIds)));
+    const known = currentUsers.value.flatMap((user) => holderTerm(user.id)?.study_programs ?? []);
+    const programsOf = (ids: string[]) => known.filter((program) => ids.includes(program.id));
+    const joined = (locale: keyof TermNote) =>
+      [...new Set(parts.map((part) => part.note[locale].trim()).filter(Boolean))]
+        .join(', ')
+        .slice(0, NOTE_LENGTH);
+    const studyProgramIds = [...new Set(parts.flatMap((part) => part.studyProgramIds))];
+    const spoken = parts.flatMap(
+      (part) => part.languages ?? inheritedLanguages(programsOf(part.studyProgramIds)),
+    );
+    const languages = MENTORING_LANGUAGES.filter((language) => spoken.includes(language));
+    const followsProgrammes =
+      parts.every((part) => !part.languages) ||
+      languagesToChoice(languages) ===
+        languagesToChoice(inheritedLanguages(programsOf(studyProgramIds)));
 
     return {
       studyProgramIds,
-      studyDegrees: [...new Set(parts.flatMap(part => part.studyDegrees))],
+      studyDegrees: [...new Set(parts.flatMap((part) => part.studyDegrees))],
       languages: followsProgrammes ? null : languages,
       note: { lt: joined('lt'), en: joined('en') },
     };
@@ -720,28 +824,38 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   };
 
   /** Whose terms the person's own is made of: their running one, if any, and those they take over. */
-  const sourcesOf = (change: Pick<UserChange, 'userId' | 'replacesUserIds' | 'continues'>) => [...(change.continues ? [change.userId] : []), ...(change.replacesUserIds ?? [])];
+  const sourcesOf = (change: Pick<UserChange, 'userId' | 'replacesUserIds' | 'continues'>) => [
+    ...(change.continues ? [change.userId] : []),
+    ...(change.replacesUserIds ?? []),
+  ];
 
   /** Programmes and levels that come with the handover; the successor may only add to them. */
   const takenOver = (change: Pick<UserChange, 'userId' | 'replacesUserIds' | 'continues'>) => {
     const details = sourcesOf(change).map(termDetails);
 
     return {
-      programIds: [...new Set(details.flatMap(part => part.studyProgramIds))],
-      degrees: [...new Set(details.flatMap(part => part.studyDegrees))],
+      programIds: [...new Set(details.flatMap((part) => part.studyProgramIds))],
+      degrees: [...new Set(details.flatMap((part) => part.studyDegrees))],
     };
   };
 
-  const handOver = (outgoingId: string, successor: App.Entities.User, options: { isNewUser?: boolean; photo?: ImageData | null } = {}) => {
-    const known = state.userChanges.find(change => change.userId === successor.id && change.action === 'add');
+  const handOver = (
+    outgoingId: string,
+    successor: App.Entities.User,
+    options: { isNewUser?: boolean; photo?: ImageData | null } = {},
+  ) => {
+    const known = state.userChanges.find(
+      (change) => change.userId === successor.id && change.action === 'add',
+    );
     if (known?.nextTerm) return;
     if (known) {
       const isFirst = !known.replacesUserIds?.length && !known.details;
-      known.details = isFirst ? termDetails(outgoingId) : combinedDetails([known.details ?? emptyStudyDetails(), termDetails(outgoingId)]);
+      known.details = isFirst
+        ? termDetails(outgoingId)
+        : combinedDetails([known.details ?? emptyStudyDetails(), termDetails(outgoingId)]);
       known.replacesUserIds = [...(known.replacesUserIds ?? []), outgoingId];
       syncHandover(known);
-    }
-    else if (holderIds.value.has(successor.id)) {
+    } else if (holderIds.value.has(successor.id)) {
       const addition: UserChange = {
         userId: successor.id,
         userName: successor.name,
@@ -754,10 +868,13 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       };
       state.userChanges.push(addition);
       syncHandover(addition);
-    }
-    else {
-      addUserToAdd(successor, { ...options, details: termDetails(outgoingId), replacesUserIds: [outgoingId] });
-      const addition = state.userChanges.find(change => change.userId === successor.id);
+    } else {
+      addUserToAdd(successor, {
+        ...options,
+        details: termDetails(outgoingId),
+        replacesUserIds: [outgoingId],
+      });
+      const addition = state.userChanges.find((change) => change.userId === successor.id);
       if (addition) syncHandover(addition);
     }
     validateUsers();
@@ -765,10 +882,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
   /** Keeps one outgoing holder after all; their successor stays while they replace someone else. */
   const undoHandover = (outgoingId: string) => {
-    const addition = state.userChanges.find(change => change.replacesUserIds?.includes(outgoingId));
+    const addition = state.userChanges.find((change) =>
+      change.replacesUserIds?.includes(outgoingId),
+    );
     if (!addition) return;
 
-    const remaining = addition.replacesUserIds!.filter(id => id !== outgoingId);
+    const remaining = addition.replacesUserIds!.filter((id) => id !== outgoingId);
     if (!remaining.length && !addition.standsAlone) {
       removeUserChange(addition.userId);
       return;
@@ -781,25 +900,35 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     if (addition.details) {
       const rest = combinedDetails(sourcesOf(addition).map(termDetails));
       const { details } = addition;
-      details.studyProgramIds = details.studyProgramIds.filter(id => kept.programIds.includes(id) || !gone.programIds.includes(id));
-      details.studyDegrees = details.studyDegrees.filter(degree => kept.degrees.includes(degree) || !gone.degrees.includes(degree));
-      if (details.note.lt === before.note.lt && details.note.en === before.note.en) details.note = rest.note;
-      if (languagesToChoice(details.languages) === languagesToChoice(before.languages)) details.languages = rest.languages;
+      details.studyProgramIds = details.studyProgramIds.filter(
+        (id) => kept.programIds.includes(id) || !gone.programIds.includes(id),
+      );
+      details.studyDegrees = details.studyDegrees.filter(
+        (degree) => kept.degrees.includes(degree) || !gone.degrees.includes(degree),
+      );
+      if (details.note.lt === before.note.lt && details.note.en === before.note.en)
+        details.note = rest.note;
+      if (languagesToChoice(details.languages) === languagesToChoice(before.languages))
+        details.languages = rest.languages;
     }
-    state.userChanges = state.userChanges.filter(change => !(change.fromHandover && change.userId === outgoingId));
+    state.userChanges = state.userChanges.filter(
+      (change) => !(change.fromHandover && change.userId === outgoingId),
+    );
     validateUsers();
   };
 
-  const addUserToRemove = (user: Pick<App.Entities.User, 'id' | 'name' | 'email' | 'profile_photo_path'>, endDate?: string) => {
+  const addUserToRemove = (
+    user: Pick<App.Entities.User, 'id' | 'name' | 'email' | 'profile_photo_path'>,
+    endDate?: string,
+  ) => {
     // Check if already in changes
-    const existingIndex = state.userChanges.findIndex(c => c.userId === user.id);
+    const existingIndex = state.userChanges.findIndex((c) => c.userId === user.id);
     if (existingIndex !== -1) {
       const existing = state.userChanges[existingIndex]!;
       existing.action = 'remove';
       existing.endDate = cappedEnd(user.id, endDate || todayIso());
       delete existing.details;
-    }
-    else {
+    } else {
       state.userChanges.push({
         userId: user.id,
         userName: user.name,
@@ -815,33 +944,41 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   };
 
   const removeUserChange = (userId: string) => {
-    const index = state.userChanges.findIndex(c => c.userId === userId);
+    const index = state.userChanges.findIndex((c) => c.userId === userId);
     if (index !== -1) {
       const [removed] = state.userChanges.splice(index, 1);
       if (removed?.replacesUserIds?.length) {
-        state.userChanges = state.userChanges.filter(change => !(change.fromHandover && removed.replacesUserIds!.includes(change.userId)));
+        state.userChanges = state.userChanges.filter(
+          (change) => !(change.fromHandover && removed.replacesUserIds!.includes(change.userId)),
+        );
       }
       for (const change of state.userChanges) {
         // Keeping the outgoing holder after all leaves the successor as an ordinary addition.
-        if (change.replacesUserIds) change.replacesUserIds = change.replacesUserIds.filter(id => id !== userId);
+        if (change.replacesUserIds)
+          change.replacesUserIds = change.replacesUserIds.filter((id) => id !== userId);
       }
-      state.newUsersToCreate = state.newUsersToCreate.filter(user => user.temp_id !== userId);
+      state.newUsersToCreate = state.newUsersToCreate.filter((user) => user.temp_id !== userId);
     }
     validateUsers();
   };
 
   const updateUserChange = (userId: string, updates: Partial<UserChange>) => {
-    const index = state.userChanges.findIndex(c => c.userId === userId);
+    const index = state.userChanges.findIndex((c) => c.userId === userId);
     if (index !== -1) {
       const existing = state.userChanges[index]!;
       if ('endDate' in updates && (updates.endDate ?? null) !== (existing.endDate ?? null)) {
         existing.endDateEdited = true;
       }
-      if (existing.action === 'add' && 'startDate' in updates && updates.startDate !== existing.startDate) {
+      if (
+        existing.action === 'add' &&
+        'startDate' in updates &&
+        updates.startDate !== existing.startDate
+      ) {
         existing.startDateEdited = true;
       }
       Object.assign(existing, updates);
-      if (existing.action === 'remove' && existing.endDate) existing.endDate = cappedEnd(userId, existing.endDate);
+      if (existing.action === 'remove' && existing.endDate)
+        existing.endDate = cappedEnd(userId, existing.endDate);
       if (existing.action === 'add' && 'startDate' in updates) {
         if (!existing.endDateEdited) existing.endDate = additionEndDate(existing);
         syncHandover(existing);
@@ -861,49 +998,66 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     state.loading.submission = true;
     clearAllErrors();
 
-    const usedTerms = new Map(state.userChanges
-      .filter(change => change.action === 'add')
-      .flatMap(sourcesOf)
-      .map(userId => [userId, holderTerm(userId)] as const)
-      .filter((entry): entry is [string, HolderTerm] => isManageable(entry[1])));
+    const usedTerms = new Map(
+      state.userChanges
+        .filter((change) => change.action === 'add')
+        .flatMap(sourcesOf)
+        .map((userId) => [userId, holderTerm(userId)] as const)
+        .filter((entry): entry is [string, HolderTerm] => isManageable(entry[1])),
+    );
     const noteOrNull = (note: TermNote) => (note.lt.trim() || note.en.trim() ? { ...note } : null);
     const payload = {
       ...(quota.value && { tenant_id: quota.value.tenant_id }),
       ...(options.returnTo?.() && { return_to: options.returnTo() }),
       ...(acknowledgeAccessChange && { acknowledge_access_change: true }),
-      user_changes: state.userChanges.map(change => ({
+      user_changes: state.userChanges.map((change) => ({
         user_id: change.userId,
         action: change.action,
         ...(change.continues && { term_id: usedTerms.get(change.userId)?.id }),
-        ...(change.action === 'add' && !change.continues && { start_date: change.startDate ?? state.sharedDates.startDate }),
+        ...(change.action === 'add' &&
+          !change.continues && { start_date: change.startDate ?? state.sharedDates.startDate }),
         ...(!change.continues && { end_date: change.endDate }),
-        ...(change.details && change.action !== 'remove' && {
-          study_program_ids: [...change.details.studyProgramIds],
-          study_degrees: [...change.details.studyDegrees],
-          languages: change.details.languages && [...change.details.languages],
-          study_program_note: noteOrNull(change.details.note),
-        }),
-        ...(change.action === 'add' && !change.isNewUser && change.photo && { photo_media: { ...change.photo } }),
+        ...(change.details &&
+          change.action !== 'remove' && {
+            study_program_ids: [...change.details.studyProgramIds],
+            study_degrees: [...change.details.studyDegrees],
+            languages: change.details.languages && [...change.details.languages],
+            study_program_note: noteOrNull(change.details.note),
+          }),
+        ...(change.action === 'add' &&
+          !change.isNewUser &&
+          change.photo && { photo_media: { ...change.photo } }),
       })),
       // What each handover was built from, so the server can refuse if someone has edited it since.
       expected_terms: [...usedTerms].map(([userId, term]) => {
         const { studyProgramIds, studyDegrees, languages, note } = termDetails(userId);
 
-        return { id: term.id, user_id: userId, study_program_ids: studyProgramIds, study_degrees: studyDegrees, languages, study_program_note: note };
+        return {
+          id: term.id,
+          user_id: userId,
+          study_program_ids: studyProgramIds,
+          study_degrees: studyDegrees,
+          languages,
+          study_program_note: note,
+        };
       }),
       new_users: state.newUsersToCreate.map(({ name, email, phone, temp_id }) => ({
         name,
         email: email || null,
         phone: phone || null,
         temp_id,
-        profile_photo_media: state.userChanges.find(change => change.userId === temp_id)?.photo ?? null,
+        profile_photo_media:
+          state.userChanges.find((change) => change.userId === temp_id)?.photo ?? null,
       })),
     };
 
     // The same page follows a save in the kuratorius flow, so a save must start it afresh and a refusal must not.
-    const flashOf = (page: Page) => (page.props.flash ?? {}) as { access_change_warning?: unknown; error?: unknown };
-    const wasSaved = (page: Page) => Object.keys(page.props.errors ?? {}).length === 0
-      && !flashOf(page).access_change_warning && !flashOf(page).error;
+    const flashOf = (page: Page) =>
+      (page.props.flash ?? {}) as { access_change_warning?: unknown; error?: unknown };
+    const wasSaved = (page: Page) =>
+      Object.keys(page.props.errors ?? {}).length === 0 &&
+      !flashOf(page).access_change_warning &&
+      !flashOf(page).error;
 
     router.post(route('duties.batchUpdateUsers', state.duty.id), payload as never, {
       preserveScroll: true,

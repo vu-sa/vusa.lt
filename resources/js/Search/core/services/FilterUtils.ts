@@ -33,8 +33,7 @@ export class FilterUtils {
 
     if (index >= 0) {
       current.splice(index, 1);
-    }
-    else {
+    } else {
       current.push(value);
     }
 
@@ -118,17 +117,13 @@ export class FilterUtils {
 
       if (Array.isArray(value)) {
         count += value.length;
-      }
-      else if (key === 'dateRange' && this.hasActiveDateRange(value as DateRangeFilter)) {
+      } else if (key === 'dateRange' && this.hasActiveDateRange(value as DateRangeFilter)) {
         count += 1;
-      }
-      else if (typeof value === 'boolean' && value === true) {
+      } else if (typeof value === 'boolean' && value === true) {
         count += 1;
-      }
-      else if (typeof value === 'string' && value.length > 0) {
+      } else if (typeof value === 'string' && value.length > 0) {
         count += 1;
-      }
-      else if (typeof value === 'number') {
+      } else if (typeof value === 'number') {
         count += 1;
       }
     }
@@ -150,17 +145,13 @@ export class FilterUtils {
 
       if (Array.isArray(value) && value.length > 0) {
         count += 1; // Count the category, not individual values
-      }
-      else if (key === 'dateRange' && this.hasActiveDateRange(value as DateRangeFilter)) {
+      } else if (key === 'dateRange' && this.hasActiveDateRange(value as DateRangeFilter)) {
         count += 1;
-      }
-      else if (typeof value === 'boolean' && value === true) {
+      } else if (typeof value === 'boolean' && value === true) {
         count += 1;
-      }
-      else if (typeof value === 'string' && value.length > 0) {
+      } else if (typeof value === 'string' && value.length > 0) {
         count += 1;
-      }
-      else if (typeof value === 'number') {
+      } else if (typeof value === 'number') {
         count += 1;
       }
     }
@@ -184,8 +175,7 @@ export class FilterUtils {
 
       if (Array.isArray(value) && value.length > 0) {
         summary.push(`${value.length} ${label}`);
-      }
-      else if (key === 'dateRange' && this.hasActiveDateRange(value as DateRangeFilter)) {
+      } else if (key === 'dateRange' && this.hasActiveDateRange(value as DateRangeFilter)) {
         summary.push(label);
       }
     }
@@ -196,10 +186,7 @@ export class FilterUtils {
   /**
    * Clear all filters except query, returning a new filter object
    */
-  static clearFilters<T extends BaseSearchFilters>(
-    currentFilters: T,
-    defaultFilters: T,
-  ): T {
+  static clearFilters<T extends BaseSearchFilters>(currentFilters: T, defaultFilters: T): T {
     return {
       ...defaultFilters,
       query: currentFilters.query,
@@ -315,13 +302,11 @@ export class FilterUtils {
           if (fieldConfig.field.includes('year')) {
             (filters as Record<string, unknown>)[fieldConfig.field] = values
               .map(Number)
-              .filter(n => !isNaN(n));
-          }
-          else {
+              .filter((n) => !isNaN(n));
+          } else {
             (filters as Record<string, unknown>)[fieldConfig.field] = values;
           }
-        }
-        else if (fieldConfig.type === 'radio') {
+        } else if (fieldConfig.type === 'radio') {
           (filters as Record<string, unknown>)[fieldConfig.field] = value;
         }
       }

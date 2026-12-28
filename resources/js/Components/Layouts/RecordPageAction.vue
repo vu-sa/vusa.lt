@@ -13,15 +13,21 @@
     <component :is="action.icon" v-if="action.icon" class="size-4" />
     {{ action.label }}
   </Link>
-  <Button v-else :variant="primary ? 'brand' : 'outline'" size="default" :voice="primary ? 'brand' : 'sentence'" @click="$emit('select', action.key)">
+  <Button
+    v-else
+    :variant="primary ? 'brand' : 'outline'"
+    size="default"
+    :voice="primary ? 'brand' : 'sentence'"
+    @click="$emit('select', action.key)"
+  >
     <component :is="action.icon" v-if="action.icon" class="size-4" />
     {{ action.label }}
   </Button>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 import { Button, buttonVariants } from '@/Components/ui/button';
 import { safeHref } from '@/Utils/safeHref';
@@ -37,9 +43,11 @@ defineEmits<{
   select: [key: string];
 }>();
 
-const buttonClass = computed(() => buttonVariants({
-  variant: props.primary ? 'brand' : 'outline',
-  size: 'default',
-  voice: props.primary ? 'brand' : 'sentence',
-}));
+const buttonClass = computed(() =>
+  buttonVariants({
+    variant: props.primary ? 'brand' : 'outline',
+    size: 'default',
+    voice: props.primary ? 'brand' : 'sentence',
+  }),
+);
 </script>

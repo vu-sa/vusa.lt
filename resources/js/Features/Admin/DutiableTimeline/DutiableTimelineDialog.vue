@@ -10,19 +10,19 @@
 
       <!-- Mounted only while open so the chart never renders into a hidden container,
            where every width measurement would be zero. -->
-      <DutiableTimelineEditor
-        v-if="open"
-        class="min-h-0 flex-auto"
-        :scope-type
-        :scope-id
-      />
+      <DutiableTimelineEditor v-if="open" class="min-h-0 flex-auto" :scope-type :scope-id />
     </DialogContent>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 
 import DutiableTimelineEditor from './DutiableTimelineEditor.vue';
 import type { TimelineScopeType } from './types';

@@ -7,9 +7,15 @@
   <Badge
     data-slot="institution-scope-badge"
     variant="outline"
-    :class="cn(institutionScopeTextClass(scope), scope === InstitutionScope.Vusa
-      ? 'border-brand/40 bg-brand/5'
-      : 'border-university/40 bg-university/10', props.class)"
+    :class="
+      cn(
+        institutionScopeTextClass(scope),
+        scope === InstitutionScope.Vusa
+          ? 'border-brand/40 bg-brand/5'
+          : 'border-university/40 bg-university/10',
+        props.class,
+      )
+    "
     :title="$t('forms.helpers.governance_scope_hint')"
   >
     <component :is="scope === InstitutionScope.Vusa ? Home : Landmark" class="size-3 shrink-0" />
@@ -18,9 +24,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type HTMLAttributes } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Home, Landmark } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, type HTMLAttributes } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { InstitutionScope } from '@/Types/enums';

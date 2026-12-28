@@ -3,7 +3,7 @@
     <li v-for="option in options" :key="option.key">
       <button
         type="button"
-        class="flex min-h-11 w-full items-center gap-3 border-l-2 border-t border-border/50 px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        class="flex min-h-11 w-full items-center gap-3 border-t border-l-2 border-border/50 px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         :class="isActive(option.key) ? 'border-l-brand bg-secondary/60' : 'border-l-transparent'"
         @click="switchTenant(option.key)"
       >
@@ -17,7 +17,9 @@
           />
           <!-- `rounded-none` explicitly: the primitive's base is `rounded-full`, a literal that
                survives the public surface's zeroed radius scale. -->
-          <AvatarFallback class="rounded-none bg-secondary text-2xs font-bold uppercase tracking-wide text-foreground">
+          <AvatarFallback
+            class="rounded-none bg-secondary text-2xs font-bold tracking-wide text-foreground uppercase"
+          >
             {{ option.key.substring(0, 2).toUpperCase() }}
           </AvatarFallback>
         </Avatar>
@@ -37,12 +39,11 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
+import IFluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
 import type { TenantOption } from '@/Composables/useTenantOptions';
 import { useTenantOptions } from '@/Composables/useTenantOptions';
-import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
-
-import IFluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 
 const { options, isActive, switchTenant } = useTenantOptions();
 
@@ -50,6 +51,8 @@ const { options, isActive, switchTenant } = useTenantOptions();
 function secondaryLabel(option: TenantOption): string {
   const shortName = $t(option.primary_institution?.short_name ?? '');
 
-  return shortName.trim().toLowerCase() === (option.label ?? '').trim().toLowerCase() ? '' : shortName;
+  return shortName.trim().toLowerCase() === (option.label ?? '').trim().toLowerCase()
+    ? ''
+    : shortName;
 }
 </script>

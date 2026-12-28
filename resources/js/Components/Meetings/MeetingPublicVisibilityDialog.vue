@@ -13,8 +13,12 @@
 
       <div class="space-y-5 pt-2 text-sm">
         <section v-if="shownKeys.length" data-slot="visibility-shown">
-          <h3 class="mb-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {{ mode === 'calendar_event' ? $t('meetings.visibility.shown_event_heading') : $t('meetings.visibility.shown_heading') }}
+          <h3 class="mb-2 text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {{
+              mode === 'calendar_event'
+                ? $t('meetings.visibility.shown_event_heading')
+                : $t('meetings.visibility.shown_heading')
+            }}
           </h3>
           <ul class="space-y-1.5">
             <li v-for="key in shownKeys" :key class="flex items-start gap-2">
@@ -25,7 +29,7 @@
         </section>
 
         <section data-slot="visibility-never">
-          <h3 class="mb-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 class="mb-2 text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
             {{ $t('meetings.visibility.never_heading') }}
           </h3>
           <ul class="space-y-1.5">
@@ -41,7 +45,13 @@
         </p>
         <p class="text-xs text-muted-foreground">
           {{ $t('meetings.visibility.files_link_note') }}
-          <a :href="filesDocsHref" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-foreground">{{ $t('Plačiau') }}</a>
+          <a
+            :href="filesDocsHref"
+            target="_blank"
+            rel="noopener"
+            class="underline underline-offset-4 hover:text-foreground"
+            >{{ $t('Plačiau') }}</a
+          >
         </p>
       </div>
     </DialogContent>
@@ -49,14 +59,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Eye, EyeOff, Globe } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { DialogDescription } from 'reka-ui';
+import { computed } from 'vue';
 
+import type { MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import type { MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
 
 const props = defineProps<{
   open: boolean;

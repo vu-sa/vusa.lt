@@ -2,7 +2,10 @@
   <component
     :is="href ? Link : 'div'"
     :href
-    :class="['flex items-center gap-2.5 u-panel px-2.5 py-2 text-left', href && interactiveCardClass]"
+    :class="[
+      'flex items-center gap-2.5 u-panel px-2.5 py-2 text-left',
+      href && interactiveCardClass,
+    ]"
   >
     <UserPopover :user="member" size="xxs" :clickable="false" class="shrink-0" />
 
@@ -22,10 +25,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Calendar } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useUserLink } from '@/Components/Avatars/useUserLink';

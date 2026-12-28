@@ -8,13 +8,21 @@ export function useSheetQueryLink(param: string, linked: boolean) {
   const open = ref(linked);
 
   if (linked) {
-    watch(open, (visible) => {
-      if (!visible && page.url === initialUrl) {
-        const url = new URL(initialUrl, 'https://local.invalid');
-        url.searchParams.delete(param);
-        router.replace({ url: url.pathname + url.search + url.hash, preserveState: true, preserveScroll: true });
-      }
-    }, { once: true });
+    watch(
+      open,
+      (visible) => {
+        if (!visible && page.url === initialUrl) {
+          const url = new URL(initialUrl, 'https://local.invalid');
+          url.searchParams.delete(param);
+          router.replace({
+            url: url.pathname + url.search + url.hash,
+            preserveState: true,
+            preserveScroll: true,
+          });
+        }
+      },
+      { once: true },
+    );
   }
 
   return open;

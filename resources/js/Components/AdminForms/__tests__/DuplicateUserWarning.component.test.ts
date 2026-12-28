@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import DuplicateUserWarning from '@/Components/AdminForms/DuplicateUserWarning.vue';
 import type { DuplicateUserMatch } from '@/Components/AdminForms/DuplicateUserWarning.vue';
@@ -31,12 +31,16 @@ describe('DuplicateUserWarning.vue', () => {
   });
 
   it('shows the name, unit and masked email as plain text, with initials only for masked matches', () => {
-    const wrapper = mountWarning({ matches: [makeMatch({ profile_photo_path: '/photos/secret.jpg' })] });
+    const wrapper = mountWarning({
+      matches: [makeMatch({ profile_photo_path: '/photos/secret.jpg' })],
+    });
 
     expect(wrapper.text()).toContain('Jonas Jonaitis');
     expect(wrapper.text()).toContain('VU SA MIF · j***@stud.vu.lt');
     expect(wrapper.find('code').exists()).toBe(false);
-    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({ profile_photo_path: null });
+    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({
+      profile_photo_path: null,
+    });
   });
 
   it('labels a match with no units rather than leaving the slot blank', () => {
@@ -86,7 +90,9 @@ describe('DuplicateUserWarning.vue on the edit form', () => {
     const wrapper = mountWarning({ matches: [match], showMergeAction: true });
 
     expect(wrapper.text()).toContain('VU SA MIF · jonas@stud.vu.lt');
-    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({ profile_photo_path: '/photos/jonas.jpg' });
+    expect(wrapper.getComponent(UserAvatar).props('user')).toMatchObject({
+      profile_photo_path: '/photos/jonas.jpg',
+    });
 
     await wrapper.find('button').trigger('click');
 

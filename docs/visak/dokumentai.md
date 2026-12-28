@@ -70,12 +70,12 @@ Maždaug kartą per savaitę archyvas perskaitomas visas iš naujo.
 
 Kiekvienas failas turi būseną:
 
-| Būsena | Ką reiškia | Kur rodoma |
-|---|---|---|
-| **Laukia** | Naujas SharePoint failas, dar nenuspręsta, ar jį rodyti | Tik dokumentų valdytojams |
-| **Paskelbtas** | Turi viešą nuorodą ir rodomas vusa.lt, paieškoje bei posėdžių puslapiuose | Visiems |
-| **Paslėptas** | Nusprendta vusa.lt nerodyti; vieša nuoroda atšaukta | Tik dokumentų valdytojams |
-| **Pašalintas iš SharePoint** | Failas ištrintas ar perkeltas iš archyvo; vusa.lt nebėra rodomas | Tik dokumentų valdytojams |
+| Būsena                       | Ką reiškia                                                                | Kur rodoma                |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------- |
+| **Laukia**                   | Naujas SharePoint failas, dar nenuspręsta, ar jį rodyti                   | Tik dokumentų valdytojams |
+| **Paskelbtas**               | Turi viešą nuorodą ir rodomas vusa.lt, paieškoje bei posėdžių puslapiuose | Visiems                   |
+| **Paslėptas**                | Nusprendta vusa.lt nerodyti; vieša nuoroda atšaukta                       | Tik dokumentų valdytojams |
+| **Pašalintas iš SharePoint** | Failas ištrintas ar perkeltas iš archyvo; vusa.lt nebėra rodomas          | Tik dokumentų valdytojams |
 
 Pirmą kartą perskaičius archyvą, jau anksčiau jame buvę ir niekada neįkelti failai įrašomi kaip
 **Paslėpti** – juos galima rasti ir paskelbti vėliau. Skiltyje **Laukia** atsiranda tik po to
@@ -231,14 +231,14 @@ sukuriama.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris prisijungęs narys | Padalinio administratoriai | Savo institucijų dokumentus tvarkantis | vusa.lt administratoriai |
-|---|---|---|---|---|
-| Naršyti paskelbtus dokumentus ir atverti viešas nuorodas | ✓ | ✓ | ✓ | ✓ |
-| Tikrinti SharePoint iš karto | – | ✓ | ✓ | ✓ |
-| Matyti laukiančius, paslėptus ir pašalintus failus | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų, ir be padalinio |
-| Paskelbti, paslėpti ar pasirinkti iš SharePoint | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų, ir be padalinio |
-| Atnaujinti ar bandyti dar kartą sukurti nuorodą | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų padalinių |
-| Ištrinti pašalintus iš SharePoint | – | ✓ Savo padalinio | ✓ Savo institucijų | ✓ Visų, ir be padalinio |
+| Veiksmas                                                 | Bet kuris prisijungęs narys | Padalinio administratoriai | Savo institucijų dokumentus tvarkantis | vusa.lt administratoriai |
+| -------------------------------------------------------- | --------------------------- | -------------------------- | -------------------------------------- | ------------------------ |
+| Naršyti paskelbtus dokumentus ir atverti viešas nuorodas | ✓                           | ✓                          | ✓                                      | ✓                        |
+| Tikrinti SharePoint iš karto                             | –                           | ✓                          | ✓                                      | ✓                        |
+| Matyti laukiančius, paslėptus ir pašalintus failus       | –                           | ✓ Savo padalinio           | ✓ Savo institucijų                     | ✓ Visų, ir be padalinio  |
+| Paskelbti, paslėpti ar pasirinkti iš SharePoint          | –                           | ✓ Savo padalinio           | ✓ Savo institucijų                     | ✓ Visų, ir be padalinio  |
+| Atnaujinti ar bandyti dar kartą sukurti nuorodą          | –                           | ✓ Savo padalinio           | ✓ Savo institucijų                     | ✓ Visų padalinių         |
+| Ištrinti pašalintus iš SharePoint                        | –                           | ✓ Savo padalinio           | ✓ Savo institucijų                     | ✓ Visų, ir be padalinio  |
 
 Šias atsakomybes turi:
 

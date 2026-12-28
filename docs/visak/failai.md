@@ -105,10 +105,10 @@ veikia tik turintiems VU SA „Microsoft“ paskyrą; kitiems failai pasiekiami 
 
 Failų teisės seka paties įrašo teises:
 
-| Veiksmas | Kas gali |
-|---|---|
+| Veiksmas                                         | Kas gali                                           |
+| ------------------------------------------------ | -------------------------------------------------- |
 | Matyti failus, juos atverti ir kopijuoti nuorodą | Kas mato visą įrašo puslapį (ne tik viešą jo pusę) |
-| Įkelti, ištrinti failus ir atšaukti nuorodas | Kas gali redaguoti įrašą |
+| Įkelti, ištrinti failus ir atšaukti nuorodas     | Kas gali redaguoti įrašą                           |
 
 Kas mato ir redaguoja posėdžius bei institucijas, aprašyta puslapiuose
 [Posėdžiai](/visak/posedziai#teises) ir [Institucijos](/visak/institucijos#teises).

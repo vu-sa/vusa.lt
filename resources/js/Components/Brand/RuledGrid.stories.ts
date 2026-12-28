@@ -25,7 +25,8 @@ export default meta;
 const renderCells = (count: number) => (args: Record<string, unknown>) => ({
   components: { RuledGrid },
   setup: () => ({ args, cells: Array.from({ length: count }, (_, index) => index + 1) }),
-  template: '<RuledGrid v-bind="args"><div v-for="cell in cells" :key="cell" class="p-5">Cell {{ cell }}</div></RuledGrid>',
+  template:
+    '<RuledGrid v-bind="args"><div v-for="cell in cells" :key="cell" class="p-5">Cell {{ cell }}</div></RuledGrid>',
 });
 
 export const FullRows = meta.story({

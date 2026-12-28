@@ -8,7 +8,7 @@
       data-slot="scroll-area-viewport"
       :class="[
         'size-full rounded-[inherit] transition-[color,box-shadow] outline-none',
-        'focus-visible:ring-[3px] focus-visible:outline-1 focus-visible:ring-ring/50',
+        'focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1',
       ]"
     >
       <slot />
@@ -38,14 +38,17 @@ import { cn } from '@/Utils/Shadcn/utils';
 import ScrollBar from './ScrollBar.vue';
 
 // Extend props to include orientation control for horizontal scrolling
-const props = withDefaults(defineProps<
-  ScrollAreaRootProps & {
-    class?: HTMLAttributes['class'];
-    orientation?: 'vertical' | 'horizontal' | 'both';
-  }
->(), {
-  orientation: 'vertical',
-});
+const props = withDefaults(
+  defineProps<
+    ScrollAreaRootProps & {
+      class?: HTMLAttributes['class'];
+      orientation?: 'vertical' | 'horizontal' | 'both';
+    }
+  >(),
+  {
+    orientation: 'vertical',
+  },
+);
 
 const delegatedProps = computed(() => {
   const { class: _, orientation: __, ...delegated } = props;

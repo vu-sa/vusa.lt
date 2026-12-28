@@ -1,8 +1,13 @@
 <template>
   <div class="institution-page">
     <section class="border-b border-border">
-      <div :class="['mx-auto max-w-7xl px-5 pt-10 sm:px-6 sm:pt-12 lg:px-8', dutyTypeTabs?.length ? '' : 'pb-10 sm:pb-12']">
-        <PublicBreadcrumbs variant="inline" class="mb-6" />
+      <div
+        :class="[
+          'mx-auto max-w-7xl px-5 pt-10 sm:px-6 sm:pt-12 lg:px-8',
+          dutyTypeTabs?.length ? '' : 'pb-10 sm:pb-12',
+        ]"
+      >
+        <PublicBreadcrumbs class="mb-6" />
 
         <div :class="institution.image_url && 'grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14'">
           <div class="min-w-0">
@@ -19,7 +24,10 @@
             />
           </div>
 
-          <div v-if="institution.image_url" class="aspect-[3/2] self-start overflow-hidden border border-border bg-secondary">
+          <div
+            v-if="institution.image_url"
+            class="aspect-[3/2] self-start overflow-hidden border border-border bg-secondary"
+          >
             <MediaImage
               :image="institution.image_media"
               sizes="(min-width: 1280px) 518px, (min-width: 1024px) 45vw, calc(100vw - 48px)"
@@ -36,9 +44,17 @@
           class="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-8 gap-y-5"
           data-slot="institution-details"
         >
-          <div v-for="item in availableDetails" :key="item.label" class="relative min-w-0 pl-8 leading-snug">
+          <div
+            v-for="item in availableDetails"
+            :key="item.label"
+            class="relative min-w-0 pl-8 leading-snug"
+          >
             <dt class="text-xs text-muted-foreground">
-              <component :is="item.icon" class="absolute left-0 top-0.5 size-5 text-brand" aria-hidden="true" />
+              <component
+                :is="item.icon"
+                class="absolute top-0.5 left-0 size-5 text-brand"
+                aria-hidden="true"
+              />
               {{ item.label }}
             </dt>
             <dd>
@@ -47,11 +63,11 @@
                 :href="safeHref(item.href)"
                 :target="item.external ? '_blank' : undefined"
                 :rel="item.external ? 'noopener noreferrer' : undefined"
-                class="mt-0.5 block break-words font-bold text-foreground transition-colors hover:text-brand"
+                class="mt-0.5 block font-bold break-words text-foreground transition-colors hover:text-brand"
               >
                 {{ item.value }}
               </a>
-              <p v-else class="mt-0.5 break-words font-bold text-foreground">
+              <p v-else class="mt-0.5 font-bold break-words text-foreground">
                 {{ item.value }}
               </p>
             </dd>
@@ -95,7 +111,13 @@
                 :key="option.value"
                 type="button"
                 :aria-pressed="contactLanguage === option.value"
-                :class="controlVariants({ size: 'sm', voice: 'sentence', active: contactLanguage === option.value })"
+                :class="
+                  controlVariants({
+                    size: 'sm',
+                    voice: 'sentence',
+                    active: contactLanguage === option.value,
+                  })
+                "
                 @click="contactLanguage = option.value"
               >
                 <LocaleFlag v-if="option.value !== 'all'" :locale="option.value" />
@@ -106,10 +128,7 @@
         </SectionHeading>
 
         <!-- Empty state -->
-        <EmptyContactsState
-          v-if="!hasAnyContacts"
-          :student-rep-form-info
-        />
+        <EmptyContactsState v-if="!hasAnyContacts" :student-rep-form-info />
 
         <div v-else-if="shownSections.length > 0" data-testid="curator-sections">
           <section
@@ -118,10 +137,13 @@
             class="grid gap-x-10 gap-y-4 border-t border-border py-6 first:border-t-0 first:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]"
           >
             <div>
-              <h3 class="text-lg font-bold leading-tight text-foreground">
+              <h3 class="text-lg leading-tight font-bold text-foreground">
                 {{ sectionTitle(section) }}
               </h3>
-              <p v-if="section.kind === 'program' && studyLevelLabel(section.degree)" class="mt-1 text-sm text-muted-foreground">
+              <p
+                v-if="section.kind === 'program' && studyLevelLabel(section.degree)"
+                class="mt-1 text-sm text-muted-foreground"
+              >
                 {{ studyLevelLabel(section.degree) }}
               </p>
             </div>
@@ -154,36 +176,40 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
+import IFluentCall24Regular from '~icons/fluent/call-24-regular';
+import IFluentClock24Regular from '~icons/fluent/clock-24-regular';
+import IFluentGlobe24Regular from '~icons/fluent/globe-24-regular';
+import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
+import IFluentMail24Regular from '~icons/fluent/mail-24-regular';
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
+import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
-import { controlVariants } from '@/Components/ui/control';
 import { DisplayHeading, LinkTabs, SectionHeading } from '@/Components/Public/Base';
 import ContactCard from '@/Components/Public/ContactWithPhoto.vue';
 import EmptyContactsState from '@/Components/Public/EmptyContactsState.vue';
 import { contactPhoto, type ContactWithPhoto } from '@/Components/Public/Institutions/contactPhoto';
 import ExpandableDescription from '@/Components/Public/Institutions/ExpandableDescription.vue';
-import InstitutionMeetings, { type MeetingYear } from '@/Components/Public/Institutions/InstitutionMeetings.vue';
+import InstitutionMeetings, {
+  type MeetingYear,
+} from '@/Components/Public/Institutions/InstitutionMeetings.vue';
+import {
+  useContactLanguageFilter,
+  type ContactLanguage,
+} from '@/Components/Public/Institutions/useContactLanguageFilter';
+import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
-import { useContactLanguageFilter, type ContactLanguage } from '@/Components/Public/Institutions/useContactLanguageFilter';
-import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
+import { controlVariants } from '@/Components/ui/control';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import type { ContactDuty, CuratorSection } from '@/Types/contacts';
 import { safeHref } from '@/Utils/safeHref';
 import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
 import { studyLevelLabel, wholeLevelLabel } from '@/Utils/studyLevels';
-
-import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
-import IFluentGlobe24Regular from '~icons/fluent/globe-24-regular';
-import IFluentMail24Regular from '~icons/fluent/mail-24-regular';
-import IFluentCall24Regular from '~icons/fluent/call-24-regular';
-import IFluentClock24Regular from '~icons/fluent/clock-24-regular';
-import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
-import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
-import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
 interface StudentRepFormInfo {
   formPath: string;
@@ -212,15 +238,21 @@ const props = defineProps<{
   curatorSections?: CuratorSection[] | null;
 }>();
 
-const { visible: showLanguageFilter, language: contactLanguage, filtered: shownContacts, sections } = useContactLanguageFilter(
-  () => props.contacts,
-  { enabled: () => props.activeDutyTypeTab === 'kuratoriai', locale: () => $page.props.app.locale, sections: () => props.curatorSections },
-);
+const {
+  visible: showLanguageFilter,
+  language: contactLanguage,
+  filtered: shownContacts,
+  sections,
+} = useContactLanguageFilter(() => props.contacts, {
+  enabled: () => props.activeDutyTypeTab === 'kuratoriai',
+  locale: () => $page.props.app.locale,
+  sections: () => props.curatorSections,
+});
 
 const shownSections = computed(() => {
-  const contacts = new Map(props.contacts.map(contact => [contact.id, contact]));
+  const contacts = new Map(props.contacts.map((contact) => [contact.id, contact]));
 
-  return sections.value.map(section => ({
+  return sections.value.map((section) => ({
     ...section,
     people: section.people.flatMap((person) => {
       const contact = contacts.get(person.contact_id);
@@ -233,65 +265,75 @@ const shownSections = computed(() => {
 const sectionTitle = (section: CuratorSection): string => {
   if (section.kind === 'level') return wholeLevelLabel(section.degree ?? '');
 
-  return section.kind === 'program' ? section.name ?? '' : $t('Kiti kuratoriai');
+  return section.kind === 'program' ? (section.name ?? '') : $t('Kiti kuratoriai');
 };
 
 const languageLabel = (language: MentoringLanguage): string => {
   switch (language) {
-    case 'lt': return $t('Lietuvių kalba');
-    case 'en': return $t('Anglų kalba');
+    case 'lt':
+      return $t('Lietuvių kalba');
+    case 'en':
+      return $t('Anglų kalba');
   }
 };
 
 const languageOptions = computed<Array<{ value: ContactLanguage; label: string }>>(() => [
   { value: 'all', label: $t('Visi') },
-  ...MENTORING_LANGUAGES.map(value => ({ value, label: languageLabel(value) })),
+  ...MENTORING_LANGUAGES.map((value) => ({ value, label: languageLabel(value) })),
 ]);
 
 // Set breadcrumbs
-usePageBreadcrumbs(() => {
-  const items = [];
+usePageBreadcrumbs(
+  () => {
+    const items = [];
 
-  items.push(
-    BreadcrumbHelpers.createRouteBreadcrumb(
-      'Kontaktai',
-      'contacts',
-      { subdomain: 'www', lang: $page.props.app.locale },
-    ),
-  );
-
-  const institutionType = props.institution.types?.[0];
-  if (institutionType) {
     items.push(
-      BreadcrumbHelpers.createRouteBreadcrumb(
-        String(institutionType.title ?? institutionType.slug),
-        'contacts.category',
-        { subdomain: 'www', lang: $page.props.app.locale, type: institutionType.slug },
+      BreadcrumbHelpers.createRouteBreadcrumb('Kontaktai', 'contacts', {
+        subdomain: 'www',
+        lang: $page.props.app.locale,
+      }),
+    );
+
+    const institutionType = props.institution.types?.[0];
+    if (institutionType) {
+      items.push(
+        BreadcrumbHelpers.createRouteBreadcrumb(
+          String(institutionType.title ?? institutionType.slug),
+          'contacts.category',
+          { subdomain: 'www', lang: $page.props.app.locale, type: institutionType.slug },
+        ),
+      );
+    }
+
+    items.push(
+      BreadcrumbHelpers.createBreadcrumbItem(
+        String(props.institution.name ?? props.institution.alias),
       ),
     );
-  }
 
-  items.push(
-    BreadcrumbHelpers.createBreadcrumbItem(
-      String(props.institution.name ?? props.institution.alias),
-    ),
-  );
-
-  return BreadcrumbHelpers.publicContent(items);
-}, { placement: 'band' });
+    return BreadcrumbHelpers.publicContent(items);
+  },
+  { placement: 'band' },
+);
 
 // Large photo cards need several people with photos; one or two, or nobody pictured, read better as rows.
-const smallCards = computed(() => props.contacts.length <= 2 || !props.contacts.some(contact => contactPhoto(contact as ContactWithPhoto).url));
+const smallCards = computed(
+  () =>
+    props.contacts.length <= 2 ||
+    !props.contacts.some((contact) => contactPhoto(contact as ContactWithPhoto).url),
+);
 
-const contactGridClass = computed(() => ['grid gap-4 sm:grid-cols-2', props.contacts.length > 2 && 'lg:grid-cols-3']);
+const contactGridClass = computed(() => [
+  'grid gap-4 sm:grid-cols-2',
+  props.contacts.length > 2 && 'lg:grid-cols-3',
+]);
 
 // Extract domain from URL for display
 const extractDomain = (url: string): string => {
   try {
     const domain = new URL(url).hostname;
     return domain.replace(/^www\./, '');
-  }
-  catch {
+  } catch {
     return url;
   }
 };
@@ -309,8 +351,7 @@ const extractSocialTag = (url: string, prefix = ''): string => {
     if (tag === 'profile.php') {
       return parsedUrl.searchParams.get('id') ?? url.trim();
     }
-  }
-  catch {
+  } catch {
     return url.trim();
   }
 

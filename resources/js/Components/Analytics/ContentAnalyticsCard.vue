@@ -4,7 +4,11 @@
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger as-child>
-            <button type="button" class="text-muted-foreground hover:text-foreground pointer-coarse:p-3" :aria-label="$t('analytics.partial_tooltip', { date: data.dataSince })">
+            <button
+              type="button"
+              class="text-muted-foreground hover:text-foreground pointer-coarse:p-3"
+              :aria-label="$t('analytics.partial_tooltip', { date: data.dataSince })"
+            >
               <Info class="size-3.5" />
             </button>
           </TooltipTrigger>
@@ -25,13 +29,32 @@
     </div>
 
     <div v-else class="flex flex-col gap-3 p-4" data-slot="content-analytics">
-      <p class="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground" data-figure="pageviews">
-        <span class="text-2xl leading-none font-semibold text-foreground tabular-nums">{{ data.totals.pageviews }}</span>
-        {{ $tChoice('analytics.views_since', data.totals.pageviews, { date: formatRecordDate(data.since) }) }}
+      <p
+        class="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground"
+        data-figure="pageviews"
+      >
+        <span class="text-2xl leading-none font-semibold text-foreground tabular-nums">{{
+          data.totals.pageviews
+        }}</span>
+        {{
+          $tChoice('analytics.views_since', data.totals.pageviews, {
+            date: formatRecordDate(data.since),
+          })
+        }}
       </p>
-      <ViewsLine v-if="data.series.length > 1 && data.totals.pageviews > 0" :series="data.series" compact :label="summary" />
+      <ViewsLine
+        v-if="data.series.length > 1 && data.totals.pageviews > 0"
+        :series="data.series"
+        compact
+        :label="summary"
+      />
       <p v-if="leader" class="text-xs text-muted-foreground" data-testid="sources-summary">
-        {{ $t('analytics.sources.leading', { group: $t(`analytics.sources.groups.${leader.group}`), share: String(leader.share) }) }}
+        {{
+          $t('analytics.sources.leading', {
+            group: $t(`analytics.sources.groups.${leader.group}`),
+            share: String(leader.share),
+          })
+        }}
       </p>
     </div>
   </FormPanel>

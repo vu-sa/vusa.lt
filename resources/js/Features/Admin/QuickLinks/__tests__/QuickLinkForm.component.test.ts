@@ -1,10 +1,10 @@
 import { usePage } from '@inertiajs/vue3';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import QuickLinkForm from '@/Features/Admin/QuickLinks/QuickLinkForm.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -26,35 +26,58 @@ vi.mock('@/Composables/useApi', () => ({
 
 const formStubs = {
   FormPage: {
-    props: ['title', 'barTitle', 'entityType', 'backHref', 'backLabel', 'processing', 'dirty', 'errors', 'fieldIds', 'mode'],
-    template: '<div data-testid="form-page"><slot name="title-status" /><form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
+    props: [
+      'title',
+      'barTitle',
+      'entityType',
+      'backHref',
+      'backLabel',
+      'processing',
+      'dirty',
+      'errors',
+      'fieldIds',
+      'mode',
+    ],
+    template:
+      '<div data-testid="form-page"><slot name="title-status" /><form @submit.prevent><slot /><slot name="aside" /><slot name="danger-zone" /></form></div>',
   },
   FormPanel: { template: '<div data-testid="form-panel"><slot /></div>' },
   FormCheckboxRow: {
     props: ['modelValue', 'label', 'hint'],
-    template: '<button type="button" @click="$emit(\'update:modelValue\', !modelValue)">{{ label }}</button>',
+    template:
+      '<button type="button" @click="$emit(\'update:modelValue\', !modelValue)">{{ label }}</button>',
   },
   FormSegmentedControl: {
     props: ['modelValue', 'options'],
-    template: '<div data-testid="segmented-control"><button v-for="opt in options" :key="opt.value" :data-testid="\'lang-\' + opt.value" @click="$emit(\'update:modelValue\', opt.value)">{{ opt.label }}</button></div>',
+    template:
+      '<div data-testid="segmented-control"><button v-for="opt in options" :key="opt.value" :data-testid="\'lang-\' + opt.value" @click="$emit(\'update:modelValue\', opt.value)">{{ opt.label }}</button></div>',
   },
   FormFieldWrapper: {
     props: ['id', 'label', 'required', 'error', 'hint'],
     template: '<div><slot /><span v-if="error" class="field-error">{{ error }}</span></div>',
   },
-  Input: { props: ['modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
+  Input: {
+    props: ['modelValue'],
+    template:
+      '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+  },
   SingleSelect: { template: '<div />' },
   IconPicker: { template: '<div />' },
   LocaleFlag: { template: '<span />' },
-  StatusBadge: { props: ['status'], template: '<span data-testid="status">{{ status.label }}</span>' },
+  StatusBadge: {
+    props: ['status'],
+    template: '<span data-testid="status">{{ status.label }}</span>',
+  },
   ConfirmDialog: {
     props: ['open'],
-    template: '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
+    template:
+      '<div v-if="open"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">Confirm</button></div>',
   },
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -75,7 +98,15 @@ const formStubs = {
 function createWrapper(props: Record<string, unknown> = {}) {
   return mount(QuickLinkForm, {
     props: {
-      quickLink: { id: 1, text: 'Stipendijos', link: '/stipendijos', lang: 'lt', icon: '', is_active: true, is_important: false },
+      quickLink: {
+        id: 1,
+        text: 'Stipendijos',
+        link: '/stipendijos',
+        lang: 'lt',
+        icon: '',
+        is_active: true,
+        is_important: false,
+      },
       tenantOptions: [],
       topicOptions: [{ id: 3, name: 'Parama', alias: 'parama' }],
       ...props,
@@ -105,14 +136,18 @@ describe('QuickLinkForm.vue', () => {
   });
 
   it('fills a blank link from a picked record', async () => {
-    wrapper = createWrapper({ quickLink: { text: '', link: '', lang: 'lt', icon: '', is_active: true, is_important: false } });
+    wrapper = createWrapper({
+      quickLink: { text: '', link: '', lang: 'lt', icon: '', is_active: true, is_important: false },
+    });
     resolveUrlData.value = { url: '/lt/naujiena/nauja-stipendija' };
 
     await wrapper.find('[data-testid="confirm-picker"]').trigger('click');
     await flushPromises();
 
     expect(executeResolveUrl).toHaveBeenCalled();
-    expect((wrapper.find('#link').element as HTMLInputElement).value).toBe('/lt/naujiena/nauja-stipendija');
+    expect((wrapper.find('#link').element as HTMLInputElement).value).toBe(
+      '/lt/naujiena/nauja-stipendija',
+    );
   });
 
   it('updates lang and toggle important in aside', async () => {
@@ -135,12 +170,17 @@ describe('QuickLinkForm.vue', () => {
     expect(wrapper.find('[data-testid="status"]').exists()).toBe(false);
 
     wrapper.unmount();
-    wrapper = createWrapper({ quickLink: { id: 1, text: 'Stipendijos', link: '/stipendijos', lang: 'lt', is_active: false } });
+    wrapper = createWrapper({
+      quickLink: { id: 1, text: 'Stipendijos', link: '/stipendijos', lang: 'lt', is_active: false },
+    });
     expect(wrapper.get('[data-testid="status"]').text()).toBe('navigation.quick_link.inactive');
   });
 
   it('emits delete when confirm delete is clicked', async () => {
-    wrapper = createWrapper({ enableDelete: true, quickLink: { id: 5, text: 'Nuoroda', link: 'https://vu.lt' } });
+    wrapper = createWrapper({
+      enableDelete: true,
+      quickLink: { id: 5, text: 'Nuoroda', link: 'https://vu.lt' },
+    });
 
     // Click delete button to open confirm dialog
     const deleteBtn = wrapper.find('[data-slot="form-danger-zone"] button');

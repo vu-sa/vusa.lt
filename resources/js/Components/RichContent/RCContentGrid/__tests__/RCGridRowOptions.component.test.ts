@@ -1,12 +1,17 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
 
-import RCGridRowOptions from '../RCGridRowOptions.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import RCGridRowOptions from '../RCGridRowOptions.vue';
 
-const stubs = { ...commonStubs, Popover: stubPopover, PopoverAnchor: stubPopoverAnchor, PopoverContent: stubPopoverContent };
+const stubs = {
+  ...commonStubs,
+  Popover: stubPopover,
+  PopoverAnchor: stubPopoverAnchor,
+  PopoverContent: stubPopoverContent,
+};
 
 function mountOptions(props: Partial<InstanceType<typeof RCGridRowOptions>['$props']> = {}) {
   const hotspots = useActiveHotspot();
@@ -41,8 +46,8 @@ describe('RCGridRowOptions', () => {
     hotspots.openPopover('grid-1:row-0');
     await wrapper.vm.$nextTick();
 
-    const moveUp = wrapper.findAll('button').find(b => b.text().includes('common.move_up'))!;
-    const moveDown = wrapper.findAll('button').find(b => b.text().includes('common.move_down'))!;
+    const moveUp = wrapper.findAll('button').find((b) => b.text().includes('common.move_up'))!;
+    const moveDown = wrapper.findAll('button').find((b) => b.text().includes('common.move_down'))!;
     expect(moveUp.attributes('disabled')).toBeDefined();
     expect(moveDown.attributes('disabled')).toBeUndefined();
 
@@ -61,7 +66,9 @@ describe('RCGridRowOptions', () => {
     const { wrapper, hotspots } = mountOptions({ canRemove: false });
     hotspots.openPopover('grid-1:row-0');
     await wrapper.vm.$nextTick();
-    const removeButton = wrapper.findAll('button').find(b => b.text().includes('common.remove_row'))!;
+    const removeButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('common.remove_row'))!;
     expect(removeButton.attributes('disabled')).toBeDefined();
 
     await wrapper.setProps({ canRemove: true });

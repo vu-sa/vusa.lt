@@ -18,15 +18,20 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-const props = withDefaults(defineProps<{
-  label: string;
-  value?: string | number | null;
-  tabular?: boolean;
-  tone?: 'attention';
-}>(), {
-  value: null,
-  tone: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    value?: string | number | null;
+    tabular?: boolean;
+    tone?: 'attention';
+  }>(),
+  {
+    value: null,
+    tone: undefined,
+  },
+);
 
-const isBlank = computed(() => props.value === null || props.value === undefined || props.value === '');
+const isBlank = computed(
+  () => props.value === null || props.value === undefined || props.value === '',
+);
 </script>

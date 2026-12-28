@@ -1,21 +1,41 @@
 import { usePage, useForm } from '@inertiajs/vue3';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
-import { createMockForm, type MockForm } from '@/tests/helpers/createMockForm';
 import NavigationForm from '@/Features/Admin/NavigationBuilder/NavigationForm.vue';
+import { createMockForm, type MockForm } from '@/tests/helpers/createMockForm';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
-type NavigationMockForm = MockForm & { name: string; url: string; parent_id: number; extra_attributes: Record<string, unknown> };
+type NavigationMockForm = MockForm & {
+  name: string;
+  url: string;
+  parent_id: number;
+  extra_attributes: Record<string, unknown>;
+};
 let form: NavigationMockForm;
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('@/Composables/useApi', () => ({ apiRequest: vi.fn(async () => ({ ok: false, data: null })) }));
+vi.mock('@/Composables/useApi', () => ({
+  apiRequest: vi.fn(async () => ({ ok: false, data: null })),
+}));
 
 const stubs = {
-  FormPage: { props: ['barTitle'], emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><header>{{ barTitle }} <slot name="title-status" /></header><slot /><slot name="aside" /></form>' },
-  TiptapImageButton: { emits: ['submit'], template: '<button type="button" data-testid="from-files" @click="$emit(\'submit\', \'/uploads/b.jpg\')" />' },
-  ImageUpload: { props: ['url', 'focalPointValue'], template: '<div data-testid="upload">{{ url }} {{ focalPointValue }}<slot name="actions" /></div>' },
+  FormPage: {
+    props: ['barTitle'],
+    emits: ['submit'],
+    template:
+      '<form @submit.prevent="$emit(\'submit\')"><header>{{ barTitle }} <slot name="title-status" /></header><slot /><slot name="aside" /></form>',
+  },
+  TiptapImageButton: {
+    emits: ['submit'],
+    template:
+      '<button type="button" data-testid="from-files" @click="$emit(\'submit\', \'/uploads/b.jpg\')" />',
+  },
+  ImageUpload: {
+    props: ['url', 'focalPointValue'],
+    template:
+      '<div data-testid="upload">{{ url }} {{ focalPointValue }}<slot name="actions" /></div>',
+  },
   MultiCollectionSelectDialog: { template: '<div><slot name="trigger" /></div>' },
   Icon: { template: '<i />' },
   MediaImage: { template: '<img>' },
@@ -55,13 +75,19 @@ function createWrapper(overrides: Record<string, unknown> = {}) {
 describe('NavigationForm.vue', () => {
   let wrapper: ReturnType<typeof createWrapper>;
 
-  const pickType = (type: string) => wrapper.findAll('button').find(button => button.text().startsWith(`navigation.form.type_${type}`))!.trigger('click');
+  const pickType = (type: string) =>
+    wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith(`navigation.form.type_${type}`))!
+      .trigger('click');
   const preview = () => wrapper.get('[data-testid="navigation-item-preview"]').text();
 
   beforeEach(() => {
     vi.mocked(usePage).mockReturnValue(createMockPage());
     vi.mocked(useForm).mockImplementation((keyOrData?: unknown, data?: unknown) => {
-      form = createMockForm((typeof keyOrData === 'string' ? data : keyOrData) as Record<string, unknown>) as NavigationMockForm;
+      form = createMockForm(
+        (typeof keyOrData === 'string' ? data : keyOrData) as Record<string, unknown>,
+      ) as NavigationMockForm;
       return form as unknown as ReturnType<typeof useForm>;
     });
   });
@@ -106,15 +132,30 @@ describe('NavigationForm.vue', () => {
     expect(wrapper.find('[data-testid="badge-rose"]').exists()).toBe(false);
 
     await wrapper.get('#small_text').setValue('Nauja');
-    const colours = wrapper.findAll('[data-testid^="badge-"]').map(button => button.attributes('data-testid'));
-    expect(colours).toEqual(['badge-rose', 'badge-emerald', 'badge-amber', 'badge-sky', 'badge-zinc']);
+    const colours = wrapper
+      .findAll('[data-testid^="badge-"]')
+      .map((button) => button.attributes('data-testid'));
+    expect(colours).toEqual([
+      'badge-rose',
+      'badge-emerald',
+      'badge-amber',
+      'badge-sky',
+      'badge-zinc',
+    ]);
 
     await wrapper.get('[data-testid="badge-sky"]').trigger('click');
     expect(form.extra_attributes.badge_variant).toBe('sky');
   });
 
   it('offers and previews only what the type can show', async () => {
-    const extra = { type: 'card', image: '/a.jpg', image_focal: '20% 80%', description: 'Paaiškinimas', cta: 'Registruokis', featured: true };
+    const extra = {
+      type: 'card',
+      image: '/a.jpg',
+      image_focal: '20% 80%',
+      description: 'Paaiškinimas',
+      cta: 'Registruokis',
+      featured: true,
+    };
     wrapper = createWrapper({ extra_attributes: extra });
 
     expect(wrapper.get('[data-testid="upload"]').text()).toContain('/a.jpg 20% 80%');
@@ -141,8 +182,14 @@ describe('NavigationForm.vue', () => {
 
     await wrapper.get('[data-testid="from-files"]').trigger('click');
     await wrapper.get('[data-testid="image_gradient-full"]').trigger('click');
-    await wrapper.get('[data-testid="image-blur"] [role="slider"]').trigger('keydown', { key: 'End' });
-    expect(form.extra_attributes).toMatchObject({ image: '/uploads/b.jpg', image_gradient: 'full', image_blur: 8 });
+    await wrapper
+      .get('[data-testid="image-blur"] [role="slider"]')
+      .trigger('keydown', { key: 'End' });
+    expect(form.extra_attributes).toMatchObject({
+      image: '/uploads/b.jpg',
+      image_gradient: 'full',
+      image_blur: 8,
+    });
   });
 
   it('previews the item among the links of its column, following name, column and parent', async () => {

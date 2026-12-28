@@ -81,12 +81,9 @@ class ProblemController extends AdminController
                 'from' => $problems->firstItem(),
                 'to' => $problems->lastItem(),
             ],
-            'filters' => $request->getFilters(),
-            'sorting' => $request->getSorting(),
             'showDeleted' => $request->getShowDeleted(),
             'deletedCount' => $deletedCount,
             'categories' => ProblemCategory::orderBy('slug')->get()->map(fn ($category) => $category->toArray()),
-            'institutions' => Institution::select('id', 'name', 'archived_at', 'is_public')->orderBy('name')->get()->map(fn ($institution) => $institution->toArray()),
         ]);
     }
 

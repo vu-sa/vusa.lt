@@ -1,6 +1,9 @@
 <template>
   <div class="absolute inset-0 overflow-hidden" data-slot="winter-scene">
-    <ForestBackdrop :strength="preview ? 'full' : 'ambient'" class="absolute inset-0 h-full w-full" />
+    <ForestBackdrop
+      :strength="preview ? 'full' : 'ambient'"
+      class="absolute inset-0 h-full w-full"
+    />
     <SkyClouds
       :strength="preview ? 'full' : 'ambient'"
       :cover="cloudCover"

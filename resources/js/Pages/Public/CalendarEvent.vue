@@ -1,10 +1,7 @@
 <template>
   <div class="calendar-event-page">
     <!-- Hero: full-bleed editorial hero with breadcrumbs, date plate, tag, and display title -->
-    <EventHero
-      :event
-      :is-meeting="!!meeting"
-    >
+    <EventHero :event :is-meeting="!!meeting">
       <template #actions>
         <EventActions
           :registration-url
@@ -23,18 +20,21 @@
         <div class="order-last min-w-0 space-y-10 lg:order-none">
           <!-- Description / Rich Content -->
           <!-- v-html: sanitized on write (Calendar::sanitizedHtmlTranslations) -->
-          <div
-            v-if="event.description"
-            class="rc-prose max-w-none"
-            v-html="event.description"
-          />
+          <div v-if="event.description" class="rc-prose max-w-none" v-html="event.description" />
 
           <!-- Agenda: present only when this event stands for a meeting. -->
           <section v-if="meeting">
             <!-- PublicAgendaList draws its own top line. -->
-            <SectionHeading :title="$t('Darbotvarkė')" :rule="meeting.is_publicly_visible || meeting.agenda_items.length === 0" class="mb-5">
+            <SectionHeading
+              :title="$t('Darbotvarkė')"
+              :rule="meeting.is_publicly_visible || meeting.agenda_items.length === 0"
+              class="mb-5"
+            >
               <template v-if="meeting.is_publicly_visible && !isPast" #trailing>
-                <Link :href="meetingUrl" class="font-bold text-brand transition-colors hover:text-foreground">
+                <Link
+                  :href="meetingUrl"
+                  class="font-bold text-brand transition-colors hover:text-foreground"
+                >
                   {{ $t('Posėdžio puslapis') }}
                 </Link>
               </template>
@@ -61,7 +61,11 @@
 
           <!-- Image Gallery Section -->
           <section v-if="normalizedImages.length > 1">
-            <SectionHeading :title="$t('Nuotraukos')" :count="normalizedImages.length" class="mb-6" />
+            <SectionHeading
+              :title="$t('Nuotraukos')"
+              :count="normalizedImages.length"
+              class="mb-6"
+            />
             <PhotoGalleryGridDisplay :element="photoGalleryElement" />
           </section>
 
@@ -69,7 +73,7 @@
           <div class="border-t border-border pt-6">
             <Link
               :href="route('calendar.list', { lang: locale })"
-              class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand"
+              class="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:text-brand"
             >
               <IFluentArrowLeft20Regular class="size-4" />
               {{ $t('Visi renginiai') }}
@@ -82,11 +86,7 @@
         <aside :aria-label="$t('Informacija')" class="order-first lg:order-none">
           <!-- top-28 clears the fixed main navigation (see MainNavigation.vue) -->
           <div class="lg:sticky lg:top-28">
-            <EventDetailsCard
-              :event
-              :google-link
-              :documents="meeting?.documents"
-            />
+            <EventDetailsCard :event :google-link :documents="meeting?.documents" />
           </div>
         </aside>
       </div>
@@ -98,13 +98,15 @@
         <div class="flex items-end justify-between border-b border-border pb-5">
           <div>
             <span class="u-eyebrow">{{ $t('Nepraleisk') }}</span>
-            <h2 class="u-display mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h2
+              class="u-display mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+            >
               {{ $t('Kiti renginiai') }}
             </h2>
           </div>
           <Link
             :href="route('calendar.list', { lang: locale })"
-            class="hidden items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand sm:inline-flex"
+            class="hidden items-center gap-2 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:text-brand sm:inline-flex"
           >
             {{ $t('Visi renginiai') }}
             <IFluentArrowRight20Regular class="size-4" />
@@ -125,7 +127,8 @@
                   :src="otherEventImage(otherEvent)"
                   alt=""
                   class="h-full w-full object-cover transition-transform duration-400 group-hover:scale-103"
-                  loading="lazy" />
+                  loading="lazy"
+                />
                 <div
                   v-else
                   class="flex h-full w-full items-center justify-center bg-secondary text-muted-foreground/40"
@@ -134,15 +137,21 @@
                 </div>
                 <span
                   v-if="otherEventTag(otherEvent)"
-                  class="absolute left-0 top-0 border-r border-b border-border bg-background/90 px-2.5 py-1 text-2xs font-bold uppercase tracking-wider text-brand"
+                  class="absolute top-0 left-0 border-r border-b border-border bg-background/90 px-2.5 py-1 text-2xs font-bold tracking-wider text-brand uppercase"
                 >
                   {{ otherEventTag(otherEvent) }}
                 </span>
               </div>
-              <time v-if="otherEventDate(otherEvent)" :datetime="formatDate(otherEvent.date)" class="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              <time
+                v-if="otherEventDate(otherEvent)"
+                :datetime="formatDate(otherEvent.date)"
+                class="mt-4 text-xs font-bold tracking-[0.18em] text-muted-foreground uppercase"
+              >
                 {{ otherEventDate(otherEvent) }}
               </time>
-              <h3 class="mt-2 text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
+              <h3
+                class="mt-2 text-lg leading-snug font-bold text-pretty text-foreground transition-colors group-hover:text-brand"
+              >
                 {{ otherEvent.title }}
               </h3>
             </Link>
@@ -154,31 +163,30 @@
 </template>
 
 <script setup lang="ts">
+import { usePage, Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { usePage, Link } from '@inertiajs/vue3';
+import IFluentArrowLeft20Regular from '~icons/fluent/arrow-left-20-regular';
+import IFluentArrowRight20Regular from '~icons/fluent/arrow-right-20-regular';
+import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
 
-import type { CalendarEventData } from '@/Types/api';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
-import Button from '@/Components/ui/button/Button.vue';
 import { SectionHeading } from '@/Components/Public/Base';
 import EventActions from '@/Components/Public/Calendar/EventActions.vue';
 import EventDetailsCard from '@/Components/Public/Calendar/EventDetailsCard.vue';
 import EventHero from '@/Components/Public/Calendar/EventHero.vue';
-import PhotoGalleryGridDisplay from '@/Components/RichContent/RCPhotoGalleryGrid/PhotoGalleryGridDisplay.vue';
 import AgendaOutline from '@/Components/Public/Meetings/AgendaOutline.vue';
 import PublicAgendaList from '@/Components/Public/PublicAgendaList.vue';
 import type { PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
+import PhotoGalleryGridDisplay from '@/Components/RichContent/RCPhotoGalleryGrid/PhotoGalleryGridDisplay.vue';
+import Button from '@/Components/ui/button/Button.vue';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { useEventStatus } from '@/Composables/useEventStatus';
-import { formatDate, formatDateWith } from '@/Utils/dateTime';
-import { getCalendarEvent2Route } from '@/Utils/Route';
+import type { CalendarEventData } from '@/Types/api';
 import type { PhotoGalleryGrid } from '@/Types/contentParts';
 import { LocaleEnum } from '@/Types/enums';
-
-import IFluentArrowLeft20Regular from '~icons/fluent/arrow-left-20-regular';
-import IFluentArrowRight20Regular from '~icons/fluent/arrow-right-20-regular';
-import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
+import { formatDate, formatDateWith } from '@/Utils/dateTime';
+import { getCalendarEvent2Route } from '@/Utils/Route';
 
 const props = defineProps<{
   event: CalendarEventData;
@@ -221,22 +229,28 @@ usePageBreadcrumbs(
   { placement: 'band' },
 );
 
-const { isPast, isLive } = useEventStatus(() => props.event, () => !!props.meeting);
+const { isPast, isLive } = useEventStatus(
+  () => props.event,
+  () => !!props.meeting,
+);
 
 const meeting = computed(() => props.meeting ?? null);
 
-const meetingUrl = computed(() => route('publicMeetings.show', {
-  meeting: meeting.value?.id,
-  lang: locale.value,
-  subdomain: page.props.tenant?.subdomain || 'www',
-}));
+const meetingUrl = computed(() =>
+  route('publicMeetings.show', {
+    meeting: meeting.value?.id,
+    lang: locale.value,
+    subdomain: page.props.tenant?.subdomain || 'www',
+  }),
+);
 
 /** The call-to-action URL is stored as `cto_url`, not `url`. */
 const registrationUrl = computed(() => (props.event.cto_url ? String(props.event.cto_url) : null));
 
 /** The server already hands these over soonest-first; take top 3 for editorial grid. */
 const otherEvents = computed(() =>
-  props.calendar.filter(other => other.id !== props.event.id).slice(0, 3));
+  props.calendar.filter((other) => other.id !== props.event.id).slice(0, 3),
+);
 
 const otherEventImage = (event: CalendarEventData): string | null =>
   event.main_image_url || event.images?.[0]?.url || null;
@@ -245,7 +259,11 @@ const otherEventTag = (ev: CalendarEventData): string | null =>
   ev.event_type?.name ?? ev.tenant?.shortname ?? null;
 
 const otherEventDate = (ev: CalendarEventData): string =>
-  formatDateWith(ev.date, { weekday: 'short', month: 'short', day: 'numeric' }, { locale: locale.value });
+  formatDateWith(
+    ev.date,
+    { weekday: 'short', month: 'short', day: 'numeric' },
+    { locale: locale.value },
+  );
 
 const normalizedImages = computed(() => props.event.images ?? []);
 

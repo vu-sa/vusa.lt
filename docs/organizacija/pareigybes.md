@@ -95,20 +95,21 @@ Masiniam narių keitimui skirtas [Pareigybių atnaujinimo vedlys](/organizacija/
 Pareigybių sąrašo **Filtrai → Pareigybės tipas** leidžia pasirinkti konkretų tipą arba **Be tipo**.
 **Be tipo** taip pat pasiekiamas greituoju filtru virš sąrašo. Filtras veikia ir šiukšliadėžėje.
 
-Kiekvienai pareigybei galima priskirti vieną ar kelis **tipus** (pvz., *Pirmininkas*,
-*Koordinatoriai*, *Kuratoriai*, *Studentų atstovai*).
+Kiekvienai pareigybei galima priskirti vieną ar kelis **tipus** (pvz., _Pirmininkas_,
+_Koordinatoriai_, _Kuratoriai_, _Studentų atstovai_).
 
 Tipai atlieka dvi svarbias funkcijas:
+
 - **Viešas grupavimas ir atvaizdavimas**: pagal tipą viešoje svetainėje kontaktai atvaizduojami
   tinkamose skiltyse (pvz., padalinio kontaktų bloke ar studentų atstovų sąrašuose).
 - **Automatinis atsakomybių suteikimas**: kai kuriems tipams suteiktos atsakomybės:
   - Priskyrus tipą **Studentų (-čių) atstovas (-ė)**, pareigybė automatiškai gauna atsakomybę **Atstovauti studentams (-ėms) savo darinyje** (studentų atstovavimas: leidžia institucijoje fiksuoti posėdžius ir darbotvarkės klausimus, o pareigybė laikoma studentų atstovu).
   - Priskyrus tipą **Koordinatorius (-ė)**, pareigybė automatiškai gauna atsakomybę **Atnaujinti ir tvarkyti problemų sąrašą** (leidžiančią kelti, redaguoti ir trinti padalinio problemas).
-  - **Svarbu:** pats tipas *Koordinatorius (-ė)* **nesuteikia** padalinio svetainės, pareigybių ar išteklių valdymo teisių. Kitos padalinio atsakomybės (pvz., **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Administruoti padalinio rezervacijas ir resursus**) suteikiamos atitinkamiems potipiams arba atskirai pareigybės puslapio skirtuke **Atsakomybės**.
+  - **Svarbu:** pats tipas _Koordinatorius (-ė)_ **nesuteikia** padalinio svetainės, pareigybių ar išteklių valdymo teisių. Kitos padalinio atsakomybės (pvz., **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Administruoti padalinio rezervacijas ir resursus**) suteikiamos atitinkamiems potipiams arba atskirai pareigybės puslapio skirtuke **Atsakomybės**.
   - Nuėmus tipą, per jį gauta atsakomybė iš pareigybės pašalinama, nebent ji suteikta ir tiesiogiai.
 
 ::: warning Kas gali priskirti tipą
-Tipą priskirti ar pašalinti gali jį deleguoti įgaliotas narys arba atsakomybes valdantis administratorius, turintis teisę redaguoti konkrečią pareigybę. Pavyzdžiui, **Redaguoti vusa.lt padalinio puslapio informaciją** leidžia priskirti tipus *Koordinatorius (-ė)*, *Kuratorius (-ė)*, *Studentų (-čių) atstovas (-ė)* ir koordinatorių potipius, o **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** – *Studentų (-čių) atstovas (-ė)*. Delegavimas kyla tik iš šiuo metu einamų pareigų. Esami tipai, kurių keisti negalima, formoje rodomi atskirai ir išsaugomi keičiant kitus laukus.
+Tipą priskirti ar pašalinti gali jį deleguoti įgaliotas narys arba atsakomybes valdantis administratorius, turintis teisę redaguoti konkrečią pareigybę. Pavyzdžiui, **Redaguoti vusa.lt padalinio puslapio informaciją** leidžia priskirti tipus _Koordinatorius (-ė)_, _Kuratorius (-ė)_, _Studentų (-čių) atstovas (-ė)_ ir koordinatorių potipius, o **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** – _Studentų (-čių) atstovas (-ė)_. Delegavimas kyla tik iš šiuo metu einamų pareigų. Esami tipai, kurių keisti negalima, formoje rodomi atskirai ir išsaugomi keičiant kitus laukus.
 :::
 
 ### Vietų skaičius ir užimtumas {#uzimtumas}
@@ -141,7 +142,7 @@ pagal šį skaičių rodomų užimtumo perspėjimų.
 ### Atsakomybės {#atsakomybes}
 
 Pareigybės puslapyje yra skirtukas **Atsakomybės**. Čia nustatoma, už kokį padalinį, institucijos
-tipą ar konkretų organą ši pareigybė atsako (pavyzdžiui, *Studentų atstovų koordinavimas*).
+tipą ar konkretų organą ši pareigybė atsako (pavyzdžiui, _Studentų atstovų koordinavimas_).
 
 Atsakomybė nurodo sistemai, kas gauna atstovų registracijos anketas, posėdžių klausimus ir veiklos
 ataskaitas. Plačiau apie atsakomybių mechanizmą skaityk skyriuje [Atsakomybės](/pagrindai/atsakomybes).
@@ -164,6 +165,7 @@ Kai kurios institucijos (pvz., VU SA Parlamentas) priklauso bendram dariniui, ta
 padalinių.
 
 Tokioms pareigybėms naudojamas **padalinių kvotų mechanizmas**:
+
 - Kurie padaliniai gali skirti atstovus ir kiek vietų (kvotą) turi kiekvienas, nustato tie, kurie
   gali redaguoti pareigybes visuose padaliniuose (pvz., Centrinio biuro administratoriai).
 - Koordinatorius, kurio teisės apsiriboja vienu padaliniu, redaguodamas pareigybę gali keisti
@@ -183,7 +185,7 @@ kvota)“, vieta priklauso pačios pareigybės padaliniui.
   gali viršyti kvotą (pvz., keičiantis atstovams). Kito padalinio administratoriams
   pilna kvota neleidžia pridėti naujo nario ar atnaujinti jo pasibaigusio laikotarpio.
 - Kvota skaičiuojama kiekvienai dienai: tuo pačiu metu negali būti daugiau žmonių, nei leidžia kvota.
-  Kiekvienas žmogus įskaičiuojamas vieną kartą, o būsimi ir *ex officio* laikotarpiai vietą užima tik savo dienomis. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
+  Kiekvienas žmogus įskaičiuojamas vieną kartą, o būsimi ir _ex officio_ laikotarpiai vietą užima tik savo dienomis. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
 - Pašalinus padalinį iš pareigybės kvotų, jo pradėti rankiniai laikotarpiai baigiasi vakar, o dar neprasidėję atšaukiami.
 - Kito padalinio administratoriai gali valdyti savo kvotai priskirtą vietą, jei narys turi tame
   padalinyje dabartinių arba būsimų pareigų. Jei tokių pareigų nėra, išsaugant parodomas įspėjimas.
@@ -198,15 +200,15 @@ Dabar ją galima nustatyti ar pataisyti ir redaguojant laikotarpį.
 
 ### Ex officio pareigos {#ex-officio}
 
-Kai kurios pareigos pagal įstatus priklauso automatiškai (*ex officio*), pavyzdžiui, padalinio
+Kai kurios pareigos pagal įstatus priklauso automatiškai (_ex officio_), pavyzdžiui, padalinio
 pirmininkas pagal pareigas yra ir padalinio tarybos narys.
 
 - Prie pirmininko pareigybės nurodomos tikslinės pareigybės.
 - Paskyrus naują pirmininką arba pakeitus jo kadencijos datas, sistema automatiškai sukuria arba
   atnaujina susietus tarybos nario laikotarpius.
 - Kaip laikotarpiai keičiasi pridėjus ar pašalinus ryšį, aprašyta [laikotarpių tvarkyklės gide](/visak/pareigybiu-laikotarpiai#ex-officio-sekimas).
-- Žmogaus puslapyje *ex officio* pareigos rodomos po jas suteikiančiomis pareigomis.
-- Rankiniu būdu keisti *ex officio* laikotarpio datų negalima – jos visada seka pagrindinių
+- Žmogaus puslapyje _ex officio_ pareigos rodomos po jas suteikiančiomis pareigomis.
+- Rankiniu būdu keisti _ex officio_ laikotarpio datų negalima – jos visada seka pagrindinių
   pareigų datas.
 
 ### Iš narių renkamos pareigos {#renkamos-pareigos}
@@ -216,7 +218,7 @@ Pirmininko pareigybės formoje, **Papildomuose nustatymuose**, lauke **Renkama i
 Tai tinka bet kurioms pareigoms, ne tik pirmininko.
 
 - Skiriant žmogų, kuris tomis datomis nėra narys, pasiūloma **Pridėti ir į pareigybę „…“**. Pasiūlymo galima atsisakyti.
-- Nario pareigybės puslapyje žmogus rodomas vieną kartą, su žyma, pavyzdžiui, *Pirmininkas*.
+- Nario pareigybės puslapyje žmogus rodomas vieną kartą, su žyma, pavyzdžiui, _Pirmininkas_.
 - Jei pareigų laikotarpis nepatenka į narystės laikotarpį, tai parodoma
   [laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai). Datos pačios nekeičiamos.
 - Abi pareigybės turi būti toje pačioje institucijoje. Pareigybė, iš kurios renkama, pati negali būti renkama iš kitos.
@@ -232,7 +234,7 @@ Pareigybę galima susieti su ta, iš kurios narių ji renkama.
 ### Kadencijos istorijoje {#kadencijos-istorijoje}
 
 Pareigybės puslapio **Laikotarpių istorijoje** žmogus rodomas prie kiekvienos kadencijos, kurią ėjo pareigas, net jei jo
-laikotarpis vienas. Nuo antrosios parašoma, kelinta tai kadencija, pavyzdžiui, *2-oji kadencija*. Skaičiuojamos visos
+laikotarpis vienas. Nuo antrosios parašoma, kelinta tai kadencija, pavyzdžiui, _2-oji kadencija_. Skaičiuojamos visos
 kadencijos toje institucijoje, nesvarbu, kurią pareigybę žmogus ėjo. Trumpesnis nei 45 dienų persidengimas su kadencija neskaičiuojamas,
 nebent tai vienintelė laikotarpio kadencija.
 
@@ -269,14 +271,14 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
   [kuriant ar redaguojant pareigybę](#lytis-ir-dublikatai). Rastus dublikatus gali
   [sujungti](/organizacija/pareigybiu-istorija#sujungimas) Superadministratorius; šiukšliadėžėje šis filtras nerodomas.
 - **Duomenų kokybės filtrai** šoninėje juostoje:
-  - *Neužimtos* – pareigybės be aktyvių narių.
-  - *Trūksta EN pavadinimo* – pareigybės, neturinčios angliško vertimo.
-  - *Trūksta LT pavadinimo* – pareigybės be lietuviško pavadinimo.
-  - *Pasikartojantys nariai* – pareigybės, kuriose tas pats žmogus turi kelis persidengiančius
+  - _Neužimtos_ – pareigybės be aktyvių narių.
+  - _Trūksta EN pavadinimo_ – pareigybės, neturinčios angliško vertimo.
+  - _Trūksta LT pavadinimo_ – pareigybės be lietuviško pavadinimo.
+  - _Pasikartojantys nariai_ – pareigybės, kuriose tas pats žmogus turi kelis persidengiančius
     laikotarpius.
-  - *Galimi dublikatai* – tas pats kaip greitasis filtras.
+  - _Galimi dublikatai_ – tas pats kaip greitasis filtras.
 - **Filtras „Istorija“** (ir greitasis filtras **„Su istorija“**) atrenka pareigybes, kurios buvo
-  *pervadintos*, *perėmė ar perdavė darbą* kitai pareigybei arba turi bet kurį iš šių pakeitimų.
+  _pervadintos_, _perėmė ar perdavė darbą_ kitai pareigybei arba turi bet kurį iš šių pakeitimų.
 - **Šiukšliadėžė** viršuje leidžia peržiūrėti ištrintas pareigybes ir jas atkurti.
 
 ### Pareigybės puslapis {#puslapis}
@@ -287,10 +289,10 @@ jei įrašytas, [vietų skaičių](#uzimtumas). Puslapis suskirstytas į skirtuk
 <DocScreenshot name="duty-record" alt="Pareigybės puslapis: institucija, el. paštas, dabartiniai nariai su veiksmais Redaguoti ir Užbaigti pareigas bei laikotarpių istorija" caption="Parlamento nario pareigybė su trimis dabartiniais nariais." />
 
 1. **Nariai**:
-   - *Dabartiniai nariai*: kas šiuo metu eina pareigas ir nuo kada. Žyma **Ex-officio** rodo, kad
+   - _Dabartiniai nariai_: kas šiuo metu eina pareigas ir nuo kada. Žyma **Ex-officio** rodo, kad
      pareigos kyla iš kitos pareigybės, o **Deleguota** – kad narys atstovauja kitam padaliniui.
-   - *Būsimi nariai*: nariai, kurių pareigos prasidės ateityje (rodoma, tik jei tokių yra).
-   - *Laikotarpių istorija*: pasibaigę laikotarpiai – kas ir kada šias pareigas ėjo anksčiau,
+   - _Būsimi nariai_: nariai, kurių pareigos prasidės ateityje (rodoma, tik jei tokių yra).
+   - _Laikotarpių istorija_: pasibaigę laikotarpiai – kas ir kada šias pareigas ėjo anksčiau,
      įskaitant [pirmtakės](/organizacija/pareigybiu-istorija#istorija) narius. Nariai sugrupuoti pagal kadencijas, naujausios viršuje, o su
      kadencija nesutampantys laikotarpiai pateikiami dalyje **Kitos datos**. Jei tuo metu pareigybė vadinosi kitaip, rodomas tas pavadinimas.
    - Jei pareigybės laikotarpis turi savo nuotrauką, ji rodoma prie vardo ir nuotraukos peržiūroje. Kitu atveju rodoma nario profilio nuotrauka. Turint prieigą prie narių, vardas yra nuoroda į nario puslapį.
@@ -299,7 +301,7 @@ jei įrašytas, [vietų skaičių](#uzimtumas). Puslapis suskirstytas į skirtuk
 2. **Apie pareigybę**:
    - Pareigybės aprašymas.
    - Kitos tos pačios institucijos pareigybės ir kiek narių jas eina. Paspaudus eilutę, taip pat ir ties **+N** žyma, atveriamas tos pareigybės puslapis.
-   - *Pareigybės istorija*: datuota laiko juosta – pervadinimai, pirmtakės ir pareigybės, perėmusios šios darbą
+   - _Pareigybės istorija_: datuota laiko juosta – pervadinimai, pirmtakės ir pareigybės, perėmusios šios darbą
      (žr. [Istorija](/organizacija/pareigybiu-istorija#istorija)). Mygtukas **Nurodyti ankstesnę pareigybę** leidžia pasirinkti ir archyvuotas pareigybes.
 3. **Atsakomybės**:
    - Padaliniai, institucijų tipai ar konkretūs organai, kuriuos ši pareigybė koordinuoja.
@@ -319,6 +321,7 @@ Istorinis įrašas išlieka. Jei paskutinė pareigų diena buvo vakar, įrašyk 
 ### Nario priskyrimas ir šalinimas {#priskirti-nari}
 
 Paspaudus **Priskirti** pareigybės puslapyje:
+
 1. Pasirenkamas narys. Buvę nariai paieškoje parodomi paspaudus **Rodyti buvusius** ir pažymimi „Buvęs narys · metai“.
    Jei žmogaus sistemoje dar nėra, jį galima sukurti čia pat – užtenka vardo ir pavardės, o el. paštas
    nebūtinas (aktualu buvusiems nariams; be el. pašto jie tiesiog negauna laiškų). Sukurti naują narį
@@ -347,7 +350,7 @@ Lauke **Studijų programos** pasirink vieną ar kelias programas. Jei kuratorius
 pasirink ją sąrašo viršuje, pvz., **Visos magistrantūros programos**. Siūlomos tik tos pakopos, kurių programų
 padalinys turi.
 
-Kai studijų programa ar pakopa nurodyta bent pusei padalinio kuratorių, kontaktų kortelė *Kuratoriai*
+Kai studijų programa ar pakopa nurodyta bent pusei padalinio kuratorių, kontaktų kortelė _Kuratoriai_
 suskirstoma pagal programas. Kelių programų kuratorius rodomas prie kiekvienos iš jų, visos pakopos
 kuratoriai turi atskirą skiltį, o likusieji rodomi pabaigoje, skiltyje **Kiti kuratoriai**.
 
@@ -364,7 +367,7 @@ Laukas **Kuravimo kalba** rodomas tik tada, kai pasirinktos programos dėstomos 
 visa pakopa. Jame žymima **Lietuvių**, **Anglų** arba abi. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
 kuruojama lietuviškai.
 
-Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
+Padalinio kontaktuose, kortelėje _Kuratoriai_, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
 kalbomis rodomi prie kiekvienos. Iš pradžių matomi visi, pirmiausia – kuruojantys puslapio kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
@@ -381,7 +384,7 @@ Pareigybė randama pagal kartu įrašytus jos ir institucijos ar padalinio žod�
 
 To paties žmogaus rankiniu būdu priskirti laikotarpiai toje pačioje pareigybėje ir tame pačiame padalinyje negali persidengti.
 Lange **Priskirti** toks narys paieškoje nepasirenkamas, kol datos persidengia. Kito padalinio
-kvotai priskirtas arba *ex officio* laikotarpis pasirinkimo neriboja.
+kvotai priskirtas arba _ex officio_ laikotarpis pasirinkimo neriboja.
 Pasibaigęs laikotarpis neužima vietos, todėl jam padalinio kvota netaikoma.
 
 <ChangelogNote date="2026-10-02" title="Buvusių narių priskyrimas">
@@ -392,6 +395,7 @@ papildomi nustatymai.
 </ChangelogNote>
 
 Norint užbaigti nario pareigas:
+
 - Narių sąraše spausk **Redaguoti** ir nustatyk pabaigos datą arba pasirinkite **Užbaigti pareigas šiandien**.
 - **Ištrinti priskyrimą** naudok tik tuo atveju, jei narys buvo priskirtas per klaidą. Teisingai
   baigtos kadencijos turi turėti pabaigos datą, kad išliktų veiklos istorijoje.
@@ -400,7 +404,8 @@ Norint užbaigti nario pareigas:
 
 Nauja pareigybė kuriama per **Veiksmai → Pareigybė** arba mygtuku **Nauja pareigybė** sąrašo
 viršuje (`/mano/duties/create`):
-- **Pavadinimas** (LT ir EN) – rašomas pagrindine forma (pvz., *Finansų koordinatorius*).
+
+- **Pavadinimas** (LT ir EN) – rašomas pagrindine forma (pvz., _Finansų koordinatorius_).
 - **Institucija** – institucija, kuriai pareigybė priklauso.
 - **Institucinis el. paštas** – dažniausiai `@vusa.lt` dėžutė. Šis el. paštas naudojamas ir prisijungimui
   prie Office 365.
@@ -416,6 +421,7 @@ viršuje (`/mano/duties/create`):
 
 Redagavimas pasiekiamas pareigybės puslapyje per **⋯ → Redaguoti pareigybę** (`/mano/duties/{id}/edit`).
 Redaguojant papildomai rodoma:
+
 - **Ankstesni pavadinimai** – išskleidžiamas sąrašas po pavadinimo lauku, su data „Naudotas iki“. Pakeitus
   pavadinimą, senasis pridedamas automatiškai (galiojęs iki vakar) ir pažymimas „Naujas“; jei tai buvo tik rašybos
   klaida, eilutę galima ištrinti.
@@ -436,20 +442,20 @@ Pasikartojančias pareigybes sujungia superadministratorius. Žingsniai – [Par
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
-|---|---|---|---|---|---|
-| Matyti savo pareigybę | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti padalinio pareigybes | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
-| Matyti bendras pareigybes, į kurias padalinys skiria narius | – | ✓ | ✓ | ✓ | ✓ |
-| Sukurti ir redaguoti padalinio pareigybę | – | ✓ | – | ✓, visų padalinių | ✓ |
-| Priskirti narius savo padalinyje | – | ✓ | – | ✓, visų padalinių | ✓ |
-| Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse | – | ✓ | – | ✓ | ✓ |
-| Priskiriant sukurti naują narį | – | ✓ | – | ✓ | ✓ |
-| Archyvuoti pareigybę, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | – | ✓, visų padalinių | ✓ |
-| Sujungti pareigybes | – | – | – | – | ✓ |
-| Pridėti pareigybės atsakomybes | – | ✓, tik savo turimas | – | ✓, tik savo turimas | ✓ |
-| Ištrinti pareigybę į šiukšliadėžę (tik be istorijos) / atkurti | – | ✓ | – | ✓ | ✓ |
-| Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | ✓ | ✓ |
+| Veiksmas                                                            | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| ------------------------------------------------------------------- | ------------------------------------------ | -------------------------- | -------------------------------------- | -------------------------------------- | --------------------- |
+| Matyti savo pareigybę                                               | ✓                                          | ✓                          | ✓                                      | ✓                                      | ✓                     |
+| Matyti padalinio pareigybes                                         | –                                          | ✓                          | ✓, visų padalinių                      | ✓, visų padalinių                      | ✓                     |
+| Matyti bendras pareigybes, į kurias padalinys skiria narius         | –                                          | ✓                          | ✓                                      | ✓                                      | ✓                     |
+| Sukurti ir redaguoti padalinio pareigybę                            | –                                          | ✓                          | –                                      | ✓, visų padalinių                      | ✓                     |
+| Priskirti narius savo padalinyje                                    | –                                          | ✓                          | –                                      | ✓, visų padalinių                      | ✓                     |
+| Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse    | –                                          | ✓                          | –                                      | ✓                                      | ✓                     |
+| Priskiriant sukurti naują narį                                      | –                                          | ✓                          | –                                      | ✓                                      | ✓                     |
+| Archyvuoti pareigybę, tvarkyti ankstesnius pavadinimus ir pirmtakes | –                                          | ✓                          | –                                      | ✓, visų padalinių                      | ✓                     |
+| Sujungti pareigybes                                                 | –                                          | –                          | –                                      | –                                      | ✓                     |
+| Pridėti pareigybės atsakomybes                                      | –                                          | ✓, tik savo turimas        | –                                      | ✓, tik savo turimas                    | ✓                     |
+| Ištrinti pareigybę į šiukšliadėžę (tik be istorijos) / atkurti      | –                                          | ✓                          | –                                      | ✓                                      | ✓                     |
+| Ištrinti pareigybę visam laikui (tik be istorijos)                  | –                                          | –                          | –                                      | ✓                                      | ✓                     |
 
 Šias atsakomybes turi:
 
@@ -467,15 +473,15 @@ apie prieigos pokytį. Tai apsaugo administratorių nuo netyčinio prieigos prar
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas nutinka | Kas gauna |
-|---|---|---|
-| Sukuriamas nario laikotarpis su pradžios data šiandien | Iškart suteikiamos pareigybės atsakomybių teisės | Paskirtas narys |
-| Baigiasi paskutinė pareigybės laikotarpio diena | Prieiga iš šio laikotarpio nustoja galioti | Buvęs narys |
-| Paskirtas narys būsimai datai (ateityje) | Iškart suteikiamos pareigybės teisės, kad narys galėtų pasiruošti. Dabartinių narių sąraše, kontaktuose ir laiškuose jis atsiras pradžios dieną | Būsimas narys |
-| Iki laikotarpio pabaigos liko 30 dienų ir narys toliau pareigų neina | Išsiunčiamas priminimas apie pareigų pabaigą. Dėl kartu einamų *ex officio* pareigų atskiras priminimas nesiunčiamas | Narys |
-| Pareigybei priskiriamas tipas su atsakomybėmis (pvz., „Studentų atstovai“) | Pareigybei automatiškai suteikiamos tipo atsakomybės | Pareigybės nariai |
-| Pareigybei priskiriama atsakomybė | Asmuo pradedamas laikyti srities koordinatoriumi | Koordinatorius |
-| Sukuriama nauja studentų atstovų registracija | Pranešimą gauna pareigybė, turinti to organo atsakomybę | Koordinatorius |
+| Kada                                                                       | Kas nutinka                                                                                                                                     | Kas gauna         |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Sukuriamas nario laikotarpis su pradžios data šiandien                     | Iškart suteikiamos pareigybės atsakomybių teisės                                                                                                | Paskirtas narys   |
+| Baigiasi paskutinė pareigybės laikotarpio diena                            | Prieiga iš šio laikotarpio nustoja galioti                                                                                                      | Buvęs narys       |
+| Paskirtas narys būsimai datai (ateityje)                                   | Iškart suteikiamos pareigybės teisės, kad narys galėtų pasiruošti. Dabartinių narių sąraše, kontaktuose ir laiškuose jis atsiras pradžios dieną | Būsimas narys     |
+| Iki laikotarpio pabaigos liko 30 dienų ir narys toliau pareigų neina       | Išsiunčiamas priminimas apie pareigų pabaigą. Dėl kartu einamų _ex officio_ pareigų atskiras priminimas nesiunčiamas                            | Narys             |
+| Pareigybei priskiriamas tipas su atsakomybėmis (pvz., „Studentų atstovai“) | Pareigybei automatiškai suteikiamos tipo atsakomybės                                                                                            | Pareigybės nariai |
+| Pareigybei priskiriama atsakomybė                                          | Asmuo pradedamas laikyti srities koordinatoriumi                                                                                                | Koordinatorius    |
+| Sukuriama nauja studentų atstovų registracija                              | Pranešimą gauna pareigybė, turinti to organo atsakomybę                                                                                         | Koordinatorius    |
 
 ::: details Dažni klausimai
 **Ką daryti, jei koordinatorius atsistatydino viduryje kadencijos?**

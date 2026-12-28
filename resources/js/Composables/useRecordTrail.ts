@@ -21,9 +21,19 @@ interface Trail {
   agendaItem?: TrailCrumb & { meetingId: string; position: number };
 }
 
-interface TrailInstitution { id: string | number; name: string }
-interface TrailMeeting { id: string | number; start_time: string; institutions?: TrailInstitution[] }
-interface TrailAgendaItem { id: string | number; title: string }
+interface TrailInstitution {
+  id: string | number;
+  name: string;
+}
+interface TrailMeeting {
+  id: string | number;
+  start_time: string;
+  institutions?: TrailInstitution[];
+}
+interface TrailAgendaItem {
+  id: string | number;
+  title: string;
+}
 
 /** The record pages that keep the trail; opening any other page forgets it. */
 export const TRAIL_PAGES = new Set([
@@ -49,11 +59,20 @@ const trail = ref<Trail>({});
 
 /** A wiki article stands in for the Rodyklė tab. */
 export function enterKnowledgeRecord(record: { id: string; title: string; href: string }): void {
-  trail.value = { knowledge: { id: record.id, href: record.href, label: record.title, title: record.title } };
+  trail.value = {
+    knowledge: { id: record.id, href: record.href, label: record.title, title: record.title },
+  };
 }
 
 export function enterTraining(training: { id: string; title: string }): void {
-  trail.value = { training: { id: training.id, href: route('trainings.show', training.id), label: training.title, title: training.title } };
+  trail.value = {
+    training: {
+      id: training.id,
+      href: route('trainings.show', training.id),
+      label: training.title,
+      title: training.title,
+    },
+  };
 }
 
 export function enterLearningStep(step: { id: string | number; title: string }): void {
@@ -89,14 +108,15 @@ export function enterInstitution(institution: TrailInstitution): void {
 export function enterMeeting(meeting: TrailMeeting): void {
   const id = String(meeting.id);
   const institutions = meeting.institutions ?? [];
-  const institutionIds = institutions.map(institution => String(institution.id));
+  const institutionIds = institutions.map((institution) => String(institution.id));
   const { institution, agendaItem } = trail.value;
   const date = formatDate(meeting.start_time);
 
   // A joint meeting keeps whichever of its institutions the user came through.
-  const parent = institution && institutionIds.includes(institution.id)
-    ? institution
-    : institutions[0] && institutionCrumb(institutions[0]);
+  const parent =
+    institution && institutionIds.includes(institution.id)
+      ? institution
+      : institutions[0] && institutionCrumb(institutions[0]);
 
   trail.value = {
     institution: parent,
@@ -104,18 +124,21 @@ export function enterMeeting(meeting: TrailMeeting): void {
       id,
       href: route('meetings.show', { meeting: meeting.id }),
       label: date,
-      title: [date, ...institutions.map(item => item.name)].join(' · '),
+      title: [date, ...institutions.map((item) => item.name)].join(' · '),
       institutionIds,
     },
     agendaItem: agendaItem?.meetingId === id ? agendaItem : undefined,
   };
 }
 
-export function enterAgendaItem(agendaItem: TrailAgendaItem, position: number, meeting?: TrailMeeting): void {
+export function enterAgendaItem(
+  agendaItem: TrailAgendaItem,
+  position: number,
+  meeting?: TrailMeeting,
+): void {
   if (meeting) {
     enterMeeting(meeting);
-  }
-  else {
+  } else {
     trail.value = {};
   }
 
@@ -140,11 +163,15 @@ export function clearTrail(): void {
 export function useRecordTrail() {
   const page = usePage();
 
-  watch(() => page.component, (component) => {
-    if (!TRAIL_PAGES.has(component)) {
-      clearTrail();
-    }
-  }, { immediate: true });
+  watch(
+    () => page.component,
+    (component) => {
+      if (!TRAIL_PAGES.has(component)) {
+        clearTrail();
+      }
+    },
+    { immediate: true },
+  );
 
   const crumbFor = (sectionKey: string): TrailCrumb | undefined => {
     const record = SECTION_RECORDS[sectionKey];
@@ -152,7 +179,10 @@ export function useRecordTrail() {
 
     // Translated on read: the trail outlives the page that set it, and admin.ts can mount before the translations arrive.
     if (record === 'agendaItem' && agendaItem) {
-      return { ...agendaItem, label: $t('shell.trail.agenda_item', { position: String(agendaItem.position) }) };
+      return {
+        ...agendaItem,
+        label: $t('shell.trail.agenda_item', { position: String(agendaItem.position) }),
+      };
     }
 
     return record ? trail.value[record] : undefined;

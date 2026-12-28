@@ -1,85 +1,736 @@
 {
   "nodes": [
-    {"id":"node-pilieciai","kind":"body","label":{"lt":"LR piliečiai","en":"Citizens of the Republic of Lithuania"},"handles":["right","bottom"],"width":210,"position":{"x":-560,"y":-110}},
-    {"id":"node-prezidentas","kind":"leader","label":{"lt":"Lietuvos Respublikos Prezidentas","en":"President of the Republic of Lithuania"},"url":"https://www.lrp.lt/lt/prezidento-funkcijos","handles":["left","bottom"],"width":210,"position":{"x":212,"y":-110}},
-    {"id":"node-lst","kind":"council","label":{"lt":"Lietuvos švietimo taryba","en":"Lithuanian Education Council"},"url":"https://www.lrs.lt/sip/portal.show?p_r=9258","handles":["top","right","bottom","left"],"width":200,"position":{"x":-90,"y":-30}},
-    {"id":"parent-node-seimas","kind":"group","label":{"lt":"Lietuvos Respublikos Seimas","en":"Seimas of the Republic of Lithuania"},"url":"https://www.lrs.lt/sip/portal.show?p_r=35354","handles":["top-left","top-right","bottom-left","left-bottom","right-top","right","bottom-right"],"width":400,"position":{"x":-560,"y":40},"height":82},
-    {"id":"node-kiti-komitetai-ir-komisijos","kind":"body","label":{"lt":"Kiti komitetai ir komisijos","en":"Other Committees and Commissions"},"handles":[],"width":184,"position":{"x":12,"y":30},"parentNode":"parent-node-seimas","height":40},
-    {"id":"node-sm-komitetas","kind":"body","label":{"lt":"Švietimo ir mokslo komitetas","en":"Committee on Education and Science"},"handles":["bottom-right","right"],"width":184,"position":{"x":204,"y":30},"parentNode":"parent-node-seimas","height":40},
-    {"id":"parent-node-lrv","kind":"group","label":{"lt":"Lietuvos Respublikos Vyriausybė","en":"Government of the Republic of Lithuania"},"handles":["left","left-bottom","top-left","bottom-left","bottom-right"],"width":420,"position":{"x":200,"y":40},"height":134},
-    {"id":"parent-node-smsm","kind":"group","label":{"lt":"Švietimo, mokslo ir sporto ministerija","en":"Ministry of Education, Science and Sport"},"width":224,"height":92,"sourcePosition":"bottom","targetPosition":"bottom","position":{"x":184,"y":30},"parentNode":"parent-node-lrv"},
-    {"id":"node-smsm-ministras","kind":"leader","label":{"lt":"ŠMSM ministras","en":"Minister of Education, Science and Sport"},"handles":["bottom-right","bottom-left"],"width":200,"position":{"x":12,"y":40},"parentNode":"parent-node-smsm","height":40},
-    {"id":"node-ministras-pirmininkas","kind":"leader","label":{"lt":"Ministras Pirmininkas","en":"Prime Minister"},"handles":["top-left","left","top"],"position":{"x":12,"y":30},"parentNode":"parent-node-lrv","width":160,"height":40},
-    {"id":"node-kitos-ministerijos","kind":"body","label":{"lt":"Kitos ministerijos","en":"Other Ministries"},"handles":["bottom-right"],"position":{"x":12,"y":78},"parentNode":"parent-node-lrv","width":160,"height":40},
-    {"id":"node-strata","kind":"body","label":{"lt":"Vyriausybės strateginės analizės centras","en":"Government Strategic Analysis Center"},"url":"https://strata.gov.lt/lt/apie-mus/apie","handles":["left","top","right"],"width":220,"position":{"x":-100,"y":230}},
-    {"id":"parent-node-skvc","kind":"group","label":{"lt":"Studijų kokybės vertinimo centras","en":"Centre for Quality Assessment in Higher Education"},"width":250,"height":82,"position":{"x":200,"y":400}},
-    {"id":"node-skvc-taryba","kind":"council","label":{"lt":"SKVC taryba","en":"SKVC Council"},"handles":["left-top","left","bottom","right"],"position":{"x":12,"y":30},"parentNode":"parent-node-skvc","width":226,"height":40},
-    {"id":"parent-node-vsf","kind":"group","label":{"lt":"Valstybinis studijų fondas","en":"State Studies Foundation"},"width":220,"height":82,"position":{"x":470,"y":400}},
-    {"id":"node-vsf-valdyba","kind":"council","label":{"lt":"VSF valdyba","en":"State Studies Foundation Board"},"handles":["left","bottom","right","top"],"width":196,"position":{"x":12,"y":30},"parentNode":"parent-node-vsf","height":40},
-    {"id":"parent-node-sao","kind":"group","label":{"lt":"Studentams atstovaujančios organizacijos","en":"Student Representative Organisations"},"handles":["top-left","top-right","left","right","top","bottom"],"width":400,"position":{"x":120,"y":620},"height":138},
-    {"id":"node-vusa","kind":"assembly","label":{"lt":"Vilniaus universiteto Studentų atstovybė","en":"Vilnius University Students’ Representation (VU SR)"},"handles":[],"width":184,"position":{"x":12,"y":30},"parentNode":"parent-node-sao","height":40},
-    {"id":"node-lss","kind":"assembly","label":{"lt":"Lietuvos studentų sąjunga","en":"Lithuanian National Union of Students"},"handles":["bottom"],"width":184,"position":{"x":204,"y":30},"parentNode":"parent-node-sao","height":40},
-    {"id":"node-am-savivaldos","kind":"assembly","label":{"lt":"AM studentų savivaldos (LSS narės)","en":"Higher Education Student Unions (LSS Members)"},"handles":["top"],"width":184,"position":{"x":204,"y":86},"parentNode":"parent-node-sao","height":40},
-    {"id":"parent-node-msi","kind":"group","label":{"lt":"Mokslo ir studijų institucijos","en":"Higher Education and Research Institutions"},"handles":["top-left","right","top-right","bottom-right"],"width":610,"position":{"x":-680,"y":600},"height":132},
-    {"id":"node-mti","kind":"body","label":{"lt":"Mokslo ir tyrimų institutai","en":"Research Institutes"},"handles":[],"width":170,"position":{"x":12,"y":30},"parentNode":"parent-node-msi","height":90},
-    {"id":"parent-node-am","kind":"group","label":{"lt":"Aukštosios mokyklos","en":"Higher Education Institutions"},"handles":[],"width":404,"height":90,"position":{"x":194,"y":30},"parentNode":"parent-node-msi"},
-    {"id":"node-universitetai","kind":"body","label":{"lt":"Universitetai","en":"Universities"},"handles":["top-right"],"position":{"x":12,"y":30},"parentNode":"parent-node-am","width":186,"height":48},
-    {"id":"node-kolegijos","kind":"body","label":{"lt":"Kolegijos","en":"Colleges"},"handles":["top-left"],"position":{"x":206,"y":30},"parentNode":"parent-node-am","width":186,"height":48},
-    {"id":"parent-node-aepk","kind":"group","label":{"lt":"Akademinės etikos ir procedūrų kontrolieriaus tarnyba","en":"Office of the Ombudsperson for Academic Ethics and Procedures"},"width":290,"height":94,"position":{"x":-860,"y":380}},
-    {"id":"node-kontrolierius","kind":"leader","label":{"lt":"Akademinės etikos ir procedūrų kontrolierius","en":"Ombudsperson for Academic Ethics and Procedures"},"handles":["top","right","bottom","left"],"width":266,"position":{"x":12,"y":42},"parentNode":"parent-node-aepk","height":40},
-    {"id":"node-lma","kind":"body","label":{"lt":"Lietuvos mokslų akademija","en":"Lithuanian Academy of Sciences"},"handles":["top","bottom","left","right"],"width":220,"position":{"x":-100,"y":310}},
-    {"id":"node-direktoriu-konferencija","kind":"body","label":{"lt":"Lietuvos direktorių konferencija","en":"Lithuanian College Directors’ Conference"},"handles":["left","right","right-top"],"width":220,"position":{"x":-100,"y":470}},
-    {"id":"node-rektoriu-konferencija","kind":"body","label":{"lt":"Lietuvos universitetų rektorių konferencija","en":"Lithuanian University Rectors’ Conference"},"handles":["left","right","right-bottom"],"width":220,"position":{"x":-100,"y":390}},
-    {"id":"parent-node-lmt","kind":"group","label":{"lt":"Lietuvos mokslo taryba","en":"Research Council of Lithuania"},"handles":["top","bottom","bottom-left","right"],"width":400,"position":{"x":-560,"y":240},"height":82},
-    {"id":"node-lmt-pirmininkas-pavaduotojai","kind":"council","label":{"lt":"LMT valdyba","en":"Research Council of Lithuania Board"},"handles":["top"],"width":184,"position":{"x":12,"y":30},"parentNode":"parent-node-lmt","height":40},
-    {"id":"node-lmt-nariai","kind":"body","label":{"lt":"LMT nariai","en":"Research Council of Lithuania Members"},"handles":["top-right"],"width":184,"position":{"x":204,"y":30},"parentNode":"parent-node-lmt","height":40}
+    {
+      "id": "node-pilieciai",
+      "kind": "body",
+      "label": { "lt": "LR piliečiai", "en": "Citizens of the Republic of Lithuania" },
+      "handles": ["right", "bottom"],
+      "width": 210,
+      "position": { "x": -560, "y": -110 }
+    },
+    {
+      "id": "node-prezidentas",
+      "kind": "leader",
+      "label": {
+        "lt": "Lietuvos Respublikos Prezidentas",
+        "en": "President of the Republic of Lithuania"
+      },
+      "url": "https://www.lrp.lt/lt/prezidento-funkcijos",
+      "handles": ["left", "bottom"],
+      "width": 210,
+      "position": { "x": 212, "y": -110 }
+    },
+    {
+      "id": "node-lst",
+      "kind": "council",
+      "label": { "lt": "Lietuvos švietimo taryba", "en": "Lithuanian Education Council" },
+      "url": "https://www.lrs.lt/sip/portal.show?p_r=9258",
+      "handles": ["top", "right", "bottom", "left"],
+      "width": 200,
+      "position": { "x": -90, "y": -30 }
+    },
+    {
+      "id": "parent-node-seimas",
+      "kind": "group",
+      "label": { "lt": "Lietuvos Respublikos Seimas", "en": "Seimas of the Republic of Lithuania" },
+      "url": "https://www.lrs.lt/sip/portal.show?p_r=35354",
+      "handles": [
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "left-bottom",
+        "right-top",
+        "right",
+        "bottom-right"
+      ],
+      "width": 400,
+      "position": { "x": -560, "y": 40 },
+      "height": 82
+    },
+    {
+      "id": "node-kiti-komitetai-ir-komisijos",
+      "kind": "body",
+      "label": { "lt": "Kiti komitetai ir komisijos", "en": "Other Committees and Commissions" },
+      "handles": [],
+      "width": 184,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-seimas",
+      "height": 40
+    },
+    {
+      "id": "node-sm-komitetas",
+      "kind": "body",
+      "label": { "lt": "Švietimo ir mokslo komitetas", "en": "Committee on Education and Science" },
+      "handles": ["bottom-right", "right"],
+      "width": 184,
+      "position": { "x": 204, "y": 30 },
+      "parentNode": "parent-node-seimas",
+      "height": 40
+    },
+    {
+      "id": "parent-node-lrv",
+      "kind": "group",
+      "label": {
+        "lt": "Lietuvos Respublikos Vyriausybė",
+        "en": "Government of the Republic of Lithuania"
+      },
+      "handles": ["left", "left-bottom", "top-left", "bottom-left", "bottom-right"],
+      "width": 420,
+      "position": { "x": 200, "y": 40 },
+      "height": 134
+    },
+    {
+      "id": "parent-node-smsm",
+      "kind": "group",
+      "label": {
+        "lt": "Švietimo, mokslo ir sporto ministerija",
+        "en": "Ministry of Education, Science and Sport"
+      },
+      "width": 224,
+      "height": 92,
+      "sourcePosition": "bottom",
+      "targetPosition": "bottom",
+      "position": { "x": 184, "y": 30 },
+      "parentNode": "parent-node-lrv"
+    },
+    {
+      "id": "node-smsm-ministras",
+      "kind": "leader",
+      "label": { "lt": "ŠMSM ministras", "en": "Minister of Education, Science and Sport" },
+      "handles": ["bottom-right", "bottom-left"],
+      "width": 200,
+      "position": { "x": 12, "y": 40 },
+      "parentNode": "parent-node-smsm",
+      "height": 40
+    },
+    {
+      "id": "node-ministras-pirmininkas",
+      "kind": "leader",
+      "label": { "lt": "Ministras Pirmininkas", "en": "Prime Minister" },
+      "handles": ["top-left", "left", "top"],
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-lrv",
+      "width": 160,
+      "height": 40
+    },
+    {
+      "id": "node-kitos-ministerijos",
+      "kind": "body",
+      "label": { "lt": "Kitos ministerijos", "en": "Other Ministries" },
+      "handles": ["bottom-right"],
+      "position": { "x": 12, "y": 78 },
+      "parentNode": "parent-node-lrv",
+      "width": 160,
+      "height": 40
+    },
+    {
+      "id": "node-strata",
+      "kind": "body",
+      "label": {
+        "lt": "Vyriausybės strateginės analizės centras",
+        "en": "Government Strategic Analysis Center"
+      },
+      "url": "https://strata.gov.lt/lt/apie-mus/apie",
+      "handles": ["left", "top", "right"],
+      "width": 220,
+      "position": { "x": -100, "y": 230 }
+    },
+    {
+      "id": "parent-node-skvc",
+      "kind": "group",
+      "label": {
+        "lt": "Studijų kokybės vertinimo centras",
+        "en": "Centre for Quality Assessment in Higher Education"
+      },
+      "width": 250,
+      "height": 82,
+      "position": { "x": 200, "y": 400 }
+    },
+    {
+      "id": "node-skvc-taryba",
+      "kind": "council",
+      "label": { "lt": "SKVC taryba", "en": "SKVC Council" },
+      "handles": ["left-top", "left", "bottom", "right"],
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-skvc",
+      "width": 226,
+      "height": 40
+    },
+    {
+      "id": "parent-node-vsf",
+      "kind": "group",
+      "label": { "lt": "Valstybinis studijų fondas", "en": "State Studies Foundation" },
+      "width": 220,
+      "height": 82,
+      "position": { "x": 470, "y": 400 }
+    },
+    {
+      "id": "node-vsf-valdyba",
+      "kind": "council",
+      "label": { "lt": "VSF valdyba", "en": "State Studies Foundation Board" },
+      "handles": ["left", "bottom", "right", "top"],
+      "width": 196,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-vsf",
+      "height": 40
+    },
+    {
+      "id": "parent-node-sao",
+      "kind": "group",
+      "label": {
+        "lt": "Studentams atstovaujančios organizacijos",
+        "en": "Student Representative Organisations"
+      },
+      "handles": ["top-left", "top-right", "left", "right", "top", "bottom"],
+      "width": 400,
+      "position": { "x": 120, "y": 620 },
+      "height": 138
+    },
+    {
+      "id": "node-vusa",
+      "kind": "assembly",
+      "label": {
+        "lt": "Vilniaus universiteto Studentų atstovybė",
+        "en": "Vilnius University Students’ Representation (VU SR)"
+      },
+      "handles": [],
+      "width": 184,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-sao",
+      "height": 40
+    },
+    {
+      "id": "node-lss",
+      "kind": "assembly",
+      "label": { "lt": "Lietuvos studentų sąjunga", "en": "Lithuanian National Union of Students" },
+      "handles": ["bottom"],
+      "width": 184,
+      "position": { "x": 204, "y": 30 },
+      "parentNode": "parent-node-sao",
+      "height": 40
+    },
+    {
+      "id": "node-am-savivaldos",
+      "kind": "assembly",
+      "label": {
+        "lt": "AM studentų savivaldos (LSS narės)",
+        "en": "Higher Education Student Unions (LSS Members)"
+      },
+      "handles": ["top"],
+      "width": 184,
+      "position": { "x": 204, "y": 86 },
+      "parentNode": "parent-node-sao",
+      "height": 40
+    },
+    {
+      "id": "parent-node-msi",
+      "kind": "group",
+      "label": {
+        "lt": "Mokslo ir studijų institucijos",
+        "en": "Higher Education and Research Institutions"
+      },
+      "handles": ["top-left", "right", "top-right", "bottom-right"],
+      "width": 610,
+      "position": { "x": -680, "y": 600 },
+      "height": 132
+    },
+    {
+      "id": "node-mti",
+      "kind": "body",
+      "label": { "lt": "Mokslo ir tyrimų institutai", "en": "Research Institutes" },
+      "handles": [],
+      "width": 170,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-msi",
+      "height": 90
+    },
+    {
+      "id": "parent-node-am",
+      "kind": "group",
+      "label": { "lt": "Aukštosios mokyklos", "en": "Higher Education Institutions" },
+      "handles": [],
+      "width": 404,
+      "height": 90,
+      "position": { "x": 194, "y": 30 },
+      "parentNode": "parent-node-msi"
+    },
+    {
+      "id": "node-universitetai",
+      "kind": "body",
+      "label": { "lt": "Universitetai", "en": "Universities" },
+      "handles": ["top-right"],
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-am",
+      "width": 186,
+      "height": 48
+    },
+    {
+      "id": "node-kolegijos",
+      "kind": "body",
+      "label": { "lt": "Kolegijos", "en": "Colleges" },
+      "handles": ["top-left"],
+      "position": { "x": 206, "y": 30 },
+      "parentNode": "parent-node-am",
+      "width": 186,
+      "height": 48
+    },
+    {
+      "id": "parent-node-aepk",
+      "kind": "group",
+      "label": {
+        "lt": "Akademinės etikos ir procedūrų kontrolieriaus tarnyba",
+        "en": "Office of the Ombudsperson for Academic Ethics and Procedures"
+      },
+      "width": 290,
+      "height": 94,
+      "position": { "x": -860, "y": 380 }
+    },
+    {
+      "id": "node-kontrolierius",
+      "kind": "leader",
+      "label": {
+        "lt": "Akademinės etikos ir procedūrų kontrolierius",
+        "en": "Ombudsperson for Academic Ethics and Procedures"
+      },
+      "handles": ["top", "right", "bottom", "left"],
+      "width": 266,
+      "position": { "x": 12, "y": 42 },
+      "parentNode": "parent-node-aepk",
+      "height": 40
+    },
+    {
+      "id": "node-lma",
+      "kind": "body",
+      "label": { "lt": "Lietuvos mokslų akademija", "en": "Lithuanian Academy of Sciences" },
+      "handles": ["top", "bottom", "left", "right"],
+      "width": 220,
+      "position": { "x": -100, "y": 310 }
+    },
+    {
+      "id": "node-direktoriu-konferencija",
+      "kind": "body",
+      "label": {
+        "lt": "Lietuvos direktorių konferencija",
+        "en": "Lithuanian College Directors’ Conference"
+      },
+      "handles": ["left", "right", "right-top"],
+      "width": 220,
+      "position": { "x": -100, "y": 470 }
+    },
+    {
+      "id": "node-rektoriu-konferencija",
+      "kind": "body",
+      "label": {
+        "lt": "Lietuvos universitetų rektorių konferencija",
+        "en": "Lithuanian University Rectors’ Conference"
+      },
+      "handles": ["left", "right", "right-bottom"],
+      "width": 220,
+      "position": { "x": -100, "y": 390 }
+    },
+    {
+      "id": "parent-node-lmt",
+      "kind": "group",
+      "label": { "lt": "Lietuvos mokslo taryba", "en": "Research Council of Lithuania" },
+      "handles": ["top", "bottom", "bottom-left", "right"],
+      "width": 400,
+      "position": { "x": -560, "y": 240 },
+      "height": 82
+    },
+    {
+      "id": "node-lmt-pirmininkas-pavaduotojai",
+      "kind": "council",
+      "label": { "lt": "LMT valdyba", "en": "Research Council of Lithuania Board" },
+      "handles": ["top"],
+      "width": 184,
+      "position": { "x": 12, "y": 30 },
+      "parentNode": "parent-node-lmt",
+      "height": 40
+    },
+    {
+      "id": "node-lmt-nariai",
+      "kind": "body",
+      "label": { "lt": "LMT nariai", "en": "Research Council of Lithuania Members" },
+      "handles": ["top-right"],
+      "width": 184,
+      "position": { "x": 204, "y": 30 },
+      "parentNode": "parent-node-lmt",
+      "height": 40
+    }
   ],
   "edges": [
-    {"id":"edge-seimas-lmt","source":"parent-node-seimas","target":"parent-node-lmt","sourceHandle":"bottom-left","targetHandle":"top","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-seimas-lmt-pirmininkas","source":"parent-node-seimas","target":"node-lmt-pirmininkas-pavaduotojai","sourceHandle":"bottom-left","targetHandle":"top","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-lmt-seimas","source":"parent-node-lmt","target":"parent-node-seimas","sourceHandle":"right","targetHandle":"right","variant":"dashed"},
-    {"id":"edge-lmt-kontrolierius","source":"parent-node-lmt","target":"node-kontrolierius","sourceHandle":"bottom-left","targetHandle":"right","label":{"lt":"Teikia","en":"Submits"}},
-    {"id":"edge-aepk-msi","source":"node-kontrolierius","target":"parent-node-msi","sourceHandle":"bottom","targetHandle":"top-left","label":{"lt":"Informuoja (įpareigoja)","en":"Informs (requires action)"},"variant":"dashed"},
-    {"id":"edge-lmt-lrv","source":"parent-node-lmt","target":"parent-node-lrv","sourceHandle":"right","targetHandle":"bottom-left","variant":"dashed"},
-    {"id":"edge-seimas-lma","source":"parent-node-seimas","target":"node-lma","sourceHandle":"right","targetHandle":"left","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-seimas-kontrolierius","source":"parent-node-seimas","target":"node-kontrolierius","sourceHandle":"left-bottom","targetHandle":"left","label":{"lt":"Skiria LMT teikimu","en":"Appoints on the Research Council of Lithuania’s nomination"}},
-    {"id":"edge-lma-seimas","source":"node-lma","target":"parent-node-seimas","sourceHandle":"left","targetHandle":"right","variant":"dashed"},
-    {"id":"edge-lma-lrv","source":"node-lma","target":"parent-node-lrv","sourceHandle":"right","targetHandle":"left","variant":"dashed"},
-    {"id":"edge-rektoriai-seimas","source":"node-rektoriu-konferencija","target":"parent-node-seimas","sourceHandle":"left","targetHandle":"right","variant":"dashed"},
-    {"id":"edge-rektoriai-lrv","source":"node-rektoriu-konferencija","target":"parent-node-lrv","sourceHandle":"right","targetHandle":"left","variant":"dashed"},
-    {"id":"edge-direktoriai-seimas","source":"node-direktoriu-konferencija","target":"parent-node-seimas","sourceHandle":"left","targetHandle":"right","variant":"dashed"},
-    {"id":"edge-direktoriai-lrv","source":"node-direktoriu-konferencija","target":"parent-node-lrv","sourceHandle":"right","targetHandle":"left","variant":"dashed"},
-    {"id":"edge-msi-seimas","source":"parent-node-msi","target":"parent-node-seimas","sourceHandle":"top-right","targetHandle":"right","variant":"dashed"},
-    {"id":"edge-msi-lrv","source":"parent-node-msi","target":"parent-node-lrv","sourceHandle":"top-right","targetHandle":"left","variant":"dashed"},
-    {"id":"edge-sao-lrv","source":"parent-node-sao","target":"parent-node-lrv","sourceHandle":"top-left","targetHandle":"left","variant":"dashed"},
-    {"id":"edge-strata-seimas","source":"node-strata","target":"parent-node-seimas","sourceHandle":"left","targetHandle":"right","variant":"dashed"},
-    {"id":"edge-strata-lrv","source":"node-strata","target":"parent-node-lrv","sourceHandle":"right","targetHandle":"left","label":{"lt":"Pataria","en":"Advises"},"variant":"dashed"},
-    {"id":"edge-lst-seimas","source":"node-lst","target":"parent-node-seimas","sourceHandle":"bottom","targetHandle":"right-top","variant":"dashed"},
-    {"id":"edge-lst-lrv","source":"node-lst","target":"parent-node-lrv","sourceHandle":"right","targetHandle":"top-left","label":{"lt":"Pataria","en":"Advises"},"variant":"dashed"},
-    {"id":"edge-smk-skvc","source":"node-sm-komitetas","target":"node-skvc-taryba","sourceHandle":"right","targetHandle":"left-top","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-pilieciai-prezidentas","source":"node-pilieciai","target":"node-prezidentas","sourceHandle":"right","targetHandle":"left","label":{"lt":"Renka","en":"Elects"}},
-    {"id":"edge-prezidentas-mp","source":"node-prezidentas","target":"node-ministras-pirmininkas","sourceHandle":"bottom","targetHandle":"top","label":{"lt":"Teikia","en":"Submits"}},
-    {"id":"edge-pilieciai-seimas","source":"node-pilieciai","target":"parent-node-seimas","sourceHandle":"bottom","targetHandle":"top-left","label":{"lt":"Renka","en":"Elects"}},
-    {"id":"edge-lst-prezidentas","source":"node-lst","target":"node-prezidentas","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Pataria","en":"Advises"},"variant":"dashed"},
-    {"id":"edge-seimas-lst","source":"parent-node-seimas","target":"node-lst","sourceHandle":"top-right","targetHandle":"left","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-seimas-mp","source":"parent-node-seimas","target":"node-ministras-pirmininkas","sourceHandle":"right-top","targetHandle":"left","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-mp-vyriausybe","source":"node-ministras-pirmininkas","target":"parent-node-lrv","sourceHandle":"top-left","targetHandle":"top-left","label":{"lt":"Formuoja","en":"Forms"}},
-    {"id":"edge-smsm-skvc","source":"parent-node-smsm","target":"parent-node-skvc","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-smsm-ministras-skvc-taryba","source":"node-smsm-ministras","target":"node-skvc-taryba","sourceHandle":"bottom-left","targetHandle":"right","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-ldk-skvc-taryba","source":"node-direktoriu-konferencija","target":"node-skvc-taryba","sourceHandle":"right-top","targetHandle":"left","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-lurk-skvc-taryba","source":"node-rektoriu-konferencija","target":"node-skvc-taryba","sourceHandle":"right-bottom","targetHandle":"left","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-smsm-ministras-vsf-valdyba","source":"node-smsm-ministras","target":"node-vsf-valdyba","sourceHandle":"bottom-right","targetHandle":"top","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-lrv-vsf","source":"parent-node-lrv","target":"parent-node-vsf","sourceHandle":"bottom-right","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-ministerijos-vsf-valdyba","source":"node-kitos-ministerijos","target":"node-vsf-valdyba","sourceHandle":"bottom-right","targetHandle":"top","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-lrv-strata","source":"parent-node-lrv","target":"node-strata","sourceHandle":"bottom-left","targetHandle":"right","label":{"lt":"Steigia","en":"Establishes"}},
-    {"id":"edge-lrv-lmt-nariai","source":"parent-node-lrv","target":"node-lmt-nariai","sourceHandle":"left-bottom","targetHandle":"top-right","label":{"lt":"Tvirtina","en":"Approves"}},
-    {"id":"edge-universitetai-lurk","source":"node-universitetai","target":"node-rektoriu-konferencija","sourceHandle":"top-right","targetHandle":"left","label":{"lt":"Sudaro","en":"Forms"}},
-    {"id":"edge-kolegijos-ldk","source":"node-kolegijos","target":"node-direktoriu-konferencija","sourceHandle":"top-left","targetHandle":"left","label":{"lt":"Sudaro","en":"Forms"}},
-    {"id":"edge-msi-vsf-valdyba","source":"parent-node-msi","target":"node-vsf-valdyba","sourceHandle":"top-right","targetHandle":"bottom","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-sao-vsf-valdyba","source":"parent-node-sao","target":"node-vsf-valdyba","sourceHandle":"top-right","targetHandle":"bottom","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-sao-skvc-taryba","source":"parent-node-sao","target":"node-skvc-taryba","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Deleguoja","en":"Delegates"}},
-    {"id":"edge-sao-msi","source":"parent-node-sao","target":"parent-node-msi","sourceHandle":"bottom","targetHandle":"bottom-right","label":{"lt":"Atstovauja valdymo organuose","en":"Represents in governing bodies"}},
-    {"id":"edge-am-savivaldos-sao","source":"node-am-savivaldos","target":"node-lss","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Sudaro","en":"Forms"}},
-    {"id":"edge-sao-seimas","source":"parent-node-sao","target":"parent-node-seimas","sourceHandle":"top-left","targetHandle":"right","label":{"lt":"Teikia siūlymus","en":"Submits proposals"},"variant":"dashed"}
+    {
+      "id": "edge-seimas-lmt",
+      "source": "parent-node-seimas",
+      "target": "parent-node-lmt",
+      "sourceHandle": "bottom-left",
+      "targetHandle": "top",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-seimas-lmt-pirmininkas",
+      "source": "parent-node-seimas",
+      "target": "node-lmt-pirmininkas-pavaduotojai",
+      "sourceHandle": "bottom-left",
+      "targetHandle": "top",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-lmt-seimas",
+      "source": "parent-node-lmt",
+      "target": "parent-node-seimas",
+      "sourceHandle": "right",
+      "targetHandle": "right",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-lmt-kontrolierius",
+      "source": "parent-node-lmt",
+      "target": "node-kontrolierius",
+      "sourceHandle": "bottom-left",
+      "targetHandle": "right",
+      "label": { "lt": "Teikia", "en": "Submits" }
+    },
+    {
+      "id": "edge-aepk-msi",
+      "source": "node-kontrolierius",
+      "target": "parent-node-msi",
+      "sourceHandle": "bottom",
+      "targetHandle": "top-left",
+      "label": { "lt": "Informuoja (įpareigoja)", "en": "Informs (requires action)" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-lmt-lrv",
+      "source": "parent-node-lmt",
+      "target": "parent-node-lrv",
+      "sourceHandle": "right",
+      "targetHandle": "bottom-left",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-seimas-lma",
+      "source": "parent-node-seimas",
+      "target": "node-lma",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-seimas-kontrolierius",
+      "source": "parent-node-seimas",
+      "target": "node-kontrolierius",
+      "sourceHandle": "left-bottom",
+      "targetHandle": "left",
+      "label": {
+        "lt": "Skiria LMT teikimu",
+        "en": "Appoints on the Research Council of Lithuania’s nomination"
+      }
+    },
+    {
+      "id": "edge-lma-seimas",
+      "source": "node-lma",
+      "target": "parent-node-seimas",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-lma-lrv",
+      "source": "node-lma",
+      "target": "parent-node-lrv",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-rektoriai-seimas",
+      "source": "node-rektoriu-konferencija",
+      "target": "parent-node-seimas",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-rektoriai-lrv",
+      "source": "node-rektoriu-konferencija",
+      "target": "parent-node-lrv",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-direktoriai-seimas",
+      "source": "node-direktoriu-konferencija",
+      "target": "parent-node-seimas",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-direktoriai-lrv",
+      "source": "node-direktoriu-konferencija",
+      "target": "parent-node-lrv",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-msi-seimas",
+      "source": "parent-node-msi",
+      "target": "parent-node-seimas",
+      "sourceHandle": "top-right",
+      "targetHandle": "right",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-msi-lrv",
+      "source": "parent-node-msi",
+      "target": "parent-node-lrv",
+      "sourceHandle": "top-right",
+      "targetHandle": "left",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-sao-lrv",
+      "source": "parent-node-sao",
+      "target": "parent-node-lrv",
+      "sourceHandle": "top-left",
+      "targetHandle": "left",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-strata-seimas",
+      "source": "node-strata",
+      "target": "parent-node-seimas",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-strata-lrv",
+      "source": "node-strata",
+      "target": "parent-node-lrv",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Pataria", "en": "Advises" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-lst-seimas",
+      "source": "node-lst",
+      "target": "parent-node-seimas",
+      "sourceHandle": "bottom",
+      "targetHandle": "right-top",
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-lst-lrv",
+      "source": "node-lst",
+      "target": "parent-node-lrv",
+      "sourceHandle": "right",
+      "targetHandle": "top-left",
+      "label": { "lt": "Pataria", "en": "Advises" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-smk-skvc",
+      "source": "node-sm-komitetas",
+      "target": "node-skvc-taryba",
+      "sourceHandle": "right",
+      "targetHandle": "left-top",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-pilieciai-prezidentas",
+      "source": "node-pilieciai",
+      "target": "node-prezidentas",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": { "lt": "Renka", "en": "Elects" }
+    },
+    {
+      "id": "edge-prezidentas-mp",
+      "source": "node-prezidentas",
+      "target": "node-ministras-pirmininkas",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": { "lt": "Teikia", "en": "Submits" }
+    },
+    {
+      "id": "edge-pilieciai-seimas",
+      "source": "node-pilieciai",
+      "target": "parent-node-seimas",
+      "sourceHandle": "bottom",
+      "targetHandle": "top-left",
+      "label": { "lt": "Renka", "en": "Elects" }
+    },
+    {
+      "id": "edge-lst-prezidentas",
+      "source": "node-lst",
+      "target": "node-prezidentas",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": { "lt": "Pataria", "en": "Advises" },
+      "variant": "dashed"
+    },
+    {
+      "id": "edge-seimas-lst",
+      "source": "parent-node-seimas",
+      "target": "node-lst",
+      "sourceHandle": "top-right",
+      "targetHandle": "left",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-seimas-mp",
+      "source": "parent-node-seimas",
+      "target": "node-ministras-pirmininkas",
+      "sourceHandle": "right-top",
+      "targetHandle": "left",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-mp-vyriausybe",
+      "source": "node-ministras-pirmininkas",
+      "target": "parent-node-lrv",
+      "sourceHandle": "top-left",
+      "targetHandle": "top-left",
+      "label": { "lt": "Formuoja", "en": "Forms" }
+    },
+    {
+      "id": "edge-smsm-skvc",
+      "source": "parent-node-smsm",
+      "target": "parent-node-skvc",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-smsm-ministras-skvc-taryba",
+      "source": "node-smsm-ministras",
+      "target": "node-skvc-taryba",
+      "sourceHandle": "bottom-left",
+      "targetHandle": "right",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-ldk-skvc-taryba",
+      "source": "node-direktoriu-konferencija",
+      "target": "node-skvc-taryba",
+      "sourceHandle": "right-top",
+      "targetHandle": "left",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-lurk-skvc-taryba",
+      "source": "node-rektoriu-konferencija",
+      "target": "node-skvc-taryba",
+      "sourceHandle": "right-bottom",
+      "targetHandle": "left",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-smsm-ministras-vsf-valdyba",
+      "source": "node-smsm-ministras",
+      "target": "node-vsf-valdyba",
+      "sourceHandle": "bottom-right",
+      "targetHandle": "top",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-lrv-vsf",
+      "source": "parent-node-lrv",
+      "target": "parent-node-vsf",
+      "sourceHandle": "bottom-right",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-ministerijos-vsf-valdyba",
+      "source": "node-kitos-ministerijos",
+      "target": "node-vsf-valdyba",
+      "sourceHandle": "bottom-right",
+      "targetHandle": "top",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-lrv-strata",
+      "source": "parent-node-lrv",
+      "target": "node-strata",
+      "sourceHandle": "bottom-left",
+      "targetHandle": "right",
+      "label": { "lt": "Steigia", "en": "Establishes" }
+    },
+    {
+      "id": "edge-lrv-lmt-nariai",
+      "source": "parent-node-lrv",
+      "target": "node-lmt-nariai",
+      "sourceHandle": "left-bottom",
+      "targetHandle": "top-right",
+      "label": { "lt": "Tvirtina", "en": "Approves" }
+    },
+    {
+      "id": "edge-universitetai-lurk",
+      "source": "node-universitetai",
+      "target": "node-rektoriu-konferencija",
+      "sourceHandle": "top-right",
+      "targetHandle": "left",
+      "label": { "lt": "Sudaro", "en": "Forms" }
+    },
+    {
+      "id": "edge-kolegijos-ldk",
+      "source": "node-kolegijos",
+      "target": "node-direktoriu-konferencija",
+      "sourceHandle": "top-left",
+      "targetHandle": "left",
+      "label": { "lt": "Sudaro", "en": "Forms" }
+    },
+    {
+      "id": "edge-msi-vsf-valdyba",
+      "source": "parent-node-msi",
+      "target": "node-vsf-valdyba",
+      "sourceHandle": "top-right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-sao-vsf-valdyba",
+      "source": "parent-node-sao",
+      "target": "node-vsf-valdyba",
+      "sourceHandle": "top-right",
+      "targetHandle": "bottom",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-sao-skvc-taryba",
+      "source": "parent-node-sao",
+      "target": "node-skvc-taryba",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": { "lt": "Deleguoja", "en": "Delegates" }
+    },
+    {
+      "id": "edge-sao-msi",
+      "source": "parent-node-sao",
+      "target": "parent-node-msi",
+      "sourceHandle": "bottom",
+      "targetHandle": "bottom-right",
+      "label": { "lt": "Atstovauja valdymo organuose", "en": "Represents in governing bodies" }
+    },
+    {
+      "id": "edge-am-savivaldos-sao",
+      "source": "node-am-savivaldos",
+      "target": "node-lss",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": { "lt": "Sudaro", "en": "Forms" }
+    },
+    {
+      "id": "edge-sao-seimas",
+      "source": "parent-node-sao",
+      "target": "parent-node-seimas",
+      "sourceHandle": "top-left",
+      "targetHandle": "right",
+      "label": { "lt": "Teikia siūlymus", "en": "Submits proposals" },
+      "variant": "dashed"
+    }
   ]
 }

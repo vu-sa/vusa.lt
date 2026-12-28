@@ -1,39 +1,38 @@
 import type { Component } from 'vue';
-
-import IconUsers from '~icons/fluent/people24-regular';
+import IconDownload from '~icons/fluent/arrow-download24-regular';
+import IconArrowRight from '~icons/fluent/arrow-right24-regular';
 import IconTrendingUp from '~icons/fluent/arrow-trending-lines24-regular';
+import IconUpload from '~icons/fluent/arrow-upload24-regular';
 import IconBookOpen from '~icons/fluent/book-open24-regular';
-import IconAward from '~icons/fluent/trophy24-regular';
+import IconBriefcase from '~icons/fluent/briefcase24-regular';
+import IconCalendar from '~icons/fluent/calendar-ltr24-regular';
+import IconPhone from '~icons/fluent/call24-regular';
+import IconMessageCircle from '~icons/fluent/chat24-regular';
+import IconChevronDown from '~icons/fluent/chevron-down24-regular';
+import IconChevronRight from '~icons/fluent/chevron-right24-regular';
+import IconClock from '~icons/fluent/clock24-regular';
+import IconZap from '~icons/fluent/flash24-regular';
+import IconGlobe from '~icons/fluent/globe24-regular';
+import IconGraduationCap from '~icons/fluent/hat-graduation24-regular';
+import IconHeart from '~icons/fluent/heart24-regular';
+import IconInfo from '~icons/fluent/info24-regular';
+import IconLightbulb from '~icons/fluent/lightbulb24-regular';
+import IconMapPin from '~icons/fluent/location24-regular';
+import IconMail from '~icons/fluent/mail24-regular';
 import IconDollarSign from '~icons/fluent/money24-regular';
 import IconExternalLink from '~icons/fluent/open24-regular';
 import IconPalette from '~icons/fluent/paint-brush24-regular';
-import IconInfo from '~icons/fluent/info24-regular';
-import IconLightbulb from '~icons/fluent/lightbulb24-regular';
-import IconStar from '~icons/fluent/star24-regular';
-import IconHeart from '~icons/fluent/heart24-regular';
-import IconMessageCircle from '~icons/fluent/chat24-regular';
-import IconShare from '~icons/fluent/share24-regular';
-import IconDownload from '~icons/fluent/arrow-download24-regular';
-import IconUpload from '~icons/fluent/arrow-upload24-regular';
-import IconSettings from '~icons/fluent/settings24-regular';
-import IconShield from '~icons/fluent/shield24-regular';
-import IconZap from '~icons/fluent/flash24-regular';
-import IconTarget from '~icons/fluent/target-arrow24-regular';
-import IconRocket from '~icons/fluent/rocket24-regular';
-import IconGlobe from '~icons/fluent/globe24-regular';
-import IconPhone from '~icons/fluent/call24-regular';
-import IconMail from '~icons/fluent/mail24-regular';
-import IconMapPin from '~icons/fluent/location24-regular';
-import IconCalendar from '~icons/fluent/calendar-ltr24-regular';
-import IconClock from '~icons/fluent/clock24-regular';
+import IconUsers from '~icons/fluent/people24-regular';
 import IconUser from '~icons/fluent/person24-regular';
-import IconBriefcase from '~icons/fluent/briefcase24-regular';
-import IconGraduationCap from '~icons/fluent/hat-graduation24-regular';
-import IconChevronDown from '~icons/fluent/chevron-down24-regular';
-import IconChevronRight from '~icons/fluent/chevron-right24-regular';
-import IconArrowRight from '~icons/fluent/arrow-right24-regular';
 import IconPlay from '~icons/fluent/play24-regular';
+import IconRocket from '~icons/fluent/rocket24-regular';
 import IconRss from '~icons/fluent/rss24-regular';
+import IconSettings from '~icons/fluent/settings24-regular';
+import IconShare from '~icons/fluent/share24-regular';
+import IconShield from '~icons/fluent/shield24-regular';
+import IconStar from '~icons/fluent/star24-regular';
+import IconTarget from '~icons/fluent/target-arrow24-regular';
+import IconAward from '~icons/fluent/trophy24-regular';
 
 /**
  * CMS-stored icon names (card-stack / carousel-slide-deck) resolved to bundled Fluent
@@ -78,7 +77,7 @@ export const CARD_ICON_OPTIONS: { value: string; labelKey: string; icon: Compone
 ];
 
 export const CARD_ICON_MAP: Record<string, Component> = Object.fromEntries(
-  CARD_ICON_OPTIONS.map(option => [option.value, option.icon]),
+  CARD_ICON_OPTIONS.map((option) => [option.value, option.icon]),
 );
 
 export const DEFAULT_CARD_ICON = IconInfo;

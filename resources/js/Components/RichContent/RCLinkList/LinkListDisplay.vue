@@ -1,19 +1,29 @@
 <template>
   <RCSection
-    :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title" :subtitle="element.options?.subtitle"
-    :eyebrow="element.options?.eyebrow" :band
-    :align="element.options?.align ?? 'center'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator" inner="wide"
-    :editable @update:header="updateOptions"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :title="element.options?.title"
+    :subtitle="element.options?.subtitle"
+    :eyebrow="element.options?.eyebrow"
+    :band
+    :align="element.options?.align ?? 'center'"
+    :heading-level="element.options?.headingLevel"
+    :show-separator="element.options?.showSeparator"
+    inner="wide"
+    :editable
+    @update:header="updateOptions"
   >
     <div v-if="!isEmpty">
       <!-- Photo style: a grid of RCFeatureCard, one per link. -->
       <div v-if="style === 'photo'" class="grid gap-6" :class="smartGridCols(items.length)">
         <RCFeatureCard
-          v-for="item in items" :key="item.id ?? item.href"
-          :title="item.title" :cover-image="item.imageUrl"
-          :image="item.image_media" :cover-alt="item.title"
-          :meta="publishedLabel(item.publishedAt)" :href="safeHref(item.href)"
+          v-for="item in items"
+          :key="item.id ?? item.href"
+          :title="item.title"
+          :cover-image="item.imageUrl"
+          :image="item.image_media"
+          :cover-alt="item.title"
+          :meta="publishedLabel(item.publishedAt)"
+          :href="safeHref(item.href)"
         >
           <template #cover-fallback>
             <IFluentLink24Regular class="size-10 text-brand/50" />
@@ -24,16 +34,23 @@
       <!-- Compact style: a divided list, title left, date right. -->
       <ul v-else class="divide-y divide-border">
         <li v-for="item in items" :key="item.id ?? item.href">
-          <SmartLink :href="safeHref(item.href)" class="group flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-foreground/[0.05] pointer-coarse:min-h-11"
-            :rel="isExternal(item.href) ? 'noopener noreferrer' : undefined">
-            <span class="min-w-0 text-pretty font-medium text-foreground transition-colors group-hover:text-brand">
+          <SmartLink
+            :href="safeHref(item.href)"
+            class="group flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-foreground/[0.05] pointer-coarse:min-h-11"
+            :rel="isExternal(item.href) ? 'noopener noreferrer' : undefined"
+          >
+            <span
+              class="min-w-0 font-medium text-pretty text-foreground transition-colors group-hover:text-brand"
+            >
               {{ item.title }}
             </span>
             <span class="flex shrink-0 items-center gap-2">
-              <span v-if="item.publishedAt" class="text-xs tabular-nums text-muted-foreground">
+              <span v-if="item.publishedAt" class="text-xs text-muted-foreground tabular-nums">
                 {{ publishedLabel(item.publishedAt) }}
               </span>
-              <IFluentChevronRight12Regular class="size-3 text-muted-foreground transition-colors group-hover:text-brand" />
+              <IFluentChevronRight12Regular
+                class="size-3 text-muted-foreground transition-colors group-hover:text-brand"
+              />
             </span>
           </SmartLink>
         </li>
@@ -43,17 +60,17 @@
 </template>
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 /**
  * Displays the `link-list` block's server-resolved payload (see `LinkListResolver`).
  * When `meta.total === 0` this renders nothing but the (optional) RCSection header —
  * an empty list never renders empty chrome.
  */
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 
 import SmartLink from '@/Components/Public/SmartLink.vue';
-import { LocaleEnum } from '@/Types/enums';
 import type { LinkList, LinkListResolved } from '@/Types/contentParts';
+import { LocaleEnum } from '@/Types/enums';
 import { formatDateWith } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
 
@@ -110,9 +127,13 @@ const items = computed(() => {
 const isEmpty = computed(() => items.value.length === 0);
 
 function publishedLabel(iso: string | null): string {
-  return formatDateWith(iso, { year: 'numeric', month: 'short', day: 'numeric' }, {
-    locale: locale.value === LocaleEnum.EN ? 'en-GB' : 'lt-LT',
-  });
+  return formatDateWith(
+    iso,
+    { year: 'numeric', month: 'short', day: 'numeric' },
+    {
+      locale: locale.value === LocaleEnum.EN ? 'en-GB' : 'lt-LT',
+    },
+  );
 }
 
 function isExternal(href: string): boolean {

@@ -22,7 +22,11 @@ export function usePermalinkPreview(
   lang: () => string,
   extraParams: () => Record<string, string | number | null | undefined> = () => ({}),
 ) {
-  const { data: preview, isChecking, check } = useDebouncedQuery<PermalinkPreview | null>({
+  const {
+    data: preview,
+    isChecking,
+    check,
+  } = useDebouncedQuery<PermalinkPreview | null>({
     url: () => {
       const currentTitle = (title() ?? '').trim();
 

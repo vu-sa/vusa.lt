@@ -1,14 +1,22 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isTrash ? { label: $t('Naujas komplektas'), href: route('studySets.create') } : undefined"
-    :row-actions="item => actionsFor(item)"
+    :create-action="
+      canCreate && !isTrash
+        ? { label: $t('Naujas komplektas'), href: route('studySets.create') }
+        : undefined
+    "
+    :row-actions="(item) => actionsFor(item)"
     :source
     collection="study-sets"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
     :title="$t('Studijų komplektai')"
-    :lead="isTrash ? undefined : $t('Individualių studijų dalykų komplektai, rodomi viešoje svetainėje eilės tvarka.')"
+    :lead="
+      isTrash
+        ? undefined
+        : $t('Individualių studijų dalykų komplektai, rodomi viešoje svetainėje eilės tvarka.')
+    "
     default-view="table"
-    :item-key="set => String(set.id)"
+    :item-key="(set) => String(set.id)"
     :columns
     record-dates
     table-fixed
@@ -17,29 +25,67 @@
     @row-action="(item, key) => actions.select(key)"
   >
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
+      <CollectionRow
+        :actions="recordActions"
+        class="px-3 py-2.5 sm:px-4"
+        @select="(key) => actions.select(key)"
+      >
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-3">
-            <CollectionPrimaryCell :title="nameOf(item)" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studySets.edit', item.id)" :sub="item.tenant?.shortname" />
+            <CollectionPrimaryCell
+              :title="nameOf(item)"
+              :href="
+                isTrash || !rowAbilities.can(item.id, 'update')
+                  ? undefined
+                  : route('studySets.edit', item.id)
+              "
+              :sub="item.tenant?.shortname"
+            />
             <StatusBadge v-if="!item.is_visible" :status="contentStatuses.draft" class="shrink-0" />
           </div>
-          <p class="mt-2 text-xs tabular-nums text-muted-foreground">
-            {{ $tChoice(':count dalykas|:count dalykai|:count dalykų', item.courses_count ?? 0, { count: item.courses_count ?? 0 }) }} · #{{ item.order }}
+          <p class="mt-2 text-xs text-muted-foreground tabular-nums">
+            {{
+              $tChoice(':count dalykas|:count dalykai|:count dalykų', item.courses_count ?? 0, {
+                count: item.courses_count ?? 0,
+              })
+            }}
+            · #{{ item.order }}
           </p>
         </div>
       </CollectionRow>
     </template>
 
     <template #cell="{ item, column }">
-      <CollectionPrimaryCell v-if="column.key === 'name'" :title="nameOf(item)" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studySets.edit', item.id)" />
-      <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant?.shortname ?? '—' }}</span>
-      <span v-else-if="column.key === 'courses'" class="tabular-nums text-muted-foreground">{{ item.courses_count ?? 0 }}</span>
-      <span v-else-if="column.key === 'order'" class="tabular-nums text-muted-foreground">{{ item.order }}</span>
-      <StatusBadge v-else-if="column.key === 'status' && !item.is_visible" :status="contentStatuses.draft" />
+      <CollectionPrimaryCell
+        v-if="column.key === 'name'"
+        :title="nameOf(item)"
+        :href="
+          isTrash || !rowAbilities.can(item.id, 'update')
+            ? undefined
+            : route('studySets.edit', item.id)
+        "
+      />
+      <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{
+        item.tenant?.shortname ?? '—'
+      }}</span>
+      <span v-else-if="column.key === 'courses'" class="text-muted-foreground tabular-nums">{{
+        item.courses_count ?? 0
+      }}</span>
+      <span v-else-if="column.key === 'order'" class="text-muted-foreground tabular-nums">{{
+        item.order
+      }}</span>
+      <StatusBadge
+        v-else-if="column.key === 'status' && !item.is_visible"
+        :status="contentStatuses.draft"
+      />
     </template>
   </CollectionPage>
 
-  <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
+  <CollectionConfirmAction
+    :dialog="actions.dialog.value"
+    @confirm="actions.confirm"
+    @cancel="actions.pending.value = null"
+  />
 </template>
 
 <script setup lang="ts">
@@ -51,15 +97,18 @@ import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAc
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { StatusBadge } from '@/Components/Patterns';
-import { contentStatuses } from '@/Constants/statusIcons';
-import { useRowAbilities } from '@/Composables/useRowAbilities';
-import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import { contentStatuses } from '@/Constants/statusIcons';
 
-type StudySetRow = App.Entities.StudySet & { courses_count?: number; tenant?: { id: number; shortname: string } | null };
+type StudySetRow = App.Entities.StudySet & {
+  courses_count?: number;
+  tenant?: { id: number; shortname: string } | null;
+};
 
 const props = defineProps<{
   studySets: StudySetRow[];
@@ -75,28 +124,56 @@ const nameOf = (set: StudySetRow) => getTranslatedValue(set.name) || $t('Be pava
 
 const source = useLocalCollectionSource<StudySetRow>({
   items: toRef(props, 'studySets'),
-  searchText: set => [getTranslatedValue(set.name, 'lt'), getTranslatedValue(set.name, 'en')],
+  searchText: (set) => [getTranslatedValue(set.name, 'lt'), getTranslatedValue(set.name, 'en')],
   defaultSort: 'order:asc',
   sortOptions: () => [
-    { value: 'updated_at:desc', label: `${$t('Atnaujinta')} ↓`, by: item => item.updated_at ? new Date(item.updated_at).getTime() : 0 },
-    { value: 'updated_at:asc', label: `${$t('Atnaujinta')} ↑`, by: item => item.updated_at ? new Date(item.updated_at).getTime() : 0 },
-    { value: 'created_at:desc', label: `${$t('Sukurta')} ↓`, by: item => item.created_at ? new Date(item.created_at).getTime() : 0 },
-    { value: 'created_at:asc', label: `${$t('Sukurta')} ↑`, by: item => item.created_at ? new Date(item.created_at).getTime() : 0 },
-    { value: 'order:asc', label: $t('Eilės tvarka'), by: set => set.order },
-    { value: 'order:desc', label: $t('Eilės tvarka (atvirkščiai)'), by: set => set.order },
+    {
+      value: 'updated_at:desc',
+      label: `${$t('Atnaujinta')} ↓`,
+      by: (item) => (item.updated_at ? new Date(item.updated_at).getTime() : 0),
+    },
+    {
+      value: 'updated_at:asc',
+      label: `${$t('Atnaujinta')} ↑`,
+      by: (item) => (item.updated_at ? new Date(item.updated_at).getTime() : 0),
+    },
+    {
+      value: 'created_at:desc',
+      label: `${$t('Sukurta')} ↓`,
+      by: (item) => (item.created_at ? new Date(item.created_at).getTime() : 0),
+    },
+    {
+      value: 'created_at:asc',
+      label: `${$t('Sukurta')} ↑`,
+      by: (item) => (item.created_at ? new Date(item.created_at).getTime() : 0),
+    },
+    { value: 'order:asc', label: $t('Eilės tvarka'), by: (set) => set.order },
+    { value: 'order:desc', label: $t('Eilės tvarka (atvirkščiai)'), by: (set) => set.order },
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: nameOf },
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: nameOf },
-    { value: 'courses_count:desc', label: $t('Daugiausia dalykų'), by: set => set.courses_count ?? 0 },
-    { value: 'courses_count:asc', label: $t('Mažiausiai dalykų'), by: set => set.courses_count ?? 0 },
+    {
+      value: 'courses_count:desc',
+      label: $t('Daugiausia dalykų'),
+      by: (set) => set.courses_count ?? 0,
+    },
+    {
+      value: 'courses_count:asc',
+      label: $t('Mažiausiai dalykų'),
+      by: (set) => set.courses_count ?? 0,
+    },
   ],
-  facets: [{ field: 'tenant', label: $t('forms.fields.tenant'), get: set => set.tenant?.shortname }],
+  facets: [
+    { field: 'tenant', label: $t('forms.fields.tenant'), get: (set) => set.tenant?.shortname },
+  ],
 });
 
-const rowAbilities = useRowAbilities('studySets', () => isTrash ? [] : source.items.value.map(item => item.id));
+const rowAbilities = useRowAbilities('studySets', () =>
+  isTrash ? [] : source.items.value.map((item) => item.id),
+);
 
 const actions = useCollectionRecordActions({
   source,
-  canEdit: item => rowAbilities.can(item.id, 'update'),
+  canEdit: (item) => rowAbilities.can(item.id, 'update'),
   routePrefix: 'studySets',
   canDelete: () => canCreate.value,
   canRestore: () => canCreate.value,

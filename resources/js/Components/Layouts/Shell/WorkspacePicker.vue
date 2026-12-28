@@ -13,11 +13,19 @@
         <Button
           variant="outline"
           size="xs"
-          class="gap-2 px-3 text-xs font-semibold uppercase tracking-wide pointer-coarse:h-11"
+          class="gap-2 px-3 text-xs font-semibold tracking-wide uppercase pointer-coarse:h-11"
         >
-          <component :is="workspaceIcon(activeWorkspace?.key ?? 'pradzia')" class="size-4 text-brand" />
-          <span>{{ activeWorkspace ? $t(activeWorkspace.label) : $t('shell.chrome.workspaces') }}</span>
-          <ChevronDown class="size-4 opacity-50 transition-transform" :class="{ 'rotate-180': open }" />
+          <component
+            :is="workspaceIcon(activeWorkspace?.key ?? 'pradzia')"
+            class="size-4 text-brand"
+          />
+          <span>{{
+            activeWorkspace ? $t(activeWorkspace.label) : $t('shell.chrome.workspaces')
+          }}</span>
+          <ChevronDown
+            class="size-4 opacity-50 transition-transform"
+            :class="{ 'rotate-180': open }"
+          />
         </Button>
       </PopoverTrigger>
 
@@ -43,7 +51,13 @@
               data-slot="workspace-link"
               :data-workspace="workspace.key"
               :data-previewed="workspace.key === previewed?.key || undefined"
-              :class="cn(ROW_CLASS, 'static items-start', workspace.key === previewed?.key && 'bg-(--menu-highlight)')"
+              :class="
+                cn(
+                  ROW_CLASS,
+                  'static items-start',
+                  workspace.key === previewed?.key && 'bg-(--menu-highlight)',
+                )
+              "
               @focus="previewOnKeyboardFocus($event, workspace.key)"
               @keydown="onWorkspaceKeydown"
               @pointerenter="previewOnHover($event, workspace.key)"
@@ -56,11 +70,26 @@
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-center gap-2">
                   <span data-workspace-name class="font-medium">{{ $t(workspace.label) }}</span>
-                  <Badge v-if="workspace.experimental" variant="outline" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
+                  <Badge
+                    v-if="workspace.experimental"
+                    variant="outline"
+                    data-testid="workspace-experimental"
+                    >{{ $t('shell.chrome.experimental') }}</Badge
+                  >
                 </span>
-                <span v-if="DESCRIBED_WORKSPACES.includes(workspace.key)" class="block text-xs text-pretty text-muted-foreground">{{ $t(workspace.description) }}</span>
+                <span
+                  v-if="DESCRIBED_WORKSPACES.includes(workspace.key)"
+                  class="block text-xs text-pretty text-muted-foreground"
+                  >{{ $t(workspace.description) }}</span
+                >
               </span>
-              <ChevronRight :class="['mt-0.5 transition-opacity', workspace.key !== previewed?.key && 'opacity-40']" aria-hidden="true" />
+              <ChevronRight
+                :class="[
+                  'mt-0.5 transition-opacity',
+                  workspace.key !== previewed?.key && 'opacity-40',
+                ]"
+                aria-hidden="true"
+              />
             </Link>
           </li>
         </ul>
@@ -70,7 +99,10 @@
           <nav
             v-if="previewed"
             ref="pagesEl"
-            :class="[overlayPanelClass, 'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1 transition-none']"
+            :class="[
+              overlayPanelClass,
+              'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1 transition-none',
+            ]"
             :style="{ top: `${pagesTop}px` }"
             :aria-label="$t(previewed.label)"
             data-slot="workspace-pages"
@@ -101,10 +133,18 @@
                   @click="close"
                 >
                   <component :is="menuItemIcon(item)" aria-hidden="true" />
-                  <span class="min-w-0 flex-1 truncate" :class="item.featured ? 'font-semibold' : 'font-normal'">{{ $t(item.label) }}</span>
+                  <span
+                    class="min-w-0 flex-1 truncate"
+                    :class="item.featured ? 'font-semibold' : 'font-normal'"
+                    >{{ $t(item.label) }}</span
+                  >
                   <ChevronRight
                     v-if="item.pages.length > 1"
-                    :class="['transition', item.key !== previewedItem?.key && 'opacity-40', !fitsThirdPane && 'rotate-90']"
+                    :class="[
+                      'transition',
+                      item.key !== previewedItem?.key && 'opacity-40',
+                      !fitsThirdPane && 'rotate-90',
+                    ]"
                     aria-hidden="true"
                   />
                 </Link>
@@ -134,7 +174,10 @@
           <nav
             v-if="fitsThirdPane && previewedItem"
             ref="innerPagesEl"
-            :class="[overlayPanelClass, 'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1 transition-none']"
+            :class="[
+              overlayPanelClass,
+              'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1 transition-none',
+            ]"
             :style="{ top: `${innerPagesTop}px` }"
             :aria-label="$t(previewedItem.label)"
             data-slot="workspace-inner-pages"
@@ -180,16 +223,14 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, ChevronRight, LayoutGrid } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { menuRowClass, overlayPanelClass } from '@/Components/ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
-import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   holdsSection,
   innerPages,
@@ -203,6 +244,8 @@ import {
   type AdminWorkspace,
 } from '@/Composables/useAdminNavigation';
 import { useHoverPopover } from '@/Composables/useHoverPopover';
+import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
+import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -238,7 +281,8 @@ const isActive = (item: AdminMenuItem): boolean =>
 const isCurrentPage = (section: AdminSection): boolean =>
   previewed.value?.key === props.activeWorkspace?.key && section.key === props.activeSection?.key;
 
-const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
+const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } =
+  useHoverPopover();
 
 /** A tap also enters and leaves, which would close the menu it just opened. */
 function unlessTouch(event: PointerEvent, act: () => void): void {
@@ -248,11 +292,15 @@ function unlessTouch(event: PointerEvent, act: () => void): void {
 }
 
 const previewedKey = ref<string>();
-const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value));
-const previewedItems = computed(() => previewed.value ? menuItems(previewed.value) : []);
+const previewed = computed(() =>
+  props.workspaces.find((workspace) => workspace.key === previewedKey.value),
+);
+const previewedItems = computed(() => (previewed.value ? menuItems(previewed.value) : []));
 const previewedItemKey = ref<string>();
 /** Only an entry that holds more than the page it opens has anything to show. */
-const previewedItem = computed(() => previewedItems.value.find(item => item.key === previewedItemKey.value && item.pages.length > 1));
+const previewedItem = computed(() =>
+  previewedItems.value.find((item) => item.key === previewedItemKey.value && item.pages.length > 1),
+);
 /** Beside the pages when there is room; on a narrow tablet the inner pages open under their entry. */
 const fitsThirdPane = ref(true);
 
@@ -286,13 +334,15 @@ function afterRest(event: PointerEvent, preview: () => void): void {
   previewTimer = setTimeout(preview, PREVIEW_DELAY_MS);
 }
 
-const previewOnHover = (event: PointerEvent, key: string) => afterRest(event, () => {
-  previewedKey.value = key;
-});
+const previewOnHover = (event: PointerEvent, key: string) =>
+  afterRest(event, () => {
+    previewedKey.value = key;
+  });
 
-const previewItemOnHover = (event: PointerEvent, key: string) => afterRest(event, () => {
-  previewedItemKey.value = key;
-});
+const previewItemOnHover = (event: PointerEvent, key: string) =>
+  afterRest(event, () => {
+    previewedItemKey.value = key;
+  });
 
 function previewItemOnKeyboardFocus(event: FocusEvent, key: string): void {
   if ((event.target as HTMLElement).matches(':focus-visible')) {
@@ -317,7 +367,11 @@ function previewOnFirstTap(event: MouseEvent, key: string): void {
 }
 
 function previewItemOnFirstTap(event: MouseEvent, item: AdminMenuItem): void {
-  if (pointerType.value === 'touch' && item.pages.length > 1 && previewedItem.value?.key !== item.key) {
+  if (
+    pointerType.value === 'touch' &&
+    item.pages.length > 1 &&
+    previewedItem.value?.key !== item.key
+  ) {
     event.preventDefault();
     event.stopImmediatePropagation();
     previewedItemKey.value = item.key;
@@ -333,7 +387,8 @@ const innerPagesTop = ref(0);
 const THIRD_PANE_PX = 240;
 const VIEWPORT_MARGIN_PX = 12;
 const { rememberPlace: rememberPages, glideTo: glidePagesTo } = usePaneGlide(pagesEl);
-const { rememberPlace: rememberInnerPages, glideTo: glideInnerPagesTo } = usePaneGlide(innerPagesEl);
+const { rememberPlace: rememberInnerPages, glideTo: glideInnerPagesTo } =
+  usePaneGlide(innerPagesEl);
 
 watch([previewedKey, previewedItemKey], () => {
   rememberPages();
@@ -353,28 +408,39 @@ function topFor(pane: HTMLElement, openerCentre: number): number {
     return 0;
   }
   const beside = openerCentre - pane.clientTop - centreOf(firstLink);
-  const lowest = window.innerHeight - VIEWPORT_MARGIN_PX - panel.getBoundingClientRect().top - pane.offsetHeight;
+  const lowest =
+    window.innerHeight - VIEWPORT_MARGIN_PX - panel.getBoundingClientRect().top - pane.offsetHeight;
 
   return Math.max(0, Math.min(beside, lowest));
 }
 
-watch(previewedKey, () => {
-  const pages = pagesEl.value;
-  const panel = panelEl();
-  const name = panel?.querySelector<HTMLElement>('[data-previewed] [data-workspace-name]');
-  if (!pages || !panel || !name) {
-    return;
-  }
-  pages.scrollTop = 0;
-  pagesTop.value = topFor(pages, centreOf(name));
-}, { flush: 'post' });
+watch(
+  previewedKey,
+  () => {
+    const pages = pagesEl.value;
+    const panel = panelEl();
+    const name = panel?.querySelector<HTMLElement>('[data-previewed] [data-workspace-name]');
+    if (!pages || !panel || !name) {
+      return;
+    }
+    pages.scrollTop = 0;
+    pagesTop.value = topFor(pages, centreOf(name));
+  },
+  { flush: 'post' },
+);
 
 /** Measured per entry, before it renders: a keyboard open previews its first workspace before the panel is positioned. */
 function measureThirdPane(): void {
   const pages = pagesEl.value;
   const panel = panelEl();
   if (pages && panel) {
-    fitsThirdPane.value = panel.getBoundingClientRect().left + panel.offsetWidth + pages.offsetWidth + THIRD_PANE_PX + VIEWPORT_MARGIN_PX <= window.innerWidth;
+    fitsThirdPane.value =
+      panel.getBoundingClientRect().left +
+        panel.offsetWidth +
+        pages.offsetWidth +
+        THIRD_PANE_PX +
+        VIEWPORT_MARGIN_PX <=
+      window.innerWidth;
   }
 }
 
@@ -382,17 +448,24 @@ function placeInnerPages(): void {
   const pages = pagesEl.value;
   const opener = pages?.querySelector<HTMLElement>('[data-previewed-item]');
   if (pages && opener && innerPagesEl.value) {
-    innerPagesTop.value = topFor(innerPagesEl.value, pagesTop.value + pages.clientTop - pages.scrollTop + centreOf(opener));
+    innerPagesTop.value = topFor(
+      innerPagesEl.value,
+      pagesTop.value + pages.clientTop - pages.scrollTop + centreOf(opener),
+    );
   }
 }
 
 watch(previewedItemKey, measureThirdPane);
 watch(previewedItemKey, placeInnerPages, { flush: 'post' });
 // After both panes are placed. The pages also grow and shrink when an entry's own pages open under it.
-watch([previewedKey, previewedItemKey], () => {
-  glidePagesTo(pagesTop.value);
-  glideInnerPagesTo(innerPagesTop.value);
-}, { flush: 'post' });
+watch(
+  [previewedKey, previewedItemKey],
+  () => {
+    glidePagesTo(pagesTop.value);
+    glideInnerPagesTo(innerPagesTop.value);
+  },
+  { flush: 'post' },
+);
 
 function moveFocus(event: KeyboardEvent): void {
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -400,7 +473,10 @@ function moveFocus(event: KeyboardEvent): void {
     return;
   }
   event.preventDefault();
-  const links = [...((event.currentTarget as HTMLElement).closest('ul')?.querySelectorAll<HTMLElement>('a') ?? [])];
+  const links = [
+    ...((event.currentTarget as HTMLElement).closest('ul')?.querySelectorAll<HTMLElement>('a') ??
+      []),
+  ];
   links[links.indexOf(event.currentTarget as HTMLElement) + step]?.focus();
 }
 
@@ -425,7 +501,9 @@ async function onPagesKeydown(event: KeyboardEvent, item: AdminMenuItem): Promis
     event.preventDefault();
     previewedItemKey.value = item.key;
     await nextTick();
-    (innerPagesEl.value ?? pagesEl.value?.querySelector('[data-inner-pages]'))?.querySelector('a')?.focus();
+    (innerPagesEl.value ?? pagesEl.value?.querySelector('[data-inner-pages]'))
+      ?.querySelector('a')
+      ?.focus();
     return;
   }
   moveFocus(event);

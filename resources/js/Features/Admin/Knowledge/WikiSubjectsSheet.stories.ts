@@ -17,7 +17,9 @@ const meta = preview.meta({
     open: false,
     itemId: 'item-1',
     kind: KnowledgeItemKind.Material,
-    subjects: [{ id: '3', type: 'institution_type', title: 'Studijų programos komitetas', url: null }],
+    subjects: [
+      { id: '3', type: 'institution_type', title: 'Studijų programos komitetas', url: null },
+    ],
     institutionTypes,
     dutyTypes,
     terms: [{ id: 'item-2', title: 'Kvorumas' }],

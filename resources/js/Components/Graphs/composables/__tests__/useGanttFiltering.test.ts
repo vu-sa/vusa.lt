@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { computed, ref } from 'vue';
 
 import type { GanttSortBy } from '@/Components/Graphs/composables/useGanttSettings';
@@ -35,7 +35,7 @@ function build(hideInternal: boolean) {
 }
 
 describe('useGanttFiltering internal bodies', () => {
-  it('draws VU SA\'s own bodies alongside the rest by default', () => {
+  it("draws VU SA's own bodies alongside the rest by default", () => {
     expect(build(false).filtering.institutions.value).toEqual(['own', 'external']);
   });
 
@@ -55,28 +55,46 @@ describe('useGanttFiltering internal bodies', () => {
 describe('useGanttFiltering sort order', () => {
   const dated = [
     { id: 'b-quiet', name: 'B tyli' },
-    { id: 'a-busy', name: 'A aktyvi', last_activity_at: '2026-10-18T10:00:00Z', next_meeting_date: '2026-11-20T10:00:00Z', last_meeting_date: '2026-09-01T10:00:00Z' },
-    { id: 'c-soon', name: 'C greit', last_activity_at: '2026-10-01T10:00:00Z', next_meeting_date: '2026-10-21T10:00:00Z', last_meeting_date: '2026-10-10T10:00:00Z' },
-    { id: 'd-soon', name: 'D greit', last_activity_at: '2026-10-01T10:00:00Z', next_meeting_date: '2026-10-21T10:00:00Z' },
+    {
+      id: 'a-busy',
+      name: 'A aktyvi',
+      last_activity_at: '2026-10-18T10:00:00Z',
+      next_meeting_date: '2026-11-20T10:00:00Z',
+      last_meeting_date: '2026-09-01T10:00:00Z',
+    },
+    {
+      id: 'c-soon',
+      name: 'C greit',
+      last_activity_at: '2026-10-01T10:00:00Z',
+      next_meeting_date: '2026-10-21T10:00:00Z',
+      last_meeting_date: '2026-10-10T10:00:00Z',
+    },
+    {
+      id: 'd-soon',
+      name: 'D greit',
+      last_activity_at: '2026-10-01T10:00:00Z',
+      next_meeting_date: '2026-10-21T10:00:00Z',
+    },
   ];
 
-  const sorted = (sortBy: GanttSortBy) => useGanttFiltering(
-    {
-      showOnlyWithActivity: () => false,
-      showOnlyWithPublicMeetings: () => false,
-      institutionHasPublicMeetings: () => undefined,
-      showDutyMembers: () => false,
-      sortBy: () => sortBy,
-    },
-    {
-      parsedMeetings: computed(() => []),
-      parsedGaps: computed(() => []),
-      parsedDutyMembers: computed(() => []),
-      parsedInactivePeriods: computed(() => []),
-      institutions: () => dated,
-      institutionNames: () => undefined,
-    },
-  ).institutions.value;
+  const sorted = (sortBy: GanttSortBy) =>
+    useGanttFiltering(
+      {
+        showOnlyWithActivity: () => false,
+        showOnlyWithPublicMeetings: () => false,
+        institutionHasPublicMeetings: () => undefined,
+        showDutyMembers: () => false,
+        sortBy: () => sortBy,
+      },
+      {
+        parsedMeetings: computed(() => []),
+        parsedGaps: computed(() => []),
+        parsedDutyMembers: computed(() => []),
+        parsedInactivePeriods: computed(() => []),
+        institutions: () => dated,
+        institutionNames: () => undefined,
+      },
+    ).institutions.value;
 
   it('sorts by name by default', () => {
     expect(sorted('name')).toEqual(['a-busy', 'b-quiet', 'c-soon', 'd-soon']);

@@ -26,9 +26,12 @@
  * ```
  */
 
-import { ref, computed, watch, onScopeDispose, shallowRef, type Ref } from 'vue';
 import { useLocalStorage, useOnline, useDebounceFn } from '@vueuse/core';
+import { ref, computed, watch, onScopeDispose, shallowRef, type Ref } from 'vue';
 
+import { FacetMerger, type FilterKeyMapper } from '../services/FacetMerger';
+import { FilterUtils } from '../services/FilterUtils';
+import { ErrorUtils, QueryUtils, RecentSearchManager } from '../services/SearchErrorUtils';
 import type {
   SearchStatus,
   SearchError,
@@ -37,9 +40,6 @@ import type {
   BaseSearchPreferences,
   ProcessedSearchResult,
 } from '../types';
-import { FacetMerger, type FilterKeyMapper } from '../services/FacetMerger';
-import { FilterUtils } from '../services/FilterUtils';
-import { ErrorUtils, QueryUtils, RecentSearchManager } from '../services/SearchErrorUtils';
 
 // ============================================================================
 // Types
@@ -48,12 +48,16 @@ import { ErrorUtils, QueryUtils, RecentSearchManager } from '../services/SearchE
 /**
  * Search service interface for base search
  */
-export interface BaseSearchService<TFilters extends BaseSearchFilters, TFacet extends BaseFacet, TResult = unknown> {
+export interface BaseSearchService<
+  TFilters extends BaseSearchFilters,
+  TFacet extends BaseFacet,
+  TResult = unknown,
+> {
   performSearch(
     filters: TFilters,
     perPage: number,
     isLoadMore: boolean,
-    currentPage: number
+    currentPage: number,
   ): Promise<ProcessedSearchResult<TFacet, TResult>>;
 
   loadInitialFacets(): Promise<TFacet[]>;
@@ -125,7 +129,9 @@ export function useBaseSearch<
   // ============================================================================
 
   // Search service (can be set later)
-  const searchService = shallowRef<BaseSearchService<TFilters, TFacet, TResult> | null>(options.searchService);
+  const searchService = shallowRef<BaseSearchService<TFilters, TFacet, TResult> | null>(
+    options.searchService,
+  );
 
   // Core state
   const status = ref<SearchStatus>('idle');
@@ -246,10 +252,7 @@ export function useBaseSearch<
     }
 
     // Validate search
-    const shouldSearch = QueryUtils.shouldSearch(
-      filters.value.query,
-      hasActiveFilters.value,
-    );
+    const shouldSearch = QueryUtils.shouldSearch(filters.value.query, hasActiveFilters.value);
 
     if (!shouldSearch) {
       results.value = [];
@@ -277,8 +280,7 @@ export function useBaseSearch<
       // Update state with results
       if (isLoadMore) {
         results.value = [...results.value, ...result.hits];
-      }
-      else {
+      } else {
         results.value = result.hits;
       }
 
@@ -301,8 +303,7 @@ export function useBaseSearch<
       // Reset retry count on success
       retryCount.value = 0;
       status.value = 'idle';
-    }
-    catch (err) {
+    } catch (err) {
       if (generation !== searchGeneration) return;
       if (!ErrorUtils.isAbortError(err)) {
         handleSearchError(err, `search attempt ${attempt}`);
@@ -313,7 +314,7 @@ export function useBaseSearch<
 
           const delay = ErrorUtils.getRetryDelay(attempt);
           setTimeout(() => {
-            if (generation === searchGeneration) performSearch(isLoadMore, attempt + 1);
+            if (generation === searchGeneration) void performSearch(isLoadMore, attempt + 1);
           }, delay);
           return;
         }
@@ -324,7 +325,7 @@ export function useBaseSearch<
 
   // Debounced search
   const debouncedSearch = useDebounceFn(() => {
-    performSearch(false);
+    void performSearch(false);
   }, debounceDelay);
 
   const search = (newQuery: string, immediate = false) => {
@@ -333,29 +334,27 @@ export function useBaseSearch<
       query.value = '*';
       filters.value = { ...filters.value, query: '*' };
       displayQuery.value = '';
-    }
-    else {
+    } else {
       displayQuery.value = newQuery;
       query.value = newQuery;
       filters.value = { ...filters.value, query: newQuery };
     }
 
     if (immediate) {
-      performSearch(false);
-    }
-    else {
-      debouncedSearch();
+      void performSearch(false);
+    } else {
+      void debouncedSearch();
     }
   };
 
   const loadMore = () => {
     if (status.value === 'idle' && hasMoreResults.value) {
-      performSearch(true);
+      void performSearch(true);
     }
   };
 
   const refresh = () => {
-    performSearch(false);
+    void performSearch(false);
   };
 
   // ============================================================================
@@ -364,7 +363,7 @@ export function useBaseSearch<
 
   const setFilter = <K extends keyof TFilters>(key: K, value: TFilters[K]) => {
     filters.value = { ...filters.value, [key]: value };
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   const toggleFilter = (field: string, value: string | number) => {
@@ -373,8 +372,7 @@ export function useBaseSearch<
     if (Array.isArray(currentValue)) {
       const newValue = FilterUtils.toggleArrayValue(currentValue, value);
       filters.value = { ...filters.value, [field]: newValue };
-    }
-    else {
+    } else {
       // For non-array fields, set or clear
       filters.value = {
         ...filters.value,
@@ -382,12 +380,12 @@ export function useBaseSearch<
       };
     }
 
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   const clearFilters = () => {
     filters.value = FilterUtils.clearFilters(filters.value, defaultFilters);
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   // ============================================================================
@@ -397,7 +395,7 @@ export function useBaseSearch<
   const retrySearch = () => {
     if (error.value?.retryable) {
       clearError();
-      performSearch(false, 1);
+      void performSearch(false, 1);
     }
   };
 
@@ -423,12 +421,10 @@ export function useBaseSearch<
       if (facets.value.length === 0) {
         facets.value = [...initialFacets.value];
       }
-    }
-    catch (err) {
+    } catch (err) {
       console.error('Failed to load initial facets:', err);
       initialFacets.value = [];
-    }
-    finally {
+    } finally {
       if (wasIdle && generation === searchGeneration && status.value === 'loading-facets') {
         status.value = 'idle';
       }

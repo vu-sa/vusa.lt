@@ -1,18 +1,31 @@
 <template>
-  <span v-if="column.key === 'date'" class="tabular-nums">{{ formatDate(new Date((item.start_time ?? 0) * 1000)) }}</span>
+  <span v-if="column.key === 'date'" class="tabular-nums">{{
+    formatDate(new Date((item.start_time ?? 0) * 1000))
+  }}</span>
   <CollectionPrimaryCell
     v-else-if="column.key === 'title'"
     :match="item._searchMatch"
     :title-matches="item._searchTitleMatches"
-    :title="hideInstitution ? item.title : (getSearchTranslation(item, 'institution_name') || item.title)"
+    :title="
+      hideInstitution ? item.title : getSearchTranslation(item, 'institution_name') || item.title
+    "
     :sub="!hideInstitution && titleOmitsDate(item.title) ? item.title : undefined"
     :title-lines="2"
     :href="linkless ? undefined : route('meetings.show', item.id)"
   />
-  <MeetingOutcome v-else-if="column.key === 'status'" :outcome="item" show="completion" show-complete />
+  <MeetingOutcome
+    v-else-if="column.key === 'status'"
+    :outcome="item"
+    show="completion"
+    show-complete
+  />
   <MeetingOutcome v-else-if="column.key === 'alignment'" :outcome="item" show="alignment" />
   <MeetingOutcome v-else-if="column.key === 'outcome'" :outcome="item" show="counts" />
-  <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(timestampOf(column.key)) }}</span>
+  <span
+    v-else-if="column.key === 'created_at' || column.key === 'updated_at'"
+    class="tabular-nums"
+    >{{ formatRecordDate(timestampOf(column.key)) }}</span
+  >
 </template>
 
 <script setup lang="ts">

@@ -8,19 +8,29 @@ import DatedTimeline from './DatedTimeline.vue';
  */
 const meta = preview.meta({
   title: 'Admin UI/Record parts/Dated timeline',
-  component: DatedTimeline as unknown as new () => { $props: { events: { kind: string; date: string; text: string }[]; until?: (event: { kind: string }) => boolean } },
+  component: DatedTimeline as unknown as new () => {
+    $props: {
+      events: { kind: string; date: string; text: string }[];
+      until?: (event: { kind: string }) => boolean;
+    };
+  },
   globals: { surface: 'admin' },
   args: {
     events: [
-      { kind: 'took_over', date: '2024-11-05', text: 'Perėmė darbą iš Chemijos studijų programos komiteto' },
+      {
+        kind: 'took_over',
+        date: '2024-11-05',
+        text: 'Perėmė darbą iš Chemijos studijų programos komiteto',
+      },
       { kind: 'rename', date: '2022-06-30', text: 'Vadinosi „Studijų komitetas“' },
     ],
     until: (event: { kind: string }) => event.kind === 'rename',
   },
-  render: args => ({
+  render: (args) => ({
     components: { DatedTimeline },
     setup: () => ({ args }),
-    template: '<DatedTimeline v-slot="{ event }" v-bind="args"><p class="mt-0.5 text-sm">{{ event.text }}</p></DatedTimeline>',
+    template:
+      '<DatedTimeline v-slot="{ event }" v-bind="args"><p class="mt-0.5 text-sm">{{ event.text }}</p></DatedTimeline>',
   }),
 });
 

@@ -11,8 +11,8 @@
  * @see routes/channels.php (comments.{type}.{id})
  */
 
-import { onUnmounted, ref } from 'vue';
 import type Echo from 'laravel-echo';
+import { onUnmounted, ref } from 'vue';
 
 import type { CommentData } from '@/Types/discussions';
 
@@ -39,7 +39,7 @@ export function useDiscussionChannel(
   const isConnected = ref(false);
 
   let echo: Echo<'reverb'> | null = null;
-  let channel: any = null;
+  let channel: ReturnType<Echo<'reverb'>['join']> | null = null;
   const channelName = `comments.${commentableType}.${commentableId}`;
 
   async function connect() {
@@ -51,11 +51,16 @@ export function useDiscussionChannel(
       const { initEcho } = await import('@/echo');
       echo = initEcho();
 
-      channel = echo.join(channelName)
-        .here((users: DiscussionMember[]) => { members.value = users; })
-        .joining((user: DiscussionMember) => { members.value = [...members.value, user]; })
+      channel = echo
+        .join(channelName)
+        .here((users: DiscussionMember[]) => {
+          members.value = users;
+        })
+        .joining((user: DiscussionMember) => {
+          members.value = [...members.value, user];
+        })
         .leaving((user: DiscussionMember) => {
-          members.value = members.value.filter(member => member.id !== user.id);
+          members.value = members.value.filter((member) => member.id !== user.id);
         })
         .listen('.comment.created', (comment: CommentData) => handlers.onCreated?.(comment))
         .listen('.comment.updated', (comment: CommentData) => handlers.onUpdated?.(comment))
@@ -64,8 +69,7 @@ export function useDiscussionChannel(
         .listen('.comment.poll', (comment: CommentData) => handlers.onPoll?.(comment));
 
       isConnected.value = true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[Reverb] Failed to join discussion channel:', error);
     }
   }

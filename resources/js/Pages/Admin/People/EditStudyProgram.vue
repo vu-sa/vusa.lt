@@ -30,7 +30,6 @@ const props = defineProps<{
   committees: { id: string; name: string }[];
   committeeTypeIds: number[];
   committeeTenantIds: number[];
-  degreeOptions?: Array<{ label: string; value: string }>;
 }>();
 
 function submitForm(form: unknown): void {

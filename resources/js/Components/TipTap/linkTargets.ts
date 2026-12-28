@@ -19,6 +19,10 @@ export interface LinkTargetProvider {
 }
 
 export function linkTargetProvider(editor: Editor | null | undefined): LinkTargetProvider | null {
-  const storage = (editor?.storage as unknown as Record<string, { targets?: LinkTargetProvider } | undefined> | undefined)?.wikiLink;
+  const storage = (
+    editor?.storage as unknown as
+      | Record<string, { targets?: LinkTargetProvider } | undefined>
+      | undefined
+  )?.wikiLink;
   return storage?.targets ?? null;
 }

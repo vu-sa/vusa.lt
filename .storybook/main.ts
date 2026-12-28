@@ -14,19 +14,12 @@ import { storyOrder } from './taxonomy.ts';
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineMain({
-  stories: [
-    '../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)',
-  ],
-  addons: [
-    '@storybook/addon-a11y',
-    '@storybook/addon-docs',
-    '@storybook/addon-vitest',
-  ],
+  stories: ['../resources/js/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
   // Only what stories use: all of public/ would copy the linked uploads (12 GB locally) into every build.
   staticDirs: [
     { from: '../public/images', to: '/images' },
     { from: '../public/logos', to: '/logos' },
-    { from: '../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files', to: '/atkinson' },
   ],
   framework: {
     name: '@storybook/vue3-vite',
@@ -39,15 +32,15 @@ export default defineMain({
   },
   tags: {
     // Advent seasonal stories stay tested and one click away in the sidebar filter menu.
-    'seasonal': {
+    seasonal: {
       defaultFilterSelection: 'exclude',
     },
     // States that differ by a badge or a line, and phone copies: tested, one click away in the filter menu.
-    'variant': {
+    variant: {
       defaultFilterSelection: 'exclude',
       hideFromAutodocs: true,
     },
-    // Dark-mode axe/contrast checks run in `npm run test:storybook`; humans use the Theme toolbar.
+    // Dark-mode axe/contrast checks run in `npx vp run test:storybook`; humans use the Theme toolbar.
     'dark-check': {
       hideFromSidebar: true,
       hideFromAutodocs: true,
@@ -61,7 +54,7 @@ export default defineMain({
   },
 
   async viteFinal(config) {
-    const { mergeConfig } = await import('vite');
+    const { mergeConfig } = await import('vite-plus');
 
     // Aliased mocks must stay source modules: the app's vite.config pre-bundles these packages, and
     // pre-bundled, the mocks froze the translations (new keys showed raw) and became a second
@@ -84,14 +77,25 @@ export default defineMain({
       // builder-vite sets its own server options, so the app config's watch list never reaches
       // it; without this it watches every worktree's vendor/ and runs out of inotify watches.
       server: {
+        // Laravel's plugin would point fonts and images in CSS at a placeholder only Laravel fills in.
+        origin: '',
         watch: {
-          ignored: ['**/.worktrees/**', '**/vendor/**', '**/storage/**', '**/public/**', '**/docs/**', '**/bootstrap/cache/**'],
+          ignored: [
+            '**/.worktrees/**',
+            '**/vendor/**',
+            '**/storage/**',
+            '**/public/**',
+            '**/docs/**',
+            '**/bootstrap/cache/**',
+          ],
         },
       },
     });
     merged.optimizeDeps = {
       ...merged.optimizeDeps,
-      include: (merged.optimizeDeps?.include ?? []).filter((name: string) => !mocked.includes(name)),
+      include: (merged.optimizeDeps?.include ?? []).filter(
+        (name: string) => !mocked.includes(name),
+      ),
     };
 
     return merged;

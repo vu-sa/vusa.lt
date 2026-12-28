@@ -2,18 +2,22 @@
   <!-- Two columns only where both full dates fit beside their buttons. -->
   <div class="grid gap-3 @min-[30rem]/dates:grid-cols-2">
     <div class="min-w-0 space-y-1">
-      <Label :for="`add-start-${idPrefix}`" class="text-xs text-muted-foreground">{{ $t('forms.fields.duty_start_date') }}</Label>
+      <Label :for="`add-start-${idPrefix}`" class="text-xs text-muted-foreground">{{
+        $t('forms.fields.duty_start_date')
+      }}</Label>
       <DatePicker
         :id="`add-start-${idPrefix}`"
         size="sm"
         :model-value="startDate"
         :locale
         :aria-invalid="invalid"
-        @update:model-value="date => emit('update:startDate', toIsoDay(date))"
+        @update:model-value="(date) => emit('update:startDate', toIsoDay(date))"
       />
     </div>
     <div class="min-w-0 space-y-1">
-      <Label :for="`add-end-${idPrefix}`" class="text-xs text-muted-foreground">{{ $t('forms.fields.duty_end_date') }}</Label>
+      <Label :for="`add-end-${idPrefix}`" class="text-xs text-muted-foreground">{{
+        $t('forms.fields.duty_end_date')
+      }}</Label>
       <DatePicker
         :id="`add-end-${idPrefix}`"
         size="sm"
@@ -21,7 +25,7 @@
         :locale
         :aria-invalid="invalid"
         clearable
-        @update:model-value="date => emit('update:endDate', toIsoDay(date) ?? null)"
+        @update:model-value="(date) => emit('update:endDate', toIsoDay(date) ?? null)"
       />
     </div>
   </div>

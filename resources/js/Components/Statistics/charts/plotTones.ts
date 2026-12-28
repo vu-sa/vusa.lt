@@ -7,4 +7,7 @@ export type MarkState = 'good' | 'mid' | 'bad' | 'open';
 /** A state somebody actually chose. */
 export type PlotState = Exclude<MarkState, 'open'>;
 
-export const plotStyle = (tone: PlotTone) => ({ fill: `var(--plot-${tone})`, stroke: `var(--plot-${tone})` });
+export const plotStyle = (tone: PlotTone) => ({
+  fill: `var(--plot-${tone})`,
+  stroke: `var(--plot-${tone})`,
+});

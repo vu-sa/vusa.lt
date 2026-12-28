@@ -24,7 +24,8 @@ const states = {
 
 type State = keyof typeof states;
 
-const rows = (state: State) => state === 'trash' ? quickLinkTrash : state === 'empty' ? [] : quickLinkRows;
+const rows = (state: State) =>
+  state === 'trash' ? quickLinkTrash : state === 'empty' ? [] : quickLinkRows;
 
 /**
  * Website editors use this collection to find and reorder a unit's quick links by language.
@@ -38,7 +39,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     trashRows: quickLinkTrash,
-    props: state => ({
+    props: (state) => ({
       quickLinks: rows(state),
       tenant,
       tenants: [tenant],
@@ -79,8 +80,12 @@ export const TurnOff = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.click((await canvas.findAllByRole('button', { name: 'Keisti būseną: Aktyvi' }))[0]!);
+    await userEvent.click(
+      (await canvas.findAllByRole('button', { name: 'Keisti būseną: Aktyvi' }))[0]!,
+    );
     await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Neaktyvi' }));
-    await expect((await canvas.findAllByRole('button', { name: 'Keisti būseną: Neaktyvi' })).length).toBeGreaterThan(0);
+    await expect(
+      (await canvas.findAllByRole('button', { name: 'Keisti būseną: Neaktyvi' })).length,
+    ).toBeGreaterThan(0);
   },
 });

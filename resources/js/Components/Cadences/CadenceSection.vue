@@ -3,9 +3,18 @@
     <!-- Terms are set up once and rarely touched, so the default is one line saying which apply. -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <p class="text-sm" data-slot="cadence-summary">
-        {{ hasOwn ? $t('cadences.institution.summary_own') : $t('cadences.institution.summary_global') }}
+        {{
+          hasOwn
+            ? $t('cadences.institution.summary_own')
+            : $t('cadences.institution.summary_global')
+        }}
         <span class="text-muted-foreground">
-          · {{ current ? $t('cadences.institution.now', { label: current.label }) : $t('cadences.institution.none_now') }}
+          ·
+          {{
+            current
+              ? $t('cadences.institution.now', { label: current.label })
+              : $t('cadences.institution.none_now')
+          }}
         </span>
       </p>
 
@@ -15,7 +24,12 @@
         :label="hasOwn ? $t('cadences.institution.manage') : $t('cadences.institution.customize')"
         @click="startEditing"
       />
-      <SectionHeaderAction v-else tone="muted" :label="$t('cadences.institution.done')" @click="stopEditing" />
+      <SectionHeaderAction
+        v-else
+        tone="muted"
+        :label="$t('cadences.institution.done')"
+        @click="stopEditing"
+      />
     </div>
 
     <div v-if="editing" class="space-y-3">
@@ -35,7 +49,7 @@
         @edit="crud.startEditing"
         @cancel-edit="crud.reset"
         @cancel-add="onCancelAdd"
-        @create="value => crud.create(value)"
+        @create="(value) => crud.create(value)"
         @update="crud.update"
         @delete="crud.destroy"
       />
@@ -51,16 +65,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Pencil, Plus } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import { FillActionButton, SectionHeaderAction } from '@/Components/Patterns';
 import { entityText } from '@/Utils/entityText';
 
 import CadenceList from './CadenceList.vue';
-import { prefillFrom, useCadenceCrud } from './useCadenceCrud';
-
 import type { CadenceDraft, CadenceRow } from './index';
+import { prefillFrom, useCadenceCrud } from './useCadenceCrud';
 
 const props = defineProps<{
   institutionId: string;
@@ -85,7 +98,10 @@ const applicable = computed(() => (hasOwn.value ? props.ownCadences : props.glob
 const current = computed(() => {
   const today = localToday();
 
-  return applicable.value.find(cadence => cadence.start_date <= today && cadence.end_date >= today) ?? null;
+  return (
+    applicable.value.find((cadence) => cadence.start_date <= today && cadence.end_date >= today) ??
+    null
+  );
 });
 
 function startAdding(): void {
@@ -119,6 +135,8 @@ function onCancelAdd(): void {
 function localToday(): string {
   const now = new Date();
 
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
 }
 </script>

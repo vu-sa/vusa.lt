@@ -2,7 +2,12 @@
   <div class="space-y-2">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <div :class="['flex h-6 w-6 shrink-0 items-center justify-center rounded-full', eventStyle.badgeClass]">
+        <div
+          :class="[
+            'flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+            eventStyle.badgeClass,
+          ]"
+        >
           <component :is="eventStyle.icon" class="h-3.5 w-3.5" :class="eventStyle.iconClass" />
         </div>
         <span class="text-sm font-medium">{{ $t(`activity.event.${entry.event}`) }}</span>
@@ -31,23 +36,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowUpDown, History, Pencil, Plus, Trash2, Users } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { Badge } from '@/Components/ui/badge';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import type { ActivityEntry, ActivityEvent } from '@/Types/activityLog';
 
-import ActivityRelationChange from './ActivityRelationChange.vue';
 import ActivityChangeRow from './ActivityChangeRow.vue';
+import ActivityRelationChange from './ActivityRelationChange.vue';
 
 const props = defineProps<{
   entry: ActivityEntry;
 }>();
 
-const EVENT_STYLES: Record<ActivityEvent, { icon: typeof Plus; badgeClass: string; iconClass: string }> = {
+const EVENT_STYLES: Record<
+  ActivityEvent,
+  { icon: typeof Plus; badgeClass: string; iconClass: string }
+> = {
   created: {
     icon: Plus,
     badgeClass: 'bg-status-success-surface',

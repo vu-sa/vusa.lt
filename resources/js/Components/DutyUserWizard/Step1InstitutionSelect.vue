@@ -4,7 +4,9 @@
     <Transition name="fade" mode="out-in">
       <div v-if="showCreateForm" class="space-y-6 u-panel p-4 sm:p-6">
         <div class="flex items-center gap-3 border-b border-border pb-4">
-          <div class="flex size-9 items-center justify-center rounded-md border border-border bg-muted">
+          <div
+            class="flex size-9 items-center justify-center rounded-md border border-border bg-muted"
+          >
             <Building2 class="size-4 text-foreground" />
           </div>
           <div>
@@ -27,7 +29,9 @@
               :id="`${uid}-name`"
               v-model="http.name.lt"
               :placeholder="$t('pvz. Komunikacijos komitetas')"
-              :class="{ 'border-destructive focus-visible:ring-destructive': createErrors['name.lt'] }"
+              :class="{
+                'border-destructive focus-visible:ring-destructive': createErrors['name.lt'],
+              }"
             />
             <p v-if="createErrors['name.lt']" class="text-xs text-destructive">
               {{ createErrors['name.lt'][0] }}
@@ -40,15 +44,15 @@
               {{ $t('forms.fields.tenant') }} *
             </Label>
             <Select v-model="http.tenant_id">
-              <SelectTrigger :class="{ 'border-destructive focus-visible:ring-destructive': createErrors['tenant_id'] }">
+              <SelectTrigger
+                :class="{
+                  'border-destructive focus-visible:ring-destructive': createErrors['tenant_id'],
+                }"
+              >
                 <SelectValue :placeholder="$t('Pasirinkti padalinį...')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem
-                  v-for="tenant in assignableTenants"
-                  :key="tenant.id"
-                  :value="tenant.id"
-                >
+                <SelectItem v-for="tenant in assignableTenants" :key="tenant.id" :value="tenant.id">
                   {{ tenant.shortname }}
                 </SelectItem>
               </SelectContent>
@@ -66,10 +70,12 @@
                 v-for="type in institutionTypes"
                 :key="type.id"
                 type="button"
-                class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors"
-                :class="http.types.includes(String(type.id))
-                  ? 'border-brand-fill bg-brand-fill text-brand-foreground'
-                  : 'u-control text-foreground'"
+                class="inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors"
+                :class="
+                  http.types.includes(String(type.id))
+                    ? 'border-brand-fill bg-brand-fill text-brand-foreground'
+                    : 'u-control text-foreground'
+                "
                 @click="toggleType(String(type.id))"
               >
                 {{ type.title }}
@@ -85,10 +91,13 @@
             <CollapsibleTrigger as-child>
               <Button variant="ghost" class="w-full justify-between px-3 font-medium">
                 <span class="text-xs">{{ $t('Papildoma informacija') }}</span>
-                <ChevronDown class="size-4 transition-transform" :class="{ 'rotate-180': showAdditionalFields }" />
+                <ChevronDown
+                  class="size-4 transition-transform"
+                  :class="{ 'rotate-180': showAdditionalFields }"
+                />
               </Button>
             </CollapsibleTrigger>
-            <CollapsibleContent class="p-3 pt-0 space-y-4 border-t border-border mt-1">
+            <CollapsibleContent class="mt-1 space-y-4 border-t border-border p-3 pt-0">
               <!-- Short name -->
               <div class="space-y-1.5 pt-2">
                 <Label :for="`${uid}-short-name`">{{ $t('Trumpinys') }}</Label>
@@ -101,7 +110,11 @@
 
               <!-- Email -->
               <div class="space-y-1.5">
-                <Label :for="`${uid}-email`" :class="{ 'text-destructive': createErrors['email'] }">{{ $t('El. paštas') }}</Label>
+                <Label
+                  :for="`${uid}-email`"
+                  :class="{ 'text-destructive': createErrors['email'] }"
+                  >{{ $t('El. paštas') }}</Label
+                >
                 <Input
                   :id="`${uid}-email`"
                   v-model="http.email"
@@ -117,23 +130,19 @@
               <!-- Phone -->
               <div class="space-y-1.5">
                 <Label :for="`${uid}-phone`">{{ $t('Telefonas') }}</Label>
-                <Input
-                  :id="`${uid}-phone`"
-                  v-model="http.phone"
-                  placeholder="+370 600 00000"
-                />
+                <Input :id="`${uid}-phone`" v-model="http.phone" placeholder="+370 600 00000" />
               </div>
             </CollapsibleContent>
           </Collapsible>
         </div>
 
         <!-- Actions -->
-        <div class="flex items-center justify-between pt-4 border-t border-border">
+        <div class="flex items-center justify-between border-t border-border pt-4">
           <Button variant="ghost" :disabled="http.processing" @click="cancelCreate">
             {{ $t('common.cancel') }}
           </Button>
           <Button variant="brand" :disabled="http.processing" @click="createInstitution">
-            <Loader2 v-if="http.processing" class="size-4 mr-2 animate-spin" />
+            <Loader2 v-if="http.processing" class="mr-2 size-4 animate-spin" />
             {{ http.processing ? $t('Kuriama...') : $t('Sukurti ir tęsti') }}
           </Button>
         </div>
@@ -142,19 +151,16 @@
       <!-- Institution List -->
       <div v-else class="space-y-5">
         <!-- Search input -->
-        <SearchField
-          v-model="searchQuery"
-          :placeholder="$t('Ieškoti institucijos...')"
-        />
+        <SearchField v-model="searchQuery" :placeholder="$t('Ieškoti institucijos...')" />
 
         <!-- Results list -->
-        <ScrollArea class="h-[360px] sm:h-[400px] pr-2">
+        <ScrollArea class="h-[360px] pr-2 sm:h-[400px]">
           <div class="space-y-6">
             <!-- Institutions needing attention (prioritized) -->
             <div v-if="filteredAttentionInstitutions.length > 0" class="space-y-3">
               <div class="flex items-center gap-2">
                 <AlertTriangle class="size-4 text-status-attention" />
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-status-attention">
+                <h3 class="text-xs font-semibold tracking-wider text-status-attention uppercase">
                   {{ $t('Reikia dėmesio') }}
                 </h3>
                 <Badge variant="warning" class="tabular-nums">
@@ -167,24 +173,32 @@
                   v-for="institution in filteredAttentionInstitutions"
                   :key="institution.id"
                   type="button"
-                  class="group w-full text-left rounded-lg border border-status-attention-border bg-status-attention-surface/30 p-3.5 sm:p-4 transition-colors hover:bg-status-attention-surface/60 pointer-coarse:py-4"
+                  class="group w-full rounded-lg border border-status-attention-border bg-status-attention-surface/30 p-3.5 text-left transition-colors hover:bg-status-attention-surface/60 sm:p-4 pointer-coarse:py-4"
                   @click="selectInstitution(institution)"
                 >
                   <div class="flex items-center gap-3.5">
-                    <div class="size-11 rounded-md border border-status-attention-border bg-background flex items-center justify-center shrink-0">
+                    <div
+                      class="flex size-11 shrink-0 items-center justify-center rounded-md border border-status-attention-border bg-background"
+                    >
                       <img
                         v-if="institution.logo_url"
                         :src="institution.logo_url"
                         :alt="String(institution.name)"
                         class="size-9 object-contain"
-                      >
+                      />
                       <Building2 v-else class="size-5 text-status-attention" />
                     </div>
-                    <div class="flex-1 min-w-0">
-                      <p class="font-semibold text-sm sm:text-base text-foreground group-hover:text-brand transition-colors truncate">
-                        <InstitutionName :name="getTranslatedValue(institution.name)" :archived="institution.is_active === false" native-title />
+                    <div class="min-w-0 flex-1">
+                      <p
+                        class="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-brand sm:text-base"
+                      >
+                        <InstitutionName
+                          :name="getTranslatedValue(institution.name)"
+                          :archived="institution.is_active === false"
+                          native-title
+                        />
                       </p>
-                      <div class="flex items-center gap-2 mt-1 flex-wrap">
+                      <div class="mt-1 flex flex-wrap items-center gap-2">
                         <Badge v-if="institution.tenant?.shortname" variant="secondary">
                           {{ institution.tenant.shortname }}
                         </Badge>
@@ -193,7 +207,9 @@
                         </Badge>
                       </div>
                     </div>
-                    <ChevronRight class="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight
+                      class="size-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
+                    />
                   </div>
                 </button>
               </div>
@@ -203,7 +219,7 @@
             <div v-if="filteredOtherInstitutions.length > 0" class="space-y-3">
               <div class="flex items-center gap-2">
                 <Building2 class="size-4 text-muted-foreground" />
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h3 class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   {{ entityText('all', 'institution') }}
                 </h3>
                 <Badge variant="secondary" class="tabular-nums">
@@ -216,40 +232,59 @@
                   v-for="institution in filteredOtherInstitutions"
                   :key="institution.id"
                   type="button"
-                  class="group w-full text-left u-panel p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] pointer-coarse:py-4"
+                  class="group w-full u-panel p-3.5 text-left transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] sm:p-4 pointer-coarse:py-4"
                   @click="selectInstitution(institution)"
                 >
                   <div class="flex items-center gap-3.5">
-                    <div class="size-11 rounded-md border border-border bg-muted flex items-center justify-center shrink-0">
+                    <div
+                      class="flex size-11 shrink-0 items-center justify-center rounded-md border border-border bg-muted"
+                    >
                       <img
                         v-if="institution.logo_url"
                         :src="institution.logo_url"
                         :alt="String(institution.name)"
                         class="size-9 object-contain"
-                      >
+                      />
                       <Building2 v-else class="size-5 text-muted-foreground" />
                     </div>
-                    <div class="flex-1 min-w-0">
-                      <p class="font-semibold text-sm sm:text-base text-foreground group-hover:text-brand transition-colors truncate">
-                        <InstitutionName :name="getTranslatedValue(institution.name)" :archived="institution.is_active === false" native-title />
+                    <div class="min-w-0 flex-1">
+                      <p
+                        class="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-brand sm:text-base"
+                      >
+                        <InstitutionName
+                          :name="getTranslatedValue(institution.name)"
+                          :archived="institution.is_active === false"
+                          native-title
+                        />
                       </p>
-                      <div class="flex items-center gap-2 mt-1 flex-wrap">
+                      <div class="mt-1 flex flex-wrap items-center gap-2">
                         <Badge v-if="institution.tenant?.shortname" variant="secondary">
                           {{ institution.tenant.shortname }}
                         </Badge>
-                        <Badge v-if="(institution as { is_external?: boolean }).is_external" variant="outline">
+                        <Badge
+                          v-if="(institution as { is_external?: boolean }).is_external"
+                          variant="outline"
+                        >
                           {{ $t('forms.fields.external_duty_badge') }}
                         </Badge>
-                        <span v-if="institution.duties?.length" class="text-xs text-muted-foreground flex items-center gap-1">
+                        <span
+                          v-if="institution.duties?.length"
+                          class="flex items-center gap-1 text-xs text-muted-foreground"
+                        >
                           <Users class="size-3" />
                           {{ institution.duties.length }} {{ $t('pareigybės') }}
                         </span>
-                        <span v-if="getLongStayingUsersCount(institution) > 0" class="text-xs text-muted-foreground">
+                        <span
+                          v-if="getLongStayingUsersCount(institution) > 0"
+                          class="text-xs text-muted-foreground"
+                        >
                           {{ $t('Ilgai esančių:') }} {{ getLongStayingUsersCount(institution) }}
                         </span>
                       </div>
                     </div>
-                    <ChevronRight class="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight
+                      class="size-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
+                    />
                   </div>
                 </button>
               </div>
@@ -267,9 +302,9 @@
         </ScrollArea>
 
         <!-- Create new institution button -->
-        <div v-if="canCreateInstitution" class="pt-4 border-t border-border">
+        <div v-if="canCreateInstitution" class="border-t border-border pt-4">
           <Button variant="outline" class="w-full" @click="openCreateForm">
-            <Plus class="size-4 mr-2" />
+            <Plus class="mr-2 size-4" />
             {{ $t('Sukurti naują instituciją') }}
           </Button>
         </div>
@@ -279,10 +314,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject, useId } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { usePage, useHttp } from '@inertiajs/vue3';
-import { toast } from 'vue-sonner';
 import {
   Building2,
   ChevronRight,
@@ -292,19 +324,28 @@ import {
   ChevronDown,
   Loader2,
 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref, computed, inject, useId } from 'vue';
+import { toast } from 'vue-sonner';
 
 import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
-import SearchField from '@/Components/Shared/SearchField.vue';
-import { Input } from '@/Components/ui/input';
-import { Button } from '@/Components/ui/button';
-import { Badge } from '@/Components/ui/badge';
-import { ScrollArea } from '@/Components/ui/scroll-area';
-import { Label } from '@/Components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
-import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import SearchField from '@/Components/Shared/SearchField.vue';
+import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
+import { ScrollArea } from '@/Components/ui/scroll-area';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import type { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { entityText } from '@/Utils/entityText';
 
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';
@@ -361,9 +402,13 @@ const getInstitutionStatus = (institution: App.Entities.Institution) => {
     return { needsAttention: true, reason: 'no_duties', label: entityText('none', 'duty') };
   }
 
-  const emptyDuties = duties.filter(d => !d.current_or_upcoming_users?.length);
+  const emptyDuties = duties.filter((d) => !d.current_or_upcoming_users?.length);
   if (emptyDuties.length > 0) {
-    return { needsAttention: true, reason: 'empty_duties', label: `${$t('Tuščių pareigybių: ')}${emptyDuties.length}` };
+    return {
+      needsAttention: true,
+      reason: 'empty_duties',
+      label: `${$t('Tuščių pareigybių: ')}${emptyDuties.length}`,
+    };
   }
 
   return { needsAttention: false, reason: null, label: null };
@@ -392,7 +437,7 @@ const getLongStayingUsersCount = (institution: App.Entities.Institution): number
 // Institutions that need attention (prioritized)
 const institutionsNeedingAttention = computed(() => {
   return props.institutions
-    .filter(i => getInstitutionStatus(i).needsAttention)
+    .filter((i) => getInstitutionStatus(i).needsAttention)
     .sort((a, b) => {
       const priority: Record<string, number> = { no_duties: 0, empty_duties: 1 };
       const aStatus = getInstitutionStatus(a);
@@ -402,24 +447,29 @@ const institutionsNeedingAttention = computed(() => {
 });
 
 const otherInstitutions = computed(() => {
-  const attentionIds = new Set(institutionsNeedingAttention.value.map(i => i.id));
-  return props.institutions.filter(i => !attentionIds.has(i.id));
+  const attentionIds = new Set(institutionsNeedingAttention.value.map((i) => i.id));
+  return props.institutions.filter((i) => !attentionIds.has(i.id));
 });
 
 const filterBySearch = (institutions: App.Entities.Institution[]) => {
   if (!searchQuery.value) return institutions;
   const query = searchQuery.value.toLowerCase();
-  return institutions.filter(i =>
-    i.name?.toString().toLowerCase().includes(query)
-    || i.short_name?.toString().toLowerCase().includes(query));
+  return institutions.filter(
+    (i) =>
+      i.name?.toString().toLowerCase().includes(query) ||
+      i.short_name?.toString().toLowerCase().includes(query),
+  );
 };
 
-const filteredAttentionInstitutions = computed(() => filterBySearch(institutionsNeedingAttention.value));
+const filteredAttentionInstitutions = computed(() =>
+  filterBySearch(institutionsNeedingAttention.value),
+);
 const filteredOtherInstitutions = computed(() => filterBySearch(otherInstitutions.value));
 
-const hasResults = computed(() =>
-  filteredAttentionInstitutions.value.length > 0
-  || filteredOtherInstitutions.value.length > 0);
+const hasResults = computed(
+  () =>
+    filteredAttentionInstitutions.value.length > 0 || filteredOtherInstitutions.value.length > 0,
+);
 
 const context = inject(DUTY_WIZARD_CONTEXT, undefined);
 
@@ -441,8 +491,7 @@ const toggleType = (typeId: string) => {
   const idx = http.types.indexOf(typeId);
   if (idx === -1) {
     http.types.push(typeId);
-  }
-  else {
+  } else {
     http.types.splice(idx, 1);
   }
 };
@@ -477,7 +526,12 @@ const createInstitution = () => {
 
   http.post(route('api.v1.admin.institutions.store'), {
     onSuccess: (response: unknown) => {
-      const res = response as { data?: { institution?: App.Entities.Institution }; institution?: App.Entities.Institution } | undefined;
+      const res = response as
+        | {
+            data?: { institution?: App.Entities.Institution };
+            institution?: App.Entities.Institution;
+          }
+        | undefined;
       const institution = res?.data?.institution ?? res?.institution;
       if (institution) {
         addInstitution?.(institution);
@@ -498,7 +552,9 @@ const createInstitution = () => {
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .fade-enter-from {

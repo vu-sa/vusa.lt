@@ -15,7 +15,9 @@
               ? 'grid-cols-[auto_minmax(0,1fr)] data-[controls-layout=beside]:grid-cols-[auto_minmax(0,1fr)_auto]'
               : 'grid-cols-[minmax(0,1fr)] data-[controls-layout=beside]:grid-cols-[minmax(0,1fr)_auto]',
             // Flexible outer tracks centre the eyebrow/title/subtitle stack against a taller identity without stretching the gaps between them.
-            hasInlineCompactFacts() ? 'grid-rows-[1fr_auto_auto_auto_1fr] data-[controls-layout=beside]:grid-rows-[1fr_auto_auto_auto_1fr_auto]' : 'grid-rows-[1fr_auto_auto_auto_1fr]',
+            hasInlineCompactFacts()
+              ? 'grid-rows-[1fr_auto_auto_auto_1fr] data-[controls-layout=beside]:grid-rows-[1fr_auto_auto_auto_1fr_auto]'
+              : 'grid-rows-[1fr_auto_auto_auto_1fr]',
           ]"
           data-controls-layout="stacked"
           data-slot="record-identity"
@@ -28,8 +30,20 @@
           </div>
 
           <!-- Rows of their own: the buttons centre on the title alone, and an expanding description never moves them. -->
-          <p :class="['row-start-2 flex min-w-0 items-center gap-2 text-xs u-caps', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
-            <component :is="eyebrowIcon ?? entityDefinition?.icon" v-if="eyebrowIcon || entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
+          <p
+            :class="[
+              'row-start-2 flex min-w-0 items-center gap-2 text-xs u-caps',
+              mainColumn(),
+              eyebrowClass,
+            ]"
+            data-slot="record-eyebrow"
+          >
+            <component
+              :is="eyebrowIcon ?? entityDefinition?.icon"
+              v-if="eyebrowIcon || entityDefinition"
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
             {{ eyebrow ?? $t(resolvedEntityLabel) }}
             <span v-if="eyebrowSrLabel" class="sr-only">{{ eyebrowSrLabel }}</span>
             <template v-if="eyebrowSuffix">
@@ -47,7 +61,12 @@
               titleVoice === 'sentence'
                 ? 'leading-tight font-semibold tracking-tight'
                 : 'u-display leading-[1.12] tracking-[0.02em]',
-              titleSize === 'large' ? [$slots.identity ? 'text-2xl' : 'text-[1.75rem]', 'sm:text-[2.125rem] xl:text-[2.5rem]'] : 'text-2xl sm:text-3xl',
+              titleSize === 'large'
+                ? [
+                    $slots.identity ? 'text-2xl' : 'text-[1.75rem]',
+                    'sm:text-[2.125rem] xl:text-[2.5rem]',
+                  ]
+                : 'text-2xl sm:text-3xl',
               titleSize === 'default' && titleVoice === 'display' && 'xl:text-[2.125rem]',
               titleExpanded ? undefined : 'line-clamp-3',
               navigation ? 'mt-3' : 'mt-1.5',
@@ -71,17 +90,28 @@
             >
               {{ titleExpanded ? $t('common.show_less') : $t('common.show_more') }}
             </button>
-            <div v-if="$slots.subtitle" class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden" data-slot="record-subtitle">
+            <div
+              v-if="$slots.subtitle"
+              class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden"
+              data-slot="record-subtitle"
+            >
               <slot name="subtitle" />
             </div>
 
-            <div v-if="$slots.lead" class="mt-3 max-w-3xl text-sm text-muted-foreground" data-slot="record-lead">
+            <div
+              v-if="$slots.lead"
+              class="mt-3 max-w-3xl text-sm text-muted-foreground"
+              data-slot="record-lead"
+            >
               <slot name="lead" />
             </div>
           </div>
 
           <!-- Pin the stacked group below the heading so it never fills the empty first row. -->
-          <div class="col-span-full row-start-6 mt-5 flex flex-wrap items-center gap-2 empty:hidden group-data-[controls-layout=beside]/record-header:contents" data-slot="record-controls">
+          <div
+            class="col-span-full row-start-6 mt-5 flex flex-wrap items-center gap-2 group-data-[controls-layout=beside]/record-header:contents empty:hidden"
+            data-slot="record-controls"
+          >
             <div
               v-if="navigation"
               ref="navigationElement"
@@ -128,7 +158,9 @@
               :class="[
                 'flex flex-wrap items-center gap-2 empty:hidden',
                 'group-data-[controls-layout=beside]/record-header:row-start-3 group-data-[controls-layout=beside]/record-header:justify-end group-data-[controls-layout=beside]/record-header:self-center',
-                navigation ? 'group-data-[controls-layout=beside]/record-header:mt-3' : 'group-data-[controls-layout=beside]/record-header:mt-1.5',
+                navigation
+                  ? 'group-data-[controls-layout=beside]/record-header:mt-3'
+                  : 'group-data-[controls-layout=beside]/record-header:mt-1.5',
                 controlsColumn(),
               ]"
               data-slot="record-actions"
@@ -136,9 +168,17 @@
               <slot v-if="primaryAction" name="primary-action" :action="primaryAction">
                 <ActionControl :action="primaryAction" primary @select="emit('action', $event)" />
               </slot>
-              <RecordNextActions v-if="actionsPlacement === 'title'" :actions="nextActions" :fill="fillActions" />
+              <RecordNextActions
+                v-if="actionsPlacement === 'title'"
+                :actions="nextActions"
+                :fill="fillActions"
+              />
               <slot name="actions" />
-              <RecordActionMenu :actions="menuActions" trigger-size="default" @select="selectOverflow" />
+              <RecordActionMenu
+                :actions="menuActions"
+                trigger-size="default"
+                @select="selectOverflow"
+              />
             </div>
           </div>
           <RecordFactStrip
@@ -152,7 +192,7 @@
             ]"
           >
             <template
-              v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
+              v-for="fact in allFacts.filter((item) => Boolean($slots[slotOf(item)]))"
               :key="fact.key"
               #[`fact-${fact.key}`]="slotProps"
             >
@@ -162,19 +202,41 @@
         </div>
       </header>
 
-      <RecordFactStrip v-if="allFacts.length && !hasInlineCompactFacts()" :facts="allFacts" :density="factsDensity" class="mt-5">
+      <RecordFactStrip
+        v-if="allFacts.length && !hasInlineCompactFacts()"
+        :facts="allFacts"
+        :density="factsDensity"
+        class="mt-5"
+      >
         <template
-          v-for="fact in allFacts.filter(item => Boolean($slots[slotOf(item)]))"
+          v-for="fact in allFacts.filter((item) => Boolean($slots[slotOf(item)]))"
           :key="fact.key"
           #[`fact-${fact.key}`]="slotProps"
         >
           <slot :name="slotOf(fact)" v-bind="slotProps" />
-          <span v-if="factsDensity === 'default' && fact.key === 'status' && fact.detail" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">{{ fact.detail }}</span>
+          <span
+            v-if="factsDensity === 'default' && fact.key === 'status' && fact.detail"
+            class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground"
+            data-slot="fact-detail"
+            >{{ fact.detail }}</span
+          >
         </template>
       </RecordFactStrip>
 
-      <div v-if="(actionsPlacement === 'below' && !inlineBodyActions()) || (actionsPlacement === 'content' && (nextActions.length || $slots['next-actions']))" :class="[hasInlineCompactFacts() ? 'mt-5' : 'mt-3', 'empty:hidden']" data-slot="record-next-actions">
-        <RecordNextActions layout="strip" :only="actionsPlacement === 'content' ? 'steps' : undefined" :actions="nextActions" :fill="actionsPlacement === 'content' ? [] : fillActions">
+      <div
+        v-if="
+          (actionsPlacement === 'below' && !inlineBodyActions()) ||
+          (actionsPlacement === 'content' && (nextActions.length || $slots['next-actions']))
+        "
+        :class="[hasInlineCompactFacts() ? 'mt-5' : 'mt-3', 'empty:hidden']"
+        data-slot="record-next-actions"
+      >
+        <RecordNextActions
+          layout="strip"
+          :only="actionsPlacement === 'content' ? 'steps' : undefined"
+          :actions="nextActions"
+          :fill="actionsPlacement === 'content' ? [] : fillActions"
+        >
           <template v-if="$slots['next-actions']" #default>
             <slot name="next-actions" />
           </template>
@@ -201,22 +263,34 @@
       <!-- The phone selector and desktop tabs share the same section state. -->
       <div
         v-if="hasTabs"
-        :class="[STICKY_UNDER_CHROME_CLASS, 'mt-7 border-b border-border bg-transparent py-3 md:hidden']"
+        :class="[
+          STICKY_UNDER_CHROME_CLASS,
+          'mt-7 border-b border-border bg-transparent py-3 md:hidden',
+        ]"
         data-slot="record-section-switcher"
       >
         <label :for="switcherId" class="mb-1.5 block text-2xs u-caps text-muted-foreground">
           {{ $t('Rodyti') }}
         </label>
-        <NativeSelect :id="switcherId" :model-value="mobileSection" :options="switcherOptions" @update:model-value="pickMobileSection" @change="selectSection(($event.target as HTMLSelectElement).value)" />
+        <NativeSelect
+          :id="switcherId"
+          :model-value="mobileSection"
+          :options="switcherOptions"
+          @update:model-value="pickMobileSection"
+          @change="selectSection(($event.target as HTMLSelectElement).value)"
+        />
       </div>
 
-      <div :class="$slots.aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10' : undefined">
+      <div
+        :class="$slots.aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10' : undefined"
+      >
         <!-- At least a screen tall below the tabs, so a short section never pulls the page up under the reader;
              the comments count towards it, so they follow the first section instead of a screen below it. -->
         <div
           :class="[
             'min-w-0',
-            hasTabs && 'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-var(--record-band-height,0px)-0.5rem)]',
+            hasTabs &&
+              'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-var(--record-band-height,0px)-0.5rem)]',
             inlineBodyActions() && 'mt-12',
           ]"
           :style="hasTabs ? { '--record-band-height': `${strip?.height ?? 0}px` } : undefined"
@@ -230,7 +304,11 @@
             </RecordNextActions>
           </div>
           <div
-            :class="[!inlineBodyActions() && RECORD_BODY_GAP_CLASS, 'space-y-10', sectionLayout !== 'stacked' && 'md:space-y-0']"
+            :class="[
+              !inlineBodyActions() && RECORD_BODY_GAP_CLASS,
+              'space-y-10',
+              sectionLayout !== 'stacked' && 'md:space-y-0',
+            ]"
             data-slot="record-sections"
           >
             <section
@@ -238,12 +316,20 @@
               :id="`record-panel-${recordId}-${section.value}`"
               :key="section.value"
               :class="[
-                sectionLayout === 'stacked' ? undefined : section.value === currentSection ? 'md:block' : 'md:hidden',
+                sectionLayout === 'stacked'
+                  ? undefined
+                  : section.value === currentSection
+                    ? 'md:block'
+                    : 'md:hidden',
                 hasTabs && section.value !== mobileSection && 'max-md:hidden',
                 'scroll-mt-[calc(var(--shell-chrome-height,0px)+1rem)]',
               ]"
               :role="hasTabs && isDesktop ? 'tabpanel' : undefined"
-              :aria-labelledby="hasTabs && isDesktop ? `record-tab-${recordId}-${section.value}` : `record-section-${recordId}-${section.value}`"
+              :aria-labelledby="
+                hasTabs && isDesktop
+                  ? `record-tab-${recordId}-${section.value}`
+                  : `record-section-${recordId}-${section.value}`
+              "
             >
               <h2
                 v-if="!section.hideHeading"
@@ -254,7 +340,12 @@
                   hasTabs && 'max-md:sr-only',
                 ]"
               >
-                <component :is="section.icon" v-if="section.icon" class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <component
+                  :is="section.icon"
+                  v-if="section.icon"
+                  class="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 {{ section.label }}
               </h2>
               <slot :name="section.value" :tabbed="hasTabs" />
@@ -276,7 +367,13 @@
         </div>
 
         <!-- The shell's sticky chrome sits inside the same scroll area, so offset by its height. -->
-        <aside v-if="$slots.aside" :class="[inlineBodyActions() ? 'mt-12' : 'mt-8', 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:self-start']">
+        <aside
+          v-if="$slots.aside"
+          :class="[
+            inlineBodyActions() ? 'mt-12' : 'mt-8',
+            'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:self-start',
+          ]"
+        >
           <slot name="aside" />
         </aside>
       </div>
@@ -295,24 +392,33 @@
 </template>
 
 <script setup lang="ts">
-import type { Component } from 'vue';
-import { computed, nextTick, provide, ref, useId, useSlots, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
+import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 import { useResizeObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
+import type { Component } from 'vue';
+import { computed, nextTick, provide, ref, useId, useSlots, watch } from 'vue';
 
-import { useAtLeast } from '@/Composables/useAtLeast';
-import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
+import {
+  RecordFactStrip,
+  RecordNextActions,
+  TabStrip,
+  type RecordFact,
+  type RecordNextAction,
+} from '@/Components/Patterns';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
-import { RECORD_BODY_GAP_CLASS, STICKY_UNDER_CHROME_CLASS } from '@/Components/Patterns/sectionSpacing';
-import { RecordFactStrip, RecordNextActions, TabStrip, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
+import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
+import {
+  RECORD_BODY_GAP_CLASS,
+  STICKY_UNDER_CHROME_CLASS,
+} from '@/Components/Patterns/sectionSpacing';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import type { StatusPresentation } from '@/Constants/statusIcons';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 import ActionControl from './RecordPageAction.vue';
 
@@ -338,72 +444,75 @@ export interface RecordNavigationContext {
   label?: string;
 }
 
-const props = withDefaults(defineProps<{
-  title: string;
-  entityType: string;
-  /** Names a type that has no `ModelEnum` entry (support requests). */
-  entityLabel?: string;
-  /** Replaces the entity's name in the eyebrow, e.g. an institution's type. */
-  eyebrow?: string;
-  eyebrowSuffix?: string | null;
-  eyebrowIcon?: Component;
-  eyebrowClass?: string;
-  /** Says what the eyebrow's colour means. */
-  eyebrowSrLabel?: string;
-  status?: StatusPresentation;
-  /** What the status rests on, in a few words beside it. */
-  statusDetail?: string | null;
-  /** Links that part of `statusDetail`; compact facts only. */
-  statusDetailLink?: RecordFact['detailLink'];
-  statusLabel?: string;
-  facts?: RecordFact[];
-  /** 'compact': one-line cards as wide as their content. */
-  factsDensity?: 'default' | 'compact';
-  sections?: RecordPageSection[];
-  sectionLayout?: 'auto' | 'stacked';
-  /** The header’s brand action, including when a custom primary-action slot renders it. */
-  primaryAction?: RecordAction;
-  /** Steps the record needs, beside the primary action. */
-  nextActions?: RecordNextAction[];
-  /** Optional additions, gathered behind "+ Pridėti" beside the title. */
-  fillActions?: RecordNextAction[];
-  /** 'below': steps and additions are named in a row under the facts; 'content': the page places that row in a section itself. */
-  actionsPlacement?: 'title' | 'below' | 'content';
-  overflowActions?: RecordAction[];
-  navigation?: RecordNavigationContext;
-  /** Adds "Pakeitimų istorija" to ⋯: rarely needed, so it never takes room in the page. */
-  historySubject?: { type: string; id: string };
-  /** Long sentence titles (agenda items) read better unshouted than in the display face. */
-  titleVoice?: 'display' | 'sentence';
-  titleSize?: 'default' | 'large';
-  /** Query key (e.g. `tab`) that records the open section, so a tab change is a step back can undo. */
-  sectionQueryKey?: string;
-}>(), {
-  entityLabel: undefined,
-  eyebrow: undefined,
-  eyebrowSuffix: undefined,
-  eyebrowIcon: undefined,
-  eyebrowClass: 'text-brand',
-  eyebrowSrLabel: undefined,
-  status: undefined,
-  statusDetail: undefined,
-  statusDetailLink: undefined,
-  statusLabel: undefined,
-  facts: () => [],
-  factsDensity: 'default',
-  sections: () => [],
-  sectionLayout: 'auto',
-  primaryAction: undefined,
-  nextActions: () => [],
-  fillActions: () => [],
-  actionsPlacement: 'title',
-  overflowActions: () => [],
-  navigation: undefined,
-  historySubject: undefined,
-  titleVoice: 'display',
-  titleSize: 'default',
-  sectionQueryKey: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    entityType: string;
+    /** Names a type that has no `ModelEnum` entry (support requests). */
+    entityLabel?: string;
+    /** Replaces the entity's name in the eyebrow, e.g. an institution's type. */
+    eyebrow?: string;
+    eyebrowSuffix?: string | null;
+    eyebrowIcon?: Component;
+    eyebrowClass?: string;
+    /** Says what the eyebrow's colour means. */
+    eyebrowSrLabel?: string;
+    status?: StatusPresentation;
+    /** What the status rests on, in a few words beside it. */
+    statusDetail?: string | null;
+    /** Links that part of `statusDetail`; compact facts only. */
+    statusDetailLink?: RecordFact['detailLink'];
+    statusLabel?: string;
+    facts?: RecordFact[];
+    /** 'compact': one-line cards as wide as their content. */
+    factsDensity?: 'default' | 'compact';
+    sections?: RecordPageSection[];
+    sectionLayout?: 'auto' | 'stacked';
+    /** The header’s brand action, including when a custom primary-action slot renders it. */
+    primaryAction?: RecordAction;
+    /** Steps the record needs, beside the primary action. */
+    nextActions?: RecordNextAction[];
+    /** Optional additions, gathered behind "+ Pridėti" beside the title. */
+    fillActions?: RecordNextAction[];
+    /** 'below': steps and additions are named in a row under the facts; 'content': the page places that row in a section itself. */
+    actionsPlacement?: 'title' | 'below' | 'content';
+    overflowActions?: RecordAction[];
+    navigation?: RecordNavigationContext;
+    /** Adds "Pakeitimų istorija" to ⋯: rarely needed, so it never takes room in the page. */
+    historySubject?: { type: string; id: string };
+    /** Long sentence titles (agenda items) read better unshouted than in the display face. */
+    titleVoice?: 'display' | 'sentence';
+    titleSize?: 'default' | 'large';
+    /** Query key (e.g. `tab`) that records the open section, so a tab change is a step back can undo. */
+    sectionQueryKey?: string;
+  }>(),
+  {
+    entityLabel: undefined,
+    eyebrow: undefined,
+    eyebrowSuffix: undefined,
+    eyebrowIcon: undefined,
+    eyebrowClass: 'text-brand',
+    eyebrowSrLabel: undefined,
+    status: undefined,
+    statusDetail: undefined,
+    statusDetailLink: undefined,
+    statusLabel: undefined,
+    facts: () => [],
+    factsDensity: 'default',
+    sections: () => [],
+    sectionLayout: 'auto',
+    primaryAction: undefined,
+    nextActions: () => [],
+    fillActions: () => [],
+    actionsPlacement: 'title',
+    overflowActions: () => [],
+    navigation: undefined,
+    historySubject: undefined,
+    titleVoice: 'display',
+    titleSize: 'default',
+    sectionQueryKey: undefined,
+  },
+);
 
 const emit = defineEmits<{
   action: [key: string];
@@ -412,11 +521,19 @@ const emit = defineEmits<{
 const slots = useSlots();
 // Functions, not computeds: slots are not reactive, and a page's `v-if` slot comes and goes.
 const mainColumn = () => (slots.identity ? 'col-start-2' : 'col-start-1');
-const controlsColumn = () => (slots.identity ? 'group-data-[controls-layout=beside]/record-header:col-start-3' : 'group-data-[controls-layout=beside]/record-header:col-start-2');
-const hasInlineCompactFacts = () => Boolean(slots.identity) && props.factsDensity === 'compact' && allFacts.value.length > 0;
-const inlineBodyActions = () => props.actionsPlacement === 'below' && !hasTabs.value && Boolean(slots.aside);
+const controlsColumn = () =>
+  slots.identity
+    ? 'group-data-[controls-layout=beside]/record-header:col-start-3'
+    : 'group-data-[controls-layout=beside]/record-header:col-start-2';
+const hasInlineCompactFacts = () =>
+  Boolean(slots.identity) && props.factsDensity === 'compact' && allFacts.value.length > 0;
+const inlineBodyActions = () =>
+  props.actionsPlacement === 'below' && !hasTabs.value && Boolean(slots.aside);
 
-provide(QUIET_EMPTY_STATE_KEY, computed(() => Boolean(props.primaryAction)));
+provide(
+  QUIET_EMPTY_STATE_KEY,
+  computed(() => Boolean(props.primaryAction)),
+);
 
 const recordId = useId();
 const currentSection = defineModel<string>('section', { default: '' });
@@ -428,8 +545,15 @@ if (!currentSection.value && props.sections.length) {
 
 // A deep link (`?tab=files`) opens that section, whatever the page would start on.
 if (props.sectionQueryKey) {
-  const linked = new URL(usePage().url || window.location.href, window.location.origin).searchParams.get(props.sectionQueryKey);
-  if (linked && linked !== currentSection.value && props.sections.some(section => section.value === linked)) {
+  const linked = new URL(
+    usePage().url || window.location.href,
+    window.location.origin,
+  ).searchParams.get(props.sectionQueryKey);
+  if (
+    linked &&
+    linked !== currentSection.value &&
+    props.sections.some((section) => section.value === linked)
+  ) {
     currentSection.value = linked;
   }
 }
@@ -437,27 +561,37 @@ if (props.sectionQueryKey) {
 const isDesktop = useAtLeast('md');
 const switcherId = useId();
 // A link to a section other than the first (`?tab=`) opens just that section on a phone too.
-const mobileSection = computed({ get: () => currentSection.value, set: (value) => {
-  currentSection.value = value;
-} });
+const mobileSection = computed({
+  get: () => currentSection.value,
+  set: (value) => {
+    currentSection.value = value;
+  },
+});
 const switcherOptions = computed(() => [
-  ...props.sections.map(section => ({
+  ...props.sections.map((section) => ({
     value: section.value,
     label: section.count ? `${section.label} · ${section.count}` : section.label,
   })),
 ]);
 
-watch(() => props.sections, (sections) => {
-  if (!sections.some(section => section.value === mobileSection.value)) {
-    const fallback = sections[0]?.value ?? '';
-    if (props.sectionQueryKey) {
-      const url = new URL(page.url || window.location.href, window.location.origin);
-      url.searchParams.delete(props.sectionQueryKey);
-      router.replace({ url: `${url.pathname}${url.search}${url.hash}`, preserveState: true, preserveScroll: true });
+watch(
+  () => props.sections,
+  (sections) => {
+    if (!sections.some((section) => section.value === mobileSection.value)) {
+      const fallback = sections[0]?.value ?? '';
+      if (props.sectionQueryKey) {
+        const url = new URL(page.url || window.location.href, window.location.origin);
+        url.searchParams.delete(props.sectionQueryKey);
+        router.replace({
+          url: `${url.pathname}${url.search}${url.hash}`,
+          preserveState: true,
+          preserveScroll: true,
+        });
+      }
+      currentSection.value = fallback;
     }
-    currentSection.value = fallback;
-  }
-});
+  },
+);
 
 // --- The open section in the URL: each tab change is a history entry --------------------------
 
@@ -467,9 +601,13 @@ const sectionInUrl = (url: string) => {
   if (!props.sectionQueryKey) {
     return null;
   }
-  const value = new URL(url || window.location.href, window.location.origin).searchParams.get(props.sectionQueryKey);
+  const value = new URL(url || window.location.href, window.location.origin).searchParams.get(
+    props.sectionQueryKey,
+  );
 
-  return props.sections.some(section => section.value === value) ? value : props.sections[0]?.value ?? null;
+  return props.sections.some((section) => section.value === value)
+    ? value
+    : (props.sections[0]?.value ?? null);
 };
 
 /** A section the reader picked: shown, and remembered as a step in the browser history. */
@@ -491,18 +629,30 @@ const recordSection = (value: string) => {
 };
 
 // Back and forward restore the URL; follow it without pushing again.
-watch(() => page.url, (url, previous) => {
-  const requested = props.sectionQueryKey ? new URL(url || window.location.href, window.location.origin).searchParams.get(props.sectionQueryKey) : null;
-  if (requested && !props.sections.some(section => section.value === requested)) {
-    const normalized = new URL(url || window.location.href, window.location.origin);
-    normalized.searchParams.delete(props.sectionQueryKey!);
-    router.replace({ url: `${normalized.pathname}${normalized.search}${normalized.hash}`, preserveState: true, preserveScroll: true });
-  }
-  const value = sectionInUrl(url);
-  if ((previous !== undefined || requested !== null) && value && value !== currentSection.value) {
-    currentSection.value = value;
-  }
-}, { immediate: true });
+watch(
+  () => page.url,
+  (url, previous) => {
+    const requested = props.sectionQueryKey
+      ? new URL(url || window.location.href, window.location.origin).searchParams.get(
+          props.sectionQueryKey,
+        )
+      : null;
+    if (requested && !props.sections.some((section) => section.value === requested)) {
+      const normalized = new URL(url || window.location.href, window.location.origin);
+      normalized.searchParams.delete(props.sectionQueryKey!);
+      router.replace({
+        url: `${normalized.pathname}${normalized.search}${normalized.hash}`,
+        preserveState: true,
+        preserveScroll: true,
+      });
+    }
+    const value = sectionInUrl(url);
+    if ((previous !== undefined || requested !== null) && value && value !== currentSection.value) {
+      currentSection.value = value;
+    }
+  },
+  { immediate: true },
+);
 
 const pickMobileSection = (value: string | number | null | undefined) => {
   if (value != null) selectSection(String(value));
@@ -510,16 +660,23 @@ const pickMobileSection = (value: string | number | null | undefined) => {
 
 const tabsAnchor = ref<HTMLElement | null>(null);
 const strip = ref<{ height: number } | null>(null);
-const stripTabs = computed(() => props.sections.map(section => ({
-  ...section,
-  id: `record-tab-${recordId}-${section.value}`,
-  panelId: `record-panel-${recordId}-${section.value}`,
-})));
+const stripTabs = computed(() =>
+  props.sections.map((section) => ({
+    ...section,
+    id: `record-tab-${recordId}-${section.value}`,
+    panelId: `record-panel-${recordId}-${section.value}`,
+  })),
+);
 
 watch(currentSection, (value, previous) => {
-  if (value && previous && value !== sectionInUrl(page.url || window.location.href)) recordSection(value);
+  if (value && previous && value !== sectionInUrl(page.url || window.location.href))
+    recordSection(value);
   if (hasTabs.value && value && previous && !isDesktop.value) {
-    void nextTick(() => document.getElementById(`record-panel-${recordId}-${value}`)?.scrollIntoView?.({ block: 'start' }));
+    void nextTick(() =>
+      document
+        .getElementById(`record-panel-${recordId}-${value}`)
+        ?.scrollIntoView?.({ block: 'start' }),
+    );
   }
 });
 
@@ -542,7 +699,8 @@ const measureTitle = () => {
   }
 };
 
-const hasDetails = () => titleOverflows.value || titleExpanded.value || Boolean(slots.subtitle || slots.lead);
+const hasDetails = () =>
+  titleOverflows.value || titleExpanded.value || Boolean(slots.subtitle || slots.lead);
 
 const measureHeader = () => {
   const grid = headerGrid.value;
@@ -557,12 +715,22 @@ const measureHeader = () => {
       const referenceHeight = title.scrollHeight;
       title.style.inlineSize = previousInlineSize;
       grid.dataset.controlsLayout = 'beside';
-      const actionWidths = Array.from(actions.children, child => child.getBoundingClientRect().width).filter(Boolean);
+      const actionWidths = Array.from(
+        actions.children,
+        (child) => child.getBoundingClientRect().width,
+      ).filter(Boolean);
       const gap = Number.parseFloat(getComputedStyle(actions).columnGap) || 0;
-      const singleRowWidth = actionWidths.reduce((total, width) => total + width, 0) + gap * Math.max(0, actionWidths.length - 1);
+      const singleRowWidth =
+        actionWidths.reduce((total, width) => total + width, 0) +
+        gap * Math.max(0, actionWidths.length - 1);
 
-      const titleNeedsSpace = title.scrollHeight > referenceHeight + 1 || title.scrollWidth > title.clientWidth + 1;
-      if (titleNeedsSpace || singleRowWidth > actions.getBoundingClientRect().width + 1 || grid.scrollWidth > grid.clientWidth + 1) {
+      const titleNeedsSpace =
+        title.scrollHeight > referenceHeight + 1 || title.scrollWidth > title.clientWidth + 1;
+      if (
+        titleNeedsSpace ||
+        singleRowWidth > actions.getBoundingClientRect().width + 1 ||
+        grid.scrollWidth > grid.clientWidth + 1
+      ) {
         grid.dataset.controlsLayout = 'stacked';
       }
     }
@@ -572,27 +740,45 @@ const measureHeader = () => {
 };
 
 useResizeObserver([headerGrid, titleElement, actionsElement, navigationElement], measureHeader);
-watch(() => props.title, () => {
-  titleExpanded.value = false;
-  requestAnimationFrame(measureHeader);
-});
+watch(
+  () => props.title,
+  () => {
+    titleExpanded.value = false;
+    requestAnimationFrame(measureHeader);
+  },
+);
 
 const menuActions = computed<RecordAction[]>(() => {
-  const actions = props.overflowActions.filter(action =>
-    action.key !== props.primaryAction?.key || (action.key !== 'edit' && action.role !== 'edit'));
+  const actions = props.overflowActions.filter(
+    (action) =>
+      action.key !== props.primaryAction?.key || (action.key !== 'edit' && action.role !== 'edit'),
+  );
   return props.historySubject
     ? [...actions, { key: '__history', group: 'view', label: $t('activity.title'), icon: History }]
     : actions;
 });
 
-const allFacts = computed<RecordFact[]>(() => (props.status
-  ? [{ key: 'status', label: props.statusLabel ?? $t('Būsena'), status: props.status, detail: props.statusDetail, detailLink: props.statusDetailLink }, ...props.facts]
-  : props.facts));
+const allFacts = computed<RecordFact[]>(() =>
+  props.status
+    ? [
+        {
+          key: 'status',
+          label: props.statusLabel ?? $t('Būsena'),
+          status: props.status,
+          detail: props.statusDetail,
+          detailLink: props.statusDetailLink,
+        },
+        ...props.facts,
+      ]
+    : props.facts,
+);
 /** The status card is filled by `#status`, every other fact by `#fact-<key>`. */
 const slotOf = (fact: RecordFact) => (fact.key === 'status' ? 'status' : `fact-${fact.key}`);
 
 const entityDefinition = computed(() => getEntityTypeDefinition(props.entityType));
-const resolvedEntityLabel = computed(() => props.entityLabel ?? entityDefinition.value?.label ?? 'Įrašas');
+const resolvedEntityLabel = computed(
+  () => props.entityLabel ?? entityDefinition.value?.label ?? 'Įrašas',
+);
 const headTitle = computed(() => `${props.title} · ${$t(resolvedEntityLabel.value)} · VU SA`);
 
 const visit = (href?: string | null) => {

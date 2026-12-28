@@ -4,7 +4,10 @@
       v-for="(item, index) in items"
       :key="keyOf(item, index)"
       :data-row-key="keyOf(item, index)"
-      :class="[rowHover?.(item) === false ? ROW_ITEM_BASE_CLASS : ROW_ITEM_CLASS, rowMuted?.(item) && ROW_MUTED_CLASS]"
+      :class="[
+        rowHover?.(item) === false ? ROW_ITEM_BASE_CLASS : ROW_ITEM_CLASS,
+        rowMuted?.(item) && ROW_MUTED_CLASS,
+      ]"
     >
       <div class="min-w-0 flex-1">
         <slot :item :index />
@@ -14,7 +17,13 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { ROW_ITEM_BASE_CLASS, ROW_ITEM_CLASS, ROW_MUTED_CLASS, rowListClass, type RowListFrame } from './rowList';
+import {
+  ROW_ITEM_BASE_CLASS,
+  ROW_ITEM_CLASS,
+  ROW_MUTED_CLASS,
+  rowListClass,
+  type RowListFrame,
+} from './rowList';
 
 /** A short list inside a record section, styled like a collection's rows view. */
 const props = defineProps<{

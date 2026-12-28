@@ -13,16 +13,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-
-import RichContentParser from '@/Components/RichContent/RichContentParser.vue';
-import FeedbackPopover from '@/Components/Public/FeedbackPopover.vue';
-import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import NewsArticleLayout from '@/Components/Public/News/NewsArticleLayout.vue';
-import type { ImageData } from '@/Types/media';
-
+import { computed } from 'vue';
 import IFluentNews24Regular from '~icons/fluent/news-24-regular';
+
+import FeedbackPopover from '@/Components/Public/FeedbackPopover.vue';
+import NewsArticleLayout from '@/Components/Public/News/NewsArticleLayout.vue';
+import RichContentParser from '@/Components/RichContent/RichContentParser.vue';
+import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import type { ImageData } from '@/Types/media';
 
 interface NewsArticleTag {
   id: number;
@@ -79,21 +78,24 @@ const page = usePage();
 const showBreadcrumbs = computed(() => props.article.show_breadcrumbs !== false);
 
 // The article masthead owns this trail, so PublicLayout skips its breadcrumb bar.
-usePageBreadcrumbs(() => {
-  // An empty trail clears the previous page's breadcrumbs.
-  if (!showBreadcrumbs.value) return [];
+usePageBreadcrumbs(
+  () => {
+    // An empty trail clears the previous page's breadcrumbs.
+    if (!showBreadcrumbs.value) return [];
 
-  return BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createRouteBreadcrumb(
-      'Naujienos',
-      'newsArchive',
-      {
-        lang: page.props.app.locale,
-        subdomain: page.props.tenant?.subdomain || 'www',
-      },
-      IFluentNews24Regular,
-    ),
-    BreadcrumbHelpers.createBreadcrumbItem(props.article.title),
-  ]);
-}, { placement: 'band' });
+    return BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createRouteBreadcrumb(
+        'Naujienos',
+        'newsArchive',
+        {
+          lang: page.props.app.locale,
+          subdomain: page.props.tenant?.subdomain || 'www',
+        },
+        IFluentNews24Regular,
+      ),
+      BreadcrumbHelpers.createBreadcrumbItem(props.article.title),
+    ]);
+  },
+  { placement: 'band' },
+);
 </script>

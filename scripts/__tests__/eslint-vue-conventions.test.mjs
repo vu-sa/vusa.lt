@@ -2,23 +2,32 @@
 
 import { Linter } from 'eslint';
 import pluginVue from 'eslint-plugin-vue';
+import { describe, expect, it } from 'vite-plus/test';
 import vueParser from 'vue-eslint-parser';
-import { describe, expect, it } from 'vitest';
 
-import config, { adminRedesignPlugin } from '../../eslint.config.mjs';
+import config from '../../eslint.config.mjs';
+import { adminRedesignPlugin } from '../eslint-admin-styling.mjs';
 
-const checkboxBinding = config.find(block => block.rules?.['vue/no-restricted-v-bind']).rules['vue/no-restricted-v-bind'];
+const checkboxBinding = config.find((block) => block.rules?.['vue/no-restricted-v-bind']).rules[
+  'vue/no-restricted-v-bind'
+];
 
 function lint(template) {
-  return new Linter().verify(`<template>\n${template}\n</template>\n`, {
-    files: ['**/*.vue'],
-    languageOptions: { parser: vueParser },
-    plugins: { 'admin-redesign': adminRedesignPlugin, 'vue': pluginVue },
-    rules: {
-      'admin-redesign/no-tiny-text': 'error',
-      'vue/no-restricted-v-bind': checkboxBinding,
-    },
-  }, 'Example.vue').map(message => message.messageId ?? message.message);
+  return new Linter()
+    .verify(
+      `<template>\n${template}\n</template>\n`,
+      {
+        files: ['**/*.vue'],
+        languageOptions: { parser: vueParser },
+        plugins: { 'admin-redesign': adminRedesignPlugin, vue: pluginVue },
+        rules: {
+          'admin-redesign/no-tiny-text': 'error',
+          'vue/no-restricted-v-bind': checkboxBinding,
+        },
+      },
+      'Example.vue',
+    )
+    .map((message) => message.messageId ?? message.message);
 }
 
 describe('admin-redesign/no-tiny-text', () => {
@@ -28,7 +37,9 @@ describe('admin-redesign/no-tiny-text', () => {
   });
 
   it('accepts sizes at or above 11px and ignores other attributes', () => {
-    expect(lint('<span class="text-2xs text-[11px] text-[0.6875rem]" title="text-[9px]" />')).toEqual([]);
+    expect(
+      lint('<span class="text-2xs text-[11px] text-[0.6875rem]" title="text-[9px]" />'),
+    ).toEqual([]);
   });
 });
 
@@ -45,8 +56,11 @@ describe('vue/no-restricted-v-bind', () => {
 });
 
 describe('new Date() on form values', () => {
-  const syntax = config.find(block => JSON.stringify(block.rules?.['no-restricted-syntax'] ?? '').includes('form|draft')).rules['no-restricted-syntax'];
-  const errors = code => new Linter().verify(code, { rules: { 'no-restricted-syntax': syntax } }).length;
+  const syntax = config.find((block) =>
+    JSON.stringify(block.rules?.['no-restricted-syntax'] ?? '').includes('form|draft'),
+  ).rules['no-restricted-syntax'];
+  const errors = (code) =>
+    new Linter().verify(code, { rules: { 'no-restricted-syntax': syntax } }).length;
 
   it('rejects stored times read from a form or draft', () => {
     expect(errors('new Date(form.publish_time)')).toBe(1);
@@ -55,6 +69,8 @@ describe('new Date() on form values', () => {
   });
 
   it('accepts other dates', () => {
-    expect(errors('new Date(); new Date(value); new Date(Date.now()); new Date(item.updated_at)')).toBe(0);
+    expect(
+      errors('new Date(); new Date(value); new Date(Date.now()); new Date(item.updated_at)'),
+    ).toBe(0);
   });
 });

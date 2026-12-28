@@ -1,8 +1,8 @@
-import { resetLocalTimeZone, setLocalTimeZone } from '@internationalized/date';
 import { router, useForm } from '@inertiajs/vue3';
+import { resetLocalTimeZone, setLocalTimeZone } from '@internationalized/date';
 import { mount } from '@vue/test-utils';
+import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
-import { afterEach, expect, it, vi } from 'vitest';
 
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
@@ -35,7 +35,10 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
   };
 
   const wrapper = mount(ReservationResourceForm, {
-    props: { reservationResourceForm: form, reservationResourceFormRouteName: 'reservationResources.update' },
+    props: {
+      reservationResourceForm: form,
+      reservationResourceFormRouteName: 'reservationResources.update',
+    },
     global: {
       stubs: {
         ResourceSelectDialog: true,
@@ -47,7 +50,8 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
         Calendar: true,
         TimePicker: {
           props: ['modelValue'],
-          template: '<button type="button" class="test-time" @click="$emit(\'update:modelValue\', { hour: 18, minute: 30 })">{{ modelValue.hour }}:{{ modelValue.minute }}</button>',
+          template:
+            '<button type="button" class="test-time" @click="$emit(\'update:modelValue\', { hour: 18, minute: 30 })">{{ modelValue.hour }}:{{ modelValue.minute }}</button>',
         },
       },
     },
@@ -56,19 +60,29 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
   await finishReload();
 
   const pickers = wrapper.findAllComponents(DateTimePicker);
-  expect(pickers.map(picker => picker.props('timeZone'))).toEqual(['Europe/Vilnius', 'Europe/Vilnius']);
-  expect(wrapper.findAll('.test-time').map(input => input.text())).toEqual(['9:0', '17:0']);
+  expect(pickers.map((picker) => picker.props('timeZone'))).toEqual([
+    'Europe/Vilnius',
+    'Europe/Vilnius',
+  ]);
+  expect(wrapper.findAll('.test-time').map((input) => input.text())).toEqual(['9:0', '17:0']);
   await wrapper.findAll('.test-time')[1]!.trigger('click');
 
-  expect(router.reload).toHaveBeenLastCalledWith(expect.objectContaining({
-    data: {
-      'dateTimeRange': { start, end: newEnd },
-      'except-reservations': ['reservation-1'],
-      'except-resources': ['resource-1'],
-    },
-    only: ['allResources'],
-  }));
-  expect(draft).toMatchObject({ start_time: start, end_time: newEnd, resource_id: 'resource-1', quantity: 2 });
+  expect(router.reload).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      data: {
+        dateTimeRange: { start, end: newEnd },
+        'except-reservations': ['reservation-1'],
+        'except-resources': ['resource-1'],
+      },
+      only: ['allResources'],
+    }),
+  );
+  expect(draft).toMatchObject({
+    start_time: start,
+    end_time: newEnd,
+    resource_id: 'resource-1',
+    quantity: 2,
+  });
 
   const projector = {
     id: 'resource-1',

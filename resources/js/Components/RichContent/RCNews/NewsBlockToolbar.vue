@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -28,19 +32,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted } from 'vue';
 
-import type { News } from '@/Types/contentParts';
 import { FieldLabel } from '@/Components/ui/field';
+import type { News } from '@/Types/contentParts';
 
+import type { BlockPresentation } from '../bandLayout';
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import type { BlockPresentation } from '../bandLayout';
 import type { PlainPadding } from '../sectionClasses';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 import NewsOptionsFields from '../Types/NewsOptionsFields.vue';
 
 const props = defineProps<{
@@ -66,12 +70,16 @@ const presentation = computed<BlockPresentation | undefined>(() => newsOptions.v
 const plainPadding = computed<PlainPadding | undefined>(() => newsOptions.value.plainPadding);
 
 const contentType = computed(() => getContentType('news'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => newsOptions.value.width ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => newsOptions.value.width ?? contentType.value.defaultWidth,
+);
 
 const options = computed<News['options']>({
   get: () => newsOptions.value,
-  set: value => emit('update:content', { ...props.content, options: value }),
+  set: (value) => emit('update:content', { ...props.content, options: value }),
 });
 
 onMounted(() => {
@@ -85,10 +93,16 @@ function setWidth(width: BlockWidth): void {
 }
 
 function setPresentation(value: BlockPresentation): void {
-  emit('update:content', { ...props.content, options: { ...newsOptions.value, presentation: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...newsOptions.value, presentation: value },
+  });
 }
 
 function setPlainPadding(value: PlainPadding): void {
-  emit('update:content', { ...props.content, options: { ...newsOptions.value, plainPadding: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...newsOptions.value, plainPadding: value },
+  });
 }
 </script>

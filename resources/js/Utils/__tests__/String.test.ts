@@ -1,6 +1,18 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
-import { translitLithuanian, latinizeId, slugify, generateSlug, getDutyNameGenderVariants, changeDutyNameEndings, stripHtmlTags, hasHtmlText, escapeHtml, camelCase, initials } from '../String';
+import {
+  translitLithuanian,
+  latinizeId,
+  slugify,
+  generateSlug,
+  getDutyNameGenderVariants,
+  changeDutyNameEndings,
+  stripHtmlTags,
+  hasHtmlText,
+  escapeHtml,
+  camelCase,
+  initials,
+} from '../String';
 
 describe('translitLithuanian', () => {
   it('transliterates all Lithuanian lowercase letters', () => {
@@ -42,8 +54,9 @@ describe('translitLithuanian', () => {
 
   it('handles full sentences with mixed content', () => {
     expect(translitLithuanian('Šiandien yra gera diena!')).toBe('Siandien yra gera diena!');
-    expect(translitLithuanian('VU SA – Vilniaus universiteto Studentų atstovybė'))
-      .toBe('VU SA – Vilniaus universiteto Studentu atstovybe');
+    expect(translitLithuanian('VU SA – Vilniaus universiteto Studentų atstovybė')).toBe(
+      'VU SA – Vilniaus universiteto Studentu atstovybe',
+    );
   });
 
   it('handles consecutive Lithuanian characters', () => {
@@ -95,10 +108,8 @@ describe('latinizeId', () => {
   });
 
   it('handles real-world calendar event titles', () => {
-    expect(latinizeId('VU SA susitikimas su rektoriumi'))
-      .toBe('vu-sa-susitikimas-su-rektoriumi');
-    expect(latinizeId('Studentų atstovybės šventė'))
-      .toBe('studentu-atstovybes-svente');
+    expect(latinizeId('VU SA susitikimas su rektoriumi')).toBe('vu-sa-susitikimas-su-rektoriumi');
+    expect(latinizeId('Studentų atstovybės šventė')).toBe('studentu-atstovybes-svente');
   });
 });
 
@@ -132,8 +143,9 @@ describe('slugify', () => {
 describe('integration: translitLithuanian + slugify', () => {
   it('produces proper slugs when used together', () => {
     expect(slugify(translitLithuanian('Žalioji ąžuolynas'))).toBe('zalioji-azuolynas');
-    expect(slugify(translitLithuanian('VU SA – Studentų atstovybė')))
-      .toBe('vu-sa-studentu-atstovybe');
+    expect(slugify(translitLithuanian('VU SA – Studentų atstovybė'))).toBe(
+      'vu-sa-studentu-atstovybe',
+    );
   });
 });
 
@@ -145,7 +157,8 @@ describe('generateSlug', () => {
   });
 
   it('is unbounded when no maxLength is given', () => {
-    const long = 'Labai ilgas pavadinimas kuris tikrai virsija sesiasdesimt simboliu riba be jokiu abejoniu';
+    const long =
+      'Labai ilgas pavadinimas kuris tikrai virsija sesiasdesimt simboliu riba be jokiu abejoniu';
 
     expect(generateSlug(long).length).toBeGreaterThan(60);
   });
@@ -186,15 +199,31 @@ describe('changeDutyNameEndings', () => {
   });
 
   it('uses recognized pronouns from the other translation before name inference', () => {
-    expect(changeDutyNameEndings({ name: 'Petras Petraitis' }, 'Koordinatorius', 'lt', { lt: '', en: 'she/her' })).toBe('Koordinatorė');
-    expect(changeDutyNameEndings({ name: 'Ona Onaitė' }, 'Koordinatorius', 'lt', { lt: 'jis/jo', en: 'she/her' })).toBe('Koordinatorius');
+    expect(
+      changeDutyNameEndings({ name: 'Petras Petraitis' }, 'Koordinatorius', 'lt', {
+        lt: '',
+        en: 'she/her',
+      }),
+    ).toBe('Koordinatorė');
+    expect(
+      changeDutyNameEndings({ name: 'Ona Onaitė' }, 'Koordinatorius', 'lt', {
+        lt: 'jis/jo',
+        en: 'she/her',
+      }),
+    ).toBe('Koordinatorius');
   });
 
   it('preserves English titles and explicit assignment overrides', () => {
-    expect(changeDutyNameEndings({ name: 'Ona Onaitė' }, 'Coordinator', 'en', 'she/her')).toBe('Coordinator');
-    expect(changeDutyNameEndings({ name: 'Ona Onaitė' }, 'Koordinatorius', 'lt', 'ji/jos', true)).toBe('Koordinatorius');
+    expect(changeDutyNameEndings({ name: 'Ona Onaitė' }, 'Coordinator', 'en', 'she/her')).toBe(
+      'Coordinator',
+    );
+    expect(
+      changeDutyNameEndings({ name: 'Ona Onaitė' }, 'Koordinatorius', 'lt', 'ji/jos', true),
+    ).toBe('Koordinatorius');
     expect(changeDutyNameEndings({ name: 'Nikita' }, 'Deputy', 'en')).toBe('Deputy');
-    expect(changeDutyNameEndings({ name: 'Nikita' }, 'Pavaduotoja', 'lt', '', true)).toBe('Pavaduotoja');
+    expect(changeDutyNameEndings({ name: 'Nikita' }, 'Pavaduotoja', 'lt', '', true)).toBe(
+      'Pavaduotoja',
+    );
   });
 
   it.each([
@@ -248,15 +277,21 @@ describe('changeDutyNameEndings', () => {
   });
 
   it('inflects the head noun before a parenthesised scope, not inside it', () => {
-    expect(masculinize('VU SA CHGF Kuratorė (Biochemija)')).toBe('VU SA CHGF Kuratorius (Biochemija)');
+    expect(masculinize('VU SA CHGF Kuratorė (Biochemija)')).toBe(
+      'VU SA CHGF Kuratorius (Biochemija)',
+    );
     // "(Socialinis darbas)" ends in -as but names a study programme, not the holder.
-    expect(feminize('VU SA FsF kuratorius (Socialinis darbas)')).toBe('VU SA FsF kuratorė (Socialinis darbas)');
+    expect(feminize('VU SA FsF kuratorius (Socialinis darbas)')).toBe(
+      'VU SA FsF kuratorė (Socialinis darbas)',
+    );
     // The parenthesised role is gendered too, but the title's head noun is the one outside.
     expect(feminize('Viceprezidentas (Valdybos narys)')).toBe('Viceprezidentė (Valdybos narys)');
   });
 
   it('picks the rightmost head noun when qualifiers stack up on the left', () => {
-    expect(masculinize('Chemijos magistras studentų atstovė')).toBe('Chemijos magistras studentų atstovas');
+    expect(masculinize('Chemijos magistras studentų atstovė')).toBe(
+      'Chemijos magistras studentų atstovas',
+    );
     expect(masculinize('Studentų atstovų koordinatorė')).toBe('Studentų atstovų koordinatorius');
   });
 
@@ -266,8 +301,9 @@ describe('changeDutyNameEndings', () => {
   });
 
   it('still inflects when the marker sits on a modifier rather than the head noun', () => {
-    expect(feminize('Studentų (-čių) iniciatyvų koordinatorius'))
-      .toBe('Studentų (-čių) iniciatyvų koordinatorė');
+    expect(feminize('Studentų (-čių) iniciatyvų koordinatorius')).toBe(
+      'Studentų (-čių) iniciatyvų koordinatorė',
+    );
   });
 
   it('leaves words that merely look like head nouns untouched', () => {
@@ -410,11 +446,13 @@ describe('hasHtmlText', () => {
 
 describe('escapeHtml', () => {
   it('neutralises markup so it renders as text inside v-html', () => {
-    expect(escapeHtml('<img src=x onerror="alert(1)">')).toBe('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+    expect(escapeHtml('<img src=x onerror="alert(1)">')).toBe(
+      '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;',
+    );
   });
 
   it('escapes ampersands first so existing entities are not left live', () => {
-    expect(escapeHtml('A &amp; B\'s')).toBe('A &amp;amp; B&#39;s');
+    expect(escapeHtml("A &amp; B's")).toBe('A &amp;amp; B&#39;s');
   });
 
   it('renders nothing for missing values', () => {

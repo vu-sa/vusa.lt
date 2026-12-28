@@ -1,25 +1,34 @@
 <template>
   <ListboxItem as-child :value @select="emit('select')" @keydown.capture="handleButtonKeys">
-    <div
-      role="row"
-      data-slot="command-item"
-      :class="rowClasses"
-    >
+    <div role="row" data-slot="command-item" :class="rowClasses">
       <div role="gridcell" class="flex min-w-0 flex-1 items-center gap-3">
         <slot>
           <EntityTypeMark v-if="entityType" :type="entityType" size="lg" icon-only />
-          <span v-else-if="create" data-slot="create-command-icon" class="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand">
+          <span
+            v-else-if="create"
+            data-slot="create-command-icon"
+            class="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand"
+          >
             <component :is="icon" class="size-5 text-brand" aria-hidden="true" />
           </span>
-          <span v-else-if="family" class="flex size-10 shrink-0 items-center justify-center" :style="familyStyle(family)">
+          <span
+            v-else-if="family"
+            class="flex size-10 shrink-0 items-center justify-center"
+            :style="familyStyle(family)"
+          >
             <component :is="icon" class="size-5 text-current" aria-hidden="true" />
           </span>
-          <span v-else class="flex size-10 shrink-0 items-center justify-center border border-border bg-background text-foreground">
+          <span
+            v-else
+            class="flex size-10 shrink-0 items-center justify-center border border-border bg-background text-foreground"
+          >
             <component :is="icon" class="size-5" :stroke-width="1.75" />
           </span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-medium">{{ title }}</span>
-            <span v-if="subtitle" class="block truncate text-xs text-muted-foreground">{{ subtitle }}</span>
+            <span v-if="subtitle" class="block truncate text-xs text-muted-foreground">{{
+              subtitle
+            }}</span>
           </span>
         </slot>
       </div>
@@ -67,12 +76,10 @@ function handleButtonKeys(event: KeyboardEvent): void {
   if (event.key === 'ArrowRight') {
     event.preventDefault();
     buttons[current + 1]?.focus();
-  }
-  else if (event.key === 'ArrowLeft' && current >= 0) {
+  } else if (event.key === 'ArrowLeft' && current >= 0) {
     event.preventDefault();
     (buttons[current - 1] ?? row).focus();
-  }
-  else if (current >= 0 && (event.key === 'Enter' || event.key === ' ')) {
+  } else if (current >= 0 && (event.key === 'Enter' || event.key === ' ')) {
     event.stopPropagation();
   }
 }

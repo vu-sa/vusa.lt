@@ -20,12 +20,31 @@ const withPreferences = (ui_preferences: Record<string, unknown>, season: unknow
   },
 });
 
-const photo = (key: string, url: string, label: string | null) => ({ key, url, thumb: url, srcset: null, focalPoint: '50% 50%', label });
-const weather = { city: 'vilnius', snow: 0, rain: 2, condition: 'rain', cloudCover: 70, wind: 4, isDay: true, temperature: 3 };
+const photo = (key: string, url: string, label: string | null) => ({
+  key,
+  url,
+  thumb: url,
+  srcset: null,
+  focalPoint: '50% 50%',
+  label,
+});
+const weather = {
+  city: 'vilnius',
+  snow: 0,
+  rain: 2,
+  condition: 'rain',
+  cloudCover: 70,
+  wind: 4,
+  isDay: true,
+  temperature: 3,
+};
 
 /** Išvaizda: every choice applies at once to the page around it. */
 const meta = preview.meta({
-  ...adminPage({ routeName: 'profile.appearance', apiRoutes: { 'weather.show': { data: weather }, 'admin/weather': { data: weather } } }),
+  ...adminPage({
+    routeName: 'profile.appearance',
+    apiRoutes: { 'weather.show': { data: weather }, 'admin/weather': { data: weather } },
+  }),
   title: 'Admin/Home and account/Appearance',
   component: ShowAppearance as Component,
   // Draws the chosen background itself.
@@ -62,16 +81,24 @@ export const NothingChosen = meta.story({
     const canvas = within(canvasElement);
     await expect(canvasElement.querySelector('[data-section="precipitation"]')).toBeNull();
     await userEvent.click(await canvas.findByRole('radio', { name: 'Žiema' }));
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="app-background"]')).not.toBeNull());
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="app-background"]')).not.toBeNull(),
+    );
     await expect(canvas.getByRole('group', { name: 'Sniegas ir lietus' })).toBeVisible();
   },
 });
 
-export const WinterInTheRain = meta.story(withPreferences({ background: 'winter', hero_photo: 'community:camp' }));
+export const WinterInTheRain = meta.story(
+  withPreferences({ background: 'winter', hero_photo: 'community:camp' }),
+);
 
-export const AlwaysSnowing = meta.story(withPreferences({ background: 'winter', precipitation: 'snow' }));
+export const AlwaysSnowing = meta.story(
+  withPreferences({ background: 'winter', precipitation: 'snow' }),
+);
 
-export const AutomaticInSeason = meta.story(withPreferences({}, { key: 'advent', year: 2026, treeLocked: false }));
+export const AutomaticInSeason = meta.story(
+  withPreferences({}, { key: 'advent', year: 2026, treeLocked: false }),
+);
 
 export const Phone = meta.story({
   ...withPreferences({ background: 'winter' }),

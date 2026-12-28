@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
 
 import EventDetailsCard from '@/Components/Public/Calendar/EventDetailsCard.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';

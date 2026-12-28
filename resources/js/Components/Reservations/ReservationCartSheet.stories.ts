@@ -14,10 +14,14 @@ const CartOverlay = defineComponent({
   emits: ['update:open'],
   setup(props, { emit }) {
     const { sheetOpen } = useReservationCart();
-    watch(() => props.open, (open) => {
-      sheetOpen.value = open;
-    }, { immediate: true });
-    watch(sheetOpen, open => emit('update:open', open));
+    watch(
+      () => props.open,
+      (open) => {
+        sheetOpen.value = open;
+      },
+      { immediate: true },
+    );
+    watch(sheetOpen, (open) => emit('update:open', open));
     onBeforeUnmount(() => {
       sheetOpen.value = false;
     });

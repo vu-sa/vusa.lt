@@ -22,7 +22,13 @@ export const NoEarlierTerm = meta.story({
       ...repMetrics,
       baselinePeriod: null,
       trendSince: null,
-      metrics: repMetrics.metrics.map(metric => ({ ...metric, baseline: null, baselinePart: 0, baselineWhole: 0, previous: null })),
+      metrics: repMetrics.metrics.map((metric) => ({
+        ...metric,
+        baseline: null,
+        baselinePart: 0,
+        baselineWhole: 0,
+        previous: null,
+      })),
     },
   },
 });

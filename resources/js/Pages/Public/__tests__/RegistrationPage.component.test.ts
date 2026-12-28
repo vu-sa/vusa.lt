@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { trans } from 'laravel-vue-i18n';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import RegistrationPage from '@/Pages/Public/RegistrationPage.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -29,8 +29,23 @@ describe('RegistrationPage.vue', () => {
 
   it('shows the closing message instead of a closed form', () => {
     const wrapper = mount(RegistrationPage, {
-      props: { form: { id: 1, name: 'Stovykla', is_closed: true, closed_message: 'Vietų nebėra', form_fields: [] } },
-      global: { stubs: { ...commonStubs, PageTitleBand: true, PublicBreadcrumbs: true, RegistrationForm: true } },
+      props: {
+        form: {
+          id: 1,
+          name: 'Stovykla',
+          is_closed: true,
+          closed_message: 'Vietų nebėra',
+          form_fields: [],
+        },
+      },
+      global: {
+        stubs: {
+          ...commonStubs,
+          PageTitleBand: true,
+          PublicBreadcrumbs: true,
+          RegistrationForm: true,
+        },
+      },
     });
 
     expect(wrapper.get('[data-testid="form-closed"]').text()).toBe('Vietų nebėra');

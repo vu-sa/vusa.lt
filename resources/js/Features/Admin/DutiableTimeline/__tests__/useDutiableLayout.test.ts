@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import {
@@ -46,7 +46,7 @@ describe('useDutiableLayout', () => {
 
     const { layoutRows } = useDutiableLayout(groups, rows);
 
-    expect(layoutRows.value.map(l => [l.key, l.type])).toEqual([
+    expect(layoutRows.value.map((l) => [l.key, l.type])).toEqual([
       ['user:a', 'tenant'],
       ['1', 'row'],
       ['2', 'row'],
@@ -61,7 +61,7 @@ describe('useDutiableLayout', () => {
 
     const { layoutRows, totalHeight } = useDutiableLayout(groups, rows);
 
-    expect(layoutRows.value.map(l => l.top)).toEqual([
+    expect(layoutRows.value.map((l) => l.top)).toEqual([
       0,
       GROUP_HEADER_HEIGHT,
       GROUP_HEADER_HEIGHT + ROW_HEIGHT,
@@ -73,14 +73,14 @@ describe('useDutiableLayout', () => {
    * Collapsing is the main lever for the 176-row Parlamentas duty, so the header must
    * survive while its rows disappear — otherwise the group cannot be reopened.
    */
-  it('drops a collapsed group\'s rows but keeps its header', () => {
+  it("drops a collapsed group's rows but keeps its header", () => {
     const groups = ref([group('user:a'), group('user:b')]);
     const rows = ref([makeRow('1', 'user:a'), makeRow('2', 'user:b')]);
 
     const { layoutRows, toggleGroup } = useDutiableLayout(groups, rows);
     toggleGroup('user:a');
 
-    expect(layoutRows.value.map(l => l.key)).toEqual(['user:a', 'user:b', '2']);
+    expect(layoutRows.value.map((l) => l.key)).toEqual(['user:a', 'user:b', '2']);
   });
 
   it('reports the absolute lane index so zebra parity survives culling', () => {
@@ -108,9 +108,10 @@ describe('useDutiableLayout', () => {
   });
 
   describe('study-programme sort', () => {
-    const withProgramme = (id: string, programme: string | null) => makeRow(id, 'user:a', {
-      extras: programme === null ? null : { study_program: programme },
-    });
+    const withProgramme = (id: string, programme: string | null) =>
+      makeRow(id, 'user:a', {
+        extras: programme === null ? null : { study_program: programme },
+      });
 
     it('orders a group by programme, leaving rows without one last', () => {
       const groups = ref([group('user:a')]);
@@ -123,17 +124,26 @@ describe('useDutiableLayout', () => {
 
       const { layoutRows } = useDutiableLayout(groups, rows, sortMode);
 
-      expect(layoutRows.value.filter(l => l.row).map(l => l.key))
-        .toEqual(['programu', 'sociologija', 'none']);
+      expect(layoutRows.value.filter((l) => l.row).map((l) => l.key)).toEqual([
+        'programu',
+        'sociologija',
+        'none',
+      ]);
     });
 
     it('keeps the server ordering while the sort is off', () => {
       const groups = ref([group('user:a')]);
-      const rows = ref([withProgramme('sociologija', 'Sociologija'), withProgramme('programu', 'Programų sistemos')]);
+      const rows = ref([
+        withProgramme('sociologija', 'Sociologija'),
+        withProgramme('programu', 'Programų sistemos'),
+      ]);
 
       const { layoutRows } = useDutiableLayout(groups, rows);
 
-      expect(layoutRows.value.filter(l => l.row).map(l => l.key)).toEqual(['sociologija', 'programu']);
+      expect(layoutRows.value.filter((l) => l.row).map((l) => l.key)).toEqual([
+        'sociologija',
+        'programu',
+      ]);
     });
   });
 
@@ -141,8 +151,14 @@ describe('useDutiableLayout', () => {
     it('spans the earliest start to the latest end', () => {
       const groups = ref([group('user:a')]);
       const rows = ref([
-        makeRow('1', 'user:a', { startDate: new Date(2023, 6, 1, 12), endDate: new Date(2024, 5, 30, 12) }),
-        makeRow('2', 'user:a', { startDate: new Date(2024, 6, 1, 12), endDate: new Date(2025, 5, 30, 12) }),
+        makeRow('1', 'user:a', {
+          startDate: new Date(2023, 6, 1, 12),
+          endDate: new Date(2024, 5, 30, 12),
+        }),
+        makeRow('2', 'user:a', {
+          startDate: new Date(2024, 6, 1, 12),
+          endDate: new Date(2025, 5, 30, 12),
+        }),
       ]);
 
       const { groupSummaries } = useDutiableLayout(groups, rows);
@@ -179,6 +195,6 @@ describe('useDutiableLayout', () => {
 
     const { layoutRows } = useDutiableLayout(groups, rows);
 
-    expect(layoutRows.value.map(l => l.key)).toEqual(['user:a', '1']);
+    expect(layoutRows.value.map((l) => l.key)).toEqual(['user:a', '1']);
   });
 });

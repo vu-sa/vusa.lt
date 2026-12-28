@@ -13,5 +13,4 @@ defineProps<{
   reservationCart: ReservationCart | null;
   defaultDateTimeRange: { start: number; end: number };
 }>();
-
 </script>

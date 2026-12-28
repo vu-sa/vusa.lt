@@ -114,7 +114,13 @@ export interface TimelineChange {
   before: { start_date: string; end_date: string | null };
   after: { start_date: string; end_date: string | null };
   reasons: string[];
-  derived: Array<{ id: string; duty_name: string | null; use_original_duty_name?: boolean; start_date: string; end_date: string | null }>;
+  derived: Array<{
+    id: string;
+    duty_name: string | null;
+    use_original_duty_name?: boolean;
+    start_date: string;
+    end_date: string | null;
+  }>;
   blocked: string | null;
 }
 

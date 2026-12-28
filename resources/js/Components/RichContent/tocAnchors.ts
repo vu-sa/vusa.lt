@@ -89,8 +89,7 @@ export function extractAnchorLinks(parts: AnchorablePart[] | null | undefined): 
           add(node.attrs.level, richText(node), `#${node.attrs.id}`);
         }
       }
-    }
-    else if (SECTION_TITLED_TYPES.has(part.type) && part.id != null) {
+    } else if (SECTION_TITLED_TYPES.has(part.type) && part.id != null) {
       const title = part.options?.title;
       if (typeof title === 'string' && title.trim().length > 0) {
         add(blockTitleLevel(part), title, `#rc-${part.id}`);
@@ -102,5 +101,7 @@ export function extractAnchorLinks(parts: AnchorablePart[] | null | undefined): 
 }
 
 function isIndexedHeading(node: TipTapNode | HeadingNode): node is HeadingNode {
-  return node.type === 'heading' && 'attrs' in node && (node.attrs.level === 2 || node.attrs.level === 3);
+  return (
+    node.type === 'heading' && 'attrs' in node && (node.attrs.level === 2 || node.attrs.level === 3)
+  );
 }

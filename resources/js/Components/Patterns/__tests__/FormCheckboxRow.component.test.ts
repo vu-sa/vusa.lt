@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 
@@ -16,7 +16,8 @@ describe('FormCheckboxRow', () => {
           Checkbox: {
             props: ['modelValue', 'disabled'],
             emits: ['update:modelValue'],
-            template: '<button type="button" role="checkbox" :aria-checked="modelValue" :disabled="disabled" @click="$emit(\'update:modelValue\', !modelValue)" />',
+            template:
+              '<button type="button" role="checkbox" :aria-checked="modelValue" :disabled="disabled" @click="$emit(\'update:modelValue\', !modelValue)" />',
           },
         },
       },

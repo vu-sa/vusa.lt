@@ -2,7 +2,11 @@
   <div class="space-y-2 border-t border-border/70 px-3.5 py-3" data-slot="poll-options-editor">
     <ol class="space-y-1.5">
       <li v-for="(_, index) in options" :key="index" class="flex items-center gap-2">
-        <span class="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground" aria-hidden="true">{{ index + 1 }}</span>
+        <span
+          class="w-4 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+          aria-hidden="true"
+          >{{ index + 1 }}</span
+        >
         <Input
           v-model="options[index]"
           size="sm"
@@ -24,11 +28,26 @@
     </ol>
 
     <div class="flex flex-wrap items-center gap-x-1 gap-y-1 pl-5">
-      <Button v-if="options.length < MAX_OPTIONS" type="button" variant="ghost" size="xs" class="text-muted-foreground" @click="options.push('')">
+      <Button
+        v-if="options.length < MAX_OPTIONS"
+        type="button"
+        variant="ghost"
+        size="xs"
+        class="text-muted-foreground"
+        @click="options.push('')"
+      >
         <Plus class="size-3.5" />
         {{ $t('discussions.poll.add_option') }}
       </Button>
-      <Button v-if="isBlank" type="button" variant="ghost" size="xs" class="text-muted-foreground" data-testid="poll-yes-no" @click="options = [$t('common.yes'), $t('common.no')]">
+      <Button
+        v-if="isBlank"
+        type="button"
+        variant="ghost"
+        size="xs"
+        class="text-muted-foreground"
+        data-testid="poll-yes-no"
+        @click="options = [$t('common.yes'), $t('common.no')]"
+      >
         {{ $t('Taip / Ne') }}
       </Button>
       <Button
@@ -46,13 +65,19 @@
       </Button>
     </div>
 
-    <div v-if="settingsOpen" class="grid gap-3 pl-5 sm:grid-cols-[auto_minmax(0,18rem)] sm:items-center sm:justify-between" data-slot="poll-settings">
+    <div
+      v-if="settingsOpen"
+      class="grid gap-3 pl-5 sm:grid-cols-[auto_minmax(0,18rem)] sm:items-center sm:justify-between"
+      data-slot="poll-settings"
+    >
       <label class="flex items-center gap-2 text-sm">
         <Switch v-model="allowMultiple" />
         {{ $t('discussions.poll.allow_multiple') }}
       </label>
       <div class="flex min-w-0 items-center gap-2">
-        <span class="shrink-0 text-xs text-muted-foreground">{{ $t('discussions.poll.closes_at') }}</span>
+        <span class="shrink-0 text-xs text-muted-foreground">{{
+          $t('discussions.poll.closes_at')
+        }}</span>
         <DateTimePicker
           v-model="closesAt"
           :time-zone="VILNIUS_TIMEZONE"
@@ -73,10 +98,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { today } from '@internationalized/date';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Plus, Settings2, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { DateTimePicker } from '@/Components/ui/date-picker';
@@ -98,12 +123,20 @@ const settingsOpen = ref(false);
 const minCloseDate = today(VILNIUS_TIMEZONE);
 const { formatNearDate } = useDateFormatter();
 
-const isBlank = computed(() => options.value.every(option => option.trim() === ''));
-watch(() => !isBlank.value || allowMultiple.value || closesAt.value !== null, dirty => emit('dirty', dirty), { immediate: true });
-const settingsSummary = computed(() => [
-  allowMultiple.value ? $t('discussions.poll.multiple_short') : '',
-  closesAt.value ? formatNearDate(closesAt.value.toISOString()) : '',
-].filter(Boolean).join(', '));
+const isBlank = computed(() => options.value.every((option) => option.trim() === ''));
+watch(
+  () => !isBlank.value || allowMultiple.value || closesAt.value !== null,
+  (dirty) => emit('dirty', dirty),
+  { immediate: true },
+);
+const settingsSummary = computed(() =>
+  [
+    allowMultiple.value ? $t('discussions.poll.multiple_short') : '',
+    closesAt.value ? formatNearDate(closesAt.value.toISOString()) : '',
+  ]
+    .filter(Boolean)
+    .join(', '),
+);
 
 function addAfter(index: number) {
   if (index === options.value.length - 1 && options.value.length < MAX_OPTIONS) {
@@ -113,10 +146,10 @@ function addAfter(index: number) {
 
 /** Null until two options are filled in. */
 function draft(): PollDraft | null {
-  const labels = options.value.map(option => option.trim()).filter(Boolean);
+  const labels = options.value.map((option) => option.trim()).filter(Boolean);
   if (labels.length < 2) return null;
   return {
-    options: labels.map(label => ({ label })),
+    options: labels.map((label) => ({ label })),
     allow_multiple: allowMultiple.value,
     closes_at: closesAt.value ? closesAt.value.toISOString() : null,
   };

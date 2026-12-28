@@ -13,8 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { ShoppingBasket } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';

@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -11,7 +15,7 @@
     <div class="flex flex-col gap-3">
       <!-- Steps management -->
       <div class="flex items-center justify-between border-b border-border pb-2.5">
-        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {{ $t('rich-content.steps') }} ({{ steps.length }})
         </span>
         <Button variant="outline" size="sm" data-rc-toolbar-add-step @click="addStep">
@@ -21,14 +25,16 @@
       </div>
 
       <!-- Steps items list -->
-      <div v-if="steps.length > 0" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-0.5">
+      <div v-if="steps.length > 0" class="flex max-h-48 flex-col gap-1.5 overflow-y-auto pr-0.5">
         <div
           v-for="(step, index) in steps"
           :key="index"
           class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-1.5 text-xs"
         >
-          <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted font-bold text-brand">
+          <div class="flex min-w-0 flex-1 items-center gap-2">
+            <span
+              class="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted font-bold text-brand"
+            >
               {{ String(index + 1).padStart(2, '0') }}
             </span>
             <div class="min-w-0 flex-1">
@@ -41,7 +47,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex shrink-0 items-center gap-1">
             <Button
               type="button"
               variant="ghost"
@@ -98,30 +104,38 @@
           class="justify-start"
           @update:model-value="(v) => v && setColumns(Number(v))"
         >
-          <ToggleGroupItem value="2">
-            2
-          </ToggleGroupItem>
-          <ToggleGroupItem value="3">
-            3
-          </ToggleGroupItem>
-          <ToggleGroupItem value="4">
-            4
-          </ToggleGroupItem>
+          <ToggleGroupItem value="2"> 2 </ToggleGroupItem>
+          <ToggleGroupItem value="3"> 3 </ToggleGroupItem>
+          <ToggleGroupItem value="4"> 4 </ToggleGroupItem>
         </ToggleGroup>
       </div>
 
       <!-- Width picker -->
-      <div v-if="allowedWidths.length > 1" class="flex items-center justify-between border-t border-border pt-3">
+      <div
+        v-if="allowedWidths.length > 1"
+        class="flex items-center justify-between border-t border-border pt-3"
+      >
         <FieldLabel>{{ $t('rich-content.width') }}</FieldLabel>
         <RCWidthPicker :model-value="currentWidth" :allowed-widths @update:model-value="setWidth" />
       </div>
 
       <!-- Section Options -->
-      <RCSectionToolbarOptions v-model="sectionOptions" :presentation-disabled :separator-default="separatorDefault('process-steps')" />
+      <RCSectionToolbarOptions
+        v-model="sectionOptions"
+        :presentation-disabled
+        :separator-default="separatorDefault('process-steps')"
+      />
     </div>
 
     <!-- Step Edit Dialog -->
-    <Dialog :open="editingStepIndex !== null" @update:open="(val) => { if (!val) editingStepIndex = null; }">
+    <Dialog
+      :open="editingStepIndex !== null"
+      @update:open="
+        (val) => {
+          if (!val) editingStepIndex = null;
+        }
+      "
+    >
       <DialogContent v-if="editingStepIndex !== null && steps[editingStepIndex]">
         <DialogHeader>
           <DialogTitle>{{ $t('rich-content.step_title') }}</DialogTitle>
@@ -154,29 +168,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import type { ProcessSteps, SectionOptions } from '@/Types/contentParts';
-import { stripHtmlTags } from '@/Utils/String';
-import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import { Button } from '@/Components/ui/button';
-import { Field, FieldLabel } from '@/Components/ui/field';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import { separatorDefault } from '../Types/display';
-import { withWidth } from '../Editor/blockWidth';
-import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import RCSectionToolbarOptions from '../Editor/RCSectionToolbarOptions.vue';
-import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
-
+import { computed, ref } from 'vue';
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentArrowDown24Regular from '~icons/fluent/arrow-down24-regular';
 import IFluentArrowUp24Regular from '~icons/fluent/arrow-up24-regular';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 import IFluentEdit24Regular from '~icons/fluent/edit24-regular';
+
+import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
+import { Button } from '@/Components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
+import type { ProcessSteps, SectionOptions } from '@/Types/contentParts';
+import { stripHtmlTags } from '@/Utils/String';
+
+import { withWidth } from '../Editor/blockWidth';
+import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
+import RCSectionToolbarOptions from '../Editor/RCSectionToolbarOptions.vue';
+import RCWidthPicker from '../Editor/RCWidthPicker.vue';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
+import { separatorDefault } from '../Types/display';
 
 const props = defineProps<{
   content: ContentPart;
@@ -196,11 +209,17 @@ const emit = defineEmits<{
   (e: 'open-form'): void;
 }>();
 
-const steps = computed<ProcessSteps['json_content']>(() => (props.content.json_content as ProcessSteps['json_content']) ?? []);
+const steps = computed<ProcessSteps['json_content']>(
+  () => (props.content.json_content as ProcessSteps['json_content']) ?? [],
+);
 
 const sectionOptions = computed<SectionOptions>({
   get: () => (props.content.options ?? {}) as SectionOptions,
-  set: val => emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), ...val } }),
+  set: (val) =>
+    emit('update:content', {
+      ...props.content,
+      options: { ...(props.content.options ?? {}), ...val },
+    }),
 });
 
 const columns = computed(() => {
@@ -219,8 +238,12 @@ function setColumns(col: number): void {
 }
 
 const contentType = computed(() => getContentType('process-steps'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (props.content.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (props.content.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function setWidth(width: BlockWidth): void {
   emit('update:content', withWidth(props.content, width));
@@ -242,8 +265,7 @@ function removeStep(index: number): void {
   emit('update:content', { ...props.content, json_content: newSteps });
   if (editingStepIndex.value === index) {
     editingStepIndex.value = null;
-  }
-  else if (editingStepIndex.value !== null && editingStepIndex.value > index) {
+  } else if (editingStepIndex.value !== null && editingStepIndex.value > index) {
     editingStepIndex.value -= 1;
   }
 }
@@ -261,8 +283,7 @@ function moveStep(from: number, to: number): void {
   emit('update:content', { ...props.content, json_content: newSteps });
   if (editingStepIndex.value === from) {
     editingStepIndex.value = to;
-  }
-  else if (editingStepIndex.value === to) {
+  } else if (editingStepIndex.value === to) {
     editingStepIndex.value = from;
   }
 }

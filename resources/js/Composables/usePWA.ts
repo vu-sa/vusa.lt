@@ -1,13 +1,12 @@
-import { ref, computed } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { toast } from 'vue-sonner';
 import type { registerSW as RegisterSW } from 'virtual:pwa-register';
+import { ref, computed } from 'vue';
+import { toast } from 'vue-sonner';
 
 import { apiRequest, SessionExpiredError } from '@/Composables/apiRequest';
-import { describeDevice } from '@/Utils/pushDevice';
-
 import type { PageProps } from '@/Types/index';
+import { describeDevice } from '@/Utils/pushDevice';
 
 /**
  * PWA Composable
@@ -19,7 +18,7 @@ import type { PageProps } from '@/Types/index';
  * - Service workers require same-origin, causing redirect errors in dev
  *
  * To test PWA features:
- * 1. Run `npm run build`
+ * 1. Run `npx vp run build`
  * 2. Access the site normally (Laravel will serve built assets)
  * 3. The install button, update prompts, and push notifications will work
  */
@@ -35,7 +34,9 @@ const pwaModulePromise = import('virtual:pwa-register')
   .catch(() => {
     // PWA module not available in dev mode - this is expected
     if (import.meta.env.DEV) {
-      console.log('[PWA] Service worker not available in dev mode. Run `npm run build` to test PWA features.');
+      console.log(
+        '[PWA] Service worker not available in dev mode. Run `npx vp run build` to test PWA features.',
+      );
     }
     return false;
   });
@@ -78,7 +79,10 @@ const isRefreshingSubscriptionStatus = ref(false);
 const currentBrowserEndpoint = ref<string | null>(null); // Store current browser's endpoint for matching
 // Tracks an endpoint saved to the server in this session, scoped to the active user so another
 // account signing into the same browser never inherits it before page.props.pwa reloads.
-const confirmedServerSubscription = ref<{ userId: string | number | null; endpoint: string } | null>(null);
+const confirmedServerSubscription = ref<{
+  userId: string | number | null;
+  endpoint: string;
+} | null>(null);
 const isPWAMode = ref(false); // Reactive PWA mode state
 
 function currentUserId(): string | number | null {
@@ -97,9 +101,9 @@ function checkPWAMode(): boolean {
   if (typeof window === 'undefined') return false;
 
   return (
-    window.matchMedia('(display-mode: standalone)').matches
-    || window.matchMedia('(display-mode: minimal-ui)').matches
-    || (window.navigator as Navigator & { standalone?: boolean }).standalone === true // iOS Safari
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true // iOS Safari
   );
 }
 
@@ -130,9 +134,7 @@ function getVapidKey(): string | null {
 // Convert URL-safe base64 to Uint8Array for VAPID key
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding)
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
 
   const rawData = window.atob(base64);
   const buffer = new ArrayBuffer(rawData.length);
@@ -144,7 +146,10 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   return outputArray;
 }
 
-async function subscribeRegistration(registration: ServiceWorkerRegistration, vapidKey: string): Promise<PushSubscriptionJSON> {
+async function subscribeRegistration(
+  registration: ServiceWorkerRegistration,
+  vapidKey: string,
+): Promise<PushSubscriptionJSON> {
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(vapidKey),
@@ -158,7 +163,9 @@ async function subscribeRegistration(registration: ServiceWorkerRegistration, va
     body: {
       endpoint: subscriptionJson.endpoint,
       keys: subscriptionJson.keys,
-      contentEncoding: (PushManager as unknown as { supportedContentEncodings?: string[] }).supportedContentEncodings?.[0] || 'aes128gcm',
+      contentEncoding:
+        (PushManager as unknown as { supportedContentEncodings?: string[] })
+          .supportedContentEncodings?.[0] || 'aes128gcm',
       deviceName: describeDevice(navigator.userAgent),
     },
   });
@@ -186,18 +193,21 @@ const FORGET_DEVICE_TIMEOUT_MS = 3000;
 /** Signing out stops push on this device. Never throws and never holds the logout up for long. */
 export async function forgetPushSubscription(): Promise<void> {
   const forget = async () => {
-    const registration = swRegistration ?? await navigator.serviceWorker?.getRegistration();
+    const registration = swRegistration ?? (await navigator.serviceWorker?.getRegistration());
     const subscription = await registration?.pushManager?.getSubscription();
     if (!subscription) return;
 
-    await Promise.allSettled([destroySubscription(subscription.endpoint), subscription.unsubscribe()]);
+    await Promise.allSettled([
+      destroySubscription(subscription.endpoint),
+      subscription.unsubscribe(),
+    ]);
     currentBrowserEndpoint.value = null;
     confirmedServerSubscription.value = null;
   };
 
   await Promise.race([
     forget().catch(() => undefined),
-    new Promise(resolve => setTimeout(resolve, FORGET_DEVICE_TIMEOUT_MS)),
+    new Promise((resolve) => setTimeout(resolve, FORGET_DEVICE_TIMEOUT_MS)),
   ]);
 }
 
@@ -207,7 +217,9 @@ const RELOAD_FALLBACK_MS = 3000;
  * workbox-window reloads on `controlling`, which a page the waiting worker will not control never
  * receives — so reload ourselves once it activates, with a timeout in case it never reports back.
  */
-export async function activateWaitingWorker(reload = () => window.location.reload()): Promise<void> {
+export async function activateWaitingWorker(
+  reload = () => window.location.reload(),
+): Promise<void> {
   const waiting = swRegistration?.waiting;
 
   if (!updateSW || !waiting) {
@@ -236,7 +248,9 @@ export async function migrateLegacyRegistration(current: ServiceWorkerRegistrati
   }
 
   const registrations = await navigator.serviceWorker.getRegistrations();
-  const legacy = registrations.find(registration => new URL(registration.scope).pathname === '/build/');
+  const legacy = registrations.find(
+    (registration) => new URL(registration.scope).pathname === '/build/',
+  );
 
   if (!legacy) {
     return;
@@ -250,7 +264,10 @@ export async function migrateLegacyRegistration(current: ServiceWorkerRegistrati
       if (vapidKey && 'Notification' in window && Notification.permission === 'granted') {
         const subscriptionJson = await subscribeRegistration(current, vapidKey);
         currentBrowserEndpoint.value = subscriptionJson.endpoint;
-        confirmedServerSubscription.value = { userId: currentUserId(), endpoint: subscriptionJson.endpoint };
+        confirmedServerSubscription.value = {
+          userId: currentUserId(),
+          endpoint: subscriptionJson.endpoint,
+        };
         router.reload({ only: ['pwa'] });
       }
 
@@ -259,8 +276,7 @@ export async function migrateLegacyRegistration(current: ServiceWorkerRegistrati
     }
 
     await legacy.unregister();
-  }
-  catch (error) {
+  } catch (error) {
     console.warn('[PWA] Could not migrate the old service worker:', error);
   }
 }
@@ -285,7 +301,7 @@ export function usePWA() {
   const promptInstall = async (): Promise<boolean> => {
     if (!deferredPrompt.value) return false;
 
-    deferredPrompt.value.prompt();
+    await deferredPrompt.value.prompt();
     const { outcome } = await deferredPrompt.value.userChoice;
 
     if (outcome === 'accepted') {
@@ -329,7 +345,11 @@ export function usePWA() {
       return true;
     }
     const confirmed = confirmedServerSubscription.value;
-    if (confirmed && confirmed.endpoint === endpoint && confirmed.userId === (page.props.auth?.user?.id ?? null)) {
+    if (
+      confirmed &&
+      confirmed.endpoint === endpoint &&
+      confirmed.userId === (page.props.auth?.user?.id ?? null)
+    ) {
       return true;
     }
     // Unknown: another device's subscription says nothing about this browser.
@@ -347,17 +367,19 @@ export function usePWA() {
     // Try native service worker API first (works even without PWA module)
     if (pushSupported.value) {
       try {
-        const registration = swRegistration || await navigator.serviceWorker.getRegistration();
+        const registration = swRegistration || (await navigator.serviceWorker.getRegistration());
         if (registration) {
           const subscription = await registration.pushManager.getSubscription();
           currentBrowserEndpoint.value = subscription?.endpoint ?? null;
-          if (!currentBrowserEndpoint.value || confirmedServerSubscription.value?.endpoint !== currentBrowserEndpoint.value) {
+          if (
+            !currentBrowserEndpoint.value ||
+            confirmedServerSubscription.value?.endpoint !== currentBrowserEndpoint.value
+          ) {
             confirmedServerSubscription.value = null;
           }
           return;
         }
-      }
-      catch (error) {
+      } catch (error) {
         console.warn('[PWA] Error checking subscription via SW:', error);
       }
     }
@@ -374,8 +396,7 @@ export function usePWA() {
       await checkCurrentBrowserSubscription();
       // Reload page props to get latest server state
       router.reload({ only: ['pwa'] });
-    }
-    finally {
+    } finally {
       isRefreshingSubscriptionStatus.value = false;
     }
   };
@@ -383,7 +404,9 @@ export function usePWA() {
   // Subscribe to push notifications
   const subscribeToPush = async (): Promise<boolean> => {
     // The registration may not be stored yet (early click, or a worker registered in an earlier visit).
-    swRegistration ??= pushSupported.value ? await navigator.serviceWorker.getRegistration() : undefined;
+    swRegistration ??= pushSupported.value
+      ? await navigator.serviceWorker.getRegistration()
+      : undefined;
 
     if (!pushSupported.value || !swRegistration) {
       serviceWorkerReady.value = false;
@@ -413,20 +436,22 @@ export function usePWA() {
 
       // Update local state to reflect subscription
       currentBrowserEndpoint.value = subscriptionJson.endpoint;
-      confirmedServerSubscription.value = { userId: currentUserId(), endpoint: subscriptionJson.endpoint };
+      confirmedServerSubscription.value = {
+        userId: currentUserId(),
+        endpoint: subscriptionJson.endpoint,
+      };
 
       // Reload page props to update hasPushSubscription
       router.reload({ only: ['pwa'] });
 
       console.log('[PWA] Push subscription successful');
       return true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[PWA] Push subscription failed:', error);
-      if (!(error instanceof SessionExpiredError)) toast.error($t('notifications.push_devices.subscribe_failed'));
+      if (!(error instanceof SessionExpiredError))
+        toast.error($t('notifications.push_devices.subscribe_failed'));
       return false;
-    }
-    finally {
+    } finally {
       isSubscribingToPush.value = false;
     }
   };
@@ -437,7 +462,7 @@ export function usePWA() {
 
     try {
       // Try to get subscription from service worker
-      const registration = swRegistration || await navigator.serviceWorker.getRegistration();
+      const registration = swRegistration || (await navigator.serviceWorker.getRegistration());
 
       if (registration) {
         const subscription = await registration.pushManager.getSubscription();
@@ -481,12 +506,10 @@ export function usePWA() {
       router.reload({ only: ['pwa'] });
 
       return true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[PWA] Push unsubscription failed:', error);
       return false;
-    }
-    finally {
+    } finally {
       isUnsubscribingFromPush.value = false;
     }
   };
@@ -494,7 +517,10 @@ export function usePWA() {
   // Remove a subscription by ID (for device management)
   const removeSubscriptionById = async (id: number): Promise<boolean> => {
     try {
-      const response = await apiRequest(route('api.v1.admin.pushSubscriptions.destroyById', { id }), { method: 'DELETE' });
+      const response = await apiRequest(
+        route('api.v1.admin.pushSubscriptions.destroyById', { id }),
+        { method: 'DELETE' },
+      );
       if (response.status === 0) throw new TypeError(response.message ?? 'Network error');
 
       if (!response.ok) {
@@ -510,8 +536,7 @@ export function usePWA() {
       await checkCurrentBrowserSubscription();
 
       return true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[PWA] Error removing subscription:', error);
       return false;
     }
@@ -520,7 +545,9 @@ export function usePWA() {
   // Fetch all push subscriptions for device management
   const fetchPushSubscriptions = async (): Promise<PushSubscriptionDevice[]> => {
     try {
-      const response = await apiRequest<PushSubscriptionDevice[]>(route('api.v1.admin.pushSubscriptions.index'));
+      const response = await apiRequest<PushSubscriptionDevice[]>(
+        route('api.v1.admin.pushSubscriptions.index'),
+      );
       if (response.status === 0) throw new TypeError(response.message ?? 'Network error');
 
       if (!response.ok) {
@@ -533,15 +560,14 @@ export function usePWA() {
 
       // Mark which subscription belongs to current browser
       if (currentBrowserEndpoint.value) {
-        return subscriptions.map(sub => ({
+        return subscriptions.map((sub) => ({
           ...sub,
           isCurrentDevice: sub.endpoint === currentBrowserEndpoint.value,
         }));
       }
 
       return subscriptions;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[PWA] Error fetching subscriptions:', error);
       return [];
     }
@@ -559,13 +585,11 @@ export function usePWA() {
     try {
       if (count > 0) {
         await navigator.setAppBadge(count);
-      }
-      else {
+      } else {
         await navigator.clearAppBadge();
       }
       return true;
-    }
-    catch (error) {
+    } catch (error) {
       // Badging API may fail silently on some platforms
       console.warn('[PWA] Failed to set app badge:', error);
       return false;
@@ -583,8 +607,7 @@ export function usePWA() {
     try {
       await navigator.clearAppBadge();
       return true;
-    }
-    catch (error) {
+    } catch (error) {
       console.warn('[PWA] Failed to clear app badge:', error);
       return false;
     }
@@ -690,8 +713,7 @@ export async function initPWA() {
           currentBrowserEndpoint.value = subscription?.endpoint ?? null;
           console.log('[PWA] Found existing SW with push subscription:', subscription !== null);
         }
-      }
-      catch (error) {
+      } catch (error) {
         console.warn('[PWA] Could not check existing service worker:', error);
       }
     }
@@ -722,11 +744,15 @@ export async function initPWA() {
         return;
       }
 
-      registration.pushManager.getSubscription().then((subscription: PushSubscription | null) => {
-        currentBrowserEndpoint.value = subscription?.endpoint ?? null;
-      }).catch(() => {
-        currentBrowserEndpoint.value = null;
-      }).finally(() => migrateLegacyRegistration(registration));
+      registration.pushManager
+        .getSubscription()
+        .then((subscription: PushSubscription | null) => {
+          currentBrowserEndpoint.value = subscription?.endpoint ?? null;
+        })
+        .catch(() => {
+          currentBrowserEndpoint.value = null;
+        })
+        .finally(() => migrateLegacyRegistration(registration));
 
       // iOS suspends an installed app instead of keeping it open, so the hourly check alone rarely runs.
       // An offline check rejects; the next one retries.
@@ -734,7 +760,7 @@ export async function initPWA() {
       setInterval(checkForUpdate, 60 * 60 * 1000);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          checkForUpdate();
+          void checkForUpdate();
         }
       });
     },

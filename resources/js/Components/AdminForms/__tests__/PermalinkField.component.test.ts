@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -74,7 +74,10 @@ describe('PermalinkField.vue', () => {
   });
 
   it('asks about the old address only once it has changed', async () => {
-    wrapper = createWrapper({ keepOldUrl: true, keepOldUrlLabel: 'Sena nuoroda nukreips į renginį' });
+    wrapper = createWrapper({
+      keepOldUrl: true,
+      keepOldUrlLabel: 'Sena nuoroda nukreips į renginį',
+    });
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
 
     await wrapper.setProps({ changed: true });

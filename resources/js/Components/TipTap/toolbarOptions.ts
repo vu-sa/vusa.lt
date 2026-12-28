@@ -50,5 +50,7 @@ export function tagColorOptions(): { value: RCTagColor; label: string; swatch: s
 }
 
 export function headingLevelLabel(level: 'paragraph' | 2 | 3 | 4 | '2' | '3' | '4'): string {
-  return level === 'paragraph' ? $t('rich-content.heading_paragraph') : $t(`rich-content.heading_level_${level}`);
+  return level === 'paragraph'
+    ? $t('rich-content.heading_paragraph')
+    : $t(`rich-content.heading_level_${level}`);
 }

@@ -38,34 +38,40 @@ import EyebrowLabel from './EyebrowLabel.vue';
  * Every part has both a prop and a slot: the prop covers plain text, the slot covers a headline
  * that needs markup inside it.
  */
-const props = withDefaults(defineProps<{
-  title?: string;
-  eyebrow?: string;
-  lead?: string;
-  /** Heading level. Set it for document structure; `size` controls how big it looks. */
-  as?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  /** The brand rule. Off for headings that sit inside an already-ruled block. */
-  rule?: boolean;
-  class?: HTMLAttributes['class'];
-}>(), {
-  title: undefined,
-  eyebrow: undefined,
-  lead: undefined,
-  as: 'h2',
-  size: 'md',
-  rule: true,
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    title?: string;
+    eyebrow?: string;
+    lead?: string;
+    /** Heading level. Set it for document structure; `size` controls how big it looks. */
+    as?: string;
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+    /** The brand rule. Off for headings that sit inside an already-ruled block. */
+    rule?: boolean;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    title: undefined,
+    eyebrow: undefined,
+    lead: undefined,
+    as: 'h2',
+    size: 'md',
+    rule: true,
+    class: undefined,
+  },
+);
 
 /**
  * Size is deliberately independent of `as`: a section headline and a page title are often both
  * `h2`/`h1` semantically but must not be the same visual weight.
  */
-const sizeClass = computed(() => ({
-  sm: 'text-2xl sm:text-3xl',
-  md: 'text-3xl sm:text-4xl lg:text-5xl',
-  lg: 'text-4xl sm:text-5xl',
-  xl: 'text-5xl sm:text-6xl',
-}[props.size]));
+const sizeClass = computed(
+  () =>
+    ({
+      sm: 'text-2xl sm:text-3xl',
+      md: 'text-3xl sm:text-4xl lg:text-5xl',
+      lg: 'text-4xl sm:text-5xl',
+      xl: 'text-5xl sm:text-6xl',
+    })[props.size],
+);
 </script>

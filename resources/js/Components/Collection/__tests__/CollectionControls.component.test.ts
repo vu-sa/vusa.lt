@@ -1,11 +1,11 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
 import CollectionActiveChips from '../CollectionActiveChips.vue';
-import CollectionFacetOptions from '../CollectionFacetOptions.vue';
 import CollectionControlRow from '../CollectionControlRow.vue';
+import CollectionFacetOptions from '../CollectionFacetOptions.vue';
 import CollectionFilterBar from '../CollectionFilterBar.vue';
 import CollectionResults from '../CollectionResults.vue';
 import CollectionViewToggle from '../CollectionViewToggle.vue';
@@ -13,7 +13,13 @@ import CollectionViewToggle from '../CollectionViewToggle.vue';
 describe('collection controls', () => {
   it('opens the filters from the toggle', async () => {
     const row = mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'common.search', hasFilters: true, filtersOpen: false, activeFilterCount: 0 },
+      props: {
+        query: '',
+        placeholder: 'common.search',
+        hasFilters: true,
+        filtersOpen: false,
+        activeFilterCount: 0,
+      },
     });
 
     await row.get('[data-slot="collection-filters-toggle"]').trigger('click');
@@ -21,9 +27,17 @@ describe('collection controls', () => {
   });
 
   it('shows a spinner in the search field while a search is in flight', () => {
-    const rowWith = (loading: boolean) => mount(CollectionControlRow, {
-      props: { query: 'posėdis', placeholder: 'common.search', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
-    });
+    const rowWith = (loading: boolean) =>
+      mount(CollectionControlRow, {
+        props: {
+          query: 'posėdis',
+          placeholder: 'common.search',
+          hasFilters: false,
+          filtersOpen: false,
+          activeFilterCount: 0,
+          loading,
+        },
+      });
 
     expect(rowWith(true).find('[data-slot="search-field-loading"]').exists()).toBe(true);
     expect(rowWith(false).find('[data-slot="search-field-loading"]').exists()).toBe(false);
@@ -31,20 +45,33 @@ describe('collection controls', () => {
 
   it('shows how many results each year holds', () => {
     const options = mount(CollectionFacetOptions, {
-      props: { facet: { field: 'year', label: 'Metai', type: 'year-pills', values: [
-        { value: '2026', label: '2026', count: 4, isSelected: false },
-        { value: '2025', label: '2025', isSelected: false },
-      ] } },
+      props: {
+        facet: {
+          field: 'year',
+          label: 'Metai',
+          type: 'year-pills',
+          values: [
+            { value: '2026', label: '2026', count: 4, isSelected: false },
+            { value: '2025', label: '2025', isSelected: false },
+          ],
+        },
+      },
     });
 
-    expect(options.findAll('[data-slot="collection-facet-count"]').map(count => count.text())).toEqual(['4']);
+    expect(
+      options.findAll('[data-slot="collection-facet-count"]').map((count) => count.text()),
+    ).toEqual(['4']);
   });
 
   it('capitalizes category options and selected chips while preserving acronyms and values', async () => {
     const options = mount(CollectionFacetOptions, {
-      props: { facet: { field: 'category', label: 'kategorija', values: [
-        { value: '42', label: 'įvairios VU problemos', isSelected: false },
-      ] } },
+      props: {
+        facet: {
+          field: 'category',
+          label: 'kategorija',
+          values: [{ value: '42', label: 'įvairios VU problemos', isSelected: false }],
+        },
+      },
     });
     expect(options.text()).toContain('Įvairios VU problemos');
     await options.get('button').trigger('click');
@@ -58,9 +85,16 @@ describe('collection controls', () => {
   });
 
   it('fills the Filtrai button only while the filters show, and lets the count tell set filters', () => {
-    const toggleOf = (filtersOpen: boolean, activeFilterCount: number) => mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'common.search', hasFilters: true, filtersOpen, activeFilterCount },
-    }).get('[data-slot="collection-filters-toggle"]');
+    const toggleOf = (filtersOpen: boolean, activeFilterCount: number) =>
+      mount(CollectionControlRow, {
+        props: {
+          query: '',
+          placeholder: 'common.search',
+          hasFilters: true,
+          filtersOpen,
+          activeFilterCount,
+        },
+      }).get('[data-slot="collection-filters-toggle"]');
 
     const closedWithFilters = toggleOf(false, 2);
     expect(closedWithFilters.classes()).not.toContain('border-brand');
@@ -171,7 +205,14 @@ describe('collection controls', () => {
   it('renders inline filter popovers even below md when inline mode is enabled', () => {
     const wrapper = mount(CollectionFilterBar, {
       props: {
-        facets: [{ field: 'tenant', label: 'Padalinys', type: 'checkbox', values: [{ value: '1', label: 'VU SA MIF', isSelected: false }] }],
+        facets: [
+          {
+            field: 'tenant',
+            label: 'Padalinys',
+            type: 'checkbox',
+            values: [{ value: '1', label: 'VU SA MIF', isSelected: false }],
+          },
+        ],
         open: true,
         sheetOpen: false,
         isAtLeastMd: false,
@@ -188,8 +229,22 @@ describe('collection controls', () => {
     const wrapper = mount(CollectionFilterBar, {
       props: {
         facets: [
-          { field: 'tenant', label: 'Padalinys', type: 'checkbox', values: [{ value: '1', label: 'MIF', isSelected: true }, { value: '2', label: 'IF', isSelected: false }] },
-          { field: 'is_active', label: 'Būsena', type: 'checkbox', single: true, values: [{ value: 'true', label: 'Aktyvūs', isSelected: false }] },
+          {
+            field: 'tenant',
+            label: 'Padalinys',
+            type: 'checkbox',
+            values: [
+              { value: '1', label: 'MIF', isSelected: true },
+              { value: '2', label: 'IF', isSelected: false },
+            ],
+          },
+          {
+            field: 'is_active',
+            label: 'Būsena',
+            type: 'checkbox',
+            single: true,
+            values: [{ value: 'true', label: 'Aktyvūs', isSelected: false }],
+          },
         ],
         quickFilters: [],
         open: false,
@@ -197,10 +252,18 @@ describe('collection controls', () => {
         isAtLeastMd: false,
         activeCount: 1,
       },
-      global: { stubs: { ...commonStubs, Sheet: { template: '<div><slot /></div>' }, SheetContent: { template: '<div><slot /></div>' } } },
+      global: {
+        stubs: {
+          ...commonStubs,
+          Sheet: { template: '<div><slot /></div>' },
+          SheetContent: { template: '<div><slot /></div>' },
+        },
+      },
     });
 
-    const selectAll = wrapper.findAll('button').filter(button => button.text() === 'Žymėti visus');
+    const selectAll = wrapper
+      .findAll('button')
+      .filter((button) => button.text() === 'Žymėti visus');
     expect(selectAll).toHaveLength(1);
     await selectAll[0]!.trigger('click');
     expect(wrapper.emitted('setFacet')?.[0]).toEqual(['tenant', ['1', '2']]);

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RichContentParser from '../RichContentParser.vue';
 
@@ -14,7 +14,9 @@ describe('RichContentParser width classes', () => {
   it('defaults a text block to the prose column (no width class) with no rc-flush', () => {
     const wrapper = mount(RichContentParser, {
       props: {
-        content: [{ id: 1, type: 'tiptap', json_content: {}, options: {} }] as unknown as models.ContentPart[],
+        content: [
+          { id: 1, type: 'tiptap', json_content: {}, options: {} },
+        ] as unknown as models.ContentPart[],
       },
     });
 
@@ -26,12 +28,22 @@ describe('RichContentParser width classes', () => {
   it('defaults a self-spaced type (hero) to rc-full + rc-flush', async () => {
     const wrapper = mount(RichContentParser, {
       props: {
-        content: [{
-          id: 1,
-          type: 'hero',
-          json_content: { title: 'T', description: '', imageSrc: '', imageAlt: '', objectPosition: '', overlayContent: { title: '', subtitle: '' }, buttons: [] },
-          options: {},
-        }] as unknown as models.ContentPart[],
+        content: [
+          {
+            id: 1,
+            type: 'hero',
+            json_content: {
+              title: 'T',
+              description: '',
+              imageSrc: '',
+              imageAlt: '',
+              objectPosition: '',
+              overlayContent: { title: '', subtitle: '' },
+              buttons: [],
+            },
+            options: {},
+          },
+        ] as unknown as models.ContentPart[],
       },
     });
 
@@ -44,12 +56,22 @@ describe('RichContentParser width classes', () => {
   it('lets options.width override the type default', () => {
     const wrapper = mount(RichContentParser, {
       props: {
-        content: [{
-          id: 1,
-          type: 'hero',
-          json_content: { title: 'T', description: '', imageSrc: '', imageAlt: '', objectPosition: '', overlayContent: { title: '', subtitle: '' }, buttons: [] },
-          options: { width: 'content' },
-        }] as unknown as models.ContentPart[],
+        content: [
+          {
+            id: 1,
+            type: 'hero',
+            json_content: {
+              title: 'T',
+              description: '',
+              imageSrc: '',
+              imageAlt: '',
+              objectPosition: '',
+              overlayContent: { title: '', subtitle: '' },
+              buttons: [],
+            },
+            options: { width: 'content' },
+          },
+        ] as unknown as models.ContentPart[],
       },
     });
 

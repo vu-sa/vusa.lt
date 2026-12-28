@@ -15,10 +15,11 @@ export function useOptimisticOverlay<T>() {
   const hidden = shallowReactive(new Map<symbol, Set<string>>());
   const keyOf = (item: T) => String((item as { id?: unknown }).id);
 
-  const isHidden = (item: T) => [...hidden.values()].some(ids => ids.has(keyOf(item)));
+  const isHidden = (item: T) => [...hidden.values()].some((ids) => ids.has(keyOf(item)));
 
   /** Rows the source still counts although they are gone from the list. */
-  const hiddenCount = (items: readonly T[]): number => hidden.size === 0 ? 0 : items.filter(isHidden).length;
+  const hiddenCount = (items: readonly T[]): number =>
+    hidden.size === 0 ? 0 : items.filter(isHidden).length;
 
   function apply(items: readonly T[]): T[] {
     if (patches.size === 0 && hidden.size === 0) {
@@ -26,7 +27,7 @@ export function useOptimisticOverlay<T>() {
     }
 
     return items
-      .filter(item => !isHidden(item))
+      .filter((item) => !isHidden(item))
       .map((item) => {
         let result = item;
         for (const { ids, patch } of patches.values()) {

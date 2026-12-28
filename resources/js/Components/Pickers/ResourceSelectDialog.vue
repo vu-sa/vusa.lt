@@ -3,7 +3,9 @@
     :open
     :multiple
     :title="$t('Pasirinkti išteklius')"
-    :description="$t('Ieškok ir filtruok išteklius; laisvas kiekis rodomas pagal pasirinktą laikotarpį.')"
+    :description="
+      $t('Ieškok ir filtruok išteklius; laisvas kiekis rodomas pagal pasirinktą laikotarpį.')
+    "
     :confirm-label="$t('Pridėti pasirinktus')"
     :initial-hits
     @update:open="$emit('update:open', $event)"
@@ -28,26 +30,29 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { DateTimeRange } from '@/Search/admin/Composables/useResourceAvailability';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import type { DateTimeRange } from '@/Search/admin/Composables/useResourceAvailability';
 
-import SearchSelectDialog from './SearchSelectDialog.vue';
 import ResourceSelectContent from './ResourceSelectContent.vue';
+import SearchSelectDialog from './SearchSelectDialog.vue';
 
-withDefaults(defineProps<{
-  open: boolean;
-  dateTimeRange: DateTimeRange;
-  multiple?: boolean;
-  /** Resource ids already added by the caller — shown disabled. */
-  excludedIds?: string[];
-  /** Currently-selected resource hits (pre-checked + pinned first). */
-  initialHits?: NormalizedSearchHit[];
-}>(), {
-  multiple: true,
-});
+withDefaults(
+  defineProps<{
+    open: boolean;
+    dateTimeRange: DateTimeRange;
+    multiple?: boolean;
+    /** Resource ids already added by the caller — shown disabled. */
+    excludedIds?: string[];
+    /** Currently-selected resource hits (pre-checked + pinned first). */
+    initialHits?: NormalizedSearchHit[];
+  }>(),
+  {
+    multiple: true,
+  },
+);
 
 defineEmits<{
   'update:open': [open: boolean];
-  'confirm': [hits: NormalizedSearchHit[]];
+  confirm: [hits: NormalizedSearchHit[]];
 }>();
 </script>

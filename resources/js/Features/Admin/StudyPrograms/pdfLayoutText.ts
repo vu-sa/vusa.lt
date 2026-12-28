@@ -24,35 +24,39 @@ export const DOCUMENT_SEPARATOR = '\f';
 export function pageLayoutText(items: PdfTextItem[]): string {
   const lines: { y: number; height: number; items: PdfTextItem[] }[] = [];
 
-  for (const item of [...items].filter(entry => entry.str.trim() !== '').sort((a, b) => b.transform[5]! - a.transform[5]!)) {
+  for (const item of [...items]
+    .filter((entry) => entry.str.trim() !== '')
+    .sort((a, b) => b.transform[5]! - a.transform[5]!)) {
     const y = item.transform[5]!;
     const line = lines.at(-1);
 
     if (line && line.y - y < Math.max(line.height, item.height) * SAME_LINE) {
       line.items.push(item);
-    }
-    else {
+    } else {
       lines.push({ y, height: item.height, items: [item] });
     }
   }
 
-  return lines.flatMap(({ y, height, items: parts }, at) => {
-    const above = lines[at - 1];
-    const afterEmptyRow = above !== undefined && above.y - y > Math.max(above.height, height) * EMPTY_ROW;
-    parts.sort((a, b) => a.transform[4]! - b.transform[4]!);
+  return lines
+    .flatMap(({ y, height, items: parts }, at) => {
+      const above = lines[at - 1];
+      const afterEmptyRow =
+        above !== undefined && above.y - y > Math.max(above.height, height) * EMPTY_ROW;
+      parts.sort((a, b) => a.transform[4]! - b.transform[4]!);
 
-    const line = parts.reduce((text, part, index) => {
-      if (index === 0) return part.str.trim();
+      const line = parts.reduce((text, part, index) => {
+        if (index === 0) return part.str.trim();
 
-      const previous = parts[index - 1]!;
-      const gap = part.transform[4]! - (previous.transform[4]! + previous.width);
-      const spaced = /\s$/.test(previous.str) || /^\s/.test(part.str) || gap > part.height * 0.12;
+        const previous = parts[index - 1]!;
+        const gap = part.transform[4]! - (previous.transform[4]! + previous.width);
+        const spaced = /\s$/.test(previous.str) || /^\s/.test(part.str) || gap > part.height * 0.12;
 
-      return `${text}${gap > part.height * COLUMN_GAP ? '   ' : spaced ? ' ' : ''}${part.str.trim()}`;
-    }, '');
+        return `${text}${gap > part.height * COLUMN_GAP ? '   ' : spaced ? ' ' : ''}${part.str.trim()}`;
+      }, '');
 
-    return afterEmptyRow ? [EMPTY_ROW_MARK, line] : [line];
-  }).join('\n');
+      return afterEmptyRow ? [EMPTY_ROW_MARK, line] : [line];
+    })
+    .join('\n');
 }
 
 async function startWorker(): Promise<Worker | null> {
@@ -72,10 +76,16 @@ async function startWorker(): Promise<Worker | null> {
 
 /** Loaded on demand: the PDF reader is large and only the yearly update needs it. */
 export async function readPdfLayoutText(file: File): Promise<string> {
-  const [pdfjs, port, data] = await Promise.all([import('pdfjs-dist'), startWorker(), file.arrayBuffer()]);
+  const [pdfjs, port, data] = await Promise.all([
+    import('pdfjs-dist'),
+    startWorker(),
+    file.arrayBuffer(),
+  ]);
   // pdf.js waits forever for a worker that never started.
   const failed = new Promise<never>((_, reject) => {
-    port?.addEventListener('error', () => reject(new Error('The PDF worker did not start')), { once: true });
+    port?.addEventListener('error', () => reject(new Error('The PDF worker did not start')), {
+      once: true,
+    });
   });
   const worker = pdfjs.PDFWorker.create(port ? { port } : {});
   const task = pdfjs.getDocument({ data, worker });
@@ -86,7 +96,11 @@ export async function readPdfLayoutText(file: File): Promise<string> {
 
     for (let number = 1; number <= pdf.numPages; number++) {
       const content = await (await pdf.getPage(number)).getTextContent();
-      pages.push(pageLayoutText(content.items.filter((item): item is typeof item & PdfTextItem => 'str' in item)));
+      pages.push(
+        pageLayoutText(
+          content.items.filter((item): item is typeof item & PdfTextItem => 'str' in item),
+        ),
+      );
     }
 
     return pages.join('\n\n');
@@ -94,8 +108,7 @@ export async function readPdfLayoutText(file: File): Promise<string> {
 
   try {
     return await Promise.race([readPages(), failed]);
-  }
-  finally {
+  } finally {
     // A worker that never started cannot answer the shutdown message either, so it is not awaited.
     task.destroy().catch(() => {});
     worker.destroy();

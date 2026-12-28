@@ -54,13 +54,20 @@
         v-else
         :items="workspaces"
         frame="panel"
-        :item-key="workspace => workspace.key"
+        :item-key="(workspace) => workspace.key"
         :row-hover="() => false"
         data-testid="capabilities"
       >
         <template #default="{ item: workspace }">
-          <div :class="['flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6', ROW_PADDING_CLASS]">
-            <span class="w-40 shrink-0 text-sm font-semibold text-foreground">{{ $t(workspace.label) }}</span>
+          <div
+            :class="[
+              'flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6',
+              ROW_PADDING_CLASS,
+            ]"
+          >
+            <span class="w-40 shrink-0 text-sm font-semibold text-foreground">{{
+              $t(workspace.label)
+            }}</span>
             <ul class="flex flex-wrap gap-x-4 gap-y-1">
               <li v-for="section in workspace.sections" :key="section.key">
                 <Link
@@ -87,7 +94,7 @@
       <CollectionRowList
         :items="access.directRoles"
         frame="panel"
-        :item-key="role => role"
+        :item-key="(role) => role"
         :row-hover="() => false"
         data-testid="direct-roles"
       >
@@ -125,19 +132,28 @@
       <CollectionRowList
         :items="access.history"
         frame="panel"
-        :item-key="change => `${change.kind}-${change.dutyName}-${change.date}`"
+        :item-key="(change) => `${change.kind}-${change.dutyName}-${change.date}`"
         :row-hover="() => false"
         data-testid="access-history"
       >
         <template #default="{ item: change }">
           <div
-            :class="['flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6', ROW_PADDING_CLASS]"
+            :class="[
+              'flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6',
+              ROW_PADDING_CLASS,
+            ]"
             data-slot="access-change"
           >
-            <span class="w-28 shrink-0 text-sm tabular-nums text-muted-foreground">{{ change.date }}</span>
+            <span class="w-28 shrink-0 text-sm text-muted-foreground tabular-nums">{{
+              change.date
+            }}</span>
             <span class="min-w-0 flex-1 text-sm">
-              <span class="font-medium text-foreground">{{ $t(`access.history.${change.kind}`, { duty: historyDutyName(change) }) }}</span>
-              <span v-if="change.institutionName" class="text-muted-foreground"> · {{ change.institutionName }}</span>
+              <span class="font-medium text-foreground">{{
+                $t(`access.history.${change.kind}`, { duty: historyDutyName(change) })
+              }}</span>
+              <span v-if="change.institutionName" class="text-muted-foreground">
+                · {{ change.institutionName }}</span
+              >
             </span>
           </div>
         </template>
@@ -148,8 +164,8 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Briefcase, CalendarClock, Clock, Compass, History, ShieldCheck } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
@@ -165,13 +181,14 @@ import { changeDutyNameEndings } from '@/Utils/String';
 
 const page = usePage();
 
-const historyDutyName = (change: HomeAccessChange) => changeDutyNameEndings(
-  page.props.auth?.user,
-  change.dutyName,
-  page.props.app.locale,
-  page.props.auth?.user?.pronouns,
-  change.useOriginalDutyName,
-);
+const historyDutyName = (change: HomeAccessChange) =>
+  changeDutyNameEndings(
+    page.props.auth?.user,
+    change.dutyName,
+    page.props.app.locale,
+    page.props.auth?.user?.pronouns,
+    change.useOriginalDutyName,
+  );
 
 defineProps<{
   access: {

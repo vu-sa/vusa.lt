@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import { useCollectionView } from '../useCollectionView';
@@ -11,7 +11,10 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 
   return {
     ...actual,
-    useMediaQuery: (query: string) => computed(() => (query === '(min-width: 48rem)' ? media.md : query === '(min-width: 80rem)' && media.xl)),
+    useMediaQuery: (query: string) =>
+      computed(() =>
+        query === '(min-width: 48rem)' ? media.md : query === '(min-width: 80rem)' && media.xl,
+      ),
   };
 });
 
@@ -103,11 +106,17 @@ describe('useCollectionView', () => {
   it('offers cards only to a collection that opts in, on phones too', () => {
     expect(useCollectionView(options).availableViews.value).not.toContain('cards');
 
-    const browsing = { collection: 'resources', defaultView: 'cards' as const, views: ['cards', 'rows', 'table'] as const };
+    const browsing = {
+      collection: 'resources',
+      defaultView: 'cards' as const,
+      views: ['cards', 'rows', 'table'] as const,
+    };
     expect(useCollectionView({ ...browsing, views: [...browsing.views] }).view.value).toBe('cards');
 
     media.md = false;
-    expect(useCollectionView({ ...browsing, views: [...browsing.views] }).availableViews.value).toEqual(['cards', 'rows']);
+    expect(
+      useCollectionView({ ...browsing, views: [...browsing.views] }).availableViews.value,
+    ).toEqual(['cards', 'rows']);
   });
 
   it('gives a compact list one view per screen, whatever the URL or an earlier choice says', () => {

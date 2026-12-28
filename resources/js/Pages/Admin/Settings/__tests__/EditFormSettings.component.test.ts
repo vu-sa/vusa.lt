@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { MockForm } from '@/tests/helpers/createMockForm';
 
@@ -22,17 +22,25 @@ describe('registration form settings', () => {
       },
       global: {
         stubs: {
-          FormPage: { emits: ['submit'], template: `<form @submit.prevent="$emit('submit')"><slot /></form>` },
+          FormPage: {
+            emits: ['submit'],
+            template: `<form @submit.prevent="$emit('submit')"><slot /></form>`,
+          },
           TypeTreeMultiSelect: true,
         },
       },
     });
     const form = vi.mocked(useForm).mock.results.at(-1)!.value as unknown as MockForm;
-    const submit = vi.fn(() => [form.member_registration_form_id, form.student_rep_registration_form_id]);
+    const submit = vi.fn(() => [
+      form.member_registration_form_id,
+      form.student_rep_registration_form_id,
+    ]);
     form.post.mockImplementation(submit);
 
     expect(wrapper.get('label[for="member_registration_form_id"]').text()).not.toContain('*');
-    expect(wrapper.get('select#member_registration_form_id option').attributes('disabled')).toBeUndefined();
+    expect(
+      wrapper.get('select#member_registration_form_id option').attributes('disabled'),
+    ).toBeUndefined();
     const memberSelect = wrapper.get('select#member_registration_form_id');
     const representativeSelect = wrapper.get('select#student_rep_registration_form_id');
     await wrapper.get('form').trigger('submit');

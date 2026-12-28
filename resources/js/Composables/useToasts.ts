@@ -1,6 +1,6 @@
-import { watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { watch } from 'vue';
 import { toast, type ExternalToast } from 'vue-sonner';
 
 /**
@@ -28,8 +28,7 @@ export function useToasts() {
 
     if (options && Object.keys(options).length > 0) {
       toast[type](message, options);
-    }
-    else {
+    } else {
       toast[type](message);
     }
   };
@@ -38,59 +37,69 @@ export function useToasts() {
    * Watch flash messages and show toasts
    */
   const watchFlashMessages = () => {
-    watch(() => usePage().props.flash, (flash, oldFlash) => {
-      if (!flash) return;
-      const types = ['success', 'info', 'warning', 'error'] as const;
+    watch(
+      () => usePage().props.flash,
+      (flash, oldFlash) => {
+        if (!flash) return;
+        const types = ['success', 'info', 'warning', 'error'] as const;
 
-      types.forEach((type) => {
-        if (flash[type] && flash[type] !== oldFlash?.[type]) {
-          // Check for custom options
-          const options: ToastOptions = {};
+        types.forEach((type) => {
+          if (flash[type] && flash[type] !== oldFlash?.[type]) {
+            // Check for custom options
+            const options: ToastOptions = {};
 
-          if (flash.toast_duration) {
-            options.duration = flash.toast_duration;
+            if (flash.toast_duration) {
+              options.duration = flash.toast_duration;
+            }
+
+            if (flash.toast_description) {
+              options.description = flash.toast_description;
+            }
+
+            const action = flash.toast_action;
+            if (action && type === (flash.success ? 'success' : 'warning')) {
+              options.action = {
+                label: $t('common.open'),
+                onClick: () => router.visit(action.url),
+              };
+              flash.toast_action = null;
+            }
+
+            showToast(type, flash[type], options);
+            flash[type] = null;
           }
+        });
 
-          if (flash.toast_description) {
-            options.description = flash.toast_description;
-          }
-
-          const action = flash.toast_action;
-          if (action && type === (flash.success ? 'success' : 'warning')) {
-            options.action = { label: $t('common.open'), onClick: () => router.visit(action.url) };
-            flash.toast_action = null;
-          }
-
-          showToast(type, flash[type], options);
-          flash[type] = null;
+        // Clear toast options after use
+        if (flash.toast_action) {
+          flash.toast_action = null;
         }
-      });
-
-      // Clear toast options after use
-      if (flash.toast_action) {
-        flash.toast_action = null;
-      }
-      if (flash.toast_duration) {
-        flash.toast_duration = null;
-      }
-      if (flash.toast_description) {
-        flash.toast_description = null;
-      }
-    }, { deep: true, immediate: true });
+        if (flash.toast_duration) {
+          flash.toast_duration = null;
+        }
+        if (flash.toast_description) {
+          flash.toast_description = null;
+        }
+      },
+      { deep: true, immediate: true },
+    );
   };
 
   /**
    * Watch validation errors
    */
   const watchValidationErrors = (shouldShow: () => boolean) => {
-    watch(() => usePage().props.errors, (errors) => {
-      if (!shouldShow()) return;
-      if (errors) {
-        Object.entries(errors).forEach(([key, value]) => {
-          showToast('error', `${key}: ${value}`);
-        });
-      }
-    });
+    watch(
+      () => usePage().props.errors,
+      (errors) => {
+        if (!shouldShow()) return;
+        if (errors) {
+          Object.entries(errors).forEach(([key, value]) => {
+            showToast('error', `${key}: ${value}`);
+          });
+        }
+      },
+    );
   };
 
   /**
@@ -105,9 +114,13 @@ export function useToasts() {
     showToast,
     initializeToasts,
     // Direct toast methods for component usage
-    success: (message: string, options?: { duration?: number; description?: string }) => showToast('success', message, options),
-    error: (message: string, options?: { duration?: number; description?: string }) => showToast('error', message, options),
-    info: (message: string, options?: { duration?: number; description?: string }) => showToast('info', message, options),
-    warning: (message: string, options?: { duration?: number; description?: string }) => showToast('warning', message, options),
+    success: (message: string, options?: { duration?: number; description?: string }) =>
+      showToast('success', message, options),
+    error: (message: string, options?: { duration?: number; description?: string }) =>
+      showToast('error', message, options),
+    info: (message: string, options?: { duration?: number; description?: string }) =>
+      showToast('info', message, options),
+    warning: (message: string, options?: { duration?: number; description?: string }) =>
+      showToast('warning', message, options),
   };
 }

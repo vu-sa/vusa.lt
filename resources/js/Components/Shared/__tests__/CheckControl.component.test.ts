@@ -1,11 +1,13 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import CheckControl from '../CheckControl.vue';
 
 describe('CheckControl', () => {
   it('exposes checkbox semantics rather than a plain button', () => {
-    const wrapper = mount(CheckControl, { props: { modelValue: false, label: 'Didelis kontrastas' } });
+    const wrapper = mount(CheckControl, {
+      props: { modelValue: false, label: 'Didelis kontrastas' },
+    });
 
     expect(wrapper.get('[role=checkbox]').attributes('aria-checked')).toBe('false');
     expect(wrapper.element.tagName).toBe('LABEL');
@@ -48,22 +50,25 @@ describe('CheckControl', () => {
     expect(wrapper.text()).toBe('From slot');
   });
 
-  it.each(['default', 'sm'] as const)('keeps the %s tick colour stable when toggled', async (size) => {
-    const wrapper = mount(CheckControl, { props: { size, modelValue: false } });
-    const box = wrapper.get('[role=checkbox]');
+  it.each(['default', 'sm'] as const)(
+    'keeps the %s tick colour stable when toggled',
+    async (size) => {
+      const wrapper = mount(CheckControl, { props: { size, modelValue: false } });
+      const box = wrapper.get('[role=checkbox]');
 
-    for (const modelValue of [false, true, false]) {
-      await wrapper.setProps({ modelValue });
+      for (const modelValue of [false, true, false]) {
+        await wrapper.setProps({ modelValue });
 
-      expect(box.classes()).toContain('text-brand-foreground');
-      expect(box.attributes('data-state')).toBe(modelValue ? 'checked' : 'unchecked');
-    }
-  });
+        expect(box.classes()).toContain('text-brand-foreground');
+        expect(box.attributes('data-state')).toBe(modelValue ? 'checked' : 'unchecked');
+      }
+    },
+  );
 
   it('forwards control attributes and keeps row styling on the label', async () => {
     const wrapper = mount(CheckControl, {
       props: { id: 'preference', class: 'border-b', modelValue: false },
-      attrs: { 'disabled': true, 'data-preference': 'contrast', 'aria-describedby': 'hint' },
+      attrs: { disabled: true, 'data-preference': 'contrast', 'aria-describedby': 'hint' },
     });
     const checkbox = wrapper.get('[data-preference=contrast]');
 

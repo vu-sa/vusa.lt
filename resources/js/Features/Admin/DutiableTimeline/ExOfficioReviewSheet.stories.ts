@@ -22,8 +22,27 @@ const change = {
 const plan = {
   fingerprint: 'story',
   items: [
-    { ...change, id: 'item-1', kind: 'create', holder_id: 'user-1', holder_name: 'Ieva Petrauskaitė', duty_name: 'Parlamento narys', before: null, after: { start_date: '2026-07-01', end_date: '2027-06-30' } },
-    { ...change, id: 'item-2', kind: 'resync', holder_id: 'user-2', holder_name: 'Jonas Kazlauskas', duty_name: 'Parlamento narys', before: { start_date: '2025-07-01', end_date: null }, after: { start_date: '2025-07-01', end_date: '2026-06-30' }, access_change: true },
+    {
+      ...change,
+      id: 'item-1',
+      kind: 'create',
+      holder_id: 'user-1',
+      holder_name: 'Ieva Petrauskaitė',
+      duty_name: 'Parlamento narys',
+      before: null,
+      after: { start_date: '2026-07-01', end_date: '2027-06-30' },
+    },
+    {
+      ...change,
+      id: 'item-2',
+      kind: 'resync',
+      holder_id: 'user-2',
+      holder_name: 'Jonas Kazlauskas',
+      duty_name: 'Parlamento narys',
+      before: { start_date: '2025-07-01', end_date: null },
+      after: { start_date: '2025-07-01', end_date: '2026-06-30' },
+      access_change: true,
+    },
   ],
   blocked: [],
 };
@@ -56,7 +75,21 @@ export const OrphanedTerm = meta.story({
       exOfficioReview: {
         data: {
           ...plan,
-          items: [{ ...change, id: 'item-3', kind: 'resync', orphan: true, historical: true, holder_id: 'user-2', holder_name: 'Jonas Kazlauskas', duty_name: 'Parlamento narys', before: { start_date: '2024-07-01', end_date: null }, after: { start_date: '2024-07-01', end_date: '2025-06-30' }, remainders: [{ start_date: '2025-07-01', end_date: null }] }],
+          items: [
+            {
+              ...change,
+              id: 'item-3',
+              kind: 'resync',
+              orphan: true,
+              historical: true,
+              holder_id: 'user-2',
+              holder_name: 'Jonas Kazlauskas',
+              duty_name: 'Parlamento narys',
+              before: { start_date: '2024-07-01', end_date: null },
+              after: { start_date: '2024-07-01', end_date: '2025-06-30' },
+              remainders: [{ start_date: '2025-07-01', end_date: null }],
+            },
+          ],
         },
       },
     },

@@ -1,10 +1,14 @@
 import { computed, isRef, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
 
-import type { CollectionFacet, CollectionSortOption, CollectionChip, CollectionSource } from './types';
 import { PAGE_SIZE, useOptimisticOverlay } from './shared';
+import type {
+  CollectionFacet,
+  CollectionSortOption,
+  CollectionChip,
+  CollectionSource,
+} from './types';
 
 interface LocalFacetDefinition<T> {
   field: string;
@@ -35,7 +39,10 @@ interface LocalCollectionSourceOptions<T> {
 const collator = new Intl.Collator('lt', { sensitivity: 'base', numeric: true });
 
 function normalise(value: string): string {
-  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  return value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 }
 
 /**
@@ -43,51 +50,78 @@ function normalise(value: string): string {
  * counts, sort and "Rodyti daugiau" all run in the browser, so the list needs no API endpoint
  * and still looks and behaves like every other collection.
  */
-export function useLocalCollectionSource<T>(options: LocalCollectionSourceOptions<T>): CollectionSource<T> {
-  const filterMemory = useCollectionFilterMemory([...(options.facets ?? []).map(facet => facet.field), 'sort']);
+export function useLocalCollectionSource<T>(
+  options: LocalCollectionSourceOptions<T>,
+): CollectionSource<T> {
+  const filterMemory = useCollectionFilterMemory([
+    ...(options.facets ?? []).map((facet) => facet.field),
+    'sort',
+  ]);
   const remembered = filterMemory.restore();
   const initialParams = new URLSearchParams(window.location.search);
-  const source = computed<readonly T[]>(() => (isRef(options.items) ? options.items.value : options.items));
+  const source = computed<readonly T[]>(() =>
+    isRef(options.items) ? options.items.value : options.items,
+  );
   const facetDefinitions = options.facets ?? [];
 
   const query = ref(initialParams.get('search') ?? '');
-  const sortBy = ref(toValue(options.sortOptions).some(option => option.value === initialParams.get('sort'))
-    ? initialParams.get('sort') as string
-    : options.defaultSort);
+  const sortBy = ref(
+    toValue(options.sortOptions).some((option) => option.value === initialParams.get('sort'))
+      ? (initialParams.get('sort') as string)
+      : options.defaultSort,
+  );
   const visible = ref(PAGE_SIZE * Math.max(1, Number(initialParams.get('pages')) || 1));
   const filters = ref<Record<string, unknown>>(
     !remembered.decided && options.defaultFilters
       ? { ...options.defaultFilters }
-      : Object.fromEntries(facetDefinitions
-          .map(facet => [facet.field, initialParams.get(facet.field)?.split(',').filter(Boolean) ?? []] as const)
-          .filter(([, values]) => values.length > 0)),
+      : Object.fromEntries(
+          facetDefinitions
+            .map(
+              (facet) =>
+                [
+                  facet.field,
+                  initialParams.get(facet.field)?.split(',').filter(Boolean) ?? [],
+                ] as const,
+            )
+            .filter(([, values]) => values.length > 0),
+        ),
   );
 
   const valuesOf = (facet: LocalFacetDefinition<T>, item: T): string[] => {
     const raw = facet.get(item);
 
-    return (Array.isArray(raw) ? raw : raw === null || raw === undefined || raw === '' ? [] : [raw]).map(String);
+    return (
+      Array.isArray(raw) ? raw : raw === null || raw === undefined || raw === '' ? [] : [raw]
+    ).map(String);
   };
-  const selectedValues = (field: string): string[] => (filters.value[field] as string[] | undefined) ?? [];
+  const selectedValues = (field: string): string[] =>
+    (filters.value[field] as string[] | undefined) ?? [];
 
   const matchesQuery = (item: T): boolean => {
     const needle = normalise(query.value.trim());
 
-    return needle === '' || options.searchText(item).some(text => text && normalise(text).includes(needle));
+    return (
+      needle === '' ||
+      options.searchText(item).some((text) => text && normalise(text).includes(needle))
+    );
   };
 
   const matchesFacets = (item: T, except?: string): boolean =>
     facetDefinitions.every((facet) => {
       const selected = selectedValues(facet.field);
 
-      return facet.field === except || selected.length === 0 || valuesOf(facet, item).some(value => selected.includes(value));
+      return (
+        facet.field === except ||
+        selected.length === 0 ||
+        valuesOf(facet, item).some((value) => selected.includes(value))
+      );
     });
 
   const filtered = computed(() => {
     const sortOptions = toValue(options.sortOptions);
-    const sort = sortOptions.find(option => option.value === sortBy.value) ?? sortOptions[0];
+    const sort = sortOptions.find((option) => option.value === sortBy.value) ?? sortOptions[0];
     const direction = sort?.value.endsWith(':desc') ? -1 : 1;
-    const rows = source.value.filter(item => matchesQuery(item) && matchesFacets(item));
+    const rows = source.value.filter((item) => matchesQuery(item) && matchesFacets(item));
 
     if (!sort) {
       return rows;
@@ -107,7 +141,12 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
         return -1;
       }
 
-      return direction * (typeof a === 'number' && typeof b === 'number' ? a - b : collator.compare(String(a), String(b)));
+      return (
+        direction *
+        (typeof a === 'number' && typeof b === 'number'
+          ? a - b
+          : collator.compare(String(a), String(b)))
+      );
     });
   });
 
@@ -132,7 +171,7 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
         label: facet.label,
         type: 'checkbox' as const,
         values: [...all]
-          .map(value => ({
+          .map((value) => ({
             value,
             label: facet.valueLabel?.(value) ?? value,
             count: counts.get(value) ?? 0,
@@ -140,20 +179,32 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
           }))
           .sort((left, right) => collator.compare(left.label, right.label)),
       };
-    }));
+    }),
+  );
 
   const chips = computed<CollectionChip[]>(() =>
-    facetDefinitions.flatMap(facet =>
-      selectedValues(facet.field).map(value => ({
+    facetDefinitions.flatMap((facet) =>
+      selectedValues(facet.field).map((value) => ({
         id: `${facet.field}:${value}`,
         label: `${facet.label}: ${facet.valueLabel?.(value) ?? value}`,
-        facet: { field: facet.field, label: facet.label, value: facet.valueLabel?.(value) ?? value },
-      }))));
+        facet: {
+          field: facet.field,
+          label: facet.label,
+          value: facet.valueLabel?.(value) ?? value,
+        },
+      })),
+    ),
+  );
 
   function syncUrl(): void {
     const url = new URL(window.location.href);
 
-    for (const key of ['search', 'sort', 'pages', ...facetDefinitions.map(facet => facet.field)]) {
+    for (const key of [
+      'search',
+      'sort',
+      'pages',
+      ...facetDefinitions.map((facet) => facet.field),
+    ]) {
       url.searchParams.delete(key);
     }
     if (query.value.trim()) {
@@ -177,12 +228,13 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
 
   function setFilter(field: string, value: unknown): void {
     const next = { ...filters.value };
-    const values = (Array.isArray(value) ? value : value === undefined || value === '' ? [] : [value]).map(String);
+    const values = (
+      Array.isArray(value) ? value : value === undefined || value === '' ? [] : [value]
+    ).map(String);
 
     if (values.length === 0) {
       delete next[field];
-    }
-    else {
+    } else {
       next[field] = values;
     }
 
@@ -194,7 +246,12 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
   function toggleFilter(field: string, value: string): void {
     const current = selectedValues(field);
 
-    setFilter(field, current.includes(value) ? current.filter(selected => selected !== value) : [...current, value]);
+    setFilter(
+      field,
+      current.includes(value)
+        ? current.filter((selected) => selected !== value)
+        : [...current, value],
+    );
   }
 
   const overlay = useOptimisticOverlay<T>();
@@ -215,7 +272,9 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
     chips,
     activeFilterCount: computed(() => chips.value.length),
     sortBy,
-    sortOptions: computed(() => toValue(options.sortOptions).map(({ value, label }) => ({ value, label }))),
+    sortOptions: computed(() =>
+      toValue(options.sortOptions).map(({ value, label }) => ({ value, label })),
+    ),
     search: (next) => {
       query.value = next;
       visible.value = PAGE_SIZE;

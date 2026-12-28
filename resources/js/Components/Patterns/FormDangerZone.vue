@@ -6,15 +6,18 @@
     </Button>
     <ConfirmDialog
       v-model:open="open"
-      v-bind="{ ...deleteDialog(name, { entity, irreversible, note }), ...(title ? { title } : {}) }"
+      v-bind="{
+        ...deleteDialog(name, { entity, irreversible, note }),
+        ...(title ? { title } : {}),
+      }"
       @confirm="emit('confirm')"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { Trash2 } from '@lucide/vue';
+import { ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { deleteDialog } from '@/Utils/deleteDialog';

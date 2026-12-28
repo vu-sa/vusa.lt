@@ -18,22 +18,35 @@
         {{ subtitle }}
       </p>
       <ul v-if="entries.length > 0" class="mt-1.5 space-y-1 border-t border-border pt-1.5">
-        <li v-for="entry in entries" :key="entry.key" class="flex items-center justify-between gap-4">
+        <li
+          v-for="entry in entries"
+          :key="entry.key"
+          class="flex items-center justify-between gap-4"
+        >
           <span class="flex min-w-0 items-center gap-1.5 text-muted-foreground">
             <span
               v-if="entry.tone || entry.swatchClass"
-              :class="['inline-block size-2.5 shrink-0 border', entry.tone ? chartTones[entry.tone].swatch : entry.swatchClass]"
+              :class="[
+                'inline-block size-2.5 shrink-0 border',
+                entry.tone ? chartTones[entry.tone].swatch : entry.swatchClass,
+              ]"
               aria-hidden="true"
             />
             <span class="truncate">{{ entry.label }}</span>
           </span>
           <span class="shrink-0 font-medium text-foreground tabular-nums">
             {{ entry.value }}
-            <span v-if="entry.detail" class="font-normal text-muted-foreground">{{ entry.detail }}</span>
+            <span v-if="entry.detail" class="font-normal text-muted-foreground">{{
+              entry.detail
+            }}</span>
           </span>
         </li>
       </ul>
-      <div v-if="visibleReps.length > 0" class="mt-1.5 space-y-1 border-t border-border pt-1.5" data-slot="tooltip-representatives">
+      <div
+        v-if="visibleReps.length > 0"
+        class="mt-1.5 space-y-1 border-t border-border pt-1.5"
+        data-slot="tooltip-representatives"
+      >
         <p class="text-2xs font-medium text-muted-foreground">
           {{ $t('visak.statistics.tooltip.reps') }}
         </p>
@@ -65,24 +78,29 @@ import type { ChartPerson, TooltipEntry } from './types';
 
 const MAX_TOOLTIP_REPS = 5;
 
-const props = withDefaults(defineProps<{
-  visible: boolean;
-  x: number;
-  y: number;
-  title: string;
-  subtitle?: string;
-  entries?: TooltipEntry[];
-  representatives?: ChartPerson[];
-  note?: string;
-}>(), {
-  subtitle: undefined,
-  entries: () => [],
-  representatives: () => [],
-  note: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    visible: boolean;
+    x: number;
+    y: number;
+    title: string;
+    subtitle?: string;
+    entries?: TooltipEntry[];
+    representatives?: ChartPerson[];
+    note?: string;
+  }>(),
+  {
+    subtitle: undefined,
+    entries: () => [],
+    representatives: () => [],
+    note: undefined,
+  },
+);
 
 const visibleReps = computed(() => props.representatives.slice(0, MAX_TOOLTIP_REPS));
-const hiddenRepsCount = computed(() => Math.max(0, props.representatives.length - MAX_TOOLTIP_REPS));
+const hiddenRepsCount = computed(() =>
+  Math.max(0, props.representatives.length - MAX_TOOLTIP_REPS),
+);
 
 const tooltipEl = ref<HTMLDivElement | null>(null);
 const clampedX = ref(props.x + 12);
@@ -100,12 +118,23 @@ function position(): void {
   clampedY.value = placed.y;
 }
 
-watch(() => [props.visible, props.x, props.y, props.title, props.entries.length, props.representatives.length], async () => {
-  if (!props.visible) {
-    return;
-  }
-  position();
-  await nextTick();
-  position();
-}, { immediate: true });
+watch(
+  () => [
+    props.visible,
+    props.x,
+    props.y,
+    props.title,
+    props.entries.length,
+    props.representatives.length,
+  ],
+  async () => {
+    if (!props.visible) {
+      return;
+    }
+    position();
+    await nextTick();
+    position();
+  },
+  { immediate: true },
+);
 </script>

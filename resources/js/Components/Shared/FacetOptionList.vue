@@ -20,7 +20,10 @@
       v-if="values.length > 0"
       :role="mode === 'radio' ? 'radiogroup' : 'group'"
       :aria-label="label"
-      :class="['divide-y divide-border/50', !unbounded && 'max-h-72 overflow-y-auto overscroll-contain']"
+      :class="[
+        'divide-y divide-border/50',
+        !unbounded && 'max-h-72 overflow-y-auto overscroll-contain',
+      ]"
     >
       <div v-for="option in values" :key="option.value" class="flex items-stretch">
         <button
@@ -36,16 +39,31 @@
         >
           <span
             class="flex min-w-0 items-center gap-1.5"
-            :style="option.depth && !term ? { paddingInlineStart: `${option.depth}rem` } : undefined"
+            :style="
+              option.depth && !term ? { paddingInlineStart: `${option.depth}rem` } : undefined
+            "
           >
-            <Star v-if="option.starred" class="size-3 shrink-0 fill-current text-brand" aria-hidden="true" />
-            <span :class="['truncate text-sm text-foreground', isSelected(option.value) ? 'font-semibold' : 'font-medium']">
+            <Star
+              v-if="option.starred"
+              class="size-3 shrink-0 fill-current text-brand"
+              aria-hidden="true"
+            />
+            <span
+              :class="[
+                'truncate text-sm text-foreground',
+                isSelected(option.value) ? 'font-semibold' : 'font-medium',
+              ]"
+            >
               {{ displayLabel(option.label) }}
             </span>
           </span>
 
           <span class="flex shrink-0 items-center gap-2.5">
-            <span v-if="showCounts" class="text-xs tabular-nums text-muted-foreground" data-slot="facet-option-count">
+            <span
+              v-if="showCounts"
+              class="text-xs text-muted-foreground tabular-nums"
+              data-slot="facet-option-count"
+            >
               {{ option.count ?? '–' }}
             </span>
             <span
@@ -58,7 +76,11 @@
             >
               <Check v-if="isSelected(option.value)" class="size-3.5" :stroke-width="3" />
             </span>
-            <span v-else class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
+            <span
+              v-else
+              class="flex size-5 shrink-0 items-center justify-center"
+              aria-hidden="true"
+            >
               <Check v-if="isSelected(option.value)" class="size-4 text-brand" :stroke-width="3" />
             </span>
           </span>
@@ -70,7 +92,8 @@
           :data-only="option.value"
           @click="emit('only', String(option.value))"
         >
-          {{ $t('search.facet_only') }} <span class="sr-only">{{ displayLabel(option.label) }}</span>
+          {{ $t('search.facet_only') }}
+          <span class="sr-only">{{ displayLabel(option.label) }}</span>
         </button>
       </div>
     </div>
@@ -100,37 +123,46 @@ export interface FacetListOption {
   depth?: number;
 }
 
-const props = withDefaults(defineProps<{
-  options: FacetListOption[];
-  selected: string[];
-  /** Names the list for assistive tech. */
-  label?: string;
-  /** The search field for remote option search; local filtering works without it. */
-  field?: string;
-  searchable?: boolean;
-  searchPlaceholder?: string;
-  mode?: 'checkbox' | 'radio';
-  capitalize?: boolean;
-  /** Grows with its options instead of scrolling inside a fixed height, for a sheet that scrolls itself. */
-  unbounded?: boolean;
-  /** Adds „Tik šis“ to every row, which emits `only`. */
-  only?: boolean;
-}>(), {
-  label: undefined,
-  field: undefined,
-  searchPlaceholder: '',
-  mode: 'checkbox',
-});
+const props = withDefaults(
+  defineProps<{
+    options: FacetListOption[];
+    selected: string[];
+    /** Names the list for assistive tech. */
+    label?: string;
+    /** The search field for remote option search; local filtering works without it. */
+    field?: string;
+    searchable?: boolean;
+    searchPlaceholder?: string;
+    mode?: 'checkbox' | 'radio';
+    capitalize?: boolean;
+    /** Grows with its options instead of scrolling inside a fixed height, for a sheet that scrolls itself. */
+    unbounded?: boolean;
+    /** Adds „Tik šis“ to every row, which emits `only`. */
+    only?: boolean;
+  }>(),
+  {
+    label: undefined,
+    field: undefined,
+    searchPlaceholder: '',
+    mode: 'checkbox',
+  },
+);
 
 const emit = defineEmits<{
   toggle: [value: string];
   only: [value: string];
 }>();
 
-const { term, values, loading, failed } = useFacetOptions(() => props.field, () => props.options, () => props.selected);
+const { term, values, loading, failed } = useFacetOptions(
+  () => props.field,
+  () => props.options,
+  () => props.selected,
+);
 
 const showSearch = computed(() => props.searchable || props.options.length > 8);
-const showCounts = computed(() => Boolean(props.field) || props.options.some(option => option.count !== undefined));
+const showCounts = computed(
+  () => Boolean(props.field) || props.options.some((option) => option.count !== undefined),
+);
 
 const isSelected = (value: string): boolean => props.selected.includes(String(value));
 const displayLabel = (label: string): string => (props.capitalize ? capitalizeFirst(label) : label);

@@ -1,6 +1,11 @@
 <template>
   <RangeCalendarCell
-    :class="cn('relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([data-selected])]:bg-secondary [&:has([data-selected][data-outside-view])]:bg-secondary/50', props.class)"
+    :class="
+      cn(
+        'relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([data-selected])]:bg-secondary [&:has([data-selected][data-outside-view])]:bg-secondary/50',
+        props.class,
+      )
+    "
     v-bind="forwardedProps"
   >
     <slot />
@@ -8,10 +13,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { RangeCalendarCellProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { RangeCalendarCellProps } from 'reka-ui';
 import { RangeCalendarCell, useForwardProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

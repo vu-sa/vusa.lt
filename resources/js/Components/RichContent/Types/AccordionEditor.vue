@@ -9,7 +9,8 @@
       :add-first-text="$t('rich-content.add_first_accordion_item')"
       :add-text="$t('rich-content.add_accordion_item')"
       compact
-      allow-empty>
+      allow-empty
+    >
       <template #item="{ item, update }">
         <div class="flex flex-col gap-3">
           <Field>
@@ -36,17 +37,18 @@
 </template>
 
 <script setup lang="ts">
-
-import type { ShadcnAccordion } from '@/Types/contentParts';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
+import type { ShadcnAccordion } from '@/Types/contentParts';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
 
 const modelValue = defineModel<ShadcnAccordion['json_content']>();
-const options = defineModel<NonNullable<ShadcnAccordion['options']>>('options', { default: () => ({}) });
+const options = defineModel<NonNullable<ShadcnAccordion['options']>>('options', {
+  default: () => ({}),
+});
 
 function createItem(): ShadcnAccordion['json_content'][number] {
   return {

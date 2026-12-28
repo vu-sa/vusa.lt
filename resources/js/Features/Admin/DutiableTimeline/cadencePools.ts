@@ -10,11 +10,12 @@ export function applicableCadences(
   cadences: ParsedCadence[],
   institutionId: string | null,
 ): ParsedCadence[] {
-  const scoped = institutionId === null
-    ? []
-    : cadences.filter(cadence => cadence.institution_id === institutionId);
+  const scoped =
+    institutionId === null
+      ? []
+      : cadences.filter((cadence) => cadence.institution_id === institutionId);
 
-  return scoped.length > 0 ? scoped : cadences.filter(cadence => cadence.institution_id === null);
+  return scoped.length > 0 ? scoped : cadences.filter((cadence) => cadence.institution_id === null);
 }
 
 /**
@@ -35,11 +36,11 @@ export function bandLadder(
 ): ParsedCadence[] {
   if (scope?.institution_id) return applicableCadences(cadences, scope.institution_id);
 
-  const institutionIds = new Set(rows.map(row => row.institution_id));
+  const institutionIds = new Set(rows.map((row) => row.institution_id));
 
   if (institutionIds.size === 1) {
     return applicableCadences(cadences, [...institutionIds][0]);
   }
 
-  return cadences.filter(cadence => cadence.is_global);
+  return cadences.filter((cadence) => cadence.is_global);
 }

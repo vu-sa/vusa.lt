@@ -72,8 +72,6 @@ class BannerController extends AdminController
                     'to' => $banners->lastItem(),
                 ],
             ],
-            'filters' => $request->getFilters(),
-            'sorting' => $request->getSorting(),
             'showDeleted' => $request->getShowDeleted(),
             'deletedCount' => $deletedCount,
         ]);

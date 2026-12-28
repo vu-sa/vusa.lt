@@ -7,14 +7,18 @@ export function useLogout() {
   const logout = async () => {
     clearAdminSearchSession();
     await forgetPushSubscription();
-    router.post(route('logout'), {}, {
-      onSuccess: () => {
-        window.location.href = route('login');
+    router.post(
+      route('logout'),
+      {},
+      {
+        onSuccess: () => {
+          window.location.href = route('login');
+        },
+        onError: () => {
+          console.error('Logout failed.');
+        },
       },
-      onError: () => {
-        console.error('Logout failed.');
-      },
-    });
+    );
   };
 
   const logoutMicrosoft = async () => {

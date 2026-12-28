@@ -1,11 +1,24 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { agendaItemStatuses, statusRoleParts, type AgendaItemStatus, type StatusRole } from '@/Constants/statuses';
+import {
+  agendaItemStatuses,
+  statusRoleParts,
+  type AgendaItemStatus,
+  type StatusRole,
+} from '@/Constants/statuses';
 
 export type { AgendaItemStatus };
 
 export type VoteValue = 'positive' | 'negative' | 'neutral' | string | null | undefined;
-export type AgendaItemType = 'voting' | 'informational' | 'deferred' | 'break' | 'withdrawn' | string | null | undefined;
+export type AgendaItemType =
+  | 'voting'
+  | 'informational'
+  | 'deferred'
+  | 'break'
+  | 'withdrawn'
+  | string
+  | null
+  | undefined;
 
 export interface Vote {
   id?: string | number;
@@ -36,7 +49,10 @@ export interface AgendaItemStatusMeta {
 }
 
 /** Mirrors the backend outcome votes; internal bodies have no student position to compare. */
-export function getAgendaItemStatus(item: AgendaItem, requiresStudentPerspective = true): AgendaItemStatus {
+export function getAgendaItemStatus(
+  item: AgendaItem,
+  requiresStudentPerspective = true,
+): AgendaItemStatus {
   if (item.type === null || item.type === undefined) {
     return 'unset';
   }
@@ -62,13 +78,19 @@ export function getAgendaItemStatus(item: AgendaItem, requiresStudentPerspective
     return 'no_vote';
   }
 
-  const statuses = new Set(outcomeVotes.map(vote => getVoteStatus(vote, requiresStudentPerspective)));
+  const statuses = new Set(
+    outcomeVotes.map((vote) => getVoteStatus(vote, requiresStudentPerspective)),
+  );
   if (statuses.has('no_vote')) {
     return 'no_vote';
   }
 
   const firstVote = outcomeVotes[0]!;
-  if (!requiresStudentPerspective && statuses.size > 1 && outcomeVotes.every(vote => vote.decision === firstVote.decision)) {
+  if (
+    !requiresStudentPerspective &&
+    statuses.size > 1 &&
+    outcomeVotes.every((vote) => vote.decision === firstVote.decision)
+  ) {
     return getVoteStatus({ ...firstVote, is_consensus: false }, false);
   }
 
@@ -81,8 +103,13 @@ export function isVoteComplete(vote: Vote, requiresStudentPerspective = true): b
 }
 
 /** A benefit at odds with the result: harm from a decision the students wanted, or good from one they opposed. */
-export function isUnexpectedBenefit({ decision, student_vote: studentVote }: Pick<Vote, 'decision' | 'student_vote'>, benefit: VoteValue): boolean {
-  const judged = [decision, studentVote, benefit].every(value => value === 'positive' || value === 'negative');
+export function isUnexpectedBenefit(
+  { decision, student_vote: studentVote }: Pick<Vote, 'decision' | 'student_vote'>,
+  benefit: VoteValue,
+): boolean {
+  const judged = [decision, studentVote, benefit].every(
+    (value) => value === 'positive' || value === 'negative',
+  );
 
   return judged && (decision === studentVote) !== (benefit === 'positive');
 }
@@ -118,7 +145,10 @@ export function getVoteStatus(vote: Vote, requiresStudentPerspective = true): Ag
   return 'no_vote';
 }
 
-export function getAgendaItemStatusMeta(item: AgendaItem, requiresStudentPerspective = true): AgendaItemStatusMeta {
+export function getAgendaItemStatusMeta(
+  item: AgendaItem,
+  requiresStudentPerspective = true,
+): AgendaItemStatusMeta {
   const status = getAgendaItemStatus(item, requiresStudentPerspective);
   const presentation = agendaItemStatuses[status];
   const parts = statusRoleParts[presentation.role];
@@ -137,10 +167,14 @@ export function getAgendaItemStatusMeta(item: AgendaItem, requiresStudentPerspec
 /** Role of a single vote value: a recorded yes/no/abstain, or nothing recorded yet. */
 export function getVoteValueRole(value: VoteValue): StatusRole | null {
   switch (value) {
-    case 'positive': return 'success';
-    case 'negative': return 'danger';
-    case 'neutral': return 'neutral';
-    default: return null;
+    case 'positive':
+      return 'success';
+    case 'negative':
+      return 'danger';
+    case 'neutral':
+      return 'neutral';
+    default:
+      return null;
   }
 }
 
@@ -150,7 +184,7 @@ export function getMainVote(item: AgendaItem): Vote | undefined {
   if (item.main_vote) {
     return item.main_vote;
   }
-  return item.votes?.find(v => v.is_main);
+  return item.votes?.find((v) => v.is_main);
 }
 
 /**
@@ -179,19 +213,27 @@ export function getNumberBadgeClass(item: AgendaItem, requiresStudentPerspective
 
 export function getStudentVoteLabel(studentVote: VoteValue): string {
   switch (studentVote) {
-    case 'positive': return $t('Pritarė');
-    case 'negative': return $t('Nepritarė');
-    case 'neutral': return $t('Susilaikė');
-    default: return '';
+    case 'positive':
+      return $t('Pritarė');
+    case 'negative':
+      return $t('Nepritarė');
+    case 'neutral':
+      return $t('Susilaikė');
+    default:
+      return '';
   }
 }
 
 export function getDecisionLabel(decision: VoteValue): string {
   switch (decision) {
-    case 'positive': return $t('Priimtas');
-    case 'negative': return $t('Nepriimtas');
-    case 'neutral': return $t('Susilaikyta');
-    default: return $t('Nėra balsavimo rezultato');
+    case 'positive':
+      return $t('Priimtas');
+    case 'negative':
+      return $t('Nepriimtas');
+    case 'neutral':
+      return $t('Susilaikyta');
+    default:
+      return $t('Nėra balsavimo rezultato');
   }
 }
 
@@ -238,7 +280,9 @@ export function getStudentBenefitLabel(value: VoteValue): string {
 
 /** Whether any outcome vote has a student vote, decision or student benefit to display. */
 export function hasDecisionData(item: AgendaItem): boolean {
-  return getOutcomeVotes(item).some(vote => vote.student_vote != null || vote.decision != null || vote.student_benefit != null);
+  return getOutcomeVotes(item).some(
+    (vote) => vote.student_vote != null || vote.decision != null || vote.student_benefit != null,
+  );
 }
 
 /** Votes stay on an item whose type later changes, so a deferred or withdrawn one must not show them. */

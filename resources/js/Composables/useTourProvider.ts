@@ -75,7 +75,9 @@ export function provideTour(startTourFn: (isVoluntary?: boolean) => void) {
   const context = inject(TOUR_INJECTION_KEY, null);
 
   if (!context) {
-    console.warn('provideTour: No tour provider found. Make sure AdminLayout uses createTourProvider.');
+    console.warn(
+      'provideTour: No tour provider found. Make sure AdminLayout uses createTourProvider.',
+    );
     return;
   }
 

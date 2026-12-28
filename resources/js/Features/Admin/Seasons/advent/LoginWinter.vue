@@ -1,13 +1,24 @@
 <template>
   <!-- `photo` fills the login photo: snow over it and a bough from its top-right corner. `corner` is the phones' bough over the form. -->
-  <div class="pointer-events-none absolute inset-0 overflow-hidden" :data-slot="`login-winter-${place}`">
+  <div
+    class="pointer-events-none absolute inset-0 overflow-hidden"
+    :data-slot="`login-winter-${place}`"
+  >
     <!-- Flakes stay white over the dark photo in both themes. -->
-    <div v-if="place === 'photo'" class="absolute inset-0 [--season-snowflake:oklch(0.97_0.005_240)]" data-slot="login-snow">
+    <div
+      v-if="place === 'photo'"
+      class="absolute inset-0 [--season-snowflake:oklch(0.97_0.005_240)]"
+      data-slot="login-snow"
+    >
       <SnowFall :intensity="1" :wind="1.5" :density="0.6" />
     </div>
 
     <div :class="['absolute top-0 right-0', place === 'photo' ? 'h-48 w-96' : 'h-24 w-48']">
-      <svg viewBox="0 0 320 160" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+      <svg
+        viewBox="0 0 320 160"
+        class="absolute inset-0 h-full w-full overflow-visible"
+        aria-hidden="true"
+      >
         <g class="season-login-bough">
           <FirBough />
           <DecorOrnament v-for="ornament in ORNAMENTS" :key="ornament.x" v-bind="ornament" />
@@ -21,10 +32,9 @@
 import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
 
 import type { OrnamentKind } from '../tree/ornament/types';
-
 import DecorOrnament from './DecorOrnament.vue';
-import FirBough from './FirBough.vue';
 import { along, STEM_BEND } from './firBough';
+import FirBough from './FirBough.vue';
 
 withDefaults(defineProps<{ place?: 'photo' | 'corner' }>(), { place: 'photo' });
 
@@ -43,8 +53,12 @@ const ORNAMENTS = [
 <style scoped>
 /* Keyframes are the one thing utilities can't express here. */
 @keyframes season-login-bough-sway {
-  from { transform: rotate(-0.6deg); }
-  to { transform: rotate(0.6deg); }
+  from {
+    transform: rotate(-0.6deg);
+  }
+  to {
+    transform: rotate(0.6deg);
+  }
 }
 
 .season-login-bough {

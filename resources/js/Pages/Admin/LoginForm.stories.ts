@@ -18,10 +18,12 @@ export default meta;
 export const Default = meta.story();
 
 export const WithErrors = meta.story({
-  decorators: [withPageProps({
-    ...defaultPageProps(),
-    errors: { email: 'Šie prisijungimo duomenys neatitinka mūsų įrašų.' },
-  })],
+  decorators: [
+    withPageProps({
+      ...defaultPageProps(),
+      errors: { email: 'Šie prisijungimo duomenys neatitinka mūsų įrašų.' },
+    }),
+  ],
   // The shared page mock would show this error on every form of the Docs page.
   parameters: { docs: { story: { inline: false, height: '720px' } } },
 });

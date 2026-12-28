@@ -32,60 +32,92 @@
 </template>
 
 <script setup lang="ts">
-import { useData } from 'vitepress'
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
-import { fileUrl, flows, kindLabels, type FlowName, type Locale } from './architecture/flows'
+import { useData } from 'vitepress';
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
+
+import { fileUrl, flows, kindLabels, type FlowName, type Locale } from './architecture/flows';
 
 // Vue Flow touches `window` on import, so the canvas loads only in the browser; the step list renders in SSR for search.
-const FlowCanvas = defineAsyncComponent(() => import('./architecture/FlowCanvas.vue'))
+const FlowCanvas = defineAsyncComponent(() => import('./architecture/FlowCanvas.vue'));
 
 const props = defineProps<{
-  flow: FlowName
-  locale?: Locale
-}>()
+  flow: FlowName;
+  locale?: Locale;
+}>();
 
-const { lang } = useData()
+const { lang } = useData();
 
-const locale = computed<Locale>(() => props.locale ?? (lang.value.startsWith('en') ? 'en' : 'lt'))
-const flow = computed(() => flows[props.flow])
-const kinds = computed(() => [...new Set(flow.value.nodes.map(node => node.kind))])
+const locale = computed<Locale>(() => props.locale ?? (lang.value.startsWith('en') ? 'en' : 'lt'));
+const flow = computed(() => flows[props.flow]);
+const kinds = computed(() => [...new Set(flow.value.nodes.map((node) => node.kind))]);
 
 // The canvas is cramped on a phone, so the text version starts open there.
-const stepsOpen = ref(false)
+const stepsOpen = ref(false);
 onMounted(() => {
-  stepsOpen.value = window.matchMedia?.('(max-width: 640px)').matches ?? false
-})
+  stepsOpen.value = window.matchMedia?.('(max-width: 640px)').matches ?? false;
+});
 
-const text = computed(() => ({
-  lt: {
-    hint: 'Užvedus pelę ant žingsnio arba jį paspaudus, parodomas paaiškinimas ir failas. Diagramą galima tempti ir didinti.',
-    legend: 'Spalvų reikšmės',
-    steps: 'Visi žingsniai tekstu',
-  },
-  en: {
-    hint: 'Hover over or tap a step to see its explanation and file. The diagram can be dragged and zoomed.',
-    legend: 'Colour key',
-    steps: 'All steps as text',
-  },
-}[locale.value]))
+const text = computed(
+  () =>
+    ({
+      lt: {
+        hint: 'Užvedus pelę ant žingsnio arba jį paspaudus, parodomas paaiškinimas ir failas. Diagramą galima tempti ir didinti.',
+        legend: 'Spalvų reikšmės',
+        steps: 'Visi žingsniai tekstu',
+      },
+      en: {
+        hint: 'Hover over or tap a step to see its explanation and file. The diagram can be dragged and zoomed.',
+        legend: 'Colour key',
+        steps: 'All steps as text',
+      },
+    })[locale.value],
+);
 </script>
 
 <style>
-.af-kind--client { --af-kind: var(--vp-c-green-1); }
-.af-kind--http { --af-kind: var(--vp-c-indigo-1); }
-.af-kind--logic { --af-kind: var(--vp-c-purple-1); }
-.af-kind--data { --af-kind: var(--vusa-yellow-dark); }
-.af-kind--async { --af-kind: var(--vp-c-gray-1); }
-.af-kind--response { --af-kind: var(--vp-c-text-2); }
-.af-kind--error { --af-kind: var(--vp-c-danger-1); }
+.af-kind--client {
+  --af-kind: var(--vp-c-green-1);
+}
+.af-kind--http {
+  --af-kind: var(--vp-c-indigo-1);
+}
+.af-kind--logic {
+  --af-kind: var(--vp-c-purple-1);
+}
+.af-kind--data {
+  --af-kind: var(--vusa-yellow-dark);
+}
+.af-kind--async {
+  --af-kind: var(--vp-c-gray-1);
+}
+.af-kind--response {
+  --af-kind: var(--vp-c-text-2);
+}
+.af-kind--error {
+  --af-kind: var(--vp-c-danger-1);
+}
 
-.af-node--client { --af-kind: var(--vp-c-green-1); }
-.af-node--http { --af-kind: var(--vp-c-indigo-1); }
-.af-node--logic { --af-kind: var(--vp-c-purple-1); }
-.af-node--data { --af-kind: var(--vusa-yellow-dark); }
-.af-node--async { --af-kind: var(--vp-c-gray-1); }
-.af-node--response { --af-kind: var(--vp-c-text-2); }
-.af-node--error { --af-kind: var(--vp-c-danger-1); }
+.af-node--client {
+  --af-kind: var(--vp-c-green-1);
+}
+.af-node--http {
+  --af-kind: var(--vp-c-indigo-1);
+}
+.af-node--logic {
+  --af-kind: var(--vp-c-purple-1);
+}
+.af-node--data {
+  --af-kind: var(--vusa-yellow-dark);
+}
+.af-node--async {
+  --af-kind: var(--vp-c-gray-1);
+}
+.af-node--response {
+  --af-kind: var(--vp-c-text-2);
+}
+.af-node--error {
+  --af-kind: var(--vp-c-danger-1);
+}
 </style>
 
 <style scoped>

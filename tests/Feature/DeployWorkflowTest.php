@@ -195,8 +195,8 @@ describe('the deploy workflows', function () use ($shared, $source): void {
         $build = collect($workflow['jobs']['deploy']['steps'])->firstWhere('name', 'Build frontend assets');
 
         expect($build['env']['BROADCAST_CONNECTION'])->toBe('log')
-            ->and($build['run'])->toContain('npm run build')
-            ->toContain('npm run build:ssr');
+            ->and($build['run'])->toContain('npx vp run build')
+            ->toContain('npx vp run build:ssr');
 
         foreach ([
             'VITE_SHAREPOINT_CLIENT_ID' => '${{ secrets.SHAREPOINT_CLIENT_ID }}',
@@ -350,7 +350,8 @@ describe('the deploy workflows', function () use ($shared, $source): void {
         expect(Process::run(['bash', '-c', $script])->successful())->toBe($passes);
     })->with([
         'only skipped jobs' => [['changes' => 'success'], true],
-        'a failed advisory job' => [['changes' => 'success', 'js-quality' => 'failure'], true],
+        'a failed advisory job' => [['changes' => 'success', 'js-knip' => 'failure'], true],
+        'unformatted files' => [['changes' => 'success', 'format' => 'failure'], false],
         'failed change detection' => [['changes' => 'failure'], false],
         'a failed setup' => [['changes' => 'success', 'setup' => 'failure'], false],
         'CSS-only checks pass' => [['changes' => 'success', 'setup' => 'success', 'browser-tests' => 'success'], true, true],

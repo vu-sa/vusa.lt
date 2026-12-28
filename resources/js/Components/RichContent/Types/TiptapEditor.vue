@@ -9,8 +9,8 @@
 </template>
 
 <script setup lang="ts">
-import type { Tiptap } from '@/Types/contentParts';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
+import type { Tiptap } from '@/Types/contentParts';
 
 const modelValue = defineModel<Tiptap['json_content'] | null>();
 </script>

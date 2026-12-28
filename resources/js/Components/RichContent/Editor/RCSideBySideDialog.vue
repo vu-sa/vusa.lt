@@ -1,6 +1,9 @@
 <template>
   <Dialog :open @update:open="$emit('update:open', $event)">
-    <DialogContent close-at="corner" class="flex h-[min(90vh,50rem)] w-[min(96vw,90rem)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none">
+    <DialogContent
+      close-at="corner"
+      class="flex h-[min(90vh,50rem)] w-[min(96vw,90rem)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none"
+    >
       <DialogHeader class="min-h-13 justify-center border-b border-border px-4 pr-12">
         <DialogTitle class="flex items-center gap-2 text-base">
           <component :is="contentType.icon" class="h-4 w-4 text-muted-foreground" />
@@ -14,7 +17,10 @@
       <!-- Gated on `open`: this mounts a second, independent editor instance (e.g. a
            second TipTap) bound to the same content — it must not exist while the
            dialog is closed, or it would run alongside the inline block's own editor. -->
-      <div v-if="open" class="grid min-h-0 flex-1 grid-rows-2 divide-y divide-border md:grid-cols-2 md:grid-rows-1 md:divide-x md:divide-y-0">
+      <div
+        v-if="open"
+        class="grid min-h-0 flex-1 grid-rows-2 divide-y divide-border md:grid-cols-2 md:grid-rows-1 md:divide-x md:divide-y-0"
+      >
         <!-- Editor pane — the exact same editor component the inline block uses, so
              nothing behaves differently here. -->
         <div class="overflow-y-auto p-4">
@@ -33,7 +39,9 @@
         <div class="flex flex-col overflow-hidden">
           <div class="flex h-full flex-col overflow-hidden bg-background">
             <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-              <span class="text-xs font-medium text-muted-foreground">{{ $t('rich-content.block_width') }}</span>
+              <span class="text-xs font-medium text-muted-foreground">{{
+                $t('rich-content.block_width')
+              }}</span>
               <div class="flex items-center gap-1">
                 <RCWidthPicker
                   v-if="allowedWidths.length > 1"
@@ -69,21 +77,25 @@
 
 <script setup lang="ts">
 import { useDark } from '@vueuse/core';
-import { computed, toRef } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, toRef } from 'vue';
+import IFluentWeatherMoon24Regular from '~icons/fluent/weather-moon24-regular';
+import IFluentWeatherSunny24Regular from '~icons/fluent/weather-sunny24-regular';
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 
-import ContentEditorFactory from '../ContentEditorFactory.vue';
 import { useLiveBlockPreview } from '../composables/useLiveBlockPreview';
+import ContentEditorFactory from '../ContentEditorFactory.vue';
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-
 import { withWidth } from './blockWidth';
 import RCWidthPicker from './RCWidthPicker.vue';
 import ScaledBlockPreview from './ScaledBlockPreview.vue';
-
-import IFluentWeatherMoon24Regular from '~icons/fluent/weather-moon24-regular';
-import IFluentWeatherSunny24Regular from '~icons/fluent/weather-sunny24-regular';
 
 // Wide enough that section-chrome blocks (hero, card-stack, …) render close to their real proportions.
 const PREVIEW_WIDTH = 1280;
@@ -105,8 +117,12 @@ const contentType = computed(() => getContentType(props.content?.type));
 // Mirrors RCBlockCard: same per-type subset from the registry, same write-back path.
 // Section blocks (whose only allowed width is 'full') hide the picker via the
 // `allowedWidths.length > 1` v-if in the template, matching the inline card.
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (props.content?.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (props.content?.options?.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function setWidth(width: BlockWidth) {
   emit('update:content', withWidth(props.content, width));
@@ -123,5 +139,9 @@ const isDark = useDark();
 // component instance does, which (per the `v-if="open"` above) is only while open,
 // but the extra guard also protects a hypothetical future call site that mounts
 // this dialog unconditionally with `v-model:open`.
-const { previewResolved } = useLiveBlockPreview(toRef(props, 'content'), () => props.tenantId, () => props.open);
+const { previewResolved } = useLiveBlockPreview(
+  toRef(props, 'content'),
+  () => props.tenantId,
+  () => props.open,
+);
 </script>

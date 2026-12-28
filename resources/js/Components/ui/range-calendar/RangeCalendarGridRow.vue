@@ -1,14 +1,14 @@
 <template>
-  <RangeCalendarGridRow :class="cn('flex mt-2 w-full', props.class)" v-bind="forwardedProps">
+  <RangeCalendarGridRow :class="cn('mt-2 flex w-full', props.class)" v-bind="forwardedProps">
     <slot />
   </RangeCalendarGridRow>
 </template>
 
 <script lang="ts" setup>
-import type { RangeCalendarGridRowProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { RangeCalendarGridRowProps } from 'reka-ui';
 import { RangeCalendarGridRow, useForwardProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

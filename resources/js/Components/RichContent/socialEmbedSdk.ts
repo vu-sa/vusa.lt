@@ -36,8 +36,7 @@ function pollForGlobal<T>(
       const value = read();
       if (value) {
         resolve(value);
-      }
-      else {
+      } else {
         reject(new Error(timeoutMessage));
       }
     }, timeoutMs);
@@ -50,7 +49,11 @@ function injectScript<T>(
   src: string,
   attrs: Partial<HTMLScriptElement>,
   timeoutMessage: string,
-  start: (script: HTMLScriptElement, resolve: (value: T) => void, reject: (error: Error) => void) => void,
+  start: (
+    script: HTMLScriptElement,
+    resolve: (value: T) => void,
+    reject: (error: Error) => void,
+  ) => void,
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const script = document.createElement('script');
@@ -74,11 +77,15 @@ function injectScript<T>(
     }
 
     Object.assign(script, attrs, { id, src, async: true });
-    start(script, (value) => {
-      if (settle()) {
-        resolve(value);
-      }
-    }, fail);
+    start(
+      script,
+      (value) => {
+        if (settle()) {
+          resolve(value);
+        }
+      },
+      fail,
+    );
     document.body.appendChild(script);
   });
 }
@@ -109,8 +116,7 @@ export function loadFacebookSdk(): Promise<FacebookSDK> {
             if (fb) {
               fb.init({ xfbml: true, version: 'v21.0' });
               resolve(fb);
-            }
-            else {
+            } else {
               reject(new Error('Facebook SDK failed to initialize'));
             }
           };
@@ -149,8 +155,12 @@ export function loadInstagramSdk(): Promise<InstagramSDK> {
         'Instagram embed load timeout',
         (script, resolve, reject) => {
           script.onload = () => {
-            pollForGlobal(() => window.instgrm, 50, INSTAGRAM_INIT_TIMEOUT_MS, 'Instagram embed init timeout')
-              .then(resolve, reject);
+            pollForGlobal(
+              () => window.instgrm,
+              50,
+              INSTAGRAM_INIT_TIMEOUT_MS,
+              'Instagram embed init timeout',
+            ).then(resolve, reject);
           };
           script.onerror = () => reject(new Error('Failed to load Instagram embed'));
         },

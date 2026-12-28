@@ -1,5 +1,10 @@
 <template>
-  <section v-if="directories.length > 0" class="border-b border-border" :aria-label="$t('files.ui.folders')" data-slot="folder-strip">
+  <section
+    v-if="directories.length > 0"
+    class="border-b border-border"
+    :aria-label="$t('files.ui.folders')"
+    data-slot="folder-strip"
+  >
     <ul class="divide-y divide-border/60">
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <li
@@ -19,9 +24,18 @@
           @click="$emit('open', directory)"
         >
           <Folder class="size-4 shrink-0 text-brand" aria-hidden="true" />
-          <span class="min-w-0 flex-1 truncate text-sm font-medium text-foreground" :title="directory.name">{{ directory.name }}</span>
-          <span v-if="directory.items !== undefined" class="shrink-0 text-xs text-muted-foreground tabular-nums">
-            <span class="sr-only">{{ $t('files.ui.folder_items', { count: String(directory.items) }) }}</span>
+          <span
+            class="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+            :title="directory.name"
+            >{{ directory.name }}</span
+          >
+          <span
+            v-if="directory.items !== undefined"
+            class="shrink-0 text-xs text-muted-foreground tabular-nums"
+          >
+            <span class="sr-only">{{
+              $t('files.ui.folder_items', { count: String(directory.items) })
+            }}</span>
             <span aria-hidden="true">{{ directory.items }}</span>
           </span>
         </button>
@@ -48,14 +62,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, Folder } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 
 import type { DirectoryEntry, ItemAction } from '../types';
-
 import ItemActionsMenu from './ItemActionsMenu.vue';
 
 type FolderLike = Pick<DirectoryEntry, 'path' | 'name' | 'items'>;
@@ -81,14 +94,20 @@ const SHOWN_FOLDERS = 6;
 const expanded = ref(false);
 const dropTarget = ref<string | null>(null);
 
-watch(() => props.directories.map(directory => directory.path).join('|'), () => {
-  expanded.value = false;
-});
+watch(
+  () => props.directories.map((directory) => directory.path).join('|'),
+  () => {
+    expanded.value = false;
+  },
+);
 
-const shownDirectories = computed(() => (expanded.value ? props.directories : props.directories.slice(0, SHOWN_FOLDERS)));
+const shownDirectories = computed(() =>
+  expanded.value ? props.directories : props.directories.slice(0, SHOWN_FOLDERS),
+);
 
 function handleDragLeave(event: DragEvent) {
-  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) dropTarget.value = null;
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
+    dropTarget.value = null;
 }
 
 function handleDrop(event: DragEvent, directory: FolderLike) {

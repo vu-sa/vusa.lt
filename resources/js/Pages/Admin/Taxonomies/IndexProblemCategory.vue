@@ -1,7 +1,7 @@
 <template>
   <CollectionPage
     :create-action="{ label: $t('Nauja kategorija'), onClick: () => openSheet() }"
-    :row-actions="item => rowActions(item)"
+    :row-actions="(item) => rowActions(item)"
     :source
     collection="problemCategories"
     :eyebrow="$t('shell.workspaces.atstovavimas.title')"
@@ -19,9 +19,14 @@
       <CollectionRow
         :actions="recordActions"
         :class="ROW_PADDING_CLASS"
-        @select="key => selectRowAction(key, item)"
+        @select="(key) => selectRowAction(key, item)"
       >
-        <CollectionPrimaryCell class="flex-1" :title="title(item)" clickable @open="openSheet(item)">
+        <CollectionPrimaryCell
+          class="flex-1"
+          :title="title(item)"
+          clickable
+          @open="openSheet(item)"
+        >
           <template #sub>
             <Link
               v-if="item.visible_problems_count > 0"
@@ -41,18 +46,27 @@
     </template>
 
     <template #cell="{ item, column }">
-      <CollectionPrimaryCell v-if="column.key === 'name'" :title="title(item)" clickable @open="openSheet(item)" />
-      <span v-else-if="column.key === 'description'" class="text-muted-foreground">{{ description(item) || '—' }}</span>
+      <CollectionPrimaryCell
+        v-if="column.key === 'name'"
+        :title="title(item)"
+        clickable
+        @open="openSheet(item)"
+      />
+      <span v-else-if="column.key === 'description'" class="text-muted-foreground">{{
+        description(item) || '—'
+      }}</span>
       <template v-else-if="column.key === 'visible_problems_count'">
         <Link
           v-if="item.visible_problems_count > 0"
           :href="route('problems.index', { category: item.id })"
-          class="font-medium tabular-nums text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          class="font-medium text-brand tabular-nums underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           data-testid="category-problems-link"
         >
           {{ item.visible_problems_count }}
         </Link>
-        <span v-else class="tabular-nums text-muted-foreground" data-testid="category-problems-zero">0</span>
+        <span v-else class="text-muted-foreground tabular-nums" data-testid="category-problems-zero"
+          >0</span
+        >
       </template>
     </template>
 
@@ -83,8 +97,8 @@
 
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Pencil, Trash2 } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, toRef } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -119,13 +133,26 @@ const props = defineProps<{
 
 const source = useLocalCollectionSource<Category>({
   items: toRef(props, 'problemCategories'),
-  searchText: category => [category.name.lt, category.name.en, category.description?.lt, category.description?.en],
+  searchText: (category) => [
+    category.name.lt,
+    category.name.en,
+    category.description?.lt,
+    category.description?.en,
+  ],
   defaultSort: 'name:asc',
   sortOptions: () => [
-    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: category => title(category) },
-    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: category => title(category) },
-    { value: 'visible_problems_count:desc', label: $t('Dažniausiai naudojamos'), by: category => category.visible_problems_count },
-    { value: 'visible_problems_count:asc', label: $t('Rečiausiai naudojamos'), by: category => category.visible_problems_count },
+    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: (category) => title(category) },
+    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: (category) => title(category) },
+    {
+      value: 'visible_problems_count:desc',
+      label: $t('Dažniausiai naudojamos'),
+      by: (category) => category.visible_problems_count,
+    },
+    {
+      value: 'visible_problems_count:asc',
+      label: $t('Rečiausiai naudojamos'),
+      by: (category) => category.visible_problems_count,
+    },
   ],
 });
 
@@ -145,7 +172,12 @@ function selectRowAction(key: string, category: Category): void {
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Kategorija'), sortField: 'name' },
   { key: 'description', label: $t('Aprašymas'), class: 'w-64' },
-  { key: 'visible_problems_count', label: $tChoice('entities.problem.model', 2), class: 'w-28', sortField: 'visible_problems_count' },
+  {
+    key: 'visible_problems_count',
+    label: $tChoice('entities.problem.model', 2),
+    class: 'w-28',
+    sortField: 'visible_problems_count',
+  },
 ]);
 
 const sheetOpen = useCreateSheetLink(true);
@@ -155,7 +187,8 @@ const toDelete = ref<Category | null>(null);
 const categoryKey = (category: Category) => String(category.id);
 const title = (category: Category) => getTranslatedValue(category.name, undefined, '—');
 const description = (category: Category) => getTranslatedValue(category.description);
-const usage = (category: Category) => `${category.visible_problems_count} ${$tChoice('entities.problem.model', category.visible_problems_count)}`;
+const usage = (category: Category) =>
+  `${category.visible_problems_count} ${$tChoice('entities.problem.model', category.visible_problems_count)}`;
 
 function openSheet(category: Category | null = null): void {
   editing.value = category;

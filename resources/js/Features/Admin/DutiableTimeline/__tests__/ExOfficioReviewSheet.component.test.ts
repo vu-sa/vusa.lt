@@ -1,7 +1,7 @@
-import { computed, reactive, ref } from 'vue';
-import { flushPromises, mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { computed, reactive, ref } from 'vue';
 
 import * as api from '@/Composables/useApi';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -31,23 +31,29 @@ const makeItem = (id: string, extra = {}) => ({
   requires: [],
   ...extra,
 });
-const plan = { fingerprint: 'fingerprint', items: [
-  makeItem('safe'),
-  makeItem('orphan', { orphan: true, selected: false, access_change: true }),
-  makeItem('duplicate', { kind: 'remove_duplicate', selected: false }),
-], blocked: [] };
+const plan = {
+  fingerprint: 'fingerprint',
+  items: [
+    makeItem('safe'),
+    makeItem('orphan', { orphan: true, selected: false, access_change: true }),
+    makeItem('duplicate', { kind: 'remove_duplicate', selected: false }),
+  ],
+  blocked: [],
+};
 
 const stubs = {
   ...commonStubs,
   SheetForm: {
     props: ['open', 'disabled'],
     emits: ['submit'],
-    template: '<form v-if="open" @submit.prevent="$emit(\'submit\')"><slot /><button type="submit" :disabled="disabled">Save</button></form>',
+    template:
+      '<form v-if="open" @submit.prevent="$emit(\'submit\')"><slot /><button type="submit" :disabled="disabled">Save</button></form>',
   },
   AccessChangeWarningDialog: {
     props: ['open'],
     emits: ['confirm', 'cancel'],
-    template: '<div v-if="open" data-testid="access-warning"><button @click="$emit(\'confirm\')">Confirm</button></div>',
+    template:
+      '<div v-if="open" data-testid="access-warning"><button @click="$emit(\'confirm\')">Confirm</button></div>',
   },
 };
 
@@ -70,19 +76,27 @@ describe('ExOfficioReviewSheet', () => {
       abort: vi.fn(),
     });
   });
-  afterEach(() => { vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('preselects safe proposals and submits only those through the guard', async () => {
     const wrapper = mountSheet();
     await flushPromises();
-    expect(wrapper.findAll('[role="checkbox"]').map(box => box.attributes('aria-checked'))).toEqual(['true', 'false', 'false']);
+    expect(
+      wrapper.findAll('[role="checkbox"]').map((box) => box.attributes('aria-checked')),
+    ).toEqual(['true', 'false', 'false']);
     await wrapper.get('form').trigger('submit');
-    expect(router.post).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      item_ids: ['safe'],
-      fingerprint: 'fingerprint',
-      remainder_choices: {},
-      acknowledge_access_change: false,
-    }), expect.anything());
+    expect(router.post).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        item_ids: ['safe'],
+        fingerprint: 'fingerprint',
+        remainder_choices: {},
+        acknowledge_access_change: false,
+      }),
+      expect.anything(),
+    );
     wrapper.unmount();
   });
 
@@ -93,10 +107,14 @@ describe('ExOfficioReviewSheet', () => {
     await wrapper.findAll('[role="checkbox"]')[1].trigger('click');
     await wrapper.findAll('[role="radio"]')[1].trigger('click');
     await wrapper.get('form').trigger('submit');
-    expect(router.post).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      item_ids: ['safe', 'orphan'],
-      remainder_choices: { orphan: 'keep' },
-    }), expect.anything());
+    expect(router.post).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        item_ids: ['safe', 'orphan'],
+        remainder_choices: { orphan: 'keep' },
+      }),
+      expect.anything(),
+    );
     wrapper.unmount();
   });
 
@@ -106,16 +124,27 @@ describe('ExOfficioReviewSheet', () => {
     const wrapper = mountSheet();
     await flushPromises();
     await wrapper.get('form').trigger('submit');
-    Object.assign(page.props.flash, { access_change_warning: { lostRoles: ['Koordinatorius'], severity: 'warning' } });
+    Object.assign(page.props.flash, {
+      access_change_warning: { lostRoles: ['Koordinatorius'], severity: 'warning' },
+    });
     await flushPromises();
     await wrapper.get('[data-testid="access-warning"] button').trigger('click');
-    expect(router.post).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ acknowledge_access_change: true }), expect.anything());
+    expect(router.post).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ acknowledge_access_change: true }),
+      expect.anything(),
+    );
     wrapper.unmount();
   });
 
   it('warns on a suggested historical term and leaves it unticked', async () => {
     vi.spyOn(api, 'useApi').mockReturnValue({
-      data: computed(() => ({ ...plan, items: [makeItem('old', { kind: 'create', before: null, selected: false, historical: true })] })),
+      data: computed(() => ({
+        ...plan,
+        items: [
+          makeItem('old', { kind: 'create', before: null, selected: false, historical: true }),
+        ],
+      })),
       response: ref(null),
       error: computed(() => null),
       isFetching: ref(false),

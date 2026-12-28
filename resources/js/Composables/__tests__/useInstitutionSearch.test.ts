@@ -2,8 +2,8 @@
  * Tests for useInstitutionSearch composable (refactored version)
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -20,16 +20,17 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 });
 
 vi.mock('@/Search/public/InstitutionSearchService', () => ({
-  // eslint-disable-next-line prefer-arrow-callback
   InstitutionSearchService: vi.fn().mockImplementation(function () {
     return {
-      performSearch: vi.fn(() => Promise.resolve({
-        hits: [],
-        totalHits: 0,
-        totalPages: 0,
-        currentPage: 0,
-        facets: [],
-      })),
+      performSearch: vi.fn(() =>
+        Promise.resolve({
+          hits: [],
+          totalHits: 0,
+          totalPages: 0,
+          currentPage: 0,
+          facets: [],
+        }),
+      ),
       loadInitialFacets: vi.fn(() => Promise.resolve([])),
       cancelCurrentSearch: vi.fn(),
     };

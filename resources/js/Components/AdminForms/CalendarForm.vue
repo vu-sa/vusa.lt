@@ -23,7 +23,9 @@
     @submit="!readOnly && emit('submit:form', form)"
   >
     <template v-if="!isCreate" #title-status>
-      <StatusBadge :status="calendar.is_draft ? contentStatuses.draft : contentStatuses.published" />
+      <StatusBadge
+        :status="calendar.is_draft ? contentStatuses.draft : contentStatuses.published"
+      />
     </template>
 
     <template v-if="!isCreate && (meeting || canAddMeeting)" #locale-addon>
@@ -104,11 +106,19 @@
         </FormFieldWrapper>
         <!-- Clears the start date's label and matches its height, so the two line up. -->
         <div v-else-if="!readOnly && !isTimingLocked" class="flex items-start sm:mt-7">
-          <FillActionButton :label="$t('Pridėti pabaigą')" class="h-10" data-testid="calendar-add-end" @click="reveal('end_date')" />
+          <FillActionButton
+            :label="$t('Pridėti pabaigą')"
+            class="h-10"
+            data-testid="calendar-add-end"
+            @click="reveal('end_date')"
+          />
         </div>
       </div>
 
-      <label for="is_all_day" class="flex items-center gap-2 text-sm text-muted-foreground select-none">
+      <label
+        for="is_all_day"
+        class="flex items-center gap-2 text-sm text-muted-foreground select-none"
+      >
         <Checkbox
           id="is_all_day"
           v-model="form.is_all_day"
@@ -130,14 +140,14 @@
         :changed="permalinkChanged"
         :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį renginį')"
         v-bind="fieldState(`permalink.${activeLocale}`)"
-        :invalid="fieldState(`permalink.${activeLocale}`).invalid || Boolean(form.errors[`permalink.${activeLocale}`])"
+        :invalid="
+          fieldState(`permalink.${activeLocale}`).invalid ||
+          Boolean(form.errors[`permalink.${activeLocale}`])
+        "
         @update:permalink="form.permalink = { ...form.permalink, [activeLocale]: $event }"
         @change="check(`permalink.${activeLocale}`)"
       />
-      <PublicUrlHistoryCard
-        :urls="combinedPublicUrls"
-        :destroy-route="destroyPublicUrl"
-      />
+      <PublicUrlHistoryCard :urls="combinedPublicUrls" :destroy-route="destroyPublicUrl" />
     </div>
 
     <!-- Main photo -->
@@ -160,14 +170,18 @@
         :src="existingMainImageUrl"
         :alt="$t('Pagrindinė nuotrauka')"
         class="aspect-video w-full border border-border object-cover"
-      >
+      />
     </FormFieldWrapper>
 
     <!-- Place -->
     <FormFieldWrapper
       id="location"
       :label="$t('Renginio vieta')"
-      :hint="form.is_remote ? $t('Prisijungimo nuorodą įrašyk žemiau, prie renginio nuorodos.') : undefined"
+      :hint="
+        form.is_remote
+          ? $t('Prisijungimo nuorodą įrašyk žemiau, prie renginio nuorodos.')
+          : undefined
+      "
     >
       <FormSegmentedControl
         v-model="isRemote"
@@ -286,7 +300,11 @@
             :placeholder="$t('Be tipo')"
             :placeholder-value="null"
             placeholder-selectable
-            :select-class="eventTypeFlashKey > 0 && isEventTypeSuggested ? 'motion-safe:animate-autofill-flash' : undefined"
+            :select-class="
+              eventTypeFlashKey > 0 && isEventTypeSuggested
+                ? 'motion-safe:animate-autofill-flash'
+                : undefined
+            "
             :disabled="readOnly"
             @update:model-value="onEventTypePicked"
           />
@@ -375,20 +393,13 @@
 
     <!-- Danger Zone Slot -->
     <template v-if="!isCreate && enableDelete && !readOnly" #danger-zone>
-      <FormDangerZone
-        entity="calendar"
-        :name="calendarTitle"
-        @confirm="emit('delete')"
-      />
+      <FormDangerZone entity="calendar" :name="calendarTitle" @confirm="emit('delete')" />
     </template>
   </FormPage>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch, type Ref } from 'vue';
 import { useForm, usePage, useRemember } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
-import { addHours } from 'date-fns';
 import {
   ArrowUpRight,
   CalendarClock,
@@ -401,8 +412,14 @@ import {
   Video,
   WandSparkles,
 } from '@lucide/vue';
+import { addHours } from 'date-fns';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, nextTick, ref, useTemplateRef, watch, type Ref } from 'vue';
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
+import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import {
   FillActionButton,
@@ -414,60 +431,66 @@ import {
   type FormFillAction,
   type FormSegmentOption,
 } from '@/Components/Patterns';
-import { fromNaiveDateTimeString, getZonedParts, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
-import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
-import { hasVisibleContent } from '@/Utils/html';
-import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
-import { generateSlug } from '@/Utils/String';
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input, InputWithIcon } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { Checkbox } from '@/Components/ui/checkbox';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
-import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
-import type { ImageData } from '@/Types/media';
-import { contentStatuses } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { resolveTenantPublicHost } from '@/Composables/useTenantSubdomain';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { contentStatuses } from '@/Constants/statusIcons';
+import type { ImageData } from '@/Types/media';
+import {
+  fromNaiveDateTimeString,
+  getZonedParts,
+  parseDate,
+  toNaiveDateTimeString,
+} from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
+import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
+import { hasVisibleContent } from '@/Utils/html';
+import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
+import { generateSlug } from '@/Utils/String';
 
-import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
-import TagMultiSelect from './TagMultiSelect.vue';
-import PublicUrlHistoryCard, { type PublicUrlRow } from './PublicUrlHistoryCard.vue';
-import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
-import PermalinkField from './PermalinkField.vue';
-import FormFieldWrapper from './FormFieldWrapper.vue';
 import CalendarGalleryField from './Calendar/CalendarGalleryField.vue';
-import CalendarMeetingPicker from './Calendar/CalendarMeetingPicker.vue';
-import CalendarRelatedMeetingPanel, { type CalendarRelatedMeeting } from './Calendar/CalendarRelatedMeetingPanel.vue';
 import { calendarHeroStyleOptions } from './Calendar/calendarHeroStyles';
+import CalendarMeetingPicker from './Calendar/CalendarMeetingPicker.vue';
+import CalendarRelatedMeetingPanel, {
+  type CalendarRelatedMeeting,
+} from './Calendar/CalendarRelatedMeetingPanel.vue';
 import ContentPublishPanel from './ContentPublishPanel.vue';
+import FormFieldWrapper from './FormFieldWrapper.vue';
+import PermalinkField from './PermalinkField.vue';
+import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
+import PublicUrlHistoryCard, { type PublicUrlRow } from './PublicUrlHistoryCard.vue';
+import TagMultiSelect from './TagMultiSelect.vue';
+import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 
-import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
-
-const props = withDefaults(defineProps<{
-  calendar: CalendarEventForm;
-  eventTypes: App.Entities.EventType[];
-  availableTags?: App.Entities.Tag[];
-  assignableTenants: App.Entities.Tenant[];
-  /** Set when this event is the public announcement of a meeting. */
-  meeting?: CalendarRelatedMeeting | null;
-  rememberKey?: string;
-  submitUrl: string;
-  submitMethod: 'post' | 'patch';
-  enableDelete?: boolean;
-  readOnly?: boolean;
-}>(), {
-  availableTags: () => [],
-  meeting: null,
-  rememberKey: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    calendar: CalendarEventForm;
+    eventTypes: App.Entities.EventType[];
+    availableTags?: App.Entities.Tag[];
+    assignableTenants: App.Entities.Tenant[];
+    /** Set when this event is the public announcement of a meeting. */
+    meeting?: CalendarRelatedMeeting | null;
+    rememberKey?: string;
+    submitUrl: string;
+    submitMethod: 'post' | 'patch';
+    enableDelete?: boolean;
+    readOnly?: boolean;
+  }>(),
+  {
+    availableTags: () => [],
+    meeting: null,
+    rememberKey: undefined,
+  },
+);
 
 const emit = defineEmits<{
   (event: 'submit:form', form: unknown): void;
@@ -482,7 +505,11 @@ const { open: openActionWindow } = useActionWindow();
 function openMeetingCreation(): void {
   openActionWindow({
     flow: 'meeting.create',
-    calendarEvent: { id: Number(props.calendar.id), title: calendarTitle.value, date: String(props.calendar.date) },
+    calendarEvent: {
+      id: Number(props.calendar.id),
+      title: calendarTitle.value,
+      date: String(props.calendar.date),
+    },
   });
 }
 
@@ -493,26 +520,29 @@ const fieldIds: Record<string, string> = {
   'title.en': 'title',
   'description.lt': 'description',
   'description.en': 'description',
-  'tenant_id': 'tenant',
-  'date': 'date',
-  'end_date': 'end_date',
-  'event_type_id': 'event_type',
-  'is_international': 'audience',
+  tenant_id: 'tenant',
+  date: 'date',
+  end_date: 'end_date',
+  event_type_id: 'event_type',
+  is_international: 'audience',
   'location.lt': 'location',
   'location.en': 'location',
   'organizer.lt': 'organizer',
   'organizer.en': 'organizer',
   'cto_url.lt': 'cto_url',
   'cto_url.en': 'cto_url',
-  'facebook_url': 'facebook_url',
-  'meeting_id': 'meeting_id',
+  facebook_url: 'facebook_url',
+  meeting_id: 'meeting_id',
   'permalink.lt': 'permalink',
   'permalink.en': 'permalink',
 };
 
 const existingMainImageUrl = ref<string | null>(props.calendar.main_image_url ?? null);
 
-interface LocalizedText { lt: string; en: string }
+interface LocalizedText {
+  lt: string;
+  en: string;
+}
 
 interface CalendarFormData {
   title: LocalizedText;
@@ -575,7 +605,13 @@ const baseFormData = {
   hero_style: props.calendar.hero_style ?? ('card' as CalendarEventForm['hero_style']),
   // Events that predate media-held focal points still carry theirs in the column.
   main_image_media: props.calendar.main_image_media
-    ? { ...props.calendar.main_image_media, focal_point: props.calendar.main_image_media.focal_point ?? props.calendar.main_image_focal_point ?? null }
+    ? {
+        ...props.calendar.main_image_media,
+        focal_point:
+          props.calendar.main_image_media.focal_point ??
+          props.calendar.main_image_focal_point ??
+          null,
+      }
     : null,
   images: [] as File[],
   tags: [...(props.calendar.tags ?? [])],
@@ -598,16 +634,24 @@ const { check, fieldState } = useLiveValidation(form);
 
 // Auto-fill the permalink from the title as the user types, for a new event only.
 if (isCreate.value) {
-  watch(() => form.title?.lt, (title) => {
-    form.permalink = { ...form.permalink, lt: generateSlug(String(title || '')) };
-  });
-  watch(() => form.title?.en, (title) => {
-    form.permalink = { ...form.permalink, en: generateSlug(String(title || '')) };
-  });
+  watch(
+    () => form.title?.lt,
+    (title) => {
+      form.permalink = { ...form.permalink, lt: generateSlug(String(title || '')) };
+    },
+  );
+  watch(
+    () => form.title?.en,
+    (title) => {
+      form.permalink = { ...form.permalink, en: generateSlug(String(title || '')) };
+    },
+  );
 }
 
 // A meeting chosen for a new event owns its time; the server takes the end from the meeting too.
-const rememberedMeeting = useRemember({ hit: null }, 'CreateCalendarMeeting') as Ref<{ hit: NormalizedSearchHit | null }>;
+const rememberedMeeting = useRemember({ hit: null }, 'CreateCalendarMeeting') as Ref<{
+  hit: NormalizedSearchHit | null;
+}>;
 const pickedMeeting = computed({
   get: () => (isCreate.value ? rememberedMeeting.value.hit : null),
   set: (hit) => {
@@ -632,7 +676,7 @@ watch(pickedMeeting, (hit) => {
   isEndSuggested.value = false;
   form.date = `${start}:00`;
   form.end_date = null;
-  revealed.value = revealed.value.filter(field => field !== 'end_date');
+  revealed.value = revealed.value.filter((field) => field !== 'end_date');
   check('meeting_id');
 });
 
@@ -644,11 +688,14 @@ function suggestEnd(): void {
   form.end_date = start ? toNaiveDateTimeString(addHours(start, 1)) : null;
 }
 
-watch(() => form.date, () => {
-  if (isEndSuggested.value) {
-    suggestEnd();
-  }
-});
+watch(
+  () => form.date,
+  () => {
+    if (isEndSuggested.value) {
+      suggestEnd();
+    }
+  },
+);
 
 // Two midnights mean no times were given. Inferred only until the author chooses; saved choices stay.
 const isAllDayTouched = ref(!isCreate.value);
@@ -659,7 +706,9 @@ watch([() => form.date, () => form.end_date], () => {
     return;
   }
 
-  form.is_all_day = [form.date, form.end_date].every(value => /[ T]00:00(:00)?$/.test(value ?? ''));
+  form.is_all_day = [form.date, form.end_date].every((value) =>
+    /[ T]00:00(:00)?$/.test(value ?? ''),
+  );
 });
 
 // Suggest a type from the title until the admin chooses one; an already typed event keeps its type.
@@ -667,8 +716,12 @@ const isEventTypeTouched = ref(false);
 const suggestedEventTypeId = ref<number | null>(null);
 // Bumped per new suggestion; re-keying the select replays its one-shot flash.
 const eventTypeFlashKey = ref(0);
-const isEventTypeSuggested = computed(() =>
-  !isEventTypeTouched.value && suggestedEventTypeId.value !== null && form.event_type_id === suggestedEventTypeId.value);
+const isEventTypeSuggested = computed(
+  () =>
+    !isEventTypeTouched.value &&
+    suggestedEventTypeId.value !== null &&
+    form.event_type_id === suggestedEventTypeId.value,
+);
 
 watch([() => form.title?.lt, () => form.title?.en], ([titleLt, titleEn]) => {
   if (isEventTypeTouched.value || form.event_type_id !== suggestedEventTypeId.value) {
@@ -676,7 +729,7 @@ watch([() => form.title?.lt, () => form.title?.en], ([titleLt, titleEn]) => {
   }
 
   const slug = guessEventTypeSlug([titleLt, titleEn], isTimingLocked.value);
-  const suggestion = props.eventTypes.find(type => type.slug === slug)?.id ?? null;
+  const suggestion = props.eventTypes.find((type) => type.slug === slug)?.id ?? null;
   if (suggestion !== null && suggestion !== suggestedEventTypeId.value) {
     eventTypeFlashKey.value++;
   }
@@ -690,8 +743,10 @@ function onEventTypePicked(): void {
   check('event_type_id');
 }
 
-const hasErrorIn = (...fields: string[]) => Object.keys(form.errors)
-  .some(key => fields.some(field => key === field || key.startsWith(`${field}.`)));
+const hasErrorIn = (...fields: string[]) =>
+  Object.keys(form.errors).some((key) =>
+    fields.some((field) => key === field || key.startsWith(`${field}.`)),
+  );
 
 // Optional fields wait behind a button while empty; once shown they stay until the page reloads.
 type OptionalField = 'end_date' | 'images' | 'facebook_url' | 'meeting_id';
@@ -703,8 +758,11 @@ const optionalFieldFilled: Record<OptionalField, () => boolean> = {
   meeting_id: () => isCreate.value && pickedMeeting.value !== null,
 };
 
-const revealed = ref<OptionalField[]>((Object.keys(optionalFieldFilled) as OptionalField[])
-  .filter(field => optionalFieldFilled[field]()));
+const revealed = ref<OptionalField[]>(
+  (Object.keys(optionalFieldFilled) as OptionalField[]).filter((field) =>
+    optionalFieldFilled[field](),
+  ),
+);
 const isShown = (field: OptionalField) => revealed.value.includes(field) || hasErrorIn(field);
 
 const showEndDate = computed(() => isShown('end_date'));
@@ -724,9 +782,14 @@ async function reveal(field: OptionalField): Promise<void> {
 
   revealed.value.push(field);
   await nextTick();
-  const containers: Partial<Record<OptionalField, HTMLElement | null>> = { images: galleryField.value };
+  const containers: Partial<Record<OptionalField, HTMLElement | null>> = {
+    images: galleryField.value,
+  };
   const container = containers[field];
-  (container ? container.querySelector<HTMLElement>('button, [tabindex="0"]') : document.getElementById(field))?.focus();
+  (container
+    ? container.querySelector<HTMLElement>('button, [tabindex="0"]')
+    : document.getElementById(field)
+  )?.focus();
   if (field === 'meeting_id') {
     document.getElementById(field)?.scrollIntoView({ block: 'center' });
     isMeetingDialogOpen.value = true;
@@ -739,15 +802,32 @@ const fillActions = computed<FormFillAction[]>(() => {
   }
 
   return [
-    { key: 'images', label: $t('Pridėti galerijos nuotraukų'), icon: Images, shown: showGallery.value },
-    { key: 'facebook_url', label: $t('Pridėti Facebook nuorodą'), icon: ISimpleIconsFacebook, shown: showFacebookUrl.value },
-    { key: 'meeting_id', label: $t('Susieti su posėdžiu'), icon: CalendarClock, shown: !isCreate.value || !canCreateMeeting.value || showMeetingPicker.value },
-  ].filter(action => !action.shown).map(({ key, label, icon }) => ({
-    key,
-    label,
-    icon,
-    run: () => void reveal(key as OptionalField),
-  }));
+    {
+      key: 'images',
+      label: $t('Pridėti galerijos nuotraukų'),
+      icon: Images,
+      shown: showGallery.value,
+    },
+    {
+      key: 'facebook_url',
+      label: $t('Pridėti Facebook nuorodą'),
+      icon: ISimpleIconsFacebook,
+      shown: showFacebookUrl.value,
+    },
+    {
+      key: 'meeting_id',
+      label: $t('Susieti su posėdžiu'),
+      icon: CalendarClock,
+      shown: !isCreate.value || !canCreateMeeting.value || showMeetingPicker.value,
+    },
+  ]
+    .filter((action) => !action.shown)
+    .map(({ key, label, icon }) => ({
+      key,
+      label,
+      icon,
+      run: () => void reveal(key as OptionalField),
+    }));
 });
 
 const isRemote = computed({
@@ -763,7 +843,9 @@ const placeOptions = computed<FormSegmentOption<boolean>[]>(() => [
 ]);
 
 // An event for all students is also on the English site, so it needs English texts; the server requires the same.
-const needsEnglishDescription = computed(() => form.is_international && hasVisibleContent(form.description?.lt));
+const needsEnglishDescription = computed(
+  () => form.is_international && hasVisibleContent(form.description?.lt),
+);
 
 const missingLocaleCounts = computed(() => ({
   lt: !form.title?.lt ? 1 : 0,
@@ -773,22 +855,36 @@ const missingLocaleCounts = computed(() => ({
   ].filter(Boolean).length,
 }));
 
-watch(() => form.is_international, (isInternational) => {
-  if (!isInternational) {
-    form.clearErrors('title.en', 'description.en');
-  }
-});
+watch(
+  () => form.is_international,
+  (isInternational) => {
+    if (!isInternational) {
+      form.clearErrors('title.en', 'description.en');
+    }
+  },
+);
 
-watch(() => form.description?.en, () => form.clearErrors('description.en'));
+watch(
+  () => form.description?.en,
+  () => form.clearErrors('description.en'),
+);
 
-const calendarTitle = computed(() =>
-  form.title?.[activeLocale.value] || form.title?.lt || form.title?.en || '');
+const calendarTitle = computed(
+  () => form.title?.[activeLocale.value] || form.title?.lt || form.title?.en || '',
+);
 
-const savedTitle = computed(() =>
-  props.calendar.title?.[activeLocale.value] || props.calendar.title?.lt || props.calendar.title?.en || '');
+const savedTitle = computed(
+  () =>
+    props.calendar.title?.[activeLocale.value] ||
+    props.calendar.title?.lt ||
+    props.calendar.title?.en ||
+    '',
+);
 
 // The bar states what is saved; the heading and fields follow the edit. Props refresh after each save.
-const barTitle = computed(() => (isCreate.value ? entityText('new', 'calendar') : (savedTitle.value || $t('Renginys'))));
+const barTitle = computed(() =>
+  isCreate.value ? entityText('new', 'calendar') : savedTitle.value || $t('Renginys'),
+);
 
 // The year the event's URL is nested under — same value the backend derives from `date`.
 const eventYear = computed(() => getZonedParts(parseDate(form.date) ?? new Date()).year);
@@ -810,18 +906,25 @@ const publicCalendarUrl = computed(() => {
 });
 
 // The year is part of the address too.
-const permalinkChanged = computed(() => Boolean(savedPermalink.value)
-  && (form.permalink?.[activeLocale.value] !== savedPermalink.value || eventYear.value !== savedYear.value));
+const permalinkChanged = computed(
+  () =>
+    Boolean(savedPermalink.value) &&
+    (form.permalink?.[activeLocale.value] !== savedPermalink.value ||
+      eventYear.value !== savedYear.value),
+);
 
 // A choice made for one save must not silently apply to a later one.
-watch(() => props.calendar?.updated_at, () => {
-  if (props.submitMethod !== 'patch') {
-    return;
-  }
+watch(
+  () => props.calendar?.updated_at,
+  () => {
+    if (props.submitMethod !== 'patch') {
+      return;
+    }
 
-  form.keep_old_url = true;
-  form.defaults({ keep_old_url: true });
-});
+    form.keep_old_url = true;
+    form.defaults({ keep_old_url: true });
+  },
+);
 
 const permalinkPreview = computed(() => {
   const slug = form.permalink?.[activeLocale.value];
@@ -836,9 +939,7 @@ const legacyDateUrlLt = computed(() => props.calendar.legacy_date_urls?.lt ?? nu
 const legacyDateUrlEn = computed(() => props.calendar.legacy_date_urls?.en ?? null);
 
 const combinedPublicUrls = computed<PublicUrlRow[]>(() => {
-  const urls: PublicUrlRow[] = [
-    ...(props.calendar.public_urls ?? []),
-  ];
+  const urls: PublicUrlRow[] = [...(props.calendar.public_urls ?? [])];
   if (legacyDateUrlLt.value) {
     urls.push({ url: legacyDateUrlLt.value, locale: 'lt' });
   }
@@ -848,19 +949,24 @@ const combinedPublicUrls = computed<PublicUrlRow[]>(() => {
   return urls;
 });
 
-const destroyPublicUrl = (id: number) => (
-  props.calendar.id ? route('calendar.publicUrls.destroy', [props.calendar.id, id]) : ''
-);
+const destroyPublicUrl = (id: number) =>
+  props.calendar.id ? route('calendar.publicUrls.destroy', [props.calendar.id, id]) : '';
 
 const statusCallout = computed(() => {
   if (!form.is_international) {
     return form.is_draft
-      ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas tik lietuviškos svetainės kalendoriuje.')
-      : $t('Renginys rodomas tik lietuviškos svetainės kalendoriuje. Angliškoje svetainėje jo nėra.');
+      ? $t(
+          'Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas tik lietuviškos svetainės kalendoriuje.',
+        )
+      : $t(
+          'Renginys rodomas tik lietuviškos svetainės kalendoriuje. Angliškoje svetainėje jo nėra.',
+        );
   }
 
   const visibility = form.is_draft
-    ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas lietuviškos ir angliškos svetainės kalendoriuose.')
+    ? $t(
+        'Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas lietuviškos ir angliškos svetainės kalendoriuose.',
+      )
     : $t('Renginys rodomas lietuviškos ir angliškos svetainės kalendoriuose.');
 
   return missingLocaleCounts.value.en === 0
@@ -878,28 +984,33 @@ const heroStyle = computed({
 });
 
 const defaultOrganizer = computed(() => {
-  return (
-    props.calendar.tenant?.shortname ?? usePage().props.auth?.user?.tenants?.[0]?.shortname
-  );
+  return props.calendar.tenant?.shortname ?? usePage().props.auth?.user?.tenants?.[0]?.shortname;
 });
 
 const eventTypeOptions = computed(() =>
-  props.eventTypes.map(type => ({
+  props.eventTypes.map((type) => ({
     value: type.id,
     label: type.name,
-  })));
+  })),
+);
 
 const audienceOptions = computed<FormSegmentOption<boolean>[]>(() => [
   { value: true, label: $t('Visi studentai'), icon: Globe, testId: 'audience-all' },
   { value: false, label: $t('Tik LT'), testId: 'audience-lt' },
 ]);
 
-const settingsSummary = computed(() => form.organizer?.[activeLocale.value] || defaultOrganizer.value);
+const settingsSummary = computed(
+  () => form.organizer?.[activeLocale.value] || defaultOrganizer.value,
+);
 
-const additionalSummary = computed(() => [
-  form.tags?.length ? `${$t('Žymos')}: ${form.tags.length}` : null,
-  heroStyleOptions.find(option => option.value === heroStyle.value)?.label,
-].filter(Boolean).join(' · '));
+const additionalSummary = computed(() =>
+  [
+    form.tags?.length ? `${$t('Žymos')}: ${form.tags.length}` : null,
+    heroStyleOptions.find((option) => option.value === heroStyle.value)?.label,
+  ]
+    .filter(Boolean)
+    .join(' · '),
+);
 
 // Date pickers compatibility - convert string to Date
 const startDate = computed({
@@ -927,7 +1038,11 @@ const endDate = computed({
 
 // New gallery files go out with the form.
 const newGalleryImages = ref<File[]>([]);
-watch(newGalleryImages, (files) => {
-  form.images = files;
-}, { deep: true });
+watch(
+  newGalleryImages,
+  (files) => {
+    form.images = files;
+  },
+  { deep: true },
+);
 </script>

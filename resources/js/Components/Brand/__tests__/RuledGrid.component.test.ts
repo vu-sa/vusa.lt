@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RuledGrid from '../RuledGrid.vue';
 
@@ -12,16 +12,18 @@ describe('RuledGrid', () => {
 
     expect(wrapper.element.tagName).toBe('DL');
     expect(wrapper.find('dt').text()).toBe('Name');
-    expect(wrapper.classes()).toEqual(expect.arrayContaining([
-      '[&>*]:border-l',
-      '[&>*]:border-b',
-      '[&>*]:basis-full',
-      'sm:[&>*]:basis-1/2',
-      'lg:[&>*]:basis-1/3',
-      'xl:[&>*]:basis-1/5',
-      'lg:max-xl:[&>*:is(:nth-child(3n),:last-child)]:border-r',
-      'xl:[&>*:is(:nth-child(5n),:last-child)]:border-r',
-    ]));
+    expect(wrapper.classes()).toEqual(
+      expect.arrayContaining([
+        '[&>*]:border-l',
+        '[&>*]:border-b',
+        '[&>*]:basis-full',
+        'sm:[&>*]:basis-1/2',
+        'lg:[&>*]:basis-1/3',
+        'xl:[&>*]:basis-1/5',
+        'lg:max-xl:[&>*:is(:nth-child(3n),:last-child)]:border-r',
+        'xl:[&>*:is(:nth-child(5n),:last-child)]:border-r',
+      ]),
+    );
   });
 
   it('limits a content-width top rule to the first row', () => {

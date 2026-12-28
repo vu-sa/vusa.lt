@@ -1,10 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import CheckInUntilScreen from '@/Components/ActionWindow/screens/CheckInUntilScreen.vue';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -21,13 +24,15 @@ vi.mock('@/Composables/useActionWindowData', async () => {
 
   return {
     useActionWindowData: () => ({
-      institutions: ref([{
-        id: '1',
-        name: 'MIF SPK',
-        check_in_from: state.from,
-        check_in_from_reason: state.reason,
-        activity_status: { next_meeting_at: state.nextMeeting },
-      }]),
+      institutions: ref([
+        {
+          id: '1',
+          name: 'MIF SPK',
+          check_in_from: state.from,
+          check_in_from_reason: state.reason,
+          activity_status: { next_meeting_at: state.nextMeeting },
+        },
+      ]),
       isLoading: ref(false),
       load: vi.fn(),
     }),
@@ -40,18 +45,22 @@ const mountScreen = () => {
 
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open({ flow: 'check-in', institution: { id: '1', name: 'MIF SPK' } });
-      return () => h(CheckInUntilScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open({ flow: 'check-in', institution: { id: '1', name: 'MIF SPK' } });
+        return () => h(CheckInUntilScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };
 
-const choices = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('[data-slot="action-choice-button"]');
+const choices = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.findAll('[data-slot="action-choice-button"]');
 
 describe('CheckInUntilScreen.vue', () => {
   beforeEach(() => {
@@ -72,7 +81,7 @@ describe('CheckInUntilScreen.vue', () => {
     const { wrapper, window } = mountScreen();
     await flushPromises();
 
-    expect(choices(wrapper).map(choice => choice.text())).toEqual([
+    expect(choices(wrapper).map((choice) => choice.text())).toEqual([
       expect.stringContaining('action_window.check_in.until.until_today'),
       expect.stringContaining('action_window.check_in.until.two_weeks'),
       expect.stringContaining('action_window.check_in.until.month_end'),
@@ -131,11 +140,19 @@ describe('CheckInUntilScreen.vue', () => {
 
     await choices(wrapper)[1]!.trigger('click');
     await flushPromises();
-    expect(choices(wrapper).map(choice => choice.attributes('aria-pressed'))).toEqual(['false', 'true', undefined]);
+    expect(choices(wrapper).map((choice) => choice.attributes('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      undefined,
+    ]);
 
     window.updateCheckIn({ endDate: '2026-12-01' });
     await flushPromises();
-    expect(choices(wrapper).map(choice => choice.attributes('aria-pressed'))).toEqual(['false', 'false', undefined]);
+    expect(choices(wrapper).map((choice) => choice.attributes('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      undefined,
+    ]);
     expect(choices(wrapper).at(-1)!.attributes('aria-current')).toBe('true');
   });
 });

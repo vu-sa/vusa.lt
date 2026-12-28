@@ -1,8 +1,10 @@
-import { nextTick } from 'vue';
-import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
-import CalendarFilterPopover, { type FilterOption } from '@/Components/Public/Calendar/CalendarFilterPopover.vue';
+import CalendarFilterPopover, {
+  type FilterOption,
+} from '@/Components/Public/Calendar/CalendarFilterPopover.vue';
 
 describe('Calendar/CalendarFilterPopover.vue', () => {
   const sampleOptions: FilterOption[] = [
@@ -73,7 +75,9 @@ describe('Calendar/CalendarFilterPopover.vue', () => {
     const wrapper = mountComponent({ searchable: true });
     await wrapper.find('button').trigger('click');
 
-    const searchInput = document.body.querySelector('[role="dialog"] input[type="search"]') as HTMLInputElement;
+    const searchInput = document.body.querySelector(
+      '[role="dialog"] input[type="search"]',
+    ) as HTMLInputElement;
     expect(searchInput).not.toBeNull();
 
     searchInput.value = 'Fizikos';
@@ -90,7 +94,7 @@ describe('Calendar/CalendarFilterPopover.vue', () => {
     await wrapper.find('button').trigger('click');
 
     const buttons = Array.from(document.body.querySelectorAll('[role="dialog"] button'));
-    const clearButton = buttons.find(b => b.textContent?.includes('common.clear')) as HTMLElement;
+    const clearButton = buttons.find((b) => b.textContent?.includes('common.clear')) as HTMLElement;
     expect(clearButton).toBeDefined();
 
     clearButton.click();

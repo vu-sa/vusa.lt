@@ -21,11 +21,11 @@
   color: var(--foreground);
 }
 
-[data-surface="public"] .basic-flow {
+[data-surface='public'] .basic-flow {
   --flow-border: color-mix(in oklab, var(--border) 55%, var(--background));
 }
 
-.dark [data-surface="public"] .basic-flow {
+.dark [data-surface='public'] .basic-flow {
   --flow-border: var(--border);
 }
 
@@ -43,7 +43,9 @@
   width: 2rem;
   height: 2rem;
   padding: 0.5rem;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .basic-flow .vue-flow__controls .vue-flow__controls-button:focus-visible {

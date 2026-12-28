@@ -31,19 +31,29 @@
         />
       </FormFieldWrapper>
 
-      <div class="space-y-1 border-t border-border pt-4 text-sm" data-testid="registration-recipients">
+      <div
+        class="space-y-1 border-t border-border pt-4 text-sm"
+        data-testid="registration-recipients"
+      >
         <p class="font-medium text-foreground">
           {{ $t('settings.form_settings.recipients_title') }}
         </p>
         <template v-if="memberRegistration.responsibility">
           <p class="text-muted-foreground">
             {{ $t('settings.form_settings.recipients_description') }}
-            <Link :href="route('responsibilities.show', memberRegistration.responsibility.id)" class="underline underline-offset-4">
+            <Link
+              :href="route('responsibilities.show', memberRegistration.responsibility.id)"
+              class="underline underline-offset-4"
+            >
               {{ $t('settings.form_settings.recipients_link') }}
             </Link>
           </p>
           <p v-if="memberRegistration.gaps.length" class="text-status-attention">
-            {{ $t('settings.form_settings.recipients_gaps', { tenants: memberRegistration.gaps.join(', ') }) }}
+            {{
+              $t('settings.form_settings.recipients_gaps', {
+                tenants: memberRegistration.gaps.join(', '),
+              })
+            }}
           </p>
         </template>
         <p v-else class="text-status-attention">
@@ -91,14 +101,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { ListChecks, Users } from '@lucide/vue';
+import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import NativeSelect from '@/Components/ui/native-select/NativeSelect.vue';
 
 interface InstitutionType {
@@ -125,10 +135,11 @@ const form = useForm({
 });
 
 const formOptions = computed(() =>
-  props.forms.map(f => ({
+  props.forms.map((f) => ({
     label: f.name,
     value: f.id,
-  })));
+  })),
+);
 
 const handleFormSubmit = () => {
   form.post(route('settings.forms.update'));

@@ -33,7 +33,14 @@ const meta = preview.meta({
   },
   parameters: {
     controls: {
-      include: ['title', 'description', 'confirmLabel', 'confirmationText', 'destructive', 'confirmDisabled'],
+      include: [
+        'title',
+        'description',
+        'confirmLabel',
+        'confirmationText',
+        'destructive',
+        'confirmDisabled',
+      ],
     },
   },
 });

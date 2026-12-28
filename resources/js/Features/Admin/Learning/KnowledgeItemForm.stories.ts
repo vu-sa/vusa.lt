@@ -9,12 +9,26 @@ const item = {
   id: 'item-1',
   title: text('Studijų programos komitetas', 'Study programme committee'),
   abbreviation: text('SPK', 'SPC'),
-  summary: text('Prižiūri studijų programos kokybę.', 'Looks after the quality of a study programme.'),
+  summary: text(
+    'Prižiūri studijų programos kokybę.',
+    'Looks after the quality of a study programme.',
+  ),
   description: text('<p>Komitete dirba dėstytojai, studentai ir socialiniai partneriai.</p>'),
   knowledge_section_id: 'section-1',
   tenant_id: null,
   structure: [],
-  audiences: [{ id: 'audience-1', type: LearningAudienceType.DutyType, source_id: '1', tenant_id: null, importance: LearningImportance.Essential, stage: null, order: 0, label: 'Pareigybės tipas: Studentų atstovai' }],
+  audiences: [
+    {
+      id: 'audience-1',
+      type: LearningAudienceType.DutyType,
+      source_id: '1',
+      tenant_id: null,
+      importance: LearningImportance.Essential,
+      stage: null,
+      order: 0,
+      label: 'Pareigybės tipas: Studentų atstovai',
+    },
+  ],
   is_active: true,
   sources: { lt: { document_id: null, url: null }, en: { document_id: null, url: null } },
   source_documents: {},
@@ -39,8 +53,22 @@ const meta = preview.meta({
     dutyTypes,
     responsibilities,
     sections: [
-      { id: 'section-1', title: text('Savivalda', 'Governance'), description: text(), order: 0, tenant_id: null, tenant: null },
-      { id: 'section-2', title: text('Atstovų mokymai', 'Representative training'), description: text(), order: 1, tenant_id: null, tenant: null },
+      {
+        id: 'section-1',
+        title: text('Savivalda', 'Governance'),
+        description: text(),
+        order: 0,
+        tenant_id: null,
+        tenant: null,
+      },
+      {
+        id: 'section-2',
+        title: text('Atstovų mokymai', 'Representative training'),
+        description: text(),
+        order: 1,
+        tenant_id: null,
+        tenant: null,
+      },
     ],
     canManageAudiences: true,
     pageTenants: tenants,
@@ -61,7 +89,17 @@ export const EditTerm = meta.story({
 
 export const EditMaterial = meta.story({
   args: {
-    item: { ...item, kind: KnowledgeItemKind.Material, knowledge_section_id: 'section-2', title: text('Atstovo atmintinė', 'Representative’s guide'), abbreviation: text(), sources: { lt: { document_id: null, url: 'https://www.vusa.lt/atmintine' }, en: { document_id: null, url: null } } },
+    item: {
+      ...item,
+      kind: KnowledgeItemKind.Material,
+      knowledge_section_id: 'section-2',
+      title: text('Atstovo atmintinė', 'Representative’s guide'),
+      abbreviation: text(),
+      sources: {
+        lt: { document_id: null, url: 'https://www.vusa.lt/atmintine' },
+        en: { document_id: null, url: null },
+      },
+    },
     canDelete: true,
   },
 });

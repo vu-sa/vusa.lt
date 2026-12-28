@@ -41,3 +41,14 @@ it('preloads the surface entry and page chunk without running them as entry scri
         ->not->toContain($vite->asset('resources/js/app.ts'))
         ->and(substr_count($html, '<script type="module"'))->toBe(1);
 })->with([['Public/HomePage', 'public'], ['Admin/ShowAdminHome', 'admin']]);
+
+it('preloads the font files the stylesheet uses', function (): void {
+    preg_match_all('/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin>/', renderAppView('Public/HomePage'), $preloads);
+    $stylesheet = file_get_contents(public_path(parse_url(app(Vite::class)->asset('resources/css/app.css'), PHP_URL_PATH)));
+
+    expect($preloads[1])->toHaveCount(2);
+
+    foreach ($preloads[1] as $href) {
+        expect($stylesheet)->toContain(basename($href));
+    }
+});

@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -71,7 +71,9 @@ describe('MyDutyTermRow', () => {
     expect(toggle.attributes('aria-expanded')).toBe('true');
     expect(toggle.find('svg').classes()).toContain('rotate-180');
     expect(wrapper.findAll('[data-testid="term-responsibility"]')).toHaveLength(2);
-    expect(wrapper.get('[data-testid="term-responsibility-description"]').text()).toBe('Padėk atstovams ir koordinuok posėdžius.');
+    expect(wrapper.get('[data-testid="term-responsibility-description"]').text()).toBe(
+      'Padėk atstovams ir koordinuok posėdžius.',
+    );
 
     await toggle.trigger('click');
 

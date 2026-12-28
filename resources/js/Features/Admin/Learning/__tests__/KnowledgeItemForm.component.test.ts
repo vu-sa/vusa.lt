@@ -1,17 +1,15 @@
-import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
-import LearningAudienceSheet from '../LearningAudienceSheet.vue';
-
-import { audience, editStep, editKnowledge } from './fixtures';
+import { audience, editKnowledge } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import KnowledgeItemForm from '@/Features/Admin/Learning/KnowledgeItemForm.vue';
-import { KnowledgeItemKind, DocumentStatus, LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
 import { commonStubs } from '@/tests/stubs';
+import { KnowledgeItemKind, DocumentStatus } from '@/Types/enums';
 
 const stubs = {
   ...commonStubs,
@@ -25,11 +23,13 @@ const stubs = {
   TiptapEditor: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+    template:
+      '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },
 };
 
-const openSource = (wrapper: ReturnType<typeof mount>) => wrapper.get('[data-testid="form-fill-source"]').trigger('click');
+const openSource = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.get('[data-testid="form-fill-source"]').trigger('click');
 
 describe('KnowledgeItemForm', () => {
   beforeEach(() => {
@@ -56,15 +56,24 @@ describe('KnowledgeItemForm', () => {
             en: { document_id: null, url: 'https://vusa.lt/en-guide' },
           },
           source_documents: {
-            lt: { id: 42, title: 'Statutas LT', status: DocumentStatus.Published, date: '2026-01-15' },
+            lt: {
+              id: 42,
+              title: 'Statutas LT',
+              status: DocumentStatus.Published,
+              date: '2026-01-15',
+            },
           },
         },
       },
       global: { stubs },
     });
 
-    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe('LT pavadinimas');
-    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe('LT paaiškinimas');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe(
+      'LT pavadinimas',
+    );
+    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe(
+      'LT paaiškinimas',
+    );
     expect(wrapper.find('[data-testid="selected-document-lt"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="selected-document-lt"]').text()).toContain('Statutas LT');
     expect(wrapper.find('[data-testid="source-url-en"]').exists()).toBe(false);
@@ -75,11 +84,17 @@ describe('KnowledgeItemForm', () => {
     await localeButtons[1]!.trigger('click');
     await nextTick();
 
-    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe('EN title');
-    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe('EN explanation');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe(
+      'EN title',
+    );
+    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe(
+      'EN explanation',
+    );
     expect(wrapper.find('[data-testid="selected-document-lt"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="source-url-en"]').exists()).toBe(true);
-    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-en"]').element.value).toBe('https://vusa.lt/en-guide');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-en"]').element.value).toBe(
+      'https://vusa.lt/en-guide',
+    );
     expect(wrapper.text()).toContain('learning_library.source.en_optional_hint');
 
     await wrapper.get('[data-testid="step-title"]').setValue('Updated EN title');
@@ -89,16 +104,26 @@ describe('KnowledgeItemForm', () => {
     await localeButtons[0]!.trigger('click');
     await nextTick();
 
-    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe('LT pavadinimas');
-    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe('LT paaiškinimas');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe(
+      'LT pavadinimas',
+    );
+    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe(
+      'LT paaiškinimas',
+    );
     expect(wrapper.find('[data-testid="selected-document-lt"]').exists()).toBe(true);
 
     await localeButtons[1]!.trigger('click');
     await nextTick();
 
-    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe('Updated EN title');
-    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe('Updated EN explanation');
-    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-en"]').element.value).toBe('https://vusa.lt/en-updated');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="step-title"]').element.value).toBe(
+      'Updated EN title',
+    );
+    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="step-description"]').element.value).toBe(
+      'Updated EN explanation',
+    );
+    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-en"]').element.value).toBe(
+      'https://vusa.lt/en-updated',
+    );
   });
 
   it('keeps both source drafts when switching and submits only the active source', async () => {
@@ -140,7 +165,10 @@ describe('KnowledgeItemForm', () => {
     const form = vi.mocked(useForm).mock.results[0]!.value;
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = form.transform.mock.calls[0]![0];
-    expect(payload(form).sources.lt).toEqual({ document_id: null, url: 'https://vusa.lt/statutas' });
+    expect(payload(form).sources.lt).toEqual({
+      document_id: null,
+      url: 'https://vusa.lt/statutas',
+    });
     await wrapper.get('[data-testid="source-mode-lt-document"]').trigger('click');
     await nextTick();
 
@@ -148,7 +176,9 @@ describe('KnowledgeItemForm', () => {
     expect(wrapper.get('[data-testid="selected-document-lt"]').text()).toContain('Statutas');
     expect(payload(form).sources.lt).toEqual({ document_id: 42, url: null });
     await wrapper.get('[data-testid="source-mode-lt-url"]').trigger('click');
-    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-lt"]').element.value).toBe('https://vusa.lt/statutas');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-lt"]').element.value).toBe(
+      'https://vusa.lt/statutas',
+    );
     await wrapper.get('[data-testid="source-mode-lt-document"]').trigger('click');
     await wrapper.get('[data-testid="selected-document-lt"] button').trigger('click');
     await wrapper.get('[data-testid="source-mode-lt-url"]').trigger('click');
@@ -162,8 +192,18 @@ describe('KnowledgeItemForm', () => {
       ok: true,
       status: 200,
       json: vi.fn().mockResolvedValue([
-        { id: 7, title: 'Paslėptas reglamentas', status: DocumentStatus.Hidden, date: '2026-02-01' },
-        { id: 8, title: 'Viešas reglamentas', status: DocumentStatus.Published, date: '2026-02-02' },
+        {
+          id: 7,
+          title: 'Paslėptas reglamentas',
+          status: DocumentStatus.Hidden,
+          date: '2026-02-01',
+        },
+        {
+          id: 8,
+          title: 'Viešas reglamentas',
+          status: DocumentStatus.Published,
+          date: '2026-02-02',
+        },
       ]),
     } as unknown as Response);
 
@@ -181,11 +221,15 @@ describe('KnowledgeItemForm', () => {
     await nextTick();
 
     expect(wrapper.find('[data-testid="hidden-document-warning-lt"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="hidden-document-warning-lt"]').text()).toBe('learning_library.source.hidden_document_warning');
+    expect(wrapper.get('[data-testid="hidden-document-warning-lt"]').text()).toBe(
+      'learning_library.source.hidden_document_warning',
+    );
 
     await wrapper.get('[data-testid="source-mode-lt-url"]').trigger('click');
     await wrapper.get('[data-testid="source-mode-lt-document"]').trigger('click');
-    expect(wrapper.get('[data-testid="selected-document-lt"]').text()).toContain('Paslėptas reglamentas');
+    expect(wrapper.get('[data-testid="selected-document-lt"]').text()).toContain(
+      'Paslėptas reglamentas',
+    );
     expect(vi.mocked(useForm).mock.results[0]!.value.sources.lt.document_id).toBe(7);
 
     await wrapper.get('[data-testid="selected-document-lt"] button').trigger('click');
@@ -195,7 +239,11 @@ describe('KnowledgeItemForm', () => {
   });
   it('opens an English-only link on "Nuoroda" in Lithuanian too, and keeps it on save', async () => {
     const wrapper = mount(KnowledgeItemForm, {
-      props: { item: editKnowledge({ sources: { en: { url: 'https://vusa.lt/en-only', document_id: null } } }) },
+      props: {
+        item: editKnowledge({
+          sources: { en: { url: 'https://vusa.lt/en-only', document_id: null } },
+        }),
+      },
       global: { stubs },
     });
     expect(wrapper.find('[data-testid="source-url-lt"]').exists()).toBe(true);
@@ -207,18 +255,30 @@ describe('KnowledgeItemForm', () => {
   });
 
   it('turns a link pasted into the document search into a link source', async () => {
-    const wrapper = mount(KnowledgeItemForm, { props: { item: editKnowledge({ sources: {} }) }, global: { stubs } });
+    const wrapper = mount(KnowledgeItemForm, {
+      props: { item: editKnowledge({ sources: {} }) },
+      global: { stubs },
+    });
     await openSource(wrapper);
     await wrapper.get('#source-doc-search-lt').setValue('https://e-seimas.lrs.lt/akt');
-    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-lt"]').element.value).toBe('https://e-seimas.lrs.lt/akt');
+    expect(wrapper.get<HTMLInputElement>('[data-testid="source-url-lt"]').element.value).toBe(
+      'https://e-seimas.lrs.lt/akt',
+    );
     wrapper.unmount();
   });
 
   it('hides rare fields behind buttons until they are opened or filled', async () => {
-    const wrapper = mount(KnowledgeItemForm, { props: { item: editKnowledge({ sources: {}, abbreviation: { lt: '', en: 'QUO' } }) }, global: { stubs } });
+    const wrapper = mount(KnowledgeItemForm, {
+      props: { item: editKnowledge({ sources: {}, abbreviation: { lt: '', en: 'QUO' } }) },
+      global: { stubs },
+    });
     expect(wrapper.find('#article-abbreviation').exists()).toBe(true);
     expect(wrapper.find('[data-slot="source-field"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-testid^="form-fill-"]').map(button => button.attributes('data-testid'))).toEqual(['form-fill-source', 'form-fill-structure']);
+    expect(
+      wrapper
+        .findAll('[data-testid^="form-fill-"]')
+        .map((button) => button.attributes('data-testid')),
+    ).toEqual(['form-fill-source', 'form-fill-structure']);
 
     await openSource(wrapper);
     expect(wrapper.find('[data-slot="source-field"]').exists()).toBe(true);
@@ -227,28 +287,43 @@ describe('KnowledgeItemForm', () => {
 
   it('submits the article kind, sources and section without a stage', async () => {
     const wrapper = mount(KnowledgeItemForm, {
-      props: { item: editKnowledge({ sources: { lt: { url: 'https://example.test/read', document_id: null } } }), canManageAudiences: true },
+      props: {
+        item: editKnowledge({
+          sources: { lt: { url: 'https://example.test/read', document_id: null } },
+        }),
+        canManageAudiences: true,
+      },
       global: { stubs },
     });
     const form = vi.mocked(useForm).mock.results[0]!.value;
-    expect(wrapper.get('[data-testid="step-audiences"]').text()).toContain('learning_library.sections.path_description');
+    expect(wrapper.get('[data-testid="step-audiences"]').text()).toContain(
+      'learning_library.sections.path_description',
+    );
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = form.transform.mock.calls[0]![0](form);
     expect(payload.kind).toBe('term');
     expect(payload).not.toHaveProperty('order');
     expect(payload.sources.lt.url).toBe('https://example.test/read');
     expect(payload.audiences[0]).not.toHaveProperty('stage');
-    expect(form.put).toHaveBeenCalledWith(route('knowledgeItems.update', 'knowledge-1'), expect.any(Object));
+    expect(form.put).toHaveBeenCalledWith(
+      route('knowledgeItems.update', 'knowledge-1'),
+      expect.any(Object),
+    );
     wrapper.unmount();
   });
 
   it('sends the article fields and leaves audiences to those who build paths', async () => {
     const wrapper = mount(KnowledgeItemForm, {
-      props: { item: editKnowledge({ abbreviation: { lt: 'SKVC', en: '' }, tenant_id: 3 }), pageTenants: [{ id: 3, shortname: 'VU SA MIF' }] },
+      props: {
+        item: editKnowledge({ abbreviation: { lt: 'SKVC', en: '' }, tenant_id: 3 }),
+        pageTenants: [{ id: 3, shortname: 'VU SA MIF' }],
+      },
       global: { stubs },
     });
     expect(wrapper.find('[data-testid="step-audiences"]').exists()).toBe(false);
-    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="article-summary"]').element.value).toBe('LT santrauka');
+    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="article-summary"]').element.value).toBe(
+      'LT santrauka',
+    );
     const form = vi.mocked(useForm).mock.results[0]!.value;
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = form.transform.mock.calls[0]![0](form);
@@ -260,7 +335,11 @@ describe('KnowledgeItemForm', () => {
   });
   it('preserves global scope when a single-tenant coordinator edits an article', () => {
     const wrapper = mount(KnowledgeItemForm, {
-      props: { item: editKnowledge({ tenant_id: null }), canPublishEverywhere: false, pageTenants: [{ id: 3, shortname: 'VU SA MIF' }] },
+      props: {
+        item: editKnowledge({ tenant_id: null }),
+        canPublishEverywhere: false,
+        pageTenants: [{ id: 3, shortname: 'VU SA MIF' }],
+      },
       global: { stubs },
     });
     const form = vi.mocked(useForm).mock.results[0]!.value;

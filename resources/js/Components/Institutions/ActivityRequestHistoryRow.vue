@@ -8,11 +8,11 @@
               v-if="request.institution.url"
               :href="request.institution.url"
               :class="recordLinkClass"
-              class="inline-flex items-center text-sm font-semibold leading-snug wrap-anywhere text-foreground pointer-coarse:min-h-11"
+              class="inline-flex items-center text-sm leading-snug font-semibold wrap-anywhere text-foreground pointer-coarse:min-h-11"
             >
               {{ heading }}
             </Link>
-            <p v-else class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">
+            <p v-else class="text-sm leading-snug font-semibold wrap-anywhere text-foreground">
               {{ heading }}
             </p>
           </template>
@@ -26,31 +26,56 @@
               :trigger-label="`${$t('activity_requests.history.recipients')} · ${people.length}`"
             >
               <template #trigger-suffix>
-                <span class="text-sm font-semibold leading-snug text-foreground">
+                <span class="text-sm leading-snug font-semibold text-foreground">
                   {{ $t('activity_requests.history.recipients') }} · {{ people.length }}
                 </span>
               </template>
             </UsersAvatarGroup>
           </div>
           <div v-else class="flex min-h-6 min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
-            <div v-for="(person, index) in people" :key="person.id ?? `${person.name ?? 'unknown'}-${index}`" class="flex min-w-0 items-center gap-2">
-              <UserAvatar v-if="person.name" :user="person" size="xs" class="shrink-0" aria-hidden="true" />
-              <span class="text-sm font-semibold leading-snug wrap-anywhere text-foreground">
+            <div
+              v-for="(person, index) in people"
+              :key="person.id ?? `${person.name ?? 'unknown'}-${index}`"
+              class="flex min-w-0 items-center gap-2"
+            >
+              <UserAvatar
+                v-if="person.name"
+                :user="person"
+                size="xs"
+                class="shrink-0"
+                aria-hidden="true"
+              />
+              <span class="text-sm leading-snug font-semibold wrap-anywhere text-foreground">
                 {{ person.name ?? $t('activity_requests.history.unknown_recipient') }}
               </span>
             </div>
           </div>
         </div>
 
-        <StatusBadge :status="activityRequestStatuses[request.status]" voice="sentence" class="shrink-0 justify-self-end" />
+        <StatusBadge
+          :status="activityRequestStatuses[request.status]"
+          voice="sentence"
+          class="shrink-0 justify-self-end"
+        />
 
         <div
           v-if="hasBody"
-          :class="['min-w-0 flex flex-col gap-2', hasAnswerAction ? 'col-span-2 @min-[34rem]:col-span-1' : 'col-span-2']"
+          :class="[
+            'flex min-w-0 flex-col gap-2',
+            hasAnswerAction ? 'col-span-2 @min-[34rem]:col-span-1' : 'col-span-2',
+          ]"
         >
-          <div v-if="request.institution" class="flex flex-wrap items-center gap-1.5" data-slot="activity-request-period">
+          <div
+            v-if="request.institution"
+            class="flex flex-wrap items-center gap-1.5"
+            data-slot="activity-request-period"
+          >
             <Badge variant="secondary">
-              <component :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion" class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <component
+                :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion"
+                class="size-3 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <span>{{ $t(`activity_requests.campaigns.${request.campaign_type}`) }}</span>
             </Badge>
             <Badge variant="outline" class="tabular-nums">
@@ -58,13 +83,21 @@
               <span>{{ period }}</span>
             </Badge>
             <Badge
-              v-if="request.status === 'pending' && request.incomplete_meetings_count !== null && request.incomplete_meetings_count !== undefined"
+              v-if="
+                request.status === 'pending' &&
+                request.incomplete_meetings_count !== null &&
+                request.incomplete_meetings_count !== undefined
+              "
               :variant="request.incomplete_meetings_count > 0 ? 'warning' : 'success'"
               data-slot="activity-request-progress"
             >
-              {{ request.incomplete_meetings_count > 0
-                ? $t('activity_requests.complete_locked_badge', { count: String(request.incomplete_meetings_count) })
-                : $t('activity_requests.ready_to_confirm') }}
+              {{
+                request.incomplete_meetings_count > 0
+                  ? $t('activity_requests.complete_locked_badge', {
+                      count: String(request.incomplete_meetings_count),
+                    })
+                  : $t('activity_requests.ready_to_confirm')
+              }}
             </Badge>
           </div>
 
@@ -84,18 +117,52 @@
             class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground"
             data-slot="activity-request-outcome"
           >
-            <span v-if="outcome" class="inline-flex min-w-0 items-start gap-1.5 text-sm leading-5 font-medium text-foreground">
-              <component :is="outcomeIcon" v-if="outcomeIcon" class="mt-[3px] size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span
+              v-if="outcome"
+              class="inline-flex min-w-0 items-start gap-1.5 text-sm leading-5 font-medium text-foreground"
+            >
+              <component
+                :is="outcomeIcon"
+                v-if="outcomeIcon"
+                class="mt-[3px] size-3.5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <span class="wrap-anywhere">{{ outcome }}</span>
             </span>
-            <span v-if="hasResolvedBy" class="inline-flex items-center gap-1.5 wrap-anywhere text-xs text-muted-foreground">
-              <UserAvatar v-if="request.resolved_by_person" :user="request.resolved_by_person" size="xxs" class="shrink-0" aria-hidden="true" />
-              <span>{{ $t('activity_requests.history.resolved_by', { name: request.resolved_by ?? '' }) }}</span>
+            <span
+              v-if="hasResolvedBy"
+              class="inline-flex items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground"
+            >
+              <UserAvatar
+                v-if="request.resolved_by_person"
+                :user="request.resolved_by_person"
+                size="xxs"
+                class="shrink-0"
+                aria-hidden="true"
+              />
+              <span>{{
+                $t('activity_requests.history.resolved_by', { name: request.resolved_by ?? '' })
+              }}</span>
             </span>
-            <time v-if="outcomeAt" :datetime="outcomeAt" class="text-xs text-muted-foreground tabular-nums">{{ formatDateTime(outcomeAt) }}</time>
-            <span v-if="deadline && !deadlineInHeader" class="inline-flex items-center gap-1.5 tabular-nums" data-slot="activity-request-deadline">
+            <time
+              v-if="outcomeAt"
+              :datetime="outcomeAt"
+              class="text-xs text-muted-foreground tabular-nums"
+              >{{ formatDateTime(outcomeAt) }}</time
+            >
+            <span
+              v-if="deadline && !deadlineInHeader"
+              class="inline-flex items-center gap-1.5 tabular-nums"
+              data-slot="activity-request-deadline"
+            >
               <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{{ $t(deadline === 'pending' ? 'activity_requests.valid_until' : 'activity_requests.history.expired_at') }}</span>
+              <span>{{
+                $t(
+                  deadline === 'pending'
+                    ? 'activity_requests.valid_until'
+                    : 'activity_requests.history.expired_at',
+                )
+              }}</span>
               <time :datetime="request.expires_at">{{ formatDateTime(request.expires_at) }}</time>
             </span>
           </div>
@@ -105,7 +172,7 @@
             class="flex flex-wrap items-center gap-1.5"
             :aria-label="$t('activity_requests.history.results')"
           >
-            <li v-for="result in results" :key="result.key" class="min-w-0 max-w-full">
+            <li v-for="result in results" :key="result.key" class="max-w-full min-w-0">
               <Link
                 v-if="result.url"
                 :href="result.url"
@@ -116,7 +183,11 @@
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 ]"
               >
-                <component :is="result.icon" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <component
+                  :is="result.icon"
+                  class="size-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <span class="wrap-anywhere">{{ result.label }}</span>
                 <ArrowUpRight class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
               </Link>
@@ -150,7 +221,14 @@
             >
               <template #user-additional-info="{ user }">
                 <span v-if="user.period" class="text-xs text-muted-foreground tabular-nums">
-                  {{ formatRequestPeriod(user.period.start, user.period.end, locale, $t('activity_requests.legacy_period')) }}
+                  {{
+                    formatRequestPeriod(
+                      user.period.start,
+                      user.period.end,
+                      locale,
+                      $t('activity_requests.legacy_period'),
+                    )
+                  }}
                 </span>
               </template>
             </UsersAvatarGroup>
@@ -161,17 +239,34 @@
               class="inline-flex min-w-0 items-center gap-1.5"
             >
               <UserAvatar :user="person" size="xxs" class="shrink-0" aria-hidden="true" />
-              <span class="wrap-anywhere font-medium text-foreground">
+              <span class="font-medium wrap-anywhere text-foreground">
                 {{ person.name ?? $t('activity_requests.history.unknown_recipient') }}
                 <span v-if="person.period" class="font-normal text-muted-foreground tabular-nums">
-                  · {{ formatRequestPeriod(person.period.start, person.period.end, locale, $t('activity_requests.legacy_period')) }}
+                  ·
+                  {{
+                    formatRequestPeriod(
+                      person.period.start,
+                      person.period.end,
+                      locale,
+                      $t('activity_requests.legacy_period'),
+                    )
+                  }}
                 </span>
               </span>
             </div>
           </div>
 
-          <div v-if="request.institution" class="flex items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground">
-            <UserAvatar v-if="request.requester_person" :user="request.requester_person" size="xxs" class="shrink-0" aria-hidden="true" />
+          <div
+            v-if="request.institution"
+            class="flex items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground"
+          >
+            <UserAvatar
+              v-if="request.requester_person"
+              :user="request.requester_person"
+              size="xxs"
+              class="shrink-0"
+              aria-hidden="true"
+            />
             <Cog v-else-if="request.automatic" class="size-3.5 shrink-0" aria-hidden="true" />
             <span>{{ sender }}</span>
           </div>
@@ -179,7 +274,7 @@
           <blockquote
             v-if="hasNote"
             :class="[
-              'whitespace-pre-line wrap-anywhere rounded-sm border border-border/70 border-l-2 border-l-foreground/30',
+              'rounded-sm border border-l-2 border-border/70 border-l-foreground/30 wrap-anywhere whitespace-pre-line',
               'bg-(--inset) px-3 py-2 text-xs leading-relaxed text-foreground/90',
             ]"
           >
@@ -191,13 +286,7 @@
           v-if="hasAnswerAction"
           class="col-span-2 flex @min-[34rem]:col-span-1 @min-[34rem]:justify-end @min-[34rem]:self-start"
         >
-          <Button
-            as-child
-            variant="outline"
-            size="sm"
-            voice="sentence"
-            class="min-h-8"
-          >
+          <Button as-child variant="outline" size="sm" voice="sentence" class="min-h-8">
             <a :href="request.answer_url!">
               <MessageSquareReply class="size-3.5 shrink-0" aria-hidden="true" />
               {{ $t('activity_requests.personal.answer') }}
@@ -210,10 +299,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import {
+  ArrowUpRight,
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  CalendarX,
+  CheckCheck,
+  Cog,
+  ListChecks,
+  MailQuestion,
+  MessageSquareReply,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, CalendarClock, CalendarDays, CalendarRange, CalendarX, CheckCheck, Cog, ListChecks, MailQuestion, MessageSquareReply } from '@lucide/vue';
+import { computed } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
@@ -225,7 +325,14 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { activityRequestStatuses } from '@/Constants/statusIcons';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
 
-import { formatRequestPeriod, requestDeadline, requestPerson, requestSender, type ClosedRequestRecipient, type RequestPerson } from './activityRequestHistory';
+import {
+  formatRequestPeriod,
+  requestDeadline,
+  requestPerson,
+  requestSender,
+  type ClosedRequestRecipient,
+  type RequestPerson,
+} from './activityRequestHistory';
 import type { ActivityRequestHistoryItem } from './InstitutionActivityRequestHistory.vue';
 
 const props = defineProps<{
@@ -238,19 +345,28 @@ const props = defineProps<{
 }>();
 const RECIPIENT_GROUP_THRESHOLD = 10;
 const { locale, formatDate, formatDateTime } = useDateFormatter();
-const recordLinkClass = 'hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const heading = computed(() => props.request.institution?.name ?? $t('activity_requests.personal.unavailable_institution'));
+const recordLinkClass =
+  'hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const heading = computed(
+  () => props.request.institution?.name ?? $t('activity_requests.personal.unavailable_institution'),
+);
 const people = computed(() => props.recipients ?? [requestPerson(props.request)]);
 const sender = computed(() => requestSender(props.request));
-const period = computed(() => formatRequestPeriod(
-  props.request.period_start,
-  props.request.period_end,
-  locale.value,
-  $t('activity_requests.legacy_period'),
-));
+const period = computed(() =>
+  formatRequestPeriod(
+    props.request.period_start,
+    props.request.period_end,
+    locale.value,
+    $t('activity_requests.legacy_period'),
+  ),
+);
 const deadline = computed(() => requestDeadline(props.request));
-const hasAnswerAction = computed(() => props.request.status === 'pending' && Boolean(props.request.answer_url));
-const hasResolvedBy = computed(() => props.request.status === 'resolved' && Boolean(props.request.resolved_by));
+const hasAnswerAction = computed(
+  () => props.request.status === 'pending' && Boolean(props.request.answer_url),
+);
+const hasResolvedBy = computed(
+  () => props.request.status === 'resolved' && Boolean(props.request.resolved_by),
+);
 const hasNote = computed(() => !props.noteInHeader && Boolean(props.request.note?.trim()));
 const outcomeAt = computed(() => {
   const { status, answered_at, resolved_at } = props.request;
@@ -262,7 +378,8 @@ const outcome = computed(() => {
   if (status === 'answered' && answer) return $t(`activity_requests.history.answers.${answer}`);
   if (status !== 'resolved') return null;
 
-  const reason = resolution_source ?? (meetings.length ? 'meeting' : check_ins.length ? 'check_in' : null);
+  const reason =
+    resolution_source ?? (meetings.length ? 'meeting' : check_ins.length ? 'check_in' : null);
   switch (reason) {
     case 'meeting':
     case 'check_in':
@@ -281,47 +398,66 @@ const outcomeIcon = computed(() => {
   return null;
 });
 
-const hasOutcomeLine = computed(() => Boolean(outcome.value || hasResolvedBy.value || outcomeAt.value || (deadline.value && !props.deadlineInHeader)));
+const hasOutcomeLine = computed(() =>
+  Boolean(
+    outcome.value ||
+    hasResolvedBy.value ||
+    outcomeAt.value ||
+    (deadline.value && !props.deadlineInHeader),
+  ),
+);
 
 const results = computed(() => {
   const { meetings, check_ins, period_start, period_end } = props.request;
   return [
     ...meetings.map((meeting) => {
       const email = isEmailMeeting(meeting);
-      const date = meeting.start_time && !email ? formatDateTime(meeting.start_time) : formatDate(meeting.date);
+      const date =
+        meeting.start_time && !email
+          ? formatDateTime(meeting.start_time)
+          : formatDate(meeting.date);
       return {
         key: `meeting-${meeting.id}`,
         date: meeting.date,
         time: meeting.start_time ?? '',
         icon: CalendarDays,
         url: meeting.url,
-        label: $t(email ? 'activity_requests.history.email_decision' : 'activity_requests.history.meeting', { date }),
+        label: $t(
+          email ? 'activity_requests.history.email_decision' : 'activity_requests.history.meeting',
+          { date },
+        ),
       };
     }),
-    ...check_ins.filter((checkIn) => {
-      const reportsNoMeeting = props.request.answer === 'not_met' || props.request.resolution_source === 'check_in';
-      return !reportsNoMeeting || checkIn.start !== period_start || checkIn.end !== period_end;
-    }).map(checkIn => ({
-      key: `check-in-${checkIn.id}`,
-      date: checkIn.start,
-      time: '',
-      icon: CalendarX,
-      url: null,
-      label: checkIn.start === period_start && checkIn.end === period_end
-        ? $t('activity_requests.history.check_in_requested_period')
-        : $t('activity_requests.history.check_in_period', {
-            period: formatRequestPeriod(checkIn.start, checkIn.end, locale.value, ''),
-          }),
-    })),
+    ...check_ins
+      .filter((checkIn) => {
+        const reportsNoMeeting =
+          props.request.answer === 'not_met' || props.request.resolution_source === 'check_in';
+        return !reportsNoMeeting || checkIn.start !== period_start || checkIn.end !== period_end;
+      })
+      .map((checkIn) => ({
+        key: `check-in-${checkIn.id}`,
+        date: checkIn.start,
+        time: '',
+        icon: CalendarX,
+        url: null,
+        label:
+          checkIn.start === period_start && checkIn.end === period_end
+            ? $t('activity_requests.history.check_in_requested_period')
+            : $t('activity_requests.history.check_in_period', {
+                period: formatRequestPeriod(checkIn.start, checkIn.end, locale.value, ''),
+              }),
+      })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 });
 
-const hasBody = computed(() => Boolean(
-  props.request.institution
-  || !props.periodInHeader
-  || hasOutcomeLine.value
-  || results.value.length > 0
-  || (props.closedRecipients?.length ?? 0) > 0
-  || hasNote.value,
-));
+const hasBody = computed(() =>
+  Boolean(
+    props.request.institution ||
+    !props.periodInHeader ||
+    hasOutcomeLine.value ||
+    results.value.length > 0 ||
+    (props.closedRecipients?.length ?? 0) > 0 ||
+    hasNote.value,
+  ),
+);
 </script>

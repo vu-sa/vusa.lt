@@ -3,7 +3,7 @@ export function stripHtml(html?: string | null): string {
 
   const template = document.createElement('template');
   template.innerHTML = html;
-  template.content.querySelectorAll('script,style').forEach(element => element.remove());
+  template.content.querySelectorAll('script,style').forEach((element) => element.remove());
   return template.content.textContent ?? '';
 }
 

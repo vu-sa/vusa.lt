@@ -1,8 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 import { inject } from 'vue';
 
-import { DUTY_WIZARD_CONTEXT, type DutyWizardContext } from '@/Components/DutyUserWizard/wizardContext';
+import {
+  DUTY_WIZARD_CONTEXT,
+  type DutyWizardContext,
+} from '@/Components/DutyUserWizard/wizardContext';
 
 import DutyUserUpdateWizard from '../DutyUserUpdateWizard.vue';
 
@@ -28,9 +31,7 @@ describe('DutyUserUpdateWizard.vue', () => {
     assignableTenants: [
       { id: 1, shortname: 'TF', title: 'Teisės fakultetas' } as unknown as App.Entities.Tenant,
     ],
-    institutionTypes: [
-      { id: 1, title: 'Taryba' } as unknown as App.Entities.InstitutionType,
-    ],
+    institutionTypes: [{ id: 1, title: 'Taryba' } as unknown as App.Entities.InstitutionType],
   };
 
   it('renders the wizard page header and initial step', () => {
@@ -75,14 +76,17 @@ describe('DutyUserUpdateWizard.vue', () => {
     expect(desktopSidebar.classes()).toContain('lg:block');
   });
 
-  it('offers only the study programmes of the chosen duty\'s padalinys', () => {
+  it("offers only the study programmes of the chosen duty's padalinys", () => {
     let context: DutyWizardContext | undefined;
     let wizard: { setInstitution: (institution: App.Entities.Institution) => void } | undefined;
 
     mount(DutyUserUpdateWizard, {
       props: {
         ...defaultProps,
-        studyPrograms: [{ id: 'own', name: 'Teisė', tenant_id: 1 }, { id: 'other', name: 'Fizika', tenant_id: 2 }] as never,
+        studyPrograms: [
+          { id: 'own', name: 'Teisė', tenant_id: 1 },
+          { id: 'other', name: 'Fizika', tenant_id: 2 },
+        ] as never,
       },
       global: {
         stubs: {
@@ -101,6 +105,6 @@ describe('DutyUserUpdateWizard.vue', () => {
     });
     wizard!.setInstitution(defaultProps.institutions[0]!);
 
-    expect(context!.programs.value.map(program => program.id)).toEqual(['own']);
+    expect(context!.programs.value.map((program) => program.id)).toEqual(['own']);
   });
 });

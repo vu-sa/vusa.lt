@@ -8,19 +8,36 @@
             <Field>
               <FieldLabel>{{ $t('rich-content.hero_variant') }}</FieldLabel>
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <button v-for="variantOption in variantOptions" :key="variantOption.value" type="button"
+                <button
+                  v-for="variantOption in variantOptions"
+                  :key="variantOption.value"
+                  type="button"
                   class="group relative overflow-visible rounded-lg border-2 p-3 text-left transition-all duration-200"
                   :class="[
                     (options.variant ?? 'split') === variantOption.value
                       ? 'border-brand bg-brand/5 ring-2 ring-brand/20'
-                      : 'border-border hover:border-foreground/30'
-                  ]" @click="options.variant = variantOption.value">
-                  <div class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
-                    :class="(options.variant ?? 'split') === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'">
+                      : 'border-border hover:border-foreground/30',
+                  ]"
+                  @click="options.variant = variantOption.value"
+                >
+                  <div
+                    class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
+                    :class="
+                      (options.variant ?? 'split') === variantOption.value
+                        ? 'scale-100 opacity-100'
+                        : 'scale-75 opacity-0'
+                    "
+                  >
                     <IFluentCheckmark12Regular class="h-2.5 w-2.5" />
                   </div>
-                  <div class="mb-2 flex justify-center transition-opacity"
-                    :class="(options.variant ?? 'split') === variantOption.value ? 'opacity-100' : 'opacity-50 group-hover:opacity-75'">
+                  <div
+                    class="mb-2 flex justify-center transition-opacity"
+                    :class="
+                      (options.variant ?? 'split') === variantOption.value
+                        ? 'opacity-100'
+                        : 'opacity-50 group-hover:opacity-75'
+                    "
+                  >
                     <component :is="variantOption.icon" class="h-12 w-20" />
                   </div>
                   <div class="text-center">
@@ -29,7 +46,11 @@
                 </button>
               </div>
             </Field>
-            <RCPresentationPicker v-if="options.variant !== 'panel'" v-model="options.presentation" v-model:plain-padding="options.plainPadding" />
+            <RCPresentationPicker
+              v-if="options.variant !== 'panel'"
+              v-model="options.presentation"
+              v-model:plain-padding="options.plainPadding"
+            />
           </div>
         </AccordionContent>
       </AccordionItem>
@@ -40,7 +61,11 @@
           <div class="flex flex-col gap-5">
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.eyebrow') }}</FieldLabel>
-              <Input v-model="json_content.eyebrow" type="text" :placeholder="$t('rich-content.example_eyebrow')" />
+              <Input
+                v-model="json_content.eyebrow"
+                type="text"
+                :placeholder="$t('rich-content.example_eyebrow')"
+              />
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
@@ -48,9 +73,17 @@
             </Field>
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.description') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.description" preset="marks" html :placeholder="$t('rich-content.example_description')" />
+              <TiptapEditor
+                v-model="json_content.description"
+                preset="marks"
+                html
+                :placeholder="$t('rich-content.example_description')"
+              />
             </Field>
-            <div v-if="options.variant === 'split' || !options.variant" class="flex items-center gap-3">
+            <div
+              v-if="options.variant === 'split' || !options.variant"
+              class="flex items-center gap-3"
+            >
               <Switch v-model="options.textLeft" />
               <span class="text-sm text-foreground">{{ $t('rich-content.text_on_left') }}</span>
             </div>
@@ -66,20 +99,55 @@
               <FieldLabel>{{ $t('rich-content.main_image') }}</FieldLabel>
               <TiptapImageButton
                 v-if="!json_content.imageSrc"
-                @submit:object="(img) => { json_content.imageSrc = img.src; json_content.imageAlt = img.alt; }">
+                @submit:object="
+                  (img) => {
+                    json_content.imageSrc = img.src;
+                    json_content.imageAlt = img.alt;
+                  }
+                "
+              >
                 {{ $t('rich-content.select_image') }}
               </TiptapImageButton>
               <div v-else class="flex items-center gap-2">
-                <img :src="json_content.imageSrc" :alt="json_content.imageAlt ?? ''" class="aspect-video h-16 rounded-lg object-cover">
-                <TiptapImageButton as-child @submit:object="(img) => { json_content.imageSrc = img.src; json_content.imageAlt = img.alt; }">
-                  <Button variant="outline" size="icon-sm" :title="$t('rich-content.select_image')" :aria-label="$t('rich-content.select_image')">
+                <img
+                  :src="json_content.imageSrc"
+                  :alt="json_content.imageAlt ?? ''"
+                  class="aspect-video h-16 rounded-lg object-cover"
+                />
+                <TiptapImageButton
+                  as-child
+                  @submit:object="
+                    (img) => {
+                      json_content.imageSrc = img.src;
+                      json_content.imageAlt = img.alt;
+                    }
+                  "
+                >
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    :title="$t('rich-content.select_image')"
+                    :aria-label="$t('rich-content.select_image')"
+                  >
                     <IFluentImage24Regular class="size-4" />
                   </Button>
                 </TiptapImageButton>
-                <Button variant="outline" size="icon-sm" :title="$t('rich-content.set_focal_point')" :aria-label="$t('rich-content.set_focal_point')" @click="showFocalPoint = true">
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  :title="$t('rich-content.set_focal_point')"
+                  :aria-label="$t('rich-content.set_focal_point')"
+                  @click="showFocalPoint = true"
+                >
                   <IFluentCrop24Regular class="size-4" />
                 </Button>
-                <Button variant="destructive" size="icon-sm" :title="$t('rich-content.delete_image')" :aria-label="$t('rich-content.delete_image')" @click="json_content.imageSrc = ''">
+                <Button
+                  variant="destructive"
+                  size="icon-sm"
+                  :title="$t('rich-content.delete_image')"
+                  :aria-label="$t('rich-content.delete_image')"
+                  @click="json_content.imageSrc = ''"
+                >
                   <IFluentDelete24Regular class="size-4" />
                 </Button>
               </div>
@@ -87,7 +155,11 @@
 
             <Field>
               <FieldLabel>{{ $t('rich-content.image_alt_text') }}</FieldLabel>
-              <Input v-model="json_content.imageAlt" type="text" :placeholder="$t('rich-content.example_image_alt_text')" />
+              <Input
+                v-model="json_content.imageAlt"
+                type="text"
+                :placeholder="$t('rich-content.example_image_alt_text')"
+              />
             </Field>
 
             <Field v-if="options.variant === 'split' || !options.variant">
@@ -95,16 +167,27 @@
               <div class="space-y-3">
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_title') }}</FieldLabel>
-                  <Input v-model="json_content.overlayContent.title" type="text" :placeholder="$t('rich-content.example_overlay_title')" />
+                  <Input
+                    v-model="json_content.overlayContent.title"
+                    type="text"
+                    :placeholder="$t('rich-content.example_overlay_title')"
+                  />
                 </Field>
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_subtitle') }}</FieldLabel>
-                  <Input v-model="json_content.overlayContent.subtitle" type="text" :placeholder="$t('rich-content.example_overlay_subtitle')" />
+                  <Input
+                    v-model="json_content.overlayContent.subtitle"
+                    type="text"
+                    :placeholder="$t('rich-content.example_overlay_subtitle')"
+                  />
                 </Field>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <Field>
                     <FieldLabel>{{ $t('rich-content.overlay_corner') }}</FieldLabel>
-                    <Select :model-value="json_content.overlayCorner ?? 'bottom-left'" @update:model-value="json_content.overlayCorner = $event">
+                    <Select
+                      :model-value="json_content.overlayCorner ?? 'bottom-left'"
+                      @update:model-value="json_content.overlayCorner = $event"
+                    >
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="top-left">
@@ -124,7 +207,10 @@
                   </Field>
                   <Field>
                     <FieldLabel>{{ $t('rich-content.overlay_padding') }}</FieldLabel>
-                    <Select :model-value="json_content.overlayPadding ?? 'md'" @update:model-value="json_content.overlayPadding = $event">
+                    <Select
+                      :model-value="json_content.overlayPadding ?? 'md'"
+                      @update:model-value="json_content.overlayPadding = $event"
+                    >
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="sm">
@@ -141,13 +227,18 @@
                   </Field>
                   <div class="flex items-center gap-3 pt-6">
                     <Switch v-model="json_content.overlayOverhang" />
-                    <span class="text-sm text-foreground">{{ $t('rich-content.overlay_overhang') }}</span>
+                    <span class="text-sm text-foreground">{{
+                      $t('rich-content.overlay_overhang')
+                    }}</span>
                   </div>
                 </div>
               </div>
             </Field>
 
-            <RCDecorationListEditor v-if="options.variant === 'split' || !options.variant" v-model="options.imageDecorations" />
+            <RCDecorationListEditor
+              v-if="options.variant === 'split' || !options.variant"
+              v-model="options.imageDecorations"
+            />
           </div>
         </AccordionContent>
       </AccordionItem>
@@ -165,21 +256,35 @@
               :create-item="createButton"
               :empty-text="$t('rich-content.no_buttons')"
               :add-first-text="$t('rich-content.add_first_button')"
-              :add-text="$t('rich-content.add_button')">
+              :add-text="$t('rich-content.add_button')"
+            >
               <template #item="{ item, update }">
                 <div class="flex flex-col gap-3">
                   <Field>
                     <FieldLabel>{{ $t('rich-content.button_text') }}</FieldLabel>
-                    <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.example_button_text')" @update:model-value="update({ ...item, text: $event })" />
+                    <Input
+                      :model-value="item.text"
+                      type="text"
+                      :placeholder="$t('rich-content.example_button_text')"
+                      @update:model-value="update({ ...item, text: $event })"
+                    />
                   </Field>
                   <Field>
                     <FieldLabel>{{ $t('rich-content.button_link') }}</FieldLabel>
-                    <Input :model-value="item.link" type="text" placeholder="https://..." @update:model-value="update({ ...item, link: $event })" />
+                    <Input
+                      :model-value="item.link"
+                      type="text"
+                      placeholder="https://..."
+                      @update:model-value="update({ ...item, link: $event })"
+                    />
                   </Field>
                   <div class="grid grid-cols-3 gap-4">
                     <Field>
                       <FieldLabel>{{ $t('rich-content.button_variant') }}</FieldLabel>
-                      <Select :model-value="item.variant || 'default'" @update:model-value="update({ ...item, variant: $event })">
+                      <Select
+                        :model-value="item.variant || 'default'"
+                        @update:model-value="update({ ...item, variant: $event })"
+                      >
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="default">
@@ -193,7 +298,11 @@
                     </Field>
                     <Field>
                       <FieldLabel>{{ $t('rich-content.icon') }}</FieldLabel>
-                      <RCIconSelect :model-value="item.icon" allow-none @update:model-value="update({ ...item, icon: $event })" />
+                      <RCIconSelect
+                        :model-value="item.icon"
+                        allow-none
+                        @update:model-value="update({ ...item, icon: $event })"
+                      />
                     </Field>
                   </div>
                 </div>
@@ -206,7 +315,9 @@
 
     <Dialog v-model:open="showFocalPoint">
       <DialogContent class="max-w-xl">
-        <DialogHeader><DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle></DialogHeader>
+        <DialogHeader
+          ><DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle></DialogHeader
+        >
         <FocalPointPicker
           v-if="json_content.imageSrc"
           titled
@@ -220,31 +331,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import type { Hero } from '@/Types/contentParts';
-import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
-import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Switch } from '@/Components/ui/switch';
-import { Input } from '@/Components/ui/input';
-import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
-import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
-
-import RCIconSelect from '../RCIconSelect.vue';
-import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
-import RCDecorationListEditor from '../Editor/RCDecorationListEditor.vue';
-
-import { BannerVariantIcon, CenteredVariantIcon, PanelVariantIcon, SplitVariantIcon } from './heroVariantIcons';
-
+import { computed, ref, watch } from 'vue';
 import IFluentCrop24Regular from '~icons/fluent/crop24-regular';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 import IFluentImage24Regular from '~icons/fluent/image24-regular';
+
+import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
+import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/Components/ui/accordion';
+import { Button } from '@/Components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import { Input } from '@/Components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import { Switch } from '@/Components/ui/switch';
+import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
+import type { Hero } from '@/Types/contentParts';
+
+import RCDecorationListEditor from '../Editor/RCDecorationListEditor.vue';
+import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
+import RCIconSelect from '../RCIconSelect.vue';
+import {
+  BannerVariantIcon,
+  CenteredVariantIcon,
+  PanelVariantIcon,
+  SplitVariantIcon,
+} from './heroVariantIcons';
 
 const options = defineModel<Hero['options']>('options', { required: true });
 const json_content = defineModel<Hero['json_content']>({ required: true });
@@ -273,7 +398,11 @@ const showImageFields = computed(() => {
   return variant === 'split' || variant === 'panel';
 });
 
-const variantOptions: { value: NonNullable<Hero['options']['variant']>; label: string; icon: unknown }[] = [
+const variantOptions: {
+  value: NonNullable<Hero['options']['variant']>;
+  label: string;
+  icon: unknown;
+}[] = [
   { value: 'split', label: $t('rich-content.hero_variant_split'), icon: SplitVariantIcon },
   { value: 'centered', label: $t('rich-content.hero_variant_centered'), icon: CenteredVariantIcon },
   { value: 'banner', label: $t('rich-content.hero_variant_banner'), icon: BannerVariantIcon },
@@ -292,5 +421,4 @@ function createButton() {
     variant: 'default' as const,
   };
 }
-
 </script>

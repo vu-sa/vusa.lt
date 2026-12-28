@@ -1,11 +1,16 @@
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="outline" size="sm" :class="{ 'border-primary': value.length > 0 }" data-filter-button>
+      <Button
+        variant="outline"
+        size="sm"
+        :class="{ 'border-primary': value.length > 0 }"
+        data-filter-button
+      >
         <slot />
         <span
           v-if="value.length > 0"
-          class="ml-1.5 flex h-4 min-w-4 items-center justify-center border border-border bg-secondary px-1 text-2xs font-bold tabular-nums text-foreground"
+          class="ml-1.5 flex h-4 min-w-4 items-center justify-center border border-border bg-secondary px-1 text-2xs font-bold text-foreground tabular-nums"
         >
           {{ value.length }}
         </span>
@@ -20,11 +25,23 @@
             <Label :for="`filter-${option.value}`">{{ option.label }}</Label>
           </div>
         </CheckboxGroupRoot>
-        <div class="absolute bottom-0 left-0 right-0 flex justify-between border-t border-border bg-background p-2">
-          <Button variant="ghost" size="sm" :disabled="selectedValues.length === 0" @click="clearSelection">
+        <div
+          class="absolute right-0 bottom-0 left-0 flex justify-between border-t border-border bg-background p-2"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            :disabled="selectedValues.length === 0"
+            @click="clearSelection"
+          >
             {{ $t('common.clear') }}
           </Button>
-          <Button variant="default" size="sm" :disabled="!hasChanges" @click="emit('update:value', [...selectedValues])">
+          <Button
+            variant="default"
+            size="sm"
+            :disabled="!hasChanges"
+            @click="emit('update:value', [...selectedValues])"
+          >
             {{ $t('tables.apply') }}
           </Button>
         </div>
@@ -34,15 +51,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { CheckboxGroupRoot } from 'reka-ui';
+import { ref, computed, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 import { Label } from '@/Components/ui/label';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 
 export type FilterValue = string | number;
 
@@ -63,12 +84,19 @@ const emit = defineEmits<{
 /** The ticks in the open menu; they reach the table on "Taikyti". */
 const selectedValues = ref<FilterValue[]>([...props.value]);
 
-watch(() => props.value, (value) => {
-  selectedValues.value = [...value];
-}, { deep: true });
+watch(
+  () => props.value,
+  (value) => {
+    selectedValues.value = [...value];
+  },
+  { deep: true },
+);
 
-const hasChanges = computed(() => selectedValues.value.length !== props.value.length
-  || selectedValues.value.some(value => !props.value.includes(value)));
+const hasChanges = computed(
+  () =>
+    selectedValues.value.length !== props.value.length ||
+    selectedValues.value.some((value) => !props.value.includes(value)),
+);
 
 function clearSelection(): void {
   selectedValues.value = [];

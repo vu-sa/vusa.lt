@@ -24,10 +24,9 @@ import {
   Workflow,
 } from '@lucide/vue';
 import { defineAsyncComponent, type Component } from 'vue';
+import SpotifyIcon from '~icons/simple-icons/spotify';
 
 import { displayTypeRegistry, type ContentDisplayType } from './display';
-
-import SpotifyIcon from '~icons/simple-icons/spotify';
 
 export { getSkeletonForType } from './display';
 export type { BlockWidth } from './display';
@@ -58,7 +57,7 @@ export interface ContentType extends ContentDisplayType {
 }
 
 export const contentTypeRegistry: Record<string, ContentType> = {
-  'tiptap': {
+  tiptap: {
     ...displayTypeRegistry['tiptap'],
     editableDisplay: defineAsyncComponent(() => import('./TiptapEditable.vue')),
     label: 'Tekstas',
@@ -78,9 +77,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     // Full-bleed is the default, not a lock — these render their own section chrome
     // (background/padding) regardless of width, so authors can still narrow them.
     // `prose` is offered so an accordion can line up with a `prose` text block.
-    defaultContent: () => ([
-      { label: '', content: {} },
-    ]),
+    defaultContent: () => [{ label: '', content: {} }],
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./AccordionEditor.vue')),
   },
@@ -105,12 +102,10 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     description: 'Kelių nuotraukų išdėstymas tinkleliu',
     category: 'media',
     inlineEditable: true,
-    defaultContent: () => ([
-      { colspan: 'col-span-2', image: '', alt: '', title: '' },
-    ]),
+    defaultContent: () => [{ colspan: 'col-span-2', image: '', alt: '', title: '' }],
     editor: defineAsyncComponent(() => import('./ImageGridEditor.vue')),
   },
-  'hero': {
+  hero: {
     ...displayTypeRegistry['hero'],
     label: 'Hero',
     icon: MonitorPlay,
@@ -144,7 +139,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     editor: defineAsyncComponent(() => import('../RCHeroSection/HeroForm.vue')),
     editableDisplay: defineAsyncComponent(() => import('../RCHeroSection/HeroEditableElement.vue')),
   },
-  'news': {
+  news: {
     ...displayTypeRegistry['news'],
     label: 'Naujienos',
     icon: Newspaper,
@@ -157,7 +152,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     defaultOptions: () => ({ tenantScope: 'all', limit: 4 }),
     editor: defineAsyncComponent(() => import('./NewsEditor.vue')),
   },
-  'calendar': {
+  calendar: {
     ...displayTypeRegistry['calendar'],
     label: 'Kalendorius',
     icon: Calendar,
@@ -185,7 +180,8 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     ...displayTypeRegistry['spotify-embed'],
     label: 'Spotify / Mixcloud',
     icon: SpotifyIcon,
-    description: 'Spotify grojaraščio ar Mixcloud įrašo įterpimas, arba pilna reklaminė sekcija su grotuvu',
+    description:
+      'Spotify grojaraščio ar Mixcloud įrašo įterpimas, arba pilna reklaminė sekcija su grotuvu',
     category: 'embed',
     // `prose` stays the default — the common case is still a link dropped mid-article, and
     // every embed already saved has no `options.width` of its own so must keep resolving here.
@@ -228,14 +224,12 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     // Full-bleed is the default, not a lock — these render their own section chrome
     // (background/padding) regardless of width, so authors can still narrow them.
     // `prose` lets a number row align with a `prose` text block.
-    defaultContent: () => ([
-      { endNumber: 0, label: '' },
-    ]),
+    defaultContent: () => [{ endNumber: 0, label: '' }],
     defaultOptions: () => ({ title: '' }),
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./NumberStatEditor.vue')),
   },
-  'form': {
+  form: {
     ...displayTypeRegistry['form']!,
     label: 'rich-content.form',
     icon: ClipboardList,
@@ -253,7 +247,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     icon: Columns3,
     description: 'Lankstus turinys stulpeliais ir eilutėmis',
     category: 'section',
-    defaultContent: () => ([
+    defaultContent: () => [
       {
         columns: [
           {
@@ -272,7 +266,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
           },
         ],
       },
-    ]),
+    ],
     defaultOptions: () => ({
       gap: 'gap-4',
       mobileStacking: true,
@@ -290,7 +284,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     category: 'section',
     // Full-bleed is the default, not a lock — these render their own section chrome
     // (background/padding) regardless of width, so authors can still narrow them.
-    defaultContent: () => ([
+    defaultContent: () => [
       {
         icon: 'info',
         badge: '',
@@ -301,7 +295,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
         imageLeft: false,
         decorations: [],
       },
-    ]),
+    ],
     defaultOptions: () => ({
       autoplay: true,
       autoplayDelay: 8000,
@@ -320,7 +314,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     category: 'section',
     // Full-bleed only: the hero-carousel breaks page measure using .rc-viewport, so narrowing is disallowed.
     inlineEditable: true,
-    defaultContent: () => ([]),
+    defaultContent: () => [],
     defaultOptions: () => ({
       autoplay: true,
       autoplayDelay: 8000,
@@ -342,9 +336,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     // Full-bleed is the default, not a lock — these render their own section chrome
     // (background/padding) regardless of width, so authors can still narrow them.
     // `prose` lets a card stack align with a `prose` text block.
-    defaultContent: () => ([
-      { icon: '', title: '', description: '' },
-    ]),
+    defaultContent: () => [{ icon: '', title: '', description: '' }],
     defaultOptions: () => ({
       autoplay: true,
       autoplayDelay: 5000,
@@ -362,9 +354,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     category: 'media',
     // Full-bleed is the default, not a lock — these render their own section chrome
     // (background/padding) regardless of width, so authors can still narrow them.
-    defaultContent: () => ([
-      { src: '', alt: '', heightClass: 'h-52', decorations: [] },
-    ]),
+    defaultContent: () => [{ src: '', alt: '', heightClass: 'h-52', decorations: [] }],
     defaultOptions: () => ({
       columns: '4',
       gap: 'medium',
@@ -410,7 +400,7 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./EventListEditor.vue')),
   },
-  'section': {
+  section: {
     ...displayTypeRegistry['section'],
     label: 'Sekcija',
     icon: Heading1,
@@ -436,11 +426,11 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     description: 'Sunumeruoti proceso žingsniai',
     isNew: false,
     category: 'section',
-    defaultContent: () => ([
+    defaultContent: () => [
       { title: '', text: '' },
       { title: '', text: '' },
       { title: '', text: '' },
-    ]),
+    ],
     defaultOptions: () => ({ columns: 3, align: 'start' }),
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./ProcessStepsEditor.vue')),
@@ -459,14 +449,14 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./PersonQuoteEditor.vue')),
   },
-  'timetable': {
+  timetable: {
     ...displayTypeRegistry['timetable'],
     label: 'Tvarkaraštis',
     icon: CalendarClock,
     description: 'Renginio programa: laikai ir pavadinimai',
     isNew: false,
     category: 'section',
-    defaultContent: () => ([{ startTime: '09:00', endTime: '10:00', title: '' }]),
+    defaultContent: () => [{ startTime: '09:00', endTime: '10:00', title: '' }],
     defaultOptions: () => ({}),
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./TimetableEditor.vue')),

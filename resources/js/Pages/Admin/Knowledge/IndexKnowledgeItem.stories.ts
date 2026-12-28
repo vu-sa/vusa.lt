@@ -30,7 +30,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     collection: 'knowledgeItems',
     states,
     initial: 'results',
-    props: state => ({
+    props: (state) => ({
       items: state === 'empty' ? [] : knowledgeLibraryItems(state !== 'reader'),
       sections: learningSectionOptions,
       audienceTypes: Object.values(LearningAudienceType),

@@ -2,7 +2,13 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { article, articleTranslationUrl, relatedArticles, sparseArticle, withDirectorySettings } from '@/mocks/publicDirectoryFixtures';
+import {
+  article,
+  articleTranslationUrl,
+  relatedArticles,
+  sparseArticle,
+  withDirectorySettings,
+} from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
@@ -34,12 +40,17 @@ const meta = preview.type<{ args: { state: State } }>().meta({
         resolvedParts: {},
       }),
     }),
-    ({ state }) => ({ pageProps: { otherLangURL: state === 'sparse' ? null : articleTranslationUrl } }),
+    ({ state }) => ({
+      pageProps: { otherLangURL: state === 'sparse' ? null : articleTranslationUrl },
+    }),
   ),
 });
 
 export default meta;
 
 export const Published = meta.story();
-export const Sparse = meta.story({ args: { state: 'sparse' }, parameters: { pageProps: { otherLangURL: null } } });
+export const Sparse = meta.story({
+  args: { state: 'sparse' },
+  parameters: { pageProps: { otherLangURL: null } },
+});
 export const Phone = meta.story({ ...phoneStory });

@@ -1,9 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 import InstitutionReportScreen from '@/Components/ActionWindow/screens/InstitutionReportScreen.vue';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -28,22 +31,30 @@ vi.mock('@/Composables/useApi', async () => {
 const mountScreen = () => {
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open({ flow: 'institution.report', institution: { id: '1', name: 'VU SA MIF' } });
-      return () => h(InstitutionReportScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open({ flow: 'institution.report', institution: { id: '1', name: 'VU SA MIF' } });
+        return () => h(InstitutionReportScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };
 
-const choices = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('[data-slot="action-choice-button"]');
+const choices = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.findAll('[data-slot="action-choice-button"]');
 
 describe('InstitutionReportScreen.vue', () => {
   beforeEach(() => {
-    Object.assign(lookup, { abilities: { recordMeeting: true, reportActivity: true }, error: null, isFinished: true });
+    Object.assign(lookup, {
+      abilities: { recordMeeting: true, reportActivity: true },
+      error: null,
+      isFinished: true,
+    });
   });
 
   it.each([

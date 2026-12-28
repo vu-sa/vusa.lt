@@ -7,7 +7,7 @@
       :variant="choice.key ? 'outline' : 'ghost'"
       voice="sentence"
       size="sm"
-      class="h-auto min-h-8 max-w-full gap-1.5 whitespace-normal text-left"
+      class="h-auto min-h-8 max-w-full gap-1.5 text-left whitespace-normal"
       :data-testid="`agenda-template-${choice.key ?? 'plain'}`"
       @click="emit('choose', choice.key)"
     >
@@ -31,9 +31,9 @@
 </template>
 
 <script setup lang="ts">
+import { ClipboardList, Plus, Text } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { ClipboardList, Plus, Text } from '@lucide/vue';
 
 import ActionChoiceButton from '@/Components/ActionWindow/ActionChoiceButton.vue';
 import ActionChoiceList from '@/Components/ActionWindow/ActionChoiceList.vue';
@@ -55,7 +55,7 @@ const emit = defineEmits<{
 }>();
 
 const choices = computed(() => [
-  ...props.schemas.map(schema => ({
+  ...props.schemas.map((schema) => ({
     key: schema.key,
     label: schema.label,
     description: schema.always_private ? $t('agenda_templates.ui.private_short') : undefined,

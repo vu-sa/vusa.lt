@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { applicableCadences, bandLadder } from '../cadencePools';
 import type { ParsedCadence, ParsedRow, TimelineScope } from '../types';
@@ -57,11 +57,10 @@ describe('bandLadder', () => {
   });
 
   it('draws the global ladder when the rows span institutions on different ladders', () => {
-    const drawn = bandLadder(
-      [GLOBAL, PARLAMENTAS],
-      scope(null),
-      [row('inst-parl'), row('inst-other')],
-    );
+    const drawn = bandLadder([GLOBAL, PARLAMENTAS], scope(null), [
+      row('inst-parl'),
+      row('inst-other'),
+    ]);
 
     expect(drawn).toEqual([GLOBAL]);
   });

@@ -1,10 +1,19 @@
+import {
+  ShieldCheck,
+  Package,
+  PackageCheck,
+  ClipboardCheck,
+  Clock,
+  FilePlus2,
+  FileCheck,
+  type LucideIcon,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ShieldCheck, Package, PackageCheck, ClipboardCheck, Clock, FilePlus2, FileCheck, type LucideIcon } from '@lucide/vue';
 
+import { FAMILY, type EntityCategory } from '@/Constants/entityTypes';
 import type { TaskStatus } from '@/Constants/statuses';
 import { TaskActionType, type TaskProgress } from '@/Types/TaskTypes';
 import { addDaysIso, DEFAULT_LOCALE, formatDate, formatNearDate, todayIso } from '@/Utils/dateTime';
-import { FAMILY, type EntityCategory } from '@/Constants/entityTypes';
 
 /**
  * Shared presentation rules for a task. TaskRow and the task collection render the
@@ -55,12 +64,28 @@ interface ActionTypePresentation {
 }
 
 const ACTION_TYPE_PRESENTATION: Record<TaskActionType, ActionTypePresentation> = {
-  [TaskActionType.Approval]: { icon: ShieldCheck, family: FAMILY.reservations, labelKey: 'Auto: approval' },
+  [TaskActionType.Approval]: {
+    icon: ShieldCheck,
+    family: FAMILY.reservations,
+    labelKey: 'Auto: approval',
+  },
   [TaskActionType.Pickup]: { icon: Package, family: FAMILY.reservations, labelKey: 'Auto: pickup' },
-  [TaskActionType.Return]: { icon: PackageCheck, family: FAMILY.reservations, labelKey: 'Auto: return' },
-  [TaskActionType.PeriodicityGap]: { icon: Clock, family: FAMILY.representation, labelKey: 'Auto: periodicity' },
+  [TaskActionType.Return]: {
+    icon: PackageCheck,
+    family: FAMILY.reservations,
+    labelKey: 'Auto: return',
+  },
+  [TaskActionType.PeriodicityGap]: {
+    icon: Clock,
+    family: FAMILY.representation,
+    labelKey: 'Auto: periodicity',
+  },
   [TaskActionType.AgendaCreation]: { icon: FilePlus2, family: FAMILY.representation, labelKey: '' },
-  [TaskActionType.AgendaCompletion]: { icon: FileCheck, family: FAMILY.representation, labelKey: '' },
+  [TaskActionType.AgendaCompletion]: {
+    icon: FileCheck,
+    family: FAMILY.representation,
+    labelKey: '',
+  },
   [TaskActionType.Manual]: { icon: ClipboardCheck, labelKey: '' },
 };
 
@@ -97,7 +122,9 @@ export function isPeriodicityGapTask(task: Pick<TaskDisplayData, 'action_type'>)
 }
 
 /** A person, not the system, closes it — and this person may. */
-export function canCompleteByHand(task: Pick<TaskDisplayData, 'can_be_manually_completed' | 'can_update'>): boolean {
+export function canCompleteByHand(
+  task: Pick<TaskDisplayData, 'can_be_manually_completed' | 'can_update'>,
+): boolean {
   return task.can_be_manually_completed !== false && task.can_update !== false;
 }
 
@@ -126,7 +153,9 @@ export function isOrphanedTask(task: Pick<TaskDisplayData, 'taskable'>): boolean
 }
 
 /** Link to the task's subject, or null when there is nothing left to link to. */
-export function getTaskableUrl(task: Pick<TaskDisplayData, 'taskable' | 'taskable_type' | 'taskable_id'>): string | null {
+export function getTaskableUrl(
+  task: Pick<TaskDisplayData, 'taskable' | 'taskable_type' | 'taskable_id'>,
+): string | null {
   if (!task.taskable) {
     return null;
   }
@@ -146,7 +175,9 @@ export function getTaskableUrl(task: Pick<TaskDisplayData, 'taskable' | 'taskabl
 }
 
 /** Meeting agenda tab, optionally opening the "add agenda item" flow. */
-export function getMeetingAgendaUrl(task: Pick<TaskDisplayData, 'taskable_type' | 'taskable_id' | 'action_type'>): string | null {
+export function getMeetingAgendaUrl(
+  task: Pick<TaskDisplayData, 'taskable_type' | 'taskable_id' | 'action_type'>,
+): string | null {
   if (!isMeetingTask(task) || !task.taskable_id) {
     return null;
   }
@@ -163,7 +194,10 @@ export function getMeetingAgendaUrl(task: Pick<TaskDisplayData, 'taskable_type' 
  * Relative calendar days ("šiandien", "po 3 d.") inside a week either way, an absolute date beyond
  * it — a fortnight-old due date reads as noise when phrased relatively.
  */
-export function formatTaskDueDate(dueDate: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
+export function formatTaskDueDate(
+  dueDate: string | null | undefined,
+  locale: string = DEFAULT_LOCALE,
+): string {
   if (!dueDate) {
     return '';
   }
@@ -172,7 +206,9 @@ export function formatTaskDueDate(dueDate: string | null | undefined, locale: st
 }
 
 /** The one status a task shows; `null` for an open task with nothing pressing about it. */
-export function getTaskStatus(task: Pick<TaskDisplayData, 'cancelled_at' | 'completed_at' | 'is_overdue' | 'due_date'>): TaskStatus | null {
+export function getTaskStatus(
+  task: Pick<TaskDisplayData, 'cancelled_at' | 'completed_at' | 'is_overdue' | 'due_date'>,
+): TaskStatus | null {
   if (task.cancelled_at) {
     return 'cancelled';
   }
@@ -218,16 +254,15 @@ export function getSuggestedCheckInRange(
   const end = new Date();
   const createdAt = task?.created_at ? new Date(task.created_at) : null;
   const rawDaysSinceActivity = task?.metadata?.effective_days_since_activity;
-  const daysSinceActivityAtCreation = typeof rawDaysSinceActivity === 'number' ? rawDaysSinceActivity : null;
+  const daysSinceActivityAtCreation =
+    typeof rawDaysSinceActivity === 'number' ? rawDaysSinceActivity : null;
 
   let start: Date;
   if (createdAt && daysSinceActivityAtCreation !== null) {
     start = new Date(createdAt.getTime() - daysSinceActivityAtCreation * DAY_MS);
-  }
-  else if (createdAt) {
+  } else if (createdAt) {
     start = createdAt;
-  }
-  else {
+  } else {
     start = new Date(end.getTime() - 14 * DAY_MS);
   }
 

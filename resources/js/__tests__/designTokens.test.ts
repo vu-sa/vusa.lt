@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 /**
  * Guards the colour-system token list (.ai/rules/css.md)
@@ -36,13 +36,19 @@ describe('status role tokens', () => {
     }
     // -border is a color-mix of its own role's text token, declared once (:root) — reused via
     // the cascade rather than restated per theme, see base-tokens.css's comment.
-    expect(rootBlock).toMatch(new RegExp(`--status-${role}-border:\\s*color-mix\\(in oklab, var\\(--status-${role}\\)`));
+    expect(rootBlock).toMatch(
+      new RegExp(`--status-${role}-border:\\s*color-mix\\(in oklab, var\\(--status-${role}\\)`),
+    );
   });
 
   it.each(ROLES)('%s is mapped through var(), not inlined, in the Tailwind theme', (role) => {
     expect(css).toMatch(new RegExp(`--color-status-${role}:\\s*var\\(--status-${role}\\);`));
-    expect(css).toMatch(new RegExp(`--color-status-${role}-surface:\\s*var\\(--status-${role}-surface\\);`));
-    expect(css).toMatch(new RegExp(`--color-status-${role}-border:\\s*var\\(--status-${role}-border\\);`));
+    expect(css).toMatch(
+      new RegExp(`--color-status-${role}-surface:\\s*var\\(--status-${role}-surface\\);`),
+    );
+    expect(css).toMatch(
+      new RegExp(`--color-status-${role}-border:\\s*var\\(--status-${role}-border\\);`),
+    );
   });
 });
 
@@ -55,13 +61,18 @@ describe('categorical tokens', () => {
     expect(darkBlock).toMatch(new RegExp(`--cat-${n}:\\s*oklch`));
   });
 
-  it.each(CATEGORIES)('--cat-%i is mapped through var(), not inlined, in the Tailwind theme', (n) => {
-    expect(css).toMatch(new RegExp(`--color-cat-${n}:\\s*var\\(--cat-${n}\\);`));
-  });
+  it.each(CATEGORIES)(
+    '--cat-%i is mapped through var(), not inlined, in the Tailwind theme',
+    (n) => {
+      expect(css).toMatch(new RegExp(`--color-cat-${n}:\\s*var\\(--cat-${n}\\);`));
+    },
+  );
 
   it('no two categorical hues are closer than 25° apart', () => {
     const hues = CATEGORIES.map((n) => {
-      const match = css.match(new RegExp(`--cat-${n}:\\s*oklch\\([\\d.]+\\s+[\\d.]+\\s+([\\d.]+)\\)`));
+      const match = css.match(
+        new RegExp(`--cat-${n}:\\s*oklch\\([\\d.]+\\s+[\\d.]+\\s+([\\d.]+)\\)`),
+      );
       if (!match) {
         throw new Error(`--cat-${n} not found`);
       }
@@ -80,8 +91,12 @@ describe('categorical tokens', () => {
 
 const jsRoot = resolve(dirname(appCssPath), '../js');
 const sources = readdirSync(jsRoot, { recursive: true, encoding: 'utf-8' })
-  .filter(path => /\.(vue|ts)$/.test(path) && !/\.(test|stories)\.ts$|__tests__|^mocks\/|^tests\/|DesignTokens\.vue$/.test(path))
-  .map(path => ({ path, code: readFileSync(resolve(jsRoot, path), 'utf-8') }));
+  .filter(
+    (path) =>
+      /\.(vue|ts)$/.test(path) &&
+      !/\.(test|stories)\.ts$|__tests__|^mocks\/|^tests\/|DesignTokens\.vue$/.test(path),
+  )
+  .map((path) => ({ path, code: readFileSync(resolve(jsRoot, path), 'utf-8') }));
 
 describe('every token has a use', () => {
   // Built from a number (`var(--cat-${category})`) or from the mark's name, so no source spells them out.
@@ -89,30 +104,47 @@ describe('every token has a use', () => {
   // Read by vue-sonner's own stylesheet.
   const TOAST = /^(success|info|warning|error)-(bg|border|text)$/;
   const everything = `${sources.map(({ code }) => code).join('\n')}\n${css.replace(/^\s*--color-([\w-]+):\s*var\(--\1\);$/gm, '')}`;
-  const declared = [...new Set([...css.matchAll(/^\s*--([\w-]+):/gm)].map(match => match[1]!))]
-    .filter(name => !COMPOSED.test(name) && !TOAST.test(name) && !/^(color|normal|border-radius|pending|default)/.test(name));
+  const declared = [
+    ...new Set([...css.matchAll(/^\s*--([\w-]+):/gm)].map((match) => match[1]!)),
+  ].filter(
+    (name) =>
+      !COMPOSED.test(name) &&
+      !TOAST.test(name) &&
+      !/^(color|normal|border-radius|pending|default)/.test(name),
+  );
 
   // Tailwind's own scale: a surface sets every step, used or not, so none falls back to a rounded default.
   const SCALES = /^(radius|text)-/;
 
-  it.each(declared.filter(name => !SCALES.test(name)))('--%s', (name) => {
+  it.each(declared.filter((name) => !SCALES.test(name)))('--%s', (name) => {
     const utility = name.replace(/^(font|animate|scale|duration)-/, '');
-    const prefix = name === utility ? '(?:bg|text|border(?:-[a-z])?|ring|fill|stroke|from|via|to|outline|decoration|shadow|divide|caret|accent)-' : `${name.slice(0, -utility.length)}`;
+    const prefix =
+      name === utility
+        ? '(?:bg|text|border(?:-[a-z])?|ring|fill|stroke|from|via|to|outline|decoration|shadow|divide|caret|accent)-'
+        : `${name.slice(0, -utility.length)}`;
 
-    expect(everything).toMatch(new RegExp(`\\(--${name}\\b(?!-)|(?<![\\w-])${prefix}${utility}(?![\\w-])`));
+    expect(everything).toMatch(
+      new RegExp(`\\(--${name}\\b(?!-)|(?<![\\w-])${prefix}${utility}(?![\\w-])`),
+    );
   });
 });
 
 describe('the public site', () => {
-  const publicSources = sources.filter(({ path }) => /(^|\/)(Public|Brand|RichContent)\//.test(path));
+  const publicSources = sources.filter(({ path }) =>
+    /(^|\/)(Public|Brand|RichContent)\//.test(path),
+  );
 
   it('has one typeface; mono is for machine text in admin', () => {
-    expect(publicSources.filter(({ code }) => /\bfont-mono\b/.test(code)).map(({ path }) => path)).toEqual([]);
+    expect(
+      publicSources.filter(({ code }) => /\bfont-mono\b/.test(code)).map(({ path }) => path),
+    ).toEqual([]);
   });
 
   it('never uses plain `rounded`, a fixed 4px that ignores the square corners', () => {
     const plain = /class="[^"]*(?<![\w-])rounded(?![\w-])[^"]*"/;
 
-    expect(publicSources.filter(({ code }) => plain.test(code)).map(({ path }) => path)).toEqual([]);
+    expect(publicSources.filter(({ code }) => plain.test(code)).map(({ path }) => path)).toEqual(
+      [],
+    );
   });
 });

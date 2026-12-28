@@ -16,17 +16,28 @@ interface DateFormatters {
  * showing only one of them was what made the list look wrong ("no meetings until October"
  * beside a meeting next Tuesday).
  */
-export function describeInstitutionActivity(status: InstitutionActivityStatus, dates: DateFormatters): string {
+export function describeInstitutionActivity(
+  status: InstitutionActivityStatus,
+  dates: DateFormatters,
+): string {
   const parts: string[] = [];
 
   if (status.next_meeting_at) {
-    parts.push($t('action_window.institution.next_meeting', { date: dates.day(status.next_meeting_at) }));
+    parts.push(
+      $t('action_window.institution.next_meeting', { date: dates.day(status.next_meeting_at) }),
+    );
   }
 
   if (status.active_check_in_until) {
-    parts.push(parts.length > 0
-      ? $t('action_window.institution.check_in_until_short', { date: dates.day(status.active_check_in_until) })
-      : $t('action_window.institution.check_in_until', { date: dates.day(status.active_check_in_until) }));
+    parts.push(
+      parts.length > 0
+        ? $t('action_window.institution.check_in_until_short', {
+            date: dates.day(status.active_check_in_until),
+          })
+        : $t('action_window.institution.check_in_until', {
+            date: dates.day(status.active_check_in_until),
+          }),
+    );
   }
 
   if (parts.length > 0) {
@@ -34,13 +45,17 @@ export function describeInstitutionActivity(status: InstitutionActivityStatus, d
   }
 
   if (status.last_activity_type === 'check_in' && status.last_completed_check_in_at) {
-    return $t('activity_requests.check_in_ended', { date: dates.fullDay(status.last_completed_check_in_at) });
+    return $t('activity_requests.check_in_ended', {
+      date: dates.fullDay(status.last_completed_check_in_at),
+    });
   }
 
   // The date, not `effective_days_since_activity`: that counter skips vacation periods,
   // so rendering it as "N days ago" told the reader something no calendar agrees with.
   if (status.last_meeting_at) {
-    return $t('action_window.institution.last_meeting', { date: dates.fullDay(status.last_meeting_at) });
+    return $t('action_window.institution.last_meeting', {
+      date: dates.fullDay(status.last_meeting_at),
+    });
   }
 
   return $t('action_window.institution.no_meetings_yet');
@@ -98,13 +113,21 @@ export function describeUntrackedInstitutionActivity(
   const parts: string[] = [];
 
   if (status.next_meeting_at) {
-    parts.push($t('action_window.institution.next_meeting', { date: dates.day(status.next_meeting_at) }));
+    parts.push(
+      $t('action_window.institution.next_meeting', { date: dates.day(status.next_meeting_at) }),
+    );
   }
 
   if (status.active_check_in_until) {
-    parts.push(parts.length > 0
-      ? $t('action_window.institution.check_in_until_short', { date: dates.day(status.active_check_in_until) })
-      : $t('action_window.institution.check_in_until', { date: dates.day(status.active_check_in_until) }));
+    parts.push(
+      parts.length > 0
+        ? $t('action_window.institution.check_in_until_short', {
+            date: dates.day(status.active_check_in_until),
+          })
+        : $t('action_window.institution.check_in_until', {
+            date: dates.day(status.active_check_in_until),
+          }),
+    );
   }
 
   if (parts.length > 0) {
@@ -112,14 +135,19 @@ export function describeUntrackedInstitutionActivity(
   }
 
   if (status.last_meeting_at) {
-    return $t('action_window.institution.last_meeting', { date: dates.fullDay(status.last_meeting_at) });
+    return $t('action_window.institution.last_meeting', {
+      date: dates.fullDay(status.last_meeting_at),
+    });
   }
 
   return '';
 }
 
 /** The one line of the record's status card, whose icon and colour already say the state. */
-export function describeInstitutionRecordActivity(status: InstitutionActivityStatus, dates: DateFormatters): string {
+export function describeInstitutionRecordActivity(
+  status: InstitutionActivityStatus,
+  dates: DateFormatters,
+): string {
   const line = (key: string, date: string) => $t(`visak.institution_summary.${key}`, { date });
 
   if (status.next_meeting_at) {
@@ -136,7 +164,9 @@ export function describeInstitutionRecordActivity(status: InstitutionActivitySta
 
   if (status.last_meeting_at && status.last_activity_type !== 'check_in') {
     return line(
-      status.status === ActivityStatus.Approaching || status.status === ActivityStatus.Overdue ? 'last_meeting_was' : 'last_meeting',
+      status.status === ActivityStatus.Approaching || status.status === ActivityStatus.Overdue
+        ? 'last_meeting_was'
+        : 'last_meeting',
       dates.fullDay(status.last_meeting_at),
     );
   }

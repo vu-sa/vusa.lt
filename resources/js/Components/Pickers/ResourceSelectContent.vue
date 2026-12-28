@@ -25,15 +25,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, watch } from 'vue';
 
 import ResourcePreview from '@/Components/Reservations/ResourcePreview.vue';
-import type { ResourceSearchResult } from '@/Search/core/types';
-import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
-import { useResourceAvailability, type DateTimeRange } from '@/Search/admin/Composables/useResourceAvailability';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import { resourceAvailabilityDiscrepancyStatus } from '@/Constants/statusIcons';
+import {
+  useResourceAvailability,
+  type DateTimeRange,
+} from '@/Search/admin/Composables/useResourceAvailability';
+import type { ResourceSearchResult } from '@/Search/core/types';
 import { entityText } from '@/Utils/entityText';
 
 import SearchSelectView from './SearchSelectView.vue';
@@ -65,7 +68,7 @@ const { availability, ensure } = useResourceAvailability(() => props.dateTimeRan
 watch(
   () => source.items.value,
   (results) => {
-    const ids = results.map(r => r.id);
+    const ids = results.map((r) => r.id);
     if (ids.length > 0) {
       ensure(ids);
     }

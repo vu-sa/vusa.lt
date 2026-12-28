@@ -14,7 +14,13 @@
       :style="{ transform: `translateY(${isRefreshing ? 0 : distance - 52}px)` }"
     >
       <LoaderCircle v-if="isRefreshing" class="size-5 animate-spin" aria-hidden="true" />
-      <ArrowDown v-else class="size-5 transition-transform" :class="progress >= 1 && 'rotate-180'" :style="{ opacity: progress }" aria-hidden="true" />
+      <ArrowDown
+        v-else
+        class="size-5 transition-transform"
+        :class="progress >= 1 && 'rotate-180'"
+        :style="{ opacity: progress }"
+        aria-hidden="true"
+      />
     </span>
     <span v-if="isRefreshing" class="sr-only">{{ $t('common.loading') }}</span>
   </div>

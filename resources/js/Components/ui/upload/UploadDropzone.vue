@@ -1,11 +1,13 @@
 <template>
   <div
-    :class="cn(
-      uploadVariants({ variant: computedVariant, size }),
-      'cursor-pointer select-none',
-      upload.disabled && 'pointer-events-none opacity-50',
-      props.class
-    )"
+    :class="
+      cn(
+        uploadVariants({ variant: computedVariant, size }),
+        'cursor-pointer select-none',
+        upload.disabled && 'pointer-events-none opacity-50',
+        props.class,
+      )
+    "
     data-slot="upload-dropzone"
     role="button"
     tabindex="0"

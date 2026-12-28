@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, nextTick, ref, type EffectScope } from 'vue';
 
 import { useListDetailSelection } from '../useListDetailSelection';
@@ -17,18 +17,20 @@ function setup(overrides: Partial<Parameters<typeof useListDetailSelection<Item>
   const onNavigate = vi.fn();
 
   scope = effectScope();
-  scope.run(() => useListDetailSelection<Item>({
-    items,
-    itemKey: item => item.id,
-    selectedKey: selected,
-    select: (key) => {
-      selected.value = key;
-    },
-    enabled,
-    onEnter,
-    onNavigate,
-    ...overrides,
-  }));
+  scope.run(() =>
+    useListDetailSelection<Item>({
+      items,
+      itemKey: (item) => item.id,
+      selectedKey: selected,
+      select: (key) => {
+        selected.value = key;
+      },
+      enabled,
+      onEnter,
+      onNavigate,
+      ...overrides,
+    }),
+  );
 
   return { items, selected, enabled, onEnter, onNavigate };
 }
@@ -109,7 +111,7 @@ describe('useListDetailSelection', () => {
     expect(onEnter).not.toHaveBeenCalled();
   });
 
-  it('keeps walking from the detail\'s controls, but leaves Enter and its fields to them', () => {
+  it("keeps walking from the detail's controls, but leaves Enter and its fields to them", () => {
     const detail = document.createElement('section');
     detail.dataset.slot = 'detail';
     detail.innerHTML = '<a href="/x" data-row></a><input>';
@@ -127,7 +129,7 @@ describe('useListDetailSelection', () => {
     expect(list.selected.value).toBe('b');
   });
 
-  it('moves from a search input only when asked to, and from a row\'s own link', () => {
+  it("moves from a search input only when asked to, and from a row's own link", () => {
     const input = document.createElement('input');
     const row = document.createElement('a');
     row.dataset.collectionOpen = '';

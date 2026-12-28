@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 
@@ -12,7 +12,16 @@ describe('CoordinatorCard', () => {
 
   it('names the coordinator and offers one tap to write to them', () => {
     const wrapper = mount(CoordinatorCard, {
-      props: { coordinators: [{ name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: 'Koordinatorius' }] },
+      props: {
+        coordinators: [
+          {
+            name: 'Jonas Jonaitis',
+            email: 'jonas@vusa.lt',
+            profile_photo_path: null,
+            duty: 'Koordinatorius',
+          },
+        ],
+      },
     });
 
     expect(wrapper.text()).toContain('Tavo koordinatorius');
@@ -23,7 +32,11 @@ describe('CoordinatorCard', () => {
 
   it('shows the person without a contact button when they have no email', () => {
     const wrapper = mount(CoordinatorCard, {
-      props: { coordinators: [{ name: 'Jonas Jonaitis', email: null, profile_photo_path: null, duty: null }] },
+      props: {
+        coordinators: [
+          { name: 'Jonas Jonaitis', email: null, profile_photo_path: null, duty: null },
+        ],
+      },
     });
 
     expect(wrapper.text()).toContain('Jonas Jonaitis');
@@ -34,8 +47,22 @@ describe('CoordinatorCard', () => {
     const wrapper = mount(CoordinatorCard, {
       props: {
         coordinators: [
-          { id: '1', name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: null, institutions: ['MIF SA'] },
-          { id: '2', name: 'Ona Onaitė', email: 'ona@vusa.lt', profile_photo_path: null, duty: null, institutions: ['FF SA', 'FF taryba'] },
+          {
+            id: '1',
+            name: 'Jonas Jonaitis',
+            email: 'jonas@vusa.lt',
+            profile_photo_path: null,
+            duty: null,
+            institutions: ['MIF SA'],
+          },
+          {
+            id: '2',
+            name: 'Ona Onaitė',
+            email: 'ona@vusa.lt',
+            profile_photo_path: null,
+            duty: null,
+            institutions: ['FF SA', 'FF taryba'],
+          },
         ],
       },
     });
@@ -47,7 +74,18 @@ describe('CoordinatorCard', () => {
 
   it('keeps a single coordinator free of the coverage line', () => {
     const wrapper = mount(CoordinatorCard, {
-      props: { coordinators: [{ id: '1', name: 'Jonas Jonaitis', email: null, profile_photo_path: null, duty: null, institutions: ['MIF SA'] }] },
+      props: {
+        coordinators: [
+          {
+            id: '1',
+            name: 'Jonas Jonaitis',
+            email: null,
+            profile_photo_path: null,
+            duty: null,
+            institutions: ['MIF SA'],
+          },
+        ],
+      },
     });
 
     expect(wrapper.text()).toContain('Tavo koordinatorius');
@@ -56,17 +94,26 @@ describe('CoordinatorCard', () => {
 });
 
 describe('CoordinatorCard compact', () => {
-  const coordinator = { name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null, duty: 'Koordinatorius' };
+  const coordinator = {
+    name: 'Jonas Jonaitis',
+    email: 'jonas@vusa.lt',
+    profile_photo_path: null,
+    duty: 'Koordinatorius',
+  };
 
   it('still names the person and offers to write to them', () => {
-    const wrapper = mount(CoordinatorCard, { props: { coordinators: [coordinator], compact: true } });
+    const wrapper = mount(CoordinatorCard, {
+      props: { coordinators: [coordinator], compact: true },
+    });
 
     expect(wrapper.text()).toContain('Jonas Jonaitis');
     expect(wrapper.find('a[href="mailto:jonas@vusa.lt"]').exists()).toBe(true);
   });
 
   it('uses a smaller avatar in compact mode while keeping the overview heading', () => {
-    const compact = mount(CoordinatorCard, { props: { coordinators: [coordinator], compact: true } });
+    const compact = mount(CoordinatorCard, {
+      props: { coordinators: [coordinator], compact: true },
+    });
     const full = mount(CoordinatorCard, { props: { coordinators: [coordinator] } });
 
     expect(compact.get('h2').classes()).toContain('text-lg');
@@ -77,14 +124,32 @@ describe('CoordinatorCard compact', () => {
 });
 
 describe('CoordinatorCard heading', () => {
-  const heading = (...coordinators: { name: string; pronouns?: string }[]) => mount(CoordinatorCard, {
-    props: { coordinators: coordinators.map(person => ({ email: null, profile_photo_path: null, duty: null, ...person })) },
-  }).get('h2').text();
+  const heading = (...coordinators: { name: string; pronouns?: string }[]) =>
+    mount(CoordinatorCard, {
+      props: {
+        coordinators: coordinators.map((person) => ({
+          email: null,
+          profile_photo_path: null,
+          duty: null,
+          ...person,
+        })),
+      },
+    })
+      .get('h2')
+      .text();
 
   it.each([
     ['a feminine name', [{ name: 'Ona Onaitė' }], 'Tavo koordinatorė'],
-    ['feminine pronouns over the name', [{ name: 'Sasha Smith', pronouns: 'ji/jos' }], 'Tavo koordinatorė'],
-    ['masculine pronouns over a feminine name', [{ name: 'Ona Onaitė', pronouns: 'jis/jo' }], 'Tavo koordinatorius'],
+    [
+      'feminine pronouns over the name',
+      [{ name: 'Sasha Smith', pronouns: 'ji/jos' }],
+      'Tavo koordinatorė',
+    ],
+    [
+      'masculine pronouns over a feminine name',
+      [{ name: 'Ona Onaitė', pronouns: 'jis/jo' }],
+      'Tavo koordinatorius',
+    ],
     ['a name that says nothing', [{ name: 'Kim Smith' }], 'Tavo koordinatorius'],
     ['several people', [{ name: 'Ona Onaitė' }, { name: 'Rūta Rutkauskė' }], 'Tavo koordinatoriai'],
   ])('follows %s', (_, coordinators, expected) => {

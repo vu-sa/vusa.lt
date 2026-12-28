@@ -9,25 +9,25 @@
       {{ $t('Trumpai') }}
     </div>
     <ul class="space-y-3">
-      <li
-        v-for="(highlight, index) in highlights"
-        :key="index"
-        class="flex items-start gap-3"
-      >
-        <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center bg-brand-fill text-2xs font-bold text-brand-foreground">
+      <li v-for="(highlight, index) in highlights" :key="index" class="flex items-start gap-3">
+        <span
+          class="mt-0.5 flex size-5 shrink-0 items-center justify-center bg-brand-fill text-2xs font-bold text-brand-foreground"
+        >
           {{ index + 1 }}
         </span>
         <!-- v-html: sanitized on write by HasHighlights -->
-        <span class="min-w-0 text-sm leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2" v-html="highlight" />
+        <span
+          class="min-w-0 text-sm leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2"
+          v-html="highlight"
+        />
       </li>
     </ul>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
+import { useId } from 'vue';
 import IFluentLightbulb24Regular from '~icons/fluent/lightbulb-24-regular';
 
 /**

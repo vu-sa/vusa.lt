@@ -9,8 +9,8 @@
     <CollectionRowList
       :items="shortcutRows"
       frame="panel"
-      :item-key="row => row.id"
-      :row-hover="row => row.kind !== 'split'"
+      :item-key="(row) => row.id"
+      :row-hover="(row) => row.kind !== 'split'"
     >
       <template #default="{ item: row }">
         <div
@@ -22,17 +22,27 @@
             v-for="shortcut in row.items"
             :key="shortcut.id"
             type="button"
-            :class="cn(ROW_LINK_CLASS, 'group items-center transition-colors hover:bg-foreground/[0.05]')"
+            :class="
+              cn(ROW_LINK_CLASS, 'group items-center transition-colors hover:bg-foreground/[0.05]')
+            "
             :data-shortcut="shortcut.id"
             :data-leading="shortcut.leading || undefined"
             @click="shortcut.action?.()"
           >
             <component
               :is="shortcut.icon"
-              :class="['size-4 shrink-0 transition-colors', shortcut.leading ? 'text-brand' : 'text-muted-foreground group-hover:text-brand']"
+              :class="[
+                'size-4 shrink-0 transition-colors',
+                shortcut.leading ? 'text-brand' : 'text-muted-foreground group-hover:text-brand',
+              ]"
               aria-hidden="true"
             />
-            <span :class="['min-w-0 flex-1 text-pretty text-[0.9375rem] font-semibold leading-snug', shortcut.leading ? 'text-brand' : 'text-foreground']">
+            <span
+              :class="[
+                'min-w-0 flex-1 text-[0.9375rem] leading-snug font-semibold text-pretty',
+                shortcut.leading ? 'text-brand' : 'text-foreground',
+              ]"
+            >
               {{ shortcut.label }}
             </span>
           </button>
@@ -49,15 +59,31 @@
         >
           <component
             :is="row.shortcut.icon"
-            :class="['size-4 shrink-0 transition-colors', row.shortcut.leading ? 'text-brand' : 'text-muted-foreground group-hover:text-brand']"
+            :class="[
+              'size-4 shrink-0 transition-colors',
+              row.shortcut.leading ? 'text-brand' : 'text-muted-foreground group-hover:text-brand',
+            ]"
             aria-hidden="true"
           />
           <span class="min-w-0 flex-1">
-            <span :class="['block text-[0.9375rem] font-semibold', row.shortcut.leading ? 'text-brand' : 'text-foreground']">{{ row.shortcut.label }}</span>
-            <span v-if="row.shortcut.detail" class="mt-0.5 block text-xs text-muted-foreground tabular-nums">{{ row.shortcut.detail }}</span>
+            <span
+              :class="[
+                'block text-[0.9375rem] font-semibold',
+                row.shortcut.leading ? 'text-brand' : 'text-foreground',
+              ]"
+              >{{ row.shortcut.label }}</span
+            >
+            <span
+              v-if="row.shortcut.detail"
+              class="mt-0.5 block text-xs text-muted-foreground tabular-nums"
+              >{{ row.shortcut.detail }}</span
+            >
           </span>
           <ChevronRight
-            :class="['size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-data-loading:invisible', row.shortcut.leading ? 'text-brand' : 'text-muted-foreground']"
+            :class="[
+              'size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-data-loading:invisible',
+              row.shortcut.leading ? 'text-brand' : 'text-muted-foreground',
+            ]"
             aria-hidden="true"
           />
         </component>
@@ -68,13 +94,20 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import {
+  CalendarOff,
+  CalendarPlus,
+  ChevronRight,
+  LifeBuoy,
+  Plus,
+  ShoppingBasket,
+} from '@lucide/vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarOff, CalendarPlus, ChevronRight, LifeBuoy, Plus, ShoppingBasket } from '@lucide/vue';
 import { computed, type Component } from 'vue';
 
-import { flowForScreen } from '@/Components/CommandPalette/useCommandActions';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
+import { flowForScreen } from '@/Components/CommandPalette/useCommandActions';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { formatReservationPeriod } from '@/Components/Reservations/reservationPeriod';
 import type { ReservationCartSummary } from '@/Components/Reservations/types';
@@ -83,14 +116,17 @@ import { useAdminNavigation, type AdminWorkspace } from '@/Composables/useAdminN
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { cn } from '@/Utils/Shadcn/utils';
 
-const props = withDefaults(defineProps<{
-  limit?: number;
-  /** A started reservation: it replaces "Nauja rezervacija" and leads the list. */
-  reservationDraft?: ReservationCartSummary | null;
-}>(), {
-  limit: 4,
-  reservationDraft: null,
-});
+const props = withDefaults(
+  defineProps<{
+    limit?: number;
+    /** A started reservation: it replaces "Nauja rezervacija" and leads the list. */
+    reservationDraft?: ReservationCartSummary | null;
+  }>(),
+  {
+    limit: 4,
+    reservationDraft: null,
+  },
+);
 
 interface Shortcut {
   id: string;
@@ -138,20 +174,33 @@ const { workspaces } = useAdminNavigation();
 const actionWindow = useActionWindow();
 
 /** What we want people to do most often comes first; the two meeting answers share one row. */
-const PRIORITY = [RECORD_MEETING, NO_MEETING, 'create-new_problem', NEW_RESERVATION, NEW_SUPPORT_REQUEST];
+const PRIORITY = [
+  RECORD_MEETING,
+  NO_MEETING,
+  'create-new_problem',
+  NEW_RESERVATION,
+  NEW_SUPPORT_REQUEST,
+];
 
 const toShortcut = (entry: CatalogShortcut, leading = false): Shortcut => {
   const { id, action } = entry;
   const labelKey = HOME_LABEL_KEYS[id];
-  const entityIcon = action.entityType ? getEntityTypeDefinition(action.entityType)?.icon : undefined;
-  const target = action.target as WorkspaceCreateAction['target'] & { routeParams?: Record<string, string> };
+  const entityIcon = action.entityType
+    ? getEntityTypeDefinition(action.entityType)?.icon
+    : undefined;
+  const target = action.target as WorkspaceCreateAction['target'] & {
+    routeParams?: Record<string, string>;
+  };
 
   return {
     id,
     label: labelKey ? $t(labelKey) : $t(action.label),
     icon: HOME_ICONS[id] ?? entityIcon ?? Plus,
     href: target.kind === 'route' ? route(target.routeName, target.routeParams) : undefined,
-    action: target.kind === 'screen' ? () => actionWindow.open({ flow: flowForScreen[target.screen] }) : undefined,
+    action:
+      target.kind === 'screen'
+        ? () => actionWindow.open({ flow: flowForScreen[target.screen] })
+        : undefined,
     leading,
   };
 };
@@ -163,8 +212,14 @@ const finishReservation = computed<Shortcut | null>(() => {
     return null;
   }
 
-  const items = draft.count > 0 ? $tChoice('reservations.cart.items', draft.count, { count: String(draft.count) }) : null;
-  const period = draft.start_time && draft.end_time ? formatReservationPeriod(draft.start_time, draft.end_time) : null;
+  const items =
+    draft.count > 0
+      ? $tChoice('reservations.cart.items', draft.count, { count: String(draft.count) })
+      : null;
+  const period =
+    draft.start_time && draft.end_time
+      ? formatReservationPeriod(draft.start_time, draft.end_time)
+      : null;
 
   return {
     id: 'finish-reservation',
@@ -181,29 +236,33 @@ const shortcutRows = computed<ShortcutRow[]>(() => {
   // and moves non-record actions (`no_meeting`, `duty_update`) out of `create`, while Home keeps all
   // workspace shortcuts with their entity icons and excludes palette-only entries.
   const permitted: CatalogShortcut[] = workspaces.value
-    .flatMap(workspace => workspace.createActions.map(action => ({
-      id: `create-${action.key}`,
-      workspaceKey: workspace.key,
-      action,
-    })))
-    .filter(entry => !(finishReservation.value && entry.id === NEW_RESERVATION));
+    .flatMap((workspace) =>
+      workspace.createActions.map((action) => ({
+        id: `create-${action.key}`,
+        workspaceKey: workspace.key,
+        action,
+      })),
+    )
+    .filter((entry) => !(finishReservation.value && entry.id === NEW_RESERVATION));
 
-  const recordMeeting = permitted.find(entry => entry.id === RECORD_MEETING);
-  const noMeeting = permitted.find(entry => entry.id === NO_MEETING);
+  const recordMeeting = permitted.find((entry) => entry.id === RECORD_MEETING);
+  const noMeeting = permitted.find((entry) => entry.id === NO_MEETING);
   const pairMeetings = Boolean(recordMeeting && noMeeting);
 
-  const prioritized = PRIORITY.flatMap(id => permitted.filter(entry => entry.id === id));
-  const rest = permitted.filter(entry => !PRIORITY.includes(entry.id));
-  const coveredWorkspaces = new Set(prioritized.map(entry => entry.workspaceKey));
-  const firstPerWorkspace = rest.filter((entry, index) =>
-    !coveredWorkspaces.has(entry.workspaceKey)
-    && rest.findIndex(candidate => candidate.workspaceKey === entry.workspaceKey) === index);
-  const selectedIds = new Set([...prioritized, ...firstPerWorkspace].map(entry => entry.id));
+  const prioritized = PRIORITY.flatMap((id) => permitted.filter((entry) => entry.id === id));
+  const rest = permitted.filter((entry) => !PRIORITY.includes(entry.id));
+  const coveredWorkspaces = new Set(prioritized.map((entry) => entry.workspaceKey));
+  const firstPerWorkspace = rest.filter(
+    (entry, index) =>
+      !coveredWorkspaces.has(entry.workspaceKey) &&
+      rest.findIndex((candidate) => candidate.workspaceKey === entry.workspaceKey) === index,
+  );
+  const selectedIds = new Set([...prioritized, ...firstPerWorkspace].map((entry) => entry.id));
 
   const orderedEntries = [
     ...prioritized,
     ...firstPerWorkspace,
-    ...rest.filter(entry => !selectedIds.has(entry.id)),
+    ...rest.filter((entry) => !selectedIds.has(entry.id)),
   ];
 
   const rows: ShortcutRow[] = [];

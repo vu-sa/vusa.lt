@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MultiCollectionSelectDialog } from '@/Components/Pickers';
 import { commonStubs } from '@/tests/stubs';
@@ -42,7 +42,7 @@ function mountSection(rosters: SecretaryRoster[]) {
 }
 
 const editableIds = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.findAll('[data-slot="secretary-roster"]').map(row => row.attributes('data-cadence-id'));
+  wrapper.findAll('[data-slot="secretary-roster"]').map((row) => row.attributes('data-cadence-id'));
 
 describe('SecretariesSection', () => {
   beforeEach(() => {
@@ -64,7 +64,13 @@ describe('SecretariesSection', () => {
   it('lists past terms only as read-only history, and only when someone held them', () => {
     const wrapper = mountSection([
       makeRoster(),
-      makeRoster({ cadence_id: 'staffed', label: '2024–2025', is_current: false, is_past: true, secretaries: [makeUser({ id: 'user-9', name: 'Ona Onaitė' })] }),
+      makeRoster({
+        cadence_id: 'staffed',
+        label: '2024–2025',
+        is_current: false,
+        is_past: true,
+        secretaries: [makeUser({ id: 'user-9', name: 'Ona Onaitė' })],
+      }),
       makeRoster({ cadence_id: 'empty', label: '2023–2024', is_current: false, is_past: true }),
     ]);
 
@@ -79,7 +85,7 @@ describe('SecretariesSection', () => {
     const picker = wrapper.getComponent(MultiCollectionSelectDialog);
     const initialHits = picker.props('initialHits') ?? [];
 
-    expect(initialHits.map(hit => hit.recordId)).toEqual(['user-1']);
+    expect(initialHits.map((hit) => hit.recordId)).toEqual(['user-1']);
 
     picker.vm.$emit('confirm', []);
 
@@ -91,9 +97,11 @@ describe('SecretariesSection', () => {
   });
 
   it('removes a nominee without touching the rest of the roster', async () => {
-    const wrapper = mountSection([makeRoster({
-      secretaries: [makeUser(), makeUser({ id: 'user-2', name: 'Rūta Petraitė' })],
-    })]);
+    const wrapper = mountSection([
+      makeRoster({
+        secretaries: [makeUser(), makeUser({ id: 'user-2', name: 'Rūta Petraitė' })],
+      }),
+    ]);
 
     await wrapper.get('[data-slot="remove-secretary"][data-user-id="user-1"]').trigger('click');
 

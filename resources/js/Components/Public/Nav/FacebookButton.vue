@@ -1,20 +1,37 @@
 <template>
-  <Button v-if="iconOnly" voice="brand" variant="ghost" size="icon" as-child :class="socialIconButtonClass">
-    <a :href="page.props.organization.social.facebook" target="_blank" rel="noopener noreferrer" :aria-label="$t('Facebook')">
+  <Button
+    v-if="iconOnly"
+    voice="brand"
+    variant="ghost"
+    size="icon"
+    as-child
+    :class="socialIconButtonClass"
+  >
+    <a
+      :href="page.props.organization.social.facebook"
+      target="_blank"
+      rel="noopener noreferrer"
+      :aria-label="$t('Facebook')"
+    >
       <ISimpleIconsFacebook class="size-4" />
     </a>
   </Button>
   <Button v-else voice="brand" variant="ghost" size="sm" as-child>
-    <a :href="page.props.organization.social.facebook" target="_blank" rel="noopener noreferrer" title="Facebook">
-      <ISimpleIconsFacebook class="w-4 h-4 mr-2" />
+    <a
+      :href="page.props.organization.social.facebook"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Facebook"
+    >
+      <ISimpleIconsFacebook class="mr-2 h-4 w-4" />
       <slot />
     </a>
   </Button>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
 

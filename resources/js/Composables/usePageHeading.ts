@@ -1,10 +1,21 @@
-import { computed, inject, provide, toValue, type ComputedRef, type InjectionKey, type MaybeRefOrGetter } from 'vue';
+import {
+  computed,
+  inject,
+  provide,
+  toValue,
+  type ComputedRef,
+  type InjectionKey,
+  type MaybeRefOrGetter,
+} from 'vue';
 
 const pageHasHeadingKey: InjectionKey<ComputedRef<boolean>> = Symbol('pageHasHeading');
 
 /** Declare that the page renders its own <h1>, so content blocks don't add a second one. */
 export function providePageHeading(hasHeading: MaybeRefOrGetter<boolean> = true): void {
-  provide(pageHasHeadingKey, computed(() => toValue(hasHeading)));
+  provide(
+    pageHasHeadingKey,
+    computed(() => toValue(hasHeading)),
+  );
 }
 
 /** Level 1 unless the page above already rendered an <h1>. */
@@ -18,7 +29,10 @@ const sectionLevelKey: InjectionKey<ComputedRef<number | null>> = Symbol('sectio
 
 /** Declare the level of a titled section's heading (null without one) to the blocks inside it. */
 export function provideSectionLevel(level: MaybeRefOrGetter<number | null>): void {
-  provide(sectionLevelKey, computed(() => toValue(level)));
+  provide(
+    sectionLevelKey,
+    computed(() => toValue(level)),
+  );
 }
 
 /** Tag for a block title with no level of its own: h2, or one below the section it stands in. */

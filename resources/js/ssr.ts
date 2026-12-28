@@ -1,30 +1,38 @@
-import { createInertiaApp } from '@inertiajs/vue3';
 import type { Page } from '@inertiajs/core';
+import { createInertiaApp } from '@inertiajs/vue3';
 import createServer from '@inertiajs/vue3/server';
+import { i18nVue, reset } from 'laravel-vue-i18n';
 import { createSSRApp, h, type DefineComponent } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { i18nVue, reset } from 'laravel-vue-i18n';
 import { ZiggyVue, route, type Config } from 'ziggy-js';
 
 import PublicLayout from './Components/Public/Layouts/PublicLayout.vue';
-import { serialRenderer } from './Utils/serialRenderer';
 import { VILNIUS_TIMEZONE } from './Utils/dateTime';
+import { serialRenderer } from './Utils/serialRenderer';
 
 // Render dates the way visitors' browsers (and Laravel's app.timezone) do; in UTC, anything near
 // midnight landed on the previous day and was rewritten during hydration. Zone-less strings such
 // as the calendar's "Y-m-d H:i" are read as local time, so this beats a `timeZone` on formatters.
 process.env.TZ = VILNIUS_TIMEZONE;
 
-const pages = import.meta.glob<{ default: DefineComponent }>('./Pages/Public/{HomePage,ContentPage,NewsPage}.vue');
-const translations = import.meta.glob<{ default: Record<string, string> }>('../../lang/php_public_*.json', { eager: true });
+const pages = import.meta.glob<{ default: DefineComponent }>(
+  './Pages/Public/{HomePage,ContentPage,NewsPage}.vue',
+);
+const translations = import.meta.glob<{ default: Record<string, string> }>(
+  '../../lang/php_public_*.json',
+  { eager: true },
+);
 
 // Mirrors Laravel's `inertia.ssr.timeout`: past it, Laravel has already fallen back to client rendering.
 const budgetMs = Number(process.env.INERTIA_SSR_TIMEOUT ?? 1) * 1000;
 
-const render = createServer(serialRenderer(renderPage, budgetMs, (elapsed) => {
-  console.error(`SSR render still pending after ${elapsed} ms; restarting renderer`);
-  process.exit(1);
-}), { host: '127.0.0.1', port: Number(process.env.INERTIA_SSR_PORT ?? 13714), cluster: false });
+const render = createServer(
+  serialRenderer(renderPage, budgetMs, (elapsed) => {
+    console.error(`SSR render still pending after ${elapsed} ms; restarting renderer`);
+    process.exit(1);
+  }),
+  { host: '127.0.0.1', port: Number(process.env.INERTIA_SSR_PORT ?? 13714), cluster: false },
+);
 
 async function renderPage(page: Page) {
   if (page.props.auth || !pages[`./Pages/${page.component}.vue`]) {
@@ -33,7 +41,8 @@ async function renderPage(page: Page) {
   reset();
   const ziggy = page.props.ziggy as Config;
   Object.assign(globalThis, {
-    route: (name: string, params?: Parameters<typeof route>[1], absolute?: boolean) => route(name, params, absolute, ziggy),
+    route: (name: string, params?: Parameters<typeof route>[1], absolute?: boolean) =>
+      route(name, params, absolute, ziggy),
   });
   const locale = (page.props.app as { locale?: string })?.locale === 'en' ? 'en' : 'lt';
   const renderErrors: unknown[] = [];
@@ -56,7 +65,9 @@ async function renderPage(page: Page) {
         .use(i18nVue, {
           lang: locale,
           fallbackLang: 'en',
-          resolve: (lang: string) => ({ ...translations[`../../lang/php_public_${lang}.json`]?.default }),
+          resolve: (lang: string) => ({
+            ...translations[`../../lang/php_public_${lang}.json`]?.default,
+          }),
         })
         .use(ZiggyVue, ziggy);
       app.config.errorHandler = (error) => {

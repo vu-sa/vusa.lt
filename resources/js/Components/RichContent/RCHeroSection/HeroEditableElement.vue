@@ -3,21 +3,39 @@
     <template #eyebrow>
       <EyebrowLabel>
         <RCInlineText
-          as="span" :model-value="element.json_content.eyebrow ?? ''" editable
-          :placeholder="$t('rich-content.eyebrow')" @update:model-value="updateJson({ eyebrow: $event })"
+          as="span"
+          :model-value="element.json_content.eyebrow ?? ''"
+          editable
+          :placeholder="$t('rich-content.eyebrow')"
+          @update:model-value="updateJson({ eyebrow: $event })"
         />
       </EyebrowLabel>
     </template>
 
     <template #title>
-      <div v-if="!isTitleLive" role="heading" :aria-level="variant === 'banner' ? 2 : 1" :class="[titleClass, titleAlignmentClass]">
-        <button type="button" class="block w-full cursor-text text-inherit" data-rc-interactive @click="claimTitle">
+      <div
+        v-if="!isTitleLive"
+        role="heading"
+        :aria-level="variant === 'banner' ? 2 : 1"
+        :class="[titleClass, titleAlignmentClass]"
+      >
+        <button
+          type="button"
+          class="block w-full cursor-text text-inherit"
+          data-rc-interactive
+          @click="claimTitle"
+        >
           <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
           <span v-if="hasTitle" v-html="element.json_content.title" />
           <span v-else class="text-muted-foreground/50">{{ $t('rich-content.title') }}</span>
         </button>
       </div>
-      <div v-else :class="[titleClass, titleAlignmentClass]" data-rc-interactive @focusout="releaseTitle">
+      <div
+        v-else
+        :class="[titleClass, titleAlignmentClass]"
+        data-rc-interactive
+        @focusout="releaseTitle"
+      >
         <TiptapEditor
           :model-value="element.json_content.title"
           preset="marks"
@@ -33,7 +51,12 @@
 
     <template #description>
       <p v-if="!isDescriptionLive" :class="descriptionClass">
-        <button type="button" class="block w-full cursor-text text-left" data-rc-interactive @click="claimDescription">
+        <button
+          type="button"
+          class="block w-full cursor-text text-left"
+          data-rc-interactive
+          @click="claimDescription"
+        >
           <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
           <span v-if="hasDescription" v-html="element.json_content.description" />
           <span v-else class="text-muted-foreground/50">{{ $t('rich-content.description') }}</span>
@@ -41,24 +64,40 @@
       </p>
       <TiptapEditor
         v-else
-        :model-value="element.json_content.description ?? ''" preset="marks" toolbar="bubble" html
+        :model-value="element.json_content.description ?? ''"
+        preset="marks"
+        toolbar="bubble"
+        html
         :class="['rc-hero-description-editor', descriptionClass]"
-        :placeholder="$t('rich-content.description')" data-rc-interactive
-        @focusout="releaseDescription" @update:model-value="updateDescription"
+        :placeholder="$t('rich-content.description')"
+        data-rc-interactive
+        @focusout="releaseDescription"
+        @update:model-value="updateDescription"
       />
     </template>
 
     <template #buttons>
-      <HeroButtonsEditable :buttons="element.json_content.buttons" :block-key :variant :class="buttonsClass" @update:buttons="updateButtons" />
+      <HeroButtonsEditable
+        :buttons="element.json_content.buttons"
+        :block-key
+        :variant
+        :class="buttonsClass"
+        @update:buttons="updateButtons"
+      />
     </template>
 
     <template #image>
-      <HeroImageHotspot :content="element" :block-key @update:content="$emit('update:element', $event)" />
+      <HeroImageHotspot
+        :content="element"
+        :block-key
+        @update:content="$emit('update:element', $event)"
+      />
     </template>
   </HeroElement>
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Full-screen-editor replacement for `HeroElement.vue`'s author-editable spots. Wraps the
  * pure display and overrides only its `eyebrow`/`title`/`description`/`buttons`/`image`
@@ -69,20 +108,23 @@
  * `injectActiveHotspot()` can assume `RCFullscreenEditor.vue`'s provider is present.
  */
 import { computed, defineAsyncComponent } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import { EyebrowLabel } from '@/Components/Public/Base';
 import type { Hero } from '@/Types/contentParts';
 import { hasHtmlText } from '@/Utils/String';
 
+import type { BandResolution } from '../bandLayout';
 import RCInlineText from '../Editor/Fullscreen/RCInlineText.vue';
 import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
-import type { BandResolution } from '../bandLayout';
-
-import HeroElement from './HeroElement.vue';
 import HeroButtonsEditable from './HeroButtonsEditable.vue';
+import HeroElement from './HeroElement.vue';
 import HeroImageHotspot from './HeroImageHotspot.vue';
-import { heroButtonsClass, heroDescriptionClass, heroTitleAlignmentClass, heroTitleClass } from './heroLayout';
+import {
+  heroButtonsClass,
+  heroDescriptionClass,
+  heroTitleAlignmentClass,
+  heroTitleClass,
+} from './heroLayout';
 
 // Lazy-loaded: title/description only ever mount a *live* TiptapEditor while claimed.
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
@@ -142,7 +184,10 @@ function updateDescription(value: string): void {
 }
 
 function updateJson(patch: Partial<Hero['json_content']>): void {
-  emit('update:element', { ...props.element, json_content: { ...props.element.json_content, ...patch } });
+  emit('update:element', {
+    ...props.element,
+    json_content: { ...props.element.json_content, ...patch },
+  });
 }
 
 function updateButtons(buttons: Hero['json_content']['buttons']): void {

@@ -42,10 +42,11 @@ const meta = preview.meta({
   parameters: {
     controls: { include: ['size', 'mainTenantLabel'] },
   },
-  render: args => ({
+  render: (args) => ({
     components: { PadalinysSelector },
     setup: () => ({ args }),
-    template: '<div class="p-6"><PadalinysSelector :key="args.mainTenantLabel" :size="args.size" :main-tenant-label="args.mainTenantLabel" /></div>',
+    template:
+      '<div class="p-6"><PadalinysSelector :key="args.mainTenantLabel" :size="args.size" :main-tenant-label="args.mainTenantLabel" /></div>',
   }),
 });
 
@@ -63,16 +64,21 @@ export const Open = meta.story({
     await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Padaliniai' }));
     const body = within(document.body);
     await expect(await body.findByRole('button', { name: 'Sąrašas' })).toBeVisible();
-    await expect(await body.findByRole('button', { name: /Matematikos ir informatikos fakultete/ })).toBeVisible();
+    await expect(
+      await body.findByRole('button', { name: /Matematikos ir informatikos fakultete/ }),
+    ).toBeVisible();
   },
 });
 
 export const HoverAndFocus = meta.story({
   ...Open.input,
   tags: ['variant'],
-  decorators: [() => ({
-    template: '<div><story /><button type="button" class="ml-[26rem]">Kitas valdiklis</button></div>',
-  })],
+  decorators: [
+    () => ({
+      template:
+        '<div><story /><button type="button" class="ml-[26rem]">Kitas valdiklis</button></div>',
+    }),
+  ],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 

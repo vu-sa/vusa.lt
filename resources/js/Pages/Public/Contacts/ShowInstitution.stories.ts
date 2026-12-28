@@ -4,14 +4,34 @@ import type { Component } from 'vue';
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { curatorContacts, curatorSections, dutyTypeTabs, longInstitutionDescription, manyMeetingYears, meetingYears, repInstitution, unitOffice } from '@/mocks/publicDirectoryFixtures';
+import {
+  curatorContacts,
+  curatorSections,
+  dutyTypeTabs,
+  longInstitutionDescription,
+  manyMeetingYears,
+  meetingYears,
+  repInstitution,
+  unitOffice,
+} from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
 import ShowInstitution from './ShowInstitution.vue';
 
-const states = ['full', 'curators', 'board', 'noContacts', 'longDescription', 'manyMeetings', 'oneMeeting', 'manyPeople', 'noPhoto', 'representativeBody'] as const;
-type State = typeof states[number];
+const states = [
+  'full',
+  'curators',
+  'board',
+  'noContacts',
+  'longDescription',
+  'manyMeetings',
+  'oneMeeting',
+  'manyPeople',
+  'noPhoto',
+  'representativeBody',
+] as const;
+type State = (typeof states)[number];
 const page = publicPage({ component: 'Public/Contacts/ShowInstitution', tenant: 'unit' });
 const board = { name: 'VU SA MIF valdyba', url: '/lt/kontaktai/mif-valdyba' };
 const studentRepFormInfo = {
@@ -21,7 +41,7 @@ const studentRepFormInfo = {
 };
 const boardContacts = curatorContacts.map((person, index) => ({
   ...person,
-  duties: person.duties.slice(0, 1).map(duty => ({
+  duties: person.duties.slice(0, 1).map((duty) => ({
     ...duty,
     id: 'mif-valdybos-narys',
     name: index === 0 ? 'Valdybos narė' : 'Valdybos narys',
@@ -54,16 +74,27 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 
       return {
         institution: isBody ? repInstitution : office,
-        contacts: {
-          noContacts: [],
-          board: boardContacts,
-          manyPeople: [0, 1, 2].flatMap(round => curatorContacts.map(person => ({ ...person, id: `${person.id}-${round}` }))),
-          representativeBody: curatorContacts.slice(1),
-        }[state as string] ?? curatorContacts,
+        contacts:
+          {
+            noContacts: [],
+            board: boardContacts,
+            manyPeople: [0, 1, 2].flatMap((round) =>
+              curatorContacts.map((person) => ({ ...person, id: `${person.id}-${round}` })),
+            ),
+            representativeBody: curatorContacts.slice(1),
+          }[state as string] ?? curatorContacts,
         dutyTypeTabs: isBody ? [] : dutyTypeTabs,
-        activeDutyTypeTab: state === 'curators' ? 'kuratoriai' : state === 'board' ? 'valdyba' : 'all',
+        activeDutyTypeTab:
+          state === 'curators' ? 'kuratoriai' : state === 'board' ? 'valdyba' : 'all',
         curatorSections: state === 'curators' ? curatorSections : null,
-        meetingYears: state === 'noContacts' ? [] : state === 'manyMeetings' ? manyMeetingYears : state === 'oneMeeting' ? meetingYears.slice(0, 1) : meetingYears,
+        meetingYears:
+          state === 'noContacts'
+            ? []
+            : state === 'manyMeetings'
+              ? manyMeetingYears
+              : state === 'oneMeeting'
+                ? meetingYears.slice(0, 1)
+                : meetingYears,
         studentRepFormInfo: state === 'noContacts' ? studentRepFormInfo : null,
         board: state === 'board' ? board : null,
       };

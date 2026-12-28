@@ -26,15 +26,19 @@
         @keydown.esc.stop.prevent="$emit('cancel')"
       />
       <p class="text-xs text-muted-foreground">
-        {{ hasSelectedText ? $t('rich-content.link_text_editing') : $t('rich-content.link_text_fallback_url') }}
+        {{
+          hasSelectedText
+            ? $t('rich-content.link_text_editing')
+            : $t('rich-content.link_text_fallback_url')
+        }}
       </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, useId } from 'vue';
 
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';

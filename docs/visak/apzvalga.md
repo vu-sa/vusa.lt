@@ -27,7 +27,7 @@ tests:
 # Apžvalga
 
 **ViSAK → Apžvalga** (`/mano/dashboard/atstovavimas`) yra studento atstovo darbo pradžia. Ji
-atsako į klausimą: *kurioms mano institucijoms reikia dėmesio ir kada kitas posėdis?* Puslapis
+atsako į klausimą: _kurioms mano institucijoms reikia dėmesio ir kada kitas posėdis?_ Puslapis
 **asmeninis**: kiekvienas mato savo institucijas, savo posėdžius ir savo užduotis, nepriklausomai
 nuo atsakomybių. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/padaliniai).
 
@@ -56,15 +56,15 @@ pranešimo apie veiklą.
 
 Būsena nustatoma taip (tikrinama iš eilės, galioja pirmoji tinkanti):
 
-| Būsena | Kada |
-|---|---|
-| **Suplanuotas posėdis** | Institucija turi būsimą posėdį |
-| **Apie veiklą pranešta** | Šiandien galioja pranešimas apie veiklą (pvz., kad posėdžių nebus per sesiją) |
-| **Aktyvi** | Nuo paskutinio posėdžio praėjo mažiau nei 80 % periodiškumo |
-| **Artėja terminas** | Nuo paskutinio posėdžio praėjo bent 80 %, bet ne daugiau nei visas periodiškumas |
+| Būsena                            | Kada                                                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Suplanuotas posėdis**           | Institucija turi būsimą posėdį                                                                                 |
+| **Apie veiklą pranešta**          | Šiandien galioja pranešimas apie veiklą (pvz., kad posėdžių nebus per sesiją)                                  |
+| **Aktyvi**                        | Nuo paskutinio posėdžio praėjo mažiau nei 80 % periodiškumo                                                    |
+| **Artėja terminas**               | Nuo paskutinio posėdžio praėjo bent 80 %, bet ne daugiau nei visas periodiškumas                               |
 | **Pranešimo laikotarpis baigėsi** | Posėdis jau per senas arba jo nėra, o nuo dienos po pranešimo pabaigos praėjo ne daugiau nei pusė periodiškumo |
-| **Vėluoja** | Yra ankstesnių posėdžių ar pasibaigusių pranešimų, bet nei posėdis, nei pranešimas jau nepadengia šiandienos |
-| **Nėra veiklos** | Institucija neturi nė vieno praėjusio posėdžio ar pasibaigusio pranešimo |
+| **Vėluoja**                       | Yra ankstesnių posėdžių ar pasibaigusių pranešimų, bet nei posėdis, nei pranešimas jau nepadengia šiandienos   |
+| **Nėra veiklos**                  | Institucija neturi nė vieno praėjusio posėdžio ar pasibaigusio pranešimo                                       |
 
 Dar galiojantis posėdžio terminas turi pirmenybę prieš pasibaigusį pranešimą. Pasibaigęs
 pranešimas nesuteikia būklės **Aktyvi**: jo laikotarpis yra pusė periodiškumo, suapvalinta į didesnę
@@ -165,11 +165,11 @@ Pirmą kartą atsidarius puslapį, trumpas turas parodo pagrindines jo dalis.
 Apžvalgą atidaryti gali **kiekvienas** prisijungęs narys. Rodomą informaciją lemia ne atsakomybė, o tai, kokias
 pareigas eini:
 
-| | Studentų atstovas | Koordinatorius | Narys be institucijų |
-|---|---|---|---|
-| Tavo institucijos ir jų būsenos | Savo institucijų | Savo institucijų | Tuščia |
-| Artimiausi posėdžiai | Savo ir sekamų institucijų | Savo ir sekamų institucijų | Tik sekamų |
-| Tavo koordinatorius | Savo padalinio koordinatorius | Kiti koordinatoriai, jei yra | – |
+|                                 | Studentų atstovas             | Koordinatorius               | Narys be institucijų |
+| ------------------------------- | ----------------------------- | ---------------------------- | -------------------- |
+| Tavo institucijos ir jų būsenos | Savo institucijų              | Savo institucijų             | Tuščia               |
+| Artimiausi posėdžiai            | Savo ir sekamų institucijų    | Savo ir sekamų institucijų   | Tik sekamų           |
+| Tavo koordinatorius             | Savo padalinio koordinatorius | Kiti koordinatoriai, jei yra | –                    |
 
 Viso padalinio duomenys (visų institucijų būsenos, atstovų aktyvumas) yra
 [Padalinių apžvalgoje](/visak/padaliniai).

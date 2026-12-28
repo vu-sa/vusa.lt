@@ -4,7 +4,11 @@ import { computed, onMounted, ref, toValue, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
-import type { UnwrapRefCarouselApi as CarouselApi, CarouselEmits, CarouselProps } from './interface';
+import type {
+  UnwrapRefCarouselApi as CarouselApi,
+  CarouselEmits,
+  CarouselProps,
+} from './interface';
 
 const [useProvideCarousel, useInjectCarousel] = createInjectionState(
   (props: CarouselProps, emits: CarouselEmits) => {
@@ -12,15 +16,19 @@ const [useProvideCarousel, useInjectCarousel] = createInjectionState(
     const orientation = computed(() => props.orientation);
     const options = computed(() => ({
       ...toValue(props.opts),
-      axis: props.orientation === 'horizontal' ? 'x' as const : 'y' as const,
+      axis: props.orientation === 'horizontal' ? ('x' as const) : ('y' as const),
       ...(isReducedMotion.value ? { duration: 0, dragFree: false } : {}),
     }));
     const plugins = computed(() => toValue(props.plugins) ?? []);
     const [emblaNode, emblaApi] = emblaCarouselVue(options, plugins);
 
-    watch(isReducedMotion, (reduced) => {
-      if (reduced) emblaApi.value?.scrollTo(emblaApi.value.selectedScrollSnap(), true);
-    }, { flush: 'post' });
+    watch(
+      isReducedMotion,
+      (reduced) => {
+        if (reduced) emblaApi.value?.scrollTo(emblaApi.value.selectedScrollSnap(), true);
+      },
+      { flush: 'post' },
+    );
 
     function scrollPrev() {
       emblaApi.value?.scrollPrev(isReducedMotion.value);
@@ -38,8 +46,7 @@ const [useProvideCarousel, useInjectCarousel] = createInjectionState(
     }
 
     onMounted(() => {
-      if (!emblaApi.value)
-        return;
+      if (!emblaApi.value) return;
 
       emblaApi.value?.on('init', onSelect);
       emblaApi.value?.on('reInit', onSelect);
@@ -50,15 +57,22 @@ const [useProvideCarousel, useInjectCarousel] = createInjectionState(
       emits('init-api', emblaApi.value);
     });
 
-    return { carouselRef: emblaNode, carouselApi: emblaApi, canScrollPrev, canScrollNext, scrollPrev, scrollNext, orientation };
+    return {
+      carouselRef: emblaNode,
+      carouselApi: emblaApi,
+      canScrollPrev,
+      canScrollNext,
+      scrollPrev,
+      scrollNext,
+      orientation,
+    };
   },
 );
 
 function useCarousel() {
   const carouselState = useInjectCarousel();
 
-  if (!carouselState)
-    throw new Error('useCarousel must be used within a <Carousel />');
+  if (!carouselState) throw new Error('useCarousel must be used within a <Carousel />');
 
   return carouselState;
 }

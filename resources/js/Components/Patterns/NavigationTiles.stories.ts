@@ -5,12 +5,42 @@ import preview from '#storybook/preview';
 import NavigationTiles from './NavigationTiles.vue';
 
 const svetaine = [
-  { key: 'puslapiai', href: '#', label: 'Puslapiai', description: 'Svetainės tekstai ir jų struktūra', icon: FileText },
-  { key: 'naujienos', href: '#', label: 'Naujienos', description: 'Straipsniai ir pranešimai svetainėje', icon: Newspaper },
-  { key: 'kalendorius', href: '#', label: 'Kalendorius', description: 'Renginiai ir jų anonsai', icon: Calendar },
-  { key: 'baneriai', href: '#', label: 'Baneriai', description: 'Partnerių ir akcijų baneriai', icon: Megaphone },
+  {
+    key: 'puslapiai',
+    href: '#',
+    label: 'Puslapiai',
+    description: 'Svetainės tekstai ir jų struktūra',
+    icon: FileText,
+  },
+  {
+    key: 'naujienos',
+    href: '#',
+    label: 'Naujienos',
+    description: 'Straipsniai ir pranešimai svetainėje',
+    icon: Newspaper,
+  },
+  {
+    key: 'kalendorius',
+    href: '#',
+    label: 'Kalendorius',
+    description: 'Renginiai ir jų anonsai',
+    icon: Calendar,
+  },
+  {
+    key: 'baneriai',
+    href: '#',
+    label: 'Baneriai',
+    description: 'Partnerių ir akcijų baneriai',
+    icon: Megaphone,
+  },
   { key: 'zymos', href: '#', label: 'Žymos', description: 'Naujienų ir turinio žymos', icon: Tags },
-  { key: 'failai', href: '#', label: 'Failai', description: 'Nuotraukos ir svetainės failai', icon: Folder },
+  {
+    key: 'failai',
+    href: '#',
+    label: 'Failai',
+    description: 'Nuotraukos ir svetainės failai',
+    icon: Folder,
+  },
 ];
 
 /** Ruled destination grid used in All Sections, workspace overviews, and quick access. */

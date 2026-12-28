@@ -1,3 +1,4 @@
+import * as d3 from 'd3';
 /**
  * useDragSelection - Shift+drag to create check-in periods
  *
@@ -6,7 +7,6 @@
  * rectangle is shown and on mouseup, a check-in creation event is emitted.
  */
 import { ref, getCurrentScope, onScopeDispose, type Ref, type ComputedRef } from 'vue';
-import * as d3 from 'd3';
 
 export interface DragSelectionState {
   /** Whether currently dragging */
@@ -42,7 +42,11 @@ export interface DragSelectionOptions {
 
 export interface DragSelectionCallbacks {
   /** Called when drag selection completes successfully */
-  onDragComplete?: (payload: { institution_id: string | number; startDate: Date; endDate: Date }) => void;
+  onDragComplete?: (payload: {
+    institution_id: string | number;
+    startDate: Date;
+    endDate: Date;
+  }) => void;
 }
 
 /**
@@ -178,10 +182,17 @@ export function useDragSelection(
     document.removeEventListener('keyup', handleKeyUp);
 
     // If we were actually dragging (threshold met), emit the event
-    if (state.value.isDragging && state.value.startDate && state.value.endDate && state.value.institutionId !== null) {
+    if (
+      state.value.isDragging &&
+      state.value.startDate &&
+      state.value.endDate &&
+      state.value.institutionId !== null
+    ) {
       // Ensure dates are in correct order
-      const start = state.value.startDate < state.value.endDate ? state.value.startDate : state.value.endDate;
-      const end = state.value.startDate < state.value.endDate ? state.value.endDate : state.value.startDate;
+      const start =
+        state.value.startDate < state.value.endDate ? state.value.startDate : state.value.endDate;
+      const end =
+        state.value.startDate < state.value.endDate ? state.value.endDate : state.value.startDate;
 
       callbacks.onDragComplete?.({
         institution_id: state.value.institutionId,

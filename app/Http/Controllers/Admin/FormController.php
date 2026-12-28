@@ -83,8 +83,6 @@ class FormController extends AdminController
 
         $this->appendForceDeleteBlockedReason($forms->getCollection(), $request);
 
-        $sorting = $request->getSorting();
-
         return Inertia::render('Admin/Forms/IndexForm', [
             'forms' => [
                 'data' => FormPresenter::tableRows($forms->getCollection(), $user, $this->registrationVisibility),
@@ -97,8 +95,6 @@ class FormController extends AdminController
                     'to' => $forms->lastItem(),
                 ],
             ],
-            'filters' => $request->getFilters(),
-            'sorting' => $sorting,
             'showDeleted' => $request->getShowDeleted(),
             'deletedCount' => $deletedCount,
             'can' => [

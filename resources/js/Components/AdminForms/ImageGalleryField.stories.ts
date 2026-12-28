@@ -1,8 +1,8 @@
 import { expect, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
 
-import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import ImageGalleryField from './ImageGalleryField.vue';
 
@@ -25,7 +25,7 @@ const meta = preview.meta({
 export default meta;
 
 export const Editable = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: { ImageGalleryField },
     setup() {
       const existing = ref([...args.existing]);
@@ -35,7 +35,8 @@ export const Editable = meta.story({
 
       return { args, existing, files: ref<File[]>([]), remove };
     },
-    template: '<div class="max-w-2xl"><ImageGalleryField v-bind="args" v-model:files="files" :existing="existing" @remove:existing="remove" /></div>',
+    template:
+      '<div class="max-w-2xl"><ImageGalleryField v-bind="args" v-model:files="files" :existing="existing" @remove:existing="remove" /></div>',
   }),
 });
 
@@ -52,7 +53,10 @@ export const AddAndRemove = Editable.extend({
     await expect(canvas.queryByRole('img', { name: 'Pirma nuotrauka' })).not.toBeInTheDocument();
 
     const photo = await (await fetch('/images/placeholders/foto4.jpg')).blob();
-    await userEvent.upload(canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!, new File([photo], 'nauja.jpg', { type: 'image/jpeg' }));
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!,
+      new File([photo], 'nauja.jpg', { type: 'image/jpeg' }),
+    );
     await expect(await canvas.findByRole('img', { name: 'nauja.jpg' })).toBeVisible();
     await expect(canvas.getByText('Neišsaugota')).toBeVisible();
     await expect(canvas.queryByRole('img', { name: 'Pirma nuotrauka' })).not.toBeInTheDocument();

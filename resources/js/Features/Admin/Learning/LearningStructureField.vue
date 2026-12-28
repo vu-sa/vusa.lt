@@ -13,7 +13,7 @@
         v-model:node="place.node"
         :index
         :locale
-        :taken="places.map(other => other.graph)"
+        :taken="places.map((other) => other.graph)"
         :error="errors[`structure.${index}.node`] || errors[`structure.${index}.graph`]"
         @remove="places.splice(index, 1)"
       />
@@ -33,12 +33,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Plus } from '@lucide/vue';
+import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { Button } from '@/Components/ui/button';
 import { graphRegistry } from '@/Components/StructureGraph/registry';
+import { Button } from '@/Components/ui/button';
 
 import LearningStructurePlace from './LearningStructurePlace.vue';
 
@@ -60,5 +60,9 @@ const keyOf = (place: LearningStructureDraft): number => {
   if (!keys.has(place)) keys.set(place, nextKey++);
   return keys.get(place)!;
 };
-const free = computed(() => graphRegistry.map(entry => entry.key).filter(key => !places.value.some(place => place.graph === key)));
+const free = computed(() =>
+  graphRegistry
+    .map((entry) => entry.key)
+    .filter((key) => !places.value.some((place) => place.graph === key)),
+);
 </script>

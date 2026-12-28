@@ -8,11 +8,17 @@ paths:
 ## What blocks a pull request
 | Check | Covers |
 |---|---|
-| `npm run typecheck:ratchet` | new type errors (AGENTS.md, "Development Commands") |
-| `npm run lint:boundaries` | the rules in `eslint.boundaries.config.mjs`: import tiers, HTTP calls, admin styling, form buttons, icon sets, `v-html` comments, width queries, native date inputs, Inertia mocks |
+| `npx vp run typecheck` | new type errors (AGENTS.md, "Development Commands") |
+| `npx vp run lint` | Oxlint (`lint.config.ts`) and ESLint (`eslint.config.mjs`): promises, unused code, import tiers, HTTP calls, untranslated text, unused props and events, tests without assertions, admin styling, form buttons, icon sets, `v-html` comments, width queries, native date inputs, Inertia mocks |
+| `npx vp fmt --check` | Oxfmt (`fmt.config.ts`) over TS, Vue, CSS, Markdown, JSON and YAML, not agent docs |
 | Vitest and Storybook | specs reached by the change, and every story with its accessibility check |
 
-Every other ESLint finding is advisory. A new rule with no findings joins the blocking list.
+Bump `vite-plus` together with its `vite` and `vitest` overrides in `package.json`.
+
+## Adding and removing lint rules
+Add a rule only when the mistake happened twice (once for security or lost data), types, tests and the formatter miss it, and most reports are worth fixing. It blocks from day one, existing cases fixed; no warnings. A custom rule is only for what is ours alone; its message says what to do instead.
+Remove one disabled more than obeyed, covered elsewhere, or with its target gone. Review at linter upgrades.
+A page prop nothing reads goes from the controller too: undeclared, it lands in the HTML.
 
 ## One HTTP convention
 - JSON calls to our own endpoints → `useApi` (reactive read), `useApiMutation` (one fixed action) or `apiRequest()` (imperative: any URL, concurrent, `FormData`, `keepalive`, status-aware) from `@/Composables/useApi`.

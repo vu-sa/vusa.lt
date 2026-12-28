@@ -16,7 +16,9 @@ interface BackgroundArgs {
   wind: number;
 }
 
-const defaults = usePage().props as Record<string, unknown> & { auth: { user: Record<string, unknown> } };
+const defaults = usePage().props as Record<string, unknown> & {
+  auth: { user: Record<string, unknown> };
+};
 
 const Host = defineComponent({
   components: { AppBackground },
@@ -26,7 +28,10 @@ const Host = defineComponent({
     const props = {
       ...defaults,
       season: null,
-      auth: { ...defaults.auth, user: { ...defaults.auth.user, ui_preferences: { background, precipitation } } },
+      auth: {
+        ...defaults.auth,
+        user: { ...defaults.auth.user, ui_preferences: { background, precipitation } },
+      },
     };
     usePage.mockImplementation(() => ({ props }));
     const api = stubApi({
@@ -72,16 +77,34 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
   // Draws its own background.
   globals: { surface: 'admin', background: 'plain' },
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '420px' } } },
-  args: { background: 'winter', precipitation: 'weather', condition: 'snow', strength: 2, cloudCover: 60, wind: 4 },
+  args: {
+    background: 'winter',
+    precipitation: 'weather',
+    condition: 'snow',
+    strength: 2,
+    cloudCover: 60,
+    wind: 4,
+  },
   argTypes: {
     background: { control: 'inline-radio', options: ['auto', 'plain', 'winter'] },
     precipitation: { control: 'inline-radio', options: ['off', 'weather', 'snow'] },
-    condition: { control: 'inline-radio', options: ['clear', 'cloudy', 'rain', 'snow'], description: 'The weather in the city now' },
-    strength: { control: 'inline-radio', options: [1, 2, 3], description: 'Light, moderate or heavy rain or snow' },
-    cloudCover: { control: { type: 'range', min: 0, max: 100, step: 5 }, description: '% of the sky' },
+    condition: {
+      control: 'inline-radio',
+      options: ['clear', 'cloudy', 'rain', 'snow'],
+      description: 'The weather in the city now',
+    },
+    strength: {
+      control: 'inline-radio',
+      options: [1, 2, 3],
+      description: 'Light, moderate or heavy rain or snow',
+    },
+    cloudCover: {
+      control: { type: 'range', min: 0, max: 100, step: 5 },
+      description: '% of the sky',
+    },
     wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'm/s' },
   },
-  render: args => ({
+  render: (args) => ({
     components: { Host },
     setup: () => ({ args }),
     template: `
@@ -102,7 +125,9 @@ export const Rain = meta.story({ args: { condition: 'rain' } });
 export const Clear = meta.story({ args: { condition: 'clear', cloudCover: 0 } });
 
 /** Snow without a break, though the sky is clear. */
-export const AlwaysSnowing = meta.story({ args: { condition: 'clear', cloudCover: 10, precipitation: 'snow' } });
+export const AlwaysSnowing = meta.story({
+  args: { condition: 'clear', cloudCover: 10, precipitation: 'snow' },
+});
 
 /** Nothing falls on plain paper, even while it snows outside. */
 export const Plain = meta.story({ args: { background: 'plain' } });

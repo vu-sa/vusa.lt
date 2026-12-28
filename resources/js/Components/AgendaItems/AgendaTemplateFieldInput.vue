@@ -7,8 +7,22 @@
     :placeholder="$t('Pasirink')"
     :error
   />
-  <Input v-else-if="field.kind === 'text'" :id v-model="value" :placeholder="field.example ?? undefined" :maxlength="field.max_length ?? undefined" autocomplete="off" />
-  <Textarea v-else :id v-model="value" :placeholder="field.example ?? undefined" :rows="field.group ? 4 : 3" :maxlength="field.max_length ?? undefined" />
+  <Input
+    v-else-if="field.kind === 'text'"
+    :id
+    v-model="value"
+    :placeholder="field.example ?? undefined"
+    :maxlength="field.max_length ?? undefined"
+    autocomplete="off"
+  />
+  <Textarea
+    v-else
+    :id
+    v-model="value"
+    :placeholder="field.example ?? undefined"
+    :rows="field.group ? 4 : 3"
+    :maxlength="field.max_length ?? undefined"
+  />
 </template>
 
 <script setup lang="ts">
@@ -31,6 +45,8 @@ const model = defineModel<string | null>({ required: true });
 
 const value = computed<string | number>({
   get: () => model.value ?? '',
-  set: (next) => { model.value = next === '' || next === null || next === undefined ? null : String(next); },
+  set: (next) => {
+    model.value = next === '' || next === null || next === undefined ? null : String(next);
+  },
 });
 </script>

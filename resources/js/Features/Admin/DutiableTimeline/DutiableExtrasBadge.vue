@@ -31,7 +31,7 @@
               :src="entry.value"
               class="size-20 object-cover"
               alt=""
-            >
+            />
             <template v-else>
               {{ entry.value }}
             </template>
@@ -43,22 +43,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { AtSign, GraduationCap, Image, Languages, Tag, Text, Users } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, type Component } from 'vue';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/Components/ui/tooltip';
 import { studyLanguagesLabel } from '@/Utils/studyLanguages';
 
 import type { ParsedRow } from './types';
 
-const props = withDefaults(defineProps<{
-  extras: ParsedRow['extras'];
-  /** Keys the caller already shows in full, so the icon does not repeat them. */
-  omit?: string[];
-}>(), {
-  omit: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    extras: ParsedRow['extras'];
+    /** Keys the caller already shows in full, so the icon does not repeat them. */
+    omit?: string[];
+  }>(),
+  {
+    omit: () => [],
+  },
+);
 
 /** Long prose would make the tooltip a wall; the point is "there is something here". */
 const DESCRIPTION_PREVIEW = 160;
@@ -75,24 +78,39 @@ const entries = computed<ExtraEntry[]>(() => {
 
   if (!extras) return [];
 
-  return ([
-    { key: 'email', icon: AtSign, kind: 'text', value: extras.email },
-    { key: 'study_program', icon: GraduationCap, kind: 'text', value: extras.study_program },
-    { key: 'languages', icon: Languages, kind: 'text', value: extras.languages ? studyLanguagesLabel(extras.languages) : undefined },
-    { key: 'study_program_note', icon: Users, kind: 'text', value: extras.study_program_note },
-    { key: 'photo', icon: Image, kind: 'image', value: extras.photo },
-    { key: 'original_duty_name', icon: Tag, kind: 'text', value: extras.original_duty_name ? $t('dutiables.timeline.extras.original_duty_name_set') : undefined },
-    {
-      key: 'description',
-      icon: Text,
-      kind: 'text',
-      value: extras.description
-        ? extras.description.slice(0, DESCRIPTION_PREVIEW) + (extras.description.length > DESCRIPTION_PREVIEW ? '…' : '')
-        : undefined,
-    },
-  ] as Array<Omit<ExtraEntry, 'value'> & { value: string | undefined }>)
-    .filter((entry): entry is ExtraEntry => entry.value !== undefined
-      && entry.value !== ''
-      && !props.omit.includes(entry.key));
+  return (
+    [
+      { key: 'email', icon: AtSign, kind: 'text', value: extras.email },
+      { key: 'study_program', icon: GraduationCap, kind: 'text', value: extras.study_program },
+      {
+        key: 'languages',
+        icon: Languages,
+        kind: 'text',
+        value: extras.languages ? studyLanguagesLabel(extras.languages) : undefined,
+      },
+      { key: 'study_program_note', icon: Users, kind: 'text', value: extras.study_program_note },
+      { key: 'photo', icon: Image, kind: 'image', value: extras.photo },
+      {
+        key: 'original_duty_name',
+        icon: Tag,
+        kind: 'text',
+        value: extras.original_duty_name
+          ? $t('dutiables.timeline.extras.original_duty_name_set')
+          : undefined,
+      },
+      {
+        key: 'description',
+        icon: Text,
+        kind: 'text',
+        value: extras.description
+          ? extras.description.slice(0, DESCRIPTION_PREVIEW) +
+            (extras.description.length > DESCRIPTION_PREVIEW ? '…' : '')
+          : undefined,
+      },
+    ] as Array<Omit<ExtraEntry, 'value'> & { value: string | undefined }>
+  ).filter(
+    (entry): entry is ExtraEntry =>
+      entry.value !== undefined && entry.value !== '' && !props.omit.includes(entry.key),
+  );
 });
 </script>

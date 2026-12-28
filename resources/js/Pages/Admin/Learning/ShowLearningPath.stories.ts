@@ -16,7 +16,10 @@ import ShowLearningPath from './ShowLearningPath.vue';
 
 type State = 'populated' | 'setupDone' | 'empty';
 
-const setupDone = { ...learningPathData, setup: learningPathData.setup.map(step => ({ ...step, state: 'done' as const })) };
+const setupDone = {
+  ...learningPathData,
+  setup: learningPathData.setup.map((step) => ({ ...step, state: 'done' as const })),
+};
 
 /**
  * Student representatives follow this staged learning path across their term, with assigned Wiki reading and meeting-preparation checklists.
@@ -34,7 +37,12 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   args: { state: 'populated' },
   render: renderPage<{ state: State }>(ShowLearningPath, {
     props: ({ state }) => ({
-      path: state === 'empty' ? emptyLearningPathData : state === 'setupDone' ? setupDone : learningPathData,
+      path:
+        state === 'empty'
+          ? emptyLearningPathData
+          : state === 'setupDone'
+            ? setupDone
+            : learningPathData,
       reading: state === 'empty' ? { items: [], selfLearned: [] } : knowledgeReading,
       coordinators: learningCoordinators,
     }),
@@ -52,7 +60,11 @@ export const SetupDone = meta.story({
     const trigger = await canvas.findByRole('button', { name: /pasiruošk mano vu sa/i });
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(trigger);
-    await waitFor(() => expect(canvasElement.querySelectorAll('[data-slot="learning-setup"] [data-step]')).toHaveLength(3));
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll('[data-slot="learning-setup"] [data-step]'),
+      ).toHaveLength(3),
+    );
   },
 });
 export const Empty = meta.story({ args: { state: 'empty' } });

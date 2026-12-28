@@ -3,7 +3,6 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { defineComponent, h, onBeforeUnmount, ref, type Component } from 'vue';
 
 import preview from '#storybook/preview';
-import FilesIndex from '@/Pages/Admin/Files/Index.vue';
 import {
   collectionStory,
   emptyFileFolder,
@@ -20,9 +19,17 @@ import {
 import { router } from '@/mocks/inertia.storybook';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
+import FilesIndex from '@/Pages/Admin/Files/Index.vue';
 
 const FilesPage = defineComponent({
-  props: { folder: { type: String, required: true }, reader: Boolean, pending: Boolean, table: Boolean, manyFolders: Boolean, manyFiles: Boolean },
+  props: {
+    folder: { type: String, required: true },
+    reader: Boolean,
+    pending: Boolean,
+    table: Boolean,
+    manyFolders: Boolean,
+    manyFiles: Boolean,
+  },
   setup(props) {
     const path = ref(props.folder);
     const originalGet = router.get;
@@ -42,12 +49,14 @@ const FilesPage = defineComponent({
       router.get = originalGet;
     });
 
-    return () => h(FilesIndex, {
-      path: path.value,
-      files: props.manyFiles && path.value === fileRoot ? manyFileRows : filesIn(path.value),
-      directories: path.value === fileRoot ? (props.manyFolders ? manyFileFolders : fileFolders) : [],
-      abilities: fileAbilities(!props.reader),
-    });
+    return () =>
+      h(FilesIndex, {
+        path: path.value,
+        files: props.manyFiles && path.value === fileRoot ? manyFileRows : filesIn(path.value),
+        directories:
+          path.value === fileRoot ? (props.manyFolders ? manyFileFolders : fileFolders) : [],
+        abilities: fileAbilities(!props.reader),
+      });
   },
 });
 
@@ -74,7 +83,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     query: () => ({}),
-    props: state => ({
+    props: (state) => ({
       folder: state === 'empty' ? emptyFileFolder : fileRoot,
       reader: state === 'reader',
       pending: state === 'loading',
@@ -117,7 +126,9 @@ export const Selection = meta.story({
 
     const canvas = within(canvasElement);
     for (const file of fileRows.slice(0, 2)) {
-      const checkbox = await canvas.findByRole('checkbox', { name: trans('files.ui.check', { name: file.name }) });
+      const checkbox = await canvas.findByRole('checkbox', {
+        name: trans('files.ui.check', { name: file.name }),
+      });
       await userEvent.click(checkbox);
     }
     const bar = await canvas.findByRole('region', { name: trans('files.ui.checked') });
@@ -132,7 +143,11 @@ export const Preview = meta.story({
     const canvas = within(canvasElement);
     const file = fileRows[0]!;
     await userEvent.hover(await canvas.findByRole('button', { name: new RegExp(`^${file.name}`) }));
-    await userEvent.click(await canvas.findByRole('button', { name: trans('files.ui.preview_name', { name: file.name }) }));
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: trans('files.ui.preview_name', { name: file.name }),
+      }),
+    );
     const dialog = within(await screen.findByRole('dialog'));
     const picture = await dialog.findByRole('img', { name: file.name });
     await waitFor(() => expect(picture).toBeVisible());
@@ -150,7 +165,9 @@ export const UploadFailure = meta.story({
       if (!field?.accept.includes('.jpg')) throw new Error('Failų įkėlimo laukas dar neparuoštas.');
       return field;
     });
-    const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], 'skaityklos-nuotrauka.jpg', { type: 'image/jpeg' });
+    const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], 'skaityklos-nuotrauka.jpg', {
+      type: 'image/jpeg',
+    });
     await userEvent.upload(input, file);
     await userEvent.click(await canvas.findByRole('button', { name: 'Įkelti' }));
     const message = await screen.findByText(uploadError);
@@ -163,7 +180,9 @@ export const Properties = meta.story({
     if (inDocsFrame()) return;
 
     const file = fileRows[2]!;
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: new RegExp(`^${file.name}`) }));
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', { name: new RegExp(`^${file.name}`) }),
+    );
     await expect(await screen.findByRole('dialog', { name: file.name })).toBeVisible();
   },
 });

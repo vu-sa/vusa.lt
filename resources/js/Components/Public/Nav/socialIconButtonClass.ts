@@ -5,6 +5,7 @@
  * drift apart, and so the public.md "explicit dark: on every ui/ override" trap only has
  * to be paid off once.
  */
-export const socialIconButtonClass = 'size-10 border border-border text-foreground/70 transition-colors duration-200 '
-  + 'hover:border-brand hover:bg-transparent hover:text-brand '
-  + 'dark:hover:bg-transparent dark:hover:text-brand';
+export const socialIconButtonClass =
+  'size-10 border border-border text-foreground/70 transition-colors duration-200 ' +
+  'hover:border-brand hover:bg-transparent hover:text-brand ' +
+  'dark:hover:bg-transparent dark:hover:text-brand';

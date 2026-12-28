@@ -1,22 +1,32 @@
-import { computed, watch } from 'vue';
-import { useLocalStorage } from '@vueuse/core';
 import { usePage } from '@inertiajs/vue3';
+import { useLocalStorage } from '@vueuse/core';
+import { computed, watch } from 'vue';
 
+import type { DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import { useBaseSearch } from '@/Search/core/composables/useBaseSearch';
 import { createSearchReporter } from '@/Search/core/searchReporter';
 import { FilterUtils } from '@/Search/core/services/FilterUtils';
-import { DocumentSearchService } from '@/Search/public/DocumentSearchService';
+import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
 import { usePublicSearchService } from '@/Search/public/composables/usePublicSearchService';
+import { DocumentSearchService } from '@/Search/public/DocumentSearchService';
 import { readSearchParams, replaceSearchParams } from '@/Search/public/searchUrl';
-import type { DocumentEffectStatusValue, DocumentSearchFilters, DocumentSearchSort, DocumentFacet, DocumentSearchPreferences, DocumentSearchController } from '@/Types/DocumentSearchTypes';
-
+import type {
+  DocumentEffectStatusValue,
+  DocumentSearchFilters,
+  DocumentSearchSort,
+  DocumentFacet,
+  DocumentSearchPreferences,
+} from '@/Types/DocumentSearchTypes';
 import type { PageProps } from '@/Types/index';
 
-export const useDocumentSearch = (): DocumentSearchController => {
-  const documentPreferences = useLocalStorage<DocumentSearchPreferences>('document-search-preferences', {
-    viewMode: 'list',
-    recentSearches: [],
-  });
+export const useDocumentSearch = () => {
+  const documentPreferences = useLocalStorage<DocumentSearchPreferences>(
+    'document-search-preferences',
+    {
+      viewMode: 'list',
+      recentSearches: [],
+    },
+  );
 
   // Default filters for document search. `effectStatuses: ['true', 'unknown']` hides
   // "Negalioja" documents by default — deselecting it (or clearing) reveals them.
@@ -45,7 +55,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
     }
   };
 
-  const baseSearch = useBaseSearch<DocumentSearchFilters, DocumentFacet, Record<string, unknown>>({
+  const baseSearch = useBaseSearch<DocumentSearchFilters, DocumentFacet, DocumentDisplayItem>({
     defaultFilters,
     searchService: null,
     filterKeyMapper,
@@ -55,12 +65,20 @@ export const useDocumentSearch = (): DocumentSearchController => {
     excludeFromFilterCount: ['sort', 'effectStatuses'],
   });
 
-  const page = usePage<PageProps & { importantContentTypes?: string[]; hasDocumentRecommendations?: boolean }>();
-  const { searchClient, initializeSearchClient } = usePublicSearchService(baseSearch, 'documents', (client, collection) =>
-    new DocumentSearchService(client, collection, {
-      importantContentTypes: page.props.importantContentTypes ?? [],
-      recommendationsUrl: page.props.hasDocumentRecommendations ? route('api.v1.documents.recommendations') : undefined,
-    }));
+  const page = usePage<
+    PageProps & { importantContentTypes?: string[]; hasDocumentRecommendations?: boolean }
+  >();
+  const { searchClient, initializeSearchClient } = usePublicSearchService(
+    baseSearch,
+    'documents',
+    (client: TypesenseClient<DocumentDisplayItem>, collection) =>
+      new DocumentSearchService(client, collection, {
+        importantContentTypes: page.props.importantContentTypes ?? [],
+        recommendationsUrl: page.props.hasDocumentRecommendations
+          ? route('api.v1.documents.recommendations')
+          : undefined,
+      }),
+  );
 
   const toggleTenant = (tenantShortname: string) => {
     const current = baseSearch.filters.value.tenants;
@@ -68,7 +86,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       ...baseSearch.filters.value,
       tenants: FilterUtils.toggleArrayValue(current, tenantShortname),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const toggleContentType = (contentType: string) => {
@@ -77,7 +95,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       ...baseSearch.filters.value,
       contentTypes: FilterUtils.toggleArrayValue(current, contentType),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const toggleLanguage = (language: string) => {
@@ -86,7 +104,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       ...baseSearch.filters.value,
       languages: FilterUtils.toggleArrayValue(current, language),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setDateRange = (dateRange: { from?: Date; to?: Date; preset?: string }) => {
@@ -98,7 +116,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
         preset: dateRange.preset as DocumentSearchFilters['dateRange']['preset'],
       },
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const hasQuery = computed(() => {
@@ -120,7 +138,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       ...baseSearch.filters.value,
       sort,
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   // Not mergedFacets: those fall back to the unsearched count when nothing expired matches.
@@ -137,7 +155,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       ...baseSearch.filters.value,
       effectStatuses: FilterUtils.toggleArrayValue(current, value),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const clearEffectStatuses = () => {
@@ -145,7 +163,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       ...baseSearch.filters.value,
       effectStatuses: [],
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setViewMode = (mode: 'list' | 'compact') => {
@@ -164,7 +182,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       // so "clear all" also reveals "Negalioja" documents.
       effectStatuses: [],
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const clearRecentSearches = () => {
@@ -173,7 +191,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
 
   const removeRecentSearch = (searchToRemove: string) => {
     documentPreferences.value.recentSearches = documentPreferences.value.recentSearches.filter(
-      s => s !== searchToRemove,
+      (s) => s !== searchToRemove,
     );
   };
 
@@ -236,15 +254,15 @@ export const useDocumentSearch = (): DocumentSearchController => {
       params.set('sort', filters.sort);
     }
     const effectStatuses = filters.effectStatuses ?? defaultEffectStatuses;
-    const isDefaultEffectStatuses = effectStatuses.length === defaultEffectStatuses.length
-      && defaultEffectStatuses.every(s => effectStatuses.includes(s));
+    const isDefaultEffectStatuses =
+      effectStatuses.length === defaultEffectStatuses.length &&
+      defaultEffectStatuses.every((s) => effectStatuses.includes(s));
     if (!isDefaultEffectStatuses) {
       if (effectStatuses.length === 0) {
         // Explicit marker for "no restriction" — an empty array wouldn't otherwise
         // round-trip through the URL (no params to append).
         params.set('status', 'all');
-      }
-      else {
+      } else {
         effectStatuses.forEach((status) => {
           params.append('status[]', status);
         });
@@ -313,8 +331,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
 
     if (params.get('status') === 'all') {
       filters.effectStatuses = [];
-    }
-    else {
+    } else {
       const statuses = parseArrayParam('status').filter(
         (s): s is DocumentEffectStatusValue => s === 'true' || s === 'false' || s === 'unknown',
       );
@@ -355,8 +372,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
       const query = baseSearch.filters.value.query.trim();
       if (query === '' || query === '*') {
         searchReporter.reset();
-      }
-      else if (!baseSearch.error.value) {
+      } else if (!baseSearch.error.value) {
         searchReporter.report(query, baseSearch.totalHits.value);
       }
     },

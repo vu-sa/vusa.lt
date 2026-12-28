@@ -1,13 +1,13 @@
-import { computed, ref, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 import { trans } from 'laravel-vue-i18n';
+import { computed, ref, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 
-import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { onPageRefresh } from '@/Composables/usePullToRefresh';
+import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { getFacetValueLabel } from '@/Search/admin/Config/collectionFacetConfig';
 import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
 
-import type { CollectionFacet, CollectionChip, TypesenseCollectionSource } from './types';
 import { PAGE_SIZE, useOptimisticOverlay } from './shared';
+import type { CollectionFacet, CollectionChip, TypesenseCollectionSource } from './types';
 
 interface TypesenseSourceOptions {
   collection: AdminCollection;
@@ -33,7 +33,9 @@ interface TypesenseSourceOptions {
   facetFields?: string[];
 }
 
-export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSourceOptions): TypesenseCollectionSource<T> {
+export function useTypesenseCollectionSource<T = unknown>(
+  options: TypesenseSourceOptions,
+): TypesenseCollectionSource<T> {
   const controller = useAdminCollectionSearch({
     collection: options.collection,
     rememberKey: options.rememberKey,
@@ -47,7 +49,8 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
     defaultFilters: options.defaultFilters,
   });
 
-  const labelOf = (field: string, value: string) => options.valueLabel?.(field, value) ?? getFacetValueLabel(field, value);
+  const labelOf = (field: string, value: string) =>
+    options.valueLabel?.(field, value) ?? getFacetValueLabel(field, value);
   const overlay = useOptimisticOverlay<T>();
 
   const hasSearched = ref(false);
@@ -65,27 +68,30 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
 
   const facets = computed<CollectionFacet[]>(() =>
     controller.facets.value
-      .filter(facet => facet.type === 'checkbox' || facet.type === 'year-pills')
-      .filter(facet => !options.facetFields || options.facetFields.includes(facet.field))
-      .map(facet => ({
+      .filter((facet) => facet.type === 'checkbox' || facet.type === 'year-pills')
+      .filter((facet) => !options.facetFields || options.facetFields.includes(facet.field))
+      .map((facet) => ({
         field: facet.field,
         remote: true,
         label: trans(facet.label),
         type: facet.type as CollectionFacet['type'],
-        values: facet.values.map(value => ({
+        values: facet.values.map((value) => ({
           value: value.value,
           label: labelOf(facet.field, value.value),
           count: value.count,
           isSelected: value.isSelected,
         })),
-      })));
+      })),
+  );
 
   const chips = computed<CollectionChip[]>(() => {
     const result: CollectionChip[] = [];
 
     for (const fieldConfig of controller.facetConfig.fields) {
       const raw = controller.filters.value[fieldConfig.field];
-      const values = (Array.isArray(raw) ? raw : raw === undefined || raw === '' ? [] : [raw]).map(String);
+      const values = (Array.isArray(raw) ? raw : raw === undefined || raw === '' ? [] : [raw]).map(
+        String,
+      );
 
       if (values.length === 0) {
         continue;
@@ -103,7 +109,12 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
         result.push({
           id: `${fieldConfig.field}:${value}`,
           label: `${label}: ${valueLabel}`,
-          facet: { field: fieldConfig.field, label, value: valueLabel, entityType: fieldConfig.entityType },
+          facet: {
+            field: fieldConfig.field,
+            label,
+            value: valueLabel,
+            entityType: fieldConfig.entityType,
+          },
         });
       }
     }
@@ -127,14 +138,18 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
   onPageRefresh(() => void controller.refresh());
 
   return {
-    directInstitutionIds: computed(() => controller.adminSearch.getDirectInstitutionIds(options.collection)),
+    directInstitutionIds: computed(() =>
+      controller.adminSearch.getDirectInstitutionIds(options.collection),
+    ),
     accessScope: computed(() => ({
       isSuperAdmin: controller.adminSearch.isSuperAdmin.value,
       tenantIds: controller.adminSearch.getCollectionTenantIds(options.collection),
       institutionIds: controller.adminSearch.getCollectionInstitutionIds(options.collection),
     })),
     items: computed(() => overlay.apply(controller.results.value as T[])),
-    total: computed(() => controller.totalHits.value - overlay.hiddenCount(controller.results.value as T[])),
+    total: computed(
+      () => controller.totalHits.value - overlay.hiddenCount(controller.results.value as T[]),
+    ),
     isLoading: controller.isSearching,
     isLoadingMore: controller.isLoadingMore,
     hasMore: controller.hasMoreResults,
@@ -146,9 +161,12 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
     chips,
     activeFilterCount: computed(() => chips.value.length),
     sortBy: controller.sortBy,
-    sortOptions: computed(() => controller.sortOptions.value.map(({ value, label }) => ({ value, label: trans(label) }))),
+    sortOptions: computed(() =>
+      controller.sortOptions.value.map(({ value, label }) => ({ value, label: trans(label) })),
+    ),
     search: controller.search,
-    toggleFilter: (field, value) => controller.toggleFilter(field, field.includes('year') ? Number(value) : value),
+    toggleFilter: (field, value) =>
+      controller.toggleFilter(field, field.includes('year') ? Number(value) : value),
     setFilter: controller.setFilter,
     clearFilters: controller.clearFilters,
     clearChip,

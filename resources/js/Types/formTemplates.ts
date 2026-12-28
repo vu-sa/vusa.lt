@@ -1,4 +1,7 @@
-export const calendarTemplate: Omit<App.Entities.Calendar, 'created_at' | 'updated_at' | 'registration_form_id' | 'tenant' | 'registration_form' | 'media'> = {
+export const calendarTemplate: Omit<
+  App.Entities.Calendar,
+  'created_at' | 'updated_at' | 'registration_form_id' | 'tenant' | 'registration_form' | 'media'
+> = {
   title: { lt: '', en: '' },
   permalink: { lt: '', en: '' },
   date: null,
@@ -30,17 +33,19 @@ export const formTemplate: Pick<
   tenant_id: null,
 };
 
-export const formFieldTemplate: Pick<App.Entities.FormField, 'label' | 'description' | 'default_value' | 'placeholder' | 'type' | 'subtype' | 'is_required'> & { option_source: null }
-  = {
-    label: { lt: '', en: '' },
-    description: { lt: '', en: '' },
-    default_value: { lt: '' },
-    placeholder: { lt: '' },
-    type: 'string',
-    subtype: null,
-    is_required: false,
-    option_source: null,
-  };
+export const formFieldTemplate: Pick<
+  App.Entities.FormField,
+  'label' | 'description' | 'default_value' | 'placeholder' | 'type' | 'subtype' | 'is_required'
+> & { option_source: null } = {
+  label: { lt: '', en: '' },
+  description: { lt: '', en: '' },
+  default_value: { lt: '' },
+  placeholder: { lt: '' },
+  type: 'string',
+  subtype: null,
+  is_required: false,
+  option_source: null,
+};
 
 export const newsTemplate = {
   title: '',
@@ -70,10 +75,7 @@ export const newsTemplate = {
   highlights: [],
 };
 
-export const tagTemplate: Pick<
-  App.Entities.Tag,
-  'name' | 'description' | 'alias' | 'is_topic'
-> = {
+export const tagTemplate: Pick<App.Entities.Tag, 'name' | 'description' | 'alias' | 'is_topic'> = {
   name: { lt: '', en: '' },
   description: { lt: '', en: '' },
   alias: '',

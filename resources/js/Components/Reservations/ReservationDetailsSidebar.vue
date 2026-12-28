@@ -16,7 +16,9 @@
       <div class="flex items-center justify-between gap-2">
         <p class="text-2xs u-caps text-muted-foreground">
           {{ $t('reservations.show.participants') }}
-          <span v-if="users.length" class="ml-1 font-normal tabular-nums">({{ users.length }})</span>
+          <span v-if="users.length" class="ml-1 font-normal tabular-nums"
+            >({{ users.length }})</span
+          >
         </p>
         <SectionHeaderAction
           v-if="canAddUsers"
@@ -60,27 +62,15 @@
           </div>
         </li>
       </ul>
-      <p v-else class="text-sm text-muted-foreground">
-        —
-      </p>
+      <p v-else class="text-sm text-muted-foreground">—</p>
     </div>
 
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-xs">
-      <a
-        :href="statusesHref"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="HELP_LINK_CLASS"
-      >
+      <a :href="statusesHref" target="_blank" rel="noopener noreferrer" :class="HELP_LINK_CLASS">
         <Info class="size-3.5" aria-hidden="true" />
         {{ $t('reservations.record.status_guide') }}
       </a>
-      <a
-        :href="rulesHref"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="HELP_LINK_CLASS"
-      >
+      <a :href="rulesHref" target="_blank" rel="noopener noreferrer" :class="HELP_LINK_CLASS">
         {{ $t('reservations.overview.rules') }}
       </a>
     </div>
@@ -89,9 +79,9 @@
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Info } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { SectionHeaderAction } from '@/Components/Patterns';
@@ -130,7 +120,8 @@ const statusesHref = useDocsHref('/rezervacijos/rezervacijos#busenos');
 const rulesHref = useDocsHref('/rezervacijos/rezervacijos#susitarimai');
 
 const dateSpan = computed(() =>
-  formatEventDateSpan(props.startTime, props.endTime, { locale: locale.value }));
+  formatEventDateSpan(props.startTime, props.endTime, { locale: locale.value }),
+);
 
 const durationLabel = computed(() => {
   const start = parseDate(props.startTime)?.getTime();
@@ -181,5 +172,8 @@ const nonOverdueTimingCue = computed<string | null>(() => {
 });
 
 const periodMeta = computed(() =>
-  [dateSpan.value.secondary, durationLabel.value, nonOverdueTimingCue.value].filter(Boolean).join(' · '));
+  [dateSpan.value.secondary, durationLabel.value, nonOverdueTimingCue.value]
+    .filter(Boolean)
+    .join(' · '),
+);
 </script>

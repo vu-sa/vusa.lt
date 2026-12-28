@@ -19,13 +19,17 @@
       <div class="space-y-10">
         <OverviewSection variant="home" :title="$t('Aprašymas')" :icon="FileText">
           <!-- v-html: sanitized on write (DutyType / InstitutionType::sanitizedHtmlTranslations) -->
-          <div v-if="description?.trim()" class="prose prose-sm dark:prose-invert max-w-none text-foreground" v-html="description" />
+          <div
+            v-if="description?.trim()"
+            class="prose prose-sm dark:prose-invert max-w-none text-foreground"
+            v-html="description"
+          />
           <p v-else class="text-sm text-muted-foreground">
             {{ $t('Aprašymo nėra.') }}
           </p>
           <dl class="grid gap-4 pt-2 sm:grid-cols-2">
             <div v-if="typeKind === 'institutionType'">
-              <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <dt class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 {{ $t('forms.fields.short_name') }}
               </dt>
               <dd class="mt-1 text-sm font-medium">
@@ -33,7 +37,7 @@
               </dd>
             </div>
             <div v-if="typeKind === 'institutionType'">
-              <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <dt class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 {{ $t('Techninė žymė') }}
               </dt>
               <dd class="mt-1 text-sm font-medium">
@@ -41,7 +45,7 @@
               </dd>
             </div>
             <div>
-              <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <dt class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 {{ $t('Tėvinis tipas') }}
               </dt>
               <dd class="mt-1 text-sm font-medium">
@@ -59,9 +63,16 @@
           content-ruled
           data-slot="type-responsible-duties"
         >
-          <CollectionRowList :items="responsibleDuties ?? []" :item-key="item => item.id" frame="panel">
+          <CollectionRowList
+            :items="responsibleDuties ?? []"
+            :item-key="(item) => item.id"
+            frame="panel"
+          >
             <template #default="{ item }">
-              <Link :href="route('duties.show', item.duty_id)" :class="[ROW_LINK_CLASS, 'flex-col justify-center']">
+              <Link
+                :href="route('duties.show', item.duty_id)"
+                :class="[ROW_LINK_CLASS, 'flex-col justify-center']"
+              >
                 <span class="text-sm font-medium"><InflectedDutyName :name="item.duty" /></span>
                 <span class="text-xs text-muted-foreground">{{ item.label }}</span>
               </Link>
@@ -71,13 +82,24 @@
       </div>
     </template>
     <template #models>
-      <OverviewSection variant="home" content-ruled :title="$t('Susieti įrašai')" :icon="Link2" :count="attachedModels.length">
+      <OverviewSection
+        variant="home"
+        content-ruled
+        :title="$t('Susieti įrašai')"
+        :icon="Link2"
+        :count="attachedModels.length"
+      >
         <template v-if="canManageAssignments && attachedModels.length" #actions>
           <Button variant="outline" size="sm" @click="openModels">
             {{ $t('Tvarkyti susietus įrašus') }}
           </Button>
         </template>
-        <CollectionRowList v-if="attachedModels.length" :items="attachedModels" :item-key="model => model.id" frame="panel">
+        <CollectionRowList
+          v-if="attachedModels.length"
+          :items="attachedModels"
+          :item-key="(model) => model.id"
+          frame="panel"
+        >
           <template #default="{ item: model }">
             <CollectionRow :class="[ROW_PADDING_CLASS, 'text-sm font-medium']">
               {{ model.name }}
@@ -111,14 +133,23 @@
         <p v-if="responsibilityGrants.length" class="text-xs text-muted-foreground">
           {{ $t('types.grants_hint') }}
         </p>
-        <CollectionRowList v-if="responsibilityGrants.length" :items="responsibilityGrants" :item-key="grant => grant.id" frame="panel">
+        <CollectionRowList
+          v-if="responsibilityGrants.length"
+          :items="responsibilityGrants"
+          :item-key="(grant) => grant.id"
+          frame="panel"
+        >
           <template #default="{ item: grant }">
             <div :class="[ROW_PADDING_CLASS, 'space-y-1 text-sm']" data-testid="type-grant-row">
               <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline">
                 {{ grant.title }}
               </Link>
               <span v-else class="font-medium">{{ grant.title }}</span>
-              <p v-if="grant.inherited_from" class="text-xs text-muted-foreground" data-testid="type-grant-inherited">
+              <p
+                v-if="grant.inherited_from"
+                class="text-xs text-muted-foreground"
+                data-testid="type-grant-inherited"
+              >
                 {{ $t('types.grant_inherited_from') }}
                 <Link :href="grant.inherited_from.href" class="hover:underline">
                   {{ grant.inherited_from.title }}
@@ -128,9 +159,15 @@
                 {{ $t('responsibilities.scopes.own_tenant') }}
               </p>
               <p v-else-if="grant.scope_name" class="text-xs text-muted-foreground">
-                {{ grant.scope_type ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ` : '' }}{{ grant.scope_name }}
+                {{
+                  grant.scope_type ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ` : ''
+                }}{{ grant.scope_name }}
               </p>
-              <p v-if="grant.needs_scope" class="text-xs text-status-attention" data-testid="type-grant-needs-scope">
+              <p
+                v-if="grant.needs_scope"
+                class="text-xs text-status-attention"
+                data-testid="type-grant-needs-scope"
+              >
                 {{ $t('types.grant_needs_scope') }}
               </p>
             </div>
@@ -159,42 +196,78 @@
       </div>
     </template>
   </RecordPage>
-  <SheetForm v-model:open="modelsOpen" :title="$t('Susieti įrašai')" :processing="modelsProcessing" :disabled="!modelOptions" @submit="saveModels">
+  <SheetForm
+    v-model:open="modelsOpen"
+    :title="$t('Susieti įrašai')"
+    :processing="modelsProcessing"
+    :disabled="!modelOptions"
+    @submit="saveModels"
+  >
     <p v-if="!modelOptions" class="text-sm text-muted-foreground">
       {{ $t('Įkeliama…') }}
     </p>
     <template v-else>
       <SearchField v-model="modelSearch" :placeholder="$t('common.search')" />
       <div class="space-y-1">
-        <label v-for="model in filteredModelOptions.filter(option => option.can_change !== false)" :key="model.id" class="flex min-h-11 items-center gap-3 border-b border-border py-2 text-sm">
-          <Checkbox :model-value="modelIds.includes(model.id)" @update:model-value="checked => toggleModel(model.id, Boolean(checked))" />
+        <label
+          v-for="model in filteredModelOptions.filter((option) => option.can_change !== false)"
+          :key="model.id"
+          class="flex min-h-11 items-center gap-3 border-b border-border py-2 text-sm"
+        >
+          <Checkbox
+            :model-value="modelIds.includes(model.id)"
+            @update:model-value="(checked) => toggleModel(model.id, Boolean(checked))"
+          />
           {{ localized(model.name ?? model.title) }}
         </label>
-        <p v-for="model in filteredModelOptions.filter(option => option.can_change === false)" :key="model.id" class="py-2 text-sm text-muted-foreground">
+        <p
+          v-for="model in filteredModelOptions.filter((option) => option.can_change === false)"
+          :key="model.id"
+          class="py-2 text-sm text-muted-foreground"
+        >
           {{ localized(model.name ?? model.title) }} · {{ $t('types.assignment_readonly') }}
         </p>
       </div>
     </template>
   </SheetForm>
-  <ArchiveRecordDialog v-if="can.update" v-model:open="archiveOpen" :entity="resource" :record-id="contentType.id" :name="title" />
-  <ConfirmDialog v-model:open="deleteOpen" v-bind="deleteDialog(title)" @confirm="router.delete(route(`${resource}.destroy`, contentType.id))" />
+  <ArchiveRecordDialog
+    v-if="can.update"
+    v-model:open="archiveOpen"
+    :entity="resource"
+    :record-id="contentType.id"
+    :name="title"
+  />
+  <ConfirmDialog
+    v-model:open="deleteOpen"
+    v-bind="deleteDialog(title)"
+    @confirm="router.delete(route(`${resource}.destroy`, contentType.id))"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Archive, Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
-import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import RecordPage, {
+  type RecordAction,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
-import { RelationshipLinkList, type PassTemplateOption, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import {
+  RelationshipLinkList,
+  type PassTemplateOption,
+  type RelationKindOption,
+  type RelationshipLinkRow,
+  type RelationshipTypeOption,
+} from '@/Components/Relationships';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -204,47 +277,68 @@ import { formatDate } from '@/Utils/dateTime';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
 type Translation = string | { lt?: string; en?: string } | null | undefined;
-const props = withDefaults(defineProps<{
-  typeKind: 'institutionType' | 'dutyType';
-  contentType: (App.Entities.InstitutionType | App.Entities.DutyType) & { parent?: { title?: Translation } };
-  attachedModels: Array<{ id: string; name: string }>;
-  modelOptions?: Array<{ id: string; name?: string; title?: Translation; can_change?: boolean }>;
-  responsibilityGrants?: Array<{
-    id: string;
-    title: string;
-    href: string | null;
-    inherited_from?: { title: string; href: string } | null;
-    scope_type?: string | null;
-    scope_name: string | null;
-    needs_scope: boolean;
-  }>;
-  responsibleDuties?: Array<{ id: string; duty_id: string; duty: string; label: string }>;
-  /** Institution types only. */
-  typeLinks?: RelationshipLinkRow[];
-  relationKinds?: RelationKindOption[];
-  passTemplates?: PassTemplateOption[];
-  typeOptions?: RelationshipTypeOption[];
-  can: { update: boolean; unarchive?: boolean; delete: boolean; manageLinks?: boolean; manageAssignments?: boolean; manageResponsibilities?: boolean };
-}>(), {
-  responsibilityGrants: () => [],
-  modelOptions: undefined,
-  responsibleDuties: () => [],
-  typeLinks: undefined,
-  relationKinds: undefined,
-  passTemplates: undefined,
-  typeOptions: undefined,
-});
-const canManageAssignments = computed(() => props.typeKind === 'dutyType' ? props.can.manageAssignments === true : props.can.update);
+const props = withDefaults(
+  defineProps<{
+    typeKind: 'institutionType' | 'dutyType';
+    contentType: (App.Entities.InstitutionType | App.Entities.DutyType) & {
+      parent?: { title?: Translation };
+    };
+    attachedModels: Array<{ id: string; name: string }>;
+    modelOptions?: Array<{ id: string; name?: string; title?: Translation; can_change?: boolean }>;
+    responsibilityGrants?: Array<{
+      id: string;
+      title: string;
+      href: string | null;
+      inherited_from?: { title: string; href: string } | null;
+      scope_type?: string | null;
+      scope_name: string | null;
+      needs_scope: boolean;
+    }>;
+    responsibleDuties?: Array<{ id: string; duty_id: string; duty: string; label: string }>;
+    /** Institution types only. */
+    typeLinks?: RelationshipLinkRow[];
+    relationKinds?: RelationKindOption[];
+    passTemplates?: PassTemplateOption[];
+    typeOptions?: RelationshipTypeOption[];
+    can: {
+      update: boolean;
+      unarchive?: boolean;
+      delete: boolean;
+      manageLinks?: boolean;
+      manageAssignments?: boolean;
+      manageResponsibilities?: boolean;
+    };
+  }>(),
+  {
+    responsibilityGrants: () => [],
+    modelOptions: undefined,
+    responsibleDuties: () => [],
+    typeLinks: undefined,
+    relationKinds: undefined,
+    passTemplates: undefined,
+    typeOptions: undefined,
+  },
+);
+const canManageAssignments = computed(() =>
+  props.typeKind === 'dutyType' ? props.can.manageAssignments === true : props.can.update,
+);
 const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'dutyTypes';
-const entityType = props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
+const entityType =
+  props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
 const section = ref('overview');
 const deleteOpen = ref(false);
 const archiveOpen = ref(false);
-const archivedOn = computed(() => props.contentType.archived_at ? $t('archive.archived_on', { date: formatDate(props.contentType.archived_at, { format: 'full' }) }) : null);
+const archivedOn = computed(() =>
+  props.contentType.archived_at
+    ? $t('archive.archived_on', {
+        date: formatDate(props.contentType.archived_at, { format: 'full' }),
+      })
+    : null,
+);
 const modelsOpen = ref(false);
 const modelsProcessing = ref(false);
 const modelSearch = ref('');
-const modelIds = ref(props.attachedModels.map(model => model.id));
+const modelIds = ref(props.attachedModels.map((model) => model.id));
 const localized = (value: unknown): string => {
   if (typeof value === 'string') return value;
   if (!value || typeof value !== 'object') return '';
@@ -253,36 +347,74 @@ const localized = (value: unknown): string => {
 };
 const title = computed(() => localized(props.contentType.title));
 const description = computed(() => localized(props.contentType.description));
-const filteredModelOptions = computed(() => (props.modelOptions ?? []).filter(model =>
-  localized(model.name ?? model.title).toLocaleLowerCase().includes(modelSearch.value.toLocaleLowerCase())));
+const filteredModelOptions = computed(() =>
+  (props.modelOptions ?? []).filter((model) =>
+    localized(model.name ?? model.title)
+      .toLocaleLowerCase()
+      .includes(modelSearch.value.toLocaleLowerCase()),
+  ),
+);
 function toggleModel(id: string, checked: boolean): void {
-  modelIds.value = checked ? [...new Set([...modelIds.value, id])] : modelIds.value.filter(value => value !== id);
+  modelIds.value = checked
+    ? [...new Set([...modelIds.value, id])]
+    : modelIds.value.filter((value) => value !== id);
 }
 function openModels(): void {
-  modelIds.value = props.attachedModels.map(model => model.id);
+  modelIds.value = props.attachedModels.map((model) => model.id);
   modelsOpen.value = true;
   router.reload({ only: ['modelOptions'] });
 }
 function saveModels(): void {
   modelsProcessing.value = true;
-  router.put(route(`${resource}.models.sync`, props.contentType.id), { models: modelIds.value }, {
-    preserveScroll: true,
-    onSuccess: () => { modelsOpen.value = false; },
-    onFinish: () => { modelsProcessing.value = false; },
-  });
+  router.put(
+    route(`${resource}.models.sync`, props.contentType.id),
+    { models: modelIds.value },
+    {
+      preserveScroll: true,
+      onSuccess: () => {
+        modelsOpen.value = false;
+      },
+      onFinish: () => {
+        modelsProcessing.value = false;
+      },
+    },
+  );
 }
 const sections = computed<RecordPageSection[]>(() => [
   { value: 'overview', label: $t('Apžvalga') },
   { value: 'models', label: $t('Susieti įrašai'), count: props.attachedModels.length },
-  ...(props.typeKind === 'dutyType' ? [{ value: 'roles', label: $t('responsibilities.label'), count: props.responsibilityGrants.length }] : []),
+  ...(props.typeKind === 'dutyType'
+    ? [
+        {
+          value: 'roles',
+          label: $t('responsibilities.label'),
+          count: props.responsibilityGrants.length,
+        },
+      ]
+    : []),
   ...(props.typeKind === 'institutionType' && (props.typeLinks?.length || props.can.manageLinks)
     ? [{ value: 'relationships', label: $t('Ryšiai'), count: props.typeLinks?.length ?? 0 }]
     : []),
 ]);
-const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined);
+const primaryAction = computed<RecordAction | undefined>(() =>
+  props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined,
+);
 const overflowActions = computed<RecordAction[]>(() => [
-  ...(props.can.update ? [{ key: 'archive', group: 'change' as const, label: $t('archive.archive'), icon: Archive }] : []),
-  ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
+  ...(props.can.update
+    ? [{ key: 'archive', group: 'change' as const, label: $t('archive.archive'), icon: Archive }]
+    : []),
+  ...(props.can.delete
+    ? [
+        {
+          key: 'delete',
+          group: 'delete' as const,
+          role: 'delete' as const,
+          label: $t('common.delete'),
+          icon: Trash2,
+          destructive: true,
+        },
+      ]
+    : []),
 ]);
 function handleAction(action: string): void {
   if (action === 'edit') router.visit(route(`${resource}.edit`, props.contentType.id));

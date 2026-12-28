@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import FileableUploadSheet from '@/Components/Files/FileableUploadSheet.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -11,23 +11,26 @@ const SheetFormStub = {
   name: 'SheetForm',
   props: ['open', 'disabled', 'saveLabel', 'processing', 'dirty', 'title'],
   emits: ['submit', 'update:open'],
-  template: '<form @submit.prevent="$emit(\'submit\')"><slot /><button class="save" type="submit">{{ saveLabel }}</button></form>',
+  template:
+    '<form @submit.prevent="$emit(\'submit\')"><slot /><button class="save" type="submit">{{ saveLabel }}</button></form>',
 };
 
 const file = (name: string) => new File(['x'], name, { type: 'application/pdf' });
 
-const mountSheet = (props: Record<string, unknown> = {}) => mount(FileableUploadSheet, {
-  props: {
-    open: true,
-    fileable: { id: 'm1', type: 'Meeting' },
-    primaryTypes: ['Protokolai', 'Ataskaitos'],
-    defaultDate: '2026-09-12 10:00:00',
-    ...props,
-  },
-  global: { stubs: { ...commonStubs, SheetForm: SheetFormStub, DatePicker: true } },
-});
+const mountSheet = (props: Record<string, unknown> = {}) =>
+  mount(FileableUploadSheet, {
+    props: {
+      open: true,
+      fileable: { id: 'm1', type: 'Meeting' },
+      primaryTypes: ['Protokolai', 'Ataskaitos'],
+      defaultDate: '2026-09-12 10:00:00',
+      ...props,
+    },
+    global: { stubs: { ...commonStubs, SheetForm: SheetFormStub, DatePicker: true } },
+  });
 
-const postedFiles = () => (vi.mocked(router.post).mock.calls[0]![1] as { files: Array<Record<string, unknown>> }).files;
+const postedFiles = () =>
+  (vi.mocked(router.post).mock.calls[0]![1] as { files: Array<Record<string, unknown>> }).files;
 
 describe('FileableUploadSheet', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -54,7 +57,7 @@ describe('FileableUploadSheet', () => {
       expect.objectContaining({ forceFormData: true }),
     );
     // The protocol is already on the meeting, the report is claimed by name, so the bare scan is "Kita".
-    expect(postedFiles().map(entry => entry.type)).toEqual(['Ataskaitos', 'Kita', 'Pristatymai']);
+    expect(postedFiles().map((entry) => entry.type)).toEqual(['Ataskaitos', 'Kita', 'Pristatymai']);
     expect(postedFiles()[0]).toMatchObject({ date: '2026-09-12', name: '2026-09-12 ataskaita' });
     expect(postedFiles()[1]).toMatchObject({ name: 'scan' });
   });
@@ -68,7 +71,10 @@ describe('FileableUploadSheet', () => {
   });
 
   it('uses the type of the slot it was opened from', async () => {
-    const wrapper = mountSheet({ presetType: 'Ataskaitos', initialFiles: [file('protokolas.pdf')] });
+    const wrapper = mountSheet({
+      presetType: 'Ataskaitos',
+      initialFiles: [file('protokolas.pdf')],
+    });
 
     await wrapper.find('form').trigger('submit');
 
@@ -88,20 +94,31 @@ describe('FileableUploadSheet', () => {
     const wrapper = mountSheet({ initialFiles: [file('a.pdf'), file('b.pdf')] });
 
     await wrapper.find('form').trigger('submit');
-    const options = vi.mocked(router.post).mock.calls[0]![2] as { onSuccess: (page: unknown) => void };
+    const options = vi.mocked(router.post).mock.calls[0]![2] as {
+      onSuccess: (page: unknown) => void;
+    };
     options.onSuccess({ props: { flash: { data: { failed_file_indexes: [1] } } } });
     await wrapper.vm.$nextTick();
 
-    const names = wrapper.findAll('[data-slot="fileable-upload-rows"] input').map(input => (input.element as HTMLInputElement).value);
+    const names = wrapper
+      .findAll('[data-slot="fileable-upload-rows"] input')
+      .map((input) => (input.element as HTMLInputElement).value);
     expect(names).toHaveLength(1);
     expect(wrapper.emitted('update:open')).toBeUndefined();
   });
 
   it('dates files by the meeting day in Vilnius and shows that day in the picker', async () => {
-    const wrapper = mountSheet({ defaultDate: '2026-09-11T22:30:00.000Z', initialFiles: [file('scan.pdf')] });
+    const wrapper = mountSheet({
+      defaultDate: '2026-09-11T22:30:00.000Z',
+      initialFiles: [file('scan.pdf')],
+    });
 
     // DatePicker reads UTC fields.
-    expect((wrapper.findComponent({ name: 'DatePicker' }).props('modelValue') as Date).toISOString().slice(0, 10)).toBe('2026-09-12');
+    expect(
+      (wrapper.findComponent({ name: 'DatePicker' }).props('modelValue') as Date)
+        .toISOString()
+        .slice(0, 10),
+    ).toBe('2026-09-12');
 
     await wrapper.find('form').trigger('submit');
     expect(postedFiles()[0]).toMatchObject({ date: '2026-09-12', name: '2026-09-12 protokolas' });

@@ -27,8 +27,7 @@ export function useShareLink() {
       try {
         await navigator.share(payload);
         return;
-      }
-      catch (error) {
+      } catch (error) {
         if (error instanceof Error && CANCELLED.includes(error.name)) return;
         // Anything else (an unsupported payload, a platform refusal) is worth falling back for.
       }
@@ -50,8 +49,7 @@ export function useShareLink() {
     try {
       await navigator.clipboard.writeText(text);
       toasts.success(success);
-    }
-    catch {
+    } catch {
       toasts.error(error);
     }
   }

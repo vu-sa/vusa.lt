@@ -10,9 +10,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2Icon } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 

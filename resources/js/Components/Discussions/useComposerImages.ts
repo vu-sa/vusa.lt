@@ -1,5 +1,5 @@
-import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import { apiRequest, SessionExpiredError } from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
@@ -19,8 +19,10 @@ export function useComposerImages() {
   const images = ref<ComposerImage[]>([]);
   const toasts = useToasts();
 
-  const uploading = computed(() => images.value.some(image => !image.uploaded && !image.failed));
-  const imageIds = computed(() => images.value.flatMap(image => (image.uploaded?.id ? [image.uploaded.id] : [])));
+  const uploading = computed(() => images.value.some((image) => !image.uploaded && !image.failed));
+  const imageIds = computed(() =>
+    images.value.flatMap((image) => (image.uploaded?.id ? [image.uploaded.id] : [])),
+  );
   const canAdd = computed(() => images.value.length < MAX_COMMENT_IMAGES);
 
   async function upload(image: ComposerImage, file: File): Promise<void> {
@@ -32,11 +34,11 @@ export function useComposerImages() {
         body: formData,
       });
       if (result.status === 419) throw new SessionExpiredError();
-      if (!result.ok || !result.data) throw new Error(result.message ?? $t('forms.image_upload.failed'));
-      const current = images.value.find(candidate => candidate.key === image.key);
+      if (!result.ok || !result.data)
+        throw new Error(result.message ?? $t('forms.image_upload.failed'));
+      const current = images.value.find((candidate) => candidate.key === image.key);
       if (current) current.uploaded = result.data;
-    }
-    catch (error) {
+    } catch (error) {
       if (!(error instanceof SessionExpiredError)) {
         toasts.error(error instanceof Error ? error.message : $t('forms.image_upload.failed'));
       }
@@ -51,20 +53,25 @@ export function useComposerImages() {
         toasts.error($t('discussions.images.limit', { count: String(MAX_COMMENT_IMAGES) }));
         return;
       }
-      const image: ComposerImage = { key: crypto.randomUUID(), preview: URL.createObjectURL(file), uploaded: null, failed: false };
+      const image: ComposerImage = {
+        key: crypto.randomUUID(),
+        preview: URL.createObjectURL(file),
+        uploaded: null,
+        failed: false,
+      };
       images.value.push(image);
       void upload(image, file);
     }
   }
 
   function remove(key: string): void {
-    const image = images.value.find(candidate => candidate.key === key);
+    const image = images.value.find((candidate) => candidate.key === key);
     if (image) URL.revokeObjectURL(image.preview);
-    images.value = images.value.filter(candidate => candidate.key !== key);
+    images.value = images.value.filter((candidate) => candidate.key !== key);
   }
 
   function clear(): void {
-    images.value.forEach(image => URL.revokeObjectURL(image.preview));
+    images.value.forEach((image) => URL.revokeObjectURL(image.preview));
     images.value = [];
   }
 

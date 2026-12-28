@@ -1,3 +1,10 @@
+import {
+  BAND_GROUND_CLASS,
+  BAND_PADDING,
+  BAND_PADDING_COMPACT,
+  PLAIN_PADDING_CLASS,
+} from './sectionClasses';
+import type { BandTint, PlainPadding } from './sectionClasses';
 /**
  * Resolves a block's *chrome* — whether it renders as a flow block (no ground, sits in
  * its column) or a full-bleed "band" with an automatically-alternating tint. Only a
@@ -8,8 +15,6 @@
  * that plain block's vertical padding.
  */
 import { getDisplayType } from './Types/display';
-import { BAND_GROUND_CLASS, BAND_PADDING, BAND_PADDING_COMPACT, PLAIN_PADDING_CLASS } from './sectionClasses';
-import type { BandTint, PlainPadding } from './sectionClasses';
 import type { BlockWidth } from './Types/display';
 
 export type { BandTint };
@@ -33,7 +38,10 @@ export interface BandResolution {
 const FLOW: BandResolution = { isBand: false, tint: null, classes: [], isSectionChild: false };
 
 /** Whether this type can ever render as a band, independent of any specific block's options. */
-export function resolveBandRole(type: string, options?: Record<string, unknown> | null): 'flow' | 'band' {
+export function resolveBandRole(
+  type: string,
+  options?: Record<string, unknown> | null,
+): 'flow' | 'band' {
   const role = getDisplayType(type).bandRole;
   if (!role) return 'flow';
   return typeof role === 'function' ? role(options) : role;
@@ -41,8 +49,10 @@ export function resolveBandRole(type: string, options?: Record<string, unknown> 
 
 /** A full band with its own vertical rhythm cannot live inside a manual section's band. */
 export function endsSectionWrapping(element: LayoutableElement): boolean {
-  return getDisplayType(element.type).selfSpaced === true
-    && resolveBandRole(element.type, element.options) === 'band';
+  return (
+    getDisplayType(element.type).selfSpaced === true &&
+    resolveBandRole(element.type, element.options) === 'band'
+  );
 }
 
 /**
@@ -87,7 +97,10 @@ export function resolveBand(element: LayoutableElement, slot: number): BandResol
  */
 export function withCompactPadding(band: BandResolution): BandResolution {
   if (!band.isBand) return band;
-  return { ...band, classes: band.classes.map(c => (c === BAND_PADDING ? BAND_PADDING_COMPACT : c)) };
+  return {
+    ...band,
+    classes: band.classes.map((c) => (c === BAND_PADDING ? BAND_PADDING_COMPACT : c)),
+  };
 }
 
 /**
@@ -99,7 +112,9 @@ export function withCompactPadding(band: BandResolution): BandResolution {
  * - Every part following a `section` marker is forced flow until the next marker,
  *   `wraps: 'none'`, or a self-spaced band that renders an independent section.
  */
-export function resolveBands(parts: readonly LayoutableElement[]): Map<LayoutableElement, BandResolution> {
+export function resolveBands(
+  parts: readonly LayoutableElement[],
+): Map<LayoutableElement, BandResolution> {
   const map = new Map<LayoutableElement, BandResolution>();
   let slot = 0;
   let insideSection = false;

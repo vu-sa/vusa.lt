@@ -1,5 +1,19 @@
-import { KnowledgeItemKind, LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
-import type { LearningAudienceEditData, LearningPathData, LearningStepData, LearningStepEditData, KnowledgeItemData, KnowledgeItemEditData } from '@/Types/learning';
+import {
+  KnowledgeItemKind,
+  LearningAudienceType,
+  LearningImportance,
+  LearningStage,
+  LearningStepArea,
+  LearningStepKind,
+} from '@/Types/enums';
+import type {
+  LearningAudienceEditData,
+  LearningPathData,
+  LearningStepData,
+  LearningStepEditData,
+  KnowledgeItemData,
+  KnowledgeItemEditData,
+} from '@/Types/learning';
 
 export function step(overrides: Partial<LearningStepData> = {}): LearningStepData {
   return {
@@ -27,18 +41,38 @@ export function step(overrides: Partial<LearningStepData> = {}): LearningStepDat
 export function path(): LearningPathData {
   return {
     currentStage: LearningStage.FirstMonths,
-    setup: [step({ id: 'setup-done', key: 'install_app', state: 'done' }), step({ id: 'setup-open', key: 'browser_push' })],
+    setup: [
+      step({ id: 'setup-done', key: 'install_app', state: 'done' }),
+      step({ id: 'setup-open', key: 'browser_push' }),
+    ],
     stages: [
-      { stage: LearningStage.BeforeStart, steps: [step({ id: 'before', kind: LearningStepKind.Action, state: 'done' })] },
+      {
+        stage: LearningStage.BeforeStart,
+        steps: [step({ id: 'before', kind: LearningStepKind.Action, state: 'done' })],
+      },
       { stage: LearningStage.FirstMonths, steps: [step({ kind: LearningStepKind.Action })] },
       { stage: LearningStage.WholeTerm, steps: [] },
       { stage: LearningStage.TermEnd, steps: [step({ id: 'end', kind: LearningStepKind.Action })] },
     ],
-    meetingPrep: [{ audience: { id: 'audience-spk', label: 'SPK' }, steps: [step({ id: 'prep', kind: LearningStepKind.MeetingPrep, stage: null, title: 'Read the agenda' })] }],
+    meetingPrep: [
+      {
+        audience: { id: 'audience-spk', label: 'SPK' },
+        steps: [
+          step({
+            id: 'prep',
+            kind: LearningStepKind.MeetingPrep,
+            stage: null,
+            title: 'Read the agenda',
+          }),
+        ],
+      },
+    ],
   };
 }
 
-export function audience(overrides: Partial<LearningAudienceEditData> = {}): LearningAudienceEditData {
+export function audience(
+  overrides: Partial<LearningAudienceEditData> = {},
+): LearningAudienceEditData {
   return {
     id: 'audience-1',
     type: LearningAudienceType.Everyone,
@@ -90,7 +124,9 @@ export function knowledge(overrides: Partial<KnowledgeItemData> = {}): Knowledge
   };
 }
 
-export function editKnowledge(overrides: Partial<KnowledgeItemEditData> = {}): KnowledgeItemEditData {
+export function editKnowledge(
+  overrides: Partial<KnowledgeItemEditData> = {},
+): KnowledgeItemEditData {
   return {
     id: 'knowledge-1',
     kind: KnowledgeItemKind.Term,

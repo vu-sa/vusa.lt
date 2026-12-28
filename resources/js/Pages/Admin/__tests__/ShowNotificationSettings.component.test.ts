@@ -1,10 +1,10 @@
-import { mount } from '@vue/test-utils';
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { Select } from '@/Components/ui/select';
-import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { commonStubs } from '@/tests/stubs';
 
 import ShowNotificationSettings from '../ShowNotificationSettings.vue';
 
@@ -15,7 +15,12 @@ vi.mock('@/Composables/usePWA', async () => {
   const inertia = await import('@inertiajs/vue3');
   return {
     usePWA: () => ({
-      hasAnyPushSubscription: computed(() => Boolean((inertia.usePage().props.pwa as { hasPushSubscription?: boolean } | undefined)?.hasPushSubscription)),
+      hasAnyPushSubscription: computed(() =>
+        Boolean(
+          (inertia.usePage().props.pwa as { hasPushSubscription?: boolean } | undefined)
+            ?.hasPushSubscription,
+        ),
+      ),
     }),
   };
 });
@@ -58,13 +63,17 @@ const menuStubs = {
   DropdownMenuContent: { template: '<div><slot /></div>' },
   DropdownMenuLabel: { template: '<div><slot /></div>' },
   DropdownMenuSeparator: { template: '<hr />' },
-  DropdownMenuItem: { emits: ['select'], template: '<button type="button" @click="$emit(\'select\')"><slot /></button>' },
+  DropdownMenuItem: {
+    emits: ['select'],
+    template: '<button type="button" @click="$emit(\'select\')"><slot /></button>',
+  },
 };
 
-const mountPage = (overrides: Partial<typeof props> = {}) => mount(ShowNotificationSettings, {
-  props: { ...props, ...overrides },
-  global: { stubs: { ...commonStubs, ...menuStubs, PushDeviceManagement: true } },
-});
+const mountPage = (overrides: Partial<typeof props> = {}) =>
+  mount(ShowNotificationSettings, {
+    props: { ...props, ...overrides },
+    global: { stubs: { ...commonStubs, ...menuStubs, PushDeviceManagement: true } },
+  });
 
 const lastForm = () => vi.mocked(useForm).mock.results.at(-1)!.value;
 
@@ -81,8 +90,11 @@ describe('ShowNotificationSettings', () => {
     const wrapper = mountPage();
 
     expect(wrapper.findAll('[data-slot="notification-section"]')).toHaveLength(2);
-    expect(wrapper.findAll('[data-slot="notification-type-row"]').map(row => row.attributes('data-type')))
-      .toEqual(['task_assigned', 'task_reminder', 'member_registration']);
+    expect(
+      wrapper
+        .findAll('[data-slot="notification-type-row"]')
+        .map((row) => row.attributes('data-type')),
+    ).toEqual(['task_assigned', 'task_reminder', 'member_registration']);
   });
 
   it('opens only the first section and sums up the closed ones', async () => {
@@ -117,7 +129,11 @@ describe('ShowNotificationSettings', () => {
     const wrapper = mountPage();
 
     expect(wrapper.find('[data-testid="push-unavailable"]').exists()).toBe(true);
-    expect(wrapper.find('[data-type="task_reminder"] [data-testid="push-toggle"]').attributes('disabled')).toBeDefined();
+    expect(
+      wrapper
+        .find('[data-type="task_reminder"] [data-testid="push-toggle"]')
+        .attributes('disabled'),
+    ).toBeDefined();
   });
 
   it('writes a one-item array when the task reminder choice changes', async () => {
@@ -152,8 +168,12 @@ describe('ShowNotificationSettings', () => {
   it('renders extra settings wrapper only for rows that actually have extra settings', () => {
     const wrapper = mountPage();
 
-    expect(wrapper.find('[data-type="task_assigned"] [data-slot="notification-type-extra"]').exists()).toBe(false);
-    expect(wrapper.find('[data-type="task_reminder"] [data-slot="notification-type-extra"]').exists()).toBe(true);
+    expect(
+      wrapper.find('[data-type="task_assigned"] [data-slot="notification-type-extra"]').exists(),
+    ).toBe(false);
+    expect(
+      wrapper.find('[data-type="task_reminder"] [data-slot="notification-type-extra"]').exists(),
+    ).toBe(true);
   });
 
   it('mutes immediately through its own endpoint for a week or a month only', async () => {
@@ -164,15 +184,26 @@ describe('ShowNotificationSettings', () => {
     expect(wrapper.find('[data-testid="mute-24"]').exists()).toBe(false);
 
     await wrapper.find('[data-testid="mute-168"]').trigger('click');
-    expect(router.patch).toHaveBeenCalledWith(route('profile.muteNotifications'), { hours: 168 }, expect.any(Object));
+    expect(router.patch).toHaveBeenCalledWith(
+      route('profile.muteNotifications'),
+      { hours: 168 },
+      expect.any(Object),
+    );
 
     await wrapper.find('[data-testid="mute-720"]').trigger('click');
-    expect(router.patch).toHaveBeenCalledWith(route('profile.muteNotifications'), { hours: 720 }, expect.any(Object));
+    expect(router.patch).toHaveBeenCalledWith(
+      route('profile.muteNotifications'),
+      { hours: 720 },
+      expect.any(Object),
+    );
   });
 
   it('unmutes without submitting the settings form, which would cancel the request', async () => {
     const wrapper = mountPage({
-      notificationPreferences: { ...props.notificationPreferences, muted_until: '2099-01-01T12:00:00+00:00' },
+      notificationPreferences: {
+        ...props.notificationPreferences,
+        muted_until: '2099-01-01T12:00:00+00:00',
+      },
     });
 
     expect(wrapper.find('[data-testid="muted-banner"]').exists()).toBe(true);
@@ -180,7 +211,11 @@ describe('ShowNotificationSettings', () => {
 
     await wrapper.find('[data-testid="unmute"]').trigger('click');
 
-    expect(router.patch).toHaveBeenCalledWith(route('profile.muteNotifications'), { hours: null }, expect.any(Object));
+    expect(router.patch).toHaveBeenCalledWith(
+      route('profile.muteNotifications'),
+      { hours: null },
+      expect.any(Object),
+    );
     expect(lastForm().patch).not.toHaveBeenCalled();
   });
 
@@ -190,7 +225,10 @@ describe('ShowNotificationSettings', () => {
     await wrapper.find('[data-testid="reset-defaults"]').trigger('click');
     wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
 
-    expect(router.delete).toHaveBeenCalledWith(route('profile.resetNotificationPreferences'), expect.objectContaining({ preserveState: false }));
+    expect(router.delete).toHaveBeenCalledWith(
+      route('profile.resetNotificationPreferences'),
+      expect.objectContaining({ preserveState: false }),
+    );
   });
 
   it('submits the form with form.patch', async () => {
@@ -198,6 +236,9 @@ describe('ShowNotificationSettings', () => {
 
     await wrapper.find('form').trigger('submit');
 
-    expect(lastForm().patch).toHaveBeenCalledWith(route('profile.updateNotificationPreferences'), expect.any(Object));
+    expect(lastForm().patch).toHaveBeenCalledWith(
+      route('profile.updateNotificationPreferences'),
+      expect.any(Object),
+    );
   });
 });

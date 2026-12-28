@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import RichContentParser from '../RichContentParser.vue';
 
@@ -48,7 +48,12 @@ describe('RichContentParser section grouping', () => {
     const wrapper = mount(RichContentParser, {
       props: {
         content: [
-          { id: 1, type: 'section', json_content: {}, options: { title: 'Divider', wraps: 'none' } },
+          {
+            id: 1,
+            type: 'section',
+            json_content: {},
+            options: { title: 'Divider', wraps: 'none' },
+          },
           { id: 2, type: 'tiptap', json_content: {}, options: {} },
         ] as unknown as models.ContentPart[],
       },

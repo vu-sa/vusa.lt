@@ -1,6 +1,10 @@
 <template>
-  <Select :model-value="modelValue || (allowNone ? NONE_VALUE : undefined)"
-    @update:model-value="$emit('update:modelValue', $event === NONE_VALUE ? '' : $event as string)">
+  <Select
+    :model-value="modelValue || (allowNone ? NONE_VALUE : undefined)"
+    @update:model-value="
+      $emit('update:modelValue', $event === NONE_VALUE ? '' : ($event as string))
+    "
+  >
     <SelectTrigger>
       <SelectValue />
     </SelectTrigger>
@@ -21,7 +25,13 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 
 import { CARD_ICON_OPTIONS } from './cardIcons';
 

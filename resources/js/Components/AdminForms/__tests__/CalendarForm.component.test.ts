@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { CalendarRelatedMeeting } from '@/Components/AdminForms/Calendar/CalendarRelatedMeetingPanel.vue';
 import CalendarForm from '@/Components/AdminForms/CalendarForm.vue';
@@ -11,9 +11,11 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    app: { locale: 'lt', url: 'https://www.vusa.test' },
-  }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      app: { locale: 'lt', url: 'https://www.vusa.test' },
+    }),
+  );
 });
 
 describe('CalendarForm.vue — create tenant default', () => {
@@ -56,20 +58,26 @@ describe('CalendarForm.vue — create tenant default', () => {
   });
 
   it('prefers VU SA when it is available', () => {
-    wrapper = createWrapper([
-      { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
-      { id: 16, shortname: 'VU SA', type: 'pagrindinis' },
-    ] as App.Entities.Tenant[], 'CreateCalendarMainTenant');
+    wrapper = createWrapper(
+      [
+        { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
+        { id: 16, shortname: 'VU SA', type: 'pagrindinis' },
+      ] as App.Entities.Tenant[],
+      'CreateCalendarMainTenant',
+    );
 
     const vm = wrapper.vm as unknown as { form: { tenant_id: number | null } };
     expect(vm.form.tenant_id).toBe(16);
   });
 
   it('uses the first available tenant when VU SA is unavailable', () => {
-    wrapper = createWrapper([
-      { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
-      { id: 11, shortname: 'VU SA MIF', type: 'padalinys' },
-    ] as App.Entities.Tenant[], 'CreateCalendarFallbackTenant');
+    wrapper = createWrapper(
+      [
+        { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
+        { id: 11, shortname: 'VU SA MIF', type: 'padalinys' },
+      ] as App.Entities.Tenant[],
+      'CreateCalendarFallbackTenant',
+    );
 
     const vm = wrapper.vm as unknown as { form: { tenant_id: number | null } };
     expect(vm.form.tenant_id).toBe(2);
@@ -85,24 +93,33 @@ describe('CalendarForm.vue — create tenant default', () => {
         submitUrl: '/mano/calendar',
         submitMethod: 'post',
       },
-      global: { stubs: {
-        FormPage: { emits: ['submit'], template: `<form @submit.prevent="$emit('submit')"><slot name="aside" /></form>` },
-        FormPanel: { template: '<section><slot /></section>' },
-        ContentPublishPanel: { template: '<div><slot /></div>' },
-        FormFieldWrapper: { template: '<div><slot /></div>' },
-        NativeSelect: false,
-      } },
+      global: {
+        stubs: {
+          FormPage: {
+            emits: ['submit'],
+            template: `<form @submit.prevent="$emit('submit')"><slot name="aside" /></form>`,
+          },
+          FormPanel: { template: '<section><slot /></section>' },
+          ContentPublishPanel: { template: '<div><slot /></div>' },
+          FormFieldWrapper: { template: '<div><slot /></div>' },
+          NativeSelect: false,
+        },
+      },
     });
 
     const select = wrapper.get('select#event_type');
     const submit = () => wrapper.get('form').trigger('submit');
     await select.setValue('5');
     await submit();
-    expect(wrapper.emitted('submit:form')?.at(-1)).toEqual([expect.objectContaining({ event_type_id: 5 })]);
+    expect(wrapper.emitted('submit:form')?.at(-1)).toEqual([
+      expect.objectContaining({ event_type_id: 5 }),
+    ]);
 
     await select.setValue('');
     await submit();
-    expect(wrapper.emitted('submit:form')?.at(-1)).toEqual([expect.objectContaining({ event_type_id: null })]);
+    expect(wrapper.emitted('submit:form')?.at(-1)).toEqual([
+      expect.objectContaining({ event_type_id: null }),
+    ]);
   });
 });
 
@@ -124,8 +141,17 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
         stubs: {
           FormPage: {
             name: 'FormPage',
-            props: ['mode', 'disabled', 'publicUrl', 'availableLocales', 'locale', 'barTitle', 'title'],
-            template: '<div><slot name="title-status" /><slot name="locale-addon" /><slot /><slot name="aside" /><slot name="danger-zone" /></div>',
+            props: [
+              'mode',
+              'disabled',
+              'publicUrl',
+              'availableLocales',
+              'locale',
+              'barTitle',
+              'title',
+            ],
+            template:
+              '<div><slot name="title-status" /><slot name="locale-addon" /><slot /><slot name="aside" /><slot name="danger-zone" /></div>',
           },
           FormPanel: {
             name: 'FormPanel',
@@ -157,7 +183,15 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
           },
           PermalinkField: {
             name: 'PermalinkField',
-            props: ['permalink', 'baseUrl', 'viewUrl', 'changed', 'keepOldUrl', 'label', 'disabled'],
+            props: [
+              'permalink',
+              'baseUrl',
+              'viewUrl',
+              'changed',
+              'keepOldUrl',
+              'label',
+              'disabled',
+            ],
             template: '<div />',
           },
           PermalinkPreviewHint: {
@@ -197,17 +231,23 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
   }
 
   it('uses non-mutating form controls in read-only mode', () => {
-    wrapper = createEditWrapper({
-      id: 5,
-      title: { lt: 'Renginys', en: 'Event' },
-      permalink: { lt: 'renginys', en: 'event' },
-      description: { lt: '<p>Aprašymas</p>', en: '<p>Description</p>' },
-      date: '2026-05-01T10:00:00',
-      images: [{ id: 1, name: 'gallery.jpg', url: '/gallery.jpg' }],
-      main_image_url: '/main.jpg',
-    }, true);
+    wrapper = createEditWrapper(
+      {
+        id: 5,
+        title: { lt: 'Renginys', en: 'Event' },
+        permalink: { lt: 'renginys', en: 'event' },
+        description: { lt: '<p>Aprašymas</p>', en: '<p>Description</p>' },
+        date: '2026-05-01T10:00:00',
+        images: [{ id: 1, name: 'gallery.jpg', url: '/gallery.jpg' }],
+        main_image_url: '/main.jpg',
+      },
+      true,
+    );
 
-    expect(wrapper.findComponent({ name: 'FormPage' }).props()).toMatchObject({ mode: 'view', disabled: true });
+    expect(wrapper.findComponent({ name: 'FormPage' }).props()).toMatchObject({
+      mode: 'view',
+      disabled: true,
+    });
     expect(wrapper.findComponent({ name: 'ImageUpload' }).exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'TiptapEditor' }).props('disabled')).toBe(true);
     expect(wrapper.findComponent({ name: 'ContentPublishPanel' }).props('disabled')).toBe(true);
@@ -228,13 +268,23 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
   });
 
   it('shows no link while the event has no permalink for the active locale yet', () => {
-    wrapper = createEditWrapper({ id: 7, title: { lt: 'Renginys', en: 'Event' }, permalink: { lt: '', en: '' }, is_draft: false });
+    wrapper = createEditWrapper({
+      id: 7,
+      title: { lt: 'Renginys', en: 'Event' },
+      permalink: { lt: '', en: '' },
+      is_draft: false,
+    });
 
     expect(wrapper.findComponent({ name: 'FormPage' }).props('publicUrl')).toBeUndefined();
   });
 
   it('shows no link before the event has been saved', () => {
-    wrapper = createEditWrapper({ id: 0, title: { lt: '', en: '' }, permalink: { lt: '', en: '' }, is_draft: false });
+    wrapper = createEditWrapper({
+      id: 0,
+      title: { lt: '', en: '' },
+      permalink: { lt: '', en: '' },
+      is_draft: false,
+    });
 
     expect(wrapper.findComponent({ name: 'FormPage' }).props('publicUrl')).toBeUndefined();
   });
@@ -254,18 +304,41 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
   it('provides form-level LT and EN availableLocales', () => {
     wrapper = createEditWrapper({ id: 5, title: { lt: 'Renginys', en: 'Event' } });
 
-    expect(wrapper.findComponent({ name: 'FormPage' }).props('availableLocales')).toEqual(['lt', 'en']);
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('availableLocales')).toEqual([
+      'lt',
+      'en',
+    ]);
   });
 
   it.each([
     ['an LT-only event', { is_international: false, title: { lt: 'A', en: '' } }, 0],
     ['no English title', { is_international: true, title: { lt: 'A', en: '' } }, 1],
-    ['no English description', { is_international: true, title: { lt: 'A', en: 'B' }, description: { lt: '<p>Tekstas</p>', en: '<p></p>' } }, 1],
-    ['an emptied Lithuanian description', { is_international: true, title: { lt: 'A', en: 'B' }, description: { lt: '<p></p>', en: '' } }, 0],
+    [
+      'no English description',
+      {
+        is_international: true,
+        title: { lt: 'A', en: 'B' },
+        description: { lt: '<p>Tekstas</p>', en: '<p></p>' },
+      },
+      1,
+    ],
+    [
+      'an emptied Lithuanian description',
+      {
+        is_international: true,
+        title: { lt: 'A', en: 'B' },
+        description: { lt: '<p></p>', en: '' },
+      },
+      0,
+    ],
   ])('counts the English texts an event still needs: %s', (_, calendar, missing) => {
-    wrapper = createEditWrapper({ id: 5, ...calendar } as unknown as Partial<CalendarEventForm> & { id: number });
+    wrapper = createEditWrapper({ id: 5, ...calendar } as unknown as Partial<CalendarEventForm> & {
+      id: number;
+    });
 
-    expect((wrapper.vm as unknown as { missingLocaleCounts: { en: number } }).missingLocaleCounts.en).toBe(missing);
+    expect(
+      (wrapper.vm as unknown as { missingLocaleCounts: { en: number } }).missingLocaleCounts.en,
+    ).toBe(missing);
   });
 
   it('follows the typed title in the heading but keeps the saved one in the bar', async () => {
@@ -275,8 +348,12 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     vm.form.title.lt = 'Pakeistas pavadinimas';
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.findComponent({ name: 'FormPage' }).props('barTitle')).toBe('Išsaugotas renginys');
-    expect(wrapper.findComponent({ name: 'FormPage' }).props('title')).toBe('Pakeistas pavadinimas');
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('barTitle')).toBe(
+      'Išsaugotas renginys',
+    );
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('title')).toBe(
+      'Pakeistas pavadinimas',
+    );
   });
 
   it('stores the status segment as the inverse draft flag', async () => {
@@ -292,18 +369,32 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     expect(vm.form.is_draft).toBe(true);
   });
 
-  it.each([[false, true], [true, false]])('offers to create a meeting only where the event can be edited (read-only: %s)', (readOnly, isOffered) => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { locale: 'lt', url: 'https://www.vusa.test' },
-      auth: { can: { create: { meeting: true } } },
-    }));
-    wrapper = createEditWrapper({ id: 8, title: { lt: 'Renginys', en: '' } }, readOnly);
+  it.each([
+    [false, true],
+    [true, false],
+  ])(
+    'offers to create a meeting only where the event can be edited (read-only: %s)',
+    (readOnly, isOffered) => {
+      vi.mocked(usePage).mockReturnValue(
+        createMockPage({
+          app: { locale: 'lt', url: 'https://www.vusa.test' },
+          auth: { can: { create: { meeting: true } } },
+        }),
+      );
+      wrapper = createEditWrapper({ id: 8, title: { lt: 'Renginys', en: '' } }, readOnly);
 
-    expect(wrapper.text().includes('meetings.announce.create_from_event')).toBe(isOffered);
-  });
+      expect(wrapper.text().includes('meetings.announce.create_from_event')).toBe(isOffered);
+    },
+  );
 
   it('keeps linking to the saved page while the address is being changed', async () => {
-    wrapper = createEditWrapper({ id: 5, title: text('Renginys') as never, permalink: text('renginys') as never, date: '2026-05-01T10:00:00', is_draft: false });
+    wrapper = createEditWrapper({
+      id: 5,
+      title: text('Renginys') as never,
+      permalink: text('renginys') as never,
+      date: '2026-05-01T10:00:00',
+      is_draft: false,
+    });
     const field = wrapper.findComponent({ name: 'PermalinkField' });
     expect(field.props('changed')).toBe(false);
 
@@ -311,23 +402,29 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     await wrapper.vm.$nextTick();
 
     expect(field.props()).toMatchObject({ changed: true, keepOldUrl: true });
-    expect(wrapper.findComponent({ name: 'FormPage' }).props('publicUrl')).toContain('permalink=renginys');
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('publicUrl')).toContain(
+      'permalink=renginys',
+    );
   });
 
   it('displays a quick status tag next to the language switcher when announcing a meeting', () => {
-    wrapper = createEditWrapper({
-      id: 5,
-      title: { lt: 'Renginys', en: 'Event' },
-    }, false, {
-      id: 'meeting-123',
-      type: 'in-person',
-      title_noun: 'posėdis',
-      is_joint: false,
-      institution_name: 'VU SA Valdyba',
-      start_time: '2026-05-01 10:00:00',
-      trashed: false,
-      agenda_items_count: 3,
-    });
+    wrapper = createEditWrapper(
+      {
+        id: 5,
+        title: { lt: 'Renginys', en: 'Event' },
+      },
+      false,
+      {
+        id: 'meeting-123',
+        type: 'in-person',
+        title_noun: 'posėdis',
+        is_joint: false,
+        institution_name: 'VU SA Valdyba',
+        start_time: '2026-05-01 10:00:00',
+        trashed: false,
+        agenda_items_count: 3,
+      },
+    );
 
     const meetingTag = wrapper.find('a[title="Peržiūrėti posėdį naujame lange"]');
     expect(meetingTag.exists()).toBe(true);
@@ -336,27 +433,38 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
   });
 
   it('renders the announced meeting details in the sider panel', () => {
-    wrapper = createEditWrapper({
-      id: 5,
-      title: { lt: 'Renginys', en: 'Event' },
-    }, false, {
-      id: 'meeting-123',
-      type: 'in-person',
-      title_noun: 'posėdis',
-      is_joint: false,
-      institution_name: 'VU SA Valdyba',
-      start_time: '2026-05-01 10:00:00',
-      trashed: false,
-      agenda_items_count: 3,
-    });
+    wrapper = createEditWrapper(
+      {
+        id: 5,
+        title: { lt: 'Renginys', en: 'Event' },
+      },
+      false,
+      {
+        id: 'meeting-123',
+        type: 'in-person',
+        title_noun: 'posėdis',
+        is_joint: false,
+        institution_name: 'VU SA Valdyba',
+        start_time: '2026-05-01 10:00:00',
+        trashed: false,
+        agenda_items_count: 3,
+      },
+    );
 
     expect(wrapper.findComponent({ name: 'CalendarRelatedMeetingPanel' }).props()).toMatchObject({
-      meeting: expect.objectContaining({ institution_name: 'VU SA Valdyba', agenda_items_count: 3 }),
+      meeting: expect.objectContaining({
+        institution_name: 'VU SA Valdyba',
+        agenda_items_count: 3,
+      }),
     });
   });
 
   it('configures the end date picker as clearable', () => {
-    wrapper = createEditWrapper({ id: 5, date: '2026-05-01 10:00:00', end_date: '2026-05-01 12:00:00' });
+    wrapper = createEditWrapper({
+      id: 5,
+      date: '2026-05-01 10:00:00',
+      end_date: '2026-05-01 12:00:00',
+    });
     const pickers = wrapper.findAllComponents({ name: 'DateTimePicker' });
     expect(pickers[1].props('clearable')).toBe(true);
   });
@@ -571,28 +679,45 @@ describe('CalendarForm.vue — event type from title', () => {
 describe('CalendarForm.vue — optional fields', () => {
   let wrapper: ReturnType<typeof mount>;
 
-  function createWrapper(calendar: Record<string, unknown> = {}, props: Record<string, unknown> = {}) {
+  function createWrapper(
+    calendar: Record<string, unknown> = {},
+    props: Record<string, unknown> = {},
+  ) {
     return mount(CalendarForm, {
       shallow: true,
       props: {
-        calendar: { id: 5, title: { lt: 'Renginys', en: '' }, date: '2026-05-01 10:00:00', ...calendar } as unknown as CalendarEventForm,
+        calendar: {
+          id: 5,
+          title: { lt: 'Renginys', en: '' },
+          date: '2026-05-01 10:00:00',
+          ...calendar,
+        } as unknown as CalendarEventForm,
         eventTypes: [],
         assignableTenants: [],
         submitUrl: '/mano/calendar/5',
         submitMethod: 'patch',
         ...props,
       },
-      global: { stubs: {
-        FormPage: { template: '<div><slot /><slot name="aside" /></div>' },
-        FormPanel: { name: 'FormPanel', props: ['title', 'collapsible', 'summary', 'invalid'], template: '<section><slot /></section>' },
-        ContentPublishPanel: { template: '<div data-testid="publish"><slot /></div>' },
-        FormFieldWrapper: { props: ['id', 'hint'], template: '<div :data-field="id"><slot /></div>' },
-        FormFillActions: false,
-        FillActionButton: false,
-        Button: { template: '<button type="button"><slot /></button>' },
-        CalendarGalleryField: { template: '<div data-field="images" />' },
-        Input: { props: ['modelValue'], template: '<input>' },
-      } },
+      global: {
+        stubs: {
+          FormPage: { template: '<div><slot /><slot name="aside" /></div>' },
+          FormPanel: {
+            name: 'FormPanel',
+            props: ['title', 'collapsible', 'summary', 'invalid'],
+            template: '<section><slot /></section>',
+          },
+          ContentPublishPanel: { template: '<div data-testid="publish"><slot /></div>' },
+          FormFieldWrapper: {
+            props: ['id', 'hint'],
+            template: '<div :data-field="id"><slot /></div>',
+          },
+          FormFillActions: false,
+          FillActionButton: false,
+          Button: { template: '<button type="button"><slot /></button>' },
+          CalendarGalleryField: { template: '<div data-field="images" />' },
+          Input: { props: ['modelValue'], template: '<input>' },
+        },
+      },
     });
   }
 
@@ -673,7 +798,10 @@ describe('CalendarForm.vue — optional fields', () => {
   });
 
   it('does not take a suggested end past midnight for an all-day event', async () => {
-    wrapper = createWrapper({ id: undefined, date: '2026-05-01 23:30:00' }, { rememberKey: 'CreateCalendarLate' });
+    wrapper = createWrapper(
+      { id: undefined, date: '2026-05-01 23:30:00' },
+      { rememberKey: 'CreateCalendarLate' },
+    );
     const vm = wrapper.vm as unknown as DatesVm;
     await wrapper.get('[data-testid="calendar-add-end"]').trigger('click');
     await wrapper.vm.$nextTick();
@@ -701,10 +829,26 @@ describe('CalendarForm.vue — optional fields', () => {
   });
 
   it.each([
-    [{ is_draft: false, is_international: false }, 'Renginys rodomas tik lietuviškos svetainės kalendoriuje.', null],
-    [{ is_draft: true, is_international: false }, 'bus rodomas tik lietuviškos svetainės kalendoriuje.', null],
-    [{ is_draft: false, is_international: true, title: { lt: 'A', en: 'B' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', null],
-    [{ is_draft: false, is_international: true, title: { lt: 'A', en: '' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', 'Įrašyk pavadinimą anglų kalba'],
+    [
+      { is_draft: false, is_international: false },
+      'Renginys rodomas tik lietuviškos svetainės kalendoriuje.',
+      null,
+    ],
+    [
+      { is_draft: true, is_international: false },
+      'bus rodomas tik lietuviškos svetainės kalendoriuje.',
+      null,
+    ],
+    [
+      { is_draft: false, is_international: true, title: { lt: 'A', en: 'B' } },
+      'Renginys rodomas lietuviškos ir angliškos svetainės',
+      null,
+    ],
+    [
+      { is_draft: false, is_international: true, title: { lt: 'A', en: '' } },
+      'Renginys rodomas lietuviškos ir angliškos svetainės',
+      'Įrašyk pavadinimą anglų kalba',
+    ],
   ])('says where the event appears for %j', (calendar, where, englishNote) => {
     wrapper = createWrapper(calendar);
     const { statusCallout } = wrapper.vm as unknown as { statusCallout: string };
@@ -715,7 +859,19 @@ describe('CalendarForm.vue — optional fields', () => {
 
   it.each([
     ['read-only forms', { readOnly: true }],
-    ['a meeting-owned time', { meeting: { id: 'm1', title: 'Posėdis', start_time: '', trashed: false, agenda_items_count: 0, institution_name: null } }],
+    [
+      'a meeting-owned time',
+      {
+        meeting: {
+          id: 'm1',
+          title: 'Posėdis',
+          start_time: '',
+          trashed: false,
+          agenda_items_count: 0,
+          institution_name: null,
+        },
+      },
+    ],
   ])('offers no end date in %s', (_, props) => {
     wrapper = createWrapper({}, props);
 
@@ -732,7 +888,10 @@ describe('CalendarForm.vue — optional fields', () => {
     wrapper = createWrapper({ location: { lt: 'Universiteto g. 3', en: '' } });
     expect(wrapper.find('input#location').exists()).toBe(true);
 
-    const vm = wrapper.vm as unknown as { isRemote: boolean; form: { location: { lt: string }; is_remote: boolean } };
+    const vm = wrapper.vm as unknown as {
+      isRemote: boolean;
+      form: { location: { lt: string }; is_remote: boolean };
+    };
     vm.isRemote = true;
     await wrapper.vm.$nextTick();
 
@@ -746,11 +905,11 @@ describe('CalendarForm.vue — optional fields', () => {
     expect(wrapper.find('[data-testid="publish"] [data-field="event_type"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="publish"] [data-field="audience"]').exists()).toBe(true);
     const panels = wrapper.findAllComponents({ name: 'FormPanel' });
-    expect(panels.map(panel => [panel.props('title'), panel.props('collapsible')])).toEqual([
+    expect(panels.map((panel) => [panel.props('title'), panel.props('collapsible')])).toEqual([
       ['Renginio nustatymai', ''],
       ['Papildomi nustatymai', ''],
     ]);
-    expect(panels.map(panel => panel.props('summary'))[0]).toBe('VU SA MIF');
+    expect(panels.map((panel) => panel.props('summary'))[0]).toBe('VU SA MIF');
   });
 
   it('round-trips stored wall-clock dates through the picker without shifting the time', () => {
@@ -796,7 +955,12 @@ describe('CalendarForm.vue — a new event', () => {
   let wrapper: ReturnType<typeof mount>;
 
   interface FormVm {
-    form: { title: { lt: string }; date: string | null; end_date: string | null; meeting_id: string | null };
+    form: {
+      title: { lt: string };
+      date: string | null;
+      end_date: string | null;
+      meeting_id: string | null;
+    };
     pickedMeeting: unknown;
     showEndDate: boolean;
     isTimingLocked: boolean;
@@ -808,12 +972,23 @@ describe('CalendarForm.vue — a new event', () => {
       shallow: true,
       global: {
         stubs: {
-          FormPage: { name: 'FormPage', props: ['title', 'barTitle'], template: '<div><slot /><slot name="aside" /></div>' },
-          FormFieldWrapper: { props: ['id', 'label'], template: '<div :data-field="id" :data-label="label"><slot /></div>' },
+          FormPage: {
+            name: 'FormPage',
+            props: ['title', 'barTitle'],
+            template: '<div><slot /><slot name="aside" /></div>',
+          },
+          FormFieldWrapper: {
+            props: ['id', 'label'],
+            template: '<div :data-field="id" :data-label="label"><slot /></div>',
+          },
         },
       },
       props: {
-        calendar: { title: { lt: '', en: '' }, date: null, end_date: null } as unknown as CalendarEventForm,
+        calendar: {
+          title: { lt: '', en: '' },
+          date: null,
+          end_date: null,
+        } as unknown as CalendarEventForm,
         eventTypes: [],
         assignableTenants: [],
         rememberKey: 'CreateCalendarNew',
@@ -848,10 +1023,18 @@ describe('CalendarForm.vue — a new event', () => {
     const vm = wrapper.vm as unknown as FormVm;
     await vm.reveal('end_date');
 
-    vm.pickedMeeting = { recordId: 'meeting-1', title: 'Parlamento posėdis', raw: { start_time_formatted: '2026-10-14 19:00' } };
+    vm.pickedMeeting = {
+      recordId: 'meeting-1',
+      title: 'Parlamento posėdis',
+      raw: { start_time_formatted: '2026-10-14 19:00' },
+    };
     await wrapper.vm.$nextTick();
 
-    expect(vm.form).toMatchObject({ meeting_id: 'meeting-1', date: '2026-10-14 19:00:00', end_date: null });
+    expect(vm.form).toMatchObject({
+      meeting_id: 'meeting-1',
+      date: '2026-10-14 19:00:00',
+      end_date: null,
+    });
     expect(vm.isTimingLocked).toBe(true);
     expect(vm.showEndDate).toBe(false);
 
@@ -925,33 +1108,46 @@ describe('CalendarForm.vue — submitted payload keys', () => {
   afterEach(() => wrapper?.unmount());
 
   it.each([
-    ['post' as const, 'StoreCalendarRequest', [...sharedRuleKeys, 'meeting_id'], 'CreateCalendarKeys'],
+    [
+      'post' as const,
+      'StoreCalendarRequest',
+      [...sharedRuleKeys, 'meeting_id'],
+      'CreateCalendarKeys',
+    ],
     ['patch' as const, 'UpdateCalendarRequest', [...sharedRuleKeys, 'keep_old_url'], undefined],
-  ])('submits only keys with a server rule on %s (%s)', async (submitMethod, _request, serverRuleKeys, rememberKey) => {
-    wrapper = mount(CalendarForm, {
-      shallow: true,
-      props: {
-        calendar: editPayloadFromServer,
-        eventTypes: [],
-        assignableTenants: [],
-        rememberKey,
-        submitUrl: submitMethod === 'post' ? '/mano/calendar' : '/mano/calendar/42',
-        submitMethod,
-      },
-      global: {
-        stubs: {
-          FormPage: { emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><slot /></form>' },
+  ])(
+    'submits only keys with a server rule on %s (%s)',
+    async (submitMethod, _request, serverRuleKeys, rememberKey) => {
+      wrapper = mount(CalendarForm, {
+        shallow: true,
+        props: {
+          calendar: editPayloadFromServer,
+          eventTypes: [],
+          assignableTenants: [],
+          rememberKey,
+          submitUrl: submitMethod === 'post' ? '/mano/calendar' : '/mano/calendar/42',
+          submitMethod,
         },
-      },
-    });
+        global: {
+          stubs: {
+            FormPage: {
+              emits: ['submit'],
+              template: '<form @submit.prevent="$emit(\'submit\')"><slot /></form>',
+            },
+          },
+        },
+      });
 
-    await wrapper.get('form').trigger('submit');
+      await wrapper.get('form').trigger('submit');
 
-    const submittedForm = wrapper.emitted('submit:form')?.[0]?.[0] as { data: () => Record<string, unknown> };
-    const submitted = submittedForm.data();
+      const submittedForm = wrapper.emitted('submit:form')?.[0]?.[0] as {
+        data: () => Record<string, unknown>;
+      };
+      const submitted = submittedForm.data();
 
-    expect(Object.keys(submitted).sort()).toEqual([...serverRuleKeys].sort());
-    expect(submitted.images).toEqual([]);
-    expect(submitted.main_image_media).toMatchObject({ id: 9, focal_point: '50% 30%' });
-  });
+      expect(Object.keys(submitted).sort()).toEqual([...serverRuleKeys].sort());
+      expect(submitted.images).toEqual([]);
+      expect(submitted.main_image_media).toMatchObject({ id: 9, focal_point: '50% 30%' });
+    },
+  );
 });

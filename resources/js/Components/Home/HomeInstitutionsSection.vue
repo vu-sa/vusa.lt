@@ -30,8 +30,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
@@ -39,14 +39,17 @@ import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import InstitutionAttentionList from './InstitutionAttentionList.vue';
 import type { InstitutionActivityInsight } from './types';
 
-withDefaults(defineProps<{
-  institutions: InstitutionActivityInsight[];
-  followedTotal?: number;
-  requestsTotal?: number;
-}>(), {
-  followedTotal: 0,
-  requestsTotal: 0,
-});
+withDefaults(
+  defineProps<{
+    institutions: InstitutionActivityInsight[];
+    followedTotal?: number;
+    requestsTotal?: number;
+  }>(),
+  {
+    followedTotal: 0,
+    requestsTotal: 0,
+  },
+);
 
 const emit = defineEmits<{
   record: [institution: InstitutionActivityInsight];

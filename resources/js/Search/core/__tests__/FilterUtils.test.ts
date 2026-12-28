@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { FilterUtils } from '../services/FilterUtils';
 import type { BaseSearchFilters, DateRangeFilter } from '../types';

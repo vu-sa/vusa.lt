@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -40,9 +40,9 @@ function mountPanel(findings: TimelineDiagnostic[], rows = [makeRow()]) {
     props: {
       findings,
       counts: {
-        error: findings.filter(f => f.severity === 'error').length,
-        warning: findings.filter(f => f.severity === 'warning').length,
-        info: findings.filter(f => f.severity === 'info').length,
+        error: findings.filter((f) => f.severity === 'error').length,
+        warning: findings.filter((f) => f.severity === 'warning').length,
+        info: findings.filter((f) => f.severity === 'info').length,
       },
       rows,
     },
@@ -75,8 +75,11 @@ describe('DutiableTimelineSuggestions', () => {
      * most of the list and none of the news.
      */
     it('folds every spans_cadences finding into one closed line', () => {
-      const rows = ['row-1', 'row-2', 'row-3'].map(id => makeRow({ id }));
-      const wrapper = mountPanel(rows.map(row => spans(row.id)), rows);
+      const rows = ['row-1', 'row-2', 'row-3'].map((id) => makeRow({ id }));
+      const wrapper = mountPanel(
+        rows.map((row) => spans(row.id)),
+        rows,
+      );
 
       expect(wrapper.findAll('li')).toHaveLength(1);
       expect(wrapper.text()).toContain('dutiables.timeline.diagnostics.codes.spans_cadences');
@@ -85,8 +88,11 @@ describe('DutiableTimelineSuggestions', () => {
     });
 
     it('reveals them on click and hides them again', async () => {
-      const rows = ['row-1', 'row-2'].map(id => makeRow({ id }));
-      const wrapper = mountPanel(rows.map(row => spans(row.id)), rows);
+      const rows = ['row-1', 'row-2'].map((id) => makeRow({ id }));
+      const wrapper = mountPanel(
+        rows.map((row) => spans(row.id)),
+        rows,
+      );
 
       await wrapper.find('li button').trigger('click');
       expect(wrapper.findAll('li')).toHaveLength(3);
@@ -97,19 +103,24 @@ describe('DutiableTimelineSuggestions', () => {
 
     /** An open row from an earlier term is usually a re-elected member, not a stale seat. */
     it('folds open-ended rows from earlier cadences too, unchecked', () => {
-      const rows = ['row-1', 'row-2'].map(id => makeRow({ id, end_date: null }));
-      const wrapper = mountPanel(rows.map(row => ({
-        code: 'open_ended_stale',
-        severity: 'info' as const,
-        row_ids: [row.id],
-        duty_id: 'duty-1',
-        detail: { suggested_end: '2025-06-30' },
-      })), rows);
+      const rows = ['row-1', 'row-2'].map((id) => makeRow({ id, end_date: null }));
+      const wrapper = mountPanel(
+        rows.map((row) => ({
+          code: 'open_ended_stale',
+          severity: 'info' as const,
+          row_ids: [row.id],
+          duty_id: 'duty-1',
+          detail: { suggested_end: '2025-06-30' },
+        })),
+        rows,
+      );
 
       expect(wrapper.findAll('li')).toHaveLength(1);
       expect(wrapper.text()).toContain('dutiables.timeline.diagnostics.codes.open_ended_stale');
 
-      const apply = wrapper.findAll('button').find(button => button.text().includes('apply_selected'))!;
+      const apply = wrapper
+        .findAll('button')
+        .find((button) => button.text().includes('apply_selected'))!;
       expect(apply.attributes('disabled')).toBeDefined();
     });
 
@@ -132,15 +143,19 @@ describe('DutiableTimelineSuggestions', () => {
 
   /** The point of the rewrite: a bare code never said what "Fix" would write. */
   it('shows the dates the fix would write', () => {
-    expect(mountPanel([overlap]).text()).toContain('dutiables.timeline.diagnostics.detail.end_move');
+    expect(mountPanel([overlap]).text()).toContain(
+      'dutiables.timeline.diagnostics.detail.end_move',
+    );
   });
 
   it('explains why derived term dates need attention', () => {
-    const wrapper = mountPanel([{
-      code: 'ex_officio_drift',
-      severity: 'warning',
-      row_ids: ['row-1'],
-    }]);
+    const wrapper = mountPanel([
+      {
+        code: 'ex_officio_drift',
+        severity: 'warning',
+        row_ids: ['row-1'],
+      },
+    ]);
 
     expect(wrapper.text()).toContain('dutiables.timeline.diagnostics.detail.ex_officio_drift');
   });
@@ -148,7 +163,10 @@ describe('DutiableTimelineSuggestions', () => {
   it('pre-checks errors and applies them as one batch', async () => {
     const wrapper = mountPanel([overlap]);
 
-    await wrapper.findAll('button').find(button => button.text().includes('apply_selected'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('apply_selected'))!
+      .trigger('click');
 
     expect(wrapper.emitted('apply')?.[0]?.[0]).toEqual([
       { type: 'set_dates', row_ids: ['row-1'], end_date: '2025-05-17' },
@@ -156,24 +174,32 @@ describe('DutiableTimelineSuggestions', () => {
   });
 
   it('leaves an informational finding unchecked, so applying does nothing by default', async () => {
-    const wrapper = mountPanel([{
-      code: 'off_cadence',
-      severity: 'info',
-      row_ids: ['row-1'],
-      duty_id: 'duty-1',
-      detail: { cadence_id: 'cad-1', drift_days: { start: 30 } },
-    }]);
+    const wrapper = mountPanel([
+      {
+        code: 'off_cadence',
+        severity: 'info',
+        row_ids: ['row-1'],
+        duty_id: 'duty-1',
+        detail: { cadence_id: 'cad-1', drift_days: { start: 30 } },
+      },
+    ]);
 
-    const apply = wrapper.findAll('button').find(button => button.text().includes('apply_selected'))!;
+    const apply = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('apply_selected'))!;
 
     expect(apply.attributes('disabled')).toBeDefined();
   });
 
   /** Its fix clears the end date, which reopens access — so the admin opts in. */
   it('leaves an inverted row unchecked even though it is an error', () => {
-    const wrapper = mountPanel([{ code: 'inverted', severity: 'error', row_ids: ['row-1'], duty_id: 'duty-1' }]);
+    const wrapper = mountPanel([
+      { code: 'inverted', severity: 'error', row_ids: ['row-1'], duty_id: 'duty-1' },
+    ]);
 
-    const apply = wrapper.findAll('button').find(button => button.text().includes('apply_selected'))!;
+    const apply = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('apply_selected'))!;
 
     expect(apply.attributes('disabled')).toBeDefined();
   });
@@ -189,7 +215,10 @@ describe('DutiableTimelineSuggestions', () => {
 
     const wrapper = mountPanel([overlap, second], [makeRow(), makeRow({ id: 'row-2' })]);
 
-    await wrapper.findAll('button').find(button => button.text().includes('apply_selected'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('apply_selected'))!
+      .trigger('click');
 
     expect(wrapper.emitted('apply')?.[0]?.[0]).toHaveLength(2);
   });
@@ -197,7 +226,10 @@ describe('DutiableTimelineSuggestions', () => {
   it('focuses the rows a finding names when its label is clicked', async () => {
     const wrapper = mountPanel([overlap]);
 
-    await wrapper.findAll('button').find(button => button.text().includes('overlap'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('overlap'))!
+      .trigger('click');
 
     expect(wrapper.emitted('focus')?.[0]).toEqual([['row-1']]);
   });

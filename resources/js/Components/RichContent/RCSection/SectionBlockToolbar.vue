@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -17,7 +21,10 @@
       <div class="grid grid-cols-2 gap-3">
         <Field>
           <FieldLabel>{{ $t('rich-content.section_heading_level') }}</FieldLabel>
-          <Select :model-value="String(headingLevel)" @update:model-value="setHeadingLevel(Number($event) as 2 | 3 | 4)">
+          <Select
+            :model-value="String(headingLevel)"
+            @update:model-value="setHeadingLevel(Number($event) as 2 | 3 | 4)"
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -70,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Section's whole-block toolbar: `RCBlockToolbarShell`'s generic chrome plus the
  * width/heading-level/alignment/separator controls and `RCPresentationPicker` — the
@@ -82,20 +90,25 @@
  * `RCBlockToolbarShell`'s default slot.
  */
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { Section } from '@/Types/contentParts';
 import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
+import type { Section } from '@/Types/contentParts';
 
+import type { BlockPresentation } from '../bandLayout';
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCPresentationPicker from '../Editor/RCPresentationPicker.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-import type { BlockPresentation } from '../bandLayout';
 import type { PlainPadding, SectionHeadingLevel } from '../sectionClasses';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 
 const props = defineProps<{
   content: ContentPart;
@@ -116,14 +129,22 @@ const emit = defineEmits<{
 
 const sectionOptions = computed(() => (props.content.options ?? {}) as Section['options']);
 const headingLevel = computed<SectionHeadingLevel>(() => sectionOptions.value.headingLevel ?? 2);
-const align = computed<NonNullable<Section['options']['align']>>(() => sectionOptions.value.align ?? 'center');
+const align = computed<NonNullable<Section['options']['align']>>(
+  () => sectionOptions.value.align ?? 'center',
+);
 const showSeparator = computed(() => sectionOptions.value.showSeparator ?? true);
-const presentation = computed<BlockPresentation | undefined>(() => sectionOptions.value.presentation);
+const presentation = computed<BlockPresentation | undefined>(
+  () => sectionOptions.value.presentation,
+);
 const plainPadding = computed<PlainPadding | undefined>(() => sectionOptions.value.plainPadding);
 
 const contentType = computed(() => getContentType('section'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (sectionOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (sectionOptions.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function setWidth(width: BlockWidth): void {
   emit('update:content', withWidth(props.content, width));

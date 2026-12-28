@@ -33,7 +33,7 @@ const meta = preview.meta({
     resolved: publishedCompositionResolved,
     html: true,
   },
-  render: args => ({
+  render: (args) => ({
     components: { RichContentParser },
     setup: () => ({ args }),
     template: `

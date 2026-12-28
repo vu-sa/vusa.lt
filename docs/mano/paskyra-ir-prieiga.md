@@ -76,7 +76,7 @@ Atverk **Atsakomybės ir pareigybės** (`/mano/profile/roles`). Čia rasi:
 - per pareigybes gautas ir tiesiogiai paskyrai suteiktas atsakomybes;
 - prieinamas darbo sritis ir jų skiltis su nuorodomis;
 - datuotą pareigų pradžios ir pabaigos istoriją;
-- žymas apie iš kitos pareigybės kylančias (*ex-officio*) ar kito padalinio atstovavimo pareigas.
+- žymas apie iš kitos pareigybės kylančias (_ex-officio_) ar kito padalinio atstovavimo pareigas.
 
 Dabartinės pareigybės rodomos pirmos ir iš karto atvertos: matyti kiekvienos atsakomybės ir jų
 aprašymai. Būsimos ir pasibaigusios pareigybės suskleistos; rodyklė eilutės gale jas atveria.

@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { expect, it } from 'vitest';
+import { expect, it } from 'vite-plus/test';
 
 import type { GanttColors } from '../../ganttColors';
 import { renderGaps } from '../renderGaps';
@@ -10,7 +10,10 @@ it('draws a one-day check-in as a whole day', () => {
 
   renderGaps({
     g: d3.select(svg).append('g'),
-    x: d3.scaleTime().domain([new Date(2026, 2, 10), new Date(2026, 2, 20)]).range([0, 1000]),
+    x: d3
+      .scaleTime()
+      .domain([new Date(2026, 2, 10), new Date(2026, 2, 20)])
+      .range([0, 1000]),
     gaps: [{ institution_id: 'a', rowKey: 'a', fromDate: day, untilDate: day }],
     colors: {} as GanttColors,
     rowCenter: () => 10,

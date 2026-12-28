@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
 import { commonStubs } from '@/tests/stubs';
 
 describe('SingleSelect.vue', () => {
-  type Option = typeof options[number];
+  type Option = (typeof options)[number];
   interface SelectVm {
     getItemLabel: (option: Option) => string;
     getItemValue: (option?: Option | null) => number | null;
@@ -168,14 +168,17 @@ describe('SingleSelect.vue', () => {
       await nextTick();
 
       const trigger = wrapper.get('button[aria-haspopup="listbox"]');
-      const visibleOptions = () => [...document.querySelectorAll('[role="option"]')].map(option => option.textContent?.trim());
+      const visibleOptions = () =>
+        [...document.querySelectorAll('[role="option"]')].map((option) =>
+          option.textContent?.trim(),
+        );
       await trigger.trigger('click');
       await wrapper.get('input').setValue('Institution B');
       expect(visibleOptions()).toEqual(['Institution B']);
 
       await trigger.trigger('click');
       await trigger.trigger('click');
-      expect(visibleOptions()).toEqual(options.map(option => option.name));
+      expect(visibleOptions()).toEqual(options.map((option) => option.name));
     });
 
     it('shows all options when opened with a selection', async () => {
@@ -273,14 +276,17 @@ describe('SingleSelect.vue', () => {
           placeholder: 'Select...',
         },
         slots: {
-          option: '<template #option="{ item }"><span class="custom-option">{{ item.name }}</span></template>',
+          option:
+            '<template #option="{ item }"><span class="custom-option">{{ item.name }}</span></template>',
         },
         attachTo: document.body,
         global: { stubs: { ...commonStubs } },
       });
 
       await wrapper.get('button[aria-haspopup="listbox"]').trigger('click');
-      expect([...document.querySelectorAll('.custom-option')].map(option => option.textContent)).toEqual(options.map(option => option.name));
+      expect(
+        [...document.querySelectorAll('.custom-option')].map((option) => option.textContent),
+      ).toEqual(options.map((option) => option.name));
     });
   });
 });

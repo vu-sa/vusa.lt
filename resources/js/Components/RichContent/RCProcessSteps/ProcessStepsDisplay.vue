@@ -1,16 +1,25 @@
 <template>
   <RCSection
-    :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :title="element.options?.title"
     :subtitle="element.options?.subtitle"
-    :eyebrow="element.options?.eyebrow" :band
-    :align="element.options?.align ?? 'start'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator ?? separatorDefault('process-steps')" inner="wide"
-    :editable @update:header="updateOptions"
+    :eyebrow="element.options?.eyebrow"
+    :band
+    :align="element.options?.align ?? 'start'"
+    :heading-level="element.options?.headingLevel"
+    :show-separator="element.options?.showSeparator ?? separatorDefault('process-steps')"
+    inner="wide"
+    :editable
+    @update:header="updateOptions"
   >
     <div v-if="steps.length > 0">
       <ol :class="['grid gap-8 @xl/rc-block:gap-10', COLUMN_CLASS[columns]]">
-        <li v-for="(step, index) in steps" :key="index" class="relative border-t-2 border-brand pt-5">
-          <div v-if="editable && steps.length > 1" class="absolute right-0 top-2 z-10">
+        <li
+          v-for="(step, index) in steps"
+          :key="index"
+          class="relative border-t-2 border-brand pt-5"
+        >
+          <div v-if="editable && steps.length > 1" class="absolute top-2 right-0 z-10">
             <Button
               type="button"
               variant="ghost"
@@ -59,20 +68,30 @@
             preset="marks"
             toolbar="bubble"
             html
-            class="rc-step-text-editor mt-2 text-pretty leading-relaxed text-muted-foreground"
+            class="rc-step-text-editor mt-2 leading-relaxed text-pretty text-muted-foreground"
             :placeholder="$t('rich-content.step_text')"
             data-rc-step-text
             data-rc-interactive
             @update:model-value="updateStep(index, { text: ($event as string) ?? '' })"
           />
           <template v-else>
-            <div v-if="hasTiptapContent(step.text)" class="rc-step-text mt-2 text-pretty leading-relaxed text-muted-foreground">
+            <div
+              v-if="hasTiptapContent(step.text)"
+              class="rc-step-text mt-2 leading-relaxed text-pretty text-muted-foreground"
+            >
               <RichContentTiptapHTML :json_content="step.text" />
             </div>
             <!-- A <div>, not a <p>: the stored HTML is itself <p>…</p>, which the SSR markup parser would split. -->
             <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
-            <div v-else-if="hasHtmlText(step.text)" class="rc-step-text mt-2 text-pretty leading-relaxed text-muted-foreground" v-html="step.text" />
-            <p v-else-if="step.text" class="rc-step-text mt-2 text-pretty leading-relaxed text-muted-foreground">
+            <div
+              v-else-if="hasHtmlText(step.text)"
+              class="rc-step-text mt-2 leading-relaxed text-pretty text-muted-foreground"
+              v-html="step.text"
+            />
+            <p
+              v-else-if="step.text"
+              class="rc-step-text mt-2 leading-relaxed text-pretty text-muted-foreground"
+            >
               {{ step.text }}
             </p>
           </template>
@@ -102,25 +121,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, defineAsyncComponent } from 'vue';
+import IFluentAdd12Regular from '~icons/fluent/add12-regular';
+import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 
+import { Button } from '@/Components/ui/button';
 import type { ProcessSteps } from '@/Types/contentParts';
 import { hasHtmlText } from '@/Utils/String';
-import { Button } from '@/Components/ui/button';
 
 import type { BandResolution } from '../bandLayout';
 import RCSection from '../RCSection.vue';
 import { separatorDefault } from '../Types/display';
 
-import IFluentAdd12Regular from '~icons/fluent/add12-regular';
-import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
-
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
 // full-screen editor's Tiptap controls into every public page that renders a process-steps block.
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
 const RichContentTiptapHTML = defineAsyncComponent(() => import('../RichContentTiptapHTML.vue'));
-const RCAddPlaceholder = defineAsyncComponent(() => import('../Editor/Fullscreen/RCAddPlaceholder.vue'));
+const RCAddPlaceholder = defineAsyncComponent(
+  () => import('../Editor/Fullscreen/RCAddPlaceholder.vue'),
+);
 
 /**
  * A numbered process — "how you join", "how a request is handled".

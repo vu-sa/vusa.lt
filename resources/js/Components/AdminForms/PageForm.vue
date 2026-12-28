@@ -107,12 +107,7 @@
       :hint="$t('Naudojama dalinantis socialiniuose tinkluose.')"
       :error="form.errors['featured_image_media.id']"
     >
-      <ImageUpload
-        v-model:image="form.featured_image_media"
-        mode="media"
-        cropper
-        full-width
-      />
+      <ImageUpload v-model:image="form.featured_image_media" mode="media" cropper full-width />
     </FormFieldWrapper>
 
     <template #aside>
@@ -133,11 +128,7 @@
         />
       </ContentPublishPanel>
 
-      <ContentAnalyticsCard
-        v-if="!isCreate && page.id"
-        :id="page.id"
-        type="page"
-      />
+      <ContentAnalyticsCard v-if="!isCreate && page.id" :id="page.id" type="page" />
 
       <FormPanel :title="$t('Struktūra')" :icon="ListTree">
         <FormFieldWrapper
@@ -161,12 +152,7 @@
             @confirm="onParentConfirm"
           >
             <template #trigger>
-              <Button
-                id="parent_page"
-                type="button"
-                variant="field"
-                class="w-full"
-              >
+              <Button id="parent_page" type="button" variant="field" class="w-full">
                 <span class="truncate" :class="{ 'text-muted-foreground': !form.parent_id }">
                   {{ selectedParentLabel }}
                 </span>
@@ -176,7 +162,11 @@
           </CollectionSelectDialog>
         </FormFieldWrapper>
 
-        <TagMultiSelect v-model="form.tags" :available-tags="props.availableTags" :hint="$t('Temos, pagal kurias puslapį galima rasti.')" />
+        <TagMultiSelect
+          v-model="form.tags"
+          :available-tags="props.availableTags"
+          :hint="$t('Temos, pagal kurias puslapį galima rasti.')"
+        />
       </FormPanel>
 
       <ContentLanguagePanel
@@ -219,7 +209,13 @@
           <Alert variant="attention">
             <AlertTitle>{{ $t('Turinio lentelė gali persidengti su turiniu') }}</AlertTitle>
             <AlertDescription>
-              <p>{{ $t('Šiame puslapyje yra platus arba per visą pločio blokas, kuris bus suspaustas iki turinio stulpelio pločio, kol rodoma turinio lentelė.') }}</p>
+              <p>
+                {{
+                  $t(
+                    'Šiame puslapyje yra platus arba per visą pločio blokas, kuris bus suspaustas iki turinio stulpelio pločio, kol rodoma turinio lentelė.',
+                  )
+                }}
+              </p>
               <Button
                 type="button"
                 variant="link"
@@ -236,69 +232,70 @@
     </template>
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
-      <FormDangerZone
-        entity="page"
-        :name="barTitle"
-        @confirm="emit('delete')"
-      />
+      <FormDangerZone entity="page" :name="barTitle" @confirm="emit('delete')" />
     </template>
   </FormPage>
 </template>
 
 <script setup lang="ts">
-import { provide, computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronsUpDown, LayoutTemplate, ListTree } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { provide, computed, ref, watch } from 'vue';
 
-import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
-import { useContentEditor } from '@/Composables/useContentEditor';
+import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
-import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
+import { CollectionSelectDialog } from '@/Components/Pickers';
+import {
+  CONTENT_EDITOR_CONTEXT,
+  type ContentEditorContext,
+} from '@/Components/RichContent/contentEditorContext';
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { Input } from '@/Components/ui/input';
-import { useLiveValidation } from '@/Composables/useLiveValidation';
-import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
-import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
-import { CollectionSelectDialog } from '@/Components/Pickers';
-import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Textarea } from '@/Components/ui/textarea';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
+import { useContentEditor } from '@/Composables/useContentEditor';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
+import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
+import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
+import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { entityText } from '@/Utils/entityText';
 
-import { getContentType, type BlockWidth } from '../RichContent/Types';
 import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
-
-import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
-import TagMultiSelect from './TagMultiSelect.vue';
-import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
-import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
-import PermalinkField from './PermalinkField.vue';
-import FormFieldWrapper from './FormFieldWrapper.vue';
-import ContentPublishPanel from './ContentPublishPanel.vue';
+import { getContentType, type BlockWidth } from '../RichContent/Types';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
+import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import FormFieldWrapper from './FormFieldWrapper.vue';
 import HighlightsInput from './HighlightsInput.vue';
+import PermalinkField from './PermalinkField.vue';
+import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
+import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
+import TagMultiSelect from './TagMultiSelect.vue';
+import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 
-const props = withDefaults(defineProps<{
-  // `descendant_ids` is server-computed (Page::descendantIds()), not a real relation —
-  // it disables invalid parent-picker options and has no model-typer equivalent.
-  page: App.Entities.Page & { descendant_ids?: number[] };
-  availableTags?: App.Entities.Tag[];
-  /** Tenants the user may create pages in — only meaningful (and rendered) on create. */
-  assignableTenants?: App.Entities.Tenant[];
-  rememberKey?: 'CreatePage';
-  submitUrl: string;
-  submitMethod: 'post' | 'patch';
-  enableDelete?: boolean;
-}>(), {
-  availableTags: () => [],
-  assignableTenants: () => [],
-  rememberKey: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    // `descendant_ids` is server-computed (Page::descendantIds()), not a real relation —
+    // it disables invalid parent-picker options and has no model-typer equivalent.
+    page: App.Entities.Page & { descendant_ids?: number[] };
+    availableTags?: App.Entities.Tag[];
+    /** Tenants the user may create pages in — only meaningful (and rendered) on create. */
+    assignableTenants?: App.Entities.Tenant[];
+    rememberKey?: 'CreatePage';
+    submitUrl: string;
+    submitMethod: 'post' | 'patch';
+    enableDelete?: boolean;
+  }>(),
+  {
+    availableTags: () => [],
+    assignableTenants: () => [],
+    rememberKey: undefined,
+  },
+);
 
 const emit = defineEmits<(event: 'delete') => void>();
 
@@ -338,13 +335,27 @@ if (isCreate.value && form.tenant_id == null) {
 const { check, fieldState } = useLiveValidation<string>(form);
 
 const keepOldUrl = ref(true);
-const editor = useContentEditor('pages', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
-provide(CONTENT_EDITOR_CONTEXT, { kind: 'pages', form, save: editor.save, ready: editor.ready, error: editor.saveError, acknowledgePairing: editor.acknowledgePairing, recovery: editor } as unknown as ContentEditorContext);
+const editor = useContentEditor('pages', form, {
+  requestFields: () => ({ keep_old_url: keepOldUrl.value }),
+});
+provide(CONTENT_EDITOR_CONTEXT, {
+  kind: 'pages',
+  form,
+  save: editor.save,
+  ready: editor.ready,
+  error: editor.saveError,
+  acknowledgePairing: editor.acknowledgePairing,
+  recovery: editor,
+} as unknown as ContentEditorContext);
 
 // Preview-only: the actual permalink is generated server-side on create (GenerateUniqueSlug).
 // Title getter returns '' outside create mode so the composable's own length guard no-ops it —
 // there is nothing to preview once the record exists and the real permalink is editable.
-const permalinkPreview = usePermalinkPreview('page', () => (isCreate.value ? form.title ?? '' : ''), () => form.lang ?? 'lt');
+const permalinkPreview = usePermalinkPreview(
+  'page',
+  () => (isCreate.value ? (form.title ?? '') : ''),
+  () => form.lang ?? 'lt',
+);
 
 // Ensure highlights is always an array
 if (!Array.isArray(form.highlights)) {
@@ -353,10 +364,13 @@ if (!Array.isArray(form.highlights)) {
 
 const pageBaseUrl = computed(() => resolveTenantPublicHost(form.tenant_id as number));
 
-const barTitle = computed(() => (isCreate.value ? entityText('new', 'page') : (editor.savedRecord.value.title || $t('Puslapis'))));
+const barTitle = computed(() =>
+  isCreate.value ? entityText('new', 'page') : editor.savedRecord.value.title || $t('Puslapis'),
+);
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
-  editor.savedRecord.value.is_active ? contentStatuses.published : contentStatuses.draft);
+  editor.savedRecord.value.is_active ? contentStatuses.published : contentStatuses.draft,
+);
 
 // Construct full page URL using route helper
 const fullPageUrl = computed(() => {
@@ -373,23 +387,37 @@ const fullPageUrl = computed(() => {
 });
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
+const permalinkChanged = computed(
+  () =>
+    Boolean(editor.savedRecord.value.permalink) &&
+    form.permalink !== editor.savedRecord.value.permalink,
+);
 watch(permalinkChanged, () => {
   keepOldUrl.value = true;
 });
 
-const lastEditedAt = computed(() => editor.savedRecord.value.last_edited_at ?? editor.savedRecord.value.updated_at ?? props.page.updated_at);
+const lastEditedAt = computed(
+  () =>
+    editor.savedRecord.value.last_edited_at ??
+    editor.savedRecord.value.updated_at ??
+    props.page.updated_at,
+);
 
 const filledHighlightCount = computed(() => (form.highlights as string[] | null)?.length ?? 0);
 
-const statusCallout = computed(() => (form.is_active
-  ? $t('Paskelbtas puslapis iškart matomas visiems svetainės lankytojams.')
-  : $t('Juodraštis matomas tik sistemoje — svetainės lankytojai jo nemato.')));
+const statusCallout = computed(() =>
+  form.is_active
+    ? $t('Paskelbtas puslapis iškart matomas visiems svetainės lankytojams.')
+    : $t('Juodraštis matomas tik sistemoje — svetainės lankytojai jo nemato.'),
+);
 
 // A full/wide content block can't reach its intended width while the ToC sidebar is present —
 // it gets clipped to the content column instead (see .rc-shell in app.css). Surfaced as a warning rather than a silent layout quirk.
 const hasWideOrFullBlock = computed(() => {
-  const parts = (form.content?.parts ?? []) as { type: string; options?: Record<string, unknown> }[];
+  const parts = (form.content?.parts ?? []) as {
+    type: string;
+    options?: Record<string, unknown>;
+  }[];
   return parts.some((part) => {
     const contentType = getContentType(part.type);
     const width = (part.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth;
@@ -397,13 +425,19 @@ const hasWideOrFullBlock = computed(() => {
   });
 });
 
-const showTocOverlapWarning = computed(() =>
-  form.show_table_of_contents && hasWideOrFullBlock.value);
+const showTocOverlapWarning = computed(
+  () => form.show_table_of_contents && hasWideOrFullBlock.value,
+);
 
 // A recovery copy may still hold a retired page layout; neither showed a contents list.
-watch(() => (form as unknown as { layout?: string }).layout, (layout) => {
-  if (layout === 'focused' || layout === 'wide') Object.assign(form, { show_table_of_contents: false });
-}, { immediate: true });
+watch(
+  () => (form as unknown as { layout?: string }).layout,
+  (layout) => {
+    if (layout === 'focused' || layout === 'wide')
+      Object.assign(form, { show_table_of_contents: false });
+  },
+  { immediate: true },
+);
 
 const languageLabels = computed(() => ({
   lang: $t('Puslapio kalba'),
@@ -439,19 +473,23 @@ const parentBaseFilterBy = computed(() => {
 // (a cycle) — also enforced server-side, this just keeps the picker from offering
 // an option that would only bounce back as a validation error.
 const parentDisabledIds = computed<Set<string>>(() => {
-  const ids = [props.page.id, ...(props.page.descendant_ids ?? [])].filter((id): id is number => id != null);
-  return new Set(ids.map(id => `pages-${id}`));
+  const ids = [props.page.id, ...(props.page.descendant_ids ?? [])].filter(
+    (id): id is number => id != null,
+  );
+  return new Set(ids.map((id) => `pages-${id}`));
 });
 
 const parentInitialHits = computed<NormalizedSearchHit[]>(() => {
   if (!form.parent_id || !props.page.parent) {
     return [];
   }
-  return [normalizeHit('pages', {
-    id: props.page.parent.id,
-    title: props.page.parent.title,
-    tenant_name: props.page.tenant?.shortname,
-  })];
+  return [
+    normalizeHit('pages', {
+      id: props.page.parent.id,
+      title: props.page.parent.title,
+      tenant_name: props.page.tenant?.shortname,
+    }),
+  ];
 });
 
 function onParentConfirm(hits: NormalizedSearchHit[]) {

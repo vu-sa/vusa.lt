@@ -6,12 +6,17 @@ export const DEFAULT_DAY_WIDTH = 1.5;
 export function snapToZoomStop(width: number | undefined): number {
   const target = width ?? DEFAULT_DAY_WIDTH;
 
-  return GANTT_ZOOM_STOPS.reduce((best, stop) => (Math.abs(stop - target) < Math.abs(best - target) ? stop : best), GANTT_ZOOM_STOPS[0]);
+  return GANTT_ZOOM_STOPS.reduce(
+    (best, stop) => (Math.abs(stop - target) < Math.abs(best - target) ? stop : best),
+    GANTT_ZOOM_STOPS[0],
+  );
 }
 
 /** The stop `steps` away from `width`, clamped to the ends. */
 export function stepZoomStop(width: number, steps: number): number {
-  const index = GANTT_ZOOM_STOPS.indexOf(snapToZoomStop(width) as typeof GANTT_ZOOM_STOPS[number]);
+  const index = GANTT_ZOOM_STOPS.indexOf(
+    snapToZoomStop(width) as (typeof GANTT_ZOOM_STOPS)[number],
+  );
   const next = Math.min(GANTT_ZOOM_STOPS.length - 1, Math.max(0, index + steps));
 
   return GANTT_ZOOM_STOPS[next]!;
