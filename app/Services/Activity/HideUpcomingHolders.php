@@ -4,14 +4,16 @@ namespace App\Services\Activity;
 
 use App\Models\Activity;
 use App\Models\Duty;
+use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Support\MorphMap;
 use Illuminate\Support\Collection;
 
 /**
- * Membership changes are logged when a term is scheduled, but only those who edit the institution
- * see its incoming holders. Everyone else reads about people who have actually started.
+ * Changes to who holds a duty are logged when they are scheduled, but only those who edit the
+ * institution see its incoming holders and its secretaries. Everyone else reads about people who
+ * have actually started.
  */
 class HideUpcomingHolders
 {
@@ -26,9 +28,75 @@ class HideUpcomingHolders
      */
     public function hide(Collection $entries, User $viewer): Collection
     {
+        if ($viewer->isSuperAdmin()) {
+            return $entries;
+        }
+
+        return $this->hideMemberships($this->hideByInstitution($entries, $viewer), $viewer);
+    }
+
+    /**
+     * Edits of one term and secretary rosters, which only the institution's editors can see elsewhere.
+     *
+     * @param  Collection<int, Activity>  $entries
+     * @return Collection<int, Activity>
+     */
+    private function hideByInstitution(Collection $entries, User $viewer): Collection
+    {
+        $restricted = $entries->filter(fn (Activity $activity): bool => $this->needsInstitutionEditor($activity, $viewer));
+
+        if ($restricted->isEmpty()) {
+            return $entries;
+        }
+
+        $managed = Institution::withTrashed()
+            ->findMany($restricted->map($this->institutionId(...))->filter()->unique()->values())
+            ->filter(fn (Institution $institution): bool => $viewer->can('update', $institution))
+            ->keyBy('id');
+
+        return $entries
+            ->reject(fn (Activity $activity): bool => $restricted->contains('id', $activity->id) && ! $managed->has($this->institutionId($activity) ?? ''))
+            ->values();
+    }
+
+    private function needsInstitutionEditor(Activity $activity, User $viewer): bool
+    {
+        if ($activity->subjectClass() === Institution::class) {
+            return $activity->event === 'relation_updated' && $activity->properties?->get('relation') === 'secretaries';
+        }
+
+        if ($activity->subjectClass() !== Dutiable::class) {
+            return false;
+        }
+
+        $term = $activity->subject;
+
+        // A deleted term no longer says when it started, and withdrawing one before its start deletes it.
+        return ! $term instanceof Dutiable
+            || ($term->start_date->isAfter(today()) && (string) $term->dutiable_id !== (string) $viewer->id);
+    }
+
+    private function institutionId(Activity $activity): ?string
+    {
+        $subject = $activity->subject;
+
+        return match (true) {
+            $subject instanceof Institution => $subject->id,
+            $subject instanceof Dutiable && $subject->duty !== null => $subject->duty->institution_id,
+            $activity->root_subject_type === MorphMap::alias(Institution::class) => $activity->root_subject_id,
+            default => null,
+        };
+    }
+
+    /**
+     * @param  Collection<int, Activity>  $entries
+     * @return Collection<int, Activity>
+     */
+    private function hideMemberships(Collection $entries, User $viewer): Collection
+    {
         $pairs = $entries->filter($this->isMembershipChange(...))->flatMap($this->pairs(...));
 
-        if ($pairs->isEmpty() || $viewer->isSuperAdmin()) {
+        if ($pairs->isEmpty()) {
             return $entries;
         }
 

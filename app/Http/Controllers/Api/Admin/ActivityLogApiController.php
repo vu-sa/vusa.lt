@@ -9,6 +9,8 @@ use App\Models\Activity;
 use App\Models\AgendaItemNote;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Step;
 use App\Models\Vote;
 use App\Services\Activity\HideUpcomingHolders;
@@ -68,6 +70,8 @@ class ActivityLogApiController extends ApiController
                     Vote::class => ['agendaItem.meeting.institutions:id', 'agendaItem.tenants'],
                     AgendaItemNote::class => ['agendaItem.meeting.institutions:id', 'agendaItem.tenants'],
                     Step::class => ['agendaItem.meeting.institutions:id', 'agendaItem.tenants'],
+                    Dutiable::class => ['user:id,name', 'duty.institution'],
+                    ReservationResource::class => ['resource'],
                 ]),
             ])
             ->orderByDesc('id');

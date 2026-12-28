@@ -22,6 +22,7 @@ use App\Services\Forms\FormPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
+use App\Support\Activity\RelationLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -258,7 +259,13 @@ class FormController extends AdminController
     #[Authorize('update', 'form')]
     public function destroyRegistration(Request $request, Form $form, Registration $registration): RedirectResponse
     {
-        $this->registrationVisibility->query($form, $request->user())->findOrFail($registration->id)->delete();
+        $deleted = $this->registrationVisibility->query($form, $request->user())->findOrFail($registration->id);
+        $deleted->delete();
+
+        // Only when it was submitted: the history must not keep who it was from.
+        RelationLog::record($form, 'registrations', detached: [[
+            'id' => (string) $deleted->id, 'label' => $deleted->created_at->format('Y-m-d H:i'),
+        ]]);
 
         return back()->with('success', __('forms.messages.submission_deleted'));
     }

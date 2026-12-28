@@ -16,6 +16,7 @@ use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use App\Models\User;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\Duties\DutyAssignmentService;
@@ -39,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
@@ -118,7 +120,19 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Hidden(['ended_by_institution_deactivation'])]
 class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
 {
-    use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids;
+    use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids, LogsModelActivity;
+
+    /** Joining and leaving are logged as relation changes on the duty and the member. */
+    protected static array $recordEvents = ['updated'];
+
+    /** An allowlist, so contact details never reach the duty's history. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['duty_id', 'tenant_id', 'start_date', 'end_date'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
 
     /** @var list<string>|null */
     private ?array $pendingStudyProgramIds = null;

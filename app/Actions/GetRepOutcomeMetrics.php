@@ -303,7 +303,7 @@ class GetRepOutcomeMetrics
 
     /**
      * Who recorded each meeting, from the activity log. Meetings the log no longer covers (it is
-     * kept for 365 days) or that were made by a seeder or a job have no person and drop out.
+     * kept for two years) or that were made by a seeder or a job have no person and drop out.
      *
      * @param  Collection<int, mixed>  $meetingIds
      * @return array<string, string>

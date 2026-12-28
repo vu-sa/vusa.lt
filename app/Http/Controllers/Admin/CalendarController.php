@@ -236,7 +236,7 @@ class CalendarController extends AdminController
 
             $calendar->save();
 
-            $calendar->tags()->sync($request->validated('tags') ?? []);
+            $calendar->syncAudited('tags', $request->validated('tags') ?? []);
 
             $syncImage->fromValidated($calendar, 'main_image', $request->validated(), 'main_image_media', $request->user());
             HandleModelMediaUploads::execute($calendar, $request, [

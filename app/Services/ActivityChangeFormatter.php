@@ -191,7 +191,7 @@ class ActivityChangeFormatter
         $changes = [];
 
         foreach (array_unique([...array_keys($attributes), ...array_keys($old)]) as $key) {
-            if (in_array($key, ActivityFields::HIDDEN_KEYS, true)) {
+            if (ActivityFields::isHidden($ownerClass, $key)) {
                 continue;
             }
 

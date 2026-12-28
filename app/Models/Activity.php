@@ -82,8 +82,14 @@ class Activity extends \Spatie\Activitylog\Models\Activity
         return $query->whereNotMorphedTo('subject', $record)->where(function (Builder $query) use ($record): void {
             $query->forRoot($record->getMorphClass(), (string) $record->getKey());
 
-            // An agenda item has a history of its own, though its votes and notes are rooted at the meeting.
-            foreach ($record instanceof AgendaItem ? [$record->votes(), $record->note()] : [] as $children) {
+            // These have a history of their own, though what is under them is rooted further up.
+            $beneath = match (true) {
+                $record instanceof AgendaItem => [$record->votes(), $record->note()],
+                $record instanceof Duty, $record instanceof User => [$record->dutiables()],
+                default => [],
+            };
+
+            foreach ($beneath as $children) {
                 $query->orWhere(fn (Builder $query) => $query
                     ->where('subject_type', $children->getRelated()->getMorphClass())
                     ->whereIn('subject_id', $children->pluck($children->getRelated()->getQualifiedKeyName())));

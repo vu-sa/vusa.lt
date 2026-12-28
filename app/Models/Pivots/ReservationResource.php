@@ -12,6 +12,7 @@ use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Traits\HasApprovals;
 use App\Models\Traits\HasComments;
+use App\Models\Traits\LogsModelActivity;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\States\ReservationResource\Cancelled;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -65,7 +67,16 @@ use Illuminate\Support\Collection;
 #[Unguarded]
 class ReservationResource extends Pivot implements Approvable
 {
-    use HasApprovals, HasComments;
+    use HasApprovals, HasComments, LogsModelActivity;
+
+    /** Adding and removing items is logged on the reservation. */
+    protected static array $recordEvents = ['updated'];
+
+    /** Approvals keep their own record of every state change. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->logExcept(['state', 'returned_at']);
+    }
 
     public const array CAPACITY_STATES = ['created', 'reserved', 'lent'];
 

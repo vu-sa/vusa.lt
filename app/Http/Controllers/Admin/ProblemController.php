@@ -262,8 +262,8 @@ class ProblemController extends AdminController
         DB::transaction(function () use ($problem, $validated, $categories, $institutions): void {
             $problem->update($validated);
 
-            $problem->categories()->sync($categories);
-            $problem->institutions()->sync($institutions);
+            $problem->syncAudited('categories', $categories);
+            $problem->syncAudited('institutions', $institutions);
         });
 
         return back()->with('success', $this->entityMessage('updated', 'problem'))->with('data', $problem->load(['categories', 'institutions']));

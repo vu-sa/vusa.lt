@@ -168,7 +168,7 @@ Profilis suskirstytas į skirtukus:
    - Kitas teises narys gauna per savo pareigybių atsakomybes. Anksčiau tiesiogiai paskyrai suteiktos atsakomybės matomos ir atimamos [atsakomybės skirtuke „Kam suteikta“](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 3. **Užduotys**:
    - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos.
-Nario įrašo pakeitimų istorija peržiūrima veiklos žurnalo lange; tai nėra atskiras profilio skirtukas.
+Nario įrašo [pakeitimų istorija](/pagrindai/platforma#pakeitimu-istorija) atveriama iš meniu **⋯**; tai nėra atskiras profilio skirtukas.
 Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
 abiejuose veiklos žurnaluose. Kol pareigos neprasidėjo, jas žurnale mato pats narys ir galintys redaguoti
 instituciją. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.

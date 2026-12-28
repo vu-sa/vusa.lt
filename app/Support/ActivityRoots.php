@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AgendaItemNote;
+use App\Models\Cadence;
 use App\Models\Content;
 use App\Models\ContentPart;
 use App\Models\Duty;
@@ -13,6 +14,8 @@ use App\Models\LecturerReview;
 use App\Models\MailingListExclusion;
 use App\Models\MailingListSource;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Step;
 use App\Models\StudySetCourse;
 use App\Models\TenantHomepageContent;
@@ -25,6 +28,9 @@ class ActivityRoots
      * @var array<class-string, string|list<string>>
      */
     public const PARENTS = [
+        Dutiable::class => 'duty',
+        Cadence::class => 'institution',
+        ReservationResource::class => 'reservation',
         Vote::class => 'agendaItem',
         AgendaItem::class => 'meeting',
         AgendaItemNote::class => 'agendaItem',

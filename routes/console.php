@@ -217,6 +217,12 @@ Schedule::command('notifications:prune')
     ->name('prune-notifications')
     ->withoutOverlapping(30);
 
+// Keeps `activitylog.clean_after_days`; without --force it only asks for confirmation in production.
+Schedule::command('activitylog:clean --force')
+    ->dailyAt('02:15')
+    ->name('prune-activity-log')
+    ->withoutOverlapping(30);
+
 // Telescope was 53% of the production database (334 MB) and 92% of staging's
 // (1.5 GB) because nothing ever pruned it, on a disk that is 86% full.
 Schedule::command('telescope:prune --hours=168')

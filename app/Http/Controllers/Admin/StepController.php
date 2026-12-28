@@ -74,7 +74,7 @@ class StepController extends AdminController
             $step->update($request->safe()->except('performers'));
 
             if ($request->has('performers')) {
-                $step->performers()->sync($request->validated('performers') ?? []);
+                $step->syncAudited('performers', $request->validated('performers') ?? []);
             }
         });
 

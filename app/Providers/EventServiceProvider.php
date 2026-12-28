@@ -16,6 +16,7 @@ use App\Listeners\HandleDutiableChange;
 use App\Listeners\HandleTaskCreated;
 use App\Listeners\InvalidateRepStatisticsRelation;
 use App\Listeners\InvalidateRepStatisticsSettings;
+use App\Listeners\LogSettingsChange;
 use App\Listeners\NotifyUsersOfComment;
 use App\Listeners\PruneRejectedPushSubscription;
 use App\Listeners\QueueMailingListSync;
@@ -81,6 +82,7 @@ use Illuminate\Support\Facades\Event;
 use NotificationChannels\WebPush\Events\NotificationFailed;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Microsoft\MicrosoftExtendSocialite;
+use Spatie\LaravelSettings\Events\SavingSettings;
 use Spatie\LaravelSettings\Events\SettingsSaved;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Spatie\ModelStates\Events\StateChanged;
@@ -95,6 +97,7 @@ class EventServiceProvider extends ServiceProvider
      */
     #[\Override]
     protected $listen = [
+        SavingSettings::class => [LogSettingsChange::class],
         SettingsSaved::class => [InvalidateRepStatisticsSettings::class],
         SearchRelationChanged::class => [QueueMailingListSync::class, InvalidateRepStatisticsRelation::class, QueueReservationReviewSync::class],
         SocialiteWasCalled::class => [

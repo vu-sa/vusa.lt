@@ -8,6 +8,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use App\Policies\ProblemPolicy;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Collection;
@@ -68,7 +69,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Unguarded]
 class Problem extends Model implements Commentable
 {
-    use HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
+    use HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, Searchable, SoftDeletes;
 
     /** Every member may browse problems, so the people on them carry only what the pages show. */
     public const string PERSON_COLUMNS = 'id,name,profile_photo_path';

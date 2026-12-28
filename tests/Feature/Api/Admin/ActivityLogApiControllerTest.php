@@ -8,11 +8,13 @@ use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Page;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\Activity\RelationLog;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -445,5 +447,28 @@ describe('holders whose term has not started', function (): void {
         $this->travelTo(today()->addMonth()->addHour());
 
         expect(($this->names)($this->reader, 'duty', $this->duty->id))->toEqualCanonicalizing(['Būsimas Narys', 'Esamas Narys']);
+    });
+
+    test('edits of an upcoming term are shown only to whoever manages the institution, until it starts', function (): void {
+        $term = Dutiable::query()->where('dutiable_id', $this->incoming->id)->sole();
+        $this->actingAs($this->admin);
+        $term->update(['end_date' => today()->addYear()]);
+        $entries = fn (User $viewer): array => collect(asUser($viewer)
+            ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'duty', 'subjectId' => $this->duty->id]))
+            ->assertOk()->json('data'))->where('subject.type', 'dutiable')->pluck('subject.label')->all();
+
+        expect($entries($this->reader))->toBe([])
+            ->and($entries($this->admin))->toBe(['Būsimas Narys']);
+
+        $this->travelTo(today()->addMonth()->addHour());
+
+        expect($entries($this->reader))->toBe(['Būsimas Narys']);
+    });
+
+    test('secretaries are shown only to whoever manages the institution', function (): void {
+        RelationLog::record($this->institution, 'secretaries', attached: [['id' => 'a', 'label' => 'Būsima Sekretorė']]);
+
+        expect(($this->names)($this->reader, 'institution', $this->institution->id))->not->toContain('Būsima Sekretorė')
+            ->and(($this->names)($this->admin, 'institution', $this->institution->id))->toContain('Būsima Sekretorė');
     });
 });

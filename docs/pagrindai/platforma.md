@@ -380,6 +380,17 @@ Iki 2026-12-26 kitų žmonių pakeitimai pasirodydavo tik iš naujo atvėrus pus
 
 </ChangelogNote>
 
+### Pakeitimų istorija {#pakeitimu-istorija}
+
+Įrašo puslapio meniu **⋯** pasirink **Pakeitimų istorija**: matyti, kas, kada ir ką pakeitė, kokia buvo
+ankstesnė reikšmė. Prie įrašo rodomi ir jo dalių pakeitimai, pavyzdžiui, institucijos istorijoje –
+pareigų datos, kadencijos ir sekretoriai, o rezervacijos – daiktų kiekis ir laikas.
+
+- Istorija saugoma dvejus metus, senesni pakeitimai ištrinami patys.
+- Ištrynus registraciją, formos istorijoje lieka tik jos pateikimo laikas, be vardo ir atsakymų.
+- Dar neprasidėjusių pareigų pakeitimus ir sekretorių sąrašo pakeitimus mato tik galintys redaguoti instituciją.
+- Komentarai ir užduotys į istoriją neįrašomi: prie jų pačių matyti autorius ir data.
+
 ### Laiko juostų žymėjimas {#didžiosios-raidės-ir-kampai}
 
 Posėdžių ir pareigybių laiko juostose gintarinė spalva žymi neišsaugotus pakeitimus arba vietas,

@@ -7,6 +7,7 @@ use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
 use App\Actions\ForgetUserAccess;
 use App\Actions\ResyncTaskAssigneesForCadence;
 use App\Contracts\LockedByArchive;
+use App\Models\Traits\LogsModelActivity;
 use App\Services\Meetings\GanttTimelineBounds;
 use App\Support\Archive\ArchiveLock;
 use Illuminate\Database\Eloquent\Attributes\Appends;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * A term boundary. `institution_id` NULL is the global ladder every institution
@@ -54,7 +56,13 @@ use Illuminate\Support\Collection;
 #[Unguarded]
 class Cadence extends Model implements LockedByArchive
 {
-    use HasFactory, HasUlids;
+    use HasFactory, HasUlids, LogsModelActivity;
+
+    /** An anchor names a meeting the reader of this history may not see; the dates it sets are logged. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->logExcept(['start_meeting_id', 'end_meeting_id']);
+    }
 
     /**
      * The institutions this term can re-staff, read while it still stands.

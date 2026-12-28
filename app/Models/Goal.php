@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\GoalStatus;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -66,7 +67,7 @@ use Illuminate\Support\Carbon;
 ])]
 class Goal extends Model
 {
-    use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
+    use HasFactory, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges;
 
     public $translatable = ['title', 'description', 'expected_result', 'evaluation'];
 

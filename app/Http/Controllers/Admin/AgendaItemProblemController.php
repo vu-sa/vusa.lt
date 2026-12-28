@@ -26,14 +26,16 @@ class AgendaItemProblemController extends AdminController
         $problem = Problem::query()->findOrFail($request->validated('problem_id'));
 
         DB::transaction(function () use ($agendaItem, $problem, $meeting): void {
-            $agendaItem->problems()->syncWithoutDetaching([$problem->id]);
+            $agendaItem->syncAudited('problems', [$problem->id], detaching: false);
 
             // The meeting's institutions become the problem's too, within its padalinys (ProblemRequest's rule).
-            $problem->institutions()->syncWithoutDetaching(
+            $problem->syncAudited(
+                'institutions',
                 $meeting->institutions()
                     ->whereNull('institutions.archived_at')->where('institutions.tenant_id', $problem->tenant_id)
                     ->pluck('institutions.id')
-                    ->all()
+                    ->all(),
+                detaching: false,
             );
         });
 
@@ -45,7 +47,7 @@ class AgendaItemProblemController extends AdminController
     {
         abort_unless($agendaItem->problems()->whereKey($problem->id)->exists(), 404);
 
-        $agendaItem->problems()->detach($problem->id);
+        $agendaItem->detachAudited('problems', $problem->id);
 
         return back()->with('success', __('messages.unlinked'));
     }

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AgendaItemNote;
 use App\Models\Banner;
+use App\Models\Cadence;
 use App\Models\Calendar;
 use App\Models\ContentPart;
 use App\Models\Document;
@@ -26,6 +27,8 @@ use App\Models\Navigation;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Problem;
 use App\Models\QuickLink;
 use App\Models\Reservation;
@@ -105,6 +108,9 @@ class Auditables
         'formField' => FormField::class,
         'studySetCourse' => StudySetCourse::class,
         'lecturerReview' => LecturerReview::class,
+        'dutiable' => Dutiable::class,
+        'cadence' => Cadence::class,
+        'reservationResource' => ReservationResource::class,
     ];
 
     /**
