@@ -9,7 +9,6 @@ use App\Models\Problem;
 use App\Models\Step;
 use App\Models\User;
 use App\Rules\SafeUrl;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
@@ -66,7 +65,7 @@ class StepRequest extends FormRequest
             'description.en' => 'nullable|string',
             'happened_on' => 'required|date',
             'performers' => 'nullable|array|max:20',
-            'performers.*' => ['string', SoftDeleteRules::existsLive('users')],
+            'performers.*' => ['string', Rule::exists('users', 'id')->withoutTrashed()],
             'agenda_item_id' => ['nullable', 'string', 'exists:agenda_items,id', $this->openableReference('agenda_item_id', AgendaItem::class, static fn (Model $item): string => $item instanceof AgendaItem && $item->is_private ? 'view' : 'viewSummary')],
             'document_id' => ['nullable', 'integer', 'exists:documents,id', $this->openableReference('document_id', Document::class, 'view')],
             'url' => ['nullable', 'url:http,https', 'max:2048', new SafeUrl],

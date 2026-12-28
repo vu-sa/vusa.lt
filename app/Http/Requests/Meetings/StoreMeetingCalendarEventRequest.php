@@ -45,7 +45,7 @@ class StoreMeetingCalendarEventRequest extends FormRequest
             'calendar_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('calendar', 'id')->whereNull('deleted_at'),
+                Rule::exists('calendar', 'id')->withoutTrashed(),
                 // Resolving an id straight from the payload would otherwise reach any event in
                 // the database, including other tenants' and ones already spoken for.
                 Rule::in($this->adoptableEventIds()),

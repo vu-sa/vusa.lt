@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\ValidatorAwareRule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Validator;
 
 /**
@@ -25,7 +26,7 @@ use Illuminate\Validation\Validator;
  * it, rather than claiming the value is "already taken" by a record the user cannot
  * find anywhere in the interface.
  *
- * @see SoftDeleteRules::existsLive() for the mirrored problem on `exists`
+ * @see Exists::withoutTrashed() for the mirrored problem on `exists`
  */
 class UniqueAmongTrashed implements ValidationRule, ValidatorAwareRule
 {

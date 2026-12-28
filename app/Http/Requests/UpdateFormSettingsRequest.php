@@ -4,9 +4,9 @@ namespace App\Http\Requests;
 
 use App\Enums\FormOptionSource;
 use App\Models\Form;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class UpdateFormSettingsRequest extends FormRequest
@@ -27,10 +27,10 @@ class UpdateFormSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'member_registration_form_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('forms')],
-            'student_rep_registration_form_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('forms')],
+            'member_registration_form_id' => ['nullable', 'ulid', Rule::exists('forms', 'id')->withoutTrashed()],
+            'student_rep_registration_form_id' => ['nullable', 'ulid', Rule::exists('forms', 'id')->withoutTrashed()],
             'student_rep_institution_type_ids' => 'nullable|array',
-            'student_rep_institution_type_ids.*' => ['integer', SoftDeleteRules::existsLive('institution_types')],
+            'student_rep_institution_type_ids.*' => ['integer', Rule::exists('institution_types', 'id')->withoutTrashed()],
         ];
     }
 

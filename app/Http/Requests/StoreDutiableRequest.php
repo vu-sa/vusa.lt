@@ -81,7 +81,7 @@ class StoreDutiableRequest extends FormRequest
     {
         return [
             'duty_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('duties')],
-            'user_id' => ['required_without:new_user', 'nullable', 'ulid', SoftDeleteRules::existsLive('users')],
+            'user_id' => ['required_without:new_user', 'nullable', 'ulid', Rule::exists('users', 'id')->withoutTrashed()],
             'new_user' => ['nullable', 'array'],
             'new_user.name' => ['required_with:new_user', 'string', 'max:255'],
             // Former members are often recorded without a known address.

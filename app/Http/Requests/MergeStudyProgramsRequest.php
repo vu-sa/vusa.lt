@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\StudyProgram;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class MergeStudyProgramsRequest extends FormRequest
 {
@@ -38,9 +38,9 @@ class MergeStudyProgramsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'target_study_program_id' => ['required', 'string', SoftDeleteRules::existsLive('study_programs')],
+            'target_study_program_id' => ['required', 'string', Rule::exists('study_programs', 'id')->withoutTrashed()],
             'source_study_program_ids' => 'required|array|min:1',
-            'source_study_program_ids.*' => ['required', 'string', 'distinct', SoftDeleteRules::existsLive('study_programs'), 'different:target_study_program_id'],
+            'source_study_program_ids.*' => ['required', 'string', 'distinct', Rule::exists('study_programs', 'id')->withoutTrashed(), 'different:target_study_program_id'],
         ];
     }
 

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateMeetingSettingsRequest extends FormRequest
 {
@@ -16,7 +16,7 @@ class UpdateMeetingSettingsRequest extends FormRequest
     {
         return [
             'type_ids' => 'nullable|array',
-            'type_ids.*' => ['integer', SoftDeleteRules::existsLive('institution_types')],
+            'type_ids.*' => ['integer', Rule::exists('institution_types', 'id')->withoutTrashed()],
         ];
     }
 }

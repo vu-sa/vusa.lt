@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Actions\GenerateUniqueSlug;
 use App\Models\News;
-use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Rules\ValidTranslationPair;
 use Closure;
@@ -38,7 +37,7 @@ class UpdateNewsRequest extends NewsRequest
             'short' => 'nullable|string',
             'lang' => 'required|in:lt,en',
             'other_lang_id' => [
-                'nullable', 'integer', SoftDeleteRules::existsLive('news'), Rule::notIn([$this->news->id]),
+                'nullable', 'integer', Rule::exists('news', 'id')->withoutTrashed(), Rule::notIn([$this->news->id]),
                 new ValidTranslationPair(
                     modelClass: News::class,
                     lang: (string) $this->input('lang', $this->news->lang),

@@ -4,10 +4,10 @@ namespace App\Http\Requests;
 
 use App\Actions\Calendar\ResolveCalendarPermalink;
 use App\Models\Meeting;
-use App\Rules\SoftDeleteRules;
 use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class StoreCalendarRequest extends CalendarRequest
 {
@@ -66,7 +66,7 @@ class StoreCalendarRequest extends CalendarRequest
     public function rules(): array
     {
         return array_merge(parent::rules(), [
-            'event_type_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('event_types')],
+            'event_type_id' => ['nullable', 'integer', Rule::exists('event_types', 'id')->withoutTrashed()],
             'meeting_id' => ['nullable', 'string', function (string $attribute, mixed $value, Closure $fail): void {
                 $meeting = $this->linkableMeeting();
 

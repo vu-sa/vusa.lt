@@ -8,7 +8,6 @@ use App\Http\Requests\Concerns\DropsRetiredPageLayout;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Models\Page;
-use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Rules\ValidPageParent;
 use App\Rules\ValidTranslationPair;
@@ -60,7 +59,7 @@ class UpdatePageRequest extends FormRequest
             ],
             'keep_old_url' => 'sometimes|boolean',
             'parent_id' => [
-                'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
+                'nullable', 'integer', Rule::exists('pages', 'id')->withoutTrashed(),
                 new ValidPageParent(
                     lang: (string) $this->input('lang', $this->page->lang),
                     tenantId: $this->page->tenant_id,
@@ -70,7 +69,7 @@ class UpdatePageRequest extends FormRequest
             // `different:id` was inert — the payload has no `id` field — so a page
             // could be paired with itself. Compare against the route model instead.
             'other_lang_id' => [
-                'nullable', 'integer', SoftDeleteRules::existsLive('pages'), Rule::notIn([$this->page->id]),
+                'nullable', 'integer', Rule::exists('pages', 'id')->withoutTrashed(), Rule::notIn([$this->page->id]),
                 new ValidTranslationPair(
                     modelClass: Page::class,
                     lang: (string) $this->input('lang', $this->page->lang),
@@ -84,7 +83,7 @@ class UpdatePageRequest extends FormRequest
             'show_title' => ['boolean'],
             'show_breadcrumbs' => ['boolean'],
             'tags' => 'nullable|array',
-            'tags.*' => ['integer', SoftDeleteRules::existsLive('tags')],
+            'tags.*' => ['integer', Rule::exists('tags', 'id')->withoutTrashed()],
         ];
     }
 

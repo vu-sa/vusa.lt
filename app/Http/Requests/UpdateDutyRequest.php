@@ -14,6 +14,7 @@ use App\Support\MorphMap;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateDutyRequest extends FormRequest
 {
@@ -60,7 +61,7 @@ class UpdateDutyRequest extends FormRequest
             'types' => 'nullable|array',
             'types.*' => ['integer', 'distinct', SoftDeleteRules::existsOpenOrHeld('duty_types', $duty->types()->pluck('duty_types.id')->all())],
             'ex_officio_target_duty_ids' => 'nullable|array',
-            'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsLive('duties'), 'not_in:'.$duty->id,
+            'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', Rule::exists('duties', 'id')->withoutTrashed(), 'not_in:'.$duty->id,
                 function (string $attribute, mixed $value, \Closure $fail) use ($duty): void {
                     $target = Duty::query()->with('institution')->find($value);
                     if ($target?->isArchived() && ! $duty->exOfficioTargetDuties()->whereKey($target->id)->exists()) {
@@ -72,7 +73,7 @@ class UpdateDutyRequest extends FormRequest
             'assignable_tenants.*.tenant_id' => 'required|integer|distinct|exists:tenants,id',
             'assignable_tenants.*.quota' => 'nullable|integer|min:1',
             'assignable_tenants.*.user_ids' => 'nullable|array',
-            'assignable_tenants.*.user_ids.*' => ['string', SoftDeleteRules::existsLive('users')],
+            'assignable_tenants.*.user_ids.*' => ['string', Rule::exists('users', 'id')->withoutTrashed()],
         ];
     }
 

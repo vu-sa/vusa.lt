@@ -22,3 +22,6 @@ Pick the ability by what the role actually holds: StoreTaskRequest checks `view`
 Use `$this->model('record_id', Record::class)` for a single ID and `models()` for an ID list, always with an explicit class. <!-- ref-ignore -->
 Use `modelOrFail()` when a missing record should still return 404.
 Reject arrays with scalar validation or authorization, and apply defaults only when the field is absent.
+
+## `exists` on a soft-deletable table needs `withoutTrashed()`
+A bare `exists` passes a trashed id that Eloquent then resolves to null: a 500. For archivable records use `SoftDeleteRules::existsOpen()`.

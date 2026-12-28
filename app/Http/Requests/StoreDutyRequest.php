@@ -11,6 +11,7 @@ use App\Services\ModelAuthorizer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreDutyRequest extends FormRequest
 {
@@ -42,7 +43,7 @@ class StoreDutyRequest extends FormRequest
             'assignable_tenants.*.tenant_id' => 'required|integer|distinct|exists:tenants,id',
             'assignable_tenants.*.quota' => 'nullable|integer|min:1',
             'assignable_tenants.*.user_ids' => 'nullable|array',
-            'assignable_tenants.*.user_ids.*' => ['string', SoftDeleteRules::existsLive('users')],
+            'assignable_tenants.*.user_ids.*' => ['string', Rule::exists('users', 'id')->withoutTrashed()],
         ];
     }
 

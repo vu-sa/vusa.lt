@@ -8,11 +8,11 @@ use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Page;
-use App\Rules\SoftDeleteRules;
 use App\Rules\ValidPageParent;
 use App\Rules\ValidTranslationPair;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StorePageRequest extends FormRequest
@@ -44,11 +44,11 @@ class StorePageRequest extends FormRequest
             'title' => 'required|string|max:200',
             'lang' => ['required', new Enum(LocaleEnum::class)],
             'parent_id' => [
-                'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
+                'nullable', 'integer', Rule::exists('pages', 'id')->withoutTrashed(),
                 new ValidPageParent(lang: (string) $this->input('lang'), tenantId: $this->filled('tenant_id') ? (int) $this->input('tenant_id') : null),
             ],
             'other_lang_id' => [
-                'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
+                'nullable', 'integer', Rule::exists('pages', 'id')->withoutTrashed(),
                 new ValidTranslationPair(
                     modelClass: Page::class,
                     lang: (string) $this->input('lang'),
@@ -61,7 +61,7 @@ class StorePageRequest extends FormRequest
             'show_breadcrumbs' => ['boolean'],
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope('pages.create.padalinys')],
             'tags' => 'nullable|array',
-            'tags.*' => ['integer', SoftDeleteRules::existsLive('tags')],
+            'tags.*' => ['integer', Rule::exists('tags', 'id')->withoutTrashed()],
         ];
     }
 

@@ -46,7 +46,7 @@ class DutiableTimelineRequest extends FormRequest
             'scope' => ['required', Rule::in(['user', 'duty', 'institution'])],
             'scope_id' => ['required', 'string', 'max:26'],
             'duty_ids' => ['nullable', 'array', 'max:200'],
-            'duty_ids.*' => ['ulid', Rule::exists('duties', 'id')->whereNull('deleted_at')],
+            'duty_ids.*' => ['ulid', Rule::exists('duties', 'id')->withoutTrashed()],
             'include_ended' => ['nullable', 'boolean'],
         ];
     }

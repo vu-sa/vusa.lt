@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
-use App\Rules\SoftDeleteRules;
 use App\Support\UserMergeGuard;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -60,10 +59,10 @@ class MergeUsersRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kept_user_id' => ['required', 'ulid', SoftDeleteRules::existsLive('users')],
+            'kept_user_id' => ['required', 'ulid', Rule::exists('users', 'id')->withoutTrashed()],
             'merged_user_id' => ['nullable', 'ulid', 'different:kept_user_id'],
             'source_user_ids' => ['required', 'array', 'min:1'],
-            'source_user_ids.*' => ['required', 'ulid', 'distinct', SoftDeleteRules::existsLive('users'), 'different:kept_user_id'],
+            'source_user_ids.*' => ['required', 'ulid', 'distinct', Rule::exists('users', 'id')->withoutTrashed(), 'different:kept_user_id'],
             // Only one address can stay the login, so the admin picks it among the merged records' own.
             'login_email' => ['required', 'email', Rule::in($this->involvedEmails())],
             'redirect_to_kept' => ['sometimes', 'boolean'],

@@ -5,10 +5,10 @@ namespace App\Http\Requests;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Models\News;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 class NewsRequest extends FormRequest
 {
@@ -43,7 +43,7 @@ class NewsRequest extends FormRequest
             'content.parts.*.key' => ['nullable', 'string', 'max:100'],
             'title' => 'required|string|max:255',
             'lang' => 'required|in:lt,en',
-            'other_lang_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('news')],
+            'other_lang_id' => ['nullable', 'integer', Rule::exists('news', 'id')->withoutTrashed()],
             'draft' => 'sometimes|required|boolean',
             'publish_time' => 'required_unless:draft,true|nullable|date',
             'show_breadcrumbs' => ['boolean'],
@@ -51,7 +51,7 @@ class NewsRequest extends FormRequest
             'highlights.*' => 'nullable|string|max:10000',
             'content' => 'required|array',
             'tags' => 'nullable|array',
-            'tags.*' => ['integer', SoftDeleteRules::existsLive('tags')],
+            'tags.*' => ['integer', Rule::exists('tags', 'id')->withoutTrashed()],
             ...$this->imageMediaRules('image_media', $this->route('news') instanceof News ? $this->route('news') : new News, 'image'),
         ];
     }

@@ -18,7 +18,7 @@ class IndexDutiableTimelineRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'institution' => ['nullable', 'ulid', Rule::exists('institutions', 'id')->whereNull('deleted_at')],
+            'institution' => ['nullable', 'ulid', Rule::exists('institutions', 'id')->withoutTrashed()],
         ];
     }
 }

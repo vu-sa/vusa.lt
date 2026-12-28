@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Goals;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Linking says the goal works on the problem, so the goal's editors decide it; the problem stays
@@ -18,7 +18,7 @@ class LinkGoalProblemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'problem_id' => ['required', 'string', SoftDeleteRules::existsLive('problems')],
+            'problem_id' => ['required', 'string', Rule::exists('problems', 'id')->withoutTrashed()],
         ];
     }
 }
