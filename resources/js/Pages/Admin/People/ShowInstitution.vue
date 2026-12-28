@@ -113,6 +113,12 @@
           @edit-term="openTermSheet"
         />
       </WhenVisible>
+      <WhenVisible v-if="!readOnly" :key="`past-${institution.id}`" :buffer="0" :always="false" data="pastMembers">
+        <template #fallback>
+          <Skeleton class="mt-10 h-14" data-testid="past-members-skeleton" />
+        </template>
+        <InstitutionPastMembers v-if="pastMembers" :key="institution.id" class="mt-10" :duties="pastMembers" :open="isArchived" />
+      </WhenVisible>
     </template>
 
     <template #meetings>
@@ -336,6 +342,7 @@ import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
+import InstitutionPastMembers from '@/Features/Admin/Occupancy/InstitutionPastMembers.vue';
 import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssignmentSheet';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
@@ -484,6 +491,7 @@ watch([tabs, currentSection], () => {
 
 const optionalProps = [
   'duties',
+  'pastMembers',
   'tasks',
   'problems',
   'management',

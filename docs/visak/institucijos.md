@@ -5,6 +5,7 @@ last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Management/InstitutionMergeTest.php
   - tests/Feature/Admin/Management/InstitutionSuccessionTest.php
+  - tests/Feature/Admin/People/InstitutionPastMembersTest.php
   - tests/Feature/Admin/Taxonomies/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
   - tests/Feature/Search/ListFreshnessTest.php
@@ -382,6 +383,16 @@ Asmenį pridėti galima ir eilutės veiksmu. Pirmą kartą atvėrus puslapį, re
 nuotraukas parodo trumpas patarimas. Redaguoti galintys taip pat keičia pareigybių tvarką
 (**Keisti tvarką**, rodyklėmis, tada **Išsaugoti tvarką**). Pareigybės kuriamos ir tvarkomos
 [Pareigybių](/organizacija/pareigybes) skiltyje.
+
+Skirtuko **Pareigybės** apačioje yra **Buvę nariai**: pasibaigę laikotarpiai pagal pareigybę, naujausi viršuje. Jei
+pareigybė tada vadinosi kitaip, rodomas ir ankstesnis pavadinimas. Archyvuotos institucijos sąrašas išskleistas iš karto.
+Jį mato tie, kas gali matyti visą institucijos puslapį.
+
+<ChangelogNote date="2026-12-28" title="Buvę nariai">
+
+Institucijos puslapyje matyti, kas joje ėjo pareigas anksčiau.
+
+</ChangelogNote>
 
 ### Sekti ir nebesekti {#sekti}
 

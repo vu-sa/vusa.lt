@@ -8,7 +8,7 @@ import DatedTimeline from './DatedTimeline.vue';
  */
 const meta = preview.meta({
   title: 'Admin UI/Record parts/Dated timeline',
-  component: DatedTimeline,
+  component: DatedTimeline as unknown as new () => { $props: { events: { kind: string; date: string; text: string }[]; until?: (event: { kind: string }) => boolean } },
   globals: { surface: 'admin' },
   args: {
     events: [

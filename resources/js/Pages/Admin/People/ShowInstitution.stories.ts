@@ -5,7 +5,7 @@ import preview from '#storybook/preview';
 import { multiSearchRoutes } from '@/mocks/apiFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
-import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
+import { at, dayAt, duties, duty, filesOf, pastMembers, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import {
   InstitutionActivityAnswer,
@@ -350,6 +350,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         },
         canViewActivityRequests: false,
         incompleteTasksCount: 3,
+        pastMembers,
         trashedDuties: [],
         relationKinds: Object.values(InstitutionRelationKind).map(value => ({ value, label: value })),
         duties: allDuties,
@@ -463,6 +464,9 @@ export const NoType = meta.story({ tags: ['variant'], args: { state: 'no_type' }
 export const MayOnlyRecord = meta.story({ tags: ['variant'], args: { state: 'members_only' } });
 
 export const DutiesTab = meta.story({ tags: ['variant'], args: { state: 'many_duties', tab: 'duties' } });
+
+/** Nobody serves here any more, so the past members are open. */
+export const ArchivedDutiesTab = meta.story({ tags: ['variant'], args: { state: 'archived', tab: 'duties' } });
 
 export const DutiesTabPhone = meta.story({ args: { state: 'many_duties', tab: 'duties' }, ...phoneStory, tags: ['variant'] });
 

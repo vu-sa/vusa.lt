@@ -178,7 +178,7 @@ final class SplitDutyHistory
             Meeting::query()
                 ->whereHas('institutions', fn ($query) => $query->whereKey([$duty->institution_id, $historic->institution_id]))
                 ->whereDate('start_time', '<', $day)
-                ->searchable();
+                ->chunkById(200, fn ($meetings) => $meetings->searchable());
         });
     }
 }

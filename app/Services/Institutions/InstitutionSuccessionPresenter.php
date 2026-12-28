@@ -3,8 +3,9 @@
 namespace App\Services\Institutions;
 
 use App\Models\Institution;
+use App\Models\Pivots\InstitutionSuccession;
 use App\Models\User;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Arr;
 
 class InstitutionSuccessionPresenter
 {
@@ -15,28 +16,27 @@ class InstitutionSuccessionPresenter
      */
     public static function events(Institution $institution, User $viewer): array
     {
-        return self::grouped('took_over', $institution->predecessors()->get(), $viewer)
-            ->concat(self::grouped('handed_over', $institution->successors()->get(), $viewer))
-            ->sortByDesc('date')->values()->all();
-    }
-
-    /**
-     * @param  Collection<int, Institution>  $linked
-     * @return Collection<int, array{kind: 'took_over'|'handed_over', date: string, institutions: list<array{id: string, link_id: int, name: string, is_active: bool}>}>
-     */
-    private static function grouped(string $kind, Collection $linked, User $viewer): Collection
-    {
-        return $linked->filter(fn (Institution $other): bool => $viewer->can('viewSummary', $other))
-            ->groupBy(fn (Institution $other): string => $other->pivot->effective_on->toDateString())
-            ->map(fn (Collection $group, string $date): array => [
-                'kind' => $kind,
-                'date' => $date,
-                'institutions' => $group->map(fn (Institution $other): array => [
+        $events = [];
+        foreach (['took_over' => $institution->predecessors()->get(), 'handed_over' => $institution->successors()->get()] as $kind => $linked) {
+            $byDate = [];
+            foreach ($linked as $other) {
+                if (! $viewer->can('viewSummary', $other)) {
+                    continue;
+                }
+                /** @var InstitutionSuccession $link */
+                $link = $other->getRelationValue('pivot');
+                $byDate[$link->effective_on->toDateString()][] = [
                     'id' => $other->id,
-                    'link_id' => $other->pivot->id,
-                    'name' => (string) $other->name,
+                    'link_id' => $link->id,
+                    'name' => $other->getTranslation('name', app()->getLocale()),
                     'is_active' => ! $other->isArchived(),
-                ])->values()->all(),
-            ])->values();
+                ];
+            }
+            foreach ($byDate as $date => $institutions) {
+                $events[] = ['kind' => $kind, 'date' => $date, 'institutions' => $institutions];
+            }
+        }
+
+        return array_values(Arr::sortDesc($events, fn (array $event): string => $event['date']));
     }
 }

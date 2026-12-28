@@ -32,6 +32,7 @@ use App\Models\PublicUrl;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionPassTemplatesPresenter;
+use App\Services\Institutions\InstitutionPastMembersPresenter;
 use App\Services\Institutions\InstitutionPresenter;
 use App\Services\Institutions\InstitutionSuccessionPresenter;
 use App\Services\Meetings\PendingAgendaItems;
@@ -201,6 +202,7 @@ class InstitutionController extends AdminController
             'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3, $request->user()->can('update', $institution)),
             'upcomingMeeting' => fn () => $showsMeetings() ? InstitutionPresenter::meetings($loadMeetings($meetingQuery()->where('start_time', '>', now())->reorder('start_time')->limit(1)))[0] ?? null : null,
             'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution, withUpcoming: $request->user()->can('update', $institution))),
+            'pastMembers' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPastMembersPresenter::duties($institution)),
             'successions' => fn () => InstitutionSuccessionPresenter::events($institution, $request->user()),
             'trashedDuties' => fn () => $readOnly() ? [] : InstitutionPresenter::trashedDuties($institution, $request->user()),
             'incompleteTasksCount' => fn () => $readOnly() ? 0 : InstitutionPresenter::incompleteTasksCount($institution),

@@ -3,6 +3,7 @@ import type { ProblemSummary } from '@/Components/Problems/ProblemSummaryList.vu
 import type { MeetingFile } from '@/Types/MeetingPage';
 import type { InstitutionPageDuty, InstitutionUser } from '@/Types/ShowInstitutionPage';
 import type { TaskRow } from '@/Types/TaskRow';
+import type { InstitutionPastDuty, PastMemberTerm } from '@/Types/InstitutionPage';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -132,4 +133,22 @@ export const problems: ProblemSummary[] = [
   { id: 'problem-1', title: 'Pavėluotai skelbiami egzaminų tvarkaraščiai', status: 'open', occurred_at: dayAt(-40), resolved_at: null, tenant: { id: 1, shortname: 'VU SA FsF' }, responsible_user: { id: 'user-0', name: NAMES[0]! } },
   { id: 'problem-2', title: 'Neprieinamos paskaitų medžiagos', status: 'in_progress', occurred_at: dayAt(-20), resolved_at: null, tenant: { id: 1, shortname: 'VU SA FsF' }, responsible_user: null },
   { id: 'problem-3', title: 'Trūksta vietų skaitykloje', status: 'resolved', occurred_at: dayAt(-90), resolved_at: dayAt(-10), tenant: { id: 1, shortname: 'VU SA' }, responsible_user: { id: 'user-1', name: NAMES[1]! } },
+];
+
+const pastTerm = (index: number, start: string, end: string, dutyName: string | null = null): PastMemberTerm => {
+  const { id, name, profile_photo_path } = people(index + 1)[index]!;
+
+  return {
+    id,
+    name,
+    profile_photo_path,
+    profile_photo_focal_point: null,
+    duty_name: dutyName,
+    pivot: { id: `past-${id}-${start}`, start_date: start, end_date: end, additional_photo: null, additional_photo_focal_point: null },
+  };
+};
+
+export const pastMembers: InstitutionPastDuty[] = [
+  { id: 'duty-1', name: 'Studentų atstovas', terms: [pastTerm(0, '2024-07-20', '2025-06-30'), pastTerm(1, '2022-06-01', '2023-07-03', 'Chemijos SPK narys')] },
+  { id: 'duty-2', name: 'Pirmininkas', terms: [pastTerm(2, '2023-07-03', '2024-07-20')] },
 ];

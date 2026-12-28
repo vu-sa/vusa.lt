@@ -93,7 +93,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, Duty> $duties
  * @property-read Collection<int, FileableFile> $fileableFiles
- * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionFollow|null $pivot
+ * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionFollow|InstitutionSuccession|null $pivot
  * @property-read Collection<int, User> $followers
  * @property-read string|null $force_delete_blocked_reason
  * @property-read bool $has_protocol
