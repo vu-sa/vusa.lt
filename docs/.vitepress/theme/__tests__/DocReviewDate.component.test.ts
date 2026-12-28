@@ -27,7 +27,18 @@ describe('guide review metadata', () => {
     setFrontmatter({ tests: ['tests/Feature/System/SystemStatusTest.php'] })
 
     expect(mount(DocReviewDate).find('time').exists()).toBe(false)
-    expect(mount(TestEvidence).get('summary').text()).toBe('Testų nuorodos (1)')
+    expect(mount(TestEvidence).get('summary').text()).toBe('Kūrėjams (1)')
+  })
+
+  it('links a process page to its walkthrough and Storybook process', () => {
+    setFrontmatter({ walkthrough: 'tests/Browser/Walkthroughs/ExampleTest.php', story: 'resources/js/Example.stories.ts' })
+    const evidence = mount(TestEvidence)
+
+    expect(evidence.get('summary').text()).toBe('Kūrėjams (2)')
+    expect(evidence.findAll('a').map(link => link.attributes('href'))).toEqual([
+      'https://github.com/vu-sa/vusa.lt/blob/main/tests/Browser/Walkthroughs/ExampleTest.php',
+      'https://github.com/vu-sa/vusa.lt/blob/main/resources/js/Example.stories.ts',
+    ])
   })
 
   it.each([['draft', 'Rašoma'], ['partial', 'Dalinis']])('keeps the %s readiness label', (status, label) => {

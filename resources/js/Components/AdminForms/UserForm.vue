@@ -4,6 +4,7 @@
     :bar-title="isCreating ? $t('Naujas narys (-ė)') : user.name"
     :head-title="isCreating ? $t('Naujas narys (-ė)') : user.name"
     :lead="isCreating ? $t('Sukurk profilį ir iškart priskirk bent vieną pareigybę — kitas galėsi pridėti asmens puslapyje.') : undefined"
+    :docs-href="isCreating ? docsHref : undefined"
     :entity-type="ModelEnum.USER"
     :required-note="true"
     :back-href="isCreating ? route('users.index') : route('users.show', user.id)"
@@ -225,12 +226,15 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import { ModelEnum } from '@/Types/enums';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import DuplicateUserWarning, { type DuplicateUserMatch } from './DuplicateUserWarning.vue';
 
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
+
+const docsHref = useDocsHref('/darbu-eigos/nario-pridejimas');
 
 const props = withDefaults(defineProps<{
   user: App.Entities.User;

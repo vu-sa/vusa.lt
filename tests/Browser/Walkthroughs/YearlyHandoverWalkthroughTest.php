@@ -6,8 +6,6 @@ use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Once;
-use Pest\Browser\Api\AwaitableWebpage;
-use Pest\Browser\Api\PendingAwaitablePage;
 use Tests\Support\Scenarios\ScenarioClock;
 use Tests\Support\Scenarios\YearlyHandover;
 use Tests\TestCase;
@@ -15,16 +13,10 @@ use Tests\TestCase;
 pest()->use(RefreshDatabase::class);
 
 /*
- * The handover of tests/Feature/Scenarios/YearlyHandoverTest.php, seen by the people in it. The output is the
- * numbered screenshots, for someone to look at; the assertions only prove that each step was reached.
+ * docs/darbu-eigos/pareigu-perdavimas.md played on the real screens, with the people of
+ * tests/Feature/Scenarios/YearlyHandoverTest.php, which checks the rules over time.
  * The browser keeps its own clock, so the story is built around today.
  */
-
-beforeEach(function (): void {
-    if (! getenv('WALKTHROUGH')) {
-        $this->markTestSkipped('Set WALKTHROUGH=1 to take the walkthrough screenshots.');
-    }
-});
 
 /** Plays the story up to now, with the handover `$days` from today and a meeting recorded in each term that has begun. */
 function handoverStory(TestCase $test, int $days): YearlyHandover
@@ -59,86 +51,76 @@ function handoverStory(TestCase $test, int $days): YearlyHandover
     return $story;
 }
 
-function walkthroughShot(PendingAwaitablePage|AwaitableWebpage $page, string $name): void
-{
-    // The shell scrolls inside itself, so a full-page shot needs a viewport as tall as the content.
-    $width = (int) $page->script('window.innerWidth');
-    $height = (int) $page->script('window.innerHeight');
-    $page->resize($width, 1700);
-    // Deferred props and enter transitions have settled by then; a screenshot of skeletons shows nothing.
-    $page->script('new Promise(resolve => setTimeout(() => resolve(true), 1200))');
-    @mkdir(base_path('tests/Browser/Screenshots/walkthroughs/handover'), 0755, true);
-    $page->screenshot(fullPage: false, filename: "walkthroughs/handover/{$name}");
-    $page->resize($width, $height);
-}
+it('hands a duty over in the wizard', function (): void {
+    $story = new YearlyHandover(today()->addDays(20));
+
+    $page = loginAsAdmin($story->coordinator, '/mano/duties-update-users', 1100, 760);
+    waitForInertiaRender($page, '[data-slot=duty-wizard-page]');
+    walkthroughStep($page, 'yearly-handover', 'choose-duty', 'Pareigybių atnaujinimas');
+    $page->click('button:has-text("Skraidymo studijų programos komitetas")');
+    $page->click('button:has-text("Studentų atstovas")');
+
+    $page->click('[data-testid=wizard-shared-dates] button[data-slot=button]');
+    $page->fill('#add-start-all', $story->handover->toDateString());
+    $page->keys('#add-start-all', 'Enter');
+    $page->assertValue('#add-end-all', $story->nextLastDay());
+    $page->click('[data-testid=wizard-shared-dates] button[data-slot=button]');
+    walkthroughStep($page, 'yearly-handover', 'set-dates', 'Keisti datas');
+
+    $leaving = "[data-slot=wizard-holder][data-user=\"{$story->leavingCommittee->id}\"]";
+    $page->click("{$leaving} button:has-text(\"Perduoti\")");
+    $page->fill("{$leaving} [data-testid=holder-handover] input", 'Džinė');
+    $page->assertSeeIn("{$leaving} [role=listbox]", 'Džinė Vizli');
+    walkthroughStep($page, 'yearly-handover', 'hand-over', 'Kas perima?');
+    $page->click("{$leaving} [role=option]:has-text(\"Džinė Vizli\")");
+    $page->assertVisible("{$leaving} [data-testid=holder-successor]");
+
+    $page->click('[data-testid=duty-wizard-bar] button:has-text("Toliau")');
+    $page->assertVisible('[data-testid=review-handovers]');
+    walkthroughStep($page, 'yearly-handover', 'confirm', 'Patvirtinti');
+    $page->click('[data-testid=duty-wizard-bar] button:has-text("Patvirtinti")');
+
+    waitForInertiaRender($page, '[data-slot=record-title]');
+    walkthroughStep($page, 'yearly-handover', 'upcoming-member', 'Būsimi nariai');
+    $page->assertNoJavaScriptErrors();
+
+    $term = $story->incomingCommittee->duties()->sole()->pivot;
+    expect($term->start_date->toDateString())->toBe($story->handover->toDateString())
+        ->and($term->end_date->toDateString())->toBe($story->nextLastDay());
+});
 
 it('takes a new rep from home to a filled-in agenda on a phone', function (): void {
     $story = handoverStory($this, -4);
     $meeting = Meeting::query()->latest('start_time')->firstOrFail();
 
+    // The test server cannot serve the default photo, whose file name has spaces.
+    $story->incoming->setAppearance(['hero_photo' => 'community:members']);
+
     $page = loginAsAdmin($story->incoming, '/mano', 390, 844);
     waitForInertiaRender($page, '[data-slot=home-primary-section]');
-    walkthroughShot($page, '1-new-rep-1-home');
-
-    $page->navigate('/mano/institutions/'.$story->council->id);
-    waitForInertiaRender($page, '[data-slot=record-title]');
-    walkthroughShot($page, '1-new-rep-2-body');
-
-    $page->navigate('/mano/meetings/'.$meeting->id);
-    waitForInertiaRender($page, '[data-slot=agenda-item-row]');
-    walkthroughShot($page, '1-new-rep-3-meeting');
+    walkthroughStep($page, 'yearly-handover', 'first-task', 'Tavo užduotys');
 
     foreach ($meeting->agendaItems()->orderBy('order')->pluck('id') as $index => $itemId) {
         $page->navigate("/mano/agendaItems/{$itemId}");
-        waitForInertiaRender($page, '[data-testid=record-next-action-change-type]');
-        if ($index === 0) {
-            walkthroughShot($page, '1-new-rep-4-agenda-item');
-        }
-
-        $page->click('[data-testid=record-next-action-change-type]');
         waitForInertiaRender($page, '[data-testid=agenda-item-type-informational]');
         if ($index === 0) {
-            walkthroughShot($page, '1-new-rep-5-choose-type');
+            walkthroughStep($page, 'yearly-handover', 'fill-agenda', 'Klausimo tipas');
         }
         $page->click('[data-testid=agenda-item-type-informational]');
         waitForInertiaRender($page, '[data-testid=agenda-item-change-type]');
         $page->script('new Promise(resolve => setTimeout(() => resolve(true), 2500))'); // Autosave.
     }
-    walkthroughShot($page, '1-new-rep-6-item-filled');
-
-    $page->navigate('/mano');
-    waitForInertiaRender($page, '[data-slot=home-primary-section]');
-    walkthroughShot($page, '1-new-rep-7-home-after');
 
     $page->assertNoJavaScriptErrors();
     expect($meeting->tasks()->where('action_type', ActionType::AgendaCompletion)->sole()->completed_at)->not->toBeNull();
 });
 
-it('shows a leaving rep what is left after the term', function (): void {
+it('leaves a former rep the meetings of their term', function (): void {
     $story = handoverStory($this, -4);
     $oldMeeting = Meeting::query()->oldest('start_time')->firstOrFail();
 
-    $page = loginAsAdmin($story->leaving, '/mano', 390, 844);
-    waitForInertiaRender($page, '[data-slot=home-primary-section]');
-    walkthroughShot($page, '2-leaving-rep-1-home');
-
-    $page->navigate('/mano/institutions/'.$story->council->id);
-    walkthroughShot($page, '2-leaving-rep-2-old-body');
-
-    $page->navigate('/mano/meetings/'.$oldMeeting->id);
-    walkthroughShot($page, '2-leaving-rep-3-old-meeting');
-});
-
-it('shows the coordinator the members around the handover', function (int $days, string $moment): void {
-    $story = handoverStory($this, $days);
-
-    $page = loginAsAdmin($story->coordinator, '/mano/institutions/'.$story->council->id, 1440, 900);
-    waitForInertiaRender($page, '[data-slot=record-title]');
-    walkthroughShot($page, "3-coordinator-{$moment}-body");
-
-    $page->navigate('/mano/duties/'.$story->councilSeat->id);
-    waitForInertiaRender($page, '[data-slot=record-title]');
-    walkthroughShot($page, "3-coordinator-{$moment}-seat");
-
+    $page = loginAsAdmin($story->leaving, '/mano/meetings/'.$oldMeeting->id, 390, 844);
+    waitForInertiaRender($page, '[data-slot=agenda-item-row]');
+    walkthroughStep($page, 'yearly-handover', 'former-member', 'Darbotvarkė');
     $page->assertNoJavaScriptErrors();
-})->with(['before' => [20, 'before'], 'after' => [-4, 'after']]);
+});

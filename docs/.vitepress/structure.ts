@@ -25,9 +25,22 @@ export const guide: GuideChapter[] = [
     text: 'Pradžia',
     noPartPage: true,
     pages: [
-      { text: 'Darbų gidas', link: '/darbai' },
       { text: 'Įvadas', link: '/ivadas' },
       { text: 'Sąvokos', link: '/savokos' },
+    ],
+  },
+  {
+    text: 'Darbų eigos',
+    description: 'Dažniausi darbai žingsnis po žingsnio',
+    index: '/darbai',
+    pages: [
+      { text: 'Pirma administratoriaus diena', link: '/darbu-eigos/pirma-administratoriaus-diena' },
+      { text: 'Pareigų perdavimas', link: '/darbu-eigos/pareigu-perdavimas' },
+      { text: 'Nario pridėjimas', link: '/darbu-eigos/nario-pridejimas' },
+      { text: 'Posėdžio fiksavimas', link: '/darbu-eigos/posedzio-fiksavimas' },
+      { text: 'Perduotas klausimas', link: '/darbu-eigos/perduotas-klausimas' },
+      { text: 'Daikto skolinimas', link: '/darbu-eigos/daikto-skolinimas' },
+      { text: 'Naujienos skelbimas', link: '/darbu-eigos/naujienos-skelbimas' },
     ],
   },
   {

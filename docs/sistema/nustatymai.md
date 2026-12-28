@@ -62,8 +62,8 @@ birželio 30 d. Kadencijos tvarkomos adresu `/mano/settings/cadences`.
 - Dvejus kalendorinius metus apimanti kadencija vadinama abiem metais (pvz., „2025–2026“).
 
 Kadencijos rodomos [Laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai#kadencijos) ir padeda
-derinti pareigybių laikotarpių datas. [Pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas#zingsnis-3)
-siūlo atskirą liepos 1 d. reikšmę; ji nėra imama iš šių kadencijų.
+derinti pareigybių laikotarpių datas. Pagal jas pabaigos datą siūlo ir
+[Pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas#zingsnis-3).
 
 ### Kas gali keisti nustatymus {#autorizacija}
 

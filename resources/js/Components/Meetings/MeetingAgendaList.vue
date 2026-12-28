@@ -3,6 +3,7 @@
     v-if="sortedItems.length === 0"
     :title="entityText('none', 'agendaItem')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
+    :docs-href="canAdd ? docsHref : undefined"
   >
     <template v-if="canAdd" #default>
       <!-- Outline: the record header already holds the one brand action. -->
@@ -159,6 +160,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Component
 import { inlineIconButtonClass } from '@/Components/ui/control';
 import { agendaItemStatuses } from '@/Constants/statusIcons';
 import { createSaveQueue } from '@/Composables/useAgendaItemAutosave';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import {
   type AgendaItem as AgendaStatusItem,
   getAgendaItemStatus,
@@ -169,6 +171,8 @@ import { useSaveBeforeLeaving } from '@/Composables/useSaveBeforeLeaving';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { AgendaListItem, FullAgendaItem } from '@/Types/MeetingPage';
 import { entityText } from '@/Utils/entityText';
+
+const docsHref = useDocsHref('/darbu-eigos/posedzio-fiksavimas');
 
 const props = withDefaults(defineProps<{
   agendaItems: AgendaListItem[];

@@ -65,7 +65,7 @@ pirmininkas, komunikacijos koordinatorius, kuratorius, studentų atstovas tarybo
 
 Pareigybės yra visos platformos teisių ir atsakomybių ašis: **naudotojai patys savaime dažniausiai neturi
 jokių administratoriaus teisių** (tik išskirtiniais atvejais). Kasdieniame darbe administravimo prieiga suteikiama per pareigybės atsakomybes. Bazinė nario prieiga,
-tiesiogiai paskirtos teisės ir super administratoriaus prieiga aprašytos [Teisėse ir atsakomybėse](/pagrindai/teises).
+tiesiogiai paskirtos teisės ir superadministratoriaus prieiga aprašytos [Teisėse ir atsakomybėse](/pagrindai/teises).
 
 Pareigybių sąrašas pasiekiamas adresu `/mano/duties`, o kiekviena pareigybė turi savo puslapį
 `/mano/duties/{id}`.
@@ -176,7 +176,7 @@ Tokioms pareigybėms naudojamas **padalinių kvotų mechanizmas**:
 
 Kurio padalinio kvotai skaičiuojama konkreti vieta, galima pakeisti **Priskirti** lange, lauke
 **Kieno kvotai skaičiuojama**. Laukas rodomas tik turintiems teisę redaguoti pareigybių laikotarpius
-pareigybės padalinyje (Superadministratoriui – visur). Pasirinkus „Pareigybės padalinio vieta (ne
+pareigybės padalinyje (superadministratoriui – visur). Pasirinkus „Pareigybės padalinio vieta (ne
 kvota)“, vieta priklauso pačios pareigybės padaliniui.
 
 - Pareigybę redaguoti galintys administratoriai, taip pat kvotą **Priskirti** lange pasirinkę ranka,
@@ -275,7 +275,7 @@ gali redaguoti abi. Patvirtinus pirmtakės laikotarpiai perkeliami į šią pare
 ankstesnis (galiojęs iki dienos prieš **Nuo**), o pati pirmtakė ištrinama.
 
 Jei dėl to pasikeistų kieno nors teisės, pvz., pirmtakė turi kitokias atsakomybes, mygtukas neaktyvus, o po juo parašyta
-priežastis. Tokį ryšį pervadinimu gali paversti Superadministratorius.
+priežastis. Tokį ryšį pervadinimu gali paversti superadministratorius.
 
 <ChangelogNote date="2026-10-02" title="Pareigybės istorija">
 
@@ -331,11 +331,10 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
 
 ### Pareigybės puslapis {#puslapis}
 
-Atidarius pareigybę (`/mano/duties/{id}`), viršuje matai instituciją, užimtų ir visų vietų
-skaičių (pvz., 3 / 5), pareigybės el. paštą ir kategorijas, jei jos priskirtos. Puslapis
-suskirstytas į skirtukus:
+Atidarius pareigybę (`/mano/duties/{id}`), viršuje matai instituciją, padalinį, pareigybės el. paštą ir,
+jei įrašytas, [vietų skaičių](#uzimtumas). Puslapis suskirstytas į skirtukus:
 
-<DocScreenshot name="duty-record" alt="Pareigybės puslapis: institucija, užimtos vietos, el. paštas, dabartiniai nariai su veiksmais Redaguoti ir Užbaigti pareigas bei laikotarpių istorija" caption="Parlamento nario pareigybė: trys iš penkių vietų užimtos." />
+<DocScreenshot name="duty-record" alt="Pareigybės puslapis: institucija, el. paštas, dabartiniai nariai su veiksmais Redaguoti ir Užbaigti pareigas bei laikotarpių istorija" caption="Parlamento nario pareigybė su trimis dabartiniais nariais." />
 
 1. **Nariai**:
    - *Dabartiniai nariai*: kas šiuo metu eina pareigas ir nuo kada. Žyma **Ex-officio** rodo, kad
@@ -478,7 +477,7 @@ Redaguojant papildomai rodoma:
 
 ### Pareigybių sujungimas {#sujungimas}
 
-<ChangelogNote date="2026-10-18" title="Sujungia tik Superadministratorius, dublikatai ištrinami visam laikui">
+<ChangelogNote date="2026-10-18" title="Sujungia tik superadministratorius, dublikatai ištrinami visam laikui">
 
 Į paliekamą pareigybę nuo šiol perkeliamos ir atsakomybės, tikslai, komentarai, failai, užduotys
 bei tiesiogiai suteiktos teisės.
@@ -486,7 +485,7 @@ bei tiesiogiai suteiktos teisės.
 </ChangelogNote>
 
 Jei istorijoje buvo sukurtos kelios tos pačios pareigybės versijos (pavyzdžiui, „Atstovas taryboje“
-ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadministratorius gali jas **sujungti į vieną**:
+ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), superadministratorius gali jas **sujungti į vieną**:
 
 1. Pareigybių sąraše viršuje spausk **Sujungti pareigybes** (įsijungia pasirinkimo režimas).
 2. Pažymėk bent dvi pareigybes, kurias norite sujungti.

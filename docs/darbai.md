@@ -1,21 +1,33 @@
 ---
-title: Darbų gidas
+title: Darbų eigos
 doc_status: reviewed
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-28
 ---
 
-# Darbų gidas
+# Darbų eigos
 
-Čia pateikiamos pagrindinės darbų kryptys. Nuorodos veda į darbo sričių gidus:
-juose aprašyti veiksmai, teisės ir sistemos taisyklės. Jei kolega mato daugiau veiksmų,
+Eigos parodo visą darbą nuo pradžios iki pabaigos su kiekvieno žingsnio nuotrauka:
+
+- [Perduoti pareigas naujai kadencijai](/darbu-eigos/pareigu-perdavimas)
+- [Pridėti narį ir suteikti prieigą](/darbu-eigos/nario-pridejimas)
+- [Užfiksuoti ir užbaigti posėdį](/darbu-eigos/posedzio-fiksavimas)
+- [Perduoti klausimą kitai institucijai](/darbu-eigos/perduotas-klausimas)
+- [Paskolinti ir susigrąžinti daiktą](/darbu-eigos/daikto-skolinimas)
+- [Paskelbti naujieną](/darbu-eigos/naujienos-skelbimas)
+
+Jei pareigas pradėjai eiti neseniai, pradėk nuo [pirmos administratoriaus dienos](/darbu-eigos/pirma-administratoriaus-diena).
+
+Kitų darbų nuorodos veda į darbo sričių gidus: juose aprašyti veiksmai, teisės ir sistemos taisyklės. Jei kolega mato daugiau veiksmų,
 verta patikrinti [savo pareigas ir atsakomybes](/mano/paskyra-ir-prieiga#prieiga) bei [bazinę prieigą](/pagrindai/teises).
 
 <DocScreenshot name="action-window" narrow alt="Veiksmų langas „Ką norėtum padaryti?“" caption="Dažniausius darbus gali pradėti tiesiai iš mygtuko „Veiksmai“ viršutinėje (telefone – apatinėje) juostoje." />
 
 ## Perduoti pareigas {#perduoti-pareigas}
 
-Pareigoms perduoti skirtas [pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas).
-Jis keičia vienos pareigybės narius per vieną eigą. Prieš patvirtinant verta patikrinti
+Žingsnis po žingsnio: [Perduoti pareigas naujai kadencijai](/darbu-eigos/pareigu-perdavimas).
+
+[Pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas) vienu kartu keičia vienos
+pareigybės narius. Prieš patvirtinant verta patikrinti
 [laikotarpio datas](/organizacija/pareigybes#laikotarpio-datos),
 [savo prieigą](/organizacija/pareigybes#teises) ir
 [koordinavimo atsakomybes](/pagrindai/atsakomybes).

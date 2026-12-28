@@ -112,7 +112,7 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 
 ### Padalinio šalinimas {#trynimas}
 
-- **Ištrinti** mato tik Superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
+- **Ištrinti** mato tik superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
 - Ištrinti galima bet kurio tipo padalinį, jei jis tuščias.
 - Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių, formų, problemų ar kitų įrašų, ištrinti negalima, net jei jie šiukšliadėžėje. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
 
@@ -128,7 +128,7 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 | Ištrinti VU SA padalinį | – | – | – | – (blokuojama) |
 
 ::: warning Padalinių administravimas yra centralizuotas
-Padalinių kūrimas, jų pavadinimų ar subdomenų keitimas yra centralizuota Superadministratoriaus
+Padalinių kūrimas, jų pavadinimų ar subdomenų keitimas yra centralizuota superadministratoriaus
 funkcija. Padalinių koordinatoriai kasdieniame darbe administruoja savo padalinio turinį, pareigybes
 ir narius, tačiau pačios padalinio struktūros nekeičia.
 :::

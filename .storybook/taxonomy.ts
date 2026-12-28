@@ -13,7 +13,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
 
   // What pages are built from.
   'Admin UI': {
-    'Foundations': { icon: 'PaintBrushIcon', entries: ['Design tokens', 'Surfaces', 'Background', 'Skeletons', 'Entity type mark'] },
+    'Foundations': { icon: 'PaintBrushIcon', entries: ['Design tokens', 'Surfaces', 'Background', 'Skeletons', 'Entity type mark', 'Docs link'] },
     'Shell': { icon: 'SidebarIcon', entries: ['Navigation', 'Impersonate dialog', 'Staging details', 'Page tabs', 'Command palette', 'Navigation tiles', 'Toasts', 'Top progress bar', 'Live update mark'] },
     'Actions and status': { icon: 'LightningIcon', entries: ['Buttons and badges', 'Status badge', 'Segmented toggle', 'Avatars'] },
     'Overlays': { icon: 'BrowserIcon', entries: ['Dialog', 'Confirm dialog', 'Bottom sheet', 'Menus and popovers', 'Menu rows', 'Preview', 'Spotlight popover'] },
@@ -48,7 +48,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Statistics': { icon: 'GraphLineIcon', entries: ['Representation overview', 'ViSAK', 'Representation metrics', 'Website'] },
     'Settings': { icon: 'CogIcon', entries: ['Settings page', 'Site', 'Representation', 'Meetings', 'Cadences', 'Documents', 'Forms', 'Season', 'Key expiry', 'System purposes'] },
     'System': { icon: 'WrenchIcon', entries: ['Organisation overview', 'System overview', 'System status', 'Administration', 'Access denied', 'Support request', 'Support request form'] },
-    'Processes': { icon: 'BranchIcon', entries: ['Agenda item handoff'] },
+    'Processes': { icon: 'BranchIcon', entries: ['Agenda item handoff', 'Borrow an item'] },
     'Seasons': { icon: 'StarIcon', entries: ['Tree page', 'Eglutė', 'Ornaments', 'Countdown', 'Decoration', 'Phone home card', 'Account menu'] },
   },
 

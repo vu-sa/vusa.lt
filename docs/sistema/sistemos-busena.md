@@ -89,7 +89,7 @@ Sistema remiasi nustatymuose įrašyta data, o paties rakto netikrina, todėl pa
 
 <ChangelogNote date="2026-10-02" title="Priežiūros veiksmus paleisk platformoje">
 
-Super administratorius gali paleisti šiame puslapyje pateiktus priežiūros veiksmus. Prieš patvirtinant verta patikrinti pasirinktą veiksmą; jo paleidimas įrašomas į veiklos žurnalą.
+Superadministratorius gali paleisti šiame puslapyje pateiktus priežiūros veiksmus. Prieš patvirtinant verta patikrinti pasirinktą veiksmą; jo paleidimas įrašomas į veiklos žurnalą.
 
 </ChangelogNote>
 

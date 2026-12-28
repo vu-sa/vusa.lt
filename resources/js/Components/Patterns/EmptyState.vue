@@ -96,16 +96,7 @@
 
         <!-- Documentation link -->
         <slot name="docs">
-          <a
-            v-if="docsHref"
-            :href="docsHref"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
-          >
-            <span>{{ docsLabel || $t('Plačiau dokumentacijoje') }}</span>
-            <ExternalLink class="size-3.5" />
-          </a>
+          <DocsLink v-if="docsHref" :href="docsHref" :label="docsLabel" />
         </slot>
       </template>
 
@@ -119,9 +110,10 @@
 import type { Component, HTMLAttributes } from 'vue';
 import { computed, inject, ref, useSlots } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { ExternalLink, Plus, SearchX } from '@lucide/vue';
+import { Plus, SearchX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
+import DocsLink from '@/Components/Patterns/DocsLink.vue';
 import TurtleTerrarium from '@/Components/Patterns/TurtleTerrarium.vue';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
