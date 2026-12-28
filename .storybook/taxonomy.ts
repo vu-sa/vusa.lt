@@ -238,6 +238,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Permission matrix',
         'Responsibility',
         'Responsibility form',
+        'Responsibility list',
         'Responsibility holders',
         'Duty responsibilities',
       ],

@@ -133,46 +133,33 @@
         <p v-if="responsibilityGrants.length" class="text-xs text-muted-foreground">
           {{ $t('types.grants_hint') }}
         </p>
-        <CollectionRowList
-          v-if="responsibilityGrants.length"
-          :items="responsibilityGrants"
-          :item-key="(grant) => grant.id"
-          frame="panel"
-        >
-          <template #default="{ item: grant }">
-            <div :class="[ROW_PADDING_CLASS, 'space-y-1 text-sm']" data-testid="type-grant-row">
-              <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline">
-                {{ grant.title }}
-              </Link>
-              <span v-else class="font-medium">{{ grant.title }}</span>
-              <p
-                v-if="grant.inherited_from"
-                class="text-xs text-muted-foreground"
-                data-testid="type-grant-inherited"
-              >
+        <div v-if="responsibilityGrants.length" :class="[PANEL_CLASS, 'px-3 py-3 sm:px-4']">
+          <ResponsibilityList :items="responsibilityGrants">
+            <template #meta="{ item: grant }">
+              <span v-if="grant.inherited_from" data-testid="type-grant-inherited">
                 {{ $t('types.grant_inherited_from') }}
                 <Link :href="grant.inherited_from.href" class="hover:underline">
                   {{ grant.inherited_from.title }}
                 </Link>
-              </p>
-              <p v-if="grant.scope_type === 'own_tenant'" class="text-xs text-muted-foreground">
+              </span>
+              <span v-if="grant.scope_type === 'own_tenant'">
                 {{ $t('responsibilities.scopes.own_tenant') }}
-              </p>
-              <p v-else-if="grant.scope_name" class="text-xs text-muted-foreground">
+              </span>
+              <span v-else-if="grant.scope_name">
                 {{
                   grant.scope_type ? `${$t(`responsibilities.scopes.${grant.scope_type}`)} · ` : ''
                 }}{{ grant.scope_name }}
-              </p>
-              <p
+              </span>
+              <span
                 v-if="grant.needs_scope"
-                class="text-xs text-status-attention"
+                class="basis-full text-status-attention"
                 data-testid="type-grant-needs-scope"
               >
                 {{ $t('types.grant_needs_scope') }}
-              </p>
-            </div>
-          </template>
-        </CollectionRowList>
+              </span>
+            </template>
+          </ResponsibilityList>
+        </div>
         <EmptyState
           v-else
           :title="$t('types.no_responsibilities')"
@@ -254,13 +241,14 @@ import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import { InflectedDutyName, ResponsibilityList } from '@/Components/Duties';
 import RecordPage, {
   type RecordAction,
   type RecordPageSection,
 } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import {
   RelationshipLinkList,
   type PassTemplateOption,
@@ -288,6 +276,7 @@ const props = withDefaults(
     responsibilityGrants?: Array<{
       id: string;
       title: string;
+      description: string | null;
       href: string | null;
       inherited_from?: { title: string; href: string } | null;
       scope_type?: string | null;

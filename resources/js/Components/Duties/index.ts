@@ -5,3 +5,4 @@ export { default as DutyLineageTimeline } from './DutyLineageTimeline.vue';
 export type { DutyLineageEvent, LineageLinkedDuty } from './DutyLineageTimeline.vue';
 export { default as MyDutyTermRow } from './MyDutyTermRow.vue';
 export { default as DutyHoldersPopover } from './DutyHoldersPopover.vue';
+export { default as ResponsibilityList } from './ResponsibilityList.vue';

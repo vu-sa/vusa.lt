@@ -195,7 +195,7 @@ test('the type record lists grants with scope warnings and hides unauthorised ma
     asUser($this->actor)->get(route('dutyTypes.show', $this->type))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('can.manageAssignments', false)
             ->where('can.manageResponsibilities', false)->missing('roleOptions')
-            ->where('responsibilityGrants', fn ($grants) => collect($grants)->contains(fn ($grant) => $grant['needs_scope'] && $grant['href'] === null)));
+            ->where('responsibilityGrants', fn ($grants) => collect($grants)->contains(fn ($grant) => $grant['needs_scope'] && $grant['href'] === null && $grant['description'] === $coordination->displayDescription())));
 });
 
 test('moving a type under a parent is refused when its duties would gain a responsibility the actor cannot grant', function (): void {

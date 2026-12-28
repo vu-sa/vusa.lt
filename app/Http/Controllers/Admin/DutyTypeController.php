@@ -102,6 +102,7 @@ class DutyTypeController extends AdminController
                     'href' => route('dutyTypes.show', $grant->grantee),
                 ],
                 'title' => $grant->role->displayTitle(),
+                'description' => $grant->role->displayDescription(),
                 'href' => $actor->can('view', $grant->role) ? route('responsibilities.show', $grant->role) : null,
                 ...$grant->scopePayload(),
                 'needs_scope' => $grant->needsScope(),

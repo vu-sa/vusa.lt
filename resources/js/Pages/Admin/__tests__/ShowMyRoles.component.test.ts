@@ -145,8 +145,8 @@ describe('ShowMyRoles', () => {
       ],
     });
 
-    const roles = wrapper.findAll('[data-testid="term-responsibility"]');
-    const descriptions = wrapper.findAll('[data-testid="term-responsibility-description"]');
+    const roles = wrapper.findAll('[data-testid="responsibility-row"]');
+    const descriptions = wrapper.findAll('[data-testid="responsibility-description"]');
     expect(roles).toHaveLength(2);
     expect(roles[0]!.text()).toContain('Koordinavimas');
     expect(roles[1]!.text()).toContain('Komunikacija');
