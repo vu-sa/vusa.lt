@@ -30,8 +30,6 @@ class FormFieldFactory extends Factory
             'default_value' => null,
             'placeholder' => null,
             'use_model_options' => false,
-            'options_model' => null,
-            'options_model_field' => null,
         ];
     }
 }

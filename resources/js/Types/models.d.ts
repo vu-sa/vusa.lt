@@ -899,8 +899,6 @@ declare global {
       placeholder?: Array<unknown> | null
       use_model_options: boolean
       option_source?: FormOptionSource | null
-      options_model?: string | null
-      options_model_field?: string | null
       created_at: string
       updated_at: string
       // mutators

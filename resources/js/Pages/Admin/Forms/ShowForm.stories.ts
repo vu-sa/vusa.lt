@@ -23,8 +23,6 @@ const field = {
   placeholder: null,
   use_model_options: false,
   option_source: null,
-  options_model: null,
-  options_model_field: null,
   ...timestamps,
 };
 const course = { ...field, id: 2, label: 'Kursas', type: 'enum', is_required: false, order: 1, options: [{ value: '1', label: 'Pirmas' }, { value: '2', label: 'Antras' }] };

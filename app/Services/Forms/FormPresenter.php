@@ -102,9 +102,9 @@ final class FormPresenter
      *     usages: list<array{type: 'page'|'news'|'homepage', id: int, title: string, public_url: string|null, edit_url: string|null}>,
      *     form_fields: list<array{
      *         id: int, form_id: string, label: string, description: string|null, type: string, subtype: string|null,
-     *         options: array<array-key, mixed>|null, is_required: bool, order: int, default_value: mixed,
+     *         options: list<array{value: string|int|float, label: string}>, is_required: bool, order: int, default_value: mixed,
      *         placeholder: string|null, use_model_options: bool, option_source: FormOptionSource|null,
-     *         options_model: string|null, options_model_field: string|null, created_at: string|null, updated_at: string|null
+     *         created_at: string|null, updated_at: string|null
      *     }>
      * }
      */
@@ -130,8 +130,6 @@ final class FormPresenter
                 'placeholder' => $field->getTranslation('placeholder', $locale),
                 'use_model_options' => $field->use_model_options,
                 'option_source' => $field->resolvedOptionSource(),
-                'options_model' => $field->options_model,
-                'options_model_field' => $field->options_model_field,
                 'created_at' => $fieldAttributes['created_at'],
                 'updated_at' => $fieldAttributes['updated_at'],
             ];
@@ -161,7 +159,7 @@ final class FormPresenter
      *         id: int, label: string, description: string|null, placeholder: string|null,
      *         default_value: string|int|float|bool|null, type: string, subtype: string|null, is_required: bool,
      *         option_source: FormOptionSource|null,
-     *         options: list<string|int|float|array{value: string|int|float, label: string|int|float|array<string, string|int|float|null>|null}>|null
+     *         options: list<array{value: string|int|float, label: string|array<string, string|null>}>|null
      *     }>
      * }
      */
@@ -186,7 +184,7 @@ final class FormPresenter
                     'subtype' => $field->subtype,
                     'is_required' => $field->is_required,
                     'option_source' => $source,
-                    'options' => $source === null ? self::staticOptions($field) : $optionResolver->optionsFor($form, $field, $preselectedInstitutionId)->values()->all(),
+                    'options' => $source === null ? self::ownChoices($field) : $optionResolver->optionsFor($form, $field, $preselectedInstitutionId)->values()->all(),
                 ];
             }
         }
@@ -208,57 +206,27 @@ final class FormPresenter
         return filled($message) ? (string) $message : null;
     }
 
-    /** @return list<string|int|float|array{value: string|int|float, label: string|int|float|array<string, string|int|float|null>|null}>|null */
-    private static function staticOptions(FormField $field): ?array
-    {
-        if ($field->options === null) {
-            return null;
-        }
-
-        $options = [];
-        foreach ($field->options as $option) {
-            if (is_string($option) || is_int($option) || is_float($option)) {
-                $options[] = $option;
-            } elseif (is_array($option) && (is_string($option['value'] ?? null) || is_int($option['value'] ?? null) || is_float($option['value'] ?? null))) {
-                $label = $option['label'] ?? null;
-                if (is_array($label)) {
-                    $label = array_filter(
-                        $label,
-                        fn ($value, $locale) => is_string($locale) && ($value === null || is_string($value) || is_int($value) || is_float($value)),
-                        ARRAY_FILTER_USE_BOTH,
-                    );
-                } elseif (! is_string($label) && ! is_int($label) && ! is_float($label)) {
-                    $label = null;
-                }
-
-                $options[] = ['value' => $option['value'], 'label' => $label];
-            }
-        }
-
-        return $options;
-    }
-
-    /**
-     * Older forms store choices as plain text, newer ones as a value with a translated label.
-     *
-     * @return list<array{value: string|int|float, label: string}>
-     */
-    private static function choices(FormField $field, string $locale): array
+    /** @return list<array{value: string|int|float, label: array<string, string|null>}> */
+    private static function ownChoices(FormField $field): array
     {
         $choices = [];
 
-        foreach (self::staticOptions($field) ?? [] as $option) {
-            $value = is_array($option) ? $option['value'] : $option;
-            $label = is_array($option) ? $option['label'] : $option;
-
-            if (is_array($label)) {
-                $label = collect([$label[$locale] ?? null, ...array_values($label)])->first(filled(...));
+        foreach ($field->options ?? [] as $option) {
+            if ($option['value'] !== null) {
+                $choices[] = ['value' => $option['value'], 'label' => $option['label']];
             }
-
-            $choices[] = ['value' => $value, 'label' => (string) (filled($label) ? $label : $value)];
         }
 
         return $choices;
+    }
+
+    /** @return list<array{value: string|int|float, label: string}> */
+    private static function choices(FormField $field, string $locale): array
+    {
+        return array_map(fn (array $choice): array => [
+            'value' => $choice['value'],
+            'label' => (string) collect([$choice['label'][$locale] ?? null, ...array_values($choice['label']), $choice['value']])->first(filled(...)),
+        ], self::ownChoices($field));
     }
 
     /** @return array{canPick: bool, canCreate: bool} */

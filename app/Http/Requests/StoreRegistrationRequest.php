@@ -107,8 +107,7 @@ class StoreRegistrationRequest extends FormRequest
             if ($field->resolvedOptionSource() !== null) {
                 $accepted = app(FormOptionResolver::class)->accepts($field, $value);
             } else {
-                $options = collect($field->options ?? [])->map(fn ($option) => is_array($option) ? ($option['value'] ?? null) : $option);
-                $accepted = $options->contains(fn ($option) => $option !== null && (string) $option === (string) $value);
+                $accepted = collect($field->options)->contains(fn (array $option): bool => $option['value'] !== null && (string) $option['value'] === (string) $value);
             }
 
             if (! $accepted) {

@@ -183,10 +183,7 @@ class FormController extends AdminController
             'form' => [
                 ...$form->toFullArray(),
                 'form_fields' => $form->formFields()->orderBy('order')->get()
-                    ->map(function ($field) {
-                        /** @var FormField $field */
-                        return [...$field->toFullArray(), 'resolved_option_source' => $field->resolvedOptionSource()];
-                    }),
+                    ->map(fn (FormField $field): array => $field->toFullArray()),
                 'registrations_count' => $form->registrations()->count(),
             ],
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'forms.update.padalinys', $this->authorizer),
