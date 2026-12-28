@@ -32,17 +32,22 @@
             <span v-if="here.status && here.detail" aria-hidden="true">·</span>
             <span v-if="here.detail" class="wrap-anywhere">{{ here.detail }}</span>
           </template>
-          <ul v-if="missing.length" class="divide-y divide-border border-y border-border text-sm">
-            <li v-for="check in missing" :key="check.key" class="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1" :data-check="check.key" :data-optional="check.optional || undefined">
-              <span class="min-w-0 flex-1 basis-40">
+          <p v-if="missing.length" class="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm" data-testid="journey-missing">
+            <span v-if="missing.some(check => !check.optional)" class="text-status-attention">{{ $t('agenda_confirmation.missing') }}</span>
+            <template v-for="(check, index) in missing" :key="check.key">
+              <span v-if="index > 0" class="text-muted-foreground" aria-hidden="true">·</span>
+              <button
+                type="button"
+                class="relative text-left underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-x-1 before:-inset-y-3 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                :class="check.optional ? 'text-muted-foreground' : 'text-foreground'"
+                :data-check="check.key"
+                :data-optional="check.optional || undefined"
+                @click="check.run()"
+              >
                 {{ check.label }}
-                <span :class="check.optional ? 'text-muted-foreground' : 'text-status-attention'">· {{ $t(check.optional ? 'agenda_confirmation.check_empty' : 'agenda_confirmation.check_missing') }}</span>
-              </span>
-              <Button variant="outline" size="sm" voice="sentence" class="h-auto min-h-8 max-w-full py-1 whitespace-normal pointer-coarse:min-h-11" @click="check.run()">
-                {{ check.action }}
-              </Button>
-            </li>
-          </ul>
+              </button>
+            </template>
+          </p>
         </AgendaItemJourneyStep>
 
         <AgendaItemJourneyStep v-for="stop in to" :key="stop.institution" step="to" :institution="stop.institution" :href="stop.url" :icon="stopStatus(stop).icon" :icon-class="statusRoleParts[stopStatus(stop).role].text">
@@ -102,12 +107,11 @@
 <script lang="ts">
 export interface JourneyCheck {
   key: string;
+  /** Names the part and leads to it. */
   label: string;
   done: boolean;
   /** Worth adding, but the item can be confirmed without it. */
   optional?: boolean;
-  /** Says what the button lets you fill in. */
-  action: string;
   run: () => void;
 }
 </script>

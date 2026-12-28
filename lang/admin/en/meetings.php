@@ -145,7 +145,7 @@ return [
     ],
     'item' => [
         'tab_item' => 'Item',
-        'tab_context' => 'Context',
+        'about' => 'About this item',
         'edit' => 'Edit item',
         'type' => 'Item type',
         'outcome' => 'Outcome',
@@ -155,7 +155,6 @@ return [
         'description_add' => 'Add a description',
         'student_position_add' => 'Record the student position',
         'description_empty' => 'No description.',
-        'student_position_empty' => 'No student position recorded.',
         'raised_by' => 'Raised by',
         'raised_by_students_fact' => 'Raised by student representatives',
         'previous_item' => 'Previous item',

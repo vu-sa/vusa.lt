@@ -25,19 +25,6 @@
       <OverviewSection v-if="item.from.student_position.length" variant="home" :title="$t('meetings.item.student_position')" :icon="MessageSquareQuote" data-testid="pending-item-position">
         <AgendaItemSharedPosition :position="item.from.student_position" />
       </OverviewSection>
-
-      <OverviewSection v-if="facts.length" variant="home" :title="item.template_schema!.label" :icon="ClipboardList" data-testid="pending-item-facts">
-        <dl class="divide-y divide-border text-sm">
-          <div v-for="fact in facts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
-            <dt class="text-muted-foreground">
-              {{ fact.label }}
-            </dt>
-            <dd class="min-w-0 font-medium text-foreground wrap-anywhere">
-              {{ fact.value }}
-            </dd>
-          </div>
-        </dl>
-      </OverviewSection>
     </div>
   </RecordPage>
 </template>
@@ -46,11 +33,10 @@
 import { computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarPlus, ClipboardList, ListPlus, MessageSquareQuote, Undo2, X } from '@lucide/vue';
+import { CalendarPlus, ListPlus, MessageSquareQuote, Undo2, X } from '@lucide/vue';
 
 import AgendaItemJourney from '@/Components/AgendaItems/AgendaItemJourney.vue';
 import AgendaItemSharedPosition from '@/Components/AgendaItems/AgendaItemSharedPosition.vue';
-import { optionLabel } from '@/Components/AgendaItems/agendaTemplates';
 import { useJourneyDate } from '@/Components/AgendaItems/journey';
 import RecordPage, { type RecordAction } from '@/Components/Layouts/RecordPage.vue';
 import { OverviewSection, RecordAlert } from '@/Components/Patterns';
@@ -89,12 +75,6 @@ const here = computed(() => ({
     : null,
 }));
 const openThread = Number(new URL(usePage().url, 'http://localhost').searchParams.get('thread')) || null;
-
-const facts = computed(() => (props.item.template_schema?.fields ?? []).flatMap((field) => {
-  const value = props.item.template_data[field.key];
-
-  return value ? [{ key: field.key, label: field.label, value: field.kind === 'select' ? optionLabel(field, value) ?? value : value }] : [];
-}));
 
 const record: RecordAction = { key: 'record', label: $t('pending_agenda.record'), icon: CalendarPlus };
 const primaryAction = computed<RecordAction | undefined>(() => {

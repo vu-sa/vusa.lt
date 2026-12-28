@@ -71,7 +71,7 @@ return [
     ],
 
     'trail' => [
-        'agenda_item' => ':position punktas',
+        'agenda_item' => ':position klausimas',
         'open_section' => 'Atidaryti sąrašą: :section',
         'pages_of' => 'Skilties „:section“ puslapiai',
     ],

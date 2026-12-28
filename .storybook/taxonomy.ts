@@ -20,7 +20,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Image gallery', 'Content list'] },
     'Page layouts': { icon: 'GridIcon', entries: ['Overview page', 'Collection page', 'Page form', 'Sheet form', 'Focus mode frame', 'Form panel', 'Cards and tabs', 'Unsaved changes', 'Empty state', 'Empty state turtle'] },
     'Lists and tables': { icon: 'ListUnorderedIcon', entries: ['Collection parts', 'Collection row', 'Pending links', 'Table cells'] },
-    'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Action menu'] },
+    'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Clamped text', 'Action menu'] },
     'Text editors': { icon: 'ParagraphIcon', entries: ['Fields and blocks', 'Elements', 'Full-screen editor', 'Full-screen text block', 'Block picker', 'Comment', 'Meeting notes', 'Meeting notes outdated'] },
     'Charts': { icon: 'GraphBarIcon', entries: ['Building blocks', 'Charts', 'Meetings timeline', 'Structure graph', 'Content statistics', 'Views cell'] },
     'Action window': { icon: 'PlusIcon', entries: ['Screens', 'Flows'] },

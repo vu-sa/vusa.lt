@@ -169,7 +169,7 @@
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Lock, Maximize2, NotebookPen } from '@lucide/vue';
+import { Lock, Maximize2, NotebookPen, Users } from '@lucide/vue';
 
 import { formatDateTime } from '@/Utils/dateTime';
 import AgendaItemNotesOutdated from '@/Components/AgendaItems/AgendaItemNotesOutdated.vue';

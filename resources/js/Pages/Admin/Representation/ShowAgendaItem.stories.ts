@@ -1,9 +1,9 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes } from '@/mocks/agendaHandoffFixtures';
+import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes, positionTexts } from '@/mocks/agendaHandoffFixtures';
 import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
@@ -62,7 +62,7 @@ const siblings = (count: number) => Array.from({ length: count }, (_, index) => 
 }));
 
 /** The staff evaluation both commissions consider: the central one starts with the person only. */
-const evaluation = (institution: { id: string; name: string }, startTime: string, votes: unknown[], opinion: string | null, handoff: object, page: Record<string, unknown> = {}): Omit<Scenario, 'label'> => {
+const evaluation = (institution: { id: string; name: string }, startTime: string, votes: unknown[], position: Partial<typeof positionTexts>, handoff: object, page: Record<string, unknown> = {}): Omit<Scenario, 'label'> => {
   const meeting = { id: STORY_MEETING_ID, title: 'Posėdis', start_time: startTime, institutions: [institution] };
 
   return {
@@ -70,7 +70,7 @@ const evaluation = (institution: { id: string; name: string }, startTime: string
       title: { lt: handoffCase.title, en: '' },
       is_private: true,
       template: staffEvaluationTemplate.key,
-      template_data: { ...handoffCase.data, student_opinion: opinion },
+      template_data: { ...handoffCase.data, ...position },
       template_schema: staffEvaluationTemplate,
       meeting,
     }),
@@ -78,7 +78,7 @@ const evaluation = (institution: { id: string; name: string }, startTime: string
   };
 };
 const atFaculty = (state: 'waiting' | 'decided') =>
-  evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', handoffFromFaculty(state), { confirmation: facultyConfirmation(true) });
+  evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, handoffFromFaculty(state), { confirmation: facultyConfirmation(true) });
 
 const scenarios = {
   unset: { label: 'No type' },
@@ -127,26 +127,34 @@ const scenarios = {
       is_private: true,
       template: staffEvaluationTemplate.key,
       description: { lt: 'Kandidatas dėsto tris dalykus.', en: '' },
-      template_data: { procedure: 'attestation', position: 'Profesorius', full_name: 'Minerva Makgonagal', student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' },
+      template_data: { procedure: 'attestation', position: 'Profesorius', full_name: 'Minerva Makgonagal', student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.', evaluation_form_notes: positionTexts.evaluation_form_notes },
       template_schema: staffEvaluationTemplate,
     }),
     page: { meetingAgendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] },
   },
   ready_to_confirm: {
     label: 'Accepted, not confirmed yet',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
   ready_without_position: {
     label: 'Ready, student position empty',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], null, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], {}, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+  },
+  half_written: {
+    label: 'Student position half written',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', null)], { student_opinion: positionTexts.student_opinion, evaluation_form_notes: positionTexts.evaluation_form_notes }, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+  },
+  reasons_missing: {
+    label: 'Students against, position empty',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'negative', 'negative')], {}, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
   ready_rejected: {
     label: 'Rejected, not confirmed yet',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], 'Studentai prašė daugiau grįžtamojo ryšio.', { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [], if_adopted: [] } }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], { student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' }, { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [], if_adopted: [] } }),
   },
   ready_nobody_told: {
     label: 'Ready, nobody to notify, last item of the agenda',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai palaiko kandidatą.', { from: null, to: [] }, {
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { from: null, to: [] }, {
       confirmation: {
         ...facultyConfirmation(false),
         passes_to: [{ institution: handoffCase.central.name, recipients: [], already_notified: false }],
@@ -156,14 +164,14 @@ const scenarios = {
   },
   details_missing: {
     label: 'Next body known before the vote, details missing',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, null, null, null)], null, { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, null, null, null)], {}, { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
   },
   unlikely_benefit: { label: 'Voting: against the students, benefit open', item: voting([vote(0, 'positive', 'negative', null)]) },
   passed_on: { label: 'Accepted, waiting at the next body', ...atFaculty('waiting') },
   passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
   considered_before: {
     label: 'Considered by another body before',
-    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [], if_adopted: [] } }),
+    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], {}, handoffAtCentral, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [], if_adopted: [] } }),
   },
   context: {
     label: 'With former text, problems and goals',
@@ -171,7 +179,7 @@ const scenarios = {
       handoffCase.central,
       handoffCase.centralMeeting,
       [vote(0, 'positive', 'positive', 'positive')],
-      'Studentai palaiko kandidatą.',
+      positionTexts,
       { from: handoffAtCentral.from, to: handoffFromFaculty('waiting').to },
       {
         problems: problems.slice(0, 2),
@@ -181,7 +189,7 @@ const scenarios = {
       },
     ),
     item: {
-      ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai palaiko kandidatą.', handoffAtCentral).item,
+      ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, handoffAtCentral).item,
       description: { lt: 'Anksčiau įrašytas aprašymas prieš pasirenkant šabloną.', en: '' },
     },
   },
@@ -197,7 +205,6 @@ const JOINT = 'joint';
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowAgendaItem, {
     states: { ...Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])), [JOINT]: 'Joint meeting' },
-    tabs: ['context'],
     apiRoutes: handoffThreadRoutes,
     props: (args, title) => {
       const scenario: Scenario = scenarios[args.state as keyof typeof scenarios] ?? { label: '' };
@@ -279,7 +286,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 
 export default meta;
 
-/** The type is missing: the button that sets it asks for attention. */
+/** The type is missing, so the page starts by asking for it. */
 export const WithoutType = meta.story();
 
 /** Its body offers templates and this item uses one. */
@@ -289,12 +296,51 @@ export const ReadyToConfirm = meta.story({ args: { state: 'ready_to_confirm' } }
 
 export const ReadyWithoutPosition = meta.story({ tags: ['variant'], args: { state: 'ready_without_position' } });
 
+/** Two of four texts written; the empty ones stay listed. */
+export const PositionHalfWritten = meta.story({ args: { state: 'half_written' } });
+
+export const PositionHalfWrittenPhone = meta.story({ tags: ['variant'], args: { state: 'half_written' }, ...phoneStory });
+
+/** One tap turns a field into a text area that saves by itself. */
+export const WritingPosition = meta.story({
+  tags: ['variant'],
+  args: { state: 'half_written' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('position-edit-student_grounds'));
+    const field = await canvas.findByRole('textbox', { name: 'Studentų argumentai' });
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, 'Apklausoje 4,6 iš 5.');
+    await expect(canvas.getByTestId('position-progress')).toHaveTextContent('3 / 4');
+    await userEvent.click(canvas.getByTestId('position-done'));
+    await expect(await canvas.findByTestId('position-edit-student_grounds')).toHaveFocus();
+  },
+});
+
+/** Students voted against, so the page asks for their reasons. */
+export const ReasonsMissing = meta.story({ tags: ['variant'], args: { state: 'reasons_missing' } });
+
+/** A change would take the confirmation back, so it is asked first. */
+export const ChangingConfirmed = meta.story({
+  tags: ['variant'],
+  args: { state: 'passed_on' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByTestId('position-edit-student_opinion'));
+    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
+    await waitFor(() => expect(question).toBeVisible());
+  },
+});
+
+export const PositionReader = meta.story({ tags: ['variant'], args: { state: 'half_written', access: 'reader' } });
+
 export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, ...phoneStory });
 
 /** Nothing is passed on, but the recording still has to be confirmed. */
 export const NobodyToNotify = meta.story({ tags: ['variant'], args: { state: 'ready_nobody_told' } });
 
-/** The next body is named before the vote, and each button says what it fills in. */
+/** The next body is named before the vote, and each missing part links to its place. */
 export const BeforeTheVote = meta.story({ tags: ['variant'], args: { state: 'details_missing' } });
 
 /** Both commissions read and write this conversation; the item's own comments stay apart. */
@@ -334,7 +380,8 @@ export const ConsideredBefore = meta.story({ tags: ['variant'], args: { state: '
 
 export const ConsideredBeforePhone = meta.story({ args: { state: 'considered_before' }, ...phoneStory, tags: ['variant'] });
 
-export const ContextTab = meta.story({ args: { state: 'context', tab: 'context' } });
+/** Problems, goals and texts from before the template follow the item's own parts. */
+export const RelatedParts = meta.story({ tags: ['variant'], args: { state: 'context' } });
 
 export const WithoutTypePhone = meta.story({ ...phoneStory, tags: ['variant'] });
 

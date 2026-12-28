@@ -21,6 +21,7 @@ const field = (key: string, kind: 'select' | 'text' | 'textarea', extra: Partial
   max_length: null,
   label: key,
   help: null,
+  shared: false,
   options: [],
   ...extra,
 });
@@ -61,18 +62,6 @@ describe('AgendaItemTemplateFields', () => {
     expect(emitted).toEqual({ procedure: null, position: null, full_name: 'Žydrūnė Šimkūnaitė', student_opinion: null });
   });
 
-  it('asks for the reasoning only when the students voted against or abstained', async () => {
-    const wrapper = mount(AgendaItemTemplateFields, {
-      props: { schema, modelValue: {}, part: 'groups' },
-      global: { stubs: commonStubs },
-    });
-
-    expect(wrapper.find('input#agenda-template-full_name').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="template-reasoning-hint"]').exists()).toBe(false);
-
-    await wrapper.setProps({ reasoningExpected: true });
-    expect(wrapper.find('[data-testid="template-reasoning-hint"]').exists()).toBe(true);
-  });
 });
 
 describe('TemplatedAgendaRowsEditor', () => {
@@ -185,7 +174,7 @@ describe('AgendaTemplateSheet', () => {
 });
 
 describe('AgendaItemSheetForm with a template', () => {
-  it('keeps the standard fields a template does not replace, and renders its groups by field kind', () => {
+  it('keeps the standard fields a template does not replace, and leaves the template’s texts to the page', () => {
     const form = createMockForm({ title: { lt: '', en: '' }, is_private: false, public_title: { lt: '', en: '' }, description: { lt: '', en: '' }, student_position: { lt: '', en: '' }, template: publicTemplate.key, template_data: {}, votes: [] });
     const wrapper = mount(AgendaItemSheetForm, {
       props: { open: true, form: form as never, saveThen: vi.fn(), templateSchema: publicTemplate },
@@ -194,7 +183,7 @@ describe('AgendaItemSheetForm with a template', () => {
 
     expect(wrapper.find('#agenda-item-description').exists()).toBe(false);
     expect(wrapper.find('#agenda-item-student-position').exists()).toBe(true);
-    expect(wrapper.find('select#agenda-item-template-source').exists()).toBe(true);
+    expect(wrapper.find('#agenda-item-template-source').exists()).toBe(false);
   });
 
   it('lets the editor decide on privacy when the template does not', () => {
@@ -231,9 +220,10 @@ describe('AgendaItemSheetForm with a template', () => {
     expect(wrapper.find('#agenda-item-private').exists()).toBe(false);
     expect(wrapper.find('[data-slot="agenda-item-privacy-locked"]').exists()).toBe(true);
 
-    await wrapper.get('textarea#agenda-item-template-student_opinion').setValue('Dėstytojas vertinamas gerai.');
+    await wrapper.get('input#agenda-item-template-full_name').setValue('Jonas Petraitis');
+    form.template_data = { ...(form.template_data as object), student_opinion: 'Parašyta puslapyje, kol forma atidaryta.' };
     await wrapper.get('form').trigger('submit');
 
-    expect(form.template_data).toEqual({ procedure: 'attestation', position: 'position_0', full_name: 'Jonas Jonaitis', student_opinion: 'Dėstytojas vertinamas gerai.' });
+    expect(form.template_data).toEqual({ procedure: 'attestation', position: 'position_0', full_name: 'Jonas Petraitis', student_opinion: 'Parašyta puslapyje, kol forma atidaryta.' });
   });
 });

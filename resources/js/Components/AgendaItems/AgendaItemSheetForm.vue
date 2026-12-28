@@ -21,7 +21,6 @@
         :schema="templateSchema"
         :errors="templateErrors"
         id-prefix="agenda-item-template"
-        part="identity"
       />
       <p class="-mt-2 text-xs text-muted-foreground">
         {{ templateSchema.title_hint }}
@@ -79,16 +78,6 @@
       <Checkbox v-model="draft.brought_by_students" />
       {{ $t('meetings.item.brought_by_students') }}
     </label>
-
-    <AgendaItemTemplateFields
-      v-if="templateSchema && draft.template_data"
-      v-model="draft.template_data"
-      :schema="templateSchema"
-      :errors="templateErrors"
-      id-prefix="agenda-item-template"
-      part="groups"
-      :reasoning-expected
-    />
 
     <FormFieldWrapper v-if="!replacesField('description')" id="agenda-item-description" :label="$t('meetings.item.description')" :hint="publicHint">
       <Textarea
@@ -189,6 +178,7 @@ import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
 import { formatTimeValue, parseTimeValue, TimePicker, type TimeValue } from '@/Components/ui/time-picker';
+import { sameValue } from '@/Composables/mergeAgendaItem';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
@@ -209,11 +199,9 @@ const props = withDefaults(defineProps<{
   canDelete?: boolean;
   order?: number;
   /** Focused on open, when the sheet was opened to fill one field. */
-  focusField?: 'description' | 'student_position' | 'time' | 'privacy' | 'details' | 'reasoning' | null;
+  focusField?: 'description' | 'student_position' | 'time' | 'privacy' | 'details' | null;
   /** Set for a templated item, or one being converted: its fields replace the title, description and student position. */
   templateSchema?: AgendaTemplateSchema | null;
-  /** Students voted against or abstained, so their reasoning is asked for. */
-  reasoningExpected?: boolean;
 }>(), {
   createdAt: undefined,
   updatedAt: undefined,
@@ -225,7 +213,6 @@ const props = withDefaults(defineProps<{
   order: undefined,
   focusField: null,
   templateSchema: null,
-  reasoningExpected: false,
 });
 
 const emit = defineEmits<{
@@ -276,9 +263,12 @@ const draftType = computed<AgendaItemType | ''>({
   set: (value) => { draft.type = value || null; },
 });
 const baseline = ref(JSON.stringify(draft));
+/** The form as the sheet found it, so saving writes back only what was changed here. */
+let opened = clone(props.form.data());
 const locale = ref<'lt' | 'en'>('lt');
 
 const load = () => {
+  opened = clone(props.form.data());
   Object.assign(draft, fromForm());
   baseline.value = JSON.stringify(draft);
   locale.value = 'lt';
@@ -293,9 +283,8 @@ watch(() => props.open, (open) => {
 const dirty = computed(() => JSON.stringify(draft) !== baseline.value);
 
 const initialFocus = computed(() => {
-  if (props.focusField === 'details' || props.focusField === 'reasoning') {
-    const layout = props.templateSchema ? templateFieldGroups(props.templateSchema) : null;
-    const field = props.focusField === 'details' ? layout?.identity.find(candidate => candidate.kind !== 'select') : layout?.groups[0]?.fields[0];
+  if (props.focusField === 'details') {
+    const field = props.templateSchema && templateFieldGroups(props.templateSchema).identity.find(candidate => candidate.kind !== 'select');
     return field ? `agenda-item-template-${field.key}` : undefined;
   }
 
@@ -324,9 +313,16 @@ const startSuggestionsFrom = computed<TimeValue>(() =>
 
 const publicHint = computed(() => (draft.is_private ? $t('meetings.privacy.internal_only') : props.isPublic ? $t('meetings.record.visible_public') : undefined));
 
+/** What a colleague or the page itself saved meanwhile stays as it is. */
+const changedFrom = (before: object, after: object) => Object.fromEntries(Object.entries(after)
+  .filter(([key, value]) => !sameValue(value, (before as Record<string, unknown>)[key])));
+
 const save = async () => {
+  const { template_data: data, ...fields } = clone(draft);
   // eslint-disable-next-line vue/no-mutating-props -- Commit the draft to the parent-owned Inertia form on save.
-  Object.assign(props.form, clone(draft));
+  Object.assign(props.form, changedFrom(opened, fields), {
+    template_data: data && draft.template === opened.template ? { ...props.form.template_data, ...changedFrom(opened.template_data ?? {}, data) } : data,
+  });
   if (draft.type) {
     applyAgendaItemType(props.form, draft.type);
   }

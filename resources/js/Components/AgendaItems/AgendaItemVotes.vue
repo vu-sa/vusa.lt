@@ -87,8 +87,8 @@
                     :aria-pressed="vote[row.key] === option.value"
                     :data-testid="`vote-${row.key}-${option.value}`"
                     :class="[
-                      'flex min-w-0 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors',
-                      row.optional ? 'min-h-9 px-2.5 py-1 pointer-coarse:min-h-11' : 'min-h-11 px-2 py-2 font-medium pointer-coarse:min-h-12',
+                      'flex min-w-0 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors max-sm:gap-1',
+                      row.optional ? 'min-h-9 px-2.5 py-1 pointer-coarse:min-h-11' : 'min-h-11 px-2 py-2 font-medium max-sm:px-1 pointer-coarse:min-h-12',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                       optionClass(vote, row.key, option),
                     ]"
@@ -119,7 +119,8 @@
       </li>
     </ol>
 
-    <div v-if="editable" class="flex flex-wrap items-center gap-2">
+    <!-- One vote is the rule, so its section header holds these behind ⋯. -->
+    <div v-if="editable && form.votes.length !== 1" class="flex flex-wrap items-center gap-2">
       <Button variant="outline" size="sm" voice="sentence" @click="addVote">
         <Plus class="size-4" />
         {{ entityText('add', 'vote') }}
@@ -350,4 +351,6 @@ const addVote = () => {
   // eslint-disable-next-line vue/no-mutating-props -- Parent-owned Inertia form holds the live vote list.
   props.form.votes.push(createVote());
 };
+
+defineExpose({ addVote });
 </script>

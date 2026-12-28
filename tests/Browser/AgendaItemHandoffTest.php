@@ -57,3 +57,28 @@ it('takes an agenda item from one institution to the next', function (): void {
     loginAsAdmin($sender, "/mano/agendaItems/{$item->id}")
         ->assertSeeIn('[data-testid="agenda-item-journey"] [data-step="to"]', __('pending_agenda.next_listed'));
 });
+
+it('keeps both texts when two people write different position fields', function (): void {
+    $tenant = Tenant::query()->where('type', TenantType::Padalinys)->firstOrFail();
+    $writer = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $tenant);
+    $colleague = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $tenant);
+    $meeting = Meeting::factory()->hasAttached([$writer->duties()->first()->institution, $colleague->duties()->first()->institution])->create(['start_time' => now()->subDay()]);
+    $item = AgendaItem::factory()->for($meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation,
+        'template_data' => ['full_name' => 'Minerva Makgonagal', 'position' => 'professor', 'procedure' => 'attestation'],
+    ]);
+    $write = function ($page, string $field, string $text): void {
+        $page->click("[data-testid=\"position-edit-{$field}\"]");
+        $page->fill("#agenda-item-student_position-{$field}", $text);
+        $page->click('[data-testid="position-done"]');
+        $page->assertSeeIn("[data-field=\"{$field}\"]", $text)->assertNotPresent('[data-slot="save-status"] .bg-status-attention');
+    };
+
+    $first = loginAsAdmin($writer, "/mano/agendaItems/{$item->id}", 390);
+    $second = loginAsAdmin($colleague, "/mano/agendaItems/{$item->id}");
+    $write($second, 'student_grounds', 'Apklausa: 4,6 iš 5');
+    $write($first, 'student_opinion', 'Aiškios paskaitos');
+
+    $first->assertSeeIn('[data-testid="position-progress"]', '2 / 4')->assertNoJavaScriptErrors();
+    expect($item->refresh()->template_data)->toMatchArray(['student_grounds' => 'Apklausa: 4,6 iš 5', 'student_opinion' => 'Aiškios paskaitos']);
+});

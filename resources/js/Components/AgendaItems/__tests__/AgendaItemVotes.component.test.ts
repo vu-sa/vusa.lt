@@ -150,7 +150,7 @@ describe('AgendaItemVotes', () => {
     });
 
     it('asks the page to open the votes sheet', async () => {
-      const { wrapper } = factory();
+      const { wrapper } = factory({ votes: [recordedVote(), emptyVote()] });
 
       await buttonWithText(wrapper, 'meetings.item.manage_votes')!.trigger('click');
 
@@ -158,11 +158,11 @@ describe('AgendaItemVotes', () => {
     });
 
     it('adds a vote that is not the main one', async () => {
-      const { wrapper, form } = factory();
+      const { wrapper, form } = factory({ votes: [recordedVote(), emptyVote()] });
 
       await buttonWithText(wrapper, 'entity_actions.add:vote')!.trigger('click');
 
-      expect(form.votes).toHaveLength(2);
+      expect(form.votes).toHaveLength(3);
       expect(form.votes[1]?.is_main).toBe(false);
     });
   });

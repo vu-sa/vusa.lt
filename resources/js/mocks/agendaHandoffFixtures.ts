@@ -19,6 +19,18 @@ export const handoffCase = {
   data: { full_name: 'Minerva Makgonagal', position: 'Profesorius', procedure: 'attestation' },
 } as const;
 
+/** What the students wrote: the first two go on to the next institution. */
+export const positionTexts = {
+  student_opinion: 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.',
+  student_grounds: 'Dalyko apklausoje 4,6 iš 5, atsakė 38 studentai. Skundų per kadenciją negauta.',
+  evaluation_form_notes: 'Vertinimo formoje nenurodyta, kiek baigiamųjų darbų vadovauta.',
+  other_members_arguments: 'Komisijos nariai pabrėžė publikacijas ir tarptautinį projektą.',
+};
+export const sharedPosition = [
+  { label: 'Studentų nuomonė', value: positionTexts.student_opinion },
+  { label: 'Studentų argumentai', value: positionTexts.student_grounds },
+];
+
 const waiting = (id: string, name: string, origin: { id: string; name: string }, confirmedAt: string, url: string | null): PendingAgendaItem => ({
   id,
   title: `${name} — profesorius (atestacija)`,
@@ -74,7 +86,7 @@ export const handoffAtCentral: AgendaItemHandoff = {
     meeting_date: handoffCase.facultyMeeting,
     decision: 'positive',
     student_vote: 'positive',
-    student_position: [{ label: 'Studentų nuomonė', value: 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.' }],
+    student_position: sharedPosition,
     url: `/mano/agendaItems/${handoffCase.facultyItemId}`,
     thread: { id: 2, comments_count: 2 },
   },
