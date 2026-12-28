@@ -263,6 +263,10 @@ return [
         'title' => 'Nariai – nuotraukose',
         'description' => 'Paspausk narių nuotraukas: ten keičiamas nario pareigų laikotarpis ir pridedamas naujas asmuo.',
     ],
+    'lineage' => [
+        'unlink_title' => 'Atsieti „:name“?',
+        'unlink_description' => 'Šios pareigybės istorijoje neberodysime ankstesnės pareigybės narių. Jų laikotarpiai nesikeis.',
+    ],
     'split' => [
         'action' => 'Atskirti ankstesnę istoriją',
         'question' => 'Kodėl keičiama institucija?',

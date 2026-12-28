@@ -263,6 +263,10 @@ return [
         'title' => 'Members are behind the photos',
         'description' => 'Click the members\' photos to change a member\'s duty period or add a person.',
     ],
+    'lineage' => [
+        'unlink_title' => 'Unlink “:name”?',
+        'unlink_description' => 'This duty’s history will no longer show the previous duty’s members. Their duty periods stay the same.',
+    ],
     'split' => [
         'action' => 'Separate earlier history',
         'question' => 'Why is the institution changing?',

@@ -14,29 +14,53 @@
             v-if="canManage && event.kind === 'took_over'"
             size="sm"
             variant="ghost"
+            voice="sentence"
             class="u-touch"
             :aria-label="`${$t('Atsieti')}: ${linked.name}`"
             data-testid="succession-unlink"
-            @click="emit('unlink', linked)"
+            @click="unlinkTarget = linked"
           >
-            <X class="size-4" aria-hidden="true" />
+            <Unlink class="size-4" aria-hidden="true" />
+            <span class="hidden sm:inline">{{ $t('Atsieti') }}</span>
           </Button>
         </span>
       </li>
     </ul>
   </DatedTimeline>
+
+  <ConfirmDialog
+    :open="unlinkTarget !== null"
+    :title="$t('institutions.succession.unlink_title', { name: unlinkTarget?.name ?? '' })"
+    :description="$t('institutions.succession.unlink_description')"
+    :confirm-label="$t('Atsieti')"
+    destructive
+    @update:open="!$event && (unlinkTarget = null)"
+    @confirm="confirmUnlink"
+  />
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { X } from '@lucide/vue';
+import { Unlink } from '@lucide/vue';
 
-import { DatedTimeline, StatusBadge } from '@/Components/Patterns';
+import { ConfirmDialog, DatedTimeline, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { archivedStatus } from '@/Constants/statusIcons';
 import type { InstitutionSuccessionEvent, LinkedInstitution } from '@/Types/InstitutionPage';
 
 defineProps<{ events: InstitutionSuccessionEvent[]; canManage: boolean }>();
 const emit = defineEmits<{ unlink: [institution: LinkedInstitution] }>();
+
+const unlinkTarget = ref<LinkedInstitution | null>(null);
+
+function confirmUnlink(): void {
+  const linked = unlinkTarget.value;
+  unlinkTarget.value = null;
+
+  if (linked) {
+    emit('unlink', linked);
+  }
+}
 </script>

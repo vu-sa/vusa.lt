@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
@@ -442,6 +442,16 @@ export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_d
 export const Connected = meta.story({ tags: ['variant'], args: { state: 'connected' } });
 
 export const Reorganised = meta.story({ tags: ['variant'], args: { state: 'reorganised' } });
+
+/** Unlinking says what changes before it happens. */
+export const UnlinkPreviousInstitution = meta.story({
+  tags: ['variant'],
+  args: { state: 'reorganised' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Atsieti: Chemijos studijų programos komitetas' }));
+    await expect(await screen.findByRole('alertdialog', { name: 'Atsieti „Chemijos studijų programos komitetas“?' })).toBeVisible();
+  },
+});
 
 export const ReorganisedPhone = meta.story({ args: { state: 'reorganised' }, ...phoneStory, tags: ['variant'] });
 

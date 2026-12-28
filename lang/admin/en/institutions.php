@@ -9,6 +9,8 @@ return [
         'link' => 'Link previous institution',
         'link_hint' => 'Its members and meetings stay on its own page.',
         'archive_hint' => 'If another institution carries on the work, choose “Link previous institution” on its page.',
+        'unlink_title' => 'Unlink “:name”?',
+        'unlink_description' => 'Neither institution’s page will show this link, and the old public address will no longer lead here. Members, meetings and duties stay the same.',
         'own_predecessor' => 'An institution cannot be its own predecessor.',
         'already_linked' => 'This institution is already linked on this date.',
     ],

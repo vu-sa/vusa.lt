@@ -9,6 +9,8 @@ return [
         'link' => 'Susieti ankstesnę instituciją',
         'link_hint' => 'Jos nariai ir posėdžiai lieka jos puslapyje.',
         'archive_hint' => 'Jei veiklą tęsia kita institucija, jos puslapyje pasirink „Susieti ankstesnę instituciją“.',
+        'unlink_title' => 'Atsieti „:name“?',
+        'unlink_description' => 'Abiejų institucijų puslapiuose neliks šio ryšio, o senas viešas adresas čia nebenukreips. Nariai, posėdžiai ir pareigybės nesikeis.',
         'own_predecessor' => 'Institucija negali būti savo pačios pirmtakė.',
         'already_linked' => 'Ši institucija jau susieta šia data.',
     ],

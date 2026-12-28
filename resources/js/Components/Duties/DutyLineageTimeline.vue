@@ -36,11 +36,12 @@
               variant="ghost"
               voice="sentence"
               class="u-touch"
-              :aria-label="$t('Atsieti')"
+              :aria-label="`${$t('Atsieti')}: ${linked.name}`"
               data-testid="lineage-unlink"
-              @click="emit('unlink', linked)"
+              @click="unlinkTarget = linked"
             >
-              <X class="size-4" aria-hidden="true" />
+              <Unlink class="size-4" aria-hidden="true" />
+              <span class="hidden sm:inline">{{ $t('Atsieti') }}</span>
             </Button>
           </span>
           <p
@@ -55,14 +56,25 @@
       </ul>
     </template>
   </DatedTimeline>
+
+  <ConfirmDialog
+    :open="unlinkTarget !== null"
+    :title="$t('dutiables.lineage.unlink_title', { name: unlinkTarget?.name ?? '' })"
+    :description="$t('dutiables.lineage.unlink_description')"
+    :confirm-label="$t('Atsieti')"
+    destructive
+    @update:open="!$event && (unlinkTarget = null)"
+    @confirm="confirmUnlink"
+  />
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Merge, X } from '@lucide/vue';
+import { Merge, Unlink } from '@lucide/vue';
 
-import { DatedTimeline, StatusBadge } from '@/Components/Patterns';
+import { ConfirmDialog, DatedTimeline, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { archivedStatus } from '@/Constants/statusIcons';
 
@@ -84,6 +96,17 @@ export type DutyLineageEvent =
 
 defineProps<{ events: DutyLineageEvent[]; canManage: boolean }>();
 const emit = defineEmits<{ unlink: [duty: LineageLinkedDuty]; fold: [duty: LineageLinkedDuty] }>();
+
+const unlinkTarget = ref<LineageLinkedDuty | null>(null);
+
+function confirmUnlink(): void {
+  const linked = unlinkTarget.value;
+  unlinkTarget.value = null;
+
+  if (linked) {
+    emit('unlink', linked);
+  }
+}
 
 // Merge or split is read from how many duties share the day, never stored.
 const headline = (event: Extract<DutyLineageEvent, { duties: LineageLinkedDuty[] }>) => {
