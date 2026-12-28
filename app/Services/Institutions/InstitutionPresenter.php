@@ -461,8 +461,7 @@ class InstitutionPresenter
     {
         $programs = [];
         $assigned = Dutiable::query()->whereIn('duty_id', $institution->duties()->select('duties.id'))
-            ->whereDate('start_date', '<=', today())
-            ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
+            ->activeOn()
             ->select('id');
         $options = StudyProgram::query()
             ->where(fn ($query) => $query->notArchived()->where('tenant_id', $institution->tenant_id))

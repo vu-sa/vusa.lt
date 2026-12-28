@@ -228,10 +228,7 @@ class DutyController extends AdminController
             ->where('dutiable_type', MorphMap::alias(User::class))
             ->whereNotNull('tenant_id')
             ->whereNull('via_dutiable_id')
-            ->where(function ($query): void {
-                $query->whereNull('end_date')
-                    ->orWhereDate('end_date', '>=', today());
-            });
+            ->notEnded();
 
         if (! $canEditDuty) {
             $crossTenantRepsQuery->whereIn('tenant_id', $actingAssignableTenantIds->all());
@@ -274,9 +271,7 @@ class DutyController extends AdminController
             && Dutiable::where('duty_id', $duty->id)
                 ->where('dutiable_type', MorphMap::alias(User::class))
                 ->where('dutiable_id', $actor->id)
-                ->where(function ($query): void {
-                    $query->whereNull('end_date')->orWhereDate('end_date', '>=', today());
-                })
+                ->notEnded()
                 ->exists();
 
         if ($warning = $this->guardSelfLockout($actor, $couldAffectSelf, $request, $mutation)) {
@@ -303,10 +298,7 @@ class DutyController extends AdminController
         $query = Dutiable::where('duty_id', $duty->id)
             ->where('dutiable_type', MorphMap::alias(User::class))
             ->whereNotNull('via_dutiable_id')
-            ->where(function ($query): void {
-                $query->whereNull('end_date')
-                    ->orWhereDate('end_date', '>=', today());
-            });
+            ->notEnded();
 
         if ($limitToTenantIds !== null) {
             $query->whereIn('tenant_id', $limitToTenantIds->all());
