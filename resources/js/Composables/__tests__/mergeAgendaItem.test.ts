@@ -34,6 +34,19 @@ describe('mergeAgendaItem', () => {
     expect(mergeAgendaItem(base, templated({ full_name: 'Minerva', student_opinion: 'Rašau' }), templated(null, null)).form.template_data).toBeNull();
   });
 
+  it('does not bring back a template field the server cleared', () => {
+    const templated = (data: Record<string, string | null>) => item([], { template: 'staff_evaluation', template_data: data });
+    const before = { full_name: 'Minerva', student_opinion: 'Sena' };
+
+    expect(mergeAgendaItem(templated(before), templated(before), templated({ full_name: 'Minerva' })).form.template_data).toEqual({ full_name: 'Minerva' });
+  });
+
+  it('merges each language of a text on its own', () => {
+    const texts = (lt: string, en: string) => item([], { student_position: { lt, en } });
+
+    expect(mergeAgendaItem(texts('Sena', 'Old'), texts('Rašau', 'Old'), texts('Sena', 'Colleague')).form.student_position).toEqual({ lt: 'Rašau', en: 'Colleague' });
+  });
+
   it('merges two people’s answers on one vote and keeps the open card', () => {
     const open = vote('a', { decision: 'positive' });
     const { form } = mergeAgendaItem(item([vote('a')]), { ...item([]), votes: [open] }, item([vote('a', { student_vote: 'negative' })]));

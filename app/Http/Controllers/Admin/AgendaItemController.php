@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
+use App\Enums\VoteValue;
 use App\Events\RecordUpdated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditAgendaItemRequest;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -301,16 +303,7 @@ class AgendaItemController extends AdminController
 
                 abort_if($vote === null, 403, 'Vote does not belong to this agenda item.');
 
-                $vote->update([
-                    'is_main' => $voteData['is_main'] ?? false,
-                    'is_consensus' => $voteData['is_consensus'] ?? false,
-                    'title' => $voteData['title'] ?? null,
-                    'student_vote' => $voteData['student_vote'] ?? null,
-                    'decision' => $voteData['decision'] ?? null,
-                    'student_benefit' => $voteData['student_benefit'] ?? null,
-                    'note' => $voteData['note'] ?? null,
-                    'order' => $voteData['order'] ?? 0,
-                ]);
+                $vote->update($this->voteChanges($voteData));
                 $updatedVoteIds[] = (string) $vote->getKey();
             } else {
                 // Create new vote
@@ -339,6 +332,27 @@ class AgendaItemController extends AdminController
         $this->ensureSingleMainVote($agendaItem);
 
         return $updatedVoteIds;
+    }
+
+    /**
+     * Only what the editor changed, so two people can record one vote together.
+     *
+     * @param  array<string, mixed>  $voteData
+     * @return array<string, mixed>
+     */
+    private function voteChanges(array $voteData): array
+    {
+        $changes = Arr::only($voteData, ['is_main', 'is_consensus', 'title', 'student_vote', 'decision', 'student_benefit', 'note', 'order']);
+        foreach (['is_main' => false, 'is_consensus' => false, 'order' => 0] as $field => $default) {
+            if (array_key_exists($field, $changes)) {
+                $changes[$field] ??= $default;
+            }
+        }
+
+        // A consensus a colleague marked meanwhile cannot stand beside an answer that contradicts it.
+        $contradicts = array_any(['decision', 'student_vote'], fn (string $field): bool => array_key_exists($field, $changes) && $changes[$field] !== VoteValue::Positive->value);
+
+        return $contradicts ? ['is_consensus' => false, ...$changes] : $changes;
     }
 
     /**

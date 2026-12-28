@@ -31,7 +31,7 @@
           </DropdownMenu>
         </div>
       </div>
-      <AgendaItemVotes ref="votes" :form :editable :requires-student-perspective @manage="emit('manageVotes')" @unexpected-benefit="emit('unexpectedBenefit')" />
+      <AgendaItemVotes ref="votes" :form :editable :requires-student-perspective :guard @manage="emit('manageVotes')" @unexpected-benefit="emit('unexpectedBenefit')" />
     </section>
   </div>
 </template>
@@ -55,9 +55,11 @@ withDefaults(defineProps<{
   editable?: boolean;
   /** False for VU SA's own bodies: only the outcome is recorded, not a student position. */
   requiresStudentPerspective?: boolean;
+  guard?: (change: () => void) => void;
 }>(), {
   editable: false,
   requiresStudentPerspective: true,
+  guard: undefined,
 });
 
 const emit = defineEmits<{

@@ -16,6 +16,7 @@ use App\Services\MeetingCompletionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -253,6 +254,13 @@ final readonly class PendingAgendaItems
      * @return Received|null
      */
     public function received(Institution $receiver, string $itemId): ?array
+    {
+        // One snapshot: an edit between the check and the read must not show an unconfirmed version.
+        return DB::transaction(fn (): ?array => $this->findReceived($receiver, $itemId));
+    }
+
+    /** @return Received|null */
+    private function findReceived(Institution $receiver, string $itemId): ?array
     {
         $handoff = AgendaItemHandoff::query()
             ->where(['origin_item_id' => $itemId, 'institution_id' => $receiver->id])

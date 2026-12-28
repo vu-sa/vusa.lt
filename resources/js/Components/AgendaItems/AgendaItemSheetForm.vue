@@ -190,7 +190,7 @@ const props = withDefaults(defineProps<{
   form: InertiaForm<AgendaItemFormData>;
   /** Saves the form, then calls back once the server accepted it. */
   saveThen: (callback: () => void) => void;
-  /** Pre-fills an empty start time, e.g. from the previous item's end. */
+  /** Where the time picker opens, e.g. the previous item's end; never saved unless it is picked. */
   defaultStartTime?: string | null;
   /** `HH:MM`; the time suggestions start here when there is no earlier item to follow. */
   meetingStartTime?: string | null;
@@ -202,6 +202,8 @@ const props = withDefaults(defineProps<{
   focusField?: 'description' | 'student_position' | 'time' | 'privacy' | 'details' | null;
   /** Set for a templated item, or one being converted: its fields replace the title, description and student position. */
   templateSchema?: AgendaTemplateSchema | null;
+  /** Runs a change that takes a confirmation back, asking first. */
+  guard?: (change: () => void) => void;
 }>(), {
   createdAt: undefined,
   updatedAt: undefined,
@@ -213,6 +215,7 @@ const props = withDefaults(defineProps<{
   order: undefined,
   focusField: null,
   templateSchema: null,
+  guard: (change: () => void) => change(),
 });
 
 const emit = defineEmits<{
@@ -248,7 +251,7 @@ const fromForm = (): TextDraft => clone({
   brought_by_students: props.templateSchema?.fixed.brought_by_students ?? props.form.brought_by_students,
   description: props.form.description,
   student_position: props.form.student_position,
-  start_time: props.form.start_time ?? props.defaultStartTime,
+  start_time: props.form.start_time,
   end_time: props.form.end_time,
   template: props.templateSchema ? props.templateSchema.key : props.form.template,
   template_data: props.templateSchema ? templateDataFor(props.templateSchema, props.form.template_data) : props.form.template_data,
@@ -317,13 +320,13 @@ const publicHint = computed(() => (draft.is_private ? $t('meetings.privacy.inter
 const changedFrom = (before: object, after: object) => Object.fromEntries(Object.entries(after)
   .filter(([key, value]) => !sameValue(value, (before as Record<string, unknown>)[key])));
 
-const save = async () => {
+const apply = async () => {
   const { template_data: data, ...fields } = clone(draft);
   // eslint-disable-next-line vue/no-mutating-props -- Commit the draft to the parent-owned Inertia form on save.
   Object.assign(props.form, changedFrom(opened, fields), {
     template_data: data && draft.template === opened.template ? { ...props.form.template_data, ...changedFrom(opened.template_data ?? {}, data) } : data,
   });
-  if (draft.type) {
+  if (draft.type && draft.type !== opened.type) {
     applyAgendaItemType(props.form, draft.type);
   }
   // Inertia recalculates isDirty through a watcher before saveThen decides whether to submit.
@@ -334,5 +337,12 @@ const save = async () => {
     baseline.value = JSON.stringify(draft);
     emit('update:open', false);
   });
+};
+
+const save = () => {
+  const reopens = draft.type !== opened.type || draft.template !== opened.template
+    || Object.keys(changedFrom(opened.template_data ?? {}, draft.template_data ?? {})).length > 0;
+  if (reopens) props.guard(() => void apply());
+  else void apply();
 };
 </script>

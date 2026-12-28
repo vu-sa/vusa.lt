@@ -61,7 +61,6 @@ describe('AgendaItemTemplateFields', () => {
     const emitted = wrapper.emitted('update:modelValue')?.at(-1)?.[0];
     expect(emitted).toEqual({ procedure: null, position: null, full_name: 'Žydrūnė Šimkūnaitė', student_opinion: null });
   });
-
 });
 
 describe('TemplatedAgendaRowsEditor', () => {

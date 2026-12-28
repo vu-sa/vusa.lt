@@ -123,6 +123,7 @@
         </OverviewSection>
 
         <AgendaItemBody
+          :guard="reopen"
           :form
           :editable="canUpdate"
           :requires-student-perspective
@@ -145,7 +146,7 @@
           :editable="canUpdate"
           :save-status
           :reasoning-expected="part.key === 'student_position' && reasoningExpected"
-          :confirmed="Boolean(form.template && confirmation?.confirmed_at)"
+          :guard="reopen"
           :data-testid="`agenda-item-part-${part.key}`"
           @change="part.write"
           @writing="writing = $event"
@@ -221,6 +222,7 @@
       :focus-field="sheetFocusField"
       :form
       :save-then
+      :guard="reopen"
       :default-start-time="defaultStartTimeFromPreviousItem()"
       :meeting-start-time
       :requires-student-perspective
@@ -270,6 +272,7 @@
       :updated-at="agendaItem.updated_at"
       :form
       :save-then
+      :guard="reopen"
     />
 
     <Sheet v-if="canUpdate && !isDesktop" v-model:open="notesOpen">
@@ -294,6 +297,15 @@
       :confirm-label="$t('agenda_templates.ui.change')"
       destructive
       @confirm="leaveTemplate"
+    />
+
+    <ConfirmDialog
+      :open="reopening !== null"
+      :title="$t('agenda_confirmation.reopen_title')"
+      :description="$t('agenda_confirmation.reopen_body')"
+      :confirm-label="$t('agenda_confirmation.reopen')"
+      @update:open="value => { if (!value) reopening = null }"
+      @confirm="confirmReopening"
     />
 
     <ConfirmDialog
@@ -703,9 +715,21 @@ const requestedThread = typeof window !== 'undefined'
 // The meeting's completion checklist links here with `?focus=type` to ask for a missing type.
 const typeDialogOpen = ref(canUpdate.value && requestedFocus === 'type');
 
-const openTypeDialog = () => {
-  typeDialogOpen.value = true;
+const reopening = ref<(() => void) | null>(null);
+/** An edit that takes the confirmation back hides the item from the next institution, so it is asked first. */
+const reopen = (change: () => void) => {
+  if (props.confirmation?.confirmed_at) reopening.value = change;
+  else change();
 };
+const confirmReopening = () => {
+  const change = reopening.value;
+  reopening.value = null;
+  change?.();
+};
+
+const openTypeDialog = () => reopen(() => {
+  typeDialogOpen.value = true;
+});
 
 const confirming = ref(false);
 const confirmationQueued = ref(false);
@@ -734,6 +758,10 @@ const confirmItem = () => saveThenVisit(() => router.post(route('agendaItems.con
 const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaItems.confirmation.destroy', props.agendaItem.id), confirmationVisit));
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+const goToVotes = () => {
+  scrollTo('agenda-item-votes');
+  document.querySelector<HTMLElement>('#agenda-item-votes [data-row] [aria-pressed]')?.focus({ preventScroll: true });
+};
 const confirmationChecks = computed<JourneyCheck[]>(() => {
   if (!templateSchema.value) return [];
   const outcomeVotes = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision, student_vote, student_benefit }) => ({ is_main, decision, student_vote, student_benefit })) });
@@ -742,7 +770,7 @@ const confirmationChecks = computed<JourneyCheck[]>(() => {
     { key: 'details', label: missingDetails.value, done: templateFilled.value, run: () => openSheet('details') },
     ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, run: () => scrollTo('agenda-item-type') }]),
     ...(isVoting.value
-      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: () => scrollTo('agenda-item-votes') }]
+      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: goToVotes }]
       : []),
     ...writtenParts.value.map(({ key, label, fields, values }) => {
       const written = fields.filter(field => values[field.key]?.trim()).length;

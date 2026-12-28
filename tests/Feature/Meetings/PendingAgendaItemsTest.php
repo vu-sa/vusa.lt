@@ -339,6 +339,14 @@ test('full item pages show both ends of a handoff and hide the destination resul
     Vote::factory()->additional()->for($item)->create(['decision' => 'positive', 'student_vote' => 'positive']);
 
     asUser($destinationViewer)->get(route('agendaItems.show', $listed))->assertInertia(fn (Assert $page) => $page
+        ->where('handoff.from.decision', null)
+        ->where('handoff.from.student_vote', null)
+        ->where('handoff.from.student_position', [])
+        ->etc());
+
+    $item->refresh()->update(['confirmed_at' => now()]);
+
+    asUser($destinationViewer)->get(route('agendaItems.show', $listed))->assertInertia(fn (Assert $page) => $page
         ->where('handoff.from.institution', $this->faculty->name)
         ->where('handoff.from.meeting_date', $this->originMeeting->start_time->toISOString())
         ->where('handoff.from.decision', 'positive')

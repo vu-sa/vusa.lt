@@ -2,12 +2,20 @@ import type { AgendaItemFormData, EditableVote } from './useAgendaItemAutosave';
 
 export const sameValue = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+/** A text with its translations, where each language is written on its own. */
+export const isTranslated = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) && 'lt' in value;
+
 /** Fields of `current` nobody touched since `base` take the server's value. */
 function mergeFields<T extends object>(base: T, current: T, server: T): T {
   const merged = { ...current };
   (Object.keys(server) as Array<keyof T>).forEach((key) => {
-    if (sameValue(current[key], base[key])) {
-      merged[key] = server[key];
+    const [before, now, saved] = [base[key], current[key], server[key]];
+    if (sameValue(now, before)) {
+      merged[key] = saved;
+    }
+    else if (isTranslated(before) && isTranslated(now) && isTranslated(saved)) {
+      merged[key] = mergeFields(before, now, saved);
     }
   });
 
@@ -26,9 +34,10 @@ function mergeTemplateData(base: TemplateFields, current: TemplateFields, server
     return sameValue(current.template_data, base.template_data) ? server.template_data : current.template_data;
   }
 
-  const merged = mergeFields(base.template_data ?? {}, current.template_data, server.template_data);
+  const before = base.template_data ?? {};
+  const merged = mergeFields(before, current.template_data, server.template_data);
   // The server's keys, so a field opened and left empty does not count as an unsaved change.
-  const written = Object.keys(merged).filter(key => !(key in server.template_data!) && merged[key]);
+  const written = Object.keys(merged).filter(key => !(key in server.template_data!) && merged[key] && !sameValue(merged[key], before[key]));
 
   return Object.fromEntries([...Object.keys(server.template_data), ...written].map(key => [key, merged[key] ?? null]));
 }

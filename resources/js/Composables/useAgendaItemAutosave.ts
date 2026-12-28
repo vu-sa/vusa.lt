@@ -2,7 +2,7 @@ import { computed, ref, type MaybeRefOrGetter } from 'vue';
 import { watchDebounced } from '@vueuse/core';
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import { mergeAgendaItem, sameValue } from './mergeAgendaItem';
+import { isTranslated, mergeAgendaItem, sameValue } from './mergeAgendaItem';
 
 export type VoteValue = 'positive' | 'negative' | 'neutral' | null;
 
@@ -150,6 +150,28 @@ function adoptCreatedVoteIds(baseline: AgendaItemFormData, sentVotes: EditableVo
   });
 }
 
+/** What differs from `before`, down to a single language, so a save never repeats a colleague's old text. */
+function changedFields(before: object, after: object): Record<string, unknown> {
+  const from = before as Record<string, unknown>;
+
+  return Object.fromEntries(Object.entries(after)
+    .filter(([key, value]) => !sameValue(value, from[key]))
+    .map(([key, value]) => [key, isTranslated(value) && isTranslated(from[key]) ? changedFields(from[key], value) : value]));
+}
+
+/** Every vote stays listed, so the server can tell a removed one; a saved vote carries only its changes. */
+function votesPayload(before: EditableVote[], votes: EditableVote[]): Array<Partial<EditableVote>> {
+  const known = new Map(before.filter(vote => vote.id).map(vote => [vote.id, vote]));
+  const reordered = !sameValue(before.map(vote => vote.id), votes.map(vote => vote.id));
+
+  return votes.map((vote, index) => {
+    const saved = vote.id ? known.get(vote.id) : undefined;
+    if (!saved) return { ...vote, order: index };
+
+    return { ...changedFields({ ...saved, order: 0 }, { ...vote, order: 0 }), id: vote.id, ...(reordered ? { order: index } : {}) };
+  });
+}
+
 /**
  * Debounced auto-save for the agenda item editor.
  *
@@ -178,14 +200,10 @@ export function useAgendaItemAutosave(
   };
 
   const payload = (data: AgendaItemFormData): Record<string, unknown> => {
-    const changed = Object.fromEntries(Object.entries(data).filter(([key, value]) => !sameValue(value, saved[key as keyof AgendaItemFormData])));
+    const changed = changedFields(saved, data);
 
-    // The end time is validated against the start.
-    if ('start_time' in changed || 'end_time' in changed) {
-      Object.assign(changed, { start_time: data.start_time, end_time: data.end_time });
-    }
     if ('votes' in changed) {
-      changed.votes = data.votes.map((vote, index) => ({ ...vote, order: index }));
+      changed.votes = votesPayload(saved.votes, data.votes);
       changed.known_vote_ids = saved.votes.flatMap(vote => vote.id ?? []);
     }
     if (data.template) {

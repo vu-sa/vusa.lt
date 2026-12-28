@@ -70,6 +70,7 @@
               <BellOff class="size-4 shrink-0" aria-hidden="true" />{{ $t('agenda_confirmation.notified_none') }}
             </span>
           </template>
+          <AgendaItemHandoffThread v-if="earlierThread(stop.institution)" :thread="earlierThread(stop.institution)!" :default-open="openThread === earlierThread(stop.institution)!.id" />
         </AgendaItemJourneyStep>
       </ol>
 
@@ -160,7 +161,7 @@ const emit = defineEmits<{ confirm: []; undo: [] }>();
 const journeyDate = useJourneyDate();
 
 const from = computed(() => props.handoff?.from ?? null);
-const to = computed(() => props.handoff?.to ?? []);
+
 const canConfirm = computed(() => Boolean(props.editable && props.confirmation?.ready && !props.confirmation.confirmed_at));
 const missing = computed(() => (props.editable && !props.confirmation?.confirmed_at ? props.checks.filter(check => !check.done) : []));
 const completes = computed(() => props.confirmation?.completes_agenda ?? null);
@@ -183,11 +184,16 @@ const DECISIONS: Record<string, StatusPresentation> = {
 const outcome = (value: string | null): StatusPresentation | undefined => (value ? DECISIONS[value] : undefined);
 const studentVote = (value: string | null): StatusPresentation | undefined => (value ? voteStatuses[value as keyof typeof voteStatuses] : undefined);
 
+/** An institution told before the confirmation was taken back stands once: as the next stop, with its conversation. */
+const isNext = (institution: string) => next.value.some(stop => stop.institution === institution);
+const to = computed(() => (props.handoff?.to ?? []).filter(stop => stop.status !== 'revising' || !isNext(stop.institution)));
+const earlierThread = (institution: string) => props.handoff?.to.find(stop => stop.institution === institution)?.thread;
+
 type Stop = AgendaItemHandoff['to'][number];
 const stopStatus = (stop: Stop): StatusPresentation => outcome(stop.decision) ?? agendaHandoffStatuses[stop.status];
 const stopDetail = (stop: Stop): string | null => {
   if (stop.status === 'listed') return journeyDate(stop.meeting_date);
-  if (stop.status === 'dismissed') return null;
+  if (stop.status === 'dismissed' || stop.status === 'revising') return null;
 
   return stop.notified_at
     ? $t('pending_agenda.next_notified', { date: journeyDate(stop.notified_at) })

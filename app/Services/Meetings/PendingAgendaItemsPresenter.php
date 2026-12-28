@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Gate;
  *
  * @phpstan-type SharedPosition list<array{label: string, value: string}>
  * @phpstan-type From array{institution: string, meeting_date: string, decision: string|null, student_vote: string|null, student_position: SharedPosition, url: string|null, thread: Thread|null}
- * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null, thread: Thread|null}
+ * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed'|'revising', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null, thread: Thread|null}
  */
 final class PendingAgendaItemsPresenter
 {
@@ -190,6 +190,9 @@ final class PendingAgendaItemsPresenter
                 $to[$receiver->id] = self::destination($receiver, 'listed', $handoff, $listed, Gate::forUser($viewer)->allows('view', $listed));
             } elseif ($handoff->dismissed_at !== null) {
                 $to[$receiver->id] = self::destination($receiver, 'dismissed', $handoff);
+            } elseif (! isset($to[$receiver->id])) {
+                // Told already, then taken back: the conversation has to stay within reach.
+                $to[$receiver->id] = self::destination($receiver, 'revising', $handoff);
             }
         }
 
@@ -207,7 +210,7 @@ final class PendingAgendaItemsPresenter
 
         $origin = $incoming->originItem;
 
-        return self::from($origin, $origin->meeting, $pending->sourceInstitution($origin, $incoming->institution_id), $incoming, $viewer, passed: true);
+        return self::from($origin, $origin->meeting, $pending->sourceInstitution($origin, $incoming->institution_id), $incoming, $viewer, passed: $origin->confirmed_at !== null);
     }
 
     /**
@@ -221,7 +224,7 @@ final class PendingAgendaItemsPresenter
             'meeting_date' => $meeting->start_time->toISOString(),
             'decision' => $passed ? self::sharedOutcome($origin, 'decision') : null,
             'student_vote' => $passed ? self::sharedOutcome($origin, 'student_vote') : null,
-            'student_position' => $passed && $origin->confirmed_at !== null ? self::sharedPosition($origin) : [],
+            'student_position' => $passed ? self::sharedPosition($origin) : [],
             'url' => ! $meeting->trashed() && AgendaItemPresenter::canRead($origin, $viewer) ? route('agendaItems.show', $origin->id) : null,
             'thread' => self::thread($handoff),
         ];
@@ -289,7 +292,7 @@ final class PendingAgendaItemsPresenter
     }
 
     /**
-     * @param  'waiting'|'dismissed'|'listed'  $status
+     * @param  'waiting'|'dismissed'|'listed'|'revising'  $status
      * @return To
      */
     private static function destination(Institution $receiver, string $status, ?AgendaItemHandoff $handoff, ?AgendaItem $item = null, bool $canView = false): array

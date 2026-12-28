@@ -71,7 +71,8 @@ export interface AgendaItemHandoff {
   from: HandoffSource | null;
   to: Array<{
     institution: string;
-    status: 'waiting' | 'dismissed' | 'listed';
+    /** `revising`: told about, then the sender took the confirmation back. */
+    status: 'waiting' | 'dismissed' | 'listed' | 'revising';
     meeting_date: string | null;
     decision: string | null;
     url: string | null;

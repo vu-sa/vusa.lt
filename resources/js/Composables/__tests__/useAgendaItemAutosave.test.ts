@@ -210,6 +210,28 @@ describe('useAgendaItemAutosave', () => {
     expect(requests).toHaveLength(2);
   });
 
+  it('sends of a saved vote only the answer given here, and the order only when it changed', () => {
+    const { form } = fakeForm();
+    const [first, second] = [{ ...createVote(), id: 'a', order: 0 }, { ...createVote(), id: 'b', order: 1 }];
+    form.votes = [first, second];
+    let payload: { votes?: unknown[] } = {};
+    form.transform = ((callback: (data: unknown) => typeof payload) => {
+      payload = callback(form.data());
+      return form;
+    }) as unknown as typeof form.transform;
+    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+
+    form.votes[0]!.decision = 'positive';
+    form.votes[0]!.title = { lt: 'Pirmas', en: '' };
+    autosave.submit();
+    expect(payload.votes).toEqual([{ id: 'a', decision: 'positive', title: { lt: 'Pirmas' } }, { id: 'b' }]);
+
+    form.processing = false;
+    form.votes.reverse();
+    autosave.submit();
+    expect(payload.votes).toMatchObject([{ id: 'b', order: 0 }, { id: 'a', order: 1 }]);
+  });
+
   it('sends only the changed fields, and names the votes it knew', () => {
     const { form } = fakeForm();
     form.votes = [{ ...createVote(), id: 'vote-1' }, { ...createVote(), id: 'vote-2' }];

@@ -107,3 +107,38 @@ test('deleting an open item tells its readers instead of refreshing their page',
     Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event): bool => $event->broadcastOn()->name === "private-records.agendaItem.{$this->agendaItem->id}"
         && $event->broadcastWith()['deleted']);
 });
+
+test('two people record one vote together, each sending only their own answer', function (): void {
+    $vote = Vote::factory()->for($this->agendaItem, 'agendaItem')->create([
+        'decision' => null, 'student_vote' => null, 'student_benefit' => null, 'title' => ['lt' => 'Pirmas', 'en' => 'First'],
+    ]);
+    $save = fn (array $changes) => asUser($this->admin)
+        ->patch(route('agendaItems.update', $this->agendaItem), ['votes' => [['id' => $vote->id, ...$changes]], 'known_vote_ids' => [$vote->id]])
+        ->assertSessionHasNoErrors();
+
+    $save(['decision' => 'positive']);
+    $save(['student_vote' => 'negative', 'title' => ['lt' => 'Naujas']]);
+
+    expect($vote->fresh())->decision->toBe('positive')->student_vote->toBe('negative')
+        ->and($vote->fresh()->getTranslations('title'))->toBe(['lt' => 'Naujas', 'en' => 'First']);
+});
+
+test('an answer against a consensus a colleague just marked ends the consensus', function (): void {
+    $vote = Vote::factory()->for($this->agendaItem, 'agendaItem')->create(['is_consensus' => true, 'decision' => 'positive', 'student_vote' => 'positive']);
+
+    asUser($this->admin)->patch(route('agendaItems.update', $this->agendaItem), ['votes' => [['id' => $vote->id, 'student_vote' => 'negative']]])
+        ->assertSessionHasNoErrors();
+
+    expect($vote->fresh()->is_consensus)->toBeFalse();
+});
+
+test('a text saved in one language keeps the other', function (): void {
+    $this->agendaItem->update(['title' => ['lt' => 'Stipendijos', 'en' => 'Old'], 'student_position' => ['lt' => 'Sena', 'en' => 'Colleague']]);
+
+    asUser($this->admin)->patch(route('agendaItems.update', $this->agendaItem), ['title' => ['en' => 'Scholarships'], 'student_position' => ['lt' => 'Nauja']])
+        ->assertSessionHasNoErrors();
+
+    $item = $this->agendaItem->fresh();
+    expect($item->getTranslations('title'))->toBe(['lt' => 'Stipendijos', 'en' => 'Scholarships'])
+        ->and($item->getTranslations('student_position'))->toBe(['lt' => 'Nauja', 'en' => 'Colleague']);
+});

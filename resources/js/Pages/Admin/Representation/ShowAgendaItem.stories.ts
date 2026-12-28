@@ -299,7 +299,7 @@ export const ReadyWithoutPosition = meta.story({ tags: ['variant'], args: { stat
 /** Two of four texts written; the empty ones stay listed. */
 export const PositionHalfWritten = meta.story({ args: { state: 'half_written' } });
 
-export const PositionHalfWrittenPhone = meta.story({ tags: ['variant'], args: { state: 'half_written' }, ...phoneStory });
+export const PositionHalfWrittenPhone = meta.story({ args: { state: 'half_written' }, ...phoneStory, tags: ['variant'] });
 
 /** One tap turns a field into a text area that saves by itself. */
 export const WritingPosition = meta.story({
@@ -330,6 +330,22 @@ export const ChangingConfirmed = meta.story({
     await userEvent.click(await within(canvasElement).findByTestId('position-edit-student_opinion'));
     const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
     await waitFor(() => expect(question).toBeVisible());
+  },
+});
+
+/** An answer changed on a confirmed item asks the same question; the focus then stays in its row. */
+export const ChangingConfirmedVote = meta.story({
+  tags: ['variant'],
+  args: { state: 'passed_on' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('vote-decision-answer'));
+    await expect(canvas.getByTestId('vote-decision-positive')).toHaveFocus();
+    await userEvent.click(canvas.getByTestId('vote-decision-negative'));
+    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
+    await userEvent.click(within(question).getByRole('button', { name: 'Taisyti' }));
+    await expect(await canvas.findByTestId('vote-decision-answer')).toHaveTextContent('Nepriimtas');
   },
 });
 

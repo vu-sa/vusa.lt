@@ -85,7 +85,8 @@ po studentų pozicijos.
 
 Neužpildytos papildomos dalys (aprašymas, susijusios problemos, tikslai ar
 komentarai) pridedamos mygtukais klausimo puslapio apačioje (pvz., **Pridėti aprašymą**, **Susieti
-problemą**, **Pridėti komentarą**). Kas klausimo redaguoti negali, jų nemato. Susiję tikslai matomi
+problemą**, **Pridėti komentarą**). Komentuoti gali visi, kam klausimo puslapis rodomas ne tik kaip viešo posėdžio
+dalis, o kitas dalis pildo tie, kas klausimą gali redaguoti. Susiję tikslai matomi
 tik bandomojoje tikslų funkcijoje.
 
 ### Matomumas: Rodoma tik ViSAK {#matomumas}
@@ -338,7 +339,7 @@ Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvir
 atidėtus klausimus.
 
 Patvirtintame klausime matyti, kas ir kada jį patvirtino. Pakeitus klausimo tipą, šabloną, jo laukus ar
-balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo. Pastabos, komentarai ir
+balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo – apie tai prieš pakeičiant įspėjama. Pastabos, komentarai ir
 laikas patvirtinimo nekeičia. Suklydus galima spausti **Atšaukti patvirtinimą**.
 
 ### Klausimai iš kitos institucijos {#laukiantys}

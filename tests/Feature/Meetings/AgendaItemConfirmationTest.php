@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Meetings\ConfirmAgendaItems;
+use App\Actions\Meetings\NotifyWaitingAgendaItems;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\ResponsibilityPurpose;
@@ -122,12 +123,19 @@ test('bulk confirms eligible items and groups their notice while skipping unfini
     Notification::assertSentToTimes($recipient, AgendaItemsWaitingNotification::class, 1);
 });
 
-test('records a handoff as notified when the confirmer is the only recipient', function (): void {
+test('an item nobody else heard about stays untold until someone new can be told', function (): void {
     addAgendaConfirmationRepresentative($this->editor, $this->receiver);
     asUser($this->editor)->post(route('agendaItems.confirmation.store', $this->item))->assertRedirect();
 
-    expect(AgendaItemHandoff::query()->sole()->notified_at)->not->toBeNull();
+    expect(AgendaItemHandoff::query()->exists())->toBeFalse();
     Notification::assertNotSentTo($this->editor, AgendaItemsWaitingNotification::class);
+
+    $recipient = User::factory()->create();
+    addAgendaConfirmationRepresentative($recipient, $this->receiver);
+    app(NotifyWaitingAgendaItems::class)->execute();
+
+    expect(AgendaItemHandoff::query()->sole()->notified_at)->not->toBeNull();
+    Notification::assertSentToTimes($recipient, AgendaItemsWaitingNotification::class, 1);
 });
 
 test('a rejected item can be confirmed without waiting or notifying the next body', function (): void {

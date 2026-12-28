@@ -29,9 +29,6 @@
             :error="errors[field.key]"
             :aria-describedby="field.help ? `${inputId(field)}-help` : undefined"
           />
-          <p v-if="errors[field.key]" class="text-sm text-destructive" role="alert">
-            {{ errors[field.key] }}
-          </p>
           <div class="flex min-h-8 items-center justify-between gap-3">
             <SaveStatusChip v-if="touched" :status="saveStatus" />
             <Button variant="outline" size="sm" voice="sentence" class="ml-auto pointer-coarse:h-11" data-testid="position-done" @click="close">
@@ -63,18 +60,11 @@
         <p v-else class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground wrap-anywhere">
           {{ textOf(field) }}
         </p>
+        <p v-if="errors[field.key]" class="text-sm text-destructive" role="alert">
+          {{ errors[field.key] }}
+        </p>
       </div>
     </div>
-
-    <ConfirmDialog
-      v-if="editable"
-      :open="askedKey !== null"
-      :title="$t('agenda_confirmation.reopen_title')"
-      :description="$t('agenda_confirmation.reopen_body')"
-      :confirm-label="$t('agenda_confirmation.reopen')"
-      @update:open="value => { if (!value) askedKey = null }"
-      @confirm="confirmOpen"
-    />
   </OverviewSection>
 </template>
 
@@ -83,7 +73,7 @@ import { Forward, PenLine } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch, type Component, type ComponentPublicInstance } from 'vue';
 
-import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
+import { OverviewSection } from '@/Components/Patterns';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { ROW_LIST_PANEL_CLASS } from '@/Components/Patterns/panel';
 import { Button } from '@/Components/ui/button';
@@ -110,13 +100,14 @@ const props = withDefaults(defineProps<{
   /** Students voted against or abstained. */
   reasoningExpected?: boolean;
   /** Writing takes the confirmation back, so it is asked first. */
-  confirmed?: boolean;
+  guard?: (change: () => void) => void;
 }>(), {
   icon: undefined,
   addLabel: '',
   audience: undefined,
   saveStatus: 'idle',
   errors: () => ({}),
+  guard: (change: () => void) => change(),
 });
 
 const emit = defineEmits<{
@@ -126,7 +117,6 @@ const emit = defineEmits<{
 }>();
 
 const openKey = ref<string | null>(null);
-const askedKey = ref<string | null>(null);
 const focused = ref(false);
 const touched = ref(false);
 /** The text on screen; the saved one comes back trimmed and must not move the cursor. */
@@ -171,19 +161,7 @@ const open = async (key: string) => {
   document.getElementById(`${props.id}-${key}`)?.focus();
 };
 
-const requestOpen = (key: string) => {
-  if (props.confirmed) {
-    askedKey.value = key;
-    return;
-  }
-  void open(key);
-};
-
-const confirmOpen = () => {
-  const key = askedKey.value;
-  askedKey.value = null;
-  if (key) void open(key);
-};
+const requestOpen = (key: string) => props.guard(() => void open(key));
 
 const leave = () => {
   focused.value = false;

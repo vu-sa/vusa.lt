@@ -1,5 +1,5 @@
 <template>
-  <div data-slot="agenda-item-votes" class="space-y-3">
+  <div ref="root" data-slot="agenda-item-votes" class="space-y-3">
     <p v-if="form.votes.length === 0" class="border-y border-border py-3 text-sm text-muted-foreground">
       {{ $t('Nėra balsavimo rezultato') }}
     </p>
@@ -48,6 +48,7 @@
             :key="row.key"
             :class="['grid gap-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4', row.optional ? 'border-t border-border pt-3 sm:items-center' : 'sm:items-start']"
             :data-testid="`vote-row-${row.key}`"
+            :data-row="rowKey(vote, row.key)"
           >
             <span v-if="row.optional" class="flex items-center gap-1 text-sm text-muted-foreground">
               {{ row.label }}
@@ -141,7 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, type Component } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
@@ -173,9 +174,12 @@ const props = withDefaults(defineProps<{
   editable?: boolean;
   /** False for VU SA's own bodies: they record only the outcome, not a student position. */
   requiresStudentPerspective?: boolean;
+  /** Runs a change to the outcome, asking first when it takes a confirmation back. */
+  guard?: (change: () => void) => void;
 }>(), {
   editable: false,
   requiresStudentPerspective: true,
+  guard: (change: () => void) => change(),
 });
 
 const emit = defineEmits<{
@@ -281,20 +285,38 @@ const rowKey = (vote: EditableVote, field: VoteField) => `${keyFor(vote)}:${fiel
 const isOpen = (vote: EditableVote, field: VoteField) =>
   vote[field] === null || vote[field] === undefined || openRow.value === rowKey(vote, field);
 
+const root = useTemplateRef<HTMLElement>('root');
+/** The tapped button is replaced, so focus moves to what took its place in the same row. */
+const focusRow = async (vote: EditableVote, field: VoteField) => {
+  await nextTick();
+  const row = root.value?.querySelector(`[data-row="${rowKey(vote, field)}"]`);
+  (row?.querySelector<HTMLElement>('[data-testid$="-answer"], [aria-pressed="true"]') ?? row?.querySelector<HTMLElement>('[aria-pressed]'))?.focus({ preventScroll: true });
+};
+
 const open = (vote: EditableVote, field: VoteField) => {
   openRow.value = rowKey(vote, field);
+  void focusRow(vote, field);
 };
+
+const sameAnswer = (a: VoteValue | undefined, b: VoteValue) => (a ?? null) === b;
 
 /** Consensus means adopted with the students for it; benefit is a separate judgement. */
 const matchesConsensus = (vote: EditableVote) =>
   vote.decision === 'positive' && (!props.requiresStudentPerspective || vote.student_vote === 'positive');
 
-const answer = (vote: EditableVote, field: VoteField, value: VoteValue) => {
-  vote[field] = value;
-  openRow.value = null;
-  if (vote.is_consensus && !matchesConsensus(vote)) {
-    vote.is_consensus = false;
-  }
+const answer = (vote: EditableVote, field: VoteField, value: VoteValue, answered?: () => void) => {
+  const change = () => {
+    vote[field] = value;
+    openRow.value = null;
+    if (vote.is_consensus && !matchesConsensus(vote)) {
+      vote.is_consensus = false;
+    }
+    void focusRow(vote, field);
+    answered?.();
+  };
+
+  if (sameAnswer(vote[field], value)) change();
+  else props.guard(change);
 };
 
 const isUnexpected = (vote: EditableVote, field: VoteField, value: VoteValue) =>
@@ -330,11 +352,10 @@ const choose = (vote: EditableVote, field: VoteField, value: VoteValue) => {
   }
 
   askedAbout.value = null;
-  answer(vote, field, value);
-  emit('unexpectedBenefit');
+  answer(vote, field, value, () => emit('unexpectedBenefit'));
 };
 
-const setConsensus = (vote: EditableVote, value: boolean) => {
+const setConsensus = (vote: EditableVote, value: boolean) => props.guard(() => {
   vote.is_consensus = value;
   openRow.value = null;
   if (!value) {
@@ -345,12 +366,12 @@ const setConsensus = (vote: EditableVote, value: boolean) => {
   if (props.requiresStudentPerspective) {
     vote.student_vote = 'positive';
   }
-};
+});
 
-const addVote = () => {
+const addVote = () => props.guard(() => {
   // eslint-disable-next-line vue/no-mutating-props -- Parent-owned Inertia form holds the live vote list.
   props.form.votes.push(createVote());
-};
+});
 
 defineExpose({ addVote });
 </script>

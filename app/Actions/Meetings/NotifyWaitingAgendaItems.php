@@ -55,13 +55,6 @@ final readonly class NotifyWaitingAgendaItems
                 return false;
             }
 
-            foreach ($stillWaiting as $entry) {
-                AgendaItemHandoff::query()->updateOrCreate([
-                    'origin_item_id' => $entry['item']->id,
-                    'institution_id' => $receiver->id,
-                ], ['notified_at' => now()]);
-            }
-
             // Whoever confirmed an item is not told about it, so people may hear about different ones.
             $byItems = $recipients->toBase()
                 ->reject(fn (User $recipient): bool => $actor?->is($recipient) ?? false)
@@ -70,6 +63,11 @@ final readonly class NotifyWaitingAgendaItems
                     array_filter($stillWaiting, fn (array $entry): bool => $entry['item']->confirmed_by !== $recipient->id),
                 )))
                 ->except(['']);
+
+            // An item nobody else hears about stays untold, so the next run can tell someone new.
+            foreach ($byItems->keys()->flatMap(fn (string $key): array => explode('|', $key))->unique() as $itemId) {
+                AgendaItemHandoff::query()->updateOrCreate(['origin_item_id' => $itemId, 'institution_id' => $receiver->id], ['notified_at' => now()]);
+            }
 
             foreach ($byItems as $key => $audience) {
                 $ids = explode('|', (string) $key);

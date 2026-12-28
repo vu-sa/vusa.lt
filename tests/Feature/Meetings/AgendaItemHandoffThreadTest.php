@@ -109,3 +109,13 @@ test('merging the receiving bodies keeps both conversations', function (): void 
 
     expect(AgendaItemHandoff::query()->sole()->comments()->count())->toBe(2);
 });
+
+test('taking the confirmation back keeps the conversation on the sender’s item', function (): void {
+    $this->item->refresh()->clearConfirmation();
+
+    $to = PendingAgendaItemsPresenter::handoff($this->item, $this->sender)['to'];
+
+    expect($to)->toHaveCount(1)
+        ->and($to[0]['status'])->toBe('revising')
+        ->and($to[0]['thread']['id'])->toBe($this->handoff->id);
+});
