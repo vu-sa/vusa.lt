@@ -33,15 +33,10 @@ class PublicUrlService
         // Re-adopting a permalink that was itself retired earlier, or saving twice in the same
         // request, must not violate the `url` unique index — a matching row already means this
         // exact URL is already on record as retired.
-        if (PublicUrl::query()->where('url', $url)->exists()) {
-            return;
-        }
-
-        PublicUrl::query()->create([
+        PublicUrl::query()->firstOrCreate(['url' => $url], [
             'urlable_type' => $model->getMorphClass(),
             'urlable_id' => $model->getKey(),
             'locale' => $locale,
-            'url' => $url,
         ]);
     }
 
