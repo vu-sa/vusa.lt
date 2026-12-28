@@ -8,6 +8,7 @@ export type ArchivableEntity = typeof ARCHIVABLE_ENTITIES[number];
 export interface ArchiveSummary {
   endingCount: number;
   effectiveEndDate: string;
+  hasSuccessor?: boolean;
   blockers: (
     | { kind: 'term'; duty: string; startDate: string }
     | { kind: 'meeting'; id: string; title: string; startDate: string }

@@ -56,3 +56,17 @@ export interface InstitutionOverviewData {
   /** The institution has meetings, but they are not public and the reader has no access. */
   meetings_hidden?: boolean;
 };
+
+export interface LinkedInstitution {
+  id: string;
+  link_id: number;
+  name: string;
+  is_active: boolean;
+}
+
+/** Only the institutions the reader may open. */
+export interface InstitutionSuccessionEvent {
+  kind: 'took_over' | 'handed_over';
+  date: string;
+  institutions: LinkedInstitution[];
+}

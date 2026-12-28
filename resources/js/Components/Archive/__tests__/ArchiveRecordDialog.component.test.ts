@@ -35,6 +35,11 @@ const confirm = (wrapper: Awaited<ReturnType<typeof mountDialog>>) => wrapper.fi
 describe('ArchiveRecordDialog', () => {
   beforeEach(() => vi.mocked(router.patch).mockReset());
 
+  it('says where to record a successor only while there is none', async () => {
+    expect((await mountDialog({ hasSuccessor: false })).find('[data-testid="archive-successor-hint"]').exists()).toBe(true);
+    expect((await mountDialog({ hasSuccessor: true })).find('[data-testid="archive-successor-hint"]').exists()).toBe(false);
+  });
+
   it('says how many terms end, and archives', async () => {
     const wrapper = await mountDialog({ endingCount: 3 });
     expect(wrapper.find('[data-testid="archive-ending-terms"]').exists()).toBe(true);

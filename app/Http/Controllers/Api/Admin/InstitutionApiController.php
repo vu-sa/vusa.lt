@@ -31,6 +31,7 @@ class InstitutionApiController extends ApiController
             'archive' => [
                 'endingCount' => $summary['endingCount'],
                 'effectiveEndDate' => $summary['effectiveEndDate'],
+                'hasSuccessor' => $institution->successors()->exists(),
                 'blockers' => [
                     ...array_map(fn (array $term): array => ['kind' => 'term', ...$term], $summary['blockers']),
                     ...array_map(fn (array $meeting): array => ['kind' => 'meeting', ...$meeting], $summary['meetingBlockers']),

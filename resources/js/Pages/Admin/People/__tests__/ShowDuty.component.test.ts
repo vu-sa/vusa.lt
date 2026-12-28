@@ -303,7 +303,7 @@ describe('ShowDuty.vue', () => {
       },
     });
 
-    expect(wrapper.findAll('[data-slot="duty-lineage-timeline"] > li').map(event => event.attributes('data-testid')))
+    expect(wrapper.findAll('[data-slot="dated-timeline"] > li').map(event => event.attributes('data-testid')))
       .toEqual(['lineage-event-handed_over', 'lineage-event-took_over', 'lineage-event-rename']);
     expect(wrapper.text()).toContain('Informacijos koordinatorius');
     expect(wrapper.findAll('[data-testid="lineage-fold"]')).toHaveLength(1);

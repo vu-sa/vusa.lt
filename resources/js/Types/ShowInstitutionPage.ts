@@ -1,5 +1,6 @@
 import type { TrashedDuty } from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import type { PassTemplateOption } from '@/Components/Relationships/types';
+import type { InstitutionSuccessionEvent } from '@/Types/InstitutionPage';
 import type { InstitutionPendingAgendaItems } from '@/Types/PendingAgendaItem';
 import type { TaskRow } from '@/Types/TaskRow';
 import type { DutyAssignmentPicker } from '@/Types/DutyAssignment';
@@ -275,6 +276,7 @@ export interface ShowInstitutionPageProps {
   duties?: InstitutionPageDuty[];
   problems?: InstitutionProblem[];
   tasks?: InstitutionTask[];
+  successions?: InstitutionSuccessionEvent[];
   /** Deleted duties the reader may restore. */
   trashedDuties: TrashedDuty[];
   incompleteTasksCount: number;

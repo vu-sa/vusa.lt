@@ -72,6 +72,7 @@
         :upcoming-meeting
         :duties="overviewDuties ?? []"
         :study-programs="committeePrograms"
+        :successions
         :can-manage="can.update"
         :can-create-duty="can.createDuty"
         :can-record-meeting="can.recordMeeting"
@@ -80,6 +81,8 @@
         @assign="openAssignSheet"
         @edit-term="openTermSheet"
         @record-meeting="openMeetingWindow()"
+        @link-predecessor="predecessorSheetOpen = true"
+        @unlink-predecessor="unlinkPredecessor"
       />
     </template>
 
@@ -252,6 +255,13 @@
     :pass-templates
   />
 
+  <LinkInstitutionPredecessorSheet
+    v-if="can.update"
+    v-model:open="predecessorSheetOpen"
+    :institution-id="String(institution.id)"
+    :suggested-date="tookOver?.date"
+  />
+
   <AddCheckInDialog
     v-if="showCheckInModal"
     :open="showCheckInModal"
@@ -287,6 +297,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  GitBranch,
   Globe,
   LayoutGrid,
   Lock,
@@ -307,6 +318,7 @@ import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOve
 import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
 import { SecretariesSection } from '@/Components/Institutions';
+import LinkInstitutionPredecessorSheet from '@/Components/Institutions/LinkInstitutionPredecessorSheet.vue';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
@@ -329,6 +341,7 @@ import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { InstitutionActivityStatus, InstitutionScope, ModelEnum } from '@/Types/enums';
+import type { LinkedInstitution } from '@/Types/InstitutionPage';
 import type { ShowInstitutionPageProps } from '@/Types/ShowInstitutionPage';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { entityText } from '@/Utils/entityText';
@@ -415,6 +428,13 @@ const linkSheetMounted = ref(false);
 /** The first link brings Ryšiai back; it opens once the reload shows it. */
 const revealRelated = ref(false);
 
+const predecessorSheetOpen = ref(false);
+const tookOver = computed(() => props.successions?.find(event => event.kind === 'took_over'));
+
+const unlinkPredecessor = (linked: LinkedInstitution) => {
+  router.delete(route('institutions.predecessors.destroy', [props.institution.id, linked.link_id]), { preserveScroll: true });
+};
+
 const fillActions = computed<RecordNextAction[]>(() => [
   ...(props.can.manageLinks && props.institution.related_institutions_count === 0
     ? [{
@@ -425,6 +445,17 @@ const fillActions = computed<RecordNextAction[]>(() => [
           linkSheetMounted.value = true;
           linkSheetOpen.value = true;
           revealRelated.value = true;
+        },
+      }]
+    : []),
+  // With either side recorded, the section's own header offers it.
+  ...(props.can.update && !props.successions?.length
+    ? [{
+        key: 'link-predecessor',
+        label: $t('institutions.succession.link'),
+        icon: GitBranch,
+        run: () => {
+          predecessorSheetOpen.value = true;
         },
       }]
     : []),

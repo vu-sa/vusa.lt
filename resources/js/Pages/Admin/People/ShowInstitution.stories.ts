@@ -254,6 +254,19 @@ const scenarios: Record<string, Scenario> = {
     institution: { name: handoffCase.central.name, types: [{ id: 2, title: 'Priėmimo-atestacijos komisija' }] as InstitutionPageData['types'], tenant: { id: 2, shortname: 'VU SA' }, meetings_count: 0 },
     page: { pendingAgendaItems: pendingForCentral({ dismissed: [] }) },
   },
+  reorganised: {
+    label: 'Took over from two institutions',
+    page: {
+      successions: [{
+        kind: 'took_over',
+        date: '2024-11-05',
+        institutions: [
+          { id: 'institution-8', link_id: 1, name: 'Chemijos studijų programos komitetas', is_active: false },
+          { id: 'institution-9', link_id: 2, name: 'Nanomedžiagų chemijos studijų programos komitetas', is_active: false },
+        ],
+      }],
+    },
+  },
   no_folder: { label: 'No upload folder', institution: { sharepointPath: null } },
   requests: { label: 'Activity requests', page: { canViewActivityRequests: true, activityRequests } },
   no_requests: { label: 'No activity requests', page: { canViewActivityRequests: true, activityRequests: { data: [], next_page: null } } },
@@ -426,6 +439,10 @@ export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_d
 
 /** No "+ Pridėti ryšį": the tab is there once links are. */
 export const Connected = meta.story({ tags: ['variant'], args: { state: 'connected' } });
+
+export const Reorganised = meta.story({ tags: ['variant'], args: { state: 'reorganised' } });
+
+export const ReorganisedPhone = meta.story({ args: { state: 'reorganised' }, ...phoneStory, tags: ['variant'] });
 
 /** Items a faculty commission accepted, waiting for this body's next meeting. */
 export const WaitingAgendaItems = meta.story({ tags: ['variant'], args: { state: 'waiting' } });

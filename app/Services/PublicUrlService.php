@@ -135,11 +135,30 @@ class PublicUrlService
     {
         $institution = $this->resolveInstitutionAlias($alias)?->urlable;
 
-        if (! $institution instanceof Institution || ! $this->isPubliclyReachable($institution)) {
-            return null;
+        return $institution instanceof Institution ? $this->visibleInstitution($institution)?->publicUrl($locale) : null;
+    }
+
+    /**
+     * The institution itself, or the one public institution that carries on its work. Several
+     * successors leave no single right page, so there is none.
+     */
+    public function visibleInstitution(Institution $institution): ?Institution
+    {
+        $seen = [];
+
+        while (! $institution->isPubliclyVisible()) {
+            $seen[] = $institution->id;
+            $successors = $institution->successors()->get()->unique('id');
+            $successor = $successors->first();
+
+            if ($successor === null || $successors->count() > 1 || in_array($successor->id, $seen, true)) {
+                return null;
+            }
+
+            $institution = $successor;
         }
 
-        return $institution->publicUrl($locale);
+        return $institution;
     }
 
     public function destinationFor(PublicUrl $publicUrl): ?string

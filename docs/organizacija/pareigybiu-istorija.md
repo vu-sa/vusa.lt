@@ -79,6 +79,8 @@ kaip naują pareigybę, galima paversti ankstesniu pavadinimu.
 
 ## Pareigybė pereina į kitą instituciją {#atskyrimas}
 
+Visi pertvarkymo žingsniai: [Institucijos pertvarkymas](/visak/institucijos#pertvarkymas).
+
 Pareigybė priklauso vienai institucijai, todėl kartu su ja persikelia ir visi buvę nariai. Jei pareigybę kas nors jau
 ėjo, keičiant instituciją formoje reikia nurodyti priežastį:
 

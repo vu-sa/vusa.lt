@@ -29,7 +29,7 @@ const MODELS_WITHOUT_HISTORY = [
     // Logged on the record they belong to
     'Content', 'TenantHomepageContent', 'DutyName', 'InstitutionSecretary', 'KnowledgeItemSource', 'KnowledgeItemStructureNode',
     'KnowledgeItemSubject', 'LearningAudience', 'ResponsibilityExemption', 'ResponsibilityGrant', 'Taggable', 'Pivots\DutyDutyType',
-    'Pivots\DutySuccession', 'Pivots\InstitutionInstitutionType', 'Pivots\InstitutionMeeting', 'Pivots\ReservationUser', 'PublicUrl',
+    'Pivots\DutySuccession', 'Pivots\InstitutionInstitutionType', 'Pivots\InstitutionMeeting', 'Pivots\InstitutionSuccession', 'Pivots\ReservationUser', 'PublicUrl',
     // A person's own answers, choices and sign-in, which a history would keep after they are deleted
     'FieldResponse', 'Registration', 'InstitutionFollow', 'LearningProgress', 'UserMicrosoftIdentity', 'ReservationDraft',
     'ReservationDraftItem', 'ContentEditorDraft', 'PendingUpload', 'SeasonUnlock', 'TreeOrnament', 'TreeOrnamentHeart',

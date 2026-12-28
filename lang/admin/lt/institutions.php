@@ -2,7 +2,18 @@
 
 return [
     'archived_institution' => 'Archyvuota institucija',
+    'succession' => [
+        'title' => 'Institucijos istorija',
+        'took_over' => 'Perėmė iš',
+        'handed_over' => 'Veiklą tęsia',
+        'link' => 'Susieti ankstesnę instituciją',
+        'link_hint' => 'Jos nariai ir posėdžiai lieka jos puslapyje.',
+        'archive_hint' => 'Jei veiklą tęsia kita institucija, jos puslapyje pasirink „Susieti ankstesnę instituciją“.',
+        'own_predecessor' => 'Institucija negali būti savo pačios pirmtakė.',
+        'already_linked' => 'Ši institucija jau susieta šia data.',
+    ],
     'merge' => [
+        'reorganised' => 'Jei institucijos pertvarkytos, jų nesujunk: susiek naująją su ankstesnėmis, o šias archyvuok.',
         'confirm' => 'Pasirink, kurią instituciją paliksi. Išliks jos informacija, tipai ir nuotraukos. Susieti įrašai bus perkelti į ją, o kitos institucijos ir jų nuotraukos bus ištrintos visam laikui.',
         'no_match' => 'Nerasta tinkamų institucijų.',
         'search_failed' => 'Nepavyko ieškoti institucijų. Bandyk dar kartą.',

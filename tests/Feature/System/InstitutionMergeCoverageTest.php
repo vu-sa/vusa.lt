@@ -10,7 +10,8 @@ test('institution merge accounts for every institution column', function (): voi
     $handled = collect(MergeInstitutions::REPOINT)->map(fn (array $pair): string => implode('.', $pair))
         ->concat(collect(array_keys(MergeInstitutions::PIVOTS))->map(fn (string $table): string => "{$table}.institution_id"))
         ->concat(['cadences.institution_id', 'institution_institution_type.institution_id', 'agenda_item_handoffs.institution_id',
-            'institution_links.source_institution_id', 'institution_links.target_institution_id']);
+            'institution_links.source_institution_id', 'institution_links.target_institution_id',
+            'institution_successions.predecessor_id', 'institution_successions.successor_id']);
     $references = collect(Schema::getTableListing(schemaQualified: false))->flatMap(function (string $table): array {
         $columns = collect(Schema::getForeignKeys($table))
             ->where('foreign_table', 'institutions')->pluck('columns')->flatten()

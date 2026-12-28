@@ -5,7 +5,7 @@
         <DialogTitle>{{ $t('Sujungti įrašus') }}</DialogTitle>
         <DialogDescription>
           <template v-if="type === 'institutions'">
-            {{ $t('institutions.merge.confirm') }}
+            {{ $t('institutions.merge.confirm') }} {{ $t('institutions.merge.reorganised') }}
           </template>
           <template v-else>
             {{ $t('Pasirink įrašą, kurį paliksi. Kiti pasirinkti įrašai bus panaikinti, o jų ryšiai perkelti į paliekamą įrašą.') }}

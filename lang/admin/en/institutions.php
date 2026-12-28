@@ -2,7 +2,18 @@
 
 return [
     'archived_institution' => 'Archived institution',
+    'succession' => [
+        'title' => 'Institution history',
+        'took_over' => 'Took over from',
+        'handed_over' => 'Continued by',
+        'link' => 'Link previous institution',
+        'link_hint' => 'Its members and meetings stay on its own page.',
+        'archive_hint' => 'If another institution carries on the work, choose “Link previous institution” on its page.',
+        'own_predecessor' => 'An institution cannot be its own predecessor.',
+        'already_linked' => 'This institution is already linked on this date.',
+    ],
     'merge' => [
+        'reorganised' => 'If the institutions were reorganised, do not merge them: link the new one to the previous ones and archive those.',
         'confirm' => 'Choose the institution to keep. Its profile, types and images are kept. Linked records move to it and the other institutions and their profile images are permanently deleted.',
         'no_match' => 'No eligible institution found.',
         'search_failed' => 'Could not search for institutions. Try again.',

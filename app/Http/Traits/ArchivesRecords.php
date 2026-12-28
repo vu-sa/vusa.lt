@@ -7,6 +7,7 @@ use App\Actions\Archive\UnarchiveRecord;
 use App\Contracts\Archivable;
 use App\Contracts\KeepsHistory;
 use App\Models\Duty;
+use App\Models\Institution;
 use App\Support\Archive\RecordHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -45,7 +46,7 @@ trait ArchivesRecords
 
     private static function successionNotice(Model $record): ?string
     {
-        if (! $record instanceof Duty) {
+        if (! $record instanceof Duty && ! $record instanceof Institution) {
             return null;
         }
 

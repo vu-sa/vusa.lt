@@ -360,6 +360,8 @@ Route::delete('mailingLists/{mailingList}/exclusions/{exclusion}', [MailingListE
 Route::get('institutions/{institution}/pending-agenda-items/{agendaItem}', [PendingAgendaItemController::class, 'show'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.show');
 Route::post('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'store'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.dismiss');
 Route::delete('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'destroy'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.restore');
+Route::post('institutions/{institution}/predecessors', [InstitutionSuccessionController::class, 'store'])->name('institutions.predecessors.store');
+Route::delete('institutions/{institution}/predecessors/{succession}', [InstitutionSuccessionController::class, 'destroy'])->name('institutions.predecessors.destroy');
 Route::post('institutions/{institution}/links', [InstitutionLinkController::class, 'store'])->name('institutions.links.store');
 Route::resource('institutionLinks', InstitutionLinkController::class)->only(['update', 'destroy']);
 Route::post('institutionTypes/{type}/links', [InstitutionTypeLinkController::class, 'store'])->name('institutionTypes.links.store');

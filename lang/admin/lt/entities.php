@@ -259,6 +259,7 @@ return [
         'model' => 'institucija|institucijos|institucijų',
         'accusative' => 'instituciją',
         'gender' => 'f',
+        'predecessors' => 'ankstesnės institucijos',
         'secretaries' => 'sekretoriai',
         'description' => 'aprašymas',
         'is_active' => 'aktyvi?',
