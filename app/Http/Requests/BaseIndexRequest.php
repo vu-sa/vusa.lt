@@ -104,7 +104,8 @@ abstract class BaseIndexRequest extends FormRequest
 
         if ($this->has('filters')) {
             try {
-                $filters = json_decode($this->input('filters'), true) ?? [];
+                $decoded = json_decode($this->input('filters'), true);
+                $filters = is_array($decoded) ? $decoded : [];
             } catch (\Exception) {
                 $filters = [];
             }

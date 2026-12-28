@@ -54,6 +54,11 @@ test('getFilters ignores empty search string', function (): void {
     expect($filters)->not->toHaveKey('search');
 });
 
+test('getFilters ignores filters that are not a JSON object', function (string $filters): void {
+    expect((new IndexUserRequest(['filters' => $filters]))->getFilters())->toBe([])
+        ->and((new IndexUserRequest(['filters' => $filters, 'search' => 'jonas']))->getFilters())->toBe(['search' => 'jonas']);
+})->with(['1', '"tenant"', 'true', 'not json']);
+
 test('reads the API sorting JSON first', function (): void {
     $request = resolveIndexRequest(IndexResourceCategoryRequest::class, [
         'sorting' => json_encode([['id' => 'created_at', 'desc' => true]]),
