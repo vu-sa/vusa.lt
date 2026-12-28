@@ -360,7 +360,7 @@ class InstitutionPresenter
     public static function incompleteTasksCount(Institution $institution): int
     {
         return Task::query()->incomplete()->where(fn ($query) => $query
-            ->where(fn ($own) => $own->where('taskable_type', MorphMap::alias(Institution::class))->where('taskable_id', $institution->id))
+            ->whereMorphedTo('taskable', $institution)
             ->orWhere(fn ($meetings) => $meetings->where('taskable_type', MorphMap::alias(Meeting::class))
                 ->whereIn('taskable_id', $institution->meetings()->select('meetings.id'))))
             ->count();

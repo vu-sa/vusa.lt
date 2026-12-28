@@ -14,7 +14,6 @@ use App\Models\User;
 use App\Services\AcademicCalendarService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\RepStatisticsScope;
-use App\Support\MorphMap;
 use App\Tasks\DTOs\CreateTaskData;
 use App\Tasks\Enums\ActionType;
 use App\ValueObjects\InstitutionActivityStatusData;
@@ -176,8 +175,7 @@ class PeriodicityGapTaskHandler extends BaseTaskHandler
     {
         return Task::query()
             ->with('users')
-            ->where('taskable_type', MorphMap::alias(Institution::class))
-            ->where('taskable_id', $institution->getKey())
+            ->whereMorphedTo('taskable', $institution)
             ->where('action_type', ActionType::PeriodicityGap)
             ->whereNull('completed_at')
             ->first();

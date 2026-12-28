@@ -8,7 +8,6 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\MeetingCompletionService;
-use App\Support\MorphMap;
 use App\Tasks\DTOs\CreateTaskData;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\MeetingAgendaTaskRoster;
@@ -140,8 +139,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
     {
         return Task::query()
             ->with('users')
-            ->where('taskable_type', MorphMap::alias(Meeting::class))
-            ->where('taskable_id', $meeting->getKey())
+            ->whereMorphedTo('taskable', $meeting)
             ->where('action_type', ActionType::AgendaCompletion)
             ->whereNull('completed_at')
             ->first();
@@ -191,8 +189,7 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
 
         return DB::transaction(function () use ($meeting, $agendaItems, $keepExistingWhenEmpty): ?Task {
             $completedTask = Task::query()
-                ->where('taskable_type', MorphMap::alias(Meeting::class))
-                ->where('taskable_id', $meeting->getKey())
+                ->whereMorphedTo('taskable', $meeting)
                 ->where('action_type', ActionType::AgendaCompletion)
                 ->whereNotNull('completed_at')
                 ->whereNull('cancelled_at')
