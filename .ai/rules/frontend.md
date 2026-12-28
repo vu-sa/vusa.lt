@@ -36,5 +36,8 @@ Dates go through `Utils/dateTime.ts` / `useDateFormatter`: relative when near (s
 ## Clear Inertia form dirtiness before a deliberate visit
 With an unsaved-changes guard, call `form.defaults()` before `form.submit()` or `router.visit()`. It clears `isDirty` synchronously; `form.defaults(data)` does so only after the router's `before` event.
 
+## A page that saves by itself
+Several autosaving forms on one page share a `createSaveQueue()`: Inertia drops the visit in flight when another starts. Guard the exits with `useSaveBeforeLeaving` and `UnsavedLeaveDialog`.
+
 ## Saves on a page with deferred props pass `except`
 A save that redirects `back()` drops deferred props, so skeletons return, the page shortens and `preserveScroll` loses its place. Pass `except: [<deferred keys the request can't change>]`. Precedent: `useAgendaItemAutosave(..., ['goalLinks'])` in `ShowAgendaItem.vue`.
