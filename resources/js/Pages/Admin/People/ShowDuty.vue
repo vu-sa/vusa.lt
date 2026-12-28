@@ -167,7 +167,7 @@
     </template>
 
     <template #about>
-      <div class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
         <OverviewSection variant="home" :title="$t('Aprašymas')" :icon="FileText">
           <!-- v-html: sanitized on write (Duty::sanitizedHtmlTranslations) -->
           <div v-if="dutyDescriptionHtml" class="prose prose-sm dark:prose-invert max-w-none" v-html="dutyDescriptionHtml" />
@@ -224,14 +224,8 @@
             data-testid="duty-lineage"
           >
             <template v-if="canManageDuty" #actions>
-              <Button v-if="splitSuggestion" size="sm" variant="outline" voice="sentence" class="u-touch" @click="splitSheetOpen = true">
-                <Split class="size-4" aria-hidden="true" />
-                {{ $t('dutiables.split.action') }}
-              </Button>
-              <Button size="sm" variant="outline" voice="sentence" class="u-touch" @click="predecessorSheetOpen = true">
-                <Plus class="size-4" />
-                {{ $t('Susieti ankstesnę pareigybę') }}
-              </Button>
+              <SectionHeaderAction v-if="splitSuggestion" :icon="Split" :label="$t('dutiables.split.action')" @click="splitSheetOpen = true" />
+              <SectionHeaderAction :icon="Plus" :label="$t('Susieti ankstesnę pareigybę')" @click="predecessorSheetOpen = true" />
             </template>
 
             <p v-if="!hasLineage" class="text-sm text-muted-foreground">
@@ -384,8 +378,7 @@ import DutyLineageTimeline, { type LineageLinkedDuty } from '@/Components/Duties
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
+import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons';
