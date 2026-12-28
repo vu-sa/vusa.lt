@@ -9,7 +9,7 @@ const member = (id: string, name: string) => ({ id, name, profile_photo_path: nu
  * For the people serving now, use the holders popover; for everyone who ever served, the past members list.
  */
 const meta = preview.meta({
-  title: 'Admin/People/Last duty members',
+  title: 'Admin UI/Lists and tables/Last duty members',
   component: LastDutyMembers,
   globals: { surface: 'admin' },
   args: { members: [member('user-1', 'Rokas Urbonas')] },

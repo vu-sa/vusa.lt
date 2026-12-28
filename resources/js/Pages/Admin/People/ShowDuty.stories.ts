@@ -74,15 +74,15 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
             ? []
             : args.state === 'lapsed'
               ? [makeHolder('user-9', 'Rokas Urbonas', '2024-07-20', '2024-11-04')]
-            : withHistory
-              ? [
-                  { ...makeHolder('user-1', 'Ona Onaitė', '2024-07-01', null), cadences: [{ id: 'c-2024', ordinal: 1 }, { id: 'c-2025', ordinal: 2 }] },
-                  { ...makeHolder('user-2', 'Jonas Jonaitis', '2025-07-01', '2026-06-30'), cadences: [{ id: 'c-2025', ordinal: 2 }] },
-                  { ...makeHolder('user-3', 'Ieva Petrauskaitė', '2024-07-01', '2025-06-30'), cadences: [{ id: 'c-2024', ordinal: 1 }] },
-                  { ...makeHolder('user-4', 'Lukas Žukauskas', '2023-07-01', '2024-06-30'), cadences: [{ id: 'c-2023', ordinal: 1 }] },
-                  makeHolder('user-5', 'Gabija Stankutė', '2020-09-01', '2021-06-30'),
-                ]
-              : [holder],
+              : withHistory
+                ? [
+                    { ...makeHolder('user-1', 'Ona Onaitė', '2024-07-01', null), cadences: [{ id: 'c-2024', ordinal: 1 }, { id: 'c-2025', ordinal: 2 }] },
+                    { ...makeHolder('user-2', 'Jonas Jonaitis', '2025-07-01', '2026-06-30'), cadences: [{ id: 'c-2025', ordinal: 2 }] },
+                    { ...makeHolder('user-3', 'Ieva Petrauskaitė', '2024-07-01', '2025-06-30'), cadences: [{ id: 'c-2024', ordinal: 1 }] },
+                    { ...makeHolder('user-4', 'Lukas Žukauskas', '2023-07-01', '2024-06-30'), cadences: [{ id: 'c-2023', ordinal: 1 }] },
+                    makeHolder('user-5', 'Gabija Stankutė', '2020-09-01', '2021-06-30'),
+                  ]
+                : [holder],
           types: [{ id: 1, title: 'Koordinatoriai' }],
         },
         commentsCount: 0,

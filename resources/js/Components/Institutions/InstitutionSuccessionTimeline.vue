@@ -30,7 +30,7 @@
 
   <ConfirmDialog
     :open="unlinkTarget !== null"
-    :title="$t('institutions.succession.unlink_title', { name: unlinkTarget?.name ?? '' })"
+    :title="$t('forms.unlink_title', { name: unlinkTarget?.name ?? '' })"
     :description="$t('institutions.succession.unlink_description')"
     :confirm-label="$t('Atsieti')"
     destructive

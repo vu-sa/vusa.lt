@@ -265,7 +265,15 @@ return [
         'description' => 'Paspausk narių nuotraukas: ten keičiamas nario pareigų laikotarpis ir pridedamas naujas asmuo.',
     ],
     'lineage' => [
-        'unlink_title' => 'Atsieti „:name“?',
+        'changes' => [
+            'members' => 'Ankstesnės pareigybės nariai bus rodomi ir šios pareigybės istorijoje.',
+            'shown' => 'Abiejų pareigybių puslapiuose matysis, kuri kurios darbą perėmė ir nuo kada.',
+        ],
+        'stays' => [
+            'periods' => 'Narių laikotarpiai liks ankstesnėje pareigybėje.',
+            'access' => 'Teisių ir prieigos niekas negaus.',
+            'archive' => 'Ankstesnė pareigybė nebus archyvuota: tai padaryk atskirai.',
+        ],
         'unlink_description' => 'Šios pareigybės istorijoje neberodysime ankstesnės pareigybės narių. Jų laikotarpiai nesikeis.',
     ],
     'split' => [

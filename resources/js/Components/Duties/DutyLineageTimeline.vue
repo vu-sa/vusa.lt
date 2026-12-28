@@ -59,7 +59,7 @@
 
   <ConfirmDialog
     :open="unlinkTarget !== null"
-    :title="$t('dutiables.lineage.unlink_title', { name: unlinkTarget?.name ?? '' })"
+    :title="$t('forms.unlink_title', { name: unlinkTarget?.name ?? '' })"
     :description="$t('dutiables.lineage.unlink_description')"
     :confirm-label="$t('Atsieti')"
     destructive

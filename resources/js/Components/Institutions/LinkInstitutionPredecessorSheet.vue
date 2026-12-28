@@ -2,13 +2,17 @@
   <SheetForm
     v-model:open="open"
     :title="$t('institutions.succession.link')"
-    :description="$t('institutions.succession.link_hint')"
     :save-label="$t('Susieti')"
     :processing="form.processing"
     :dirty="institution !== null || form.isDirty"
     :disabled="!institution || !form.effective_on"
     @submit="submit"
   >
+    <ChangeSummary
+      :changes="[$t('institutions.succession.changes.shown'), $t('institutions.succession.changes.redirect')]"
+      :stays="[$t('institutions.succession.stays.records'), $t('institutions.succession.stays.access'), $t('institutions.succession.stays.archive')]"
+      :docs-href="docsHref"
+    />
     <InstitutionSheetField
       id="predecessor-institution"
       v-model="institution"
@@ -32,8 +36,9 @@ import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { SheetForm } from '@/Components/Patterns';
+import { ChangeSummary, SheetForm } from '@/Components/Patterns';
 import { DatePicker } from '@/Components/ui/date-picker';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import { formatDate } from '@/Utils/dateTime';
 
 import InstitutionSheetField from './InstitutionSheetField.vue';
@@ -45,6 +50,7 @@ const props = defineProps<{
   suggestedDate?: string;
 }>();
 
+const docsHref = useDocsHref('/visak/institucijos#pertvarkymas');
 const open = defineModel<boolean>('open', { required: true });
 const institution = ref<{ id: string; name: string } | null>(null);
 const form = useForm({ predecessor_id: '', effective_on: '' });

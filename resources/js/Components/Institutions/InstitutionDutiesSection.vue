@@ -50,7 +50,7 @@
       :row-muted="(duty: DutyWithUsers) => duty.is_active === false"
       @update:items="draft = $event"
     >
-      <template #default="{ item: duty }: { item: DutyWithUsers }">
+      <template #default="{ item: duty }">
         <CollectionRow :actions="reordering ? [] : rowActions(duty)" :class="ROW_PADDING_CLASS" data-slot="institution-duty-row" @select="key => selectRowAction(key, duty)">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
             <CollectionPrimaryCell :title="dutyName(duty)" title-lines="wrap" :href="route('duties.show', duty.id)" class="min-w-0 flex-1">
@@ -62,7 +62,7 @@
                 </template>
               </template>
             </CollectionPrimaryCell>
-            <LastDutyMembers v-if="duty.last_members?.length" :members="duty.last_members" class="order-last basis-full sm:order-none sm:max-w-1/2 sm:basis-auto" />
+            <LastDutyMembers v-if="(duty as DutyWithUsers).last_members?.length" :members="(duty as DutyWithUsers).last_members!" class="order-last basis-full sm:order-none sm:max-w-1/2 sm:basis-auto" />
             <!-- Term editing used to sit beside each person; the first row says where it went. -->
             <SpotlightPopover
               v-if="canManage && !reordering && duty === duties[0]"

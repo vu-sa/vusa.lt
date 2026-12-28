@@ -8,9 +8,16 @@ return [
         'took_over' => 'Perėmė iš',
         'handed_over' => 'Veiklą tęsia',
         'link' => 'Susieti ankstesnę instituciją',
-        'link_hint' => 'Jos nariai ir posėdžiai lieka jos puslapyje.',
+        'changes' => [
+            'shown' => 'Abiejų institucijų puslapiuose matysis, kuri kurios veiklą tęsia ir nuo kada.',
+            'redirect' => 'Ankstesnę instituciją archyvavus, jos viešas adresas nukreips čia, jei ją tęsia tik ši institucija.',
+        ],
+        'stays' => [
+            'records' => 'Nariai, pareigybės ir posėdžiai liks ankstesnėje institucijoje.',
+            'access' => 'Prieigos prie kitos institucijos niekas negaus.',
+            'archive' => 'Ankstesnė institucija nebus archyvuota: tai padaryk atskirai.',
+        ],
         'archive_hint' => 'Jei veiklą tęsia kita institucija, jos puslapyje pasirink „Susieti ankstesnę instituciją“.',
-        'unlink_title' => 'Atsieti „:name“?',
         'unlink_description' => 'Abiejų institucijų puslapiuose neliks šio ryšio, o senas viešas adresas čia nebenukreips. Nariai, posėdžiai ir pareigybės nesikeis.',
         'own_predecessor' => 'Institucija negali būti savo pačios pirmtakė.',
         'already_linked' => 'Ši institucija jau susieta šia data.',

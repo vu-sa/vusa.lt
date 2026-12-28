@@ -265,7 +265,15 @@ return [
         'description' => 'Click the members\' photos to change a member\'s duty period or add a person.',
     ],
     'lineage' => [
-        'unlink_title' => 'Unlink “:name”?',
+        'changes' => [
+            'members' => 'The previous duty’s members will also show in this duty’s history.',
+            'shown' => 'Both duties’ pages will show which one took over from the other and from when.',
+        ],
+        'stays' => [
+            'periods' => 'Members’ duty periods stay with the previous duty.',
+            'access' => 'Nobody gains permissions or access.',
+            'archive' => 'The previous duty is not archived: do that separately.',
+        ],
         'unlink_description' => 'This duty’s history will no longer show the previous duty’s members. Their duty periods stay the same.',
     ],
     'split' => [

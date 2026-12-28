@@ -214,6 +214,11 @@ return [
             'all_mimes' => 'Paveikslėliai turi būti JPEG, PNG arba WebP formato.',
         ],
     ],
+    'unlink_title' => 'Atsieti „:name“?',
+    'change_summary' => [
+        'changes' => 'Kas pasikeis',
+        'stays' => 'Kas nepasikeis',
+    ],
     'delete_notes' => [
         'institution' => 'Pareigybės liks.',
         'user' => 'Trink tik per klaidą sukurtus ar pasikartojančius narius. Buvusių narių trinti nereikia.',

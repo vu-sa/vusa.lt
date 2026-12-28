@@ -449,7 +449,8 @@ export const UnlinkPreviousInstitution = meta.story({
   args: { state: 'reorganised' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Atsieti: Chemijos studijų programos komitetas' }));
-    await expect(await screen.findByRole('alertdialog', { name: 'Atsieti „Chemijos studijų programos komitetas“?' })).toBeVisible();
+    const dialog = await screen.findByRole('alertdialog', { name: 'Atsieti „Chemijos studijų programos komitetas“?' });
+    await waitFor(() => expect(dialog).toBeVisible());
   },
 });
 
