@@ -215,13 +215,20 @@ else
     skip_step PHPStan
 fi
 
+# npx joins its arguments into one string, which Linux caps at 128 KB, so a huge diff checks everything.
+format_paths=("${format_files[@]}")
+lint_paths=("${js_files[@]}")
+if [ "${#format_files[@]}" -gt 800 ]; then
+    format_paths=()
+    lint_paths=()
+fi
 if [ "${#format_files[@]}" -gt 0 ]; then
-    run_step Oxfmt run_tool npx vp fmt --no-error-on-unmatched-pattern "${format_files[@]}"
+    run_step Oxfmt run_tool npx vp fmt --no-error-on-unmatched-pattern "${format_paths[@]}"
 else
     skip_step Oxfmt
 fi
 if [ "${#js_files[@]}" -gt 0 ]; then
-    run_step Lint run_tool npx vp run lint "${js_files[@]}"
+    run_step Lint run_tool npx vp run lint "${lint_paths[@]}"
 else
     skip_step Lint
 fi
