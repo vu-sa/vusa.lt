@@ -3,14 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Rules\SoftDeleteRules;
-use App\Settings\SettingsSettings;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateMeetingSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($this->user());
+        return $this->user()->can('manage-settings');
     }
 
     public function rules(): array

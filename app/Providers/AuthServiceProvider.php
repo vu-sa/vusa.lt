@@ -17,7 +17,7 @@ use App\Policies\InstitutionCheckInPolicy;
 use App\Policies\KnowledgeItemPolicy;
 use App\Policies\KnowledgeSectionPolicy;
 use App\Policies\TrainingPolicy;
-use App\Settings\SettingsSettings;
+use App\Services\ModelAuthorizer;
 use App\Support\Archive\ArchiveLock;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -78,9 +78,10 @@ class AuthServiceProvider extends ServiceProvider
             }
         });
 
-        // Define gate for settings management access
-        Gate::define('manage-settings', fn (User $user) => app(SettingsSettings::class)->canUserManageSettings($user));
-        Gate::define('view-settings', fn (User $user) => app(SettingsSettings::class)->canUserViewSettings($user));
+        // Whoever may change the settings may also open them; super admins pass in Gate::before.
+        Gate::define('manage-settings', fn (User $user) => app(ModelAuthorizer::class)->allows($user, 'settings.update.*'));
+        Gate::define('view-settings', fn (User $user) => $user->can('manage-settings')
+            || app(ModelAuthorizer::class)->allows($user, 'settings.read.*'));
 
         // Define gate for administration page access
         // User can access if they have viewAny permission on any administrative model

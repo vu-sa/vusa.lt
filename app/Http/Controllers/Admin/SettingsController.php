@@ -39,7 +39,6 @@ use App\Settings\KeyExpirySettings;
 use App\Settings\MeetingSettings;
 use App\Settings\RepMetricSettings;
 use App\Settings\SeasonSettings;
-use App\Settings\SettingsSettings;
 use App\Settings\SiteSettings;
 use App\Support\Season;
 use Illuminate\Http\RedirectResponse;
@@ -55,9 +54,9 @@ class SettingsController extends AdminController
     /**
      * Writing needs `settings.update.*`.
      */
-    private function authorizeSettingsAccess(SettingsSettings $settings): void
+    private function authorizeSettingsAccess(): void
     {
-        abort_if(! $settings->canUserManageSettings(request()->user()), 403, __('settings.messages.unauthorized'));
+        abort_if(request()->user()->cannot('manage-settings'), 403, __('settings.messages.unauthorized'));
     }
 
     /**
@@ -65,25 +64,25 @@ class SettingsController extends AdminController
      *
      * @param  array<string, mixed>  $props
      */
-    private function settingsPage(SettingsSettings $settings, string $component, array $props = []): InertiaResponse
+    private function settingsPage(string $component, array $props = []): InertiaResponse
     {
         $user = request()->user();
 
-        abort_if(! $settings->canUserViewSettings($user), 403, __('settings.messages.unauthorized'));
+        abort_if($user->cannot('view-settings'), 403, __('settings.messages.unauthorized'));
 
-        return Inertia::render($component, [...$props, 'canEdit' => $settings->canUserManageSettings($user)]);
+        return Inertia::render($component, [...$props, 'canEdit' => $user->can('manage-settings')]);
     }
 
     /**
      * Show settings index page.
      */
-    public function index(SettingsSettings $settings, Request $request): InertiaResponse
+    public function index(Request $request): InertiaResponse
     {
         $user = $request->user();
-        abort_unless($settings->canUserViewSettings($user), 403, __('settings.messages.unauthorized'));
+        abort_unless($user->can('view-settings'), 403, __('settings.messages.unauthorized'));
 
         return Inertia::render('Admin/Settings/IndexSettings', [
-            'canEdit' => $settings->canUserManageSettings($user),
+            'canEdit' => $user->can('manage-settings'),
             'canManageKeys' => $user->isSuperAdmin(),
         ]);
     }
@@ -128,9 +127,9 @@ class SettingsController extends AdminController
     /**
      * Show form settings.
      */
-    public function editFormSettings(FormSettings $formSettings, SettingsSettings $settingsSettings)
+    public function editFormSettings(FormSettings $formSettings)
     {
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditFormSettings', [
+        return $this->settingsPage('Admin/Settings/EditFormSettings', [
             'member_registration_form_id' => $formSettings->member_registration_form_id,
             'student_rep_registration_form_id' => $formSettings->student_rep_registration_form_id,
             'student_rep_institution_type_ids' => $formSettings->getStudentRepInstitutionTypeIds()->toArray(),
@@ -145,9 +144,9 @@ class SettingsController extends AdminController
     /**
      * Update form settings.
      */
-    public function updateFormSettings(UpdateFormSettingsRequest $request, FormSettings $formSettings, SettingsSettings $settingsSettings)
+    public function updateFormSettings(UpdateFormSettingsRequest $request, FormSettings $formSettings)
     {
-        $this->authorizeSettingsAccess($settingsSettings);
+        $this->authorizeSettingsAccess();
 
         $formSettings->member_registration_form_id = $request->validated('member_registration_form_id');
         $formSettings->student_rep_registration_form_id = $request->validated('student_rep_registration_form_id');
@@ -166,9 +165,9 @@ class SettingsController extends AdminController
     /**
      * Show meeting settings.
      */
-    public function editMeetingSettings(MeetingSettings $meetingSettings, SettingsSettings $settingsSettings)
+    public function editMeetingSettings(MeetingSettings $meetingSettings)
     {
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditMeetingSettings', [
+        return $this->settingsPage('Admin/Settings/EditMeetingSettings', [
             'selected_type_ids' => $meetingSettings->getPublicMeetingInstitutionTypeIds()->toArray(),
             'available_types' => InstitutionType::query()
                 ->get(['id', 'title', 'slug', 'parent_id'])
@@ -179,9 +178,9 @@ class SettingsController extends AdminController
     /**
      * Update meeting settings.
      */
-    public function updateMeetingSettings(UpdateMeetingSettingsRequest $request, MeetingSettings $meetingSettings, SettingsSettings $settingsSettings)
+    public function updateMeetingSettings(UpdateMeetingSettingsRequest $request, MeetingSettings $meetingSettings)
     {
-        $this->authorizeSettingsAccess($settingsSettings);
+        $this->authorizeSettingsAccess();
 
         $meetingSettings->setPublicMeetingInstitutionTypeIds($request->validated('type_ids') ?? []);
         $meetingSettings->save();
@@ -199,9 +198,9 @@ class SettingsController extends AdminController
         return back()->with('success', __('settings.messages.updated'));
     }
 
-    public function editSystemPurposes(SettingsSettings $settingsSettings, DutyTypeSettings $dutyTypeSettings, SystemDutyTypes $systemDutyTypes)
+    public function editSystemPurposes(DutyTypeSettings $dutyTypeSettings, SystemDutyTypes $systemDutyTypes)
     {
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditSystemPurposesSettings', [
+        return $this->settingsPage('Admin/Settings/EditSystemPurposesSettings', [
             'purposes' => collect(ResponsibilityPurpose::cases())->map(fn (ResponsibilityPurpose $purpose): array => [
                 'key' => $purpose->value,
                 'label' => (string) __($purpose->labelKey()),
@@ -277,9 +276,9 @@ class SettingsController extends AdminController
     /**
      * Show atstovavimas settings.
      */
-    public function editAtstovavimasSettings(AtstovavimasSettings $atstovavimasSettings, SettingsSettings $settingsSettings)
+    public function editAtstovavimasSettings(AtstovavimasSettings $atstovavimasSettings)
     {
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditAtstovavimasSettings', [
+        return $this->settingsPage('Admin/Settings/EditAtstovavimasSettings', [
             'baseline_cadence_id' => app(RepMetricSettings::class)->baseline_cadence_id,
             'counted_institution_scopes' => app(RepMetricSettings::class)->counted_institution_scopes,
             'institution_scopes' => InstitutionScope::toArray(app()->getLocale()),
@@ -296,9 +295,9 @@ class SettingsController extends AdminController
     /**
      * Update atstovavimas settings.
      */
-    public function updateAtstovavimasSettings(UpdateAtstovavimasSettingsRequest $request, AtstovavimasSettings $atstovavimasSettings, SettingsSettings $settingsSettings)
+    public function updateAtstovavimasSettings(UpdateAtstovavimasSettingsRequest $request, AtstovavimasSettings $atstovavimasSettings)
     {
-        $this->authorizeSettingsAccess($settingsSettings);
+        $this->authorizeSettingsAccess();
 
         if (array_key_exists('baseline_cadence_id', $request->validated())) {
             $metrics = app(RepMetricSettings::class);
@@ -354,9 +353,9 @@ class SettingsController extends AdminController
     /**
      * Show document settings.
      */
-    public function editDocumentSettings(DocumentSettings $documentSettings, SettingsSettings $settingsSettings)
+    public function editDocumentSettings(DocumentSettings $documentSettings)
     {
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditDocumentSettings', [
+        return $this->settingsPage('Admin/Settings/EditDocumentSettings', [
             'selected_content_types' => $documentSettings->getImportantContentTypes()->toArray(),
             'recommendations' => $documentSettings->recommendations,
             'selected_documents' => Document::query()->whereIn('id', array_column($documentSettings->recommendations, 'document_id'))
@@ -375,9 +374,9 @@ class SettingsController extends AdminController
     /**
      * Update document settings.
      */
-    public function updateDocumentSettings(UpdateDocumentSettingsRequest $request, DocumentSettings $documentSettings, SettingsSettings $settingsSettings, DocumentRecommendations $recommendations)
+    public function updateDocumentSettings(UpdateDocumentSettingsRequest $request, DocumentSettings $documentSettings, DocumentRecommendations $recommendations)
     {
-        $this->authorizeSettingsAccess($settingsSettings);
+        $this->authorizeSettingsAccess();
 
         $documentSettings->setImportantContentTypes($request->input('important_content_types', []));
         $documentSettings->recommendations = collect($request->validated('recommendations'))->map(fn ($recommendation) => [
@@ -396,7 +395,7 @@ class SettingsController extends AdminController
     /**
      * Show site-wide settings.
      */
-    public function editSiteSettings(SiteSettings $siteSettings, SettingsSettings $settingsSettings)
+    public function editSiteSettings(SiteSettings $siteSettings)
     {
         $ids = array_filter([$siteSettings->privacy_page_id_lt, $siteSettings->privacy_page_id_en]);
 
@@ -423,7 +422,7 @@ class SettingsController extends AdminController
             ];
         };
 
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditSiteSettings', [
+        return $this->settingsPage('Admin/Settings/EditSiteSettings', [
             'selectedPages' => [
                 'lt' => $summary($siteSettings->privacy_page_id_lt),
                 'en' => $summary($siteSettings->privacy_page_id_en),
@@ -434,9 +433,9 @@ class SettingsController extends AdminController
     /**
      * Update site-wide settings.
      */
-    public function updateSiteSettings(UpdateSiteSettingsRequest $request, SiteSettings $siteSettings, SettingsSettings $settingsSettings)
+    public function updateSiteSettings(UpdateSiteSettingsRequest $request, SiteSettings $siteSettings)
     {
-        $this->authorizeSettingsAccess($settingsSettings);
+        $this->authorizeSettingsAccess();
 
         $validated = $request->validated();
 
@@ -447,9 +446,9 @@ class SettingsController extends AdminController
         return back()->with('success', __('settings.messages.updated'));
     }
 
-    public function editSeason(SeasonSettings $seasonSettings, SettingsSettings $settingsSettings): InertiaResponse
+    public function editSeason(SeasonSettings $seasonSettings): InertiaResponse
     {
-        return $this->settingsPage($settingsSettings, 'Admin/Settings/EditSeasonSettings', [
+        return $this->settingsPage('Admin/Settings/EditSeasonSettings', [
             'enabled' => $seasonSettings->enabled,
             'starts_on' => $seasonSettings->starts_on,
             'tree_locks_on' => $seasonSettings->tree_locks_on,
@@ -459,9 +458,9 @@ class SettingsController extends AdminController
         ]);
     }
 
-    public function updateSeason(UpdateSeasonSettingsRequest $request, SeasonSettings $seasonSettings, SettingsSettings $settingsSettings): RedirectResponse
+    public function updateSeason(UpdateSeasonSettingsRequest $request, SeasonSettings $seasonSettings): RedirectResponse
     {
-        $this->authorizeSettingsAccess($settingsSettings);
+        $this->authorizeSettingsAccess();
 
         $seasonSettings->enabled = $request->safe()->boolean('enabled');
         $seasonSettings->starts_on = $request->validated('starts_on');

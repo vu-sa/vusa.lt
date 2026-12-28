@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Enums\FormOptionSource;
 use App\Models\Form;
 use App\Rules\SoftDeleteRules;
-use App\Settings\SettingsSettings;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -17,7 +16,7 @@ class UpdateFormSettingsRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($this->user());
+        return $this->user()->can('manage-settings');
     }
 
     /**
