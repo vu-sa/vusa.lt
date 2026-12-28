@@ -3,9 +3,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import type { AgendaTemplateField } from './agendaTemplates';
 import { meetingMoment, type AgendaItemTypeMeeting } from './agendaItemTypes';
 
-/** A field written on the page: `help` is always shown while it is empty, `hint` only while writing. */
+/** A field written on the page; `help` and `hint` read as one line under it. */
 export interface WrittenField extends AgendaTemplateField {
   hint?: string;
+  /** Why it should be written, shown while it is empty. */
+  reminder?: string;
 }
 
 interface TextContext {
@@ -15,10 +17,12 @@ interface TextContext {
   requiresStudentPerspective?: boolean;
   /** The students' vote is already recorded. */
   voted?: boolean;
+  /** Students voted against or abstained. */
+  reasoningExpected?: boolean;
 }
 
-const text = (label: string, help: string, example: string, hints: Array<string | false>, maxLength: number | null = null): WrittenField => ({
-  key: 'text',
+const text = (key: string, label: string, help: string, example: string, hints: Array<string | false>, maxLength: number | null = null): WrittenField => ({
+  key,
   kind: 'textarea',
   required: false,
   group: null,
@@ -36,7 +40,7 @@ const publicNote = ({ shownPublicly }: TextContext) => shownPublicly && $t('meet
 export function discussionField(context: TextContext): WrittenField {
   const { channel, timing } = meetingMoment(context.meeting);
 
-  return text($t('meetings.item.description'), $t('meetings.item.texts.discussion'), $t('meetings.item.texts.discussion_example'), [
+  return text('description', $t('meetings.item.description'), $t('meetings.item.texts.discussion'), $t('meetings.item.texts.discussion_example'), [
     context.requiresStudentPerspective !== false && $t('meetings.item.texts.discussion_not_position'),
     channel === 'meeting' && timing === 'upcoming' && $t('meetings.item.texts.discussion_before'),
     publicNote(context),
@@ -47,10 +51,12 @@ export function discussionField(context: TextContext): WrittenField {
 export function positionField(context: TextContext): WrittenField {
   const { channel, timing } = meetingMoment(context.meeting);
 
-  return text($t('meetings.item.student_position'), $t('meetings.item.texts.position'), $t('meetings.item.texts.position_example'), [
+  const field = text('student_position', $t('meetings.item.student_position'), $t('meetings.item.texts.position'), $t('meetings.item.texts.position_example'), [
     channel === 'meeting' && timing === 'upcoming' && $t('meetings.item.texts.position_before'),
     channel === 'meeting' && timing === 'past' && $t('meetings.item.texts.position_after'),
     Boolean(context.voted) && $t('meetings.item.texts.position_voted'),
     publicNote(context),
   ], 5000);
+
+  return context.reasoningExpected ? { ...field, reminder: $t('agenda_templates.ui.reasoning_hint') } : field;
 }

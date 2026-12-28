@@ -1,9 +1,9 @@
-import { useForm } from '@inertiajs/vue3';
-import { expect, mocked, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
+import { refuseSaves } from '@/mocks/refusedSave';
 import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, InstitutionScope, MeetingKind, MeetingType } from '@/Types/enums';
@@ -278,16 +278,7 @@ export const RowNotSaved = meta.story({
   args: { state: 'missing_votes' },
   ...phoneStory,
   tags: ['variant'],
-  beforeEach: () => {
-    const create = mocked(useForm).getMockImplementation()!;
-    mocked(useForm).mockImplementation(((...args: Parameters<typeof create>) => {
-      const form = create(...args) as unknown as Record<string, unknown>;
-      form.patch = (_url: string, options: { onFinish: () => void }) => options.onFinish();
-      return form;
-    }) as unknown as typeof create);
-
-    return () => void mocked(useForm).mockImplementation(create);
-  },
+  beforeEach: refuseSaves,
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
     const canvas = within(canvasElement);
@@ -301,6 +292,11 @@ export const RowNotSaved = meta.story({
 export const RowsOpen = meta.story({ tags: ['variant'], args: { state: 'complete' }, play: openRows });
 
 export const RowsOpenPhone = meta.story({ args: { state: 'complete' }, ...phoneStory, tags: ['variant'], play: openRows });
+
+/** Every outcome, one item with two votes among them. */
+export const RowsOpenEveryOutcome = meta.story({ tags: ['variant'], args: { state: 'mixed' }, play: openRows });
+
+export const RowsOpenEveryOutcomePhone = meta.story({ args: { state: 'mixed' }, ...phoneStory, tags: ['variant'], play: openRows });
 
 export const RowsOpenReader = meta.story({ tags: ['variant'], args: { state: 'mixed', access: 'reader' }, play: openRows });
 

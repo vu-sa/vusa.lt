@@ -114,9 +114,12 @@
           </div>
         </div>
 
-        <p v-if="!dense && voteNote(vote)" class="whitespace-pre-line text-sm text-muted-foreground">
-          {{ voteNote(vote) }}
-        </p>
+        <div v-if="!dense && voteNote(vote)" class="grid gap-x-4 gap-y-1 border-t border-border pt-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]" data-slot="vote-note">
+          <span class="font-medium text-muted-foreground">{{ $t('meetings.item.vote_note') }}</span>
+          <p class="max-w-prose whitespace-pre-line wrap-anywhere text-foreground">
+            {{ voteNote(vote) }}
+          </p>
+        </div>
       </li>
     </ol>
 

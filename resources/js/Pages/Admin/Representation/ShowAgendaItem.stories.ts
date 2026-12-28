@@ -3,6 +3,7 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
+import { refuseSaves } from '@/mocks/refusedSave';
 import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes, positionTexts } from '@/mocks/agendaHandoffFixtures';
 import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
@@ -94,6 +95,11 @@ const scenarios = {
   rejected: { label: 'Voting: rejected', item: voting([vote(0, 'negative', 'negative', 'positive')]) },
   neutral: { label: 'Voting: neutral', item: voting([vote(0, 'neutral', 'neutral', 'neutral')]) },
   consensus: { label: 'Voting: consensus', item: voting([vote(0, 'positive', 'positive', 'positive', { is_consensus: true })]) },
+  vote_note: {
+    label: 'Voting: vote with a question and a note',
+    item: voting([vote(0, 'positive', 'negative', 'negative', { title: { lt: 'Ar tvirtinti programą nuo rudens?', en: '' }, note: { lt: 'Balsuota slaptai: 9 už, 4 prieš, 1 susilaikė.', en: '' } })]),
+  },
+  discussion_only: { label: 'Voting: only the discussion written', item: voting([vote(0, 'positive', 'positive', 'positive')], { description: { lt: 'Pristatyti programos pakeitimai. Diskutuota dėl praktikos trukmės.', en: '' } }) },
   several: { label: 'Voting: several votes', item: voting([vote(0, 'positive', 'positive', 'positive'), vote(1, 'negative', 'positive', 'negative'), vote(2, null, null, null)]) },
   mixed: { label: 'Voting: mixed outcomes', item: voting([vote(0, 'positive', 'positive', 'positive', { is_main: false }), vote(1, 'positive', 'negative', 'negative')]) },
   internal: { label: 'Internal body: accepted', item: voting([vote(0, 'positive', null, null)]), page: { requiresStudentPerspective: false } },
@@ -359,6 +365,93 @@ export const ChangingConfirmedVote = meta.story({
     const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
     await userEvent.click(within(question).getByRole('button', { name: 'Taisyti' }));
     await expect(await canvas.findByTestId('vote-decision-answer')).toHaveTextContent('Nepriimtas');
+  },
+});
+
+/** The two texts of an ordinary item, each written in its own row with its hint under the field. */
+export const WritingDiscussion = meta.story({
+  tags: ['variant'],
+  args: { state: 'not_voted' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('position-edit-description'));
+    const field = await canvas.findByRole('textbox', { name: 'Svarstymo eiga' });
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAccessibleDescription(/Kas pristatyta/);
+    await userEvent.type(field, 'Pristatyti pakeitimai.');
+    await expect(canvas.getByTestId('position-edit-student_position')).toBeVisible();
+  },
+});
+
+export const OnlyDiscussionWritten = meta.story({ tags: ['variant'], args: { state: 'discussion_only' } });
+
+export const OnlyDiscussionWrittenReader = meta.story({ tags: ['variant'], args: { state: 'discussion_only', access: 'reader' } });
+
+/** The vote's own question and note; both are edited in "Tvarkyti balsavimus". */
+export const VoteWithNote = meta.story({ tags: ['variant'], args: { state: 'vote_note' } });
+
+export const VoteWithNotePhone = meta.story({ args: { state: 'vote_note' }, ...phoneStory, tags: ['variant'] });
+
+export const VoteWithNoteReader = meta.story({ tags: ['variant'], args: { state: 'vote_note', access: 'reader' } });
+
+export const ManagingVotes = meta.story({
+  tags: ['variant'],
+  args: { state: 'vote_note' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByTestId('agenda-item-votes-menu'));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Tvarkyti balsavimus' }));
+    await expect(await screen.findByRole('textbox', { name: 'Pastaba' })).toHaveValue('Balsuota slaptai: 9 už, 4 prieš, 1 susilaikė.');
+  },
+});
+
+/** Changing the type later offers every type as a full card. */
+export const ChangingType = meta.story({
+  tags: ['variant'],
+  args: { state: 'voting' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByTestId('agenda-item-change-type'));
+    const dialog = await screen.findByRole('dialog', { name: 'Klausimo tipas' });
+    await waitFor(() => expect(within(dialog).getByTestId('agenda-item-type-voting')).toBeVisible());
+    await expect(within(dialog).getByTestId('agenda-item-type-voting')).toHaveAttribute('aria-pressed', 'true');
+  },
+});
+
+/** The save was refused: the answer stays and can be sent again. */
+export const NotSaved = meta.story({
+  tags: ['variant'],
+  args: { state: 'not_voted' },
+  beforeEach: refuseSaves,
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('vote-decision-positive'));
+    await expect(await canvas.findByTestId('save-retry', {}, { timeout: 4000 })).toBeVisible();
+    await expect(canvas.getByTestId('vote-decision-answer')).toHaveTextContent('Priimtas');
+  },
+});
+
+/** What vusa.lt shows of the item and what it does not. */
+export const VisibilityExplained = meta.story({
+  tags: ['variant'],
+  args: { state: 'public' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByTestId('agenda-item-visibility-explain'));
+    await waitFor(async () => expect(await screen.findByRole('dialog')).toBeVisible());
+  },
+});
+
+export const NotesPhone = meta.story({
+  args: { state: 'voting' },
+  ...phoneStory,
+  tags: ['variant'],
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Pastabos' }));
+    await waitFor(async () => expect(await screen.findByRole('dialog', { name: 'Pastabos' })).toBeVisible());
   },
 });
 

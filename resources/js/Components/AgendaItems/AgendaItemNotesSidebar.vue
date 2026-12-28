@@ -1,22 +1,16 @@
 <template>
-  <aside data-slot="agenda-item-notes" class="u-panel">
-    <div class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-      <div class="flex min-w-0 items-center gap-2">
-        <NotebookPen class="size-4 shrink-0 text-muted-foreground" />
-        <h3 class="truncate whitespace-nowrap text-sm font-semibold text-foreground">
-          {{ $t('Atstovų pastabos') }}
-        </h3>
-      </div>
-      <div class="flex shrink-0 items-center gap-1.5">
+  <FormPanel :title="$t('Atstovų pastabos')" :icon="NotebookPen" flush data-slot="agenda-item-notes">
+    <template #action>
+      <span class="-my-1.5 flex shrink-0 items-center gap-1.5">
         <Badge variant="warning">
           <Lock class="size-3" />
           {{ $t('PRIVATU') }}
         </Badge>
-        <Button v-if="!notes.loadFailed.value && !notes.recoveredDraft.value" variant="ghost" size="icon" class="h-7 w-7" :title="$t('Atverti didesnį langą')" @click="expanded = true">
-          <Maximize2 class="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
+        <button v-if="!notes.loadFailed.value && !notes.recoveredDraft.value" type="button" :class="inlineIconButtonClass" :aria-label="$t('Atverti didesnį langą')" :title="$t('Atverti didesnį langą')" data-testid="notes-expand" @click="expanded = true">
+          <Maximize2 class="size-4" aria-hidden="true" />
+        </button>
+      </span>
+    </template>
 
     <!-- Presence + save status -->
     <div class="flex items-center justify-between gap-2 px-4 py-2">
@@ -64,7 +58,7 @@
         <p class="text-sm text-foreground">
           {{ $t('meetings.note_draft.saved', { time: notes.recoveredAt.value ? formatDateTime(notes.recoveredAt.value) : '—' }) }}
         </p>
-        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap border border-border u-inset p-2 text-sm text-foreground">
+        <p v-if="notes.recoveredText.value" tabindex="0" class="max-h-40 overflow-auto whitespace-pre-wrap border border-border u-inset p-2 text-sm text-foreground">
           {{ notes.recoveredText.value }}
         </p>
         <div class="flex flex-wrap gap-2">
@@ -162,7 +156,7 @@
         </p>
       </DialogContent>
     </Dialog>
-  </aside>
+  </FormPanel>
 </template>
 
 <script setup lang="ts">
@@ -175,8 +169,10 @@ import { formatDateTime } from '@/Utils/dateTime';
 import AgendaItemNotesOutdated from '@/Components/AgendaItems/AgendaItemNotesOutdated.vue';
 import SaveStatusChip from '@/Components/AgendaItems/NotesSaveStatusChip.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { inlineIconButtonClass } from '@/Components/ui/control';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useAgendaItemNotes } from '@/Composables/useAgendaItemNotes';

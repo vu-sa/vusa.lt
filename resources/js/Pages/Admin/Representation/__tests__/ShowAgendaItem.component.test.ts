@@ -299,7 +299,7 @@ describe('ShowAgendaItem.vue', () => {
       agendaItem: { ...baseAgendaItem, votes: [vote({ decision: 'positive', student_vote: 'negative' })] },
       problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
     });
-    const order = ['vote-decision-answer', 'agenda-item-part-discussion', 'agenda-item-part-student_position', 'agenda-item-problems', 'record-fill-action-comment']
+    const order = ['vote-decision-answer', 'position-edit-description', 'position-edit-student_position', 'agenda-item-problems', 'record-fill-action-comment']
       .map(id => wrapper.get(`[data-testid="${id}"]`).element);
 
     order.slice(1).forEach((element, index) => {
@@ -314,6 +314,22 @@ describe('ShowAgendaItem.vue', () => {
     expect(untyped.find('[data-testid="agenda-item-type-voting"]').exists()).toBe(true);
     expect(untyped.find('[data-testid="agenda-item-part-discussion"]').exists()).toBe(true);
     expect(untyped.find('[data-testid="agenda-item-part-student_position"]').exists()).toBe(false);
+  });
+
+  it('keeps an ordinary item\'s two texts in one section, each saved to its own field', async () => {
+    const wrapper = createWrapper({ agendaItem: { ...baseAgendaItem, description: { lt: '', en: '' }, student_position: { lt: '', en: '' } } });
+    const part = wrapper.get('[data-testid="agenda-item-part-discussion"]');
+    expect(part.findAll('[data-field]').map(field => field.attributes('data-field'))).toEqual(['description', 'student_position']);
+    expect(wrapper.find('[data-testid="position-progress"]').exists()).toBe(false);
+
+    await part.get('[data-testid="position-edit-student_position"]').trigger('click');
+    const input = part.get('textarea');
+    const hint = part.get(`#${input.attributes('aria-describedby')}`);
+    expect(input.element.compareDocumentPosition(hint.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await input.setValue('Pritariame');
+
+    const { form } = wrapper.getComponent({ name: 'AgendaItemSheetForm' }).props() as unknown as { form: { description: { lt: string }; student_position: { lt: string } } };
+    expect([form.description.lt, form.student_position.lt]).toEqual(['', 'Pritariame']);
   });
 
   describe('student position', () => {
@@ -564,7 +580,7 @@ describe('ShowAgendaItem.vue', () => {
     expect(link.attributes('target')).toBe('_blank');
     expect(link.attributes('rel')).toBe('noopener noreferrer');
     expect(link.find('svg').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="agenda-item-part-discussion"] h2').text()).toBe('meetings.item.description');
+    expect(wrapper.find('[data-testid="agenda-item-part-discussion"] h2').text()).toBe('meetings.item.discussion');
   });
 
   it('names an internal meeting without a public link', () => {

@@ -10,7 +10,8 @@
           <Vote class="size-4 shrink-0 text-brand" aria-hidden="true" />
           {{ $t('meetings.item.outcome') }}
         </h2>
-        <div class="flex items-center gap-1">
+        <!-- Taller than the heading; the other sections' gap stays the same. -->
+        <div class="-my-2 flex items-center gap-1">
           <AdminVotingHelpButton />
           <DropdownMenu v-if="editable && form.votes.length === 1">
             <DropdownMenuTrigger as-child>

@@ -72,8 +72,8 @@ savo puslapį `/mano/agendaItems/{id}`.
 ## Kaip tai veikia
 
 Klausimo puslapyje viskas pateikiama iš eilės: **Klausimo kelias** (jei klausimą reikia patvirtinti ar jis
-perduotas kitai institucijai), **Rezultatas**, **Svarstymo eiga**, **Studentų pozicija**, susijusios problemos ir
-tikslai, komentarai. Kol nepažymėtas tipas, klausiama tik jo. Dalyje **Apie klausimą** nurodyta, kas atstovauja, kas klausimą mato ir ar jį iškėlė
+perduotas kitai institucijai), **Rezultatas**, **Svarstymas** (svarstymo eiga ir studentų pozicija), susijusios
+problemos ir tikslai, komentarai. Kol nepažymėtas tipas, klausiama tik jo. Dalyje **Apie klausimą** nurodyta, kas atstovauja, kas klausimą mato ir ar jį iškėlė
 studentai.
 
 Balsai, svarstymo eiga ir studentų pozicija pildomi tame pačiame puslapyje ir išsaugomi patys. Mygtuku **Redaguoti**
@@ -86,7 +86,7 @@ puslapio tada paklausiama, ar likti, ar **Išeiti neišsaugojus**.
 <ChangelogNote date="2026-12-28" title="Vienas klausimo puslapis be skirtukų">
 
 Skirtuko **Kontekstas** nebėra: ankstesni svarstymai matomi dalyje **Klausimo kelias**, o problemos ir tikslai –
-po studentų pozicijos.
+po svarstymo.
 
 </ChangelogNote>
 

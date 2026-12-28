@@ -29,7 +29,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
   // One group per subject: its list, then its record, then its forms and parts.
   'Admin': {
     'Home and account': { icon: 'HomeIcon', entries: ['Home page', 'Home parts', 'Notifications', 'Task list', 'Task row', 'Login', 'Profile', 'My roles', 'My duty term', 'Notification settings', 'Appearance'] },
-    'Meetings': { icon: 'CalendarIcon', entries: ['Meeting list', 'Meeting', 'Meeting live changes', 'Meeting form', 'Agenda item list', 'Agenda item', 'Waiting agenda item', 'Agenda item form', 'Add agenda items', 'Votes form', 'File upload'] },
+    'Meetings': { icon: 'CalendarIcon', entries: ['Meeting list', 'Meeting', 'Meeting live changes', 'Meeting form', 'Agenda item list', 'Agenda item', 'Waiting agenda item', 'Agenda item form', 'Add agenda items', 'Votes form', 'Representative notes', 'File upload'] },
     'Goals and problems': { icon: 'FlagIcon', entries: ['Goal list', 'Goal', 'Goal form', 'Goal step form', 'Link goal', 'Problem list', 'Problem', 'Problem form', 'Problem summary', 'Link problem'] },
     'Institutions': { icon: 'StructureIcon', entries: ['Institution list', 'Institution', 'Institution form', 'Institution name', 'Relationship link', 'Cadence form', 'Tenant form', 'Mailing list', 'Mailing list form', 'Mailing list source'] },
     'Archive and trash': { icon: 'TrashIcon', entries: ['Archive', 'Delete or archive', 'Deleted institution', 'Restore related records'] },

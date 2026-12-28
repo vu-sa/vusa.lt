@@ -157,6 +157,7 @@ return [
         'time' => 'Time',
         'description' => 'What was discussed',
         'student_position' => 'Student position',
+        'discussion' => 'Discussion',
         'description_add' => 'Write what was discussed',
         'student_position_add' => 'Record the student position',
         'leave_unsaved' => [
@@ -178,7 +179,7 @@ return [
             'public' => 'This text is shown on vusa.lt, so leave out people’s names.',
         ],
         'raised_by' => 'Raised by',
-        'raised_by_students_fact' => 'Raised by student representatives',
+        'raised_by_students_fact' => 'Student representatives',
         'previous_item' => 'Previous item',
         'next_item' => 'Next item',
         'other_items' => 'Other agenda items',

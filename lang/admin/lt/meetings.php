@@ -157,6 +157,7 @@ return [
         'time' => 'Laikas',
         'description' => 'Svarstymo eiga',
         'student_position' => 'Studentų pozicija',
+        'discussion' => 'Svarstymas',
         'description_add' => 'Įrašyti svarstymo eigą',
         'student_position_add' => 'Įrašyti studentų poziciją',
         'leave_unsaved' => [
@@ -178,7 +179,7 @@ return [
             'public' => 'Tekstas rodomas vusa.lt – nerašyk žmonių vardų.',
         ],
         'raised_by' => 'Iškėlė',
-        'raised_by_students_fact' => 'Iškėlė studentų atstovai',
+        'raised_by_students_fact' => 'Studentų atstovai',
         'previous_item' => 'Ankstesnis klausimas',
         'next_item' => 'Kitas klausimas',
         'other_items' => 'Kiti darbotvarkės klausimai',

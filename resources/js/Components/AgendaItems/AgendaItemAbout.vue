@@ -1,19 +1,29 @@
 <template>
-  <section class="u-panel" :aria-labelledby="titleId" data-testid="agenda-item-about">
-    <h2 :id="titleId" class="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
-      {{ $t('meetings.item.about') }}
-    </h2>
-    <dl class="space-y-4 p-4 text-sm">
+  <FormPanel :title="$t('meetings.item.about')" :icon="Info" data-testid="agenda-item-about">
+    <dl class="space-y-5 text-sm">
       <div v-if="representatives.length" data-fact="people">
-        <dt class="sr-only">
-          {{ $t('Atstovai') }}
+        <dt :class="LABEL_CLASS">
+          {{ $t('Atstovauja') }}
         </dt>
-        <dd>
-          <LabelledUsersFact :label="$t('Atstovauja')" :popover-title="$t('Atstovai')" :users="representatives" />
+        <dd class="mt-2">
+          <span v-if="representatives.length === 1" class="flex min-w-0 items-center gap-2">
+            <UserAvatar :user="representatives[0]!" size="xs" class="shrink-0" />
+            <span class="min-w-0">{{ representatives[0]!.name }}</span>
+          </span>
+          <UsersAvatarGroup
+            v-else
+            :users="representatives"
+            :max="6"
+            size="xs"
+            expandable
+            compact
+            :popover-title="$t('Atstovai')"
+            :trigger-label="`${$t('Atstovauja')}: ${representatives.map(({ name }) => name).join(', ')}`"
+          />
         </dd>
       </div>
       <div v-if="raisedByStudents" data-fact="raised-by">
-        <dt class="text-muted-foreground">
+        <dt :class="LABEL_CLASS">
           {{ $t('meetings.item.raised_by') }}
         </dt>
         <dd class="mt-1 text-foreground">
@@ -21,7 +31,7 @@
         </dd>
       </div>
       <div data-fact="visibility">
-        <dt class="text-muted-foreground">
+        <dt :class="LABEL_CLASS">
           {{ $t('Matomumas') }}
         </dt>
         <dd class="mt-1">
@@ -74,16 +84,17 @@
         </dd>
       </div>
     </dl>
-  </section>
+  </FormPanel>
 </template>
 
 <script setup lang="ts">
-import { CircleHelp, ExternalLink, Eye, EyeOff, PenLine } from '@lucide/vue';
+import { CircleHelp, ExternalLink, Eye, EyeOff, Info, PenLine } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { useId } from 'vue';
 
-import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import { meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
+import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
@@ -111,5 +122,6 @@ const editVisibility = () => {
   emit('editVisibility');
 };
 
-const titleId = useId();
+/** The field names of a form's side panels. */
+const LABEL_CLASS = 'font-semibold text-foreground';
 </script>

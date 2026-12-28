@@ -122,7 +122,7 @@
           :add-label="part.addLabel"
           :editable="canUpdate"
           :save-status
-          :reasoning-expected="part.key === 'student_position' && reasoningExpected"
+          :counted="part.counted"
           :guard="reopen"
           :data-testid="`agenda-item-part-${part.key}`"
           @change="part.write"
@@ -533,6 +533,9 @@ interface WrittenPart {
   icon: Component;
   fields: WrittenField[];
   addLabel: string;
+  counted?: boolean;
+  /** The item's own text, not one of its template's. */
+  ordinary?: boolean;
   values: AgendaTemplateData;
   errors: Partial<Record<string, string>>;
   audience?: string;
@@ -552,9 +555,10 @@ const ordinaryPart = (key: string, field: 'description' | 'student_position', ic
     label: definition.label,
     icon,
     addLabel,
+    ordinary: true,
     fields: [definition],
-    values: { text: canUpdate.value ? form[field][locale] : form[field].lt || form[field].en },
-    errors: { text: formErrors.value[`${field}.${locale}`] },
+    values: { [field]: canUpdate.value ? form[field][locale] : form[field].lt || form[field].en },
+    errors: { [field]: formErrors.value[`${field}.${locale}`] },
     audience: audience.value,
     write: (_, value) => {
       form[field] = { ...form[field], [locale]: value ?? '' };
@@ -571,7 +575,10 @@ const writtenParts = computed<WrittenPart[]>(() => {
     addLabel: $t('agenda_templates.ui.write'),
     label: $t(`agenda_templates.groups.${key}`),
     icon: key === 'student_position' ? MessageSquareQuote : FileText,
-    fields,
+    fields: key === 'student_position' && reasoningExpected.value && !fields.some(field => values[field.key]?.trim())
+      ? fields.map((field, index): WrittenField => (index === 0 ? { ...field, reminder: $t('agenda_templates.ui.reasoning_hint') } : field))
+      : fields,
+    counted: fields.length > 1,
     values,
     audience: audience.value,
     errors: Object.fromEntries(fields.map(field => [field.key, formErrors.value[`template_data.${field.key}`]])),
@@ -581,7 +588,7 @@ const writtenParts = computed<WrittenPart[]>(() => {
   }));
 
   if (props.requiresStudentPerspective && !replacesField('student_position')) {
-    parts.unshift(ordinaryPart('student_position', 'student_position', MessageSquareQuote, $t('meetings.item.student_position_add'), positionField({ ...context, voted: isVoting.value && form.votes.some(vote => vote.student_vote) })));
+    parts.unshift(ordinaryPart('student_position', 'student_position', MessageSquareQuote, $t('meetings.item.student_position_add'), positionField({ ...context, voted: isVoting.value && form.votes.some(vote => vote.student_vote), reasoningExpected: reasoningExpected.value })));
   }
   if (!replacesField('description')) {
     parts.unshift(ordinaryPart('discussion', 'description', FileText, $t('meetings.item.description_add'), discussionField(context)));
@@ -591,16 +598,35 @@ const writtenParts = computed<WrittenPart[]>(() => {
   // Until the type is chosen there is one thing to do, and a break has nothing to write about.
   const invites = canUpdate.value && form.type !== null && form.type !== 'break';
   // A reader is not told a text is missing: they may just not be given it.
-  return invites ? parts : parts.filter(isWritten);
+  const shown = invites ? parts : parts.filter(isWritten);
+  const [discussion, position] = ['discussion', 'student_position'].map(key => shown.find(part => part.key === key && part.ordinary));
+  if (!discussion || !position) return shown;
+
+  // Two short texts about one discussion read as one section.
+  return [{
+    ...discussion,
+    label: $t('meetings.item.discussion'),
+    fields: [...discussion.fields, ...position.fields],
+    values: { ...discussion.values, ...position.values },
+    errors: { ...discussion.errors, ...position.errors },
+    write: (key, value) => (key === 'student_position' ? position : discussion).write(key, value),
+  }, ...shown.filter(part => part !== discussion && part !== position)];
 });
-const positionPart = computed(() => writtenParts.value.find(part => part.key === 'student_position'));
+/** Where the students' view is written: a template's own section, or one row beside the discussion. */
+const position = computed(() => {
+  const part = writtenParts.value.find(({ key, fields }) => key === 'student_position' || fields.some(field => field.key === 'student_position'));
+  if (!part) return null;
+  const fields = part.key === 'student_position' ? part.fields : part.fields.filter(field => field.key === 'student_position');
+
+  return { part, written: fields.filter(field => part.values[field.key]?.trim()) };
+});
 
 const partSections = new Map<string, InstanceType<typeof AgendaItemPosition>>();
 const setPart = (key: string, element: Element | ComponentPublicInstance | null) => {
   if (element) partSections.set(key, element as InstanceType<typeof AgendaItemPosition>);
   else partSections.delete(key);
 };
-const writePart = (key: string) => partSections.get(key)?.write();
+const writePart = (key: string, field?: string) => partSections.get(key)?.write(field);
 const saveWritten = async () => {
   // Inertia notices the change through a watcher.
   await nextTick();
@@ -790,8 +816,7 @@ const readyToConfirm = computed(() => !props.isRedacted && canUpdate.value && Bo
 /** Read from the form, so a tap answers before it is saved. */
 const refused = computed(() => getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) })
   .some(({ decision }) => decision && decision !== 'positive'));
-const sharesPosition = computed(() => Boolean(positionPart.value?.fields
-  .some(field => (field.shared || !form.template) && positionPart.value!.values[field.key]?.trim())));
+const sharesPosition = computed(() => Boolean(position.value?.written.some(field => field.shared || !form.template)));
 
 const hasJourney = computed(() => Boolean(props.confirmation && (props.confirmation.confirmed_at || canUpdate.value)) || Boolean(props.handoff?.from || props.handoff?.to.length));
 const journeyDate = useJourneyDate();
@@ -868,14 +893,15 @@ const toasts = useToasts();
 const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const askForReason = () => {
-  if (!positionPart.value || positionPart.value.fields.some(field => positionPart.value!.values[field.key]?.trim())) return;
+  const target = position.value;
+  if (!target || target.written.length) return;
 
   toasts.showToast('info', $t('voting.unexpected_benefit.saved'), {
     description: $t('voting.unexpected_benefit.explain'),
     duration: 10_000,
     action: {
       label: $t('voting.unexpected_benefit.write'),
-      onClick: () => writePart('student_position'),
+      onClick: () => writePart(target.part.key, 'student_position'),
     },
   });
 };

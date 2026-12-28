@@ -2,7 +2,7 @@
   <div ref="content" class="space-y-2" data-slot="agenda-item-row-details">
     <AgendaItemTypeChoices v-if="editable && !form.type" :form :allowed-types @chosen="playTypeChoice" />
 
-    <div v-if="form.type === 'voting' && (editing || form.votes.length)" class="flex items-end gap-x-6 sm:items-center">
+    <div v-if="form.type === 'voting' && (editing || form.votes.length)" :class="form.votes.length > 1 ? 'space-y-3' : 'flex items-end gap-x-6'">
       <AgendaItemVotes :class="editing && 'w-full'" :form dense :editable="editing" :requires-student-perspective />
       <button
         v-if="editable && !editing"
