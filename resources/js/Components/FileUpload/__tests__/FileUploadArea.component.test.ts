@@ -60,7 +60,7 @@ describe('FileUploadArea allowed types', () => {
   it('falls back rather than throwing when the payload has no extensions', async () => {
     const wrapper = await mountWithAllowedTypes({ success: true, data: { accept: '*' } });
 
-    expect(wrapper.text()).toContain('Visi formatai');
+    expect(wrapper.text()).toContain('files.kinds.all');
   });
 
   it('skips the request entirely when the caller forces its own extensions', () => {
@@ -81,7 +81,7 @@ describe('FileUploadArea selection', () => {
 
     expect(lastEmitted(wrapper, 'files-selected')).toEqual([file]);
 
-    const uploadButton = wrapper.findAll('button').find((b) => b.text().includes('Įkelti'));
+    const uploadButton = wrapper.findAll('button').find((b) => b.text().includes('common.upload'));
     await uploadButton!.trigger('click');
 
     expect(wrapper.emitted('upload')?.[0]?.[0]).toEqual([file]);

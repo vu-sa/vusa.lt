@@ -16,7 +16,6 @@ use App\Http\Requests\Visak\TenantStatisticsRequest;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
-use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\InstitutionAccessService;
@@ -128,7 +127,6 @@ class AtstovavimasDashboardController extends AdminController
             'ganttTenants' => $ganttTenants,
             'defaultGanttTenantIds' => $this->defaultGanttTenantIds($user, $statsTenants, $ganttTenants),
             'timelineBounds' => GanttTimelineBounds::resolve(...),
-            'canViewTenantTasks' => $user->can('viewAny', Task::class),
             'canAskAboutActivity' => $user->can('viewAny', InstitutionCheckIn::class),
         ]);
     }

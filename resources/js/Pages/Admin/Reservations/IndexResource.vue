@@ -334,7 +334,9 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
+  // eslint-disable-next-line vue/no-unused-properties -- useReservationCart reads it from the page.
   reservationCart: ReservationCart | null;
+  // eslint-disable-next-line vue/no-unused-properties -- useAdminCollectionSearch reads it from the page.
   mainTenantId: number | null;
   managedTenantIds: number[];
 }>();

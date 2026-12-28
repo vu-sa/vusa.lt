@@ -335,7 +335,6 @@ class ContactController extends PublicController
             },
             'agendaItems.votes',
             'institutions.types',
-            'calendarEvent',
         ]);
 
         // Settings-only — see Meeting::isPubliclyVisible().
@@ -388,9 +387,6 @@ class ContactController extends PublicController
             'nextMeeting' => $nextMeeting,
             'documents' => $documents,
             'requiresStudentPerspective' => $meeting->requiresStudentPerspective(),
-            'calendarEvent' => $meeting->calendarEvent?->is_draft === false
-                ? $meeting->calendarEvent->only(['id', 'title', 'date'])
-                : null,
         ]);
     }
 

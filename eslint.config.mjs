@@ -18,6 +18,14 @@ import { inertiaMockPlugin } from './scripts/eslint-inertia-mock.mjs';
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const tests = ['**/__tests__/**', '**/*.{test,spec,stories}.*', 'resources/js/{tests,mocks}/**'];
 
+/** Names, file types, keys and units that read the same in both languages. */
+const UNTRANSLATED_WORDS = [
+  ...['Facebook', 'Instagram', 'Spotify', 'Mixcloud', 'Microsoft', 'GitHub', 'Google Calendar'],
+  ...['Outlook', 'Start FM', 'START FM', 'VU SA', 'vusa\\.lt', 'vardas@vu\\.lt'],
+  ...['PDF', 'DOCX', 'PPTX', 'XLSX', 'JPG', 'PNG', 'WebP', 'URL', 'MB', 'px', 'LT', 'EN'],
+  ...['esc', 'Shift', 'Home', 'PgUp', 'PgDn'],
+];
+
 const LEGACY_ADMIN_EXCEPTIONS = [
   'resources/js/Pages/Admin/Dashboard/Components/CoordinatorSkeleton.vue',
 ];
@@ -48,6 +56,7 @@ export default defineConfig(
     'resources/js/ziggy.js',
     'resources/js/Types/{enums.ts,models.d.ts,components.d.ts}',
   ]),
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   pluginVue.configs['flat/essential'],
   pluginVueA11y.configs['flat/recommended'],
   storybook.configs['flat/recommended'],
@@ -176,6 +185,27 @@ export default defineConfig(
         })),
       ],
     },
+  },
+  {
+    files: ['resources/js/**/*.vue'],
+    ignores: [...tests, 'resources/js/Components/Shared/DesignTokens.vue'], // Shown in Storybook only.
+    rules: {
+      'vue/no-unused-emit-declarations': 'error',
+      'vue/no-unused-properties': 'error',
+      'vue/no-bare-strings-in-template': [
+        'error',
+        // The last pattern lets through anything without letters: numbers, arrows, punctuation.
+        { allowlist: [`/\\b(?:${UNTRANSLATED_WORDS.join('|')})\\b/`, '/[^\\p{L}]+/u'] },
+      ],
+    },
+  },
+  {
+    // Every block display and editor takes the same props; an undeclared one would land in the HTML.
+    files: [
+      'resources/js/Components/RichContent/**/*.vue',
+      'resources/js/Components/Public/{NewsElement,FullWidth/EventCalendarElement}.vue',
+    ],
+    rules: { 'vue/no-unused-properties': 'off' },
   },
   {
     files: ['resources/js/**/*.{vue,ts}'],

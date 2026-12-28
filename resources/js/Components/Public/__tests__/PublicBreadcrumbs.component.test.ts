@@ -31,7 +31,6 @@ describe('PublicBreadcrumbs Fallback Mode', () => {
  * render them. `createBreadcrumbState` uses provide/inject, hence the wrapper component.
  */
 function renderWithTrail(
-  variant?: 'inline',
   trail = [
     { label: 'Pradinis', href: '/lt' },
     { label: 'Naujienos', href: '/lt/naujienos' },
@@ -43,7 +42,7 @@ function renderWithTrail(
       const state = createBreadcrumbState('public');
       state.set(trail);
 
-      return () => h(PublicBreadcrumbs, variant ? { variant } : {});
+      return () => h(PublicBreadcrumbs);
     },
   });
 
@@ -81,10 +80,7 @@ describe('PublicBreadcrumbs shortening', () => {
   /** Breakpoint classes, not a JS breakpoint, so the server renders what the phone hydrates. */
   it('keeps home and the parent on phones and the last four on desktop', () => {
     const labels = ['Pradinis', 'A', 'B', 'C', 'D', 'Tėvinis', 'Puslapis'];
-    const nav = renderWithTrail(
-      undefined,
-      labels.map((label) => ({ label, href: '/lt' })),
-    ).find('nav');
+    const nav = renderWithTrail(labels.map((label) => ({ label, href: '/lt' }))).find('nav');
 
     const itemClass = (label: string) =>
       nav

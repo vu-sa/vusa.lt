@@ -83,7 +83,7 @@
     </header>
 
     <!-- Mobile Stepper Strip (< lg) -->
-    <nav aria-label="Žingsniai" class="my-3 u-panel p-2.5 lg:hidden">
+    <nav :aria-label="$t('Žingsniai')" class="my-3 u-panel p-2.5 lg:hidden">
       <div class="mb-2 flex items-center justify-between text-xs font-medium text-foreground">
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground tabular-nums"

@@ -18,6 +18,8 @@ return [
     'image_selection_help_text' => 'Pasirinkite paveikslėlį iš failų tvarkyklės ir pateikite prieinamumo informaciją.',
     'selected_image' => 'Pasirinktas paveikslėlis',
     'skip_to_main_content' => 'Pereiti prie pagrindinio turinio',
+    'carousel' => 'karuselė',
+    'carousel_slide' => 'skaidrė',
     'carousel_previous_slide' => 'Ankstesnė skaidrė',
     'carousel_next_slide' => 'Kita skaidrė',
     'carousel_go_to_slide' => 'Eiti į skaidrę :index',

@@ -209,8 +209,6 @@ const props = defineProps<{
   ganttTenants: AtstovavimasTenant[];
   defaultGanttTenantIds: string[];
   timelineBounds?: GanttTimelineBounds;
-  /** May read ViSAK → Užduotys; the open-task number counts the selected padaliniai's tasks. */
-  canViewTenantTasks: boolean;
   canAskAboutActivity?: boolean;
 }>();
 

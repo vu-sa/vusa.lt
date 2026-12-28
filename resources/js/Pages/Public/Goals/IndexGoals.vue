@@ -5,7 +5,7 @@
       :lead="$t('goals.public.index_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 

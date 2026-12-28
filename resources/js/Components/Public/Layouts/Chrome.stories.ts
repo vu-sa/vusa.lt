@@ -37,7 +37,7 @@ export const Header = meta.story({
   parameters: { docs: { story: { inline: false, height: '360px' } } },
   render: () => ({
     components: { MainNavigation },
-    template: '<div class="relative min-h-64"><MainNavigation :is-theme-dark="false" /></div>',
+    template: '<div class="relative min-h-64"><MainNavigation /></div>',
   }),
 });
 

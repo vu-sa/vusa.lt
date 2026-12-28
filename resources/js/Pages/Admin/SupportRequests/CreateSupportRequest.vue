@@ -19,7 +19,6 @@ defineProps<{
   types: SupportRequestTaxonomyItem[];
   areas: SupportRequestTaxonomyItem[];
   roles: SupportRequestRoleOption[];
-  service?: SupportRequestTaxonomyItem;
 }>();
 
 const reportContext = computed<{ url?: string; viewport?: string; browser?: string } | undefined>(

@@ -6,7 +6,7 @@
            dark (see `.band-masthead`). -->
       <header class="band-masthead border-b border-border">
         <div class="mx-auto max-w-3xl px-5 py-12 sm:px-6 lg:py-16">
-          <PublicBreadcrumbs v-if="showBreadcrumbs" variant="inline" class="mb-8" />
+          <PublicBreadcrumbs v-if="showBreadcrumbs" class="mb-8" />
 
           <div class="border-l-2 border-brand pl-5 sm:pl-7">
             <h1 class="u-display text-3xl text-pretty sm:text-4xl">

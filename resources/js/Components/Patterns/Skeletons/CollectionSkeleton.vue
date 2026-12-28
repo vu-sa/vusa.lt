@@ -29,26 +29,21 @@
       <table class="w-full text-left">
         <thead class="border-b border-border">
           <tr>
-            <th v-if="selectable" class="w-12 p-3">
-              <span class="sr-only">Pasirinkimas</span>
+            <td v-if="selectable" class="w-12 p-3">
               <Skeleton class="size-4" />
-            </th>
-            <th class="p-3">
-              <span class="sr-only">Pavadinimas</span>
+            </td>
+            <td class="p-3">
               <Skeleton class="h-4 w-32" />
-            </th>
-            <th class="hidden p-3 sm:table-cell">
-              <span class="sr-only">Kategorija</span>
+            </td>
+            <td class="hidden p-3 sm:table-cell">
               <Skeleton class="h-4 w-24" />
-            </th>
-            <th class="hidden p-3 md:table-cell">
-              <span class="sr-only">Data</span>
+            </td>
+            <td class="hidden p-3 md:table-cell">
               <Skeleton class="h-4 w-28" />
-            </th>
-            <th class="p-3">
-              <span class="sr-only">Būsena</span>
+            </td>
+            <td class="p-3">
               <Skeleton class="h-4 w-20" />
-            </th>
+            </td>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">

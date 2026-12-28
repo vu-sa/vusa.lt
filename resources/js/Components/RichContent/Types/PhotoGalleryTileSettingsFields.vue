@@ -8,10 +8,10 @@
       >
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>
-          <SelectItem value="h-32"> {{ $t('rich-content.small') }} (h-32) </SelectItem>
-          <SelectItem value="h-40"> {{ $t('rich-content.medium_small') }} (h-40) </SelectItem>
-          <SelectItem value="h-52"> {{ $t('rich-content.medium') }} (h-52) </SelectItem>
-          <SelectItem value="h-64"> {{ $t('rich-content.large') }} (h-64) </SelectItem>
+          <SelectItem value="h-32">{{ $t('rich-content.small') }}</SelectItem>
+          <SelectItem value="h-40">{{ $t('rich-content.medium_small') }}</SelectItem>
+          <SelectItem value="h-52">{{ $t('rich-content.medium') }}</SelectItem>
+          <SelectItem value="h-64">{{ $t('rich-content.large') }}</SelectItem>
         </SelectContent>
       </Select>
     </Field>

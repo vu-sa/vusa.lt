@@ -9,7 +9,7 @@
       <!-- Inline breadcrumbs -->
       <div v-if="$slots.breadcrumbs || showBreadcrumbs" class="mb-8 max-w-full">
         <slot name="breadcrumbs">
-          <PublicBreadcrumbs variant="inline" />
+          <PublicBreadcrumbs />
         </slot>
       </div>
 
@@ -76,7 +76,7 @@
       <!-- Inline breadcrumbs -->
       <div v-if="$slots.breadcrumbs || showBreadcrumbs" class="mb-8 max-w-full">
         <slot name="breadcrumbs">
-          <PublicBreadcrumbs variant="inline" />
+          <PublicBreadcrumbs />
         </slot>
       </div>
 
@@ -187,7 +187,7 @@
         <!-- Inline breadcrumbs -->
         <div v-if="$slots.breadcrumbs || showBreadcrumbs" class="mb-8 max-w-full">
           <slot name="breadcrumbs">
-            <PublicBreadcrumbs variant="inline" />
+            <PublicBreadcrumbs />
           </slot>
         </div>
 

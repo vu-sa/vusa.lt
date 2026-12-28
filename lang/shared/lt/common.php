@@ -13,6 +13,9 @@ return [
     'change_selection' => 'Keisti pasirinkimą',
     'select' => 'Pasirinkti',
     'next' => 'Toliau',
+    'previous' => 'Ankstesnis',
+    'first' => 'Pirmas',
+    'last' => 'Paskutinis',
     'back' => 'Atgal',
 
     // Share control (Composables/useShareLink.ts, Public/Base/ShareButton.vue)

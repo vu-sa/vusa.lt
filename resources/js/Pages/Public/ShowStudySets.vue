@@ -6,7 +6,7 @@
       :lead="$t('studySets.page_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 

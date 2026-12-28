@@ -38,7 +38,6 @@ import type { FilePickerOptions, Item } from './picker.ts';
 
 defineProps<{
   loading?: boolean;
-  round?: boolean;
   size?: ButtonVariants['size'];
 }>();
 

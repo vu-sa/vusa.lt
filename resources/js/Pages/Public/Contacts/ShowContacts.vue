@@ -6,7 +6,7 @@
       :lead="$t('search.institution_page_description')"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
 
       <template v-if="tabs.length > 1" #tabs>

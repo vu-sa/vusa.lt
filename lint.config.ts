@@ -32,7 +32,7 @@ const noFluent = {
 
 /** Scripts, including `<script>` in Vue files. Templates, Tailwind and import tiers are in eslint.config.mjs. */
 export const lint = {
-  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import'],
+  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import', 'vitest'],
   categories: { correctness: 'error' },
   options: { typeAware: true, reportUnusedDisableDirectives: 'off' },
   ignorePatterns: [
@@ -53,7 +53,13 @@ export const lint = {
     'typescript/no-floating-promises': 'error',
     'typescript/no-misused-promises': ['error', { checksVoidReturn: false }],
     'typescript/await-thenable': 'error',
+    'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expectText'] }],
     // Correct code in this project, or duplicates of the type check.
+    'vitest/no-conditional-expect': 'off',
+    'vitest/no-conditional-tests': 'off',
+    'vitest/require-mock-type-parameters': 'off',
+    'vitest/require-to-throw-message': 'off',
+    'vitest/valid-expect': 'off',
     'eslint/no-control-regex': 'off',
     'import/namespace': 'off',
     'typescript/no-base-to-string': 'off',

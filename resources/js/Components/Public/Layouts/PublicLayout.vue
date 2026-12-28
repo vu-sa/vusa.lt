@@ -24,7 +24,7 @@
         {{ $t('accessibility.skip_to_main_content') }}
       </a>
 
-      <MainNavigation :is-theme-dark="isDark" />
+      <MainNavigation />
     </div>
 
     <div class="flex flex-1 flex-col antialiased">
@@ -125,7 +125,7 @@ const bottomChromeStyle = computed(() => ({
   '--start-fm-clearance': `${Math.max(bottomHeight.value, radio.desktopHeight.value)}px`,
 }));
 
-const isDark = useDark();
+useDark(); // Puts the saved theme on <html>.
 
 // Use composable for navigation state
 const { hasSecondMenu } = useSecondMenu();

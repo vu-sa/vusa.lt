@@ -63,12 +63,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
         defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
         importantContentTypes: ['Protokolas', 'Atmintinė'],
         titlesReadOnly: state === 'titlesReadOnly',
-        abilities: {
-          create: managesArchive,
-          update: managesArchive,
-          updateTenantShortnames: managesArchive ? null : [],
-          updateInstitutionIds: [],
-        },
         discovery: managesArchive
           ? {
               lastRunAt: state === 'unavailable' ? null : at(-2),

@@ -20,7 +20,7 @@
             <div
               class="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-r-transparent"
             />
-            Loading {{ getContentType(content?.type)?.label || content?.type }} editor...
+            {{ $t('common.loading') }}
           </div>
           <div class="rounded-lg border border-border bg-(--inset) p-4">
             <Skeleton class="mb-3 h-24 w-full" />

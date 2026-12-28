@@ -19,7 +19,6 @@ defineProps<{
   tenants: Array<App.Entities.Tenant>;
   committeeTypeIds: number[];
   committeeTenantIds: number[];
-  degreeOptions?: Array<{ label: string; value: string }>;
 }>();
 
 const studyProgram = shallowRef({

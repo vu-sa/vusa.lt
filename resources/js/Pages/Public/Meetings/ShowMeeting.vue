@@ -6,7 +6,7 @@
         >{{ formatMeetingDateTime(meeting) }}</span
       >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
       <template #eyebrow>
         <InertiaLink
@@ -153,14 +153,12 @@ const props = withDefaults(
     documents?: PublicMeetingDocument[];
     /** False for VU SA's own bodies — see Meeting::requiresStudentPerspective(). */
     requiresStudentPerspective?: boolean;
-    calendarEvent?: { id: number; title: string; date: string } | null;
   }>(),
   {
     previousMeeting: null,
     nextMeeting: null,
     documents: () => [],
     requiresStudentPerspective: true,
-    calendarEvent: null,
   },
 );
 

@@ -45,8 +45,6 @@ class DocumentController extends AdminController
             ]));
         }
 
-        $updateScope = $this->authorizer->scope($user, 'documents.update.padalinys');
-        $ownInstitutionIds = Document::ownInstitutionIds($user, 'documents.update.own');
         $manageable = fn () => Document::query()->manageableBy($user);
 
         return Inertia::render('Admin/Files/IndexDocument', [
@@ -60,13 +58,6 @@ class DocumentController extends AdminController
                 ],
             ], on: RecordUpdated::class, channel: new PrivateChannel(LiveRecords::DOCUMENT_DISCOVERY), throttle: LiveRecords::THROTTLE) : null,
             'titlesReadOnly' => StagingProtection::sharepointIsReadOnly(driveId: config('filesystems.sharepoint.archive_drive_id')),
-            'abilities' => [
-                'create' => $canCreate,
-                'update' => $updateScope->granted || $ownInstitutionIds !== [],
-                // Archive rows come from search, so their actions are decided by padalinys or institution in the browser; null is every one.
-                'updateTenantShortnames' => $updateScope->isAllScope ? null : $updateScope->tenants->pluck('shortname')->values()->all(),
-                'updateInstitutionIds' => $ownInstitutionIds,
-            ],
             // Central office documents matter to everyone, so VU SA joins the user's own padaliniai.
             'defaultTenantShortnames' => GetUserTenantShortnames::execute($user, withMainTenant: true),
         ]);

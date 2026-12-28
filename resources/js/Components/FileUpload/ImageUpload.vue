@@ -27,7 +27,7 @@
             <img
               v-if="previewUrl"
               :src="previewUrl"
-              alt="Preview"
+              :alt="$t('files.ui.preview')"
               :class="
                 isLogo
                   ? [PARTNER_LOGO_CLASS, 'dark:grayscale dark:invert']
@@ -167,7 +167,8 @@
                 </p>
               </div>
               <p class="text-2xs text-muted-foreground">
-                JPG, PNG, WebP • Max {{ Math.round(maxSize / 1024 / 1024) }}MB
+                JPG, PNG, WebP •
+                {{ $t('files.ui.max_size', { size: String(Math.round(maxSize / 1024 / 1024)) }) }}
               </p>
             </div>
           </template>

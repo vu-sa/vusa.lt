@@ -6,7 +6,7 @@
       :lead="typeDescription || undefined"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
 
       <template v-if="tabs.length > 1" #tabs>

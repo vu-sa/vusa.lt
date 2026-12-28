@@ -78,7 +78,7 @@ describe('RCSpotifyPromoDisplay', () => {
     const iframe = wrapper.find('iframe');
     expect(iframe.exists()).toBe(true);
     expect(iframe.attributes('src')).toBe('https://open.spotify.com/embed/show/abc?theme=1');
-    expect(iframe.attributes('title')).toBe('Spotify Embed');
+    expect(iframe.attributes('title')).toBe('Spotify');
   });
 
   it('renders a Mixcloud widget iframe instead of the Spotify one for a mixcloud.com URL', async () => {
@@ -91,7 +91,7 @@ describe('RCSpotifyPromoDisplay', () => {
     const iframe = wrapper.find('iframe');
     expect(iframe.attributes('src')).toContain('player-widget.mixcloud.com');
     expect(iframe.attributes('src')).toContain('light=0');
-    expect(iframe.attributes('title')).toBe('Mixcloud Embed');
+    expect(iframe.attributes('title')).toBe('Mixcloud');
   });
 
   // Bleed is now derived purely from width (bandLayout.ts's `resolveBand`), not a

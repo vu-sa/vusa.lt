@@ -59,7 +59,6 @@ class QuickLinkController extends AdminController
             'tenants' => $tenants,
             'reorderTenants' => $reorderTenants,
             'currentLang' => $lang,
-            'showDeleted' => $showDeleted,
             'deletedCount' => $deletedCount,
         ]);
     }

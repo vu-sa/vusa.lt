@@ -441,8 +441,6 @@ describe('index sorting and scoping', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('forms.data.0.name.lt', 'Fresh')
                 ->where('forms.data.1.name.lt', 'Stale')
-                ->where('sorting.0.id', 'updated_at')
-                ->where('sorting.0.desc', true)
             );
     });
 

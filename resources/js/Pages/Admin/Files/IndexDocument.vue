@@ -254,12 +254,6 @@ const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   importantContentTypes: string[];
-  abilities: {
-    create: boolean;
-    update: boolean;
-    updateTenantShortnames: string[] | null;
-    updateInstitutionIds: string[];
-  };
   /** The user's padaliniai plus VU SA: a first visit starts filtered to them. */
   defaultTenantShortnames: string[];
   /** Managers get every SharePoint file from the database; null for members who browse the published archive. */

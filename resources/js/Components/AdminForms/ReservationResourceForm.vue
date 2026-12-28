@@ -117,7 +117,6 @@ const props = defineProps<{
     end_time: number;
   }>;
   reservationResourceFormRouteName: string;
-  currentlyUsedCapacity?: number;
   allResources?: App.Entities.Resource[];
   rememberKey?: 'CreateReservationResource';
 }>();

@@ -278,7 +278,7 @@ describe('atstovavimas dashboard', function (): void {
             );
     });
 
-    test('a padalinys communication coordinator gets statistics and the Gantt for their own padalinys, without tenant task access', function (): void {
+    test('a padalinys communication coordinator gets statistics and the Gantt for their own padalinys', function (): void {
         $ownTenantId = $this->admin->current_duties()->first()->institution->tenant_id;
 
         asUserWithInertia($this->admin)
@@ -288,11 +288,10 @@ describe('atstovavimas dashboard', function (): void {
                 ->where('defaultGanttTenantIds', [(string) $ownTenantId])
                 ->whereType('timelineBounds.min', 'string')
                 ->whereType('timelineBounds.max', 'string')
-                ->where('canViewTenantTasks', false)
             );
     });
 
-    test('the central student representative coordinator gets statistics for every padalinys and can view tenant tasks', function (): void {
+    test('the central student representative coordinator gets statistics for every padalinys', function (): void {
         $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $representationalCount = Tenant::query()->representational()->count();
 
@@ -301,7 +300,6 @@ describe('atstovavimas dashboard', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->has('statsTenants', $representationalCount)
                 ->has('defaultGanttTenantIds', $representationalCount)
-                ->where('canViewTenantTasks', true)
             );
     });
 

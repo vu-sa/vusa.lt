@@ -157,6 +157,7 @@
                   >
                   <span
                     >{{ $t('calendar.sync.press') }}
+                    <!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the button's name in that calendar -->
                     <strong class="text-foreground">„Add calendar"</strong></span
                   >
                 </li>
@@ -197,6 +198,7 @@
                   >
                   <span
                     >{{ $t('calendar.sync.go_to_section') }}
+                    <!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the button's name in that calendar -->
                     <strong class="text-foreground">„Subscribe from web"</strong>
                     {{ $t('calendar.sync.section_word') }}</span
                   >
@@ -215,6 +217,7 @@
                   >
                   <span
                     >{{ $t('calendar.sync.press') }}
+                    <!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the button's name in that calendar -->
                     <strong class="text-foreground">„Import"</strong></span
                   >
                 </li>

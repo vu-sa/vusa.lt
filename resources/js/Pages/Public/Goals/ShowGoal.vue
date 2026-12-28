@@ -6,7 +6,7 @@
       :lead="goal.expected_result ?? undefined"
     >
       <template #breadcrumbs>
-        <PublicBreadcrumbs variant="inline" />
+        <PublicBreadcrumbs />
       </template>
     </PageTitleBand>
 

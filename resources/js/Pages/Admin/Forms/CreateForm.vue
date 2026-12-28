@@ -1,11 +1,5 @@
 <template>
-  <FormForm
-    :form
-    :assignable-tenants
-    :field-model-fields
-    :field-model-options
-    @submit:form="handleFormSubmitted"
-  />
+  <FormForm :form :assignable-tenants :field-model-options @submit:form="handleFormSubmitted" />
 </template>
 
 <script setup lang="ts">
@@ -18,7 +12,6 @@ import { formTemplate } from '@/Types/formTemplates';
 defineProps<{
   assignableTenants: App.Entities.Tenant[];
   fieldModelOptions: Record<string, unknown>[];
-  fieldModelFields: Record<string, unknown>[];
 }>();
 
 const form = structuredClone(formTemplate);

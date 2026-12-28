@@ -856,11 +856,6 @@ export const calendarMeeting = {
   is_publicly_visible: true,
 };
 
-export const publishedMeetingEvent = {
-  id: pastEvent.id,
-  title: pastEvent.title,
-  date: pastEvent.date,
-};
 const calendarYear = todayIso().split('-').map(Number);
 const academicStart = calendarYear[0]! - (calendarYear[1]! < 9 ? 1 : 0);
 const academicYear = (year: number) => `${year}-${year + 1}`;

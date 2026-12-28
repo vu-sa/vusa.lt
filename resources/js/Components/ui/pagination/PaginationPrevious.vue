@@ -8,7 +8,7 @@
   >
     <slot>
       <ChevronLeftIcon />
-      <span class="hidden sm:block">Previous</span>
+      <span class="hidden sm:block">{{ $t('common.previous') }}</span>
     </slot>
   </PaginationPrev>
 </template>
@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import { ChevronLeftIcon } from '@lucide/vue';
 import { reactiveOmit } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import type { PaginationPrevProps } from 'reka-ui';
 import { PaginationPrev, useForwardProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

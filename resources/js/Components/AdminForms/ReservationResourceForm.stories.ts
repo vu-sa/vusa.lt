@@ -29,7 +29,6 @@ const meta = preview.meta({
       end_time: Date.parse('2026-10-04T17:00:00+03:00'),
     }) as never,
     reservationResourceFormRouteName: 'reservationResources.update',
-    currentlyUsedCapacity: 2,
     allResources: [
       {
         id: 'resource-1',
@@ -58,6 +57,5 @@ export const Create = meta.story({
       end_time: Date.parse('2026-10-04T17:00:00+03:00'),
     }) as never,
     reservationResourceFormRouteName: 'reservationResources.store',
-    currentlyUsedCapacity: 0,
   },
 });

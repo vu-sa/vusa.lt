@@ -67,7 +67,7 @@
             <div class="flex items-center gap-3">
               <img
                 :src="selectedImageUrl"
-                alt="Preview"
+                alt=""
                 class="h-12 w-12 flex-shrink-0 rounded-sm border object-cover"
               />
               <div class="min-w-0 flex-1">

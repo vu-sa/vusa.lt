@@ -210,7 +210,6 @@ const props = defineProps<{
   tenants: TenantOption[];
   reorderTenants: TenantOption[];
   currentLang: string;
-  showDeleted?: boolean;
   deletedCount?: number;
 }>();
 

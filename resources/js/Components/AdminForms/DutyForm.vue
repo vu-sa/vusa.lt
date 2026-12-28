@@ -488,7 +488,6 @@ const props = withDefaults(
     }>;
     actingAssignableTenantIds?: number[];
     canEditDuty?: boolean;
-    rememberKey?: string;
     backHref?: string;
   }>(),
   {
@@ -513,7 +512,6 @@ const props = withDefaults(
     actingAssignableTenantIds: () => [],
 
     canEditDuty: true,
-    rememberKey: undefined,
     backHref: undefined,
   },
 );

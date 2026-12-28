@@ -230,7 +230,6 @@ describe('authorized access', function (): void {
         $response->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Content/IndexQuickLink')
-                ->where('showDeleted', true)
                 ->where('deletedCount', 1)
                 ->has('quickLinks')
             );

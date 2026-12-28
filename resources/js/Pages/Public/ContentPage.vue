@@ -9,7 +9,7 @@
       :class="page.featured_image && 'lg:grid-cols-2 lg:gap-16'"
     >
       <div class="flex flex-col justify-center">
-        <PublicBreadcrumbs v-if="showBreadcrumbs" variant="inline" class="mb-8" />
+        <PublicBreadcrumbs v-if="showBreadcrumbs" class="mb-8" />
 
         <div class="border-l-2 border-brand pl-5 sm:pl-7">
           <h1 :class="pageTitleClass">
