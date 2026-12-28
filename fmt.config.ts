@@ -29,9 +29,9 @@ export const fmt: UserConfig['fmt'] = {
     'boost.json',
     'AGENTS.md',
     'GEMINI.md',
-    '.ai/guidelines/**',
-    '.ai/rules/index.md',
-    '.ai/rules/boost/**',
+    // Table padding counts against the agents' context budget (RuleGlobsTest).
+    '.ai/**',
+    '**/CLAUDE.md',
     '.{agents,claude}/skills/**',
   ],
 };

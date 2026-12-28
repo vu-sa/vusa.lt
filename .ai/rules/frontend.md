@@ -10,7 +10,7 @@ paths:
 |---|---|
 | `npx vp run typecheck` | new type errors (AGENTS.md, "Development Commands") |
 | `npx vp run lint` | Oxlint (`lint.config.ts`) and ESLint (`eslint.config.mjs`): promises, unused code, import tiers, HTTP calls, admin styling, form buttons, icon sets, `v-html` comments, width queries, native date inputs, Inertia mocks |
-| `npx vp fmt --check` | Oxfmt (`fmt.config.ts`) over TS, Vue, CSS, Markdown, JSON and YAML |
+| `npx vp fmt --check` | Oxfmt (`fmt.config.ts`) over TS, Vue, CSS, Markdown, JSON and YAML, not agent docs |
 | Vitest and Storybook | specs reached by the change, and every story with its accessibility check |
 
 Every enabled rule blocks; there are no warnings. Bump `vite-plus` together with its `vite` and `vitest` overrides in `package.json`.

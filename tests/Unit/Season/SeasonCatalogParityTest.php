@@ -30,13 +30,13 @@ test('every drawn logo is a kind the server accepts, and the other way round', f
 });
 
 test('the classic kinds match', function (): void {
-    preg_match('/export type OrnamentKind = (.+);/', seasonSource('types.ts'), $union);
+    preg_match('/export type OrnamentKind =\s+(.+?);/s', seasonSource('types.ts'), $union);
 
     expect(quotedIn($union[1]))->toEqualCanonicalizing(ResolveOrnamentKinds::CLASSIC);
 });
 
 test('the earned looks and their tiers match', function (string $look, array $tiers): void {
-    preg_match("/  {$look}: \\{ everyone: (\\[[^\\]]*\\]), personal: (\\[[^\\]]*\\]), padalinys: (\\[[^\\]]*\\]) \\}/", seasonSource('premium.ts'), $drawn);
+    preg_match("/  {$look}: \\{\\s*everyone: (\\[[^\\]]*\\]),\\s*personal: (\\[[^\\]]*\\]),\\s*padalinys: (\\[[^\\]]*\\]),?\\s*\\}/", seasonSource('premium.ts'), $drawn);
 
     expect([quotedIn($drawn[1]), quotedIn($drawn[2]), quotedIn($drawn[3])])
         ->toBe([$tiers['everyone'], $tiers['personal'], $tiers['padalinys']]);
