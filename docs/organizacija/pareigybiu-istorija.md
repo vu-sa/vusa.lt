@@ -5,6 +5,7 @@ last_reviewed: 2026-12-28
 tests:
   - tests/Feature/Admin/People/DutyLifecycleTest.php
   - tests/Feature/Admin/DutyMergeTest.php
+  - tests/Feature/Admin/People/SplitDutyHistoryTest.php
 ---
 
 # Pareigybių istorija
@@ -16,6 +17,7 @@ Pareigybės pervadinamos, sujungiamos ir padalinamos, o jų nariai turi likti is
 | Pareigybės niekas nebeina | Archyvuok |
 | Pasikeitė tik pavadinimas | Pridėk ankstesnį pavadinimą |
 | Kelios pareigybės sujungtos į naują arba viena padalinta | Susiek su pirmtake |
+| Pertvarkyta visa institucija | [Atskirk ankstesnę istoriją](#atskyrimas) |
 | Ta pati pareigybė sukurta du kartus | Paprašyk superadministratoriaus [sujungti](#sujungimas) |
 
 Kas gali tai daryti, nurodyta [pareigybių teisėse](/organizacija/pareigybes#teises).
@@ -72,6 +74,39 @@ kurios darbą ji perėmė.
 
 Pirmtakės susiejamos su data, todėl sujungtas ir vėl atskirtas pareigybes galima susieti iš naujo. Pervadinimą, įrašytą
 kaip naują pareigybę, galima paversti ankstesniu pavadinimu.
+
+</ChangelogNote>
+
+## Pareigybė pereina į kitą instituciją {#atskyrimas}
+
+Pareigybė priklauso vienai institucijai, todėl kartu su ja persikelia ir visi buvę nariai. Jei pareigybę kas nors jau
+ėjo, keičiant instituciją formoje reikia nurodyti priežastį:
+
+- **Taisau klaidą** – pareigybė nuo pradžių turėjo būti kitoje institucijoje. Persikelia visa istorija.
+- **Institucija pertvarkyta** – ankstesnė institucija veikė iki datos **Nuo**, o paskui darbą perėmė naujoji. Buvę
+  nariai lieka ankstesnėje institucijoje.
+
+Pasirinkus **Institucija pertvarkyta**, ankstesnėje institucijoje sukuriama archyvuota pareigybė:
+
+- Iki datos **Nuo** pasibaigę laikotarpiai perkeliami į ją.
+- Laikotarpis, kuris tą dieną tęsėsi, padalijamas: ankstesnėje pareigybėje jis baigiasi dieną prieš, naujojoje prasideda
+  datą **Nuo**. Dabartinių narių teisės nesikeičia.
+- Kartu lieka tuo metu galioję pavadinimai ir ankstesnės sąsajos su pirmtakėmis, o abi pareigybės susiejamos.
+- Senuose posėdžiuose toliau rodomi tuo metu juose dalyvavę studentų atstovai.
+
+Jei pareigybė jau perkelta anksčiau, jos puslapyje, skiltyje **Apie pareigybę → Pareigybės istorija**, rodomas mygtukas
+**Atskirti ankstesnę istoriją**. Institucija ir data pasiūlomos pagal pakeitimų istoriją; datą pataisyk, jei
+pertvarkyta kitą dieną.
+
+Reikia galėti redaguoti ir pareigybę, ir ankstesnę instituciją. Ankstesnė institucija turi būti nearchyvuota ir
+neištrinta: jei reikia, pirmiau ją grąžink, o archyvuok atskyręs istoriją. Jei tą dieną tęsėsi ex officio laikotarpis,
+pirmiau sutvarkyk jį.
+
+Grąžinant iš archyvo pareigybę, kurios darbą perėmė kita, paprašoma patvirtinti ir parodoma, kas ir nuo kada ją perėmė.
+
+<ChangelogNote date="2026-12-28" title="Ankstesnės istorijos atskyrimas">
+
+Pertvarkius instituciją, buvę nariai lieka ten, kur ėjo pareigas.
 
 </ChangelogNote>
 

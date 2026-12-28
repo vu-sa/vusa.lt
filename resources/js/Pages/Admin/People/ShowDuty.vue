@@ -224,6 +224,10 @@
             data-testid="duty-lineage"
           >
             <template v-if="canManageDuty" #actions>
+              <Button v-if="splitSuggestion" size="sm" variant="outline" voice="sentence" class="u-touch" @click="splitSheetOpen = true">
+                <Split class="size-4" aria-hidden="true" />
+                {{ $t('dutiables.split.action') }}
+              </Button>
               <Button size="sm" variant="outline" voice="sentence" class="u-touch" @click="predecessorSheetOpen = true">
                 <Plus class="size-4" />
                 {{ $t('Susieti ankstesnę pareigybę') }}
@@ -298,6 +302,15 @@
     :suggested-link-date="lineage?.suggestedLinkDate"
   />
 
+  <SplitDutyHistorySheet
+    v-if="canManageDuty && duty.institution"
+    v-model:open="splitSheetOpen"
+    :duty-id="duty.id"
+    :institution-id="duty.institution.id"
+    :suggestion="splitSuggestion ?? null"
+    :terms="duty.users.map(user => user.pivot)"
+  />
+
   <ExOfficioReviewSheet v-if="exOfficioReviewOpen" v-model:open="exOfficioReviewOpen" :duty-id="duty.id" />
 
   <DutiableTimelineDialog
@@ -347,6 +360,7 @@ import {
   Mail,
   MessageSquare,
   Plus,
+  Split,
   Tags,
   Trash2,
   UserPlus,
@@ -382,6 +396,8 @@ import {
   AssignDutyUserSheet,
   DutyPredecessorDialogs,
   MemberTermRow,
+  SplitDutyHistorySheet,
+  type DutySplitSuggestion,
   dutyNameOn,
   groupByTerm,
   groupFormerTermsByCadence,
@@ -616,6 +632,7 @@ const props = defineProps<{
   otherDuties?: DutySibling[];
   studyPrograms?: DutyStudyProgram[];
   lineage?: DutyLineage;
+  splitSuggestion?: DutySplitSuggestion | null;
   cadences?: DutyCadence[];
   quotaTenants?: QuotaTenant[];
   delegatedSeatTenants?: Record<string, number> | null;
@@ -884,6 +901,7 @@ onMounted(() => {
 });
 
 const predecessorSheetOpen = ref(false);
+const splitSheetOpen = ref(false);
 const foldTarget = ref<LineageLinkedDuty | null>(null);
 
 const unlinkPredecessor = (linked: LineageLinkedDuty) => {

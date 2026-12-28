@@ -33,7 +33,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Goals and problems': { icon: 'FlagIcon', entries: ['Goal list', 'Goal', 'Goal form', 'Goal step form', 'Link goal', 'Problem list', 'Problem', 'Problem form', 'Problem summary', 'Link problem'] },
     'Institutions': { icon: 'StructureIcon', entries: ['Institution list', 'Institution', 'Institution form', 'Institution name', 'Relationship link', 'Cadence form', 'Tenant form', 'Mailing list', 'Mailing list form', 'Mailing list source'] },
     'Archive and trash': { icon: 'TrashIcon', entries: ['Archive', 'Delete or archive', 'Deleted institution', 'Restore related records'] },
-    'People': { icon: 'UsersIcon', entries: ['Member list', 'Member', 'Member form', 'Duty list', 'Duty', 'Duty form', 'Duty holders', 'Link previous duty', 'Assign member', 'Ex officio review'] },
+    'People': { icon: 'UsersIcon', entries: ['Member list', 'Member', 'Member form', 'Duty list', 'Duty', 'Duty form', 'Duty institution change', 'Duty holders', 'Link previous duty', 'Separate duty history', 'Assign member', 'Ex officio review'] },
     'Access': { icon: 'KeyIcon', entries: ['Permission matrix', 'Responsibility', 'Responsibility form', 'Responsibility holders', 'Duty responsibilities'] },
     'Reservations': { icon: 'TimeIcon', entries: ['Overview', 'Reservation list', 'Reservation', 'Reservation live changes', 'Reservation form', 'Reservation item form', 'Reservation item row', 'Cart', 'Decision', 'Merge'] },
     'Resources': { icon: 'BoxIcon', entries: ['Resource list', 'Resource', 'Resource form', 'Resource category list', 'Resource category form'] },

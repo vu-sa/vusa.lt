@@ -110,6 +110,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
               suggestedLinkDate: '2026-12-01',
             }
           : { events: [], predecessorTerms: [], suggestedLinkDate: '2026-12-01' },
+        splitSuggestion: withHistory ? { institution: { id: 'institution-0', name: 'VU SA MIF biuras' }, date: '2024-07-01' } : null,
         responsibilities: { items: [] },
         files: [],
       };

@@ -136,6 +136,7 @@
     :name="title(archiving)"
     @archived="source.refresh()"
   />
+  <UnarchiveConfirmDialog v-model:confirmation="unarchive.confirmation.value" @confirm="unarchive.confirm" />
   <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
@@ -148,7 +149,7 @@ import { computed, ref, shallowRef } from 'vue';
 import { archivedStatus } from '@/Constants/statusIcons';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
-import { ArchiveRecordDialog, useUnarchive } from '@/Components/Archive';
+import { ArchiveRecordDialog, UnarchiveConfirmDialog, useUnarchive } from '@/Components/Archive';
 import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';

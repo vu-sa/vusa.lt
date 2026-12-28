@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Dutiables\SyncExOfficioTargets;
 use App\Actions\Duties\ChooseBaseDuty;
+use App\Actions\Duties\SplitDutyHistory;
 use App\Models\Duty;
 use App\Models\DutyName;
 use App\Models\Institution;
@@ -18,6 +19,7 @@ use App\Support\Activity\RelationLog;
 use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MorphMap;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +35,8 @@ class UpdateDuty
      * @param array{name: array<string, string|null>|string, institution_id: string, places_to_occupy?: int|string|null, contacts_grouping: string,
      *     base_duty_id?: string|null, description?: array<string, string|null>|string|null, email?: string|null, current_users?: list<string>|null,
      *     types?: list<int>|null, ex_officio_target_duty_ids?: list<string>|null, assignable_tenants?: list<array{tenant_id: int, quota?: int|null, user_ids?: list<string>|null}>|null,
-     *     former_names?: list<array{name: array<string, string|null>, used_until: string}>|null} $data
+     *     former_names?: list<array{name: array<string, string|null>, used_until: string}>|null,
+     *     history?: 'move'|'split'|null, effective_on?: string|null} $data
      */
     public function execute(Duty $duty, array $data, ?User $actor = null): void
     {
@@ -50,7 +53,8 @@ class UpdateDuty
             if ($actor !== null) {
                 ArchiveLock::authorize($duty);
             }
-            $institutionChanged = $duty->institution_id !== $data['institution_id'];
+            $previousInstitutionId = $duty->institution_id;
+            $institutionChanged = $previousInstitutionId !== $data['institution_id'];
             if ($institutionChanged && $actor === null) {
                 throw ValidationException::withMessages(['institution_id' => __('validation.outside_tenant_scope')]);
             }
@@ -85,6 +89,10 @@ class UpdateDuty
             DutyAssignmentActor::as($actor, fn () => $this->assignments->batchMembershipAudits(
                 fn () => $this->syncMemberships($duty, $data, $editableTenantIds, $actor, $institutionChanged),
             ));
+
+            if ($institutionChanged && ($data['history'] ?? null) === 'split') {
+                app(SplitDutyHistory::class)->execute($duty, $institutions->get($previousInstitutionId), CarbonImmutable::parse($data['effective_on']), $actor);
+            }
         });
     }
 

@@ -3,6 +3,8 @@
 return [
     'archive' => 'Archyvuoti',
     'unarchive' => 'Grąžinti iš archyvo',
+    'unarchive_title' => 'Grąžinti iš archyvo?',
+    'taken_over' => 'Nuo :date darbą perėmė :names.',
     'title' => 'Archyvuoti „:name“?',
     'consequence' => 'Istorija liks matoma, bet nieko nebebus galima keisti, kol negrąžinsi iš archyvo.',
     'archived_on' => 'Archyvuota :date',

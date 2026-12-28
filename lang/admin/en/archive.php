@@ -3,6 +3,8 @@
 return [
     'archive' => 'Archive',
     'unarchive' => 'Unarchive',
+    'unarchive_title' => 'Unarchive?',
+    'taken_over' => 'Taken over on :date by :names.',
     'title' => 'Archive “:name”?',
     'consequence' => 'Its history stays visible, but nothing can be changed until you unarchive it.',
     'archived_on' => 'Archived :date',

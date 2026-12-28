@@ -6,6 +6,7 @@ use App\Actions\BuildDutyIndexQuery;
 use App\Actions\Duties\ApplyDutyUserChanges;
 use App\Actions\Duties\CreateDuty;
 use App\Actions\Duties\GetAssignableExOfficioDuties;
+use App\Actions\Duties\SuggestDutyHistorySplit;
 use App\Actions\GetAttachableTypesForDuty;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\MergeDuties;
@@ -152,6 +153,7 @@ class DutyController extends AdminController
             'delegatedSeatTenants' => fn () => DutyPanelPresenter::delegatedSeatTenants($loadDuty(), $user()),
             'otherDuties' => Inertia::defer(fn () => DutyPanelPresenter::otherDuties($duty), 'dutyPanels'),
             'studyPrograms' => Inertia::defer(fn () => DutyPanelPresenter::studyPrograms($this->studyProgramsFor($duty)), 'dutyPanels'),
+            'splitSuggestion' => Inertia::defer(fn () => SuggestDutyHistorySplit::execute($duty, $user()), 'dutyPanels'),
             'lineage' => Inertia::defer(fn () => DutyPanelPresenter::lineage($duty, $user()), 'dutyPanels'),
             'cadences' => Inertia::defer(fn () => DutyPanelPresenter::cadences($duty), 'dutyPanels'),
             'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty, $user()), 'dutyPanels'),

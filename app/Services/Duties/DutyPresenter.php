@@ -175,6 +175,7 @@ class DutyPresenter
     {
         $payload = self::withTermPivots($duty, ['current_users']);
         $payload['base_duty_id'] = $duty->base_duty_id;
+        $payload['has_past_terms'] = $duty->hasPastTerms();
         foreach ($duty->current_users->values() as $index => $user) {
             $payload['current_users'][$index]['can_view'] = $viewer->can('view', $user);
         }

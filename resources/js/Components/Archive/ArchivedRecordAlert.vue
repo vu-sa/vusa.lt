@@ -6,6 +6,7 @@
         <ArchiveRestore aria-hidden="true" />
         {{ $t('archive.unarchive') }}
       </Button>
+      <UnarchiveConfirmDialog v-model:confirmation="confirmation" @confirm="confirm" />
     </template>
   </RecordAlert>
 </template>
@@ -18,6 +19,7 @@ import { RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 
 import type { ArchivableEntity } from './types';
+import UnarchiveConfirmDialog from './UnarchiveConfirmDialog.vue';
 import { useUnarchive } from './useUnarchive';
 
 /** Shown on an archived record to whoever may bring it back; the status card already names the state. */
@@ -26,6 +28,6 @@ const props = defineProps<{
   recordId: string | number;
 }>();
 
-const { pending, execute } = useUnarchive(() => props.entity);
+const { pending, confirmation, execute, confirm } = useUnarchive(() => props.entity);
 const unarchive = () => execute(props.recordId);
 </script>

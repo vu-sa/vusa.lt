@@ -283,6 +283,7 @@ Route::post('duties/{duty}/responsibilities', [DutyResponsibilityController::cla
 Route::post('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'exempt'])->name('duties.responsibilities.exempt');
 Route::delete('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'unexempt'])->name('duties.responsibilities.unexempt');
 Route::delete('duties/{duty}/responsibilities/{grant}', [DutyResponsibilityController::class, 'destroy'])->name('duties.responsibilities.destroy');
+Route::post('duties/{duty}/split-history', [DutySuccessionController::class, 'splitHistory'])->name('duties.splitHistory');
 Route::post('duties/{duty}/predecessors', [DutySuccessionController::class, 'store'])->name('duties.predecessors.store');
 Route::delete('duties/{duty}/predecessors/{succession}', [DutySuccessionController::class, 'destroy'])->name('duties.predecessors.destroy');
 Route::post('duties/{duty}/predecessors/{succession}/fold-rename', [DutySuccessionController::class, 'foldRename'])->name('duties.predecessors.foldRename');

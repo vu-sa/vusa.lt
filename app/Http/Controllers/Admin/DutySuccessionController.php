@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Duties\FoldPredecessorIntoRename;
+use App\Actions\Duties\SplitDutyHistory;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\FoldDutyRenameRequest;
+use App\Http\Requests\SplitDutyHistoryRequest;
 use App\Http\Requests\StoreDutyPredecessorRequest;
 use App\Models\Duty;
 use App\Models\Pivots\DutySuccession;
@@ -33,6 +35,13 @@ class DutySuccessionController extends AdminController
         RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $link->delete());
 
         return back()->with('success', __('Ankstesnė pareigybė atsieta.'));
+    }
+
+    public function splitHistory(SplitDutyHistoryRequest $request, Duty $duty, SplitDutyHistory $split): RedirectResponse
+    {
+        $split->execute($duty, $request->previousInstitution(), $request->effectiveOn(), $request->user());
+
+        return back()->with('success', __('dutiables.split.done'));
     }
 
     // Authorized in FoldDutyRenameRequest: the duty and its predecessor.
