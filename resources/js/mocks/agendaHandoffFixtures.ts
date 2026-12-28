@@ -2,10 +2,11 @@ import type { Notification } from '@/Composables/useNotificationFormatting';
 import { at, people } from '@/Pages/Admin/recordPageFixtures';
 import type { AgendaItemConfirmation, AgendaItemHandoff, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
-import type { CommentData, DiscussionMeta } from '@/Types/discussions';
+import type { DiscussionMeta } from '@/Types/discussions';
 import { InstitutionRelationKind } from '@/Types/enums';
 
 import { staffEvaluationTemplate } from './agendaTemplates';
+import { comment } from './commentFixtures';
 
 /** One made-up professor on the way from a faculty commission to the central one. Every handoff story reads from here. */
 export const handoffCase = {
@@ -136,24 +137,6 @@ export const waitingNotification: Notification = {
   },
 };
 
-const said = (index: number, body: string, date: string): CommentData => ({
-  id: `handoff-comment-${index}`,
-  parent_id: null,
-  thread_root_id: null,
-  kind: 'comment',
-  body: `<p>${body}</p>`,
-  is_erased: false,
-  metadata: null,
-  user: { ...people(4)[index]!, id: `user-${index}` },
-  created_at: date,
-  edited_at: null,
-  resolved_at: null,
-  resolved_by: null,
-  mentioned_user_ids: [],
-  reactions: [],
-  can: { update: false, delete: false, resolve: false },
-});
-
 /** As the server answers for a hand-off: no topics, no polls. */
 const threadMeta: DiscussionMeta = {
   capabilities: { layout: 'conversation', topics: false, polls: false, images: true },
@@ -162,6 +145,6 @@ const threadMeta: DiscussionMeta = {
 
 /** What the two commissions wrote to each other, answered to the thread's own requests. */
 export const handoffThreadRoutes = {
-  'comments.index?commentableType=agendaItemHandoff&commentableId=2': { data: [said(1, 'Ar svarstysite šį mėnesį? Studentų nuomonę galime atsiųsti.', at(-6)), said(3, 'Taip, posėdis kitą antradienį. Atsiųsk, labai praverstų.', at(-5))], meta: threadMeta },
+  'comments.index?commentableType=agendaItemHandoff&commentableId=2': { data: [comment(1, 'Ar svarstysite šį mėnesį? Studentų nuomonę galime atsiųsti.', at(-6)), comment(3, 'Taip, posėdis kitą antradienį. Atsiųsk, labai praverstų.', at(-5))], meta: threadMeta },
   'comments.index?commentableType=agendaItemHandoff&commentableId=3': { data: [], meta: threadMeta },
 };

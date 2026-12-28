@@ -6,6 +6,8 @@ import { phoneStory } from '@/mocks/phoneStory';
 import { refuseSaves } from '@/mocks/refusedSave';
 import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes, positionTexts } from '@/mocks/agendaHandoffFixtures';
 import { openHandoffThread } from '@/mocks/agendaHandoffStory';
+import { agendaItemComments } from '@/mocks/commentFixtures';
+import { router } from '@/mocks/inertia.storybook';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -118,6 +120,7 @@ const scenarios = {
   problems: { label: 'Linked problems', item: { type: AgendaItemType.Informational }, page: { problems } },
   goals_empty: { label: 'Goals pilot: none linked', item: { type: AgendaItemType.Informational }, page: { goalsExperiment: true, goalLinks: { goals: [], options: goals } } },
   goals: { label: 'Goals pilot: linked', item: { type: AgendaItemType.Informational }, page: { goalsExperiment: true, goalLinks: { goals, options: [] } } },
+  comments: { label: 'With comments', item: { type: AgendaItemType.Informational }, page: { commentsCount: 2 } },
   public: { label: 'Public', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
   calendar_event: { label: 'Public through an event', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.lt' } } },
   internal_item: { label: 'Internal item of a public meeting', item: { type: AgendaItemType.Informational, is_private: true }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
@@ -211,7 +214,7 @@ const JOINT = 'joint';
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowAgendaItem, {
     states: { ...Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])), [JOINT]: 'Joint meeting' },
-    apiRoutes: handoffThreadRoutes,
+    apiRoutes: { ...handoffThreadRoutes, ...agendaItemComments },
     props: (args, title) => {
       const scenario: Scenario = scenarios[args.state as keyof typeof scenarios] ?? { label: '' };
       const editor = isEditor(args);
@@ -430,6 +433,54 @@ export const NotSaved = meta.story({
     await userEvent.click(await canvas.findByTestId('vote-decision-positive'));
     await expect(await canvas.findByTestId('save-retry', {}, { timeout: 4000 })).toBeVisible();
     await expect(canvas.getByTestId('vote-decision-answer')).toHaveTextContent('Priimtas');
+  },
+});
+
+/** Leaving with an answer the server refused asks first. */
+export const LeavingUnsaved = meta.story({
+  tags: ['variant'],
+  args: { state: 'not_voted' },
+  beforeEach: refuseSaves,
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('vote-decision-positive'));
+    await canvas.findByTestId('save-retry', {}, { timeout: 4000 });
+    router.__triggerBefore({ detail: { visit: { method: 'get', url: new URL('/mano', window.location.origin) } }, preventDefault: () => {} });
+    const question = await screen.findByRole('alertdialog', { name: 'Išeiti neišsaugojus?' });
+    await waitFor(() => expect(within(question).getByRole('button', { name: 'Likti' })).toBeVisible());
+  },
+});
+
+/** Another template, or none, can be chosen later. */
+export const ChangingTemplate = meta.story({
+  tags: ['variant'],
+  args: { state: 'templated' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Daugiau veiksmų' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Keisti šabloną' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Keisti šabloną' });
+    await waitFor(() => expect(within(dialog).getByTestId('agenda-template-budget')).toBeVisible());
+    await expect(within(dialog).getByTestId('agenda-template-staff_evaluation')).toHaveAttribute('aria-pressed', 'true');
+  },
+});
+
+export const VotingHelp = meta.story({
+  tags: ['variant'],
+  args: { state: 'voting' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Pagalba' }));
+    await waitFor(async () => expect(await screen.findByRole('dialog', { name: 'Kaip pildyti balsavimo duomenis' })).toBeVisible());
+  },
+});
+
+export const WithComments = meta.story({
+  tags: ['variant'],
+  args: { state: 'comments' },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText('Ne, tik įstojusiems nuo kito rudens.')).toBeVisible();
   },
 });
 
