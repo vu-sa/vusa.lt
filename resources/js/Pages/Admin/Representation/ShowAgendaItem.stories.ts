@@ -289,6 +289,19 @@ export default meta;
 /** The type is missing, so the page starts by asking for it. */
 export const WithoutType = meta.story();
 
+/** The type moves above the title and the votes open in its place, with the first one ready to press. */
+export const ChoosingType = meta.story({
+  tags: ['variant'],
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('agenda-item-type-voting'));
+    await waitFor(() => expect(canvas.getByTestId('vote-decision-positive')).toHaveFocus());
+    await expect(canvas.queryByTestId('agenda-item-type-voting')).toBeNull();
+    await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+  },
+});
+
 /** Its body offers templates and this item uses one. */
 export const Templated = meta.story({ tags: ['variant'], args: { state: 'templated' } });
 

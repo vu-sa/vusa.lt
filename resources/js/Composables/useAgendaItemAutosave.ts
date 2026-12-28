@@ -128,7 +128,26 @@ export function agendaItemFormData(item: EditableAgendaItemSource): AgendaItemFo
   };
 }
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'dirty';
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'dirty' | 'failed';
+
+/** Runs a save when its turn comes; `done` lets the next one start. */
+export type SaveQueue = (save: (done: () => void) => void) => void;
+
+/** For a page that saves several items: Inertia drops the visit in flight when another one starts. */
+export function createSaveQueue(): SaveQueue {
+  const waiting: Array<(done: () => void) => void> = [];
+  let running = false;
+  const next = () => {
+    const save = waiting.shift();
+    running = save !== undefined;
+    save?.(next);
+  };
+
+  return (save) => {
+    waiting.push(save);
+    if (!running) next();
+  };
+}
 
 /**
  * Give votes created by a save the ids the server assigned (in payload order), or the next
@@ -184,10 +203,13 @@ export function useAgendaItemAutosave(
   debounceMs: MaybeRefOrGetter<number> = 1500,
   /** Deferred props a save cannot change: reloading them swaps their panels for skeletons and loses the scroll. */
   except: string[] = [],
+  queue: SaveQueue = save => save(() => {}),
 ) {
   const lastSavedAt = ref<Date | null>(null);
   /** Callbacks waiting for the save in flight (and any edits made during it) to land. */
-  const pending: Array<() => void> = [];
+  const pending: Array<{ saved: () => void; failed?: () => void }> = [];
+  const failed = ref(false);
+  let queued = false;
 
   const copy = (data: AgendaItemFormData) => JSON.parse(JSON.stringify(data)) as AgendaItemFormData;
   /** What the server is known to hold; every save sends only what differs from it. */
@@ -238,15 +260,22 @@ export function useAgendaItemAutosave(
     Object.assign(form, merged.form);
   };
 
-  const submit = (onSaved?: () => void) => {
+  const submit = (onSaved?: () => void, onFailed?: () => void) => {
     if (onSaved) {
-      pending.push(onSaved);
+      pending.push({ saved: onSaved, failed: onFailed });
     }
 
-    if (form.processing) {
+    if (form.processing || queued) {
       return;
     }
 
+    queued = true;
+    queue(send);
+  };
+
+  const send = (done: () => void) => {
+    queued = false;
+    failed.value = false;
     // Edits made while the request is in flight must stay dirty, so the saved
     // snapshot — not the form as it is on success — becomes the new baseline.
     const sent = copy(form.data());
@@ -274,25 +303,29 @@ export function useAgendaItemAutosave(
         onFinish: () => {
           if (!succeeded) {
             // A rejected save stays on screen with its errors; never navigate away from it.
-            pending.length = 0;
-            return;
+            failed.value = true;
+            pending.splice(0).forEach(waiting => waiting.failed?.());
           }
-          if (differs(saved)) {
+          else if (differs(saved)) {
             submit();
-            return;
           }
-          pending.splice(0).forEach(callback => callback());
+          else {
+            pending.splice(0).forEach(waiting => waiting.saved());
+          }
+          done();
         },
       });
   };
 
+  const hasPending = () => form.isDirty || form.processing;
+
   /**
    * Persist any pending changes, then run `callback` — including when a save is
-   * already in flight. Used to flush edits before navigating away.
+   * already in flight. Used to flush edits before navigating away; `onFailed` runs instead when the server refused.
    */
-  const saveThen = (callback: () => void) => {
-    if (form.isDirty || form.processing) {
-      submit(callback);
+  const saveThen = (callback: () => void, onFailed?: () => void) => {
+    if (hasPending()) {
+      submit(callback, onFailed);
       return;
     }
 
@@ -321,7 +354,7 @@ export function useAgendaItemAutosave(
       return 'saving';
     }
     if (form.isDirty) {
-      return 'dirty';
+      return failed.value ? 'failed' : 'dirty';
     }
     if (lastSavedAt.value) {
       return 'saved';
@@ -329,5 +362,5 @@ export function useAgendaItemAutosave(
     return 'idle';
   });
 
-  return { lastSavedAt, saveStatus, submit, flush, saveThen, adoptServer };
+  return { lastSavedAt, saveStatus, submit, flush, saveThen, hasPending, adoptServer };
 }

@@ -4,7 +4,6 @@ return [
     'field_decision_tooltip' => "The final decision of the entire body on this issue. Select: adopted (positive vote), not adopted (negative vote), or abstained (no decision was made / didn't vote).",
     'field_student_vote_tooltip' => 'How the student representative(s) voted on this issue.',
     'field_student_benefit_tooltip' => 'The representatives\' own view of whether the decision benefits students. Favourable: for example, it improves study quality or adds flexibility; unfavourable: it tightens requirements. Optional: leave it empty if you are unsure.',
-    'field_description_tooltip' => 'Briefly describe what was discussed or decided. Include key points that may be relevant to other representatives (and students, if the meeting is made public).',
     'unexpected_benefit' => [
         'positive' => 'Really beneficial?',
         'negative' => 'Really not beneficial?',

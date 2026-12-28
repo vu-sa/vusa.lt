@@ -39,17 +39,7 @@
         <PenLine class="size-3.5" aria-hidden="true" />
       </button>
       <!-- Beside the eyebrow, where coming and going moves nothing under the reader's finger. -->
-      <span v-if="canUpdate && saveStatus !== 'idle'" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground" aria-live="polite" data-slot="save-status">
-        <template v-if="saveStatus === 'saving'">
-          <Loader2 class="size-3.5 animate-spin" aria-hidden="true" /><span class="max-sm:sr-only">{{ $t('common.saving') }}</span>
-        </template>
-        <template v-else-if="saveStatus === 'dirty'">
-          <span class="size-1.5 bg-status-attention" aria-hidden="true" /><span class="text-status-attention max-sm:sr-only">{{ $t('Neišsaugota') }}</span>
-        </template>
-        <template v-else>
-          <Check class="size-3.5 text-status-success" aria-hidden="true" /><span class="text-status-success max-sm:sr-only">{{ $t('Įrašyta') }}</span>
-        </template>
-      </span>
+      <AgendaItemSaveStatus v-if="canUpdate" :status="saveStatus" @retry="saveThen(() => {})" />
       <LiveUpdateMark :change :waiting />
     </template>
 
@@ -89,9 +79,9 @@
       <p v-if="isRedacted" class="text-sm text-muted-foreground" data-testid="agenda-item-private-placeholder">
         {{ $t('meetings.privacy.placeholder') }}
       </p>
-      <div v-else class="space-y-8 sm:space-y-10">
+      <div v-else ref="itemContent" class="space-y-8 sm:space-y-10">
         <OverviewSection v-if="canUpdate && !form.type" id="agenda-item-type" variant="home" content-ruled :title="$t('meetings.item.type')" :icon="Shapes">
-          <AgendaItemTypeChoices :form :allowed-types="templateSchema?.types" class="grid gap-2 sm:grid-cols-2" />
+          <AgendaItemTypeChoices :form :allowed-types="templateSchema?.types" @chosen="playTypeChoice" />
         </OverviewSection>
 
         <AgendaItemJourney
@@ -108,19 +98,6 @@
           @confirm="confirmItem"
           @undo="undoConfirmation"
         />
-
-        <OverviewSection
-          v-if="!replacesField('description')"
-          :empty="!descriptionText"
-          :empty-text="$t('meetings.item.description_empty')"
-          :empty-action="descriptionAction"
-          variant="home"
-          :title="$t('meetings.item.description')"
-          :icon="FileText"
-          data-testid="agenda-item-description"
-        >
-          <ClampedText v-if="descriptionText" :text="descriptionText" />
-        </OverviewSection>
 
         <AgendaItemBody
           :guard="reopen"
@@ -142,7 +119,7 @@
           :values="part.values"
           :errors="part.errors"
           :audience="part.audience"
-          :add-label="$t('meetings.item.student_position_add')"
+          :add-label="part.addLabel"
           :editable="canUpdate"
           :save-status
           :reasoning-expected="part.key === 'student_position' && reasoningExpected"
@@ -263,7 +240,7 @@
       @change="changeTemplate"
     />
 
-    <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting :allowed-types="templateSchema?.types" />
+    <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting :allowed-types="templateSchema?.types" @chosen="playTypeMotion(null)" />
 
     <AgendaItemVotesSheetForm
       v-if="canUpdate"
@@ -308,6 +285,8 @@
       @confirm="confirmReopening"
     />
 
+    <UnsavedLeaveDialog :open="leaveBlocked" @stay="stay" @leave="leave" />
+
     <ConfirmDialog
       v-model:open="deleteOpen"
       v-bind="deleteDialog(displayTitle, { irreversible: true, note: $t('meetings.item.delete_description') })"
@@ -317,13 +296,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, useTemplateRef, watch, type Component, type ComponentPublicInstance } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, provide, ref, useTemplateRef, watch, type Component, type ComponentPublicInstance } from 'vue';
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { Check, CircleHelp, ClipboardList, Copy, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
+import { CircleHelp, ClipboardList, Copy, FileText, Link2, ListChecks, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
 
-import ClampedText from '@/Components/Patterns/ClampedText.vue';
 import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
 import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
@@ -339,10 +317,13 @@ import { useJourneyDate } from '@/Components/AgendaItems/journey';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
+import AgendaItemSaveStatus from '@/Components/AgendaItems/AgendaItemSaveStatus.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
-import { isTemplateFilled, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateField, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import { isTemplateFilled, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import { discussionField, positionField, type WrittenField } from '@/Components/AgendaItems/agendaItemTexts';
 import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes';
 import AgendaItemVotesSheetForm from '@/Components/AgendaItems/AgendaItemVotesSheetForm.vue';
+import UnsavedLeaveDialog from '@/Components/AgendaItems/UnsavedLeaveDialog.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
@@ -358,6 +339,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sh
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { agendaHandoffStatuses, agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
 import { getAgendaItemStatus, getOutcomeVotes, isVoteComplete } from '@/Composables/useAgendaItemStyling';
+import { useSaveBeforeLeaving } from '@/Composables/useSaveBeforeLeaving';
+import { useAgendaItemTypeMotion } from '@/Composables/useAgendaItemTypeMotion';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
@@ -470,10 +453,6 @@ const openSheet = (field: typeof sheetFocusField.value = null) => {
   sheetFocusField.value = field;
   sheetOpen.value = true;
 };
-const descriptionAction = computed(() => (canUpdate.value
-  ? { label: $t('meetings.item.description_add'), icon: FileText, run: () => openSheet('description') }
-  : undefined));
-
 const convertingSchema = ref<AgendaTemplateSchema | null>(null);
 
 watch(sheetOpen, (open) => {
@@ -515,7 +494,7 @@ const form = useForm<AgendaItemFormData>(initialForm);
 /** A text is still being written: a save at every short pause would fill the history. */
 const writing = ref(false);
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
-const { saveStatus, saveThen, adoptServer } = useAgendaItemAutosave(form, props.agendaItem.id, () => (writing.value ? 2000 : 700), ['goalLinks']);
+const { saveStatus, saveThen, hasPending, adoptServer } = useAgendaItemAutosave(form, props.agendaItem.id, () => (writing.value ? 2000 : 700), ['goalLinks']);
 
 const { change, waiting } = useLiveChanges(() => `records.agendaItem.${props.agendaItem.id}`);
 // A save in flight brings the newest item back itself.
@@ -552,18 +531,44 @@ interface WrittenPart {
   key: string;
   label: string;
   icon: Component;
-  fields: AgendaTemplateField[];
+  fields: WrittenField[];
+  addLabel: string;
   values: AgendaTemplateData;
   errors: Partial<Record<string, string>>;
   audience?: string;
   write: (key: string, value: string | null) => void;
 }
 
-/** What is written on the page itself: the template's texts, or an ordinary item's one position. */
+/** The language each text is written in here: English only where that is all there is. Fixed, or clearing the text would switch it. */
+const writtenLocale = {
+  description: !form.description.lt && form.description.en ? 'en' : 'lt',
+  student_position: !form.student_position.lt && form.student_position.en ? 'en' : 'lt',
+} as const;
+const ordinaryPart = (key: string, field: 'description' | 'student_position', icon: Component, addLabel: string, definition: WrittenField): WrittenPart => {
+  const locale = writtenLocale[field];
+
+  return {
+    key,
+    label: definition.label,
+    icon,
+    addLabel,
+    fields: [definition],
+    values: { text: canUpdate.value ? form[field][locale] : form[field].lt || form[field].en },
+    errors: { text: formErrors.value[`${field}.${locale}`] },
+    audience: audience.value,
+    write: (_, value) => {
+      form[field] = { ...form[field], [locale]: value ?? '' };
+    },
+  };
+};
+
+/** What is written on the page itself: how it was discussed, then the students' position or the template's texts. */
 const writtenParts = computed<WrittenPart[]>(() => {
   const values = form.template_data ?? {};
+  const context = { meeting: meeting.value, shownPublicly: shownPublicly.value, requiresStudentPerspective: props.requiresStudentPerspective };
   const parts: WrittenPart[] = (templateGroups.value?.groups ?? []).map(({ key, fields }) => ({
     key,
+    addLabel: $t('agenda_templates.ui.write'),
     label: $t(`agenda_templates.groups.${key}`),
     icon: key === 'student_position' ? MessageSquareQuote : FileText,
     fields,
@@ -576,23 +581,17 @@ const writtenParts = computed<WrittenPart[]>(() => {
   }));
 
   if (props.requiresStudentPerspective && !replacesField('student_position')) {
-    const label = $t('meetings.item.student_position');
-    parts.push({
-      key: 'student_position',
-      label,
-      icon: MessageSquareQuote,
-      fields: [{ key: 'text', kind: 'textarea', required: false, group: null, max_length: 5000, label, help: null, shared: false, options: [] }],
-      values: { text: canUpdate.value ? form.student_position.lt : studentPositionText.value },
-      errors: { text: formErrors.value['student_position.lt'] },
-      audience: audience.value,
-      write: (_, value) => {
-        form.student_position = { ...form.student_position, lt: value ?? '' };
-      },
-    });
+    parts.unshift(ordinaryPart('student_position', 'student_position', MessageSquareQuote, $t('meetings.item.student_position_add'), positionField({ ...context, voted: isVoting.value && form.votes.some(vote => vote.student_vote) })));
+  }
+  if (!replacesField('description')) {
+    parts.unshift(ordinaryPart('discussion', 'description', FileText, $t('meetings.item.description_add'), discussionField(context)));
   }
 
+  const isWritten = (part: WrittenPart) => part.fields.some(field => part.values[field.key]?.trim());
+  // Until the type is chosen there is one thing to do, and a break has nothing to write about.
+  const invites = canUpdate.value && form.type !== null && form.type !== 'break';
   // A reader is not told a text is missing: they may just not be given it.
-  return canUpdate.value ? parts : parts.filter(part => part.fields.some(field => part.values[field.key]?.trim()));
+  return invites ? parts : parts.filter(isWritten);
 });
 const positionPart = computed(() => writtenParts.value.find(part => part.key === 'student_position'));
 
@@ -727,6 +726,13 @@ const confirmReopening = () => {
   change?.();
 };
 
+const itemContent = useTemplateRef<HTMLElement>('itemContent');
+const eyebrow = () => document.querySelector<HTMLElement>('[data-slot="record-eyebrow"]');
+const firstVoteButton = () => document.querySelector<HTMLElement>('#agenda-item-votes [data-row] [aria-pressed]');
+const playTypeMotion = useAgendaItemTypeMotion(() => itemContent.value, eyebrow);
+/** The tapped button is gone afterwards, so focus goes to the next thing to do. */
+const playTypeChoice = (button: HTMLElement) => playTypeMotion(button, () => firstVoteButton() ?? eyebrow()?.querySelector<HTMLElement>('button'));
+
 const openTypeDialog = () => reopen(() => {
   typeDialogOpen.value = true;
 });
@@ -760,7 +766,7 @@ const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaIt
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
 const goToVotes = () => {
   scrollTo('agenda-item-votes');
-  document.querySelector<HTMLElement>('#agenda-item-votes [data-row] [aria-pressed]')?.focus({ preventScroll: true });
+  firstVoteButton()?.focus({ preventScroll: true });
 };
 const confirmationChecks = computed<JourneyCheck[]>(() => {
   if (!templateSchema.value) return [];
@@ -931,27 +937,7 @@ const deleteItem = () => {
   router.delete(route('agendaItems.destroy', props.agendaItem.id));
 };
 
-/**
- * Every way off the page — ‹ ›, breadcrumbs, the shell — waits for a pending tap to be saved,
- * so an answer given just before leaving is never lost.
- */
-let leaving = false;
-const stopGuard = router.on('before', (event) => {
-  const { visit } = event.detail;
-  if (leaving || !canUpdate.value || visit.method !== 'get' || visit.prefetch) {
-    return;
-  }
-  if (!form.isDirty && !form.processing) {
-    return;
-  }
-
-  event.preventDefault();
-  saveThen(() => {
-    leaving = true;
-    router.visit(visit.url.href);
-  });
-});
-onUnmounted(stopGuard);
+const { blocked: leaveBlocked, leave, stay } = useSaveBeforeLeaving(() => (canUpdate.value ? [{ hasPending, saveThen }] : []));
 
 /** Parts that used to sit under a Kontekstas tab; sent links still name it. */
 const RELATED_TARGETS: Record<string, string> = { problems: 'agenda-item-problems', goals: 'agenda-item-goals' };

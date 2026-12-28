@@ -20,7 +20,7 @@
 
         <div v-if="openKey === field.key" class="space-y-2" @focusin="focused = true" @focusout="leave">
           <p v-if="field.help" :id="`${inputId(field)}-help`" class="max-w-prose text-sm text-muted-foreground">
-            {{ field.help }}
+            {{ field.help }} {{ field.hint }}
           </p>
           <AgendaTemplateFieldInput
             :id="inputId(field)"
@@ -30,7 +30,7 @@
             :aria-describedby="field.help ? `${inputId(field)}-help` : undefined"
           />
           <div class="flex min-h-8 items-center justify-between gap-3">
-            <SaveStatusChip v-if="touched" :status="saveStatus" />
+            <AgendaItemSaveStatus v-if="touched" :status="saveStatus" @retry="emit('save')" />
             <Button variant="outline" size="sm" voice="sentence" class="ml-auto pointer-coarse:h-11" data-testid="position-done" @click="close">
               {{ $t('common.close') }}
             </Button>
@@ -49,17 +49,19 @@
           <PenLine class="mt-1 size-3.5 shrink-0 text-muted-foreground group-hover/text:text-foreground" aria-hidden="true" />
           <span class="sr-only">{{ $t('common.edit') }}</span>
         </button>
-        <FillActionButton
-          v-else-if="editable"
-          :ref="element => setTrigger(field.key, element)"
-          :label="fields.length > 1 ? $t('agenda_templates.ui.write') : addLabel"
-          :aria-describedby="fields.length > 1 ? `${id}-${field.key}-label` : undefined"
-          :data-testid="`position-edit-${field.key}`"
-          @click="requestOpen(field.key)"
-        />
-        <p v-else class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground wrap-anywhere">
-          {{ textOf(field) }}
-        </p>
+        <div v-else-if="editable" class="space-y-2">
+          <p v-if="field.help" :id="`${id}-${field.key}-purpose`" class="max-w-prose text-sm text-muted-foreground">
+            {{ field.help }}
+          </p>
+          <FillActionButton
+            :ref="element => setTrigger(field.key, element)"
+            :label="fields.length > 1 ? $t('agenda_templates.ui.write') : addLabel"
+            :aria-describedby="[fields.length > 1 && `${id}-${field.key}-label`, field.help && `${id}-${field.key}-purpose`].filter(Boolean).join(' ') || undefined"
+            :data-testid="`position-edit-${field.key}`"
+            @click="requestOpen(field.key)"
+          />
+        </div>
+        <ClampedText v-else :text="textOf(field)" />
         <p v-if="errors[field.key]" class="text-sm text-destructive" role="alert">
           {{ errors[field.key] }}
         </p>
@@ -74,21 +76,23 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch, type Component, type ComponentPublicInstance } from 'vue';
 
 import { OverviewSection } from '@/Components/Patterns';
+import ClampedText from '@/Components/Patterns/ClampedText.vue';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { ROW_LIST_PANEL_CLASS } from '@/Components/Patterns/panel';
 import { Button } from '@/Components/ui/button';
 import type { SaveStatus } from '@/Composables/useAgendaItemAutosave';
 
+import type { WrittenField } from './agendaItemTexts';
 import AgendaTemplateFieldInput from './AgendaTemplateFieldInput.vue';
-import { optionLabel, type AgendaTemplateData, type AgendaTemplateField } from './agendaTemplates';
-import SaveStatusChip from './NotesSaveStatusChip.vue';
+import { optionLabel, type AgendaTemplateData } from './agendaTemplates';
+import AgendaItemSaveStatus from './AgendaItemSaveStatus.vue';
 
 /** Texts written in place and saved on their own. Every field stays listed, so an empty one is seen. */
 const props = withDefaults(defineProps<{
   id: string;
   title: string;
   icon?: Component;
-  fields: AgendaTemplateField[];
+  fields: WrittenField[];
   values: AgendaTemplateData;
   /** Names the only button of a single, empty field. */
   addLabel?: string;
@@ -122,14 +126,14 @@ const touched = ref(false);
 /** The text on screen; the saved one comes back trimmed and must not move the cursor. */
 const text = ref<string | null>(null);
 
-const textOf = (field: AgendaTemplateField): string => {
+const textOf = (field: WrittenField): string => {
   const value = props.values[field.key]?.trim() ?? '';
 
   return field.kind === 'select' ? optionLabel(field, value) ?? value : value;
 };
 const filledCount = computed(() => props.fields.filter(field => textOf(field)).length);
 const shownFields = computed(() => (props.editable ? props.fields : props.fields.filter(field => textOf(field))));
-const inputId = (field: AgendaTemplateField) => `${props.id}-${field.key}`;
+const inputId = (field: WrittenField) => `${props.id}-${field.key}`;
 
 const draft = computed({
   get: () => text.value,

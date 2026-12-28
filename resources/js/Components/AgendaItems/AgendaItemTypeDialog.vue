@@ -13,7 +13,7 @@
         </component>
       </VisuallyHidden>
       <ActionWindowScreen :title="$t('meetings.item.type')" :subtitle="agendaItemTypeQuestion(meeting)">
-        <AgendaItemTypeChoices :form :allowed-types @chosen="emit('update:open', false)" />
+        <AgendaItemTypeChoices :form :allowed-types @chosen="onChosen" />
       </ActionWindowScreen>
     </component>
   </component>
@@ -46,7 +46,13 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
+  'chosen': [];
 }>();
+
+const onChosen = () => {
+  emit('chosen');
+  emit('update:open', false);
+};
 
 const isMobile = useIsMobile();
 const onOpenChange = computed(() => {

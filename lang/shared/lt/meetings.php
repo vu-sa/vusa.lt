@@ -4,6 +4,7 @@ return [
     'matches_student_vote' => 'Sutampa su studentų balsu',
     'differs_from_student_vote' => 'Nesutampa su studentų balsu',
     'public_agenda' => [
+        'discussion' => 'Svarstymo eiga',
         'student_position' => 'Studentų pozicija',
     ],
     'privacy' => [

@@ -9,6 +9,8 @@ export interface AgendaTemplateField {
   max_length: number | null;
   label: string;
   help: string | null;
+  /** Shown in the empty field. */
+  example?: string | null;
   /** The next institution reads it too. */
   shared: boolean;
   /** `aliases`: other words a pasted, Lithuanian line may use for the option. */

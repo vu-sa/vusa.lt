@@ -70,12 +70,14 @@
 
     <!-- Expanded detail: the long text and the full vote breakdown -->
     <div v-if="isExpandable" class="my-2 space-y-3 border-l-2 border-border/80 bg-secondary/30 px-3 py-3 pl-[2.75rem] sm:pl-[3rem]">
-      <p
-        v-if="item.description"
-        class="text-sm leading-relaxed text-foreground/90"
-      >
-        {{ item.description }}
-      </p>
+      <div v-if="item.description" data-slot="public-discussion">
+        <p class="text-xs font-bold text-muted-foreground">
+          {{ $t('meetings.public_agenda.discussion') }}
+        </p>
+        <p class="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+          {{ item.description }}
+        </p>
+      </div>
 
       <div v-if="studentPosition" data-slot="public-student-position">
         <p class="text-xs font-bold text-muted-foreground">

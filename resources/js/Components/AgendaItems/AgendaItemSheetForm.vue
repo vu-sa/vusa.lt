@@ -79,7 +79,7 @@
       {{ $t('meetings.item.brought_by_students') }}
     </label>
 
-    <FormFieldWrapper v-if="!replacesField('description')" id="agenda-item-description" :label="$t('meetings.item.description')" :hint="publicHint">
+    <FormFieldWrapper v-if="!replacesField('description')" id="agenda-item-description" :label="$t('meetings.item.description')" :hint="textHint('discussion')">
       <Textarea
         id="agenda-item-description"
         v-model="draft.description[locale]"
@@ -91,7 +91,7 @@
       v-if="requiresStudentPerspective && !replacesField('student_position')"
       id="agenda-item-student-position"
       :label="$t('meetings.item.student_position')"
-      :hint="publicHint"
+      :hint="textHint('position')"
     >
       <Textarea
         id="agenda-item-student-position"
@@ -315,6 +315,8 @@ const startSuggestionsFrom = computed<TimeValue>(() =>
   parseTimeValue(props.defaultStartTime) ?? parseTimeValue(props.meetingStartTime) ?? { hour: 8, minute: 0 });
 
 const publicHint = computed(() => (draft.is_private ? $t('meetings.privacy.internal_only') : props.isPublic ? $t('meetings.record.visible_public') : undefined));
+
+const textHint = (field: 'discussion' | 'position') => [$t(`meetings.item.texts.${field}`), publicHint.value].filter(Boolean).join(' · ');
 
 /** What a colleague or the page itself saved meanwhile stays as it is. */
 const changedFrom = (before: object, after: object) => Object.fromEntries(Object.entries(after)

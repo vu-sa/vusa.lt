@@ -45,10 +45,10 @@
               </div>
               <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
                 <dt class="text-sm font-medium text-foreground">
-                  {{ $t('Aprašymas') }}
+                  {{ $t('meetings.item.description') }}
                 </dt>
                 <dd class="text-sm text-muted-foreground">
-                  {{ $t('voting.field_description_tooltip') }}
+                  {{ $t('meetings.item.texts.discussion') }}
                 </dd>
               </div>
             </dl>

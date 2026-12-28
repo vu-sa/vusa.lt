@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, requires_confirmation: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, shared: bool, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
+/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, requires_confirmation: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, example: string|null, shared: bool, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
 abstract class AgendaTemplateDefinition
 {
     abstract protected function template(): AgendaItemTemplate;
@@ -160,10 +160,18 @@ abstract class AgendaTemplateDefinition
         return array_all($this->fields(), fn (TemplateField $field): bool => ! $field->required || filled($data[$field->key] ?? null));
     }
 
-    /** @param array<string, string|null> $data */
-    public function groupHasAnswers(string $group, array $data): bool
+    /**
+     * @param  array<string, string|null>  $data
+     * @return array{written: int, total: int}
+     */
+    public function groupProgress(string $group, array $data): array
     {
-        return array_any($this->fields(), fn (TemplateField $field): bool => $field->group === $group && filled($data[$field->key] ?? null));
+        $fields = array_filter($this->fields(), fn (TemplateField $field): bool => $field->group === $group);
+
+        return [
+            'written' => count(array_filter($fields, fn (TemplateField $field): bool => filled($data[$field->key] ?? null))),
+            'total' => count($fields),
+        ];
     }
 
     /** @return AgendaTemplateSchema */
@@ -196,6 +204,7 @@ abstract class AgendaTemplateDefinition
                 'max_length' => $field->maxLength,
                 'label' => __("{$translation}.label"),
                 'help' => Lang::has("{$translation}.help") ? __("{$translation}.help") : null,
+                'example' => Lang::has("{$translation}.example") ? __("{$translation}.example") : null,
                 'shared' => in_array($field->key, $this->sharedPositionFields(), true),
                 'options' => $options,
             ];

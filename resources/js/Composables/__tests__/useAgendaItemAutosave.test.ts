@@ -2,7 +2,7 @@ import { effectScope, reactive } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import { createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';
+import { createSaveQueue, createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';
 
 interface PatchOptions {
   onSuccess: (page?: { props: { flash: { data: unknown } } }) => void;
@@ -247,5 +247,37 @@ describe('useAgendaItemAutosave', () => {
     autosave.submit();
 
     expect(payload).toEqual({ votes: [expect.objectContaining({ id: 'vote-1', order: 0 })], known_vote_ids: ['vote-1', 'vote-2'] });
+  });
+
+  it('says a refused save failed, tells whoever was leaving, and saves on the next try', () => {
+    const { form, autosave, respond } = setup();
+    const [saved, failed] = [vi.fn(), vi.fn()];
+    form.isDirty = true;
+    autosave.saveThen(saved, failed);
+    respond(false);
+
+    expect(failed).toHaveBeenCalledOnce();
+    expect(autosave.saveStatus.value).toBe('failed');
+
+    autosave.saveThen(saved);
+    form.isDirty = false;
+    respond();
+    expect(saved).toHaveBeenCalledOnce();
+    expect(autosave.saveStatus.value).toBe('saved');
+  });
+
+  it('saves the items of one page in turn, as a second visit would cancel the first', () => {
+    const queue = createSaveQueue();
+    const [first, second] = [fakeForm(), fakeForm()].map((fake, index) => ({
+      ...fake,
+      autosave: effectScope().run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, `item-${index}`, 700, [], queue))!,
+    }));
+
+    first!.autosave.submit();
+    second!.autosave.submit();
+    expect(second!.requests).toHaveLength(0);
+
+    first!.respond(false);
+    expect(second!.requests).toHaveLength(1);
   });
 });

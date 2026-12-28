@@ -4,7 +4,6 @@ return [
     'field_decision_tooltip' => 'Galutinis viso organo sprendimas šiuo klausimu. Pasirink: priimtas (teigiamas balsavimas), nepriimtas (neigiamas balsavimas) arba susilaikyta (nebuvo priimtas joks sprendimas, nebuvo balsuota).',
     'field_student_vote_tooltip' => 'Kaip balsavo studentų atstovas(-ai) šiuo klausimu.',
     'field_student_benefit_tooltip' => 'Atstovų vertinimas, ar sprendimas naudingas studentams. Palankus, pvz., gerina studijų kokybę ar suteikia lankstumo, nepalankus – griežtina reikalavimus. Neprivaloma: jei abejoji, palik tuščią.',
-    'field_description_tooltip' => 'Trumpai aprašyk, kas buvo svarstoma ar nuspręsta. Įtrauk pagrindinius punktus, kurie gali būti svarbūs kitiems atstovams arba studentams (jeigu susitikimas rodomas viešai).',
     'unexpected_benefit' => [
         'positive' => 'Ar tikrai palanku?',
         'negative' => 'Ar tikrai nepalanku?',
@@ -40,8 +39,8 @@ return [
 
     // Agenda item type tooltips
     'validation' => [
-        'agenda_item_required' => 'Darbotvarkės punktas yra privalomas.',
-        'agenda_item_exists' => 'Nurodytas darbotvarkės punktas neegzistuoja.',
+        'agenda_item_required' => 'Darbotvarkės klausimas yra privalomas.',
+        'agenda_item_exists' => 'Nurodytas darbotvarkės klausimas neegzistuoja.',
         'title_string' => 'Balsavimo pavadinimas turi būti tekstas.',
         'title_max' => 'Balsavimo pavadinimas negali būti ilgesnis nei 200 simbolių.',
         'student_vote_enum' => 'Studentų balsavimo reikšmė turi būti viena iš: positive, negative, neutral.',

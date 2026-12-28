@@ -259,7 +259,6 @@ describe('ShowAgendaItem.vue', () => {
 
   it('names every empty part at the end of the item, each opening its editor', async () => {
     const wrapper = createWrapper({
-      agendaItem: { ...baseAgendaItem, description: { lt: '', en: '' } },
       goalsExperiment: true,
       goalLinks: { goals: [], options: [{ id: 'goal-1', title: 'Tikslas', tenant: 'VU SA' }] },
     });
@@ -267,7 +266,6 @@ describe('ShowAgendaItem.vue', () => {
 
     const actions = wrapper.findAll('[data-testid^="record-fill-action-"]');
     const action = (label: string) => actions.find(button => button.text() === label)!;
-    const sheet = () => wrapper.findComponent({ name: 'AgendaItemSheetForm' });
 
     expect(wrapper.find('[data-testid="record-add-menu"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="record-actions"] [data-testid^="record-fill-action-"]').exists()).toBe(false);
@@ -275,10 +273,8 @@ describe('ShowAgendaItem.vue', () => {
       'Susieti problemą',
       'goals.agenda_item.link',
       'entity_actions.add:comment',
-      'meetings.item.description_add',
     ]);
     expect(wrapper.find('[data-fact="time"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="activity"]').exists()).toBe(false);
 
     await action('entity_actions.add:comment').trigger('click');
@@ -291,14 +287,6 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="activity"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="record-fill-action-comment"]').exists()).toBe(true);
 
-    await action('meetings.item.description_add').trigger('click');
-    expect(sheet().props('open')).toBe(true);
-    expect(sheet().props('focusField')).toBe('description');
-
-    sheet().vm.$emit('update:open', false);
-    await wrapper.vm.$nextTick();
-    expect(sheet().props('focusField')).toBeNull();
-
     await action('Susieti problemą').trigger('click');
     expect(wrapper.findComponent({ name: 'ProblemLinkSheet' }).props('open')).toBe(true);
 
@@ -308,16 +296,24 @@ describe('ShowAgendaItem.vue', () => {
 
   it('follows the order a representative asks in', () => {
     const wrapper = createWrapper({
-      agendaItem: { ...baseAgendaItem, type: null, votes: [] },
+      agendaItem: { ...baseAgendaItem, votes: [vote({ decision: 'positive', student_vote: 'negative' })] },
       problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
     });
-    const order = ['agenda-item-type-voting', 'agenda-item-description', 'agenda-item-part-student_position', 'agenda-item-problems', 'record-fill-action-comment']
+    const order = ['vote-decision-answer', 'agenda-item-part-discussion', 'agenda-item-part-student_position', 'agenda-item-problems', 'record-fill-action-comment']
       .map(id => wrapper.get(`[data-testid="${id}"]`).element);
 
     order.slice(1).forEach((element, index) => {
       expect(order[index]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
     expect(wrapper.findAll('[role="tab"]')).toHaveLength(0);
+  });
+
+  it('asks only for the type until one is chosen, and keeps a text already written', () => {
+    const untyped = createWrapper({ agendaItem: { ...baseAgendaItem, type: null, votes: [] } });
+
+    expect(untyped.find('[data-testid="agenda-item-type-voting"]').exists()).toBe(true);
+    expect(untyped.find('[data-testid="agenda-item-part-discussion"]').exists()).toBe(true);
+    expect(untyped.find('[data-testid="agenda-item-part-student_position"]').exists()).toBe(false);
   });
 
   describe('student position', () => {
@@ -568,7 +564,7 @@ describe('ShowAgendaItem.vue', () => {
     expect(link.attributes('target')).toBe('_blank');
     expect(link.attributes('rel')).toBe('noopener noreferrer');
     expect(link.find('svg').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="agenda-item-description"] h2').text()).toBe('meetings.item.description');
+    expect(wrapper.find('[data-testid="agenda-item-part-discussion"] h2').text()).toBe('meetings.item.description');
   });
 
   it('names an internal meeting without a public link', () => {
