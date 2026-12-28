@@ -229,11 +229,11 @@
           >
             <template v-if="canManageDuty" #actions>
               <SectionHeaderAction v-if="splitSuggestion" :icon="Split" :label="$t('dutiables.split.action')" @click="splitSheetOpen = true" />
-              <SectionHeaderAction :icon="Plus" :label="$t('Susieti ankstesnę pareigybę')" @click="predecessorSheetOpen = true" />
+              <SectionHeaderAction :icon="Plus" :label="$t('dutiables.lineage.link')" @click="predecessorSheetOpen = true" />
             </template>
 
             <p v-if="!hasLineage" class="text-sm text-muted-foreground">
-              {{ $t('Jei šios pareigybės darbą anksčiau dirbo kita pareigybė (pvz., ji buvo padalinta), susiek ją — jos nariai bus rodomi istorijoje.') }}
+              {{ $t('dutiables.lineage.link_hint') }}
             </p>
             <DutyLineageTimeline
               v-else

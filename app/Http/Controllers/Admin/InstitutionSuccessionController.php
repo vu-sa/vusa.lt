@@ -17,7 +17,7 @@ class InstitutionSuccessionController extends AdminController
         RelationLog::around($institution, 'predecessors', fn (): array => self::predecessorLabels($institution), fn () => $institution->predecessors()
             ->attach($request->predecessor()->getKey(), ['effective_on' => $request->validated('effective_on')]));
 
-        return back()->with('success', __('messages.linked'));
+        return back()->with('success', __('messages.history_updated'));
     }
 
     #[Authorize('update', 'institution')]
@@ -26,7 +26,7 @@ class InstitutionSuccessionController extends AdminController
         $link = $institution->predecessorLinks()->findOrFail($succession);
         RelationLog::around($institution, 'predecessors', fn (): array => self::predecessorLabels($institution), fn () => $link->delete());
 
-        return back()->with('success', __('messages.unlinked'));
+        return back()->with('success', __('messages.history_updated'));
     }
 
     /** @return list<string> */

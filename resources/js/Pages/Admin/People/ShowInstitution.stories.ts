@@ -443,13 +443,13 @@ export const Connected = meta.story({ tags: ['variant'], args: { state: 'connect
 
 export const Reorganised = meta.story({ tags: ['variant'], args: { state: 'reorganised' } });
 
-/** Unlinking says what changes before it happens. */
+/** Removing says what changes before it happens. */
 export const UnlinkPreviousInstitution = meta.story({
   tags: ['variant'],
   args: { state: 'reorganised' },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Atsieti: Chemijos studijų programos komitetas' }));
-    const dialog = await screen.findByRole('alertdialog', { name: 'Atsieti „Chemijos studijų programos komitetas“?' });
+    await userEvent.click(await canvas.findByRole('button', { name: 'Pašalinti iš istorijos: Chemijos studijų programos komitetas' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Pašalinti „Chemijos studijų programos komitetas“ iš istorijos?' });
     await waitFor(() => expect(dialog).toBeVisible());
   },
 });

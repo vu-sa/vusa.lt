@@ -1,8 +1,7 @@
 <template>
   <SheetForm
     :open
-    :title="$t('Susieti ankstesnę pareigybę')"
-    :save-label="$t('Susieti')"
+    :title="$t('dutiables.lineage.link')"
     :processing="form.processing"
     :dirty="!!choice"
     @update:open="open = $event"

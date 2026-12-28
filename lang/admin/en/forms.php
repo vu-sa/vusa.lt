@@ -214,7 +214,10 @@ return [
             'all_mimes' => 'Images must be in JPEG, PNG or WebP format.',
         ],
     ],
-    'unlink_title' => 'Unlink “:name”?',
+    'history_remove' => [
+        'action' => 'Remove from history',
+        'title' => 'Remove “:name” from the history?',
+    ],
     'change_summary' => [
         'changes' => 'What changes',
         'stays' => 'What stays the same',

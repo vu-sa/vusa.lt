@@ -238,7 +238,7 @@ const source = useDatabaseCollectionSource<Duty>({
     values: [
       { value: 'any', get label() { return $t('Su istorija'); } },
       { value: 'renamed', get label() { return $t('Pervadintos'); } },
-      { value: 'linked', get label() { return $t('Susietos su kitomis pareigybėmis'); } },
+      { value: 'linked', get label() { return $t('dutiables.lineage.filter'); } },
     ],
   }, {
     field: 'duty_type_id',

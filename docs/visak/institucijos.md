@@ -156,22 +156,24 @@ Bendras posėdis lieka redaguojamas, kol bent viena jo institucija nearchyvuota.
 ### Institucijos pertvarkymas {#pertvarkymas}
 
 Kai kelios institucijos tampa viena, viena padalijama į kelias ar jos darbą perima nauja, ankstesnė institucija lieka
-su savo nariais ir posėdžiais, o naujoji susiejama su ja. Jei keitėsi tik pavadinimas ar kuruojamos studijų programos,
+su savo nariais ir posėdžiais, o naujosios puslapyje nurodoma, kieno veiklą ji tęsia. Jei keitėsi tik pavadinimas ar kuruojamos studijų programos,
 naujos institucijos nereikia: pakeisk esamą.
 
 1. Sukurk naują instituciją, jei jos dar nėra.
 2. Pareigybes, kurias perima naujoji, perkelk į ją: pareigybės formoje pakeisk instituciją, pasirink
    **Institucija pertvarkyta** ir nurodyk datą **Nuo**. Buvę nariai lieka ankstesnėje institucijoje, žr.
    [Pareigybė pereina į kitą instituciją](/organizacija/pareigybiu-istorija#atskyrimas).
-3. Naujosios institucijos puslapyje spausk **Susieti ankstesnę instituciją**, pasirink ją ir datą **Nuo**. Jei
-   ankstesnių institucijų kelios, susiek kiekvieną.
+3. Naujosios institucijos puslapyje spausk **Nurodyti ankstesnę instituciją**, pasirink ją ir datą **Nuo**. Jei
+   ankstesnių institucijų kelios, nurodyk kiekvieną.
 4. Ankstesnę instituciją [archyvuok](#aktyvumas).
 
 Abiejų institucijų santraukoje atsiranda skiltis **Institucijos istorija**: **Perėmė iš** arba **Veiklą tęsia** ir data.
-Joje rodomos tik tos institucijos, kurių puslapį gali atverti. Susiejimas prieigos prie kitos institucijos nesuteikia, o
-jos nariai ir posėdžiai lieka jos puslapyje. Susieti ir atsieti gali tie, kurie gali redaguoti naująją instituciją ir
-matyti ankstesnę. **Atsieti** pirmiau paprašo patvirtinti ir pašalina tik ryšį: nariai, posėdžiai ir pareigybės
-nesikeičia.
+Joje rodomos tik tos institucijos, kurių puslapį gali atverti. Ankstesnės institucijos nariai ir posėdžiai lieka jos
+puslapyje. Istoriją keisti gali tie, kurie gali redaguoti naująją instituciją ir matyti ankstesnę. **Pašalinti iš
+istorijos** pirmiau paprašo patvirtinti; nariai, posėdžiai ir pareigybės nesikeičia.
+
+Istorija prieigos nesuteikia. Jei vienos institucijos nariai turi matyti kitos posėdžius, sukurk
+[ryšį](/sistema/rysiai).
 
 Archyvuotos institucijos viešas adresas nukreipia į veiklą tęsiančią instituciją, jei ji viena ir rodoma viešai. Kitu
 atveju puslapis nerandamas. Grąžinant iš archyvo instituciją, kurios veiklą tęsia kita, paprašoma patvirtinti.
@@ -180,7 +182,7 @@ atveju puslapis nerandamas. Grąžinant iš archyvo instituciją, kurios veiklą
 
 <ChangelogNote date="2026-12-28" title="Institucijos pertvarkymas">
 
-Naują instituciją galima susieti su ankstesnėmis, kurių veiklą ji tęsia.
+Naujos institucijos puslapyje galima nurodyti ankstesnes, kurių veiklą ji tęsia.
 
 </ChangelogNote>
 

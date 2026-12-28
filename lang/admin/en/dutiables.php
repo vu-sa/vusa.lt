@@ -265,6 +265,10 @@ return [
         'description' => 'Click the members\' photos to change a member\'s duty period or add a person.',
     ],
     'lineage' => [
+        'link' => 'Set previous duty',
+        'link_hint' => 'If another duty used to do this work (e.g. it was split), set it here – its members will show in the history.',
+        'already_linked' => 'This duty is already set for this date.',
+        'filter' => 'Took over or handed over work',
         'changes' => [
             'members' => 'The previous duty’s members will also show in this duty’s history.',
             'shown' => 'Both duties’ pages will show which one took over from the other and from when.',

@@ -2,7 +2,6 @@
   <SheetForm
     v-model:open="open"
     :title="$t('institutions.succession.link')"
-    :save-label="$t('Susieti')"
     :processing="form.processing"
     :dirty="institution !== null || form.isDirty"
     :disabled="!institution || !form.effective_on"

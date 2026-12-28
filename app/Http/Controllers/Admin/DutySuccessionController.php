@@ -25,7 +25,7 @@ class DutySuccessionController extends AdminController
         RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $duty->predecessors()
             ->attach($request->predecessor()->getKey(), ['effective_on' => $request->validated('effective_on')]));
 
-        return back()->with('success', __('Ankstesnė pareigybė susieta.'));
+        return back()->with('success', __('messages.history_updated'));
     }
 
     #[Authorize('update', 'duty')]
@@ -34,7 +34,7 @@ class DutySuccessionController extends AdminController
         $link = $duty->predecessorLinks()->findOrFail($succession);
         RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $link->delete());
 
-        return back()->with('success', __('Ankstesnė pareigybė atsieta.'));
+        return back()->with('success', __('messages.history_updated'));
     }
 
     public function splitHistory(SplitDutyHistoryRequest $request, Duty $duty, SplitDutyHistory $split): RedirectResponse

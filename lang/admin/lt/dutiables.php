@@ -265,6 +265,10 @@ return [
         'description' => 'Paspausk narių nuotraukas: ten keičiamas nario pareigų laikotarpis ir pridedamas naujas asmuo.',
     ],
     'lineage' => [
+        'link' => 'Nurodyti ankstesnę pareigybę',
+        'link_hint' => 'Jei šios pareigybės darbą anksčiau dirbo kita pareigybė (pvz., ji buvo padalinta), nurodyk ją – jos nariai bus rodomi istorijoje.',
+        'already_linked' => 'Ši pareigybė jau nurodyta šia data.',
+        'filter' => 'Perėmė ar perdavė darbą',
         'changes' => [
             'members' => 'Ankstesnės pareigybės nariai bus rodomi ir šios pareigybės istorijoje.',
             'shown' => 'Abiejų pareigybių puslapiuose matysis, kuri kurios darbą perėmė ir nuo kada.',

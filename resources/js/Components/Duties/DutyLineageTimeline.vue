@@ -36,12 +36,12 @@
               variant="ghost"
               voice="sentence"
               class="u-touch"
-              :aria-label="`${$t('Atsieti')}: ${linked.name}`"
+              :aria-label="`${$t('forms.history_remove.action')}: ${linked.name}`"
               data-testid="lineage-unlink"
               @click="unlinkTarget = linked"
             >
-              <Unlink class="size-4" aria-hidden="true" />
-              <span class="hidden sm:inline">{{ $t('Atsieti') }}</span>
+              <X class="size-4" aria-hidden="true" />
+              <span class="hidden sm:inline">{{ $t('forms.history_remove.action') }}</span>
             </Button>
           </span>
           <p
@@ -59,9 +59,9 @@
 
   <ConfirmDialog
     :open="unlinkTarget !== null"
-    :title="$t('forms.unlink_title', { name: unlinkTarget?.name ?? '' })"
+    :title="$t('forms.history_remove.title', { name: unlinkTarget?.name ?? '' })"
     :description="$t('dutiables.lineage.unlink_description')"
-    :confirm-label="$t('Atsieti')"
+    :confirm-label="$t('common.remove')"
     destructive
     @update:open="!$event && (unlinkTarget = null)"
     @confirm="confirmUnlink"
@@ -72,7 +72,7 @@
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Merge, Unlink } from '@lucide/vue';
+import { Merge, X } from '@lucide/vue';
 
 import { ConfirmDialog, DatedTimeline, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';

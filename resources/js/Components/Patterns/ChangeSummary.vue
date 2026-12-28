@@ -1,24 +1,25 @@
 <template>
-  <div class="space-y-4 rounded-md border border-border px-4 py-3 text-sm" data-slot="change-summary">
-    <section v-for="group in groups" :key="group.title">
-      <h3 class="text-sm font-semibold text-foreground">
-        {{ group.title }}
-      </h3>
-      <ul class="mt-1.5 space-y-1.5 text-muted-foreground">
-        <li v-for="item in group.items" :key="item" class="flex items-start gap-2">
-          <component :is="group.icon" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span class="min-w-0">{{ item }}</span>
-        </li>
-      </ul>
-    </section>
+  <div class="space-y-3" data-slot="change-summary">
+    <Alert v-for="group in groups" :key="group.title" :variant="group.variant" :icon="group.icon" role="note">
+      <AlertTitle>{{ group.title }}</AlertTitle>
+      <AlertDescription>
+        <ul class="list-disc space-y-1 pl-4">
+          <li v-for="item in group.items" :key="item">
+            {{ item }}
+          </li>
+        </ul>
+      </AlertDescription>
+    </Alert>
     <DocsLink v-if="docsHref" :href="docsHref" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ArrowRight, Equal } from '@lucide/vue';
+import { Equal, TriangleAlert } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
+
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 
 import DocsLink from './DocsLink.vue';
 
@@ -31,7 +32,7 @@ const props = defineProps<{
 }>();
 
 const groups = computed(() => [
-  { title: $t('forms.change_summary.changes'), icon: ArrowRight, items: props.changes },
-  { title: $t('forms.change_summary.stays'), icon: Equal, items: props.stays },
+  { title: $t('forms.change_summary.changes'), variant: 'attention' as const, icon: TriangleAlert, items: props.changes },
+  { title: $t('forms.change_summary.stays'), variant: 'default' as const, icon: Equal, items: props.stays },
 ]);
 </script>

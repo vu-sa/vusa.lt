@@ -12,7 +12,7 @@ import LinkInstitutionPredecessorSheet from './LinkInstitutionPredecessorSheet.v
  */
 const meta = preview.meta({
   ...sheetForm(),
-  ...overlayStory(LinkInstitutionPredecessorSheet, 'Susieti ankstesnę instituciją'),
+  ...overlayStory(LinkInstitutionPredecessorSheet, 'Nurodyti ankstesnę instituciją'),
   title: 'Admin/Institutions/Link previous institution',
   component: LinkInstitutionPredecessorSheet,
   globals: { surface: 'admin' },
@@ -25,7 +25,7 @@ export const Empty = meta.story({
   play: async (context) => {
     await openOverlay(context);
     if (inDocsFrame()) return;
-    await expect(screen.getByRole('button', { name: 'Susieti' })).toBeDisabled();
+    await expect(screen.getByRole('button', { name: 'Išsaugoti' })).toBeDisabled();
   },
 });
 
