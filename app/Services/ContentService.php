@@ -41,6 +41,7 @@ class ContentService
         // Track processed IDs and final positions to detect sibling shifts from insertions.
         $handledIds = [];
         $newOrderById = [];
+        $isEdited = false;
 
         foreach ($contentParts as $index => $partData) {
             if (is_null($partData)) {
@@ -73,6 +74,7 @@ class ContentService
                 $part->options = $partData['options'] ?? null;
                 $part->order = $index;
                 $part->save();
+                $isEdited = $isEdited || $part->wasChanged();
 
                 $handledIds[] = $id;
                 $newOrderById[$id] = $index;
@@ -84,6 +86,7 @@ class ContentService
                     'options' => $partData['options'] ?? null,
                     'order' => $index,
                 ]);
+                $isEdited = true;
             }
         }
 
@@ -97,11 +100,23 @@ class ContentService
             // and fires no model events, so removed blocks would never reach
             // the activity log. Volume here is a handful of rows per save.
             $content->parts()->whereIn('id', $idsToDelete)->get()->each->delete();
+            $isEdited = true;
+        }
+
+        if ($isEdited) {
+            $this->touchEdited($content);
         }
 
         $this->logReorderIfChanged($content, $originalOrderById, $newOrderById);
 
         return $content->fresh('parts');
+    }
+
+    /** Not Content::owner(): a homepage edit is no edit of the tenant. */
+    private function touchEdited(Content $content): void
+    {
+        $content->touch();
+        ($content->news ?? $content->page ?? $content->tenantHomepageContent)?->touch();
     }
 
     /**
