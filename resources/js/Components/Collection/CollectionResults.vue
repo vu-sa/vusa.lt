@@ -416,7 +416,14 @@ import {
   TABLE_ROW_PENDING_CLASS,
 } from './rowList';
 import TableFrame from './TableFrame.vue';
-import { fixedColumnWidthRem, MIN_COLUMN_WIDTH, tableMinWidth } from './tableWidth';
+import {
+  columnWidthRem,
+  fixedColumnWidthRem,
+  MIN_COLUMN_WIDTH,
+  rebalancedWidths,
+  tableMinWidth,
+  type MeasuredColumn,
+} from './tableWidth';
 import type { CollectionColumn } from './types';
 import { useActionsColumn } from './useActionsColumn';
 
@@ -570,33 +577,23 @@ const hasCustomWidths = computed(() => Object.keys(columnWidths.value).length > 
 const visibleColumns = computed(() =>
   props.columns.filter((column) => table.getColumn(column.key)?.getIsVisible() ?? true),
 );
-/** With only fixed columns the browser would stretch every one, the checkbox and actions columns too. */
+/** When every column has a width the browser would stretch them all, the checkbox and actions columns too. */
 const stretchedColumn = computed(() =>
   visibleColumns.value.every(
     (column) =>
-      columnWidths.value[column.key] === undefined &&
+      columnWidths.value[column.key] !== undefined ||
       fixedColumnWidthRem(column.class) !== undefined,
   )
     ? visibleColumns.value[0]?.key
     : undefined,
 );
-const tableStyle = computed(() => {
-  const visible = visibleColumns.value;
-  const widths = columnWidths.value;
-  const minWidth = tableMinWidth(visible, {
+const tableStyle = computed(() => ({
+  minWidth: tableMinWidth(visibleColumns.value, {
     selectable: props.selectable,
     actionsWidth: hasRowActions.value ? actionsWidth.value : undefined,
-    widths,
-  });
-  const allSized =
-    visible.some((column) => widths[column.key] !== undefined) &&
-    visible.every(
-      (column) =>
-        widths[column.key] !== undefined || fixedColumnWidthRem(column.class) !== undefined,
-    );
-
-  return { minWidth, width: allSized ? minWidth : undefined };
-});
+    widths: columnWidths.value,
+  }),
+}));
 
 function headerStyle(id: string): { width: string } | undefined {
   if (!props.tableFixed) return;
@@ -607,7 +604,12 @@ function headerStyle(id: string): { width: string } | undefined {
 }
 
 const focusedWidth = ref<{ id: string; width: number } | null>(null);
-let drag: { id: string; pointer: number; x: number; width: number } | null = null;
+interface ResizeStart {
+  columns: MeasuredColumn[];
+  available: number;
+}
+let drag: { id: string; pointer: number; x: number; width: number; start: ResizeStart } | null =
+  null;
 
 function renderedWidth(event: Event): number {
   return Math.max(
@@ -616,38 +618,40 @@ function renderedWidth(event: Event): number {
   );
 }
 
-function resizeColumn(id: string, width: number): void {
-  width = Math.max(MIN_COLUMN_WIDTH, Math.round(width));
-  if (focusedWidth.value?.id === id) focusedWidth.value.width = width;
-  table.setColumnSizing((current) => ({ ...current, [id]: width }));
-}
-
-/** Columns sharing the table's spare width absorb every change, so the dragged edge would trail the pointer. */
-function holdFlexibleColumns(event: Event): void {
+/** The widths on screen, and the room the resizable columns share. */
+function measureColumns(event: Event): ResizeStart {
   const heads = (event.currentTarget as HTMLElement).closest('tr')?.children;
-  const held = table.getVisibleLeafColumns().flatMap(({ id }, index) => {
+  const start: ResizeStart = { columns: [], available: tableEl.value?.clientWidth ?? 0 };
+  table.getVisibleLeafColumns().forEach(({ id }, index) => {
+    const width = heads?.[index]?.getBoundingClientRect().width ?? 0;
     const config = columnOf(id);
-    const isFlexible =
-      id === stretchedColumn.value || fixedColumnWidthRem(config?.class) === undefined;
-
-    return config && isFlexible && heads?.[index] && columnWidths.value[id] === undefined
-      ? [{ id, head: heads[index] }]
-      : [];
+    if (config) {
+      start.columns.push({ id, width, natural: columnWidthRem(config.class) * 16 });
+    } else {
+      start.available -= width;
+    }
   });
 
-  if (held.length > 0) {
-    const widths = Object.fromEntries(
-      held.map(({ id, head }) => [id, Math.round(head.getBoundingClientRect().width)]),
-    );
-    table.setColumnSizing((current) => ({ ...widths, ...current }));
-  }
+  return start;
+}
+
+function resizeColumn(id: string, width: number, { columns, available }: ResizeStart): void {
+  const widths = rebalancedWidths(columns, id, width, available);
+  if (focusedWidth.value?.id === id) focusedWidth.value.width = widths[id]!;
+  table.setColumnSizing((current) => ({ ...current, ...widths }));
 }
 
 function startResize(event: PointerEvent, id: string): void {
   if (!event.isPrimary || event.button !== 0) return;
   const handle = event.currentTarget as HTMLElement;
   handle.setPointerCapture(event.pointerId);
-  drag = { id, pointer: event.pointerId, x: event.clientX, width: renderedWidth(event) };
+  drag = {
+    id,
+    pointer: event.pointerId,
+    x: event.clientX,
+    width: renderedWidth(event),
+    start: measureColumns(event),
+  };
 }
 
 function moveResize(event: PointerEvent): void {
@@ -657,14 +661,11 @@ function moveResize(event: PointerEvent): void {
     (drag.x === event.clientX && columnWidths.value[drag.id] === undefined)
   )
     return;
-  holdFlexibleColumns(event);
-  resizeColumn(drag.id, drag.width + event.clientX - drag.x);
+  resizeColumn(drag.id, drag.width + event.clientX - drag.x, drag.start);
 }
 
 function resizeWithKey(event: KeyboardEvent, id: string, delta: number): void {
-  const width = columnWidths.value[id] ?? renderedWidth(event);
-  holdFlexibleColumns(event);
-  resizeColumn(id, width + delta);
+  resizeColumn(id, renderedWidth(event) + delta, measureColumns(event));
 }
 
 async function resetWidth(event: MouseEvent, id: string): Promise<void> {

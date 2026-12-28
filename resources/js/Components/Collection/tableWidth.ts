@@ -39,3 +39,59 @@ export function tableMinWidth(
   ];
   return parts.length === 1 ? base : `calc(${parts.join(' + ')})`;
 }
+
+export interface MeasuredColumn {
+  id: string;
+  width: number;
+  /** The width its class gives it, below which it gives nothing back. */
+  natural: number;
+}
+
+/** Splits a whole number of pixels in proportion to the weights, losing none to rounding. */
+function split(total: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let passed = 0;
+  let given = 0;
+
+  return weights.map((weight) => {
+    passed += weight;
+    const share = Math.round((total * passed) / sum) - given;
+    given += share;
+    return share;
+  });
+}
+
+/**
+ * Every column's width once `id` is set to `width`. The columns after it take the space it frees in
+ * `available` and give back what they have above their natural width before the table scrolls, so the
+ * dragged edge follows the pointer. For the last column those before it do.
+ */
+export function rebalancedWidths(
+  start: readonly MeasuredColumn[],
+  id: string,
+  width: number,
+  available: number,
+): Record<string, number> {
+  const index = start.findIndex((column) => column.id === id);
+  const next = Object.fromEntries(start.map((column) => [column.id, Math.round(column.width)]));
+  next[id] = Math.max(MIN_COLUMN_WIDTH, Math.round(width));
+
+  const after = start.slice(index + 1);
+  const others = after.length > 0 ? after : start.slice(0, index);
+  const used = Object.values(next).reduce((sum, value) => sum + value, 0);
+  const spare = Math.floor(available) - used;
+  const weights = others.map((column) =>
+    spare > 0 ? column.width : Math.max(0, next[column.id]! - column.natural),
+  );
+  const room = weights.reduce((sum, weight) => sum + weight, 0);
+  // Widening gives way only as far as this column grew, so a table that already scrolls stays as it is.
+  const grown = Math.max(0, next[id] - Math.round(start[index]?.width ?? 0));
+  const change = spare > 0 ? spare : -Math.min(-spare, room, grown);
+  if (change === 0 || room === 0) return next;
+
+  split(change, weights).forEach((share, position) => {
+    next[others[position]!.id]! += share;
+  });
+
+  return next;
+}
