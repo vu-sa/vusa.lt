@@ -1,5 +1,5 @@
 import { exec } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -172,8 +172,17 @@ export async function main(args = process.argv.slice(2)) {
       `New/increased (${entry.current} vs ${entry.baseline}): ${entry.fingerprint}\n  ${locations.get(entry.fingerprint).join('\n  ')}`,
     );
   }
-  if (changes.increased.length && !(args.includes('--update') && args.includes('--allow-increase')))
+  if (
+    changes.increased.length &&
+    !(args.includes('--update') && args.includes('--allow-increase'))
+  ) {
+    if (!existsSync(new URL('../resources/js/Types/components.d.ts', import.meta.url))) {
+      console.error(
+        'components.d.ts is missing, so auto-imported icons have no types: run `npx vp run build` first.',
+      );
+    }
     return 1;
+  }
   const total = diagnostics.length;
   if (args.includes('--update')) {
     writeFileSync(

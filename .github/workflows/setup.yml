@@ -94,6 +94,7 @@ jobs:
           path: |
             public/build
             bootstrap/icons
+            resources/js/Types/components.d.ts
             vendor.tar.gz
           retention-days: 1
         # Note: public/build contains development build (no secrets)

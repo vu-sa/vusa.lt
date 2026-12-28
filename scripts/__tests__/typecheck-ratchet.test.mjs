@@ -8,7 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { compare, fingerprint, main, parse } from '../typecheck-ratchet.mjs';
 
 vi.mock('node:child_process', () => ({ exec: vi.fn() }));
-vi.mock('node:fs', () => ({ readFileSync: vi.fn(), writeFileSync: vi.fn() }));
+vi.mock('node:fs', () => ({
+  existsSync: vi.fn(() => true),
+  readFileSync: vi.fn(),
+  writeFileSync: vi.fn(),
+}));
 
 describe('typecheck ratchet', () => {
   it('parses diagnostics and keeps indented continuation lines with their message', () => {
