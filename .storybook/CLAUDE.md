@@ -42,7 +42,7 @@ Start from this set and skip what doesn't apply: `Default`, `Empty`, `Loading`, 
 | `Public/` | `{ surface: 'public' }` | The same for `vusa.lt`, with its own building blocks first |
 
 - Titles are `<root>/<group>/<entry>` in sentence case. Entries ending in `list` or `form` get that icon. At most 12 entries per group and 12 visible stories per file; split a group by subject, never with a third level.
-- `Admin/Processes` holds work that crosses people or pages, one collection per process: it composes the real pages from their own stories (`meta.input.render`) with one shared fixture and the `@/mocks/processStep` strip, main path only.
+- `Admin/Processes` holds work that crosses people or pages, one collection per process: it composes the real pages from their own stories (`meta.input.render`) with one shared fixture and the `@/mocks/processStep` strip, main path only. Its story ids are step ids of a guide page in `docs/darbu-eigos/`, which names it in `story:`; it may leave steps out (`tests/Feature/Docs/DocProcessContractTest.php`).
 - Statistics stories use `@/mocks/statisticsFixtures`.
 - The Surface select shows on `Shared/` stories only, so pin the surface in every other meta. A single story may override it to show the other surface (RuledGrid's admin story).
 

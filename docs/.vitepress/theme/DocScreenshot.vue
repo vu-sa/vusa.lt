@@ -1,6 +1,7 @@
 <template>
   <figure v-if="!missing" :class="['doc-screenshot', { 'doc-screenshot--narrow': narrow, 'doc-screenshot--phone': phone }]">
     <img
+      ref="image"
       :src="withBase(`/screenshots/${locale}/${name}.png`)"
       :alt
       loading="lazy"
@@ -15,7 +16,7 @@
 
 <script setup lang="ts">
 import { withBase, useData } from 'vitepress'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 
 // Frames come from the browser tests (tests/Browser/README.md "Docs screenshots") and are never
 // committed, so a missing one hides rather than showing a broken image.
@@ -33,6 +34,14 @@ defineProps<{
 const { localeIndex } = useData()
 const locale = computed(() => (localeIndex.value === 'en' ? 'en' : 'lt'))
 const missing = ref(false)
+const image = useTemplateRef('image')
+
+// The server-rendered image can fail before Vue listens for its error.
+onMounted(() => {
+  if (image.value?.complete && image.value.naturalWidth === 0 && image.value.currentSrc) {
+    missing.value = true
+  }
+})
 </script>
 
 <style scoped>

@@ -406,7 +406,8 @@ Abi institucijos vienoje vietoje mato, kur klausimas jau svarstytas, kas jį sva
 Dalis **Klausimo kelias** yra klausimo puslapio viršuje ir abiejose institucijose atrodo taip pat. Joje iš eilės
 surašytos klausimą svarstančios institucijos, o prie kiekvienos – sprendimas ir posėdžio data arba būsena,
 pavyzdžiui, **Laukia svarstymo**. Šalia pavadinimo matyti institucijos nariai: paspaudus nuotraukas, atsiveria
-jų sąrašas. Kitos institucijos klausimą atverti gali tik tie, kas turi prieigą prie jo posėdžio.
+jų sąrašas. Kitos institucijos klausimą atverti gali tik tie, kas turi prieigą prie jo posėdžio. Kad perdavusi
+institucija matytų rezultatą, ryšys turi būti [abipusis](/sistema/rysiai#perduodami-klausimai).
 
 #### Laukiančio klausimo puslapis {#laukiancio-puslapis}
 

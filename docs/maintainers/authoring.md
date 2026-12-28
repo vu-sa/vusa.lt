@@ -50,15 +50,22 @@ Tik toms dalims gali pridėti `tests`. Patikrinęs visą parašytą puslapį, pa
 ---
 title: Atlikti konkretų darbą
 doc_status: draft
+walkthrough: tests/Browser/Walkthroughs/PavyzdysWalkthroughTest.php
 ---
 
 # Atlikti konkretų darbą
 
-## Kada pradėti ir kokios prieigos reikia
-## Žingsniai
-## Rezultatas
-## Jei nepavyko
+## Kada pradėti {#pries-pradedant}
+## Žingsniai {#zingsniai}
+### 1. Pirmas veiksmas {#first-step}
+## Rezultatas {#rezultatas}
+## Jei nepavyko {#jei-nepavyko}
 ```
+
+Puslapis dedamas į `docs/darbu-eigos/` ir pats nustato žingsnius. Jo `walkthrough` testas kiekvienam žingsniui
+kviečia `walkthroughStep($page, 'eiga', 'first-step', 'Užrašas ekrane')`: patikrina užrašą ir nufotografuoja
+`<DocScreenshot name="eiga-first-step" … />`. Tas užrašas žingsnio tekste rašomas **pusjuodžiu**. Jei yra ir
+„Storybook“ eiga, ji nurodoma lauke `story` ir naudoja tuos pačius žingsnių id. Nesutapimus randa `DocProcessContractTest`.
 
 Taisykles ir teisių lenteles susiek su autoritetingu skilties gidu. Jei puslapis aprašo
 testuojamą funkciją, nurodyk įrodymų failus `tests` lauke.

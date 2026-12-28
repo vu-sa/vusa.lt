@@ -22,8 +22,8 @@ import pendingPage from './ShowPendingAgendaItem.stories';
 
 /**
  * One professor on the way from a faculty commission to the central one. Read the steps in order: each is the real
- * screen as the person named above it sees it. The data is made up, so the tests, not these stories, prove that the
- * server passes the item on.
+ * screen as the person named above it sees it. The data is made up, so the walkthrough of the same steps, not these
+ * stories, proves that the server passes the item on.
  */
 const meta = preview.meta({
   title: 'Admin/Processes/Agenda item handoff',
@@ -33,7 +33,7 @@ const meta = preview.meta({
     controls: { disable: true },
     docs: { story: { inline: false, height: '720px' } },
   },
-  decorators: [processSteps('admin-processes-agenda-item-handoff', [
+  decorators: [processSteps('admin-processes-agenda-item-handoff', 'perduotas-klausimas', [
     { id: 'relationship-set-up', title: 'The relationship passes items on', who: 'Administrator' },
     { id: 'accepted-at-the-faculty', title: 'The faculty accepts the professor', who: 'Faculty representative' },
     { id: 'confirmed-at-the-faculty', title: 'Confirming passes the item on', who: 'Faculty representative' },

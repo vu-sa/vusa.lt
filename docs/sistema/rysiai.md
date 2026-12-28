@@ -86,7 +86,7 @@ Ryšys gali ne tik atverti posėdžius, bet ir perduoti priimtus klausimus. Klau
 institucijos, kurios posėdžiai matomi, į tą, kuri juos mato: jei Centrinė priėmimo komisija mato
 fakulteto komisijos posėdžius, fakultete priimtas ir [patvirtintas](/visak/darbotvarkes-klausimai#patvirtinimas) klausimas lauks svarstymo
 Centrinėje komisijoje.
-**Abipusis ryšys** šios krypties nekeičia.
+**Abipusis ryšys** šios krypties nekeičia, bet leidžia perdavusiai institucijai matyti, kuo klausimas baigėsi.
 
 Perduoti galima tik [klausimus pagal šabloną](/visak/darbotvarkes-klausimai#sablonai). Ryšio formos dalyje
 **Perduodami klausimai** pažymimas šablonas ir, jei reikia, pareigos. Nepažymėjus jokių pareigų,

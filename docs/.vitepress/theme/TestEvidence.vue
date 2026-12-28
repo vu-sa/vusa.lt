@@ -1,12 +1,12 @@
 <template>
-  <details v-if="tests.length > 0" class="test-evidence">
-    <summary>Testų nuorodos ({{ tests.length }})</summary>
-    <p>Šie testai tikrina atskiras elgsenos dalis. Jie nepakeičia turinio peržiūros.</p>
+  <details v-if="count > 0" class="test-evidence">
+    <summary>Kūrėjams ({{ count }})</summary>
+    <p>Šie failai tikrina ar parodo atskiras elgsenos dalis. Jie nepakeičia turinio peržiūros.</p>
     <template v-for="group in groups" :key="group.label">
-      <p v-if="group.tests.length > 0" class="test-evidence__group">{{ group.label }}</p>
-      <ul v-if="group.tests.length > 0">
-        <li v-for="test in group.tests" :key="test">
-          <a :href="`${repository}/blob/main/${test}`" target="_blank" rel="noopener">{{ test }}</a>
+      <p class="test-evidence__group">{{ group.label }}</p>
+      <ul>
+        <li v-for="file in group.files" :key="file">
+          <a :href="`${repository}/blob/main/${file}`" target="_blank" rel="noopener">{{ file }}</a>
         </li>
       </ul>
     </template>
@@ -21,20 +21,22 @@ const repository = 'https://github.com/vu-sa/vusa.lt'
 
 const { frontmatter } = useData()
 
-const tests = computed<string[]>(() => {
-  const value = frontmatter.value.tests
-
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
-})
-
+const paths = (field: string): string[] => [frontmatter.value[field] ?? []].flat().filter((item): item is string => typeof item === 'string')
 const isBrowserTest = (test: string) => test.startsWith('tests/Browser/')
 
-const groups = computed(() => [
-  { label: 'Serveris – taisyklės ir teisės', tests: tests.value.filter(test => test.startsWith('tests/') && !isBrowserTest(test)) },
-  { label: 'Sąsaja – ką rodo ir leidžia ekranas', tests: tests.value.filter(test => test.startsWith('resources/js/')) },
-  { label: 'Naršyklė – kaip veikia tikrame ekrane', tests: tests.value.filter(isBrowserTest) },
-])
+const groups = computed(() => {
+  const tests = paths('tests')
 
+  return [
+    { label: 'Eiga tikruose ekranuose – daro šio puslapio nuotraukas', files: paths('walkthrough') },
+    { label: 'Eiga „Storybook“ – išgalvoti duomenys', files: paths('story') },
+    { label: 'Serveris – taisyklės ir teisės', files: tests.filter(test => test.startsWith('tests/') && !isBrowserTest(test)) },
+    { label: 'Sąsaja – ką rodo ir leidžia ekranas', files: tests.filter(test => test.startsWith('resources/js/')) },
+    { label: 'Naršyklė – kaip veikia tikrame ekrane', files: tests.filter(isBrowserTest) },
+  ].filter(group => group.files.length > 0)
+})
+
+const count = computed(() => groups.value.reduce((total, group) => total + group.files.length, 0))
 </script>
 
 <style scoped>
