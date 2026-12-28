@@ -109,7 +109,7 @@ Užklausos puslapyje:
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Nauja užklausa**: pateikus užklausą, pranešimą gauna platformos administratoriai (Super Admin), nepriklausomai nuo matomumo. Visiems prisijungusiems nariams apie viešas užklausas nepranešama.
+- **Nauja užklausa**: pateikus užklausą, pranešimą gauna platformos administratoriai (superadministratoriai), nepriklausomai nuo matomumo. Visiems prisijungusiems nariams apie viešas užklausas nepranešama.
 - **Būsenos pasikeitimas**: administratoriui pakeitus užklausos būseną, pranešimą gauna autorius ir susiję žmonės (išskyrus tą, kuris būseną pakeitė).
 - **Priskyrimas ir pridėjimas**: naujai priskirtas atsakingas asmuo ir pridėtas susijęs žmogus gauna po pranešimą su nuoroda į užklausą. Administratorius, jau gavęs pranešimą apie naują užklausą, antro negauna.
 - Kaip gauti kiekvieną iš šių pranešimų (laiškas iškart, suvestinėje ar be laiško), pasirenkama **Pranešimų nustatymuose**, skiltyje *Sistema*.

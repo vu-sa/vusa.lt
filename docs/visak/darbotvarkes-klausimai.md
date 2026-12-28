@@ -120,7 +120,7 @@ ir tokiais atvejais. Svarbu saugoti tik darbui būtiną asmeninę informaciją.
 
 Visą klausimą Mano VU SA ir toliau gali skaityti institucijos nariai, turintys prieigą pagal
 posėdžio datą, atitinkamos apimties studentų atstovai ir koordinatoriai, prieigą per institucijų
-ryšius turintys nariai bei super administratorius. Vien prisijungti neužtenka. Klausimo pakeitimų istorija taip pat neatskleidžiama be vidaus prieigos. Turint teisę matyti
+ryšius turintys nariai bei superadministratorius. Vien prisijungti neužtenka. Klausimo pakeitimų istorija taip pat neatskleidžiama be vidaus prieigos. Turint teisę matyti
 tik viešą posėdį, klausimo puslapyje taip pat rodoma tik vieša eilutė. Matomumą gali keisti tie
 patys asmenys, kurie gali redaguoti klausimą.
 

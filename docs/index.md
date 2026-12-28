@@ -10,7 +10,7 @@ hero:
   actions:
     - theme: brand
       text: Peržiūrėk
-      link: /ivadas
+      link: /darbai
     - theme: alt
       text: Atsisiųsti PDF
       link: /gidas/vusa-lt-gidas.pdf

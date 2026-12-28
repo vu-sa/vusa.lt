@@ -94,11 +94,11 @@ išsaugomo laikotarpio nuotrauka, o jei jos nebuvo – prijungiamo laikotarpio n
 
 Siekiant apsaugoti narių paskyras nuo netyčinio ar piktavališko perėmimo, sistemoje galioja griežtos taisyklės:
 
-- **Vardo keitimas**: nario vardą ir pavardę gali pakeisti tik Superadministratorius. Pats narys
+- **Vardo keitimas**: nario vardą ir pavardę gali pakeisti tik superadministratorius. Pats narys
   savo vardo pakeisti negali – reikia kreiptis į administratorių
   ([Paskyra ir prieiga](/mano/paskyra-ir-prieiga#profilis)).
 - **El. pašto keitimas**: prisijungimo el. paštas savo paskyros formoje užrakintas. Jį keičia
-  Superadministratorius arba atitinkamą nario administravimo prieigą turintis koordinatorius. Padalinio koordinatorius kito nario el. paštą gali pakeisti tik tuo atveju,
+  superadministratorius arba atitinkamą nario administravimo prieigą turintis koordinatorius. Padalinio koordinatorius kito nario el. paštą gali pakeisti tik tuo atveju,
   jei visi šio nario padaliniai (įskaitant tuos, kuriuose jis ėjo pareigas anksčiau) įeina į koordinatoriaus administruojamus
   padalinius ir narys neturi tiesioginių atsakomybių. Jei narys kada nors ėjo pareigas kitame padalinyje,
   laukelis rodomas su spyna ir paaiškinimu, kad tapatybė apsaugota.
@@ -164,7 +164,7 @@ Profilis suskirstytas į skirtukus:
    - *Buvusios pareigos* – visa istorinė asmens veikla VU SA.
    - Mygtukas **Pridėti pareigybę** atidaro [pareigybės pasirinkimo langą](/organizacija/pareigybes#priskirti-nari), kuriame pasirenkama pareigybė ir pareigų datos, o kuratoriams – ir studijų programa.
 2. **Prieiga** (matoma superadministratoriui arba kai narys pats yra superadministratorius):
-   - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik Superadministratorius; prieš išsaugant prašoma patvirtinti.
+   - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik superadministratorius; prieš išsaugant prašoma patvirtinti.
    - Kitas teises narys gauna per savo pareigybių atsakomybes. Anksčiau tiesiogiai paskyrai suteiktos atsakomybės matomos ir atimamos [atsakomybės skirtuke „Kam suteikta“](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 3. **Užduotys**:
    - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos.
@@ -174,7 +174,7 @@ abiejuose veiklos žurnaluose. Kol pareigos neprasidėjo, jas žurnale mato pats
 instituciją. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
 
 Per meniu **⋯** profilio viršuje pasiekiami veiksmai: **Redaguoti**, laikotarpių tvarkyklė,
-**Generuoti naują slaptažodį** (tik Superadministratoriui) ir **Ištrinti narį**.
+**Generuoti naują slaptažodį** (tik superadministratoriui) ir **Ištrinti narį**.
 **Pridėti pareigybę** yra pagrindinis profilio veiksmas.
 
 ### Naujo nario sukūrimas {#kurimas}

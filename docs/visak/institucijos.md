@@ -140,7 +140,7 @@ Nebeveikianti institucija archyvuojama iš meniu **⋯** arba formos apačioje. 
   ir *ex officio* pareigoms, kurios iš šios institucijos gaunamos kitur;
 - neatliktos jos užduotys atšaukiamos, naujų nekuriama;
 - jos viešas kontaktų puslapis nebepasiekiamas, ji neberodoma viešuose sąrašuose ir paieškoje. Posėdžių viešumas
-  priklauso nuo [jų nustatymų](/sistema/nustatymai#atstovavimas);
+  priklauso nuo [jų nustatymų](/sistema/nustatymai#posedziai);
 - jos pareigybės taip pat tampa tik skaitomos, o puslapyje neberodoma, kas instituciją koordinuoja;
 - laikotarpiai, posėdžiai, failai ir komentarai lieka matomi.
 
@@ -546,7 +546,7 @@ Kuo sekretorius skiriasi nuo koordinatoriaus, aprašyta [ViSAK](/visak/#koordina
 ### Pareigybės
 
 Pareigybės ir jų nariai rodomi skirtuke **Santrauka**, o kai pareigybių yra keturios ar daugiau – atskirame
-skirtuke **Pareigybės**. Eilutėje matyti, kiek vietų užimta, ir pareigybės el. paštas; nariai
+skirtuke **Pareigybės**. Eilutėje matyti pareigybės el. paštas ir, jei įrašytas vietų skaičius, kiek vietų užimta; nariai
 rodomi nuotraukomis. Jei jau paskirtas kitas narys, redaguoti galintys mato ir jo vardą bei pareigų pradžią. Paspaudus nuotraukas atsiveria narių sąrašas su datomis, nuo kada jie eina
 pareigas; ten redaguoti galintys gali pakeisti nario pareigų laikotarpį arba **Pridėti asmenį**.
 Asmenį pridėti galima ir eilutės veiksmu. Pirmą kartą atvėrus puslapį, redaguoti galintiems
@@ -582,7 +582,7 @@ visų pranešimų nutildymas ir siuntimo kanalų pasirinkimai.
   institucijos neskaičiuojamos. Todėl trumpinys turėtų nurodyti ir padalinį (pvz., „VU TF SPK“, ne „SPK“).
 - Jei redaguojama institucija, kurios pavadinimas ar trumpinys sutampa su kitos, išsaugoti pavyks tik
   juos pakeitus.
-- **Padalinio** vėliau pakeisti negalima (išskyrus super administratorių).
+- **Padalinio** vėliau pakeisti negalima (išskyrus superadministratorių).
 
 #### Viešas adresas {#adresas}
 

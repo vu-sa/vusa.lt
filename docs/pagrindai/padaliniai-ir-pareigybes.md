@@ -28,7 +28,7 @@ Platformos struktūra sudaryta iš keturių grandžių:
    arba pati VU SA struktūrinė dalis.
 3. **Pareigybė** – konkreti vieta institucijoje (pvz., padalinio pirmininkas, komunikacijos
    koordinatorius, kuratorius, studentų atstovas taryboje ar studijų programos komitete). Pareigybė turi
-   numatytą vietų skaičių, tipus ir jai suteiktas atsakomybes.
+   tipus ir jai suteiktas atsakomybes.
 4. **Pareigybės laikotarpis** – kas ir kada eina šias pareigas: konkretus žmogus su
    pradžios ir pabaigos datomis.
 
