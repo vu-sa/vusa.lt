@@ -837,7 +837,7 @@ test('a digest leaves out meetings deleted or closed to the recipient since they
             'user_id' => $reader->id,
             'notification_class' => MeetingCreatedNotification::class,
             'category' => 'meeting',
-            'data' => (new MeetingCreatedNotification($meeting->load('institutions')))->toArray($reader),
+            'data' => new MeetingCreatedNotification($meeting->load('institutions'))->toArray($reader),
         ])->forceFill(['created_at' => now()->subDays(2)])->saveQuietly();
     }
     Mail::fake();

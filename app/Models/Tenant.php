@@ -36,6 +36,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property bool $goals_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Banner> $banners
  * @property-read Collection<int, Calendar> $calendar
  * @property-read Collection<int, Duty> $duties

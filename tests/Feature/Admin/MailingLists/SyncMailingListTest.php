@@ -177,9 +177,8 @@ test('throttling stops the sync instead of trying every address', function (): v
     mailingListEmailSource($this->list, 'first@vusa.lt');
     mailingListEmailSource($this->list, 'second@vusa.lt');
 
-    expect(fn () => app(SyncMailingList::class)->apply($this->list))->toThrow(MailmanException::class);
-
-    expect(Http::recorded(fn (Request $request) => $request->method() === 'POST'))->toHaveCount(1);
+    expect(fn () => app(SyncMailingList::class)->apply($this->list))->toThrow(MailmanException::class)
+        ->and(Http::recorded(fn (Request $request) => $request->method() === 'POST'))->toHaveCount(1);
 });
 
 test('a later sync restores delivery settings even when membership already matches', function (): void {

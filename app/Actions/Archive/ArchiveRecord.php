@@ -18,12 +18,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Enums\ActivityEvent;
 
-final class ArchiveRecord
+final readonly class ArchiveRecord
 {
     public function __construct(
-        private readonly InstitutionDeactivationService $deactivation,
-        private readonly DutyAssignmentService $assignments,
-        private readonly ManualTaskHandler $tasks,
+        private InstitutionDeactivationService $deactivation,
+        private DutyAssignmentService $assignments,
+        private ManualTaskHandler $tasks,
     ) {}
 
     public function execute(Model&Archivable $record, User $actor): void

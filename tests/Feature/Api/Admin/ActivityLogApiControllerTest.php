@@ -457,7 +457,7 @@ describe('holders whose term has not started', function (): void {
             ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'duty', 'subjectId' => $this->duty->id]))
             ->assertOk()->json('data'))->where('subject.type', 'dutiable')->pluck('subject.label')->all();
 
-        expect($entries($this->reader))->toBe([])
+        expect($entries($this->reader))->toBeEmpty()
             ->and($entries($this->admin))->toBe(['Būsimas Narys']);
 
         $this->travelTo(today()->addMonth()->addHour());

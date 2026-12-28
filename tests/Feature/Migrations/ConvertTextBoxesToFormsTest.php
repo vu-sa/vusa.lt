@@ -168,7 +168,7 @@ test('converts standalone and trashed owners and keeps multiple boxes separate',
     textBoxConversionMigration()->up();
 
     $formIds = array_map(formIdForConvertedBox(...), $boxes);
-    expect(array_unique($formIds))->toHaveCount(count($boxes))
+    expect(array_unique($formIds))->toHaveSameSize($boxes)
         ->and(Form::query()->whereKey($formIds)->pluck('tenant_id')->unique()->all())->toBe([$tenant->id])
         ->and(Form::findOrFail(formIdForConvertedBox($pageBox))->getTranslation('name', 'lt'))->toBe('Fallback title')
         ->and(Form::findOrFail(formIdForConvertedBox($homeBox))->getTranslation('name', 'lt'))->toBe($tenant->fullname);
@@ -211,9 +211,8 @@ test('refuses to migrate an ownerless box with answers', function (): void {
     insertLegacyTextBoxAnswer($box, 'An answer without a content owner');
     $formCount = DB::table('forms')->count();
 
-    expect(fn () => textBoxConversionMigration()->up())->toThrow(RuntimeException::class, 'has no owner');
-
-    expect(DB::table('forms')->count())->toBe($formCount)
+    expect(fn () => textBoxConversionMigration()->up())->toThrow(RuntimeException::class, 'has no owner')
+        ->and(DB::table('forms')->count())->toBe($formCount)
         ->and(DB::table('content_parts')->find($box)->type)->toBe('text-box')
         ->and(DB::table('text_box_submissions')->where('content_part_id', $box)->count())->toBe(1);
 });
@@ -227,9 +226,8 @@ test('rolls back converted blocks and answers if the overall count differs', fun
     $counts = fn () => array_map(fn (string $table) => DB::table($table)->count(), ['forms', 'form_fields', 'registrations', 'field_responses']);
     $before = $counts();
 
-    expect(fn () => textBoxConversionMigration()->up())->toThrow(RuntimeException::class, 'Expected 2 text box answers');
-
-    expect($counts())->toBe($before)
+    expect(fn () => textBoxConversionMigration()->up())->toThrow(RuntimeException::class, 'Expected 2 text box answers')
+        ->and($counts())->toBe($before)
         ->and(DB::table('content_parts')->find($box)->type)->toBe('text-box')
         ->and(DB::table('text_box_submissions')->count())->toBe(2);
 });

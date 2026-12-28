@@ -36,6 +36,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon $end_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Activity> $activitiesAsSubject
  * @property-read Meeting|null $endMeeting
  * @property-read Institution|null $institution
  * @property-read mixed $label

@@ -147,8 +147,8 @@ test('a split that cannot be done is refused with a reason', function (Closure $
     $previous = $arrange->call($this) ?? $this->previous;
 
     expect(fn () => splitHistory($this->duty, $previous, $date))
-        ->toThrow(fn (ValidationException $e) => expect($e->errors())->toHaveKey($field));
-    expect($this->duty->predecessors()->exists())->toBeFalse();
+        ->toThrow(fn (ValidationException $e) => expect($e->errors())->toHaveKey($field))
+        ->and($this->duty->predecessors()->exists())->toBeFalse();
 })->with([
     'nothing before the date' => [function (): void {
         splitTerm($this->duty, '2025-01-01');

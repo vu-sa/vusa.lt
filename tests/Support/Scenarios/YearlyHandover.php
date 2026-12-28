@@ -19,37 +19,37 @@ use Illuminate\Support\Str;
  * Two bodies whose term ends the day before `$handover`. The council changes completely and one of its
  * seats stays empty; in the committee one rep is re-elected. A leaving council rep keeps a senate seat.
  */
-final class YearlyHandover
+final readonly class YearlyHandover
 {
-    public readonly Tenant $tenant;
+    public Tenant $tenant;
 
-    public readonly Institution $council;
+    public Institution $council;
 
-    public readonly Institution $committee;
+    public Institution $committee;
 
-    public readonly Institution $senate;
+    public Institution $senate;
 
-    public readonly Duty $councilSeat;
+    public Duty $councilSeat;
 
-    public readonly Duty $councilSeatLeftEmpty;
+    public Duty $councilSeatLeftEmpty;
 
-    public readonly Duty $committeeSeat;
+    public Duty $committeeSeat;
 
-    public readonly User $coordinator;
+    public User $coordinator;
 
-    public readonly User $leaving;
+    public User $leaving;
 
-    public readonly User $leavingKeepsSenate;
+    public User $leavingKeepsSenate;
 
-    public readonly User $leavingCommittee;
+    public User $leavingCommittee;
 
-    public readonly User $reelected;
+    public User $reelected;
 
-    public readonly User $incoming;
+    public User $incoming;
 
-    public readonly User $incomingCommittee;
+    public User $incomingCommittee;
 
-    public function __construct(public readonly Carbon $handover)
+    public function __construct(public Carbon $handover)
     {
         $this->tenant = Tenant::query()->firstOrFail();
 

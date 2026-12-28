@@ -61,7 +61,7 @@ class DiscoverSharepointDocumentsJob implements ShouldBeUnique, ShouldQueue
                 rescue(fn () => $log->jobSucceeded(class_basename(self::class)));
             }
         } finally {
-            (new RecordUpdated(LiveRecords::DOCUMENT_DISCOVERY))->send();
+            new RecordUpdated(LiveRecords::DOCUMENT_DISCOVERY)->send();
         }
     }
 

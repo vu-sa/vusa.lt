@@ -100,7 +100,7 @@ test('a yearly change of term hands access, tasks and mail to the right people',
     $clock->advanceTo('2027-06-30 23:59', DAILY_TERM_JOBS);
     expect(canOpen($story->leaving, $story->council))->toBeTrue('the last day still counts')
         ->and(canOpen($story->leaving, $oldCouncil))->toBeTrue()
-        ->and(receivedByAll($story, AccessChangedNotification::class))->toBe([]);
+        ->and(receivedByAll($story, AccessChangedNotification::class))->toBeEmpty();
 
     $remindersBefore = receivedByAll($story, TaskReminderNotification::class);
 
@@ -112,9 +112,8 @@ test('a yearly change of term hands access, tasks and mail to the right people',
         ->and(canOpen($story->reelected, $story->committee))->toBeTrue()
         ->and(Gate::forUser($story->leaving->fresh())->allows('update', $oldCouncil->fresh()))->toBeTrue('who sat in a meeting may still finish its record')
         ->and($story->councilSeat->current_users()->pluck('users.id')->all())->toBe([$story->incoming->id])
-        ->and($story->councilSeatLeftEmpty->current_users()->exists())->toBeFalse();
-
-    expect(ownOpenTasks($story->leaving))->toBe([agendaTask($oldCouncil)->id], 'the last agenda stays on the list of who can still finish it');
+        ->and($story->councilSeatLeftEmpty->current_users()->exists())->toBeFalse()
+        ->and(ownOpenTasks($story->leaving))->toBe([agendaTask($oldCouncil)->id], 'the last agenda stays on the list of who can still finish it');
 
     asUser($story->leaving->fresh())
         ->post(route('meetings.store'), $story->meetingPayload($story->council, Carbon::parse('2027-07-02 15:00')))
@@ -156,7 +155,7 @@ test('a yearly change of term hands access, tasks and mail to the right people',
 
     $clock->advanceTo('2027-07-31 12:00', DAILY_TERM_JOBS);
     expect(agendaTask($oldCouncil)->cancelled_at)->not->toBeNull()
-        ->and(ownOpenTasks($story->leaving))->toBe([])
+        ->and(ownOpenTasks($story->leaving))->toBeEmpty()
         ->and(agendaTask($oldCommittee)->cancelled_at)->toBeNull()
         ->and(ownOpenTasks($story->leavingCommittee))->toBe([], 'a task the re-elected rep still has leaves the other list')
         ->and(agendaTask($oldCommittee)->completed_at)->toBeNull()
@@ -225,6 +224,6 @@ function ownOpenTasks(User $user): array
 }
 
 test('a scenario fails when it names a job the schedule no longer has', function (): void {
-    expect(fn () => (new ScenarioClock($this))->advanceTo(now()->addDay(), ['renamed-job']))
+    expect(fn () => new ScenarioClock($this)->advanceTo(now()->addDay(), ['renamed-job']))
         ->toThrow(RuntimeException::class, 'renamed-job');
 });

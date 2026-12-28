@@ -509,8 +509,9 @@ describe('assigning a nested duty', function (): void {
         expect(json_decode($preview->headers->get('Duty-Assignment-Options'), true))->toMatchArray([
             'base_term_missing' => ['duty_id' => $base->id, 'name' => $base->name],
             'can_add_base_term' => true,
-        ]);
-        expect($nested->dutiables()->count())->toBe(0)->and($base->dutiables()->count())->toBe(0);
+        ])
+            ->and($nested->dutiables()->count())->toBe(0)
+            ->and($base->dutiables()->count())->toBe(0);
 
         asUser($this->dutyManager)->post(route('dutiables.store'), [
             ...$payload, 'add_base_term' => $addBase,

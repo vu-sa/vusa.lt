@@ -34,18 +34,20 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property \Illuminate\Support\Collection|null $languages
  * @property string|null $state_code
  * @property Carbon|null $archived_at
- * @property-read bool $is_archived
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Dutiable> $dutiables
  * @property-read string|null $force_delete_blocked_reason
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, Institution> $institutions
  * @property-read Tenant $tenant
  * @property-read mixed $translations
  *
+ * @method static Builder<static>|StudyProgram archived()
  * @method static \Database\Factories\StudyProgramFactory factory($count = null, $state = [])
  * @method static Builder<static>|StudyProgram newModelQuery()
  * @method static Builder<static>|StudyProgram newQuery()
+ * @method static Builder<static>|StudyProgram notArchived()
  * @method static Builder<static>|StudyProgram onlyTrashed()
  * @method static Builder<static>|StudyProgram query()
  * @method static Builder<static>|StudyProgram whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')

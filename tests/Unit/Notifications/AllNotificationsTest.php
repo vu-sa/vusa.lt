@@ -360,10 +360,10 @@ describe('MeetingReminderNotification', function (): void {
         $quietEndReminder = new MeetingReminderNotification($atQuietEnd, 12);
         $laterReminder = new MeetingReminderNotification($laterMeeting, 12);
 
-        expect($emailReminder->via($user))->toBe(['database', 'broadcast', 'mail']);
-        expect($quietEndReminder->via($user))->not->toContain(WebPushChannel::class);
-        expect($laterReminder->via($user))->toContain(WebPushChannel::class);
-        expect($laterReminder->withDelay($user, WebPushChannel::class)?->toDateTimeString())->toBe('2026-12-28 07:00:00');
+        expect($emailReminder->via($user))->toBe(['database', 'broadcast', 'mail'])
+            ->and($quietEndReminder->via($user))->not->toContain(WebPushChannel::class)
+            ->and($laterReminder->via($user))->toContain(WebPushChannel::class)
+            ->and($laterReminder->withDelay($user, WebPushChannel::class)?->toDateTimeString())->toBe('2026-12-28 07:00:00');
     });
 
     test('has correct category', function (): void {

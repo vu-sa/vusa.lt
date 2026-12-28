@@ -135,7 +135,7 @@ it('serves a complete head for every public page', function (Closure $arrange): 
     }
 
     expect($schemaTypes)->toContain('Organization')
-        ->and($schemaTypes)->toHaveCount(count(array_unique($schemaTypes)));
+        ->and($schemaTypes)->toHaveSameSize(array_unique($schemaTypes));
 })->with([
     'home on www' => fn () => [route('home', ['subdomain' => 'www', 'lang' => 'lt']), 'VU SA'],
     'home on a unit in English' => fn () => [route('home', ['subdomain' => 'mif', 'lang' => 'en']), seoTenant('mif')->shortname],
@@ -421,7 +421,7 @@ it('renders each expected JSON-LD schema exactly once per page', function (Closu
     $types = array_map(fn (array $schema): string => (string) ($schema['@type'] ?? ''), $head['jsonLd']);
 
     expect($types)->toEqualCanonicalizing($expectedTypes)
-        ->and($types)->toHaveCount(count($expectedTypes));
+        ->and($types)->toHaveSameSize($expectedTypes);
 })->with([
     'home' => [
         fn () => route('home', ['subdomain' => 'www', 'lang' => 'lt']),

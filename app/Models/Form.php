@@ -28,12 +28,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $tenant_id
  * @property array|string|null $path URL path for visible forms
  * @property Carbon|null $publish_time
- * @property Carbon|null $close_time
- * @property array|string|null $closed_message
- * @property bool $is_anonymous
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $close_time
+ * @property array|string|null $closed_message
+ * @property bool $is_anonymous
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Comment> $comments
  * @property-read Collection<int, FormField> $formFields
@@ -44,7 +44,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read Tenant $tenant
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\FormFactory factory($count = null, $state = [])
+ * @method static FormFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Form newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Form newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Form onlyTrashed()
@@ -73,6 +73,7 @@ class Form extends Model implements Commentable, GuardsForceDelete
     /** @use HasFactory<FormFactory> */
     use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity, SoftDeletes;
 
+    #[\Override]
     protected $attributes = ['is_anonymous' => false];
 
     public $translatable = [

@@ -76,7 +76,7 @@ test('duty rows and sibling duties name the last member only to who may view the
     expect(DutyPresenter::indexRows(collect([$duty]), $this->manager)[0]['last_members'])->toHaveCount(1)
         ->and(DutyPresenter::indexRows(collect([$duty]), $this->outsider)[0]['last_members'])->toBe([])
         ->and(DutyPanelPresenter::otherDuties($sibling, $this->manager)[0]['last_members'])->toHaveCount(1)
-        ->and(DutyPanelPresenter::otherDuties($sibling, $this->outsider)[0]['last_members'])->toBe([]);
+        ->and(DutyPanelPresenter::otherDuties($sibling, $this->outsider)[0]['last_members'])->toBeEmpty();
 });
 
 test('the institution preview names the last representatives once nobody serves', function (): void {

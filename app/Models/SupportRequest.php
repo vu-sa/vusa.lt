@@ -60,7 +60,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read SupportService $service
  * @property-read SupportRequestType $type
  *
- * @method static \Database\Factories\SupportRequestFactory factory($count = null, $state = [])
+ * @method static SupportRequestFactory factory($count = null, $state = [])
  * @method static Builder<static>|SupportRequest newModelQuery()
  * @method static Builder<static>|SupportRequest newQuery()
  * @method static Builder<static>|SupportRequest onlyTrashed()

@@ -173,9 +173,8 @@ test('a new file arrives as pending, without a public link, with its metadata', 
         ->and($document->sharepoint_path)->toBe('Dokumentų sistema/Protokolai')
         ->and($document->metadataProblems())->toBeEmpty()
         ->and($document->shouldBeSearchable())->toBeFalse()
-        ->and(app(DocumentDiscoverySettings::class)->delta_link)->toBe('delta-2');
-
-    expect($document->activitiesAsSubject()->count())->toBe(0);
+        ->and(app(DocumentDiscoverySettings::class)->delta_link)->toBe('delta-2')
+        ->and($document->activitiesAsSubject()->count())->toBe(0);
 
     $document->update(['title' => 'Atnaujintas protokolas']);
 
@@ -777,7 +776,7 @@ test('mass removal blocks alert once per day and a clean discovery clears the pr
     $job->handle($discovery, $settings, $log);
 
     Event::assertDispatchedTimes(RecordUpdated::class, 4);
-    expect($log->problems())->toBe([]);
+    expect($log->problems())->toBeEmpty();
 });
 
 test('a run killed by its timeout gives up the discovery lock, but never another run\'s', function (): void {

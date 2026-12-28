@@ -5,6 +5,7 @@ namespace App\Models\Pivots;
 use App\Contracts\Approvable;
 use App\Enums\ApprovalDecision;
 use App\Events\ReservationResourceCreated;
+use App\Models\Activity;
 use App\Models\Approval;
 use App\Models\ApprovalFlow;
 use App\Models\Comment;
@@ -47,6 +48,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $returned_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Activity> $activitiesAsSubject
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Approval> $approvals
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
  * @property-read bool $approvable
@@ -54,6 +56,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read resource|null $resource
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $rootComments
  * @property-read mixed $state_properties
+ * @property-read ReservationUser|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $users
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReservationResource newModelQuery()

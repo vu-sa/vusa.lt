@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, FieldResponse> $fieldResponses
  * @property-read Form|null $form
  *
- * @method static \Database\Factories\RegistrationFactory factory($count = null, $state = [])
+ * @method static RegistrationFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Registration newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Registration newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Registration query()

@@ -27,6 +27,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Calendar> $calendarEvents
  * @property-read string|null $force_delete_blocked_reason
  * @property-read array $translatable_columns_from

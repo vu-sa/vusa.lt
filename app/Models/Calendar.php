@@ -89,6 +89,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static Builder<static>|Calendar newQuery()
  * @method static Builder<static>|Calendar ofEventType(?string $slug)
  * @method static Builder<static>|Calendar onlyTrashed()
+ * @method static Builder<static>|Calendar overlapping(CarbonInterface $from, CarbonInterface $to)
  * @method static Builder<static>|Calendar past()
  * @method static Builder<static>|Calendar published()
  * @method static Builder<static>|Calendar query()

@@ -36,7 +36,7 @@ final class ChooseBaseDuty
 
     public static function valid(string $baseId, string $institutionId, ?Duty $duty, array $targetIds, bool $lock = false): bool
     {
-        return ! in_array(strtolower($baseId), array_map('strtolower', $targetIds), true)
+        return ! in_array(strtolower($baseId), array_map(strtolower(...), $targetIds), true)
             && self::candidates($duty, $lock)->where('institution_id', $institutionId)->whereKey($baseId)->first(['id']) !== null;
     }
 

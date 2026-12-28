@@ -42,7 +42,7 @@ use Laravel\Scout\Searchable;
  * @property-read Collection<int, FileableFile> $availableFiles
  * @property-read Calendar|null $calendarEvent
  * @property-read Collection<int, Comment> $comments
- * @property-read mixed $completion_status
+ * @property-read 'complete'|'incomplete'|'no_items' $completion_status
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, FileableFile> $fileableFiles
  * @property-read bool $has_protocol

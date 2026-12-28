@@ -2,7 +2,7 @@
 
 namespace App\Support\Media;
 
-final class WebpMetadata
+final readonly class WebpMetadata
 {
     /** @param list<array{type: string, offset: int, size: int, length: int}> $chunks */
     private function __construct(private string $contents, private array $chunks) {}
@@ -15,7 +15,7 @@ final class WebpMetadata
     public static function inspect(string $contents): ?self
     {
         $length = strlen($contents);
-        if ($length < 20 || substr($contents, 0, 4) !== 'RIFF' || substr($contents, 8, 4) !== 'WEBP'
+        if ($length < 20 || ! str_starts_with($contents, 'RIFF') || substr($contents, 8, 4) !== 'WEBP'
             || unpack('V', $contents, 4)[1] !== $length - 8) {
             return null;
         }

@@ -14,8 +14,7 @@ test('excludes a short spill-over and retains the greatest overlap for a short t
         ->toBe(['c-2025'])
         ->and(ServedCadences::forTerm($this->cadences, '2024-12-29', '2025-01-09', '2026-02-01')->pluck('id')->all())
         ->toBe(['c-2025'])
-        ->and(ServedCadences::forTerm($this->cadences, '2020-01-01', '2020-03-01', '2026-02-01')->all())
-        ->toBe([]);
+        ->and(ServedCadences::forTerm($this->cadences, '2020-01-01', '2020-03-01', '2026-02-01')->all())->toBeEmpty();
 });
 
 test('counts 45 inclusive days and includes all three qualifying cadences', function (): void {

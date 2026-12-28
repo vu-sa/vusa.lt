@@ -53,13 +53,13 @@ test('reports a missing date for a configured secret without exposing its value'
         'expires_on' => null,
         'days_left' => null,
         'status' => 'warning',
-    ]]);
-    expect($service->status())->toMatchArray([
-        'status' => 'warning',
-        'message' => __('sistema.key_expiry.missing'),
-        'details' => [['key' => __('settings.key_expiry.sharepoint'), 'value' => __('sistema.key_expiry.no_date')]],
-    ]);
-    expect(json_encode([$service->keys(), $service->status()], JSON_THROW_ON_ERROR))->not->toContain('key-expiry-test-secret');
+    ]])
+        ->and($service->status())->toMatchArray([
+            'status' => 'warning',
+            'message' => __('sistema.key_expiry.missing'),
+            'details' => [['key' => __('settings.key_expiry.sharepoint'), 'value' => __('sistema.key_expiry.no_date')]],
+        ])
+        ->and(json_encode([$service->keys(), $service->status()], JSON_THROW_ON_ERROR))->not->toContain('key-expiry-test-secret');
 });
 
 test('uses the worst status and orders details from the earliest date to the missing dates', function (): void {

@@ -61,14 +61,14 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array|string|null $pronouns
  * @property bool $show_pronouns
  * @property string|null $password
- * @property int $is_active Transitional(user-is-active): remove when no release reads the column
+ * @property int $is_active
  * @property string|null $email_verified_at
  * @property string|null $remember_token
  * @property Carbon|null $last_action
  * @property array<array-key, mixed>|null $tutorial_progress
  * @property array $notification_preferences
  * @property array $ui_preferences
- * @property string|null $microsoft_token Transitional(microsoft-token): drop the column once no user has a value in it.
+ * @property string|null $microsoft_token
  * @property Carbon $updated_at
  * @property Carbon $created_at
  * @property string|null $profile_photo_path
@@ -77,7 +77,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Comment> $authoredComments
  * @property-read Collection<int, Problem> $createdProblems
- * @property-read InstitutionSecretary|InstitutionFollow|Dutiable|null $pivot
+ * @property-read InstitutionSecretary|ReservationUser|InstitutionFollow|Dutiable|null $pivot
  * @property-read Collection<int, Duty> $current_duties
  * @property-read Collection<int, Duty> $current_or_upcoming_duties
  * @property-read Collection<int, Tenant> $current_or_upcoming_tenants
@@ -118,6 +118,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|User permission($permissions, bool $without = false)
  * @method static Builder<static>|User query()
  * @method static Builder<static>|User role($roles, ?string $guard = null, bool $without = false)
+ * @method static Builder<static>|User superAdmins()
  * @method static Builder<static>|User team($teams, bool $without = false)
  * @method static Builder<static>|User whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|User whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')

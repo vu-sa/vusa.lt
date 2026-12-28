@@ -188,18 +188,18 @@ test('an institution exemption survives a removed grant and never cancels a dire
     $otherDuty = Duty::factory()->for($this->institution)->create();
     $exemption = ResponsibilityExemption::factory()->for($this->duty)->for($this->role)->create();
 
-    expect(roleIdsOf($this->duty))->toBe([])
+    expect(roleIdsOf($this->duty))->toBeEmpty()
         ->and(roleIdsOf($otherDuty))->toBe([$this->role->id]);
 
     $grant->delete();
     ResponsibilityGrant::factory()->forWholeInstitution($this->institution)->of($this->role)->create();
     $this->assertModelExists($exemption);
-    expect(roleIdsOf($this->duty))->toBe([]);
+    expect(roleIdsOf($this->duty))->toBeEmpty();
 
     $direct = ResponsibilityGrant::factory()->forDuty($this->duty)->of($this->role)->create();
     expect(roleIdsOf($this->duty))->toBe([$this->role->id]);
     $direct->delete();
-    expect(roleIdsOf($this->duty))->toBe([]);
+    expect(roleIdsOf($this->duty))->toBeEmpty();
 
     $this->artisan('responsibilities:project', ['--check' => true])->assertSuccessful();
 });

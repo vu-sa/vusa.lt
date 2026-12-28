@@ -6,16 +6,16 @@ use App\Actions\Media\MoveMediaToDisk;
 use App\Models\Comment;
 use App\Support\MorphMap;
 use App\Support\StagingProtection;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Throwable;
 
+#[Description('Move images of older comments from the public disk to the private one')]
+#[Signature('comments:move-images {--apply : Move the files; without it the command only counts them}')]
 class MoveCommentImagesToPrivateDisk extends Command
 {
-    protected $signature = 'comments:move-images {--apply : Move the files; without it the command only counts them}';
-
-    protected $description = 'Move images of older comments from the public disk to the private one';
-
     public function handle(MoveMediaToDisk $move): int
     {
         $media = Media::query()

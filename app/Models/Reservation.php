@@ -40,7 +40,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read mixed $is_completed
  * @property-read Collection<int, Tenant> $reserverTenants
  * @property-read Collection<int, Tenant> $resourceTenants
- * @property-read ReservationResource|null $pivot
+ * @property-read ReservationUser|ReservationResource|null $pivot
  * @property-read Collection<int, \App\Models\Resource> $resources
  * @property-read Collection<int, Comment> $rootComments
  * @property-read Collection<int, Task> $tasks
@@ -49,7 +49,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $reserver_tenants_count
  *
  * @method static \Database\Factories\ReservationFactory factory($count = null, $state = [])
- * @method static Builder<static>|Reservation inTenants(array $tenantIds)
+ * @method static Builder<static>|Reservation inTenants(array<int, int|string> $tenantIds)
  * @method static Builder<static>|Reservation newModelQuery()
  * @method static Builder<static>|Reservation newQuery()
  * @method static Builder<static>|Reservation query()

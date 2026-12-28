@@ -21,11 +21,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $sort_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, SupportRequest> $requests
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\SupportRequestTypeFactory factory($count = null, $state = [])
+ * @method static SupportRequestTypeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportRequestType newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportRequestType newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportRequestType query()

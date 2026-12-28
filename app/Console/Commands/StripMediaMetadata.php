@@ -7,6 +7,8 @@ use App\Support\Media\LegacyImageMetadata;
 use App\Support\Media\WebpMetadata;
 use App\Support\StagingProtection;
 use Generator;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
@@ -14,12 +16,10 @@ use RuntimeException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Throwable;
 
+#[Description('Report EXIF and XMP in stored images and optionally strip it from WebP files')]
+#[Signature('media:strip-metadata {--apply : Replace verified WebP originals}')]
 class StripMediaMetadata extends Command
 {
-    protected $signature = 'media:strip-metadata {--apply : Replace verified WebP originals}';
-
-    protected $description = 'Report EXIF and XMP in stored images and optionally strip it from WebP files';
-
     public function handle(): int
     {
         $apply = (bool) $this->option('apply');

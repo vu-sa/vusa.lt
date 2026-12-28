@@ -486,7 +486,7 @@ test('an unknown address leaves nothing in the page cache', function (): void {
 
     $this->get('/lt/tokio-puslapio-nera-'.uniqid());
 
-    expect(array_filter($keys, fn (string $key): bool => str_starts_with($key, 'page_content_')))->toBe([]);
+    expect(array_filter($keys, fn (string $key): bool => str_starts_with($key, 'page_content_')))->toBeEmpty();
 });
 
 test('feedback requires a non-null message', function (): void {

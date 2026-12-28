@@ -15,7 +15,7 @@ use App\Services\LiveRecordChanges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
-final class LiveRecordObserver
+final readonly class LiveRecordObserver
 {
     public function __construct(private LiveRecordChanges $changes) {}
 

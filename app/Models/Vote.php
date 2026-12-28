@@ -50,11 +50,11 @@ use Illuminate\Support\Facades\DB;
  * @property-read mixed $student_benefit_label
  * @property-read mixed $student_vote_label
  * @property-read mixed $translations
- * @property-read mixed $vote_alignment_status
+ * @property-read 'match'|'mismatch'|'incomplete'|'neutral' $vote_alignment_status
  * @property-read mixed $vote_matches
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Vote additional()
- * @method static \Database\Factories\VoteFactory factory($count = null, $state = [])
+ * @method static VoteFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Vote main()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Vote newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Vote newQuery()

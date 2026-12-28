@@ -11,7 +11,7 @@ it('gives an error page a language, one main and a heading', function (int $stat
 
     expect($page->documentElement->getAttribute('lang'))->toBe('lt')
         ->and($page->querySelectorAll('main h1')->length)->toBe(1)
-        ->and(trim($page->querySelector('h1')->textContent))->not->toBe('')
+        ->and(trim($page->querySelector('h1')->textContent))->not->toBeEmpty()
         ->and($page->querySelector('img')->getAttribute('alt'))->toBe('')
         ->and($page->querySelectorAll('h1 ~ p')->length)->toBe($hasExplanation ? 1 : 0);
 })->with([

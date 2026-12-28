@@ -40,12 +40,12 @@ use Illuminate\Support\Collection;
  * @property-read Model|null $rootSubject
  * @property-read Model|null $subject
  *
- * @method static Builder<static>|Activity beneath(\Illuminate\Database\Eloquent\Model $record)
- * @method static Builder<static>|Activity causedBy(\Illuminate\Database\Eloquent\Model $causer)
+ * @method static Builder<static>|Activity beneath(Model $record)
+ * @method static Builder<static>|Activity causedBy(Model $causer)
  * @method static Builder<static>|Activity forEvent(\Spatie\Activitylog\Enums\ActivityEvent|string $event)
  * @method static Builder<static>|Activity forRoot(string $type, string $id)
- * @method static Builder<static>|Activity forSubject(\Illuminate\Database\Eloquent\Model $subject)
- * @method static Builder<static>|Activity inLog(\BackedEnum|array|string ...$logNames)
+ * @method static Builder<static>|Activity forSubject(Model $subject)
+ * @method static Builder<static>|Activity inLog(\BackedEnum|string|array<BackedEnum|string> ...$logNames)
  * @method static Builder<static>|Activity newModelQuery()
  * @method static Builder<static>|Activity newQuery()
  * @method static Builder<static>|Activity query()

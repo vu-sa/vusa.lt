@@ -432,9 +432,8 @@ describe('SharePoint Sync Failures', function (): void {
         $service->shouldReceive('makeGraphService')->once()->andReturn($graph);
 
         expect(fn () => $service->sync($document, force: true))
-            ->toThrow(Exception::class, "SharePoint returned folder 'Archive' instead of file for list item {$document->sharepoint_id}");
-
-        expect($document->fresh())->sync_status->toBe('failed');
+            ->toThrow(Exception::class, "SharePoint returned folder 'Archive' instead of file for list item {$document->sharepoint_id}")
+            ->and($document->fresh())->sync_status->toBe('failed');
     });
 
     test('returns null and records a friendly failure when the SharePoint item is missing', function (): void {
@@ -447,11 +446,8 @@ describe('SharePoint Sync Failures', function (): void {
         $service = Mockery::mock(DocumentSharepointSyncService::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $service->shouldReceive('makeGraphService')->once()->andReturn($graph);
 
-        expect($service->sync($document))->toBeNull();
-
-        expect($document->fresh())
-            ->sync_status->toBe('failed')
-            ->sync_error_message->toBe('SharePoint item not found (may have been deleted)');
+        expect($service->sync($document))->toBeNull()
+            ->and($document->fresh())->sync_status->toBe('failed')->sync_error_message->toBe('SharePoint item not found (may have been deleted)');
     });
 
     test('rethrows a createLink failure and clears the stored public URL', function (): void {
@@ -479,12 +475,8 @@ describe('SharePoint Sync Failures', function (): void {
         expect(fn () => $service->sync($document, force: true))
             ->toThrow(function (ApiException $error) use ($exception): void {
                 expect($error)->toBe($exception);
-            });
-
-        expect($document->fresh())
-            ->sync_status->toBe('failed')
-            ->sync_error_message->toBe('Graph createLink failed')
-            ->anonymous_url->toBeNull();
+            })
+            ->and($document->fresh())->sync_status->toBe('failed')->sync_error_message->toBe('Graph createLink failed')->anonymous_url->toBeNull();
     });
 });
 

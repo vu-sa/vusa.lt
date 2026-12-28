@@ -54,7 +54,7 @@ use Illuminate\Support\Facades\URL;
  * @property-read InstitutionActivityRequest|null $resolvedByRequest
  * @property-read Task|null $task
  *
- * @method static \Database\Factories\InstitutionActivityRequestFactory factory($count = null, $state = [])
+ * @method static InstitutionActivityRequestFactory factory($count = null, $state = [])
  * @method static Builder<static>|InstitutionActivityRequest newModelQuery()
  * @method static Builder<static>|InstitutionActivityRequest newQuery()
  * @method static Builder<static>|InstitutionActivityRequest open()

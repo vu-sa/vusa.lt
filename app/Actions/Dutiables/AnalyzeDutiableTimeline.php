@@ -56,7 +56,7 @@ class AnalyzeDutiableTimeline
     /** @return list<DutiableDiagnostic> */
     private static function outsideBaseTerm(Collection $rows, array $overrides, Collection $changedBases, ?User $viewer): array
     {
-        (new EloquentCollection($rows->all()))->loadMissing('duty');
+        new EloquentCollection($rows->all())->loadMissing('duty');
         $nested = $rows->filter(fn (Dutiable $row) => $row->duty?->base_duty_id !== null)
             ->concat(self::relatedNestedTerms($changedBases, $viewer))->unique('id');
         if ($nested->isEmpty()) {

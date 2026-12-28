@@ -217,7 +217,7 @@ describe('PdfTextExtractor', function (): void {
             @unlink($path);
         }
 
-        expect($extracted)->toBe('');
+        expect($extracted)->toBeEmpty();
     });
 
     test('throws PdfTextExtractorUnavailableException when pdftotext is missing', function (): void {
@@ -587,7 +587,7 @@ describe('DocumentTextService and search payload', function (): void {
             ->and(file_exists($createdTempPath))->toBeFalse()
             ->and($document->content()->exists())->toBeFalse();
 
-        (new ExtractDocumentTextJob($document))->failed($thrown);
+        new ExtractDocumentTextJob($document)->failed($thrown);
 
         $content = $document->content()->first();
         expect($content)->not->toBeNull()
@@ -616,7 +616,7 @@ describe('ExtractDocumentTextJob', function (): void {
                 return SharepointDownloadResult::Downloaded;
             });
 
-        (new ExtractDocumentTextJob($published))->handle(mockDocumentTextService($pubGraph));
+        new ExtractDocumentTextJob($published)->handle(mockDocumentTextService($pubGraph));
 
         expect($engine->writes)->toBe([['update', $published->searchableAs(), (string) $published->id]]);
 
@@ -641,7 +641,7 @@ describe('ExtractDocumentTextJob', function (): void {
                 return SharepointDownloadResult::Downloaded;
             });
 
-        (new ExtractDocumentTextJob($hiddenMidRun))->handle(mockDocumentTextService($raceGraph));
+        new ExtractDocumentTextJob($hiddenMidRun)->handle(mockDocumentTextService($raceGraph));
 
         expect($engine->writes)->toBeEmpty();
     });
@@ -658,7 +658,7 @@ describe('SyncDocumentFromSharePointJob dispatch', function (): void {
         $syncChanged->shouldReceive('sync')->once()->andReturn($changed);
         $this->app->instance(DocumentSharepointSyncService::class, $syncChanged);
 
-        (new SyncDocumentFromSharePointJob($changed))->handle();
+        new SyncDocumentFromSharePointJob($changed)->handle();
         Queue::assertPushed(ExtractDocumentTextJob::class, fn (ExtractDocumentTextJob $job): bool => $job->document->is($changed));
 
         // 2. Searchable + unchanged + no content row yet -> dispatch.
@@ -668,7 +668,7 @@ describe('SyncDocumentFromSharePointJob dispatch', function (): void {
         $syncUnchanged->shouldReceive('sync')->once()->andReturn(null);
         $this->app->instance(DocumentSharepointSyncService::class, $syncUnchanged);
 
-        (new SyncDocumentFromSharePointJob($missingContent))->handle();
+        new SyncDocumentFromSharePointJob($missingContent)->handle();
         Queue::assertPushed(ExtractDocumentTextJob::class, fn (ExtractDocumentTextJob $job): bool => $job->document->is($missingContent));
 
         // 3. Searchable + unchanged + content row already exists -> do NOT dispatch.
@@ -679,7 +679,7 @@ describe('SyncDocumentFromSharePointJob dispatch', function (): void {
         $syncUpToDate->shouldReceive('sync')->once()->andReturn(null);
         $this->app->instance(DocumentSharepointSyncService::class, $syncUpToDate);
 
-        (new SyncDocumentFromSharePointJob($alreadyExtracted))->handle();
+        new SyncDocumentFromSharePointJob($alreadyExtracted)->handle();
         Queue::assertNotPushed(ExtractDocumentTextJob::class);
 
         // 4. Hidden / not searchable + changed -> do NOT dispatch.
@@ -689,7 +689,7 @@ describe('SyncDocumentFromSharePointJob dispatch', function (): void {
         $syncHidden->shouldReceive('sync')->once()->andReturn($hidden);
         $this->app->instance(DocumentSharepointSyncService::class, $syncHidden);
 
-        (new SyncDocumentFromSharePointJob($hidden))->handle();
+        new SyncDocumentFromSharePointJob($hidden)->handle();
         Queue::assertNotPushed(ExtractDocumentTextJob::class);
     });
 });
@@ -724,13 +724,11 @@ describe('documents:extract-text command', function (): void {
         Bus::fake();
         $this->artisan('documents:extract-text --limit=1 --detach')->assertSuccessful();
 
-        Bus::assertBatched(function (PendingBatch $batch) use ($waitingA): bool {
-            return $batch->connection() === 'long-running'
-                && $batch->allowsFailures()
-                && $batch->jobs->count() === 1
-                && $batch->jobs->first() instanceof ExtractDocumentTextJob
-                && $batch->jobs->first()->document->is($waitingA);
-        });
+        Bus::assertBatched(fn (PendingBatch $batch): bool => $batch->connection() === 'long-running'
+            && $batch->allowsFailures()
+            && $batch->jobs->count() === 1
+            && $batch->jobs->first() instanceof ExtractDocumentTextJob
+            && $batch->jobs->first()->document->is($waitingA));
 
         // Once waitingA gets a final row, the next run resumes with waitingB and failedDoc.
         DocumentContent::factory()->for($waitingA)->create();

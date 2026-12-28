@@ -88,7 +88,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $institutions_count
  * @property-read int|null $tenants_count
  *
- * @method static \Database\Factories\AgendaItemFactory factory($count = null, $state = [])
+ * @method static AgendaItemFactory factory($count = null, $state = [])
  * @method static Builder<static>|AgendaItem newModelQuery()
  * @method static Builder<static>|AgendaItem newQuery()
  * @method static Builder<static>|AgendaItem query()

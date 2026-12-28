@@ -39,10 +39,10 @@ use Illuminate\Support\Facades\Cache;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property Carbon|null $archived_at
- * @property-read bool $is_archived
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, InstitutionType> $descendants
  * @property-read string|null $force_delete_blocked_reason
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, InstitutionTypeLink> $incomingLinks
  * @property-read InstitutionInstitutionType|null $pivot
@@ -53,9 +53,11 @@ use Illuminate\Support\Facades\Cache;
  * @property-read InstitutionType|null $recursiveParent
  * @property-read mixed $translations
  *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType archived()
  * @method static \Database\Factories\InstitutionTypeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType notArchived()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InstitutionType whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')

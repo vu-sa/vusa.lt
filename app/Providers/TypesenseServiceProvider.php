@@ -13,7 +13,7 @@ class TypesenseServiceProvider extends ServiceProvider
     #[\Override]
     public function register(): void
     {
-        $this->app->singleton(Client::class, function (): Client {
+        $this->app->singleton(function (): Client {
             $settings = config('scout.typesense.client-settings');
             // With one retry this stays under the 60 s a default queue worker allows a job.
             $settings['client'] = new HttpClient(['connect_timeout' => 2, 'timeout' => 25]);

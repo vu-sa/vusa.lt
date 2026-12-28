@@ -49,7 +49,7 @@ final class LiveRecordChanges
         $this->committedRecords = [];
 
         foreach ($records as $channel => [$type, $id]) {
-            (new RecordUpdated($channel, $actor, deleted: LiveRecords::resolve($type, $id) === null))->send($toOthers);
+            new RecordUpdated($channel, $actor, deleted: LiveRecords::resolve($type, $id) === null)->send($toOthers);
         }
     }
 }

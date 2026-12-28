@@ -35,7 +35,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read mixed $total_credits
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\StudySetFactory factory($count = null, $state = [])
+ * @method static StudySetFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudySet newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudySet newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudySet onlyTrashed()

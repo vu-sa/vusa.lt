@@ -46,7 +46,6 @@ use Spatie\Sitemap\Tags\Url;
  * @property int $sort_order
  * @property bool $is_active
  * @property array $highlights
- * @property string $layout
  * @property bool $show_table_of_contents
  * @property bool $show_title
  * @property bool $show_breadcrumbs

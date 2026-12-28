@@ -23,12 +23,13 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $sort_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, SupportRequest> $requests
  * @property-read SupportService $service
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\SupportRequestAreaFactory factory($count = null, $state = [])
+ * @method static SupportRequestAreaFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportRequestArea newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportRequestArea newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportRequestArea query()

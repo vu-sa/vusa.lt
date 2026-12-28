@@ -22,7 +22,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property array|string|null $description
  * @property string $type
  * @property string|null $subtype
- * @property list<array{value: string|int|float|null, label: array<string, string|null>}>|null $options
+ * @property array<array-key, mixed>|null $options
  * @property bool $is_required
  * @property int $order
  * @property array|string|null $default_value
@@ -37,7 +37,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read array $translatable_columns_from
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\FormFieldFactory factory($count = null, $state = [])
+ * @method static FormFieldFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FormField newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FormField newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FormField query()

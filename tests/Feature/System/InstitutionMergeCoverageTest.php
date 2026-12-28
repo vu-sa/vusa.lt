@@ -20,6 +20,6 @@ test('institution merge accounts for every institution column', function (): voi
         return $columns->unique()->map(fn (string $column): string => "{$table}.{$column}")->all();
     });
 
-    expect($references->diff($handled)->values()->all())->toBe([])
-        ->and($handled->diff($references)->values()->all())->toBe([]);
+    expect($references->diff($handled)->values()->all())->toBeEmpty()
+        ->and($handled->diff($references)->values()->all())->toBeEmpty();
 });

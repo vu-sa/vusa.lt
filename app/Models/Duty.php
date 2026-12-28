@@ -52,24 +52,23 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string $id
  * @property array|string|null $name
  * @property array|string|null $description
- * @property-read Duty|null $baseDuty
- * @property-read Collection<int, Duty> $nestedDuties
- * @property string|null $base_duty_id
  * @property string $institution_id
  * @property int $order Order of duty in institution
  * @property string|null $email Commonly the @vusa.lt email address, which is used as the OAuth login. Personal mail is stored in users.email.
  * @property string $contacts_grouping
  * @property int|null $places_to_occupy Manually maintained informational seat count
- * @property-read bool $is_active
- * @property-read bool $is_archived
- * @property Carbon|null $archived_at
+ * @property bool $is_active
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $archived_at
+ * @property string|null $base_duty_id
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, AgendaItem> $agendaItems
+ * @property-read Institution|null $archiveInstitution
  * @property-read Collection<int, Tenant> $assignableTenants
  * @property-read Collection<int, FileableFile> $availableFiles
+ * @property-read Duty|null $baseDuty
  * @property-read Collection<int, Comment> $comments
  * @property-read DutyDutyType|DutySuccession|Dutiable|null $pivot
  * @property-read Collection<int, User> $current_or_upcoming_users
@@ -83,15 +82,19 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read string|null $force_delete_blocked_reason
  * @property-read bool $has_protocol
  * @property-read bool $has_report
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read Institution|null $institution
  * @property-read Collection<int, Meeting> $meetings
+ * @property-read Collection<int, Duty> $nestedDuties
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read Collection<int, Permission> $permissions
+ * @property-read Collection<int, DutySuccession> $predecessorLinks
  * @property-read Collection<int, Duty> $predecessors
  * @property-read Collection<int, User> $previous_users
  * @property-read Collection<int, Reservation> $reservations
  * @property-read Collection<int, \App\Models\Resource> $resources
+ * @property-read Collection<int, ResponsibilityExemption> $responsibilityExemptions
  * @property-read Collection<int, ResponsibilityGrant> $responsibilityGrants
  * @property-read Collection<int, Role> $roles
  * @property-read Collection<int, Comment> $rootComments
@@ -110,10 +113,12 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $reservations_count
  * @property-read int|null $resources_count
  *
+ * @method static Builder<static>|Duty archived()
  * @method static \Database\Factories\DutyFactory factory($count = null, $state = [])
- * @method static Builder<static>|Duty holdingPurpose(\App\Enums\ResponsibilityPurpose $purpose)
+ * @method static Builder<static>|Duty holdingPurpose(ResponsibilityPurpose $purpose)
  * @method static Builder<static>|Duty newModelQuery()
  * @method static Builder<static>|Duty newQuery()
+ * @method static Builder<static>|Duty notArchived()
  * @method static Builder<static>|Duty onlyTrashed()
  * @method static Builder<static>|Duty permission($permissions, bool $without = false)
  * @method static Builder<static>|Duty query()
@@ -190,7 +195,8 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             || (($this->relationLoaded('institution') || $this->relationLoaded('archiveInstitution')) && $this->isArchived());
     }
 
-    public function scopeArchived(Builder $query): void
+    #[Scope]
+    protected function archived(Builder $query): void
     {
         $query->where(function (Builder $query): void {
             $this->scopeOwnArchived($query);
@@ -198,7 +204,8 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
         });
     }
 
-    public function scopeNotArchived(Builder $query): void
+    #[Scope]
+    protected function notArchived(Builder $query): void
     {
         $this->scopeOwnNotArchived($query);
         $query->whereDoesntHave('archiveInstitution', fn (Builder $institution) => $institution->whereNotNull('institutions.archived_at'));

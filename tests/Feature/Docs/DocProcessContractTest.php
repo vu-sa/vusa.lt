@@ -19,7 +19,7 @@ function processPages(): array
         preg_match_all('/^### \d+\. .*\{#([a-z0-9-]+)\}\h*$/m', $page[2], $headings, PREG_OFFSET_CAPTURE);
         $steps = [];
 
-        foreach ($headings[1] as $index => [$id, $offset]) {
+        foreach ($headings[1] as [$id, $offset]) {
             $rest = substr($page[2], $offset);
             $steps[$id] = preg_split('/^#{1,3} /m', $rest, 2)[0];
         }
@@ -81,8 +81,8 @@ it('tells the story in the order of the page', function (): void {
         }
 
         $story = storySteps($page['story']);
-        expect(File::get(base_path($page['story'])))->toContain("', '".basename($path, '.md')."', [");
-        expect($story)->not->toBeEmpty()
+        expect(File::get(base_path($page['story'])))->toContain("', '".basename($path, '.md')."', [")
+            ->and($story)->not->toBeEmpty()
             ->toBe(array_values(array_intersect(array_keys($page['steps']), $story)), "{$page['story']} and {$path} disagree on the steps");
     }
 });

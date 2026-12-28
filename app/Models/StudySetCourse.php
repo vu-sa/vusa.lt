@@ -30,7 +30,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read StudySet|null $studySet
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\StudySetCourseFactory factory($count = null, $state = [])
+ * @method static StudySetCourseFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudySetCourse newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudySetCourse newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StudySetCourse query()

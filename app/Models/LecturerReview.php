@@ -26,7 +26,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read array $translatable_columns_from
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\LecturerReviewFactory factory($count = null, $state = [])
+ * @method static LecturerReviewFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LecturerReview newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LecturerReview newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LecturerReview query()

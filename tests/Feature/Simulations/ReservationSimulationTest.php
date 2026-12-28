@@ -75,7 +75,7 @@ function assertReservationRules(array $items, array $capacities): void
         expect($item['returned_at'] !== null)->toBe($item['state'] === 'returned', "Item {$id} is {$item['state']} with returned_at ".json_encode($item['returned_at']))
             ->and($openTasks[$id] ?? 0)->toBe($item['state'] === 'created' && $item['end_time'] >= now()->toDateTimeString() ? 1 : 0, "Open approval tasks for item {$id}, which is {$item['state']}");
     }
-    expect(array_diff_key($openTasks, $items))->toBe([]);
+    expect(array_diff_key($openTasks, $items))->toBeEmpty();
 }
 
 test('random reservation traffic never breaks the booking rules', function (): void {

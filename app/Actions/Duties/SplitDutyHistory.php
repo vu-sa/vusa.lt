@@ -26,9 +26,9 @@ use Spatie\Activitylog\Enums\ActivityEvent;
  * Leaves a reorganised duty's past with the institution where it happened, as an archived duty.
  * The current duty keeps its id, so access, lists and quotas stay as they are.
  */
-final class SplitDutyHistory
+final readonly class SplitDutyHistory
 {
-    public function __construct(private readonly DutyAssignmentService $assignments) {}
+    public function __construct(private DutyAssignmentService $assignments) {}
 
     public function execute(Duty $duty, Institution $previous, CarbonImmutable $effectiveOn, User $actor): Duty
     {

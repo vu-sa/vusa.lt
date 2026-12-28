@@ -524,7 +524,7 @@ test('an ordinary item can follow a plain rule, which no form offers yet', funct
     $row = fn (User $viewer): array => PendingAgendaItemsPresenter::forInstitution($this->central, $viewer);
     expect($row(agendaHandoffSecretary($this->central))['items'][0])->toMatchArray(['template' => null, 'template_data' => [], 'title' => __('meetings.privacy.hidden_title'), 'url' => null])
         ->and($row($editor)['items'][0]['title'])->toBe('Vidinis klausimas')
-        ->and($row($editor)['schemas'])->toBe([]);
+        ->and($row($editor)['schemas'])->toBeEmpty();
 
     $request = new class extends InstitutionPassesRequest
     {

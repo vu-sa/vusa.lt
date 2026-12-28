@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property-read ReservationDraft $draft
  * @property-read \App\Models\Resource $resource
  *
- * @method static \Database\Factories\ReservationDraftItemFactory factory($count = null, $state = [])
+ * @method static ReservationDraftItemFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReservationDraftItem newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReservationDraftItem newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReservationDraftItem query()

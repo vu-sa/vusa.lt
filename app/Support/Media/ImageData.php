@@ -18,7 +18,7 @@ final class ImageData
      */
     public static function fromMedia(Media $media, ?\Closure $urlFor = null): array
     {
-        $urlFor ??= fn (string $conversion): string => $media->getUrl($conversion);
+        $urlFor ??= $media->getUrl(...);
         $width = self::intOrNull($media->getCustomProperty('width'));
         $url = $urlFor('');
 

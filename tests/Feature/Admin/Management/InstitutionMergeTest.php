@@ -132,9 +132,8 @@ test('rejects an archived institution on either side', function (string $side): 
     asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
         ->assertSessionHasErrors($side === 'target' ? 'target_institution_id' : 'source_institution_ids.0');
     expect(fn () => MergeInstitutions::execute($this->target->id, [$this->source->id], $this->admin))
-        ->toThrow(ValidationException::class, __('institutions.merge.archived'));
-
-    expect($duty->fresh()->institution_id)->toBe($this->source->id)
+        ->toThrow(ValidationException::class, __('institutions.merge.archived'))
+        ->and($duty->fresh()->institution_id)->toBe($this->source->id)
         ->and($this->source->fresh())->not->toBeNull();
 })->with(['target', 'source']);
 
@@ -211,5 +210,5 @@ test('every column that can point at an institution is handled by the merge', fu
             ->map(fn (string $column): string => "{$table}.{$column}")->all();
     });
 
-    expect($references->diff($handled)->values()->all())->toBe([]);
+    expect($references->diff($handled)->values()->all())->toBeEmpty();
 });

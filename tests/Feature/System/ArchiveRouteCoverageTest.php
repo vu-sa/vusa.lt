@@ -189,8 +189,8 @@ test('every changing admin route with an archive binding refuses a super admin a
                 ? $this->json($method, $url, $payload)
                 : $this->call($method, $url, $payload);
 
-            expect($response->status())->toBe(403, "{$method} {$name}");
-            expect(archiveRouteDatabaseSnapshot($tables))->toBe($before, "{$method} {$name} changed the database.");
+            expect($response->status())->toBe(403, "{$method} {$name}")
+                ->and(archiveRouteDatabaseSnapshot($tables))->toBe($before, "{$method} {$name} changed the database.");
             $checked[] = $name;
         }
     }

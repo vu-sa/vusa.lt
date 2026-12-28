@@ -66,7 +66,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, FileableFile> $availableFiles
  * @property-read Calendar|null $calendarEvent
  * @property-read Collection<int, Comment> $comments
- * @property-read mixed $completion_status
+ * @property-read 'complete'|'incomplete'|'no_items' $completion_status
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, FileableFile> $fileableFiles
  * @property-read bool $has_protocol
@@ -75,6 +75,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read bool $requires_student_perspective
  * @property-read array $translatable_columns_from
  * @property-read mixed $has_calendar_event
+ * @property-read InstitutionMeeting|null $pivot
  * @property-read Collection<int, Institution> $institutions
  * @property-read mixed $is_joint
  * @property-read mixed $is_public

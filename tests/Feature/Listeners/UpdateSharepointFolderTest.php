@@ -150,7 +150,7 @@ test('a queued rename respects the current staging write restriction', function 
     $graph = Mockery::spy(SharepointGraphService::class);
     app()->bind(SharepointGraphService::class, fn () => $graph);
 
-    (new RenameSharepointFolderJob(Institution::class, $institution->getKey(), 'Old', 'Old'))->handle();
+    new RenameSharepointFolderJob(Institution::class, $institution->getKey(), 'Old', 'Old')->handle();
 
     $graph->shouldNotHaveReceived('findDriveItemByPath');
 });

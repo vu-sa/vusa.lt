@@ -182,7 +182,7 @@ class DocumentSharepointSyncService
             }
 
             throw $e;
-        } catch (SharepointItemNotFoundException $e) {
+        } catch (SharepointItemNotFoundException) {
             Log::warning('Document references missing SharePoint item', [
                 'document_id' => $document->id,
                 'sharepoint_id' => $document->sharepoint_id,

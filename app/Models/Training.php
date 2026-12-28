@@ -22,15 +22,29 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property array|string $title
  * @property array|string|null $description
  * @property Carbon $date
- * @property list<array{label: string, url: string}>|null $links
+ * @property array<array-key, mixed>|null $links
  * @property int|null $tenant_id
  * @property string|null $created_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read Collection<int, FileableFile> $availableFiles
  * @property-read Collection<int, FileableFile> $fileableFiles
+ * @property-read bool $has_protocol
+ * @property-read bool $has_report
+ * @property-read array $translatable_columns_from
  * @property-read Tenant|null $tenant
+ * @property-read mixed $translations
  *
  * @method static \Database\Factories\TrainingFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training whereLocale(string $column, string $locale)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training whereLocales(string $column, array $locales)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Training whereTranslationLike(array|string $columns, string $search, ?array $locales = null)
  *
  * @mixin \Eloquent
  */

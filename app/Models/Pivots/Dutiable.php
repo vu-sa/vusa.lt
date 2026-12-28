@@ -10,6 +10,7 @@ use App\Contracts\LockedByArchive;
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Events\DutiableChanged;
+use App\Models\Activity;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\StudyProgram;
@@ -67,12 +68,13 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string $assignment_origin
  * @property \Illuminate\Support\Collection|null $languages
  * @property \Illuminate\Support\Collection<int, DegreeEnum>|null $study_degrees
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Dutiable> $derivedDutiables
  * @property-read Model|null $dutiable
  * @property-read Duty|null $duty
  * @property-read array $translatable_columns_from
  * @property-read MediaCollection<int, Media> $media
- * @property-write array|null $study_program_ids
+ * @property-write list<string>|null $study_program_ids
  * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
  * @property-read Collection<int, Tenant> $tenants
