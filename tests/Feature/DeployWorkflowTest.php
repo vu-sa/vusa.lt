@@ -195,8 +195,8 @@ describe('the deploy workflows', function () use ($shared, $source): void {
         $build = collect($workflow['jobs']['deploy']['steps'])->firstWhere('name', 'Build frontend assets');
 
         expect($build['env']['BROADCAST_CONNECTION'])->toBe('log')
-            ->and($build['run'])->toContain('npm run build')
-            ->toContain('npm run build:ssr');
+            ->and($build['run'])->toContain('npx vp run build')
+            ->toContain('npx vp run build:ssr');
 
         foreach ([
             'VITE_SHAREPOINT_CLIENT_ID' => '${{ secrets.SHAREPOINT_CLIENT_ID }}',

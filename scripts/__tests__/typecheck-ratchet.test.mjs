@@ -100,7 +100,7 @@ describe('ratchet modes', () => {
   it('passes decreases locally but requires locking them in for CI', async () => {
     baseline(3);
     expect(await main([])).toBe(0);
-    expect(console.log).toHaveBeenCalledWith('1 errors fixed — run `npm run typecheck:baseline` to lock in the improvement');
+    expect(console.log).toHaveBeenCalledWith('1 errors fixed — run `npx vp run typecheck:baseline` to lock in the improvement');
     expect(await main(['--strict-baseline'])).toBe(1);
     expect(await main(['--update'])).toBe(0);
   });

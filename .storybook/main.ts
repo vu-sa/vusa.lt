@@ -47,7 +47,7 @@ export default defineMain({
       defaultFilterSelection: 'exclude',
       hideFromAutodocs: true,
     },
-    // Dark-mode axe/contrast checks run in `npm run test:storybook`; humans use the Theme toolbar.
+    // Dark-mode axe/contrast checks run in `npx vp run test:storybook`; humans use the Theme toolbar.
     'dark-check': {
       hideFromSidebar: true,
       hideFromAutodocs: true,

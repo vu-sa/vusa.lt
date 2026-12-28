@@ -213,21 +213,21 @@ else
     skip_step ESLint
 fi
 if [ "$needs_types" = true ]; then
-    run_step 'Typecheck ratchet' run_tool npm run typecheck:ratchet
+    run_step 'Typecheck ratchet' run_tool npx vp run typecheck
 else
     skip_step 'Typecheck ratchet'
 fi
 if [ "$run_tests" = true ] && [ "$needs_full_vitest" = true ]; then
-    run_step Vitest run_tool npx vitest run --project unit --project component
+    run_step Vitest run_tool npx vp test run --project unit --project component
 elif [ "$run_tests" = true ] && [ "${#js_files[@]}" -gt 0 ]; then
-    run_step 'Vitest related' run_tool npx vitest related --run --passWithNoTests --project unit --project component "${js_files[@]}"
+    run_step 'Vitest related' run_tool npx vp test related --run --passWithNoTests --project unit --project component "${js_files[@]}"
 else
     skip_step 'Vitest related'
 fi
 
 # The spec reads story files from disk, so `vitest related` cannot find it.
 if [ "$run_tests" = true ] && [ "$needs_story_conventions" = true ] && [ "$needs_full_vitest" = false ]; then
-    run_step 'Story conventions' run_tool npx vitest run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
+    run_step 'Story conventions' run_tool npx vp test run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
 fi
 
 run_pest_files() {

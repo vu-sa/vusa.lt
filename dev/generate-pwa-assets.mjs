@@ -4,7 +4,7 @@
  * Generates PWA splash screens and favicons with zinc-800 background
  * and the VU SA vertical white logo centered.
  * 
- * Run: npm run generate:pwa
+ * Run: node dev/generate-pwa-assets.mjs
  * Or: node dev/generate-pwa-assets.mjs
  */
 
@@ -219,7 +219,7 @@ async function main() {
   
   console.log('\n✅ All assets generated successfully!');
   console.log('\n📝 Next steps:');
-  console.log('   1. Run `npm run build` to rebuild with new manifest settings');
+  console.log('   1. Run `npx vp run build` to rebuild with new manifest settings');
   console.log('   2. Test PWA install on mobile device');
 }
 

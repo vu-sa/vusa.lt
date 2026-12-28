@@ -36,7 +36,7 @@ fs.writeFileSync(path.join(buildDir, `${major}.md`), toCmarkerMarkdown(chapters,
 }))
 
 if (missingScreenshots.length > 0) {
-  console.warn(`Screenshots missing, left out of the release PDF (run npm run docs:screenshots):\n  ${missingScreenshots.join('\n  ')}`)
+  console.warn(`Screenshots missing, left out of the release PDF (run npx vp run docs:screenshots):\n  ${missingScreenshots.join('\n  ')}`)
 }
 
 const output = path.join(docsDir, 'public', `vusa-lt-${major}-atnaujinimai.pdf`)

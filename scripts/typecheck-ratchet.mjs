@@ -130,7 +130,7 @@ export async function main(args = process.argv.slice(2)) {
     return 0;
   }
   const fixed = changes.decreased.reduce((sum, entry) => sum + entry.baseline - entry.current, 0);
-  if (fixed) console.log(`${fixed} errors fixed — run \`npm run typecheck:baseline\` to lock in the improvement`);
+  if (fixed) console.log(`${fixed} errors fixed — run \`npx vp run typecheck:baseline\` to lock in the improvement`);
   if (args.includes('--strict-baseline') && fixed) {
     console.error('Baseline is stale; lock in all decreased counts before merging.');
     return 1;

@@ -79,7 +79,7 @@ jobs:
           if [ -n "${BUNDLE_EVENT_PATH:-}" ]; then
             export GITHUB_EVENT_NAME=merge_group GITHUB_EVENT_PATH="$BUNDLE_EVENT_PATH"
           fi
-          npm run build
+          npx vp run build
 
       # vendor/ is ~600MB across tens of thousands of small files, and upload-artifact bills that
       # per file: uploading it raw took 67s, on the critical path of every downstream job. One

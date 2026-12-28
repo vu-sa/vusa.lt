@@ -8,11 +8,11 @@ paths:
 ## What blocks a pull request
 | Check | Covers |
 |---|---|
-| `npm run typecheck:ratchet` | new type errors (AGENTS.md, "Development Commands") |
-| `npm run lint:boundaries` | the rules in `eslint.boundaries.config.mjs`: import tiers, HTTP calls, admin styling, form buttons, icon sets, `v-html` comments, width queries, native date inputs, Inertia mocks |
+| `npx vp run typecheck` | new type errors (AGENTS.md, "Development Commands") |
+| `npx vp run lint` | Oxlint (`lint.config.ts`) and ESLint (`eslint.config.mjs`): promises, unused code, import tiers, HTTP calls, admin styling, form buttons, icon sets, `v-html` comments, width queries, native date inputs, Inertia mocks |
 | Vitest and Storybook | specs reached by the change, and every story with its accessibility check |
 
-Every other ESLint finding is advisory. A new rule with no findings joins the blocking list.
+Every enabled rule blocks; there are no warnings. Bump `vite-plus` together with its `vite` and `vitest` overrides in `package.json`.
 
 ## One HTTP convention
 - JSON calls to our own endpoints → `useApi` (reactive read), `useApiMutation` (one fixed action) or `apiRequest()` (imperative: any URL, concurrent, `FormData`, `keepalive`, status-aware) from `@/Composables/useApi`.

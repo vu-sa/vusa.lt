@@ -144,9 +144,9 @@ function visitPublicSubdomain(string $subdomain, string $path): PendingAwaitable
     $host = "{$subdomain}.vusa.test";
 
     // Always render against the built manifest, never the Vite dev server. If the developer has
-    // `sail npm run dev` running, public/hot exists and @vite serves from localhost:5173 — a
+    // `sail npx vp run dev` running, public/hot exists and @vite serves from localhost:5173 — a
     // completely different code path from CI, which has no hot file. That divergence is what let a
-    // CORS-blocked Vite entry pass locally and fail in CI. Requires `sail npm run build` first.
+    // CORS-blocked Vite entry pass locally and fail in CI. Requires `sail npx vp run build` first.
     app(Vite::class)->useHotFile(storage_path('framework/testing/vite-hot-disabled'));
 
     pest()->browser()->withHost($host);
@@ -187,7 +187,7 @@ function visitPublicSubdomain(string $subdomain, string $path): PendingAwaitable
  * in, rather than navigating afterwards.
  *
  * The hot-file override renders against `public/build`, as CI does: a developer's running
- * `sail npm run dev` once let a CORS bug pass locally.
+ * `sail npx vp run dev` once let a CORS bug pass locally.
  */
 function loginAsAdmin(User $user, string $path = '/mano', ?int $width = null, ?int $height = null): PendingAwaitablePage
 {

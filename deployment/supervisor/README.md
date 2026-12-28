@@ -84,7 +84,7 @@ and had accumulated 53 days of uptime — dozens of deploys — before that step
 
 `inertia-ssr.conf` is a new reference, not an installed VPS program. It runs one Node 24 worker,
 bound to `127.0.0.1:13714`, with a 384 MiB heap limit. Its `autostart=false` prevents installation
-from enabling the pilot. Build with `vendor/bin/sail npm run build:ssr`; CI packages
+from enabling the pilot. Build with `vendor/bin/sail npx vp run build:ssr`; CI packages
 `bootstrap/ssr` with the client assets. Enabled deployments stop the renderer after `online`;
 Supervisor restarts it with the new bundle. Disabled deployments leave it alone.
 

@@ -19,7 +19,7 @@ import type { PageProps } from '@/Types/index';
  * - Service workers require same-origin, causing redirect errors in dev
  *
  * To test PWA features:
- * 1. Run `npm run build`
+ * 1. Run `npx vp run build`
  * 2. Access the site normally (Laravel will serve built assets)
  * 3. The install button, update prompts, and push notifications will work
  */
@@ -35,7 +35,7 @@ const pwaModulePromise = import('virtual:pwa-register')
   .catch(() => {
     // PWA module not available in dev mode - this is expected
     if (import.meta.env.DEV) {
-      console.log('[PWA] Service worker not available in dev mode. Run `npm run build` to test PWA features.');
+      console.log('[PWA] Service worker not available in dev mode. Run `npx vp run build` to test PWA features.');
     }
     return false;
   });

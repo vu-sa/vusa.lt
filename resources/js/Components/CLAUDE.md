@@ -7,7 +7,7 @@ Related: [Tables](Tables/CLAUDE.md) · [Breadcrumbs](../Composables/useBreadcrum
 
 ## Tiers
 
-Dependencies run one way — upward only. `npm run lint:boundaries` enforces it and blocks CI; the
+Dependencies run one way — upward only. `npx vp run lint` enforces it and blocks CI; the
 zones live in `eslint.config.mjs`.
 
 ```

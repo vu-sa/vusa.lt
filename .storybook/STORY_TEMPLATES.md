@@ -122,7 +122,7 @@ export const Default = meta.story({
   }),
 });
 
-/** Runs in `npm run test:storybook` for dark contrast; hidden from sidebar & Docs. */
+/** Runs in `npx vp run test:storybook` for dark contrast; hidden from sidebar & Docs. */
 export const DarkCheck = Default.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
 ```
 

@@ -17,6 +17,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 import { codecovVitePlugin } from '@codecov/vite-plugin';
 
+import { run } from './tasks.config.ts';
+
 export default defineConfig(({ command, isSsrBuild }) => {
   // Define common plugins that will be used in both build and test
   const commonPlugins = [
@@ -235,13 +237,14 @@ export default defineConfig(({ command, isSsrBuild }) => {
     // - Vite serves HMR assets at http://localhost:5173
     // - Service workers require same-origin, so dev-sw.js gets redirected → error
     //
-    // To test PWA features: run `npm run build` and access the site normally
+    // To test PWA features: run `npx vp run build` and access the site normally
     devOptions: {
       enabled: false,
     },
   });
 
   return {
+    run,
     // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
     publicDir: false,
     plugins: [

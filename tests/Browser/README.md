@@ -120,8 +120,8 @@ empty forever, and neither `consoleLogs()` nor `javaScriptErrors()` reports a th
 fixes this with `useAssetOrigin("http://{$host}:{$port}")`; don't remove it.
 
 **These tests run against `public/build`, not the Vite dev server.** `visitPublicSubdomain()` forces
-the manifest path via `useHotFile()`, so run `sail npm run build` first. Without this, a developer
-running `sail npm run dev` tests a completely different code path from CI — which is exactly how the
+the manifest path via `useHotFile()`, so run `sail npx vp run build` first. Without this, a developer
+running `sail npx vp run dev` tests a completely different code path from CI — which is exactly how the
 CORS bug above passed locally and failed in CI three times running.
 
 When a wait does fail, read the `Requests:` line first: a resource at `-> 0` was blocked, not slow.
@@ -175,4 +175,4 @@ A test can also save a reference frame for the VitePress docs with
   needs `usesTypesenseInBrowser()` and its records indexed (`Model::query()->get()->searchable()`):
   it points the in-container browser at `typesense:8108` and mints a throwaway search key for
   the test's prefixed collections, since the dev key cannot read them.
-- Preview locally with `vendor/bin/sail npm run docs:screenshots`, then `docs:dev`.
+- Preview locally with `vendor/bin/sail npx vp run docs:screenshots`, then `docs:dev`.

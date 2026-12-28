@@ -156,7 +156,7 @@ For bugs that build up over time or across features, which a single-action test 
 # A longer random run; a failure prints its seed, step and recent actions
 ./vendor/bin/sail exec -e SIMULATION_SEED=7 -e SIMULATION_STEPS=600 laravel.test vendor/bin/pest --no-tia tests/Feature/Simulations/HandoverSimulationTest.php
 
-# Walkthrough pictures, after `sail npm run build`: tests/Browser/Screenshots/docs/
+# Walkthrough pictures, after `sail npx vp run build`: tests/Browser/Screenshots/docs/
 ./vendor/bin/sail exec -e DOCS_SCREENSHOTS=1 laravel.test vendor/bin/pest --no-tia tests/Browser/Walkthroughs
 ```
 
@@ -214,9 +214,9 @@ tests/Feature/
 
 **Daily Commands**:
 ```bash
-./vendor/bin/sail npm run test       # Unit + component tests only
-./vendor/bin/sail npm run test:all   # Includes browser tests (requires Playwright)
-./vendor/bin/sail npm run storybook  # Interactive component documentation
+./vendor/bin/sail npx vp run test       # Unit + component tests only
+./vendor/bin/sail npx vp test run    # Includes browser tests (requires Playwright)
+./vendor/bin/sail npx vp run storybook  # Interactive component documentation
 ```
 
 **File Organization**:

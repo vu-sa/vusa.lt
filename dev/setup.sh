@@ -134,4 +134,4 @@ printf '\n\n%s\n' \
     '  vendor/bin/sail cp nginx:/etc/nginx/certs/root-ca.crt .' \
     'Import root-ca.crt into your system or browser certificate store as a trusted root CA for websites.' \
     'Test login: test@test.com / password' \
-    'Start Vite: vendor/bin/sail npm run dev'
+    'Start Vite: vendor/bin/sail npx vp run dev'

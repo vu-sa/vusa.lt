@@ -374,9 +374,9 @@ jobs:
       run: |
         if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
           git fetch --no-tags origin "$BASE_REF"
-          npm run coverage:ci -- --changed "origin/$BASE_REF" --passWithNoTests
+          npx vp run coverage --changed "origin/$BASE_REF" --passWithNoTests
         else
-          npm run coverage:ci -- --shard "$SHARD"
+          npx vp run coverage --shard "$SHARD"
         fi
 
     - name: Upload test results to Codecov
@@ -469,10 +469,10 @@ jobs:
 
     # Here because `vitest --changed` in js-tests cannot tell that this spec reads the story files.
     - name: Check story conventions
-      run: npx vitest run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
+      run: npx vp test run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
 
     - name: Run Storybook stories as tests
-      run: npm run test:storybook -- --run --shard=${{ matrix.shard }}/2
+      run: npx vp run test:storybook --shard=${{ matrix.shard }}/2
 
   # Real-browser tests (Playwright via pestphp/pest-plugin-browser). Separate from php-tests
   # because it needs Node + Playwright browser binaries, which that job doesn't otherwise use.
@@ -553,7 +553,7 @@ jobs:
 
     - name: Start public SSR renderer for hydration tests
       run: |
-        npm run build:ssr
+        npx vp run build:ssr
         node --max-old-space-size=384 bootstrap/ssr/ssr.js > /tmp/inertia-ssr.log 2>&1 &
         for attempt in 1 2 3 4 5; do
           if curl --fail --silent http://127.0.0.1:13714/health; then exit 0; fi
@@ -660,11 +660,11 @@ jobs:
       run: php artisan ziggy:generate --types-only node_modules/vite-plugin-ziggy/routes --no-interaction
 
     - name: Check TypeScript baseline
-      run: npm run typecheck:ratchet -- --strict-baseline
+      run: npx vp run typecheck --strict-baseline
 
     - name: Component tier boundaries
       if: ${{ !cancelled() }}
-      run: npm run lint:boundaries
+      run: npx vp run lint
 
   # ESLint remains advisory.
   js-quality:
@@ -710,7 +710,7 @@ jobs:
       run: php artisan ziggy:generate --types-only node_modules/vite-plugin-ziggy/routes --no-interaction
 
     - name: ESLint Check
-      run: npm run lint
+      run: npx vp run lint
       continue-on-error: true
 
   js-knip:
@@ -791,10 +791,10 @@ jobs:
       uses: typst-community/setup-typst@v5
 
     - name: Build docs PDF
-      run: npm run docs:pdf
+      run: npx vp run docs:pdf
 
     - name: Build docs
-      run: npm run docs:build
+      run: npx vp run docs:build
 
   # Informational, so it is not in `CI Status`. It builds the base itself: Codecov has nothing to
   # compare with when a stack is pushed at once, and never measures single pages or the SSR build.
@@ -840,7 +840,7 @@ jobs:
 
     - name: Build SSR for the pull request
       run: |
-        npm run build:ssr -- --manifest
+        npx vp run build:ssr --manifest
         mkdir -p "$RUNNER_TEMP/head/public" "$RUNNER_TEMP/head/bootstrap"
         mv public/build "$RUNNER_TEMP/head/public/build"
         mv bootstrap/ssr "$RUNNER_TEMP/head/bootstrap/ssr"
@@ -852,8 +852,8 @@ jobs:
         git checkout --force --detach HEAD^1
         cmp -s composer.lock "$RUNNER_TEMP/composer.lock" || composer install -q --no-interaction --no-scripts --prefer-dist
         cmp -s package-lock.json "$RUNNER_TEMP/package-lock.json" || npm ci
-        npm run build
-        npm run build:ssr -- --manifest
+        npx vp run build
+        npx vp run build:ssr --manifest
 
     - name: Compare
       run: node "$RUNNER_TEMP/page-sizes.mjs" . "$RUNNER_TEMP/head" | tee -a "$GITHUB_STEP_SUMMARY"
