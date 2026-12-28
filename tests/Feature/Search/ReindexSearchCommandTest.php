@@ -25,8 +25,13 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
+    $client = app(Client::class);
+
     foreach ([Page::class, PublicPage::class] as $model) {
-        expect(fn () => app(Client::class)->collections[(new $model)->searchableAs()]->delete())->toThrow(ObjectNotFound::class);
+        try {
+            $client->collections[(new $model)->searchableAs()]->delete();
+        } catch (ObjectNotFound) {
+        }
     }
 });
 

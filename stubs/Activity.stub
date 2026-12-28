@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * IDE Helper leaves the enum inside the array type unqualified.
+ *
+ * @method static Builder<static>|Activity inLog(\BackedEnum|string|array<\BackedEnum|string> ...$logNames)
+ */
+class Activity extends Model
+{
+}

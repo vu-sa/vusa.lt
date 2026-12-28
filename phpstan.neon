@@ -12,8 +12,9 @@ parameters:
     # Level 10 is the highest level
     level: 5
 
-    # PHPStan stub files for third-party packages
+    # PHPStan stub files for generated and third-party PHPDoc
     stubFiles:
+        - stubs/Activity.stub
         - stubs/EagerLoadPivotBuilder.stub
 
     # Laravel uses magic properties extensively, so treat PHPDoc types as certain
