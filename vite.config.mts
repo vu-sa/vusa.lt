@@ -61,6 +61,10 @@ export default defineConfig(({ command, isSsrBuild }) => {
     laravel({
       input: ['resources/js/app.ts', 'resources/js/activity-reply.ts', 'resources/css/app.css'],
       ssr: 'resources/js/ssr.ts',
+      // Preloaded by App\Support\FontPreloads; listed here so the manifest names them the same in worktrees.
+      assets: [
+        'node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/*-latin*-wght-normal.woff2',
+      ],
     }),
     tailwindcss(),
     ziggy({

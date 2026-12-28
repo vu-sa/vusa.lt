@@ -20,10 +20,6 @@ export default defineMain({
   staticDirs: [
     { from: '../public/images', to: '/images' },
     { from: '../public/logos', to: '/logos' },
-    {
-      from: '../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files',
-      to: '/atkinson',
-    },
   ],
   framework: {
     name: '@storybook/vue3-vite',
@@ -81,6 +77,8 @@ export default defineMain({
       // builder-vite sets its own server options, so the app config's watch list never reaches
       // it; without this it watches every worktree's vendor/ and runs out of inotify watches.
       server: {
+        // Laravel's plugin would point fonts and images in CSS at a placeholder only Laravel fills in.
+        origin: '',
         watch: {
           ignored: [
             '**/.worktrees/**',
