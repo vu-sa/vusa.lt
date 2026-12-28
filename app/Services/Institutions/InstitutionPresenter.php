@@ -11,8 +11,6 @@ use App\Enums\InstitutionRelationKind;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
 use App\Enums\StudyLanguage;
-use App\Http\Controllers\Admin\CadenceController;
-use App\Http\Controllers\Admin\InstitutionSecretaryController;
 use App\Http\Resources\InstitutionMeetingResource;
 use App\Http\Resources\ProblemSummaryResource;
 use App\Models\Duty;
@@ -27,6 +25,7 @@ use App\Models\StudyProgram;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Cadences\CadencePresenter;
 use App\Services\Duties\DutyPanelPresenter;
 use App\Services\Duties\DutyPresenter;
 use App\Services\FileableFilePresenter;
@@ -96,7 +95,7 @@ class InstitutionPresenter
             'has_files' => $filesCount > 0,
             'files_count' => $filesCount,
             'managers' => $managers,
-            'secretaries' => $readOnly ? [] : InstitutionSecretaryController::usersPayload(GetInstitutionSecretaries::execute($institution)),
+            'secretaries' => $readOnly ? [] : InstitutionSecretaryPresenter::users(GetInstitutionSecretaries::execute($institution)),
             'sharepointPath' => $readOnly ? null : SharepointFileService::pathOrNull($institution),
             'sharepointFolderUrl' => $readOnly ? null : SharepointFileService::folderUrlOrNull($institution),
         ];
@@ -472,13 +471,13 @@ class InstitutionPresenter
         }
 
         return [
-            'cadences' => CadenceController::payload($institution->id),
-            'globalCadences' => CadenceController::payload(globalOnly: true),
+            'cadences' => CadencePresenter::forInstitution($institution->id),
+            'globalCadences' => CadencePresenter::globalLadder(),
             'cadenceDefaults' => [
                 'default_start_month_day' => app(CadenceSettings::class)->default_start_month_day,
                 'default_end_month_day' => app(CadenceSettings::class)->default_end_month_day,
             ],
-            'secretaryRosters' => InstitutionSecretaryController::payload($institution),
+            'secretaryRosters' => InstitutionSecretaryPresenter::rosters($institution),
             'studyPrograms' => $programs,
         ];
     }

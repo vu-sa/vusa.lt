@@ -43,13 +43,6 @@ class AnalyticsApiController extends ApiController
 
     private const int LIST_VIEWS_DAYS = 30;
 
-    /** @var array<string, int> Supported periods, in days back from today. */
-    public const array PERIODS = [
-        '7d' => 7,
-        '30d' => 30,
-        '12m' => 365,
-    ];
-
     public function __construct(
         protected UmamiClient $umami,
         protected ModelAuthorizer $authorizer,
@@ -81,7 +74,7 @@ class AnalyticsApiController extends ApiController
 
         $overview = $this->umami->overview(
             $tenant->publicHostname(),
-            now()->subDays(self::PERIODS[$period])->startOfDay(),
+            now()->subDays(AnalyticsOverviewRequest::PERIODS[$period])->startOfDay(),
             now()->endOfDay(),
         );
 

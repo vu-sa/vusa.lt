@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Actions\Duties\FoldPredecessorIntoRename;
-use App\Http\Controllers\Admin\DutySuccessionController;
 use App\Models\Duty;
 use App\Models\Pivots\DutySuccession;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,7 +30,7 @@ class FoldDutyRenameRequest extends FormRequest
 
     public function link(): DutySuccession
     {
-        return $this->link ??= DutySuccessionController::linkOf($this->duty(), (string) $this->route('succession'));
+        return $this->link ??= $this->duty()->predecessorLinks()->findOrFail((string) $this->route('succession'));
     }
 
     protected function passedValidation(): void
