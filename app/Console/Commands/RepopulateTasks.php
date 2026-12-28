@@ -208,6 +208,8 @@ class RepopulateTasks extends Command
 
         $this->detail($dryRun, ($dryRun ? 'Would create: ' : 'Created: ').$institution->name.($isOverdue ? ' (and ask)' : ''));
         if ($dryRun) {
+            $this->outcomes['overdue'] += (int) $isOverdue;
+
             return true;
         }
 
