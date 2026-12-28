@@ -1,5 +1,5 @@
 import type { VisitOptions } from '@inertiajs/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { wantsViewTransition } from '@/Utils/viewTransition';
 

@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { vi } from 'vite-plus/test';
 
 import { createInertiaMock } from './createInertiaMock';
 import { defaultMockPage } from './defaultPageProps';

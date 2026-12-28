@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { knowledge, path, step } from '@/Features/Admin/Learning/__tests__/fixtures';
 import ShowLearningPath from '@/Pages/Admin/Learning/ShowLearningPath.vue';

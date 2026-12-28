@@ -1,5 +1,5 @@
 import { reactive } from 'vue';
-import { vi } from 'vitest';
+import { vi } from 'vite-plus/test';
 
 /**
  * Factory for creating reactive mock Inertia form objects.

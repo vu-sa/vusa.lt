@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import type { CommentDraft } from '@/Types/discussions';

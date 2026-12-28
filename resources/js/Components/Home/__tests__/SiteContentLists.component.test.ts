@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { Link } from '@inertiajs/vue3';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { ImageData } from '@/Types/media';
 

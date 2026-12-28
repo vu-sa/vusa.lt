@@ -1,6 +1,6 @@
 import type * as Inertia from '@inertiajs/vue3';
 import { useForm } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick, reactive, ref } from 'vue';
 
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';

@@ -1,5 +1,5 @@
 import type { HttpResponse } from '@inertiajs/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 

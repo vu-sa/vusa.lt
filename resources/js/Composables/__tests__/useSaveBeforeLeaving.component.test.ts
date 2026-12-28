@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { effectScope } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { useSaveBeforeLeaving, type PendingEditor } from '../useSaveBeforeLeaving';
 

@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { afterEach as unmountAfterEach, describe, it, expect, beforeEach, vi } from 'vitest';
+import { afterEach as unmountAfterEach, describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, reactive } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';

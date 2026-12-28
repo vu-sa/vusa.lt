@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import AgendaItemJourney from '@/Components/AgendaItems/AgendaItemJourney.vue';
 import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
 

@@ -3,7 +3,7 @@
 import { exec } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { compare, fingerprint, main, parse } from '../typecheck-ratchet.mjs';
 

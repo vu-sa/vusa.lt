@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
+import { describe, expect, it, vi, afterEach, beforeEach } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 

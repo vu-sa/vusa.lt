@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, nextTick, ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import Step3UserAssignment from '@/Components/DutyUserWizard/Step3UserAssignment.vue';
 import { DUTY_WIZARD_CONTEXT } from '@/Components/DutyUserWizard/wizardContext';

@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import { createMockForm } from '@/tests/helpers/createMockForm';

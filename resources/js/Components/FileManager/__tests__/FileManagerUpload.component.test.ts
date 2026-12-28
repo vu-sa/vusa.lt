@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount, flushPromises } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';

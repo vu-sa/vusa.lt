@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { computed } from 'vue';
 
 import type { GanttSortBy } from '@/Components/Graphs/composables/useGanttSettings';

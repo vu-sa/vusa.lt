@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { groupStatusFlows, statusFlowInterval } from '../statusFlow';
 import type { InstitutionStatusHistoryPoint } from '../types';

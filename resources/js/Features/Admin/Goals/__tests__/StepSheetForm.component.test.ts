@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { useForm, usePage } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import StepSheetForm from '@/Features/Admin/Goals/StepSheetForm.vue';

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vite-plus/test';
 import { mount, config } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';

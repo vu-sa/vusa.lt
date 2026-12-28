@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import { ref, toValue, type MaybeRefOrGetter } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';

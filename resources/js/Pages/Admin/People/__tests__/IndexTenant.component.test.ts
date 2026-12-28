@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import IndexTenant from '../IndexTenant.vue';

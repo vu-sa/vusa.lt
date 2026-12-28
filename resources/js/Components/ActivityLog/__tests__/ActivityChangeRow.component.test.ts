@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
 
 import type { ActivityChange } from '@/Types/activityLog';

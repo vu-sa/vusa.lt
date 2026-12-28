@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { h } from 'vue';
 
 import { KnowledgeItemKind } from '@/Types/enums';

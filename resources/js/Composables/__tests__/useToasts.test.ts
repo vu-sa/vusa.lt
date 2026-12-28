@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/vue3';
-import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { effectScope, nextTick, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
 

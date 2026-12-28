@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, defineComponent, nextTick, ref } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
 import type { CollectionViewMode } from '@/Composables/useCollectionView';

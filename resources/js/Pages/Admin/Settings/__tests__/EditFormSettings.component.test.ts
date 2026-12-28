@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { MockForm } from '@/tests/helpers/createMockForm';
 

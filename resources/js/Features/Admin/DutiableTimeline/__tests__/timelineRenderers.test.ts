@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import * as d3 from 'd3';
 
 import { ganttColors } from '@/Components/Graphs/ganttColors';

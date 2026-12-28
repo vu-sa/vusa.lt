@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import adminEn from '../../../../lang/php_admin_en.json';
 import adminLt from '../../../../lang/php_admin_lt.json';

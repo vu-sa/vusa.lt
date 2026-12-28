@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const apiRequest = vi.hoisted(() => vi.fn());

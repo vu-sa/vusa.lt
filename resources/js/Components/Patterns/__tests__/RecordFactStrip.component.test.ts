@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { CircleCheck } from '@lucide/vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RecordFactStrip, { type RecordFact } from '@/Components/Patterns/RecordFactStrip.vue';
 import { commonStubs } from '@/tests/stubs';

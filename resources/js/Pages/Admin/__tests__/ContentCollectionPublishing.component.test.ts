@@ -1,6 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils';
 import { usePage, router } from '@inertiajs/vue3';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import IndexNews from '@/Pages/Admin/Content/IndexNews.vue';
 import IndexPages from '@/Pages/Admin/Content/IndexPages.vue';

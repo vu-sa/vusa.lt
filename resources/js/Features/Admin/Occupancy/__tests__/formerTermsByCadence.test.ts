@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { groupFormerTermsByCadence, type DutyCadence, type ServedCadence } from '../formerTermsByCadence';
 

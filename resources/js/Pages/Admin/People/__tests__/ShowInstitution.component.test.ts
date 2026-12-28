@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { router, usePage, WhenVisible } from '@inertiajs/vue3';
 import { defineComponent, h } from 'vue';

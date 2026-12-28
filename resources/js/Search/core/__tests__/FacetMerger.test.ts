@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { FacetMerger, type SelectionMap } from '../services/FacetMerger';
 import type { BaseFacet, BaseSearchFilters } from '../types';

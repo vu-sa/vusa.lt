@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { ClipboardList } from '@lucide/vue';
 
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';

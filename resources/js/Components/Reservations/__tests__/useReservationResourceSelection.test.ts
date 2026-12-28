@@ -1,5 +1,5 @@
 import { nextTick, ref } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { reservationRecord } from '../reservationStoryFixtures';
 import { decisionPivotIds, useReservationResourceSelection } from '../useReservationResourceSelection';

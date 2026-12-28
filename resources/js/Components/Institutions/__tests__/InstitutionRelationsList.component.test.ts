@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 

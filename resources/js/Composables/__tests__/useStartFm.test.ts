@@ -1,6 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createStartFmProvider, useStartFm, type StartFmContext } from '../useStartFm';
 

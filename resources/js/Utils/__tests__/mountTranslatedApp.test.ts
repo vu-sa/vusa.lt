@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createApp, createSSRApp } from 'vue';
 import { i18nVue, reset } from 'laravel-vue-i18n';
 

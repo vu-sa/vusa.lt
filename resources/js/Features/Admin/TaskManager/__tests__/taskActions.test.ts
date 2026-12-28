@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { TaskActionType } from '@/Types/TaskTypes';

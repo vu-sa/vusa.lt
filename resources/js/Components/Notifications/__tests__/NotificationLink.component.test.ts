@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 

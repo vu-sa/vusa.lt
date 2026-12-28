@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, effectScope, nextTick, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 

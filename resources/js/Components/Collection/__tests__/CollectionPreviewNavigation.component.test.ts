@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import DocumentPreview from '@/Components/Files/DocumentPreview.vue';
 import AgendaItemPreview from '@/Components/AgendaItems/AgendaItemPreview.vue';

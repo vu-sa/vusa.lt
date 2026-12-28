@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
 import { onPageRefresh, usePullToRefresh } from '../usePullToRefresh';

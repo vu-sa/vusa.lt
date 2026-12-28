@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import ReservationMergeDialog from '@/Components/Reservations/ReservationMergeDialog.vue';
 import { apiRequest } from '@/Composables/apiRequest';

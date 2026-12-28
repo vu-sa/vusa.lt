@@ -2,7 +2,7 @@
  * Tests for usePublicMultiSearch — the unified public search composable.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { flushPromises } from '@vue/test-utils';
 import { ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';

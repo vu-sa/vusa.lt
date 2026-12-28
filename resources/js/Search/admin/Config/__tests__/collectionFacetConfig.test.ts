@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { buildProfileParams } from '@/Search/core/profiles';
 import { institutionActivityStatuses } from '@/Constants/statusIcons';

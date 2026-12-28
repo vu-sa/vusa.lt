@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import { CalendarDate } from '@internationalized/date';
 import { i18nVue, loadLanguageAsync, reset } from 'laravel-vue-i18n';

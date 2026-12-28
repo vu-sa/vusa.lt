@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 /** A `:has()` rule that ends in `*` restyles the whole page on every inserted element (.ai/rules/css.md). */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');

@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, ref } from 'vue';
 
 import ProblemLinkSheet from '@/Components/Problems/ProblemLinkSheet.vue';

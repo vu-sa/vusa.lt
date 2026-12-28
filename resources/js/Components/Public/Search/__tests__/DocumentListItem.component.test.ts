@@ -1,4 +1,4 @@
-import { afterEach, describe, test, expect, vi } from 'vitest';
+import { afterEach, describe, test, expect, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 vi.mock('vue-sonner', () => ({

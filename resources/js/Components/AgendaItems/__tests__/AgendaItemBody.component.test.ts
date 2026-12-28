@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';

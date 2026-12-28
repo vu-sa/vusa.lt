@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { trans } from 'laravel-vue-i18n';
 
 import RegistrationPage from '@/Pages/Public/RegistrationPage.vue';

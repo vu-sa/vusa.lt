@@ -1,7 +1,7 @@
 import type * as Inertia from '@inertiajs/vue3';
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import StudyProgramForm from '@/Components/AdminForms/StudyProgramForm.vue';
 import { commonStubs } from '@/tests/stubs';

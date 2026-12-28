@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 /** Charts, number tiles and their panels: `.ai/rules/visual-text.md`. */
 const VISUALS = ['Components/Statistics', 'Components/Overview', 'Components/Analytics', 'Features/Admin/VisakStatistics', 'Features/Admin/SiteAnalytics'];

@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/vue3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 import type { MockForm } from '@/tests/helpers/createMockForm';

@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import * as api from '@/Composables/useApi';
 import { createMockPage } from '@/tests/helpers/createMockPage';

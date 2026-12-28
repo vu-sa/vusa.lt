@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import SocialEmbedBlockToolbar from '../SocialEmbedBlockToolbar.vue';
 import type { ContentPart } from '../../Types';

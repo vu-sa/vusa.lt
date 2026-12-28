@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, reactive, type EffectScope } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 

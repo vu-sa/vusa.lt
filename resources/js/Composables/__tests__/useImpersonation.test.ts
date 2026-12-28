@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';

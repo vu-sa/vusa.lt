@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { describe, test, expect, beforeEach, vi } from 'vitest';
+import { describe, test, expect, beforeEach, vi } from 'vite-plus/test';
 import { nextTick, reactive } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';

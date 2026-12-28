@@ -1,5 +1,5 @@
 import { defineComponent } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 import GanttZoomControl from '../GanttZoomControl.vue';

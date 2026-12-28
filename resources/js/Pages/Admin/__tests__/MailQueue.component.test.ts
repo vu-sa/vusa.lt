@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';

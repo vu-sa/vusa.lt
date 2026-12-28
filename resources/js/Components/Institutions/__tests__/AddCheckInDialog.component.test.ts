@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { DatePicker } from '@/Components/ui/date-picker';
 import { commonStubs } from '@/tests/stubs';

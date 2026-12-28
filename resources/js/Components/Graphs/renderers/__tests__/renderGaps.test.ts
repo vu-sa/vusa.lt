@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { expect, it } from 'vitest';
+import { expect, it } from 'vite-plus/test';
 
 import type { GanttColors } from '../../ganttColors';
 import { renderGaps } from '../renderGaps';

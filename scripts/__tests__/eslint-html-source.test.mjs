@@ -2,7 +2,7 @@
 
 import { Linter } from 'eslint';
 import vueParser from 'vue-eslint-parser';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { htmlSourcePlugin } from '../eslint-html-source.mjs';
 

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
 import { router as coreRouter } from '@inertiajs/core';
 import { router, useForm, usePage, type InertiaPrecognitiveForm } from '@inertiajs/vue3';

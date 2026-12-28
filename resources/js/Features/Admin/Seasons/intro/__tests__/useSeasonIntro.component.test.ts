@@ -1,5 +1,5 @@
 import type { DriveStep, PopoverDOM } from 'driver.js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';

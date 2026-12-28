@@ -7,7 +7,7 @@
  * groups results by collection (not interleaved), and carries the query into "view all" links.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { mount, flushPromises } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
 

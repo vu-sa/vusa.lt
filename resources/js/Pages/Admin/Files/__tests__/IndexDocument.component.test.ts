@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { nextTick, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { DocumentSearchResult } from '@/Search/core/types';

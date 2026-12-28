@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, h, nextTick, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';

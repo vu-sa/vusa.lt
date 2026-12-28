@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, nextTick } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { commonStubs } from '@/tests/stubs';

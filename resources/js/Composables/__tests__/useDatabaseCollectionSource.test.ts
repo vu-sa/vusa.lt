@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, ref, watch, type MaybeRefOrGetter } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { CalendarDate, CalendarDateTime } from '@internationalized/date';
 import { computed, nextTick } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { useCoarsePointer } from '@/Composables/useCoarsePointer';
 

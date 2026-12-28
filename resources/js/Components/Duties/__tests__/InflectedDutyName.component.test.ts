@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { CalendarDays, Eye, FileCheck, ListTodo, Megaphone, MessageSquare, ShieldCheck } from '@lucide/vue';
 
 import {

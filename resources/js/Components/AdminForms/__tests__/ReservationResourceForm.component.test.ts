@@ -2,7 +2,7 @@ import { resetLocalTimeZone, setLocalTimeZone } from '@internationalized/date';
 import { router, useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vite-plus/test';
 
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';

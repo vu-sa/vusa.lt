@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { transChoice } from 'laravel-vue-i18n';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import { commonStubs } from '@/tests/stubs';

@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { h, nextTick } from 'vue';
 import { i18nVue, loadLanguageAsync, reset } from 'laravel-vue-i18n';
 

@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { ref, type Component } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { createMockPage } from '@/tests/helpers/createMockPage';

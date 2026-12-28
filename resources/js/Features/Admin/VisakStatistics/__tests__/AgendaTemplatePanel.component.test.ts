@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 import ChartPanel from '@/Components/Statistics/ChartPanel.vue';

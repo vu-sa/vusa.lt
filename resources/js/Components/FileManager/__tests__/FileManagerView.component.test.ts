@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import { uploadFiles } from '@/Composables/useFileUpload';

@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';

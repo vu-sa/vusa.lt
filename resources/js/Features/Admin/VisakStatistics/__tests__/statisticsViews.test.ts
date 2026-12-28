@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { formatCounts, seatsOf, statisticsRows, statusShift, unitChanges, unitRates, voteCounts, voteRate } from '../statisticsViews';
 import type { StatisticsCoverage, StatisticsInstitution, StatisticsMeetingRecord, StatisticsTenant } from '../types';

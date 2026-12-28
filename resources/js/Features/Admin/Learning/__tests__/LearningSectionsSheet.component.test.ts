@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { ConfirmDialog, SheetForm } from '@/Components/Patterns';
 import { commonStubs } from '@/tests/stubs';

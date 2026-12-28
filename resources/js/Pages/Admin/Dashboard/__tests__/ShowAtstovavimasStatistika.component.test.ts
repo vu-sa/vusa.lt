@@ -1,7 +1,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { shallowMount } from '@vue/test-utils';
 import { trans } from 'laravel-vue-i18n';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, nextTick, ref } from 'vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';

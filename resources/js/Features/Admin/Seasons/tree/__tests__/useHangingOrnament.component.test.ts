@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
 import { useHangingOrnament } from '../ornament/useHangingOrnament';

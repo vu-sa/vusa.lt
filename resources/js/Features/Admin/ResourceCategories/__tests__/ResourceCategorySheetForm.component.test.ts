@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ResourceCategorySheetForm from '@/Features/Admin/ResourceCategories/ResourceCategorySheetForm.vue';

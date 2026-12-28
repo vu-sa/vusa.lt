@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { firSnow as firSnowClumps, firTiers, threadCoverTier } from '../firGeometry';
 import { type Point, TREE_VIEWBOX, treeOutline, treeShape } from '../treeShape';

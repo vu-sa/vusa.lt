@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import FacetOptionList from '../FacetOptionList.vue';
 import FacetPopover from '../FacetPopover.vue';

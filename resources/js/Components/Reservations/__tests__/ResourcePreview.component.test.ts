@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import ReservationResourceStateTag from '@/Components/Reservations/ReservationResourceStateTag.vue';

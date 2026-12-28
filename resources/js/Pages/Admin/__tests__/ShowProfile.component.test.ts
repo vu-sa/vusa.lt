@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockForm } from '@/tests/helpers/createMockForm';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';

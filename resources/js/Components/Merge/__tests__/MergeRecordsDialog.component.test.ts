@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import MergeRecordsDialog from '@/Components/Merge/MergeRecordsDialog.vue';
 import UserMergeDetails from '@/Components/Merge/UserMergeDetails.vue';

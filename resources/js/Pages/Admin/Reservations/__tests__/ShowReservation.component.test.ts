@@ -1,6 +1,6 @@
 import type * as VueUse from '@vueuse/core';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';

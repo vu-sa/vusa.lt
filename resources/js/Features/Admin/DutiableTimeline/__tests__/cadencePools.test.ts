@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { applicableCadences, bandLadder } from '../cadencePools';
 import type { ParsedCadence, ParsedRow, TimelineScope } from '../types';

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import ShowDuty from '@/Pages/Admin/People/ShowDuty.vue';

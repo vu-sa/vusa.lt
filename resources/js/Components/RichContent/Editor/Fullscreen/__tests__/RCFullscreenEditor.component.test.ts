@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
 
 // `debouncedFetchPreview` echoes back one fake resolved payload per requested part,

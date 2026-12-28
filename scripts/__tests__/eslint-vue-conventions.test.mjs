@@ -3,7 +3,7 @@
 import { Linter } from 'eslint';
 import pluginVue from 'eslint-plugin-vue';
 import vueParser from 'vue-eslint-parser';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import config, { adminRedesignPlugin } from '../../eslint.config.mjs';
 

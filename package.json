@@ -118,7 +118,6 @@
     "@typescript/native": "npm:typescript@^7.1.2",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vitejs/plugin-vue-jsx": "^5.0.0",
-    "@vitest/browser": "5.1.2",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vue/content-mapper": "4.0.0-alpha.20",
@@ -148,7 +147,6 @@
     "vite-plugin-ziggy": "^0.3.0",
     "vite-plus": "1.12.0",
     "vitepress": "^2.0.0-alpha.8",
-    "vitest": "5.1.2",
     "vue": "^3.5.27",
     "vue-eslint-parser": "^10.1.1",
     "workbox-window": "^7.4.0"

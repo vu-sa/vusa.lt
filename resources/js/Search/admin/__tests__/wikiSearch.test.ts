@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { KnowledgeItemKind } from '@/Types/enums';
 import { groupByLetter } from '@/Features/Admin/Knowledge/wikiAlphabet';

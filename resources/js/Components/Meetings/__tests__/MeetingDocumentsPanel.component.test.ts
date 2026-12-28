@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';

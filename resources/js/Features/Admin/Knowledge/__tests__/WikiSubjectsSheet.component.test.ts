@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { defineComponent } from 'vue';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vite-plus/test';
 
 import { SheetForm } from '@/Components/Patterns';
 import { commonStubs } from '@/tests/stubs';

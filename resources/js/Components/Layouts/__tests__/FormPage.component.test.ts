@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { trans as $t } from 'laravel-vue-i18n';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import InstitutionName from '../InstitutionName.vue';
 

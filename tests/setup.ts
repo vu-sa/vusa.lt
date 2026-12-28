@@ -1,4 +1,4 @@
-import { afterAll, vi } from 'vitest';
+import { afterAll, vi } from 'vite-plus/test';
 import { config } from '@vue/test-utils';
 
 import { defaultMockPage } from '../resources/js/mocks/defaultPageProps';

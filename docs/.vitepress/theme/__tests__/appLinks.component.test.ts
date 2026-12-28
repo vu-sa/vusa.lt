@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { appUrl, siteUrl, toCmarkerMarkdown } from '../../../pdf/markdown.ts'
 
 const convert = (body: string) => toCmarkerMarkdown(body, {

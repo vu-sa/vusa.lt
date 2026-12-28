@@ -1,5 +1,5 @@
 import { effectScope, reactive } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import type { InertiaForm } from '@inertiajs/vue3';
 
 import { createSaveQueue, createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';

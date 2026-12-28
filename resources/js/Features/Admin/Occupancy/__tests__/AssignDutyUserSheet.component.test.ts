@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { useForm, type InertiaPrecognitiveForm } from '@inertiajs/vue3';
 import { nextTick } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MultiSelect } from '@/Components/ui/multi-select';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';

@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
 import { effectScope, nextTick, ref, type EffectScope } from 'vue';
 import { toast } from 'vue-sonner';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 

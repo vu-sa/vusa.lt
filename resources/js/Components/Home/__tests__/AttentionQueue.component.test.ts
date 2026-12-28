@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import { createMockPage } from '@/tests/helpers/createMockPage';

@@ -1,6 +1,6 @@
 import { useMediaQuery } from '@vueuse/core';
 import { computed, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { useAtLeast, useBelow } from '@/Composables/useAtLeast';
 import { useIsMobile } from '@/Composables/useIsMobile';

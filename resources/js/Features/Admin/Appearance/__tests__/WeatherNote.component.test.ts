@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 import WeatherNote from '../weather/WeatherNote.vue';

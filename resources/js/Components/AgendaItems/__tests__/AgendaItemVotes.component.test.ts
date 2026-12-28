@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
 import AgendaItemVotes from '@/Components/AgendaItems/AgendaItemVotes.vue';

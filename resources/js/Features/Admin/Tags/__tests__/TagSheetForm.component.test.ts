@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/vue3';
 import type * as Inertia from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, reactive, ref } from 'vue';
 
 import TagSheetForm from '../TagSheetForm.vue';

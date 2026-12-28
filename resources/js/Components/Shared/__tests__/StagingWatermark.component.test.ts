@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import StagingWatermark from '@/Components/Shared/StagingWatermark.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';

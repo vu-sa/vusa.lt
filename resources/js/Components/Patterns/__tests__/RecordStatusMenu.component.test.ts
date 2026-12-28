@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { CircleCheck, CircleDot } from '@lucide/vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RecordStatusMenu from '@/Components/Patterns/RecordStatusMenu.vue';
 import { commonStubs } from '@/tests/stubs';

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, ref } from 'vue';
 
 import type { GanttGroupBy } from '@/Components/Graphs/composables/useGanttSettings';

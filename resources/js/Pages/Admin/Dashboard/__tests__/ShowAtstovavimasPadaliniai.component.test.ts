@@ -1,5 +1,5 @@
 import type * as VueUse from '@vueuse/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import { computed, nextTick, ref } from 'vue';
 

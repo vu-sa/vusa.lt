@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { CircleCheck } from '@lucide/vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { router, usePage } from '@inertiajs/vue3';
 import { h, reactive } from 'vue';
 

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vite-plus/test';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { commonStubs } from '@/tests/stubs';

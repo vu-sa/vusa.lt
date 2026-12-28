@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect } from 'vite-plus/test';
 
 import { forceBrowserDocumentUrl, isShortcutDocument, getDocumentTargetUrl, type DocumentDisplayItem } from '../useDocumentDisplay';
 

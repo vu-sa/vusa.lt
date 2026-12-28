@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { Editor } from '@tiptap/core';
 
 import { BUTTON_LINK_CLASS, DOCUMENT_LINK_CLASS, useTiptapCommands } from '../composables/useTiptapCommands';

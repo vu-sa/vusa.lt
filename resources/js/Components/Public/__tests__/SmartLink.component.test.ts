@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { createSSRApp, h } from 'vue';

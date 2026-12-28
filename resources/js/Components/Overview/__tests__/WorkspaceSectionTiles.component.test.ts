@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { atstovavimas, pradzia, workspace } from '@/Components/Layouts/Shell/__tests__/fixtures';
 import { createMockPage } from '@/tests/helpers/createMockPage';

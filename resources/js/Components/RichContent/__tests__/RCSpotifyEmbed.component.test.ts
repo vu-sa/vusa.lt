@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { nextTick, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 const darkRef = ref(false);
 vi.mock('@vueuse/core', async (importOriginal) => {

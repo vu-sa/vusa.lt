@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { LearningStepData, KnowledgeItemData } from '@/Types/learning';
 import { LearningImportance, LearningStepKind } from '@/Types/enums';

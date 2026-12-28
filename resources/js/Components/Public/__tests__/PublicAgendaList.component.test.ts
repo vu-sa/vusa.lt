@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import PublicAgendaList from '@/Components/Public/PublicAgendaList.vue';
 import { commonStubs } from '@/tests/stubs';

@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 import CalendarFilterPopover, { type FilterOption } from '@/Components/Public/Calendar/CalendarFilterPopover.vue';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { projectOnCone, unprojectFromCone } from '../coneProjection';
 import { treeShape } from '../treeShape';

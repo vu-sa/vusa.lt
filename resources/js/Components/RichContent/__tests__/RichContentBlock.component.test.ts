@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
 
 import RichContentBlock from '../RichContentBlock.vue';

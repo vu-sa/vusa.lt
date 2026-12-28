@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { Link } from '@inertiajs/vue3';
 import { ArrowUpRight, Pencil, RefreshCw, Trash2 } from '@lucide/vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import { commonStubs } from '@/tests/stubs';

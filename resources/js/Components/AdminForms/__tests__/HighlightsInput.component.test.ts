@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
 import type { Editor } from '@tiptap/core';
 import { nextTick } from 'vue';

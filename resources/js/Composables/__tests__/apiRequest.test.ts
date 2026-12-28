@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
 import { transChoice } from 'laravel-vue-i18n';
 

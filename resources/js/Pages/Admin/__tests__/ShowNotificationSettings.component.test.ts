@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { Select } from '@/Components/ui/select';
 import { commonStubs } from '@/tests/stubs';

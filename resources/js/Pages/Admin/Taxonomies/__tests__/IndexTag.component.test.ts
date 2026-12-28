@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 

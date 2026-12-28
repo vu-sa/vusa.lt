@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import MemberTermsSummary from '@/Components/Users/MemberTermsSummary.vue';

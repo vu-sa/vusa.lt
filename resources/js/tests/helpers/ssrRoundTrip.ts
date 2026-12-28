@@ -1,7 +1,7 @@
 import { config } from '@vue/test-utils';
 import { createSSRApp, h, type Component } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { vi } from 'vitest';
+import { vi } from 'vite-plus/test';
 
 /**
  * Server-renders a component, then hydrates that markup the way `public.ts` does. Returns the

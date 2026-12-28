@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, test, vi, afterEach } from 'vite-plus/test';
 import { usePage } from '@inertiajs/vue3';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { barFill } from '../renderers/renderDutiableBars';
 import { timelineColors } from '../timelineColors';

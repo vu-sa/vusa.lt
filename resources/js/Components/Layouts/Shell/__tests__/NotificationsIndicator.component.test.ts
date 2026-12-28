@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, nextTick } from 'vue';
 
 import NotificationsIndicator from '@/Components/Layouts/Shell/NotificationsIndicator.vue';

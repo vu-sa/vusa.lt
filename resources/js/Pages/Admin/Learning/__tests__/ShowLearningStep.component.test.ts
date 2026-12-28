@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vite-plus/test';
 
 import ShowLearningStep from '@/Pages/Admin/Learning/ShowLearningStep.vue';
 import { enterLearningStep } from '@/Composables/useRecordTrail';

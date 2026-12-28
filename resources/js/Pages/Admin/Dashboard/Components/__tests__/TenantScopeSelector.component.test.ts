@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 
 import TenantScopeSelector from '../TenantScopeSelector.vue';

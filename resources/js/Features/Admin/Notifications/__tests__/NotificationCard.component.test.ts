@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { Notification, NotificationData } from '@/Composables/useNotificationFormatting';
 import NotificationCard from '@/Features/Admin/Notifications/NotificationCard.vue';

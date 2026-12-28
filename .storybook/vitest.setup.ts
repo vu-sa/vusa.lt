@@ -1,4 +1,4 @@
-import { beforeAll } from 'vitest';
+import { beforeAll } from 'vite-plus/test';
 
 /**
  * The storybook project runs in a real Chromium via @vitest/browser, not jsdom — so the browser

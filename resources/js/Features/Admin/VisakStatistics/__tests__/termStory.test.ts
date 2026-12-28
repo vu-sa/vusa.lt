@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { statisticsRows } from '../statisticsViews';
 import { termSteps } from '../term/termSteps';

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 import { defineComponent } from 'vue';
 import type { Editor } from '@tiptap/core';
 import { flushPromises, mount } from '@vue/test-utils';

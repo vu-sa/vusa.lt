@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vite-plus/test';
 
 import { KnowledgeItemKind } from '@/Types/enums';
 import type { WikiMaterial } from '@/Types/learning';

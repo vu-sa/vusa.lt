@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { transChoice } from 'laravel-vue-i18n';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import CalendarRelatedMeetingPanel from '../CalendarRelatedMeetingPanel.vue';
 

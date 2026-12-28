@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { defineComponent, nextTick } from 'vue';

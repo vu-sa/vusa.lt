@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { FormRecord } from '@/Pages/Admin/Forms/formRecord';
 import ShowForm from '@/Pages/Admin/Forms/ShowForm.vue';

@@ -1,6 +1,6 @@
 import { defineComponent, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';

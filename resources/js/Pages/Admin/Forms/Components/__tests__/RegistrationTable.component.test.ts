@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import DataTableFilter from '@/Components/ui/data-table/DataTableFilter.vue';
 import RegistrationTable from '@/Pages/Admin/Forms/Components/RegistrationTable.vue';
