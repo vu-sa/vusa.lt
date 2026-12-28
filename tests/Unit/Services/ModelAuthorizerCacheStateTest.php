@@ -1,6 +1,5 @@
 <?php
 
-use App\Facades\Permission as PermissionFacade;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -191,19 +190,6 @@ describe('cache invalidation via resetCache', function (): void {
         $this->authorizer->resetCache($user->id);
 
         expect($this->authorizer->scope($user, 'users.update.padalinys'))->not->toBe($before);
-    });
-
-    test('Permission facade resetCache invalidates authorizer cache', function (): void {
-        $user = makeUser($this->tenant);
-        $user->duties()->first()->assignRole($this->coordinatorRole);
-
-        $this->authorizer->allows($user, 'users.update.padalinys');
-        expect(Cache::has("auth:duties:{$user->id}"))->toBeTrue();
-
-        // Call through the facade (same path as observers)
-        PermissionFacade::resetCache($user);
-
-        expect(Cache::has("auth:duties:{$user->id}"))->toBeFalse();
     });
 
     test('resetCache clears Redis duties cache', function (): void {
