@@ -74,7 +74,7 @@ All Laravel-related commands MUST run through Sail:
 ./vendor/bin/sail npx knip             # unused files/exports/deps — run by hand, verify before deleting
 ```
 
-`./dev/setup.sh` sets up a checkout and is safe to re-run. **Before handing work back, run `./dev/check-changed.sh`**: Pint, PHPMD, project-wide PHPStan, ESLint, the typecheck ratchet, related Vitest and Pest on what the branch changed against `origin/dev`.
+`./dev/setup.sh` sets up a checkout and is safe to re-run. **Before handing work back, run `./dev/check-changed.sh`**: Pint, PHPMD, project-wide PHPStan, Oxfmt, lint, the typecheck ratchet, related Vitest and Pest on what the branch changed against `origin/dev`.
 
 Retry Sail failures and run `./vendor/bin/sail ps` before reporting Docker or Podman unavailable.
 

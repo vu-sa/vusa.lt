@@ -141,7 +141,7 @@ test('every Composer script, npm script and vp task named in the rule docs exist
     $package = json_decode(file_get_contents(base_path('package.json')), true, flags: JSON_THROW_ON_ERROR);
     $composerCommands = ['install', 'update', 'require', 'remove', 'show', 'dump-autoload', 'run-script', ...array_keys($composer['scripts'])];
     $npmScripts = array_keys($package['scripts']);
-    preg_match_all("/^ {4}'?([\w:]+)'?: [\['\"]/m", file_get_contents(base_path('tasks.config.ts')), $tasks);
+    preg_match_all("/^ {4}'?([\w:]+)'?: [\['\"`]/m", file_get_contents(base_path('tasks.config.ts')), $tasks);
     $runners = [
         'composer' => $composerCommands,
         'npm run' => $npmScripts,

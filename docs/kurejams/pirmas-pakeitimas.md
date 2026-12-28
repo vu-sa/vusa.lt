@@ -48,7 +48,8 @@ Tas pačias taisykles skaito ir AI agentai, todėl kodas atrodo vienodai, kad ir
 Komanda tikrina tik failus, kuriuos tavo atšaka pakeitė nuo `origin/dev`:
 
 - PHP failus formatuoja Pint ir tikrina PHPMD;
-- JS ir Vue failus tikrina ESLint ir TypeScript ratchet, paleidžia su jais susijusius Vitest testus;
+- JS, Vue, CSS, Markdown, JSON ir YAML failus formatuoja Oxfmt;
+- JS ir Vue failus tikrina Oxlint, ESLint ir TypeScript ratchet, paleidžia su jais susijusius Vitest testus;
 - Pest testus paleidžia per Test Impact Analysis, todėl vyksta tik tie testai, kuriuos pakeitimas paveikė. Worktree'e TIA neveikia, ten paleidžiami tik pakeisti testų failai.
 
 Visas testų rinkinys paleidžiamas CI, kai atidarai pull request.

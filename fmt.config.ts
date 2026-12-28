@@ -1,0 +1,34 @@
+import type { UserConfig } from 'vite-plus';
+
+export const fmt: UserConfig['fmt'] = {
+  singleQuote: true,
+  printWidth: 100,
+  sortPackageJson: false,
+  sortImports: {},
+  sortTailwindcss: {
+    stylesheet: 'resources/css/app.css',
+    attributes: [':class'],
+    functions: ['cn', 'cva'],
+  },
+  ignorePatterns: [
+    // PHP owns Blade; the rest is vendored, built or generated.
+    '**/*.blade.php',
+    'package-lock.json',
+    'vendor/**',
+    'public/**',
+    'bootstrap/**',
+    'storage/**',
+    '.worktrees/**',
+    'resources/js/ziggy.js',
+    'resources/js/Types/{enums.ts,models.d.ts,components.d.ts}',
+    'resources/js/Types/typecheck-baseline.json',
+    // Laravel Boost rewrites these on every update.
+    '.mcp.json',
+    'boost.json',
+    'AGENTS.md',
+    'GEMINI.md',
+    '.ai/rules/index.md',
+    '.ai/rules/boost/**',
+    '.{agents,claude}/skills/**',
+  ],
+};

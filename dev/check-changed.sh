@@ -85,6 +85,7 @@ LC_ALL=C sort -zu -o "$changed_files" "$changed_files"
 php_files=()
 phpmd_files=()
 js_files=()
+format_files=()
 pest_files=()
 needs_types=false
 needs_phpstan=false
@@ -154,6 +155,13 @@ while IFS= read -r -d '' file; do
             ;;
     esac
     case $file in
+        *.js|*.jsx|*.ts|*.tsx|*.vue|*.mjs|*.cjs|*.mts|*.cts|*.css|*.html|*.md|*.json|*.jsonc|*.yml|*.yaml)
+            if [ "$exists" = true ]; then
+                format_files+=("$file")
+            fi
+            ;;
+    esac
+    case $file in
         *.stories.ts|.storybook/*|resources/js/Components/*.vue) needs_story_conventions=true ;;
     esac
     case $file in
@@ -207,10 +215,15 @@ else
     skip_step PHPStan
 fi
 
-if [ "${#js_files[@]}" -gt 0 ]; then
-    run_step ESLint run_tool npx eslint -- "${js_files[@]}"
+if [ "${#format_files[@]}" -gt 0 ]; then
+    run_step Oxfmt run_tool npx vp fmt --no-error-on-unmatched-pattern "${format_files[@]}"
 else
-    skip_step ESLint
+    skip_step Oxfmt
+fi
+if [ "${#js_files[@]}" -gt 0 ]; then
+    run_step Lint run_tool npx vp run lint "${js_files[@]}"
+else
+    skip_step Lint
 fi
 if [ "$needs_types" = true ]; then
     run_step 'Typecheck ratchet' run_tool npx vp run typecheck

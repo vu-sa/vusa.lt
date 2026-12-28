@@ -60,7 +60,7 @@ jobs:
             - 'package.json'
             - 'package-lock.json'
             - 'vite.config.mts'
-            - 'tsconfig.json'
+            - 'tsconfig*.json'
             - 'knip.jsonc'
             - 'vite-plugins/**'
             - 'dev/*.mjs'
@@ -79,7 +79,7 @@ jobs:
             - 'app/Http/Controllers/**'
             - 'composer.json'
             - 'composer.lock'
-            - 'tsconfig.json'
+            - 'tsconfig*.json'
             - 'package.json'
             - 'package-lock.json'
             - 'resources/js/Types/**'
@@ -623,7 +623,7 @@ jobs:
     if: ${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.types == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    name: TypeScript Ratchet
+    name: Types and Lint
     steps:
     - uses: actions/checkout@v7
 
@@ -662,29 +662,18 @@ jobs:
     - name: Check TypeScript baseline
       run: npx vp run typecheck --strict-baseline
 
-    - name: Component tier boundaries
+    - name: Lint
       if: ${{ !cancelled() }}
       run: npx vp run lint
 
-  # ESLint remains advisory.
-  js-quality:
-    needs: [changes, setup]
-    if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
+  # Covers Markdown, JSON and YAML too, so it runs on every change without waiting for setup.
+  format:
+    needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    name: ESLint (Advisory)
+    timeout-minutes: 10
+    name: Formatting
     steps:
     - uses: actions/checkout@v7
-
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
-
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
 
     - name: Setup Node.js
       uses: actions/setup-node@v7
@@ -695,23 +684,8 @@ jobs:
     - name: Install npm dependencies
       run: npm ci
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo
-
-    - name: Set up environment
-      run: |
-        cp .env.example .env
-        php artisan key:generate --force
-
-    - name: Generate Ziggy route types
-      run: php artisan ziggy:generate --types-only node_modules/vite-plugin-ziggy/routes --no-interaction
-
-    - name: ESLint Check
-      run: npx vp run lint
-      continue-on-error: true
+    - name: Check formatting
+      run: npx vp fmt --check
 
   js-knip:
     needs: [changes, setup]
@@ -860,7 +834,7 @@ jobs:
 
   status-check:
     name: CI Status
-    needs: [changes, setup, agent-guidance, php-static-analysis, php-tests, js-tests, typecheck, js-quality, browser-tests, storybook-tests, docs-build]
+    needs: [changes, setup, agent-guidance, php-static-analysis, php-tests, js-tests, typecheck, format, browser-tests, storybook-tests, docs-build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -899,7 +873,7 @@ jobs:
           PHP_TESTS_RESULT="${{ needs.php-tests.result }}"
           JS_TESTS_RESULT="${{ needs.js-tests.result }}"
           TYPECHECK_RESULT="${{ needs.typecheck.result }}"
-          JS_QUALITY_RESULT="${{ needs.js-quality.result }}"
+          FORMAT_RESULT="${{ needs.format.result }}"
           BROWSER_TESTS_RESULT="${{ needs.browser-tests.result }}"
           STORYBOOK_TESTS_RESULT="${{ needs.storybook-tests.result }}"
           DOCS_RESULT="${{ needs.docs-build.result }}"
@@ -907,7 +881,7 @@ jobs:
           GUIDANCE_REQUIRED="${{ needs.changes.outputs.guidance == 'true' || needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}"
           BROWSER_TESTS_REQUIRED="${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}"
 
-          echo "Results: Changes=$CHANGES_RESULT, Setup=$SETUP_RESULT, Docs=$DOCS_RESULT, Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, JS Quality=$JS_QUALITY_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
+          echo "Results: Changes=$CHANGES_RESULT, Setup=$SETUP_RESULT, Docs=$DOCS_RESULT, Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, Format=$FORMAT_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
 
           # Without its outputs every other job is skipped, which would read as a pass below.
           if [[ "$CHANGES_RESULT" != "success" ]]; then
@@ -921,7 +895,7 @@ jobs:
           fi
 
           if [[ "$TYPECHECK_REQUIRED" == "true" && "$TYPECHECK_RESULT" != "success" ]]; then
-            echo "❌ TypeScript ratchet or tier boundaries did not pass"
+            echo "❌ Type check or lint did not pass"
             exit 1
           fi
 
@@ -930,18 +904,13 @@ jobs:
             exit 1
           fi
 
-          # js-quality is non-blocking. A timed-out job reports `cancelled`.
-          for result in "$SETUP_RESULT" "$GUIDANCE_RESULT" "$STATIC_ANALYSIS_RESULT" "$PHP_TESTS_RESULT" "$JS_TESTS_RESULT" "$BROWSER_TESTS_RESULT" "$STORYBOOK_TESTS_RESULT" "$DOCS_RESULT"; do
+          # A timed-out job reports `cancelled`.
+          for result in "$SETUP_RESULT" "$GUIDANCE_RESULT" "$STATIC_ANALYSIS_RESULT" "$PHP_TESTS_RESULT" "$JS_TESTS_RESULT" "$FORMAT_RESULT" "$BROWSER_TESTS_RESULT" "$STORYBOOK_TESTS_RESULT" "$DOCS_RESULT"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "❌ Some checks failed or were cancelled"
               exit 1
             fi
           done
-
-          # Report non-blocking job status (informational only)
-          if [[ "$JS_QUALITY_RESULT" == "failure" ]]; then
-            echo "⚠️ ESLint check has issues (non-blocking)"
-          fi
 
           # All required jobs either succeeded or were skipped
           echo "✅ All required checks passed or were skipped"

@@ -46,7 +46,8 @@ the code reads the same whoever wrote it.
 It checks only the files your branch changed since `origin/dev`:
 
 - PHP files are formatted with Pint and checked with PHPMD;
-- JS and Vue files go through ESLint and the TypeScript ratchet, and their related Vitest tests run;
+- JS, Vue, CSS, Markdown, JSON and YAML files are formatted with Oxfmt;
+- JS and Vue files go through Oxlint, ESLint and the TypeScript ratchet, and their related Vitest tests run;
 - Pest runs through Test Impact Analysis, so only the tests your change affects run. TIA doesn't work in a worktree, so there only the changed test files run.
 
 CI runs the whole suite once you open the pull request.

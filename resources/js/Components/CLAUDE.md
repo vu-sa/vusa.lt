@@ -181,7 +181,7 @@ things that truly cannot be reused. `Dashboard/` is the only folder doing this t
 - Merge incoming classes with `cn()` from `@/Utils/Shadcn/utils` and accept
   `class?: HTMLAttributes['class']`.
 - Add a `data-slot="kebab-name"` on the root for styling and test hooks.
-- Type-based `defineProps` / `defineEmits` (enforced by ESLint).
+- Type-based `defineProps` / `defineEmits` (linted).
 - Every colour needs its `dark:` counterpart, or use semantic tokens
   (`bg-card`, `text-muted-foreground`, `border-border`) which already adapt.
 - Comment *why* a non-obvious class or branch exists, not what it does.

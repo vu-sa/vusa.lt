@@ -1,9 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   "entry": [
-    "resources/js/app.ts!",
-    "resources/js/ssr.ts!",
-    "resources/js/activity-reply.ts!",
     "resources/js/Pages/**/*.vue!",
     "dev/*.{mjs,sh}"
   ],

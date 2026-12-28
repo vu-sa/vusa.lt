@@ -350,7 +350,8 @@ describe('the deploy workflows', function () use ($shared, $source): void {
         expect(Process::run(['bash', '-c', $script])->successful())->toBe($passes);
     })->with([
         'only skipped jobs' => [['changes' => 'success'], true],
-        'a failed advisory job' => [['changes' => 'success', 'js-quality' => 'failure'], true],
+        'a failed advisory job' => [['changes' => 'success', 'js-knip' => 'failure'], true],
+        'unformatted files' => [['changes' => 'success', 'format' => 'failure'], false],
         'failed change detection' => [['changes' => 'failure'], false],
         'a failed setup' => [['changes' => 'success', 'setup' => 'failure'], false],
         'CSS-only checks pass' => [['changes' => 'success', 'setup' => 'success', 'browser-tests' => 'success'], true, true],
