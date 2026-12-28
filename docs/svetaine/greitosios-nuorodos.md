@@ -86,7 +86,7 @@ Sąrašo stulpelyje **Būsena** pasirink **Neaktyvi** – nuoroda iškart dingst
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visų) |
 | Kurti naują nuorodą | – | ✓ (savo padaliniui) | ✓ (visiems) |
@@ -94,6 +94,11 @@ Sąrašo stulpelyje **Būsena** pasirink **Neaktyvi** – nuoroda iškart dingst
 | Redaguoti, įjungti ar išjungti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) |
 | Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

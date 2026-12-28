@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { appLinkPath } from '../.vitepress/appLinks.ts'
-import { changelogMajors, majorForDate } from '../.vitepress/changelogEntries.ts'
+import { changelogMajors, dropExpiredNotes, majorForDate } from '../.vitepress/changelogEntries.ts'
 
 export const pdfDir = path.dirname(fileURLToPath(import.meta.url))
 export const docsDir = path.resolve(pdfDir, '..')
@@ -180,7 +180,7 @@ export function toCmarkerMarkdown(body: string, options: ConvertOptions): string
   const usedSlugs = new Map<string, number>()
   let inFence = false
 
-  const lines = body.split('\n').flatMap((line): string[] => {
+  const lines = dropExpiredNotes(body).split('\n').flatMap((line): string[] => {
     if (/^\s*(```|~~~)/.test(line)) {
       inFence = !inFence
 

@@ -10,6 +10,7 @@ Update the affected guide page in the same change, its agreements, statuses and 
 
 ## Guide pages name roles, not permissions
 Say which responsibility allows an action by its Lithuanian title („Vadovauti padaliniui“), never a permission string. Check each one against `database/seeders/ResponsibilitySeeder.php`, which mirrors production, and against policies or role tests; add a missing one there.
+A permission table column that covers several responsibilities gets a short name (**Padalinio administratoriai**), and a list under the table names its responsibilities.
 
 ## Guide claims follow supported behaviour
 Distinguish roles from actor relationships (e.g. teikėjas) and baseline access. Describe UI actions, not backend-only methods. Creating a record does not imply invitations or notifications. Separate enforced rules, suggested defaults and organisational agreements.
@@ -31,7 +32,7 @@ The guide is Lithuanian only (`docs/en/` keeps just the changelog) and mirrors `
 - A process page in `docs/darbu-eigos/` follows one job across pages and people, main path only, and links to section pages for rules. It owns its steps, `### 1. Pasirink pareigybę {#choose-duty}`: its walkthrough (`tests/Browser/Walkthroughs/`) and optional Storybook process use the same ids in the same order, and the label a walkthrough looks for is bold in that step (`DocProcessContractTest`).
 - One authoritative explanation per behaviour; other pages link to it. Keep URLs and anchors stable.
 - Every page should include a screenshot captured with `docsScreenshot()` in `tests/Browser/`, over `DocsSeeder` data (Hogwarts-inspired `@hogvartsas.test` people, never real or Faker names). An overview may pair `<name>-annotated` with cutouts (`selector:`).
-- `<ChangelogNote date="2026-10-26" title="…">` (blank lines around its body) marks a new feature or substantial enhancement, never a fix. Its date is the changelog entry's.
+- `<ChangelogNote date="2026-10-26" title="…">` (blank lines around its body) marks a new feature or substantial enhancement, never a fix. Its date is the changelog entry's. It disappears 60 days later (`dropExpiredNotes()`), so the text beside it states every rule and the note only says what is new, in 40 words at most (`tests/Feature/Docs/DocChangelogNotesTest.php`).
 
 ## Frontmatter
 ```yaml

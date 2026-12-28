@@ -75,9 +75,15 @@ Puslapio viršuje spausk **Nauja žyma** (arba eik adresu `/mano/tags/create`). 
 
 <ChangelogNote date="2026-12-03" title="Žymos naudojimas ir temos puslapio nuoroda">
 
-Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujienas, puslapius ir renginius su šia žyma – naujausi viršuje, iki 20 kiekvienos rūšies, o likusių skaičius parašytas po sąrašu. Įrašus, kuriuos gali redaguoti, atveri paspaudęs jų pavadinimą. Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda, atverianti temos puslapį naujame skirtuke.
+Žymos lange matyti, kur ji naudojama.
 
 </ChangelogNote>
+
+Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujienas, puslapius ir renginius su šia
+žyma: naujausi viršuje, iki 20 kiekvienos rūšies, o likusių skaičius parašytas po sąrašu. Įrašą, kurį gali
+redaguoti, atversi paspaudęs jo pavadinimą.
+
+Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda į temos puslapį.
 
 ### Žymų sujungimas
 
@@ -94,7 +100,7 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|
 | Priskirti žymą savo naujienai ar renginiui | ✓ | ✓ |
 | Matyti žymų administravimo sąrašą | – | ✓ |
@@ -103,6 +109,11 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 | Sujungti besidubliuojančias žymas | – | ✓ |
 | Trinti į šiukšliadėžę / atkurti | – | ✓ |
 | Ištrinti visam laikui | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ::: info Centralizuotas žymynas
 Žymynas yra bendras visai organizacijai, kad skirtingi padaliniai nekurtų dešimčių besidubliuojančių žymų tiems patiems dalykams. Jei tavo padaliniui trūksta konkrečios temos žymos, kreipkis į Centrinio biuro administratorių (turintį atsakomybę **Pilnai administruoti ir matyti vusa.lt**).

@@ -20,3 +20,15 @@ export function changelogMajors(files: Record<string, string>): ChangelogMajor[]
 export function majorForDate(majors: ChangelogMajor[], date: string): string | undefined {
   return majors.find(major => major.since <= date)?.major
 }
+
+const noteLifetimeDays = 60
+
+/** A `<ChangelogNote>` is news for two months; after that the changelog keeps it. Pages, their search and the PDF all drop it here. */
+export function dropExpiredNotes(markdown: string, now: Date = new Date()): string {
+  const oldest = new Date(now.getTime() - noteLifetimeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+  return markdown.replace(
+    /^<ChangelogNote\b[^>]*?\bdate="(\d{4}-\d{2}-\d{2})"[^>]*(?:\/>|(?<!\/)>[\s\S]*?^<\/ChangelogNote>)[^\S\n]*$/gm,
+    (note, date: string) => (date < oldest ? '' : note),
+  )
+}

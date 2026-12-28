@@ -159,12 +159,17 @@ kartu su pareigybėmis.
 
 ## Kas ką gali {#kas-ka-gali}
 
-| Veiksmas | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius | Konferencijos gavėjas |
+| Veiksmas | Stebėtojai | vusa.lt administratoriai | Konferencijos gavėjas |
 |---|---|---|---|
 | Matyti konferencijų sąrašą | Visas | Visas | – |
 | Peržiūrėti konferenciją ir archyvą | Visas | Visas | Tik savo konferencijas |
 | Keisti šaltinius ir valdymą | – | Visas | – |
 | Kurti ir atnaujinti konferencijas iš Mailman | – | ✓ | – |
+
+Šias atsakomybes turi:
+
+- **Stebėtojai**: „Matyti visas VU SA atstovavimo veiklas“, „Revizuoti VU SA veiklą“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 Padalinių atsakomybės (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio
 informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**) konferencijų prieigos

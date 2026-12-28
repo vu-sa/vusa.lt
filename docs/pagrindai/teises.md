@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-title: Teisės ir atsakomybės
+title: Teisės
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Permissions/MeetingPermissionsTest.php
@@ -13,7 +13,7 @@ tests:
   - tests/Feature/System/ModelPermissionSeederTest.php
 ---
 
-# Teisės ir atsakomybės
+# Teisės
 
 Teisės nustato, kokius įrašus gali matyti ir tvarkyti. Kasdieniame darbe teisės sudedamos į
 [atsakomybes](/pagrindai/atsakomybes), atsakomybės suteikiamos **pareigybėms**, o narys teises
@@ -69,7 +69,7 @@ prideda tik tai, kas ją viršija):
 
 Pareigybė atsakomybę gali gauti tiesiogiai, per pareigybės tipą arba per instituciją. Kaip tai
 veikia ir kas gali priskirti tipus, aprašyta [Atsakomybėse](/pagrindai/atsakomybes), o pačių
-atsakomybių ir jų leidimų tvarkymas – [Sistema → Atsakomybės ir leidimai](/sistema/roles-ir-leidimai).
+atsakomybių ir jų leidimų tvarkymas – [Sistema → Atsakomybių tvarkymas](/sistema/roles-ir-leidimai).
 
 ## Kaip sistema nusprendžia {#kaip-sistema-nusprendzia}
 

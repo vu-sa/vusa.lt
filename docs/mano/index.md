@@ -58,7 +58,7 @@ nuorodos; senasis pirmųjų žingsnių kontrolinis sąrašas ir pareigų pokyči
 **Artimiausi posėdžiai** rodo, kas vyks netrukus, o **Visi posėdžiai** atveria visą posėdžių sąrašą.
 **Eiti į** rodo tau prieinamas sritis ir skiltis, **Veiksmai** atveria leidžiamus veiksmus, o
 **Greiti veiksmai** leidžia iškart pranešti apie posėdį, jo nebuvimą, studentų problemą, rezervuoti
-įrangą arba kreiptis dėl vusa.lt pagalbos. Nebaigtą rezervacijos krepšelį gali tęsti tiesiai iš
+įrangą arba kreiptis dėl vusa.lt pagalbos. Jei rezervacija nebaigta, pirmas ten yra **Užbaik rezervaciją**. Nebaigtą rezervacijos krepšelį gali tęsti tiesiai iš
 Pradžios (daiktų jis dar neužima – žr. [Rezervacijos](/rezervacijos/rezervacijos)).
 
 Pirmą kartą Pradžios turas parodo svarbiausias vietas; jį vėl galima paleisti per paskyros meniu

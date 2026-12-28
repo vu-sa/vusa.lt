@@ -86,7 +86,7 @@ aprašymai. Būsimos ir pasibaigusios pareigybės suskleistos; rodyklė eilutės
 Jei tavo pareigos prasidės ateityje, prieigą gali gauti jau dabar, kad spėtum pasiruošti.
 Narių sąrašuose narys vis tiek rodomas tik nuo pareigų pradžios. Pabaigos diena dar įskaitoma. Tikslios taisyklės aprašytos
 skyriuje [Datos ir narystės taisyklės](/pagrindai/padaliniai-ir-pareigybes#datos),
-o bazinės galimybės be papildomos atsakomybės – [Teisės ir atsakomybės](/pagrindai/teises#bazine-prieiga).
+o bazinės galimybės be papildomos atsakomybės – [Teisės](/pagrindai/teises#bazine-prieiga).
 
 Jei skilties trūksta, verta patikrinti pareigų datas bei atsakomybes ir kreiptis į administratorių.
 Šiame puslapyje atsakomybės ar pareigos nepriskiriamos.
@@ -128,12 +128,8 @@ išsaugomi paskyroje.
 
 Mano VU SA ir viešoji svetainė pritaikytos naudotis su ekrano skaitytuvais.
 
-<ChangelogNote date="2026-10-18" title="Bendri prieinamumo ir judesio nustatymai">
-
-Paskyros skiltyje **Prieinamumas** atverk **Valdyti prieinamumo nustatymus**. Tie patys valdikliai
+Paskyros skiltyje **Prieinamumas** atverk **Valdyti prieinamumo nustatymus**. Tie patys nustatymai
 pasiekiami paskyros meniu per **Išvaizda → Prieinamumas** ir viešos svetainės prieinamumo meniu.
-
-</ChangelogNote>
 
 Telefone tuos pačius nustatymus rasi apatinės juostos **Meniu**.
 

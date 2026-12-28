@@ -61,14 +61,16 @@ Kiekviena paslauga turi būseną:
 
 <ChangelogNote date="2026-12-27" title="Nepavykę fono darbai">
 
+Sistema parodo, kurie fono darbai nepavyko, praleisti ar vėluoja.
+
+</ChangelogNote>
+
 Kai kuris nors fono darbas reikalauja dėmesio, po patikromis rodoma skiltis **Fono darbai**. Joje matyti
 darbo pavadinimas, kada jis paskutinį kartą pavyko ir kas nutiko:
 
 - **Nepavyko** – darbas baigėsi klaida;
 - **Praleista** – darbas nepaleistas, nes ankstesnis dar nebuvo pasibaigęs;
 - **Vėluoja** – darbas nebuvo paleistas laiku.
-
-</ChangelogNote>
 
 Darbas, kartojamas dažniau nei kas valandą, parodomas tik po trijų nesėkmių iš eilės arba kai praleidžiamas bent valandą. Kai suplanuotas darbas
 vėl pavyksta, jis iš sąrašo dingsta pats, o nepavykusi eilės užduotis rodoma savaitę. Klaidos tekstą mato tik
@@ -87,11 +89,7 @@ Sistema remiasi nustatymuose įrašyta data, o paties rakto netikrina, todėl pa
 
 ### Priežiūros veiksmai
 
-<ChangelogNote date="2026-10-02" title="Priežiūros veiksmus paleisk platformoje">
-
-Superadministratorius gali paleisti šiame puslapyje pateiktus priežiūros veiksmus. Prieš patvirtinant verta patikrinti pasirinktą veiksmą; jo paleidimas įrašomas į veiklos žurnalą.
-
-</ChangelogNote>
+Kiekvienas paleidimas įrašomas į veiklos žurnalą.
 
 Superadministratoriui pateikiamas priežiūros veiksmų sąrašas:
 
@@ -121,11 +119,13 @@ Rodo bendrą prisijungimų skaičių per pastarąjį mėnesį ir jų pasiskirsty
 
 <ChangelogNote date="2026-12-26" title="Sąrašų naudojimas">
 
-Rodo, kiek kartų per pastarąjį mėnesį atverti platformos sąrašai ir kuriuo rodiniu: eilutėmis,
-lentele, su peržiūra ar kortelėmis. Saugomas tik bendras dienos skaičius, todėl nematyti, kas
-sąrašą atvėrė. Šiukšlinės ir peržiūra kito nario vardu neskaičiuojamos.
+Matyti, kurie sąrašai ir rodiniai naudojami dažniausiai.
 
 </ChangelogNote>
+
+Rodo, kiek kartų per pastarąjį mėnesį atverti platformos sąrašai ir kuriuo rodiniu: eilutėmis, lentele, su
+peržiūra ar kortelėmis. Saugomas tik bendras dienos skaičius, todėl nematyti, kas sąrašą atvėrė.
+Šiukšliadėžės ir peržiūra kito nario vardu neskaičiuojamos.
 
 ## Veiksmai
 
@@ -142,13 +142,17 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio atsakomybės | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Padalinio atsakomybės | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
 |---|---|---|---|
 | Matyti sistemos būsenos puslapį | – | ✓ | ✓ |
 | Matyti paslaugų būseną ir įrenginių statistiką | – | ✓ | ✓ |
 | Matyti raktų galiojimą | – | – | ✓ |
 | Matyti fono darbų klaidų tekstą | – | – | ✓ |
 | Matyti ir vykdyti priežiūros veiksmus | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Revizoriai ir vusa.lt administratoriai**: „Revizuoti VU SA veiklą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 Skiltis matoma tik nariams, turintiems atsakomybių peržiūros teisę (**Revizuoti VU SA veiklą**,
 **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui). Priežiūros veiksmų vykdymas

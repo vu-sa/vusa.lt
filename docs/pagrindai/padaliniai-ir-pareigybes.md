@@ -35,7 +35,7 @@ Platformos struktūra sudaryta iš keturių grandžių:
 Kasdieniame administravimo darbe teisės sujungiamos į **atsakomybes**, o atsakomybės suteikiamos
 **pareigybėms**. Narys šias teises gauna per savo **pareigybės laikotarpius**. Be šio kelio,
 yra bazinė nario prieiga ir tiesiogiai paskyrai suteiktos teisės; jas paaiškina
-[Teisės ir atsakomybės](/pagrindai/teises).
+[Teisės](/pagrindai/teises).
 
 ## Pareigybė ir pareigybės laikotarpis {#pareigybe-ir-laikotarpis}
 
@@ -89,6 +89,6 @@ gavėju. Tai nustato tik [sistemos paskirtį](/pagrindai/atsakomybes#paskirtys) 
 - **Pareigybės**: kuriamos ir redaguojamos skiltyje [Organizacija → Pareigybės](/organizacija/pareigybes).
 - **Metinis narių keitimas**: atliekamas per [Pareigybių atnaujinimo vedlį](/organizacija/pareigybiu-atnaujinimas).
 - **Masinis datų derinimas**: atliekamas per [Organizacija → Pareigybės → Laikotarpių tvarkyklę](/visak/pareigybiu-laikotarpiai).
-- **Teisės ir atsakomybės**: išsamus prieigos modelio paaiškinimas pateiktas skiltyje [Pagrindai → Teisės ir atsakomybės](/pagrindai/teises).
+- **Teisės**: išsamus prieigos modelio paaiškinimas pateiktas skiltyje [Pagrindai → Teisės](/pagrindai/teises).
 - **Atsakomybės**: koordinavimo taisyklės aprašytos skiltyje [Pagrindai → Atsakomybės](/pagrindai/atsakomybes).
 - **Kadencijos**: institucijų ciklai tvarkomi skiltyje [Sistema → Nustatymai (Kadencijos)](/sistema/nustatymai#kadencijos).
