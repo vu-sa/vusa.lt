@@ -1,8 +1,9 @@
-import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { multiSearchRoutes } from '@/mocks/apiFixtures';
+import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { handoffCase, handoffThreadRoutes, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
@@ -437,15 +438,7 @@ export const WaitingAgendaItems = meta.story({ tags: ['variant'], args: { state:
 export const HandoffThread = meta.story({
   tags: ['variant'],
   args: { state: 'waiting' },
-  play: async ({ canvasElement }) => {
-    if (inDocsFrame()) return;
-
-    const section = within(await within(canvasElement).findByTestId('pending-agenda-section'));
-    await userEvent.click(section.getAllByTestId('record-overflow-trigger').at(-1)!);
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Pokalbis tarp institucijų/ }));
-    const sheet = within(await screen.findByTestId('handoff-thread-sheet'));
-    await expect(await sheet.findByText(/posėdis kitą antradienį/)).toBeVisible();
-  },
+  play: openHandoffThread,
 });
 
 export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, ...phoneStory, tags: ['variant'] });

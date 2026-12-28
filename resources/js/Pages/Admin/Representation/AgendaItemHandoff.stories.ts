@@ -14,6 +14,7 @@ import { sheetForm } from '@/mocks/formStory';
 import { inDocsFrame, openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import { processSteps } from '@/mocks/processStep';
 import institutionPage from '@/Pages/Admin/People/ShowInstitution.stories';
+import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { InstitutionRelationKind } from '@/Types/enums';
 
 import agendaItemPage from './ShowAgendaItem.stories';
@@ -37,6 +38,7 @@ const meta = preview.meta({
     { id: 'confirmed-at-the-faculty', title: 'Confirming passes the item on', who: 'Faculty representative' },
     { id: 'notification', title: 'A notice, without the name', who: 'Central representative' },
     { id: 'waiting', title: 'The item waits', who: 'Central representative' },
+    { id: 'conversation', title: 'The two commissions talk', who: 'Central representative' },
     { id: 'suggested-in-a-new-meeting', title: 'Suggested while recording the meeting', who: 'Central representative' },
     { id: 'linked-item', title: 'The new item knows the earlier one', who: 'Central representative' },
     { id: 'outcome-comes-back', title: 'The outcome comes back', who: 'Faculty representative' },
@@ -84,8 +86,14 @@ export const Waiting = meta.story({
   render: recordPage(institutionPage, 'waiting'),
 });
 
+export const Conversation = meta.story({
+  name: '6. Conversation',
+  render: recordPage(institutionPage, 'waiting'),
+  play: openHandoffThread,
+});
+
 export const SuggestedInANewMeeting = meta.story({
-  name: '6. Suggested in a new meeting',
+  name: '7. Suggested in a new meeting',
   ...sheetForm({ apiRoutes: { ...actionWindowRoutes, pendingAgendaItems: { data: pendingForCentral() }, agendaTemplates: { data: [] } } }),
   render: () => ({
     components: { ActionWindow, Button },
@@ -110,6 +118,6 @@ export const SuggestedInANewMeeting = meta.story({
   },
 });
 
-export const LinkedItem = meta.story({ name: '7. Linked item', render: recordPage(agendaItemPage, 'considered_before') });
+export const LinkedItem = meta.story({ name: '8. Linked item', render: recordPage(agendaItemPage, 'considered_before') });
 
-export const OutcomeComesBack = meta.story({ name: '8. Outcome comes back', render: recordPage(agendaItemPage, 'passed_on_decided') });
+export const OutcomeComesBack = meta.story({ name: '9. Outcome comes back', render: recordPage(agendaItemPage, 'passed_on_decided') });
