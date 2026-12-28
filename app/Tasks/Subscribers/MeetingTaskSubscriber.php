@@ -19,7 +19,6 @@ use App\Services\AgendaItemPresenter;
 use App\Services\CheckInService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\MeetingCompletionService;
-use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
@@ -320,8 +319,7 @@ class MeetingTaskSubscriber
     {
         // reopenIfNeeded would have handled any completed tasks that need reopening.
         $hasCompletedTask = Task::query()
-            ->where('taskable_type', MorphMap::alias(Meeting::class))
-            ->where('taskable_id', $meeting->getKey())
+            ->whereMorphedTo('taskable', $meeting)
             ->where('action_type', ActionType::AgendaCompletion)
             ->whereNotNull('completed_at')
             ->exists();

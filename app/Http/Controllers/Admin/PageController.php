@@ -42,7 +42,7 @@ class PageController extends AdminController
         return Inertia::render('Admin/Content/IndexPages', [
             'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys'])
                 ->contains(fn (string $scope): bool => $this->authorizer->allows($request->user(), "pages.{$ability}.{$scope}"))),
-            'deletedCount' => $this->scopedTrashedCount(Page::query(), 'tenant', 'pages.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(Page::query(), $request->user(), 'tenant', 'pages.read.padalinys'),
             // The permission TenantPolicy::updateMainPage() checks; PKP units have no homepage of their own.
             'homepageTenants' => GetTenantsForUpserts::execute($request->user(), 'pages.update.padalinys', $this->authorizer)
                 ->filter(fn (array $tenant): bool => in_array($tenant['type'], TenantType::representationalValues(), true))

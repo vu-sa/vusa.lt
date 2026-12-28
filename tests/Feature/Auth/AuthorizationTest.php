@@ -1,14 +1,14 @@
 <?php
 
-use App\Facades\Permission;
 use App\Models\Content;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\News;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\PermissionService;
+use App\Services\ModelAuthorizer;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -44,7 +44,7 @@ beforeEach(function (): void {
     // the .all variants and the deliberately-bogus scope below don't exist yet. One
     // bulk upsert (matching ModelPermissionSeeder's own convention) instead of a
     // per-permission exists()-then-create() loop.
-    App\Models\Permission::upsert(
+    Permission::upsert(
         collect([
             'news.read.padalinys',
             'news.create.padalinys',
@@ -101,26 +101,26 @@ beforeEach(function (): void {
 });
 
 test('super admin has all permissions', function (): void {
-    expect(Permission::check('news.read.all', $this->superAdmin))->toBeTrue()
-        ->and(Permission::check('news.create.all', $this->superAdmin))->toBeTrue()
-        ->and(Permission::check('news.update.all', $this->superAdmin))->toBeTrue()
-        ->and(Permission::check('news.delete.all', $this->superAdmin))->toBeTrue()
-        ->and(Permission::check('unknown.permission.scope', $this->superAdmin))->toBeTrue();
+    expect(app(ModelAuthorizer::class)->allows($this->superAdmin, 'news.read.all'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->superAdmin, 'news.create.all'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->superAdmin, 'news.update.all'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->superAdmin, 'news.delete.all'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->superAdmin, 'unknown.permission.scope'))->toBeTrue();
 });
 
 test('tenant admin has tenant scoped permissions', function (): void {
-    expect(Permission::check('news.read.padalinys', $this->tenantAdmin))->toBeTrue()
-        ->and(Permission::check('news.create.padalinys', $this->tenantAdmin))->toBeTrue()
-        ->and(Permission::check('news.update.padalinys', $this->tenantAdmin))->toBeTrue()
-        ->and(Permission::check('news.delete.padalinys', $this->tenantAdmin))->toBeTrue()
-        ->and(Permission::check('news.read.all', $this->tenantAdmin))->toBeFalse();
+    expect(app(ModelAuthorizer::class)->allows($this->tenantAdmin, 'news.read.padalinys'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->tenantAdmin, 'news.create.padalinys'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->tenantAdmin, 'news.update.padalinys'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->tenantAdmin, 'news.delete.padalinys'))->toBeTrue()
+        ->and(app(ModelAuthorizer::class)->allows($this->tenantAdmin, 'news.read.all'))->toBeFalse();
 });
 
 test('normal user has no permissions', function (): void {
-    expect(Permission::check('news.read.padalinys', $this->normalUser))->toBeFalse()
-        ->and(Permission::check('news.create.padalinys', $this->normalUser))->toBeFalse()
-        ->and(Permission::check('news.update.padalinys', $this->normalUser))->toBeFalse()
-        ->and(Permission::check('news.delete.padalinys', $this->normalUser))->toBeFalse();
+    expect(app(ModelAuthorizer::class)->allows($this->normalUser, 'news.read.padalinys'))->toBeFalse()
+        ->and(app(ModelAuthorizer::class)->allows($this->normalUser, 'news.create.padalinys'))->toBeFalse()
+        ->and(app(ModelAuthorizer::class)->allows($this->normalUser, 'news.update.padalinys'))->toBeFalse()
+        ->and(app(ModelAuthorizer::class)->allows($this->normalUser, 'news.delete.padalinys'))->toBeFalse();
 });
 
 test('tenant scoped permissions only apply to correct tenant', function (): void {
@@ -141,18 +141,9 @@ test('tenant scoped permissions only apply to correct tenant', function (): void
         ->and($this->superAdmin->can('update', $otherNews))->toBeTrue();
 });
 
-test('permission service works correctly', function (): void {
-    $permissionService = app(PermissionService::class);
+test('a tenant scoped permission reaches only the tenants that grant it', function (): void {
+    $authorizer = app(ModelAuthorizer::class);
 
-    expect($permissionService->isSuperAdmin($this->superAdmin))->toBeTrue()
-        ->and($permissionService->isSuperAdmin($this->normalUser))->toBeFalse()
-        ->and($permissionService->checkScope('news', 'read', 'padalinys', $this->tenantAdmin))->toBeTrue()
-        ->and($permissionService->checkScope('news', 'read', 'all', $this->tenantAdmin))->toBeFalse();
-
-    $superAdminTenants = $permissionService->getTenants('news.read.padalinys', $this->superAdmin);
-    $tenantAdminTenants = $permissionService->getTenants('news.read.padalinys', $this->tenantAdmin);
-
-    expect($superAdminTenants->count())->toBeGreaterThan(0)
-        ->and($tenantAdminTenants->count())->toEqual(1)
-        ->and($tenantAdminTenants->first()->id)->toEqual($this->tenant->id);
+    expect($authorizer->tenants($this->superAdmin, 'news.read.padalinys'))->not->toBeEmpty()
+        ->and($authorizer->tenants($this->tenantAdmin, 'news.read.padalinys')->modelKeys())->toBe([$this->tenant->id]);
 });

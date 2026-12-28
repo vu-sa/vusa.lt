@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Navigation;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ReorderNavigationRequest extends FormRequest
 {
@@ -26,10 +26,10 @@ class ReorderNavigationRequest extends FormRequest
     {
         return [
             'navigation' => ['required', 'array'],
-            'navigation.*.id' => ['required', 'integer', SoftDeleteRules::existsLive('navigation')],
+            'navigation.*.id' => ['required', 'integer', Rule::exists('navigation', 'id')->withoutTrashed()],
             'navigation.*.links' => ['sometimes', 'array', 'max:3'],
             'navigation.*.links.*' => ['array'],
-            'navigation.*.links.*.*.id' => ['required', 'integer', SoftDeleteRules::existsLive('navigation')],
+            'navigation.*.links.*.*.id' => ['required', 'integer', Rule::exists('navigation', 'id')->withoutTrashed()],
         ];
     }
 }

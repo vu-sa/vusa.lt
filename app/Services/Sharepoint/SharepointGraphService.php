@@ -94,13 +94,13 @@ class SharepointGraphService
             $this->driveId = $driveId ?? $this->getDrive()->getId();
             $this->listId = $listId;
 
-            $this->logInfo('SharepointGraphService initialized', [
+            Log::info('SharepointGraphService initialized', [
                 'site_id' => $this->siteId,
                 'drive_id' => $this->driveId,
                 'list_id' => $this->listId,
             ]);
         } catch (\Exception $e) {
-            $this->logError('Failed to initialize SharepointGraphService', ['error' => $e->getMessage()]);
+            Log::error('Failed to initialize SharepointGraphService', ['error' => $e->getMessage()]);
             throw $e;
         }
     }
@@ -260,7 +260,7 @@ class SharepointGraphService
             if ($e->getResponseStatusCode() === 429) {
                 $retryAfter = $this->retryAfterSeconds($e->getResponseHeaders());
 
-                $this->logWarning('SharePoint throttled drive item download', [
+                Log::warning('SharePoint throttled drive item download', [
                     'drive_item_id' => $driveItemId,
                     'as_pdf' => $asPdf,
                     'retry_after_seconds' => $retryAfter,
@@ -391,7 +391,7 @@ class SharepointGraphService
 
             return $result;
         } catch (ODataError $e) {
-            $this->logError('Failed to update drive item by path', [
+            Log::error('Failed to update drive item by path', [
                 'path' => $path,
                 'fields' => $fields,
                 'error' => $e->getMessage(),
@@ -400,7 +400,7 @@ class SharepointGraphService
 
             return null;
         } catch (\Exception $e) {
-            $this->logError('Unexpected error updating drive item by path', [
+            Log::error('Unexpected error updating drive item by path', [
                 'path' => $path,
                 'fields' => $fields,
                 'error' => $e->getMessage(),
@@ -439,7 +439,7 @@ class SharepointGraphService
 
             return $updatedListItem;
         } catch (ODataError $e) {
-            $this->logError('Failed to update SharePoint list item', [
+            Log::error('Failed to update SharePoint list item', [
                 'list_id' => $listId,
                 'list_item_id' => $listItemId,
                 'fields' => $fields,
@@ -475,7 +475,7 @@ class SharepointGraphService
 
             // Treat links without webUrl as invalid to avoid overwriting a working anonymous_url.
             if ($url === null) {
-                $this->logWarning('Rejecting anonymous permission without a webUrl', [
+                Log::warning('Rejecting anonymous permission without a webUrl', [
                     'drive_item_id' => $driveItemId,
                     'permission_id' => $permission->getId(),
                 ]);
@@ -485,7 +485,7 @@ class SharepointGraphService
 
             // Check URL type - must be file (:b: or :w:), not folder (:f:)
             if ($this->isFolderUrl($url)) {
-                $this->logWarning('Rejecting folder URL permission on file', [
+                Log::warning('Rejecting folder URL permission on file', [
                     'drive_item_id' => $driveItemId,
                     'permission_id' => $permission->getId(),
                     'url_type' => 'folder',
@@ -498,13 +498,13 @@ class SharepointGraphService
         })->first();
 
         if ($permission) {
-            $this->logInfo('Found existing public link', [
+            Log::info('Found existing public link', [
                 'drive_item_id' => $driveItemId,
                 'permission_id' => $permission->getId(),
                 'url_masked' => $this->maskUrl($permission->getLink()->getWebUrl()),
             ]);
         } else {
-            $this->logInfo('No direct public link found', [
+            Log::info('No direct public link found', [
                 'drive_item_id' => $driveItemId,
                 'total_permissions' => $permissions->count(),
             ]);
@@ -541,7 +541,7 @@ class SharepointGraphService
             $permission = $this->graph->drives()->byDriveId($this->driveId)->items()->byDriveItemId($driveItemId)->createLink()->withUrl($sharepointPathFinal)->post($requestBody)->wait();
 
             // Enhanced logging
-            $this->logInfo('Public permission created', [
+            Log::info('Public permission created', [
                 'drive_item_id' => $driveItemId,
                 'drive_item_name' => $driveItem->getName(),
                 'drive_item_size' => $driveItem->getSize(),
@@ -575,7 +575,7 @@ class SharepointGraphService
             ->delete()
             ->wait();
 
-        $this->logInfo('Permission deleted', [
+        Log::info('Permission deleted', [
             'drive_item_id' => $driveItemId,
             'permission_id' => $permissionId,
         ]);
@@ -717,14 +717,14 @@ class SharepointGraphService
                     throw new SharepointThrottledException($waitSeconds);
                 }
 
-                $this->logInfo('SharePoint throttled list item lookups, waiting', ['items' => count($pending), 'seconds' => $waitSeconds]);
+                Log::info('SharePoint throttled list item lookups, waiting', ['items' => count($pending), 'seconds' => $waitSeconds]);
                 $progress?->__invoke('throttled', $waitSeconds);
                 Sleep::for($waitSeconds)->seconds();
             }
         }
 
         if ($pending !== []) {
-            $this->logWarning('List item lookups still throttled after retries', ['items' => count($pending)]);
+            Log::warning('List item lookups still throttled after retries', ['items' => count($pending)]);
             array_push($transient, ...$pending);
         }
 
@@ -751,7 +751,7 @@ class SharepointGraphService
             }
 
             if ($status === null || $status >= 500 || $status === 401 || $status === 403) {
-                $this->logWarning('List item lookup failed in batch, will retry', ['drive_item_id' => $driveItemId, 'status' => $status]);
+                Log::warning('List item lookup failed in batch, will retry', ['drive_item_id' => $driveItemId, 'status' => $status]);
                 $transient[] = $driveItemId;
 
                 continue;
@@ -793,7 +793,7 @@ class SharepointGraphService
     private function parseListItem(BatchResponseContent $response, string $driveItemId, ?int $status): ?array
     {
         if ($status === null || $status >= 300) {
-            $this->logWarning('List item lookup failed in batch', ['drive_item_id' => $driveItemId, 'status' => $status]);
+            Log::warning('List item lookup failed in batch', ['drive_item_id' => $driveItemId, 'status' => $status]);
 
             return null;
         }
@@ -801,7 +801,7 @@ class SharepointGraphService
         try {
             $listItem = $response->getResponseBody($driveItemId, Models\ListItem::class);
         } catch (\Throwable $e) {
-            $this->logWarning('List item lookup failed in batch', ['drive_item_id' => $driveItemId, 'error' => $e->getMessage()]);
+            Log::warning('List item lookup failed in batch', ['drive_item_id' => $driveItemId, 'error' => $e->getMessage()]);
 
             return null;
         }
@@ -839,30 +839,6 @@ class SharepointGraphService
         }
 
         return 10;
-    }
-
-    /**
-     * Log info message if logging is enabled
-     */
-    private function logInfo(string $message, array $context = []): void
-    {
-        Log::info($message, $context);
-    }
-
-    /**
-     * Log error message if logging is enabled
-     */
-    private function logError(string $message, array $context = []): void
-    {
-        Log::error($message, $context);
-    }
-
-    /**
-     * Log warning message if logging is enabled
-     */
-    private function logWarning(string $message, array $context = []): void
-    {
-        Log::warning($message, $context);
     }
 
     /**
@@ -905,7 +881,7 @@ class SharepointGraphService
                 $result = $operation();
 
                 if ($attempt > 1) {
-                    $this->logInfo('Operation succeeded after retry', [
+                    Log::info('Operation succeeded after retry', [
                         'operation' => $operationName,
                         'attempt' => $attempt,
                     ]);
@@ -936,7 +912,7 @@ class SharepointGraphService
                 $errorDetails['exception_class'] = $e::class;
 
                 if ($attempt > $maxRetries) {
-                    $this->logError('Operation failed after all retries', [
+                    Log::error('Operation failed after all retries', [
                         'operation' => $operationName,
                         'attempts' => $attempt,
                         'error' => $errorMessage ?: 'Empty message',
@@ -945,7 +921,7 @@ class SharepointGraphService
                     throw $e;
                 }
 
-                $this->logInfo('Operation failed, retrying', [
+                Log::info('Operation failed, retrying', [
                     'operation' => $operationName,
                     'attempt' => $attempt,
                     'error' => $errorMessage ?: 'Empty message',
@@ -990,7 +966,7 @@ class SharepointGraphService
             ->wait();
 
         if ($driveItem->getFolder() !== null) {
-            $this->logError('Attempted to create public permission for folder', [
+            Log::error('Attempted to create public permission for folder', [
                 'drive_item_id' => $driveItemId,
                 'drive_item_name' => $driveItem->getName(),
                 'drive_item_path' => $driveItem->getWebUrl(),
@@ -1004,7 +980,7 @@ class SharepointGraphService
 
         // Additional validation: Check if drive item is actually a file
         if ($driveItem->getFile() === null) {
-            $this->logError('Drive item is neither file nor folder', [
+            Log::error('Drive item is neither file nor folder', [
                 'drive_item_id' => $driveItemId,
                 'drive_item_name' => $driveItem->getName(),
             ]);

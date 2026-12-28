@@ -14,7 +14,6 @@ use App\Services\InstitutionAccessService;
 use App\Services\ModelAuthorizer;
 use App\Services\Permissions\CapabilitySnapshot;
 use App\Services\ResponsibilityResolver;
-use App\Settings\SettingsSettings;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -89,7 +88,7 @@ test('scheduled duty responsibilities work in internal access checks', function 
     expect($resolver->tenantIdsFor($this->actor, ResponsibilityPurpose::MemberRegistration, includeScheduled: true))->toContain($this->tenant->id)
         ->and($resolver->holdsAnywhere($this->actor, ResponsibilityPurpose::MemberRegistration))->toBeFalse()
         ->and($resolver->holdsAnywhere($this->actor, ResponsibilityPurpose::StudentRepCoordination))->toBeFalse()
-        ->and(app(SettingsSettings::class)->canUserManageSettings($this->actor))->toBeTrue();
+        ->and($this->actor->can('manage-settings'))->toBeTrue();
 });
 
 test('a term boundary decides authority, contact and task recipient together', function (int $startOffset, ?int $endOffset, bool $hasAuthority, bool $isHolder): void {

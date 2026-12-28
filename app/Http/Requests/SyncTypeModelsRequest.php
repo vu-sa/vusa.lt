@@ -7,9 +7,9 @@ use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
-use App\Rules\SoftDeleteRules;
 use App\Support\Archive\ArchiveLock;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class SyncTypeModelsRequest extends FormRequest
@@ -28,7 +28,7 @@ class SyncTypeModelsRequest extends FormRequest
 
         return [
             'models' => ['present', 'array'],
-            'models.*' => ['string', 'distinct', SoftDeleteRules::existsLive($relation)],
+            'models.*' => ['string', 'distinct', Rule::exists($relation, 'id')->withoutTrashed()],
         ];
     }
 

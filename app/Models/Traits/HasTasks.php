@@ -16,8 +16,7 @@ trait HasTasks
     {
         static::deleting(function (Model $model): void {
             $query = Task::query()
-                ->where('taskable_type', $model->getMorphClass())
-                ->where('taskable_id', $model->getKey());
+                ->whereMorphedTo('taskable', $model);
 
             if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
                 $query->whereNull('completed_at')->whereNull('cancelled_at');

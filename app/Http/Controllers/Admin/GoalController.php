@@ -162,7 +162,7 @@ class GoalController extends AdminController
     {
         $goal->delete();
 
-        return $this->redirectToIndexWithInfo('goals', $this->entityMessage('deleted', 'goal'));
+        return to_route('goals.index')->with('info', $this->entityMessage('deleted', 'goal'));
     }
 
     #[Authorize('update', 'goal')]

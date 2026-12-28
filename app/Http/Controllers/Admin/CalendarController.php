@@ -59,7 +59,7 @@ class CalendarController extends AdminController
                     'last_page' => $calendar->lastPage(),
                 ],
             ],
-            'deletedCount' => $this->scopedTrashedCount(Calendar::query(), 'tenant', 'calendars.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(Calendar::query(), $request->user(), 'tenant', 'calendars.read.padalinys'),
         ]);
     }
 

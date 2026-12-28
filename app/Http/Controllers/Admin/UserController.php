@@ -310,7 +310,7 @@ class UserController extends AdminController
 
         $user->delete();
 
-        return $this->redirectResponse('users.index')->with('info', $this->entityMessage('deleted', 'user'));
+        return to_route('users.index')->with('info', $this->entityMessage('deleted', 'user'));
     }
 
     /**

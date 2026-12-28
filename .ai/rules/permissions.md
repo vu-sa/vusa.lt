@@ -12,7 +12,7 @@ paths:
 
 # Permissions
 
-Policies extend `ModelPolicy` and use `HasCommonChecks` for common ability checks. Resolve authorization through `ModelAuthorizer` or the `Permission` facade. Vue reads the shared ability flags through `$page.props.auth.can`.
+Policies extend `ModelPolicy` and use `HasCommonChecks` for common ability checks. Resolve authorization through `ModelAuthorizer`. Vue reads the shared ability flags through `$page.props.auth.can`.
 
 ## The matrix is built from the catalog, not hand-kept
 `PermissionCatalog::abilities()` is the one list of what a responsibility can hold: every `ModelEnum` resource × `CRUDEnum` ability × scope, minus what `allowedScopes()` removes (`ModelEnum::allowedScopes()`, `create.own`, `UNGRANTABLE`, permanent deletion on models without a trash) and minus `BaselineAccess::RETIRED_PERMISSIONS`. `ModelEnum::allowedScopes()` is exhaustive with no fallback, so a new model cannot silently fail open to grantable scopes. The seeder, the editor, `permissions:audit`, `permissions:sync` and `UpdateRolePermissionsRequest` all read `PermissionCatalog`.

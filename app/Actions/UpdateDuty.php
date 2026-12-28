@@ -19,6 +19,7 @@ use App\Support\MorphMap;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UpdateDuty
@@ -52,7 +53,7 @@ class UpdateDuty
             }
             Validator::make($data, [
                 'institution_id' => [
-                    'bail', 'required', 'ulid', $actor === null ? SoftDeleteRules::existsLive('institutions') : SoftDeleteRules::existsOpen('institutions'),
+                    'bail', 'required', 'ulid', $actor === null ? Rule::exists('institutions', 'id')->withoutTrashed() : SoftDeleteRules::existsOpen('institutions'),
                     ...($institutionChanged ? [new WithinAuthorizedTenantScope(Institution::class, 'duties.update.padalinys', $actor)] : []),
                 ],
             ])->validate();

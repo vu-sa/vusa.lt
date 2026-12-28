@@ -6,13 +6,11 @@ use App\Models\Document;
 use App\Services\Documents\DocumentPreviewService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
 class SyncDocumentFromSharePointJob implements ShouldQueue
 {
-    use InteractsWithQueue, Queueable, SerializesModels;
+    use Queueable;
 
     /**
      * Waiting for the document's lock releases the job, which counts as an attempt; `$maxExceptions` caps real failures.

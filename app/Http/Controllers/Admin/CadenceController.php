@@ -9,7 +9,6 @@ use App\Http\Requests\Cadences\UpdateCadenceSettingsRequest;
 use App\Models\Cadence;
 use App\Models\Meeting;
 use App\Settings\CadenceSettings;
-use App\Settings\SettingsSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Inertia\Inertia;
@@ -87,16 +86,16 @@ class CadenceController extends AdminController
         ];
     }
 
-    public function index(CadenceSettings $cadenceSettings, SettingsSettings $settingsSettings): InertiaResponse
+    public function index(CadenceSettings $cadenceSettings): InertiaResponse
     {
         abort_if(
-            ! $settingsSettings->canUserViewSettings(request()->user()),
+            request()->user()->cannot('view-settings'),
             403,
             __('settings.messages.unauthorized'),
         );
 
         return Inertia::render('Admin/Settings/EditCadenceSettings', [
-            'canEdit' => $settingsSettings->canUserManageSettings(request()->user()),
+            'canEdit' => request()->user()->can('manage-settings'),
             'cadences' => self::payload(),
             'settings' => [
                 'default_start_month_day' => $cadenceSettings->default_start_month_day,

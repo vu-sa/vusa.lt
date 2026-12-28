@@ -153,11 +153,9 @@ class ReservationResource extends Pivot implements Approvable
      */
     public function onApprovalComplete(ApprovalDecision $decision, int $step): void
     {
-        match ($decision) {
-            ApprovalDecision::Approved => $this->state->handleApprove(),
-            ApprovalDecision::Rejected => $this->state->handleReject(),
-            ApprovalDecision::Cancelled => $this->state->handleCancel(),
-        };
+        if ($this->isDecisionAllowed($decision)) {
+            $this->state->transitionTo($this->targetStateFor($decision));
+        }
 
         // Stamp the return time so "recently returned" can be reported without
         // leaning on updated_at, which any later write would move.
@@ -212,19 +210,19 @@ class ReservationResource extends Pivot implements Approvable
      */
     public function isDecisionAllowed(ApprovalDecision $decision): bool
     {
-        // Map decisions to their target states
-        $targetStateClass = match ($decision) {
+        $target = $this->targetStateFor($decision);
+
+        return $target !== null && $this->state->canTransitionTo($target);
+    }
+
+    /** @return class-string<ReservationResourceState>|null */
+    private function targetStateFor(ApprovalDecision $decision): ?string
+    {
+        return match ($decision) {
             ApprovalDecision::Approved => $this->getApproveTargetState(),
             ApprovalDecision::Rejected => Rejected::class,
             ApprovalDecision::Cancelled => Cancelled::class,
         };
-
-        if ($targetStateClass === null) {
-            return false;
-        }
-
-        // Use Spatie's state machine to check if transition is allowed
-        return $this->state->canTransitionTo($targetStateClass);
     }
 
     /**

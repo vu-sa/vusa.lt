@@ -3,8 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Models\Tag;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class MergeTagsRequest extends FormRequest
 {
@@ -35,9 +35,9 @@ class MergeTagsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'target_tag_id' => ['required', 'integer', SoftDeleteRules::existsLive('tags')],
+            'target_tag_id' => ['required', 'integer', Rule::exists('tags', 'id')->withoutTrashed()],
             'source_tag_ids' => 'required|array|min:1',
-            'source_tag_ids.*' => ['required', 'integer', 'distinct', SoftDeleteRules::existsLive('tags')],
+            'source_tag_ids.*' => ['required', 'integer', 'distinct', Rule::exists('tags', 'id')->withoutTrashed()],
         ];
     }
 

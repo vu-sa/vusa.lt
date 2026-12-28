@@ -6,7 +6,6 @@ use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -47,7 +46,7 @@ class StoreAgendaItemsRequest extends FormRequest
             'originItemIds' => 'nullable|list',
             'originItemIds.*' => 'nullable|ulid',
             'templateData' => 'nullable|list',
-            'meeting_id' => ['bail', 'required', 'ulid', SoftDeleteRules::existsLive('meetings')],
+            'meeting_id' => ['bail', 'required', 'ulid', Rule::exists('meetings', 'id')->withoutTrashed()],
             'broughtByStudentsFlags' => 'nullable|array',
             'broughtByStudentsFlags.*' => 'nullable|boolean',
             'privateFlags' => 'nullable|array',

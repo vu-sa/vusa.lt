@@ -26,6 +26,7 @@ use App\Tasks\Handlers\PeriodicityGapTaskHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
@@ -590,6 +591,17 @@ describe('open tasks after the people or the institution change', function (): v
             ->and($reassignable->fresh()->users->modelKeys())->toBe([$otherOldRep->id])
             ->and(InstitutionActivityRequest::query()->exists())->toBeFalse();
         Notification::assertNothingSent();
+    });
+
+    test('a dry run counts an institution that has just turned overdue', function (): void {
+        $this->travelTo('2025-11-06');
+        $institution = institutionWithRepresentative();
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => '2025-10-01 10:00:00']);
+
+        Artisan::call('tasks:repopulate institution --dry-run');
+
+        expect(Artisan::output())->toMatch('/Overdue institutions\s*\|\s*1\b/')
+            ->and(periodicityGapTaskFor($institution))->toBeNull();
     });
 
     test('a representative who takes these emails as a digest still gets the question', function (): void {

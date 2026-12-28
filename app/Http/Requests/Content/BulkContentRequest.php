@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Content;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * A bulk action over records picked in a collection. Every record must pass the policy
@@ -48,7 +48,7 @@ abstract class BulkContentRequest extends FormRequest
     {
         return [
             'ids' => ['required', 'array', 'min:1', 'max:100'],
-            'ids.*' => ['required', 'integer', 'distinct', SoftDeleteRules::existsLive((new ($this->modelClass()))->getTable())],
+            'ids.*' => ['required', 'integer', 'distinct', Rule::exists((new ($this->modelClass()))->getTable(), 'id')->withoutTrashed()],
         ];
     }
 

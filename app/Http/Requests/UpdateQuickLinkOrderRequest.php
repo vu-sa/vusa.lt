@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,7 +17,7 @@ class UpdateQuickLinkOrderRequest extends FormRequest
             'orderList' => 'required|array',
             // The controller dereferences both keys; without rules a malformed row threw
             // instead of reporting a validation error.
-            'orderList.*.id' => ['required', SoftDeleteRules::existsLive('quick_links')],
+            'orderList.*.id' => ['required', Rule::exists('quick_links', 'id')->withoutTrashed()],
             'orderList.*.order' => 'required|integer|min:0',
             // Read after the reorder to build the redirect back to the right listing.
             'tenant_id' => 'nullable|integer|exists:tenants,id',

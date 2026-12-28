@@ -53,6 +53,7 @@ class SistemaDashboardController extends AdminController
                 'queuedMail' => $canSeeRoles ? NotificationDigestQueue::query()->visibleTo($user)->count() : null,
                 'futureDutyHolders' => $canSeeUsers ? $this->tableService->applyPermissionFiltering(
                     BuildUserIndexQuery::scheduledFor($user, $this->authorizer),
+                    $user,
                     'tenants',
                     'users.read.padalinys',
                     $this->authorizer,

@@ -8,14 +8,13 @@ use App\Services\Sharepoint\SharepointGraphService;
 use App\Support\StagingProtection;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Microsoft\Graph\Generated\Models\ODataErrors\ODataError;
 use Microsoft\Kiota\Abstractions\ApiException;
 
 class RevokeSharepointPermissionJob implements ShouldQueue
 {
-    use InteractsWithQueue, Queueable;
+    use Queueable;
 
     /**
      * Waiting for the document's lock releases the job, which counts as an attempt; `$maxExceptions` caps real failures.

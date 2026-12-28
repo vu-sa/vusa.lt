@@ -81,7 +81,7 @@ class StoreDutiableRequest extends FormRequest
     {
         return [
             'duty_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('duties')],
-            'user_id' => ['required_without:new_user', 'nullable', 'ulid', SoftDeleteRules::existsLive('users')],
+            'user_id' => ['required_without:new_user', 'nullable', 'ulid', Rule::exists('users', 'id')->withoutTrashed()],
             'new_user' => ['nullable', 'array'],
             'new_user.name' => ['required_with:new_user', 'string', 'max:255'],
             // Former members are often recorded without a known address.
@@ -109,25 +109,28 @@ class StoreDutiableRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $v): void {
-            if ($v->errors()->isNotEmpty()) {
-                return;
-            }
+        return [
+            function (Validator $v): void {
+                if ($v->errors()->isNotEmpty()) {
+                    return;
+                }
 
-            if (! $this->isCreatingMember() && $this->overlapsExistingTerm()) {
-                $v->errors()->add('user_id', __('dutiables.assign.already_assigned'));
+                if (! $this->isCreatingMember() && $this->overlapsExistingTerm()) {
+                    $v->errors()->add('user_id', __('dutiables.assign.already_assigned'));
 
-                return;
-            }
+                    return;
+                }
 
-            $this->validateTenantQuota($v);
+                $this->validateTenantQuota($v);
 
-            if ($v->errors()->isEmpty()) {
-                $this->sendAssignmentOptions();
-            }
-        });
+                if ($v->errors()->isEmpty()) {
+                    $this->sendAssignmentOptions();
+                }
+            },
+        ];
     }
 
     private function sendAssignmentOptions(): void

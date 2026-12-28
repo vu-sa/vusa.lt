@@ -4,9 +4,9 @@ namespace App\Http\Requests;
 
 use App\Enums\TenantType;
 use App\Models\Tenant;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class UpdateTenantRequest extends FormRequest
@@ -24,7 +24,7 @@ class UpdateTenantRequest extends FormRequest
             'type' => ['required', new Enum(TenantType::class)],
             'alias' => ['sometimes', 'required', 'string', 'max:20', 'regex:'.Tenant::ALIAS_PATTERN, 'unique:tenants,alias,'.$this->tenant->id],
             'shortname_vu' => 'nullable|string|max:125|unique:tenants,shortname_vu,'.$this->tenant->id,
-            'primary_institution_id' => ['nullable', SoftDeleteRules::existsLive('institutions')->where('tenant_id', $this->tenant->id)],
+            'primary_institution_id' => ['nullable', Rule::exists('institutions', 'id')->withoutTrashed()->where('tenant_id', $this->tenant->id)],
             'goals_enabled' => ['sometimes', 'boolean'],
         ];
     }

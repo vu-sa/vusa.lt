@@ -11,7 +11,6 @@ use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 pest()->use(RefreshDatabase::class);
@@ -345,11 +344,10 @@ describe('applyPermissionFiltering', function (): void {
         $secondNews = News::factory()->for($otherTenant)->create();
 
         $admin = makeAdminUser($this->tenant);
-        Auth::login($admin);
 
         $query = News::query();
         $authorizer = app(ModelAuthorizer::class);
-        $result = $this->service->applyPermissionFiltering($query, 'tenant', 'news.read.padalinys', $authorizer);
+        $result = $this->service->applyPermissionFiltering($query, $admin, 'tenant', 'news.read.padalinys', $authorizer);
 
         expect($result)->toBe($query)
             ->and($result->pluck('id')->all())->toContain($firstNews->id, $secondNews->id);

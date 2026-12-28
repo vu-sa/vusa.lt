@@ -5,7 +5,6 @@ namespace App\Http\Requests\Goals;
 use App\Enums\GoalStatus;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Institution;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -34,7 +33,7 @@ abstract class GoalRequest extends FormRequest
             // Institution overrides belong to one body's terms; a padalinys plans by the shared ladder.
             'cadence_id' => ['nullable', 'string', Rule::exists('cadences', 'id')->whereNull('institution_id')],
             // A crafted payload must not make another padalinys' duty responsible for this goal.
-            'responsible_duty_id' => ['nullable', 'string', SoftDeleteRules::existsLive('duties')->whereIn(
+            'responsible_duty_id' => ['nullable', 'string', Rule::exists('duties', 'id')->withoutTrashed()->whereIn(
                 'institution_id',
                 Institution::query()->where('tenant_id', $this->integer('tenant_id'))->pluck('id')->all(),
             )],

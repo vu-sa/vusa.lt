@@ -144,38 +144,40 @@ abstract class NavigationRequest extends FormRequest
      * Not a parent-class override — `FormRequest` merely `method_exists()`-checks for
      * this hook, so no `#[\Override]` here.
      */
-    public function withValidator(Validator $validator): void
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            $location = NavigationPresenter::location($this->input('extra_attributes.location'));
-            $parentId = (int) $this->input('parent_id', 0);
-            $routeNavigation = $this->route('navigation');
-            $current = $routeNavigation instanceof Navigation ? $routeNavigation : null;
+        return [
+            function (Validator $validator): void {
+                $location = NavigationPresenter::location($this->input('extra_attributes.location'));
+                $parentId = (int) $this->input('parent_id', 0);
+                $routeNavigation = $this->route('navigation');
+                $current = $routeNavigation instanceof Navigation ? $routeNavigation : null;
 
-            if ($parentId > 0) {
-                $this->validateParent($validator, $location, $parentId, $current);
+                if ($parentId > 0) {
+                    $this->validateParent($validator, $location, $parentId, $current);
 
-                return;
-            }
+                    return;
+                }
 
-            if ($location !== 'footer') {
-                return;
-            }
+                if ($location !== 'footer') {
+                    return;
+                }
 
-            $lang = $this->input('lang') ?? $current->lang ?? app()->getLocale();
-            $currentId = $current?->id;
+                $lang = $this->input('lang') ?? $current->lang ?? app()->getLocale();
+                $currentId = $current?->id;
 
-            $existingColumns = Navigation::where('parent_id', 0)
-                ->where('lang', $lang)
-                ->when($currentId, fn ($query) => $query->where('id', '!=', $currentId))
-                ->get()
-                ->filter(fn (Navigation $root) => NavigationPresenter::location($root->extra_attributes['location'] ?? null) === 'footer')
-                ->count();
+                $existingColumns = Navigation::where('parent_id', 0)
+                    ->where('lang', $lang)
+                    ->when($currentId, fn ($query) => $query->where('id', '!=', $currentId))
+                    ->get()
+                    ->filter(fn (Navigation $root) => NavigationPresenter::location($root->extra_attributes['location'] ?? null) === 'footer')
+                    ->count();
 
-            if ($existingColumns >= NavigationService::FOOTER_MAX_COLUMNS) {
-                $validator->errors()->add('extra_attributes.location', trans('navigation.validation.footer_columns_max'));
-            }
-        });
+                if ($existingColumns >= NavigationService::FOOTER_MAX_COLUMNS) {
+                    $validator->errors()->add('extra_attributes.location', trans('navigation.validation.footer_columns_max'));
+                }
+            },
+        ];
     }
 
     private function validateParent(Validator $validator, string $location, int $parentId, ?Navigation $current): void

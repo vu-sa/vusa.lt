@@ -38,7 +38,7 @@ class FilesController extends AdminController
             $fallback = $this->fileStorage->fallbackDirectory($request->user(), $this->authorizer);
 
             if ($fallback !== null) {
-                return $this->redirectResponse('files.index', ['path' => $fallback])
+                return to_route('files.index', ['path' => $fallback])
                     ->with('info', __('files.messages.redirected_to_tenant_folder'));
             }
 

@@ -263,8 +263,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/ModelAuthorizer.php' => ['->tenants' => 3, '->duties' => 3, "'duties" => 1],
     // Duty email column on the current duties relation.
     'app/Services/NotificationRouter.php' => ["'duties" => 1],
-    // ModelAuthorizer supplies tenants for the requested permission.
-    'app/Services/PermissionService.php' => ['->tenants' => 1],
     // Permission resource keys used for matrix grouping and scope labels.
     'app/Services/Permissions/PermissionMatrixPresenter.php' => ["'users'" => 1, "'duties" => 2],
     // Role duties come from the responsibility projection.
@@ -286,7 +284,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Queue statistics field for waiting users.
     'app/Services/SystemMonitorService.php' => ['->users' => 1],
     // Relation name checks qualify the tenant ID in scoped table queries.
-    'app/Services/TanstackTableService.php' => ["'tenants'" => 2],
+    'app/Services/TanstackTableService.php' => ["'tenants'" => 1],
     // Typesense collection names and a duty-read permission key.
     'app/Services/Typesense/TypesenseCollectionConfig.php' => ["'users'" => 1, "'duties" => 2],
     // Includes past holders in key invalidation and uses scoped tenants for search.

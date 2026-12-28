@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Enums\ResponsibilityPurpose;
 use App\Enums\SystemDutyType;
 use App\Rules\SoftDeleteRules;
-use App\Settings\SettingsSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,7 +17,7 @@ class UpdateSystemPurposesSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($this->user());
+        return $this->user()->can('manage-settings');
     }
 
     /**

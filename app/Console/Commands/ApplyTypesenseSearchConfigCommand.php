@@ -27,15 +27,13 @@ class ApplyTypesenseSearchConfigCommand extends Command
      */
     private const int MAX_ATTEMPTS = 4;
 
-    public function handle(DocumentRecommendations $recommendations): int
+    public function handle(DocumentRecommendations $recommendations, Client $client): int
     {
         if (config('app.env') === 'staging' && config('scout.prefix') !== 'staging_') {
             $this->error('Refused: staging Typesense operations require SCOUT_PREFIX=staging_.');
 
             return self::FAILURE;
         }
-
-        $client = new Client(config('scout.typesense.client-settings'));
 
         $this->info('Upserting synonym set ('.TypesenseSynonyms::setName().')...');
         TypesenseSynonyms::upsertSynonymSet($client);

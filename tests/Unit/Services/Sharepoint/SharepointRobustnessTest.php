@@ -316,19 +316,5 @@ describe('SharePoint Service Robustness', function (): void {
             expect(fn () => $this->service->createPublicPermission('test-site', null))
                 ->toThrow(TypeError::class);
         });
-
-        test('logging methods work correctly', function (): void {
-            $reflection = new ReflectionClass($this->service);
-
-            $logInfoMethod = $reflection->getMethod('logInfo');
-
-            $logErrorMethod = $reflection->getMethod('logError');
-
-            Log::shouldReceive('info')->with('Test info message', [])->once();
-            Log::shouldReceive('error')->with('Test error message', ['error' => 'context'])->once();
-
-            $logInfoMethod->invoke($this->service, 'Test info message');
-            $logErrorMethod->invoke($this->service, 'Test error message', ['error' => 'context']);
-        });
     });
 });

@@ -34,11 +34,8 @@ const BACKEND_LAYOUT_AMBIENT_ACTOR_ALLOWLIST = [
     'app/Services/KnowledgeBasePresenter.php' => 1,
     'app/Services/LearningPathPresenter.php' => 2,
     'app/Services/Meetings/MeetingPanelPresenter.php' => 1,
-    // `$user ?: Auth::user()` defaults on every public method.
-    'app/Services/PermissionService.php' => 3,
     // Public-link audit names the user, or "system" in a job.
     'app/Services/Sharepoint/SharepointGraphService.php' => 1,
-    'app/Services/TanstackTableService.php' => 2,
 ];
 
 /** @var array<string, int> path => Request imports still allowed */

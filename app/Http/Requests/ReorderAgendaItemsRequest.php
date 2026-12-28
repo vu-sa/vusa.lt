@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ReorderAgendaItemsRequest extends FormRequest
 {
@@ -14,7 +14,7 @@ class ReorderAgendaItemsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'meeting_id' => ['required', SoftDeleteRules::existsLive('meetings')],
+            'meeting_id' => ['required', Rule::exists('meetings', 'id')->withoutTrashed()],
             'agenda_items' => 'required|array',
             'agenda_items.*.id' => 'required|exists:agenda_items,id',
             'agenda_items.*.order' => 'required|integer|min:1',

@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\User;
-use App\Settings\SettingsSettings;
 
 /**
  * Cadences carry no permission matrix of their own, so they authorize against what owns
@@ -18,7 +17,7 @@ class CadencePolicy
 {
     public function viewAny(User $user): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($user);
+        return $user->can('manage-settings');
     }
 
     public function update(User $user, Cadence $cadence): bool
@@ -43,7 +42,7 @@ class CadencePolicy
     private function mayManage(User $user, ?string $institutionId): bool
     {
         if ($institutionId === null) {
-            return app(SettingsSettings::class)->canUserManageSettings($user);
+            return $user->can('manage-settings');
         }
 
         $institution = Institution::find($institutionId);
