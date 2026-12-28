@@ -181,7 +181,7 @@ export default definePreview({
   // Stories measure text, so they wait for the font (`ž` pulls in the Lithuanian letters). A failed load only warns.
   beforeAll: async () => {
     await document.fonts
-      .load('400 16px "Atkinson Hyperlegible Next"', 'ažĖ')
+      .load('400 16px "Atkinson Hyperlegible Next Variable"', 'ažĖ')
       .catch((error: unknown) =>
         console.warn('Atkinson did not load; stories use the fallback font.', error),
       );
