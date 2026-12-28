@@ -14,15 +14,15 @@ export interface AgendaItemTypeOption {
   label: string;
   /** Omitted where it would only restate the label. */
   description?: string;
-  /** A few words under the label; only the two common types have one. */
-  summary?: string;
+  /** One of the two types nearly every item has. */
+  common?: boolean;
   icon: Component;
 }
 
 /** `allowed` comes from the item's template; without one every type is offered. */
 export const agendaItemTypeOptions = (allowed?: readonly AgendaItemType[]): AgendaItemTypeOption[] => ([
-  { value: 'voting', label: $t('Klausimas su balsavimu'), description: $t('meetings.item.types.voting'), summary: $t('meetings.item.types.voting_short'), icon: Vote },
-  { value: 'informational', label: $t('Aptarimas'), description: $t('meetings.item.types.informational'), summary: $t('meetings.item.types.informational_short'), icon: MessagesSquare },
+  { value: 'voting', label: $t('Klausimas su balsavimu'), description: $t('meetings.item.types.voting'), common: true, icon: Vote },
+  { value: 'informational', label: $t('Aptarimas'), description: $t('meetings.item.types.informational'), common: true, icon: MessagesSquare },
   { value: 'deferred', label: $t('Atidėtas'), description: $t('meetings.item.types.deferred'), icon: CalendarClock },
   { value: 'withdrawn', label: $t('Išbrauktas'), description: $t('meetings.item.types.withdrawn'), icon: ListX },
   // A pause is a real agenda entry — excluding it forced editors to mistype it as something else.

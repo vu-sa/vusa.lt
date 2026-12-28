@@ -13,7 +13,7 @@
         </component>
       </VisuallyHidden>
       <ActionWindowScreen :title="$t('meetings.item.type')" :subtitle="agendaItemTypeQuestion(meeting)">
-        <AgendaItemTypeChoices :form :allowed-types @chosen="onChosen" />
+        <AgendaItemTypeChoices all-large :form :allowed-types @chosen="onChosen" />
       </ActionWindowScreen>
     </component>
   </component>

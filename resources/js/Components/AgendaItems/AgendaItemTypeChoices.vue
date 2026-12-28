@@ -1,23 +1,20 @@
 <template>
   <div class="space-y-2" data-slot="agenda-item-type-choices">
-    <div v-if="main.length" class="grid grid-cols-2 gap-2">
-      <button
+    <!-- Side by side only where both explanations still fit. -->
+    <div v-if="main.length" :class="['grid gap-2', !allLarge && 'grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))]']">
+      <ActionChoiceButton
         v-for="option in main"
         :key="option.value"
-        type="button"
-        :aria-pressed="option.value === form.type"
-        :class="[CHOICE_CLASS, 'min-h-16 items-start px-3 py-2.5', stateClass(option.value)]"
+        :title="option.label"
+        :description="option.description"
+        :icon="option.icon"
+        :selected="option.value === form.type"
+        indicator="check"
         :data-testid="`agenda-item-type-${option.value}`"
         @click="choose(option.value, $event)"
-      >
-        <component :is="option.icon" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <span class="min-w-0">
-          <span class="block font-medium text-foreground">{{ option.label }}</span>
-          <span class="block text-xs text-muted-foreground">{{ option.summary }}</span>
-        </span>
-      </button>
+      />
     </div>
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <div v-if="rare.length" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <button
         v-for="option in rare"
         :key="option.value"
@@ -32,7 +29,7 @@
       </button>
       <InfoHint :title="$t('meetings.item.type')">
         <dl class="space-y-2">
-          <div v-for="option in options.filter(({ description }) => description)" :key="option.value">
+          <div v-for="option in rare.filter(({ description }) => description)" :key="option.value">
             <dt class="font-medium text-foreground">
               {{ option.label }}
             </dt>
@@ -51,6 +48,7 @@ import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import ActionChoiceButton from '@/Components/ActionWindow/ActionChoiceButton.vue';
 import { InfoHint } from '@/Components/Patterns';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 
@@ -62,6 +60,8 @@ const props = defineProps<{
   form: InertiaForm<AgendaItemFormData>;
   /** The types the item's template offers; all of them without one. */
   allowedTypes?: AgendaItemType[];
+  /** Every type as a full card, where the choice is all there is to see. */
+  allLarge?: boolean;
 }>();
 
 /** Sent before the page redraws, with the tapped button, so a parent can animate from it. */
@@ -73,8 +73,8 @@ const stateClass = (value: AgendaItemType) => (value === props.form.type
   : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground');
 
 const options = computed(() => agendaItemTypeOptions(props.allowedTypes));
-const main = computed(() => options.value.filter(({ summary }) => summary));
-const rare = computed(() => options.value.filter(({ summary }) => !summary));
+const main = computed(() => options.value.filter(({ common }) => common || props.allLarge));
+const rare = computed(() => options.value.filter(({ common }) => !common && !props.allLarge));
 
 function choose(value: AgendaItemType, event: MouseEvent): void {
   applyAgendaItemType(props.form, value);

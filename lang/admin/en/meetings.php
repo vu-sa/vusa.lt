@@ -208,8 +208,6 @@ return [
         ],
         'types' => [
             'voting' => 'Decided by a vote or by consensus – you will record the outcome next.',
-            'voting_short' => 'There is a decision',
-            'informational_short' => 'No vote',
             'informational' => 'Presented or discussed, with no vote.',
             'deferred' => 'Moved to a later meeting.',
             'withdrawn' => 'Removed from the agenda or withdrawn; not considered.',

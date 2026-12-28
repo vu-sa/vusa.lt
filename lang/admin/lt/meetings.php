@@ -208,8 +208,6 @@ return [
         ],
         'types' => [
             'voting' => 'Dėl klausimo sprendžiama balsuojant ar bendru sutarimu – po to pažymėsi rezultatą.',
-            'voting_short' => 'Yra sprendimas',
-            'informational_short' => 'Be balsavimo',
             'informational' => 'Klausimas pristatomas ar aptariamas, dėl jo nebalsuojama.',
             'deferred' => 'Svarstymas perkeliamas į vėlesnį posėdį.',
             'withdrawn' => 'Klausimas išbrauktas iš darbotvarkės ar atsiimtas ir nesvarstomas.',
