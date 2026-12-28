@@ -4,42 +4,17 @@ namespace App\Providers;
 
 use App\Actions\ResolveForbiddenExplanation;
 use App\Enums\ModelEnum;
-use App\Models\FileableFile;
 use App\Models\Goal;
-use App\Models\InstitutionCheckIn;
-use App\Models\KnowledgeItem;
-use App\Models\KnowledgeSection;
 use App\Models\LearningStep;
-use App\Models\Training;
 use App\Models\User;
-use App\Policies\FileableFilePolicy;
-use App\Policies\InstitutionCheckInPolicy;
-use App\Policies\KnowledgeItemPolicy;
-use App\Policies\KnowledgeSectionPolicy;
-use App\Policies\TrainingPolicy;
 use App\Services\ModelAuthorizer;
 use App\Support\Archive\ArchiveLock;
 use Illuminate\Auth\Access\Response;
-use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
 {
-    /**
-     * The policy mappings for the application.
-     *
-     * @var array<class-string, class-string>
-     */
-    #[\Override]
-    protected $policies = [
-        KnowledgeItem::class => KnowledgeItemPolicy::class,
-        KnowledgeSection::class => KnowledgeSectionPolicy::class,
-        Training::class => TrainingPolicy::class,
-        // explicit policies that are not inferred from model names
-        InstitutionCheckIn::class => InstitutionCheckInPolicy::class,
-        FileableFile::class => FileableFilePolicy::class,
-    ];
-
     /**
      * Register any authentication / authorization services.
      *
@@ -47,8 +22,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->registerPolicies();
-
         // Implicitly grant "Super Admin" role all permissions
         // This works in the app by using gate-related functions like auth()->user->can() and @can()
         Gate::before(function (User $user, string $ability, array $arguments) {
