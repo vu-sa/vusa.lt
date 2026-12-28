@@ -262,7 +262,15 @@ export default defineConfig(({ command, isSsrBuild }) => {
     lint,
     run,
     // On for `vp run devtools` only.
-    devtools: process.env.VITE_DEVTOOLS ? { apply: 'build', host: '0.0.0.0', open: false } : false,
+    devtools: process.env.VITE_DEVTOOLS
+      ? {
+          apply: 'build',
+          host: '0.0.0.0',
+          open: false,
+          // Vite's tab needs a dev server; Vitest's starts every test and serves them on an unpublished port.
+          builtinDevTools: { integrations: { vite: false, vitest: false } },
+        }
+      : false,
     // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
     publicDir: false,
     plugins: [
