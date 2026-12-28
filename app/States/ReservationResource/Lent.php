@@ -15,19 +15,4 @@ class Lent extends ReservationResourceState
     {
         return __('reservations.status_description.lent');
     }
-
-    public function handleApprove(): void
-    {
-        $this->transitionTo(Returned::class);
-    }
-
-    public function handleReject(): void
-    {
-        // This should never be called - validation in isDecisionAllowed prevents it
-    }
-
-    public function handleCancel(): void
-    {
-        // This should never be called - validation in isDecisionAllowed prevents it
-    }
 }
