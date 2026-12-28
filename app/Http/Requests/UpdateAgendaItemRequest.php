@@ -6,6 +6,7 @@ use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\VoteValue;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
+use App\Models\Pivots\AgendaItem;
 use App\Rules\TranslatableField;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Foundation\Http\FormRequest;
@@ -105,7 +106,21 @@ class UpdateAgendaItemRequest extends FormRequest
             }
         }
 
-        return $rules + ($this->has('template_data') ? ($definition?->optionalRules() ?? []) : []);
+        return $rules + $this->templateDataRules($item, $template, $definition);
+    }
+
+    /** @return array<string, mixed> */
+    private function templateDataRules(AgendaItem $item, ?AgendaItemTemplate $template, ?AgendaTemplateDefinition $definition): array
+    {
+        if ($definition === null || ! $this->has('template_data')) {
+            return [];
+        }
+
+        $sent = $this->input('template_data');
+
+        return $template === $item->template && is_array($sent)
+            ? $definition->partialRules($sent, $item->template_data ?? [])
+            : $definition->optionalRules();
     }
 
     /** @return list<string> */

@@ -14,6 +14,25 @@ function mergeFields<T extends object>(base: T, current: T, server: T): T {
   return merged;
 }
 
+type TemplateFields = Pick<AgendaItemFormData, 'template' | 'template_data'>;
+
+/** Position fields are written on the page, often by two people at once, so each one merges on its own. */
+function mergeTemplateData(base: TemplateFields, current: TemplateFields, server: TemplateFields): AgendaItemFormData['template_data'] {
+  if (current.template !== server.template) {
+    // Converted here and not saved yet, or by a colleague: the fields belong to one template.
+    return sameValue(current.template, base.template) ? server.template_data : current.template_data;
+  }
+  if (!current.template_data || !server.template_data) {
+    return sameValue(current.template_data, base.template_data) ? server.template_data : current.template_data;
+  }
+
+  const merged = mergeFields(base.template_data ?? {}, current.template_data, server.template_data);
+  // The server's keys, so a field opened and left empty does not count as an unsaved change.
+  const written = Object.keys(merged).filter(key => !(key in server.template_data!) && merged[key]);
+
+  return Object.fromEntries([...Object.keys(server.template_data), ...written].map(key => [key, merged[key] ?? null]));
+}
+
 function mergeVotes(base: EditableVote[], current: EditableVote[], server: EditableVote[]): EditableVote[] {
   const inBase = new Map(base.filter(vote => vote.id).map(vote => [vote.id, vote]));
   const onServer = new Map(server.map(vote => [vote.id, vote]));
@@ -60,7 +79,11 @@ export function mergeAgendaItem(
   const { votes: serverVotes, ...serverFields } = server;
 
   return {
-    form: { ...mergeFields(baseFields, currentFields, serverFields), votes: mergeVotes(baseVotes, currentVotes, serverVotes) },
+    form: {
+      ...mergeFields(baseFields, currentFields, serverFields),
+      template_data: mergeTemplateData(base, current, server),
+      votes: mergeVotes(baseVotes, currentVotes, serverVotes),
+    },
     baseline: { ...server, votes: onlyBlankVotes ? baseVotes : serverVotes },
   };
 }

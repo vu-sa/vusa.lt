@@ -91,7 +91,7 @@ test('only accepted, filled voting templates matching a pass rule wait at the ot
     match ($condition) {
         'main-approves' => Vote::factory()->main()->positive()->for($item)->create(),
         'unconfirmed' => $item->clearConfirmation(),
-        'unfilled' => $item->update(['template_data' => ['position' => 'professor']]),
+        'unfilled' => $item->update(['template_data' => ['full_name' => null]]),
         'wrong-position' => $item->update(['template_data' => array_replace($this->data, ['position' => 'associate_professor'])]),
         'untemplated' => $item->update(['template' => null]),
         'informational' => $item->update(['type' => AgendaItemType::Informational]),

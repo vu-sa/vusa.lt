@@ -19,6 +19,21 @@ describe('mergeAgendaItem', () => {
     expect(baseline.student_position.lt).toBe('Kito');
   });
 
+  it('merges template fields one by one, so two people can write different ones', () => {
+    const templated = (data: Record<string, string | null> | null, template: string | null = 'staff_evaluation') => item([], { template, template_data: data });
+    const base = templated({ full_name: 'Minerva', student_opinion: null });
+
+    const { form, baseline } = mergeAgendaItem(
+      base,
+      templated({ full_name: 'Minerva', student_opinion: 'Rašau', student_grounds: null }),
+      templated({ full_name: 'Minerva', student_opinion: null, evaluation_form_notes: 'Kolegos' }),
+    );
+    expect(form.template_data).toEqual({ full_name: 'Minerva', student_opinion: 'Rašau', evaluation_form_notes: 'Kolegos' });
+    expect(baseline.template_data).not.toHaveProperty('student_grounds');
+
+    expect(mergeAgendaItem(base, templated({ full_name: 'Minerva', student_opinion: 'Rašau' }), templated(null, null)).form.template_data).toBeNull();
+  });
+
   it('merges two people’s answers on one vote and keeps the open card', () => {
     const open = vote('a', { decision: 'positive' });
     const { form } = mergeAgendaItem(item([vote('a')]), { ...item([]), votes: [open] }, item([vote('a', { student_vote: 'negative' })]));

@@ -274,7 +274,9 @@ class AgendaItemController extends AdminController
             return $ids;
         }));
 
-        $response = back()->with('success', $this->entityMessage('updated', 'agendaItem'));
+        // Texts save while they are written, with their state beside the field: a toast per pause would be noise.
+        $onlyTexts = array_diff(array_keys($request->validated()), ['template_data', 'student_position']) === [];
+        $response = $onlyTexts ? back() : back()->with('success', $this->entityMessage('updated', 'agendaItem'));
 
         // The editor adopts the ids of votes it created, or its next autosave would create them again.
         return $voteIds === null ? $response : $response->with('data', ['voteIds' => $voteIds]);

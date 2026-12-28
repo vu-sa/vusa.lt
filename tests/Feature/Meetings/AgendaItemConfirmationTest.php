@@ -174,7 +174,7 @@ test('refuses confirmation and undo outside the editor’s tenant', function ():
 
 test('refuses an item with missing details or a missing vote outcome', function (bool $missingDetails): void {
     if ($missingDetails) {
-        $this->item->update(['template_data' => ['position' => 'professor']]);
+        $this->item->update(['template_data' => ['full_name' => null]]);
     } else {
         $this->vote->update(['decision' => null]);
     }

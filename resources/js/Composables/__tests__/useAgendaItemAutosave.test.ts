@@ -78,6 +78,11 @@ describe('useAgendaItemAutosave', () => {
     autosave.submit();
     expect(payload).not.toHaveProperty('template');
     expect(payload).not.toHaveProperty('template_data');
+    respond();
+
+    Object.assign(form, { template_data: { full_name: 'Minerva Makgonagal', student_opinion: 'Aiškios paskaitos' } });
+    autosave.submit();
+    expect(payload.template_data).toEqual({ student_opinion: 'Aiškios paskaitos' });
   });
 
   it('never posts a templated title, and takes the server’s one when the template is removed', () => {

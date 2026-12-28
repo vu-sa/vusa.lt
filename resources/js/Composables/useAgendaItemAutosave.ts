@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, type MaybeRefOrGetter } from 'vue';
 import { watchDebounced } from '@vueuse/core';
 import type { InertiaForm } from '@inertiajs/vue3';
 
@@ -159,7 +159,7 @@ function adoptCreatedVoteIds(baseline: AgendaItemFormData, sentVotes: EditableVo
 export function useAgendaItemAutosave(
   form: InertiaForm<AgendaItemFormData>,
   agendaItemId: string,
-  debounceMs = 1500,
+  debounceMs: MaybeRefOrGetter<number> = 1500,
   /** Deferred props a save cannot change: reloading them swaps their panels for skeletons and loses the scroll. */
   except: string[] = [],
 ) {
@@ -193,6 +193,12 @@ export function useAgendaItemAutosave(
       delete changed.title;
       if ('template' in changed) {
         changed.template_data = data.template_data;
+      }
+      else if (changed.template_data) {
+        changed.template_data = Object.fromEntries(Object.entries(data.template_data ?? {}).filter(([key, value]) => !sameValue(value, saved.template_data?.[key])));
+        if (!Object.keys(changed.template_data as object).length) {
+          delete changed.template_data;
+        }
       }
     }
     else {

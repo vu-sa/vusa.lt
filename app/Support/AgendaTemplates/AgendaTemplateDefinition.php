@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, requires_confirmation: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
+/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, requires_confirmation: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, shared: bool, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
 abstract class AgendaTemplateDefinition
 {
     abstract protected function template(): AgendaItemTemplate;
@@ -132,6 +132,28 @@ abstract class AgendaTemplateDefinition
         return $rules;
     }
 
+    /**
+     * Rules for saving only the changed fields. Touching a required field asks for every one still missing.
+     *
+     * @param  array<array-key, mixed>  $sent
+     * @param  array<array-key, mixed>  $stored
+     * @return array<string, mixed>
+     */
+    public function partialRules(array $sent, array $stored, string $prefix = 'template_data'): array
+    {
+        $rules = $this->optionalRules($prefix);
+        $required = array_column(array_filter($this->fields(), fn (TemplateField $field): bool => $field->required), 'key');
+        $touchesRequired = array_intersect($required, array_keys($sent)) !== [];
+
+        foreach ($required as $key) {
+            if (! $touchesRequired || filled($stored[$key] ?? null)) {
+                array_unshift($rules["{$prefix}.{$key}"], 'sometimes');
+            }
+        }
+
+        return $rules;
+    }
+
     /** @param array<string, string|null> $data */
     public function isFilled(array $data): bool
     {
@@ -174,6 +196,7 @@ abstract class AgendaTemplateDefinition
                 'max_length' => $field->maxLength,
                 'label' => __("{$translation}.label"),
                 'help' => Lang::has("{$translation}.help") ? __("{$translation}.help") : null,
+                'shared' => in_array($field->key, $this->sharedPositionFields(), true),
                 'options' => $options,
             ];
         }
