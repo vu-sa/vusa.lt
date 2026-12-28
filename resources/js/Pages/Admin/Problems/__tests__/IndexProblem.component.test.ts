@@ -98,13 +98,13 @@ describe('problem collection guidance', () => {
       const getActions = wrapper.findComponent(collection).props('rowActions') as (row: Record<string, unknown>) => AdminRecordAction[];
 
       expect(getActions({ id: 'p1', title: 'P1', can_restore: true, can_force_delete: false })).toMatchObject([
-        { key: 'restore:p1', primary: true },
+        { key: 'restore:p1:P1', primary: true },
       ]);
       expect(getActions({ id: 'p2', title: 'P2', can_restore: false, can_force_delete: true })).toMatchObject([
         { key: 'forceDelete:p2:P2', destructive: true },
       ]);
       expect(getActions({ id: 'p3', title: 'P3', can_restore: true, can_force_delete: true })).toMatchObject([
-        { key: 'restore:p3', primary: false },
+        { key: 'restore:p3:P3', primary: false },
         { key: 'forceDelete:p3:P3', destructive: true },
       ]);
       expect(getActions({ id: 'p4', title: 'P4', can_restore: false, can_force_delete: false })).toEqual([]);

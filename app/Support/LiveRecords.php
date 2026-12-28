@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Meeting;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Reservation;
 
 final class LiveRecords
@@ -10,6 +11,7 @@ final class LiveRecords
     public const array TYPES = [
         'meeting' => Meeting::class,
         'reservation' => Reservation::class,
+        'agendaItem' => AgendaItem::class,
     ];
 
     public const int THROTTLE = 500;
@@ -21,10 +23,13 @@ final class LiveRecords
         return "records.{$type}.{$id}";
     }
 
-    public static function resolve(string $type, string $id): Meeting|Reservation|null
+    public static function resolve(string $type, string $id): Meeting|Reservation|AgendaItem|null
     {
         $model = self::TYPES[$type] ?? null;
 
-        return $model === null ? null : $model::query()->find($id);
+        $record = $model === null ? null : $model::query()->find($id);
+
+        // An item of a trashed meeting has no page to refresh.
+        return $record instanceof AgendaItem && $record->meeting === null ? null : $record;
     }
 }

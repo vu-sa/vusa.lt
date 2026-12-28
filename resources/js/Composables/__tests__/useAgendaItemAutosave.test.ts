@@ -2,10 +2,10 @@ import { effectScope, reactive } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import { createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';
+import { createSaveQueue, createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';
 
 interface PatchOptions {
-  onSuccess: (page?: { props: { flash: { data: unknown } } }) => void;
+  onSuccess: (page?: { props: { flash: { data: unknown; error?: string } } }) => void;
   onFinish: () => void;
 }
 
@@ -53,11 +53,13 @@ const setup = () => {
 describe('useAgendaItemAutosave', () => {
   it('sends the template only when it changed, so a stale tab cannot undo a conversion', () => {
     const { form, respond } = fakeForm();
-    Object.assign(form, { template: null, template_data: null });
+    Object.assign(form, { template: null, template_data: { full_name: 'Minerva Makgonagal' } });
+    const live = form as unknown as AgendaItemFormData;
+    form.data = (() => ({ type: live.type, votes: live.votes, template: live.template, template_data: live.template_data })) as typeof form.data;
     const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
     let payload: Record<string, unknown> = {};
     form.transform = ((callback: (data: Record<string, unknown>) => Record<string, unknown>) => {
-      payload = callback({ type: form.type, votes: form.votes, template: (form as { template?: string | null }).template, template_data: { full_name: 'Minerva Makgonagal' } });
+      payload = callback(form.data());
       return form;
     }) as typeof form.transform;
 
@@ -76,6 +78,11 @@ describe('useAgendaItemAutosave', () => {
     autosave.submit();
     expect(payload).not.toHaveProperty('template');
     expect(payload).not.toHaveProperty('template_data');
+    respond();
+
+    Object.assign(form, { template_data: { full_name: 'Minerva Makgonagal', student_opinion: 'Aiškios paskaitos' } });
+    autosave.submit();
+    expect(payload.template_data).toEqual({ student_opinion: 'Aiškios paskaitos' });
   });
 
   it('never posts a templated title, and takes the server’s one when the template is removed', () => {
@@ -101,11 +108,11 @@ describe('useAgendaItemAutosave', () => {
     autosave.submit();
     expect(payload).not.toHaveProperty('title');
     expect(payload).not.toHaveProperty('template_data');
-    respondWith({ id: 'item-1' });
+    respondWith({ id: 'item-1', title: { lt: personal }, type: 'informational', template: 'staff_evaluation', template_data: { full_name: 'Minerva Makgonagal' } });
 
     Object.assign(live, { template: null, template_data: null });
     autosave.submit();
-    respondWith({ id: 'item-1', title: { lt: 'Uždaras klausimas' }, public_title: { lt: 'Uždaras klausimas' }, is_private: true });
+    respondWith({ id: 'item-1', type: 'informational', title: { lt: 'Uždaras klausimas' }, public_title: { lt: 'Uždaras klausimas' }, is_private: true });
     expect(live.title.lt).toBe('Uždaras klausimas');
     expect(live.is_private).toBe(true);
     expect(form.patch).toHaveBeenCalledTimes(2);
@@ -201,5 +208,103 @@ describe('useAgendaItemAutosave', () => {
 
     expect(form.votes.map(vote => vote.id)).toEqual(['vote-first', null]);
     expect(requests).toHaveLength(2);
+  });
+
+  it('sends of a saved vote only the answer given here, and the order only when it changed', () => {
+    const { form } = fakeForm();
+    const [first, second] = [{ ...createVote(), id: 'a', order: 0 }, { ...createVote(), id: 'b', order: 1 }];
+    form.votes = [first, second];
+    let payload: { votes?: unknown[] } = {};
+    form.transform = ((callback: (data: unknown) => typeof payload) => {
+      payload = callback(form.data());
+      return form;
+    }) as unknown as typeof form.transform;
+    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+
+    form.votes[0]!.decision = 'positive';
+    form.votes[0]!.title = { lt: 'Pirmas', en: '' };
+    autosave.submit();
+    expect(payload.votes).toEqual([{ id: 'a', decision: 'positive', title: { lt: 'Pirmas' } }, { id: 'b' }]);
+
+    form.processing = false;
+    form.votes.reverse();
+    autosave.submit();
+    expect(payload.votes).toMatchObject([{ id: 'b', order: 0 }, { id: 'a', order: 1 }]);
+  });
+
+  it('sends only the changed fields, and names the votes it knew', () => {
+    const { form } = fakeForm();
+    form.votes = [{ ...createVote(), id: 'vote-1' }, { ...createVote(), id: 'vote-2' }];
+    let payload: Record<string, unknown> = {};
+    form.transform = ((callback: (data: unknown) => Record<string, unknown>) => {
+      payload = callback(form.data());
+      return form;
+    }) as typeof form.transform;
+    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+
+    form.votes = form.votes.slice(0, 1);
+    form.isDirty = true;
+    autosave.submit();
+
+    expect(payload).toEqual({ votes: [expect.objectContaining({ id: 'vote-1', order: 0 })], known_vote_ids: ['vote-1', 'vote-2'] });
+  });
+
+  it('says a refused save failed, tells whoever was leaving, and saves on the next try', () => {
+    const { form, autosave, respond } = setup();
+    const [saved, failed] = [vi.fn(), vi.fn()];
+    form.isDirty = true;
+    autosave.saveThen(saved, failed);
+    respond(false);
+
+    expect(failed).toHaveBeenCalledOnce();
+    expect(autosave.saveStatus.value).toBe('failed');
+
+    autosave.saveThen(saved);
+    form.isDirty = false;
+    respond();
+    expect(saved).toHaveBeenCalledOnce();
+    expect(autosave.saveStatus.value).toBe('saved');
+  });
+
+  it('treats a redirect with an error message as a refused save', () => {
+    const { form, requests, autosave } = setup();
+    const saved = vi.fn();
+    form.isDirty = true;
+    autosave.saveThen(saved);
+    requests[0]!.onSuccess({ props: { flash: { data: null, error: 'Vote does not belong to this agenda item.' } } });
+    form.processing = false;
+    requests[0]!.onFinish();
+
+    expect(saved).not.toHaveBeenCalled();
+    expect(autosave.saveStatus.value).toBe('failed');
+  });
+
+  it('drops a waiting save when its row is gone, and lets the next one through', () => {
+    const queue = createSaveQueue();
+    const [first, gone, last] = [fakeForm(), fakeForm(), fakeForm()].map((fake, index) => {
+      const scope = effectScope();
+      return { ...fake, scope, autosave: scope.run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, `item-${index}`, 700, [], queue))! };
+    });
+    [first, gone, last].forEach(row => row!.autosave.submit());
+    gone!.scope.stop();
+    first!.respond();
+
+    expect(gone!.requests).toHaveLength(0);
+    expect(last!.requests).toHaveLength(1);
+  });
+
+  it('saves the items of one page in turn, as a second visit would cancel the first', () => {
+    const queue = createSaveQueue();
+    const [first, second] = [fakeForm(), fakeForm()].map((fake, index) => ({
+      ...fake,
+      autosave: effectScope().run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, `item-${index}`, 700, [], queue))!,
+    }));
+
+    first!.autosave.submit();
+    second!.autosave.submit();
+    expect(second!.requests).toHaveLength(0);
+
+    first!.respond(false);
+    expect(second!.requests).toHaveLength(1);
   });
 });

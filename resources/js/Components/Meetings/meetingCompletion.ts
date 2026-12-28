@@ -27,7 +27,7 @@ const FIELD_KEYS = {
   student_vote: 'meetings.completion.field_student_vote',
 } as const;
 
-/** "Trūksta: sprendimo, studentų pozicijos" — what one item still needs, in a phrase. */
+/** "Trūksta: sprendimo, studentų balso" — what one item still needs, in a phrase. */
 export function missingFieldsLabel(action: MeetingMissingAction): string {
   if (action.type === 'agenda_missing') {
     return '';

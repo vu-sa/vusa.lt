@@ -1,62 +1,22 @@
 <template>
   <div data-slot="agenda-item-template-fields" class="space-y-5">
-    <template v-if="part !== 'groups'">
-      <FormFieldWrapper
-        v-for="field in identity"
+    <FormFieldWrapper
+      v-for="field in identity"
+      :id="fieldId(field)"
+      :key="field.key"
+      :label="field.label"
+      :hint="field.help ?? undefined"
+      :error="errorFor(field)"
+      :required="field.required"
+    >
+      <AgendaTemplateFieldInput
         :id="fieldId(field)"
-        :key="field.key"
-        :label="field.label"
-        :hint="field.help ?? undefined"
+        :model-value="model[field.key] ?? null"
+        :field
         :error="errorFor(field)"
-        :required="field.required"
-      >
-        <AgendaTemplateFieldInput
-          :id="fieldId(field)"
-          :model-value="model[field.key] ?? null"
-          :field
-          :error="errorFor(field)"
-          @update:model-value="(value: string | null) => set(field.key, value)"
-        />
-      </FormFieldWrapper>
-    </template>
-
-    <template v-if="part !== 'identity'">
-      <section
-        v-for="group in groups"
-        :key="group.key"
-        :aria-labelledby="`${idPrefix}-group-${group.key}`"
-        class="space-y-4"
-        data-slot="template-group"
-      >
-        <h3 :id="`${idPrefix}-group-${group.key}`" class="border-t border-border pt-4 text-xs font-semibold uppercase tracking-wide text-foreground/80">
-          {{ $t(`agenda_templates.groups.${group.key}`) }}
-        </h3>
-        <p
-          v-if="group.key === 'student_position' && reasoningExpected"
-          class="border-l-2 border-status-attention pl-3 text-sm text-foreground"
-          data-testid="template-reasoning-hint"
-        >
-          {{ $t('agenda_templates.ui.reasoning_hint') }}
-        </p>
-        <FormFieldWrapper
-          v-for="field in group.fields"
-          :id="fieldId(field)"
-          :key="field.key"
-          :label="field.label"
-          :hint="field.help ?? undefined"
-          :error="errorFor(field)"
-          :required="field.required"
-        >
-          <AgendaTemplateFieldInput
-            :id="fieldId(field)"
-            :model-value="model[field.key] ?? null"
-            :field
-            :error="errorFor(field)"
-            @update:model-value="(value: string | null) => set(field.key, value)"
-          />
-        </FormFieldWrapper>
-      </section>
-    </template>
+        @update:model-value="(value: string | null) => set(field.key, value)"
+      />
+    </FormFieldWrapper>
   </div>
 </template>
 
@@ -74,23 +34,16 @@ const props = withDefaults(defineProps<{
   errors?: Partial<Record<string, string>>;
   errorPrefix?: string;
   idPrefix?: string;
-  /** Students voted against or abstained, so the reasoning is what the record is for. */
-  reasoningExpected?: boolean;
-  /** Render only the identifying fields or only the grouped ones, for sheets that interleave other fields. */
-  part?: 'all' | 'identity' | 'groups';
 }>(), {
   errors: () => ({}),
   errorPrefix: 'template_data',
   idPrefix: 'agenda-template',
-  reasoningExpected: false,
-  part: 'all',
 });
 
 const model = defineModel<AgendaTemplateData>({ required: true });
 
-const layout = computed(() => templateFieldGroups(props.schema));
-const identity = computed(() => layout.value.identity);
-const groups = computed(() => layout.value.groups);
+/** The grouped texts are written on the item's own page. */
+const identity = computed(() => templateFieldGroups(props.schema).identity);
 
 const fieldId = (field: AgendaTemplateField) => `${props.idPrefix}-${field.key}`;
 const errorFor = (field: AgendaTemplateField) => props.errors[`${props.errorPrefix}.${field.key}`];

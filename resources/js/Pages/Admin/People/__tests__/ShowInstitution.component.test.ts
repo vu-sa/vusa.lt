@@ -184,6 +184,7 @@ const createWrapper = (props: WrapperProps = {}) => {
       },
       canViewActivityRequests: false,
       incompleteTasksCount,
+      trashedDuties: [],
       relationKinds: [],
       duties: [],
       tasks: [],

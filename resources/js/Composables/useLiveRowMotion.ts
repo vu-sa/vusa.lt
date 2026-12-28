@@ -1,7 +1,8 @@
 import { usePreferredReducedMotion } from '@vueuse/core';
 import { getCurrentInstance, onBeforeUpdate, onUpdated } from 'vue';
 
-const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+/** Shared by the pages where records are filled in. */
+export const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 const MOVE_MS = 450;
 const PART_MS = 1600;
 

@@ -50,7 +50,7 @@
       </PreviewFact>
     </PreviewFacts>
 
-    <PreviewSection v-if="item.description" :title="$t('Aprašymas')">
+    <PreviewSection v-if="item.description" :title="$t('meetings.item.description')">
       <p class="whitespace-pre-line text-sm text-muted-foreground">
         {{ item.description }}
       </p>

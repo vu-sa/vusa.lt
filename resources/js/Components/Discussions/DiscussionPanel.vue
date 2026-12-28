@@ -175,6 +175,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   /** Atšaukti on a thread with nothing in it, so a page that opened it on request can close it again. */
   cancelEmpty: [];
+  /** Readable comments and replies, whenever their number changes. */
+  count: [total: number];
 }>();
 
 const titleId = useId();
@@ -215,6 +217,10 @@ const emptyText = computed(() => {
 
 const visibleRoots = computed(() => comments.value.filter(comment => !comment.is_erased || (comment.replies?.length ?? 0) > 0));
 const rootCount = computed(() => visibleRoots.value.length);
+const total = computed(() => comments.value
+  .flatMap(comment => [comment, ...(comment.replies ?? [])])
+  .filter(comment => !comment.is_erased).length);
+watch(total, value => emit('count', value));
 
 function lastActivity(comment: CommentData): string {
   return comment.replies?.at(-1)?.created_at ?? comment.created_at ?? '';

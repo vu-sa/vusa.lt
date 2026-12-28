@@ -76,11 +76,12 @@ class PairTranslatedRecord
      * surviving language version stops offering a language switch to a deleted page.
      *
      * The deleted record keeps its own pointer, which is what lets {@see repair()}
-     * restore the pairing if it comes back.
+     * restore the pairing if it comes back. So does a counterpart that is itself in the
+     * trash: clearing it too would leave neither version remembering the other.
      */
     public static function releaseCounterpart(Page|News $record): void
     {
-        self::release($record, $record->getKey(), except: null);
+        self::release($record, $record->getKey(), except: null, withTrashed: $record->isForceDeleting());
     }
 
     /**
@@ -122,9 +123,9 @@ class PairTranslatedRecord
      *
      * @param  Page|News  $record  used only for its class, to pick the right table
      */
-    private static function release(Page|News $record, int|string $targetId, int|string|null $except): void
+    private static function release(Page|News $record, int|string $targetId, int|string|null $except, bool $withTrashed = true): void
     {
-        $query = $record::withTrashed()->where('other_lang_id', $targetId);
+        $query = $record::withTrashed($withTrashed)->where('other_lang_id', $targetId);
 
         if ($except !== null) {
             $query->whereKeyNot($except);

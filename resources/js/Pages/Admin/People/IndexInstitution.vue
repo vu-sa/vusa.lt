@@ -74,13 +74,13 @@
       />
     </template>
 
-    <template v-if="!isTrash" #preview="{ item, actions: recordActions }">
-      <InstitutionPreview :key="item.id" :institution="item">
+    <template #preview="{ item, actions: recordActions }">
+      <InstitutionPreview :key="item.id" :institution="item" :trashed="isTrash">
         <template v-if="isInactive(item)" #status>
           <StatusBadge :status="archivedStatus" />
         </template>
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => onRowAction(key, item)" />
+          <CollectionRowActions :actions="previewTrashActions(recordActions)" layout="preview" full-labels @select="key => onRowAction(key, item)" />
         </template>
       </InstitutionPreview>
     </template>
@@ -193,7 +193,7 @@ import { archivedStatus, institutionActivityStatuses, statusFor } from '@/Consta
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
-import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
+import { previewTrashActions, useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
 import { escapeFilterValue } from '@/Search/admin/Services/AdminSearchService';
 import {

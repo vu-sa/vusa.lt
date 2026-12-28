@@ -70,6 +70,22 @@ describe('AgendaItemVotesSheetForm', () => {
     expect(form.votes[0]).toMatchObject({ id: 'b', is_main: false });
   });
 
+  it('keeps what a colleague changed while the sheet was open, and follows the vote rather than its place', async () => {
+    const { wrapper, form } = factory();
+    const [a, b] = form.votes;
+    b!.note = { lt: 'Kolegos pastaba', en: '' };
+    form.votes = [b!, a!, vote('c')];
+
+    await wrapper.findAll('input')[0]!.setValue('Pirmas');
+    await wrapper.find('form').trigger('submit');
+
+    expect(form.votes.map(({ id, title, note }) => [id, title.lt, note.lt])).toEqual([
+      ['b', 'Balsavimas b', 'Kolegos pastaba'],
+      ['a', 'Pirmas', ''],
+      ['c', 'Balsavimas c', ''],
+    ]);
+  });
+
   it('clears the main vote when it is pressed again', async () => {
     const { wrapper, form } = factory();
 

@@ -4,6 +4,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, type Ref } from 'vue';
 
 import type { TrashResource } from '@/Components/Collection/types';
+import { useRestoreWithRelated } from '@/Components/Collection/useRestoreWithRelated';
 import { useBatchedAbilities } from '@/Composables/useBatchedAbilities';
 
 /** The server's cap on one batch (`TrashRecordsRequest`). */
@@ -35,6 +36,7 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
 
   const archivable = computed(() => options.selection.value.filter(id => abilities.can(id, 'archive')));
 
+  const { restoreWithRelated } = useRestoreWithRelated();
   const isPending = ref(false);
   const pendingDelete = ref<string[] | null>(null);
 
@@ -63,8 +65,13 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
 
   function restore(): void {
     const ids = restorable.value;
-    if (isPending.value || ids.length === 0) return;
-    router.patch(route('trash.bulkRestore', options.resource()), { ids }, visitOptions(ids));
+    const collection = options.resource();
+    if (isPending.value || ids.length === 0 || !collection) return;
+    void restoreWithRelated({
+      collection,
+      ids,
+      restore: related => router.patch(route('trash.bulkRestore', collection), { ids, ...(related ? { related } : {}) }, visitOptions(ids)),
+    });
   }
 
   function archive(): void {

@@ -112,6 +112,17 @@ test('leaves items unmarked without recipients and sends to current representati
         ->and(app(NotificationAudience::class)->canReceive($representative, NotificationType::AgendaItemsWaiting))->toBeTrue();
 });
 
+test('a notice about one item leads to its page, and one about several to the list', function (int $count): void {
+    Notification::fake();
+    $items = makeWaitingNoticeItems($this->origin, $count);
+    $representative = makeWaitingNoticeRepresentative($this->receiver);
+    ConfirmAgendaItems::execute($items->first()->meeting, $items->modelKeys(), User::factory()->create());
+
+    expect(Notification::sent($representative, AgendaItemsWaitingNotification::class)->sole()->url())->toBe($count === 1
+        ? route('institutions.pendingAgendaItems.show', [$this->receiver, $items->sole()])
+        : route('institutions.show', $this->receiver));
+})->with([1, 2]);
+
 test('every notice rendering omits the candidate and respects the email preference without push', function (string $locale, int $count, string $text): void {
     app()->setLocale($locale);
     $notice = new AgendaItemsWaitingNotification($this->receiver, $this->origin, $count);

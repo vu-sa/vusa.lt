@@ -20,7 +20,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Image gallery', 'Content list'] },
     'Page layouts': { icon: 'GridIcon', entries: ['Overview page', 'Collection page', 'Page form', 'Sheet form', 'Focus mode frame', 'Form panel', 'Cards and tabs', 'Unsaved changes', 'Empty state', 'Empty state turtle'] },
     'Lists and tables': { icon: 'ListUnorderedIcon', entries: ['Collection parts', 'Collection row', 'Pending links', 'Table cells'] },
-    'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Action menu'] },
+    'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Clamped text', 'Action menu'] },
     'Text editors': { icon: 'ParagraphIcon', entries: ['Fields and blocks', 'Elements', 'Full-screen editor', 'Full-screen text block', 'Block picker', 'Comment', 'Meeting notes', 'Meeting notes outdated'] },
     'Charts': { icon: 'GraphBarIcon', entries: ['Building blocks', 'Charts', 'Meetings timeline', 'Structure graph', 'Content statistics', 'Views cell'] },
     'Action window': { icon: 'PlusIcon', entries: ['Screens', 'Flows'] },
@@ -29,9 +29,10 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
   // One group per subject: its list, then its record, then its forms and parts.
   'Admin': {
     'Home and account': { icon: 'HomeIcon', entries: ['Home page', 'Home parts', 'Notifications', 'Task list', 'Task row', 'Login', 'Profile', 'My roles', 'My duty term', 'Notification settings', 'Appearance'] },
-    'Meetings': { icon: 'CalendarIcon', entries: ['Meeting list', 'Meeting', 'Meeting live changes', 'Meeting form', 'Agenda item list', 'Agenda item', 'Agenda item form', 'Add agenda items', 'Votes form', 'File upload'] },
+    'Meetings': { icon: 'CalendarIcon', entries: ['Meeting list', 'Meeting', 'Meeting live changes', 'Meeting form', 'Agenda item list', 'Agenda item', 'Waiting agenda item', 'Agenda item form', 'Add agenda items', 'Votes form', 'Representative notes', 'File upload'] },
     'Goals and problems': { icon: 'FlagIcon', entries: ['Goal list', 'Goal', 'Goal form', 'Goal step form', 'Link goal', 'Problem list', 'Problem', 'Problem form', 'Problem summary', 'Link problem'] },
-    'Institutions': { icon: 'StructureIcon', entries: ['Institution list', 'Institution', 'Institution form', 'Institution name', 'Archive', 'Delete or archive', 'Relationship link', 'Cadence form', 'Tenant form', 'Mailing list', 'Mailing list form', 'Mailing list source'] },
+    'Institutions': { icon: 'StructureIcon', entries: ['Institution list', 'Institution', 'Institution form', 'Institution name', 'Relationship link', 'Cadence form', 'Tenant form', 'Mailing list', 'Mailing list form', 'Mailing list source'] },
+    'Archive and trash': { icon: 'TrashIcon', entries: ['Archive', 'Delete or archive', 'Deleted institution', 'Restore related records'] },
     'People': { icon: 'UsersIcon', entries: ['Member list', 'Member', 'Member form', 'Duty list', 'Duty', 'Duty form', 'Duty holders', 'Link previous duty', 'Assign member', 'Ex officio review'] },
     'Access': { icon: 'KeyIcon', entries: ['Permission matrix', 'Responsibility', 'Responsibility form', 'Responsibility holders', 'Duty responsibilities'] },
     'Reservations': { icon: 'TimeIcon', entries: ['Overview', 'Reservation list', 'Reservation', 'Reservation live changes', 'Reservation form', 'Reservation item form', 'Reservation item row', 'Cart', 'Decision', 'Merge'] },

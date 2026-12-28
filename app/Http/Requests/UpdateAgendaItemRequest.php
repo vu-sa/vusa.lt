@@ -6,11 +6,14 @@ use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\VoteValue;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
+use App\Models\Pivots\AgendaItem;
 use App\Rules\TranslatableField;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Validator;
 
 class UpdateAgendaItemRequest extends FormRequest
 {
@@ -52,8 +55,11 @@ class UpdateAgendaItemRequest extends FormRequest
         $rules = [
             'template' => ['bail', 'nullable', 'string', Rule::in(array_column($allowedTemplates, 'value'))],
             // Lithuanian is the source language; English stays optional.
-            'title' => ['sometimes', 'array', new TranslatableField(['lt'])],
-            'title.lt' => 'required_with:title|string',
+            // A save may carry only the English text; the stored Lithuanian one then stays.
+            ...($this->sendsOnlyEnglishTitle() ? ['title' => 'array:en'] : [
+                'title' => ['sometimes', 'array', new TranslatableField(['lt'])],
+                'title.lt' => 'required_with:title|string',
+            ]),
             'title.en' => 'nullable|string',
             'is_private' => 'sometimes|boolean',
             'public_title' => 'nullable|array:lt,en',
@@ -71,14 +77,12 @@ class UpdateAgendaItemRequest extends FormRequest
             // The timetable slot for this item. `start_time` has existed since the table was
             // created but nothing ever wrote to it; `end_time` was added alongside the editor.
             'start_time' => 'nullable|date_format:H:i',
-            'end_time' => [
-                'nullable',
-                'date_format:H:i',
-                // Only meaningful once a start is set, and `after:` on an unset field always fails.
-                ...($this->filled('start_time') ? ['after:start_time'] : []),
-            ],
+            'end_time' => 'nullable|date_format:H:i',
             // Votes validation
             'votes' => 'nullable|array',
+            // The votes the editor had loaded, so a colleague's newer one is not taken for removed.
+            'known_vote_ids' => 'sometimes|array',
+            'known_vote_ids.*' => 'string',
             'votes.*.id' => 'nullable|string',
             'votes.*.is_main' => 'nullable|boolean',
             'votes.*.is_consensus' => 'nullable|boolean',
@@ -102,7 +106,48 @@ class UpdateAgendaItemRequest extends FormRequest
             }
         }
 
-        return $rules + ($this->has('template_data') ? ($definition?->optionalRules() ?? []) : []);
+        return $rules + $this->templateDataRules($item, $template, $definition);
+    }
+
+    private function sendsOnlyEnglishTitle(): bool
+    {
+        return is_array($this->input('title')) && array_keys($this->input('title')) === ['en'];
+    }
+
+    /**
+     * A save may carry one of the two times, so the pair is checked as it will be stored.
+     *
+     * @return list<Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if (! $this->hasAny(['start_time', 'end_time']) || $validator->errors()->hasAny(['start_time', 'end_time'])) {
+                return;
+            }
+
+            $item = $this->route('agendaItem');
+            $time = fn (string $field): string => substr((string) ($this->has($field) ? $this->input($field) : $item->{$field}), 0, 5);
+            [$start, $end] = [$time('start_time'), $time('end_time')];
+
+            if ($start !== '' && $end !== '' && $end <= $start) {
+                $validator->errors()->add('end_time', trans('forms.validation.agenda_item.end_time_after'));
+            }
+        }];
+    }
+
+    /** @return array<string, mixed> */
+    private function templateDataRules(AgendaItem $item, ?AgendaItemTemplate $template, ?AgendaTemplateDefinition $definition): array
+    {
+        if ($definition === null || ! $this->has('template_data')) {
+            return [];
+        }
+
+        $sent = $this->input('template_data');
+
+        return $template === $item->template && is_array($sent)
+            ? $definition->partialRules($sent, $item->template_data ?? [])
+            : $definition->optionalRules();
     }
 
     /** @return list<string> */
@@ -142,7 +187,6 @@ class UpdateAgendaItemRequest extends FormRequest
             'type.enum' => trans('forms.validation.agenda_item.type_enum'),
             'student_position.lt.max' => trans('forms.validation.agenda_item.student_position_max'),
             'student_position.en.max' => trans('forms.validation.agenda_item.student_position_max'),
-            'end_time.after' => trans('forms.validation.agenda_item.end_time_after'),
         ];
     }
 }

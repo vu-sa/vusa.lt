@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Komentarai
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-28
 tests:
   - tests/Feature/Admin/Discussions/CommentAuthorizationTest.php
   - tests/Feature/Api/Admin/CommentApiControllerTest.php
@@ -24,6 +24,8 @@ tests:
 Komentaruose galima aptarti įrašą su kolegomis, užduoti klausimą ar suderinti kitą veiksmą.
 Komentarų skydelis rodomas posėdžiuose, darbotvarkės klausimuose, problemose, institucijose, pareigybėse,
 formose, rezervacijose, pagalbos užklausose ir Wiki straipsniuose (ten jis vadinamas **Įžvalgos**).
+Prie kitai institucijai perduoto klausimo yra atskiras [pokalbis tarp institucijų](/visak/darbotvarkes-klausimai#pokalbis):
+jame nėra temų ir apklausų, o savo žinutę gali ištrinti jos autorius, bet ne kita institucija.
 
 Komentaras priskiriamas jį parašiusiam asmeniui, jo pareigoms ir įrašui, prie kurio jis paliktas. Diskusijose galima
 atsakyti į kitų komentarus, paminėti kolegas, pridėti nuotraukų, pradėti atskiras temas ir rengti greitas apklausas.

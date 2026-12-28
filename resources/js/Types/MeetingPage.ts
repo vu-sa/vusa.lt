@@ -34,6 +34,9 @@ export interface MeetingFile {
 }
 
 export interface MeetingVote {
+  id?: string;
+  title?: string | null;
+  order?: number;
   is_main: boolean;
   is_consensus: boolean;
   student_vote: string | null;
@@ -63,8 +66,13 @@ export interface FullAgendaItem {
   votes: MeetingVote[];
   comments_count: number;
   has_notes: boolean;
-  has_description?: boolean;
-  has_student_position?: boolean;
+  /** How it was discussed, and the student position of an item without a template. */
+  description?: string | null;
+  student_position?: string | null;
+  /** A template's position texts, only counted here. */
+  position_progress?: { written: number; total: number } | null;
+  /** Confirmed for the next institution, so its outcome is changed on its own page. */
+  confirmed?: boolean;
   template?: AgendaItemTemplate | null;
   /** False while a templated item lacks a required template field (the person's name, position, procedure). */
   template_complete?: boolean;

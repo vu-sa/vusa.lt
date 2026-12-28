@@ -107,6 +107,14 @@ export const agendaItemStatuses = {
   unset: withIcon(data.agendaItemStatuses.unset, CircleHelp),
 };
 
+export const agendaHandoffStatuses = {
+  waiting: withIcon(data.agendaHandoffStatuses.waiting, Clock3),
+  dismissed: withIcon(data.agendaHandoffStatuses.dismissed, CircleSlash),
+  listed: withIcon(data.agendaHandoffStatuses.listed, CalendarClock),
+  revising: withIcon(data.agendaHandoffStatuses.revising, FilePenLine),
+  unconfirmed: withIcon(data.agendaHandoffStatuses.unconfirmed, CircleDashed),
+};
+
 export const taskStatuses = {
   completed: withIcon(data.taskStatuses.completed, CircleCheck),
   cancelled: withIcon(data.taskStatuses.cancelled, Ban),

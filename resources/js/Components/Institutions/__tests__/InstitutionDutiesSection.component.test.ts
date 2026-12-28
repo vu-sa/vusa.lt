@@ -252,3 +252,19 @@ it('points out reordering when a link asks for it, until it is used', async () =
 
   expect(button(mountSection(), 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();
 });
+
+it('switches to the deleted duties and offers to restore them', async () => {
+  const wrapper = mountSection({ trashedDuties: [{ id: 'x', name: 'Revizorius', deleted_at: '2026-01-05T10:00:00+02:00', holders: [{ id: 'u', name: 'Ona', deleted: true }] }] });
+  expect(wrapper.text()).not.toContain('Revizorius');
+
+  await wrapper.get('[data-slot="duties-trash-toggle"]').trigger('click');
+
+  const row = wrapper.get('[data-slot="institution-trashed-duty-row"]');
+  expect(row.text()).toContain('Revizorius');
+  expect(row.text()).toContain('Ona');
+  expect(wrapper.text()).not.toContain('Pirmininkas');
+});
+
+it('has no trash toggle without deleted duties', () => {
+  expect(mountSection().find('[data-slot="duties-trash-toggle"]').exists()).toBe(false);
+});

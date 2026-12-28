@@ -93,8 +93,8 @@ export const studentBenefitStatuses: Record<VoteValue | UnknownBenefitStatus, St
 /** One word and role per agenda item outcome — admin records, lists and the public meeting page alike. */
 export const agendaItemStatuses: Record<AgendaItemStatus, StatusPresentation> = {
   consensus: status('Pritarta bendru sutarimu', 'success'),
-  student_aligned: status('Studentų pozicija priimta', 'success'),
-  student_misaligned: status('Studentų pozicija nesutampa', 'danger'),
+  student_aligned: status('meetings.matches_student_vote', 'success'),
+  student_misaligned: status('meetings.differs_from_student_vote', 'danger'),
   decision_positive: status('Priimtas', 'success'),
   decision_negative: status('Nepriimtas', 'danger'),
   neutral_decided: status('Neutralus sprendimas', 'neutral'),
@@ -105,6 +105,17 @@ export const agendaItemStatuses: Record<AgendaItemStatus, StatusPresentation> = 
   break: status('Pertrauka', 'neutral'),
   withdrawn: status('Išbrauktas', 'neutral'),
   unset: status('Nepažymėtas', 'attention'),
+};
+
+export type AgendaHandoffStatus = 'waiting' | 'dismissed' | 'listed' | 'revising' | 'unconfirmed';
+
+/** Where an item passed on to another institution stands there. */
+export const agendaHandoffStatuses: Record<AgendaHandoffStatus, StatusPresentation> = {
+  waiting: status('pending_agenda.title', 'info'),
+  dismissed: status('pending_agenda.next_dismissed', 'neutral'),
+  listed: status('pending_agenda.next_listed', 'info'),
+  revising: status('pending_agenda.revising', 'attention'),
+  unconfirmed: status('agenda_confirmation.unconfirmed', 'attention'),
 };
 
 /** The ink, surface, border and dot of one role, for places that colour a part rather than render a StatusBadge. */

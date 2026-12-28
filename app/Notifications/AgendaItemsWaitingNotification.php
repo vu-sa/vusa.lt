@@ -15,7 +15,7 @@ class AgendaItemsWaitingNotification extends BaseNotification
     /** @var array<string, string> */
     private readonly array $originNames;
 
-    public function __construct(Institution $receiver, Institution $origin, private readonly int $count)
+    public function __construct(Institution $receiver, Institution $origin, private readonly int $count, private readonly ?string $agendaItemId = null)
     {
         $this->receiverId = $receiver->id;
         $this->receiverNames = $receiver->getTranslations('name');
@@ -67,7 +67,12 @@ class AgendaItemsWaitingNotification extends BaseNotification
 
     public function url(): string
     {
-        return route('institutions.show', $this->receiverId);
+        // Notices queued before this field existed come back without it.
+        $itemId = $this->agendaItemId ?? null;
+
+        return $itemId === null
+            ? route('institutions.show', $this->receiverId)
+            : route('institutions.pendingAgendaItems.show', ['institution' => $this->receiverId, 'agendaItem' => $itemId]);
     }
 
     #[\Override]

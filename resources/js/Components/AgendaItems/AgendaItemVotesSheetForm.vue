@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, ChevronUp, Star, Trash2 } from '@lucide/vue';
@@ -107,9 +107,10 @@ import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import type { AgendaItemFormData, TranslatedField } from '@/Composables/useAgendaItemAutosave';
+import { sameValue } from '@/Composables/mergeAgendaItem';
+import type { AgendaItemFormData, EditableVote, TranslatedField } from '@/Composables/useAgendaItemAutosave';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -117,14 +118,18 @@ const props = defineProps<{
   form: InertiaForm<AgendaItemFormData>;
   /** Saves the form, then calls back once the server accepted it. */
   saveThen: (callback: () => void) => void;
-}>();
+  /** Runs a change to the outcome, asking first when it takes a confirmation back. */
+  guard?: (change: () => void) => void;
+}>(), {
+  guard: (change: () => void) => change(),
+});
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
 }>();
 
 interface VoteDraft {
-  /** Index into `form.votes` when the sheet opened, so answers and ids travel with the vote. */
+  /** Index into `sources`, the votes the sheet opened with. */
   source: number;
   is_main: boolean;
   title: TranslatedField;
@@ -138,11 +143,14 @@ const fromForm = (): VoteDraft[] => props.form.votes.map((vote, source) => ({
   note: { ...vote.note },
 }));
 
+/** The live votes themselves: a colleague may reorder, add or remove some while the sheet is open. */
+let sources: EditableVote[] = [...props.form.votes];
 const draft = ref<VoteDraft[]>(fromForm());
 const baseline = ref(JSON.stringify(draft.value));
 const locale = ref<'lt' | 'en'>('lt');
 
 const load = () => {
+  sources = [...props.form.votes];
   draft.value = fromForm();
   baseline.value = JSON.stringify(draft.value);
   locale.value = 'lt';
@@ -177,23 +185,40 @@ const remove = (index: number) => {
   draft.value.splice(index, 1);
 };
 
-const save = () => {
-  const sources = [...props.form.votes];
+const apply = async () => {
+  const opened = JSON.parse(baseline.value) as VoteDraft[];
+  const live = [...props.form.votes];
+  const kept = draft.value.flatMap((vote): EditableVote[] => {
+    const target = sources[vote.source]!;
+    const before = opened[vote.source]!;
+    const changes = Object.fromEntries((['is_main', 'title', 'note'] as const)
+      .filter(key => !sameValue(vote[key], before[key]))
+      .map(key => [key, JSON.parse(JSON.stringify(vote[key]))]));
+    // Removed by a colleague: only what was written here brings it back, as a new vote.
+    if (!live.includes(target) && !Object.keys(changes).length) return [];
+
+    return [Object.assign(target, changes, live.includes(target) ? {} : { id: null })];
+  });
+  const added = live.filter(vote => !sources.includes(vote));
+  const reordered = draft.value.some((vote, index) => index > 0 && vote.source < draft.value[index - 1]!.source);
 
   // `order` follows array position on save (useAgendaItemAutosave), so rebuilding the array is enough.
   // eslint-disable-next-line vue/no-mutating-props -- Commit the draft to the parent-owned Inertia form on save.
-  props.form.votes = draft.value.map((vote) => {
-    const target = sources[vote.source]!;
-    target.is_main = vote.is_main;
-    target.title = { ...vote.title };
-    target.note = { ...vote.note };
-    return target;
-  });
+  props.form.votes = reordered ? [...kept, ...added] : [...live.filter(vote => kept.includes(vote) || added.includes(vote)), ...kept.filter(vote => !live.includes(vote))];
+  // Inertia recalculates isDirty through a watcher before saveThen decides whether to submit.
+  await nextTick();
 
   // A rejected save never calls back, so the sheet stays open on its errors.
   props.saveThen(() => {
     baseline.value = JSON.stringify(draft.value);
     emit('update:open', false);
   });
+};
+
+const save = () => {
+  const opened = JSON.parse(baseline.value) as VoteDraft[];
+  const changesOutcome = draft.value.length !== opened.length || draft.value.some(vote => vote.is_main !== opened[vote.source]!.is_main);
+  if (changesOutcome) props.guard(() => void apply());
+  else void apply();
 };
 </script>

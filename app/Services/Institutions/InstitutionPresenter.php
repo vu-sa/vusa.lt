@@ -259,6 +259,54 @@ class InstitutionPresenter
         return $duties;
     }
 
+    /**
+     * Deleted duties the actor may restore.
+     *
+     * @return list<array{id: string, name: string, deleted_at: string|null, holders: list<array{id: string, name: string, deleted: bool}>}>
+     */
+    public static function trashedDuties(Institution $institution, User $actor): array
+    {
+        $duties = $institution->duties()->onlyTrashed()->orderByDesc('deleted_at')->get()
+            ->filter(fn (Duty $duty): bool => $actor->can('restore', $duty->setRelation('institution', $institution)));
+
+        return self::dutiesWithHolders($duties);
+    }
+
+    /**
+     * Every duty of a deleted institution, the live ones it left behind included.
+     *
+     * @return list<array{id: string, name: string, deleted_at: string|null, holders: list<array{id: string, name: string, deleted: bool}>}>
+     */
+    public static function dutiesInTrashPreview(Institution $institution): array
+    {
+        return self::dutiesWithHolders($institution->duties()->withTrashed()->orderBy('order')->get());
+    }
+
+    /**
+     * @param  EloquentCollection<int, Duty>  $duties
+     * @return list<array{id: string, name: string, deleted_at: string|null, holders: list<array{id: string, name: string, deleted: bool}>}>
+     */
+    private static function dutiesWithHolders(EloquentCollection $duties): array
+    {
+        $duties->load(['users' => fn ($users) => $users->withTrashed()->orderByDesc('dutiables.start_date')]);
+
+        $rows = [];
+        foreach ($duties as $duty) {
+            $holders = [];
+            foreach ($duty->users->unique('id') as $holder) {
+                $holders[] = ['id' => (string) $holder->id, 'name' => (string) $holder->name, 'deleted' => $holder->trashed()];
+            }
+            $rows[] = [
+                'id' => (string) $duty->id,
+                'name' => (string) $duty->name,
+                'deleted_at' => $duty->deleted_at?->toIso8601String(),
+                'holders' => $holders,
+            ];
+        }
+
+        return $rows;
+    }
+
     /** @return list<array{id: string, title: string, start_time: string, type: MeetingType|null, agenda_items_count: int, vote_matches: int, vote_mismatches: int, incomplete_vote_data: int, outcome: array<string, int|string|null>, has_protocol: bool, has_report: bool, can_discard: bool}> */
     public static function meetings(Collection $meetings): array
     {

@@ -1,5 +1,5 @@
 <template>
-  <div data-slot="agenda-item-votes" class="space-y-3">
+  <div ref="root" data-slot="agenda-item-votes" class="space-y-3">
     <p v-if="form.votes.length === 0" class="border-y border-border py-3 text-sm text-muted-foreground">
       {{ $t('Nėra balsavimo rezultato') }}
     </p>
@@ -8,7 +8,7 @@
       <li
         v-for="(vote, index) in form.votes"
         :key="keyFor(vote)"
-        class="space-y-4 u-panel p-4"
+        :class="dense ? 'space-y-2' : 'space-y-4 u-panel p-4'"
         data-slot="agenda-item-vote"
       >
         <div v-if="form.votes.length > 1 || voteTitle(vote)" class="space-y-1.5">
@@ -29,7 +29,7 @@
           </p>
         </div>
 
-        <label v-if="editable" class="flex w-fit cursor-pointer items-center gap-3 text-sm text-foreground pointer-coarse:min-h-11">
+        <label v-if="editable && !dense" class="flex w-fit cursor-pointer items-center gap-3 text-sm text-foreground pointer-coarse:min-h-11">
           <Switch
             :model-value="vote.is_consensus ?? false"
             @update:model-value="(value: boolean) => setConsensus(vote, value)"
@@ -42,21 +42,19 @@
           {{ $t('meetings.item.consensus') }}
         </p>
 
-        <div class="space-y-3">
+        <div :class="dense && !editable ? 'flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-6' : dense ? 'space-y-2' : 'space-y-3'">
           <div
             v-for="row in rowsFor(vote)"
             :key="row.key"
-            :class="['grid gap-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4', row.optional ? 'border-t border-border pt-3 sm:items-center' : 'sm:items-start']"
+            :class="dense ? (editable ? 'grid gap-1 sm:grid-cols-[8rem_1fr] sm:items-center sm:gap-x-4' : 'flex gap-1 max-sm:flex-col sm:items-center sm:gap-2') : ['grid gap-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4', row.optional ? 'border-t border-border pt-3 sm:items-center' : 'sm:items-start']"
             :data-testid="`vote-row-${row.key}`"
+            :data-row="rowKey(vote, row.key)"
           >
-            <span v-if="row.optional" class="flex items-start gap-1 text-sm text-muted-foreground">
-              <span>
-                {{ row.label }}
-                <span v-if="editable" class="block text-xs">{{ $t('meetings.item.optional') }}</span>
-              </span>
+            <span v-if="row.optional" class="flex items-center gap-1 text-sm text-muted-foreground">
+              {{ row.label }}
               <InfoHint :title="row.label" :text="$t('voting.field_student_benefit_tooltip')" />
             </span>
-            <span v-else class="text-sm font-medium text-muted-foreground sm:pt-3">{{ row.label }}</span>
+            <span v-else :class="dense ? 'text-xs text-muted-foreground' : 'text-sm font-medium text-muted-foreground sm:pt-3'">{{ row.label }}</span>
 
             <template v-if="editable">
               <!-- An answered row collapses to its answer; tapping it brings the choices back. -->
@@ -65,7 +63,7 @@
                 type="button"
                 :class="[
                   'relative flex min-w-0 items-center gap-2 rounded-md border px-3 text-left text-sm font-medium transition-colors',
-                  row.optional ? 'min-h-9 w-fit max-w-full py-1 pointer-coarse:min-h-11' : 'min-h-11 py-2 pointer-coarse:min-h-12',
+                  row.optional || dense ? ['min-h-9 max-w-full py-1 pointer-coarse:min-h-11', row.optional && 'w-fit'] : 'min-h-11 py-2 pointer-coarse:min-h-12',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
                   statusRoleClasses[chosen(row, vote[row.key])!.role],
                 ]"
@@ -90,12 +88,12 @@
                     :aria-pressed="vote[row.key] === option.value"
                     :data-testid="`vote-${row.key}-${option.value}`"
                     :class="[
-                      'flex min-w-0 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors',
-                      row.optional ? 'min-h-9 px-2.5 py-1 pointer-coarse:min-h-11' : 'min-h-11 px-2 py-2 font-medium pointer-coarse:min-h-12',
+                      'flex min-w-0 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors max-sm:gap-1',
+                      row.optional ? 'min-h-9 px-2.5 py-1 pointer-coarse:min-h-11' : dense ? 'min-h-9 px-2 py-1 font-medium max-sm:px-1 pointer-coarse:min-h-11' : 'min-h-11 px-2 py-2 font-medium max-sm:px-1 pointer-coarse:min-h-12',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
-                      vote[row.key] === option.value ? statusRoleClasses[option.role] : INACTIVE_OPTION_CLASS,
+                      optionClass(vote, row.key, option),
                     ]"
-                    @click="answer(vote, row.key, option.value)"
+                    @click="choose(vote, row.key, option.value)"
                   >
                     <component :is="option.icon" class="size-4 shrink-0" aria-hidden="true" />
                     <span class="truncate">{{ option.label }}</span>
@@ -112,17 +110,21 @@
                 </button>
               </div>
             </template>
-            <StatusBadge v-else :status="readStatus(row, vote[row.key])" :class="row.optional ? 'w-fit' : 'sm:mt-2.5'" />
+            <StatusBadge v-else :status="readStatus(row, vote[row.key])" :class="dense ? undefined : row.optional ? 'w-fit' : 'sm:mt-2.5'" />
           </div>
         </div>
 
-        <p v-if="voteNote(vote)" class="whitespace-pre-line text-sm text-muted-foreground">
-          {{ voteNote(vote) }}
-        </p>
+        <div v-if="!dense && voteNote(vote)" class="grid gap-x-4 gap-y-1 border-t border-border pt-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]" data-slot="vote-note">
+          <span class="font-medium text-muted-foreground">{{ $t('meetings.item.vote_note') }}</span>
+          <p class="max-w-prose whitespace-pre-line wrap-anywhere text-foreground">
+            {{ voteNote(vote) }}
+          </p>
+        </div>
       </li>
     </ol>
 
-    <div v-if="editable" class="flex flex-wrap items-center gap-2">
+    <!-- One vote is the rule, so its section header holds these behind ⋯. -->
+    <div v-if="editable && !dense && form.votes.length !== 1" class="flex flex-wrap items-center gap-2">
       <Button variant="outline" size="sm" voice="sentence" @click="addVote">
         <Plus class="size-4" />
         {{ entityText('add', 'vote') }}
@@ -143,8 +145,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, type Component } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
+import { usePreferredReducedMotion } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   ChevronDown,
@@ -165,6 +168,9 @@ import { Button } from '@/Components/ui/button';
 import { Switch } from '@/Components/ui/switch';
 import { statusRoleClasses, type StatusPresentation, type StatusRole } from '@/Constants/statusIcons';
 import { createVote, type AgendaItemFormData, type EditableVote, type VoteValue } from '@/Composables/useAgendaItemAutosave';
+import { isUnexpectedBenefit } from '@/Composables/useAgendaItemStyling';
+import { EASE } from '@/Composables/useLiveRowMotion';
+import { useToasts } from '@/Composables/useToasts';
 import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
@@ -173,13 +179,20 @@ const props = withDefaults(defineProps<{
   editable?: boolean;
   /** False for VU SA's own bodies: they record only the outcome, not a student position. */
   requiresStudentPerspective?: boolean;
+  /** Inside a list row: only the decision and the students' vote, without panels. */
+  dense?: boolean;
+  /** Runs a change to the outcome, asking first when it takes a confirmation back. */
+  guard?: (change: () => void) => void;
 }>(), {
   editable: false,
   requiresStudentPerspective: true,
+  guard: (change: () => void) => change(),
 });
 
 const emit = defineEmits<{
   manage: [];
+  /** An unlikely student benefit was confirmed, so its reason is worth writing down. */
+  unexpectedBenefit: [];
 }>();
 
 type VoteField = 'decision' | 'student_vote' | 'student_benefit';
@@ -245,7 +258,7 @@ const voteRows = computed<VoteRow[]>(() => (props.requiresStudentPerspective
   : [decisionRow]));
 
 const rowsFor = (vote: EditableVote) =>
-  voteRows.value.filter(row => props.editable || !row.optional || chosen(row, vote[row.key]));
+  voteRows.value.filter(row => (row.optional ? !props.dense && (props.editable || chosen(row, vote[row.key])) : true));
 
 const chosen = (row: VoteRow, value: VoteValue | undefined): VoteOption | undefined =>
   row.options.find(candidate => candidate.value === value);
@@ -279,23 +292,86 @@ const rowKey = (vote: EditableVote, field: VoteField) => `${keyFor(vote)}:${fiel
 const isOpen = (vote: EditableVote, field: VoteField) =>
   vote[field] === null || vote[field] === undefined || openRow.value === rowKey(vote, field);
 
+const reducedMotion = usePreferredReducedMotion();
+const root = useTemplateRef<HTMLElement>('root');
+/** The tapped button is replaced, so focus moves to what took its place in the same row. */
+const focusRow = async (vote: EditableVote, field: VoteField, from?: DOMRect) => {
+  await nextTick();
+  const row = root.value?.querySelector(`[data-row="${rowKey(vote, field)}"]`);
+  const target = row?.querySelector<HTMLElement>('[data-testid$="-answer"], [aria-pressed="true"]') ?? row?.querySelector<HTMLElement>('[aria-pressed]');
+  target?.focus({ preventScroll: true });
+  if (from && target && reducedMotion.value !== 'reduce' && typeof target.animate === 'function') {
+    const to = target.getBoundingClientRect();
+    const inset = [from.left - to.left, to.right - from.right].map(side => `${Math.max(0, side)}px`);
+    target.animate([{ clipPath: `inset(0 ${inset[1]} 0 ${inset[0]} round 6px)` }, { clipPath: 'inset(0 0 0 0 round 6px)' }], { duration: 250, easing: EASE });
+  }
+};
+
 const open = (vote: EditableVote, field: VoteField) => {
   openRow.value = rowKey(vote, field);
+  void focusRow(vote, field);
 };
+
+const sameAnswer = (a: VoteValue | undefined, b: VoteValue) => (a ?? null) === b;
 
 /** Consensus means adopted with the students for it; benefit is a separate judgement. */
 const matchesConsensus = (vote: EditableVote) =>
   vote.decision === 'positive' && (!props.requiresStudentPerspective || vote.student_vote === 'positive');
 
-const answer = (vote: EditableVote, field: VoteField, value: VoteValue) => {
-  vote[field] = value;
-  openRow.value = null;
-  if (vote.is_consensus && !matchesConsensus(vote)) {
-    vote.is_consensus = false;
-  }
+const answer = (vote: EditableVote, field: VoteField, value: VoteValue, answered?: () => void) => {
+  const change = () => {
+    // The answer grows out of the tapped option.
+    const from = value ? root.value?.querySelector(`[data-row="${rowKey(vote, field)}"] [data-testid="vote-${field}-${value}"]`)?.getBoundingClientRect() : undefined;
+    vote[field] = value;
+    openRow.value = null;
+    if (vote.is_consensus && !matchesConsensus(vote)) {
+      vote.is_consensus = false;
+    }
+    void focusRow(vote, field, from);
+    answered?.();
+  };
+
+  if (sameAnswer(vote[field], value)) change();
+  else props.guard(change);
 };
 
-const setConsensus = (vote: EditableVote, value: boolean) => {
+const isUnexpected = (vote: EditableVote, field: VoteField, value: VoteValue) =>
+  field === 'student_benefit' && isUnexpectedBenefit(vote, value);
+
+const optionClass = (vote: EditableVote, field: VoteField, { value, role }: VoteOption) => {
+  if (vote[field] === value) return statusRoleClasses[role];
+
+  return isUnexpected(vote, field, value) ? [INACTIVE_OPTION_CLASS, 'border-dashed'] : INACTIVE_OPTION_CLASS;
+};
+
+const toasts = useToasts();
+/** The unlikely answer already asked about; another decision or vote makes it a new question. */
+const askedAbout = ref<string | null>(null);
+
+const choose = (vote: EditableVote, field: VoteField, value: VoteValue) => {
+  if (!isUnexpected(vote, field, value) || vote[field] === value) {
+    answer(vote, field, value);
+    return;
+  }
+
+  const question = [keyFor(vote), vote.decision, vote.student_vote, value].join(':');
+  if (askedAbout.value !== question) {
+    askedAbout.value = question;
+    const adopted = vote.decision === 'positive';
+    const votedFor = vote.student_vote === 'positive';
+    toasts.warning($t(value === 'positive' ? 'voting.unexpected_benefit.positive' : 'voting.unexpected_benefit.negative'), {
+      description: $t(adopted
+        ? (votedFor ? 'voting.unexpected_benefit.adopted_for' : 'voting.unexpected_benefit.adopted_against')
+        : (votedFor ? 'voting.unexpected_benefit.refused_for' : 'voting.unexpected_benefit.refused_against')),
+    });
+    return;
+  }
+
+  askedAbout.value = null;
+  answer(vote, field, value, () => emit('unexpectedBenefit'));
+};
+
+const setConsensus = (vote: EditableVote, value: boolean) => props.guard(() => {
   vote.is_consensus = value;
   openRow.value = null;
   if (!value) {
@@ -306,10 +382,12 @@ const setConsensus = (vote: EditableVote, value: boolean) => {
   if (props.requiresStudentPerspective) {
     vote.student_vote = 'positive';
   }
-};
+});
 
-const addVote = () => {
+const addVote = () => props.guard(() => {
   // eslint-disable-next-line vue/no-mutating-props -- Parent-owned Inertia form holds the live vote list.
   props.form.votes.push(createVote());
-};
+});
+
+defineExpose({ addVote });
 </script>

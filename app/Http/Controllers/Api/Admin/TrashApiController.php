@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\Trash\ResolveRelatedTrash;
 use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\KeepsHistory;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexTrashRequest;
+use App\Http\Requests\Trash\RelatedTrashRequest;
 use App\Http\Requests\Trash\TrashAbilitiesRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Institution;
@@ -113,6 +115,13 @@ class TrashApiController extends ApiController
         return $this->jsonSuccess((object) $data);
     }
 
+    /** Asked before restoring: what else in the trash belongs to these records. */
+    // Authorized in RelatedTrashRequest: every picked record.
+    public function related(RelatedTrashRequest $request): JsonResponse
+    {
+        return $this->jsonSuccess(ResolveRelatedTrash::execute($request->records(), $this->requireAuth($request)));
+    }
+
     /** Asked before a live record is deleted: with history it can only be archived. */
     public function history(string $collection, string $id): JsonResponse
     {
@@ -122,6 +131,7 @@ class TrashApiController extends ApiController
         return $this->jsonSuccess([
             'history' => $record instanceof KeepsHistory ? RecordHistory::describe($record) : null,
             'can_archive' => request()->user()->can('archive', $record),
+            'duties_count' => $record instanceof Institution ? $record->duties()->count() : 0,
         ]);
     }
 

@@ -2,12 +2,13 @@ import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
+import AgendaItemJourney from '@/Components/AgendaItems/AgendaItemJourney.vue';
 import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import { handoffAtCentral, handoffCase, handoffFromFaculty, pendingForCentral, pendingItems } from '@/mocks/agendaHandoffFixtures';
+import type { AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -71,14 +72,44 @@ describe('waiting agenda items', () => {
     expect(wrapper.emitted('record')).toEqual([[pendingItems[0]]]);
   });
 
-  it('shows where a question came from and where it goes', () => {
-    const earlier = mount(AgendaItemHandoffSections, { props: { handoff: handoffAtCentral, part: 'from' } });
-    expect(earlier.text()).toContain(handoffCase.faculty.name);
-    expect(earlier.text()).toContain('Priimtas');
-    expect(earlier.text()).toContain('Už');
+  it('leads to the item’s page here, or to the original for those who only read it', () => {
+    const hrefs = (canHandle: boolean) => mount(PendingAgendaItemsSection, {
+      props: { pending: pendingForCentral({ items: pendingItems.map(item => ({ ...item, can_handle: canHandle })) }) },
+    }).findAll('a').map(link => link.attributes('href'));
 
-    const next = mount(AgendaItemHandoffSections, { props: { handoff: handoffFromFaculty('waiting'), part: 'to' } });
-    expect(next.text()).toContain('pending_agenda.next_waiting');
-    expect(next.find('a').exists()).toBe(false);
+    expect(hrefs(true)).toEqual([expect.stringContaining('institutions.pendingAgendaItems.show'), expect.stringContaining('institutions.pendingAgendaItems.show')]);
+    expect(hrefs(false)).toEqual([pendingItems[1]!.url]);
+  });
+
+  describe('the item’s journey', () => {
+    const journey = (handoff: AgendaItemHandoff, openThread: number | null = null) => mount(AgendaItemJourney, {
+      props: { here: { institution: 'Čia' }, handoff, openThread },
+      global: { stubs: { DiscussionPanel: true } },
+    });
+
+    it('shows where the item came from and where it goes', () => {
+      const earlier = journey(handoffAtCentral);
+      expect(earlier.findAll('[data-step]').map(step => step.attributes('data-step'))).toEqual(['from', 'here']);
+      expect(earlier.text()).toContain('Priimtas');
+      expect(earlier.text()).toContain('Už');
+
+      const later = journey(handoffFromFaculty('waiting'));
+      expect(later.findAll('[data-step]').map(step => step.attributes('data-step'))).toEqual(['here', 'to']);
+      expect(later.get('[data-step="to"]').text()).toContain('pending_agenda.title');
+    });
+
+    it('keeps the conversation closed until it is asked for or a notification links to it', async () => {
+      const panel = (wrapper: ReturnType<typeof journey>) => wrapper.findComponent({ name: 'DiscussionPanel' });
+      const closed = journey(handoffFromFaculty('decided'));
+      expect(panel(closed).exists()).toBe(false);
+
+      await closed.get('[data-testid="handoff-thread-toggle"]').trigger('click');
+      expect(panel(closed).props()).toMatchObject({ commentableType: 'agendaItemHandoff', commentableId: '2' });
+      expect(panel(journey(handoffFromFaculty('decided'), 2)).exists()).toBe(true);
+
+      panel(closed).vm.$emit('count', 5);
+      await closed.vm.$nextTick();
+      expect(closed.get('[data-testid="handoff-thread-toggle"]').text()).toContain('· 5');
+    });
   });
 });

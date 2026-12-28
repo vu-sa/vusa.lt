@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 
 import { useUnarchive } from '@/Components/Archive/useUnarchive';
 import { ARCHIVABLE_ENTITIES, HISTORY_KEEPING_ENTITIES, type ArchivableEntity } from '@/Components/Archive/types';
+import { useRestoreWithRelated } from '@/Components/Collection/useRestoreWithRelated';
 import type { CollectionDialog } from '@/Components/Collection/types';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
@@ -51,6 +52,7 @@ export interface PendingRecordAction {
  * preserves collection state, so mutations must also refresh the source.
  */
 export function useCollectionRecordActions<T extends { id: string | number } = { id: string | number }>(options: RecordActionOptions<T>) {
+  const { restoreWithRelated } = useRestoreWithRelated();
   const pending = ref<PendingRecordAction | null>(null);
   const archiving = ref<{ id: string; name: string } | null>(null);
   const archiveOpen = ref(false);
@@ -64,7 +66,7 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
 
     if (isTrash) {
       return [
-        ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}`, label: $t('common.restore'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
+        ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}:${name}`, label: $t('common.restore'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
         ...(isArchivable && allowed(options.canRestore, item) ? [{ key: `archiveTrashed:${id}`, group: 'change' as const, label: $t('archive.move_to_archive'), icon: Archive }] : []),
         ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('trash.delete_forever'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
       ];
@@ -99,10 +101,19 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     const name = rest.join(':');
 
     if (kind === 'restore') {
-      router.patch(route(`${options.routePrefix}.restore`, id), {}, withOptimisticRollback(options.source.hideItems([id]), {
-        preserveScroll: true,
-        onSuccess: () => options.source.refresh(),
-      }, () => options.source.refresh()));
+      void restoreWithRelated({
+        collection: options.routePrefix,
+        ids: [id],
+        name,
+        restore: related => router.patch(
+          related ? route('trash.bulkRestore', options.routePrefix) : route(`${options.routePrefix}.restore`, id),
+          related ? { ids: [id], related } : {},
+          withOptimisticRollback(options.source.hideItems([id]), {
+            preserveScroll: true,
+            onSuccess: () => options.source.refresh(),
+          }, () => options.source.refresh()),
+        ),
+      });
     }
     else if (kind === 'archiveTrashed') {
       router.post(route('trash.bulkArchive', options.routePrefix), { ids: [id] }, { preserveScroll: true, onSuccess: () => options.source.refresh() });
@@ -165,3 +176,7 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
 
   return { archiving, archiveOpen, archived: (id: string) => archiveChanged(id, true), archiveActions, pending, rowActions, select, confirm, dialog };
 }
+
+/** A preview has room to name the restore; a row keeps it in ⋯ beside a permanent delete. */
+export const previewTrashActions = (actions: CollectionRowAction[]): CollectionRowAction[] =>
+  actions.map(action => action.key.startsWith('restore:') ? { ...action, primary: true } : action);

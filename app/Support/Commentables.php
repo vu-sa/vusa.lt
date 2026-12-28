@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Contracts\Commentable;
+use App\Models\AgendaItemHandoff;
 use App\Models\Duty;
 use App\Models\Form;
 use App\Models\Institution;
@@ -29,6 +30,7 @@ class Commentables
         'knowledgeItem' => KnowledgeItem::class,
         'meeting' => Meeting::class,
         'agendaItem' => AgendaItem::class,
+        'agendaItemHandoff' => AgendaItemHandoff::class,
         'institution' => Institution::class,
         'duty' => Duty::class,
         'form' => Form::class,
@@ -41,6 +43,7 @@ class Commentables
         'knowledgeItem' => ['layout' => 'topics', 'topics' => true, 'polls' => true, 'images' => true],
         'meeting' => ['layout' => 'comments', 'topics' => true, 'polls' => true, 'images' => true],
         'agendaItem' => ['layout' => 'comments', 'topics' => true, 'polls' => true, 'images' => true],
+        'agendaItemHandoff' => ['layout' => 'comments', 'topics' => false, 'polls' => false, 'images' => true],
         'institution' => ['layout' => 'comments', 'topics' => true, 'polls' => true, 'images' => true],
         'duty' => ['layout' => 'comments', 'topics' => true, 'polls' => true, 'images' => true],
         'form' => ['layout' => 'comments', 'topics' => true, 'polls' => true, 'images' => true],

@@ -1,11 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { toast } from 'vue-sonner';
 
 import AgendaItemVotes from '@/Components/AgendaItems/AgendaItemVotes.vue';
 import type { EditableVote } from '@/Composables/useAgendaItemAutosave';
 import { commonStubs } from '@/tests/stubs';
 
 import { createAgendaItemForm } from './createAgendaItemForm';
+
+vi.mock('vue-sonner', () => ({ toast: { warning: vi.fn() } }));
 
 /** Votes carry translatable `title`/`note` — see EditableVote in useAgendaItemAutosave. */
 const recordedVote = (overrides: Partial<EditableVote> = {}): EditableVote => ({
@@ -101,6 +104,42 @@ describe('AgendaItemVotes', () => {
     expect(wrapper.find('[data-testid="vote-row-student_benefit"]').text()).toContain('Palanku');
   });
 
+  describe('an unlikely student benefit', () => {
+    const against = () => factory({ votes: [recordedVote({ student_vote: 'negative', student_benefit: null })] });
+    const tap = (wrapper: ReturnType<typeof mount>, value: string) => wrapper.find(`[data-testid="vote-student_benefit-${value}"]`).trigger('click');
+
+    it('is questioned on the first tap and recorded on the second', async () => {
+      const { wrapper, form } = against();
+
+      await tap(wrapper, 'positive');
+      expect(form.votes[0]?.student_benefit).toBeNull();
+      expect(toast.warning).toHaveBeenCalledWith('voting.unexpected_benefit.positive', { description: 'voting.unexpected_benefit.adopted_against' });
+      expect(wrapper.emitted('unexpectedBenefit')).toBeUndefined();
+
+      await tap(wrapper, 'positive');
+      expect(form.votes[0]?.student_benefit).toBe('positive');
+      expect(wrapper.emitted('unexpectedBenefit')).toHaveLength(1);
+    });
+
+    it('is asked about again once the vote behind it changed', async () => {
+      const { wrapper, form } = against();
+
+      await tap(wrapper, 'positive');
+      Object.assign(form.votes[0]!, { decision: 'negative', student_vote: 'positive' });
+      await tap(wrapper, 'positive');
+
+      expect(form.votes[0]?.student_benefit).toBeNull();
+    });
+
+    it('leaves the expected answers to one tap', async () => {
+      const { wrapper, form } = against();
+
+      await tap(wrapper, 'negative');
+
+      expect(form.votes[0]?.student_benefit).toBe('negative');
+    });
+  });
+
   describe('several votes', () => {
     it('keeps ordering, main and removal out of the cards', () => {
       const { wrapper } = factory({ votes: [recordedVote(), emptyVote()] });
@@ -111,7 +150,7 @@ describe('AgendaItemVotes', () => {
     });
 
     it('asks the page to open the votes sheet', async () => {
-      const { wrapper } = factory();
+      const { wrapper } = factory({ votes: [recordedVote(), emptyVote()] });
 
       await buttonWithText(wrapper, 'meetings.item.manage_votes')!.trigger('click');
 
@@ -119,11 +158,11 @@ describe('AgendaItemVotes', () => {
     });
 
     it('adds a vote that is not the main one', async () => {
-      const { wrapper, form } = factory();
+      const { wrapper, form } = factory({ votes: [recordedVote(), emptyVote()] });
 
       await buttonWithText(wrapper, 'entity_actions.add:vote')!.trigger('click');
 
-      expect(form.votes).toHaveLength(2);
+      expect(form.votes).toHaveLength(3);
       expect(form.votes[1]?.is_main).toBe(false);
     });
   });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Trash\ResolveRelatedTrash;
 use App\Contracts\KeepsHistory;
 use App\Http\Controllers\Api\Admin\AcademicCalendarApiController;
 use App\Http\Controllers\Api\Admin\ActionWindowApiController;
@@ -169,6 +170,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('trash/{collection}/abilities', [TrashApiController::class, 'abilities'])
             ->whereIn('collection', array_keys(TrashCollections::MODELS))
             ->name('trash.abilities');
+        Route::get('trash/{collection}/related', [TrashApiController::class, 'related'])
+            ->whereIn('collection', ResolveRelatedTrash::COLLECTIONS)
+            ->name('trash.related');
         Route::get('trash/{collection}/{id}/history', [TrashApiController::class, 'history'])
             ->whereIn('collection', TrashCollections::implementing(KeepsHistory::class))
             ->name('trash.history');
@@ -223,12 +227,12 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // Meetings
         Route::get('meetings/recent', [MeetingApiController::class, 'recent'])->name('meetings.recent');
-        Route::get('meetings/{meeting}/preview', [MeetingApiController::class, 'preview'])->name('meetings.preview');
+        Route::get('meetings/{meeting}/preview', [MeetingApiController::class, 'preview'])->withTrashed()->name('meetings.preview');
         Route::get('meetings/{meeting}/pending-documents', [MeetingApiController::class, 'pendingDocuments'])->name('meetings.pendingDocuments');
         Route::get('meetings/{meeting}/agenda-items', [MeetingApiController::class, 'agendaItems'])->name('meetings.agendaItems');
 
         // Institutions
-        Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->name('institutions.preview');
+        Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->withTrashed()->name('institutions.preview');
         Route::get('institutions/{institution}/pending-agenda-items', [InstitutionApiController::class, 'pendingAgendaItems'])->name('institutions.pendingAgendaItems');
         Route::get('institutions/{institution}/agenda-templates', [InstitutionApiController::class, 'agendaTemplates'])->name('institutions.agendaTemplates');
         Route::get('institutions/{institution}/member-terms', [InstitutionApiController::class, 'memberTerms'])->name('institutions.memberTerms');

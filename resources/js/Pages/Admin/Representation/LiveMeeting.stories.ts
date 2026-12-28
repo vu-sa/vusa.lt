@@ -56,7 +56,7 @@ const EDITS = [vote, rename, add, move, remove, deleteMeeting];
  * Your meeting page while two colleagues work on the same meeting. Press a button in the top bar to make one of
  * their changes: a chip above the title names
  * them and counts what they did, and the row shows it: a new one opens, a moved one slides, an edited one marks the part that differs. To see how it waits
- * for you, press "Play all", then open "Pridėti punktų" and start typing. The page stays still until you close it.
+ * for you, press "Play all", then open "Pridėti klausimų" and start typing. The page stays still until you close it.
  */
 const meta = preview.meta({
   title: 'Admin/Meetings/Meeting live changes',
@@ -115,8 +115,9 @@ export const ItemRemoved = meta.story({
     await waitFor(() => expect(mark(canvasElement)).not.toBeNull());
     press(canvasElement, remove.label);
     await waitFor(() => expect(canvasElement.querySelector('[data-row-key="item-1"]')).toBeNull());
-    // The closing copy leaves nothing behind.
-    await waitFor(() => expect(canvasElement.querySelectorAll('[data-slot="meeting-agenda-list"] li')).toHaveLength(3), { timeout: 3000 });
+    // The closing copy leaves nothing behind; an open row lists its votes in `li` too.
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-slot="meeting-agenda-list"] li:not(li li)')).toHaveLength(3), { timeout: 3000 });
+    await expect(canvasElement.querySelectorAll('[data-slot="agenda-item-row-details"] li')).toHaveLength(1);
     await expect(canvasElement.querySelector('[data-tally="removed"]')).toHaveTextContent('1');
   },
 });
@@ -126,7 +127,7 @@ export const WaitsWhileYouType = meta.story({
   name: 'Waits while you type',
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
-    await userEvent.click((await within(canvasElement).findAllByRole('button', { name: /Pridėti punktų/ }))[0]!);
+    await userEvent.click((await within(canvasElement).findAllByRole('button', { name: /Pridėti klausimų/ }))[0]!);
     await screen.findByRole('dialog');
     press(canvasElement, rename.label);
     await waitFor(() => expect(mark(canvasElement)).toHaveTextContent('yra pakeitimų'));

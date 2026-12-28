@@ -50,7 +50,7 @@ test('a record with history stays out of the trash and says what it holds', func
     $history = '1 '.trans_choice($noun, 1);
 
     asUser($this->admin)->getJson(route('api.v1.admin.trash.history', ['collection' => $collection, 'id' => $record->id]))
-        ->assertOk()->assertJsonPath('data', ['history' => $history, 'can_archive' => true]);
+        ->assertOk()->assertJsonPath('data', ['history' => $history, 'can_archive' => true, 'duties_count' => $record instanceof Institution ? $record->duties()->count() : 0]);
     asUser($this->admin)->delete(route("{$collection}.destroy", $record))
         ->assertSessionHas('error', __('archive.has_history', ['history' => $history]));
 

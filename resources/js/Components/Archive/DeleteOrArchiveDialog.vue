@@ -11,7 +11,7 @@
   <ConfirmDialog
     v-else
     v-model:open="open"
-    v-bind="deleteDialog(name, { note })"
+    v-bind="deleteDialog(name, { note: notes })"
     :confirm-disabled="loading || Boolean(answer?.history)"
     @confirm="emit('delete')"
   >
@@ -23,8 +23,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
+import { trans as $t, transChoice } from 'laravel-vue-i18n';
 
 import { ConfirmDialog } from '@/Components/Patterns';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -45,8 +45,15 @@ const props = defineProps<{
 const emit = defineEmits<{ delete: []; archived: [] }>();
 const open = defineModel<boolean>('open', { required: true });
 
-const answer = ref<{ history: string | null; can_archive: boolean } | null>(null);
+const answer = ref<{ history: string | null; can_archive: boolean; duties_count: number } | null>(null);
 const loading = ref(false);
+
+const notes = computed(() => {
+  const duties = answer.value?.duties_count ?? 0;
+  const along = duties > 0 ? $t('trash.duties_go_along', { duties: `${duties} ${transChoice('entities.duty.model', duties)}` }) : null;
+
+  return [props.note, along].filter(Boolean).join(' ') || undefined;
+});
 
 // A refused archiving reopens its dialog, which must keep its reason, so the answer stays until the next record.
 watch([open, () => props.recordId], async ([isOpen, id], [, previousId]) => {
@@ -55,7 +62,7 @@ watch([open, () => props.recordId], async ([isOpen, id], [, previousId]) => {
 
   loading.value = true;
   try {
-    const api = useApi<{ history: string | null; can_archive: boolean }>(
+    const api = useApi<{ history: string | null; can_archive: boolean; duties_count: number }>(
       route('api.v1.admin.trash.history', { collection: props.entity, id: String(id) }),
       { immediate: false },
     );

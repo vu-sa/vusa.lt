@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
+use App\Enums\VoteValue;
+use App\Events\RecordUpdated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditAgendaItemRequest;
 use App\Http\Requests\ReorderAgendaItemsRequest;
@@ -24,14 +26,19 @@ use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Support\Experiments\GoalsExperiment;
+use App\Support\LiveRecords;
 use App\Tasks\Subscribers\MeetingTaskSubscriber;
+use Closure;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use Inertia\LiveProp;
 use Inertia\Response as InertiaResponse;
 
 class AgendaItemController extends AdminController
@@ -148,13 +155,18 @@ class AgendaItemController extends AdminController
                 ])
             ->values();
 
+        $channel = new PrivateChannel(LiveRecords::channel('agendaItem', $agendaItem->id));
+        $live = fn (Closure $prop): Closure|LiveProp => $readOnly
+            ? $prop
+            : Inertia::live($prop, on: RecordUpdated::class, channel: $channel, throttle: LiveRecords::THROTTLE);
+
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
             ...($readOnly ? [] : [
-                'handoff' => fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user()),
-                'confirmation' => fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService),
+                'handoff' => $live(fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user())),
+                'confirmation' => $live(fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService, $request->user())),
             ]),
-            'agendaItem' => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly),
-            'siblingAgendaItems' => $siblingAgendaItems,
+            'agendaItem' => $live(fn () => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly)),
+            'siblingAgendaItems' => $live(fn () => $siblingAgendaItems),
             'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),
             'problems' => ProblemSummaryResource::collection(
                 $agendaItem->problems()->with(['tenant:id,shortname', 'responsibleUser:id,name'])->orderByDesc('occurred_at')->get()
@@ -246,7 +258,7 @@ class AgendaItemController extends AdminController
             }
             $ignored = $request->ignoredTemplateFields($agendaItem->template?->definition());
 
-            $agendaItem->fill($validated->except(['template', 'votes', ...$ignored]));
+            $agendaItem->fill($validated->except(['template', 'votes', 'known_vote_ids', ...$ignored]));
 
             if (! $validated->has('votes')) {
                 $agendaItem->save();
@@ -257,28 +269,42 @@ class AgendaItemController extends AdminController
             $ids = [];
             AgendaItem::withoutTouching(function () use ($validated, $agendaItem, &$ids): void {
                 $agendaItem->touch();
-                $ids = $this->syncVotes($agendaItem, $validated['votes'] ?? []);
+                $ids = $this->syncVotes($agendaItem, $validated['votes'] ?? [], $validated['known_vote_ids'] ?? null);
             });
             app(MeetingTaskSubscriber::class)->refreshAgendaProgress($agendaItem->meeting);
 
             return $ids;
         }));
 
-        $response = back()->with('success', $this->entityMessage('updated', 'agendaItem'));
+        // An editor that is already gone sends its last answers without a page to return to.
+        if ($request->wantsJson()) {
+            return response()->noContent();
+        }
+
+        // Texts save while they are written, with their state beside the field: a toast per pause would be noise.
+        $onlyTexts = array_diff(array_keys($request->validated()), ['template_data', 'student_position']) === [];
+        $response = $onlyTexts ? back() : back()->with('success', $this->entityMessage('updated', 'agendaItem'));
 
         // The editor adopts the ids of votes it created, or its next autosave would create them again.
         return $voteIds === null ? $response : $response->with('data', ['voteIds' => $voteIds]);
     }
 
     /**
-     * Sync votes for an agenda item.
+     * Sync votes for an agenda item. With `$knownVoteIds`, a vote the editor never saw is kept.
      *
+     * @param  list<string>|null  $knownVoteIds
      * @return list<string> the saved vote ids, in payload order
      */
-    protected function syncVotes(AgendaItem $agendaItem, array $votes): array
+    protected function syncVotes(AgendaItem $agendaItem, array $votes, ?array $knownVoteIds = null): array
     {
         $existingVoteIds = $agendaItem->votes()->pluck('id')->toArray();
         $updatedVoteIds = [];
+
+        // Two people starting the first vote, or a retry after a lost response, record one vote and not two.
+        if ($knownVoteIds === [] && count($existingVoteIds) === 1 && count($votes) === 1 && ! isset($votes[0]['id'])) {
+            $answers = Arr::only($votes[0], ['is_consensus', 'title', 'student_vote', 'decision', 'student_benefit', 'note']);
+            $votes = [['id' => $existingVoteIds[0], ...array_filter($answers, fn (mixed $answer): bool => is_array($answer) ? array_filter($answer) !== [] : filled($answer) && $answer !== false)]];
+        }
 
         foreach ($votes as $voteData) {
             $voteId = $voteData['id'] ?? null;
@@ -288,16 +314,7 @@ class AgendaItemController extends AdminController
 
                 abort_if($vote === null, 403, 'Vote does not belong to this agenda item.');
 
-                $vote->update([
-                    'is_main' => $voteData['is_main'] ?? false,
-                    'is_consensus' => $voteData['is_consensus'] ?? false,
-                    'title' => $voteData['title'] ?? null,
-                    'student_vote' => $voteData['student_vote'] ?? null,
-                    'decision' => $voteData['decision'] ?? null,
-                    'student_benefit' => $voteData['student_benefit'] ?? null,
-                    'note' => $voteData['note'] ?? null,
-                    'order' => $voteData['order'] ?? 0,
-                ]);
+                $vote->update($this->voteChanges($voteData));
                 $updatedVoteIds[] = (string) $vote->getKey();
             } else {
                 // Create new vote
@@ -316,7 +333,8 @@ class AgendaItemController extends AdminController
         }
 
         // Delete votes that were removed
-        $votesToDelete = array_diff($existingVoteIds, $updatedVoteIds);
+        $removable = $knownVoteIds === null ? $existingVoteIds : array_intersect($existingVoteIds, $knownVoteIds);
+        $votesToDelete = array_diff($removable, $updatedVoteIds);
         // One model at a time, so each removal is logged in the meeting's history.
         if (! empty($votesToDelete)) {
             $agendaItem->votes()->whereKey($votesToDelete)->get()->each->delete();
@@ -325,6 +343,27 @@ class AgendaItemController extends AdminController
         $this->ensureSingleMainVote($agendaItem);
 
         return $updatedVoteIds;
+    }
+
+    /**
+     * Only what the editor changed, so two people can record one vote together.
+     *
+     * @param  array<string, mixed>  $voteData
+     * @return array<string, mixed>
+     */
+    private function voteChanges(array $voteData): array
+    {
+        $changes = Arr::only($voteData, ['is_main', 'is_consensus', 'title', 'student_vote', 'decision', 'student_benefit', 'note', 'order']);
+        foreach (['is_main' => false, 'is_consensus' => false, 'order' => 0] as $field => $default) {
+            if (array_key_exists($field, $changes)) {
+                $changes[$field] ??= $default;
+            }
+        }
+
+        // A consensus a colleague marked meanwhile cannot stand beside an answer that contradicts it.
+        $contradicts = array_any(['decision', 'student_vote'], fn (string $field): bool => array_key_exists($field, $changes) && $changes[$field] !== VoteValue::Positive->value);
+
+        return $contradicts ? ['is_consensus' => false, ...$changes] : $changes;
     }
 
     /**

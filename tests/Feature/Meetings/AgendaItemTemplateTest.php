@@ -11,6 +11,7 @@ use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
@@ -212,7 +213,7 @@ test('applying a template replaces a type it does not offer and keeps one it doe
     'deferred' => [AgendaItemType::Deferred, AgendaItemType::Deferred],
 ]);
 
-test('the agenda list marks answers from the template, not the text it hides', function (array $data, bool $hasPosition): void {
+test('the agenda list counts the template’s position texts and sends neither them nor the text they hide', function (array $data, int $written): void {
     $item = AgendaItem::factory()->for($this->meeting)->create([
         'template' => AgendaItemTemplate::StaffEvaluation,
         'template_data' => $data,
@@ -221,11 +222,25 @@ test('the agenda list marks answers from the template, not the text it hides', f
     ]);
 
     expect(AgendaItemPresenter::forMeetingList($item->load('votes'), $this->editor))
-        ->toMatchArray(['has_description' => false, 'has_student_position' => $hasPosition]);
+        ->toMatchArray(['description' => null, 'student_position' => null, 'position_progress' => ['written' => $written, 'total' => 4]])
+        ->not->toContain('Pritariame');
 })->with([
-    'answered' => [['full_name' => 'Žydrūnė Šimkūnaitė', 'student_opinion' => 'Pritariame'], true],
-    'unanswered' => [['full_name' => 'Žydrūnė Šimkūnaitė'], false],
+    'answered' => [['full_name' => 'Žydrūnė Šimkūnaitė', 'student_opinion' => 'Pritariame'], 1],
+    'unanswered' => [['full_name' => 'Žydrūnė Šimkūnaitė'], 0],
 ]);
+
+test('the agenda list sends the texts of an item to those who may read it', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'is_private' => true,
+        'description' => ['lt' => 'Diskutuota dėl praktikos'],
+        'student_position' => ['lt' => 'Pritariame'],
+    ])->load('votes');
+
+    expect(AgendaItemPresenter::forMeetingList($item, $this->editor))
+        ->toMatchArray(['description' => 'Diskutuota dėl praktikos', 'student_position' => 'Pritariame', 'position_progress' => null, 'confirmed' => false])
+        ->and(json_encode(AgendaItemPresenter::forMeetingList($item, User::factory()->create())))
+        ->not->toContain('Diskutuota')->not->toContain('Pritariame');
+});
 
 test('converting a public item evicts search before persisting the privacy change', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create(['is_private' => false]);
@@ -256,6 +271,33 @@ test('updating template data refuses invalid fields', function (string $key, str
     'initials' => ['full_name', 'J. Jonaitis', 'template_data.full_name'],
     'unknown key' => ['extra', 'value', 'template_data'],
 ]);
+
+test('saving one template field keeps what others wrote in the rest', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
+    ]);
+    $save = fn (array $data) => asUser($this->editor)->patch(route('agendaItems.update', $item), ['template_data' => $data]);
+
+    $save(['student_opinion' => 'Pirmo atstovo tekstas'])->assertSessionHasNoErrors();
+    $save(['student_grounds' => null])->assertSessionHasNoErrors();
+
+    expect($item->fresh()->template_data)->toBe([
+        ...$this->evaluationData, 'student_opinion' => 'Pirmo atstovo tekstas', 'student_grounds' => null,
+    ]);
+
+    $save(['full_name' => ''])->assertSessionHasErrors('template_data.full_name');
+    expect($item->fresh()->template_data['full_name'])->toBe($this->evaluationData['full_name']);
+});
+
+test('a position can be written before the details, which are still asked for together', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create(['template' => AgendaItemTemplate::StaffEvaluation]);
+    $save = fn (array $data) => asUser($this->editor)->patch(route('agendaItems.update', $item), ['template_data' => $data]);
+
+    $save(['student_opinion' => 'Aiškios paskaitos'])->assertSessionHasNoErrors();
+    expect($item->fresh()->template_data)->toBe(['student_opinion' => 'Aiškios paskaitos']);
+
+    $save(['full_name' => 'Minerva Makgonagal'])->assertSessionHasErrors(['template_data.position', 'template_data.procedure']);
+});
 
 test('applying a template ignores the posted title and privacy and clearing removes its data', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create(['is_private' => false]);
@@ -666,4 +708,16 @@ test('template option aliases include the Lithuanian label in an English schema'
         'label' => 'Competition for a position',
         'aliases' => ['konkursas pareigoms eiti', 'konkursas'],
     ]);
+});
+
+test('the Storybook template asks for the same fields', function () {
+    $mock = str(file_get_contents(resource_path('js/mocks/agendaTemplates.ts')))->between('staffEvaluationTemplate', 'publicTemplate');
+    $mocked = $mock->matchAll("/field\\('(\\w+)'/")->all();
+    $shared = $mock->matchAll("/field\\('(\\w+)'.*shared: true/")->all();
+    $examples = $mock->matchAll("/field\\('(\\w+)'.*example: /")->all();
+    $fields = collect(AgendaItemTemplate::StaffEvaluation->definition()->schema()['fields']);
+
+    expect($mocked)->toEqualCanonicalizing($fields->pluck('key')->all())
+        ->and($shared)->toEqualCanonicalizing($fields->where('shared', true)->pluck('key')->all())
+        ->and($examples)->toEqualCanonicalizing($fields->whereNotNull('example')->pluck('key')->all());
 });
