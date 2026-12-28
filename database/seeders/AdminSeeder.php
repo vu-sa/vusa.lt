@@ -7,16 +7,17 @@ use App\Models\User;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
+    /** The password is public, so staging is refused too: it is reachable and holds copies of real data. */
+    public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('AdminSeeder creates a super admin with a known password and runs only locally.');
+        }
+
         $faker = Factory::create();
 
         User::create([
