@@ -48,7 +48,7 @@ class AgendaItemPresenter
         return trim((string) $title) ?: __('meetings.privacy.hidden_title', locale: $locale);
     }
 
-    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool, template: AgendaItemTemplate|null, template_complete: bool} */
+    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{id: string, title: string|null, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int}>, comments_count: int, has_notes: bool, description: string|null, student_position: string|null, position_progress: array{written: int, total: int}|null, confirmed: bool, template: AgendaItemTemplate|null, template_complete: bool} */
     public static function forMeetingList(AgendaItem $item, ?User $user): array
     {
         if ($item->is_private && ! self::canRead($item, $user)) {
@@ -58,11 +58,14 @@ class AgendaItemPresenter
         $votes = [];
         foreach ($item->votes as $vote) {
             $votes[] = [
+                'id' => (string) $vote->id,
+                'title' => $vote->title,
                 'is_main' => $vote->is_main,
                 'is_consensus' => $vote->is_consensus,
                 'student_vote' => $vote->student_vote,
                 'decision' => $vote->decision,
                 'student_benefit' => $vote->student_benefit,
+                'order' => $vote->order,
             ];
         }
 
@@ -81,18 +84,31 @@ class AgendaItemPresenter
             'votes' => $votes,
             'comments_count' => (int) $item->getAttribute('comments_count'),
             'has_notes' => (bool) $item->getAttribute('has_notes'),
-            'has_description' => ! in_array('description', $replaced, true) && self::hasTranslation($item, 'description'),
-            'has_student_position' => $definition !== null && in_array('student_position', $replaced, true)
-                ? $definition->groupHasAnswers('student_position', $item->template_data ?? [])
-                : self::hasTranslation($item, 'student_position'),
+            'description' => in_array('description', $replaced, true) ? null : self::anyTranslation($item, 'description'),
+            'student_position' => in_array('student_position', $replaced, true) ? null : self::anyTranslation($item, 'student_position'),
+            // A template's texts can be about a person, so the list only counts them.
+            'position_progress' => $definition !== null && in_array('student_position', $replaced, true)
+                ? $definition->groupProgress('student_position', $item->template_data ?? [])
+                : null,
+            'confirmed' => $item->confirmed_at !== null,
             'template' => $item->template,
             'template_complete' => $definition?->isFilled($item->template_data ?? []) ?? true,
         ];
     }
 
-    private static function hasTranslation(AgendaItem $item, string $field): bool
+    private static function anyTranslation(AgendaItem $item, string $field): ?string
     {
-        return array_any($item->getTranslations($field), fn ($value) => is_string($value) && trim($value) !== '');
+        $translations = $item->getTranslations($field);
+
+        foreach ([app()->getLocale(), 'lt', 'en'] as $locale) {
+            $text = trim((string) ($translations[$locale] ?? ''));
+
+            if ($text !== '') {
+                return $text;
+            }
+        }
+
+        return null;
     }
 
     /** @return ConfirmationPayload|null */

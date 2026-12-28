@@ -4,6 +4,8 @@ import { describe, it, expect, vi } from 'vitest';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { commonStubs } from '@/tests/stubs';
+import { AgendaItemType } from '@/Types/enums';
+import type { AgendaListItem, FullAgendaItem, MeetingVote } from '@/Types/MeetingPage';
 
 import MeetingAgendaList from '../MeetingAgendaList.vue';
 
@@ -15,7 +17,15 @@ const baseStubs = {
   AdminVotingHelpButton: { template: '<div />' },
 };
 
-type FullAgendaItem = Extract<InstanceType<typeof MeetingAgendaList>['$props']['agendaItems'][number], { type: string | null }>;
+const makeVote = (overrides: Partial<MeetingVote> = {}): MeetingVote => ({
+  id: 'v1',
+  is_main: true,
+  is_consensus: false,
+  student_vote: null,
+  decision: null,
+  student_benefit: null,
+  ...overrides,
+});
 
 const makeItem = (overrides: Partial<FullAgendaItem> = {}): FullAgendaItem => ({
   id: 'item-1',
@@ -27,7 +37,7 @@ const makeItem = (overrides: Partial<FullAgendaItem> = {}): FullAgendaItem => ({
   end_time: null,
   comments_count: 0,
   has_notes: false,
-  type: 'voting',
+  type: AgendaItemType.Voting,
   votes: [],
   can: { update: true, delete: true },
   ...overrides,
@@ -164,7 +174,7 @@ describe('MeetingAgendaList', () => {
   it('shows the vote count label only when there is more than one vote', () => {
     const single = mount(MeetingAgendaList, {
       props: {
-        agendaItems: [makeItem({ votes: [{ id: 'v1', is_main: true, decision: 'positive' }] })],
+        agendaItems: [makeItem({ votes: [makeVote({ id: 'v1', is_main: true, decision: 'positive' })] })],
         meetingId: 'm1',
       },
       global: { stubs: baseStubs },
@@ -175,8 +185,8 @@ describe('MeetingAgendaList', () => {
       props: {
         agendaItems: [makeItem({
           votes: [
-            { id: 'v1', is_main: true, decision: 'positive' },
-            { id: 'v2', is_main: false, decision: 'negative' },
+            makeVote({ id: 'v1', is_main: true, decision: 'positive' }),
+            makeVote({ id: 'v2', is_main: false, decision: 'negative' }),
           ],
         })],
         meetingId: 'm1',
@@ -209,20 +219,20 @@ describe('MeetingAgendaList', () => {
       props: { agendaItems: [makeItem()], meetingId: 'm1' },
       global: { stubs: baseStubs },
     });
-    expect(without.find('[aria-label="Yra aprašymas"]').exists()).toBe(false);
-    expect(without.find('[aria-label="Yra studentų pozicija"]').exists()).toBe(false);
+    expect(without.find('[aria-label="meetings.item.description"]').exists()).toBe(false);
+    expect(without.find('[aria-label="meetings.item.student_position"]').exists()).toBe(false);
 
     const filled = mount(MeetingAgendaList, {
-      props: { agendaItems: [makeItem({ has_description: true, has_student_position: true })], meetingId: 'm1' },
+      props: { agendaItems: [makeItem({ description: 'Diskutuota', position_progress: { written: 1, total: 4 } })], meetingId: 'm1' },
       global: { stubs: baseStubs },
     });
-    expect(filled.find('[aria-label="Yra aprašymas"]').exists()).toBe(true);
-    expect(filled.find('[aria-label="Yra studentų pozicija"]').exists()).toBe(true);
+    expect(filled.find('[aria-label="meetings.item.description"]').exists()).toBe(true);
+    expect(filled.find('[aria-label="meetings.item.student_position"]').exists()).toBe(true);
   });
 
   it('counts a decision-only vote as discussed for an internal body', () => {
     const items = [
-      makeItem({ votes: [{ id: 'v1', is_main: true, decision: 'positive' }] }),
+      makeItem({ votes: [makeVote({ id: 'v1', is_main: true, decision: 'positive' })] }),
       makeItem({ id: 'item-2', order: 2, votes: [] }),
     ];
 
@@ -238,5 +248,63 @@ describe('MeetingAgendaList', () => {
       global: { stubs: baseStubs },
     });
     expect(external.find('[data-slot="agenda-status"]').text()).not.toBe('Priimtas');
+  });
+
+  describe('opened rows', () => {
+    const open = (wrapper: ReturnType<typeof mount>, id = 'item-1') => wrapper.get(`[data-testid="agenda-row-toggle-${id}"]`).trigger('click');
+    const answered = makeVote({ decision: 'positive', student_vote: 'positive' });
+    const list = (agendaItems: AgendaListItem[], props: Record<string, unknown> = {}) => mount(MeetingAgendaList, {
+      props: { agendaItems, meetingId: 'm1', ...props },
+      global: { stubs: baseStubs },
+    });
+
+    it('lets an editor record the vote, and shows an answered or confirmed one as text', async () => {
+      const wrapper = list([makeItem({ votes: [makeVote()] }), makeItem({ id: 'item-2', order: 2, votes: [answered] }), makeItem({ id: 'item-3', order: 3, votes: [answered], confirmed: true })]);
+      await wrapper.get('[data-testid="agenda-toggle-all"]').trigger('click');
+      const [first, second, third] = wrapper.findAll('[data-slot="agenda-item-row-details"]');
+
+      expect(first!.find('[data-testid="vote-decision-positive"]').exists()).toBe(true);
+      expect(first!.find('[data-testid="vote-student_benefit-positive"]').exists()).toBe(false);
+      expect(second!.findAll('button').map(button => button.attributes('data-testid'))).toEqual(['agenda-row-change-votes']);
+      expect(third!.find('button').exists()).toBe(false);
+    });
+
+    it('asks for a missing type, and only of an editor', async () => {
+      const untyped = makeItem({ type: null });
+      const editor = list([untyped]);
+      await open(editor);
+      expect(editor.find('[data-testid="agenda-item-type-voting"]').exists()).toBe(true);
+
+      const reader = list([{ ...untyped, can: { update: false, delete: false } }]);
+      await open(reader);
+      expect(reader.find('[data-testid="agenda-item-type-voting"]').exists()).toBe(false);
+      expect(reader.text()).toContain('meetings.agenda.nothing_recorded');
+    });
+
+    it('opens nothing for a hidden item or an empty break', () => {
+      const wrapper = list([
+        { id: 'item-1', order: 1, is_private: true, is_redacted: true, title: 'Vidinis klausimas', can: { update: false, delete: false } },
+        makeItem({ id: 'item-2', order: 2, type: AgendaItemType.Break }),
+      ]);
+
+      expect(wrapper.find('[data-testid^="agenda-row-toggle-"]').exists()).toBe(false);
+    });
+
+    it('starts at the first item to record once the meeting was held', () => {
+      const items = [makeItem({ votes: [answered] }), makeItem({ id: 'item-2', order: 2, votes: [makeVote()] })];
+      const missingActions = [{ type: 'agenda_item_vote_missing', agenda_item_id: 'item-2', title: 'x', position: 2, missing_fields: ['decision'] }];
+
+      expect(list(items, { missingActions, held: true }).findAll('[data-slot="agenda-item-row-details"]')).toHaveLength(1);
+      expect(list(items, { missingActions }).findAll('[data-slot="agenda-item-row-details"]')).toHaveLength(0);
+    });
+
+    it('closes for ordering', async () => {
+      const wrapper = list([makeItem({ votes: [answered] }), makeItem({ id: 'item-2', order: 2 })], { canReorder: true });
+      await open(wrapper);
+      await wrapper.findAll('button').find(button => button.text() === 'Keisti tvarką')!.trigger('click');
+
+      expect(wrapper.find('[data-slot="agenda-item-row-details"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid^="agenda-row-toggle-"]').exists()).toBe(false);
+    });
   });
 });

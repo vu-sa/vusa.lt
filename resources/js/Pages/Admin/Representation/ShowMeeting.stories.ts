@@ -1,4 +1,7 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -7,6 +10,16 @@ import type { AgendaListItem, FullAgendaItem, LinkedMeetingDocument, MeetingComp
 import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import ShowMeeting from './ShowMeeting.vue';
+
+const openRows = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  if (inDocsFrame()) return;
+  const canvas = within(canvasElement);
+  // One by one: phones have no "expand all".
+  for (const toggle of await canvas.findAllByRole('button', { name: /^Rodyti klausimo informaciją/ })) {
+    await userEvent.click(toggle);
+  }
+  await waitFor(() => expect(canvas.queryAllByRole('button', { name: /^Rodyti klausimo informaciją/ })).toHaveLength(0));
+};
 
 const TITLES = ['Darbotvarkės tvirtinimas', 'Dėl studijų programos pakeitimų', 'Dėl stipendijų tvarkos', 'Kiti klausimai'];
 
@@ -31,8 +44,8 @@ const item = (index: number, overrides: Partial<FullAgendaItem> = {}): FullAgend
   votes: [],
   comments_count: index === 0 ? 2 : 0,
   has_notes: index === 1,
-  has_description: index === 0 || index === 1,
-  has_student_position: index === 1,
+  description: index < 2 ? 'Pristatyti programos pakeitimai. Diskutuota dėl praktikos trukmės ir laiko mainams, sutarta praktikos netrumpinti, o tvarkaraštį peržiūrėti kitą semestrą.' : null,
+  student_position: index === 1 ? 'Pritariame, nes liks laiko mainams. Apklausoje to prašė 38 studentai.' : null,
   can: { update: true, delete: true },
   ...overrides,
 });
@@ -111,6 +124,7 @@ const scenarios = {
     agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', null, null)), item(3)],
     completion: missingVotes,
   },
+  confirmed: { label: 'All confirmed', agenda: evaluated.map(entry => ({ ...entry, confirmed: true, position_progress: { written: 3, total: 4 }, description: null, student_position: null })) },
   unconfirmed: { label: 'Only confirmations left', agenda: evaluated, completion: { status: 'incomplete', missingActions: [0, 1, 2].map(unconfirmed) } },
   partly_unconfirmed: {
     label: 'Some to confirm, one to fill in',
@@ -239,6 +253,34 @@ export const Incomplete = meta.story();
 export const IncompletePhone = meta.story({ ...phoneStory });
 
 export const VotesMissing = meta.story({ tags: ['variant'], args: { state: 'missing_votes' } });
+
+/** The first item to record starts open; its type and votes are marked without leaving the meeting. */
+export const RecordingInTheRow = meta.story({
+  tags: ['variant'],
+  args: { state: 'incomplete' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('agenda-item-type-voting'));
+    await waitFor(() => expect(canvas.getByTestId('vote-decision-positive')).toHaveFocus());
+    await userEvent.click(canvas.getByTestId('vote-decision-positive'));
+    await userEvent.click(canvas.getByTestId('vote-student_vote-positive'));
+    await waitFor(() => expect(canvas.getByTestId('agenda-row-change-votes')).toHaveFocus());
+    await waitFor(() => expect(canvasElement.getAnimations({ subtree: true })).toHaveLength(0));
+  },
+});
+
+export const RecordingInTheRowPhone = meta.story({ args: { state: 'missing_votes' }, ...phoneStory, tags: ['variant'] });
+
+/** Every row open: results, texts and what is missing, two lines each. */
+export const RowsOpen = meta.story({ tags: ['variant'], args: { state: 'complete' }, play: openRows });
+
+export const RowsOpenPhone = meta.story({ args: { state: 'complete' }, ...phoneStory, tags: ['variant'], play: openRows });
+
+export const RowsOpenReader = meta.story({ tags: ['variant'], args: { state: 'mixed', access: 'reader' }, play: openRows });
+
+/** A confirmed outcome is changed on the item's own page. */
+export const RowsOpenConfirmed = meta.story({ tags: ['variant'], args: { state: 'confirmed' }, play: openRows });
 
 export const Unconfirmed = meta.story({ tags: ['variant'], args: { state: 'unconfirmed' } });
 
