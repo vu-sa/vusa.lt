@@ -15,6 +15,7 @@ The outage runs from the `scp deployment/maintenance.php` in deploy-common.yml t
 - Non-critical steps must sit **after** `online` (`search`, `reverb`). `search:reindex` imports documents and applies Typesense schema changes in place when possible. `DeployWorkflowTest` enforces both orderings.
 - `queue:restart`/`reverb:restart` must come **after** `optimize`: `optimize:clear` runs `cache:clear`, which would wipe the restart signal. Without them, workers run stale code until `--max-time=3600` recycles them and Reverb never restarts at all.
 - **Never enable `clean-untracked` for production.** Its repo root holds ~1 GB of untracked directories (two copies of the old LimeSurvey install) that `git clean -fd` would delete silently.
+- Upload `deployment/recover-vendor.sh` from the runner and run it before pre-flight or resume boots Artisan. Move the old vendor aside before checkout so recovery can pair either vendor copy with its recorded commit.
 - `DeploymentResume` derives step order from `DeploymentRun::STEPS`. Do not restate the order anywhere.
 - A failed `backup`, `assets`, `migrate` or `permissions` leaves the site in maintenance mode: new code on the old schema would write wrong data. `deployment:resume` retries behind the page and brings the site up; if that fails too, someone runs the commands `deployment:run` printed.
 - `staging:refresh-database` drops every table in the database it points at. Its `APP_ENV=staging` guard is deliberately not overridable — no `--force`, no prompt.

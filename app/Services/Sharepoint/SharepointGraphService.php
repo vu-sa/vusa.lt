@@ -120,17 +120,8 @@ class SharepointGraphService
     public function getDriveItemObjectByPath(string $path): ?DriveItem
     {
         try {
-            $sharepointPathFinal = $this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:'."/{$path}?\$expand=listItem";
-
-            $driveItem = $this->graph->drives()
-                ->byDriveId($this->driveId)
-                ->root()
-                ->withUrl($sharepointPathFinal)
-                ->get()
-                ->wait();
-
-            return $driveItem;
-        } catch (ODataError|\Exception $e) {
+            return $this->requestDriveItemByPath($path);
+        } catch (\Exception $e) {
             Log::warning('Failed to get drive item by path', [
                 'path' => $path,
                 'error' => $e->getMessage(),
@@ -138,6 +129,31 @@ class SharepointGraphService
 
             return null;
         }
+    }
+
+    public function findDriveItemByPath(string $path): ?DriveItem
+    {
+        $path = implode('/', array_map(rawurlencode(...), explode('/', $path)));
+
+        try {
+            return $this->requestDriveItemByPath($path) ?? throw new \UnexpectedValueException('Graph returned no drive item.');
+        } catch (ApiException $e) {
+            if ($e->getResponseStatusCode() === 404) {
+                return null;
+            }
+
+            throw $e;
+        }
+    }
+
+    private function requestDriveItemByPath(string $path): ?DriveItem
+    {
+        return $this->graph->drives()
+            ->byDriveId($this->driveId)
+            ->root()
+            ->withUrl($this->graphApiBaseUrl.'drives/'.$this->driveId.'/root:/'.$path.'?$expand=listItem')
+            ->get()
+            ->wait();
     }
 
     /* public function getDriveItemByIdWithListItem(string $driveItemId): Models\DriveItem */
@@ -371,6 +387,26 @@ class SharepointGraphService
             ]);
 
             return null;
+        }
+    }
+
+    public function renameDriveItem(string $driveItemId, string $name): void
+    {
+        StagingProtection::ensureSharepointIsWritable($this->siteId, $this->driveId);
+
+        $changes = new DriveItem;
+        $changes->setName($name);
+
+        try {
+            $item = $this->graph->drives()->byDriveId($this->driveId)->items()->byDriveItemId($driveItemId)->patch($changes)->wait();
+
+            if ($item === null) {
+                throw new \UnexpectedValueException('Graph returned no renamed drive item.');
+            }
+        } catch (ApiException $e) {
+            if ($e->getResponseStatusCode() !== 404) {
+                throw $e;
+            }
         }
     }
 

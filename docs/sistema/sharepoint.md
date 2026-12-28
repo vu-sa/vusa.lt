@@ -6,6 +6,7 @@ tests:
   - tests/Feature/SharepointStagingProtectionTest.php
   - tests/Feature/SyncFileableFilesJobTest.php
   - tests/Feature/Listeners/UpdateSharepointFolderTest.php
+  - tests/Feature/Services/SharepointDocumentDiscoveryTest.php
 ---
 
 # SharePoint integracija
@@ -34,8 +35,9 @@ SharePoint naudojamas dviem tikslais:
 | Įrašų failai – posėdžių, institucijų, pareigybių ir jų tipų skirtukas **Failai** | [Įrašų failai](/visak/failai) | Niekada |
 | Dokumentų archyvas – nuostatai, nutarimai, protokolai ir kiti skelbiami dokumentai | [Dokumentai](/visak/dokumentai) | Taip, per vusa.lt dokumentų paiešką ir viešus posėdžius |
 
-Kiekvienas įrašas turi savo aplanką `General` medyje. Pervadinus instituciją, pareigybę ar tipą,
-platforma pervadina ir aplanką, todėl aplankų ranka nepervadink ir neperkelk.
+Įrašų failai turi savo aplankus `General` medyje. Pakeitus institucijos, pareigybės ar mokymų
+pavadinimą, posėdžio laiką ar mokymų datą, platforma pervadina ir aplanką. Po laikino SharePoint
+sutrikimo pervadinimas kartojamas pagal naujausius įrašo duomenis. Aplankų ranka nepervadink ir neperkelk.
 
 ### Apsauga ne gamybinėse aplinkose
 
@@ -51,3 +53,6 @@ diskas. Veiksmas nėra imituojamas ir automatiškai nenukreipiamas į kitą disk
   daugiau nei pusė failų (ir daugiau nei 20), nepašalinamas nė vienas: dažniausiai tai reiškia
   neteisingai nurodytą diską, o klaida užregistruojama.
 - Dokumentų archyvo sinchronizavimas aprašytas puslapyje [Dokumentai](/visak/dokumentai).
+  Jei patikrinimas pažymėtų daug dokumentų kaip pašalintus, jis sustabdomas. Priežastis rodoma
+  [Sistemos būsenoje](/sistema/sistemos-busena#fono-darbai), o superadministratoriai gauna laišką ne
+  dažniau kaip kartą per dieną. Po sėkmingo patikrinimo įspėjimas dingsta.

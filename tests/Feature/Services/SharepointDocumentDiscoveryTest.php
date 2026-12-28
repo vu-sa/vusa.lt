@@ -10,16 +10,20 @@ use App\Models\Document;
 use App\Models\Institution;
 use App\Models\KnowledgeItem;
 use App\Models\SharepointFolder;
+use App\Notifications\SystemFailureNotification;
 use App\Services\Documents\DiscoveryResult;
 use App\Services\Documents\SharepointDocumentDiscovery;
+use App\Services\Monitoring\TaskRunLog;
 use App\Services\Sharepoint\SharepointGraphService;
 use App\Services\SystemMonitorService;
 use App\Settings\DocumentDiscoverySettings;
 use Illuminate\Contracts\Queue\Job as QueuedJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Microsoft\Graph\Generated\Models\Deleted;
 use Microsoft\Graph\Generated\Models\DriveItem;
@@ -430,7 +434,8 @@ test('a refused mass removal changes no stored folder or path', function (): voi
 
     expect($result->abortReason)->toBe('mass_removal')
         ->and($moved->refresh()->sharepoint_path)->toBe('A')
-        ->and(SharepointFolder::query()->find('f-a')->name)->toBe('A');
+        ->and(SharepointFolder::query()->find('f-a')->name)->toBe('A')
+        ->and(Cache::lock('sharepoint-document-discovery', 60)->get(fn () => true))->toBeTrue();
 });
 
 test('a file whose data cannot be stored fails alone and holds the checkpoint back', function (): void {
@@ -686,7 +691,7 @@ test('the scheduled job turns a run into a full listing once a week', function (
     $discovery = Mockery::mock(SharepointDocumentDiscovery::class);
     $discovery->shouldReceive('run')->once()->with($expectFull)->andReturn(new DiscoveryResult);
 
-    (new DiscoverSharepointDocumentsJob)->handle($discovery, app(DocumentDiscoverySettings::class));
+    (new DiscoverSharepointDocumentsJob)->handle($discovery, app(DocumentDiscoverySettings::class), app(TaskRunLog::class));
 
     Event::assertDispatchedOnce(RecordUpdated::class);
     Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === 'private-document-discovery'
@@ -704,13 +709,75 @@ test('a failed discovery run refreshes document managers without advancing the l
     $discovery = Mockery::mock(SharepointDocumentDiscovery::class);
     $discovery->shouldReceive('run')->once()->andThrow(new RuntimeException('SharePoint unavailable'));
 
-    expect(fn () => (new DiscoverSharepointDocumentsJob)->handle($discovery, $settings))
+    expect(fn () => (new DiscoverSharepointDocumentsJob)->handle($discovery, $settings, app(TaskRunLog::class)))
         ->toThrow(RuntimeException::class, 'SharePoint unavailable');
 
     Event::assertDispatchedOnce(RecordUpdated::class);
     Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === 'private-document-discovery'
         && $event->broadcastWith()['actor'] === null);
     expect(app(DocumentDiscoverySettings::class)->last_run_at)->toBe('2026-10-01T00:00:00+03:00');
+});
+
+test('a skipped discovery refreshes document managers without changing failure status or alerting', function (string $reason): void {
+    Event::fake([RecordUpdated::class]);
+    Notification::fake();
+    makeAdminUser();
+    $log = app(TaskRunLog::class);
+    $log->failed(TaskRunLog::JOB_PREFIX.'DiscoverSharepointDocumentsJob', 'Previous scan was blocked');
+    $before = $log->problems();
+    $discovery = Mockery::mock(SharepointDocumentDiscovery::class);
+    $discovery->shouldReceive('run')->once()->andReturn(DiscoveryResult::aborted($reason, false));
+
+    (new DiscoverSharepointDocumentsJob)->handle($discovery, app(DocumentDiscoverySettings::class), $log);
+
+    Event::assertDispatchedOnce(RecordUpdated::class);
+    Notification::assertNothingSent();
+    expect($log->problems())->toBe($before);
+})->with(['already_running', 'throttled']);
+
+test('mass removal blocks alert once per day and a clean discovery clears the problem', function (): void {
+    Event::fake([RecordUpdated::class]);
+    Notification::fake();
+    $admin = makeAdminUser();
+    $this->travelTo('2026-12-28 10:00:00');
+    $log = app(TaskRunLog::class);
+    $settings = app(DocumentDiscoverySettings::class);
+    $discovery = Mockery::mock(SharepointDocumentDiscovery::class);
+    $blocked = DiscoveryResult::aborted('mass_removal', false, 40);
+    $discovery->shouldReceive('run')->times(4)->andReturn($blocked, $blocked, $blocked, new DiscoveryResult);
+    $queued = Mockery::mock(QueuedJob::class);
+    $queued->allows('resolveName')->andReturn(DiscoverSharepointDocumentsJob::class);
+    $job = new DiscoverSharepointDocumentsJob;
+    $runBlockedScan = function () use ($job, $discovery, $settings, $log, $queued): void {
+        try {
+            $job->handle($discovery, $settings, $log);
+        } catch (RuntimeException $exception) {
+            expect($exception->getMessage())->toContain('mass_removal', '40 documents');
+            event(new JobFailed('long-running', $queued, $exception));
+
+            return;
+        }
+
+        $this->fail('A mass removal block should fail the queued job.');
+    };
+
+    $runBlockedScan();
+    $this->travel(15)->minutes();
+    $runBlockedScan();
+
+    Notification::assertSentToTimes($admin, SystemFailureNotification::class, 1);
+    expect($log->problems())->toHaveCount(1)
+        ->and($log->problems()[0])->toMatchArray(['name' => 'DiscoverSharepointDocumentsJob', 'state' => 'failing'])
+        ->and($log->problems()[0]['error'])->toContain('mass_removal');
+
+    $this->travel(1)->day();
+    $runBlockedScan();
+    Notification::assertSentToTimes($admin, SystemFailureNotification::class, 2);
+
+    $job->handle($discovery, $settings, $log);
+
+    Event::assertDispatchedTimes(RecordUpdated::class, 4);
+    expect($log->problems())->toBe([]);
 });
 
 test('a run killed by its timeout gives up the discovery lock, but never another run\'s', function (): void {
