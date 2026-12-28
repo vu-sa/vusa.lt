@@ -123,6 +123,25 @@ test('two people record one vote together, each sending only their own answer', 
         ->and($vote->fresh()->getTranslations('title'))->toBe(['lt' => 'Naujas', 'en' => 'First']);
 });
 
+test('a first vote started twice is recorded as one, with both answers', function (): void {
+    $start = fn (array $answers) => asUser($this->admin)
+        ->patch(route('agendaItems.update', $this->agendaItem), ['votes' => [['is_main' => true, 'is_consensus' => false, 'title' => ['lt' => '', 'en' => ''], 'student_vote' => null, 'decision' => null, 'order' => 0, ...$answers]], 'known_vote_ids' => []])
+        ->assertSessionHasNoErrors();
+
+    $start(['decision' => 'positive']);
+    $start(['student_vote' => 'negative'])
+        ->assertSessionHas('data', ['voteIds' => [$this->agendaItem->votes()->sole()->id]]);
+
+    expect($this->agendaItem->votes()->sole())->decision->toBe('positive')->student_vote->toBe('negative');
+});
+
+test('an editor that is already gone saves its answer without a redirect', function (): void {
+    asUser($this->admin)->patchJson(route('agendaItems.update', $this->agendaItem), ['votes' => [['decision' => 'positive', 'order' => 0]], 'known_vote_ids' => []])
+        ->assertNoContent();
+
+    expect($this->agendaItem->votes()->sole()->decision)->toBe('positive');
+});
+
 test('an answer against a consensus a colleague just marked ends the consensus', function (): void {
     $vote = Vote::factory()->for($this->agendaItem, 'agendaItem')->create(['is_consensus' => true, 'decision' => 'positive', 'student_vote' => 'positive']);
 

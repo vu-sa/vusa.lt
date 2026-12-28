@@ -4,6 +4,7 @@ import { onScopeDispose, ref } from 'vue';
 export interface PendingEditor {
   hasPending: () => boolean;
   saveThen: (saved: () => void, failed?: () => void) => void;
+  sendNow: () => void;
 }
 
 /**
@@ -14,17 +15,23 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
   const blocked = ref(false);
   let destination: string | null = null;
   let leaving = false;
+  let saving = false;
 
   const pending = () => editors().filter(editor => editor.hasPending());
   const leave = () => {
     blocked.value = false;
+    saving = false;
     if (!destination) return;
     leaving = true;
-    router.visit(destination);
+    // Still here once it finished: the visit failed, so the page is guarded again.
+    router.visit(destination, { onFinish: () => setTimeout(() => (leaving = false)) });
   };
   const saveAll = () => {
     const [next] = pending();
-    if (next) next.saveThen(saveAll, () => (blocked.value = true));
+    if (next) next.saveThen(saveAll, () => {
+      saving = false;
+      blocked.value = true;
+    });
     else leave();
   };
 
@@ -36,6 +43,8 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
 
     event.preventDefault();
     destination = visit.url.href;
+    if (saving) return;
+    saving = true;
     saveAll();
   });
 
@@ -44,6 +53,7 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
   };
   window.addEventListener('beforeunload', warn);
   onScopeDispose(() => {
+    if (!leaving) pending().forEach(editor => editor.sendNow());
     stopGuard();
     window.removeEventListener('beforeunload', warn);
   });

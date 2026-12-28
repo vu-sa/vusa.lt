@@ -22,7 +22,7 @@ return [
     'help_tips_title' => 'Patarimai pildant',
     'help_tip_1' => 'Pildyk iš karto po posėdžio, kol informacija šviežia',
     'help_tip_2' => 'Jei abejoji dėl naudos studentams, palik ją nepažymėtą. „Neutralu“ rinkis, kai sprendimas studentams nei naudingas, nei žalingas',
-    'help_tip_3' => 'Aprašyme paminėk svarbius argumentus ar diskusijas',
+    'help_tip_3' => 'Svarstymo eigoje paminėk svarbius argumentus ar diskusijas',
     'help_contact' => 'Jei turi klausimų – kreipkis į savo studentų atstovų koordinatorių',
 
     // Agenda item status explanations

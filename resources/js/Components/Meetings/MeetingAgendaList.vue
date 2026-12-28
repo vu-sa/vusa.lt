@@ -233,9 +233,10 @@ const timeRange = (item: AgendaListItem) => {
   return start && end ? `${start}–${end}` : (start ?? '');
 };
 
-// The title opens the record, so editing in place is the row's one action.
+// The title opens the record, so editing in place is the row's one action. A confirmed item is edited on its page,
+// which asks before the confirmation is taken back.
 const rowActions = (item: AgendaListItem): AdminRecordAction[] => item.can?.update
-  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id }]
+  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id, href: !item.is_redacted && item.confirmed ? route('agendaItems.show', { agendaItem: item.id, action: 'edit' }) : undefined }]
   : [];
 
 const isExpandable = (item: AgendaListItem): item is FullAgendaItem => !item.is_redacted

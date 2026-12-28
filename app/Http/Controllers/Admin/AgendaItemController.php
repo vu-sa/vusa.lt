@@ -276,6 +276,11 @@ class AgendaItemController extends AdminController
             return $ids;
         }));
 
+        // An editor that is already gone sends its last answers without a page to return to.
+        if ($request->wantsJson()) {
+            return response()->noContent();
+        }
+
         // Texts save while they are written, with their state beside the field: a toast per pause would be noise.
         $onlyTexts = array_diff(array_keys($request->validated()), ['template_data', 'student_position']) === [];
         $response = $onlyTexts ? back() : back()->with('success', $this->entityMessage('updated', 'agendaItem'));
@@ -294,6 +299,12 @@ class AgendaItemController extends AdminController
     {
         $existingVoteIds = $agendaItem->votes()->pluck('id')->toArray();
         $updatedVoteIds = [];
+
+        // Two people starting the first vote, or a retry after a lost response, record one vote and not two.
+        if ($knownVoteIds === [] && count($existingVoteIds) === 1 && count($votes) === 1 && ! isset($votes[0]['id'])) {
+            $answers = Arr::only($votes[0], ['is_consensus', 'title', 'student_vote', 'decision', 'student_benefit', 'note']);
+            $votes = [['id' => $existingVoteIds[0], ...array_filter($answers, fn (mixed $answer): bool => is_array($answer) ? array_filter($answer) !== [] : filled($answer) && $answer !== false)]];
+        }
 
         foreach ($votes as $voteData) {
             $voteId = $voteData['id'] ?? null;

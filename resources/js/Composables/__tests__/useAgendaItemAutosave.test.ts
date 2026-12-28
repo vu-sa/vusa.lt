@@ -5,7 +5,7 @@ import type { InertiaForm } from '@inertiajs/vue3';
 import { createSaveQueue, createVote, useAgendaItemAutosave, type AgendaItemFormData, type EditableVote } from '../useAgendaItemAutosave';
 
 interface PatchOptions {
-  onSuccess: (page?: { props: { flash: { data: unknown } } }) => void;
+  onSuccess: (page?: { props: { flash: { data: unknown; error?: string } } }) => void;
   onFinish: () => void;
 }
 
@@ -264,6 +264,33 @@ describe('useAgendaItemAutosave', () => {
     respond();
     expect(saved).toHaveBeenCalledOnce();
     expect(autosave.saveStatus.value).toBe('saved');
+  });
+
+  it('treats a redirect with an error message as a refused save', () => {
+    const { form, requests, autosave } = setup();
+    const saved = vi.fn();
+    form.isDirty = true;
+    autosave.saveThen(saved);
+    requests[0]!.onSuccess({ props: { flash: { data: null, error: 'Vote does not belong to this agenda item.' } } });
+    form.processing = false;
+    requests[0]!.onFinish();
+
+    expect(saved).not.toHaveBeenCalled();
+    expect(autosave.saveStatus.value).toBe('failed');
+  });
+
+  it('drops a waiting save when its row is gone, and lets the next one through', () => {
+    const queue = createSaveQueue();
+    const [first, gone, last] = [fakeForm(), fakeForm(), fakeForm()].map((fake, index) => {
+      const scope = effectScope();
+      return { ...fake, scope, autosave: scope.run(() => useAgendaItemAutosave(fake.form as unknown as InertiaForm<AgendaItemFormData>, `item-${index}`, 700, [], queue))! };
+    });
+    [first, gone, last].forEach(row => row!.autosave.submit());
+    gone!.scope.stop();
+    first!.respond();
+
+    expect(gone!.requests).toHaveLength(0);
+    expect(last!.requests).toHaveLength(1);
   });
 
   it('saves the items of one page in turn, as a second visit would cancel the first', () => {

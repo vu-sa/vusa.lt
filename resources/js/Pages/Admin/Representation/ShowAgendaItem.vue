@@ -494,7 +494,7 @@ const form = useForm<AgendaItemFormData>(initialForm);
 /** A text is still being written: a save at every short pause would fill the history. */
 const writing = ref(false);
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
-const { saveStatus, saveThen, hasPending, adoptServer } = useAgendaItemAutosave(form, props.agendaItem.id, () => (writing.value ? 2000 : 700), ['goalLinks']);
+const { saveStatus, saveThen, sendNow, hasPending, adoptServer } = useAgendaItemAutosave(form, props.agendaItem.id, () => (writing.value ? 2000 : 700), ['goalLinks']);
 
 const { change, waiting } = useLiveChanges(() => `records.agendaItem.${props.agendaItem.id}`);
 // A save in flight brings the newest item back itself.
@@ -937,7 +937,7 @@ const deleteItem = () => {
   router.delete(route('agendaItems.destroy', props.agendaItem.id));
 };
 
-const { blocked: leaveBlocked, leave, stay } = useSaveBeforeLeaving(() => (canUpdate.value ? [{ hasPending, saveThen }] : []));
+const { blocked: leaveBlocked, leave, stay } = useSaveBeforeLeaving(() => (canUpdate.value ? [{ hasPending, saveThen, sendNow }] : []));
 
 /** Parts that used to sit under a Kontekstas tab; sent links still name it. */
 const RELATED_TARGETS: Record<string, string> = { problems: 'agenda-item-problems', goals: 'agenda-item-goals' };

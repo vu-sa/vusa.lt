@@ -1,7 +1,8 @@
-import { computed, ref, type MaybeRefOrGetter } from 'vue';
+import { computed, onScopeDispose, ref, type MaybeRefOrGetter } from 'vue';
 import { watchDebounced } from '@vueuse/core';
 import type { InertiaForm } from '@inertiajs/vue3';
 
+import { apiRequest } from './apiRequest';
 import { isTranslated, mergeAgendaItem, sameValue } from './mergeAgendaItem';
 
 export type VoteValue = 'positive' | 'negative' | 'neutral' | null;
@@ -210,6 +211,8 @@ export function useAgendaItemAutosave(
   const pending: Array<{ saved: () => void; failed?: () => void }> = [];
   const failed = ref(false);
   let queued = false;
+  let disposed = false;
+  onScopeDispose(() => (disposed = true));
 
   const copy = (data: AgendaItemFormData) => JSON.parse(JSON.stringify(data)) as AgendaItemFormData;
   /** What the server is known to hold; every save sends only what differs from it. */
@@ -275,6 +278,11 @@ export function useAgendaItemAutosave(
 
   const send = (done: () => void) => {
     queued = false;
+    // Its row went away while it waited, e.g. a colleague deleted the item.
+    if (disposed) {
+      done();
+      return;
+    }
     failed.value = false;
     // Edits made while the request is in flight must stay dirty, so the saved
     // snapshot — not the form as it is on success — becomes the new baseline.
@@ -289,6 +297,8 @@ export function useAgendaItemAutosave(
         preserveState: true,
         except,
         onSuccess: (page) => {
+          // A 403 comes back as a redirect with an error message, which Inertia counts as a success.
+          if (page.props.flash?.error) return;
           succeeded = true;
           const flashData = page.props.flash?.data;
           if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {
@@ -332,6 +342,14 @@ export function useAgendaItemAutosave(
     callback();
   };
 
+  /** For the browser's Back, which cancels the visit in flight and cannot be held: sends what is left on its own. */
+  const sendNow = () => {
+    const changes = payload(form.data());
+    if (Object.keys(changes).length) {
+      void apiRequest(route('agendaItems.update', agendaItemId), { method: 'PATCH', body: changes, keepalive: true });
+    }
+  };
+
   watchDebounced(
     () => form.data(),
     () => {
@@ -362,5 +380,5 @@ export function useAgendaItemAutosave(
     return 'idle';
   });
 
-  return { lastSavedAt, saveStatus, submit, flush, saveThen, hasPending, adoptServer };
+  return { lastSavedAt, saveStatus, submit, flush, saveThen, sendNow, hasPending, adoptServer };
 }

@@ -22,7 +22,7 @@ const setup = (editors: PendingEditor[]) => {
     return event.preventDefault;
   };
 
-  return { ...guard, go };
+  return { ...guard, go, unmount: () => scope.stop() };
 };
 
 const editor = (accepts: boolean) => {
@@ -33,7 +33,7 @@ const editor = (accepts: boolean) => {
     else failed?.();
   });
 
-  return { hasPending: () => pending, saveThen };
+  return { hasPending: () => pending, saveThen, sendNow: vi.fn() };
 };
 
 describe('useSaveBeforeLeaving', () => {
@@ -43,7 +43,7 @@ describe('useSaveBeforeLeaving', () => {
 
     expect(go()).toHaveBeenCalled();
     editors.forEach(({ saveThen }) => expect(saveThen).toHaveBeenCalledOnce());
-    expect(router.visit).toHaveBeenCalledWith('https://www.vusa.test/mano');
+    expect(router.visit).toHaveBeenCalledWith('https://www.vusa.test/mano', expect.anything());
   });
 
   it('asks when a save is refused, and leaves without it only then', () => {
@@ -54,6 +54,30 @@ describe('useSaveBeforeLeaving', () => {
 
     leave();
     expect(router.visit).toHaveBeenCalledOnce();
+  });
+
+  it('sends what is unsaved when Back takes the page away, but not what the person chose to leave', () => {
+    const [kept, dropped] = [editor(true), editor(false)];
+    setup([kept]).unmount();
+    expect(kept.sendNow).toHaveBeenCalledOnce();
+
+    const { go, leave, unmount } = setup([dropped]);
+    go();
+    leave();
+    unmount();
+    expect(dropped.sendNow).not.toHaveBeenCalled();
+  });
+
+  it('guards the page again when leaving without saving did not work', () => {
+    vi.useFakeTimers();
+    const { go, leave } = setup([editor(false)]);
+    go();
+    leave();
+    vi.mocked(router.visit).mock.calls[0]![1]!.onFinish!({} as never);
+    vi.runAllTimers();
+    vi.useRealTimers();
+
+    expect(go()).toHaveBeenCalled();
   });
 
   it('lets saves, partial reloads and prefetches through', () => {

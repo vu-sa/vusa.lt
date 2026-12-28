@@ -398,7 +398,7 @@ describe('ShowAgendaItem.vue', () => {
     });
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('meetings.item.description');
     expect(wrapper.find('[data-slot="record-next-action-list"]').exists()).toBe(false);
   });
 

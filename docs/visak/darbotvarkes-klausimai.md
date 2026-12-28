@@ -331,8 +331,8 @@ eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, d
 jie užpildomi automatiškai.
 
 Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Jei klausimas jau turėjo
-aprašymą ar studentų poziciją, kuriuos pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
-(**Ankstesnis aprašymas**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
+svarstymo eigą ar studentų poziciją, kurias pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
+(**Ankstesnė svarstymo eiga**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
 jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
 
 Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
@@ -453,7 +453,7 @@ dėl to neatsiveria. Pokalbis atsiranda, kai kitai institucijai pranešama apie 
 
 Klausimo puslapyje rezultatas žymimas **vienu paspaudimu** – redagavimo režimo nėra, pakeitimai
 išsaugomi automatiškai. Pažymėtas atsakymas susitraukia; jį galima pakeisti arba grąžinti į
-„nefiksuota“. Pavadinimą, aprašymą ir laiką keisk mygtuku **Redaguoti**, o studentų poziciją rašyk pačiame puslapyje.
+„nefiksuota“. Pavadinimą ir laiką keisk mygtuku **Redaguoti**, o svarstymo eigą ir studentų poziciją rašyk pačiame puslapyje.
 Kai tą patį klausimą pildo keli žmonės, kolegos atsakymai puslapyje atsiranda patys, o viršuje trumpai
 parodoma, kas juos pakeitė. Tavo dar neišsaugoti pakeitimai lieka.
 Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti visą darbotvarkę arba rodyklėmis pereiti prie ankstesnio ir kito klausimo; po pavadinimu pateikiamos nuorodos į instituciją ir posėdį.

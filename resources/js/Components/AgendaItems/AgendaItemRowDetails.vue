@@ -79,9 +79,13 @@ if (props.editable && initial.type === 'voting' && !initial.votes.length) {
   initial.votes.push(createVote());
 }
 const form = useForm<AgendaItemFormData>(initial);
-const { saveStatus, saveThen, hasPending, adoptServer } = useAgendaItemAutosave(form, props.item.id, 700, props.except, props.queue);
+const { saveStatus, saveThen, sendNow, hasPending, adoptServer } = useAgendaItemAutosave(form, props.item.id, 700, props.except, props.queue);
 watch([() => props.item, () => form.processing], ([, processing]) => {
-  if (!processing) adoptServer(source());
+  if (processing) return;
+  adoptServer(source());
+  // A vote a colleague removed while it was answered here is saved as a new one, without the title shown in one language.
+  form.votes.filter(vote => !vote.id).forEach(vote => (vote.title = createVote().title));
+  if (props.editable && form.type === 'voting' && !form.votes.length) adoptServer({ ...source(), votes: [createVote()] });
 });
 
 const complete = computed(() => {
@@ -108,7 +112,8 @@ watch(editing, async (now, before) => {
 });
 
 const playTypeMotion = useAgendaItemTypeMotion(() => content.value);
-const playTypeChoice = (button: HTMLElement) => playTypeMotion(button, firstChoice);
+const titleLink = () => content.value?.closest('[data-row-key]')?.querySelector<HTMLElement>('a');
+const playTypeChoice = (button: HTMLElement) => playTypeMotion(button, () => firstChoice() ?? titleLink());
 
 const texts = computed(() => [
   { label: $t('meetings.item.description'), value: props.item.description },
@@ -117,5 +122,5 @@ const texts = computed(() => [
 const isEmpty = computed(() => !texts.value.length && !props.item.position_progress
   && !(form.type === 'voting' && form.votes.length) && !(props.editable && !form.type));
 
-defineExpose({ hasPending, saveThen });
+defineExpose({ hasPending, saveThen, sendNow });
 </script>

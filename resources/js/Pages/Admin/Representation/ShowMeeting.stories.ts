@@ -1,4 +1,5 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { useForm } from '@inertiajs/vue3';
+import { expect, mocked, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -271,6 +272,30 @@ export const RecordingInTheRow = meta.story({
 });
 
 export const RecordingInTheRowPhone = meta.story({ args: { state: 'missing_votes' }, ...phoneStory, tags: ['variant'] });
+
+/** A refused save keeps the answer in the row and offers another try. */
+export const RowNotSaved = meta.story({
+  args: { state: 'missing_votes' },
+  ...phoneStory,
+  tags: ['variant'],
+  beforeEach: () => {
+    const create = mocked(useForm).getMockImplementation()!;
+    mocked(useForm).mockImplementation(((...args: Parameters<typeof create>) => {
+      const form = create(...args) as unknown as Record<string, unknown>;
+      form.patch = (_url: string, options: { onFinish: () => void }) => options.onFinish();
+      return form;
+    }) as unknown as typeof create);
+
+    return () => void mocked(useForm).mockImplementation(create);
+  },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    await userEvent.click((await canvas.findAllByTestId('vote-student_vote-positive'))[0]!);
+    await expect(await canvas.findByTestId('save-retry', {}, { timeout: 3000 })).toBeVisible();
+    await expect(canvas.getByTestId('vote-student_vote-answer')).toBeVisible();
+  },
+});
 
 /** Every row open: results, texts and what is missing, two lines each. */
 export const RowsOpen = meta.story({ tags: ['variant'], args: { state: 'complete' }, play: openRows });

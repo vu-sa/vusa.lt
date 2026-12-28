@@ -87,6 +87,12 @@ describe('MeetingAgendaList', () => {
     expect(wrapper.emitted('edit')?.[0]).toEqual([expect.objectContaining({ id: editable.id })]);
   });
 
+  it('sends a confirmed item to its page to edit, where the confirmation is asked about', () => {
+    const wrapper = mount(MeetingAgendaList, { props: { agendaItems: [makeItem({ confirmed: true })], meetingId: 'm1' }, global: { stubs: baseStubs } });
+
+    expect(wrapper.getComponent(CollectionRow).props('actions')?.[0]).toMatchObject({ key: 'edit', href: expect.stringContaining('agendaItems.show') });
+  });
+
   it('marks the item whose editor is loading', () => {
     const wrapper = mount(MeetingAgendaList, {
       props: { agendaItems: [makeItem()], meetingId: 'm1', loadingItemId: 'item-1' },
@@ -296,6 +302,14 @@ describe('MeetingAgendaList', () => {
 
       expect(list(items, { missingActions, held: true }).findAll('[data-slot="agenda-item-row-details"]')).toHaveLength(1);
       expect(list(items, { missingActions }).findAll('[data-slot="agenda-item-row-details"]')).toHaveLength(0);
+    });
+
+    it('keeps the choices when a colleague removes the only vote', async () => {
+      const wrapper = mount(MeetingAgendaList, { props: { agendaItems: [makeItem({ votes: [makeVote()] })], meetingId: 'm1' }, global: { stubs: baseStubs } });
+      await wrapper.get('[data-testid="agenda-row-toggle-item-1"]').trigger('click');
+      await wrapper.setProps({ agendaItems: [makeItem({ votes: [] })] });
+
+      expect(wrapper.find('[data-slot="agenda-item-row-details"] [data-row] [aria-pressed]').exists()).toBe(true);
     });
 
     it('closes for ordering', async () => {
