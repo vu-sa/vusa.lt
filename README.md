@@ -63,9 +63,8 @@ Run everything through Sail (`./vendor/bin/sail …`):
 | Check only what your branch changed (formatting, lint, types, related tests) | `./dev/check-changed.sh`                              |
 | Backend tests                                                                | `./vendor/bin/sail artisan test --parallel --compact` |
 | Frontend tests                                                               | `./vendor/bin/sail npx vp run test`                   |
-| Pick and rerun frontend tests in the browser (open the link it prints)       | `./vendor/bin/sail npx vp run test:ui`                |
 | Storybook                                                                    | `./vendor/bin/sail npx vp run storybook`              |
-| What each chunk of the build contains, at `localhost:9999`                   | `./vendor/bin/sail npx vp run devtools`               |
+| Build contents and a test runner in the browser, at `localhost:9999`         | `./vendor/bin/sail npx vp run devtools`               |
 | The guide (`docs/`)                                                          | `./vendor/bin/sail npx vp run docs:dev`               |
 
 ## Where to read next

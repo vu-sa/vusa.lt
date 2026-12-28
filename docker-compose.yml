@@ -38,7 +38,7 @@ services:
       - '127.0.0.1:${DEVTOOLS_PORT:-9999}:9999'
       # Its live connection; the page always asks for this port.
       - '127.0.0.1:9777:9777'
-      # Vitest UI, also private to this computer.
+      # Vitest UI, opened from Vite DevTools.
       - '127.0.0.1:51204:51204'
     environment:
       WWWUSER: '${WWWUSER}'

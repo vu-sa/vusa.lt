@@ -81,6 +81,11 @@ export default defineConfig({
     },
   },
   test: {
+    // Started from Vite DevTools: wait for a test to be picked, and be reachable outside the container.
+    ...(process.env.VITE_DEVTOOLS && {
+      standalone: true,
+      api: { host: '0.0.0.0', allowExec: true },
+    }),
     globals: true,
     clearMocks: false,
     // vmThreads workers keep growing. The default share of a CI runner's memory lies above Node's own
