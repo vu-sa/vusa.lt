@@ -9,6 +9,9 @@
       :missing-actions
       :loading-item-id="editorLoadingId"
       :changed-ids
+      :held="meetingMoment(meeting).timing === 'past'"
+      :template-schemas="meeting.agenda_template_schemas"
+      :except="DEFERRED"
       @add="emit('add', $event)"
       @edit="openEditor"
     />
@@ -22,7 +25,7 @@
       :requires-student-perspective
       :is-public
       :can-delete="itemBeingEdited?.can?.delete ?? false"
-      :except="['documents', 'tasks', 'pendingDocuments']"
+      :except="DEFERRED"
       @delete="deleteFromEditor"
     />
     <ConfirmDialog
@@ -39,6 +42,7 @@ import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import AgendaItemEditSheet from '@/Components/AgendaItems/AgendaItemEditSheet.vue';
+import { meetingMoment } from '@/Components/AgendaItems/agendaItemTypes';
 import MeetingAgendaList from '@/Components/Meetings/MeetingAgendaList.vue';
 import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
@@ -68,6 +72,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ add: [mode: AddAgendaMode] }>();
+
+const DEFERRED = ['documents', 'tasks', 'pendingDocuments'];
 
 const editorOpen = ref(false);
 const itemBeingEdited = ref<AgendaListItem | null>(null);

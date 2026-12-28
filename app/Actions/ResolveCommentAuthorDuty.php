@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\SystemDutyType;
+use App\Models\AgendaItemHandoff;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
@@ -78,6 +79,7 @@ class ResolveCommentAuthorDuty
             $commentable instanceof Duty => [$commentable->institution_id],
             $commentable instanceof Meeting => $commentable->institutions->modelKeys(),
             $commentable instanceof AgendaItem => $commentable->meeting?->institutions->modelKeys() ?? [],
+            $commentable instanceof AgendaItemHandoff => [$commentable->institution_id, ...($commentable->originItem->meeting?->institutions->modelKeys() ?? [])],
             default => [],
         });
 

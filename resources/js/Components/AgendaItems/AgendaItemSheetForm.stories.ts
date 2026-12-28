@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/vue3';
 
 import preview from '#storybook/preview';
+import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { agendaItem, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { overlayStory } from '@/mocks/overlayStory';
@@ -33,3 +34,17 @@ export const Default = meta.story();
 
 /** VU SA’s own bodies record no student position. */
 export const WithoutStudentPosition = meta.story({ args: { requiresStudentPerspective: false } });
+
+/** The template's fields replace the title and texts; the student position is written on the item's page. */
+export const WithTemplate = meta.story({
+  args: { templateSchema: staffEvaluationTemplate },
+  ...overlayStory(AgendaItemSheetForm, 'Redaguoti klausimą', () => ({
+    form: useForm(agendaItemFormData({
+      ...agendaItem,
+      title: { lt: staffEvaluationTemplate.title_example, en: '' },
+      is_private: true,
+      template: staffEvaluationTemplate.key,
+      template_data: { full_name: 'Minerva Makgonagal', position: 'Profesorius', procedure: 'attestation' },
+    })),
+  })),
+});

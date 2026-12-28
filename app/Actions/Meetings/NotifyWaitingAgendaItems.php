@@ -55,26 +55,26 @@ final readonly class NotifyWaitingAgendaItems
                 return false;
             }
 
-            foreach ($stillWaiting as $entry) {
-                AgendaItemHandoff::query()->updateOrCreate([
-                    'origin_item_id' => $entry['item']->id,
-                    'institution_id' => $receiver->id,
-                ], ['notified_at' => now()]);
-            }
-
-            $byCount = $recipients->toBase()
+            // Whoever confirmed an item is not told about it, so people may hear about different ones.
+            $byItems = $recipients->toBase()
                 ->reject(fn (User $recipient): bool => $actor?->is($recipient) ?? false)
-                ->groupBy(fn (User $recipient): int => count(array_filter(
-                    $stillWaiting,
-                    fn (array $entry): bool => $entry['item']->confirmed_by !== $recipient->id,
+                ->groupBy(fn (User $recipient): string => implode('|', array_map(
+                    fn (array $entry): string => $entry['item']->id,
+                    array_filter($stillWaiting, fn (array $entry): bool => $entry['item']->confirmed_by !== $recipient->id),
                 )))
-                ->except([0]);
+                ->except(['']);
 
-            foreach ($byCount as $count => $audience) {
-                Notification::send($audience, new AgendaItemsWaitingNotification($receiver, $origin, $count)->beforeCommit());
+            // An item nobody else hears about stays untold, so the next run can tell someone new.
+            foreach ($byItems->keys()->flatMap(fn (string $key): array => explode('|', $key))->unique() as $itemId) {
+                AgendaItemHandoff::query()->updateOrCreate(['origin_item_id' => $itemId, 'institution_id' => $receiver->id], ['notified_at' => now()]);
             }
 
-            return $byCount->isNotEmpty();
+            foreach ($byItems as $key => $audience) {
+                $ids = explode('|', (string) $key);
+                Notification::send($audience, new AgendaItemsWaitingNotification($receiver, $origin, count($ids), count($ids) === 1 ? $ids[0] : null)->beforeCommit());
+            }
+
+            return $byItems->isNotEmpty();
         });
     }
 }

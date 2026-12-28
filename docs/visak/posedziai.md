@@ -153,7 +153,7 @@ Kada punktas laikomas užpildytu, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#uzpildyta). Ta pati taisyklė taikoma
 būsenai, užpildymo užduočiai ir darbotvarkės klausimų sąrašo filtrui **Užpildymo būsena**.
 
-Posėdžio puslapio būsenos kortelėje rašoma, kiek punktų neužpildyta, pvz., **2 neužpildyti punktai**, o prie pačių punktų darbotvarkėje – ko trūksta.
+Posėdžio puslapio būsenos kortelėje rašoma, kiek klausimų neužpildyta, pvz., **2 neužpildyti klausimai**, o prie pačių klausimų darbotvarkėje – ko trūksta.
 **Papildyti** atveria pirmąjį nepilną punktą, o kai darbotvarkės dar nėra – jos įklijavimo langą.
 
 ### Po posėdžio: protokolas {#protokolas}
@@ -165,7 +165,7 @@ Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).
 
 | Skirtukas | Kas jame |
 |---|---|
-| **Darbotvarkė** | Klausimai su būsena; čia pridedami ir perrikiuojami klausimai, o mygtukas **Redaguoti** prie klausimo (telefone – meniu ⋯) atveria jo redagavimo langą neišeinant iš posėdžio |
+| **Darbotvarkė** | Klausimai su būsena, kuriuos galima [išskleisti ir pildyti](#klausimu-perziura); čia pridedami ir perrikiuojami klausimai, o mygtukas **Redaguoti** prie klausimo (telefone – meniu ⋯) atveria jo redagavimo langą neišeinant iš posėdžio |
 | **Dokumentai** | Tik VU SA darinių posėdžiams: su posėdžiu susieti dokumentų naršyklės dokumentai (nutarimai, protokolai) |
 | **Failai** | Posėdžio darbo failai SharePoint; viešai nerodomi (žr. [Įrašų failai](/visak/failai)) |
 | **Užduotys** | Posėdžio užduotys; skaičius rodo neatliktas |
@@ -197,9 +197,26 @@ Kiti **Veiksmai** veiksmai:
   be darbotvarkės. Siūlomi pastarųjų šešių mėnesių posėdžiai; senesnį posėdį galima atverti
   [posėdžių sąraše](app:/mano/meetings). Būsimi posėdžiai nesiūlomi.
 
+### Klausimų peržiūra ir pildymas darbotvarkėje {#klausimu-perziura}
+
+<ChangelogNote date="2026-12-28" title="Klausimai išskleidžiami darbotvarkėje">
+
+Anksčiau norint pamatyti ar pažymėti klausimo rezultatą reikėjo atverti kiekvieną klausimą.
+
+</ChangelogNote>
+
+Rodyklė klausimo eilutės gale jį išskleidžia: matyti balsai, svarstymo eigos ir studentų pozicijos pradžia. Kompiuteryje
+**Išskleisti visus** parodo visą darbotvarkę iš karto. Paspaudus klausimo pavadinimą, kaip ir anksčiau, atveriamas jo puslapis.
+
+Kas gali redaguoti klausimą, čia pat pažymi trūkstamą tipą, sprendimą ir studentų balsą. Atsakymai išsaugomi patys, o
+jau pažymėti keičiami paspaudus **Keisti**. Po posėdžio pirmas nepažymėtas klausimas būna išskleistas iš karto.
+
+Tekstai, nauda studentams, pastabos ir komentarai rašomi klausimo puslapyje. Ten pat keičiamas ir jau
+[patvirtintas](/visak/darbotvarkes-klausimai#kelias) klausimas.
+
 ### Darbotvarkės punktų pridėjimas
 
-Posėdžio puslapyje **Pridėti punktų** siūlo tris būdus: **Po vieną**, **Įklijuoti** (viena eilutė –
+Posėdžio puslapyje **Pridėti klausimų** siūlo tris būdus: **Po vieną**, **Įklijuoti** (viena eilutė –
 vienas punktas; numeracija ir laikas, pvz., „10.00–10.30“, atpažįstami) arba **Iš ankstesnio
 posėdžio** (paimami ankstesnio posėdžio punktai, kuriuos gali pataisyti). Nauji punktai pridedami
 darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje

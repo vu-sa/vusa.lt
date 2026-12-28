@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Actions\GetInstitutionMembers;
 use App\Actions\GetInstitutionSecretaries;
+use App\Actions\Meetings\GetAgendaHandoffRecipients;
+use App\Models\AgendaItemHandoff;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
@@ -11,6 +13,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Reservation;
 use App\Models\SupportRequest;
 use App\Models\User;
+use App\Services\Meetings\PendingAgendaItems;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -53,6 +56,7 @@ class CommentableMentionResolver
     {
         return $commentable instanceof Meeting
             || $commentable instanceof AgendaItem
+            || $commentable instanceof AgendaItemHandoff
             || $commentable instanceof Institution
             || $commentable instanceof Reservation
             || $commentable instanceof Duty
@@ -73,6 +77,7 @@ class CommentableMentionResolver
             $commentable instanceof AgendaItem => $commentable->meeting
                 ? $this->meetingUsers($commentable->meeting)
                 : collect(),
+            $commentable instanceof AgendaItemHandoff => $this->handoffUsers($commentable),
             $commentable instanceof Institution => $this->institutionUsers($commentable),
             // Current holders only: `$duty->users` is every person who ever held the seat.
             $commentable instanceof Duty => $commentable->current_users()->get(),
@@ -109,6 +114,22 @@ class CommentableMentionResolver
     {
         return GetInstitutionMembers::execute($institution)
             ->concat(GetInstitutionSecretaries::execute($institution))
+            ->values();
+    }
+
+    /**
+     * Those who record for either body, and whoever confirmed the item.
+     *
+     * @return Collection<int, User>
+     */
+    private function handoffUsers(AgendaItemHandoff $handoff): Collection
+    {
+        $origin = app(PendingAgendaItems::class)->sourceInstitution($handoff->originItem, $handoff->institution_id);
+
+        return collect([$origin, $handoff->institution])->filter()
+            ->flatMap(fn (Institution $institution): Collection => GetAgendaHandoffRecipients::execute($institution))
+            ->push($handoff->originItem->confirmedBy)
+            ->filter()
             ->values();
     }
 

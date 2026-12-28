@@ -1,7 +1,5 @@
 <template>
   <RecordPage
-    v-model:section="section"
-    section-query-key="tab"
     :history-subject="isRedacted ? undefined : { type: 'agendaItem', id: agendaItem.id }"
     :title="displayTitle"
     title-voice="sentence"
@@ -9,11 +7,9 @@
     :eyebrow="eyebrowLabel"
     :eyebrow-icon
     :eyebrow-class
-    :status="!isRedacted && isVoting ? status : undefined"
-    :facts="recordFacts"
+    :status="statusShown ? status : undefined"
     facts-density="compact"
     :sections
-    :primary-action
     :next-actions
     :fill-actions
     actions-placement="content"
@@ -30,8 +26,9 @@
       />
     </template>
 
-    <template v-if="canUpdate && form.type && !isRedacted" #eyebrow-action>
+    <template v-if="!readOnly && !isRedacted" #eyebrow-action>
       <button
+        v-if="canUpdate && form.type"
         type="button"
         :class="inlineIconButtonClass"
         :aria-label="$t('meetings.item.change_type')"
@@ -41,13 +38,16 @@
       >
         <PenLine class="size-3.5" aria-hidden="true" />
       </button>
+      <!-- Beside the eyebrow, where coming and going moves nothing under the reader's finger. -->
+      <AgendaItemSaveStatus v-if="canUpdate" :status="saveStatus" @retry="saveThen(() => {})" />
+      <LiveUpdateMark :change :waiting />
     </template>
 
     <template #subtitle>
       <span class="flex flex-wrap items-center gap-y-1 text-sm text-muted-foreground *:inline-flex *:items-center *:not-last:after:mx-2 *:not-last:after:content-['·']">
-        <span v-if="institutions.length" class="flex-wrap gap-x-1.5 gap-y-1" data-slot="agenda-item-institutions">
+        <span v-if="institutions.length" class="inline!" data-slot="agenda-item-institutions">
           <template v-for="(institution, index) in institutions" :key="institution.id">
-            <span v-if="index > 0" aria-hidden="true">,</span>
+            <span v-if="index > 0">, </span>
             <span v-if="readOnly" class="text-foreground">{{ institution.name }}</span>
             <Link v-else :href="route('institutions.show', institution.id)" :class="SUBTLE_LINK_CLASS">
               {{ institution.name }}
@@ -59,225 +59,76 @@
             {{ meetingLabel || $t('Posėdis') }}
           </Link>
         </span>
-        <span v-if="canUpdate && saveStatus !== 'idle'" aria-live="polite" data-slot="save-status">
-          <span v-if="saveStatus === 'saving'" class="inline-flex items-center gap-1.5">
-            <Loader2 class="size-3.5 animate-spin" />{{ $t('common.saving') }}
-          </span>
-          <span v-else-if="saveStatus === 'dirty'" class="inline-flex items-center gap-1.5 text-status-attention">
-            <span class="size-1.5 bg-status-attention" />{{ $t('Neišsaugota') }}
-          </span>
-          <span v-else-if="saveStatus === 'saved'" class="inline-flex items-center gap-1.5 text-status-success">
-            <Check class="size-3.5" />{{ $t('Įrašyta') }}
-          </span>
-        </span>
-        <span v-else-if="!canUpdate">{{ $t('meetings.item.view_only') }}</span>
+        <span v-if="!canUpdate">{{ $t('meetings.item.view_only') }}</span>
       </span>
     </template>
 
-    <template v-if="canUpdate && readyToConfirm" #actions>
-      <Button
-        variant="outline"
-        voice="sentence"
-        data-testid="agenda-item-edit"
-        @click="handleRecordAction('edit')"
-      >
+    <!-- Neutral on purpose: recording and confirming happen on the page, this opens the rest. -->
+    <template v-if="canUpdate" #actions>
+      <Button variant="outline" voice="sentence" data-testid="agenda-item-edit" @click="handleRecordAction('edit')">
         <PenLine class="size-4" aria-hidden="true" />
-        {{ $t('meetings.item.edit') }}
+        {{ $t('common.edit') }}
       </Button>
-    </template>
-
-    <template v-if="canUpdate && !isDesktop && !isRedacted" #next-actions>
-      <Button v-bind="NOTES_BUTTON" @click="notesOpen = true">
-        <NotebookPen class="size-4" />
+      <Button v-if="!isDesktop && !isRedacted" variant="outline" voice="sentence" @click="notesOpen = true">
+        <NotebookPen class="size-4" aria-hidden="true" />
         {{ $t('meetings.item.notes') }}
       </Button>
-    </template>
-
-    <template v-if="readyToConfirm" #alert>
-      <RecordAlert
-        :icon="BadgeCheck"
-        :title="$t(confirmation?.passes_to.length ? 'agenda_confirmation.item_alert_pass_title' : 'agenda_confirmation.item_alert_title')"
-        data-testid="agenda-item-confirm-alert"
-      >
-        <template v-if="confirmAlertBody" #default>
-          {{ confirmAlertBody }}
-        </template>
-        <template #actions>
-          <Button
-            variant="brand"
-            class="max-sm:w-full"
-            :disabled="confirming || (confirmationQueued && form.processing)"
-            data-testid="agenda-item-confirm-top"
-            @click="confirmItem"
-          >
-            <Loader2 v-if="confirming || (confirmationQueued && form.processing)" class="size-4 animate-spin" aria-hidden="true" />
-            <BadgeCheck v-else class="size-4" aria-hidden="true" />
-            {{ $t(confirmation?.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
-          </Button>
-        </template>
-      </RecordAlert>
-    </template>
-
-    <template #fact-people>
-      <LabelledUsersFact :label="$t('Atstovauja')" :popover-title="$t('Atstovai')" :users="representatives" />
-    </template>
-
-    <template #fact-visibility>
-      <div class="flex items-center gap-2">
-        <component :is="shownPublicly ? Eye : EyeOff" :class="['size-4 shrink-0', shownPublicly ? 'text-status-success' : 'text-muted-foreground']" aria-hidden="true" />
-        <a
-          v-if="shownPublicly && publicVisibility.url"
-          :href="publicVisibility.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground"
-        >
-          {{ meetingVisibilityLabel(publicVisibility) }}
-          <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
-        </a>
-        <span v-else-if="isRedacted || isPrivate" class="min-w-0 text-muted-foreground">{{ $t('meetings.privacy.internal_only') }}</span>
-        <span v-else class="min-w-0 text-muted-foreground">{{ meetingVisibilityLabel(publicVisibility) }}</span>
-        <div v-if="(canUpdate && !alwaysPrivate) || !isRedacted" class="-my-1 flex shrink-0 items-center gap-0.5">
-          <SpotlightPopover
-            v-if="canUpdate && !alwaysPrivate"
-            :title="$t('meetings.privacy.spotlight_title')"
-            :description="$t('meetings.privacy.spotlight_body')"
-            :is-dismissed="privacySpotlight.isDismissed.value"
-            @dismiss="privacySpotlight.dismiss"
-          >
-            <button
-              type="button"
-              :class="inlineIconButtonClass"
-              :aria-label="$t('meetings.item.edit_visibility')"
-              :title="$t('meetings.item.edit_visibility')"
-              data-testid="agenda-item-edit-visibility"
-              @click="openPrivacyEditor"
-            >
-              <PenLine class="size-3.5" aria-hidden="true" />
-            </button>
-          </SpotlightPopover>
-          <button
-            v-if="!isRedacted"
-            type="button"
-            :class="inlineIconButtonClass"
-            :aria-label="$t('meetings.visibility.trigger')"
-            :title="$t('meetings.visibility.trigger')"
-            data-testid="agenda-item-visibility-explain"
-            @click="showVisibilityDialog = true"
-          >
-            <CircleHelp class="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-      <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private />
     </template>
 
     <template #item>
       <p v-if="isRedacted" class="text-sm text-muted-foreground" data-testid="agenda-item-private-placeholder">
         {{ $t('meetings.privacy.placeholder') }}
       </p>
-      <div v-else class="space-y-10">
-        <AgendaItemBody
-          :form
-          :editable="canUpdate"
-          :requires-student-perspective
-          @manage-votes="votesSheetOpen = true" />
-
-        <OverviewSection
-          v-if="requiresStudentPerspective && !replacesField('student_position')"
-          :empty="!studentPositionText"
-          :empty-text="$t('meetings.item.student_position_empty')"
-          :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'), MessageSquareQuote)"
-          variant="home"
-          :title="$t('meetings.item.student_position')"
-          :icon="MessageSquareQuote"
-        >
-          <p v-if="studentPositionText" class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground">
-            {{ studentPositionText }}
-          </p>
+      <div v-else ref="itemContent" class="space-y-8 sm:space-y-10">
+        <OverviewSection v-if="canUpdate && !form.type" id="agenda-item-type" variant="home" content-ruled :title="$t('meetings.item.type')" :icon="Shapes">
+          <AgendaItemTypeChoices :form :allowed-types="templateSchema?.types" @chosen="playTypeChoice" />
         </OverviewSection>
 
-        <OverviewSection
-          v-for="group in templateGroups"
-          :key="group.key"
-          :empty="!group.fields.length"
-          :empty-text="group.expected ? $t('agenda_templates.ui.reasoning_hint') : $t('agenda_templates.ui.group_empty')"
-          :empty-action="templateFillAction('reasoning', $t('agenda_templates.ui.group_fill'), group.icon)"
-          variant="home"
-          :title="group.label"
-          :icon="group.icon"
-          :data-testid="`agenda-item-template-group-${group.key}`"
-        >
-          <dl class="max-w-prose space-y-4">
-            <div v-for="field in group.fields" :key="field.key">
-              <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {{ field.label }}
-              </dt>
-              <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground">
-                {{ field.value }}
-              </dd>
-            </div>
-          </dl>
-        </OverviewSection>
-
-        <OverviewSection
-          v-if="templateSchema && templateFacts.some(fact => fact.value)"
-          variant="home"
-          :title="templateSchema.label"
-          :icon="ClipboardList"
-          data-testid="agenda-item-template-facts"
-        >
-          <template v-if="canUpdate" #actions>
-            <SectionHeaderAction :icon="PenLine" :label="$t('common.edit')" @click="editTemplateFacts" />
-          </template>
-          <dl class="divide-y divide-border text-sm">
-            <div v-for="fact in templateFacts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
-              <dt class="text-muted-foreground">
-                {{ fact.label }}
-              </dt>
-              <dd class="min-w-0 break-words font-medium text-foreground">
-                {{ fact.value ?? '—' }}
-              </dd>
-            </div>
-          </dl>
-        </OverviewSection>
-
-        <OverviewSection
-          v-if="!replacesField('description')"
-          :empty="!descriptionText"
-          :empty-text="$t('meetings.item.description_empty')"
-          :empty-action="fillAction('description', $t('meetings.item.description_add'), FileText)"
-          variant="home"
-          :title="$t('meetings.item.description')"
-          :icon="FileText"
-          data-testid="agenda-item-description"
-        >
-          <p v-if="descriptionText" class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground">
-            {{ descriptionText }}
-          </p>
-        </OverviewSection>
-
-        <!-- After everything it asks to look over. -->
-        <AgendaItemConfirmationRow
-          v-if="confirmation && (confirmation.confirmed_at || canUpdate)"
+        <AgendaItemJourney
+          v-if="hasJourney"
+          :here="journeyHere"
+          :handoff
           :confirmation
           :checks="confirmationChecks"
           :editable="canUpdate"
-          :quiet="readyToConfirm"
+          :refused
+          :shares-position
+          :open-thread="requestedThread"
           :processing="confirming || (confirmationQueued && form.processing)"
           @confirm="confirmItem"
           @undo="undoConfirmation"
         />
 
-        <!-- What is missing is offered after what is there; the steps stay above the tabs. -->
-        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
-      </div>
-    </template>
+        <AgendaItemBody
+          :guard="reopen"
+          :form
+          :editable="canUpdate"
+          :requires-student-perspective
+          @manage-votes="votesSheetOpen = true"
+          @unexpected-benefit="askForReason"
+        />
 
-    <template v-if="hasContextTab" #context>
-      <div class="space-y-10" data-slot="agenda-item-context">
-        <AgendaItemHandoffSections v-if="handoff?.from" :handoff part="from" />
-        <AgendaItemHandoffSections v-if="handoff?.to.length" :handoff part="to" />
+        <AgendaItemPosition
+          v-for="part in writtenParts"
+          :id="`agenda-item-${part.key}`"
+          :ref="element => setPart(part.key, element)"
+          :key="part.key"
+          :title="part.label"
+          :icon="part.icon"
+          :fields="part.fields"
+          :values="part.values"
+          :errors="part.errors"
+          :audience="part.audience"
+          :add-label="part.addLabel"
+          :editable="canUpdate"
+          :save-status
+          :counted="part.counted"
+          :guard="reopen"
+          :data-testid="`agenda-item-part-${part.key}`"
+          @change="part.write"
+          @writing="writing = $event"
+          @save="saveWritten"
+        />
 
         <OverviewSection
           v-for="former in formerTexts"
@@ -286,6 +137,7 @@
           variant="home"
           :title="former.label"
           :icon="former.icon"
+          data-related
           :data-testid="`agenda-item-former-${former.key}`"
         >
           <p class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground">
@@ -300,6 +152,7 @@
           content-ruled
           :title="$t('Susijusios problemos')"
           :icon="problemIcon"
+          data-related
           data-testid="agenda-item-problems"
         >
           <template v-if="canUpdate" #actions>
@@ -311,19 +164,32 @@
         <AgendaItemGoalsPanel
           v-if="goalsExperiment && goalLinks?.goals.length"
           v-model:sheet-open="goalSheetOpen"
+          data-related
           :agenda-item-id="agendaItem.id"
           :goal-links
         />
+
+        <!-- What is missing is offered after what is there. -->
+        <RecordNextActions layout="strip" only="additions" :fill="fillActions" />
       </div>
     </template>
 
-    <template v-if="canUpdate && isDesktop" #aside>
-      <div ref="desktopNotesTarget" />
+    <template v-if="isDesktop" #aside>
+      <div class="space-y-6">
+        <AgendaItemAbout v-bind="about" @edit-visibility="openPrivacyEditor" @explain="showVisibilityDialog = true" />
+        <div v-if="canUpdate" ref="desktopNotesTarget" />
+      </div>
     </template>
 
     <template v-if="showActivity" #activity>
       <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="hideComments" />
     </template>
+
+    <div v-if="!isDesktop" class="mt-12">
+      <AgendaItemAbout v-bind="about" @edit-visibility="openPrivacyEditor" @explain="showVisibilityDialog = true" />
+    </div>
+
+    <AgendaItemPublicVisibilityDialog v-if="!isRedacted" v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" :is-private />
 
     <AgendaItemSheetForm
       v-if="canUpdate"
@@ -333,6 +199,7 @@
       :focus-field="sheetFocusField"
       :form
       :save-then
+      :guard="reopen"
       :default-start-time="defaultStartTimeFromPreviousItem()"
       :meeting-start-time
       :requires-student-perspective
@@ -340,7 +207,6 @@
       :can-delete="abilities.delete"
       :order="agendaItem.order"
       :template-schema="convertingSchema ?? templateSchema"
-      :reasoning-expected
       @delete="deleteOpen = true"
     />
 
@@ -352,7 +218,7 @@
       :except="['goalLinks']"
     />
 
-    <!-- Goals pilot: deferred fetch stays mounted even before Kontekstas exists. -->
+    <!-- Goals pilot: the deferred fetch stays mounted while no goal is linked. -->
     <Deferred v-if="goalsExperiment && !isRedacted" data="goalLinks">
       <template #fallback>
         <span class="sr-only" />
@@ -374,7 +240,7 @@
       @change="changeTemplate"
     />
 
-    <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting :allowed-types="templateSchema?.types" />
+    <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting :allowed-types="templateSchema?.types" @chosen="playTypeMotion(null)" />
 
     <AgendaItemVotesSheetForm
       v-if="canUpdate"
@@ -383,6 +249,7 @@
       :updated-at="agendaItem.updated_at"
       :form
       :save-then
+      :guard="reopen"
     />
 
     <Sheet v-if="canUpdate && !isDesktop" v-model:open="notesOpen">
@@ -410,6 +277,17 @@
     />
 
     <ConfirmDialog
+      :open="reopening !== null"
+      :title="$t('agenda_confirmation.reopen_title')"
+      :description="$t('agenda_confirmation.reopen_body')"
+      :confirm-label="$t('agenda_confirmation.reopen')"
+      @update:open="value => { if (!value) reopening = null }"
+      @confirm="confirmReopening"
+    />
+
+    <UnsavedLeaveDialog :open="leaveBlocked" @stay="stay" @leave="leave" />
+
+    <ConfirmDialog
       v-model:open="deleteOpen"
       v-bind="deleteDialog(displayTitle, { irreversible: true, note: $t('meetings.item.delete_description') })"
       @confirm="deleteItem"
@@ -418,34 +296,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, useTemplateRef, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, provide, ref, useTemplateRef, watch, type Component, type ComponentPublicInstance } from 'vue';
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { BadgeCheck, Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
+import { CircleHelp, ClipboardList, Copy, FileText, Link2, ListChecks, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2 } from '@lucide/vue';
 
+import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
+import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
+import AgendaItemAbout from '@/Components/AgendaItems/AgendaItemAbout.vue';
+import AgendaItemPosition from '@/Components/AgendaItems/AgendaItemPosition.vue';
+import AgendaItemTypeChoices from '@/Components/AgendaItems/AgendaItemTypeChoices.vue';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
-import AgendaItemConfirmationRow, { type ConfirmationCheck } from '@/Components/AgendaItems/AgendaItemConfirmation.vue';
-import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
+import AgendaItemJourney, { type JourneyCheck } from '@/Components/AgendaItems/AgendaItemJourney.vue';
+import { useJourneyDate } from '@/Components/AgendaItems/journey';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
+import AgendaItemSaveStatus from '@/Components/AgendaItems/AgendaItemSaveStatus.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
-import { isTemplateFilled, optionLabel, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateField, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import { isTemplateFilled, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import { discussionField, positionField, type WrittenField } from '@/Components/AgendaItems/agendaItemTexts';
 import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes';
-import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import AgendaItemVotesSheetForm from '@/Components/AgendaItems/AgendaItemVotesSheetForm.vue';
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import UnsavedLeaveDialog from '@/Components/AgendaItems/UnsavedLeaveDialog.vue';
+import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import AgendaItemPublicVisibilityDialog from '@/Components/Meetings/AgendaItemPublicVisibilityDialog.vue';
-import { isShownPublicly, meetingVisibilityLabel, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
-import { ConfirmDialog, OverviewSection, RecordAlert, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
+import { isShownPublicly, type MeetingPublicVisibility } from '@/Components/Meetings/meetingPublicVisibility';
+import { ConfirmDialog, OverviewSection, RecordNextActions, SectionHeaderAction, type RecordNextAction } from '@/Components/Patterns';
 import { createOverviewStatusRegistry, OVERVIEW_STATUS_KEY } from '@/Components/Patterns/overviewStatus';
 import ProblemLinkSheet from '@/Components/Problems/ProblemLinkSheet.vue';
 import AgendaItemGoalsPanel from '@/Features/Admin/Goals/AgendaItemGoalsPanel.vue';
@@ -454,8 +337,10 @@ import ProblemSummaryList, { type ProblemSummary } from '@/Components/Problems/P
 import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
+import { agendaHandoffStatuses, agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
 import { getAgendaItemStatus, getOutcomeVotes, isVoteComplete } from '@/Composables/useAgendaItemStyling';
+import { useSaveBeforeLeaving } from '@/Composables/useSaveBeforeLeaving';
+import { useAgendaItemTypeMotion } from '@/Composables/useAgendaItemTypeMotion';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
@@ -538,24 +423,9 @@ provide(OVERVIEW_STATUS_KEY, createOverviewStatusRegistry());
 
 /** Underlined only: brand in header context would compete with the primary action. */
 const SUBTLE_LINK_CLASS = 'relative text-foreground underline decoration-foreground/40 decoration-1 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const NOTES_BUTTON = {
-  variant: 'outline',
-  size: 'sm',
-  voice: 'sentence',
-  class: 'pointer-coarse:h-11',
-} as const;
-
 const isDesktop = useAtLeast('lg');
 const canUpdate = computed(() => props.abilities.update);
-const privacySpotlight = useFeatureSpotlight('agenda-item-privacy-v1');
 
-const openPrivacyEditor = () => {
-  void privacySpotlight.dismiss();
-  sheetFocusField.value = 'privacy';
-  sheetOpen.value = true;
-};
-
-const section = ref('item');
 const sheetOpen = ref(false);
 const votesSheetOpen = ref(false);
 const notesOpen = ref(false);
@@ -573,35 +443,16 @@ watch(isDesktop, (desktop) => {
 const deleteOpen = ref(false);
 const problemSheetOpen = ref(false);
 const goalSheetOpen = ref(false);
-/** Adding the first problem or goal opens Kontekstas once the reload lands. */
-const revealContext = ref(false);
-const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | 'details' | 'reasoning' | null>(null);
+const sheetFocusField = ref<'description' | 'student_position' | 'time' | 'privacy' | 'details' | null>(null);
 const problemIcon = getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon;
 const goalIcon = getEntityTypeDefinition(ModelEnum.GOAL)?.icon;
 const commentIcon = getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare;
 
-const fillAction = (field: 'description' | 'student_position', label: string, icon: Component) => (canUpdate.value
-  ? {
-      label,
-      icon,
-      run: () => {
-        sheetFocusField.value = field;
-        sheetOpen.value = true;
-      },
-    }
-  : undefined);
-
-const templateFillAction = (field: 'details' | 'reasoning', label: string, icon: Component) => (canUpdate.value
-  ? {
-      label,
-      icon,
-      run: () => {
-        sheetFocusField.value = field;
-        sheetOpen.value = true;
-      },
-    }
-  : undefined);
-
+const openPrivacyEditor = () => openSheet('privacy');
+const openSheet = (field: typeof sheetFocusField.value = null) => {
+  sheetFocusField.value = field;
+  sheetOpen.value = true;
+};
 const convertingSchema = ref<AgendaTemplateSchema | null>(null);
 
 watch(sheetOpen, (open) => {
@@ -640,8 +491,16 @@ if (initialForm.template && initialForm.type === 'voting' && initialForm.votes.l
 }
 const form = useForm<AgendaItemFormData>(initialForm);
 
+/** A text is still being written: a save at every short pause would fill the history. */
+const writing = ref(false);
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
-const { saveStatus, saveThen } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
+const { saveStatus, saveThen, sendNow, hasPending, adoptServer } = useAgendaItemAutosave(form, props.agendaItem.id, () => (writing.value ? 2000 : 700), ['goalLinks']);
+
+const { change, waiting } = useLiveChanges(() => `records.agendaItem.${props.agendaItem.id}`);
+// A save in flight brings the newest item back itself.
+watch([() => props.agendaItem, () => form.processing], ([item, processing]) => {
+  if (!processing) adoptServer(item);
+});
 
 /** What the item may use: the body's templates, and its own even after the body's type drops it. */
 const offeredSchemas = computed<AgendaTemplateSchema[]>(() => {
@@ -655,34 +514,124 @@ const alwaysPrivate = computed(() => templateSchema.value?.always_private ?? fal
 const isTemplated = computed(() => templateSchema.value !== null);
 const isPrivate = computed(() => alwaysPrivate.value || form.is_private);
 const templateFilled = computed(() => !templateSchema.value || isTemplateFilled(templateSchema.value, form.template_data));
-const templateValue = (field: AgendaTemplateField) => {
-  const value = form.template_data?.[field.key]?.trim() || null;
-  return field.kind === 'select' ? optionLabel(field, value) : value;
-};
-const templateFacts = computed(() => (templateSchema.value
-  ? templateFieldGroups(templateSchema.value).identity.map(field => ({ key: field.key, label: field.label, value: templateValue(field) }))
-  : []));
+const templateGroups = computed(() => (templateSchema.value ? templateFieldGroups(templateSchema.value) : null));
 const replacesField = (field: string) => templateSchema.value?.replaces.includes(field) ?? false;
-const editTemplateFacts = () => {
-  sheetFocusField.value = 'details';
-  sheetOpen.value = true;
-};
+const missingDetails = computed(() => (templateGroups.value?.identity ?? [])
+  .filter(field => field.required && !form.template_data?.[field.key]?.trim()).map(field => field.label).join(', '));
 // Voting against or abstaining is what the coordinator most needs explained.
 const reasoningExpected = computed(() => {
   const vote = form.votes.find(candidate => candidate.is_main) ?? form.votes[0];
   return vote?.student_vote === 'negative' || vote?.student_vote === 'neutral';
 });
 
-// A reader without the data gets no sections: "not filled in" would be wrong for them.
-const templateGroups = computed(() => (templateSchema.value && (canUpdate.value || form.template_data)
-  ? templateFieldGroups(templateSchema.value).groups.map(({ key, fields }) => ({
-      key,
-      label: $t(`agenda_templates.groups.${key}`),
-      icon: key === 'student_position' ? MessageSquareQuote : FileText,
-      expected: key === 'student_position' && reasoningExpected.value,
-      fields: fields.map(field => ({ key: field.key, label: field.label, value: templateValue(field) })).filter(field => field.value),
-    }))
-  : []));
+const audience = computed(() => $t(shownPublicly.value ? 'meetings.record.visible_public' : 'meetings.privacy.internal_only'));
+const formErrors = computed(() => form.errors as Partial<Record<string, string>>);
+
+interface WrittenPart {
+  key: string;
+  label: string;
+  icon: Component;
+  fields: WrittenField[];
+  addLabel: string;
+  counted?: boolean;
+  /** The item's own text, not one of its template's. */
+  ordinary?: boolean;
+  values: AgendaTemplateData;
+  errors: Partial<Record<string, string>>;
+  audience?: string;
+  write: (key: string, value: string | null) => void;
+}
+
+/** The language each text is written in here: English only where that is all there is. Fixed, or clearing the text would switch it. */
+const writtenLocale = {
+  description: !form.description.lt && form.description.en ? 'en' : 'lt',
+  student_position: !form.student_position.lt && form.student_position.en ? 'en' : 'lt',
+} as const;
+const ordinaryPart = (key: string, field: 'description' | 'student_position', icon: Component, addLabel: string, definition: WrittenField): WrittenPart => {
+  const locale = writtenLocale[field];
+
+  return {
+    key,
+    label: definition.label,
+    icon,
+    addLabel,
+    ordinary: true,
+    fields: [definition],
+    values: { [field]: canUpdate.value ? form[field][locale] : form[field].lt || form[field].en },
+    errors: { [field]: formErrors.value[`${field}.${locale}`] },
+    audience: audience.value,
+    write: (_, value) => {
+      form[field] = { ...form[field], [locale]: value ?? '' };
+    },
+  };
+};
+
+/** What is written on the page itself: how it was discussed, then the students' position or the template's texts. */
+const writtenParts = computed<WrittenPart[]>(() => {
+  const values = form.template_data ?? {};
+  const context = { meeting: meeting.value, shownPublicly: shownPublicly.value, requiresStudentPerspective: props.requiresStudentPerspective };
+  const parts: WrittenPart[] = (templateGroups.value?.groups ?? []).map(({ key, fields }) => ({
+    key,
+    addLabel: $t('agenda_templates.ui.write'),
+    label: $t(`agenda_templates.groups.${key}`),
+    icon: key === 'student_position' ? MessageSquareQuote : FileText,
+    fields: key === 'student_position' && reasoningExpected.value && !fields.some(field => values[field.key]?.trim())
+      ? fields.map((field, index): WrittenField => (index === 0 ? { ...field, reminder: $t('agenda_templates.ui.reasoning_hint') } : field))
+      : fields,
+    counted: fields.length > 1,
+    values,
+    audience: audience.value,
+    errors: Object.fromEntries(fields.map(field => [field.key, formErrors.value[`template_data.${field.key}`]])),
+    write: (field, value) => {
+      form.template_data = { ...form.template_data, [field]: value };
+    },
+  }));
+
+  if (props.requiresStudentPerspective && !replacesField('student_position')) {
+    parts.unshift(ordinaryPart('student_position', 'student_position', MessageSquareQuote, $t('meetings.item.student_position_add'), positionField({ ...context, voted: isVoting.value && form.votes.some(vote => vote.student_vote), reasoningExpected: reasoningExpected.value })));
+  }
+  if (!replacesField('description')) {
+    parts.unshift(ordinaryPart('discussion', 'description', FileText, $t('meetings.item.description_add'), discussionField(context)));
+  }
+
+  const isWritten = (part: WrittenPart) => part.fields.some(field => part.values[field.key]?.trim());
+  // Until the type is chosen there is one thing to do, and a break has nothing to write about.
+  const invites = canUpdate.value && form.type !== null && form.type !== 'break';
+  // A reader is not told a text is missing: they may just not be given it.
+  const shown = invites ? parts : parts.filter(isWritten);
+  const [discussion, position] = ['discussion', 'student_position'].map(key => shown.find(part => part.key === key && part.ordinary));
+  if (!discussion || !position) return shown;
+
+  // Two short texts about one discussion read as one section.
+  return [{
+    ...discussion,
+    label: $t('meetings.item.discussion'),
+    fields: [...discussion.fields, ...position.fields],
+    values: { ...discussion.values, ...position.values },
+    errors: { ...discussion.errors, ...position.errors },
+    write: (key, value) => (key === 'student_position' ? position : discussion).write(key, value),
+  }, ...shown.filter(part => part !== discussion && part !== position)];
+});
+/** Where the students' view is written: a template's own section, or one row beside the discussion. */
+const position = computed(() => {
+  const part = writtenParts.value.find(({ key, fields }) => key === 'student_position' || fields.some(field => field.key === 'student_position'));
+  if (!part) return null;
+  const fields = part.key === 'student_position' ? part.fields : part.fields.filter(field => field.key === 'student_position');
+
+  return { part, written: fields.filter(field => part.values[field.key]?.trim()) };
+});
+
+const partSections = new Map<string, InstanceType<typeof AgendaItemPosition>>();
+const setPart = (key: string, element: Element | ComponentPublicInstance | null) => {
+  if (element) partSections.set(key, element as InstanceType<typeof AgendaItemPosition>);
+  else partSections.delete(key);
+};
+const writePart = (key: string, field?: string) => partSections.get(key)?.write(field);
+const saveWritten = async () => {
+  // Inertia notices the change through a watcher.
+  await nextTick();
+  saveThen(() => {});
+};
 
 /** The read view is Lithuanian, falling back to English; a templated title is built by the server on save. */
 const displayTitle = computed(() => {
@@ -703,34 +652,7 @@ const formerTexts = computed(() => (canUpdate.value
     ].filter(({ key, text }) => replacesField(key) && text)
   : []));
 
-const contextCount = computed(() => {
-  if (props.isRedacted) return 0;
-
-  return (props.handoff?.from ? 1 : 0)
-    + (props.handoff?.to.length ?? 0)
-    + formerTexts.value.length
-    + props.problems.length
-    + (props.goalsExperiment ? (props.goalLinks?.goals.length ?? 0) : 0);
-});
-const hasContextTab = computed(() => contextCount.value > 0);
-
-const sections = computed<RecordPageSection[]>(() => [
-  { value: 'item', label: $t('meetings.item.tab_item') },
-  ...(hasContextTab.value ? [{ value: 'context', label: $t('meetings.item.tab_context'), count: contextCount.value }] : []),
-]);
-
-watch([problemSheetOpen, goalSheetOpen], ([problemsOpen, goalsOpen]) => {
-  if (!problemsOpen && !goalsOpen && !hasContextTab.value) {
-    revealContext.value = false;
-  }
-});
-
-watch([hasContextTab, () => props.problems.length, () => props.goalLinks?.goals.length ?? 0], ([hasContext, problemCount, goalCount], [, prevProblems, prevGoals]) => {
-  if (revealContext.value && hasContext && (problemCount > (prevProblems ?? 0) || goalCount > (prevGoals ?? 0))) {
-    section.value = 'context';
-    revealContext.value = false;
-  }
-});
+const sections: RecordPageSection[] = [{ value: 'item', label: $t('meetings.item.tab_item'), hideHeading: true }];
 
 const isVoting = computed(() => form.type === 'voting');
 
@@ -739,6 +661,10 @@ const status = computed(() => agendaItemStatuses[getAgendaItemStatus({
   type: form.type,
   votes: form.votes.map(vote => ({ ...vote, id: vote.id ?? undefined })),
 }, props.requiresStudentPerspective)]);
+
+/** The journey already names the missing result, so an editor is not told twice. */
+const statusShown = computed(() => !props.isRedacted && isVoting.value
+  && !(canUpdate.value && hasJourney.value && !props.confirmation?.confirmed_at && status.value === agendaItemStatuses.no_vote && templateSchema.value));
 
 const eyebrowLabel = computed(() => {
   if (props.isRedacted) return undefined;
@@ -792,33 +718,50 @@ watch(() => props.agendaItem.id, () => {
   enterAgendaItem({ id: props.agendaItem.id, title: displayTitle.value }, currentPosition.value, meeting.value);
 }, { immediate: true });
 
-const recordFacts = computed<RecordFact[]>(() => {
-  if (props.isRedacted) {
-    return [
-      { key: 'visibility', label: $t('Matomumas'), plain: true },
-    ];
-  }
-
-  return [
-    ...(props.representatives.length ? [{ key: 'people', label: $t('Atstovai') }] : []),
-    // Only a question the reps raised says something; "—" on every other item was noise.
-    ...(form.brought_by_students
-      ? [{ key: 'raised-by', label: $t('meetings.item.raised_by'), icon: Users, value: $t('meetings.item.raised_by_students_fact') }]
-      : []),
-    { key: 'visibility', label: $t('Matomumas'), plain: true },
-  ];
-});
+const about = computed(() => ({
+  representatives: props.isRedacted ? [] : props.representatives,
+  raisedByStudents: !props.isRedacted && form.brought_by_students,
+  visibility: props.publicVisibility,
+  shownPublicly: shownPublicly.value,
+  internalOnly: Boolean(props.isRedacted) || isPrivate.value,
+  editable: canUpdate.value && !alwaysPrivate.value,
+  explained: !props.isRedacted,
+}));
 
 const requestedFocus = typeof window !== 'undefined'
   ? new URLSearchParams(window.location.search).get('focus')
   : null;
 
+/** The conversation with another institution a notification points at. */
+const requestedThread = typeof window !== 'undefined'
+  ? Number(new URLSearchParams(window.location.search).get('thread')) || null
+  : null;
+
 // The meeting's completion checklist links here with `?focus=type` to ask for a missing type.
 const typeDialogOpen = ref(canUpdate.value && requestedFocus === 'type');
 
-const openTypeDialog = () => {
-  typeDialogOpen.value = true;
+const reopening = ref<(() => void) | null>(null);
+/** An edit that takes the confirmation back hides the item from the next institution, so it is asked first. */
+const reopen = (change: () => void) => {
+  if (props.confirmation?.confirmed_at) reopening.value = change;
+  else change();
 };
+const confirmReopening = () => {
+  const change = reopening.value;
+  reopening.value = null;
+  change?.();
+};
+
+const itemContent = useTemplateRef<HTMLElement>('itemContent');
+const eyebrow = () => document.querySelector<HTMLElement>('[data-slot="record-eyebrow"]');
+const firstVoteButton = () => document.querySelector<HTMLElement>('#agenda-item-votes [data-row] [aria-pressed]');
+const playTypeMotion = useAgendaItemTypeMotion(() => itemContent.value, eyebrow);
+/** The tapped button is gone afterwards, so focus goes to the next thing to do. */
+const playTypeChoice = (button: HTMLElement) => playTypeMotion(button, () => firstVoteButton() ?? eyebrow()?.querySelector<HTMLElement>('button'));
+
+const openTypeDialog = () => reopen(() => {
+  typeDialogOpen.value = true;
+});
 
 const confirming = ref(false);
 const confirmationQueued = ref(false);
@@ -846,38 +789,60 @@ const saveThenVisit = (visit: () => void) => {
 const confirmItem = () => saveThenVisit(() => router.post(route('agendaItems.confirmation.store', props.agendaItem.id), {}, confirmationVisit));
 const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaItems.confirmation.destroy', props.agendaItem.id), confirmationVisit));
 
-const scrollToVotes = () => document.getElementById('agenda-item-votes')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-const confirmationChecks = computed<ConfirmationCheck[]>(() => {
+const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+const goToVotes = () => {
+  scrollTo('agenda-item-votes');
+  firstVoteButton()?.focus({ preventScroll: true });
+};
+const confirmationChecks = computed<JourneyCheck[]>(() => {
   if (!templateSchema.value) return [];
   const outcomeVotes = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision, student_vote, student_benefit }) => ({ is_main, decision, student_vote, student_benefit })) });
 
   return [
-    { key: 'details', label: templateFacts.value.map(fact => fact.label).join(', '), done: templateFilled.value, run: editTemplateFacts },
-    ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, run: openTypeDialog }]),
+    { key: 'details', label: missingDetails.value, done: templateFilled.value, run: () => openSheet('details') },
+    ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, run: () => scrollTo('agenda-item-type') }]),
     ...(isVoting.value
-      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: scrollToVotes }]
+      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: goToVotes }]
       : []),
-    ...templateGroups.value.map(group => ({
-      key: group.key,
-      label: group.label,
-      done: group.fields.length > 0,
-      optional: true,
-      run: () => templateFillAction('reasoning', '', group.icon)?.run(),
-    })),
+    ...writtenParts.value.map(({ key, label, fields, values }) => {
+      const written = fields.filter(field => values[field.key]?.trim()).length;
+
+      return { key, label: fields.length > 1 ? `${label} ${written} / ${fields.length}` : label, done: written === fields.length, optional: true, run: () => writePart(key) };
+    }),
   ];
 });
 
 const readyToConfirm = computed(() => !props.isRedacted && canUpdate.value && Boolean(props.confirmation?.ready && !props.confirmation.confirmed_at));
-const confirmAlertBody = computed(() => (props.confirmation?.passes_to.length
-  ? $t('agenda_confirmation.item_alert_pass_body', { institutions: props.confirmation.passes_to.join(', ') })
-  : null));
+/** Read from the form, so a tap answers before it is saved. */
+const refused = computed(() => getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) })
+  .some(({ decision }) => decision && decision !== 'positive'));
+const sharesPosition = computed(() => Boolean(position.value?.written.some(field => field.shared || !form.template)));
+
+const hasJourney = computed(() => Boolean(props.confirmation && (props.confirmation.confirmed_at || canUpdate.value)) || Boolean(props.handoff?.from || props.handoff?.to.length));
+const journeyDate = useJourneyDate();
+const journeyHere = computed(() => {
+  const { confirmation } = props;
+  const institution = institutions.value.map(({ name }) => name).join(', ');
+  if (confirmation && !confirmation.confirmed_at) return { institution, status: agendaHandoffStatuses.unconfirmed };
+
+  const decisions = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) }).map(({ decision }) => decision);
+  const [first] = decisions;
+  const decided = decisions.every(decision => decision === first) && first
+    ? { positive: agendaItemStatuses.decision_positive, negative: agendaItemStatuses.decision_negative, neutral: agendaItemStatuses.neutral_decided }[first]
+    : agendaItemStatuses.mixed;
+
+  return {
+    institution,
+    status: decisions.length && decisions.every(Boolean) ? decided : undefined,
+    detail: confirmation?.confirmed_at
+      ? $t('agenda_confirmation.confirmed_by', { name: confirmation.confirmed_by ?? '', date: journeyDate(confirmation.confirmed_at) })
+      : null,
+  };
+});
 
 const nextActions = computed<RecordNextAction[]>(() => [
-  ...(canUpdate.value && !templateFilled.value
-    ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
-    : []),
-  ...(canUpdate.value && !form.type
-    ? [{ key: 'change-type', label: $t('common.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
+  ...(canUpdate.value && !templateFilled.value && !hasJourney.value
+    ? [{ key: 'fill-details', label: $t('agenda_confirmation.fill_details', { fields: missingDetails.value }), icon: ListChecks, attention: true, run: () => openSheet('details') }]
     : []),
 ]);
 
@@ -892,7 +857,6 @@ const fillActions = computed<RecordNextAction[]>(() => {
           icon: problemIcon,
           run: () => {
             problemSheetOpen.value = true;
-            revealContext.value = true;
           },
         }]
       : []),
@@ -903,7 +867,6 @@ const fillActions = computed<RecordNextAction[]>(() => {
           icon: goalIcon,
           run: () => {
             goalSheetOpen.value = true;
-            revealContext.value = true;
           },
         }]
       : []),
@@ -918,10 +881,6 @@ const fillActions = computed<RecordNextAction[]>(() => {
   ];
 });
 
-const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value && !readyToConfirm.value
-  ? { key: 'edit', label: $t('meetings.item.edit'), icon: PenLine }
-  : undefined));
-
 const overflowActions = computed<RecordAction[]>(() => [
   ...(canUpdate.value && offeredSchemas.value.length > 0
     ? [{ key: 'change-template', group: 'change' as const, label: $t('agenda_templates.ui.change'), icon: ClipboardList }]
@@ -933,9 +892,22 @@ const overflowActions = computed<RecordAction[]>(() => [
 const toasts = useToasts();
 const { copy: copyUrl } = useClipboard({ legacy: true });
 
+const askForReason = () => {
+  const target = position.value;
+  if (!target || target.written.length) return;
+
+  toasts.showToast('info', $t('voting.unexpected_benefit.saved'), {
+    description: $t('voting.unexpected_benefit.explain'),
+    duration: 10_000,
+    action: {
+      label: $t('voting.unexpected_benefit.write'),
+      onClick: () => writePart(target.part.key, 'student_position'),
+    },
+  });
+};
+
 const handleRecordAction = (action: string) => {
   if (action === 'edit') {
-    void privacySpotlight.dismiss();
     sheetOpen.value = true;
   }
   else if (action === 'copy-link') {
@@ -958,8 +930,7 @@ const nextTemplate = ref<string | null>(null);
 const startConversion = (template: string) => {
   // The sheet commits the template with its first save; cancelling leaves the item as it was.
   convertingSchema.value = offeredSchemas.value.find(schema => schema.key === template) ?? null;
-  sheetFocusField.value = 'details';
-  sheetOpen.value = true;
+  openSheet('details');
 };
 
 const changeTemplate = (template: string | null) => {
@@ -992,50 +963,22 @@ const deleteItem = () => {
   router.delete(route('agendaItems.destroy', props.agendaItem.id));
 };
 
-/**
- * Every way off the page — ‹ ›, breadcrumbs, the shell — waits for a pending tap to be saved,
- * so an answer given just before leaving is never lost.
- */
-let leaving = false;
-const stopGuard = router.on('before', (event) => {
-  const { visit } = event.detail;
-  if (leaving || !canUpdate.value || visit.method !== 'get' || visit.prefetch) {
-    return;
-  }
-  if (!form.isDirty && !form.processing) {
-    return;
-  }
+const { blocked: leaveBlocked, leave, stay } = useSaveBeforeLeaving(() => (canUpdate.value ? [{ hasPending, saveThen, sendNow }] : []));
 
-  event.preventDefault();
-  saveThen(() => {
-    leaving = true;
-    router.visit(visit.url.href);
-  });
-});
-onUnmounted(stopGuard);
-
-const CONTEXT_HASH_PREFIXES = ['agenda-item-handoff-', 'agenda-item-former-', 'agenda-item-problems', 'agenda-item-goals'];
-const pendingContextTarget = ref<string | null>(null);
-
-const openContextTarget = (elementId: string | null) => {
-  if (!hasContextTab.value) {
-    pendingContextTarget.value = elementId ?? '';
-    return;
-  }
-  section.value = 'context';
-  pendingContextTarget.value = null;
-  if (elementId) {
-    void nextTick(() => {
-      document.getElementById(elementId)?.scrollIntoView?.({ block: 'center' });
-    });
+/** Parts that used to sit under a Kontekstas tab; sent links still name it. */
+const RELATED_TARGETS: Record<string, string> = { problems: 'agenda-item-problems', goals: 'agenda-item-goals' };
+const RELATED_IDS = ['agenda-item-former-', 'agenda-item-problems', 'agenda-item-goals'];
+const pendingTarget = ref<string | null>(null);
+const showPendingTarget = async () => {
+  await nextTick();
+  const element = pendingTarget.value && document.querySelector(pendingTarget.value);
+  if (element) {
+    element.scrollIntoView?.({ block: 'center' });
+    pendingTarget.value = null;
   }
 };
-
-watch(hasContextTab, (available) => {
-  if (available && pendingContextTarget.value !== null) {
-    openContextTarget(pendingContextTarget.value || null);
-  }
-});
+// Goals arrive after the page.
+watch(() => props.goalLinks, showPendingTarget);
 
 onMounted(() => {
   const url = new URL(window.location.href);
@@ -1046,39 +989,20 @@ onMounted(() => {
   }
 
   if (requestedFocus === 'details' && canUpdate.value && !templateFilled.value) {
-    sheetFocusField.value = 'details';
-    sheetOpen.value = true;
+    openSheet('details');
     return;
   }
 
-  const itemFocusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-confirmation' }[requestedFocus ?? ''];
+  const itemFocusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-journey', handoff: 'agenda-item-journey' }[requestedFocus ?? ''];
   if (itemFocusTarget) {
-    section.value = 'item';
-    void nextTick(() => {
-      document.getElementById(itemFocusTarget)?.scrollIntoView?.({ block: 'center' });
-    });
-    return;
+    pendingTarget.value = `#${itemFocusTarget}`;
   }
-
-  if (requestedFocus === 'context' || requestedFocus === 'handoff' || requestedFocus === 'problems' || requestedFocus === 'goals') {
-    const contextTarget = {
-      context: null,
-      handoff: props.handoff?.from ? 'agenda-item-handoff-from' : 'agenda-item-handoff-to',
-      problems: 'agenda-item-problems',
-      goals: 'agenda-item-goals',
-    }[requestedFocus];
-    openContextTarget(contextTarget);
-    return;
+  else {
+    const hashId = url.hash.replace(/^#/, '');
+    const related = RELATED_TARGETS[requestedFocus ?? ''] ?? (RELATED_IDS.some(prefix => hashId.startsWith(prefix)) ? hashId : null);
+    if (related) pendingTarget.value = `#${CSS.escape(related)}`;
+    else if (requestedFocus === 'context' || url.searchParams.get('tab') === 'context') pendingTarget.value = '[data-related]';
   }
-
-  const hashId = url.hash.replace(/^#/, '');
-  if (hashId && CONTEXT_HASH_PREFIXES.some(prefix => hashId.startsWith(prefix))) {
-    openContextTarget(hashId);
-    return;
-  }
-
-  if (url.searchParams.get('tab') === 'context' && !hasContextTab.value) {
-    pendingContextTarget.value = '';
-  }
+  void showPendingTarget();
 });
 </script>

@@ -1,10 +1,12 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
+  - tests/Feature/Meetings/AgendaItemHandoffThreadTest.php
+  - tests/Feature/Meetings/ShowPendingAgendaItemTest.php
   - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
   - tests/Feature/Meetings/AgendaItemTemplateTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
@@ -34,6 +36,9 @@ tests:
   - tests/Unit/Services/MeetingCompletionServiceTest.php
   - resources/js/Composables/__tests__/useAgendaItemStyling.test.ts
   - resources/js/Composables/__tests__/useAgendaItemAutosave.test.ts
+  - resources/js/Composables/__tests__/useSaveBeforeLeaving.component.test.ts
+  - resources/js/Components/AgendaItems/__tests__/agendaItemTexts.component.test.ts
+  - tests/Browser/AgendaItemMeetingEditTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemBody.component.test.ts
   - resources/js/Components/AgendaItems/__tests__/AgendaItemVotes.component.test.ts
   - resources/js/Components/AgendaItems/__tests__/AgendaItemVotesSheetForm.component.test.ts
@@ -66,36 +71,51 @@ savo puslapį `/mano/agendaItems/{id}`.
 
 ## Kaip tai veikia
 
-Klausimo puslapyje iš karto rodomi balsavimai, studentų pozicija ir aprašymas. Kai klausimas turi
-ankstesnių svarstymų, perdavimų, susijusių problemų ar tikslų, jie pateikiami atskirame skirtuke
-**Kontekstas**, o pagrindinis turinys – skirtuke **Klausimas**. Jei klausimas paruoštas patvirtinti,
-tai rodoma puslapio viršuje kartu su mygtuku.
+Klausimo puslapyje viskas pateikiama iš eilės: **Klausimo kelias** (jei klausimą reikia patvirtinti ar jis
+perduotas kitai institucijai), **Rezultatas**, **Svarstymas** (svarstymo eiga ir studentų pozicija), susijusios
+problemos ir tikslai, komentarai. Kol nepažymėtas tipas, klausiama tik jo. Dalyje **Apie klausimą** nurodyta, kas atstovauja, kas klausimą mato ir ar jį iškėlė
+studentai.
 
-Neužpildyti papildomi laukai (aprašymas, studentų pozicija, susijusios problemos, tikslai ar
-komentarai) pridedami mygtukais klausimo puslapio apačioje (pvz., **Pridėti aprašymą**, **Susieti
-problemą**, **Pridėti komentarą**). Kas klausimo redaguoti negali, jų nemato. Susiję tikslai matomi
+Balsai, svarstymo eiga ir studentų pozicija pildomi tame pačiame puslapyje ir išsaugomi patys. Mygtuku **Redaguoti**
+keičiami pavadinimas, tipas, laikas, matomumas ir vertimai. Tipą ir balsus galima pažymėti ir
+[posėdžio darbotvarkėje](/visak/posedziai#klausimu-perziura).
+
+Jei išsaugoti nepavyksta, atsakymas lieka ekrane su žyma **Neišsaugota** ir mygtuku **Bandyti dar kartą**. Einant iš
+puslapio tada paklausiama, ar likti, ar **Išeiti neišsaugojus**.
+
+<ChangelogNote date="2026-12-28" title="Vienas klausimo puslapis be skirtukų">
+
+Skirtuko **Kontekstas** nebėra: ankstesni svarstymai matomi dalyje **Klausimo kelias**, o problemos ir tikslai –
+po svarstymo.
+
+</ChangelogNote>
+
+Neužpildytos papildomos dalys (susijusios problemos, tikslai ar
+komentarai) pridedamos mygtukais klausimo puslapio apačioje (pvz., **Susieti
+problemą**, **Pridėti komentarą**). Komentuoti gali visi, kam klausimo puslapis rodomas ne tik kaip viešo posėdžio
+dalis, o kitas dalis pildo tie, kas klausimą gali redaguoti. Susiję tikslai matomi
 tik bandomojoje tikslų funkcijoje.
 
 ### Matomumas: Rodoma tik ViSAK {#matomumas}
 
-Klausimo puslapio kortelėje **Matomumas** spaudžiant klaustuko mygtuką atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su aprašymu, o balsavimų pastabos viešai neperduodamos.
+Klausimo puslapio dalyje **Apie klausimą**, prie **Matomumas** spaudžiant klaustuko mygtuką, atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su svarstymo eiga, o balsavimų pastabos viešai neperduodamos.
 
 Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Kuriant posėdį ar
 pridedant klausimų, klausimas pažymimas spynos mygtuku eilutėje; įklijuojant sąrašą vienas pažymėjimas
-galioja visiems klausimams. Jau sukurto klausimo matomumas keičiamas per **Redaguoti punktą** (arba matomumo kortelėje): įjungiama parinktis
-**Nerodyti punkto turinio viešai** ir, jei reikia, įrašomas **Viešas pavadinimas**.
+galioja visiems klausimams. Jau sukurto klausimo matomumas keičiamas per **Redaguoti** (arba pieštuku prie **Matomumas**): įjungiama parinktis
+**Nerodyti klausimo turinio viešai** ir, jei reikia, įrašomas **Viešas pavadinimas**.
 Peržiūra parodo, kaip atrodys vieša eilutė. Išskleidus **Kas matys klausimą?**, pateikiamas prieigos
 paaiškinimas.
 
 Viešai lieka klausimo numeris ir įrašytas viešas pavadinimas; matomumo žyma nerodoma.
-Jei jo nėra, pavadinimas yra **Nerodoma**. Originalus pavadinimas, aprašymas, studentų pozicija,
+Jei jo nėra, pavadinimas yra **Nerodoma**. Originalus pavadinimas, svarstymo eiga, studentų pozicija,
 laikas, tipas, balsavimai, pastabos ir užpildymo duomenys viešai nerodomi. Tai galioja ir
 prisijungusio nario apsilankymui viešoje svetainėje. Vieši posėdžio rodikliai neįtraukia tokių
 klausimų balsavimų.
 
 Jei posėdis dar neviešas, jo puslapyje prieiga nepasikeičia. Šią parinktį vis tiek verta įjungti
 vidaus darbui skirtiems klausimams: institucijos tipas vėliau gali leisti viešinti posėdžius
-arba posėdis gali būti susietas su viešu kalendoriaus renginiu. Parinktis saugo punkto turinį
+arba posėdis gali būti susietas su viešu kalendoriaus renginiu. Parinktis saugo klausimo turinį
 ir tokiais atvejais. Svarbu saugoti tik darbui būtiną asmeninę informaciją.
 
 Visą klausimą Mano VU SA ir toliau gali skaityti institucijos nariai, turintys prieigą pagal
@@ -118,8 +138,8 @@ Redagavimo lange rodomas prieigos paaiškinimas ir viešos eilutės peržiūra.
 
 ### Klausimo tipas {#tipai}
 
-Kiekvienam klausimui pažymimas tipas per **Pasirinkti tipą** arba **Redaguoti punktą**; kol jis
-nepažymėtas, klausimas laikomas nepilnu.
+Kol tipas nepažymėtas, klausimas laikomas nepilnu, o jo puslapis prasideda tipo pasirinkimu. Vėliau tipas
+keičiamas pieštuku virš pavadinimo arba per **Redaguoti**.
 
 | Tipas | Kada | Reikia balsavimo? |
 |---|---|---|
@@ -145,7 +165,8 @@ Klausimas gali turėti kelis balsavimus (pvz., dėl atskirų pataisų). Vieną j
 **pagrindiniu** – tada klausimo būsena nustatoma tik pagal jį. Jei pagrindinio nėra, būsena
 nustatoma pagal visus balsavimus: kai jų rezultatas vienodas, rodomas tas rezultatas, o kai
 skiriasi – **Skirtingi rezultatai**. Pagrindinis nebūtinas ir pats neparenkamas. Balsavimų tvarka,
-pavadinimai ir pagrindinis (paspaudus dar kartą – atžymimas) keičiami lange **Tvarkyti balsavimus**.
+pavadinimai ir pagrindinis (paspaudus dar kartą – atžymimas) keičiami lange **Tvarkyti balsavimus**. Kol balsavimas vienas, šis
+veiksmas ir **Pridėti balsavimą** yra dalies **Rezultatas** meniu **⋯**.
 
 <ChangelogNote date="2026-10-20" title="Pagrindinis balsavimas nebūtinas">
 
@@ -168,6 +189,11 @@ sprendimą ir studentų balsą. Jis išsijungia pats, jei kuris nors iš jų pak
 **Nauda studentams** yra atstovų vertinimas. Jei abejojama, laukas paliekamas tuščias, o **Neutralu**
 reiškia, kad sprendimas įvertintas kaip nei naudingas, nei žalingas. Tuščias laukas klausimo
 užpildymui įtakos neturi ir skaitantiems nerodomas.
+
+Kai atsakymas nesiderina su rezultatu, pavyzdžiui, studentai nepritarė, klausimas priimtas, o žymima
+**Palanku**, jo mygtukas rodomas punktyru. Paspaudus pirmą kartą klausiama, ar tikrai, ir niekas neišsaugoma;
+paspaudus antrą kartą atsakymas pažymimas. Jei studentų pozicija dar neįrašyta, siūloma ją parašyti, kad vėliau
+būtų aišku, kodėl studentai taip vertino.
 
 <ChangelogNote date="2026-12-27" title="Nauda studentams neprivaloma">
 
@@ -198,10 +224,10 @@ darbotvarkėje rodoma **Trūksta šablono laukų**.
 Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati taisyklė taikoma posėdžio
 [būsenai](/visak/posedziai#busena), užpildymo užduočiai ir sąrašo filtrui **Užpildymo būsena**.
 
-### Klausimo būsena
+### Klausimo būsena {#klausimo-busena}
 
-Kai tipas yra **Klausimas su balsavimu**, rodomas rezultatas: **Studentų pozicija priimta** (studentų
-balsas sutampa su sprendimu), **Studentų pozicija nesutampa**, **Pritarta bendru sutarimu**, **Nėra
+Kai tipas yra **Klausimas su balsavimu**, rodomas rezultatas: **Sutampa su studentų balsu**
+(sprendimas toks, kaip balsavo studentai), **Nesutampa su studentų balsu**, **Pritarta bendru sutarimu**, **Nėra
 balsavimo rezultato** (dar nėra sprendimo, o išoriniame organe – ir studentų balso) arba **Skirtingi
 rezultatai** (keli balsavimai be pagrindinio su skirtingais rezultatais). Nebalsuojamiems tipams
 būsena sutampa su tipu (**Aptarimas**, **Atidėtas**, **Išbrauktas**, **Pertrauka**) arba
@@ -210,17 +236,70 @@ būsena sutampa su tipu (**Aptarimas**, **Atidėtas**, **Išbrauktas**, **Pertra
 
 Ar klausimui dar kažko trūksta, rodo posėdžio darbotvarkė.
 
-### Laikas, aprašymas ir pastabos
+### Svarstymo eiga {#svarstymo-eiga}
+
+<ChangelogNote date="2026-12-28" title="Aprašymas tapo svarstymo eiga">
+
+Laukas **Aprašymas** pervadintas į **Svarstymo eiga**, nes jame dažniausiai ir rašoma, kas aptarta bei nutarta.
+Ankstesni tekstai liko savo vietoje.
+
+</ChangelogNote>
+
+Čia rašoma, kas pristatyta, ką kas pasakė ir kas nutarta. Tai, ką apie klausimą galvoja studentai, turi atskirą lauką
+[Studentų pozicija](#studentu-pozicija). Prieš posėdį galima įrašyti jau žinomą kontekstą, o po posėdžio jį papildyti.
+
+| | Pavyzdys |
+|---|---|
+| Aišku | Pristatyti programos pakeitimai. Diskutuota dėl praktikos trukmės, sutarta ją palikti. |
+| Neaišku | Aptarta, pritarta. |
+
+Viešo klausimo svarstymo eiga ir studentų pozicija rodomos vusa.lt, todėl žmonių vardų jose nerašoma.
+
+### Laikas, vertimai ir pastabos {#laikas-aprasymas-ir-pastabos}
 
 - **Laikas** – nebūtinas; formatas `HH:MM`. Pabaiga turi būti vėlesnė už pradžią; galima nurodyti
   tik pabaigą. Siūlomi laikai kas 15 minučių, bet galima įrašyti ir tikslų laiką (pvz., `14:32`).
-- **Aprašymas** ir **Studentų pozicija** – laisvas tekstas; angliškas vertimas pridedamas atskirai.
+- Angliškas svarstymo eigos ir studentų pozicijos vertimas pridedamas per **Redaguoti**.
 - **Iškėlė studentų atstovai** – žymima, jei klausimą į darbotvarkę įtraukė studentai.
 - **Atstovų pastabos** (privačios) – bendras atstovų užrašų laukas. Jį mato visi, kas gali matyti
   visą klausimo puslapį, o pildo – galintys redaguoti klausimą. Jame galima paminėti posėdžio
   atstovus (@). Pastabos nerodomos viešai ir tiems, kas mato tik viešą posėdį. Keli atstovai
   gali rašyti vienu metu: kiekvieno pakeitimai sujungiami, o ne perrašomi. Jei pastabų nepavyksta
   įkelti, laukas lieka užrakintas, kol spaudi **Bandyti dar kartą**.
+
+### Studentų pozicija {#studentu-pozicija}
+
+<ChangelogNote date="2026-12-28" title="Studentų pozicija rašoma puslapyje">
+
+Anksčiau ji buvo pildoma redagavimo formoje, o neužpildyti laukai puslapyje nebuvo rodomi.
+
+</ChangelogNote>
+
+Tai studentų nuomonė ir jos priežastys, o ne posėdžio protokolas. Prieš posėdį ji padeda pasiruošti kalbėti,
+o po posėdžio įrašoma, net jei jame nebuvo pasakyta. Kas iš tikrųjų pasakyta ir kaip kiti reagavo, rašoma svarstymo eigoje.
+
+| | Pavyzdys |
+|---|---|
+| Aišku | Pritariame, nes liks laiko mainams. Apklausoje to prašė 38 studentai. |
+| Neaišku | Pritarėme. |
+
+Balsas jau pažymėtas prie rezultato, todėl svarbiausia paaiškinti kodėl, ypač kai balsuota prieš ar susilaikyta.
+
+Spausk mygtuką **Įrašyti** arba jau parašytą tekstą ir rašyk. Tekstas išsaugomas pats, prie lauko matyti, ar jis jau įrašytas.
+Keli žmonės vienu metu gali pildyti skirtingus laukus. Jei du žmonės keičia tą patį lauką, lieka paskutinis tekstas.
+
+Klausime pagal šabloną **Darbuotojo atestacija ar konkursas** yra keturi laukai:
+
+| Laukas | Ką rašyti | Ar perduodamas kitai institucijai |
+|---|---|---|
+| **Studentų nuomonė** | Kodėl studentai balsavo taip, kaip balsavo | Taip |
+| **Studentų argumentai** | Faktai, studentų atsiliepimai, apklausų rezultatai | Taip |
+| **Vertinimo formos pastabos** | Į ką atkreiptas dėmesys vertinimo formoje | Ne |
+| **Kitų komisijos narių argumentai** | Kaip savo sprendimą aiškino kiti nariai | Ne |
+
+Prie antraštės rodoma, kiek laukų užpildyta, pavyzdžiui, **2 / 4**. Patvirtinti klausimą galima ir neužpildžius visų.
+Jei studentai balsavo prieš ar susilaikė, primenama poziciją pagrįsti. Jau patvirtintame klausime prieš rašant
+įspėjama, kad pakeitus jį reikės patvirtinti iš naujo.
 
 ### Klausimai pagal šabloną {#sablonai}
 
@@ -244,8 +323,7 @@ darbotvarkėje gali būti ir vienų, ir kitų. Bendrame kelių institucijų pos�
   šabloną nesiūloma.
 - **Studentų iškeltas klausimas** – šiame šablone neklausiama: tokie klausimai niekada nežymimi kaip
   iškelti studentų.
-- **Studentų pozicija** – šiame šablone pildoma atskirais laukais. Jei studentai balsavo prieš ar
-  susilaikė, forma primena ją pagrįsti.
+- **Studentų pozicija** – šiame šablone pildoma [keturiais atskirais laukais](#studentu-pozicija).
 
 Klausimus galima ir **įklijuoti**: pasirink, pagal kurį šabloną pildomos eilutės, ir spausk
 **Toliau**. Kiekviena eilutė tampa klausimu, kurio laukus dar galima pataisyti prieš pridedant. Jei
@@ -253,8 +331,8 @@ eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, d
 jie užpildomi automatiškai.
 
 Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Jei klausimas jau turėjo
-aprašymą ar studentų poziciją, kuriuos pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
-(**Ankstesnis aprašymas**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
+svarstymo eigą ar studentų poziciją, kurias pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
+(**Ankstesnė svarstymo eiga**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
 jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
 
 Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
@@ -278,13 +356,16 @@ Prieš patvirtinimą:
 1. Peržiūrėk vardą ir pavardę, pareigas, procedūrą ir balsavimo rezultatą. Šiuos duomenis užpildyti būtina.
 2. Papildyk studentų poziciją. Patvirtinti galima ir be jos, bet vėliau ji padeda suprasti, kodėl studentai
    taip balsavo.
-3. Klausimo puslapio dėžutėje **Nepatvirtinta** pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
-   **Užpildyti**.
+3. Klausimo puslapio viršuje, dalyje **Klausimo kelias**, pasitikrink, ar nieko netrūksta. Paspaudus trūkstamos dalies
+   pavadinimą, pavyzdžiui, **Balsavimo rezultatas**, atveriama jos vieta puslapyje.
+4. Ten pat pažiūrėk, kas gaus pranešimą. Jei parašyta **Niekas kitas pranešimo negaus**, kitos institucijos
+   atstovams pranešk pats: sistemoje jai nepriskirtas nei sekretorius, nei studentų atstovai.
 
 Tada:
 
-- **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
-  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
+- **Vienas klausimas** – ten pat spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**. Kuri institucija klausimą svarstytų
+  toliau, matyti dar prieš pažymint rezultatą.
 - **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
@@ -292,7 +373,7 @@ Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvir
 atidėtus klausimus.
 
 Patvirtintame klausime matyti, kas ir kada jį patvirtino. Pakeitus klausimo tipą, šabloną, jo laukus ar
-balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo. Pastabos, komentarai ir
+balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo – apie tai prieš pakeičiant įspėjama. Pastabos, komentarai ir
 laikas patvirtinimo nekeičia. Suklydus galima spausti **Atšaukti patvirtinimą**.
 
 ### Klausimai iš kitos institucijos {#laukiantys}
@@ -314,24 +395,67 @@ Laukiantys klausimai rodomi:
 - fiksuojant posėdį – pasirinkus **Pridėti laukiančius klausimus**;
 - pridedant klausimus prie jau sukurto posėdžio.
 
-Paspaudus klausimą, jo vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
-pataisyti. Balsavimas ir studentų pozicija neperkeliami: naujos institucijos atstovai juos pildo patys.
+#### Klausimo kelias {#kelias}
 
-Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su sprendimu ir studentų balsu,
-o ankstesniame – kas klausimą **Toliau svarsto**. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
-jo posėdžio.
+<ChangelogNote date="2026-12-28" title="Klausimo kelias">
 
-Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo
-apačioje, iš kur juos galima **Grąžinti**. Jei patvirtinimas nuimamas ar posėdis ištrinamas, klausimas iš
-laukiančiųjų dingsta pats. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka. Ištrynus naująjį klausimą, ankstesnis vėl laukia.
+Abi institucijos vienoje vietoje mato, kur klausimas jau svarstytas, kas jį svarstys toliau ir koks rezultatas.
+
+</ChangelogNote>
+
+Dalis **Klausimo kelias** yra klausimo puslapio viršuje ir abiejose institucijose atrodo taip pat. Joje iš eilės
+surašytos klausimą svarstančios institucijos, o prie kiekvienos – sprendimas ir posėdžio data arba būsena,
+pavyzdžiui, **Laukia svarstymo**. Kitos institucijos klausimą atverti gali tik tie, kas turi prieigą prie jo posėdžio.
+
+#### Laukiančio klausimo puslapis {#laukiancio-puslapis}
+
+Paspaudus laukiantį klausimą sąraše ar pranešime, atsidaro jo puslapis. Jį mato tie, kas fiksuoja klausimą
+gavusios institucijos posėdžius. Puslapyje rodoma:
+
+- ankstesnės institucijos sprendimas ir studentų balsas;
+- studentų pozicija: šablone **Darbuotojo atestacija ar konkursas** – laukai **Studentų nuomonė** ir
+  **Studentų argumentai**. Vertinimo formos pastabos, kitų komisijos narių argumentai, atstovų pastabos ir
+  komentarai neperduodami;
+- vardas ir pavardė, pareigos ir procedūra.
+
+Ką daryti toliau:
+
+- **Įtraukti į … posėdį** – prideda klausimą prie artimiausio suplanuoto posėdžio. Jei tokio nėra, spausk
+  **Fiksuoti posėdį**. Vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
+  pataisyti. Balsavimą ir studentų poziciją naujos institucijos atstovai pildo patys.
+- **Nereikia svarstyti** – meniu **⋯**. Tokie klausimai lieka sąrašo apačioje, iš kur juos galima **Grąžinti**.
+
+Įtrauktas klausimas toliau pildomas kaip įprastas darbotvarkės klausimas, o ankstesnis svarstymas matomas jo kelyje.
+
+Jei patvirtinimas nuimamas, klausimas iš laukiančiųjų dingsta, o jo puslapyje rodoma **Tikslinama**: pokalbis
+lieka, bet vardas, rezultatas ir studentų pozicija paslepiami, kol klausimas bus patvirtintas iš naujo.
+Ištrynus posėdį, laukiantis klausimas dingsta visai. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka.
+Ištrynus naująjį klausimą, ankstesnis vėl laukia.
+
+#### Pokalbis tarp institucijų {#pokalbis}
+
+<ChangelogNote date="2026-12-28" title="Pokalbis tarp institucijų">
+
+Prie perduoto klausimo atstovai gali susirašyti su kita institucija.
+
+</ChangelogNote>
+
+Prie perduoto klausimo galima susirašyti su kita institucija, pavyzdžiui, paklausti, kada jis bus svarstomas.
+Dalyje **Klausimo kelias**, prie kitos institucijos, spausk **Pradėti pokalbį**, o jei jau rašyta – **Pokalbis**.
+
+Šį pokalbį mato ir rašyti gali abi institucijos: tie, kas mato bent vieną iš susietų klausimų arba fiksuoja
+klausimą gavusios institucijos posėdžius. Pats klausimas ir įprasti jo [komentarai](/visak/komentarai) kitai institucijai
+dėl to neatsiveria. Pokalbis atsiranda, kai kitai institucijai pranešama apie klausimą arba ji pati ką nors su juo padaro.
 
 ## Veiksmai
 
-### Rezultato žymėjimas
+### Rezultato žymėjimas {#rezultatas}
 
 Klausimo puslapyje rezultatas žymimas **vienu paspaudimu** – redagavimo režimo nėra, pakeitimai
 išsaugomi automatiškai. Pažymėtas atsakymas susitraukia; jį galima pakeisti arba grąžinti į
-„nefiksuota“. Pavadinimą, aprašymą, laiką ir studentų poziciją keisk mygtuku **Redaguoti punktą**.
+„nefiksuota“. Pavadinimą ir laiką keisk mygtuku **Redaguoti**, o svarstymo eigą ir studentų poziciją rašyk pačiame puslapyje.
+Kai tą patį klausimą pildo keli žmonės, kolegos atsakymai puslapyje atsiranda patys, o viršuje trumpai
+parodoma, kas juos pakeitė. Tavo dar neišsaugoti pakeitimai lieka.
 Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti visą darbotvarkę arba rodyklėmis pereiti prie ankstesnio ir kito klausimo; po pavadinimu pateikiamos nuorodos į instituciją ir posėdį.
 
 ### Klausimų pridėjimas ir tvarka
@@ -403,8 +527,10 @@ posėdį.
 
 - Kai kita institucija perduoda [klausimų](#laukiantys), pranešimą gauna juos svarstysiančios institucijos
   dabartiniai sekretoriai, o jei jų nėra – studentų atstovai. Jis siunčiamas iš karto, kai klausimas
-  [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Ar pranešimas ateis ir el. paštu, pasirenkama
+  [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Pranešimas apie vieną klausimą atveria jo puslapį, apie kelis – institucijos sąrašą. Ar pranešimas ateis ir el. paštu, pasirenkama
   [pranešimų nustatymuose](/mano/pranesimai).
+- Apie naują žinutę [pokalbyje tarp institucijų](#pokalbis) pranešama abiejų institucijų sekretoriams, o jei jų
+  nėra – studentų atstovams, ir klausimą patvirtinusiam žmogui. Žmogaus, dėl kurio svarstoma, vardas antraštėje nerašomas.
 
 Kai darbotvarkėje yra vidaus klausimų, pranešimas apie jos užpildymą siunčiamas tik visus juos
 skaityti galintiems gavėjams.

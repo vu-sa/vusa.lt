@@ -1,6 +1,9 @@
-import { computed, ref } from 'vue';
+import { computed, onScopeDispose, ref, type MaybeRefOrGetter } from 'vue';
 import { watchDebounced } from '@vueuse/core';
 import type { InertiaForm } from '@inertiajs/vue3';
+
+import { apiRequest } from './apiRequest';
+import { isTranslated, mergeAgendaItem, sameValue } from './mergeAgendaItem';
 
 export type VoteValue = 'positive' | 'negative' | 'neutral' | null;
 
@@ -126,7 +129,26 @@ export function agendaItemFormData(item: EditableAgendaItemSource): AgendaItemFo
   };
 }
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'dirty';
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'dirty' | 'failed';
+
+/** Runs a save when its turn comes; `done` lets the next one start. */
+export type SaveQueue = (save: (done: () => void) => void) => void;
+
+/** For a page that saves several items: Inertia drops the visit in flight when another one starts. */
+export function createSaveQueue(): SaveQueue {
+  const waiting: Array<(done: () => void) => void> = [];
+  let running = false;
+  const next = () => {
+    const save = waiting.shift();
+    running = save !== undefined;
+    save?.(next);
+  };
+
+  return (save) => {
+    waiting.push(save);
+    if (!running) next();
+  };
+}
 
 /**
  * Give votes created by a save the ids the server assigned (in payload order), or the next
@@ -148,15 +170,26 @@ function adoptCreatedVoteIds(baseline: AgendaItemFormData, sentVotes: EditableVo
   });
 }
 
-/** Changing the template makes the server replace the title and privacy; the form must not post the old ones back. */
-function adoptServerTitle(form: InertiaForm<AgendaItemFormData>, baseline: AgendaItemFormData, item: unknown, agendaItemId: string): void {
-  if (typeof item !== 'object' || item === null || (item as { id?: unknown }).id !== agendaItemId) {
-    return;
-  }
+/** What differs from `before`, down to a single language, so a save never repeats a colleague's old text. */
+function changedFields(before: object, after: object): Record<string, unknown> {
+  const from = before as Record<string, unknown>;
 
-  const { title, public_title, is_private } = agendaItemFormData(item as EditableAgendaItemSource);
-  Object.assign(baseline, { title, public_title, is_private });
-  Object.assign(form, { title: { ...title }, public_title: { ...public_title }, is_private });
+  return Object.fromEntries(Object.entries(after)
+    .filter(([key, value]) => !sameValue(value, from[key]))
+    .map(([key, value]) => [key, isTranslated(value) && isTranslated(from[key]) ? changedFields(from[key], value) : value]));
+}
+
+/** Every vote stays listed, so the server can tell a removed one; a saved vote carries only its changes. */
+function votesPayload(before: EditableVote[], votes: EditableVote[]): Array<Partial<EditableVote>> {
+  const known = new Map(before.filter(vote => vote.id).map(vote => [vote.id, vote]));
+  const reordered = !sameValue(before.map(vote => vote.id), votes.map(vote => vote.id));
+
+  return votes.map((vote, index) => {
+    const saved = vote.id ? known.get(vote.id) : undefined;
+    if (!saved) return { ...vote, order: index };
+
+    return { ...changedFields({ ...saved, order: 0 }, { ...vote, order: 0 }), id: vote.id, ...(reordered ? { order: index } : {}) };
+  });
 }
 
 /**
@@ -168,93 +201,153 @@ function adoptServerTitle(form: InertiaForm<AgendaItemFormData>, baseline: Agend
 export function useAgendaItemAutosave(
   form: InertiaForm<AgendaItemFormData>,
   agendaItemId: string,
-  debounceMs = 1500,
+  debounceMs: MaybeRefOrGetter<number> = 1500,
   /** Deferred props a save cannot change: reloading them swaps their panels for skeletons and loses the scroll. */
   except: string[] = [],
+  queue: SaveQueue = save => save(() => {}),
 ) {
   const lastSavedAt = ref<Date | null>(null);
   /** Callbacks waiting for the save in flight (and any edits made during it) to land. */
-  const pending: Array<() => void> = [];
+  const pending: Array<{ saved: () => void; failed?: () => void }> = [];
+  const failed = ref(false);
+  let queued = false;
+  let disposed = false;
+  onScopeDispose(() => (disposed = true));
 
-  const snapshot = () => JSON.stringify(form.data());
-  let savedTemplate = form.template;
-  let savedTemplateData = JSON.stringify(form.template_data ?? null);
+  const copy = (data: AgendaItemFormData) => JSON.parse(JSON.stringify(data)) as AgendaItemFormData;
+  /** What the server is known to hold; every save sends only what differs from it. */
+  let saved = copy(form.data());
 
-  const submit = (onSaved?: () => void) => {
-    if (onSaved) {
-      pending.push(onSaved);
+  const differs = (from: AgendaItemFormData) => {
+    const data = form.data();
+
+    return (Object.keys(data) as Array<keyof AgendaItemFormData>).some(key => !sameValue(data[key], from[key]));
+  };
+
+  const payload = (data: AgendaItemFormData): Record<string, unknown> => {
+    const changed = changedFields(saved, data);
+
+    if ('votes' in changed) {
+      changed.votes = votesPayload(saved.votes, data.votes);
+      changed.known_vote_ids = saved.votes.flatMap(vote => vote.id ?? []);
+    }
+    if (data.template) {
+      // The server builds a templated title.
+      delete changed.title;
+      if ('template' in changed) {
+        changed.template_data = data.template_data;
+      }
+      else if (changed.template_data) {
+        changed.template_data = Object.fromEntries(Object.entries(data.template_data ?? {}).filter(([key, value]) => !sameValue(value, saved.template_data?.[key])));
+        if (!Object.keys(changed.template_data as object).length) {
+          delete changed.template_data;
+        }
+      }
+    }
+    else {
+      delete changed.template_data;
     }
 
-    if (form.processing) {
+    return changed;
+  };
+
+  /** Takes in the item as the server now has it, keeping edits made here. */
+  const adoptServer = (item: unknown) => {
+    if (typeof item !== 'object' || item === null || (item as { id?: unknown }).id !== agendaItemId) {
       return;
     }
 
+    const merged = mergeAgendaItem(saved, form.data(), agendaItemFormData(item as EditableAgendaItemSource));
+    saved = copy(merged.baseline);
+    form.defaults(copy(merged.baseline));
+    Object.assign(form, merged.form);
+  };
+
+  const submit = (onSaved?: () => void, onFailed?: () => void) => {
+    if (onSaved) {
+      pending.push({ saved: onSaved, failed: onFailed });
+    }
+
+    if (form.processing || queued) {
+      return;
+    }
+
+    queued = true;
+    queue(send);
+  };
+
+  const send = (done: () => void) => {
+    queued = false;
+    // Its row went away while it waited, e.g. a colleague deleted the item.
+    if (disposed) {
+      done();
+      return;
+    }
+    failed.value = false;
     // Edits made while the request is in flight must stay dirty, so the saved
     // snapshot — not the form as it is on success — becomes the new baseline.
-    let sent = snapshot();
+    const sent = copy(form.data());
     const sentVotes = [...form.votes];
-    let saved = false;
-
-    const sentTemplate = form.template;
-    const sentTemplateData = JSON.stringify(form.template_data ?? null);
+    let succeeded = false;
 
     form
-      .transform(({ template, template_data, title, ...data }) => ({
-        ...data,
-        // The server builds a templated title; a stale copy would bring back a name another editor removed.
-        ...(template ? {} : { title }),
-        votes: data.votes.map((vote, index) => ({ ...vote, order: index })),
-        // Sent only on a change: an unrelated save from a stale tab must not undo another editor's conversion.
-        ...(template === savedTemplate ? {} : { template }),
-        // Sent only on a change: data an older version of the template accepted must not block a vote.
-        ...(template && (template !== savedTemplate || sentTemplateData !== savedTemplateData) ? { template_data } : {}),
-      }))
+      .transform(payload)
       .patch(route('agendaItems.update', agendaItemId), {
         preserveScroll: true,
         preserveState: true,
         except,
         onSuccess: (page) => {
-          saved = true;
-          const baseline = JSON.parse(sent) as AgendaItemFormData;
-          if (sentTemplate !== savedTemplate) {
-            adoptServerTitle(form, baseline, page.props.agendaItem, agendaItemId);
-          }
-          savedTemplate = sentTemplate;
-          savedTemplateData = sentTemplateData;
+          // A 403 comes back as a redirect with an error message, which Inertia counts as a success.
+          if (page.props.flash?.error) return;
+          succeeded = true;
           const flashData = page.props.flash?.data;
           if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {
-            adoptCreatedVoteIds(baseline, sentVotes, flashData.voteIds);
+            adoptCreatedVoteIds(sent, sentVotes, flashData.voteIds);
           }
-          sent = JSON.stringify(baseline);
-          form.defaults(baseline);
+          saved = sent;
+          form.defaults(copy(sent));
+          // A conversion makes the server replace the title and privacy; a colleague may have changed the rest.
+          adoptServer(page.props.agendaItem);
           lastSavedAt.value = new Date();
         },
         onFinish: () => {
-          if (!saved) {
+          if (!succeeded) {
             // A rejected save stays on screen with its errors; never navigate away from it.
-            pending.length = 0;
-            return;
+            failed.value = true;
+            pending.splice(0).forEach(waiting => waiting.failed?.());
           }
-          if (snapshot() !== sent) {
+          else if (differs(saved)) {
             submit();
-            return;
           }
-          pending.splice(0).forEach(callback => callback());
+          else {
+            pending.splice(0).forEach(waiting => waiting.saved());
+          }
+          done();
         },
       });
   };
 
+  const hasPending = () => form.isDirty || form.processing;
+
   /**
    * Persist any pending changes, then run `callback` — including when a save is
-   * already in flight. Used to flush edits before navigating away.
+   * already in flight. Used to flush edits before navigating away; `onFailed` runs instead when the server refused.
    */
-  const saveThen = (callback: () => void) => {
-    if (form.isDirty || form.processing) {
-      submit(callback);
+  const saveThen = (callback: () => void, onFailed?: () => void) => {
+    if (hasPending()) {
+      submit(callback, onFailed);
       return;
     }
 
     callback();
+  };
+
+  /** For the browser's Back, which cancels the visit in flight and cannot be held: sends what is left on its own. */
+  const sendNow = () => {
+    const changes = payload(form.data());
+    if (Object.keys(changes).length) {
+      void apiRequest(route('agendaItems.update', agendaItemId), { method: 'PATCH', body: changes, keepalive: true });
+    }
   };
 
   watchDebounced(
@@ -279,7 +372,7 @@ export function useAgendaItemAutosave(
       return 'saving';
     }
     if (form.isDirty) {
-      return 'dirty';
+      return failed.value ? 'failed' : 'dirty';
     }
     if (lastSavedAt.value) {
       return 'saved';
@@ -287,5 +380,5 @@ export function useAgendaItemAutosave(
     return 'idle';
   });
 
-  return { lastSavedAt, saveStatus, submit, flush, saveThen };
+  return { lastSavedAt, saveStatus, submit, flush, saveThen, sendNow, hasPending, adoptServer };
 }

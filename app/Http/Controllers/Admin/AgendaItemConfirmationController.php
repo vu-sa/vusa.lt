@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Middleware\RequireAgendaItemMeeting;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Services\Meetings\PendingAgendaItems;
 use App\Support\Archive\ArchiveLock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,13 +18,14 @@ class AgendaItemConfirmationController extends AdminController
 {
     #[Middleware(RequireAgendaItemMeeting::class)]
     #[Authorize('update', 'agendaItem')]
-    public function store(Request $request, AgendaItem $agendaItem): RedirectResponse
+    public function store(Request $request, AgendaItem $agendaItem, PendingAgendaItems $pending): RedirectResponse
     {
-        if ($agendaItem->template?->definition()->requiresConfirmation() !== true) {
+        $plain = $pending->passesWithoutTemplate($agendaItem);
+        if ($agendaItem->template?->definition()->requiresConfirmation() !== true && ! $plain) {
             return back();
         }
 
-        ConfirmAgendaItems::execute($agendaItem->meeting, [$agendaItem->id], $request->user());
+        ConfirmAgendaItems::execute($agendaItem->meeting, [$agendaItem->id], $request->user(), passWithoutTemplate: $plain);
 
         // Read back, so a second tap or another editor's confirmation counts as success too.
         return $agendaItem->refresh()->confirmed_at !== null

@@ -12,7 +12,7 @@
       <CollectionRowList v-if="pending.items.length" :items="pending.items" :item-key="item => item.id" frame="panel">
         <template #default="{ item }">
           <CollectionRow :actions="actionsFor(item)" :class="ROW_PADDING_CLASS" @select="key => select(key, item)">
-            <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefFor?.(item)" :sub="subLine(item)" :sub-lines="3" />
+            <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefOf(item)" :sub="subLine(item)" :sub-lines="3" />
           </CollectionRow>
         </template>
       </CollectionRowList>
@@ -26,7 +26,7 @@
           <CollectionRowList :items="pending.dismissed" :item-key="item => item.id" frame="box" :row-muted="() => true">
             <template #default="{ item }">
               <CollectionRow :actions="restoreActions" :class="ROW_PADDING_CLASS" @select="key => select(key, item)">
-                <CollectionPrimaryCell :title="item.title" title-lines="wrap" :sub="subLine(item)" :sub-lines="3" />
+                <CollectionPrimaryCell :title="item.title" title-lines="wrap" :href="hrefOf(item)" :sub="subLine(item)" :sub-lines="3" />
               </CollectionRow>
             </template>
           </CollectionRowList>
@@ -58,8 +58,6 @@ const props = withDefaults(defineProps<{
   variant?: 'default' | 'home';
   /** The body's next meeting, offered as the place to add an item. */
   upcomingMeeting?: { id: string; start_time: string } | null;
-  /** Where the row's title leads; without it the title is plain text. */
-  hrefFor?: (item: PendingAgendaItem) => string;
   /** Name the receiving body on each row, where the list covers several. */
   showReceiver?: boolean;
   /** All waiting items, where the server sent only the first few. */
@@ -67,7 +65,6 @@ const props = withDefaults(defineProps<{
 }>(), {
   variant: 'home',
   upcomingMeeting: null,
-  hrefFor: undefined,
   total: undefined,
 });
 
@@ -79,10 +76,16 @@ const emit = defineEmits<{
 const showDismissed = ref(false);
 const { formatNearDate, formatDate } = useDateFormatter();
 
+/** Its page here for those who record this body's meetings, else the original item. */
+const hrefOf = (item: PendingAgendaItem) => (item.can_handle
+  ? route('institutions.pendingAgendaItems.show', { institution: item.receiver.id, agendaItem: item.id })
+  : item.url ?? undefined);
+
 const subLine = (item: PendingAgendaItem) => [
   item.origin.name,
   formatNearDate(item.confirmed_at),
   ...(props.showReceiver ? [`→ ${item.receiver.name}`] : []),
+  ...(item.thread?.comments_count ? [`${$t('pending_agenda.thread')} ${item.thread.comments_count}`] : []),
 ].join(' · ');
 
 const restoreActions = computed<AdminRecordAction[]>(() => [{ key: 'restore', label: $t('pending_agenda.restore'), icon: Undo2, primary: true }]);

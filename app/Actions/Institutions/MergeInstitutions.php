@@ -8,6 +8,7 @@ use App\Actions\ResyncTaskAssigneesForCadence;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Jobs\CleanMergedInstitutionMedia;
 use App\Listeners\QueueMailingListSync;
+use App\Models\AgendaItemHandoff;
 use App\Models\Document;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -268,15 +269,18 @@ final class MergeInstitutions
         foreach ($rows->sortBy(fn (object $row): bool => $row->institution_id !== $target) as $row) {
             $details = [$row->agenda_item_id, $row->dismissed_at, $row->dismissed_by, $row->notified_at];
             if (isset($seen[$row->origin_item_id])) {
-                if ($seen[$row->origin_item_id] !== $details) {
+                [$keptId, $keptDetails] = $seen[$row->origin_item_id];
+                if ($keptDetails !== $details) {
                     self::reject('handoffs');
                 }
+                DB::table('comments')->where('commentable_type', MorphMap::alias(AgendaItemHandoff::class))->where('commentable_id', (string) $row->id)
+                    ->update(['commentable_id' => (string) $keptId, 'updated_at' => DB::raw('updated_at')]);
                 DB::table('agenda_item_handoffs')->where('id', $row->id)->delete();
 
                 continue;
             }
             DB::table('agenda_item_handoffs')->where('id', $row->id)->update(['institution_id' => $target, 'updated_at' => DB::raw('updated_at')]);
-            $seen[$row->origin_item_id] = $details;
+            $seen[$row->origin_item_id] = [$row->id, $details];
         }
     }
 

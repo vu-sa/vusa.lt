@@ -155,6 +155,15 @@ describe('AgendaItemSheetForm', () => {
     expect(unknown.findComponent({ name: 'TimePicker' }).props('suggestFrom')).toEqual({ hour: 8, minute: 0 });
   });
 
+  it('never saves the suggested start time on its own', async () => {
+    const { wrapper, form } = factory({ defaultStartTime: '15:30' });
+
+    await wrapper.find('#agenda-item-description').setValue('Aprašymas');
+    await wrapper.find('form').trigger('submit');
+
+    expect(form.start_time ?? null).toBeNull();
+  });
+
   it('forwards the privacy checkbox id as initialFocus when opened for visibility editing', () => {
     const { wrapper } = factory({ focusField: 'privacy' });
 

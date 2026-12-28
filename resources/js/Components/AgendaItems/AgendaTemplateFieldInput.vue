@@ -7,8 +7,8 @@
     :placeholder="$t('Pasirink')"
     :error
   />
-  <Input v-else-if="field.kind === 'text'" :id v-model="value" :maxlength="field.max_length ?? undefined" autocomplete="off" />
-  <Textarea v-else :id v-model="value" :rows="field.group ? 4 : 3" :maxlength="field.max_length ?? undefined" />
+  <Input v-else-if="field.kind === 'text'" :id v-model="value" :placeholder="field.example ?? undefined" :maxlength="field.max_length ?? undefined" autocomplete="off" />
+  <Textarea v-else :id v-model="value" :placeholder="field.example ?? undefined" :rows="field.group ? 4 : 3" :maxlength="field.max_length ?? undefined" />
 </template>
 
 <script setup lang="ts">

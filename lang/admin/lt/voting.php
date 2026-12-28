@@ -4,7 +4,17 @@ return [
     'field_decision_tooltip' => 'Galutinis viso organo sprendimas šiuo klausimu. Pasirink: priimtas (teigiamas balsavimas), nepriimtas (neigiamas balsavimas) arba susilaikyta (nebuvo priimtas joks sprendimas, nebuvo balsuota).',
     'field_student_vote_tooltip' => 'Kaip balsavo studentų atstovas(-ai) šiuo klausimu.',
     'field_student_benefit_tooltip' => 'Atstovų vertinimas, ar sprendimas naudingas studentams. Palankus, pvz., gerina studijų kokybę ar suteikia lankstumo, nepalankus – griežtina reikalavimus. Neprivaloma: jei abejoji, palik tuščią.',
-    'field_description_tooltip' => 'Trumpai aprašyk, kas buvo svarstoma ar nuspręsta. Įtrauk pagrindinius punktus, kurie gali būti svarbūs kitiems atstovams arba studentams (jeigu susitikimas rodomas viešai).',
+    'unexpected_benefit' => [
+        'positive' => 'Ar tikrai palanku?',
+        'negative' => 'Ar tikrai nepalanku?',
+        'adopted_for' => 'Studentai pritarė, ir klausimas priimtas. Jei tikrai, paspausk dar kartą.',
+        'adopted_against' => 'Studentai nepritarė, bet klausimas priimtas. Jei tikrai, paspausk dar kartą.',
+        'refused_for' => 'Studentai pritarė, bet klausimas nepriimtas. Jei tikrai, paspausk dar kartą.',
+        'refused_against' => 'Studentai nepritarė, ir klausimas nepriimtas. Jei tikrai, paspausk dar kartą.',
+        'saved' => 'Nauda studentams pažymėta',
+        'explain' => 'Parašyk, kodėl studentai taip vertina.',
+        'write' => 'Rašyti',
+    ],
     'help_title' => 'Kaip pildyti balsavimo duomenis',
     'help_description' => 'Balsavimo duomenys padeda sekti studentų atstovavimo veiklą ir užtikrina skaidrumą.',
     'help_why_important' => 'Kodėl tai svarbu?',
@@ -12,7 +22,7 @@ return [
     'help_tips_title' => 'Patarimai pildant',
     'help_tip_1' => 'Pildyk iš karto po posėdžio, kol informacija šviežia',
     'help_tip_2' => 'Jei abejoji dėl naudos studentams, palik ją nepažymėtą. „Neutralu“ rinkis, kai sprendimas studentams nei naudingas, nei žalingas',
-    'help_tip_3' => 'Aprašyme paminėk svarbius argumentus ar diskusijas',
+    'help_tip_3' => 'Svarstymo eigoje paminėk svarbius argumentus ar diskusijas',
     'help_contact' => 'Jei turi klausimų – kreipkis į savo studentų atstovų koordinatorių',
 
     // Agenda item status explanations
@@ -29,8 +39,8 @@ return [
 
     // Agenda item type tooltips
     'validation' => [
-        'agenda_item_required' => 'Darbotvarkės punktas yra privalomas.',
-        'agenda_item_exists' => 'Nurodytas darbotvarkės punktas neegzistuoja.',
+        'agenda_item_required' => 'Darbotvarkės klausimas yra privalomas.',
+        'agenda_item_exists' => 'Nurodytas darbotvarkės klausimas neegzistuoja.',
         'title_string' => 'Balsavimo pavadinimas turi būti tekstas.',
         'title_max' => 'Balsavimo pavadinimas negali būti ilgesnis nei 200 simbolių.',
         'student_vote_enum' => 'Studentų balsavimo reikšmė turi būti viena iš: positive, negative, neutral.',

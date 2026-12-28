@@ -13,19 +13,7 @@
         </component>
       </VisuallyHidden>
       <ActionWindowScreen :title="$t('meetings.item.type')" :subtitle="agendaItemTypeQuestion(meeting)">
-        <ActionChoiceList>
-          <ActionChoiceButton
-            v-for="option in options"
-            :key="option.value"
-            :title="option.label"
-            :description="option.description"
-            :icon="option.icon"
-            :selected="option.value === form.type"
-            indicator="check"
-            :data-testid="`agenda-item-type-${option.value}`"
-            @click="choose(option.value)"
-          />
-        </ActionChoiceList>
+        <AgendaItemTypeChoices all-large :form :allowed-types @chosen="onChosen" />
       </ActionWindowScreen>
     </component>
   </component>
@@ -37,23 +25,16 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { VisuallyHidden } from 'reka-ui';
 import { computed } from 'vue';
 
-import ActionChoiceButton from '@/Components/ActionWindow/ActionChoiceButton.vue';
-import ActionChoiceList from '@/Components/ActionWindow/ActionChoiceList.vue';
 import ActionWindowScreen from '@/Components/ActionWindow/ActionWindowScreen.vue';
 import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
 import { Drawer, DrawerContent, DrawerTitle } from '@/Components/ui/drawer';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
-import {
-  agendaItemTypeOptions,
-  agendaItemTypeQuestion,
-  applyAgendaItemType,
-  type AgendaItemType,
-  type AgendaItemTypeMeeting,
-} from './agendaItemTypes';
+import AgendaItemTypeChoices from './AgendaItemTypeChoices.vue';
+import { agendaItemTypeQuestion, type AgendaItemType, type AgendaItemTypeMeeting } from './agendaItemTypes';
 
-const props = defineProps<{
+defineProps<{
   open: boolean;
   /** The live, autosaving form: a choice is the whole answer, so it saves and closes. */
   form: InertiaForm<AgendaItemFormData>;
@@ -65,19 +46,19 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
+  'chosen': [];
 }>();
 
+const onChosen = () => {
+  emit('chosen');
+  emit('update:open', false);
+};
+
 const isMobile = useIsMobile();
-const options = computed(() => agendaItemTypeOptions(props.allowedTypes));
 const onOpenChange = computed(() => {
   const fromMobile = isMobile.value;
   return (open: boolean) => {
     if (isMobile.value === fromMobile) emit('update:open', open);
   };
 });
-
-function choose(value: AgendaItemType): void {
-  applyAgendaItemType(props.form, value);
-  emit('update:open', false);
-}
 </script>

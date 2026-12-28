@@ -8,10 +8,14 @@ const field = (key: string, label: string, extra: Partial<AgendaTemplateSchema['
   group: null,
   max_length: null,
   help: null,
+  shared: false,
   options: [],
   ...extra,
 });
 
+const position = { kind: 'textarea', group: 'student_position', max_length: 5000 } as const;
+
+/** Mirrors `StaffEvaluationTemplate`; AgendaItemTemplateTest compares the fields. */
 export const staffEvaluationTemplate: AgendaTemplateSchema = {
   key: 'staff_evaluation',
   label: 'Darbuotojo atestacija ar konkursas',
@@ -27,7 +31,10 @@ export const staffEvaluationTemplate: AgendaTemplateSchema = {
     field('full_name', 'Vardas ir pavardė', { required: true, help: 'Pilnas vardas ir pavardė, be inicialų.' }),
     field('position', 'Pareigos', { kind: 'select', required: true, options: ['Profesorius', 'Docentas', 'Asistentas', 'Jaunesnysis asistentas', 'Lektorius', 'Mokslo darbuotojas'].map(label => ({ value: label, label, aliases: [] })) }),
     field('procedure', 'Procedūra', { kind: 'select', required: true, options: [{ value: 'attestation', label: 'Atestacija', aliases: [] }, { value: 'competition', label: 'Konkursas pareigoms eiti', aliases: ['konkursas'] }] }),
-    field('student_opinion', 'Studentų nuomonė', { kind: 'textarea', group: 'student_position', help: 'Kodėl studentai balsavo taip, kaip balsavo.' }),
+    field('student_opinion', 'Studentų nuomonė', { ...position, shared: true, help: 'Kodėl studentai balsavo taip, kaip balsavo – ypač jei balsuota prieš ar susilaikyta.', example: 'Pritarėme: studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.' }),
+    field('student_grounds', 'Studentų argumentai', { ...position, shared: true, help: 'Kuo grindžiama studentų pozicija: faktai, studentų atsiliepimai, apklausų rezultatai.', example: 'Apklausoje – 4,6 iš 5, atsakė 42 studentai.' }),
+    field('evaluation_form_notes', 'Vertinimo formos pastabos', { ...position, help: 'Į ką atkreiptas dėmesys vertinimo formoje ir akademinės veiklos apraše.', example: 'Nenurodyta, kiek baigiamųjų darbų vadovauta.' }),
+    field('other_members_arguments', 'Kitų komisijos narių argumentai', { ...position, help: 'Kaip savo sprendimą argumentavo kiti komisijos nariai.', example: 'Pirmininkas pabrėžė publikacijas užsienio žurnaluose.' }),
   ],
 };
 

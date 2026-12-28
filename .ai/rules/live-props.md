@@ -24,6 +24,6 @@ paths:
 - Register changes through the scoped `LiveRecordChanges` collector. Only committed changes count, and each record refreshes once at HTTP termination or at the end of a queue worker attempt. Track bulk writes explicitly.
 - Collaborative agenda notes use their own channel. Saves of `AgendaItemNote`, including HTML and Y.js state, skip the record collector.
 - A deleted record is announced, never reloaded: its 404 would open over the reader's work.
-- `inertiaLive.ts` holds every refresh while a dialog is open or a text field has focus. Do not add live props to a page that autosaves its own form.
+- `inertiaLive.ts` holds every refresh while a dialog is open or a text field has focus. A page that autosaves its own form may have live props only if it merges them into the form and sends just the changed fields, as `useAgendaItemAutosave` does (`adoptServer`).
 - Show another person's change with `useLiveChanges`: `LiveUpdateMark` in the record's `eyebrow-action` slot and `LIVE_WASH_CLASS` on changed rows. The list calls `useLiveRowMotion`, its rows carry `data-row-key` and the parts worth pointing at `data-live-part`. No toasts; those answer the reader's own actions.
 - `apiRequest` sends `X-Socket-ID` (the transport registers it), so a tab never hears its own save. Other request helpers must send it too.

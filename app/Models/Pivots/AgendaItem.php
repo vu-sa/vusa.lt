@@ -250,14 +250,20 @@ class AgendaItem extends Pivot implements Commentable, LockedByArchive
         }
     }
 
-    /** @return array<array-key, mixed>|null */
+    /**
+     * Keys left out keep their stored value, so two editors can write different fields; null clears them all.
+     *
+     * @return array<array-key, mixed>|null
+     */
     private function mergeTemplateData(AgendaTemplateDefinition $definition, bool $templateChanged, mixed $data): ?array
     {
         $fields = array_column($definition->fields(), null, 'key');
         $stored = $templateChanged ? [] : ($this->getOriginal('template_data') ?? []);
-        $retired = array_diff_key($stored, $fields);
+        if ($data === null) {
+            return array_diff_key($stored, $fields) ?: null;
+        }
 
-        return $data === null && $retired === [] ? null : array_intersect_key($data ?? [], $fields) + $retired;
+        return array_replace($stored, array_intersect_key($data, $fields));
     }
 
     private function evictFromSearch(?Meeting $meeting, ?PublicMeeting $publicMeeting): void

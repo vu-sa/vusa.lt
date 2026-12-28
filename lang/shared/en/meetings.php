@@ -1,7 +1,10 @@
 <?php
 
 return [
+    'matches_student_vote' => 'Matches the student vote',
+    'differs_from_student_vote' => 'Does not match the student vote',
     'public_agenda' => [
+        'discussion' => 'What was discussed',
         'student_position' => 'Student position',
     ],
     'privacy' => [

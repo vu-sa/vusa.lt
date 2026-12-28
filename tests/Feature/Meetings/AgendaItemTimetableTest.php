@@ -66,3 +66,15 @@ test('an end time is accepted on its own, and so is neither', function (): void 
 test('times must be HH:MM', function (): void {
     updateTimes($this->agendaItem, '18:30:00', null)->assertSessionHasErrors('start_time');
 });
+
+test('one time sent alone is checked against the stored other one and leaves it as it is', function (): void {
+    $this->agendaItem->update(['start_time' => '18:30', 'end_time' => '19:15']);
+    $save = fn (array $data) => asUser($this->admin)->patch(route('agendaItems.update', $this->agendaItem), $data);
+
+    $save(['start_time' => '19:30'])->assertSessionHasErrors('end_time');
+    $save(['end_time' => '18:00'])->assertSessionHasErrors('end_time');
+    $save(['end_time' => '19:45'])->assertSessionHasNoErrors();
+
+    expect(hhmm($this->agendaItem->fresh()->start_time))->toBe('18:30')
+        ->and(hhmm($this->agendaItem->fresh()->end_time))->toBe('19:45');
+});

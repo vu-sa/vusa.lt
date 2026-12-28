@@ -97,7 +97,7 @@ return [
         'confirmed_many' => 'Patvirtintas :count klausimas|Patvirtinti :count klausimai|Patvirtinta :count klausimų',
         'confirmation_removed' => 'Patvirtinimas atšauktas',
         'not_filled' => 'Pirmiausia užpildyk visus klausimo laukus ir balsavimą',
-        'created_many' => 'Darbotvarkės punktai sukurti sėkmingai!',
+        'created_many' => 'Darbotvarkės klausimai sukurti sėkmingai!',
         'notes_saved' => 'Pastabos išsaugotos.',
         'notes_conflict' => 'Pastabos tuo metu pasikeitė. Sujungiame ir išsaugome dar kartą.',
     ],

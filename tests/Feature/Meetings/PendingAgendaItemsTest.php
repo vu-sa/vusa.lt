@@ -3,6 +3,7 @@
 use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\TenantType;
+use App\Http\Requests\InstitutionLinks\InstitutionPassesRequest;
 use App\Http\Requests\StoreAgendaItemsRequest;
 use App\Http\Requests\StoreMeetingRequest;
 use App\Models\AgendaItemHandoff;
@@ -23,6 +24,7 @@ use App\Settings\MeetingSettings;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -89,7 +91,7 @@ test('only accepted, filled voting templates matching a pass rule wait at the ot
     match ($condition) {
         'main-approves' => Vote::factory()->main()->positive()->for($item)->create(),
         'unconfirmed' => $item->clearConfirmation(),
-        'unfilled' => $item->update(['template_data' => ['position' => 'professor']]),
+        'unfilled' => $item->update(['template_data' => ['full_name' => null]]),
         'wrong-position' => $item->update(['template_data' => array_replace($this->data, ['position' => 'associate_professor'])]),
         'untemplated' => $item->update(['template' => null]),
         'informational' => $item->update(['type' => AgendaItemType::Informational]),
@@ -337,6 +339,14 @@ test('full item pages show both ends of a handoff and hide the destination resul
     Vote::factory()->additional()->for($item)->create(['decision' => 'positive', 'student_vote' => 'positive']);
 
     asUser($destinationViewer)->get(route('agendaItems.show', $listed))->assertInertia(fn (Assert $page) => $page
+        ->where('handoff.from.decision', null)
+        ->where('handoff.from.student_vote', null)
+        ->where('handoff.from.student_position', [])
+        ->etc());
+
+    $item->refresh()->update(['confirmed_at' => now()]);
+
+    asUser($destinationViewer)->get(route('agendaItems.show', $listed))->assertInertia(fn (Assert $page) => $page
         ->where('handoff.from.institution', $this->faculty->name)
         ->where('handoff.from.meeting_date', $this->originMeeting->start_time->toISOString())
         ->where('handoff.from.decision', 'positive')
@@ -461,7 +471,7 @@ test('an item handled by one body still waits at another with a different rule',
     $waiting = $pending->waiting([$this->central->id, $other->id]);
     $item->clearConfirmation();
 
-    expect(array_column($pending->receiversOnceConfirmed($item), 'id'))->toBe([$other->id])
+    expect(array_map(fn (array $entry): string => $entry['receiver']->id, $pending->entriesOnceConfirmed($item)))->toBe([$other->id])
         ->and(array_map(fn (array $entry): string => $entry['receiver']->id, $waiting))->toBe([$other->id]);
 });
 
@@ -471,4 +481,36 @@ test('restoring the receiving meeting after a dismissal shows the item as listed
     AgendaItemHandoff::factory()->for($item, 'originItem')->for($this->central)->for($listed)->create(['dismissed_at' => now()]);
 
     expect(PendingAgendaItemsPresenter::handoff($item, agendaHandoffSecretary($this->central))['to'][0]['status'])->toBe('listed');
+});
+
+test('an ordinary item can follow a plain rule, which no form offers yet', function (): void {
+    $item = AgendaItem::factory()->for($this->originMeeting)->create(['type' => AgendaItemType::Voting, 'title' => ['lt' => 'Vidinis klausimas'], 'is_private' => true]);
+    Vote::factory()->main()->positive()->for($item)->create(['student_vote' => 'positive']);
+    $editor = agendaHandoffSecretary($this->faculty);
+    $waiting = fn (): array => app(PendingAgendaItems::class)->waiting([$this->central->id]);
+    $confirm = fn () => asUser($editor)->post(route('agendaItems.confirmation.store', $item))->assertRedirect();
+
+    $confirm();
+    expect($item->fresh()->confirmed_at)->toBeNull();
+
+    $this->link->update(['passes' => [PendingAgendaItems::PLAIN => []]]);
+    asUser($editor)->post(route('meetings.agendaConfirmation.store', $this->originMeeting));
+    expect($item->fresh()->confirmed_at)->toBeNull();
+
+    $confirm();
+    expect($waiting())->toHaveCount(1);
+
+    $row = fn (User $viewer): array => PendingAgendaItemsPresenter::forInstitution($this->central, $viewer);
+    expect($row(agendaHandoffSecretary($this->central))['items'][0])->toMatchArray(['template' => null, 'template_data' => [], 'title' => __('meetings.privacy.hidden_title'), 'url' => null])
+        ->and($row($editor)['items'][0]['title'])->toBe('Vidinis klausimas')
+        ->and($row($editor)['schemas'])->toBe([]);
+
+    $request = new class extends InstitutionPassesRequest
+    {
+        public function rules(): array
+        {
+            return $this->passRules();
+        }
+    };
+    expect(Validator::make(['passes' => [PendingAgendaItems::PLAIN => []]], $request->rules())->errors()->has('passes'))->toBeTrue();
 });

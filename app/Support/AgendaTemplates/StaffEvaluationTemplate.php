@@ -45,6 +45,13 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
         return ['full_name', 'position', 'procedure'];
     }
 
+    /** Notes on the form and other members' arguments stay with the body that wrote them. */
+    #[\Override]
+    public function sharedPositionFields(): array
+    {
+        return ['student_opinion', 'student_grounds'];
+    }
+
     public function rules(string $prefix = 'template_data'): array
     {
         $rules = parent::rules($prefix);
