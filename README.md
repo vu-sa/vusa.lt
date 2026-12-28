@@ -64,6 +64,7 @@ Run everything through Sail (`./vendor/bin/sail …`):
 | Backend tests                                                                | `./vendor/bin/sail artisan test --parallel --compact` |
 | Frontend tests                                                               | `./vendor/bin/sail npx vp run test`                   |
 | Storybook                                                                    | `./vendor/bin/sail npx vp run storybook`              |
+| What each chunk of the build contains, at `localhost:9999`                   | `./vendor/bin/sail npx vp run devtools`               |
 | The guide (`docs/`)                                                          | `./vendor/bin/sail npx vp run docs:dev`               |
 
 ## Where to read next

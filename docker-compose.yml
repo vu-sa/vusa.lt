@@ -34,6 +34,8 @@ services:
       - '${APP_PORT:-80}:80'
       - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
       - '${STORYBOOK_PORT:-6006}:${STORYBOOK_PORT:-6006}'
+      # Vite DevTools can read the project's files, so only this computer reaches it.
+      - '127.0.0.1:${DEVTOOLS_PORT:-9999}:9999'
     environment:
       WWWUSER: '${WWWUSER}'
       LARAVEL_SAIL: 1

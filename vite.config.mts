@@ -261,6 +261,8 @@ export default defineConfig(({ command, isSsrBuild }) => {
     fmt,
     lint,
     run,
+    // On for `vp run devtools` only.
+    devtools: process.env.VITE_DEVTOOLS ? { apply: 'build', host: '0.0.0.0', open: false } : false,
     // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
     publicDir: false,
     plugins: [
